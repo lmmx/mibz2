@@ -30,6 +30,54 @@ use crate::{bwt, decode_owned, Error, Kernels, Scratch};
 /// `SLOTS_PER_THREAD`)
 const WINDOW_PER_WORKER: usize = 4;
 
+/// (research, `trace` feature, counted only while the trace is on) What the pool did with its
+/// output buffers and its finished blocks, for the pool timeline probe
+#[cfg(feature = "trace")]
+pub mod stats {
+    use std::sync::atomic::{AtomicU64, Ordering::Relaxed};
+
+    /// `[fresh output buffers, reused, bytes of capacity freshly allocated, bytes of capacity
+    /// grown in reused buffers, buffers recycled, buffers dropped past the window, results held
+    /// for in-order delivery at most (blocks), bytes held at most, results passed by the chain,
+    /// symbol buffers grown (each a fresh allocation), bytes of symbol capacity grown]`
+    pub(crate) static C: [AtomicU64; 11] = [const { AtomicU64::new(0) }; 11];
+    pub(crate) static HELD: [AtomicU64; 2] = [const { AtomicU64::new(0) }; 2];
+
+    #[inline]
+    pub(crate) fn on() -> bool {
+        crate::trace::level() > 0
+    }
+    pub(crate) fn add(i: usize, v: u64) {
+        C[i].fetch_add(v, Relaxed);
+    }
+    pub(crate) fn hold(blocks: i64, bytes: i64) {
+        let b = HELD[0].fetch_add(blocks as u64, Relaxed).wrapping_add(blocks as u64);
+        let y = HELD[1].fetch_add(bytes as u64, Relaxed).wrapping_add(bytes as u64);
+        C[6].fetch_max(b, Relaxed);
+        C[7].fetch_max(y, Relaxed);
+    }
+
+    /// The counters since the last call, zeroed
+    pub fn take() -> [u64; 11] {
+        HELD[0].store(0, Relaxed);
+        HELD[1].store(0, Relaxed);
+        std::array::from_fn(|i| C[i].swap(0, Relaxed))
+    }
+}
+
+#[cfg(feature = "trace")]
+macro_rules! pmark {
+    ($kind:ident, $place:expr) => {
+        crate::trace::mark(crate::trace::Kind::$kind, $place as u64)
+    };
+}
+#[cfg(not(feature = "trace"))]
+macro_rules! pmark {
+    ($kind:ident, $place:expr) => {{
+        let _ = $place;
+    }};
+}
+
 #[derive(Clone, Copy)]
 struct Pattern {
     u_ne: u16,
@@ -240,11 +288,13 @@ impl Pool<'_> {
             if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
                 return;
             }
+            pmark!(SlotWait, u64::MAX);
             let mut out = {
                 let mut st = self.state.lock().unwrap();
                 while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
                     st = self.moved.wait(st).unwrap();
                 }
+                pmark!(SlotGot, i);
                 if self.stop.load(Ordering::Acquire) {
                     return;
                 }
@@ -253,6 +303,11 @@ impl Pool<'_> {
                 }
                 st.free.pop()
             };
+            pmark!(JobGot, i);
+            #[cfg(feature = "trace")]
+            let given_cap = out.as_ref().map(|v| v.capacity());
+            #[cfg(feature = "trace")]
+            let syms_cap = syms.capacity();
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
                 let mut br = Bits::at(self.data, bit);
@@ -291,6 +346,7 @@ impl Pool<'_> {
                     feature = "ideal-rle1",
                 ))]
                 let _block = crate::ideal::enter_block(i as u64);
+                pmark!(DecodeStart, i);
                 let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
                     syms = s;
                     let mut v = given.unwrap_or_default();
@@ -299,6 +355,27 @@ impl Pool<'_> {
                 });
                 if syms.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
+                }
+                pmark!(DecodeEnd, i);
+                #[cfg(feature = "trace")]
+                if stats::on() && syms.capacity() > syms_cap {
+                    stats::add(9, 1);
+                    stats::add(10, (syms.capacity() - syms_cap) as u64 * 2);
+                }
+                #[cfg(feature = "trace")]
+                if stats::on() {
+                    if let Ok(v) = &bytes {
+                        match given_cap {
+                            None => {
+                                stats::add(0, 1);
+                                stats::add(2, v.capacity() as u64);
+                            }
+                            Some(c) => {
+                                stats::add(1, 1);
+                                stats::add(3, v.capacity().saturating_sub(c) as u64);
+                            }
+                        }
+                    }
                 }
                 bytes.ok().map(|bytes| Done {
                     end,
@@ -314,7 +391,14 @@ impl Pool<'_> {
             });
             let mut st = self.state.lock().unwrap();
             if i >= st.base {
+                #[cfg(feature = "trace")]
+                if stats::on() {
+                    if let Some(d) = &res {
+                        stats::hold(1, d.bytes.len() as i64);
+                    }
+                }
                 st.results[i] = Some(res);
+                pmark!(Ready, i);
             } else if let Some(d) = res {
                 // (passed while it decoded: its buffer back, never kept)
                 Self::recycle(&mut st, self.window, d.bytes);
@@ -332,14 +416,27 @@ impl Pool<'_> {
             // dropped, so skipped work never holds memory past the window
             for j in st.base..i {
                 if let Some(Some(d)) = st.results[j].take() {
+                    #[cfg(feature = "trace")]
+                    if stats::on() {
+                        stats::hold(-1, -(d.bytes.len() as i64));
+                        stats::add(8, 1);
+                    }
                     Self::recycle(&mut st, self.window, d.bytes);
                 }
             }
             st.base = i;
             self.moved.notify_all();
         }
+        pmark!(ReadWait, u64::MAX);
         loop {
             if let Some(r) = st.results[i].take() {
+                #[cfg(feature = "trace")]
+                if stats::on() {
+                    if let Some(d) = &r {
+                        stats::hold(-1, -(d.bytes.len() as i64));
+                    }
+                }
+                pmark!(Taken, i);
                 return r;
             }
             st = self.moved.wait(st).unwrap();
@@ -354,7 +451,16 @@ impl Pool<'_> {
     /// A buffer kept for reuse, up to one a window slot; dropped beyond that
     fn recycle(st: &mut State, window: usize, v: Vec<u8>) {
         if st.free.len() < window {
+            #[cfg(feature = "trace")]
+            if stats::on() {
+                stats::add(4, 1);
+            }
             st.free.push(v);
+        } else {
+            #[cfg(feature = "trace")]
+            if stats::on() {
+                stats::add(5, 1);
+            }
         }
     }
 
@@ -492,8 +598,11 @@ fn pooled(
     let k = Kernels::detect();
     let mut delivered = 0usize;
     let res = std::thread::scope(|s| {
-        for _ in 0..workers {
-            s.spawn(|| pool.worker(k));
+        for w in 0..workers {
+            std::thread::Builder::new()
+                .name(format!("pool-{w}"))
+                .spawn_scoped(s, || pool.worker(k))
+                .expect("spawn a pool worker");
         }
         // (the workers stopped however the chain ends, a panic in it or the sink included)
         struct Halt<'p, 'a>(&'p Pool<'a>);

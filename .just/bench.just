@@ -2368,6 +2368,12 @@ bench-oracle-crossing-timeline:
 bench-oracle-crossing-pool:
     bash research/composition-probes/oracle-crossing-composition/pool/physical.sh
 
+# Frozen timeline and buffer counts of the whole-block pool (decoder-composition--oracle-crossing-composition):
+# the pool untraced (the paired control) and with the decoder's level-2 timeline and the pool's
+# buffer counters; names the next single change.
+bench-oracle-crossing-pooltrace:
+    bash research/composition-probes/oracle-crossing-composition/pooltrace/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

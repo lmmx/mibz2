@@ -1,0 +1,801 @@
+//! One arm of the pool timeline per process (pooltrace): the pool child (../pool/src/main.rs at
+//! 465dd75a) with the pool untraced and traced, the traced arm carrying the pool's buffer
+//! counters. The earlier children's descriptions follow.
+//!
+//! One arm of the scanner and worker timeline per process
+//! (research/composition-probes/oracle-crossing-composition/timeline): the real-scanning child
+//! (../realscan/src/main.rs at c5ebbad4) with each arm twice, untraced and with the decoder's
+//! own timeline at level 2 over the timed decode only. The real-scanning child's description
+//! follows.
+//!
+//! One arm of the real-scanning follow-up per process (realscan): the faithful lending child
+//! (../faithful/src/main.rs at 4203df92) with two arms, the faithful floor (SCa0nL) and the same
+//! with scanning real (Ca0nL). The faithful child's description follows.
+//!
+//! One arm of the production-faithful lending floor per process
+//! (../faithful): the lending child
+//! (../lend/src/main.rs at cf8801d3) with three lending arms, one of them without the `ideal-mtf`
+//! build's per-byte record count. The lending child's description follows.
+//!
+//! One arm of the oracle-crossing lending follow-up per process
+//! (research/composition-probes/oracle-crossing-composition/lend). Copied from the real-MTF child
+//! (../mreal/src/main.rs at d8425ffa). The arm table pairs each copy-free supplied-codes arm with
+//! a twin whose timed decode is consumed through `BufRead::fill_buf`/`consume` (the decoder lends
+//! each block) instead of `Read::read` into a 256 KiB buffer (the in-order reader copies every
+//! byte out). Both consumers fold every decoded byte the same way, so both pay for touching it;
+//! the lending twin skips only the copy. The check pass is unchanged.
+//! Adapted from research/ideal-screen/src/main.rs: every arm records the same S, C, M and R
+//! stores (C with each four-lane block's supplied code IDs and destination spans) outside the
+//! clock, then times one decode with scanning and construction ideal and the chosen walk.
+#![forbid(unsafe_code)]
+
+use mibz2::ideal::{construction, crossing, delivery, mtf, rle1, Mode};
+use mibz2::trace::{self, Kind};
+use mibz2::{scan_oracle as scan, BzReader};
+use std::fs::{File, OpenOptions};
+use std::io::{self, BufRead, BufReader, Read, Write};
+use std::process::{Command, Stdio};
+use std::time::Instant;
+
+/// (arm, ideal factors, four-lane replay walk)
+const ARMS: [(&str, &str, &str); 2] = [
+    ("PCa0nL", "C", "codes"),
+    ("PCa0nLt", "C", "codes"),
+];
+
+/// Arms whose timed decode runs on the whole-block pool (src/pooled.rs): `threads - 1`
+/// workers each find, read and decode whole blocks from the stride-4 magic candidates, and the
+/// calling thread follows the exact bit chain and hands each block's bytes to the consumer in
+/// order; candidate discovery, chain verification and the last block are inside the clock
+const POOLED: [&str; 2] = ["PCa0nL", "PCa0nLt"];
+
+/// Arms whose timed decode runs with the decoder's own timeline at level 2 (src/trace.rs):
+/// every mark timestamped, and each worker's CPU time and scheduler wait at its blocks' start
+/// and end; the untraced twins price the timeline's cost
+const TRACED: [&str; 1] = ["PCa0nLt"];
+
+/// The marks the scorer reads; the others (stage marks inside a block) are dropped
+const KEPT: [Kind; 16] = [
+    Kind::ThreadStart,
+    Kind::ThreadEnd,
+    Kind::InputWait,
+    Kind::InputGot,
+    Kind::InputEnd,
+    Kind::SlotWait,
+    Kind::SlotGot,
+    Kind::Issued,
+    Kind::Enqueued,
+    Kind::JobLock,
+    Kind::JobGot,
+    Kind::DecodeStart,
+    Kind::DecodeEnd,
+    Kind::Ready,
+    Kind::ReadWait,
+    Kind::Taken,
+];
+
+/// The timeline as compact JSON: per thread its name and marks `[ns, kind, place, cpu_ns,
+/// wait_ns]` (`-1` for a field not read)
+fn timeline_json(traces: &[trace::ThreadTrace]) -> String {
+    let f = |v: u64| if v == trace::UNREAD || v == trace::NONE { -1i128 } else { v as i128 };
+    let mut out = String::from("[");
+    for (i, t) in traces.iter().enumerate() {
+        if i > 0 {
+            out.push(',');
+        }
+        out.push_str(&format!("{{\"name\":{:?},\"marks\":[", t.name));
+        let mut first = true;
+        for m in t.marks.iter().filter(|m| KEPT.contains(&m.kind)) {
+            if !first {
+                out.push(',');
+            }
+            first = false;
+            out.push_str(&format!(
+                "[{},\"{:?}\",{},{},{}]",
+                m.ns,
+                m.kind,
+                f(m.place),
+                f(m.cpu_ns),
+                f(m.wait_ns)
+            ));
+        }
+        out.push_str("]}");
+    }
+    out.push(']');
+    out
+}
+
+/// Arms that skip the edge scratch copy their walk never reads
+const SKIP_COPY: [&str; 2] = ["PCa0nL", "PCa0nLt"];
+
+/// Arms whose timed decode borrows each block through `fill_buf` instead of copying it out
+const LEND: [&str; 2] = ["PCa0nL", "PCa0nLt"];
+
+/// Arms whose timed and check decodes run without the `ideal-mtf` build's per-byte record count
+/// (`Runs::per`), which production never makes (mtf-rle2-handoff-split/perpass); the record pass
+/// keeps it, because recording MTF/RLE2 reads it
+const NO_PER_PASS: [&str; 2] = ["PCa0nL", "PCa0nLt"];
+
+/// The consumer both delivery paths run over every decoded byte: a wrapping sum of 8-byte words
+/// and the tail, so each byte is read once in either path
+fn fold(acc: u64, bytes: &[u8]) -> u64 {
+    let mut a = acc;
+    let mut chunks = bytes.chunks_exact(8);
+    for c in &mut chunks {
+        a = a.wrapping_add(u64::from_le_bytes(c.try_into().expect("8-byte chunk")));
+    }
+    for &b in chunks.remainder() {
+        a = a.wrapping_add(b as u64);
+    }
+    a
+}
+
+/// The timed decode: the same reader and plan as `decode`, consumed by copying out (`Read`) or
+/// by borrowing each lent block (`BufRead`), with every byte folded either way
+fn decode_timed(data: &'static [u8], threads: usize, lend: bool) -> io::Result<(Plan, u64, u64)> {
+    let mut reader = BzReader::parallel(data, threads);
+    let decoder = reader
+        .parallel_decoder()
+        .expect("public parallel constructor");
+    let plan = Plan {
+        threads: decoder.threads(),
+        window: decoder.window(),
+        lazy: decoder.is_lazy(),
+        service: decoder.is_service(),
+        pipelined: decoder.is_pipelined(),
+    };
+    let (mut bytes, mut acc) = (0u64, 0u64);
+    if lend {
+        loop {
+            let n = match reader.fill_buf() {
+                Ok([]) => break,
+                Ok(slice) => {
+                    acc = fold(acc, slice);
+                    slice.len()
+                }
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            };
+            reader.consume(n);
+            bytes += n as u64;
+        }
+    } else {
+        let mut buf = vec![0; 256 * 1024];
+        loop {
+            match reader.read(&mut buf) {
+                Ok(0) => break,
+                Ok(n) => {
+                    acc = fold(acc, &buf[..n]);
+                    bytes += n as u64;
+                }
+                Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+                Err(e) => return Err(e),
+            }
+        }
+    }
+    Ok((plan, bytes, acc))
+}
+
+/// The timed decode on the whole-block pool, every delivered byte folded as in the lending
+/// arms (the pool hands each block's bytes over by reference: nothing is copied out)
+fn decode_pooled_timed(data: &'static [u8], threads: usize) -> io::Result<(u64, u64)> {
+    let (mut bytes, mut acc) = (0u64, 0u64);
+    mibz2::pooled::decode_pooled_with(data, threads, threads.saturating_sub(1).max(1), |b| {
+        acc = fold(acc, b);
+        bytes += b.len() as u64;
+    })
+    .map_err(|e| io::Error::other(e.to_string()))?;
+    Ok((bytes, acc))
+}
+
+#[derive(Debug, PartialEq)]
+struct Plan {
+    threads: usize,
+    window: u64,
+    lazy: bool,
+    service: bool,
+    pipelined: bool,
+}
+
+fn decode(data: &'static [u8], threads: usize, sink: &mut impl Write) -> io::Result<(Plan, u64)> {
+    let mut reader = BzReader::parallel(data, threads);
+    let decoder = reader
+        .parallel_decoder()
+        .expect("public parallel constructor");
+    let plan = Plan {
+        threads: decoder.threads(),
+        window: decoder.window(),
+        lazy: decoder.is_lazy(),
+        service: decoder.is_service(),
+        pipelined: decoder.is_pipelined(),
+    };
+    let mut bytes = 0;
+    let mut buf = vec![0; 256 * 1024];
+    loop {
+        match reader.read(&mut buf) {
+            Ok(0) => break,
+            Ok(n) => {
+                sink.write_all(&buf[..n])?;
+                bytes += n as u64;
+            }
+            Err(e) if e.kind() == io::ErrorKind::Interrupted => continue,
+            Err(e) => return Err(e),
+        }
+    }
+    Ok((plan, bytes))
+}
+
+// Only untimed passes pipe bytes to sha256sum. Closing stdin before waiting is necessary
+// even on a decoder error, so the hash process always terminates.
+fn hashed(data: &'static [u8], threads: usize) -> io::Result<(Plan, u64, String)> {
+    let mut child = Command::new("sha256sum")
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .spawn()?;
+    let result = decode(data, threads, &mut child.stdin.take().unwrap());
+    let digest = child.wait_with_output()?;
+    let (plan, bytes) = result?;
+    assert!(digest.status.success(), "sha256sum failed");
+    let output = String::from_utf8(digest.stdout).expect("sha256sum output");
+    let hash = output.split_whitespace().next().expect("sha256sum digest");
+    Ok((plan, bytes, hash.to_owned()))
+}
+
+fn take_counts() -> [(u64, u64); 3] {
+    [
+        (scan::take_scanned(), scan::take_replayed()),
+        (mtf::take_executed(), mtf::take_replayed()),
+        (rle1::take_executed(), rle1::take_replayed()),
+    ]
+}
+
+fn take_c_counts() -> (u64, u64, u64) {
+    (
+        construction::take_constructed(),
+        construction::take_replayed(),
+        construction::take_refused_replayed(),
+    )
+}
+
+fn prespin(ms: u64) {
+    if ms == 0 {
+        return;
+    }
+    let deadline = Instant::now() + std::time::Duration::from_millis(ms);
+    let mut acc: u64 = 1;
+    while Instant::now() < deadline {
+        acc = acc.wrapping_mul(6364136223846793005).wrapping_add(1);
+        std::hint::black_box(acc);
+    }
+}
+
+struct PerfControl {
+    ctl: File,
+    ack: BufReader<File>,
+}
+
+impl PerfControl {
+    fn open(ctl_path: &str, ack_path: &str) -> io::Result<Self> {
+        let ctl = OpenOptions::new().read(true).write(true).open(ctl_path)?;
+        let ack_file = OpenOptions::new().read(true).write(true).open(ack_path)?;
+        Ok(Self {
+            ctl,
+            ack: BufReader::new(ack_file),
+        })
+    }
+
+    fn command(&mut self, cmd: &str) -> io::Result<()> {
+        self.ctl.write_all(cmd.as_bytes())?;
+        self.ctl.write_all(b"\n")?;
+        self.ctl.flush()?;
+        let mut buf = Vec::new();
+        let n = self.ack.read_until(b'\n', &mut buf)?;
+        if n == 0 {
+            return Err(io::Error::new(
+                io::ErrorKind::UnexpectedEof,
+                format!("perf ack FIFO closed after '{cmd}'"),
+            ));
+        }
+        let text = String::from_utf8_lossy(&buf);
+        let reply = text.trim_matches(|c: char| c == '\0' || c.is_ascii_whitespace());
+        if reply != "ack" {
+            return Err(io::Error::other(format!(
+                "unexpected perf ack for '{cmd}': {reply:?}"
+            )));
+        }
+        Ok(())
+    }
+}
+
+struct Cli {
+    file: String,
+    threads: usize,
+    arm: String,
+    expected_hash: String,
+    scanner_cpu: Option<usize>,
+    prespin_ms: u64,
+    perf_fifos: Option<(String, String)>,
+}
+
+fn parse_cli() -> Result<Cli, Box<dyn std::error::Error>> {
+    let args: Vec<String> = std::env::args().skip(1).collect();
+    if args.len() < 4 {
+        return Err(
+            "usage: oracle-crossing-pooltrace FILE.bz2 THREADS ARM EXPECTED_OUTPUT_SHA256 [--scanner-cpu N] [--prespin-ms MS] [--perf-ctl-fifo PATH --perf-ack-fifo PATH]"
+                .into(),
+        );
+    }
+    let file = args[0].clone();
+    let threads: usize = args[1].parse()?;
+    let arm = args[2].clone();
+    let expected_hash = args[3].clone();
+    if threads == 0 || !ARMS.iter().any(|a| a.0 == arm) {
+        return Err(
+            "expected positive requested threads and one of PCa0nL PCa0nLt".into(),
+        );
+    }
+    let mut scanner_cpu = None;
+    let mut prespin_ms = 0u64;
+    let mut perf_ctl = None;
+    let mut perf_ack = None;
+    let mut i = 4;
+    while i < args.len() {
+        match args[i].as_str() {
+            "--scanner-cpu" => {
+                i += 1;
+                let v = args.get(i).ok_or("missing value for --scanner-cpu")?;
+                scanner_cpu = Some(v.parse()?);
+            }
+            "--prespin-ms" => {
+                i += 1;
+                let v = args.get(i).ok_or("missing value for --prespin-ms")?;
+                prespin_ms = v.parse()?;
+            }
+            "--perf-ctl-fifo" => {
+                i += 1;
+                let v = args.get(i).ok_or("missing value for --perf-ctl-fifo")?;
+                perf_ctl = Some(v.clone());
+            }
+            "--perf-ack-fifo" => {
+                i += 1;
+                let v = args.get(i).ok_or("missing value for --perf-ack-fifo")?;
+                perf_ack = Some(v.clone());
+            }
+            other => return Err(format!("unknown flag: {other}").into()),
+        }
+        i += 1;
+    }
+    let perf_fifos = match (perf_ctl, perf_ack) {
+        (Some(c), Some(a)) => Some((c, a)),
+        (None, None) => None,
+        _ => return Err("--perf-ctl-fifo and --perf-ack-fifo must be provided together".into()),
+    };
+    Ok(Cli {
+        file,
+        threads,
+        arm,
+        expected_hash,
+        scanner_cpu,
+        prespin_ms,
+        perf_fifos,
+    })
+}
+
+fn main() -> Result<(), Box<dyn std::error::Error>> {
+    let cli = parse_cli()?;
+    let threads = cli.threads;
+    let (_, factors, walk) = *ARMS.iter().find(|a| a.0 == cli.arm).expect("parsed arm");
+    let arm = &factors.to_owned();
+    let walk = crossing::Arm::parse(walk).expect("registered walk");
+    let data: &'static [u8] = std::fs::read(&cli.file)?.leak();
+
+    // Every arm, including all-real, constructs exactly the same four stores on its own plan.
+    scan::set_scanner_cpu(None);
+    scan::set_mode(scan::Mode::Record);
+    construction::set_mode(Mode::Record);
+    mtf::set_mode(Mode::Record);
+    rle1::set_mode(Mode::Record);
+    construction::reset_phase_stats();
+    crossing::set_arm(crossing::Arm::Shipped);
+    let _ = take_c_counts();
+    let _ = crossing::take_stats();
+    let (plan, bytes, hash) = hashed(data, threads)?;
+    let x_rec = crossing::take_stats();
+    assert_eq!(
+        hash, cli.expected_hash,
+        "record output differs from reference"
+    );
+    let smr_stores = [scan::store_size(), mtf::store_size(), rle1::store_size()];
+    let c_store = construction::store_size();
+    let blocks = smr_stores[0].0;
+    assert!(blocks > 0 && bytes > 0, "empty diagnostic corpus");
+    for (indexed, _, _, conflicts, missing) in smr_stores {
+        assert_eq!(
+            (indexed, conflicts, missing),
+            (blocks, 0, 0),
+            "incomplete store"
+        );
+    }
+    let (c_indexed, c_distinct, c_bytes, c_conflicts, c_missing) = c_store;
+    assert_eq!(c_conflicts, 0, "construction store conflicts");
+    assert!(
+        c_indexed <= blocks,
+        "construction store indexed exceeds total blocks"
+    );
+    let (c_rec_constructed, c_rec_replayed, c_rec_refused_replayed) = take_c_counts();
+    let c_rec_phase = construction::take_phase_stats();
+    assert_eq!(
+        (c_rec_replayed, c_rec_refused_replayed),
+        (0, 0),
+        "unexpected construction replay during record"
+    );
+    assert!(
+        c_rec_phase.construct_admitted > 0,
+        "zero Open-admitted blocks constructed during record (lazy={}); C arm would be vacuous",
+        plan.lazy
+    );
+    assert!(c_bytes > 0, "empty construction store");
+    assert_eq!(
+        c_rec_constructed,
+        c_rec_phase.construct_admitted + c_rec_phase.construct_refused,
+        "construction record counts disagree with phase stats"
+    );
+    assert_eq!(
+        c_rec_constructed,
+        c_indexed - c_missing,
+        "construction store entry count disagrees with constructed count"
+    );
+    assert_eq!(
+        c_rec_phase.construct_admitted,
+        c_rec_phase.walk_lanes + c_rec_phase.walk_fallback,
+        "construction record admitted count disagrees with walk total"
+    );
+    let store_distinct_scmr = [
+        smr_stores[0].1,
+        c_distinct,
+        smr_stores[1].1,
+        smr_stores[2].1,
+    ];
+    let store_bytes_scmr = [smr_stores[0].2, c_bytes, smr_stores[1].2, smr_stores[2].2];
+    assert_eq!(take_counts(), [(blocks, 0); 3], "record coverage");
+    assert_eq!(delivery::take_stats().copied_bytes, bytes);
+
+    let replay = |part| {
+        if arm.contains(part) {
+            Mode::Replay
+        } else {
+            Mode::Real
+        }
+    };
+    scan::set_scanner_cpu(cli.scanner_cpu);
+    scan::set_mode(if arm.contains('S') {
+        scan::Mode::Replay
+    } else {
+        scan::Mode::Scan
+    });
+    construction::set_mode(replay('C'));
+    crossing::set_arm(walk);
+    crossing::set_skip_unread_copy(SKIP_COPY.contains(&cli.arm.as_str()));
+    mtf::set_mode(replay('M'));
+    mtf::set_per_pass(!NO_PER_PASS.contains(&cli.arm.as_str()));
+    rle1::set_mode(replay('R'));
+    let discard = arm.contains('D');
+    delivery::set_mode(if discard {
+        delivery::Mode::Discard
+    } else {
+        delivery::Mode::Real
+    });
+    let _ = scan::take_lock_acquires();
+    let _ = construction::take_lock_acquires();
+    let _ = mtf::take_lock_acquires();
+    construction::reset_phase_stats();
+    let _ = take_c_counts();
+
+    let mut perf_ctrl = match cli.perf_fifos.as_ref() {
+        Some((c, a)) => Some(PerfControl::open(c, a)?),
+        None => None,
+    };
+
+    prespin(cli.prespin_ms);
+    if let Some(ctrl) = perf_ctrl.as_mut() {
+        ctrl.command("enable")?;
+    }
+    let traced = TRACED.contains(&cli.arm.as_str());
+    let _ = mibz2::pooled::stats::take();
+    if traced {
+        trace::set_level(2);
+    }
+    let start = Instant::now();
+    let lend = LEND.contains(&cli.arm.as_str());
+    let per_pass = !NO_PER_PASS.contains(&cli.arm.as_str());
+    let pooled = POOLED.contains(&cli.arm.as_str());
+    let timed_res = if pooled {
+        decode_pooled_timed(data, threads).map(|(b, a)| (None, b, a))
+    } else {
+        decode_timed(data, threads, lend).map(|(p, b, a)| (Some(p), b, a))
+    };
+    let wall = start.elapsed().as_secs_f64();
+    if let Some(ctrl) = perf_ctrl.as_mut() {
+        ctrl.command("disable")?;
+    }
+    let mut pool_stats = [0u64; 11];
+    let timeline = if traced {
+        // the decoder's threads hand their marks over as they end, once it is dropped
+        // the pool's workers (named pool-N) hand their marks over as they end, inside the
+        // timed decode's scope; the calling thread's are taken with them
+        let want = threads.saturating_sub(1).max(1);
+        // (a worker that never took a candidate marks nothing; completeness is judged per
+        // block by the scorer, from every block's take, ready and delivery marks)
+        let deadline = Instant::now() + std::time::Duration::from_millis(200);
+        while trace::finished() < want && Instant::now() < deadline {
+            std::thread::sleep(std::time::Duration::from_millis(1));
+        }
+        let t = trace::take();
+        trace::set_level(0);
+        pool_stats = mibz2::pooled::stats::take();
+        timeline_json(&t)
+    } else {
+        "null".to_string()
+    };
+    let (timed_plan, timed_bytes, acc) = timed_res?;
+    std::hint::black_box(acc);
+    assert_eq!(
+        timed_bytes, bytes,
+        "timed decode delivered a different byte count"
+    );
+    // the lending path borrows each block, so the reader copies nothing out
+    let copied = if lend { 0 } else { timed_bytes };
+    let scanner_pin_ok = scan::scanner_pin_ok();
+    let lock_acquires_scm = [
+        scan::take_lock_acquires(),
+        construction::take_lock_acquires(),
+        mtf::take_lock_acquires(),
+    ];
+    let frozen_lock_free_scm = [
+        scan::is_frozen_lock_free(),
+        construction::is_frozen_lock_free(),
+        mtf::is_frozen_lock_free(),
+    ];
+    // the pool has no stream decoder plan: the record pass's plan is reported, and the
+    // pool's own shape is `timed_path`
+    if let Some(tp) = &timed_plan {
+        assert_eq!(*tp, plan, "plan changed between passes");
+    }
+    let counts = take_counts();
+    for (part, actual) in ['S', 'M', 'R'].into_iter().zip(counts) {
+        let expected = if pooled && part == 'S' {
+            (0, 0) // the pool reads every block itself; the scan oracle's scanner is not used
+        } else if arm.contains(part) {
+            (0, blocks)
+        } else {
+            (blocks, 0)
+        };
+        assert_eq!(actual, expected, "timed work for {part}");
+    }
+    let (c_constructed, c_replayed, c_refused_replayed) = take_c_counts();
+    let c_phase = construction::take_phase_stats();
+    let x_timed = crossing::take_stats();
+    assert_eq!(
+        (x_rec.supplied, x_rec.missing, x_rec.bad, x_rec.grown_bytes),
+        (0, 0, 0, 0),
+        "crossing replay during record"
+    );
+    assert!(
+        x_rec.traced > 0 && x_rec.trace_refused == 0,
+        "four-lane blocks without supplied information: {x_rec:?}"
+    );
+    if walk == crossing::Arm::Shipped {
+        assert_eq!(
+            (x_timed.supplied, x_timed.missing, x_timed.bad),
+            (0, 0, 0),
+            "crossing walk in a shipped-walk arm"
+        );
+    } else {
+        assert_eq!(
+            (x_timed.supplied, x_timed.missing, x_timed.bad),
+            (c_rec_phase.walk_lanes, 0, 0),
+            "every four-lane block walked with its supplied information, none fell back"
+        );
+    }
+    if arm.contains('C') {
+        assert_eq!(c_constructed, 0, "timed real construction during C replay");
+        assert_eq!(
+            (
+                c_phase.construct_admitted,
+                c_phase.construct_refused,
+                c_phase.construct_admitted_ns,
+                c_phase.construct_refused_ns,
+                c_phase.walk_lanes,
+                c_phase.walk_fallback,
+            ),
+            (0, 0, 0, 0, 0, 0),
+            "unexpected real construction/walk counters during C replay"
+        );
+        assert_eq!(
+            c_replayed, c_rec_phase.construct_admitted,
+            "C replayed admitted blocks mismatch"
+        );
+        assert_eq!(
+            c_refused_replayed, c_rec_phase.construct_refused,
+            "C replayed refused blocks mismatch"
+        );
+        assert_eq!(
+            (c_phase.replay_lanes, c_phase.replay_fallback),
+            (c_rec_phase.walk_lanes, c_rec_phase.walk_fallback),
+            "C replay walk routing differs from production record walk"
+        );
+    } else {
+        assert_eq!(
+            c_constructed, c_rec_constructed,
+            "C real constructed count mismatch"
+        );
+        assert_eq!(
+            (c_replayed, c_refused_replayed),
+            (0, 0),
+            "unexpected C replay in real-C arm"
+        );
+        assert_eq!(
+            (
+                c_phase.construct_admitted,
+                c_phase.construct_refused,
+                c_phase.walk_lanes,
+                c_phase.walk_fallback,
+            ),
+            (
+                c_rec_phase.construct_admitted,
+                c_rec_phase.construct_refused,
+                c_rec_phase.walk_lanes,
+                c_rec_phase.walk_fallback,
+            ),
+            "real-C phase counts differ from record pass"
+        );
+        assert_eq!(
+            (
+                c_phase.replay_lanes,
+                c_phase.replay_fallback,
+                c_phase.replay_edge_copy_ns,
+                c_phase.replay_edge_copy_bytes,
+                c_phase.replay_walk_ns,
+            ),
+            (0, 0, 0, 0, 0),
+            "unexpected replay counters in real-C arm"
+        );
+    }
+    let stats = delivery::take_stats();
+    assert_eq!(stats.copied_bytes, copied);
+    assert_eq!(
+        (copied, stats.discarded_bytes, stats.discarded_blocks),
+        if discard {
+            (0, bytes, blocks)
+        } else if lend {
+            (0, 0, 0)
+        } else {
+            (bytes, 0, 0)
+        }
+    );
+
+    if discard {
+        delivery::clear_check();
+        delivery::set_mode(delivery::Mode::Check);
+        let (check_plan, copied) = decode(data, threads, &mut io::sink())?;
+        assert_eq!(check_plan, plan);
+        assert_eq!(copied, 0);
+        assert_eq!(delivery::take_stats(), stats);
+        let checked: String = delivery::take_check_sha256()
+            .iter()
+            .map(|b| format!("{b:02x}"))
+            .collect();
+        assert_eq!(checked, hash, "discarded content differs");
+    } else {
+        let (check_plan, check_bytes, checked) = hashed(data, threads)?;
+        assert_eq!(
+            (&check_plan, check_bytes, checked.as_str()),
+            (timed_plan.as_ref().unwrap_or(&plan), bytes, hash.as_str())
+        );
+    }
+    // the pool's ordinals are its own finder's ranks, verified by its chain; they equal the
+    // oracle's block numbers only if every candidate is a block, checked here, outside the clock
+    let candidates = if pooled {
+        let n = mibz2::pooled::block_magics(data, threads.saturating_sub(1).max(1)).len() as u64;
+        assert_eq!(n, blocks, "pool candidates are not exactly the blocks (a false magic)");
+        n
+    } else {
+        0
+    };
+    let layout = if pooled {
+        format!("pool: {} workers each finding, reading and decoding whole blocks; the calling thread verifying the chain, delivering and consuming", threads.saturating_sub(1).max(1))
+    } else {
+        format!("stream: {} workers, one scanner thread, the calling thread consuming", plan.threads)
+    };
+    let check_counts = take_counts();
+    if pooled {
+        // the check pass runs on the stream decoder, whose scanner reads every block itself
+        assert_eq!(check_counts[0], (blocks, 0), "check pass scanning");
+        assert_eq!(check_counts[1..], counts[1..], "check followed a different path");
+    } else {
+        assert_eq!(check_counts, counts, "check followed a different path");
+    }
+    assert_eq!(
+        take_c_counts(),
+        (c_constructed, c_replayed, c_refused_replayed),
+        "check followed a different C path"
+    );
+    let c_check_phase = construction::take_phase_stats();
+    let x_check = crossing::take_stats();
+    assert_eq!(
+        (x_check.supplied, x_check.missing, x_check.bad),
+        (x_timed.supplied, x_timed.missing, x_timed.bad),
+        "check followed a different crossing path"
+    );
+    assert_eq!(
+        (
+            c_check_phase.construct_admitted,
+            c_check_phase.construct_refused,
+            c_check_phase.walk_lanes,
+            c_check_phase.walk_fallback,
+            c_check_phase.replay_lanes,
+            c_check_phase.replay_fallback,
+        ),
+        (
+            c_phase.construct_admitted,
+            c_phase.construct_refused,
+            c_phase.walk_lanes,
+            c_phase.walk_fallback,
+            c_phase.replay_lanes,
+            c_phase.replay_fallback,
+        ),
+        "check C walk routing differed from timed pass"
+    );
+    let scanner_cpu_json = cli
+        .scanner_cpu
+        .map_or_else(|| "null".to_owned(), |c| c.to_string());
+    let scanner_pin_json = scanner_pin_ok.map_or_else(
+        || "null".to_owned(),
+        |ok| if ok { "true" } else { "false" }.to_owned(),
+    );
+    let c_record_json = format!(
+        "{{\"admitted\":{},\"refused\":{},\"walk_lanes\":{},\"walk_fallback\":{}}}",
+        c_rec_phase.construct_admitted,
+        c_rec_phase.construct_refused,
+        c_rec_phase.walk_lanes,
+        c_rec_phase.walk_fallback,
+    );
+    let c_timed_json = format!(
+        "{{\"constructed\":{c_constructed},\"replayed\":{c_replayed},\"refused_replayed\":{c_refused_replayed},\"construct_admitted\":{},\"construct_refused\":{},\"construct_admitted_ns\":{},\"construct_refused_ns\":{},\"walk_lanes\":{},\"walk_fallback\":{},\"walk_ns\":{},\"walk_lanes_ns\":{},\"walk_fallback_ns\":{},\"replay_lanes\":{},\"replay_fallback\":{},\"replay_edge_copy_ns\":{},\"replay_edge_copy_bytes\":{},\"replay_walk_ns\":{}}}",
+        c_phase.construct_admitted,
+        c_phase.construct_refused,
+        c_phase.construct_admitted_ns,
+        c_phase.construct_refused_ns,
+        c_phase.walk_lanes,
+        c_phase.walk_fallback,
+        c_phase.walk_ns,
+        c_phase.walk_lanes_ns,
+        c_phase.walk_fallback_ns,
+        c_phase.replay_lanes,
+        c_phase.replay_fallback,
+        c_phase.replay_edge_copy_ns,
+        c_phase.replay_edge_copy_bytes,
+        c_phase.replay_walk_ns,
+    );
+    let x_json = format!(
+        "{{\"walk\":\"{}\",\"record_traced\":{},\"record_refused\":{},\"store_bytes\":{},\"supplied\":{},\"missing\":{},\"bad\":{},\"grown_bytes\":{},\"grow_ns\":{}}}",
+        walk.name(),
+        x_rec.traced,
+        x_rec.trace_refused,
+        x_rec.store_bytes,
+        x_timed.supplied,
+        x_timed.missing,
+        x_timed.bad,
+        x_timed.grown_bytes,
+        x_timed.grow_ns,
+    );
+    let arm = &cli.arm;
+    println!(
+        "{{\"arm\":\"{arm}\",\"factors\":\"{factors}\",\"crossing\":{x_json},\"requested_threads\":{threads},\"threads\":{},\"window\":{},\"lazy\":{},\"service\":{},\"pipelined\":{},\"blocks\":{blocks},\"wall\":{wall},\"out\":{bytes},\"hash\":\"{hash}\",\"real_replay_smr\":{:?},\"c_record\":{c_record_json},\"c_timed\":{c_timed_json},\"copied_bytes\":{copied},\"per_pass\":{per_pass},\"timed_path\":\"{}\",\"layout\":\"{layout}\",\"candidates\":{candidates},\"pool_stats\":{pool_stats:?},\"traced\":{traced},\"timeline\":{timeline},\"discarded_bytes\":{},\"store_distinct_scmr\":{store_distinct_scmr:?},\"store_bytes_scmr\":{store_bytes_scmr:?},\"lock_acquires_scm\":{lock_acquires_scm:?},\"frozen_lock_free_scm\":{frozen_lock_free_scm:?},\"scanner_cpu\":{scanner_cpu_json},\"scanner_pin_ok\":{scanner_pin_json},\"termination\":\"success\"}}",
+        plan.threads, plan.window, plan.lazy, plan.service, plan.pipelined,
+        counts.map(|(real, replay)| [real, replay]),
+        if pooled { format!("pool({} workers + delivering thread)", threads.saturating_sub(1).max(1)) } else { "stream".to_string() },
+        stats.discarded_bytes
+    );
+    Ok(())
+}
