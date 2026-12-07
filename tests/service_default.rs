@@ -234,7 +234,7 @@ fn the_existing_plan_otherwise() {
         (unknown_quota, 20, false, 10, false),
         (small, 10, false, 10, false),
         // pinned one CPU a core on exactly the threads asked, as the sweeps measured: the
-        // machine is the i9's whatever the mask, so the cells trim (lazy 3/12 at 4 from 0.5.24, lazy
+        // machine is the i9's whatever the mask, so the cells trim (eager 3/12 at 4, lazy
         // 5/20 at 6 from 0.5.7, lazy 6/24 at 8, lazy 7/28 at 10)
         (Machine::pinned_i9(4), 4, false, 3, true),
         (Machine::pinned_i9(6), 6, false, 5, true),
