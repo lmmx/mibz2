@@ -1,14 +1,13 @@
-id = "permutation-product-discovery--run-gcd-prevalence"
+id = "decoder-composition--fused-adaptive-open-stack"
 holder = "claude-code"
-instance = "e9f36d1b27124e8a"
-session = "882c4d0c3ab0"
-claimed_at = "2026-12-07T23:18:59+00:00"
-expires = "2026-12-08T02:18:59+00:00"
-owned_paths = ["research/permutation-product-probes/run-gcd-prevalence/", "frontier/atlas/products/2026-12-07-run-gcd-prevalence.md"]
-mechanisms = ["run-gcd-quotient-prevalence-census"]
-programmes = ["permutation-product-discovery"]
-question = "What fraction of real bzip2 blocks admit the run-gcd uniform quotient (q = gcd of all L-run lengths > 1) of receipt 2026-12-02-run-gcd-quotient? Exact per-block q, minimum run length and length-1 run count over every block of the pinned wikidata corpus and the repository's other available corpora; frozen STOP if q = 1 on >= 99% of blocks and bytes on every corpus examined, else price the q>1 blocks' avoided full-row work."
-draws_on = ["research/permutation-product-probes/run-gcd-quotient@20c1a839e6ffb5dab953b88dc9624d6036e0fc21"]
-checkpoint = "claude/project-thread-m13bvn"
-base = "20c1a839e6ffb5dab953b88dc9624d6036e0fc21"
+instance = "1b38a231eae5b0fb"
+session = "d787414b5b7c"
+claimed_at = "2026-12-07T23:43:34+00:00"
+expires = "2026-12-08T05:43:34+00:00"
+owned_paths = ["research/composition-probes/fused-adaptive-open-stack/"]
+mechanisms = ["adaptive-2lane-chunk-huff", "direct-avx2-mtf-slot4-outq", "overlaid-decoupled-batch-open"]
+programmes = ["decoder-composition"]
+question = "Independently verify the pair-entry OOB pointer repair at 735cd47c (flag 2026-12-07-pair-entry-oob-pointer), resolve the flag if it holds, and integrate #2739 (superseding #2386) under the research gates"
+checkpoint = "claude/project-thread-2151u1"
+base = "245d06ede5500bc149046b20792300d33e5aae5c"
 released = false
