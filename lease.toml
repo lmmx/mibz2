@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Classify #2616 (ideal-construction-gated substitute hook) as experimental in the ledger so the false release-due P1 clears"
 checkpoint = "claude/ledger-2616-experimental"
 base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = false
+released = true
