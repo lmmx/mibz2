@@ -1408,6 +1408,38 @@ fn decode(
             h,
             last,
         ),
+        // the equal-core whole-block pool (research, `pooled-division` feature;
+        // pooled-division-equal-cores-i9): the file read whole, then every block read and
+        // decoded from a magic finder's candidates by `threads - 1` workers
+        // (`mibz2-pooled`) or `threads` (`mibz2-pooled-w`) beside this thread, which follows
+        // the chain; the bytes copied through a 4 MiB buffer into `h`, as `drain` does
+        #[cfg(feature = "pooled-division")]
+        "mibz2-pooled" | "mibz2-pooled-w" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let workers = if arm == "mibz2-pooled" {
+                threads.saturating_sub(1).max(1)
+            } else {
+                threads
+            };
+            let mut buf = vec![0u8; 4 << 20];
+            let mut n = 0;
+            mibz2::pooled::decode_pooled_with(&data, threads, workers, |mut b: &[u8]| {
+                while !b.is_empty() {
+                    let k = (buf.len() - n).min(b.len());
+                    buf[n..n + k].copy_from_slice(&b[..k]);
+                    n += k;
+                    b = &b[k..];
+                    if n == buf.len() {
+                        h.update(&buf);
+                        n = 0;
+                    }
+                }
+            })
+            .map_err(|e| e.to_string())?;
+            h.update(&buf[..n]);
+            last();
+            Ok(())
+        }
         // the memory-lever experiment's two arms (research, `memory-lever` feature; #145
         // QUEUED 6901989466): `mibz2-workers-w` with Cells' lazy letters, or with its rules
         // staged and stored past the cache. The plan and the window are `mibz2-workers-w`'s,
