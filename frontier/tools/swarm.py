@@ -1051,7 +1051,7 @@ _PR_LINK = re.compile(r"github\.com/[^/\s]+/[^/\s]+/pull/(\d+)/?$")
 
 
 def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
-                        conflicts=None, max_open=None, open_count=None):
+                        conflicts=None, max_open=None, open_count=None, deltas=()):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
     Demand is every unterminated regulatory claim (`regulatory_demand`). Its roots follow
@@ -1062,8 +1062,24 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
     on that PR's integration. Leaves are classified only by the existing atomic acquisition
     paths, so held, external and unknown actions supply nothing; shared dependencies count
     once. Zero eligible actions with nonzero demand is a set of exact blockers, not health.
+
+    A `**Retain obligations:**` delta (`deltas`, parsed by `load_deltas`) that is the claim's
+    latest delta and matches its current fingerprint obstructs only its `admit:` root, naming
+    the delta: the retention said the next take waits on an absent lever, so re-admitting it
+    recruits a peer only to retain it again. A changed fingerprint or any later delta on the
+    claim restores admission; a live hold on the claim keeps the ordinary
+    classification; a release-critical (P1) claim is never suppressed, as consolidation never
+    rests one; integration and verification roots are never suppressed.
     """
     by_id = {c["id"]: c for c in claims}
+    latest = {}
+    for d in sorted(deltas or (), key=lambda d: d.get("name", "")):  # names sort by date
+        if d.get("claim"):
+            latest[d["claim"]] = d
+    # Only a retention that is still the claim's latest delta counts: any later decision or
+    # report on the claim supersedes it (fail toward admission).
+    retains = {(cid, d["retain"]): d["name"] for cid, d in latest.items() if d.get("retain")}
+    retained = []
     demand = regulatory_demand(claims)
     ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
@@ -1092,6 +1108,13 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
         if prn:
             continue
         if c.get("status") in ("idea", "blocked") and not c.get("needs_louis"):
+            kept = retains.get((cid, fingerprint(c, claims)))
+            lease = pr._lease(cid, all_holds)
+            if kept and not release_critical(c) and not (lease is not None and live(lease)):
+                retained.append((f"regulation:{cid}",
+                                 f"retained pending named lever ({kept}); a changed question, "
+                                 "stop test, done_when or successor restores admission"))
+                continue
             roots.append(pr.Signal(f"regulation:{cid}", f"admit:{cid}",
                                    "regulatory mechanism not yet admitted"))
         else:
@@ -1101,6 +1124,8 @@ def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh
         roots, claims=by_id, all_holds=all_holds, live=live,
         prs=[row for row in ready_prs if headers[row["number"]] in reg or row["number"] in used],
         can=can, fresh=fresh, conflicts=conflicts, open_count=open_count, max_open=max_open)
+    if retained:
+        out["blocked"] = tuple(sorted(set(out.get("blocked") or ()) | set(retained)))
     out["demand"] = demand
     out["classes"] = {cid: regulatory_class(by_id[cid]) for cid in demand}
     out["status"] = {cid: by_id[cid].get("status") for cid in demand}
@@ -1216,6 +1241,7 @@ def regulate(arrivals, headroom, can):
     reg = regulation_frontier(
         pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
         conflicts=getattr(f, "conflicts", None), max_open=max_open, open_count=open_count,
+        deltas=load_deltas(),
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))

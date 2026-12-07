@@ -1460,7 +1460,7 @@ class RegulatoryDemandTests(unittest.TestCase):
         return {"id": cid, "status": status, "premises": list(premises), "needs": ["shell"],
                 "needs_louis": "", "owned_paths": [], "mechanisms": [], **kw}
 
-    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None):
+    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None, deltas=()):
         from unittest import mock
 
         live = lambda lease: lease.get("live", True)  # noqa: E731
@@ -1473,7 +1473,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         with mock.patch.multiple(self.pr, **{k: dict(v) for k, v in obs.items()}):
             return self.m.regulation_frontier(
                 self.pr, [], claims=claims, all_holds=holds or {}, live=live, prs=list(prs),
-                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count)
+                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count,
+                deltas=deltas)
 
     # --- classification: function, not location -------------------------------------------
 
@@ -1628,6 +1629,76 @@ class RegulatoryDemandTests(unittest.TestCase):
         out = self.frontier([c], max_open=12, open_count=12)
         self.assertEqual(out["demand"], ["pulse-durable-terminal-receipts"])
         self.assertEqual(out["eligible"], {})
+
+    # --- retention: an unchanged retained idea is obstructed, never silently re-admitted --------
+
+    def retained(self, **kw):
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"], **kw)
+        name = "2026-12-06-pulse-durable-terminal-receipts.md"
+        body = (f"claim: {c['id']}\nby: claude-code\noutcome: done\n\n"
+                f"**Retain obligations:** {self.m.fingerprint(c, [c])} | durable terminal event\n")
+        return c, self.m.parse_delta(name, body)
+
+    def test_retained_idea_at_its_fingerprint_is_obstructed_naming_the_delta(self):
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn(f"admit:{c['id']}", out["actions"])
+        self.assertEqual(out["demand"], [c["id"]])
+        reasons = dict(out["blocked"])
+        self.assertIn("retained pending named lever", reasons[f"regulation:{c['id']}"])
+        self.assertIn(d["name"], reasons[f"regulation:{c['id']}"])
+        self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("retained pending named lever", lines)
+        self.assertIn("Regulatory demand: 1", lines)
+        # Without the retention the same claim is an eligible admission.
+        bare = self.frontier([c], max_open=12, open_count=0)
+        self.assertIn(f"admit:{c['id']}", bare["eligible"])
+
+    def test_changed_obligations_restore_admission(self):
+        c, d = self.retained()
+        for key in ("question", "stop_test", "done_when"):
+            changed = dict(c, **{key: "a materially new lever exists"})
+            out = self.frontier([changed], max_open=12, open_count=0, deltas=[d])
+            self.assertIn(f"admit:{c['id']}", out["eligible"], key)
+        succ = self.card("successor", status="idea", regulates=["custody"],
+                         links=[f"frontier/claims/{c['id']}.toml"])
+        out = self.frontier([c, succ], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
+        later = self.m.parse_delta("2026-12-07-pulse-durable-terminal-receipts-defer.md",
+                                   f"claim: {c['id']}\nby: x\noutcome: done\n")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[later, d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])  # a later decision supersedes it
+
+    def test_retention_never_suppresses_integration_or_verification_roots(self):
+        c, d = self.retained(links=["https://github.com/lmmx/mibz2/pull/2202"])
+        prs = [{"number": 2202, "head": {"sha": self.H2202}, "body": "Claim: other\n"},
+               {"number": 2003, "head": {"sha": self.H2003},
+                "body": "Claim: pulse-durable-terminal-receipts\n"}]
+        out = self.frontier([c], prs=prs, max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"integration:2202:{self.H2202}", out["actions"])
+        self.assertIn(f"integration:2003:{self.H2003}", out["actions"])
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+
+    def test_retention_leaves_needs_louis_and_held_classifications_unchanged(self):
+        c, d = self.retained(needs_louis="decide")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d],
+                            holds={c["id"]: (None, {"holder": "x", "live": True})})
+        reasons = " ".join(w for _r, w in out["blocked"])
+        self.assertIn("held by x", reasons)
+        self.assertNotIn("retained pending", reasons)
+
+    def test_retention_never_hides_a_release_critical_admission(self):
+        c, d = self.retained(priority=1)
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
 
     # --- reporting: empty eligibility is not health -------------------------------------------
 
