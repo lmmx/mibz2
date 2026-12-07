@@ -916,6 +916,7 @@ unsafe fn decode_lane_solo_bmi2<S: ChunkSink>(
 
         // Fast unchecked refill span (`pos + rem*125 + 16 <= data.len()`).
         lane.r.refill(data);
+        debug_assert!(lane.r.pos <= data.len());
         let mut in_p = unsafe { data_base.add(lane.r.pos) };
         let mut buf = lane.r.buf;
         let mut live = lane.r.live;
@@ -1046,10 +1047,29 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
     a.advance_slice(data)?;
     b.advance_slice(data)?;
 
-    let mut in_a = unsafe { data_base.add(a.r.pos) };
+    // A lane in check mode (`check_overran`) may have `r.pos > data.len()`: `Reg::refill`
+    // pads virtual zero bytes past the end. Forming `data_base.add(pos)` there would be
+    // out-of-bounds pointer arithmetic (UB even if never dereferenced; flag
+    // 2026-12-07-pair-entry-oob-pointer). Such a lane keeps `r` as its state of record and
+    // never gets a pointer: the loop breaks to solo before using it, and the exit does not
+    // reconstruct `r` from a pointer it never formed. Outside check mode `advance_slice`
+    // guarantees `pos + 16 <= data.len()`.
+    let mut a_in_reg = a.check_overran;
+    let mut b_in_reg = b.check_overran;
+    let mut in_a = if a_in_reg {
+        data_base
+    } else {
+        debug_assert!(a.r.pos <= data.len());
+        unsafe { data_base.add(a.r.pos) }
+    };
     let mut abuf = a.r.buf;
     let mut alive = a.r.live;
-    let mut in_b = unsafe { data_base.add(b.r.pos) };
+    let mut in_b = if b_in_reg {
+        data_base
+    } else {
+        debug_assert!(b.r.pos <= data.len());
+        unsafe { data_base.add(b.r.pos) }
+    };
     let mut bbuf = b.r.buf;
     let mut blive = b.r.live;
 
@@ -1061,9 +1081,15 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                 live: alive,
             };
             a.advance_slice(data)?;
-            in_a = unsafe { data_base.add(a.r.pos) };
-            abuf = a.r.buf;
-            alive = a.r.live;
+            if a.check_overran {
+                // State of record stays in `a.r`; the check below breaks to solo.
+                a_in_reg = true;
+            } else {
+                debug_assert!(a.r.pos <= data.len());
+                in_a = unsafe { data_base.add(a.r.pos) };
+                abuf = a.r.buf;
+                alive = a.r.live;
+            }
         }
         if b.slice_rem_syms == 0 {
             b.r = Reg {
@@ -1072,9 +1098,15 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                 live: blive,
             };
             b.advance_slice(data)?;
-            in_b = unsafe { data_base.add(b.r.pos) };
-            bbuf = b.r.buf;
-            blive = b.r.live;
+            if b.check_overran {
+                // State of record stays in `b.r`; the check below breaks to solo.
+                b_in_reg = true;
+            } else {
+                debug_assert!(b.r.pos <= data.len());
+                in_b = unsafe { data_base.add(b.r.pos) };
+                bbuf = b.r.buf;
+                blive = b.r.live;
+            }
         }
         if a.ck >= CHUNK_STOP {
             a.flush_if_needed()?;
@@ -1125,6 +1157,7 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                     }
                 }
                 a.r.refill(data);
+                debug_assert!(a.r.pos <= data.len());
                 in_a = unsafe { data_base.add(a.r.pos) };
                 abuf = a.r.buf;
                 alive = a.r.live;
@@ -1161,6 +1194,7 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                     }
                 }
                 b.r.refill(data);
+                debug_assert!(b.r.pos <= data.len());
                 in_b = unsafe { data_base.add(b.r.pos) };
                 bbuf = b.r.buf;
                 blive = b.r.live;
@@ -1290,6 +1324,7 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                     a.active = false;
                 } else {
                     a.r.refill(data);
+                    debug_assert!(a.r.pos <= data.len());
                     in_a = unsafe { data_base.add(a.r.pos) };
                     abuf = a.r.buf;
                     alive = a.r.live;
@@ -1310,6 +1345,7 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
                     b.active = false;
                 } else {
                     b.r.refill(data);
+                    debug_assert!(b.r.pos <= data.len());
                     in_b = unsafe { data_base.add(b.r.pos) };
                     bbuf = b.r.buf;
                     blive = b.r.live;
@@ -1320,14 +1356,14 @@ unsafe fn drive_pair_chunk_u32_bmi2<SA: ChunkSink, SB: ChunkSink>(
         }
     }
 
-    if a.active {
+    if a.active && !a_in_reg {
         a.r = Reg {
             pos: unsafe { in_a.offset_from(data_base) as usize },
             buf: abuf,
             live: alive,
         };
     }
-    if b.active {
+    if b.active && !b_in_reg {
         b.r = Reg {
             pos: unsafe { in_b.offset_from(data_base) as usize },
             buf: bbuf,

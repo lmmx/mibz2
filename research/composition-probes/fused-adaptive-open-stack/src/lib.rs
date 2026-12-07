@@ -894,6 +894,49 @@ mod tests {
         }
     }
 
+    /// Repair check for flag 2026-12-07-pair-entry-oob-pointer: the same two-block fixture as
+    /// `miri_pair_entry_after_header_cut`, cut at every byte from just before the second
+    /// block's header to just before the footer, so either lane can enter `check_overran`
+    /// at the pair-loop entry or at a later `advance_slice`. A lane in check mode must never
+    /// get a pointer formed from its padded `pos`. Under Miri the sweep takes every 3rd cut
+    /// (`RUSTFLAGS='-C target-feature=+avx2,+bmi1,+bmi2,+lzcnt,+popcnt' cargo +nightly miri
+    /// test --lib miri_pair_cut_sweep_after_second_header`); natively it takes every cut and
+    /// checks shipped parity on every arm.
+    #[test]
+    fn miri_pair_cut_sweep_after_second_header() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        let mut blocks: Vec<Vec<u8>> = Vec::new();
+        for _ in 0..2 {
+            let mut b: Vec<u8> = (0..400).map(|i| if i % 3 == 0 { RUNA } else { MTF1 }).collect();
+            b.push(EOB);
+            blocks.push(b);
+        }
+        let refs: Vec<&[u8]> = blocks.iter().map(|b| b.as_slice()).collect();
+        let (full, starts) = craft_stream_lens(&refs, [2, 2, 2, 2]);
+        assert_eq!((full.len(), starts.as_slice()), (260, &[32u64, 1016][..]), "fixture drifted");
+        let scfg = find_arm("M1_H2L_T12").unwrap();
+        let step = if cfg!(miri) { 3 } else { 1 };
+        for cut in (128..250).step_by(step) {
+            let bytes = full[..cut].to_vec();
+            let mut fw = FusedWorker::default();
+            let (mut oa, mut ob) = (Vec::new(), Vec::new());
+            let mut routes = RouteStats::default();
+            let (_ra, rb) = fw.decode_pair_blocks(
+                &bytes, starts[0], 1, starts[1], 1, scfg, &mut oa, &mut ob, &mut routes,
+            );
+            assert!(rb.is_err(), "cut {cut}: second block is cut");
+            if !cfg!(miri) {
+                let want = mibz2::decode(&bytes).map_err(|e| e.kind);
+                for &(arm_name, scfg) in REGISTERED_ARMS {
+                    let got = decode_seq(&bytes, BlockEngine::Stack(scfg)).map(|(o, _)| o);
+                    assert_eq!(want, got, "cut {cut}: {arm_name}");
+                }
+            }
+        }
+    }
+
     /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
     /// run is carried into the next chunk's lead (`total_lead_syms` bound) at some offsets and
     /// split across bitmap words at others. Shipped refuses each with `RunTooLong`.
