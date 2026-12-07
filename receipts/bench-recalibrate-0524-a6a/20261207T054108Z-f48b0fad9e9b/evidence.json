@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-recalibrate-0524-a6a/20261207T054108Z-f48b0fad9e9b",
+ "bundle": "recalibrate-0524-a6a/run-20261207T054112Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "9d2988b58c83ae897a003a3e3d4114e12e55f2a2",
+ "head": "",
+ "outcome": "(no outcome.txt in the bundle)",
+ "repo": "lmmx/mibz2",
+ "run": "recalibrate-0524-a6a/run-20261207T054112Z",
+ "schema": 1,
+ "sha256": "b871905f8121ded8e39719cc6d40d4d66fdf99f842bc26530e4f81dddf58d16d",
+ "size": 120830
+}
