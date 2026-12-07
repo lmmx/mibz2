@@ -157,7 +157,7 @@ normalisation, and `B` was given every start. Rows: [findings.tsv](findings.tsv)
 `rle1-output-origin/run-20261207T033733Z.tar.gz` (SHA-256 c19b06e7…) at evidence e8a8e485.
 
 Per the frozen rule: keep the algebra and counts and stop this placement route in this cell. The
-186,789,824 B of logical movement it removes is about 0.02 GB/decode of memmove inside L2-hot
+186,789,824 B of logical movement it removes (0.19 GB of source bytes per decode) is memmove inside L2-hot
 worker buffers, which at eight workers is below what wall time or the memory controller resolves.
 This agrees with `rle1-inplace-shift`'s finding that all RLE1 byte moves are a fraction of a
 percent of a decode. The constructor cost that a supplied start would be allowed stays unpriced,
