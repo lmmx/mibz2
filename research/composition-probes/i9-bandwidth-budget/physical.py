@@ -50,6 +50,8 @@ PREDICT_READ_GBPS = (30.0, 38.0)
 PREDICT_NT_GAIN_MIN = 1.4
 PREDICT_RANDOM_RATIO = (0.3, 0.6)
 NT_LEVER_LO = 1.2
+# no cell can exceed DRAM: dual-channel DDR4-2666 peaks at 42.7 GB/s (amendment 1, README.md)
+PLAUSIBLE_MAX_GBPS = 50.0
 
 # two-sided 95% t critical values by degrees of freedom
 T95 = {
@@ -164,6 +166,12 @@ def score(rows, selftest_ok=True):
         for t in JUDGED_THREADS
         if (k, t) in c and c[(k, t)]["spread"] > SPREAD_MAX
     ]
+    implausible = [
+        f"{k}@{t} {c[(k, t)]['max']:.1f} GB/s"
+        for (k, t) in c
+        if c[(k, t)]["max"] > PLAUSIBLE_MAX_GBPS
+    ]
+    problems += [f"above the DRAM peak (instrument defect): {x}" for x in implausible]
     valid = not problems and not void
     T = DECISION_THREADS
 

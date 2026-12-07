@@ -107,3 +107,36 @@ the regions and so measures nothing, took 2 min 8 s end to end); the queue row d
   the decoder would on the same machine. `env.json` records the mode.
 - A machine calibration bounds what a decoder could reach; it is not a decoder measurement and
   no arm of it is a decoder result.
+
+## Attempt 1 (i9, 7 December 2026, pin ca992450): read kernel defective; stores, copies and chases stand
+
+Bundle `i9-bandwidth-budget/run-20261207T015651Z.tar.gz` on `origin/evidence` at bb11160d, SHA-256
+`d4fe8f23…4a3e` (verified against the receipt and the sidecar). i9-10900K, 96 s. The frozen scorer
+said VALID: roster complete, self-test passed, every judged spread ≤ 1.205.
+
+**The read row is an instrument defect, not a machine property.** It reports 1,285 GB/s at one thread
+from 64 MiB (three times the L3). The shipped binary's disassembly shows `k_read` called once per cell
+and the pass loop left only counting: `k_read` is pure over memory that the loop never writes, so GCC
+hoisted it. Dividing the row by its passes gives 18.9–35.6 GB/s, one real pass at each thread count.
+That quotient is a diagnostic reading, not a frozen result. **Q1 and Q3 (which use read) are void for
+this attempt.** Every other kernel calls into memory with side effects or a barrier on each pass, and
+its numbers are physically plausible; they stand under the frozen rule:
+
+- **Q2: ntwrite/write at 10 threads = 2.341 [2.336, 2.345]**, above the 1.2 lever bar. Ordinary stores
+  saturate at 16–19 GB/s logical from two threads on; non-temporal stores reach 37.7 GB/s. Writing the
+  838.8 MB output once at the whole machine's 10-thread rate costs **52.1 ms with ordinary stores
+  against 22.3 ms with non-temporal stores**, out of the 83.88 ms destination. Copying it (read +
+  write) costs 78.2 ms (ordinary), 51.4 ms (non-temporal) and 51.7 ms (glibc memcpy, which already
+  streams at this size).
+- Random 64-byte lines: 22.9 GB/s at 10 threads with 32 chains (14.3 GB/s at 10T with 4 chains, 7.1
+  with 1); about 24 GB/s at 20 threads. One chain costs 81 ns a line at one thread.
+
+## Amendment 1 (frozen before attempt 2's data)
+
+- `bw.c`: a compiler barrier after each `k_read` pass keeps every pass (checked in the disassembly).
+  The sum replaces the XOR fold so equal passes no longer cancel. Nothing else changes: same grid,
+  seed, sizes, kernels and order.
+- Validity adds: no cell's maximum may exceed 50 GB/s (dual-channel DDR4-2666 peaks at 42.7 GB/s).
+  Re-scored under this rule, attempt 1 is INVALID, as it should be.
+- Attempt 2 is the same recipe at the repaired pin. Its Q1 and Q3 are the frozen readings; its Q2 is
+  reported beside attempt 1's, not substituted for it. No further repeat.

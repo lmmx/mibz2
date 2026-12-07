@@ -185,7 +185,12 @@ static void *worker(void *arg) {
     pthread_barrier_wait(j->bar);
     j->t0 = now();
     switch (j->kind) {
-    case K_READ:    for (uint64_t i = 0; i < j->passes; i++) sink ^= k_read(r->stream, n); break;
+    case K_READ:  // the barrier keeps every pass: without it GCC calls the pure k_read once
+        for (uint64_t i = 0; i < j->passes; i++) {
+            sink += k_read(r->stream, n);
+            __asm__ volatile("" ::: "memory");
+        }
+        break;
     case K_WRITE:   for (uint64_t i = 0; i < j->passes; i++) k_write(r->stream, n, i); break;
     case K_NTWRITE: for (uint64_t i = 0; i < j->passes; i++) k_ntwrite(r->stream, n, i); break;
     case K_COPY:    for (uint64_t i = 0; i < j->passes; i++) k_copy(r->stream + h, r->stream, h); break;

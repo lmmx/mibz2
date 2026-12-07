@@ -101,3 +101,10 @@ def test_paired_interval_is_symmetric_in_log_space():
 def test_findings_rows_have_five_columns():
     res, _ = ph.score(grid())
     assert all(len(r) == 5 for r in ph.findings_rows(res))
+
+
+def test_a_cell_above_the_dram_peak_is_invalid():
+    """Amendment 1: a read that never reaches DRAM (an elided pass) cannot score as VALID."""
+    res, _ = ph.score(grid(jitter=lambda r, k, t: 10.0 if k == "read" and t == 1 else 1.0))
+    assert not res["valid"]
+    assert any("above the DRAM peak" in p for p in res["problems"])
