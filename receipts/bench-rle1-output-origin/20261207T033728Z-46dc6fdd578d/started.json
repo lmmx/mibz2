@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-rle1-output-origin/20261207T033728Z-46dc6fdd578d",
+ "branch": "research/rle1-output-origin",
+ "eta": "2026-12-07T03:47:28Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-rle1-output-origin-20261207T033721Z.log",
+ "overdue_at": "2026-12-07T03:57:28Z",
+ "overrun_factor": 2,
+ "pin": "46dc6fdd578d4e371b2a5d8a1cbd38a919bbfc95",
+ "recipe": "bench-rle1-output-origin",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T03:37:28Z"
+}
