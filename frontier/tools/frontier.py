@@ -10,7 +10,7 @@
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
     frontier.py release ID --session S              end your hold (after your PR has merged)
-    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover]   transfer submitted reservation (or recover orphaned undeclared PR)
+    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
     frontier.py finish-review ID --pr N --head SHA [--session S]   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
@@ -1944,13 +1944,18 @@ def consolidation_shaped(cid, paths, card=_ANY_CARD):
     return all(path.startswith(ADMISSION_RECORD_PREFIXES) for path in paths)
 
 
-def take_review(cid, number, head, by, hours, *, recover=False):
+def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner_step=False):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration.
 
     With ``recover=True``, an admitted claim's PR whose exact-head card has not declared a
     handoff (and does not name a different PR) may be acquired into integration once any
     producer hold is released, expired or absent. Live producer holds still refuse, and the
     acquired integration lease records ``provenance = "unattested"``.
+
+    A ``needs_louis`` on master's card always refuses: that is the owner's channel. One that
+    only the exact-head card sets has never reached the owner; merging is what publishes it.
+    It refuses unless ``post_merge_owner_step=True``, by which the integrator asserts having
+    read it as a step for after the merge; the lease records ``post_merge_owner_step = true``.
     """
     hours = lifetime(hours)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
@@ -2006,8 +2011,17 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         not admission and trunk.get("status") not in ("open", "review")
     ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
-    if not orphan_recovery and c.get("needs_louis"):
-        sys.exit(f"{cid} requires an owner decision")
+    head_owner_step = "" if orphan_recovery else str(c.get("needs_louis") or "")
+    if head_owner_step and not post_merge_owner_step:
+        sys.exit(
+            f"{cid} requires an owner decision: PR #{number}'s exact-head card sets needs_louis "
+            f"({head_owner_step!r}), which master's card does not carry. Master is the owner's only "
+            "channel, so merging is what publishes it. If it is a step for after the merge, re-run "
+            "with --post-merge-owner-step; if the merge itself waits on the owner, record it on "
+            "master's card instead."
+        )
+    if not head_owner_step:
+        post_merge_owner_step = False
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
@@ -2125,6 +2139,10 @@ def take_review(cid, number, head, by, hours, *, recover=False):
     }
     if orphan_recovery or recovered:
         updated["provenance"] = "unattested"
+    if post_merge_owner_step:
+        updated["post_merge_owner_step"] = True
+    else:
+        updated.pop("post_merge_owner_step", None)
     if producer_instance:
         updated["producer_instance"] = producer_instance
     else:
@@ -2150,6 +2168,9 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         print("Existing reservation transferred; verify exact head and all normal merge gates.")
     else:
         print("Fresh integration reservation acquired; verify exact head and all normal merge gates.")
+    if post_merge_owner_step:
+        print("Post-merge owner step acknowledged: merging publishes the head card's needs_louis "
+              "to the owner's channel. If it turns out to gate the merge itself, yield instead.")
 
 
 def yield_review(cid, session):
@@ -6853,6 +6874,8 @@ def _build_parser():
     p_tr.add_argument("--by", required=True, type=_nonempty, help="integrating agent kind")
     p_tr.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
     p_tr.add_argument("--recover", action="store_true", help="recover an orphaned undeclared PR")
+    p_tr.add_argument("--post-merge-owner-step", action="store_true",
+                      help="acknowledge a head-card-only needs_louis as a step for after the merge")
 
     p_yr = add_cmd("yield-review", "park an unfinished integration")
     p_yr.add_argument("id", help="claim or blog card id")
@@ -6960,7 +6983,8 @@ def main(argv):
         claim(args.id, args.by, args.hours, consolidate=args.consolidate)
         presence_checkpoint("active", args.id)
     elif cmd == "take-review":
-        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover)
+        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover,
+                    post_merge_owner_step=args.post_merge_owner_step)
         presence_checkpoint("integrating", args.id)
     elif cmd == "yield-review":
         yield_review(args.id, args.session)
