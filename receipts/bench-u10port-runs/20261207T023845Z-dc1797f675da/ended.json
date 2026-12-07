@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-u10port-runs/20261207T023845Z-dc1797f675da",
+ "ended_at": "2026-12-07T03:05:25Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u10port-runs-20261207T030446Z.log",
+ "outcome": "passed",
+ "pin": "dc1797f675daed4282c3d078a41b05b91dc29cd7",
+ "recipe": "bench-u10port-runs",
+ "schema": 1,
+ "started_at": "2026-12-07T02:38:45Z"
+}
