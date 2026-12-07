@@ -1,11 +1,14 @@
-id = "evidence-archive-directory-lookup"
+id = "decoder-composition--output-write-allocate"
 holder = "claude-code"
-instance = "f50471ddfe043516"
-session = "534b6fcb77b8"
-claimed_at = "2026-12-07T23:14:59+00:00"
-expires = "2026-12-08T07:14:59+00:00"
-owned_paths = []
-mechanisms = []
-base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
+instance = "053e007e10eff591"
+session = "441a319f5932"
+claimed_at = "2026-12-07T23:15:11+00:00"
+expires = "2026-12-08T07:15:11+00:00"
+owned_paths = ["research/composition-probes/output-write-allocate/"]
+mechanisms = ["output-store-write-allocate"]
+programmes = ["decoder-composition"]
+question = "Which stores on the shipped default decode's output path (walk slab emission, in-place RLE1+CRC, ready-block delivery, reader copy-out, decode_parallel/Python whole-output assembly) pay write-allocate (RFO) DRAM traffic under the pinned Wikidata x4 10T contract, and what is the largest saving non-temporal or cache-resident handoff could buy at each site against the i9 calibration (16.1 vs 37.6 GB/s stores)? Census and paper pre-screen first (store bytes, buffer reuse distance, read-back distance, line-contiguity); prototype or register a physical comparison only if the pre-screen leaves a credible >=5 ms site."
+draws_on = ["research/composition-probes/i9-bandwidth-budget/findings.tsv@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-11-24-algorithm-level/delivery/README.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-10-27-output-side.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
+checkpoint = "claude/project-thread-adv3gg"
+base = "cc5ce8cb6ba3d20d3589cfd781cea29744b35912"
 released = false
-purpose = "consolidation"
