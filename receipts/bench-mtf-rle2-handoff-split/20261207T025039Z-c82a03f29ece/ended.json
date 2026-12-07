@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-mtf-rle2-handoff-split/20261207T025039Z-c82a03f29ece",
+ "ended_at": "2026-12-07T02:54:42Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-mtf-rle2-handoff-split-20261207T025032Z.log",
+ "outcome": "passed",
+ "pin": "c82a03f29ece996120df49a8784b1789ff8ae359",
+ "recipe": "bench-mtf-rle2-handoff-split",
+ "schema": 1,
+ "started_at": "2026-12-07T02:50:39Z"
+}
