@@ -186,10 +186,27 @@ impl MtfState {
     }
 }
 
-/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the 64B-aligned L1d chunk (`len <= 4096`).
+/// The safe [`ChunkSink::flush_chunk`] contract the AVX2 paths rely on, checked at entry.
+///
+/// `len <= CHUNK_LEN - 64` keeps every 64-byte prescan word inside the chunk and the bitmaps'
+/// two slack words inside `BM_WORDS`. Patches must be strictly increasing and below `len`: a
+/// patch at or past `len` sets a literal bit outside the masked range, adding literal positions
+/// beyond the per-chunk record reservation (`len + slack + 2`), and the scalar path pairs patches
+/// with positions in order.
+#[inline(always)]
+pub fn chunk_contract_holds(len: usize, patches: &[u16]) -> bool {
+    len <= CHUNK_LEN - 64
+        && patches.windows(2).all(|w| w[0] < w[1])
+        && patches.last().is_none_or(|&p| (p as usize) < len)
+}
+
+/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the L1d chunk (`len <= 4096`).
+///
+/// The loads are unaligned: `&[u8; CHUNK_LEN]` carries no alignment guarantee, and the decoder's
+/// own `AlignedChunk` is merely the fast case (incident 2026-12-06T224500Z-b5f53a).
 ///
 /// # Safety
-/// Caller guarantees AVX2 and `len <= CHUNK_LEN - 64`.
+/// Caller guarantees AVX2 and [`chunk_contract_holds`]`(len, patches)`.
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 unsafe fn prescan_u8_avx2(
@@ -210,8 +227,8 @@ unsafe fn prescan_u8_avx2(
         // SAFETY: `wi < ceil(len/64)` and `len <= 4160`, so `wi * 64 + 64 <= 4224 == CHUNK_LEN`.
         let (l64, o64) = unsafe {
             let p = ptr.add(wi * 64);
-            let x0 = _mm256_load_si256(p as *const __m256i);
-            let x1 = _mm256_load_si256(p.add(32) as *const __m256i);
+            let x0 = _mm256_loadu_si256(p as *const __m256i);
+            let x1 = _mm256_loadu_si256(p.add(32) as *const __m256i);
 
             let r0 = _mm256_movemask_epi8(_mm256_cmpeq_epi8(_mm256_and_si256(x0, v_not1), v0))
                 as u32 as u64;
@@ -452,7 +469,7 @@ impl V1RunsSink {
     }
 
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and [`chunk_contract_holds`]`(len, patches)`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_avx2(
@@ -710,7 +727,8 @@ impl V1RunsSink {
     /// Raw-pointer AVX2 `Column` streaming loop: zero `Vec::push`, zero `reserve` inside hot loop!
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT, and that `n_words`, `lit` and `one` came
+    /// from `prescan_u8_avx2` on this `chunk` and `len` under [`chunk_contract_holds`].
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_column_avx2(
@@ -1003,9 +1021,14 @@ impl ChunkSink for V1RunsSink {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        assert!(
+            chunk_contract_holds(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         #[cfg(target_arch = "x86_64")]
         if !self.force_scalar && self.use_avx2 {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`.
+            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and the
+            // assertion above establishes `chunk_contract_holds(len, patches)`.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
         self.flush_chunk_scalar(chunk, len, patches, is_final)
@@ -1117,7 +1140,7 @@ impl V2MaximalSink {
     }
 
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT and [`chunk_contract_holds`]`(len, patches)`.
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_avx2(
@@ -1357,7 +1380,8 @@ impl V2MaximalSink {
     /// Separate Column AVX2 helper for `V2MaximalSink` so the maximal-runs loop stays tiny.
     ///
     /// # Safety
-    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT.
+    /// Caller guarantees AVX2+BMI1+BMI2+LZCNT+POPCNT, and that `n_words`, `lit` and `one` came
+    /// from `prescan_u8_avx2` on this `chunk` and `len` under [`chunk_contract_holds`].
     #[cfg(target_arch = "x86_64")]
     #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
     unsafe fn flush_chunk_column_avx2(
@@ -1649,9 +1673,14 @@ impl ChunkSink for V2MaximalSink {
         patches: &[u16],
         is_final: bool,
     ) -> Result<(), ErrorKind> {
+        assert!(
+            chunk_contract_holds(len, patches),
+            "flush_chunk: len {len} or patches outside the chunk contract"
+        );
         #[cfg(target_arch = "x86_64")]
         if self.use_avx2 {
-            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`.
+            // SAFETY: `self.use_avx2` was initialized via `detect_avx2_bmi2()`, and the
+            // assertion above establishes `chunk_contract_holds(len, patches)`.
             return unsafe { self.flush_chunk_avx2(chunk, len, patches, is_final) };
         }
         let mut tmp = V1RunsSink::new(self.mode);
