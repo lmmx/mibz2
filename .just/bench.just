@@ -2343,6 +2343,12 @@ bench-oracle-crossing-mreal:
 bench-mtf-rle2-handoff-split:
     bash research/composition-probes/mtf-rle2-handoff-split/physical.sh
 
+# Frozen per-pass follow-up of the MTF/RLE2 handoff split (decoder-composition--mtf-rle2-handoff-split):
+# the real front with and without the research-only per-byte record count, and without it the
+# supplied shape and the supplied labelled shape (record writes without list updates) against SCMa0.
+bench-mtf-rle2-handoff-perpass:
+    bash research/composition-probes/mtf-rle2-handoff-split/perpass/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

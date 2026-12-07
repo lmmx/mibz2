@@ -857,8 +857,12 @@ unsafe fn front_avx2(b: &Symbols, syms: &[u16], f: &mut Runs) -> Option<usize> {
     // SAFETY: `out0..out` were all written within `f.runs`'s `m + slack + 2` reserved capacity.
     f.runs.set_len(out.offset_from(out0) as usize);
     f.counts = cnt;
+    #[cfg(test)]
+    let per_pass = true;
+    #[cfg(all(not(test), feature = "ideal-mtf"))]
+    let per_pass = crate::ideal::mtf::per_pass();
     #[cfg(any(test, feature = "ideal-mtf"))]
-    {
+    if per_pass {
         f.per = [0; 256];
         for &rec in &f.runs {
             f.per[(rec >> 8) as usize] += 1;

@@ -19,12 +19,13 @@ use std::sync::{Arc, RwLock};
 use super::frozen::FrozenSlot;
 use super::Mode;
 use crate::block::Symbols;
-use crate::runs::shape::{front_shape, shape_of, Shape};
+use crate::runs::shape::{front_shape, labelled, shape_of, Shape};
 use crate::runs::Runs;
 use crate::{ErrorKind, Kernels};
 
 static MODE: AtomicU8 = AtomicU8::new(Mode::Real as u8);
 static TOKENS: AtomicBool = AtomicBool::new(false);
+static LABELLED: AtomicBool = AtomicBool::new(false);
 static SHAPED: AtomicU64 = AtomicU64::new(0);
 static MISSING: AtomicU64 = AtomicU64::new(0);
 static REFUSED: AtomicU64 = AtomicU64::new(0);
@@ -53,6 +54,12 @@ pub fn set_read_tokens(on: bool) {
     TOKENS.store(on, Ordering::SeqCst);
 }
 
+/// Whether `Replay` consumes each block's labelled shape (bytes in place of ranks: no list
+/// updates) in place of its shape (perpass's labelled arm)
+pub fn set_labelled(on: bool) {
+    LABELLED.store(on, Ordering::SeqCst);
+}
+
 /// What the oracle did since the last call (and reset)
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub struct Stats {
@@ -78,15 +85,18 @@ pub fn take_stats() -> Stats {
 
 #[derive(Default)]
 struct Store {
-    blocks: Vec<Option<Arc<Shape>>>,
-    distinct: HashMap<Arc<Shape>, ()>,
+    blocks: Vec<Option<Pair>>,
+    distinct: HashMap<Arc<Shape>, Arc<Shape>>,
     bytes: u64,
     entries: u64,
     long: u64,
     conflicts: u64,
 }
 
-type Snapshot = Box<[Option<Arc<Shape>>]>;
+/// a block's shape and its labelled form
+type Pair = (Arc<Shape>, Arc<Shape>);
+
+type Snapshot = Box<[Option<Pair>]>;
 
 static STORE: RwLock<Option<Store>> = RwLock::new(None);
 static FROZEN: FrozenSlot<Snapshot> = FrozenSlot::new();
@@ -139,30 +149,34 @@ pub(crate) fn record(index: u64, b: &Symbols, n: usize, r: &Runs, k: Kernels) {
             shape_of(b, &b.syms)
         }
     };
-    let ok = sh.as_ref().is_some_and(|sh| {
+    let lab = sh.as_ref().map(|sh| labelled(b, sh));
+    let ok = sh.as_ref().zip(lab.as_ref()).is_some_and(|(sh, lab)| {
         CHECK.with(|c| {
             let mut c = c.borrow_mut();
-            let fast = front_shape(b, sh, None, &mut c, k) == Ok(n) && same(&c, r);
-            let scalar =
-                front_shape(b, sh, None, &mut c, Kernels::scalar()) == Ok(n) && same(&c, r);
-            fast && scalar
+            [sh, lab].into_iter().all(|s| {
+                let fast = front_shape(b, s, None, &mut c, k) == Ok(n) && same(&c, r);
+                let scalar =
+                    front_shape(b, s, None, &mut c, Kernels::scalar()) == Ok(n) && same(&c, r);
+                fast && scalar
+            })
         })
     });
-    let Some(sh) = sh.filter(|_| ok) else {
+    let (Some(sh), Some(lab)) = (sh.filter(|_| ok), lab) else {
         BAD.fetch_add(1, Ordering::Relaxed);
         return;
     };
     let mut g = STORE.write().unwrap_or_else(|e| e.into_inner());
     let st = g.get_or_insert_with(Store::default);
     let sh = Arc::new(sh);
-    let entry = match st.distinct.get_key_value(&sh) {
-        Some((e, _)) => Arc::clone(e),
+    let entry: Pair = match st.distinct.get_key_value(&sh) {
+        Some((e, l)) => (Arc::clone(e), Arc::clone(l)),
         None => {
             st.bytes += sh.byte_size();
             st.entries += sh.lits.len() as u64;
             st.long += sh.long.len() as u64;
-            st.distinct.insert(Arc::clone(&sh), ());
-            sh
+            let lab = Arc::new(lab);
+            st.distinct.insert(Arc::clone(&sh), Arc::clone(&lab));
+            (sh, lab)
         }
     };
     let i = index as usize;
@@ -170,7 +184,7 @@ pub(crate) fn record(index: u64, b: &Symbols, n: usize, r: &Runs, k: Kernels) {
         st.blocks.resize(i + 1, None);
     }
     match &st.blocks[i] {
-        Some(prev) if **prev != *entry => st.conflicts += 1,
+        Some(prev) if *prev.0 != *entry.0 => st.conflicts += 1,
         Some(_) => {}
         None => st.blocks[i] = Some(entry),
     }
@@ -187,8 +201,10 @@ pub(crate) fn supply(
     k: Kernels,
 ) -> Option<Result<usize, ErrorKind>> {
     let tokens = TOKENS.load(Ordering::Relaxed);
+    let lab = LABELLED.load(Ordering::Relaxed);
     let res = FROZEN.with(&TLS, |blocks| {
-        let sh = blocks.get(index as usize)?.as_ref()?;
+        let pair = blocks.get(index as usize)?.as_ref()?;
+        let sh = if lab { &pair.1 } else { &pair.0 };
         Some(if tokens {
             #[cfg(feature = "scan-oracle")]
             {

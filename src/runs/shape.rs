@@ -40,6 +40,9 @@ pub struct Shape {
     pub(crate) long: Box<[u32]>,
     /// the RUNA/RUNB symbols in the token array (the token-read check)
     pub(crate) run_syms: u64,
+    /// whether each entry carries its run's byte in place of its rank (labels already resolved:
+    /// [`labelled`]; the consumer then makes no list update)
+    pub(crate) labelled: bool,
 }
 
 impl Shape {
@@ -112,7 +115,30 @@ pub(crate) fn shape_of(b: &Symbols, syms: &[u16]) -> Option<Shape> {
         lits: lits.into(),
         long: long.into(),
         run_syms,
+        labelled: false,
     })
+}
+
+/// The same shape with its labels resolved: each entry's rank replaced by the byte the block's
+/// move-to-front list gives it (`perpass`'s labelled arm: the record writes without the list)
+pub(crate) fn labelled(b: &Symbols, sh: &Shape) -> Shape {
+    let mut list: [u8; 256] = b.seq_to_unseq;
+    let lits = sh
+        .lits
+        .iter()
+        .map(|&e| {
+            let nn = (e >> 8) as usize;
+            let v = list[nn];
+            list.copy_within(0..nn, 1);
+            list[0] = v;
+            (v as u16) << 8 | (e & 255)
+        })
+        .collect();
+    Shape {
+        lits,
+        labelled: true,
+        ..sh.clone()
+    }
 }
 
 /// The run records `front` gives for the block whose shape `sh` is, into `r`, the labels
@@ -138,7 +164,12 @@ pub(crate) fn front_shape(
     if super::front_fast(k) {
         // SAFETY: `front_fast` holds only when AVX2, BMI1, BMI2, LZCNT and POPCNT were
         // detected (`Kernels::avx2` is set only when AVX2 and BMI1 were)
-        if let Some(n) = unsafe { shape_avx2(b, sh, r) } {
+        let n = if sh.labelled {
+            unsafe { shape_avx2::<true>(b, sh, r) }
+        } else {
+            unsafe { shape_avx2::<false>(b, sh, r) }
+        };
+        if let Some(n) = n {
             return Ok(n);
         }
     }
@@ -204,9 +235,14 @@ fn shape_scalar(b: &Symbols, sh: &Shape, r: &mut Runs) -> Result<usize, ErrorKin
                 as u64,
             w => w as u64,
         };
-        let v = list[nn];
-        list.copy_within(0..nn, 1);
-        list[0] = v;
+        let v = if sh.labelled {
+            nn as u8
+        } else {
+            let v = list[nn];
+            list.copy_within(0..nn, 1);
+            list[0] = v;
+            v
+        };
         emit(r, &mut n, v, total);
         if n > b.max_len as u64 {
             return Err(ErrorKind::BlockTooLong);
@@ -232,7 +268,7 @@ fn shape_scalar(b: &Symbols, sh: &Shape, r: &mut Runs) -> Result<usize, ErrorKin
 /// AVX2, BMI1, BMI2, LZCNT and POPCNT must be available.
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "avx2,bmi1,bmi2,lzcnt,popcnt")]
-unsafe fn shape_avx2(b: &Symbols, sh: &Shape, f: &mut Runs) -> Option<usize> {
+unsafe fn shape_avx2<const LABELLED: bool>(b: &Symbols, sh: &Shape, f: &mut Runs) -> Option<usize> {
     use super::{second, STEPS};
     use std::arch::x86_64::*;
     use std::mem::MaybeUninit;
@@ -294,28 +330,32 @@ unsafe fn shape_avx2(b: &Symbols, sh: &Shape, f: &mut Runs) -> Option<usize> {
         long!(*s2u.as_ptr() as u64, sh.open as u64);
     }
     for &e in lits {
-        let s = (e >> 8) as usize + 1;
-        if s < 33 {
-            // SAFETY: `2 <= s <= 32` (`nn = s - 1 >= 1` for a literal; an entry of `nn = 0`
-            // takes this arm too, `s - 1 = 0 < 32`), so `s - 1 < 32` is within
-            // `STEPS: [Step; 32]`; `Step` is `#[repr(C, align(64))]`, so its rows are 16-byte
-            // aligned for `_mm_load_si128`.
-            let t = steps.add(s - 1);
-            let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
-            let bb = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
-            let c = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
-            let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
-            let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, bb));
-            f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
-            f0 = nf0;
+        let c = if LABELLED {
+            (e >> 8) as u64
         } else {
-            // SAFETY: `33 <= s <= 256`, so `s - 1 - 32 < 224`; `tail` is 64-byte aligned with
-            // 224 initialized bytes.
-            let v = second(tail, s - 1 - 32, f1, idx);
-            f1 = _mm_alignr_epi8::<15>(f1, f0);
-            f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
-        }
-        let c = _mm_cvtsi128_si32(f0) as u8 as u64;
+            let s = (e >> 8) as usize + 1;
+            if s < 33 {
+                // SAFETY: `2 <= s <= 32` (`nn = s - 1 >= 1` for a literal; an entry of `nn = 0`
+                // takes this arm too, `s - 1 = 0 < 32`), so `s - 1 < 32` is within
+                // `STEPS: [Step; 32]`; `Step` is `#[repr(C, align(64))]`, so its rows are 16-byte
+                // aligned for `_mm_load_si128`.
+                let t = steps.add(s - 1);
+                let a = _mm_load_si128((*t).a.as_ptr() as *const __m128i);
+                let bb = _mm_load_si128((*t).b.as_ptr() as *const __m128i);
+                let c = _mm_load_si128((*t).c.as_ptr() as *const __m128i);
+                let d = _mm_load_si128((*t).d.as_ptr() as *const __m128i);
+                let nf0 = _mm_or_si128(_mm_shuffle_epi8(f0, a), _mm_shuffle_epi8(f1, bb));
+                f1 = _mm_or_si128(_mm_shuffle_epi8(f1, c), _mm_shuffle_epi8(f0, d));
+                f0 = nf0;
+            } else {
+                // SAFETY: `33 <= s <= 256`, so `s - 1 - 32 < 224`; `tail` is 64-byte aligned with
+                // 224 initialized bytes.
+                let v = second(tail, s - 1 - 32, f1, idx);
+                f1 = _mm_alignr_epi8::<15>(f1, f0);
+                f0 = _mm_or_si128(_mm_slli_si128::<1>(f0), _mm_cvtsi32_si128(v as i32));
+            }
+            _mm_cvtsi128_si32(f0) as u8 as u64
+        };
         let w = (e & 255) as u64;
         if w != 0 && w <= CAP as u64 {
             // SAFETY: the literal's own record, within the `lits` reserved for literals.
@@ -342,9 +382,11 @@ unsafe fn shape_avx2(b: &Symbols, sh: &Shape, f: &mut Runs) -> Option<usize> {
     // SAFETY: `out0..out` were all written within `f.runs`'s reserved capacity.
     f.runs.set_len(out.offset_from(out0) as usize);
     f.counts = cnt;
-    f.per = [0; 256];
-    for &rec in &f.runs {
-        f.per[(rec >> 8) as usize] += 1;
+    if crate::ideal::mtf::per_pass() {
+        f.per = [0; 256];
+        for &rec in &f.runs {
+            f.per[(rec >> 8) as usize] += 1;
+        }
     }
     let n = n as usize;
     f.trusted = n < (1 << 24);

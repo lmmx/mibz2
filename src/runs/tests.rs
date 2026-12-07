@@ -1592,7 +1592,7 @@ mod fold_tests {
 #[cfg(feature = "ideal-mtf-shape")]
 #[test]
 fn miri_shape_consumer_equals_front() {
-    use super::shape::{front_shape, shape_of};
+    use super::shape::{front_shape, labelled, shape_of};
     let mut rng = Rng(0x5eed_6a6a_0bad_cafe);
     let (mut r, mut q) = (Runs::default(), Runs::default());
     let cases = if cfg!(miri) { 6 } else { 12_000 };
@@ -1618,9 +1618,10 @@ fn miri_shape_consumer_equals_front() {
             let Some(sh) = sh else { continue };
             taken += 1;
             long += sh.long.len();
+            let lab = labelled(&b, &sh);
             for k in [Kernels::scalar(), Kernels::detect()] {
-                for tokens in [None, Some(&b.syms[..])] {
-                    let got = front_shape(&b, &sh, tokens, &mut q, k);
+                for (tokens, sh) in [(None, &sh), (Some(&b.syms[..]), &sh), (None, &lab)] {
+                    let got = front_shape(&b, sh, tokens, &mut q, k);
                     assert_eq!(got, want, "case {i} max {max}: rows");
                     if want.is_ok() {
                         assert_eq!(q.snapshot(), r.snapshot(), "case {i} max {max}: records");
