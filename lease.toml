@@ -1,10 +1,10 @@
-id = "default-a5a6a-fast-build"
+id = "release-0-5-24-a6a"
 holder = "claude-code"
 instance = "539c054a0565d516"
-session = "620b826a0e81"
-claimed_at = "2026-12-07T00:44:23+00:00"
-expires = "2026-12-07T10:33:41+00:00"
-owned_paths = ["src/open.rs", "src/open/checks.rs", "src/open/outq.rs", "bench/a6a_transfer.py", "bench/test_a6a_transfer.py", ".just/a6a-transfer.just", "docs/journal/2026-12-03-a6a-transfer/"]
-mechanisms = ["default-a5a6a-slot8-lazy-thin"]
-base = "5beac1cf3e48f56e7c208c7550308a597052e859"
+session = "983b5d9b1d1a"
+claimed_at = "2026-12-07T05:38:45+00:00"
+expires = "2026-12-07T13:38:45+00:00"
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+base = "ec34d1e3fee96f038d6f93eb94db53b8174762a7"
 released = false
