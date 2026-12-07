@@ -1,0 +1,30 @@
+id = "fused-mtf-safe-entry"
+title = "Enforce the AVX2 safe-entry preconditions of V1RunsSink and V2MaximalSink in research/fused-scan-mtf"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/b5_safe_entry.rs",
+]
+mechanisms = ["fused-mtf-avx2-safe-entry"]
+needs_louis = ""
+question = """
+Incident 2026-12-06T224500Z-b5f53a (swarm/incidents): the safe `ChunkSink::flush_chunk` of `V2MaximalSink` (and `V1RunsSink`) in `research/fused-scan-mtf/src/fused_mtf.rs` reaches `prescan_u8_avx2`, which uses aligned `_mm256_load_si256` on a `&[u8; CHUNK_LEN]` that guarantees only byte alignment, and dispatches to AVX2 kernels without checking `len <= CHUNK_LEN - 64` or that every patch lies below `len`. An all-safe test with a byte-offset chunk segfaults. Apply the #2438 repair pattern (1e89b70ed0): unaligned chunk loads, a private detected-only `use_avx2`, one `avx2_entry_ok(len, patches)` gate at every safe AVX2 dispatch with the scalar reference otherwise, and `MtfState` layout asserts for the remaining aligned `front`/`tail` accesses.
+"""
+why = """
+Memory safety is non-negotiable (RULES B5): a safe entry must enforce every precondition of the unsafe code it reaches. Composition probes that delegate to `V2MaximalSink` inherit the unsound boundary. Research code only; no `src/` path is affected.
+"""
+stop_test = """
+Frozen before change: an all-safe regression test (misaligned chunk; `len > CHUNK_LEN - 64`; a patch `>= len`) crashes or reads out of bounds on the old code and passes on the new, with AVX2 and scalar outputs identical on aligned in-contract inputs; the crate's existing tests and clippy pass; the written B5 safety argument is in the PR and an adversarial B5 review by an agent other than the implementer is requested.
+"""
+done_when = """
+The repair is merged after its B5 review, or handed off at an exact head awaiting that review, and the incident carries a review receipt naming this claim.
+"""
+premises = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/src/fused_huff.rs",
+]
