@@ -713,12 +713,17 @@ impl Kernel {
                                 let t_copy = std::time::Instant::now();
                                 let chases = _arm.chases();
                                 // every arm pays the shipped walk's edge scratch copy, so the
-                                // arms differ only in the information the walk is given
+                                // arms differ only in the information the walk is given; a walk
+                                // that reads no forward links may skip it (allocation and growth
+                                // unchanged; oracle-crossing-nocopy)
                                 if self.edges.len() < m {
                                     self.edges.reserve_exact(m - self.edges.len());
                                     self.edges.resize(m, 0);
                                 }
-                                self.edges[..m].copy_from_slice(&b.edges[..m]);
+                                let copy = chases || !crate::ideal::crossing::skip_unread_copy();
+                                if copy {
+                                    self.edges[..m].copy_from_slice(&b.edges[..m]);
+                                }
                                 std::hint::black_box(&self.edges[..m]);
                                 let copy_ns =
                                     t_copy.elapsed().as_nanos().min(u64::MAX as u128) as u64;
@@ -746,7 +751,11 @@ impl Kernel {
                                     t_walk.elapsed().as_nanos().min(u64::MAX as u128) as u64;
                                 ic::record_replay_lanes(
                                     copy_ns,
-                                    (m * std::mem::size_of::<u32>()) as u64,
+                                    if copy {
+                                        (m * std::mem::size_of::<u32>()) as u64
+                                    } else {
+                                        0
+                                    },
                                     walk_ns,
                                 );
                             }

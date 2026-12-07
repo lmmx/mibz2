@@ -2325,6 +2325,12 @@ bench-oracle-crossing-2x2:
 bench-oracle-crossing-composition:
     bash research/composition-probes/oracle-crossing-composition/physical.sh
 
+# Frozen oracle-crossing no-copy follow-up (decoder-composition--oracle-crossing-composition): with
+# S, C and M ideal, what the unread edge scratch copy cost the supplied-codes arm (SCMa0 vs SCMa),
+# and whether codes and order help without it (SCMa0 vs SCM), in wall and memory-controller bytes.
+bench-oracle-crossing-nocopy:
+    bash research/composition-probes/oracle-crossing-composition/nocopy/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

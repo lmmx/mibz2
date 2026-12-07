@@ -16,7 +16,7 @@
 //! The supplied information is derived from the recorded built structures alone, so it is
 //! shared with the construction store's deduplication. Never on a production path.
 
-use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 
 /// Segments per four-lane block (the shipped walk's anchors)
 pub(crate) const SEGMENTS: usize = 16;
@@ -98,6 +98,21 @@ impl Crossing {
 }
 
 static ARM: AtomicU8 = AtomicU8::new(Arm::Shipped as u8);
+/// Whether a walk that reads no forward links skips the edge scratch copy it would never read
+/// (research/composition-probes/oracle-crossing-nocopy). Allocation and growth are unchanged.
+static SKIP_UNREAD_COPY: AtomicBool = AtomicBool::new(false);
+
+/// Skip (or keep) the edge scratch copy for arms whose walk does not chase forward links, for
+/// decodes started from now on. Arms that chase always copy.
+pub fn set_skip_unread_copy(skip: bool) {
+    SKIP_UNREAD_COPY.store(skip, Ordering::SeqCst);
+}
+
+/// Whether the unread scratch copy is skipped
+pub fn skip_unread_copy() -> bool {
+    SKIP_UNREAD_COPY.load(Ordering::SeqCst)
+}
+
 static TRACED: AtomicU64 = AtomicU64::new(0);
 static TRACE_REFUSED: AtomicU64 = AtomicU64::new(0);
 static SUPPLIED: AtomicU64 = AtomicU64::new(0);
