@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-a6a-v2-adopt-i9-pattern/20261207T040750Z-e1987dc1ef68",
+ "ended_at": "2026-12-07T04:13:35Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6a-v2-adopt-i9-pattern-20261207T041257Z.log",
+ "outcome": "passed",
+ "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+ "recipe": "bench-a6a-v2-adopt-i9-pattern",
+ "schema": 1,
+ "started_at": "2026-12-07T04:07:50Z"
+}
