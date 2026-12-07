@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-i9-bandwidth-budget/20261207T015647Z-ca9924509a23",
+ "branch": "research/i9-bandwidth-budget",
+ "eta": "2026-12-07T02:16:47Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-i9-bandwidth-budget-20261207T015640Z.log",
+ "overdue_at": "2026-12-07T02:36:47Z",
+ "overrun_factor": 2,
+ "pin": "ca9924509a23712c158e31bb31d3bea0551aa407",
+ "recipe": "bench-i9-bandwidth-budget",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T01:56:47Z"
+}
