@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-wavefront-column/20261207T004248Z-b10d680b9717",
+ "ended_at": "2026-12-07T00:43:18Z",
+ "event": "ended",
+ "exit": 1,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-wavefront-column-20261207T004241Z.log",
+ "outcome": "failed",
+ "pin": "b10d680b9717a4b3029be413817c7bc9f890c7c1",
+ "recipe": "bench-wavefront-column",
+ "schema": 1,
+ "started_at": "2026-12-07T00:42:48Z"
+}
