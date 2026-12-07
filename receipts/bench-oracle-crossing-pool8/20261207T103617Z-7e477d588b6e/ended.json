@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-pool8/20261207T103617Z-7e477d588b6e",
+ "ended_at": "2026-12-07T10:39:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-pool8-20261207T103611Z.log",
+ "outcome": "passed",
+ "pin": "7e477d588b6e3c21dc3125b9e70e409b353dd391",
+ "recipe": "bench-oracle-crossing-pool8",
+ "schema": 1,
+ "started_at": "2026-12-07T10:36:17Z"
+}
