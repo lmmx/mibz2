@@ -187,15 +187,6 @@ impl MtfState {
     }
 }
 
-/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the L1d chunk (`len <= 4096`).
-///
-/// The loads are unaligned (`loadu`): `&[u8; CHUNK_LEN]` carries only 1-byte alignment, and a
-/// safe caller may pass a chunk at any address (incident 2026-12-06T224500Z-b5f53a). On the
-/// decoder's own 64-byte-aligned `AlignedChunk` the unaligned form issues the same access.
-///
-/// # Safety
-/// Caller guarantees AVX2 and the chunk-entry contract checked by [`chunk_entry_in_contract`]:
-/// `len <= CHUNK_LEN - 64` and every patch position `< len`.
 /// The chunk-entry contract of the unchecked AVX2 flushes, checked at every safe entry.
 ///
 /// `len <= CHUNK_LEN - 64` bounds the prescan's 64-byte reads and the bitmap words
@@ -214,6 +205,15 @@ pub fn chunk_entry_in_contract(len: usize, patches: &[u16]) -> bool {
         && patches.last().is_none_or(|&p| (p as usize) < len)
 }
 
+/// 2-load 32-byte AVX2 `u8` bitmap prescan directly on the L1d chunk (`len <= 4096`).
+///
+/// The loads are unaligned (`loadu`): `&[u8; CHUNK_LEN]` carries only 1-byte alignment, and a
+/// safe caller may pass a chunk at any address (incident 2026-12-06T224500Z-b5f53a). On the
+/// decoder's own 64-byte-aligned `AlignedChunk` the unaligned form issues the same access.
+///
+/// # Safety
+/// Caller guarantees AVX2 and the chunk-entry contract checked by [`chunk_entry_in_contract`]:
+/// `len <= CHUNK_LEN - 64`, patches strictly increasing and every one `< len`.
 #[cfg(target_arch = "x86_64")]
 #[inline(always)]
 unsafe fn prescan_u8_avx2(
