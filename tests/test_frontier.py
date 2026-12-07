@@ -7083,6 +7083,17 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         self.assertTrue(self.mod.live(got["bulk-live"][1]))
         self.assertNotIn("_malformed", got["bulk-live"][1])
 
+    def test_list_and_identity_defects_match_per_ref_decisions(self) -> None:
+        """Defects found by `_lease_defect` after parsing are classified as per-ref reads are."""
+        _push_bulk_holds(self.a, {
+            "bad-list": f"100644 blob {_blob(self.a, b'holder = \"a\"\nreleased = true\nowned_paths = [1]\n')}\tlease.toml\n",
+            "bad-holder": f"100644 blob {_blob(self.a, b'holder = 7\nreleased = true\n')}\tlease.toml\n",
+        })
+        got = self.mod.holds()
+        self.assertEqual(got, self._reference())
+        self.assertIn("owned_paths must be a list", got["bad-list"][1]["_malformed"])
+        self.assertIn("holder must be a string", got["bad-holder"][1]["_malformed"])
+
     def test_inventory_reads_use_fewer_subprocesses_than_refs(self) -> None:
         self.mod.holds()  # fetch once, then count only the inventory and lease reads
         calls = []
@@ -7102,7 +7113,10 @@ class TestAdmissionReadWindowFixture(unittest.TestCase):
         """A batch that fails or returns inconsistent output never changes a decision."""
         self.mod.holds()
         want = self._reference()
-        for out in ((1, b""), (0, b"garbage\n"), (0, b"")):
+        sha = self.mod.holds()["bulk-000"][0]
+        for out in ((1, b""), (0, b"garbage\n"), (0, b""),
+                    (0, f"{sha} blob 999\nshort\n".encode()),
+                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n")):
             with mock.patch.object(self.mod, "_cat_file_batch", lambda specs, out=out: out):
                 self.assertEqual(self.mod.holds(fetch=False), want, out)
 
