@@ -37,6 +37,7 @@ The attempt is VOID, with no verdict, if any of the following holds:
 - the grid is incomplete, or a child fails or times out;
 - a child does not print exactly 3 rep lines;
 - any rep reports `replay_fallback ≠ 0`, `check_replay_fallback ≠ 0`, or `replay_lanes = 0`;
+- any rep's `replay_lanes`, `check_replay_lanes` and `record_admitted` are not all equal: every block admitted by Open in Record must take the four-lane walk in both the untimed and the timed Replay;
 - `replay_lanes` or `record_admitted` differs between processes;
 - `substituted ≠ 0` in an A process;
 - B substitutes fewer than 90% of `record_admitted` blocks. The development screen substituted 232 of 233, and a cut that misses most blocks is a different experiment.
@@ -60,7 +61,7 @@ For each process, $E$ is the median rep's `replay_walk_ns`, the summed worker wa
 
 ### 7. Budget
 
-One attempt: about 18 processes at roughly 5 to 10 s each, plus the build. Expected duration is 15 minutes, with a whole-run cap of 1800 s. No repeat chases a pass. A VOID attempt is diagnosed before any new registration.
+One attempt: about 18 processes at roughly 5 to 10 s each, plus the build. Expected duration is 15 minutes. The measurement window is capped at 1500 s, and with one in-flight child at most 1800 s; the build and corpus preparation fall outside it. No repeat chases a pass. A VOID attempt is diagnosed before any new registration.
 
 ---
 

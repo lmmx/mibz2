@@ -39,17 +39,31 @@ def rows(a_walks, b_walks):
     for p, pos, arm in ph.schedule(9):
         w = (a_walks if arm == ph.A else b_walks)[p]
         reps = [rep(arm, w + d) for d in (5, -5, 0)]
-        out.append({"pair": p, "position": pos, "arm": arm, "temp_c_before": 50.0, "rc": 0,
-                    "timed_out": False, "user_s": 1, "sys_s": 0, "maxrss_kib": 1, "reps": reps})
+        out.append(
+            {
+                "pair": p,
+                "position": pos,
+                "arm": arm,
+                "temp_c_before": 50.0,
+                "rc": 0,
+                "timed_out": False,
+                "user_s": 1,
+                "sys_s": 0,
+                "maxrss_kib": 1,
+                "reps": reps,
+            }
+        )
     return out
 
 
 def test_schedule_alternates():
+    """Pairs alternate A/B order."""
     s = ph.schedule(4)
     assert [a for _, _, a in s] == ["open", "residual", "residual", "open"] * 2
 
 
 def test_replicates_at_seven_of_nine():
+    """Seven wins with g > 0 replicate."""
     a = [1000] * 9
     b = [900] * 7 + [1100] * 2
     res = ph.score(rows(a, b), PROV, smoke=False)
@@ -60,11 +74,13 @@ def test_replicates_at_seven_of_nine():
 
 
 def test_six_of_nine_is_no_budget():
+    """Six wins is no budget."""
     res = ph.score(rows([1000] * 9, [900] * 6 + [1100] * 3), PROV, smoke=False)
     assert res["outcome"].startswith("VALID NO BUDGET"), res["outcome"]
 
 
 def test_median_rep_is_used():
+    """An outlier rep does not move E."""
     r = rows([1000] * 9, [900] * 9)
     r[1]["reps"][0]["replay_walk_ns"] = 10**9  # one outlier rep does not move the median
     res = ph.score(r, PROV, smoke=False)
@@ -72,6 +88,7 @@ def test_median_rep_is_used():
 
 
 def test_void_checks():
+    """Each frozen VOID check voids."""
     base = rows([1000] * 9, [900] * 9)
     cases = []
     r = copy.deepcopy(base)
@@ -94,6 +111,11 @@ def test_void_checks():
     cases.append(r)
     r = copy.deepcopy(base)
     r[2]["reps"][0]["replay_lanes"] = 931
+    cases.append(r)
+    r = copy.deepcopy(base)
+    for row in r:
+        for x in row["reps"]:
+            x["replay_lanes"] = x["check_replay_lanes"] = 900  # some admitted blocks not replayed
     cases.append(r)
     for c in cases:
         assert ph.score(c, PROV, smoke=False)["outcome"].startswith("VOID"), c
