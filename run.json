@@ -5,11 +5,11 @@
   "custodian": "e964e58c08954fdf",
   "custody_deadline": "2026-12-07T02:33:29Z",
   "mode": "swarm",
-  "reason": "custody sweep 02:26Z: archived 1 completed peer (RLE1 result merged behind ideal-rle1; flag false, no session-bound scheduled task); 5 peers working or review-ready, 2 blocked on owner decisions (#2482 needs_louis; #2291 flag), 11 stopped surplus held pending owner decision; native archives=31; verified terminal retirements=31; outstanding custody=18",
+  "reason": "custody deadline 02:33Z reached; final sweep found no further completed sessions. Outstanding: 5 peers still working or review-ready (two hold their own scheduled checks past the deadline), 2 blocked on owner decisions (#2482 needs_louis; #2291 flag 2026-12-02-bootstrap-recovery-boundaries), 11 surplus sessions from the launch overshoot stopped before taking work, unarchived because the native unpushed flag reads true (incident 2026-12-07T004700Z-aff835) pending owner decision. No refill; no further wakeup armed. native archives=31; verified terminal retirements=31; outstanding custody=18",
   "requested": 49,
   "started": 48,
   "started_at": "2026-12-07T00:33:29Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 18,
-  "updated_at": "2026-12-07T02:26:37Z"
+  "updated_at": "2026-12-07T02:33:57Z"
 }
