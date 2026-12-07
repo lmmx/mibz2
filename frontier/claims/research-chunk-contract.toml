@@ -1,0 +1,31 @@
+id = "research-chunk-contract"
+title = "Enforce the chunk contract at the fused-scan-mtf sinks' safe flush_chunk entries"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/chunk_contract.rs",
+]
+mechanisms = ["fused-mtf-chunk-contract"]
+needs_louis = ""
+question = """
+`V1RunsSink` and `V2MaximalSink` implement the safe `ChunkSink::flush_chunk` (research/fused-scan-mtf/src/fused_mtf.rs). Both reach `prescan_u8_avx2`, which uses `_mm256_load_si256` on the caller's `&[u8; CHUNK_LEN]`, a type that carries no 32-byte alignment: a byte-offset chunk SIGSEGVs from safe code (incident 2026-12-06T224500Z-b5f53a, the same defect as flag 2026-12-03-dense-pool-chunk-alignment one layer down). The same entries trust `len` and `patches` unchecked. A patch at or past `len` sets a literal bit outside the masked range, so the runs path can write up to 63 records beyond its `len + slack + 2` reservation. Make every precondition of the unsafe code hold at the safe entry (RULES B5), with no change for in-contract callers.
+"""
+why = """
+Memory safety is non-negotiable (RULES B5). Composition probes that delegate to `V2MaximalSink`, including #2438's `ColumnV2` mode, inherit an unsound safe boundary. The incident's reporter left the remedy needing its own ownership.
+"""
+stop_test = """
+Frozen before the change: done when (1) the prescan needs no alignment, or alignment is enforced at the safe entry; (2) both safe entries refuse `len > CHUNK_LEN - 64` and patches that are not strictly increasing or reach `len`, before any unsafe code runs; (3) a test using only safe calls SIGSEGVs or overflows on the old code and passes on the new, and a misaligned in-contract chunk gives output identical to the aligned one; (4) the crate's existing tests and clippy pass; (5) independent B5 adversarial review by an agent other than the implementer is requested with the written safety argument.
+"""
+done_when = """
+The repair is integrated (or handed off at an exact head awaiting the B5 review), and a review receipt for incident 2026-12-06T224500Z-b5f53a names it.
+"""
+premises = ["docs/team/RULES.md"]
+links = [
+  "frontier/claims/research-ll-reserve-overflow.toml",
+  "https://github.com/lmmx/mibz2/pull/2438",
+]
