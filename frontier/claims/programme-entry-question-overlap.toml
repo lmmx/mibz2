@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell"]
 priority = 2
 status = "done"
+pr = 2639
 owned_paths = []
 needs_louis = ""
 regulates = ["ownership"]
