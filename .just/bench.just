@@ -2343,6 +2343,12 @@ bench-oracle-crossing-mreal:
 bench-oracle-crossing-lend:
     bash research/composition-probes/oracle-crossing-composition/lend/physical.sh
 
+# Frozen production-faithful lending floor (decoder-composition--oracle-crossing-composition, lead
+# 10): the real-MTF lending cell (SCa0L) against the same without the ideal-mtf build's per-byte
+# record count (SCa0nL), with SCMa0L as the ideal-MTF reference; the floor left for restorations.
+bench-oracle-crossing-faithful:
+    bash research/composition-probes/oracle-crossing-composition/faithful/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

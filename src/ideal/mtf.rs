@@ -22,6 +22,20 @@ use crate::runs::Runs;
 static MODE: AtomicU8 = AtomicU8::new(Mode::Real as u8);
 static EXECUTED: AtomicU64 = AtomicU64::new(0);
 static REPLAYED: AtomicU64 = AtomicU64::new(0);
+static PER_PASS: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(true);
+
+/// Whether the AVX2 fronts count each byte's records (`Runs::per`) after writing them, as every
+/// `ideal-mtf` build does by default: a pass production never makes, read only by `Record` (and
+/// the shape oracle's record check). Turning it off for a timed pass whose MTF/RLE2 is not being
+/// recorded leaves the decode exact (mtf-rle2-handoff-split/perpass).
+pub fn set_per_pass(on: bool) {
+    PER_PASS.store(on, Ordering::SeqCst);
+}
+
+#[inline]
+pub(crate) fn per_pass() -> bool {
+    PER_PASS.load(Ordering::Relaxed)
+}
 
 /// Switch the MTF/RLE2 oracle's mode for decodes started from now on.
 ///
