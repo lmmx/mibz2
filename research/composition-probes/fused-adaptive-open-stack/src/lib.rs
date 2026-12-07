@@ -714,6 +714,143 @@ mod tests {
         }
     }
 
+    /// Several level-1 blocks over {RUNA, RUNB, MTF1, EOB} with per-symbol code lengths
+    /// `lens` (each 1..=20, Kraft sum <= 1); returns the stream and each block's start bit.
+    fn craft_stream_lens(blocks: &[&[u8]], lens: [u64; 4]) -> (Vec<u8>, Vec<u64>) {
+        let mut bits: Vec<bool> = Vec::new();
+        let mut starts = Vec::new();
+        let put = |bits: &mut Vec<bool>, v: u64, n: u32| {
+            for i in (0..n).rev() {
+                bits.push((v >> i) & 1 == 1);
+            }
+        };
+        // Canonical codes: by (length, symbol).
+        let mut order: Vec<usize> = (0..4).collect();
+        order.sort_by_key(|&s| (lens[s], s));
+        let mut codes = [0u64; 4];
+        let (mut code, mut prev) = (0u64, lens[order[0]]);
+        for &s in &order {
+            code <<= lens[s] - prev;
+            prev = lens[s];
+            codes[s] = code;
+            code += 1;
+        }
+        put(&mut bits, 0x425a_6831, 32);
+        for syms in blocks {
+            starts.push(bits.len() as u64);
+            put(&mut bits, 0x3141_5926_5359, 48);
+            put(&mut bits, 0xdead_beef, 32);
+            put(&mut bits, 0, 1);
+            put(&mut bits, 0, 24);
+            put(&mut bits, 0x8000 >> 6, 16);
+            put(&mut bits, (1 << 14) | (1 << 13), 16);
+            let n_sel = syms.len().div_ceil(50) as u64;
+            put(&mut bits, 2, 3);
+            put(&mut bits, n_sel, 15);
+            for _ in 0..n_sel {
+                put(&mut bits, 0, 1);
+            }
+            for _ in 0..2 {
+                let mut curr = lens[0];
+                put(&mut bits, curr, 5);
+                for &l in &lens {
+                    while curr < l {
+                        put(&mut bits, 0b10, 2);
+                        curr += 1;
+                    }
+                    while curr > l {
+                        put(&mut bits, 0b11, 2);
+                        curr -= 1;
+                    }
+                    put(&mut bits, 0, 1);
+                }
+            }
+            for &s in syms.iter() {
+                put(&mut bits, codes[s as usize], lens[s as usize] as u32);
+            }
+        }
+        put(&mut bits, 0x1772_4538_5090, 48);
+        put(&mut bits, 0, 32);
+        let bytes = bits
+            .chunks(8)
+            .map(|c| c.iter().enumerate().fold(0u8, |b, (i, &x)| b | ((x as u8) << (7 - i))))
+            .collect();
+        (bytes, starts)
+    }
+
+    /// Independent B5 review, 7 Dec (REVIEW-2026-12-07.md): the 20-bit sweep above never
+    /// reaches an unchecked refill, because a table whose every code is 20 bits sends every
+    /// symbol to the bounds-checked `resolve_slow`. Here RUNA is a 1-bit LUT code and RUNB,
+    /// MTF1 and EOB are 20-bit slow codes, so slow symbols advance the input pointer inside a
+    /// slice and fast symbols, and the other lane's post-break refill, then run
+    /// `refill_ptr_unchecked` close to `advance_slice`'s budget. Two adjacent blocks, mostly
+    /// 20-bit, truncated at each byte of the final 600 as exact-size allocations, through the
+    /// paired 2-lane loop directly and through every arm. Under AddressSanitizer this is the
+    /// oracle for the refill slack in the mixed-length case.
+    #[test]
+    fn crafted_mixed_20bit_pair_truncation_sweep() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        let lens = [1, 20, 20, 20];
+        let mut x: u32 = 0x9e37_79b9;
+        let mut next = move || {
+            x ^= x << 13;
+            x ^= x >> 17;
+            x ^= x << 5;
+            x
+        };
+        for density in [3u32, 8, 16] {
+            let mut blocks: Vec<Vec<u8>> = Vec::new();
+            for _ in 0..2 {
+                let mut b = Vec::new();
+                for _ in 0..1200 {
+                    // RUNA alone is a run of one; never two adjacent, so no run grows long.
+                    let fast = next() % density == 0 && b.last() != Some(&RUNA);
+                    b.push(if fast { RUNA } else { MTF1 });
+                }
+                b.push(EOB);
+                blocks.push(b);
+            }
+            let refs: Vec<&[u8]> = blocks.iter().map(|b| b.as_slice()).collect();
+            let (full, starts) = craft_stream_lens(&refs, lens);
+            let shipped_full = mibz2::decode(&full);
+            assert!(
+                matches!(shipped_full.as_ref().map_err(|e| &e.kind), Err(mibz2::ErrorKind::BlockCrc { .. })),
+                "density {density}: crafted CRCs are deliberately wrong, so decoding reaches them: {:?}",
+                shipped_full.map_err(|e| e.kind)
+            );
+            let pair_arms = ["S_FULL_T12_DW8_U32_L16", "M1_H2L_T12"];
+            let mut interleaved = 0usize;
+            for cut in full.len().saturating_sub(600)..=full.len() {
+                let bytes = full[..cut].to_vec();
+                let want = mibz2::decode(&bytes).map_err(|e| e.kind);
+                for &(arm_name, scfg) in REGISTERED_ARMS {
+                    let got = decode_seq(&bytes, BlockEngine::Stack(scfg)).map(|(o, _)| o);
+                    let header = matches!(
+                        (&want, &got),
+                        (Err(mibz2::ErrorKind::Truncated),
+                         Err(mibz2::ErrorKind::BadCodeLength | mibz2::ErrorKind::BadSelectors))
+                    );
+                    assert!(want == got || header, "density {density} cut {cut}: {arm_name}: {want:?} vs {got:?}");
+                }
+                for name in pair_arms {
+                    let scfg = find_arm(name).unwrap();
+                    let mut fw = FusedWorker::default();
+                    let (mut oa, mut ob) = (Vec::new(), Vec::new());
+                    let mut routes = RouteStats::default();
+                    let _ = fw.decode_pair_blocks(
+                        &bytes, starts[0], 1, starts[1], 1, scfg, &mut oa, &mut ob, &mut routes,
+                    );
+                    interleaved += fw.pairs_interleaved();
+                }
+            }
+            if std::is_x86_feature_detected!("bmi2") {
+                assert!(interleaved > 0, "density {density}: pair loop never reached");
+            }
+        }
+    }
+
     /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
     /// run is carried into the next chunk's lead (`total_lead_syms` bound) at some offsets and
     /// split across bitmap words at others. Shipped refuses each with `RunTooLong`.
