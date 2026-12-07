@@ -1,11 +1,11 @@
-id = "flux-equivalent-peer-custody"
+id = "pooled-division-equal-cores-i9"
 holder = "claude-code"
-instance = "8bd7f54a84bc571d"
-session = "9a2f0a36208d"
-claimed_at = "2026-12-07T00:41:28+00:00"
-expires = "2026-12-07T08:41:28+00:00"
+instance = "10caf89f251b99d4"
+session = "b13253fb04c9"
+claimed_at = "2026-12-07T00:42:02+00:00"
+expires = "2026-12-07T06:42:02+00:00"
 owned_paths = []
 mechanisms = []
-base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+base = "27f7d71dfb18a465d2ab59959313e7170bd6b311"
 released = false
 purpose = "consolidation"
