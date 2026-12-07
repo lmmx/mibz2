@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 9: with lent delivery (SCa0L, no caller copy), does lead 6b's late output origin (slice from 256 - H, start from the real finish) lower the composed real-MTF/RLE2 cell's wall and memory-controller bytes? SCa0L vs SCa0L+origin C, every-byte-folding consumer, 12 paired i9 rounds, frozen rule."
 checkpoint = "work"
 base = "ccfbf44b111d1b9852084d6230a47bccdc7ec2d2"
-released = false
+released = true
