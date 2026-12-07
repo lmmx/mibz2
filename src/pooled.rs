@@ -248,6 +248,9 @@ impl Pool<'_> {
                 if self.stop.load(Ordering::Acquire) {
                     return;
                 }
+                if i < st.base {
+                    continue; // (the chain has passed it: a magic inside a block's payload)
+                }
                 st.free.pop()
             };
             let (bit, level) = (self.cands[i], self.levels[i]);
@@ -300,7 +303,12 @@ impl Pool<'_> {
                 None
             });
             let mut st = self.state.lock().unwrap();
-            st.results[i] = Some(res);
+            if i >= st.base {
+                st.results[i] = Some(res);
+            } else if let Some(d) = res {
+                // (passed while it decoded: its buffer back, never kept)
+                Self::recycle(&mut st, self.window, d.bytes);
+            }
             drop(st);
             self.moved.notify_all();
         }
@@ -310,6 +318,13 @@ impl Pool<'_> {
     fn take(&self, i: usize) -> Option<Done> {
         let mut st = self.state.lock().unwrap();
         if st.base != i {
+            // candidates the chain passed (magics inside a block's payload): their results
+            // dropped, so skipped work never holds memory past the window
+            for j in st.base..i {
+                if let Some(Some(d)) = st.results[j].take() {
+                    Self::recycle(&mut st, self.window, d.bytes);
+                }
+            }
             st.base = i;
             self.moved.notify_all();
         }
@@ -323,14 +338,20 @@ impl Pool<'_> {
 
     fn give_back(&self, v: Vec<u8>) {
         let mut st = self.state.lock().unwrap();
-        if st.free.len() < self.window {
+        Self::recycle(&mut st, self.window, v);
+    }
+
+    /// A buffer kept for reuse, up to one a window slot; dropped beyond that
+    fn recycle(st: &mut State, window: usize, v: Vec<u8>) {
+        if st.free.len() < window {
             st.free.push(v);
         }
     }
 
     fn halt(&self) {
         self.stop.store(true, Ordering::Release);
-        let _st = self.state.lock().unwrap();
+        // (poisoned or not: this also runs while a panic unwinds)
+        let _st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         self.moved.notify_all();
     }
 }
@@ -414,10 +435,26 @@ pub fn decode_pooled_with(
     data: &[u8],
     threads: usize,
     workers: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled(data, threads, workers, &[], sink)
+}
+
+/// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
+fn pooled(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
     let workers = workers.max(1);
-    let cands = block_magics(data, workers);
+    let mut cands = block_magics(data, workers);
+    if !extra.is_empty() {
+        cands.extend_from_slice(extra);
+        cands.sort_unstable();
+        cands.dedup();
+    }
     let mut last = None;
     let levels: Vec<u32> = cands
         .iter()
@@ -448,12 +485,18 @@ pub fn decode_pooled_with(
         for _ in 0..workers {
             s.spawn(|| pool.worker(k));
         }
-        let res = chain(data, &pool, |b| {
+        // (the workers stopped however the chain ends, a panic in it or the sink included)
+        struct Halt<'p, 'a>(&'p Pool<'a>);
+        impl Drop for Halt<'_, '_> {
+            fn drop(&mut self) {
+                self.0.halt();
+            }
+        }
+        let _halt = Halt(&pool);
+        chain(data, &pool, |b| {
             delivered += b.len();
             sink(b)
-        });
-        pool.halt();
-        res
+        })
     });
     match res {
         Ok(()) => Ok(()),
@@ -476,6 +519,49 @@ pub fn decode_pooled(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// False candidates everywhere (every 97th bit of a real stream, as magics inside
+    /// payloads would be): the output and errors stay production's, and the chain's skipped
+    /// results are dropped
+    #[test]
+    fn false_candidates_stay_exact() {
+        let text: Vec<u8> = (0..400_000u32)
+            .flat_map(|i| {
+                format!("{} {}\n", i % 977, i.wrapping_mul(2_654_435_761) % 13).into_bytes()
+            })
+            .collect();
+        // (stdin written from its own thread: bzip2's output must be read meanwhile)
+        let mut c = std::process::Command::new("bzip2")
+            .args(["-c", "-1"])
+            .stdin(std::process::Stdio::piped())
+            .stdout(std::process::Stdio::piped())
+            .spawn()
+            .expect("bzip2 on PATH");
+        let mut stdin = c.stdin.take().unwrap();
+        let input = text.clone();
+        let feed = std::thread::spawn(move || {
+            use std::io::Write;
+            stdin.write_all(&input).unwrap();
+        });
+        let enc = c.wait_with_output().unwrap().stdout;
+        feed.join().unwrap();
+        let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
+        for t in [1, 2, 4] {
+            let mut out = Vec::new();
+            pooled(&enc, t + 1, t, &extra, |b| out.extend_from_slice(b)).unwrap();
+            assert_eq!(out, text, "threads {t}");
+            let bad = &enc[..enc.len() - 7];
+            let mut o = Vec::new();
+            let got = pooled(bad, t + 1, t, &extra[..extra.len() / 2], |b| {
+                o.extend_from_slice(b)
+            });
+            assert_eq!(
+                got,
+                crate::decode_parallel(bad, t + 1).map(|_| ()),
+                "threads {t}"
+            );
+        }
+    }
 
     /// Every block magic at every bit offset, against a bit-by-bit reference
     #[test]
