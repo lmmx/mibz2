@@ -1,0 +1,1 @@
+blocks 233 runs 15141602 l1_visits 17511911 groups 3153867 d_segments 4532213 l2_strip_visits 10329585 k 51216626 kept 7518607

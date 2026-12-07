@@ -1,4 +1,3 @@
-
 //! The #2616 residual builder, verbatim from
 //! research/synthesis/interval-cut-emitter-consumer/harness/src/main.rs (afb94ece..286de10c):
 //! the byte-exact reference every other builder must reproduce. Research only.
@@ -362,4 +361,3 @@ pub fn residual(records: &[u16], n: u32, p: u32) -> Option<construction::Substit
         lens,
     })
 }
-

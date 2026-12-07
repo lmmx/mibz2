@@ -59,7 +59,8 @@ pub struct Scratch {
     code: Vec<u32>,
 }
 
-pub static STATS: [std::sync::atomic::AtomicU64; 8] = [const { std::sync::atomic::AtomicU64::new(0) }; 8];
+pub static STATS: [std::sync::atomic::AtomicU64; 8] =
+    [const { std::sync::atomic::AtomicU64::new(0) }; 8];
 fn stat(i: usize, v: u64) {
     STATS[i].fetch_add(v, std::sync::atomic::Ordering::Relaxed);
 }
@@ -393,7 +394,15 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
         chain.clear();
         // lfd of the first occurrence of the current chain
         let mut chain_lfd = 0u32;
-        let flush = |chain: &mut Vec<u32>, chain_lfd: u32, inline16: &mut Vec<[u8; INLINE]>, lens: &mut Vec<u8>, spelling: &mut Vec<u8>, path: &mut Vec<u32>, token_code: &mut Vec<u32>, next: &mut Vec<u32>, code: &mut Vec<u32>| {
+        let flush = |chain: &mut Vec<u32>,
+                     chain_lfd: u32,
+                     inline16: &mut Vec<[u8; INLINE]>,
+                     lens: &mut Vec<u8>,
+                     spelling: &mut Vec<u8>,
+                     path: &mut Vec<u32>,
+                     token_code: &mut Vec<u32>,
+                     next: &mut Vec<u32>,
+                     code: &mut Vec<u32>| {
             let e = chain.len();
             let mut a = 0usize;
             while a < e {
@@ -416,13 +425,21 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
                     } else {
                         if token_code[t as usize] == u32::MAX {
                             let w = spell(t);
-                            token_code[t as usize] =
-                                add(&mut |sp: &mut Vec<u8>| sp.extend_from_slice(w), w.len(), inline16, lens, spelling);
+                            token_code[t as usize] = add(
+                                &mut |sp: &mut Vec<u8>| sp.extend_from_slice(w),
+                                w.len(),
+                                inline16,
+                                lens,
+                                spelling,
+                            );
                         }
                         token_code[t as usize]
                     }
                 } else {
-                    let len: usize = path.iter().map(|&s| g_spell[s as usize].1 as usize).sum::<usize>()
+                    let len: usize = path
+                        .iter()
+                        .map(|&s| g_spell[s as usize].1 as usize)
+                        .sum::<usize>()
                         + g_spell[t as usize].1 as usize;
                     let p: &Vec<u32> = path;
                     add(
@@ -455,7 +472,17 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
             let l0 = s_lfd[q];
             if b - a <= 16 {
                 if l0 != expect {
-                    flush(chain, chain_lfd, &mut inline16, &mut lens, &mut spelling, path, token_code, next, code);
+                    flush(
+                        chain,
+                        chain_lfd,
+                        &mut inline16,
+                        &mut lens,
+                        &mut spelling,
+                        path,
+                        token_code,
+                        next,
+                        code,
+                    );
                     chain_lfd = l0;
                 }
                 for y in a..b {
@@ -467,7 +494,17 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
                 if a <= mkd && mkd < b {
                     let lm = l0 + (mkd - a);
                     if lm != expect {
-                        flush(chain, chain_lfd, &mut inline16, &mut lens, &mut spelling, path, token_code, next, code);
+                        flush(
+                            chain,
+                            chain_lfd,
+                            &mut inline16,
+                            &mut lens,
+                            &mut spelling,
+                            path,
+                            token_code,
+                            next,
+                            code,
+                        );
                         chain_lfd = lm;
                     }
                     chain.push(s_kbase[q]);
@@ -478,7 +515,17 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
             }
             bi += 1;
         }
-        flush(chain, chain_lfd, &mut inline16, &mut lens, &mut spelling, path, token_code, next, code);
+        flush(
+            chain,
+            chain_lfd,
+            &mut inline16,
+            &mut lens,
+            &mut spelling,
+            path,
+            token_code,
+            next,
+            code,
+        );
     }
     stat(5, l2.get());
     stat(7, u64::from(m));
@@ -486,17 +533,18 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
         return None;
     }
     // ---- mark: the walk must begin exactly at p, d forward bytes after the D-mark
-    let word = |c: u32, inline16: &Vec<[u8; INLINE]>, lens: &Vec<u8>, spelling: &Vec<u8>| -> Vec<u8> {
-        let c = c as usize;
-        if lens[c] == LONG {
-            let v = inline16[c];
-            let a = u32::from_le_bytes(v[0..4].try_into().unwrap()) as usize;
-            let b = u32::from_le_bytes(v[4..8].try_into().unwrap()) as usize;
-            spelling[a..b].to_vec()
-        } else {
-            inline16[c][..usize::from(lens[c])].to_vec()
-        }
-    };
+    let word =
+        |c: u32, inline16: &Vec<[u8; INLINE]>, lens: &Vec<u8>, spelling: &Vec<u8>| -> Vec<u8> {
+            let c = c as usize;
+            if lens[c] == LONG {
+                let v = inline16[c];
+                let a = u32::from_le_bytes(v[0..4].try_into().unwrap()) as usize;
+                let b = u32::from_le_bytes(v[4..8].try_into().unwrap()) as usize;
+                spelling[a..b].to_vec()
+            } else {
+                inline16[c][..usize::from(lens[c])].to_vec()
+            }
+        };
     let mut mark = rank_in(mseg, mkd);
     if d > 0 {
         let (mut at, mut j) = (0usize, mark);
@@ -510,8 +558,20 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
                 } else {
                     let v = m;
                     let (w1, w2) = (w[..o].to_vec(), w[o..].to_vec());
-                    let c1 = add(&mut |sp: &mut Vec<u8>| sp.extend_from_slice(&w1), w1.len(), &mut inline16, &mut lens, &mut spelling);
-                    let c2 = add(&mut |sp: &mut Vec<u8>| sp.extend_from_slice(&w2), w2.len(), &mut inline16, &mut lens, &mut spelling);
+                    let c1 = add(
+                        &mut |sp: &mut Vec<u8>| sp.extend_from_slice(&w1),
+                        w1.len(),
+                        &mut inline16,
+                        &mut lens,
+                        &mut spelling,
+                    );
+                    let c2 = add(
+                        &mut |sp: &mut Vec<u8>| sp.extend_from_slice(&w2),
+                        w2.len(),
+                        &mut inline16,
+                        &mut lens,
+                        &mut spelling,
+                    );
                     next[j as usize] = v;
                     code[j as usize] = c1;
                     next.push(nx);
@@ -532,7 +592,11 @@ fn build(s: &mut Scratch, records: &[u16], n32: u32, p32: u32) -> Option<constru
     if m < 256 || inline16.len() - 1 > (((u32::MAX >> 1) >> bits) as usize) {
         return None;
     }
-    let edges = next.iter().zip(code.iter()).map(|(&nx, &cd)| nx | (cd << bits)).collect();
+    let edges = next
+        .iter()
+        .zip(code.iter())
+        .map(|(&nx, &cd)| nx | (cd << bits))
+        .collect();
     Some(construction::Substitute {
         m,
         mark,

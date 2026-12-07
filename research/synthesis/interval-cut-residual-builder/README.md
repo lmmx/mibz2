@@ -44,3 +44,43 @@ Four active hours on this host for the builder variants and their screens. No wo
 ---
 
 <!-- RESULTS BELOW -->
+
+## Results
+
+### Exactness
+
+F1 (`harness/src/fast.rs`) works from the capped run records and the histogram. It merges them into maximal runs with per-run LF bases, adds one sample of a row-to-run index per 16 rows, and holds $D$ as its maximal runs (segments), grouped by token with a stable counting sort. The `verify` arm ran both builders on all 233 Open-route blocks: **0 mismatches**, field by field, including the one block both decline. Every timed pass reproduced the reference output SHA-256.
+
+### Work per block (held as counts; `data/work-counts.txt`, 233 blocks)
+
+| per block | count |
+|---|---:|
+| maximal runs of $L$ | 65.0k |
+| level-1 strip visits (paths outside $I$) | 75.2k |
+| level-1 groups (tokens) | 13.5k |
+| rows of $D$ ($k$) | 219.8k |
+| segments of $D$ | 19.5k |
+| level-2 strip visits (thick $D$-runs) | 44.3k |
+| kept rows of $D$ ($m$) | 32.3k |
+
+These agree with #2616's held-out estimates (76.5k strip visits, 32.6k kept rows) to within 2%.
+
+### Screen (frozen rule; `data/screen-dev.jsonl`, `data/screen-dev-score.txt`)
+
+| arm | median $r = B/(C+g)$ over 5 processes | builder $B$ per block | Open's $C$ per block, same passes |
+|---|---:|---:|---:|
+| F1 (`fast`) | **6.51** (5.98–6.88) | 8.42 ms | 1.23 ms |
+| R (`reference`, one process, context) | 22.9 | 40.6 ms | 1.71 ms |
+| N (`none`, context) | — | — | 0.93 ms |
+
+**Verdict: STOP.** Every process lies far above the 1.25 threshold. F1 is not within 2× of the budget, so no further variant was licensed (section 3). The i9 replication and the builder recipe are not registered.
+
+### What consumed the budget
+
+Break-even allows about $1.17\ \text{ms} / 119.5\text{k} \approx 9.8$ ns per strip visit, counting nothing else. That is Open's own per-row construction rate. F1 spends about 70 ns per visit, all in. A profile (`perf`, one process) puts about half of the process's samples in the builder. The row-to-run lookup alone is about a fifth of the builder's time. The rest is spread over path bookkeeping, spelling assembly and dictionary writes. Open's construction streams over the runs in F order, with queues. The residual needs a dependent random lookup at every one of the 119.5k strip steps, and level 1 is sequential within each F-bucket: the next group starts where the previous path's width ends.
+
+### Why no rescue is pursued
+
+The upside is capped by the consumer, not the builder. Even a builder costing exactly $C_0$ would save only $g$ = 53 µs per block. That is about 3% of Open's construction plus walk ($C_0 + E_0$ ≈ 1.79 ms per block) on this host, measured at the bare 7-of-9 threshold. A distinct mechanism (interleaving independent paths across F-buckets for memory-level parallelism) would have to make F1 about 7× faster merely to reach break-even, and it could earn at most that 3%. This does not justify i9 time or another builder for this cut. The STOP is scoped to `fixed:GF:1:4` with Open's construction on $D$ as the level-2 rule. It says nothing about cuts whose residual walk saves much more than 8%.
+
+No decoder improvement is claimed, and no production path changed. After the screen, `rustfmt` rewrapped long lines in `harness/src/` (whitespace only). The `verify` arm was re-run on the formatted source: 0 mismatches on 233 blocks.

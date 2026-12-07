@@ -4,7 +4,7 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell", "rust", "workstation"]
 priority = 3
-status = "idea"
+status = "done"
 mechanisms = ["interval-cut-residual-builder"]
 owned_paths = []
 needs_louis = ""
@@ -25,4 +25,7 @@ premises = [
   "research/synthesis/interval-cut-emitter-consumer/README.md",
   "docs/journal/2026-12-05-algebra-of-computational-structures/interval-return-words-and-occurrence-queues.md",
 ]
-links = []
+links = [
+  "research/synthesis/interval-cut-residual-builder/README.md",
+  "frontier/deltas/2026-12-07-interval-cut-residual-builder.md",
+]

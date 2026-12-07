@@ -136,7 +136,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         assert_eq!(h, expected, "record output differs from reference");
         let s = construction::take_phase_stats();
         let substituted = construction::take_substituted();
-        let (b, built) = (BUILD_NS.load(Ordering::SeqCst), BUILT.load(Ordering::SeqCst));
+        let (b, built) = (
+            BUILD_NS.load(Ordering::SeqCst),
+            BUILT.load(Ordering::SeqCst),
+        );
         println!(
             "{{\"arm\":\"{arm}\",\"rep\":{rep},\"threads\":{threads},\"wall_ns\":{wall},\"construct_admitted\":{},\"construct_admitted_ns\":{},\"build_ns\":{b},\"built\":{built},\"substituted\":{substituted},\"mismatch\":{},\"c0_per_block_ns\":{},\"build_per_block_ns\":{}}}",
             s.construct_admitted,
@@ -147,7 +150,10 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         );
     }
     if std::env::var_os("BUILDER_STATS").is_some() {
-        let v: Vec<u64> = fast::STATS.iter().map(|a| a.load(Ordering::SeqCst)).collect();
+        let v: Vec<u64> = fast::STATS
+            .iter()
+            .map(|a| a.load(Ordering::SeqCst))
+            .collect();
         eprintln!("blocks {} runs {} l1_visits {} groups {} d_segments {} l2_strip_visits {} k {} kept {}", v[0], v[1], v[2], v[3], v[4], v[5], v[6], v[7]);
     }
     Ok(())
