@@ -11,4 +11,4 @@ question = "Does eliminating L once to a target-driven union root A_U (the union
 draws_on = ["permutation-product-discovery--derived-acquisition-by-composition@c9aa8afb7e191512512583858c111b494bf45be0"]
 checkpoint = "claude/project-thread-skny5d"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
