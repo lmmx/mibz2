@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-mtf-rle2-handoff-split/20261207T025039Z-c82a03f29ece",
+ "bundle": "mtf-rle2-handoff-split/run-20261207T025043Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "4d29055ee3c2d1a83e2bbcf7a29243cc03b98eb1",
+ "head": "c82a03f29ece996120df49a8784b1789ff8ae359",
+ "outcome": "VALID: SHAPE-UNRESOLVED (SCa0s/SCa0 0.9765 [0.9441, 1.0101]; saves 1.88 of 18.44 ms SCa0-SCMa0); steps widths UNRESOLVED 0.52 ms, tokens UNRESOLVED 1.36 ms, labels_and_records SAVES 16.56 ms; SCa0s crosses 83.88 ms; SC 108.57 ms, SCa0 81.96 ms, SCa0t 82.27 ms, SCa0s 80.30 ms, SCMa0 63.13 ms",
+ "repo": "lmmx/mibz2",
+ "run": "mtf-rle2-handoff-split/run-20261207T025043Z",
+ "schema": 1,
+ "sha256": "8c06addc9f5e43576a6cc2d69188ea9caaddc7751524b7889afa08b9999ccb48",
+ "size": 13048
+}
