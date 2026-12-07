@@ -33,6 +33,7 @@ pub fn set_per_pass(on: bool) {
 }
 
 #[inline]
+#[cfg_attr(test, allow(dead_code))] // tests keep the count unconditionally (runs::front_avx2)
 pub(crate) fn per_pass() -> bool {
     PER_PASS.load(Ordering::Relaxed)
 }
