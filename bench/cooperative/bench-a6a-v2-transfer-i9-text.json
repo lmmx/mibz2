@@ -11,8 +11,8 @@
   "batches": 3,
   "rounds_per_batch": 8,
   "warmups": 1,
-  "batch_seconds": 300,
-  "budget_seconds": 600,
+  "batch_seconds": 600,
+  "budget_seconds": 900,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [

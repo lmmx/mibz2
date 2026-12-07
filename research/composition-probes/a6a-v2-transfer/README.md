@@ -46,14 +46,14 @@ source built twice: its interval measures the cross-executable offset this desig
 Two panels, one corpus each, because `verify_grid` requires a single output hash per grid
 (found by the independent review before any data):
 `bench/cooperative/bench-a6a-v2-transfer-i9.json` (Wikidata, `corpora/wikidata.bz2`, budget
-1500 s) and `bench/cooperative/bench-a6a-v2-transfer-i9-text.json` (text, budget 600 s). Each is
+1500 s) and `bench/cooperative/bench-a6a-v2-transfer-i9-text.json` (text, budget 900 s). Both allow 600 s per batch, so whichever panel runs first can absorb the two `child.sh` builds in its batch-0 warmup. Each is
 3 batches of 8 paired rounds (24 rounds), 1 warmup, rotate-and-reverse arm order by global round,
 unpinned (`--unpinned`), threads 1, 4, 8, 10 and 12, `--settle 0 --prespin-ms 100
 --sysfs-state`, a 60 s machine settle before each batch, and `prepare` with `--locked`. Regime
 keys as the sibling cooperative screens. `roles.candidate` is `698f6532` (V2 merged onto
 `5beac1cf`); `roles.baseline` is `5beac1cf`. Dispatch only at a pin where `git diff --quiet
 698f6532 <pin> -- src Cargo.toml Cargo.lock` holds. Expected duration about 10 minutes of
-measurement for Wikidata and 3 for text, plus two builds in the first panel's warmup.
+measurement for Wikidata and 3 for text, plus two builds in the warmup of whichever panel runs first.
 
 ## Frozen decision rule
 
