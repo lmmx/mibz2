@@ -1452,7 +1452,7 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIsNone(mod.check_pr_lineage(event_path, items))
 
 
-    def _submitted_review(self):
+    def _submitted_review(self, head_needs_louis=""):
         """Fill the canary and publish an exact submitted claim in the sandbox."""
         author = self.sb.clone("producer")
         sessions = {}
@@ -1462,7 +1462,11 @@ class TestFrontierStress(unittest.TestCase):
             sessions[cid] = _extract_session(result.stdout)
         _git(author, "switch", "-c", "submitted")
         card = author / "frontier/claims/c1.toml"
-        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        text = card.read_text().replace('status = "open"', 'status = "review"\npr = 42')
+        if head_needs_louis:
+            text = text.replace('needs_louis = ""', f'needs_louis = "{head_needs_louis}"')
+            assert head_needs_louis in text
+        card.write_text(text)
         _git(author, "add", str(card))
         _git(author, "commit", "-m", "submit result for integration")
         _git(author, "push", "origin", "HEAD:refs/pull/42/head")
@@ -1509,6 +1513,55 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual(sum(newcomer.live(v) for _, v in newcomer.holds().values()), 2)
         result = self.sb.run_frontier(fresh, "claim", "c4", "--by", "newcomer")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_head_only_needs_louis_refuses_without_acknowledgement(self):
+        """A needs_louis only the PR head sets names the post-merge route and acquires nothing."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1)
+        msg = str(cm.exception)
+        self.assertIn("requires an owner decision", msg)
+        self.assertIn("--post-merge-owner-step", msg)
+        self.assertIn("owner's only channel", msg)
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
+
+    def test_head_only_needs_louis_acquires_with_acknowledgement(self):
+        """The integrator's acknowledgement acquires integration and is recorded in the lease."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertIs(lease.get("post_merge_owner_step"), True)
+
+    def test_acknowledgement_without_head_needs_louis_records_nothing(self):
+        """The flag on an ordinary handoff changes nothing."""
+        _, _, head, pr = self._submitted_review()
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertNotIn("post_merge_owner_step", lease)
+
+    def test_master_needs_louis_refuses_even_with_acknowledgement(self):
+        """An owner decision on master's card is never bypassed by the flag."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        owner = self.sb.clone("owner")
+        card = owner / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"'))
+        _git(owner, "add", str(card))
+        _git(owner, "commit", "-m", "owner decision pending")
+        _git(owner, "push", "origin", "HEAD:master")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        self.assertIn("not an admitted, unreserved integration candidate", str(cm.exception))
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
 
     def test_handoff_head_change_and_yield(self):
         """A changed PR head invalidates authority; yielding lets a fresh participant take it."""
