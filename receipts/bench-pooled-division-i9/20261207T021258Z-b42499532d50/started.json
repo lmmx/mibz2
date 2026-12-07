@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-pooled-division-i9/20261207T021258Z-b42499532d50",
+ "batch_seconds": 1500,
+ "batches": 2,
+ "branch": "master",
+ "budget_seconds": 3000,
+ "cooperative": true,
+ "eta": "2026-12-07T02:42:58Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "pooled-division-equal-cores-i9",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pooled-division-i9-20261207T021250Z.log",
+ "overdue_at": "2026-12-07T03:12:58Z",
+ "overrun_factor": 2,
+ "pin": "b42499532d50e8eb908ae65656ec753ac01a6456",
+ "purpose": "comparative-development",
+ "recipe": "bench-pooled-division-i9",
+ "registration": "1a0cb333ac8b2c44437580e53d56bb38040eed1fa6708f5df09622d064a49576",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "16a38fbb24de762fda4491e656433f92eb07f9d4"
+ },
+ "schema": 1,
+ "started_at": "2026-12-07T02:12:58Z"
+}
