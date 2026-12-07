@@ -1,0 +1,70 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "pooled-division-equal-cores-i9",
+  "investigation_budget_seconds": 3600,
+  "roles": {
+    "candidate": "6ccc765861a7c87fe09564c8321be7f640d8693e"
+  },
+  "note": "Frozen before data (research/pooled-division/README.md, Registration): the equal-core whole-block pool (src/pooled.rs, feature pooled-division) against the shipped decoder (ab's mibz2, BzReader::parallel) in one executable built at the pin with --features pooled-division, at 4, 10 and 20 threads with --spread (10 = one CPU on each of the i9's ten physical cores, production's pinned 10T plan), on Wikidata and four guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid, with bench/coop_decoder.py geo_ci, by the README's frozen rule. Diagnostic: no production default follows.",
+  "batches": 2,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--features",
+      "pooled-division"
+    ],
+    "arms": [
+      "mibz2",
+      "mibz2-pooled",
+      "mibz2-pooled-w"
+    ],
+    "threads": [
+      4,
+      10,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--spread",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

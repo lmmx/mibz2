@@ -81,3 +81,64 @@ Pins: build on `292ee01a` plus this branch's working tree; Rust 1.99.1; a 4-vCPU
 
 **Next:** freeze the C6 registration (`registration.md`) against the shipped arm at the
 i9's 10T budget, with the guard panel and RSS bars, before any physical data.
+
+## Registration (frozen before any physical data, 7 December 2026)
+
+`bench/cooperative/bench-pooled-division-i9.json`, schema 2, purpose `comparative-development`,
+investigation `pooled-division-equal-cores-i9`. Diagnostic for this question: no production
+default follows from any outcome (C1a); a PASS names the smallest adoption claim, which then
+needs its own C6 adoption registration.
+
+- **One executable.** `prepare` builds `ab` with `--features pooled-division` at the dispatched
+  pin. The feature adds the `pooled` module and the two arms and changes no production code
+  path, so the shipped arm `mibz2` (`BzReader::parallel`, the plan `StreamDecoder::new` chooses
+  for the affinity it sees) and the pool arms differ only in the decoder called. No
+  cross-executable confound.
+- **Arms**, in registered order: `mibz2` (reference), `mibz2-pooled` (`T - 1` workers and the
+  delivering thread: the primary arm), `mibz2-pooled-w` (`T` workers and the delivering thread:
+  secondary, reported).
+- **Threads and affinity:** 4, 10 and 20, `--spread` (a run of `T` threads where the machine has
+  at least `T` physical cores is pinned to one CPU on each of `T` cores; at 20 it runs on every
+  CPU). On the i9-10900K, 10 is the claim's equal 10-physical-core budget: production sees ten
+  allowed CPUs on ten cores and chooses its pinned 10T plan (7 OpenCells workers, scanner,
+  reader; `src/parallel.rs`, `TRIMMED_WORKERS`). Each run records its `cpus` set. 4 is the smaller machine; 20
+  (SMT) is reported.
+- **Files:** `corpora/wikidata.bz2` (primary), and the guards `text`, `runs` (the pinned A6b
+  probe copies), `random` and `records` (`ab gen DIR 1` at this commit, deterministic; committed
+  under `corpora/`). SHA-256 pinned in the plan.
+- **Grid:** 2 batches of 6 global rounds (6 = 2 x 3 arms, each batch balanced by `ab`'s
+  rotate-and-reverse order), 1 discarded warmup per batch, `--settle 0 --prespin-ms 100
+  --sysfs-state`, 60 s settle before each batch; `batch_seconds` 600, `budget_seconds` 1200,
+  `investigation_budget_seconds` 3600 (room for one evidence-informed variant, frozen here
+  before its data). Regime keys as the A6b plans'.
+- **Exactness:** every run of every arm on a file has one output hash (`verify_grid`); any
+  mismatch is VOID.
+
+### Frozen decision rule
+
+Scoring runs only after `verify_grid` accepts the complete grid. Per (file, threads) cell,
+paired by global round, the ratio of walls `arm / mibz2`, summarised by
+`bench/coop_decoder.py`'s `geo_ci` (geometric mean, 95% t-interval; below 1 means the pool is
+faster). The primary cell is `mibz2-pooled` on Wikidata at 10 threads.
+
+1. **PASS** if all hold:
+   - the primary cell's interval high end is below **0.97**;
+   - its median `rss_kb` ratio to `mibz2` on Wikidata at 10 is at most **1.05**;
+   - no guard cell at 10 (text, random, records, runs) has `mibz2-pooled / mibz2` with interval
+     low end above **1.02**.
+2. **STOP** if the primary cell's interval low end is at or above **0.99** (no gain at the
+   claim's budget).
+3. **RESCUE** if not PASS or STOP and the primary interval's high end is below 1.00: a real gain
+   that misses a bar. The reading names which bar and the distinct mechanism a rescue would
+   change (for example the delivering thread, the window or the guard's straggler shape); never
+   an unchanged retry.
+4. Otherwise **INCONCLUSIVE**.
+5. **Reported in every case, not deciding:** `mibz2-pooled-w` in every cell; both pool arms at 4
+   and 20; the process CPU-seconds ratio and RSS ratio in every cell; the `cpus` set and
+   `observed_threads` each run records at 10 (a set that is not ten CPUs on ten distinct cores
+   is flagged, since production then plans for a different affinity than the claim's control).
+
+**Evidence-informed variant (pre-registered option, within the 3600 s ceiling).** After the
+readback, at most one variant: more rounds in the cell with the widest primary interval, or the
+pool's window (`WINDOW_PER_WORKER`) at 2 or 8, at 10 threads on Wikidata and text. Frozen in this
+file before its data.
