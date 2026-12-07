@@ -1,6 +1,6 @@
 claim: decoder-composition--rle1-output-origin
 by: claude-code
-outcome: stop
+outcome: done
 evidence: evidence branch rle1-output-origin/run-20261207T033733Z.tar.gz sha256 c19b06e7c29b116da03fa3434cbc0f60b09e06a3e647ebfaaaece1b5e911c0e7 at e8a8e485 (ready pin 46dc6fdd); frozen scorer at the pin reproduces outcome.txt; research/composition-probes/rle1-output-origin/findings.tsv on research/rle1-output-origin 006aa75a
 
 **What was asked:** lead 6b: does returning each block from 256 - H, with H learned in the real RLE1 finish, beat the existing zero-origin finish in the copy-free crossing cell? A supplied start was the comparison arm, and the caller copy was charged in all three.
