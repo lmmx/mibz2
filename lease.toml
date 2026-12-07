@@ -10,4 +10,4 @@ programmes = ["permutation-atlas-valuation"]
 question = "Do the top_3gram_flat_c32_1lane constructor receipts merged after #2248 (v3, v4, v5 l2-hybrid/multisentinel/open-contracted, anytime, derived-column RLE/wavefront) reproduce from their manifests, registrations and raw data, and which lever states, scope note and family records should the catalogue carry so the brief stops advertising superseded levers as untried?"
 checkpoint = "claude/atlas-valuation-open"
 base = "44d117be20133adc29ec2569a38c2647f1782d09"
-released = false
+released = true
