@@ -1,15 +1,15 @@
 {
-  "archived": 26,
+  "archived": 27,
   "attempts": 0,
   "blocked": 12,
   "custodian": "e964e58c08954fdf",
   "custody_deadline": "2026-12-07T02:33:29Z",
   "mode": "swarm",
-  "reason": "custody sweep 01:55Z: archived 2 completed peers (PRs #2658, #2662 merged; flag false); 10 peers working or review-ready, 2 blocked on owner decisions (#2482 needs_louis; #2291 flag), 11 stopped surplus held pending owner decision; native archives=26; verified terminal retirements=26; outstanding custody=23",
+  "reason": "custody sweep 02:01Z: archived 1 completed peer (#2675 merged; flag false); 9 peers working or review-ready, 2 blocked on owner decisions (#2482 needs_louis; #2291 flag), 11 stopped surplus held pending owner decision; native archives=27; verified terminal retirements=27; outstanding custody=22",
   "requested": 49,
   "started": 48,
   "started_at": "2026-12-07T00:33:29Z",
   "state": "active",
-  "unarchived": 23,
-  "updated_at": "2026-12-07T01:55:47Z"
+  "unarchived": 22,
+  "updated_at": "2026-12-07T02:01:34Z"
 }
