@@ -1,11 +1,11 @@
-id = "admission-pr-consolidation-lease-ancestry"
+id = "continuation-cas-push-diagnostics"
 holder = "claude-code"
-instance = "9eeaaba69cf55f2c"
-session = "5ed03b1af061"
-claimed_at = "2026-12-07T21:24:11+00:00"
-expires = "2026-12-08T05:24:11+00:00"
+instance = "b7bc1dd726c413c7"
+session = "3a0563d6414f"
+claimed_at = "2026-12-07T21:24:56+00:00"
+expires = "2026-12-08T05:24:56+00:00"
 owned_paths = []
 mechanisms = []
-base = "86147c8b572a03325251773dce6b82e5e0208da7"
+base = "b76ec2beaa98149bc630c12caa7b7471073e038f"
 released = false
 purpose = "consolidation"
