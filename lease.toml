@@ -1,0 +1,11 @@
+id = "programme-entry-question-overlap"
+holder = "claude-code"
+instance = "5e6cd87edfa71ef0"
+session = "c286dba297a5"
+claimed_at = "2026-12-07T00:39:25+00:00"
+expires = "2026-12-07T08:39:25+00:00"
+owned_paths = []
+mechanisms = []
+base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+released = false
+purpose = "consolidation"
