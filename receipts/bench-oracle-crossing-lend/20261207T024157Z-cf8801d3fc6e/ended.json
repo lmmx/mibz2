@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-oracle-crossing-lend/20261207T024157Z-cf8801d3fc6e",
+ "ended_at": "2026-12-07T02:45:21Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-oracle-crossing-lend-20261207T024150Z.log",
+ "outcome": "passed",
+ "pin": "cf8801d3fc6ea813e633b5e0a0a5542e8371e04b",
+ "recipe": "bench-oracle-crossing-lend",
+ "schema": 1,
+ "started_at": "2026-12-07T02:41:57Z"
+}
