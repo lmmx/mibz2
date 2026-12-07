@@ -11,4 +11,4 @@ question = "Long-chain certificate receipt's open part: can derived-letter spell
 draws_on = ["permutation-product-discovery--long-chain-global-certificate@6f22cb1cea038210722b9ff5e07f93d46128f7fc"]
 checkpoint = "claude/project-thread-zk6qkl"
 base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = false
+released = true
