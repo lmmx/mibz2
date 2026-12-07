@@ -1,0 +1,5 @@
+sample	visits	certified	visits_gt16	after_16_cuts	min_per_visit	max_per_visit
+first117	117	4733	117	2861	22	78
+remaining116	116	4978	116	3122	25	97
+x1	233	9711	233	5983	22	97
+x4	932	38844	932	23932	22	97

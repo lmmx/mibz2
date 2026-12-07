@@ -25,6 +25,7 @@ import ".just/composition-transfer.just"
 import ".just/packed-word-transfer.just"
 
 import ".just/segmented-u24-transfer.just"
+import ".just/wavefront-column.just"
 
 default: clippy
 

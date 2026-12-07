@@ -1,0 +1,24 @@
+attempt	quantity	value	lo	hi	note
+1	read_gbps_10t	VOID			instrument defect: k_read hoisted out of the pass loop (one pass executed); diagnostic read/passes 32.89 GB/s at 10T
+1	nt_gain_10t	2.3410	2.3360	2.3450	ntwrite/write logical GB/s, paired geometric mean, 95% t, n=7
+1	ntcopy_gain_10t	1.5220	1.5130	1.5310	ntcopy/copy, paired, n=7
+1	write_gbps_10t	16.10			ordinary stores (write-allocate), median of 7
+1	ntwrite_gbps_10t	37.68			non-temporal stores
+1	copy_gbps_10t	21.46			logical = read + written
+1	ntcopy_gbps_10t	32.63
+1	memcpy_gbps_10t	32.47			glibc memcpy, 32 MiB copies
+1	chase32_gbps_10t	22.87			random 64-byte lines, 32 chains per thread
+1	chase1_gbps_1t	0.79			81 ns per line, one chain
+1	output_floor_ms_write	52.1			838.8 MB written once at 10T ordinary-store rate
+1	output_floor_ms_ntwrite	22.3			same at non-temporal rate
+1	output_floor_ms_memcpy	51.7			838.8 MB copied at 10T memcpy rate
+1	random_ratio_10t	VOID			uses the defective read row
+1	verdict	VALID (frozen) / INVALID (amendment 1)			stores, copies, chases stand; read void
+2	read_gbps_10t	32.95			median of 7; best 35.78 at 4T; 21.07 at 1T
+2	budget_gb_read_10t	2.764			x 83.88 ms; below the ~3.0 GB all-real traffic (Q1: does not fit)
+2	random_ratio_10t	0.6660	0.6150	0.7220	chase32/read, paired, n=7 (Q3)
+2	chase32_gbps_10t	22.79			random 64-byte lines, 32 chains per thread
+2	nt_gain_10t	2.3410	2.3170	2.3640	replicates attempt 1 (2.341 [2.336, 2.345])
+2	output_floor_ms_write	52.0			838.8 MB at 10T ordinary-store rate
+2	output_floor_ms_ntwrite	22.3			838.8 MB at 10T non-temporal rate
+2	verdict	VALID			amended scorer (amendment 1); max spread at 8/10T 1.239 (chase32@8)
