@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-timeline/20261207T090824Z-fa25974a0aa8",
+ "bundle": "oracle-crossing-timeline/run-20261207T090829Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "944e912a2c9e17a8607faccdd9959d0f0e1b30a0",
+ "head": "fa25974a0aa88edc82facaeeb8c22427fe446844",
+ "outcome": "VALID: SCANNER-WORK; scanner busy 0.970 of wall, slot wait 0.14 ms, input wait 1.17 ms; worker starvation 618.8 ms summed, 11.2 ms of it while the scanner was not scanning; pool screen FITS-OPTIMISTICALLY (73.08 ms per core over 10, optimistic); timeline overhead Ca0nLt/Ca0nL 0.9906 [0.9610, 1.0211]; SCa0nL 79.39 ms, SCa0nLt 79.62 ms, Ca0nL 150.43 ms, Ca0nLt 150.88 ms; clocks SCa0nL 4.91 GHz, SCa0nLt 4.91 GHz, Ca0nL 4.91 GHz, Ca0nLt 4.91 GHz",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-timeline/run-20261207T090829Z",
+ "schema": 1,
+ "sha256": "cb5c1741d74b5204d3ebf88fc4e7ae77a5556d8d22045f6926abdb755b06d976",
+ "size": 3237641
+}
