@@ -1,0 +1,59 @@
+id = "direct-mtf-column-capacity-floor"
+title = "Saturate the direct-mtf-openlf-reverse-simd probe's AVX2 column-flush ll capacity floor so a safe huge max_len cannot overflow the heap"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+pr = 0
+owned_paths = [
+  "research/composition-probes/direct-mtf-openlf-reverse-simd/src/direct_mtf.rs",
+  "research/composition-probes/direct-mtf-openlf-reverse-simd/tests/column_capacity_floor.rs",
+]
+mechanisms = ["direct-mtf-column-ll-capacity-floor"]
+needs_louis = ""
+question = """
+The same defect as fused-mtf-column-capacity-floor (#2720), in a composition probe that #2720's delta
+listed as unaudited. `DirectOpenLfSink` and `DirectSlot4Sink` are publicly constructible, and their
+safe `ChunkSink::begin_block` takes any `max_len`. Any `max_len > 900_000` routes to
+`DirectMtfScratch::flush_chunk_column_avx2`
+(research/composition-probes/direct-mtf-openlf-reverse-simd/src/direct_mtf.rs). That function secures
+its unchecked `ll` writes with `ensure_capacity(ll, max_len + 16)`, which wraps for
+`max_len > usize::MAX - 16`. Reproduced from all-safe code on master b76ec2be:
+`DirectOpenLfSink::new(..)`, `begin_block(.., usize::MAX, 1)`, then a 22-symbol chunk (a literal,
+20 RUNB, a literal) dies with SIGSEGV. Saturate the floor so that the reservation fails before any
+write. The other probes #2720 listed were audited in the same pass:
+- avx2-rle2-collapsed-huff-mtf-open (`avx2_rle2_mtf.rs`, `zvu_mtf.rs`) already asserts
+  `ll.len() >= max_len.saturating_add(16)` at every unsafe column entry. It panics cleanly, which
+  was reproduced.
+- rle2-collapsed-huff-mtf-compose `u128_mtf.rs` and blockpair-fused-open-scan `stream_fix.rs` are
+  `#![forbid(unsafe_code)]`. The unchecked writes `stream_fix.rs` reaches are V2MaximalSink's, which
+  #2720 covers.
+"""
+why = """
+Memory safety is non-negotiable even in research code (RULES B5). The probe is a registered
+composition (composition-i9-transfer-screen), and measurements taken through an unsound safe API
+are not trustworthy evidence.
+"""
+stop_test = """
+Frozen before change:
+(1) An all-safe test calls `begin_block` with max_len in {MAX, MAX-1, MAX-15}, then flushes a
+    long-run chunk, on the AVX2 and forced-scalar paths. It crashes (SIGSEGV) on the unrepaired
+    floor and passes after. It accepts a panic, or any result whose ll stays within its allocation.
+(2) In an in-range control (max_len 8,100,000), the AVX2 and scalar column paths decode the
+    2,097,152-row run identically.
+(3) The crate's tests and clippy pass.
+(4) The safety argument is written, and an adversarial B5 review by a non-implementing participant
+    is requested.
+"""
+done_when = """
+The repair is integrated after B5 review, or handed off at an exact head that awaits that review.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/composition-probes/direct-mtf-openlf-reverse-simd/src/direct_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-column-capacity-floor.toml",
+  "frontier/claims/research-ll-reserve-overflow.toml",
+]
