@@ -1,0 +1,46 @@
+id = "fused-mtf-column-capacity-floor"
+title = "Saturate the research fused-scan-mtf AVX2 column flushes' ll capacity floor against a wrapping max_len"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "review"
+pr = 2720
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
+]
+mechanisms = ["fused-mtf-column-capacity-floor"]
+needs_louis = ""
+question = """
+An independent adversarial pass over #2643's head (fused-mtf-chunk-entry-soundness, integrated as
+86147c8b) found one further heap overflow at the same safe `ChunkSink` boundary of
+research/fused-scan-mtf, older than #2643 and outside its diff: the safe `begin_block` accepts any
+`max_len`, and both AVX2 column flushes secured their unchecked `ll` writes with
+`ensure_capacity(ll, max_len + 16)`, which wraps for `max_len > usize::MAX - 16`; the
+`cur + total > max_len` bound then admits a run far past the allocation. Make the floor saturate so
+the reservation fails before any write (RULES B5). The repair is PR #2720; this card carries it as a
+distinct contribution because the chunk-entry-soundness claim's reservation closed terminally on
+#2643.
+"""
+why = """
+Memory safety is non-negotiable even in research code: composition probes delegate to
+V2MaximalSink and V1RunsSink, and measurements through an unsound safe API are not trustworthy.
+"""
+stop_test = """
+(1) an all-safe regression test with `max_len` near `usize::MAX` fails (SIGSEGV/abort) on the
+unrepaired code and passes after; (2) in-range column decoding is unchanged; (3) clippy and the
+crate's tests pass; (4) the safety argument is on the PR and B5 adversarial review by a
+non-implementing participant is recorded.
+"""
+done_when = """
+The repair is integrated after B5 review, or handed off at an exact head awaiting that review.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+  "frontier/claims/fused-scan-mtf-capability.toml",
+]
