@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "af4d68c596d23ed4",
   "custody_deadline": "2026-12-08T01:41:21Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 1; shared preference: recover the retained bench-pooled-division-i9 bundle (attempt 20261207T021258Z-b42499532d50, recovery-required, never rerun). No native sibling-creation tool in this runtime (same limitation as incident 2026-12-07T233900Z-503b17); requested 1, started 0. Remedy is workstation-only: batch-0000 archived (evidence cb94c459), batch 1 ended exit 1 at 02:38Z; on the i9, read the await-submit log, then cooperative.py bench/cooperative/bench-pooled-division-i9.json STATE b42499532d50 --recover bench-pooled-division-i9/20261207T021258Z-b42499532d50 and let the runner resume batch 0001. native archives=0; verified terminal retirements=0; outstanding custody=0.",
   "requested": 1,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-07T23:41:21Z",
-  "state": "launching",
+  "state": "stopped",
   "unarchived": null,
-  "updated_at": "2026-12-07T23:41:21Z"
+  "updated_at": "2026-12-07T23:41:28Z"
 }
