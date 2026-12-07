@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-lend/20261207T024157Z-cf8801d3fc6e",
+ "bundle": "oracle-crossing-lend/run-20261207T024202Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "bf3fe7309f043f81061535893d3b7d9c29a36933",
+ "head": "cf8801d3fc6ea813e633b5e0a0a5542e8371e04b",
+ "outcome": "VALID: real MTF/RLE2 LEND-HELPS (SCa0L/SCa0 0.9702 [0.9448, 0.9962], SCa0L CROSSES with 3.07 ms margin); ideal MTF/RLE2 LEND-HELPS (SCMa0L/SCMa0 0.8419 [0.7811, 0.9075]); SCa0 82.85 ms, SCa0L 80.81 ms, SCMa0 83.08 ms, SCMa0L 64.03 ms",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-lend/run-20261207T024202Z",
+ "schema": 1,
+ "sha256": "38310c215331b18eb0ae797c43fbaeb097f5c7aedb8e62cc4423b618a67f4ef4",
+ "size": 10726
+}
