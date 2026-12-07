@@ -9,4 +9,4 @@ mechanisms = ["adaptive-2lane-chunk-huff", "direct-avx2-mtf-slot4-outq", "overla
 programmes = ["decoder-composition"]
 question = "Independent exact-head B5 scrutiny of PR #2386's 6 Dec remedy at d0470e68, then author-owned integration of #2386 under the ordinary gates if it passes; no new measurement."
 base = "86147c8b572a03325251773dce6b82e5e0208da7"
-released = false
+released = true
