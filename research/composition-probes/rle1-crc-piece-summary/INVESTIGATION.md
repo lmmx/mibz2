@@ -65,3 +65,61 @@ Development screen (this VM; provisional, never production or adoption evidence)
   delivery on this cell (wall only; bytes unmeasured here).
 - Budget: this screen once (one rerun only if the host is visibly contended, both retained).
   No further delivery variants in this investigation unless S1 passes.
+
+## Implementation (timed at pin `7b4a96002756081ee3b6aab0363fbcad615929dd`; later commits only reformat the harness and replace one `match` with `?`, re-checked exact)
+
+- `src/ideal/rle1.rs` (`ideal-rle1` only, safe Rust): `Delivery` (`Bytes`, `SummarySuppliedCrc`,
+  `SummaryComputedCrc`), a summary store recorded alongside the bytes store, and two consumers:
+  `summary_in_place` (the runs route: `rle::unrle_in_place` with the run scan replaced by the
+  table, the CRC on the same 64 KiB tiles when computed) and `summary_append` (the column route:
+  literal stretches copied, runs filled, the CRC over the appended output when computed).
+  A table that does not fit the block is not delivered (the real path runs instead).
+- `src/lib.rs`: the two existing `ideal-rle1` hook sites call them in Replay and record the
+  summary in Record (the runs route reuses the `rle_runs` the real `find_runs` filled; the
+  column route records from a scalar finder outside any timed pass).
+- Exactness: `ideal::rle1::summary_tests` (20,000 seeded inverted blocks with literals, runs
+  with counts 0/1/255/random, back-to-back runs and runs-only blocks that take the staged path;
+  both consumers byte- and CRC-exact against `rle::unrle` + `crc::crc32`; an unfinished run and
+  ill-fitting tables refused). Every timed arm's output re-checked by SHA-256 in a separate pass
+  under the same arm, with total replay coverage asserted (`src/main.rs`).
+
+## Information count (Wikidata ×4, every arm's Record pass)
+
+| delivery | what it carries | bytes |
+|---|---|---:|
+| bytes store | 431 distinct final blocks (1,724 indexed) | 209,707,092 |
+| summary | 48,116 runs × 6 B + 1,724 blocks × 4 B | 295,592 |
+| mandatory output (not oracle traffic) | | 838,800,784 |
+
+The summary is 0.14% of the bytes store: about 28 runs a block (12,029 per Wikidata copy).
+
+## Screen result (`data/screen-t4.jsonl`, `data/screen-t1.jsonl`, `data/score.txt`)
+
+Host `data/env.txt`: 4-vCPU Xeon @ 2.10 GHz VM, rustc 1.99.1, harness SHA-256 `5e6e2891…021c`.
+Every one of 120 timed runs byte-exact (`02949df2…77bf`), full coverage. Load average 1.25–4.59
+(this screen's own threads); no rerun.
+
+| threads | median wall ms real / bytes / sumC / sumR | sumC/real | sumR/real | sumC/bytes |
+|---|---|---|---|---|
+| 4 | 659.4 / 672.3 / 664.2 / 665.9 | 0.9862 [0.9452, 1.0289] | 0.9968 [0.9557, 1.0396] | 0.9845 [0.9437, 1.0270] |
+| 1 | 1836.2 / 1831.6 / 1792.8 / 1837.3 | 0.9687 [0.9289, 1.0103] | 1.0045 [0.9656, 1.0450] | 0.9919 [0.9429, 1.0433] |
+
+**Verdict under the frozen rules: S1 FAIL, S2 FAIL, S3 FAIL → scoped STOP of the summary
+delivery on this cell (VM wall only; DRAM bytes not measured here).** No i9 registration
+follows from this screen.
+
+Reading, not a verdict: the instrument resolves about ±4% per contrast, and RLE1+CRC is a
+few percent of a decode, so the screen cannot see a room of that size either way. The point
+estimates say where any room would lie: with the CRC held equal (`sumR`), removing the run
+scan buys nothing measurable (0.997 at 4 threads, 1.005 at 1); what `sumC` gains over `real`
+(1.4% and 3.1%) tracks `sumC/sumR` (0.989, 0.964), that is, the CRC fold. By the lead's own
+guard, an RLE1 producer is not justified by a CRC saving. A 700-fold smaller store is not
+itself a result (the lead says so); DRAM bytes per decode were not measured here.
+
+## Next eligible action
+
+None owed. Anyone with a reason to spend i9 time on RLE1/CRC can reuse this delivery at the
+pin above (the four arms, the store sizes and the exactness checks are already in the
+harness); the decisive cell would add memory-controller bytes per decode (`bench/imc.py`'s
+method) beside wall at the shipped 8-worker plan. The CRC half has its own scoped history
+(`single-pass-rle1-crc`, the code-keyed census's executed CRC half): read those first.

@@ -876,10 +876,8 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
     if ideal::rle1::mode() == ideal::Mode::Record {
         if let Some(idx) = ideal::current_block() {
             ideal::rle1::record(idx, &out[start..]);
-            match ideal::rle1::find_runs_for_record(inverted) {
-                Ok(runs) => ideal::rle1::record_summary(idx, &runs, computed),
-                Err(e) => return Err(e),
-            }
+            let runs = ideal::rle1::find_runs_for_record(inverted)?;
+            ideal::rle1::record_summary(idx, &runs, computed);
         }
     }
     Ok(computed)

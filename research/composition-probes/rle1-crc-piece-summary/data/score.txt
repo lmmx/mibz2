@@ -1,0 +1,15 @@
+threads 1: rounds 15; median wall ms real 1836.2, bytes 1831.6, sumC 1792.8, sumR 1837.3
+  sumC/real: 0.9687 [0.9289, 1.0103] (n=15)
+  sumR/real: 1.0045 [0.9656, 1.0450] (n=15)
+  bytes/real: 0.9767 [0.9417, 1.0130] (n=15)
+  sumC/bytes: 0.9919 [0.9429, 1.0433] (n=15)
+  sumC/sumR: 0.9644 [0.9169, 1.0144] (n=15)
+threads 4: rounds 15; median wall ms real 659.4, bytes 672.3, sumC 664.2, sumR 665.9
+  sumC/real: 0.9862 [0.9452, 1.0289] (n=15)
+  sumR/real: 0.9968 [0.9557, 1.0396] (n=15)
+  bytes/real: 1.0017 [0.9472, 1.0594] (n=15)
+  sumC/bytes: 0.9845 [0.9437, 1.0270] (n=15)
+  sumC/sumR: 0.9893 [0.9444, 1.0364] (n=15)
+S1 sumC/real < 1: FAIL
+S2 sumR/real < 1: FAIL
+S3 sumC/bytes < 1: FAIL
