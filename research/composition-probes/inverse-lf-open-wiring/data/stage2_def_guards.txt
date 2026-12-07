@@ -1,0 +1,4 @@
+guard_text.bz2     blks=7  open=0  reps=4  c0= 128.82ms spread=1.076 v1c/c0=1.0000 [0.9878,1.0272] v2_l24/c0=1.0000 [0.9930,1.0326]
+guard_runs.bz2     blks=1  open=1  reps=16 c0=  42.13ms spread=1.252 v1c/c0=0.9872 [0.8997,1.0629] v2_l24/c0=1.0070 [0.9492,1.0434]
+guard_random.bz2   blks=5  open=0  reps=4  c0= 112.71ms spread=1.073 v1c/c0=0.9659 [0.9427,1.0155] v2_l24/c0=0.9758 [0.9633,0.9896]
+guard_records.bz2  blks=10 open=10 reps=4  c0=  95.21ms spread=1.089 v1c/c0=1.1706 [1.1353,1.1873] v2_l24/c0=1.1473 [1.1052,1.1693]

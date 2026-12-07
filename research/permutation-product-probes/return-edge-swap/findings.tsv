@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Exchanging two permutation successors repairs at most two anchored first-return records by persistent suffix exchange or segment detachment.	repair.py::repair; data/finite.json checks.swaps	Old anchors cover every cycle; exact step-indexed words and true row-location witnesses supplied.
+counterexample	A successor swap within one return path creates exactly one anchorless cycle; promoting its start restores coverage.	data/finite.json checks.promotions; receipt same-predecessor proof	Distinct edited sources with one preceding anchor; source labels remain fixed.
+obstruction	Old return targets, edge counts and emitted words do not determine successor-swap repair without interior row locations.	check.py location_outputs; data/finite.json missing_location_counterexample_steps	Three-row covered cycles with equal source labels; arbitrary permutations, not a BWT preservation assertion.
+obstruction	A hidden anchorless old cycle can change the new anchored word after a successor swap.	check.py repaired; data/finite.json missing_coverage_counterexample	No summary of uncovered old cycles is supplied.

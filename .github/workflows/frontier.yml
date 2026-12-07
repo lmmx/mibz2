@@ -8,10 +8,10 @@ name: frontier
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
-  # Only the base branch's trusted code runs on these events, never the PR head.
-  pull_request_target:
-    branches: [master]
-    types: [opened, reopened, synchronize, edited, closed, ready_for_review, converted_to_draft]
+  # No pull_request_target: GitHub blocks it on public repositories by default, and since
+  # 2 December 2026 every such run ended in startup_failure, a failed suite on each PR head that
+  # bench/run_requests.py rightly refuses (claim prt-startup-failure). The mirror refreshes on
+  # pushes to master, on the schedule and on dispatch.
   push:
     branches: [master]
     paths: ["frontier/**"]
@@ -48,6 +48,9 @@ jobs:
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_continuation.py .github/workflows/frontier.yml; then
             python3 tests/test_continuation.py
           fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ bench/test_cooperative_acceptance.py .github/workflows/frontier.yml; then
+            python3 bench/test_cooperative_acceptance.py
+          fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_pressure_relief.py .github/workflows/frontier.yml; then
             python3 tests/test_pressure_relief.py
           fi
@@ -62,6 +65,18 @@ jobs:
           fi
           if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ frontier/convergence/ tests/test_convergence.py .github/workflows/frontier.yml; then
             python3 tests/test_convergence.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/fixtures/performance_tradeoff/ tests/test_performance_tradeoff.py .github/workflows/frontier.yml; then
+            python3 tests/test_performance_tradeoff.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ bench/receipt.sh tests/test_workstation_receipts.py .github/workflows/frontier.yml; then
+            python3 tests/test_workstation_receipts.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- frontier/tools/ tests/test_experiment_lifecycle.py .github/workflows/frontier.yml; then
+            python3 tests/test_experiment_lifecycle.py
+          fi
+          if ! git diff --quiet "$BASE_SHA" HEAD -- .github/coordination/ .github/workflows/frontier.yml; then
+            (cd .github/coordination && python3 -m unittest test_coord)
           fi
 
   mirror:

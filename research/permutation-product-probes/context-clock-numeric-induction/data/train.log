@@ -1,0 +1,71 @@
+==================================================================
+SPLIT: train (117 blocks, 105298817 bytes, multicycle=0)
+BASELINE OpenCells (L=16): E_Open_raw=13042101 (8.07 B/vis), E_Open_nonrep=13009378 (99.75% of raw; periodic_B=4.65%, affine_rep_open=0.07%)
+
+--- Experiment 1: Context-Readable Clocks & Exact Transport/Emission ---
+F1_iso_ts_full         occs=54650    field_B= 1.09% open_nr=85177    oracle_net_nr=58676    ( 0.45%) split_adj=38549    ( 0.30%) | M1_tot=14841   M1_multi_sa=10278   ( 0.08%) rule+exc/edge=1.444 dict_B=101556  | M2_raw_pcs=10111   breaks=0
+F2_iso_ts_tail         occs=62988    field_B= 0.60% open_nr=94172    oracle_net_nr=62744    ( 0.48%) split_adj=50417    ( 0.39%) | M1_tot=8330    M1_multi_sa=1058    ( 0.01%) rule+exc/edge=7.873 dict_B=2360    | M2_raw_pcs=3546    breaks=514
+F3_entity_id_qp        occs=1286634  field_B= 6.57% open_nr=827883   oracle_net_nr=561918   ( 4.31%) split_adj=382105   ( 2.93%) | M1_tot=285396  M1_multi_sa=40689   ( 0.31%) rule+exc/edge=7.014 dict_B=269598  | M2_raw_pcs=168011  breaks=113
+F4_interior_digit_run  occs=1735384  field_B= 9.27% open_nr=3396952  oracle_net_nr=2622989  (20.11%) split_adj=2467588  (18.92%) | M1_tot=646200  M1_multi_sa=709002  ( 5.44%) rule+exc/edge=0.911 dict_B=507337  | M2_raw_pcs=416472  breaks=46588
+F5_guid_hex_36         occs=114562   field_B= 3.92% open_nr=4120287  oracle_net_nr=4005725  (30.71%) split_adj=4005724  (30.71%) | M1_tot=114549  M1_multi_sa=501     ( 0.00%) rule+exc/edge=228.641 dict_B=72      | M2_raw_pcs=102763  breaks=27673
+F6_decimal_frac        occs=75898    field_B= 0.52% open_nr=312170   oracle_net_nr=254654   ( 1.95%) split_adj=234374   ( 1.80%) | M1_tot=44579   M1_multi_sa=23956   ( 0.18%) rule+exc/edge=1.861 dict_B=14915   | M2_raw_pcs=27061   breaks=4996
+
+--- Experiment 1 Phase Certification (Clock-Only vs Executable Separation) ---
+F1_iso_ts_full         K=4 | F_K: ints=9243    field= 43.4% open_nr= 0.27% | (L,F_K): sigs=23460    field= 73.6% open_nr= 0.55%
+F1_iso_ts_full         K=8 | F_K: ints=34043   field= 94.6% open_nr= 0.62% | (L,F_K): sigs=38967    field= 96.0% open_nr= 0.64%
+F2_iso_ts_tail         K=4 | F_K: ints=31584   field= 62.4% open_nr= 0.69% | (L,F_K): sigs=45424    field= 82.6% open_nr= 0.72%
+F2_iso_ts_tail         K=8 | F_K: ints=56435   field=100.0% open_nr= 0.72% | (L,F_K): sigs=65236    field=100.0% open_nr= 0.72%
+F3_entity_id_qp        K=4 | F_K: ints=222798  field= 44.2% open_nr= 2.46% | (L,F_K): sigs=354812   field= 73.7% open_nr= 4.14%
+F3_entity_id_qp        K=8 | F_K: ints=965377  field= 80.7% open_nr= 4.66% | (L,F_K): sigs=1056487  field= 92.9% open_nr= 5.65%
+F4_interior_digit_run  K=4 | F_K: ints=1058257 field= 57.4% open_nr=14.89% | (L,F_K): sigs=1810204  field= 89.2% open_nr=23.11%
+F4_interior_digit_run  K=8 | F_K: ints=2547361 field= 87.7% open_nr=22.92% | (L,F_K): sigs=2745380  field= 94.2% open_nr=24.57%
+F5_guid_hex_36         K=4 | F_K: ints=2360025 field= 65.9% open_nr=20.83% | (L,F_K): sigs=3821753  field= 96.0% open_nr=30.34%
+F5_guid_hex_36         K=8 | F_K: ints=3914710 field= 99.4% open_nr=31.40% | (L,F_K): sigs=4027911  field=100.0% open_nr=31.58%
+F6_decimal_frac        K=4 | F_K: ints=103828  field= 67.5% open_nr= 1.33% | (L,F_K): sigs=181473   field= 86.5% open_nr= 1.94%
+F6_decimal_frac        K=8 | F_K: ints=205213  field= 85.1% open_nr= 1.79% | (L,F_K): sigs=243127   field= 92.7% open_nr= 2.10%
+
+--- Experiment 2a: Numeric Rank-Chart (i = b + qv + l) & Mod-10 Affine Feedback ---
+k=2 D_all      q=1 | cov=100.0% mult=1017.8 (cv=0.73) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 63.7% aff10= 18.2% lin2= 19.1% lane_det=100.0%
+k=2 D_all      q=4 | cov=100.0% mult=1017.8 (cv=0.73) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 63.7% aff10= 18.2% lin2= 19.1% lane_det= 28.6%
+k=2 D_interior q=1 | cov=100.0% mult= 648.0 (cv=0.83) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 60.0% aff10= 17.7% lin2= 20.1% lane_det=100.0%
+k=2 D_interior q=4 | cov=100.0% mult= 648.0 (cv=0.83) eps_dom=0.9999 eps_span=1.0000 pass=0/117 | stay= 60.0% aff10= 17.7% lin2= 20.1% lane_det= 28.6%
+k=2 D_leading  q=1 | cov=100.0% mult= 369.8 (cv=1.42) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 70.0% aff10= 27.4% lin2= 29.3% lane_det=  0.0%
+k=2 D_leading  q=4 | cov=100.0% mult= 369.8 (cv=1.42) eps_dom=0.9999 eps_span=1.0000 pass=0/117 | stay= 70.0% aff10= 27.4% lin2= 29.3% lane_det=  0.0%
+k=2 D_open_all q=1 | cov=100.0% mult= 317.8 (cv=0.22) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 61.5% aff10= 12.0% lin2= 12.4% lane_det= 96.3%
+k=2 D_open_all q=4 | cov=100.0% mult= 317.8 (cv=0.22) eps_dom=0.9999 eps_span=0.9999 pass=0/117 | stay= 61.5% aff10= 12.0% lin2= 12.4% lane_det= 24.9%
+k=2 D_open_int q=1 | cov=100.0% mult= 207.3 (cv=0.21) eps_dom=0.9999 eps_span=1.0000 pass=0/117 | stay= 61.4% aff10= 11.7% lin2= 12.1% lane_det= 98.2%
+k=2 D_open_int q=4 | cov=100.0% mult= 207.3 (cv=0.21) eps_dom=0.9998 eps_span=0.9999 pass=0/117 | stay= 61.4% aff10= 11.7% lin2= 12.2% lane_det= 25.6%
+k=3 D_all      q=1 | cov=100.0% mult=  64.8 (cv=2.65) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 60.0% aff10= 17.7% lin2=  0.0% lane_det=100.0%
+k=3 D_all      q=4 | cov=100.0% mult=  64.8 (cv=2.65) eps_dom=0.9999 eps_span=0.9999 pass=0/117 | stay= 60.0% aff10= 17.7% lin2=  0.0% lane_det= 29.3%
+k=3 D_interior q=1 | cov= 99.7% mult=  38.9 (cv=2.67) eps_dom=1.0000 eps_span=1.0000 pass=0/117 | stay= 61.9% aff10= 20.5% lin2=  0.0% lane_det=100.0%
+k=3 D_interior q=4 | cov= 99.7% mult=  38.9 (cv=2.67) eps_dom=0.9998 eps_span=0.9999 pass=0/117 | stay= 61.9% aff10= 20.5% lin2=  0.0% lane_det= 30.4%
+k=3 D_leading  q=1 | cov= 96.6% mult=  25.9 (cv=5.25) eps_dom=0.9999 eps_span=1.0000 pass=0/117 | stay= 57.3% aff10= 23.4% lin2=  0.0% lane_det=  0.0%
+k=3 D_leading  q=4 | cov= 96.6% mult=  25.9 (cv=5.25) eps_dom=0.9998 eps_span=1.0000 pass=0/117 | stay= 57.3% aff10= 23.4% lin2=  0.0% lane_det=  0.0%
+k=3 D_open_all q=1 | cov=100.0% mult=  19.5 (cv=0.74) eps_dom=0.9999 eps_span=1.0000 pass=0/117 | stay= 61.9% aff10= 12.7% lin2=  0.0% lane_det= 95.2%
+k=3 D_open_all q=4 | cov=100.0% mult=  19.5 (cv=0.74) eps_dom=0.9995 eps_span=0.9998 pass=0/117 | stay= 61.9% aff10= 12.8% lin2=  0.0% lane_det= 26.0%
+k=3 D_open_int q=1 | cov= 99.6% mult=  12.7 (cv=0.68) eps_dom=0.9998 eps_span=1.0000 pass=0/117 | stay= 60.4% aff10= 12.2% lin2=  0.0% lane_det= 98.4%
+k=3 D_open_int q=4 | cov= 99.6% mult=  12.7 (cv=0.68) eps_dom=0.9993 eps_span=0.9998 pass=0/117 | stay= 60.4% aff10= 12.5% lin2=  0.0% lane_det= 27.5%
+k=4 D_all      q=1 | cov= 46.4% mult=   3.9 (cv=8.44) eps_dom=0.9998 eps_span=0.9999 pass=0/117 | stay= 61.9% aff10= 20.5% lin2=  0.0% lane_det=100.0%
+k=4 D_all      q=4 | cov= 46.4% mult=   3.9 (cv=8.44) eps_dom=0.9995 eps_span=0.9999 pass=0/117 | stay= 61.9% aff10= 20.5% lin2=  0.0% lane_det= 55.5%
+k=4 D_interior q=1 | cov= 32.2% mult=   2.4 (cv=10.56) eps_dom=0.9997 eps_span=1.0000 pass=0/117 | stay= 69.7% aff10= 20.4% lin2=  0.0% lane_det=100.0%
+k=4 D_interior q=4 | cov= 32.2% mult=   2.4 (cv=10.56) eps_dom=0.9994 eps_span=0.9999 pass=0/117 | stay= 69.7% aff10= 20.5% lin2=  0.0% lane_det= 64.1%
+k=4 D_leading  q=1 | cov= 21.3% mult=   1.5 (cv=13.92) eps_dom=0.9996 eps_span=1.0000 pass=0/117 | stay= 49.2% aff10= 33.0% lin2=  0.0% lane_det=  0.0%
+k=4 D_leading  q=4 | cov= 21.3% mult=   1.5 (cv=13.92) eps_dom=0.9992 eps_span=0.9999 pass=0/117 | stay= 49.2% aff10= 33.1% lin2=  0.0% lane_det=  0.0%
+k=4 D_open_all q=1 | cov= 44.3% mult=   1.2 (cv=3.07) eps_dom=0.9991 eps_span=0.9998 pass=0/117 | stay= 61.0% aff10= 13.8% lin2=  0.0% lane_det= 94.0%
+k=4 D_open_all q=4 | cov= 44.3% mult=   1.2 (cv=3.07) eps_dom=0.9983 eps_span=0.9996 pass=0/117 | stay= 61.0% aff10= 14.2% lin2=  0.0% lane_det= 55.8%
+k=4 D_open_int q=1 | cov= 30.5% mult=   0.8 (cv=2.50) eps_dom=0.9989 eps_span=0.9998 pass=0/117 | stay= 63.5% aff10= 12.7% lin2=  0.0% lane_det= 98.6%
+k=4 D_open_int q=4 | cov= 30.5% mult=   0.8 (cv=2.50) eps_dom=0.9978 eps_span=0.9997 pass=0/117 | stay= 63.5% aff10= 13.3% lin2=  0.0% lane_det= 70.2%
+
+--- Experiment 2b: Real First-Return Induction on Numeric Contexts (§7.2) ---
+k=2 D_all      B_00   | exact=true exc=4141705  exit= 98.7% net_nr=3237952  (24.83%) sa=22.33% | bands=1140790  words=429085   multi_net= 7.70%
+k=2 D_all      B_end0 | exact=true exc=4299287  exit= 86.0% net_nr=2915434  (22.35%) sa=20.34% | bands=1155104  words=383482   multi_net= 7.23%
+k=2 D_interior B_00   | exact=true exc=3041921  exit= 99.0% net_nr=2222015  (17.04%) sa=16.11% | bands=751883   words=240760   multi_net= 5.46%
+k=2 D_interior B_end0 | exact=true exc=3203286  exit= 86.1% net_nr=1998373  (15.32%) sa=14.48% | bands=756388   words=217076   multi_net= 5.40%
+k=3 D_all      B_00   | exact=true exc=3043728  exit= 98.7% net_nr=1922508  (14.74%) sa=12.98% | bands=637293   words=265787   multi_net= 5.16%
+k=3 D_all      B_end0 | exact=true exc=3203277  exit= 86.1% net_nr=1735653  (13.31%) sa=11.87% | bands=653894   words=258503   multi_net= 4.85%
+k=3 D_interior B_00   | exact=true exc=1734567  exit= 98.8% net_nr=1350527  (10.36%) sa= 9.74% | bands=416611   words=146795   multi_net= 3.93%
+k=3 D_interior B_end0 | exact=true exc=1756316  exit= 86.1% net_nr=1217220  ( 9.33%) sa= 8.81% | bands=420158   words=138287   multi_net= 3.93%
+k=4 D_all      B_00   | exact=true exc=1745883  exit= 98.8% net_nr=1141460  ( 8.75%) sa= 7.70% | bands=375122   words=183397   multi_net= 3.33%
+k=4 D_all      B_end0 | exact=true exc=1756317  exit= 86.1% net_nr=1029418  ( 7.89%) sa= 7.03% | bands=382459   words=183728   multi_net= 3.32%
+k=4 D_interior B_00   | exact=true exc=863371   exit= 98.2% net_nr=811489   ( 6.22%) sa= 5.93% | bands=188187   words=103181   multi_net= 3.59%
+k=4 D_interior B_end0 | exact=true exc=946751   exit= 79.8% net_nr=728566   ( 5.59%) sa= 5.34% | bands=197481   words=99836    multi_net= 3.32%

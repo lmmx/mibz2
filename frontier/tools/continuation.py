@@ -38,6 +38,7 @@ import argparse
 import dataclasses
 import datetime as dt
 import importlib.util
+import io
 import json
 import math
 import os
@@ -47,6 +48,7 @@ import secrets
 import shutil
 import subprocess
 import sys
+import tarfile
 import threading
 import time
 import tomllib
@@ -58,8 +60,11 @@ REPO = HERE.parents[1]
 WAIT_PREFIX = "refs/heads/wait/"
 RECORD_FILE = "continuation.toml"
 SHA_RE = re.compile(r"[0-9a-f]{40}")
-TOKEN = r"[a-z0-9][a-z0-9._-]{0,79}"
-KEY_RE = re.compile(rf"({TOKEN})--({TOKEN})")
+# A key part never contains "--": the claim is a claim id or an investigation PROGRAMME--SLUG,
+# the action one token, so `<claim>--<action>` splits at its last "--" without ambiguity.
+TOKEN = r"[a-z0-9](?:[a-z0-9._]|-(?!-)){0,79}"
+INVESTIGATION_RE = re.compile(rf"{TOKEN}(?:--{TOKEN})?")
+KEY_RE = re.compile(rf"({TOKEN}(?:--{TOKEN})?)--({TOKEN})")
 TERMINAL = ("done", "superseded", "failed")
 WAITER_TTL = 900  # an active wait is visible this long without renewal
 ACQUIRE_TTL = 1800  # an acquired execution lapses back to ready after this, unless done
@@ -167,11 +172,11 @@ def parse_dep(dep):
         if "=" not in rest:
             raise ContinuationError(f"claim pin is claim:<id>=<status>[,<status>]: {dep!r}")
         cid, statuses = rest.split("=", 1)
-        if not re.fullmatch(TOKEN, cid):
+        if not INVESTIGATION_RE.fullmatch(cid):
             raise ContinuationError(f"bad claim id in {dep!r}")
         return kind, {"claim": cid, "statuses": [s for s in statuses.split(",") if s]}
     if kind == "hold-free":
-        if not re.fullmatch(TOKEN, rest):
+        if not INVESTIGATION_RE.fullmatch(rest):
             raise ContinuationError(f"bad claim id in {dep!r}")
         return kind, {"claim": rest}
     if kind == "manual":
@@ -180,11 +185,34 @@ def parse_dep(dep):
 
 
 def make_key(claim, action):
-    """The continuation key `<claim>--<action>`, validated."""
+    """The continuation key `<claim>--<action>`, validated.
+
+    `claim` is a claim id or an investigation id PROGRAMME--SLUG (its lease is
+    hold/PROGRAMME--SLUG); `action` never contains "--", so split_key recovers both.
+    """
     key = f"{claim}--{action}"
-    if not KEY_RE.fullmatch(key) or "--" in claim or "--" in action:
-        raise ContinuationError(f"claim and action must be lowercase tokens without '--': {key!r}")
+    if (
+        not isinstance(claim, str)
+        or not INVESTIGATION_RE.fullmatch(claim)
+        or not re.fullmatch(TOKEN, action or "")
+    ):
+        raise ContinuationError(
+            f"claim must be a claim or PROGRAMME--SLUG id and action one token without '--': {key!r}"
+        )
     return key
+
+
+def split_key(key):
+    """(claim or investigation id, action): the claim is the text before the last "--"."""
+    m = KEY_RE.fullmatch(key or "")
+    if not m:
+        raise ContinuationError(f"bad key {key!r}")
+    return m.group(1), m.group(2)
+
+
+def card_id(claim):
+    """The claim card an investigation id belongs to (PROGRAMME for PROGRAMME--SLUG)."""
+    return (claim or "").split("--", 1)[0]
 
 
 # ---------------------------------------------------------------- stores
@@ -549,9 +577,18 @@ def watch(
 
 def _next_step(rec, by, session):
     nxt = rec.get("next") or "(see the claim's runbook)"
+    claim = rec["claim"]
+    if "--" in claim:
+        programme, slug = claim.split("--", 1)
+        reserve = (
+            f"python3 frontier/tools/frontier.py claim {programme} --investigation {slug} --by {by} "
+            "(the investigation lease hold/" + claim + ")"
+        )
+    else:
+        reserve = f"python3 frontier/tools/frontier.py claim {claim} --by {by}"
     return (
         f"acquired {rec['key']}. Next: {nxt}. Take the ordinary reservation before acting: "
-        f"python3 frontier/tools/frontier.py claim {rec['claim']} --by {by} (or take-review for "
+        f"{reserve} (or take-review for "
         "a review handoff), then frontier.py verify before anything consequential. Ready means "
         "the pinned dependency is observable, not that it passed: read and judge it, then record "
         f"`continuation.py done {rec['key']} --session {session} --disposition ...`."
@@ -718,7 +755,7 @@ def view(store, *, clock=None, claims=None, holds=None, can=None, probe=None, in
             )
             continue
         cls, detail = state, rec.get("last_detail", "")
-        c = claims.get(rec.get("claim"), {})
+        c = claims.get(rec.get("claim")) or claims.get(card_id(rec.get("claim")), {})
         h = holds.get(rec.get("claim"))
         o = None
         if state == "waiting" and probe is not None:
@@ -831,17 +868,67 @@ def pr_probe_from(read_pr, read_checks):
     return probe
 
 
-def evidence_probe_from(list_bundles):
-    """Probe for evidence:<recipe>@<sha>: ready (returned-unread) only for a bundle of that pin."""
+def _lifecycle():
+    """frontier/tools/experiment_lifecycle.py, the one shared reading of attempts."""
+    mod = sys.modules.get("experiment_lifecycle")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "experiment_lifecycle", HERE / "experiment_lifecycle.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["experiment_lifecycle"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def evidence_probe_from(list_bundles, list_attempts=None, now=None):
+    """Probe for evidence:<recipe>@<sha>: receipts first, historical archives as a fallback.
+
+    `list_attempts()` returns {attempt id: {event: receipt}} for every fetched attempt (or
+    raises); each matching attempt is read through experiment_lifecycle.evidence_state, so a
+    partial batch, a baseline role or an unended attempt never reads as ready, a final
+    cooperative evidence receipt does without archive discovery, and an attempt that ended
+    without final evidence is `failed` (recover its publication, never rerun). Only a pin no
+    receipt names falls back to `list_bundles(recipe)`, whose rows the reader has already
+    restricted to final bundles naming the pin as candidate (never partial or cooperative/).
+    """
 
     def probe(dep):
         _, a = dep
+        receipts_error = None
+        if list_attempts is not None:
+            lc = _lifecycle()
+            t = now() if callable(now) else now
+            t = t or dt.datetime.now(dt.timezone.utc)
+            try:
+                state, attempt, evd = lc.evidence_state(list_attempts(), a["recipe"], a["sha"], t)
+            except Exception as exc:
+                state, attempt, evd = None, None, None
+                receipts_error = f"receipts unreadable: {exc}"
+            if state == "complete":
+                at = _parse_time((evd or {}).get("published_at"))
+                if at is None:
+                    start = lc._attempt_start(attempt)
+                    at = int(start.timestamp()) if start else None
+                return Observation(
+                    "ready",
+                    at,
+                    f"returned-unread: {evd.get('run') or evd.get('bundle')} (receipts/{attempt}/, "
+                    f"evidence {str(evd.get('evidence_commit'))[:8]}); read and judge it, a bundle "
+                    "is not a PASS",
+                    evd.get("evidence_commit"),
+                )
+            if state is not None:
+                obs, why = lc.continuation_observation(state)
+                return Observation(obs, detail=f"{state}: {why} (receipts/{attempt}/)")
         try:
             bundles = list_bundles(a["recipe"])
         except Exception as exc:
             return Observation("unknown", detail=f"evidence unreadable: {exc}")
-        hits = [b for b in bundles if b.get("pin") == a["sha"]]
+        hits = [b for b in bundles if b.get("pin") == a["sha"] and not b.get("partial")]
         if not hits:
+            if receipts_error:
+                return Observation("unknown", detail=receipts_error)
             return Observation("waiting", detail=f"no {a['recipe']} bundle for {a['sha'][:8]} yet")
         first = min(hits, key=lambda b: b.get("at") or 0)
         return Observation(
@@ -907,19 +994,18 @@ def _live_read_pr(n):
     return _gh_json(f"repos/{_repo_name()}/pulls/{n}")
 
 
-def summarise_checks(runs, status):
+def summarise_checks(runs, status, head=None):
     """Judge a head from its check runs and combined status: (success|failure|pending, time).
 
     A re-run leaves its earlier attempt listed at the same head, so only the latest run of
     each check name (by start time, then id) counts.
     """
-    latest = {}
-    for r in runs:
-        k = (r.get("app", {}) or {}).get("id"), r.get("name")
-        order = (r.get("started_at") or "", r.get("id") or 0)
-        if k not in latest or order > latest[k][0]:
-            latest[k] = (order, r)
-    runs = [r for _, r in latest.values()]
+    # Also importable by file path in the hermetic continuation tests.
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import effective_status, latest_runs
+
+    runs = latest_runs(runs)
+    status = effective_status(runs, status, head)
     times = [_parse_time(r.get("completed_at")) for r in runs]
     times += [_parse_time(x.get("updated_at")) for x in status.get("statuses", [])]
     at = max([x for x in times if x is not None], default=None)
@@ -928,6 +1014,12 @@ def summarise_checks(runs, status):
     bad = {"failure", "timed_out", "action_required", "startup_failure", "cancelled"}
     if any(r.get("conclusion") in bad for r in runs) or status.get("state") in ("failure", "error"):
         return "failure", at
+    if any(r.get("conclusion") not in {"success", "neutral", "skipped"} for r in runs):
+        return "pending", None
+    if status.get("state") not in {"success", "pending"}:
+        return "pending", None
+    if any(s.get("state") != "success" for s in status.get("statuses", [])):
+        return "pending", None
     if status.get("statuses") and status.get("state") == "pending":
         return "pending", None
     if not runs and not status.get("statuses"):
@@ -937,33 +1029,101 @@ def summarise_checks(runs, status):
 
 def _live_read_checks(sha):
     repo = _repo_name()
-    runs = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?per_page=100").get("check_runs", [])
-    return summarise_checks(runs, _gh_json(f"repos/{repo}/commits/{sha}/status"))
+    payload = _gh_json(f"repos/{repo}/commits/{sha}/check-runs?filter=latest&per_page=100")
+    sys.path.insert(0, str(REPO / "frontier" / "tools"))
+    from ci_checks import complete_items
+    try:
+        runs = complete_items(payload, "check_runs")
+        status = _gh_json(f"repos/{repo}/commits/{sha}/status?per_page=100")
+        complete_items(status, "statuses")
+    except ValueError as exc:
+        raise ContinuationError(str(exc)) from exc
+    return summarise_checks(runs, status, sha)
+
+
+def _bundle_identity(ev_sha, rel):
+    """(candidate pin or None, partial?) of one archived bundle, read from its own members.
+
+    The candidate is the labelled `head`/`candidate` line of commit(s).txt
+    (experiment_lifecycle.bundle_roles): a baseline, reference or unlabelled SHA never is. A
+    bundle whose completeness.json says partial (or is malformed) is never final evidence.
+    """
+    lc = _lifecycle()
+    rc = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "blob", f"{ev_sha}:{rel}"], capture_output=True
+    )
+    if rc.returncode != 0:
+        raise ContinuationError(f"cannot read evidence bundle {rel}")
+    commits, completeness = "", None
+    with tarfile.open(fileobj=io.BytesIO(rc.stdout), mode="r:gz") as tf:
+        for member in tf.getmembers():
+            name = pathlib.PurePosixPath(member.name).name
+            if not member.isfile() or name not in ("commit.txt", "commits.txt", "completeness.json"):
+                continue
+            fh = tf.extractfile(member)
+            text = fh.read().decode("utf-8", errors="replace") if fh else ""
+            if name == "completeness.json":
+                try:
+                    completeness = json.loads(text)
+                except ValueError:
+                    completeness = {"completeness": "malformed"}
+            else:
+                commits += text + "\n"
+    try:
+        final = lc.bundle_is_final(completeness)
+    except lc.LifecycleError:
+        final = False
+    return lc.bundle_roles(commits).get("candidate"), final is False
 
 
 def _live_bundles(recipe):
+    """Historical archive fallback: final bundles of `recipe` with their candidate pin.
+
+    Never cooperative/ (the retired shared directory) and never a partial bundle.
+    """
     fr = _frontier()
     qs = fr.read_workstation_queue_state(fetch=True)
     if qs.get("state") == "unknown":
         raise ContinuationError(qs.get("reason", "queue/evidence state unknown"))
     out = []
     for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        if d == "cooperative":
+            continue
         for rel in (qs.get("bundles_by_dir") or {}).get(d, []):
             info = fr._bundle_inspect(qs["ev_sha"], rel, qs.get("tree_files"))
             if info["sidecar"] == "mismatch":
                 raise ContinuationError(f"SHA-256 sidecar mismatch for {rel}")
+            pin, partial = _bundle_identity(qs["ev_sha"], rel)
+            if pin is None:
+                continue
             commit = fr._evidence_bundle_commit(qs["ev_sha"], rel)
             rc, ct = fr.git("log", "-1", "--format=%ct", commit)
-            for pin in info["commits"]:
-                out.append(
-                    {
-                        "pin": pin,
-                        "rel": rel,
-                        "commit": commit,
-                        "at": int(ct) if rc == 0 and ct.isdigit() else None,
-                    }
-                )
+            out.append(
+                {
+                    "pin": pin,
+                    "rel": rel,
+                    "commit": commit,
+                    "partial": partial,
+                    "at": int(ct) if rc == 0 and ct.isdigit() else None,
+                }
+            )
     return out
+
+
+def _live_attempts():
+    """Every receipt on origin's evidence branch (fetched), read by workstation_receipts."""
+    subprocess.run(
+        ["git", "-C", str(REPO), "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence"],
+        capture_output=True,
+        check=False,
+    )
+    spec = importlib.util.spec_from_file_location("workstation_receipts", HERE / "workstation_receipts.py")
+    wr = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wr)
+    attempts, err = wr.read(cwd=str(REPO), days=None)
+    if err:
+        raise ContinuationError(err)
+    return attempts
 
 
 def _live_ref(a):
@@ -987,7 +1147,7 @@ def live_probe(dep):
         if kind in ("pr", "merged"):
             return pr_probe_from(_live_read_pr, _live_read_checks)(dep)
         if kind == "evidence":
-            return evidence_probe_from(_live_bundles)(dep)
+            return evidence_probe_from(_live_bundles, _live_attempts)(dep)
         if kind == "ref":
             return _live_ref(a)
         if kind == "claim":

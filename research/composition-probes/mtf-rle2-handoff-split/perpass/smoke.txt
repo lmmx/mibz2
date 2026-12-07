@@ -1,0 +1,23 @@
+VM smoke (2 vCPU Xeon VM, smoke corpus of 4 blocks, Rust 1.99.1, no perf; not evidence of time).
+python3 physical.py run DIR --smoke: 3 rounds of all six arms, on the uncommitted tree and then on
+the clean commit 2fa09655ec (the code of the ready pin; the pin adds only this file):
+
+SMOKE VALID: PER-PASS-UNRESOLVED (bytes unmeasured) (SCa0n/SCa0 0.7251 [0.4511, 1.1657]; 0.90 of 1.33 ms SCa0-SCMa0; faithful SCa0n-SCMa0 0.43 ms); SPLIT-UNRESOLVED; steps per_pass UNRESOLVED 0.90 ms, shape UNRESOLVED -0.03 ms, labels UNRESOLVED -0.30 ms, records SAVES 0.75 ms; SC 2.64 ms, SCa0 3.07 ms, SCa0n 2.30 ms, SCa0sn 2.09 ms, SCa0ln 2.65 ms, SCMa0 1.78 ms
+SMOKE VALID: PER-PASS-UNRESOLVED (bytes unmeasured) (SCa0n/SCa0 0.7921 [0.4878, 1.2862]; 0.62 of 0.92 ms SCa0-SCMa0; faithful SCa0n-SCMa0 0.31 ms); SPLIT-UNRESOLVED; steps per_pass UNRESOLVED 0.62 ms, shape UNRESOLVED 0.35 ms, labels UNRESOLVED -0.60 ms, records UNRESOLVED 0.55 ms; SC 2.47 ms, SCa0 3.20 ms, SCa0n 2.35 ms, SCa0sn 2.26 ms, SCa0ln 2.65 ms, SCMa0 2.06 ms
+
+Per child: every arm libbzip2-identical; the record check reproduced the real front's records with
+both the shape and the labelled shape, both kernels, on every block (record_bad 0); SCa0sn and
+SCa0ln consumed their shapes on 4/4 blocks and ran the real front on none; SCa0, SCa0n and SC ran
+it on 4/4, SCMa0 replayed 4/4; per-pass flags as registered; copy-free arms copied 0 B.
+
+At the same code: runs::tests::miri_shape_consumer_equals_front (now with the labelled form) passes
+in release and under Miri with the scalar and the AVX2 kernel; clippy --all-targets
+--all-features -D warnings clean; scorer tests 8 passed.
+
+Attempt 2 (repaired store): the same smoke on the clean commit 842ada4291 (the code of the
+repaired ready pin; the pin adds only this paragraph):
+
+SMOKE VALID: PER-PASS-UNRESOLVED (bytes unmeasured) (SCa0n/SCa0 0.6766 [0.2401, 1.9070]; 1.13 of 0.79 ms SCa0-SCMa0; faithful SCa0n-SCMa0 -0.34 ms); SPLIT-UNRESOLVED; steps per_pass UNRESOLVED 1.13 ms, shape UNRESOLVED -4.65 ms, labels UNRESOLVED 4.37 ms, records UNRESOLVED -0.07 ms; SC 2.42 ms, SCa0 3.54 ms, SCa0n 2.70 ms, SCa0sn 2.94 ms, SCa0ln 2.86 ms, SCMa0 2.53 ms
+
+ideal::shape::tests::shared_shape_different_bytes_replays_each_blocks_records fails on the
+attempt-1 store and passes at 842ada4291; runs::tests::miri_shape_consumer_equals_front passes.

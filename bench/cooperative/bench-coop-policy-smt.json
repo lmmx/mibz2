@@ -1,0 +1,66 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "explore--coop-policy-paired",
+  "investigation_budget_seconds": 4800,
+  "note": "Evidence-informed variant of bench-coop-policy-paired (same investigation, same 4800 s ceiling; LIFECYCLE.md section 9 step 4). Its frozen decision rule picks the cell with the largest and most consistent gap: mibz2 against mibz2-coop2 at 20 threads (geometric-mean paired wall ratio 0.190 [0.186, 0.194], all 16 rounds one sign; receipts of bench-coop-policy-paired/20261203T200108Z-2fceb6690fcb). This is the rule's narrower thread grid around that cell: the same three arms at 12, 14, 16, 18 and 20 threads, unpinned, where 2 to 10 cores carry both SMT siblings. roles.candidate names the decoder source: dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Scoring is the existing paired-ratio machinery, applied only after verify_grid. Diagnostic only.",
+  "roles": {
+    "candidate": "c8dd780cc5d5223c67225e22de292e533c26f818"
+  },
+  "batches": 2,
+  "rounds_per_batch": 4,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab"
+    ],
+    "arms": [
+      "mibz2-workers",
+      "mibz2",
+      "mibz2-coop2"
+    ],
+    "threads": [
+      12,
+      14,
+      16,
+      18,
+      20
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
