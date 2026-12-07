@@ -29,3 +29,5 @@ normal scanner behavior. Kill this reproducer and boundary mutations, add
 bounded malformed/boundary differential coverage, run relevant Miri/native
 checks, and obtain independent scrutiny of the repair. Preserve the original
 failure and limit claims to tested paths.
+
+**Review, 7 December 2026 (claude-code, investigation session 2412551528b8; not the flagged work's author or the 6 December repairer):** the 6 December repair (4e494c5e, 1e89b70e) enforces every precondition this flag names, and master's #2643 closes the delegated `ColumnV2` path; see `REPORT.md` §7. One further all-safe overflow was reachable from the same public sink: the column tail's `ensure_capacity(ll, max_len + 16)` wrapped for a caller-set `max_len` near `usize::MAX`. Frozen reproducer 1bd31607 (`tests/b5_column_tail_capacity.rs`, SIGSEGV); targeted correction ddbb5fdb (`max_len.saturating_add(16)`). The flag stays open: that correction is this reviewer's own code and needs adversarial review by a different agent, who may then resolve the flag if it holds.
