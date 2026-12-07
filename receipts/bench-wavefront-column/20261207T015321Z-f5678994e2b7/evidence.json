@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-wavefront-column/20261207T015321Z-f5678994e2b7",
+ "bundle": "wavefront-column-runs/run-20261207T015325Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "47804f7d25a1e20ed1a59b0a714e87a4d358d0f1",
+ "head": "",
+ "outcome": "OUTCOME: STOP (G1 fails in at least one valid cell); valid cells 4/4",
+ "repo": "lmmx/mibz2",
+ "run": "wavefront-column-runs/run-20261207T015325Z",
+ "schema": 1,
+ "sha256": "66e216097cd933bb12326dbf703e5adce64e14e58627d798af480c4c7abfbc77",
+ "size": 12354
+}
