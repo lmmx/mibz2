@@ -4,7 +4,14 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "open"
+status = "dropped"
+merged_into = "fused-mtf-safe-entry"
+dropped_reason = """
+Duplicate registration, never acquired: the same remedy is registered as fused-mtf-safe-entry (#2632) and was
+already held as fused-mtf-chunk-entry-soundness (hold acquired 2026-12-07T00:40:13Z, before this merged). Nine safe-code
+regression tests for the holder are preserved at preserve/fused-scan-chunk-safe-entry-tests e95e2446
+(five fail on master 84fa60cd). Incident 2026-12-07T004500Z-e6a593.
+"""
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
   "research/fused-scan-mtf/src/l2_fused.rs",
