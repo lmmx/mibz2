@@ -66,3 +66,29 @@ One attempt: about 18 processes at roughly 5 to 10 s each, plus the build. Expec
 ---
 
 <!-- RESULTS BELOW -->
+
+## Results (i9, one attempt; frozen rule)
+
+**Run:** attempt `bench-interval-cut-consumer-i9/20261207T014324Z-45516a123565`, at ready pin `45516a1235652a33aa27cadc9de9e44e95203c3a`, clean. The host was the i9-10900K. The bundle is `interval-cut-consumer-i9/run-20261207T014329Z.tar.gz` on `origin/evidence` at `ab86ea43`, SHA-256 `cea94d6d186a571780e8f5ce52cfc36925db83aded25128c340c062395025182`. The bundle's registration and `physical.py` hashes equal the pinned files, and re-scoring it with the pinned scorer reproduces `score.json`. Measurement took 78 s and was not capped. The corpus was Wikidata x4 (`0b820d14…`): 932 blocks admitted by Open in Record, and all 932 took the four-lane walk in every Replay. The residual arm substituted 928 of the 932, and there were 0 fallbacks.
+
+| Per process, median rep, 10 workers | Open table (A) | Residual table (B) |
+|---|---:|---:|
+| Summed worker walk $E$ (932 blocks) | 503.89 ms | 376.77 ms |
+| per block | 540.7 µs | 404.3 µs |
+| Edge scratch copy (replay artefact) | 35.32 ms | 9.83 ms |
+| Wall, 10 threads | 152.99 ms | 151.27 ms |
+| Package temperature before child (median) | 50 °C | 48 °C |
+
+**Verdict: VALID REPLICATES, BUDGET g.** B was faster in **9 of 9** pairs, against a threshold of 7. The per-pair $E_A-E_B$ ranged from 117.3 to 167.9 ms. The saving is $g$ = **140.91 ms summed worker, 151.2 µs per block**, 25% of the walk. That is about 2.9 times the development screen's 53 µs per block, which came from 8 threads oversubscribing 4 vCPUs.
+
+**Diagnostic, not part of the verdict:** Open's own construction on this cell is $C_0$ = **660.9 µs per block** (median over A processes). The builder probe's budget is therefore $C_0 + g$ = **812.1 µs per block**.
+
+### What it means
+
+1. **The consumer saving is real on the target machine and larger than the development host suggested.** The residual table's 3.6 times fewer dependent walk steps pay off more on the i9 than they did on the shared vCPUs.
+2. **It does not reach wall time at 10 threads in this harness.** The median paired wall difference is 1.28 ms out of 153 ms, under 1%. Summed worker walk time fell by 127 ms across 10 workers, about 12.7 ms each, but the wall time stayed put. Some other stage bounds the critical path in this configuration, with construction ideal in Replay. This is the same delivery- or scanner-bound regime that the oracle-crossing runs measured near 100 ms. A walk saving converts into wall time only where the walk is on the critical path: at lower worker counts, or once other stages shrink. Read $g$ as a CPU budget, as the rule registered. It is not a wall-time gain.
+3. **The builder now has room on this cell.** At Open's own construction rate here (660.9 µs over about 116.6k kept rows per block, about 5.7 ns each), Open's construction on $D$ (about 32.6k kept rows) costs about 185 µs. That leaves about 627 µs for the strip-path builder's roughly 76.5k strip visits: **about 8.2 ns per strip visit**, or 1.45 times Open's per-edge rate. The development host left no margin, and the i9 does.
+
+### Next step (exact handoff)
+
+The builder probe, `interval-cut-residual-builder`, is licensed on this cell. It must build byte-identical residual tables for `fixed:GF:1:4`, then sum its own time and Open's construction on $D$, per block, against **812.1 µs** (10T unpinned, Wikidata x4, i9). It needs an optimised builder that exploits the paths' independence. The harness's `residual()` is a correctness reference and was not written for speed. Because the wall time is not walk-bound at 10 threads, also register a lower-thread cell (for example 1 to 4 threads) where the walk is on the critical path, if a wall-time claim is wanted.
