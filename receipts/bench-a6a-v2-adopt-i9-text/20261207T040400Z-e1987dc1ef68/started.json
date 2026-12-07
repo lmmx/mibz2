@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-a6a-v2-adopt-i9-text/20261207T040400Z-e1987dc1ef68",
+ "batch_seconds": 300,
+ "batches": 3,
+ "branch": "build/a6a-v2-i9-screen",
+ "budget_seconds": 450,
+ "cooperative": true,
+ "eta": "2026-12-07T04:14:00Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "default-a5a6a-fast-build",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-a6a-v2-adopt-i9-text-20261207T040353Z.log",
+ "overdue_at": "2026-12-07T04:24:00Z",
+ "overrun_factor": 2,
+ "pin": "e1987dc1ef688527c1ac6323da153064113f5a2b",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-a6a-v2-adopt-i9-text",
+ "registration": "c5387c5bf0c3279f6a41adb879d131bdfdafef0ea469f3a683c32e3cc0c63dcf",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "5beac1cf3e48f56e7c208c7550308a597052e859",
+  "candidate": "698f653292344a1a576c451d33f558fcae589297"
+ },
+ "schema": 1,
+ "started_at": "2026-12-07T04:04:00Z"
+}
