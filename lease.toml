@@ -1,0 +1,13 @@
+id = "explore--terminal-lease-follow-up-pr"
+holder = "claude-code"
+instance = "241b4daf1222d045"
+session = "b50f722abadc"
+claimed_at = "2026-12-07T21:23:31+00:00"
+expires = "2026-12-08T05:23:31+00:00"
+owned_paths = ["research/explorations/terminal-lease-follow-up-pr/"]
+mechanisms = ["take-review-terminal-other-pr"]
+programmes = ["explore"]
+question = "Can a follow-up PR that declares a claim whose previous PR merged (released lease, terminal for that PR) be integrated via take-review without a fabricated lease, as #2720 on fused-mtf-chunk-entry-soundness needs?"
+checkpoint = "claude/project-thread-rwobwt"
+base = "86147c8b572a03325251773dce6b82e5e0208da7"
+released = false
