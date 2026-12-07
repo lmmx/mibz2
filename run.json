@@ -5,11 +5,11 @@
   "custodian": "79767592531ce82e",
   "custody_deadline": "2026-12-07T20:01:16Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; shared preference: decoder advance or evidence unblock. Merged: #2717 oracle-crossing pool8 result, #2718 claim registration, #2719 moonshot lockfile, #2643 AVX2 chunk-entry safety fix (86147c8b). Handed off at exact head: #2720 (further all-safe heap overflow at the column-flush capacity floor, 4b5f1b7d, CI green) awaiting non-author B5 review. All three peers completed, holds released, branches on origin. Launch task disabled, no refill. Native archives 0 (refused on fired siblings); verified terminal retirements 3; outstanding custody 0, apart from the #2720 auto-fix watcher, whose removal has been requested. Incident 2026-12-07T192500Z-ab4ef2 (two claims on one PR).",
+  "reason": "pref swarm closed 19:23Z, owner bound 3; shared preference: decoder advance or evidence unblock. Merged: #2717, #2718, #2719, #2643 (86147c8b). Handed off at exact head: #2720 (4b5f1b7d, CI green) awaiting non-author B5 review; author unsubscribed its auto-fix watcher. All three peers completed, no holds, work on origin. Launch task disabled, no refill. Native archives 0 (refused on fired siblings); verified terminal retirements 3; outstanding custody 0. Incident 2026-12-07T192500Z-ab4ef2.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-07T18:01:16Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-07T19:23:01Z"
+  "updated_at": "2026-12-07T19:23:11Z"
 }
