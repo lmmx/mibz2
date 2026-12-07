@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-07T23:13:28Z",
   "mode": "swarm",
-  "reason": "21:30Z checkpoint: 16 peers working or awaiting CI. Herding observed: about five peers converged on the single #2720 claim-repair path (#2722, #2725-#2728), since claim-registration PRs have no atomic ownership and the shared preference put recovery first; #2728 records an independent B5 review of #2720 and proposes take-review-terminal-successor-pr. Next batch sizing will count distinct takeable lines, not the preference's first item. native archives=0; verified terminal retirements=0; outstanding custody=16; deadline 23:14Z; no refill",
+  "reason": "21:40Z checkpoint: merged #2722 (lineage repair for #2720), #2728 (recorded independent B5 review of #2720; idea take-review-terminal-successor-pr), #2730 (oracle-crossing 2x2 records; supersedes #2611, closed), #2731 (continuation-cas-push-diagnostics admission deferred at open cap). #2438 B5 review plus a new capacity-floor-wrap fix pushed, needs a second reviewer (handed off). Duplicates closed: #2721, #2725. Herding: five peers converged on the #2720 repair. Verified terminal retirements 4; 2 completed peers asked for their depart line. native archives=0; verified terminal retirements=4; outstanding custody=12; deadline 23:14Z; no refill",
   "requested": 16,
   "started": 16,
   "started_at": "2026-12-07T21:13:28Z",
   "state": "active",
   "unarchived": 16,
-  "updated_at": "2026-12-07T21:29:09Z"
+  "updated_at": "2026-12-07T21:39:53Z"
 }
