@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "79767592531ce82e",
   "custody_deadline": "2026-12-07T20:01:16Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; shared preference: resolve the highest-priority takeable work that advances the decoder or unblocks its evidence. Peers session_0187sPR5YL8sFGXM8PBFw6Ee, session_0187sPR8Be2t1uS5B9hBxYao, session_0187sPR8SG6oqE1TwGytLR8Q fired from one launch task, disabled after the third fire (no refill). Custody deadline 20:01Z.",
+  "reason": "pref swarm, owner bound 3; shared preference: decoder advance or evidence unblock. Peer 5YL8 completed: #2717 (oracle-crossing pool8 result) and #2719 (moonshot lockfile) merged, hold oracle-crossing-composition released, branches on origin; verified terminal retirement 1 (native archive refused on fired siblings). Peers 8Be2 and 8SG6 both converged on #2643 under distinct claims (fused-mtf-chunk-entry-soundness registered via #2718; live hold fused-mtf-safe-entry); take-review refused on the overlap, no race; custodian informed both 18:17Z. Native archives 0; verified terminal retirements 1; outstanding custody 2.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-07T18:01:16Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-07T18:01:56Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-07T18:24:58Z"
 }
