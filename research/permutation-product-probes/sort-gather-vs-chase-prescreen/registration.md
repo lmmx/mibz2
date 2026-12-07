@@ -91,3 +91,17 @@ sort-floor, both at m = 116,600.
 
 Budget: at most 30 minutes of CPU on this VM for all measurement, one implementation, no queue or
 workstation use.
+
+## 5. Amendments (before any recorded data)
+
+1. **Batched samples.** A smoke run at m = 116,600 (discarded, not recorded as data) showed
+   `/proc/thread-self/schedstat` advancing in scheduler ticks on this VM (about 4 ms), so a single
+   sub-millisecond call reads as 0 or one tick. Each timed sample therefore runs the method
+   `reps = max(1, 2^24 / m)` times back to back on the same input and reports time over the batch;
+   ns per element is time / (reps x m). Exactness is checked after the batch. Repeated runs on one
+   input keep the map cache-resident, which is the regime the question names (Open walks records
+   its construction has just written). Everything else in §3 and the decision rule in §4 is
+   unchanged.
+2. **Kernel quality.** chase-K here is one generic safe-Rust loop with a live-lane list, not
+   Open's unrolled four-lane kernel. Any overhead it carries counts against the chase, the same
+   direction as the instance choice: it cannot turn a sort-favouring PASS into a STOP.
