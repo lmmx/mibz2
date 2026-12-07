@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "c8cc1e703ae41a32",
   "custody_deadline": "2026-12-07T00:18:50Z",
   "mode": "swarm",
-  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). Peer 2 natively archived 23:33Z (#2615 merged, hold released). A6b i9 readback STOP (valid; bars missed). 00:02Z: peer 1 running, finishing readback integration (PR #2620) and post-merge checks. U10 untouched (held elsewhere). Native archives=1; verified terminal retirements=0; outstanding custody=1. Next check ~00:08Z; custody deadline 2026-12-07T00:18:50Z; no refill.",
+  "reason": "pref swarm 2 (owner bound 2): requested 2, started 2, refused 0. Shared preference: workstation supply, frozen i9 recipes for decoder-composition leads (U10 one-worker OpenCells port, A6b port #2592). Complete: native archives=2; verified terminal retirements=0; outstanding custody=0. A6b recipe bench-a6b-aos6-perch registered/queued (#2606, #2607, #2615 merged), run on the i9 23:25Z at 71241b0: valid STOP (wikidata ~0.98x below bars; runs/8, onebyte/8 guards +2.5%); readback #2620 merged; #2592 closed unmerged. Peer 2 archived 23:33Z after one copied recovery request cleared unpushed_work; peer 1 archived 00:09Z (hold released, unpushed_work false). Incident (peer-filed): 2026-12-07T000500Z-10f7db, #2620 merged before checks read success (external pre-commit.ci clone error; all Actions green after). U10 untouched: held elsewhere throughout. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-06T22:18:50Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-07T00:02:44Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-07T00:08:59Z"
 }
