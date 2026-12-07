@@ -140,6 +140,19 @@ def snapshot(receipt, current, fingerprint_at, changed=None):
     if paths and all(p in MEASUREMENT_HARNESS for p in paths):
         return "current", ("same decoder inputs; only the measurement harness changed ("
                            + ", ".join(sorted(set(paths))) + ")")
+    # A reviewed non-material change (MODEL.md rule 1) carries the measured matrix to one
+    # exact later fingerprint. Any further input change, or a malformed or unverifiable
+    # entry, leaves the matrix stale.
+    for c in receipt.get("carried") or []:
+        if not isinstance(c, dict):
+            continue
+        to, fp, review = c.get("commit"), c.get("fingerprint"), c.get("review")
+        if not (isinstance(to, str) and SHA.fullmatch(to) and isinstance(fp, str) and fp
+                and isinstance(review, str) and review.strip()):
+            continue
+        if fp == current and fingerprint_at(to) == fp:
+            return "current", (f"measured at {pin[:10]}; carried to {to[:10]} by reviewed "
+                               f"non-material change ({review})")
     return "stale", "performance inputs changed since the matrix"
 
 
