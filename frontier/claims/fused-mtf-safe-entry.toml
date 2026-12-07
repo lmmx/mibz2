@@ -4,8 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 1
-status = "dropped"
-merged_into = "fused-scan-chunk-safe-entry"
+status = "open"
 pr = 0
 owned_paths = [
   "research/fused-scan-mtf/src/fused_mtf.rs",
