@@ -2355,6 +2355,13 @@ bench-oracle-crossing-faithful:
 bench-oracle-crossing-realscan:
     bash research/composition-probes/oracle-crossing-composition/realscan/physical.sh
 
+# Frozen scanner and worker timeline (decoder-composition--oracle-crossing-composition): the
+# faithful lending cell with scanning supplied and real, each untraced and with the decoder's own
+# level-2 timeline over the timed decode; scanner work against delivery, and an optimistic
+# screen for pooling the scan.
+bench-oracle-crossing-timeline:
+    bash research/composition-probes/oracle-crossing-composition/timeline/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
