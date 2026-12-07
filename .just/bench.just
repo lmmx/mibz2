@@ -2313,6 +2313,12 @@ bench-ideal-screen:
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
 
+# Frozen i9 sustainable-bandwidth calibration (decoder-composition--i9-bandwidth-budget): streaming,
+# write-allocate and non-temporal stores, copies and random-line chases at 1-20 threads; a machine
+# calibration, decides nothing in production; rule in its README.md.
+bench-i9-bandwidth-budget:
+    bash research/composition-probes/i9-bandwidth-budget/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
