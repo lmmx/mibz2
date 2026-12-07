@@ -109,3 +109,7 @@ reproduced, about 1 to 2 s per process. These timings are not data for this rule
 ---
 
 <!-- RESULTS BELOW (after the bundle returns) -->
+
+## Disposition: withdrawn before any run (duplicate)
+
+Not run. The same replication had been claimed 43 s earlier under another name, `grothendieckian-synthesis--interval-cut-consumer-i9` (research/synthesis/interval-cut-consumer-i9/, #2644). It ran on the i9 before this recipe was queued and returned **VALID REPLICATES**. On Wikidata x4 at 10 threads unpinned, the residual table was faster in 9 of 9 pairs, with g = 151.2 µs per block and C0 = 660.9 µs per block, which gives the builder a budget of 812.1 µs per block. The stricter 12-of-16 rule here could not change that licence, so a second i9 run is not worth the machine time. The `ready/bench-interval-cut-i9` tag was cleared and its queue row was never added (#2673 closed unmerged). The recipe stays in the tree as a frozen, unrun registration. A deliberate future repeat would need its own delta saying why. Incident `2026-12-07T020500Z-109b87`.
