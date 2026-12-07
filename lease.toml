@@ -1,14 +1,14 @@
-id = "permutation-product-discovery--run-gcd-prevalence"
+id = "permutation-product-discovery--sort-gather-vs-chase-prescreen"
 holder = "claude-code"
-instance = "e9f36d1b27124e8a"
-session = "254d5326585a"
-claimed_at = "2026-12-07T23:15:40+00:00"
-expires = "2026-12-08T02:15:40+00:00"
-owned_paths = ["research/permutation-product-probes/run-gcd-prevalence/"]
-mechanisms = ["run-gcd-quotient-prevalence-census"]
+instance = "0d6e07c08ca65d2c"
+session = "0b4293598087"
+claimed_at = "2026-12-07T23:15:53+00:00"
+expires = "2026-12-08T03:15:53+00:00"
+owned_paths = ["research/permutation-product-probes/sort-gather-vs-chase-prescreen/"]
+mechanisms = ["sort-based-list-ranking"]
 programmes = ["permutation-product-discovery"]
-question = "What fraction of real bzip2 blocks admit the run-gcd uniform quotient (q = gcd of all L-run lengths > 1) of receipt 2026-12-02-run-gcd-quotient? Exact per-block q, minimum run length and length-1 run count over every block of the pinned wikidata corpus and the repository's other available corpora; frozen STOP if q = 1 on >= 99% of blocks and bytes on every corpus examined, else price the q>1 blocks' avoided full-row work."
-draws_on = ["research/permutation-product-probes/run-gcd-quotient@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
-checkpoint = "claude/project-thread-m13bvn"
+question = "Lead 0 pre-screen: for a cache-resident Open-sized successor map, can gathering by sorting (I/O-model list ranking) beat the anchored multi-lane chase in work and time, and at what map size does the crossover occur? Paper bound plus a data-oblivious-favouring microbenchmark (uniform random single cycle), diagnostic only, no i9."
+draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/walk-free-decoding-and-prior-formulation.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-11-20-carbon-depth-audit.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
+checkpoint = "claude/project-thread-9o6pg4"
 base = "cc5ce8cb6ba3d20d3589cfd781cea29744b35912"
 released = false
