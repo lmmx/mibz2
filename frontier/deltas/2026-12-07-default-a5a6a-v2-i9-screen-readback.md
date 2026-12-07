@@ -19,5 +19,12 @@ Wikidata 1T is 1.0000 [0.9738, 1.0269] but inconclusive under the rule: its A/A 
 This agrees with the void 3 December screen's ineligible contrasts (Wikidata 8T 0.924) and with the VM CPU signal. CI's paired bench at the same head (Xeon Platinum 8573C, 4 cores, 1/2/4 threads) shows no primary loss and no primary gain beyond noise (Wikidata 4T −1.8% (−3.9%, +0.4%); text 4T −2.5% (−7.2%, +2.3%)). Its secondaries are within ±5%: pattern, random and runs are faster at 1T; text 4T peak RSS is −3.6%.
 
 **Decision:** #2663 is not merged on this evidence. The README registered this screen as comparative development, with CI's paired bench remaining the acceptance. RULES C3/C5 keep target-machine viability apart from adoption through CI, and CI at 1–4 threads does not show §2's primary gain beyond noise. Reading this screen as adoption after its data would move the measuring stick (C2). The adoption-bound route is a separately registered i9 **transfer confirmation** (cooperative purpose `transfer-confirmation`, which points to C6). Its adoption rule is the standing §2 rule applied to the i9, frozen and independently reviewed before data, with primary panels plus guards. This is a declared confirmation of a positive screen, not a retry of a failed gate.
+**Adoption registration and dispatch (03:59Z):** `ADOPTION.md` and the four `bench-a6a-v2-adopt-i9{,-text,-runs,-pattern}` panels were frozen before data. They received one independent C6 review with one targeted correction (review 6215314412, no blocking issue at `e1987dc1`). The first round found three blockers, all fixed: the missing `ADOPTION.md`, a primary loss able to hide behind an unreadable cell, and a weak plan-identity check. Queue rows #2696. `ready/` was requested for all four at `e1987dc1`.
+
+Jobs not waited for at `e1987dc1`, with their reasons:
+- `rust` and `miri` were still running. Their inputs (`src/`, `Cargo.*`, `examples/`, tests) are byte-identical to `16bdcc0c`, where both passed (`git diff --name-only 16bdcc0c e1987dc1` lists only `bench/cooperative/*.json`, `frontier/*` and `research/*`).
+- `build` (site) is red on `docs/scripts/test_check_prose.py`, which fails identically on master `5acd1c98`.
+
+Every other job was green at `e1987dc1`.
 **Utility:** 3 | the first valid physical wall evidence for A6a V2: a 4–8% Wikidata gain at shipped thread counts on the target machine, with text unharmed.
 **Incidents:** none
