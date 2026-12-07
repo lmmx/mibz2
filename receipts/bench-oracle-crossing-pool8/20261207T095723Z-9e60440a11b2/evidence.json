@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-oracle-crossing-pool8/20261207T095723Z-9e60440a11b2",
+ "bundle": "oracle-crossing-pool8/run-20261207T095727Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "3b033d0a96645daea1469f3138460851b3f6edc7",
+ "head": "9e60440a11b25cf93a93eb04cc243f1449458bd0",
+ "outcome": "VALID: WALL-UNRESOLVED, LESS-TRAFFIC; eight against nine (untraced) 1.0204 [0.9984, 1.0429], P8Ca0nL 102.40 ms, PCa0nL 99.86 ms; DRAM 2.232 against 2.629 GB, difference -0.379 [-0.453, -0.304] GB; explanation (traced, eight against nine): decode 644.6 against 720.1 core-ms (median a block 0.531 against 0.559 ms), Huffman reading 143.6 against 149.6 core-ms; timeline overhead nine 1.0317, eight 1.0059",
+ "repo": "lmmx/mibz2",
+ "run": "oracle-crossing-pool8/run-20261207T095727Z",
+ "schema": 1,
+ "sha256": "d7637018cbe09d0bb227f4f524abde8de664a6cfacb3e40774287ce2d0bf8429",
+ "size": 2594011
+}
