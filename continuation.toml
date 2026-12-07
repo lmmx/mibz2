@@ -1,11 +1,19 @@
+acquired_at = 1796608172
+acquired_by = "claude-code"
+acquired_session = "bde99b4cb81b"
+acquired_until = 1796609972
 action = "merge"
 by = "claude-code"
 claim = "grothendieckian-synthesis--interval-cut-i9-consumer-replication"
 critical = false
 declared_at = 1796604407
 dep = "pr:2651@3324274449a077ce40c8aa9b14e5cc4d17beb92a"
+first_acquired_at = 1796608172
 independent = false
 key = "grothendieckian-synthesis--interval-cut-i9-consumer-replication--merge"
+last_detail = "#2651 merged at pin"
 next = "merge #2651 under the merge gates, dispatch run-signal ready for bench-interval-cut-i9 at the merged master pin, add its queue row (expect=10m), then declare evidence:bench-interval-cut-i9@<pin>"
 priority = 2
-state = "waiting"
+ready_authoritative = 1796607729
+ready_observed = 1796608172
+state = "acquired"
