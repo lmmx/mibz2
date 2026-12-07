@@ -5,11 +5,11 @@
   "custodian": "759fa50831c68454",
   "custody_deadline": "2026-12-07T03:54:02Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6a. 03:42Z check: peer integrating lead 6a results; #2680 merged, #2681 open. Native archives 0; verified terminal retirements 0; outstanding custody 1; next check armed.",
+  "reason": "pref swarm, owner bound 1; shared preference: decoder-composition lead 6a. 03:48Z check: peer integrating lead 6a results; #2680 merged, #2681 open. Native archives 0; verified terminal retirements 0; outstanding custody 1; final check armed at deadline.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-07T01:54:02Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-07T03:42:38Z"
+  "updated_at": "2026-12-07T03:48:39Z"
 }
