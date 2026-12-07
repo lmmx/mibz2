@@ -937,6 +937,61 @@ mod tests {
         }
     }
 
+    /// Independent verification of the flag 2026-12-07-pair-entry-oob-pointer repair (a
+    /// different agent from its implementer). Complements `miri_pair_cut_sweep_after_second_header`
+    /// along two axes it does not cover under Miri: the cut residues its `step_by(3)` skips, and
+    /// other complete code-length assignments, which move every bit boundary, slice budget and
+    /// check-mode entry point. `VERIFY_SWEEP` selects `FIXTURE:STEP:RESIDUE` under Miri (forward it
+    /// with `-Zmiri-env-forward=VERIFY_SWEEP`); natively every fixture takes every cut and checks
+    /// shipped parity on every registered arm.
+    #[test]
+    fn miri_pair_cut_sweep_verify_code_lengths() {
+        const RUNA: u8 = 0;
+        const MTF1: u8 = 2;
+        const EOB: u8 = 3;
+        const FIXTURES: [[u64; 4]; 3] = [[2, 2, 2, 2], [1, 3, 2, 3], [3, 3, 1, 2]];
+        let sel = std::env::var("VERIFY_SWEEP").ok();
+        let (which, step, residue): (Vec<usize>, usize, usize) = match sel.as_deref() {
+            Some(s) => {
+                let v: Vec<usize> = s.split(':').map(|x| x.parse().unwrap()).collect();
+                (vec![v[0]], v[1], v[2])
+            }
+            None if cfg!(miri) => (vec![1], 6, 0),
+            None => ((0..FIXTURES.len()).collect(), 1, 0),
+        };
+        let mut blocks: Vec<Vec<u8>> = Vec::new();
+        for _ in 0..2 {
+            let mut b: Vec<u8> = (0..400).map(|i| if i % 3 == 0 { RUNA } else { MTF1 }).collect();
+            b.push(EOB);
+            blocks.push(b);
+        }
+        let refs: Vec<&[u8]> = blocks.iter().map(|b| b.as_slice()).collect();
+        let scfg = find_arm("M1_H2L_T12").unwrap();
+        for fi in which {
+            let (full, starts) = craft_stream_lens(&refs, FIXTURES[fi]);
+            // From the byte holding the second block's first header bit to before the footer.
+            let lo = (starts[1] / 8) as usize + 1;
+            let hi = full.len() - 10;
+            for cut in (lo..hi).filter(|c| (c - lo) % step == residue) {
+                let bytes = full[..cut].to_vec();
+                let mut fw = FusedWorker::default();
+                let (mut oa, mut ob) = (Vec::new(), Vec::new());
+                let mut routes = RouteStats::default();
+                let (_ra, rb) = fw.decode_pair_blocks(
+                    &bytes, starts[0], 1, starts[1], 1, scfg, &mut oa, &mut ob, &mut routes,
+                );
+                assert!(rb.is_err(), "fixture {fi} cut {cut}: second block is cut");
+                if !cfg!(miri) {
+                    let want = mibz2::decode(&bytes).map_err(|e| e.kind);
+                    for &(arm_name, scfg) in REGISTERED_ARMS {
+                        let got = decode_seq(&bytes, BlockEngine::Stack(scfg)).map(|(o, _)| o);
+                        assert_eq!(want, got, "fixture {fi} cut {cut}: {arm_name}");
+                    }
+                }
+            }
+        }
+    }
+
     /// Over-long (30-symbol) runs swept across the promoted direct path's chunk seams, so the
     /// run is carried into the next chunk's lead (`total_lead_syms` bound) at some offsets and
     /// split across bitmap words at others. Shipped refuses each with `RunTooLong`.
