@@ -64,3 +64,29 @@ earlier stream run.
 Workstation: `just submit bench-oracle-crossing-pool8` at the ready pin. Local smoke:
 `python3 research/composition-probes/oracle-crossing-composition/pool8/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/oracle-crossing-composition/pool8/test_physical.py`.
+
+## Result (i9, 7 December 10:36Z)
+
+Bundle `oracle-crossing-pool8/run-20261207T103622Z.tar.gz` on the evidence branch (sha256
+3b123857…d323d4; pin 7e477d58, Test and Miri green there before the ready tag, so the run is
+eligible). The frozen scorer, re-run from the bundle, reproduces its outcome:
+**VALID: WALL-UNRESOLVED, LESS-TRAFFIC** (`findings.tsv`).
+
+- Eight workers against nine, untraced: 101.32 against 99.80 ms, paired ratio 1.0032
+  [0.9776, 1.0295]. Neither arm reaches 83.88 ms in any round.
+- Memory-controller bytes fall by 0.502 GB per decode [0.381, 0.622] (2.190 against 2.649 GB).
+  Eight move less traffic with flat wall time, which the registration names as memory relief that
+  did not repay the lost parallelism.
+- Explanation only (traced arms): the summed decode falls from 720.0 to 649.1 core-ms and the
+  median block's decode from 0.557 to 0.533 ms, but each worker's own decode stays near 80 ms
+  (80.0 against 81.1) and its total work near 97 to 99 ms of a 102 to 104 ms traced wall. The
+  ninth decoder does inflate the others, by about 11% of summed decode, yet every worker is
+  saturated either way, so the wall stays where it is.
+- The nine-worker arms replicate the pool (99.97 ms) and pool timeline (99.70 ms; decode 718.4,
+  Huffman reading 149.7 core-ms) results at an eligible pin: 99.80 ms; 720.0 and 149.6 core-ms.
+  This re-measures the pool's own wall and timeline. It contains no serial or supplied arm, so the
+  pool registration's comparison with them stays an observation.
+
+Contention from a ninth co-resident decoder explains a minority of the pool's per-block inflation:
+eight workers still spend 649.1 core-ms on the rest of the decode against the stream decoder's
+564.2 (+15%, across runs and layouts, so a lead, not an attribution).
