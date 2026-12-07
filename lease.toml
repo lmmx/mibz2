@@ -1,0 +1,13 @@
+id = "decoder-composition--i9-bandwidth-budget"
+holder = "claude-code"
+instance = "dfb5468ad92571b4"
+session = "f08a763acb35"
+claimed_at = "2026-12-07T00:41:08+00:00"
+expires = "2026-12-07T06:41:08+00:00"
+owned_paths = ["research/composition-probes/i9-bandwidth-budget/"]
+mechanisms = ["i9-sustainable-bandwidth-calibration"]
+programmes = ["decoder-composition"]
+question = "What sustainable DRAM bandwidth does the i9 deliver, at 1-10 threads, for streaming reads, ordinary-store writes (write-allocate), non-temporal writes, copy, and random 64-byte line reads at 1-32 independent chains, so the 83.88 ms destination gets a measured bytes-per-decode budget instead of the 1.8-2.9 GB estimate?"
+checkpoint = "research/i9-bandwidth-budget"
+base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
+released = false
