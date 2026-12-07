@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-wavefront-column/20261207T004248Z-b10d680b9717",
+ "branch": "research/wavefront-factored-column-constructor",
+ "eta": "2026-12-07T00:52:48Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-wavefront-column-20261207T004241Z.log",
+ "overdue_at": "2026-12-07T01:02:48Z",
+ "overrun_factor": 2,
+ "pin": "b10d680b9717a4b3029be413817c7bc9f890c7c1",
+ "recipe": "bench-wavefront-column",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-07T00:42:48Z"
+}
