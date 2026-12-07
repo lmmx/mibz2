@@ -25,6 +25,16 @@ with the delta name) rather than eligible, keeping it visible in Demand and Obst
 Any change to the question, stop test, done_when or live successors (the fingerprint) restores
 eligibility. Do not let a retention suppress a recovery, integration, operational-verification or
 needs_louis root, and do not let a retention by the claim's own current holder self-suppress.
+
+**Implementation ready (7 December 2026, consolidation deferral):** branch
+`claude/regulatory-admit-retention` at `d3e1c00efe81531b4a364ebb7ca145222a4131c5`, from master
+`f842fa96`: `regulation_frontier(..., deltas=())` plus six hermetic tests, which pass along with
+tests/test_swarm.py and tests/test_pressure_relief.py (177). It adds two refinements that live
+deltas showed were needed. A retention counts only while it is the claim's latest delta: a later
+6 December decision on continuation-cas-push-diagnostics supersedes its 2 December retention.
+A release-critical (P1) claim is never suppressed: research-intent-pressure was retained only for
+open-claim capacity. Next step at the next free open slot: admit, take an ordinary claim, rebase
+the branch, open the PR and ask for independent review of the gate semantics.
 """
 why = """
 Regulatory swarms are scarce, scoped launches. Spending a peer per run on an unchanged retention is
