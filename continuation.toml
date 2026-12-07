@@ -8,6 +8,8 @@ claim = "decoder-composition--i9-bandwidth-budget"
 critical = false
 declared_at = 1796608823
 dep = "evidence:bench-i9-bandwidth-budget@265715af303a57c8b3075ee96a357add18103701"
+disposed_at = 1796612836
+disposition = "Read e86a167b (sha256 ed78f64b...b36c verified, report reproduced). VALID: read 32.95 GB/s at 10T = 2.76 GB per 83.88 ms (<3.0 GB current); ntwrite/write 2.341 [2.317,2.364]; output floor 52.0 ms ordinary vs 22.3 ms NT; chase32/read 0.666 [0.615,0.722]. Recorded at 0eae0519 (#2657); queue row retired."
 first_acquired_at = 1796612765
 independent = false
 key = "decoder-composition--i9-bandwidth-budget--readback-2"
@@ -16,4 +18,4 @@ next = "read attempt 2 bundle with the amended frozen scorer; record Q1/Q3 in fi
 priority = 2
 ready_authoritative = 1796612373
 ready_observed = 1796612753
-state = "acquired"
+state = "done"
