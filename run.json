@@ -5,11 +5,11 @@
   "custodian": "8cafe9bdc52e3cd4",
   "custody_deadline": "2026-12-07T00:12:34Z",
   "mode": "swarm",
-  "reason": "00:01Z checkpoint: peer running again (own check-in; continuing the 2x2 investigation); PR #2611 open at 8133626c25; i9 run of ready/bench-oracle-crossing-2x2 in progress; unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1. Next one-off check ~00:07Z; deadline 2026-12-07T00:12:34Z; no refill.",
+  "reason": "00:09Z checkpoint: peer idle, not completed: i9 readback of ready/bench-oracle-crossing-2x2 (8133626c25) returned VALID, nothing crosses 83.88 ms; composition follow-up registered and queued (#2621/#2622); PR #2611 open at 2d825ae86e awaiting CI before its own merge; lease live; unpushed_work false. Native archives=0; verified terminal retirements=0; outstanding custody=1. One final check armed ~00:14Z; deadline 2026-12-07T00:12:34Z; no refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-06T22:12:34Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-07T00:01:42Z"
+  "updated_at": "2026-12-07T00:09:16Z"
 }
