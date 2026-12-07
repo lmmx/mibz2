@@ -1,0 +1,50 @@
+id = "fused-mtf-column-capacity-floor"
+title = "Saturate the research fused-scan-mtf AVX2 column flushes' ll capacity floor so a safe begin_block max_len near usize::MAX cannot wrap it"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "review"
+pr = 2724
+owned_paths = [
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+  "research/fused-scan-mtf/tests/column_capacity_floor.rs",
+]
+mechanisms = ["fused-mtf-column-capacity-floor-saturation"]
+needs_louis = ""
+question = """
+Found in an independent adversarial B5 pass over #2643's head, after #2643 was integrated as 86147c8b
+under fused-mtf-chunk-entry-soundness. `ChunkSink::begin_block` is safe and accepts any `max_len`.
+Both AVX2 column flushes in research/fused-scan-mtf/src/fused_mtf.rs (`V1RunsSink` and
+`V2MaximalSink`) secured their unchecked `ll` writes with `ensure_capacity(ll, max_len + 16)`, which
+wraps for `max_len > usize::MAX - 16`; the `cur + total > max_len` bound then admits a run far past
+the allocation. All-safe witness: `V2MaximalSink::new(ForceColumn)`, `begin_block(.., usize::MAX, 1)`,
+then one chunk of a literal, 20 RUNB symbols and a literal returned `Ok` with `ll.len() == 2_097_152`
+over a capacity of 114, then corrupted the heap. Make the floor unable to wrap (RULES B5).
+This is a follow-up of fused-mtf-chunk-entry-soundness, registered separately because that claim's
+integration lease is terminal for #2643, so its first implementation PR (#2720) could not be taken
+for review under the old id; #2724 carries the same implementation commit under this id.
+"""
+why = """
+Memory safety is non-negotiable even in research code: composition probes delegate to these sinks, and
+measurements taken through an unsound safe API are not trustworthy evidence.
+"""
+stop_test = """
+(1) An all-safe regression test with `max_len` in {usize::MAX, usize::MAX - 1, usize::MAX - 15} dies
+(SIGSEGV) on the unrepaired code and passes after, accepting only a panic or an `ll` within its
+allocation; (2) an in-range control decodes the same long run identically on V1 and V2; (3) the
+crate's tests and clippy pass; (4) a B5 adversarial review by a non-implementing participant is on
+the PR.
+"""
+done_when = """
+The repair is integrated after B5 review, or handed off at an exact head awaiting that review.
+"""
+premises = [
+  "docs/team/RULES.md",
+  "research/fused-scan-mtf/src/fused_mtf.rs",
+]
+links = [
+  "frontier/claims/fused-mtf-chunk-entry-soundness.toml",
+  "frontier/claims/research-ll-reserve-overflow.toml",
+  "frontier/claims/fused-scan-mtf-capability.toml",
+]

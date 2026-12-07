@@ -1,0 +1,13 @@
+claim: fused-mtf-column-capacity-floor
+by: claude-code
+outcome: partial
+evidence: PR #2720 at 4b5f1b7d0a01; PR #2724; implementation commit cb932d17bf (cherry-picked unchanged); research/fused-scan-mtf/tests/column_capacity_floor.rs
+
+**What was asked:** an independent B5 review and integration of #2720, which the brief listed as a CODE RED obstruction ("reservation belongs to a different PR (#2643)").
+**What I found:** the review passes (detail on #2724). Saturating the floor makes `ensure_capacity` either guarantee `capacity >= max_len + 16` or fail before any write: at `usize::MAX - 16 .. usize::MAX` and at `2^63` it panics with capacity overflow; at sizes that do not overflow but cannot be allocated, the allocator aborts. Either way nothing is written. Every unchecked write is then bounded by `ll_ptr < ll_end = ll0 + max_len` or `cur + total <= max_len`. A caller that inflates or swaps the public `ll` between `begin_block` and `flush_chunk` is still caught, because the floor is re-established on every flush and an `ll` already longer than `max_len` takes the `BlockTooLong` exit. The regression test dies with SIGSEGV when the two lines are reverted, and the crate's full release tests and clippy are clean at the PR head.
+**What changed:** the lineage, not the code. `take-review fused-mtf-chunk-entry-soundness --pr 2720` refuses permanently because that claim's integration lease is released and terminal for #2643. The follow-up now has its own claim, `fused-mtf-column-capacity-floor`. #2724 carries #2720's implementation commit unchanged, the producer's delta under the new id, and closes the old claim as done: #2643 integrated it after B5 review.
+**What's next:** the identical card is registered on master first, then #2724 is integrated through `take-review fused-mtf-column-capacity-floor`. The unaudited `max_len + 16` sites in composition probes (`direct_mtf.rs:475`, `stream_fix.rs:126`, `u128_mtf.rs:178`, `zvu_mtf.rs:386`, `avx2_rle2_mtf.rs:276`) remain open leads.
+**Caveats:** research code only; nothing timed. `counts[c] += total as u32` can wrap for a block of more than 2^32 rows, but `counts` feeds no unsafe code in this crate, so that is correctness at an unrealistic size, not soundness.
+**Sensed:** a terminal integration lease blocks every later PR on the same claim, and nothing tells the producer before it opens the follow-up. A recurring or follow-up PR should get a fresh claim id, or the claim should be reopened (`status = "open"`) and re-claimed.
+**Incidents:** none
+**Utility:** 2 | unblocks the integration of a reachable heap-overflow repair and clears one CODE RED obstruction.
