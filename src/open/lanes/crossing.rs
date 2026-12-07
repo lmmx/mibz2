@@ -7,7 +7,7 @@
 
 #![forbid(unsafe_code)]
 
-use super::super::{emit, long_word, repeat, INLINE, LONG};
+use super::super::{emit, long_word, INLINE, LONG};
 use super::{Arena, Lane, ANCHORS, LANES, SLAB, TAG};
 use crate::ideal::crossing::{self as ix, Crossing, OFF_CYCLE, SEGMENTS};
 
@@ -153,6 +153,53 @@ pub(crate) fn walk(
     arena: &mut Arena,
     out: &mut Vec<u8>,
 ) {
+    // (lead 6b) the slab walks spell at a reserve ahead of the block when the output's origin
+    // is to be chosen after RLE1 (`ideal::origin`); the direct walks and the fallback do not
+    let base = match (arm, crate::ideal::origin::origin()) {
+        (_, crate::ideal::origin::Origin::Zero) => 0,
+        (ix::Arm::Vendored | ix::Arm::Codes, _) => crate::ideal::origin::PAD,
+        _ => 0,
+    };
+    walk_at(
+        arm,
+        base,
+        x,
+        scratch,
+        built_edges,
+        spelling,
+        inline,
+        lens,
+        n,
+        mark,
+        bits,
+        arena,
+        out,
+    );
+}
+
+/// `walk`, the slab walks spelling the block at `out[base..]` (`out[..base]` zeroed; the
+/// direct walks and the fallback ignore `base` and spell from byte zero). Leaves the reserve
+/// actually used in `ideal::origin`'s `spelled_at`.
+#[allow(clippy::too_many_arguments)]
+fn walk_at(
+    arm: ix::Arm,
+    base: usize,
+    x: &Crossing,
+    scratch: &mut [u32],
+    built_edges: &[u32],
+    spelling: &[u8],
+    inline: &[[u8; INLINE]],
+    lens: &[u8],
+    n: usize,
+    mark: u32,
+    bits: u32,
+    arena: &mut Arena,
+    out: &mut Vec<u8>,
+) {
+    let base = match arm {
+        ix::Arm::Vendored | ix::Arm::Codes => base,
+        _ => 0,
+    };
     let m = built_edges.len();
     let anchors = anchors_of(m, mark);
     let chases = arm.chases();
@@ -163,7 +210,7 @@ pub(crate) fn walk(
     }
     let ok = match arm {
         ix::Arm::Vendored => slabs::<false>(
-            x, scratch, spelling, inline, lens, n, mark, bits, &anchors, arena, out,
+            x, scratch, spelling, inline, lens, n, mark, bits, &anchors, arena, base, out,
         ),
         ix::Arm::Codes => slabs::<true>(
             x,
@@ -176,6 +223,7 @@ pub(crate) fn walk(
             bits,
             &anchors,
             arena,
+            base,
             out,
         ),
         ix::Arm::Spans => {
@@ -190,10 +238,22 @@ pub(crate) fn walk(
         }
     }
     if ok {
-        repeat(n, out);
+        repeat_at(base, n, out);
+        crate::ideal::origin::set_spelled_at(base);
     } else {
         ix::count_bad();
         emit(built_edges, &[], spelling, inline, lens, n, mark, bits, out);
+        crate::ideal::origin::set_spelled_at(0);
+    }
+}
+
+/// `open::repeat` past a reserve: the block in `out[base..]` (its marked cycle) repeated to `n`
+fn repeat_at(base: usize, n: usize, out: &mut Vec<u8>) {
+    assert!(out.len() > base && out.len() - base <= n);
+    while out.len() - base < n {
+        let have = out.len() - base;
+        let take = have.min(n - have);
+        out.extend_from_within(base..base + take);
     }
 }
 
@@ -212,6 +272,8 @@ struct Slabs<'a, const CODES: bool> {
     mask: u32,
     arena: &'a mut Arena,
     out: &'a mut Vec<u8>,
+    /// the reserve ahead of the block's first byte in `out` (lead 6b; 0 otherwise)
+    base: usize,
     n: usize,
     steps: usize,
     m: usize,
@@ -226,7 +288,9 @@ impl<const CODES: bool> Slabs<'_, CODES> {
     #[cold]
     #[inline(never)]
     fn flush_full_chunk(&mut self, lane: &mut Lane) -> bool {
-        if self.out.len() + SLAB > self.n || self.arena.chunk_seg.len() >= u16::MAX as usize {
+        if self.out.len() - self.base + SLAB > self.n
+            || self.arena.chunk_seg.len() >= u16::MAX as usize
+        {
             self.bad = true;
             lane.off = 0;
             return false;
@@ -435,14 +499,18 @@ fn slabs<const CODES: bool>(
     bits: u32,
     anchors: &[u32; ANCHORS],
     arena: &mut Arena,
+    base: usize,
     out: &mut Vec<u8>,
 ) -> bool {
     let m = if CODES { x.codes.len() } else { edges.len() };
     arena.reset();
     out.clear();
-    if out.capacity() < n {
-        out.reserve_exact(n);
+    if out.capacity() < base + n {
+        out.reserve_exact(base + n);
     }
+    // (lead 6b) the reserve's bytes are never read as output; zeroed so the buffer is
+    // initialized, and charged
+    out.resize(base, 0);
     let mut w = Slabs::<CODES> {
         edges,
         codes: &x.codes,
@@ -454,6 +522,7 @@ fn slabs<const CODES: bool>(
         mask: (1 << bits) - 1,
         arena,
         out,
+        base,
         n,
         steps: 0,
         m,
@@ -547,7 +616,7 @@ fn slabs<const CODES: bool>(
     }
 
     let f = arena.chunk_seg.len();
-    debug_assert_eq!(out.len(), f * SLAB);
+    debug_assert_eq!(out.len(), base + f * SLAB);
     let mut seg_chunks = [0usize; ANCHORS];
     arena.order.clear();
     arena.order.reserve(f);
@@ -573,6 +642,7 @@ fn slabs<const CODES: bool>(
         arena.visited.clear();
         arena.visited.resize(f, false);
         let tmp = arena.slabs[0].as_mut_slice();
+        let out = &mut out[base..];
         for start in 0..f {
             if arena.visited[start] || usize::from(arena.order[start]) == start {
                 arena.visited[start] = true;
@@ -602,8 +672,9 @@ fn slabs<const CODES: bool>(
     }
 
     let mut src = on_cycle_chunks * SLAB;
-    out.truncate(src);
-    out.resize(cycle_bytes, 0);
+    out.truncate(base + src);
+    out.resize(base + cycle_bytes, 0);
+    let out = &mut out[base..];
     let mut dst = cycle_bytes;
     for &s in cycle_segs[..num_cycle].iter().rev() {
         let (t_off, t_len_u16) = tail_span[usize::from(s)];
@@ -933,12 +1004,20 @@ mod tests {
         assert!(x.codes.len() <= m);
         let mut arena = Arena::default();
         for arm in [Arm::Vendored, Arm::Codes, Arm::Spans, Arm::Both] {
-            for recycled in [0usize, n / 2, n + 100] {
+            for (recycled, base) in [
+                (0usize, 0usize),
+                (n / 2, 0),
+                (n + 100, 0),
+                (0, 256),
+                (n / 2, 3),
+                (n + 400, 256),
+            ] {
                 out.clear();
                 out.extend(std::iter::repeat_n(0x5a, recycled));
                 let mut scratch = edges.clone();
-                walk(
+                walk_at(
                     arm,
+                    base,
                     &x,
                     if arm.chases() { &mut scratch } else { &mut [] },
                     &edges,
@@ -951,9 +1030,17 @@ mod tests {
                     &mut arena,
                     &mut out,
                 );
+                // (lead 6b) the slab walks spell past the reserve; the direct ones ignore it
+                let at = crate::ideal::origin::take_spelled_at();
+                let used = if matches!(arm, Arm::Vendored | Arm::Codes) {
+                    base
+                } else {
+                    0
+                };
+                assert_eq!(at, used, "spelled_at, arm {arm:?}");
                 assert!(
-                    out == want,
-                    "n {n}, row {p}, arm {arm:?}, recycled {recycled}"
+                    out[at..] == want[..],
+                    "n {n}, row {p}, arm {arm:?}, recycled {recycled}, base {base}"
                 );
                 assert_eq!(scratch, edges, "anchor tags cleared");
                 assert_eq!(ix::take_stats().bad, 0, "arm {arm:?} fell back");

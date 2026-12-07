@@ -103,6 +103,10 @@ struct Ready {
     over: BTreeMap<u64, Res>,
     len: usize,
     bytes: usize,
+    /// (research only, lead 6b, `ideal::origin`) the first decoded byte of a block whose
+    /// buffer begins with reserve, by place; `bytes` counts only its decoded bytes
+    #[cfg(feature = "ideal-crossing")]
+    starts: BTreeMap<u64, usize>,
 }
 
 impl Ready {
@@ -113,6 +117,8 @@ impl Ready {
             over: BTreeMap::new(),
             len: 0,
             bytes: 0,
+            #[cfg(feature = "ideal-crossing")]
+            starts: BTreeMap::new(),
         }
     }
 
@@ -138,15 +144,44 @@ impl Ready {
     }
 
     fn remove(&mut self, place: &u64) -> Option<Res> {
+        self.remove_at(place).map(|(res, _)| res)
+    }
+
+    /// `remove`, with the block's first decoded byte in its buffer (0 but in lead 6b's
+    /// late-origin arms)
+    fn remove_at(&mut self, place: &u64) -> Option<(Res, usize)> {
         let i = self.slot(*place);
         let res = if self.ring[i].as_ref().is_some_and(|(p, _)| p == place) {
             self.ring[i].take().map(|(_, r)| r)
         } else {
             self.over.remove(place)
         }?;
+        #[cfg(feature = "ideal-crossing")]
+        let start = self.starts.remove(place).unwrap_or(0);
+        #[cfg(not(feature = "ideal-crossing"))]
+        let start = 0;
         self.len -= 1;
-        self.bytes -= Self::size(&res);
-        Some(res)
+        self.bytes -= Self::size(&res) - start;
+        Some((res, start))
+    }
+
+    /// (research only, lead 6b) `place`'s block, just inserted, begins at `start` in its
+    /// buffer: the bytes before it are reserve, not output
+    #[cfg(feature = "ideal-crossing")]
+    fn set_start(&mut self, place: u64, start: usize) {
+        if start > 0 && self.get_ok_len(place).is_some_and(|len| start <= len) {
+            self.bytes -= start;
+            self.starts.insert(place, start);
+        }
+    }
+
+    #[cfg(feature = "ideal-crossing")]
+    fn get_ok_len(&self, place: u64) -> Option<usize> {
+        let r = match &self.ring[self.slot(place)] {
+            Some((p, r)) if *p == place => Some(r),
+            _ => self.over.get(&place),
+        }?;
+        r.as_ref().ok().map(Vec::len)
     }
 
     #[cfg(test)]
@@ -991,6 +1026,8 @@ impl StreamDecoder {
                 let v = if r.at == 0 {
                     std::mem::take(&mut r.cur)
                 } else {
+                    #[cfg(feature = "ideal-crossing")]
+                    crate::ideal::origin::count_normalized();
                     let rest = r.cur[r.at..].to_vec();
                     r.at = r.cur.len();
                     rest
@@ -1070,7 +1107,7 @@ impl StreamDecoder {
                 break;
             }
             let taken = st.taken;
-            if let Some(res) = st.ready.remove(&taken) {
+            if let Some((res, start)) = st.ready.remove_at(&taken) {
                 st.taken += 1;
                 self.shared
                     .ready_bytes
@@ -1090,7 +1127,16 @@ impl StreamDecoder {
                     self.shared.worker_cv.notify_all();
                 }
                 match res {
-                    Ok(v) => r.cur = v,
+                    Ok(v) => {
+                        r.cur = v;
+                        // (lead 6b: the reserve before a late-origin block's first byte is not
+                        // output; `read` copies from here, `read_block` copies the rest out)
+                        r.at = start;
+                        #[cfg(feature = "ideal-crossing")]
+                        if start > 0 {
+                            crate::ideal::origin::count_offset_delivered();
+                        }
+                    }
                     Err(e) => r.failed = Some(e),
                 }
                 return;
@@ -1422,8 +1468,16 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
             block: Some(place),
             bit: Some(bit),
         });
+        // (research only, lead 6b) where in its buffer the block's output begins
+        #[cfg(feature = "ideal-crossing")]
+        let start = crate::ideal::origin::take_start();
         let mut st = shared.lock();
         let wake = shared.insert_locked(&mut st, place, res);
+        #[cfg(feature = "ideal-crossing")]
+        if start > 0 && !st.cancelled {
+            st.ready.set_start(place, start);
+            shared.ready_bytes.store(st.ready.bytes, Ordering::Release);
+        }
         #[cfg(feature = "trace")]
         let ready_bytes = st.ready.bytes;
         // (the symbols, where the block failed before its rows were known)

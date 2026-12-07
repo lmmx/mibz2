@@ -696,14 +696,67 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
+        #[cfg(feature = "ideal-crossing")]
+        let _ = ideal::origin::take_spelled_at();
         let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);
+        // (research only, lead 6b) the walk spelled the block past a reserve: its RLE1 chooses
+        // the output's start (`ideal::origin`), which goes to the reader with the buffer
+        #[cfg(feature = "ideal-crossing")]
+        let pad = ideal::origin::take_spelled_at();
         if !done {
             debug_assert!(false, "the run records don't tile the block");
             return Err(ErrorKind::Internal(
                 "the run records don't tile the block".into(),
             ));
+        }
+        #[cfg(feature = "ideal-crossing")]
+        if pad > 0 {
+            #[cfg(feature = "ideal-rle1")]
+            let replaying = ideal::rle1::mode() == ideal::Mode::Replay;
+            #[cfg(not(feature = "ideal-rle1"))]
+            let replaying = false;
+            if replaying {
+                // (no registered arm replays RLE1 from a reserve: back to byte zero, charged)
+                out.drain(..pad);
+            } else {
+                use ideal::origin as og;
+                og::count_padded();
+                let gap = if og::origin() == og::Origin::Supplied {
+                    let g = ideal::current_block().and_then(og::recorded_gap);
+                    og::count_gap(g.is_some());
+                    g
+                } else {
+                    None
+                };
+                #[cfg(feature = "ideal-rle1")]
+                ideal::rle1::count_executed();
+                let (computed, start) =
+                    rle::unrle_late_origin(&mut out, pad, gap, &mut s.rle_runs, &mut s.ll, k)?;
+                if computed != crc {
+                    return Err(ErrorKind::BlockCrc {
+                        stored: crc,
+                        computed,
+                    });
+                }
+                #[cfg(feature = "ideal-rle1")]
+                if ideal::rle1::mode() == ideal::Mode::Record {
+                    if let Some(idx) = ideal::current_block() {
+                        ideal::rle1::record(idx, &out[start..]);
+                    }
+                }
+                og::set_start(start);
+                return Ok(out);
+            }
+        }
+        #[cfg(all(feature = "ideal-crossing", feature = "ideal-rle1"))]
+        if ideal::rle1::mode() == ideal::Mode::Record {
+            if let Some(idx) = ideal::current_block() {
+                if let Some(h) = rle::peak_growth(&out, &mut s.rle_runs, k) {
+                    ideal::origin::record_gap(idx, h);
+                }
+            }
         }
         #[cfg(feature = "ideal-rle1")]
         if ideal::rle1::mode() == ideal::Mode::Replay {

@@ -313,6 +313,127 @@ pub(crate) fn unrle_in_place(
     Ok(!s)
 }
 
+/// (research only, `ideal-crossing`; the record pass of lead 6b's supplied-start arm) H for
+/// `rle`: the most `unrle`'s output gets ahead of its input at any run (0 with none); None
+/// where `unrle` errs
+#[cfg(feature = "ideal-crossing")]
+pub(crate) fn peak_growth(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Option<usize> {
+    find_runs(rle, runs, k).ok()?;
+    let (mut grown, mut peak) = (0isize, 0isize);
+    for &(_, _, extra) in runs.iter() {
+        grown += extra as isize - 1;
+        peak = peak.max(grown);
+    }
+    Some(peak as usize)
+}
+
+/// (research only, `ideal-crossing`; lead 6b, `ideal::origin`) RLE1 undone with the output's
+/// origin chosen after spelling. `buf[pad..]` holds a block's inverted bytes (`unrle`'s `rle`;
+/// `buf[..pad]` is reserve). Returns the output's CRC and its start: `buf[start..]` is then
+/// exactly `unrle`'s output, as `unrle_in_place` would leave it at byte zero. Err as `unrle`
+/// errs (then `buf`'s contents are unspecified).
+///
+/// The finish finds the runs as `unrle_in_place` does and takes the gap `g`: `gap` where one
+/// is supplied (a hint, never trusted), else H, the most the output gets ahead of the input at
+/// any run. With `g <= pad` the output starts at `pad - g` and the runs are undone forward from
+/// there, moving the literals before the first run down by `g` instead of shifting everything
+/// after it up: with `g == H` every source and destination is `unrle_in_place`'s translated by
+/// `pad - H`. Every run's fill is checked before it is stored: should it reach input not yet
+/// read (only a short supplied gap can), the input from that run on, intact, is decoded out of
+/// place onto the output so far. With `g > pad` the spelling, intact, is moved down to byte
+/// zero and `unrle_in_place` finishes it (start 0).
+#[cfg(feature = "ideal-crossing")]
+pub(crate) fn unrle_late_origin(
+    buf: &mut Vec<u8>,
+    pad: usize,
+    gap: Option<usize>,
+    runs: &mut Vec<Run>,
+    stage: &mut Vec<u8>,
+    k: Kernels,
+) -> Result<(u32, usize), ErrorKind> {
+    use crate::ideal::origin as og;
+    assert!(pad <= buf.len(), "the reserve is inside the buffer");
+    let n = buf.len() - pad;
+    let normalize = |buf: &mut Vec<u8>, runs: &mut Vec<Run>, stage: &mut Vec<u8>| {
+        og::count_fallback();
+        buf.copy_within(pad.., 0);
+        buf.truncate(n);
+        unrle_in_place(buf, runs, stage, k).map(|crc| (crc, 0))
+    };
+    if n > u32::MAX as usize {
+        return normalize(buf, runs, stage);
+    }
+    find_runs(&buf[pad..], runs, k)?;
+    let Some(&(first, _, _)) = runs.first() else {
+        og::count_zero_peak();
+        return Ok((super::crc::crc32(&buf[pad..], k), pad));
+    };
+    let g = match gap {
+        Some(g) => g,
+        None => {
+            let (mut grown, mut peak) = (0isize, 0isize);
+            for &(_, _, extra) in runs.iter() {
+                grown += extra as isize - 1;
+                peak = peak.max(grown);
+            }
+            peak as usize
+        }
+    };
+    if g > pad {
+        return normalize(buf, runs, stage);
+    }
+    if g == 0 {
+        og::count_zero_peak();
+    }
+    let b = pad - g;
+    let end = pad + n;
+    // the CRC register over buf[b..at], whole tiles of the final bytes
+    let (mut s, mut at) = (!0u32, b);
+    let tiles = |s: &mut u32, at: &mut usize, buf: &[u8], end: usize| {
+        while end - *at >= TILE {
+            *s = super::crc::update_with(*s, &buf[*at..*at + TILE], k);
+            *at += TILE;
+        }
+    };
+    let (mut src, mut dst) = (pad, b);
+    let mut moved = 0u64;
+    let prefix = if g > 0 { first as u64 } else { 0 };
+    for &(j, c, extra) in runs.iter() {
+        let from = pad + j as usize;
+        if from > src {
+            if dst != src {
+                buf.copy_within(src..from, dst);
+                moved += (from - src) as u64;
+            }
+            dst += from - src;
+        }
+        let run = 4 + extra as usize;
+        // the run's bytes may overwrite its own 5 (read: `runs` holds them), never later input
+        if dst + run > from + 5 {
+            og::count_guard_trip();
+            stage.clear();
+            stage.extend_from_slice(&buf[from..end]);
+            buf.truncate(dst);
+            unrle(stage, buf, k)?;
+            og::count_late_moves(prefix, moved);
+            return Ok((super::crc::crc32(&buf[b..], k), b));
+        }
+        buf[dst..dst + run].fill(c);
+        dst += run;
+        src = from + 5;
+        tiles(&mut s, &mut at, buf, dst);
+    }
+    if end > src && dst != src {
+        buf.copy_within(src..end, dst);
+        moved += (end - src) as u64;
+    }
+    dst += end.saturating_sub(src);
+    buf.truncate(dst);
+    s = super::crc::update_with(s, &buf[at..], k);
+    og::count_late_moves(prefix, moved);
+    Ok((!s, b))
+}
+
 /// The runs of `rle`, in order, as `unrle` reads them (from the start, a run's 5 bytes taken
 /// whole), into `runs`; Err where `unrle` errs (a run's 4 bytes at the end, with no count)
 fn find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> {
@@ -460,6 +581,56 @@ mod tests {
                     assert!(buf == want, "len {} {k:?}", rle.len());
                 }
                 Err(e) => assert_eq!(got, Err(e), "len {} {k:?}", rle.len()),
+            }
+            #[cfg(feature = "ideal-crossing")]
+            late_origin_same(rle, &ref_res.clone().map(|()| want.clone()), k);
+        }
+    }
+
+    /// (lead 6b) `unrle_late_origin` against `unrle`'s result for `rle`, spelled past reserves
+    /// of 0, 3 and 256 bytes, with H computed and with supplied gaps short of, at and past it:
+    /// the same bytes and CRC from the returned start (at `pad - H` where H is computed and
+    /// fits), or the same error, and no byte before the start counted as output
+    #[cfg(feature = "ideal-crossing")]
+    fn late_origin_same(rle: &[u8], want: &Result<Vec<u8>, ErrorKind>, k: Kernels) {
+        let h = peak_growth(rle, &mut Vec::new(), k);
+        assert_eq!(
+            h.is_some(),
+            want.is_ok(),
+            "peak_growth status len {}",
+            rle.len()
+        );
+        let mut gaps = vec![None, Some(0)];
+        if let Some(h) = h {
+            gaps.extend([
+                Some(h.saturating_sub(1)),
+                Some(h),
+                Some(h + 1),
+                Some(h + 300),
+            ]);
+        }
+        for pad in [0usize, 3, 256] {
+            for &gap in &gaps {
+                let mut buf = vec![0xa5u8; pad];
+                buf.extend_from_slice(rle);
+                let (mut runs, mut stage) = (Vec::new(), Vec::new());
+                let got = unrle_late_origin(&mut buf, pad, gap, &mut runs, &mut stage, k);
+                let ctx = format!("len {} pad {pad} gap {gap:?} H {h:?} {k:?}", rle.len());
+                match want {
+                    Ok(want) => {
+                        let (crc, start) = got.unwrap_or_else(|e| panic!("{e:?} {ctx}"));
+                        assert_eq!(crc, crate::crc::crc32(want, k), "crc {ctx}");
+                        assert!(buf[start..] == want[..], "bytes {ctx}");
+                        if let (None, Some(h)) = (gap, h) {
+                            if h <= pad {
+                                assert_eq!(start, pad - h, "start {ctx}");
+                            } else {
+                                assert_eq!(start, 0, "start {ctx}");
+                            }
+                        }
+                    }
+                    Err(e) => assert_eq!(got.map(|_| ()), Err(e.clone()), "err {ctx}"),
+                }
             }
         }
     }

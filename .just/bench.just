@@ -2337,6 +2337,13 @@ bench-oracle-crossing-nocopy:
 bench-oracle-crossing-mreal:
     bash research/composition-probes/oracle-crossing-composition/mreal/physical.sh
 
+# Frozen lead 6b test (decoder-composition--rle1-output-origin; diagnostic only, no adoption): in
+# the copy-free supplied-codes cell with real MTF/RLE2 (SCa0), the existing zero-origin RLE1
+# finish (A) against spelling at +256 with the recorded start supplied (B) and with the start
+# taken from the real finish (C); wall, memory-controller reads and writes, peak resident set.
+bench-rle1-output-origin:
+    bash research/composition-probes/rle1-output-origin/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

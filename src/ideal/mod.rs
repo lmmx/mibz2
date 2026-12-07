@@ -25,6 +25,8 @@ pub mod delivery;
 pub(crate) mod frozen;
 #[cfg(feature = "ideal-mtf")]
 pub mod mtf;
+#[cfg(feature = "ideal-crossing")]
+pub mod origin;
 #[cfg(feature = "ideal-rle1")]
 pub mod rle1;
 
