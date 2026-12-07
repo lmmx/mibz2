@@ -880,6 +880,65 @@ _MECHANISM_RE = re.compile(r"[a-z0-9][a-z0-9:._-]{0,95}")
 INVESTIGATION_ATTEMPTS = 6  # admission-epoch races between distinct investigations are retried
 
 
+# Advisory question overlap at investigation acquisition (programme-entry-question-overlap).
+# Distinct slugs and mechanism ids do not make two questions distinct: a replay of all 162
+# investigation leases on origin (7 December 2026) found 12 clusters of near-identical
+# questions acquired while the earlier lease was live. A refusing similarity threshold
+# separated them from distinct work only in a 0.01-wide post-hoc band, so acquisition is not
+# refused; it lists the similar live investigations so the acquirer reads them and releases
+# a duplicate. The tokeniser and thresholds below are the replayed ones; change them only
+# with a new replay (frontier/deltas/2026-12-07-programme-entry-question-overlap.md).
+_OVERLAP_STOP = frozenset(
+    "a an the of to in on for and or by with from at as is are be it its this that which what "
+    "whether how does do can into than then per one two under over not no only same each any "
+    "all more less without within against vs".split())
+OVERLAP_QUESTION_JACCARD = 0.25
+OVERLAP_NAME_JACCARD = 0.5
+OVERLAP_LIST = 5
+
+
+def _overlap_tokens(text):
+    out = set()
+    for t in re.split(r"[^a-z0-9]+", (text or "").lower()):
+        if not t or t in _OVERLAP_STOP or t.isdigit():
+            continue
+        for suf in ("ing", "ed", "es", "s"):
+            if len(t) > len(suf) + 3 and t.endswith(suf):
+                t = t[: -len(suf)]
+                break
+        out.add(t)
+    return out
+
+
+def _jaccard(a, b):
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def question_overlaps(cid, mechanisms, question, all_holds, limit=OVERLAP_LIST):
+    """[(score, id, lease)] of live investigations, in any programme, resembling this one.
+
+    Advisory only: listed when the questions' token Jaccard is at least
+    OVERLAP_QUESTION_JACCARD or the slug-plus-mechanism tokens' Jaccard is at least
+    OVERLAP_NAME_JACCARD; ranked by the larger score. Refuses nothing.
+    """
+    inv = split_investigation(cid)
+    slug = inv[1] if inv else cid
+    q = _overlap_tokens(question)
+    name = _overlap_tokens(" ".join([slug, *mechanisms]))
+    found = []
+    for k, (_, v) in all_holds.items():
+        other = split_investigation(k)
+        if k == cid or not other or not live(v) or v.get("_malformed"):
+            continue
+        held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+        qj = _jaccard(q, _overlap_tokens(v.get("question") or ""))
+        nj = _jaccard(name, _overlap_tokens(" ".join([other[1], *map(str, held)])))
+        if qj >= OVERLAP_QUESTION_JACCARD or nj >= OVERLAP_NAME_JACCARD:
+            found.append((round(max(qj, nj), 2), k, v))
+    found.sort(key=lambda x: (-x[0], x[1]))
+    return found[:limit]
+
+
 def is_programme(c):
     """Whether a parsed claim is a research programme: an entry point, never a reservation."""
     return isinstance(c, dict) and c.get("programme") is True
@@ -5971,6 +6030,18 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
     if carried:
         print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
               "investigation; you now carry them")
+    try:
+        similar = question_overlaps(cid, mechanisms, question, holds())
+    except Exception as e:  # advisory: never turn a granted hold into a failure
+        similar = []
+        print(f"similar live investigations: unknown ({e}); read `holds` before working")
+    if similar:
+        print("similar live investigation(s); read their questions now. If yours asks the same "
+              f"bounded question, `release {cid} --session {new['session']}` and choose "
+              "different work (a different slug or mechanism id is not a different question):")
+        for score, k, v in similar:
+            print(f"  - {k} ({_holder_words(v)}, since {str(v.get('claimed_at', '?'))[:19]}, "
+                  f"similarity {score:.2f}): {' '.join(str(v.get('question') or '').split())[:240]}")
     for pid, p in zip(pids, progs):
         failures, _ = _programme_history(pid)
         if failures:

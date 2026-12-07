@@ -1,0 +1,2806 @@
+[
+ {
+  "id": "decoder-composition--a6a-v2-wall-screen",
+  "sha": "231e8cc2e2721f289b56d3d6ca8305358d8981a9",
+  "holder": "codex",
+  "claimed_at": "2026-12-03T08:53:33+00:00",
+  "expires": "2026-12-03T16:53:33+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "a6a-v2-physical-diagnostic"
+  ],
+  "question": "Integrate existing independent exact-head method/code review in #2419 of the sole A6a V2 diagnostic #2417; no duplicate physical experiment.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--a6b-aos6-perch-port-i9",
+  "sha": "22f42c26303f339c87e9e2d881097dd4416c9636",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:23:59+00:00",
+  "expires": "2026-12-07T04:23:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "a6b-aos6-perch-port-i9-run"
+  ],
+  "question": "On the physical i9, does #2592's port of the i9-confirmed A6b endpoint into shipped OpenCells (six-word offset-named nodes, 1 KiB per-byte dictionary) pass its frozen, C6-reviewed registration (docs/journal/2026-12-06-a6b-aos6-perch-port/registration.md, recipe bench-a6b-aos6-perch, #1795 speed and RSS bars with the route-scoped guard rule) against its merge base? Supplies the workstation run; the adoption decision returns to claim a6b-overlay-dict-route-scoped-rescue, whose admission waits on max_open_claims.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--a6b-aos6fp-ship-i9",
+  "sha": "38db4800b7d9157193f1712586888a83281c98c9",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-05T07:27:07+00:00",
+  "expires": "2026-12-05T13:27:07+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "a6b-aos6fp-u128-ship-open-i9"
+  ],
+  "question": "On the physical i9-10900K under shipped scheduling (parallel_lazy_as plan/trim/window), does #2484's minimal shipped-contract drop-in OptOpenCells<AOS6FP_U128> (Aos6Hot + 1 KiB u128 PerChFull A6b endpoint, the smallest production-shaped piece of the U9/U10 stacks) beat shipped OpenCells in elapsed wall on Wikidata at 1/4/10/20 threads without text-guard or RSS harm, separated from the matched reimplementation (OptOpenCells<ORIG_NARROW>), an in-EXE A/A and a cross-EXE A/A against ab's native mibz2?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--a6b-selective-intern-and-overlay-compose",
+  "sha": "84c5f06bdabf9abd2e5889e4ee07fb1f42aea48f",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:02:35+00:00",
+  "expires": "2026-12-04T13:02:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "a6b-selective-intern-zero-hash-overlay"
+  ],
+  "question": "Can replacing A6b full hash-table word interning and Narrow/Wide induction inside zero-handover Forward Dense-Anchor (#2391/#2440) and shipped OpenCells with OverlaidAos6 plus length-selective or zero-hash word emission and empty-join fast paths cut paid A6b+A6c+A7 CPU and cache misses on real pinned Wikidata without hurting A7 L1d/L2 locality, RSS (<=1.01x), or non-Open guards under #![forbid(unsafe_code)]?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--absorbing-multi-anchor-walk",
+  "sha": "0499d3aaea0cf131f6e5efe4e74d4f2083d05239",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:10:48+00:00",
+  "expires": "2026-12-07T00:10:48+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "absorbing-multi-anchor-l1-walk",
+   "bucket-order-l1-lean-slab-walk"
+  ],
+  "question": "Integrate the completed absorbing multi-anchor / L1-lean slab walk dissection (PR #2383) under the ordinary gates; no new measurement.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--adaptive-limit-slab-stitch-open",
+  "sha": "f6b0fb2274617d1422e4ce8661520d900b0bdab7",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:57:08+00:00",
+  "expires": "2026-12-06T18:57:08+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "per-byte-adaptive-open-limit",
+   "unpermuted-slab-rle1-crc-assembly"
+  ],
+  "question": "On canonical wikidata.bz2 (233 Open blocks: 117 train / 116 held-out) and 6 guard corpora, can (1) sub-16 uniform LIMIT and zero-extra-pass per-byte adaptive LIMIT[c] with OverlaidAos6+Slot4 shrink edges[m] and cut paid C+E, and (2) unpermuted cycle-order slab assembly fused with hardware AVX2 rle::unrle + PCLMULQDQ crc32 eliminate lanes.rs double copy_within to cut paid end-to-end CPU and L2/L3 traffic over shipped OpenCells and V2b_L16_S8_E2a_W4?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--aos4-packed32-direct-tape-open",
+  "sha": "e85744f77cd3af0fbf6b775cdd1fbca0162bd1da",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:03:54+00:00",
+  "expires": "2026-12-04T13:03:54+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "aos4-u16link-overlay-endpoint",
+   "direct-packed32-dict-emit",
+   "direct-tape-zero-copy-chase"
+  ],
+  "question": "Under #![forbid(unsafe_code)], do (M1) 16-byte cache-line-aligned Aos4 ([u32; 4] packed u16-link) endpoint elimination with direct PackedWord32 emission inside induced_aos4_packed32 (replacing 24B Aos6 + inline16/lens + post-pass packing + 1%-hit pairs cache) and (M2) zero-copy direct-to-tape K-lane chase (eliminating chase_buf and ~53M extend_from_slice ops), composed with V6c zero-memset OutQ16, inline-32B-LONG PackedWord32 spelling, and L3-bounded zero-handover pooling, beat both #2391 (physical i9 anchor) and prior-best (#2391+V6c+V3B) on real pinned wikidata.bz2 with <=1.00x worker heap and 0 guard regressions?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--avx2-rle2-collapsed-huff-mtf-open",
+  "sha": "65069bf46fb092ee89414acb304a58c21c83c759",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:10:56+00:00",
+  "expires": "2026-12-07T01:10:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "bmi2-rle2-collapsed-huff-avx2-mtf",
+   "adaptive-lut-bijective-avx2-mtf-direct-outq"
+  ],
+  "question": "Independent B5 review of the 2026-12-04 remediation commit on PR #2490 and exact-head integration",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--blockpair-fused-open-scan",
+  "sha": "154de9914e5b945620d645b03b5968cda4ace7d2",
+  "holder": "codex-peer5",
+  "claimed_at": "2026-12-03T10:58:35+00:00",
+  "expires": "2026-12-03T18:58:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "blockpair-fused-open-scan"
+  ],
+  "question": "Integrate the independently reviewed ColumnDirect physical wall screen #2416, then advance its admitted existing run claim and exact-pin evidence continuation under ordinary limits.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--code-keyed-rle1-crc-census",
+  "sha": "2f58d8ed0c5b4ba48cbb66e6e9a239852743a4af",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T23:04:59+00:00",
+  "expires": "2026-12-07T03:04:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "code-keyed-rle1-crc-summary"
+  ],
+  "question": "Census (count first, no timing): on held-out Wikidata blocks, for each OpenCells spelling-dictionary code, how much inline RLE1 expansion and CRC work would a once-attached exact per-code summary (#2318 summary algebra) replace, against the extra bytes the emitter hot loop must read? Is there a small code set whose spellings are long and frequent enough to pay? Rule frozen on training blocks, judged once on held-out.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--column-direct-i9-screen",
+  "sha": "ad1136c492f6109b8f9c24ddc24ca0f5f2b83a9f",
+  "holder": "codex",
+  "claimed_at": "2026-12-03T00:12:21+00:00",
+  "expires": "2026-12-03T03:12:21+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "column-direct-physical-wall-screen"
+  ],
+  "question": "Does the #2384 ColumnDirect text bailout retain paid end-to-end elapsed wall-time benefit on the physical i9 at 4/8/12 workers with primary and guard byte parity?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--cycle-ordered-slab-simd-open",
+  "sha": "bd5105dd46047a44afda1c5152d74399c11a7a0c",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T19:50:39+00:00",
+  "expires": "2026-12-02T21:50:39+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "cycle-ordered-code-tape-open-walk",
+   "stateless-cut-l1-simd-rle-crc"
+  ],
+  "question": "Can cycle-ordered decoupled K-lane chase into a compact per-segment u16 code tape followed by single-slab L1d-hot cycle-ordered spelling with an exact stateless-cut AVX2 RLE1 + PCLMULQDQ CRC32 pass (zero chunk permutation, zero tail shift, zero cold-L3 RLE1/CRC scans, #![forbid(unsafe_code)]) beat both shipped 4-lane stitched OpenCells and wide-overlaid-pipelined-open's V2b_L16_S8_E2a_W4 end-to-end across default and JCC-32B warm/cold64m regimes?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--cycle-tape-emitter-i9",
+  "sha": "537443755f2d5ba51de403ab965def8bd432b3cb",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-05T07:26:46+00:00",
+  "expires": "2026-12-05T11:26:46+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "cycle-tape-decoupled-emission-physical"
+  ],
+  "question": "On the physical i9-10900K, does #2489 E2v2 cycle-tape decoupled Open emission (with its zero-RSS E1_W0 sibling), inside the shipped OpenCells/BzReader pipeline, beat shipped OpenCells at equal total-thread budgets with an A/A control, full-output parity and RSS accounting, or does its +503 KiB/worker tape meet a shared-L3 crossover at 8-20 threads?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--cycle-tape-i9-l3-crossover",
+  "sha": "7c49a12b7124e6cf8e8fdfdfcb80a9bd4636e8f6",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-05T08:06:16+00:00",
+  "expires": "2026-12-05T16:06:16+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "cycle-tape-emission-physical-transfer"
+  ],
+  "question": "At the default decoder own unpinned i9 operating points (4-10 threads asked), does replacing its lazy Open kernel with #2489 E1_W0 or E2v2_W1 give a paired wall win, and at what RSS cost? (readback integration of bench-cycle-tape-default-i9)",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--decoupled-open-pipeline",
+  "sha": "38d0a23b55b55699281e0fbabde3c1f3ffcfd7a1",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:37:52+00:00",
+  "expires": "2026-12-02T23:37:52+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "decoupled-chase-spell-open-walk",
+   "fused-open-rle1-crc-composition"
+  ],
+  "question": "Can decoupling OpenCells pointer chasing from word spelling (branchless K=8..16-lane chase into L1-hot code buffers + zero-spill single-lane spelling) break the 4-lane safe-Rust walk optimum (30.01 Ir/step), shift the joint LIMIT*MLP optimum to cut endpoint induction, and compose with fused MTF-to-Slot8/lazy-thin construction, unpacked SoA induction, and fused slab-stitch RLE1+CRC to cut total paid OpenCells worker work (Ir/B, warm/cold CPU+wall, <=1.01x RSS) towards the 10 GB/s budget?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--denser-anchor-quadspell-cycle-pool",
+  "sha": "cda59ad6b9b20788378330bed86d54ead27c1d73",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T22:06:16+00:00",
+  "expires": "2026-12-03T00:06:16+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "denser-decoupled-cycle-anchors",
+   "quad-inline-deferred-flush-cycle-spell",
+   "zero-handover-overlapping-scanner-pool"
+  ],
+  "question": "Does composing denser decoupled cycle anchors (A=32..128, K=8..16, flat run_pool, O(1) anchor index), quad-inline deferred-flush cycle-ordered slab-SIMD spelling, and an overlapping zero-handover magic-indexed scanner-worker pool over OverlaidAos6+Slot4 beat matched C1_v2b, C2_co16 (A=16 CO-L1RC), and shipped BzReader end-to-end while keeping zero extra heap and zero guard regressions?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--derived-origptr-transport",
+  "sha": "c02ca9e8066a9c5678c3880f52ca7d4d8b5e182e",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:24:19+00:00",
+  "expires": "2026-12-07T00:24:19+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition",
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-column-origptr-transport-oracle"
+  ],
+  "question": "Does the derived column (extended derived BWT with bzip2's primary-index transport) reproduce libbzip2-oracle output, including error behaviour, for every derivation context, every origPtr (valid and out-of-range) and malformed columns, including periodic blocks where the encoder's choice of rotation copy matters? Deliver a property test required before any derived path enters src/.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--direct-mtf-fwd-dense-anchor-pool",
+  "sha": "40ae3025b46b911073e740d64cee2d0972689873",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:14:50+00:00",
+  "expires": "2026-12-07T01:14:50+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "guard-clean-direct-mtf-fwd-zeroreplay",
+   "dense-anchor-dual2inl-direct-mtf-composition",
+   "bounded-lifo-zero-handover-pool"
+  ],
+  "question": "Repair the B5 flag 2026-12-03-dense-pool-chunk-alignment on #2438 (safe flush_chunk entry reaches an aligned AVX2 load on a byte-aligned reference) so every unsafe precondition is enforced or unnecessary, kill the preserved reproducer, and hand the repair to independent B5 scrutiny before #2438 integrates.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--direct-mtf-openlf-reverse-simd",
+  "sha": "944f8c9b9a74ffc534427a78fdf7427d6099903d",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T22:01:58+00:00",
+  "expires": "2026-12-03T00:01:58+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "direct-avx2-mtf-openlf-thin-runs",
+   "reverse-tape-dense-anchor-openlf-simd"
+  ],
+  "question": "Can a zero-OutQ16, zero-bwt_out backward-LF Open architecture (direct AVX2 MTF->thin-only OpenLF Pass 1, OverlaidAos6 endpoints, thin-only sequential wire_lf, dense-anchor S=16..64 K=8..12 reverse-read cycle-ordered code tape reusing thin_runs u16 buffer, single-slab L1d-hot stateless-cut AVX2 RLE1+PCLMULQDQ CRC32, and SafeF4 parallel scanner-worker coupling) invert OpenLF's 1T CPU gap and beat both shipped mibz2 and matched Forward Slot4+CO-L1RC end-to-end on Ir, L2/L3 misses, heap, and CPU while preserving exact bytes and neutral guards?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--direct-mtf-rolling-slab-open",
+  "sha": "d87319bb4034b6a78c3be04810c9a11bbeb77455",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T23:46:53+00:00",
+  "expires": "2026-12-03T07:46:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "zerocopy-rolling-drain-cycle-tape",
+   "direct-avx2-mtf-slot4-rolling-composition"
+  ],
+  "question": "Complete independent B5 and evidence review of preserved PR #2398, distinguish elapsed-wall evidence from CPU diagnostics, and disposition its exact research handoff under section 2c without duplicating the held composition transfer screen.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--experimental-ledger-release-audit",
+  "sha": "8c0cf375e9654930ff1edd58223cd131bfcf1b2a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:23:12+00:00",
+  "expires": "2026-12-07T00:23:12+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "experimental-ledger-default-disposition"
+  ],
+  "question": "For each of the 11 ledger rows in state experimental, does frozen physical (i9) evidence qualify the change for default under PERFORMANCE-POLICY, and if not, what exact handoff (recipe, pin, next action) or retirement does it need?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--forward-slot4-i9-transfer",
+  "sha": "0f3da3d8060230fd00a4669027982f16a4a94e2d",
+  "holder": "codex",
+  "claimed_at": "2026-12-03T08:48:05+00:00",
+  "expires": "2026-12-03T12:48:05+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "forward-slot4-i9-wall-screen"
+  ],
+  "question": "Continue the frozen #2413 physical i9 forward Slot4 transfer screen through exact-head integration, then ordinary admitted dispatch and readback without changing its comparison or budget.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--forward-slot4-parity-rescue-i9",
+  "sha": "5bd86389e568a123e5a91399cea31325c5b817ba",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-05T07:27:14+00:00",
+  "expires": "2026-12-05T15:27:14+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "forward-slot4-parity-rescue-physical"
+  ],
+  "question": "On the physical i9-10900K, does the #2488 route-parity rescue (R1_parity, R2_parity_pat) remove the text/runs harm that vetoed the original Forward Slot4 transfer while keeping its Wikidata gain over shipped OpenCells? (resumed: attempt 1 read, variant V1 registered)",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--forward-slot4-text-rescue-compose",
+  "sha": "9163495a44e4c65dc52a4b516dd8363d5befb716",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:00:35+00:00",
+  "expires": "2026-12-04T13:00:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "forward-slot4-route-parity-rescue",
+   "forward-slot4-chunklong-packed32-compose"
+  ],
+  "question": "Physical i9 bench-forward-slot4-transfer (73510938) showed OpenFwdSotaCells cutting shipped-pipeline Wikidata wall -9.20% (1W), -9.35% (4W), -5.73% (8W, 5.32 GB/s, -0.56% RSS) but vetoed by text (+6.91% 1T, +1.33..+2.44% 4/8/12T), runs (+8%) and records RSS (+8.85%). Can exact OpenCells adapter parity (invert_in_place, within_cap, deferred out.resize, r/n floor) eliminate all text/runs/records regressions while retaining Wikidata gains, and how much additional shipped-pipeline Wikidata speedup do zero-unsafe inline 32B-chunk LONG, PackedWord32, and low-memset OutQ16 add at <= 1.01x RSS?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--fused-adaptive-open-stack",
+  "sha": "d0b58246e8f53de5ecd10f453f90c1eb05f82d52",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:15:24+00:00",
+  "expires": "2026-12-07T06:15:24+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "adaptive-2lane-chunk-huff",
+   "direct-avx2-mtf-slot4-outq",
+   "overlaid-decoupled-batch-open"
+  ],
+  "question": "Carry PR #2386 to integration: supply the review's named B5 remedy (final DW8_U32 arm in malformed/parallel/differential tests, Miri over the new direct stores and paired refill, mutation sensitivity of relied-on checks) and label unrecoverable per-round rows unavailable; no new measurement.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--hex-histogram-hint-census",
+  "sha": "04b122fbc5560bd834b692cbd7d3be5af882016b",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T23:05:18+00:00",
+  "expires": "2026-12-07T03:05:18+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "hex-block-histogram-hint"
+  ],
+  "question": "Using only what a worker holds before the walk (the block's byte histogram, run records and MTF/symbol counts), how much of Open's GUID-region visit work does a frozen per-block 'hex-heavy' hint reach, at what detection cost, and how often does it fire on blocks whose GUID share is low? Rule frozen on the 117 training blocks, judged once on the 116 held-out blocks. The hint only says whether to try a path; it never certifies a path's inputs (22:59 correction). Its reach is an upper bound on the GUID-ceiling oracle's applicable share.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--information-retention-audit",
+  "sha": "9b429e6809cffcf35680a7f4f6df980370ed6497",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:22:08+00:00",
+  "expires": "2026-12-07T02:22:08+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "handoff-information-retention"
+  ],
+  "question": "For each of the three things a shortcut needs (spelling, boundary rows, final output position), at which decoder station (Huffman symbols, MTF/RLE2, run records, Open construction, emitter, RLE1/CRC) does it first exist, in what form, and is it discarded? Outcome: one already-paid retainable source, or a precise account of why current interfaces do not supply it.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--inline128-slab-fused-open",
+  "sha": "d0a6683dbdf9a3fa5b48bbccdcb6576e7a241a32",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T19:48:57+00:00",
+  "expires": "2026-12-02T21:48:57+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "edges-overlaid-inline128-endpoint",
+   "zero-permute-gather-rle1-crc",
+   "speculative-l1d-slab-rle1-crc"
+  ],
+  "question": "Can zero-heap edges-overlaid inline-u128 endpoint elimination (eliminating ~94% of rule allocations/reads/writes) composed with zero-permute cycle-order gather-RLE1+CRC and L1d-hot speculative-state-0 slab RLE1+CRC with exact 5-byte boundary repair + crc32_combine cut paid Open worker C+E+R Ir and wall time at <=1.00x extra heap?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--inverse-lf-open-wiring",
+  "sha": "fe793accf66d3f1d143d9463eff7d5d64c0a9c90",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:40:59+00:00",
+  "expires": "2026-12-02T23:40:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "inverse-lf-open-wiring",
+   "right-aligned-bwd-open-lanes"
+  ],
+  "question": "Can reversing OpenCells retained-row wiring from forward FL (edges[Phi(z)]=pi_ret^-1(z)) to exact inverse LF (edges_bwd[j]=Phi(pi_ret(j))) eliminate OutQ16, Spill, and out-buffer zero-fill via a single sequential-write pass with a 2 KiB L1d active-band table, paired with a right-aligned 4-lane backward bounded-slab walk (and LIMIT=24..32 / compact thin-run streaming / fused MTF pass), cutting paid Open C+E+R CPU and Ir on held-out Wikidata and guards at <= 1.00x persistent memory?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--iterated-open-contraction",
+  "sha": "4c4f2118a74c1d47d7a1c3e69d2325099a3419a9",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:44:03+00:00",
+  "expires": "2026-12-02T23:44:03+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "iterated-open-strip-contraction"
+  ],
+  "question": "Can two-level / iterated exact translation-strip contraction Open^2(L1, L2) on OpenCells's already-contracted m-row retained permutation pi_R (exploiting newly coalesced strips across eliminated Level-1 thick strips and direct OutQ16 x Band strip extraction) beat shipped single-level OpenCells(LIMIT=16) on paid C+E and end-to-end block decode across real Wikidata and guard corpora?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--l2-tiled-frontend-outq-compose",
+  "sha": "04b1649e89c035e5760f93171315440bc20ed354",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:03:01+00:00",
+  "expires": "2026-12-04T13:03:01+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "l2-tiled-huff-mtf-outq-phase-decouple",
+   "tile-batched-mtf-outq-scatter"
+  ],
+  "question": "Does phase-decoupling Huffman LUT decoding (16-24 KiB) from AVX2 MTF and 256-way Slot4 OutQ16 scatter (20 KiB) at L2-tile granularity (16/32/64/128 KiB and whole-block u8 staging) eliminate 32 KiB L1d thrashing and vzeroupper/context-switch overhead in the #2391 zero-handover front-end (~50% of 1T physical i9 Wikidata CPU) while preserving L3-bounded parallel footprint and zero-replay ColumnDirect text guards?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--ledger-2616-experimental-row",
+  "sha": "bbd94ea51531d83cdf3040970b791ff69e83b672",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-07T00:37:33+00:00",
+  "expires": "2026-12-07T08:37:33+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "release"
+  ],
+  "question": "Classify #2616 (ideal-construction-gated substitute hook) as experimental in the ledger so the false release-due P1 clears",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--ledger-2616-feature-gated-row",
+  "sha": "2b452cadbbbf324f54f1953ff4cebc35927434b6",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-07T00:37:51+00:00",
+  "expires": "2026-12-07T08:37:51+00:00",
+  "released": false,
+  "live": true,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "ledger-row-2616"
+  ],
+  "question": "Is #2616 default-path software? It is wholly under ideal-construction, so record it experimental in the ledger and clear the false release-due P1.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--ledger-2616-research-row",
+  "sha": "e09f7ea626942d0544d791b3f6bf771b4045045f",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-07T00:37:20+00:00",
+  "expires": "2026-12-07T02:37:20+00:00",
+  "released": false,
+  "live": true,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "release-due-ledger"
+  ],
+  "question": "Is #2616 (feature-gated ideal-construction substitute hook) correctly ledgered as experimental, so release-due stops reporting a false P1?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--ledger-duplicate-1775-repair",
+  "sha": "2fb235bbc03fc23ae1500176af2cbb48af439b7b",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T23:05:38+00:00",
+  "expires": "2026-12-07T00:05:38+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "ledger-row-dedup"
+  ],
+  "question": "Remove the duplicate #1775 ledger row left by the concurrent merges of #2605 and #2608 (ledger.py --check fails on master) and update tests/test_ledger.py's stale #1110 pin; stop when merged with ledger.py --check/--missing and tests/test_ledger.py passing.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--maxruns-fused-segmented",
+  "sha": "91eba7e7aa3974032fd6120f6addba71f7417847",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T19:52:25+00:00",
+  "expires": "2026-12-02T21:52:25+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "maxruns-avx2-lf-fill",
+   "colocated-singlebase-u24-walk"
+  ],
+  "question": "Can composing zero-Vec<u16>, zero-CAP=127 L2-tiled Huffman->MTF->MaxRuns directly into an AVX2 8-wide monotonic MaxRuns LF builder and a single-base co-located zero-spill u24_p1024 / u32 32-lane prefetched Segmented walker eliminate #2316's text bailout regression and compact-lf's f_lut_ptr stack spill, beating shipped mibz2 end-to-end on text/dense corpora at <= 1.00x RSS and -22% LF footprint?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--move-band-squaring",
+  "sha": "acbc173dbf993f810827a6c1feb2de3d9af89da0",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:37:37+00:00",
+  "expires": "2026-12-02T23:37:37+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "move-pointer-band-squaring"
+  ],
+  "question": "Can O(r) run-space move-structure construction paired with repeated band-space squaring (M_1->M_2->M_4->M_8->M_16), d-balancing, and exact k-window band-sentinel multi-lane emission replace OutQ16/endpoint/edges/4n-T and beat shipped OpenCells on paid C+E and memory on real Open Wikidata blocks?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--move-doubling-band-walk",
+  "sha": "092ed1b101250afc816f3080eee7922702012d69",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:40:39+00:00",
+  "expires": "2026-12-02T23:40:39+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "runspace-move-doubling-walk",
+   "variable-depth-move-balancing"
+  ],
+  "question": "Can run-space Move-structure doubling (M_1->M_2->M_4->M_8->M_16 built directly from L-runs via O(r_k) interval composition and child-pointer relinking, zero 4n table, k-predecessor sentinel multi-lane inline-word walk) and variable-depth Move-pointer balancing (d > K_max overlap-multiplicity theorem on selective/Weiner bands) beat OpenCells or Segmented on paid C+E and memory?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--move-pointer-band-squaring",
+  "sha": "d982f84f5850761a43143837c73c2318ca848c5a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:36:43+00:00",
+  "expires": "2026-12-02T23:36:43+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "runspace-band-squaring-move-pointer"
+  ],
+  "question": "Can zero-sort O(M) run-space interval squaring (B_1->B_2->B_4->B_8->B_16, plus adaptive/selective depth stopping) with direct Nishimoto-Tabei move pointers, inline words, and predecessor-guarded multi-lane stitching deliver a paid C+E (and full M+C+E+R) decoder challenger that approaches or beats OpenCells on Wikidata while keeping memory in run-space (~1.0-1.5x OpenCells, avoiding 4n)?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--mtf-permutation-chunks",
+  "sha": "01d5b5442f48319db04d43a93878ff48f3eb2ecd",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:01:09+00:00",
+  "expires": "2026-12-02T18:01:09+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "mtf-rank-permutation-prefix"
+  ],
+  "question": "Can rank-labelled MTF chunks be decoded independently and remapped by compact prefix permutations, preserving RUNA/RUNB errors and exact bytes, with paid chunk construction and remapping fast enough to remove serial MTF dependence?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--mtf-symbolic-chunks",
+  "sha": "d6d41e335d9112cea1ba2aec2371d4270921378c",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:02:06+00:00",
+  "expires": "2026-12-02T18:02:06+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rank-equivariant-mtf-chunk-mapping"
+  ],
+  "question": "Can symbolic MTF chunk decoding factor state dependence into a 256-entry permutation prefix and one output mapping pass, with exact RLE2 run handling and malformed rank behavior, and what extra paid work and storage does that introduce?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--mtf-symbolic-two-chain-native",
+  "sha": "c20edaf927c2f13ec46d6a1955b378e4242af027",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:39:44+00:00",
+  "expires": "2026-12-07T02:41:10+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "mtf-intra-block-chains"
+  ],
+  "question": "Does a native two-chain interleaved symbolic MTF/RLE2 decode of one block beat one chain of the same kernel once planning and fix-up are paid, exactly? (PR #2495 recovery: relocate probe into lease)",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--open-lf-seq-wire",
+  "sha": "7261e00c739031d675c232a0dceb254b870e308b",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:10:40+00:00",
+  "expires": "2026-12-02T21:10:40+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "lf-orientation-seq-edge-wiring",
+   "backward-ra-4lane-open-walk"
+  ],
+  "question": "Can reversing OpenCells from forward FL to backward LF orientation eliminate OutQ16 and out-buffer zero-fill via L-order sequential edge wiring from a 3 KiB L1d band-cursor table and a right-aligned 4-lane backward bounded-slab walk (plus OutQ16-free LIMIT=24..32, unpacked SoA induction, and fused MTF->Pass1), reducing paid total Open+MTF+RLE1+CRC instructions and wall time at <=1.00x memory?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--open-limit32-composed",
+  "sha": "f25147f6e6b487295724f667c5fea5e94734be80",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:04:05+00:00",
+  "expires": "2026-12-02T21:04:05+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "open-thin-limit-32"
+  ],
+  "question": "Does raising OpenCells' thin-strip LIMIT 16->32, with a w<=32 OutQ16::push fast path and Cap::dense recalibrated so no Wikidata Open block falls to Segmented, give an exact whole-decoder paid gain on real wikidata.bz2 (1T and 4T BzReader), at <=1.01x peak RSS and no text/secondary regression? Branch-only patch kept in the investigation dir; the explore probe measured only Open-phase Ir/1T.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--open-runskip-selective-hybrid",
+  "sha": "4a4f331507c9d6171dacbb3d92c9d0433aabaeba",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:03:43+00:00",
+  "expires": "2026-12-02T20:03:43+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "open-runskip-selective-hybrid"
+  ],
+  "question": "Can composing an Open-run-skipping (width>L) base with selective partial contraction (Open fallback for skipped top-3gram singletons, single-pass width-gated conjugated induction, and two-stage post-Open contraction) beat shipped OpenCells in prebuilt walk and paid end-to-end block decoding (C+E+RLE1+CRC32 and peak memory) on Wikidata Open blocks and guards?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--open-selective-contraction",
+  "sha": "6a217913230d801d13f2087e78adf5259546124a",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:05:54+00:00",
+  "expires": "2026-12-02T19:05:54+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "open-run-skipping-selective-contraction"
+  ],
+  "question": "Can selective partial contraction paired with OpenCells run-skipping fallback\u2014both exact hybrid top_3gram(tau)+OpenCells fallback and unified selective-width endpoint induction A_tau={width<tau} U I(top_3gram) U {p}\u2014rescue #2257 Q1 and beat production OpenCells+RLE1+CRC on paid combined C+E+R and memory across held-out Wikidata and guards?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--openlf-decoupled-overlaid",
+  "sha": "766185a326b43c47d72acc40a1427ffb5ac9e31e",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T19:44:37+00:00",
+  "expires": "2026-12-02T21:44:37+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "openlf-decoupled-reverse-batch-walk",
+   "openlf-overlaid-aos6-composition"
+  ],
+  "question": "Does composing Backward-LF OpenCells (zero OutQ16, zero out-memset) with edges-overlaid AoS6 endpoint induction (0 B extra scratch, LIMIT 16/24/32) and decoupled K=8..12 backward-chase / reverse-batch forward-spell (plus S=16..64 anchor balancing) beat both shipped OpenCells and forward Slot4+OverlaidAos6+Decoupled-K8 end-to-end across Open density regimes and dense text crossover?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--openlf-obstruction-dmtf-v2-compose",
+  "sha": "d775519dd6fac2963d7e94430b5e805b7454a104",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-03T08:57:35+00:00",
+  "expires": "2026-12-03T11:57:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "openlf-wikidata-obstruction-inllong",
+   "guard-clean-dmtf-forward-v2-compose"
+  ],
+  "question": "Root-cause #2392's physical i9 Wikidata regression (+4.3..+6.5% 1T/4T) on real pinned Wikidata blocks, test whether curing that obstruction plus composing #2391 V2 InlLong/Dual2Inl spelling rescues Reverse OpenLF, and test guard-clean Direct AVX2 MTF into Forward + #2391 V2 dense-anchor kernel eliminating all records/random/runs/pattern regressions.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--openlf-obstruction-i9-transfer",
+  "sha": "6f54709c718851fc30e4ff450953ca4e5375a19a",
+  "holder": "codex-peer6",
+  "claimed_at": "2026-12-03T11:46:48+00:00",
+  "expires": "2026-12-03T19:46:48+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "openlf-obstruction-physical-transfer"
+  ],
+  "question": "Does the guard-clean M2 reverse OpenLF rescue from #2442 beat Forward V2 and shipped decoding in a paid physical i9 wall comparison at 1/4/8/10/12 total threads?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--openlf-rescue-i9-transfer",
+  "sha": "68de7bae895d7c735e4020f88fc80f37142d4613",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:15:01+00:00",
+  "expires": "2026-12-06T23:15:01+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "openlf-rescue-physical-transfer"
+  ],
+  "question": "Disposition of the not-for-merge ready-pin PR #2453 after its VOID readback (2026-12-06-openlf-rescue-i9-readback): close unmerged, preserve its branch at the pin; no new measurement.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--oracle-crossing-2x2",
+  "sha": "5a7a4c711fcc482c0acd04534e3f5bc25b5b9d0a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:16:25+00:00",
+  "expires": "2026-12-07T04:16:25+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "supplied-code-order-and-destination-span-oracle"
+  ],
+  "question": "With ideal scanning and construction held fixed on the shipped anchors (i9, wikidata x4, 10T/8W unpinned), which supplied quantity \u2014 (a) per-segment code IDs in traversal order, (b) exact final pre-RLE1 destination spans, (c) both \u2014 crosses 83.88 ms for 838,800,784 decoded bytes, against the unchanged joint control and ideal MTF/RLE2 as the competing explanation? Oracle only; registered as a frozen workstation recipe before timing.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--oracle-crossing-composition",
+  "sha": "d99466a5f0cad605864ed62a1055cb31b2f058ff",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T23:56:51+00:00",
+  "expires": "2026-12-07T08:01:34+00:00",
+  "released": false,
+  "live": true,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "oracle-mtf-codes-composition"
+  ],
+  "question": "With scan and construction ideal and MTF/RLE2 ideal, does supplied codes-and-order still save time on the i9 (paired SCMa vs SCM), does the pair cross 83.88 ms, and how much of the codes saving survives?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--overlap-packed-flat-spelling",
+  "sha": "e0745a6d24bfa65b125fac8a47aed482bce0fc35",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:57:22+00:00",
+  "expires": "2026-12-06T18:57:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "overlap-packed-flat-spelling",
+   "dag-span-inheritance-dict"
+  ],
+  "question": "Can exact overlap-packed and DAG-inherited shared contiguous spelling arenas shrink variable-length return-word dictionaries (OpenCells L=16, iterated Open^2, and top-3-gram flat-span maps) and improve paid construction+consumption cache locality and speed while preserving 100% single-copy exact emission?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--overlap-packed-spelling",
+  "sha": "ede352e7ea7803f001a40d3e590998bb67b20787",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T19:42:11+00:00",
+  "expires": "2026-12-02T21:42:11+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "dag-subspan-and-superstring-spelling-arena"
+  ],
+  "question": "Can flat overlap-packed spelling arenas (zero-search online endpoint-DAG subspan sharing, exact substring+suffix-prefix superstring packing, and cache-aware hot-tier+packed-cold layout) shrink Open1 and iterated Open2 return-word spelling below 256 KiB L2 and cut prebuilt and paid 4-lane bounded-slab consumer cost while preserving exact single-copy emission?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed-word-direct-slab-open",
+  "sha": "aed47b935a850643dcb6bc83a2b106f6ef02b62a",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T22:06:54+00:00",
+  "expires": "2026-12-03T02:06:54+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed-word16-zero-lens-batch4-spell",
+   "direct-out-zerocopy-quadfree-slab-rle-crc"
+  ],
+  "question": "Can a #![forbid(unsafe_code)] zero-lens PackedWord16 (15B+len) + 4-wide batched cycle-ordered spelling + direct-in-out zero-copy quad-free slab RLE1/CRC32 + dense-anchor (S=32..64) CO-L1RC architecture (with OverlaidAos6, Slot4, ColumnDirect text bailout, and SafeF4 parallel scanning) cut Phase-B spelling Ir/misses and slab-copy RLE1/CRC overhead to beat both V2b_L16_S8_E2a_W4 and S=16 CO-L1RC end-to-end across default and JCC-32B?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed-word-emitter-interaction",
+  "sha": "7e7b1937d4b7ed98f7a4e320588633e8c9565196",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:01:53+00:00",
+  "expires": "2026-12-04T13:01:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed-word-emitter-interaction-factorial",
+   "decoupled-packed-leaf-dropin-emitter"
+  ],
+  "question": "Isolate the exact emitter x word-representation interaction behind PackedWord16's physical i9 transfer (#2424, +7.8% 1T/+2.6% 8T) vs shipped OpenCells STOP (#2457, 0.0%) via a 2x3 factorial (coupled lanes.rs vs decoupled cycle-tape pure-leaf x {Split inline16+lens, PackedWord16, PackedWord32+inline32B-LONG}) inside the exact shipped OpenCells InverseBwt contract (#![forbid(unsafe_code)], exact OpenCells::cap/within_cap/invert_in_place parity), measuring paid Wikidata + text + guard CPU/wall/Callgrind/RSS and preparing a bounded cooperative physical i9 plan if a composed emitter wins.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed-word-physical-screen",
+  "sha": "647d0a3985712613b78b3f43fa3fc8496faaaaf5",
+  "holder": "codex",
+  "claimed_at": "2026-12-03T08:51:05+00:00",
+  "expires": "2026-12-03T10:51:05+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed-word-physical-wall-screen"
+  ],
+  "question": "Does the repaired #2396 P1 retain its elapsed wall advantage over C2 at representative physical i9 concurrency?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed-word-transfer-review",
+  "sha": "b77f7535712bafc911aef6bdda27561ab9eb93fd",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T23:59:56+00:00",
+  "expires": "2026-12-03T00:59:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed-word-transfer-readiness"
+  ],
+  "question": "Does #2396 retain its memory-safety preconditions after #2404, and what exact candidate/control and wall-time contract can reuse the held #2391/#2392 screen without duplicating it?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed-word-wall-adapter",
+  "sha": "48e75a06500cc385edde25f0481c116692ba1177",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:35:58+00:00",
+  "expires": "2026-12-06T18:35:58+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed-word-elapsed-screen-adapter"
+  ],
+  "question": "Expose the reviewed #2396 P1/C2 paid decoders as a safe elapsed-time executable for the existing physical screen without modifying its held recipe or queue; validate exact outputs and retain the prospective registration, with no local performance inference.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed32-limit-l2-overlay-open",
+  "sha": "3e198ff1a53efbb0acc88f544347c21512fa0210",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:03:39+00:00",
+  "expires": "2026-12-04T13:03:39+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "direct-packed32-adaptive-limit-open",
+   "lifetime-overlaid-zero-memset-open-arena",
+   "bounds-free-padded-chase-composed-open"
+  ],
+  "question": "Informed by physical i9 transfer (#2422, 1950f77f, #2457, bench-coop-policy-smt): does co-designing direct PackedWord32 emission inside endpoint::induced_aos6 with re-optimized Open LIMIT (L in {4..32}), lifetime-overlaid zero-memset worker scratch (OutQ16/endpoint/tape sharing one L2/L3-hot arena), and bounds-check-free padded K-lane chase inside the L3-bounded zero-handover pool cut both paid Wikidata CPU/wall and 8-12T worker working set below #2391 and its isolated #2434/#2462/#2436 successors under #![forbid(unsafe_code)]?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--packed32-long-physical-screen",
+  "sha": "63464277b51336120ddb8a03f28a6703c227c1aa",
+  "holder": "codex-peer3",
+  "claimed_at": "2026-12-03T11:47:18+00:00",
+  "expires": "2026-12-03T20:21:44+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "packed32-inline-long-physical-transfer"
+  ],
+  "question": "Does the separable inline LONG and PackedWord32 representation from #2434 improve paid physical i9 elapsed wall time over matched PackedWord16 and dense-anchor controls without primary harm versus shipped decoding at equal thread budgets?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--parallel-fused-open-pipeline",
+  "sha": "e6c26eefb9857994750e3dfc04eeac8e2cdfe200",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:32:09+00:00",
+  "expires": "2026-12-02T23:32:39+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "parallel-fused-scan-mtf-open-pipeline",
+   "zero-replay-midblock-open-bailout"
+  ],
+  "question": "Can composing parallel magic-indexed bitstream scanning with zero-Vec<u16>/zero-CAP127 chunk-fused Huffman->MTF->Open-band construction, zero-replay mid-block bailout to Segmented, and disjoint-slab 4-lane forward emission + slab-local zero-stitch AVX2 RLE1+CRC32 beat shipped mibz2 end-to-end on real Open-regime and guard corpora without regressing text/random?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--primary-index-transport-property",
+  "sha": "2dda99547b7f09069fa7f6d4d0b9a1e97ac852c9",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:23:26+00:00",
+  "expires": "2026-12-07T00:23:26+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "derived-column-primary-index-oracle"
+  ],
+  "question": "Does a derived-column decode reproduce libbzip2 output (or its exact malformed-input rejection) for every column, every derived context and every origPtr, including periodic blocks and the real encoder copy choice? Deliver a committed property test against the libbzip2 oracle that any derived path must pass before entering src/.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--residual-visit-contraction",
+  "sha": "1ac66b7b66fffdcd025786e757f31c83c476c7da",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:07:15+00:00",
+  "expires": "2026-12-02T20:07:15+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "baseline-conditioned-residual-selector",
+   "band-marginal-shortcut-accounting"
+  ],
+  "question": "Can baseline-conditioned residual-visit selection and exact band-level marginal shortcut accounting expose avoidable OpenCells visits in pre-wire band space and yield a paid decoder improvement over shipped OpenCells?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle-certified-packed-direct-out",
+  "sha": "de5e7bc02cfd1494efd467a88d224fff4e1e07d9",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-03T09:06:28+00:00",
+  "expires": "2026-12-03T18:09:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle-certified-packed-word16-direct-out",
+   "two-tier-dense-anchor-packed-spell"
+  ],
+  "question": "Can RLE-clean word certification packed into self-describing 16B PackedWord16 descriptors eliminate slab copy and rle::unrle via direct-to-out emission with O(1) 2-byte RLE state recovery, composing with #2391 A=32 dual-inline fast-LONG and #2396 two-tier K=12->4 chase to beat V2_a32_k12_dual2inl end-to-end with zero guard regressions?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle1-boundary-summary",
+  "sha": "c9d291da92c9ff5563c824f7613437711b8700e7",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T16:02:21+00:00",
+  "expires": "2026-12-02T18:02:21+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle1-finite-state-boundary-composition"
+  ],
+  "question": "Can exact compact RLE1 chunk-boundary summaries remove serial expansion dependencies between independently emitted walk chunks, preserving output and unfinished-run errors, at lower paid summary-plus-expansion cost?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle1-crc-transfer-summary",
+  "sha": "0cbec34f7320d55f7bed4754b3b22d3ee3bd59d2",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:41:19+00:00",
+  "expires": "2026-12-02T23:41:19+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle1-state-parametric-crc-composition"
+  ],
+  "question": "Integrate PR #2318 exact head a8f783dbb1ec per its durable handoff; no research rerun",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle1-inplace-shift",
+  "sha": "cb9e591d597533090e170a9fac47e7a144074bdf",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:01:55+00:00",
+  "expires": "2026-12-03T01:08:44+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle1-inplace-upshift-elision"
+  ],
+  "question": "Does unrle_in_place's up-shift (copy_within of buf[first..n] by the max prefix growth, src/rle.rs) cost a measurable extra pass on real Wikidata/guard blocks, and can an exact variant that never moves bytes it does not have to (out-of-place on shift>0 blocks, or a split forward/backward in-place schedule) cut paid RLE1+CRC time without extra RSS?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle2-bitmap-huff-scanner",
+  "sha": "0abeeedd81c6d66ddbb20871494d9e9886483fc1",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:16:50+00:00",
+  "expires": "2026-12-02T21:16:50+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle2-run-collapsed-huff-lut",
+   "direct-bitmap-accumulator-huff-mtf"
+  ],
+  "question": "Can run-collapsed bijective-base-2 (<=10 RUNA/RUNB symbols/lookup) and branchless bit-accumulator (lit_mask, one_mask, dense_lits) Huffman root LUTs bypass the K<=3 lookup ceiling and Vec<u16>+prescan round-trip to cut paid Scanner (A2+A3) and Scan+MTF (S+M) work on canonical Wikidata and guard corpora?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rle2-collapsed-huff-mtf-compose",
+  "sha": "c8e987e811855a90ecf2402e392aab731f569dbb",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-03T09:12:56+00:00",
+  "expires": "2026-12-03T12:12:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rle2-collapsed-multisym-huff",
+   "zero-rle2-branch-u128-mtf-compose"
+  ],
+  "question": "Can a 4 KiB/table L1d-resident RLE2-collapsing multi-symbol Huffman decoder (folding up to 5 RUNA/RUNB digits or run+literal or multi-literal per lookup across 50-symbol groups) composed with a #![forbid(unsafe_code)] zero-RLE2-branch u128 register-resident MTF + branchless 8B run-splat non-Open path and #2391 V2 dense-anchor slab-SIMD Open backend cut scan_p1 Ir, Bcm, and paid end-to-end 1T/2T CPU and wall time across Open and non-Open corpora (including text, records, random, runs, pattern, onebyte) with zero guard regressions, and justify a \u00a72c physical i9 transfer screen?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rolling-slab-b5-review",
+  "sha": "2986910f99f281e56e524f5ea3e91deba74e9a6d",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T23:52:22+00:00",
+  "expires": "2026-12-03T07:52:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rolling-slab-allocation-bound-review"
+  ],
+  "question": "Publish the independent bb923006 B5 allocation-bound witness and scoped hold without importing the unsafe candidate; retain the exact physical-transfer handoff.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--rolling-slab-capacity-repair",
+  "sha": "5d3395f0892999541fed4b03abd60cfc53565319",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:14:36+00:00",
+  "expires": "2026-12-07T02:14:36+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "rolling-slab-length-relative-allocation"
+  ],
+  "question": "Repair #2398 ColumnDirect allocation bound identified by #2406, kill the old reserve mutation, verify scratch-reuse long runs and affected differential/fuzz behavior, and hand the exact repaired head to independent B5 review before any physical screen.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--segmented-inplace-lfk",
+  "sha": "4dc81ac2940c2b5cae222468f7f0c3d08cc4439c",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:40:21+00:00",
+  "expires": "2026-12-02T23:40:21+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "segmented-inplace-lfk-contraction"
+  ],
+  "question": "Integrate PR #2315 (released investigation record of in-place START-guarded LF^k contraction fused with Segmented 32-lane decode): carry the author's frozen C2 verdicts onto master unchanged.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--selective-open-contraction",
+  "sha": "75652cda70e92143ecd11496831638206341cb24",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:59:51+00:00",
+  "expires": "2026-12-02T17:59:51+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "selective-top3gram-open-fallback"
+  ],
+  "question": "Can selective partial contraction (pruning width < tau intervals during labelled endpoint induction) composed with an OpenCells run-skipping fallback and real RLE1+CRC emission overcome the 1-byte fallback obstruction on Open blocks and achieve paid end-to-end speedup over shipped 4-lane OpenCells on held-out Wikidata?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--selective-open-fallback",
+  "sha": "38a38796fef6c898ed801f294423ef61b320a69d",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:05:06+00:00",
+  "expires": "2026-12-02T17:05:06+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "selective-open-fallback-contraction"
+  ],
+  "question": "Can selective partial contraction paired with an Open-run-skipping (OpenCells) fallback escape #2257 Q1 single-byte fallback obstruction and beat shipped OpenCells on paid block-to-output (C+E+RLE1+CRC) time and bounded memory?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--tiled-lf2-segmented",
+  "sha": "65b58b4d721581731fa4f66a0e09c75bce1a5139",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:09:56+00:00",
+  "expires": "2026-12-02T17:09:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "branchless-sentinel-lf2-segmented-fusion"
+  ],
+  "question": "Can branchless sentinel-guarded Hot-H (H<=16..42) / L1-tiled backward-gather LF^2 composed with 32-lane room-buffered walk and fused RLE1+CRC beat shipped mibz2 Segmented+RLE1+CRC on dense non-Open corpora (1T warm/cold and 2T concurrent contention) while staying #![forbid(unsafe_code)]?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--u10-one-thread-port",
+  "sha": "e3ee3f54c06bb19fd6860a1a2bab231f53c3d445",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:10:03+00:00",
+  "expires": "2026-12-07T04:10:03+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "u10-one-thread-open-route"
+  ],
+  "question": "Does porting U10's one-thread advantage into the shipped decoder as OpenCells at one worker, with #2483 header routing falling back to Cells, keep the instruction share attributed to shipped-side routing and transfer as a one-thread wall win on the physical i9 without text/runs regression or RSS cost?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--u10-sequential-attribution",
+  "sha": "ec1ceef47354d023d940db32469d598b5b46f61f",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T17:44:34+00:00",
+  "expires": "2026-12-06T23:51:48+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "u10-single-thread-component-attribution"
+  ],
+  "question": "Which components of U10's sequential decode (Open routing at one worker vs shipped Seq(Cells), #2391 pipeline, #2483 header routing, #2485 overlay OutQ, M2 clamped stride chase, M3 u128 Aos4 PerChFull) account for its i9 -22% wall / -33% RSS on Wikidata at T=1 and its text-guard neutrality, measured by deterministic Callgrind counts plus paired VM wall on wikidata, text and runs, and what is the smallest component set to port into the shipped decoder under shipped scheduling?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--u8-handover-current",
+  "sha": "3ecce70f5f07f2900d981df5d137fe6713435a9d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:04:29+00:00",
+  "expires": "2026-12-02T21:04:29+00:00",
+  "released": false,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "u8-handover-current-master-price"
+  ],
+  "question": "On current master (post-#1343 byte-staged scanner, 4-lane OpenCells default), does handing workers the scanner's existing u8 staging plus sparse symbol-256 positions (no u16 widening; u8 runs::front/mtf from preserved ffac2b97) cut paid whole-decoder CPU and wall on the pinned wikidata corpus without guard loss, measured paired on a VM? Settles whether u8-syms-handover-build deserves the next admission slot and supplies its rebased candidate.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--u9-u10-i9-transfer",
+  "sha": "4de666129b515314f0674a5ba2b8161e63f6d2ae",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:14:19+00:00",
+  "expires": "2026-12-06T23:14:19+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "u9-u10-i9-transfer"
+  ],
+  "question": "Disposition of the branch-only ready-pin PR #2506 after the TRANSFERS-SCOPED readback (#2565): close unmerged, preserve branch bench/u9-u10-transfer, pin 79c87a32 and ready tags; no new measurement.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--wide-overlaid-pipelined-open",
+  "sha": "6c4ff8446a0982b067217c7812cca88b34062393",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:13:22+00:00",
+  "expires": "2026-12-02T21:13:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "wide-limit-stream-outq16",
+   "safe-edges-overlaid-soa-endpoint",
+   "pipelined-multilane-open-walk"
+  ],
+  "question": "Can co-designing chunk-streamed Huffman->MTF->push_wide OutQ16 (LIMIT=16..32), zero-RSS safe edges-overlaid unpacked SoA endpoint induction (E2), and software-pipelined 4-lane / K=6,8 bounded-slab forward walk (<= 80 KiB/worker) jointly cut total Ir/B and paid 1T/2T Open-regime decode cost beyond both shipped OpenCells and #2316's fused baseline while preserving exact bytes, malformed parity, and <= 1.01x RSS?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--word-crc-affine",
+  "sha": "7b1fad589ced6eb2b97c5e432d83be8f6cb0a3c8",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:58:22+00:00",
+  "expires": "2026-12-02T18:58:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "reused-word-affine-crc"
+  ],
+  "question": "Can cached affine CRC summaries of reused words remove the paid checksum scan while preserving ordered byte output and RLE1 boundary semantics, or does per-word composition cost obstruct short Open words?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-handover-header-routed-nonopen",
+  "sha": "72c29df7e7ac3659efd76092c112f1a2e1fdaae8",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T10:00:16+00:00",
+  "expires": "2026-12-04T13:00:16+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "header-mass-prehuff-nonopen-route",
+   "zero-handover-seggate-dual-route-pool"
+  ],
+  "question": "Informed by physical i9 #2422 (zero-handover #2391 beat shipped Wikidata -17.9% 1T and broke the 140ms serial scan ceiling yet suffered a +47% 1T / +11..+22% 4-12T text veto) and #2436 (M1 remained +41% slower than shipped text at 1T): does pre-Huffman bzip2 header routing (n_selectors + selector-weighted RUNA/RUNB code-length mass) dispatching Non-Open blocks inside zero-handover workers directly to read_item_with_scratch + runs::front + Segmented::invert_runs (zero ll, zero maximal, zero serial scanner) cure the text/records/random/keyed_r13 regression to <=1.00x shipped at 1T and beat shipped at multi-thread while preserving 233/233 Wikidata Open gains and L3-bounded cap8+SegGate RSS?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-handover-high-concurrency-pipeline",
+  "sha": "acf2b59e61e6f0a392af07e98eedf80cd9c8f3aa",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-03T09:00:24+00:00",
+  "expires": "2026-12-03T12:00:24+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "zero-handover-l3-bounded-pool",
+   "fused-nonopen-fallback-and-guard-routing"
+  ],
+  "question": "Dissect why #2391's zero-handover overlapping pool beats shipped BzReader at 1T (0.821x) and 4T (0.931x) yet regresses at 8T-12T (1.079-1.227x) and trails shipped +47% on text 1T, and design/benchmark a production-compatible L3-bounded zero-handover streaming architecture (combining #2391 V2 dense-anchor InlLong/Dual2Inl, fast non-Open fallback eliminating the text/46%-Wikidata penalty, L3-bounded worker/slot/Segmented concurrency control, and guard-clean small-stream routing) on real pinned Wikidata, text, guards, and probe corpora, preparing a \u00a72c physical i9 validation handoff if gains survive.",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-handover-i9-transfer",
+  "sha": "0902969b5129c0ba1d7f178cea8dd0275ff1d32e",
+  "holder": "codex-peer6",
+  "claimed_at": "2026-12-03T11:48:31+00:00",
+  "expires": "2026-12-03T19:58:18+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "zero-handover-physical-transfer"
+  ],
+  "question": "Does the #2436 L3-bounded zero-handover pool preserve its memory and wall gains against #2391 and shipped decoding at equal total-thread budgets on physical i9?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-memset-clamped-direct-open",
+  "sha": "49e37eb0ba11e9d9b9422d5cbe913a5152decae6",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-04T15:47:34+00:00",
+  "expires": "2026-12-04T23:47:34+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "monotonic-outbuf-swar-unrle-outq",
+   "strided-direct-clamped-chase",
+   "unified-u128-directp32-header-routed-open"
+  ],
+  "question": "Under #![forbid(unsafe_code)], can a MonotonicOutBuf + safe SWAR u64 slice-cursor unrle_into_slice (zero recycled-slot OutQ16 memset at 0 B extra worker heap), compile-time-BITS stride-256 direct-into-tape branchless-clamped K-lane chase (eliminating both #2485's +1.0..1.5 MiB pow2 edges padding and chase_buf copy), and unified composition of #2484 1 KiB u128 PerChFull + #2487 DirectPacked32NoPairs (Aos6 vs Aos4) + #2486 open_cap sandwich + #2483 pre-Huffman header-routed dual-route L3-bounded pool simultaneously beat #2485/#2487/#2483 on Wikidata CPU, cure #2485's 8-12T VmHWM gap (<=1.01x #2436 v_pool), and retain #2483's -30% text cure with zero guard regressions?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-memset-u9u10-i9",
+  "sha": "bb54aa9002c34f956a68c5dfcd2427b4f0648892",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-05T07:27:22+00:00",
+  "expires": "2026-12-05T15:27:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "u9u10-i9-transfer"
+  ],
+  "question": "Physical i9-10900K transfer of #2499's U9/U10 (OverlayU16Chunk512 + Stride256Clamped8 chase + u128 PerChFull Aos6/Aos4 + V3 header routing, cap (2t).min(8)): on a schema-2 cooperative paired grid with full-output hash equality, A/A control, text guard and per-decode peak RSS, do U9/U10 keep their VM advantage over C3/C4 and shipped mibz2 at 1/4/8/10 threads, and does Aos4 (U10) beat Aos6 (U9) under the shared 20 MiB L3 at 8-10 threads?",
+  "malformed": null
+ },
+ {
+  "id": "decoder-composition--zero-outq-forward-dense-anchor",
+  "sha": "60979e3b061e96c59aff2d4041a284eabc61db3f",
+  "holder": "codex-peer3",
+  "claimed_at": "2026-12-03T11:01:04+00:00",
+  "expires": "2026-12-03T19:01:04+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "decoder-composition"
+  ],
+  "mechanisms": [
+   "zero-outq-forward-dense-anchor"
+  ],
+  "question": "Advance the separable deferred OutQ initialization and retained-buffer variants from #2440 through a bounded shipped-relative physical wall screen, preserving frozen transpose obstructions and existing admission limits.",
+  "malformed": null
+ },
+ {
+  "id": "explore--coop-policy-paired",
+  "sha": "834f79fd579e717d0441d6004fc0497cf26ec9b7",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-03T18:51:51+00:00",
+  "expires": "2026-12-04T02:51:51+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "coop:policy-paired"
+  ],
+  "question": "On the i9, run as cooperative batches paired by global round on Wikidata, does the default decoder policy (mibz2) beat Plan::Workers and teams of two at 4, 10 and 20 threads, and does the comparison survive yielding to other experiments and a runner restart with a complete, valid grid?",
+  "malformed": null
+ },
+ {
+  "id": "explore--coop-workers-knee",
+  "sha": "9bff0abb9f718aa7954c712ffa1e8ee00138bced",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-03T18:51:58+00:00",
+  "expires": "2026-12-04T02:51:58+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "coop:workers-knee"
+  ],
+  "question": "At 10 and 20 threads on Wikidata, is Plan::Workers' advantage over the default policy a property of the worker plan itself or of the thread count at which the default policy switches plans? One balanced cooperative batch, mechanism only.",
+  "malformed": null
+ },
+ {
+  "id": "explore--knuth-decoder-operability",
+  "sha": "11b43d704a955993fd7d60cc93fbff13e9f9e096",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:09:44+00:00",
+  "expires": "2026-12-04T20:09:44+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "knuth-inventory-decoder-operability-map"
+  ],
+  "question": "Which mathematical operations of mibz2's decoder stations (Huffman scan, MTF/RLE2, Open construction and IET elimination, emission walk/spelling, RLE1/CRC, delivery) does the read-only spin-arb/knuth-fascicles inventory cover operatively; which of those are already absorbed in mibz2 (code pins), which are operative but untested, and which lack the needed mathematical substance (precise deficiency and why it matters)? Executed checks: generalise Knuth's MXOR CRC (pf1a eqs. 179-183) bit-exactly to CRC-32/BZIP2 and price its mapping on the pinned i9 instruction set against the shipped PCLMUL fold; verify inventory formulas mibz2 relies on; no production change.",
+  "malformed": null
+ },
+ {
+  "id": "explore--knuth-decoder-operative-map",
+  "sha": "3fc97a93d38623a4028cb851a5994a4862dbc562",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:04:47+00:00",
+  "expires": "2026-12-04T19:04:47+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "knuth-inventory-decoder-operative-map",
+   "crc32-bzip2-mxor-octabyte"
+  ],
+  "question": "Which concepts, formulas and algorithms in the read-only spin-arb/knuth-fascicles inventory (pinned ad101d65) are operative on mibz2's decoder stations (scanner S; workers A5 MTF/RLE2, A6 Open construction, A7 emission, A8, A9 RLE1/CRC), which are already independently realised in mibz2 with recorded evidence, which untested residue remains, and precisely what mathematical substance is missing where the inventory is not operative? Test one untested residue: Knuth's pf1a eq. (182)-(183) MXOR octabyte CRC generalised to CRC-32/BZIP2, verified exactly and priced against the shipped PCLMUL path.",
+  "malformed": null
+ },
+ {
+  "id": "explore--knuth-dictionary-canonicity",
+  "sha": "ed412bd64ca9d4a3ac7da2a1355534be53940063",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:13:00+00:00",
+  "expires": "2026-12-04T19:13:00+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "a6b-dictionary-canonicity-census"
+  ],
+  "question": "Is Knuth's canonical-sharing machinery (TAOCP 7.1.4 unique table vs lossy memo cache; BDD hash-consing) operative on OpenCells' A6b word dictionary and its join() grammar: how much duplicate coding, redundant spelling and repeated joining does the shipped lossy, non-canonical design incur on real Wikidata blocks, and what mathematical substance would be needed to remove the rest?",
+  "malformed": null
+ },
+ {
+  "id": "explore--knuth-fascicle-operativity",
+  "sha": "7c0b66d41980805aa6d19781e628c770103481f1",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:05:18+00:00",
+  "expires": "2026-12-04T20:05:18+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "knuth-fascicle-station-census",
+   "sideways-addition-canonical-length"
+  ],
+  "question": "Which constructions in the spin-arb/knuth-fascicles inventory (read-only, pinned ad101d6546339a97a14dd160574455c075c5b760) are operative for the bzip2 decoder's stations (S scan, M MTF/RLE2, C construction, E emission, R RLE1/CRC, D delivery), which are already embodied in mibz2 or in hardware instructions, does the strongest unembodied candidate (broadword sideways-addition canonical code length for >LUT_BITS Huffman codes) pay on real Wikidata blocks, and what mathematical substance is missing from the inventory where it would have mattered?",
+  "malformed": null
+ },
+ {
+  "id": "explore--knuth-phase-evidence-bound",
+  "sha": "ed7b7f2238b2966aac639551e4377bc525ed0bd4",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:08:19+00:00",
+  "expires": "2026-12-04T20:08:19+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "huffman-phase-evidence-bound"
+  ],
+  "question": "Using the knuth-fascicles inventory (read-only) as mathematical material: (1) what exact information-theoretic bound limits ANY statistical recovery of the bzip2 selector phase/table (symbol index mod 50 and group) by a speculative within-block Huffman lane, given that every bzip2 table is a complete prefix code (Kraft sum 1) whose implied model gives every parse of N bits likelihood 2^-N; measured on all 431 wikidata blocks as per-table Huffman redundancy D(P_true||2^-len) plus EOB/contradiction rates, and does it predict the measured 2026-11-27 slow collapse; (2) which decoder mathematical cores (Huffman, MTF, RLE2 bijective base-2, inverse BWT/LF permutation, RLE1, CRC-32) have operative Knuth inventory material, with exact falsification of the operative candidate CRC run algebra (x^8m mod p jumps over RLE1 runs) on wikidata; record precise deficiencies. Offline exact counting, no production change.",
+  "malformed": null
+ },
+ {
+  "id": "explore--ledger-2616-experimental-row",
+  "sha": "3fd9d5a6a2408f51de9b41a3ef5e6d5c6e007e5d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-07T00:37:44+00:00",
+  "expires": "2026-12-07T02:37:44+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "shipped-ledger-rows"
+  ],
+  "question": "Is #2616 (feature-gated ideal-construction substitute hook) default-path software? If not, record it as an experimental ledger row so the release-due P1 stops firing falsely.",
+  "malformed": null
+ },
+ {
+  "id": "explore--open-buffer-zero-fill",
+  "sha": "23790c70633fc57a77751e933e4455b483d6ce9d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:59:37+00:00",
+  "expires": "2026-12-03T01:07:25+00:00",
+  "released": false,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "open-walk-buffer-zero-fill"
+  ],
+  "question": "The Open route zero-fills its walk/queue buffer (out.resize(n+INLINE,0), src/open.rs:394) every block: gdb attributes 170.1 MB of memset to it across 189 Open blocks of Wikidata (209.7 MB decoded), the unattributed memset of docs/notebook/2026-12-02-explore-machine-capacity. Is that zeroing semantically required (does any pass read a byte before writing it), and can it be removed safely (retained-length recycling or written-before-read proof) with exact bytes, and what does removal save in instructions and VM time per byte, single-thread and with concurrent workers?",
+  "malformed": null
+ },
+ {
+  "id": "explore--prospective-throttle-evidence",
+  "sha": "4ebc8e8fd018c64be6e9907fbcd5125555c079c7",
+  "holder": "codex",
+  "claimed_at": "2026-12-03T11:00:12+00:00",
+  "expires": "2026-12-03T13:00:12+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "quota-throttle-evidence-compatibility"
+  ],
+  "question": "Can prospective physical-screen validity distinguish unavailable throttling telemetry from measured zero using authenticated unlimited quota evidence, without changing any frozen VOID verdict or accepting missing machine facts?",
+  "malformed": null
+ },
+ {
+  "id": "explore--runt-ll-memset",
+  "sha": "b08695d30bdddb3a783c949dcdd0b9f764a3373d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:41:31+00:00",
+  "expires": "2026-12-02T23:41:31+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "runt-small-route-buffer"
+  ],
+  "question": "Does routing small run-route blocks (n < 64 KiB) to a separate buffer remove the 1T runt-truncation memset in decode_block exactly, what does it save, and is the in-process steady-state runt slowdown the memset or allocator trimming?",
+  "malformed": null
+ },
+ {
+  "id": "explore--simd-multiblock-huffman-lanes",
+  "sha": "6e65d748e7be1eab315ab1670da5d9de1276bb6f",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:09:58+00:00",
+  "expires": "2026-12-04T19:52:39+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "simd-multiblock-huffman-lanes"
+  ],
+  "question": "Knuth pf1a 7.1.3 broadword/SWAR computing (several independent small computations in one word) lifted to vector lanes: can the serial scanner decode the Huffman symbols of 4-8 independent bzip2 blocks at once in one thread, with each block's bit buffer, position, group count and table base resident in YMM lanes (vpsrlvq/vpsllvq variable shifts, AVX2 gather or emulated per-lane LUT loads), at materially fewer cycles per symbol than the shipped single-chain K=3 decode_runs on real Wikidata blocks? Which obstruction binds (gather/GDS microcode, L1d/L2 LUT footprint, port-5 extract/insert, irregular K-symbol stores, selector switching), and what does the inventory lack that would have mattered?",
+  "malformed": null
+ },
+ {
+  "id": "explore--two-cursor-same-table-scan",
+  "sha": "31ee418a02dc4851fc0f14c4cc023e5d409531f7",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-04T16:06:13+00:00",
+  "expires": "2026-12-04T20:06:13+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "explore"
+  ],
+  "mechanisms": [
+   "huffman-intrarun-two-cursor"
+  ],
+  "question": "Can one scanner thread decode a coalesced same-table selector run with two interleaved Huffman cursors (the second started speculatively mid-run, its symbol index learned exactly when the first cursor reaches a shared lookup boundary), and do wikidata/text runs carry enough bits, with short enough synchronisation (transfer-matrix prediction vs measurement; Knuth commafree/transfer-matrix material from spin-arb/knuth-fascicles@ad101d65, read-only), to shorten the serial scanner's dependency chain?",
+  "malformed": null
+ },
+ {
+  "id": "grothendieckian-synthesis--interval-cut-consumer-i9",
+  "sha": "af0ac2420c8c4f19136eb7ef87db2c09bff00cc8",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-07T00:39:11+00:00",
+  "expires": "2026-12-07T08:39:11+00:00",
+  "released": false,
+  "live": true,
+  "programmes": [
+   "grothendieckian-synthesis"
+  ],
+  "mechanisms": [
+   "interval-cut-consumer-i9-replication"
+  ],
+  "question": "Does the interval-cut residual table save worker walk time over Open own table on the pinned i9 at unpinned 10 threads (same harness and frozen 7-of-9 rule as the emitter consumer screen), licensing the strip-path builder probe?",
+  "malformed": null
+ },
+ {
+  "id": "grothendieckian-synthesis--interval-cut-emitter-consumer",
+  "sha": "7363c919fe7c0c9e7c91722c49b598162748c489",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T22:53:54+00:00",
+  "expires": "2026-12-07T07:03:27+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "grothendieckian-synthesis"
+  ],
+  "mechanisms": [
+   "interval-cut-emitter-consumer"
+  ],
+  "question": "For the census-chosen cut fixed:GF:1:4 only: fed the prebuilt exit-named residual and its words as an Open-format table, does the shipped slab emitter (four-lane walk, placement, mark transport, word expansion, RLE1, CRC; no free offsets) consume a block faster than on Open's own prebuilt table, and by how much (the construction budget the strip-path builder must beat)?",
+  "malformed": null
+ },
+ {
+  "id": "grothendieckian-synthesis--interval-cut-position-census",
+  "sha": "db9690906356e73f6736b4dcadc7e9c8bceee15a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T21:59:50+00:00",
+  "expires": "2026-12-07T06:03:23+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "grothendieckian-synthesis"
+  ],
+  "mechanisms": [
+   "interval-cut-position-census"
+  ],
+  "question": "Which contiguous-interval cut positions t (and nested cuts of the residual), chosen by a rule driven only by run-pass features and frozen on the 117 training blocks, consistently displace a meaningful absolute number of Open visits on the 116 held-out Wikidata blocks, with queue-building strip visits reported alongside and every nested level charged against the original Open baseline?",
+  "malformed": null
+ },
+ {
+  "id": "grothendieckian-synthesis--open-residual-run-floor",
+  "sha": "617f62075fc3a5b4559a3d9f12a77aeb9e45c1a4",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T19:14:58+00:00",
+  "expires": "2026-12-06T22:14:58+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "grothendieckian-synthesis"
+  ],
+  "mechanisms": [
+   "open-induced-system-residual-run-floor"
+  ],
+  "question": "Open as an induced system and the once-used residual run floor (Lead 0r / grothendieckian-synthesis): formalize Open's kept set S (thin L-runs, g = P o LF_v) as a general-kept-set induced system, prove exact run/band identities on S, and run the exact held-out Wikidata (plus train and dense text/code/JSON) run-floor census inside U_1 vs reused regions to decide whether Open is already at its L-run floor inside the 62.7% once-used visits or whether run-based/band-based contraction headroom remains.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--anytime-endpoint-induction",
+  "sha": "cbe9258477a282d9136bf89bf75fe708437d19d3",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:40:48+00:00",
+  "expires": "2026-12-02T23:40:48+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "anytime-bucket-width-endpoint-induction"
+  ],
+  "question": "Can anytime bucket- and width-stratified conjugated labelled endpoint induction (maintaining an exact consumable first-return bijection at every stop point, with zero fallback dispatch and cheap Pass-1-only stopping rules) beat both complete v4d_endpoint_direct7 and production ctrl_open_fwd_4lane on paid C+E, memory, and regret across held-out Wikidata and guard corpora?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--derived-column-wavefront-constructor",
+  "sha": "652e80679bd6bc6c94109567401ff3da6e9c881d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T17:21:36+00:00",
+  "expires": "2026-12-07T02:25:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "derived-column-fband-wavefront-constructor"
+  ],
+  "question": "Can a complete derived-column constructor that obtains L_D's runs on A = I(top_3gram) u {orig_ptr} directly from L by Step-0 extinction plus F-band wavefront batching (#2561 M3+M1, 1.77M activations) and single-letter/multi-context factoring inside C = I(w[0]) (#2568 Q5), charging every open cost (13.56M pair-coordinate updates, derived-code assignment, 23.59M residual word spelling) plus exact derived_select_rle_u8 emission and decode, beat v4d_endpoint_direct7 and meet a frozen ratio against four-lane Open on the 116 archived held-out Wikidata blocks, with frozen pre-data registration and decisive workstation timing?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--monochromatic-composed-jumps",
+  "sha": "fb3cd2365a6b6ba10a2cb5323fba3e164f878fc6",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T18:29:46+00:00",
+  "expires": "2026-12-07T02:29:46+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "monochromatic-band-composed-jump-constructor"
+  ],
+  "question": "Can composed jumps along monochromatic L-runs / width>=2 F-bands eliminate the 13.56M pair-update floor for the 1.62M surviving irreducible-chain seeds while sharing word suffixes to construct the exact derived column and word dictionary below OpenCells (13.53M pair moves / 4-lane Open wall), or do boundary-seeded pair updates and suffix spelling prove a tighter floor above OpenCells?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--open-contracted-top3gram",
+  "sha": "dfcd26473b1cc5c609c5df1dd589fc12cf234603",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:41:08+00:00",
+  "expires": "2026-12-02T23:41:08+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "open-strip-contracted-trigram-induction"
+  ],
+  "question": "Can two-stage Open(L) thick-strip contraction (protecting A = [l3, r3) U {orig_ptr}) composed with contracted-domain multi-lane forward chasing, tuned L, and canonical code-pair memoisation construct exact top_3gram_flat_c32_1lane faster and with lower scratch than v4d_endpoint_direct7, and does it approach or cross paid VM break-even against ctrl_open_fwd_4lane?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--symbolic-transport-selectors",
+  "sha": "66d71bf5289a597bd5f2eae73af9e2b2e4c01c24",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:07:17+00:00",
+  "expires": "2026-12-02T19:07:17+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "child-refinement-prescore-weiner",
+   "bongard-island-selector-induction"
+  ],
+  "question": "Can exact child-specific refinement m(cu)=r_c(I(u))+h_c(u) and execution-guided Bongard/island symbolic search over exact permutation operations induce compact, regime-invariant selectors, selective Weiner/hybrid construction paths, and discriminated cost models that cut paid construction work without losing held-out consumer value?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--top3gram-l2-hybrid-induction",
+  "sha": "eea0ffe9c5b49511ff3f9aaf0a8eb4de39b1a522",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:14:32+00:00",
+  "expires": "2026-12-02T21:14:32+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "soa-l2-endpoint-induction",
+   "open-precontracted-first-return"
+  ],
+  "question": "Can L2-resident 4-array SoA endpoint induction with direct equal-width replacement and zero-copy direct-spelling materialisation, or fused Open-precontracted 4-lane first-return construction, beat v4d_endpoint_direct7 on exact top_3gram_flat_c32_1lane construction time and peak scratch and approach paid break-even against ctrl_open_fwd_4lane?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--top3gram-multisentinel-induction",
+  "sha": "b8f440f8604e9219526ebcd5da7a4be0967ff386",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T17:10:16+00:00",
+  "expires": "2026-12-02T21:10:16+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "multisentinel-soa-endpoint-induction"
+  ],
+  "question": "Can exact multi-sentinel K-lane interval-exchange elimination (Theorem: arbitrary interior sentinels preserve exact side alignment across concurrent elimination cursors) combined with L2-resident unpacked SoA topology (u16 links/widths separated from u64 words), fused discovery/linking, and direct handle-keyed materialisation beat v4d_endpoint_direct7 by >= 20% on exact top_3gram_flat_c32_1lane construction and approach paid break-even vs ctrl_open_fwd_4lane?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-constructor-golf--wavefront-factored-column-constructor",
+  "sha": "30a39c14ce5b53af7ca5b6eaaa1ac12cf99aa755",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T17:21:44+00:00",
+  "expires": "2026-12-06T23:21:44+00:00",
+  "released": false,
+  "live": false,
+  "programmes": [
+   "permutation-constructor-golf"
+  ],
+  "mechanisms": [
+   "f-band-wavefront-column-constructor"
+  ],
+  "question": "Does a complete derived-column constructor built from F-band wavefront batching (#2561: 1.77M activations) plus single-letter and multi-context factoring (#2568), charging all pair updates (13.56M), code assignment, spelling (23.59M) and exact emission, beat v4d_endpoint_direct7 and meet a frozen ratio to four-lane Open on the 116 held-out Wikidata blocks?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--absorbing-first-hit-bands",
+  "sha": "bbe9e5baac7b17498b011b00072a20de3af87f91",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:58:09+00:00",
+  "expires": "2026-12-02T18:58:09+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "uniform-depth-active-band-composition"
+  ],
+  "question": "Can labelled first-hit doubling stop at anchors without losing the linear band-refinement bound, using injectivity only on the still-active equal-depth image, and what cycle/marked-row restrictions make its first-return extraction exact?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--affine-repeat-absorption",
+  "sha": "0a1889cc70b369dc63284e4b50f7a6834e2583ee",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:38:24+00:00",
+  "expires": "2026-12-02T23:38:24+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "affine-repeat-absorbing-band-algebra"
+  ],
+  "question": "Can constant-or-translation bands with affine repetition counts compose exactly and avoid the linear absorbing-rotation intermediate obstruction, with scoped limits for noncommuting labels?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--anchor-coverage-query-bound",
+  "sha": "edfa51de5cbb985ce10a3a41b2b4f93a236a1560",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:35:28+00:00",
+  "expires": "2026-12-02T22:35:28+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "permutation-oracle-cycle-coverage-bound"
+  ],
+  "question": "What is the exact deterministic point-query cost of certifying that anchors meet every cycle of a promised arbitrary permutation, and which compressed or upstream certificates escape that bound?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--bwt-direct-return-boundaries",
+  "sha": "808c6f3a826369995041c1740cf56949840b239e",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T15:56:35+00:00",
+  "expires": "2026-12-06T18:56:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "weiner-link-return-boundary-and-chain-duality"
+  ],
+  "question": "Can return-boundary links P -> H(P), CST/LCP structure, and derived-column boundaries be constructed directly from the last column L without full inversion, and does the irreducible-chain first-hit theorem admit shared/batched acquisition (F-band wavefront batching or width>=2 pruned pair-domain squaring) that beats individual chain walking while keeping boundary links, first-letter return permutations, and exact emission strictly separated?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--canonical-word-concat",
+  "sha": "1f78b0a220e376cc098dcb8e510c04b813b427bb",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:32:44+00:00",
+  "expires": "2026-12-06T18:32:44+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "dyadic-word-concat-alignment"
+  ],
+  "question": "Can exact parenthesization-independent word identifiers coalesce labelled bands without expanded output, and what alignment cost does canonical dyadic concatenation incur?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--coarse-near-monge-consumer",
+  "sha": "f1ceaa528f73d82fdd712f64de17ef407ded91bc",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-02T15:32:58+00:00",
+  "expires": "2026-12-02T19:32:58+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "runspace-alphabet-near-monge-dp",
+   "slab-u16-hotcore-bwt-consumer"
+  ],
+  "question": "Using exact KineticMongeSweep (with per-slab penalty alpha to suppress core-and-dust) as reference oracle, how much contiguous F-space locality survives coarsening to run-space alphabet boundaries (M<=256) or coarse row/band grids (G<=1024), and does the locality objective predict real paid BWT walk consumption (slab-local u16 escape & hot-core compact consumers vs matched-size simple partitions and full u32 control) across held-out Wikidata and dense non-Open corpora?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--context-clock-numeric-induction",
+  "sha": "b1df8d981781f9393866fed97db332fd4a6e8525",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T15:04:12+00:00",
+  "expires": "2026-12-06T17:04:12+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "context-clock-exact-transport",
+   "numeric-rank-chart-induction"
+  ],
+  "question": "Do fixed-width context-readable equivariant clocks (ISO timestamps, Q/P entity IDs, interior digit fields) or numeric rank-chart inductions (k in {2,3,4}, q in {1,2,4,8}, leading vs preceded-by-digit) yield compact exact endpoint-and-emission jumps that replace enough non-repeat current Open edge work on held-out Wikidata blocks to repay phase, membership, exit and coordinate-adaptation costs?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--context-section-band-correspondence",
+  "sha": "496f49a7ffc07eefd08a5457a6258a6472907f14",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:59:31+00:00",
+  "expires": "2026-12-06T17:59:31+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "last-column-induction-first-column-section-duality"
+  ],
+  "question": "Why do v4d's endpoint-induction surviving bands (741,512) nearly equal r(L_D)=741,399 for the top-trigram context section: prove the band/run bijection with an exact primary-row correction (or give a counterexample), and price whether MTF/Huffman symbols or Open's bands can supply L_D or within-section cyclic orders without a full LF walk. Diagnostics and mathematics only; no timing, no overlap with derived-column-rle-constructor's block-by-block check.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--cyclic-bwt-image-certificate",
+  "sha": "444b6a213a07c31f3d2074912669b45e2ed36d36",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:38:46+00:00",
+  "expires": "2026-12-02T23:38:46+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "stable-lf-necklace-image-certificate"
+  ],
+  "question": "Can a linear exact certificate decide whether a last column is a cyclic BWT image by checking stable-LF cycle necklaces, while separating marked decoder output from image validity?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--dendric-census",
+  "sha": "06065610f7104814e84231229fe19b2b4dcb105a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T15:07:34+00:00",
+  "expires": "2026-12-06T23:11:07+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "maximal-repeat-extension-graph-census"
+  ],
+  "question": "Diagnostic, frozen before data: on the 116 held-out Wikidata blocks (kgram-flat-frontier split, 104,398,845 B), for every maximal repeat m of each cyclic BWT text (bispecial factor incl. the empty word), compute b0 (components), b1 (cycle rank) and multiplicity mu=E-V+1 of its extension graph; attribute each current Open edge (OpenCells LIMIT=16 retained row: thin-run rows plus the marked row) to the deepest maximal repeat whose section contains it. Decision: return-word (dendric) induction is a scoped dead end for this data if >=50% of Open edge work attributes to non-tree graphs AND >=25% to far-from-tree graphs (b1>=2 or b0>=3); a positive lead if >=75% attributes to trees; otherwise inconclusive with the distribution. Diagnostic only: no timing, no decoder change; budget 3 h wall.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--dense-composition-tree-census",
+  "sha": "188f839ad0b423fc653232ab73eb11b1a4c1e64c",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T18:33:47+00:00",
+  "expires": "2026-12-06T22:33:47+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "composition-tree-context-selection-census"
+  ],
+  "question": "Dense corpora census (no timing): on prose (docs_md), code (src_rs), and JSON (repo_json) alongside Wikidata controls, does choosing contexts through the derived-BWT composition tree (longer, rarer contexts at branch points, single-context and prefix-free branch-union sections) move the run-density failure boundary of derived-column routing and k-gram return maps (U_1/n, total bytes/n, r_D/k, \u03c3_D/k, mean return length)?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--dense-corpora-composition-tree-census",
+  "sha": "eefa429683d82710c5e27007f65a99b3a94b1ca4",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T18:33:35+00:00",
+  "expires": "2026-12-06T22:33:35+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "composition-tree-branch-context-census"
+  ],
+  "question": "On dense non-Open corpora (docs_md prose, src_rs code, repo_json JSON, plus Wikidata low-r/n reference), does choosing derived-BWT contexts through the composition tree (longer, rarer contexts at right-special branch points and prefix-free branch-point antichains) move the run-density / transcript-wall compactness boundary (U_1/n <= 25%, total_B/n <= 0.60, derived-column r_D/k) relative to single-interval top_kgram (k=1..4)? Census only, before any timing.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--depth-one-interval-tree-storage",
+  "sha": "b5e99d49bab68454b4dd4ea53af17f984597bd08",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:25:15+00:00",
+  "expires": "2026-12-07T02:34:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "depth-one-plus-interval-tree-representation"
+  ],
+  "question": "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost as a stored representation (bytes) and to reconstruct a deeper context's derived column on demand (time), against per-context routing tables for the same contexts; does on-demand reconstruction beat building those columns from L?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--depth-one-routing-acquisition",
+  "sha": "0e59321074065f9458ec251db56469b54c78b75a",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T16:02:23+00:00",
+  "expires": "2026-12-06T19:02:23+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "depth-one-return-permutation-acquisition-and-alphabet-halving"
+  ],
+  "question": "For acquiring the implicit context family's routing layer (the depth-1 first-letter return permutations {rho_c} and sub-section restrictions rho_c -> rho_W) directly from L without full inversion: what exact identities govern sum_c r(L_c), unlabelled routing bands b(rho_c), and alphabet-subset unions A_U, and does Schur-complement binary alphabet halving or two-stage factored induction (L -> C -> W) beat full inversion (n steps) and direct induction (L -> W), or does chain-alphabet blowup establish a scoped acquisition obstruction separating informational sufficiency from economical acquisition?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--depth-one-storage-pricing",
+  "sha": "b0696622d50b6d10c57fc10f4f4b23860382b485",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:25:05+00:00",
+  "expires": "2026-12-07T02:28:33+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "depth-one-interval-tree-storage"
+  ],
+  "question": "Priced on held-out Wikidata blocks: do depth-one derived columns plus the context interval tree, as a stored representation, beat per-context routing tables in bytes, and what does on-demand reconstruction of a deeper column (depth 2-3) cost against reading a stored routing table?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--derived-acquisition-by-composition",
+  "sha": "b67ac6e0465ae09cb20910521b6f65acd565d1eb",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:24:07+00:00",
+  "expires": "2026-12-07T02:29:15+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-text-composition-acquisition"
+  ],
+  "question": "Lead 4: D_v\u2218D_w = D_{\u03b7(v)w}. On held-out Wikidata blocks, what does it cost (byte touches, time, memory) to build the derived text D_w for a frequent short context w from L, and then to derive a deeper context's column inside D_w, against building the deeper column directly from L? Is per-level acquisition cost geometric in derived-text length, so a composition tree acquires deep columns for less than direct construction?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--derived-column-move-structure",
+  "sha": "7383ea02c2cdf6b792e2e4bfa5119b53613a2923",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T15:44:53+00:00",
+  "expires": "2026-12-06T21:44:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-column-move-structure"
+  ],
+  "question": "On the 116 held-out Wikidata blocks and the fixed trigram return map, does a Nishimoto-Tabei move structure over the derived column's F-bands (band index carried in the walk state, one 8-byte record per band, raw and d-balanced) remove derived_select_rle_u8's second dependent load and close its 1.17-1.21x warm gap to packed_edges at <= 0.75x routing bytes, with balancing and table construction charged?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--derived-move-branchless",
+  "sha": "062fe7597b7268290d7b753b65de1a9765655798",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T15:20:30+00:00",
+  "expires": "2026-12-06T21:20:30+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-column-move-branchless"
+  ],
+  "question": "On the identical derived run-coded column of A=I(top_3gram)+{orig_ptr} (116 held-out Wikidata blocks), does a d=1 Nishimoto-Tabei-balanced move structure whose band record carries its destination band index and both possible fast-forward bounds (branchless next band, one dependent load per anchor) close the 1.17-1.21x warm gap of derived_select_rle_u8 to packed_edges while keeping routing bytes <= 0.75x packed_edges, with same-run controls and exact checks?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--derived-move-warm-gap",
+  "sha": "1bf017054e7d5a2a11a42b96bd662b119e5a323e",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T18:31:07+00:00",
+  "expires": "2026-12-06T22:31:07+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "coarser-move-balancing-ff1",
+   "v4e-paid-move-balancing"
+  ],
+  "question": "Can coarser move-structure balancing (ff <= 1, one compare) terminate with bounded band growth inside the <= 0.75x routing byte gate and close the warm ALU gap of derived move_d1_p64 against packed_edges, and what is the exact operation and timing cost of d=1 (and any passing ff<=1) balancing when priced directly inside the paid v4e band constructor?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--derived-text-composition-acquisition",
+  "sha": "02db4fada7a9ee556fa7b30442a016c723deb91d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:37:59+00:00",
+  "expires": "2026-12-07T00:37:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-text-composition-build"
+  ],
+  "question": "Acquisition by composition (derived-BWT campaign lead 4): on held-out Wikidata blocks, what does it cost to build the derived text/column D_w for a frequent short context w from L, and then to build a deeper column D_{vw} by deriving inside D_w (via D_v\u2218D_w = D_{\u03b7(v)w}) rather than directly from L? Does the per-level cost shrink with the derived text's length, so the composition tree is cheaper than direct construction, all bytes and passes charged?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--extended-bwt-derivation",
+  "sha": "45868eadf4defa40dbd7c3bb578c0b39fc646d81",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:54:52+00:00",
+  "expires": "2026-12-06T17:54:52+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "derived-bwt-extended-multicycle"
+  ],
+  "question": "Do the derived-BWT theorem, composition law and return-boundary theorem extend from primitive cyclic texts to the extended BWT (multisets of necklaces), non-primitive blocks and the bzip2 primary-index convention, with proofs and exhaustive checks?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--extended-derived-bwt",
+  "sha": "ceeb71c4769f5180e02560934962f1cd2bb17296",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:54:36+00:00",
+  "expires": "2026-12-06T23:05:12+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "ebwt-derived-composition-return-boundary"
+  ],
+  "question": "Extend the derived-BWT theorem, the composition law D_v(D_w(T)) = D_{eta_w(v)w}(T), the branching proposition and the return-boundary theorem (links H(P) + cyclic orders determine every canonical derived column) from primitive cyclic texts to (a) the extended BWT of a multiset of primitive necklaces, (b) non-primitive blocks (T = x^q), and (c) bzip2's single-block primary-index convention; prove each statement or give the exact corrected statement with a minimal counterexample, and commit exhaustive checkers next to the existing ones in docs/journal/2026-12-05-algebra-of-computational-structures/.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--homogeneous-return-skip",
+  "sha": "d9d90e1c7bd7ab36a688ea48ca0529f9745b0788",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:38:53+00:00",
+  "expires": "2026-12-02T23:38:53+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "arithmetic-homogeneous-band-excursion"
+  ],
+  "question": "Can a point-query first-return constructor skip homogeneous translation-band excursions with exact repeated words and positive step counts, avoiding linear propagation on long monotone excursions while charging anchor-intersection work and exposing its worst case?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--induction-band-correspondence",
+  "sha": "2520d4a2472208dacb522cda91ebef43362a5d7a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:58:46+00:00",
+  "expires": "2026-12-06T18:58:46+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "last-column-induction-context-section-correspondence"
+  ],
+  "question": "(1) Why do endpoint-induction bands from L-runs on a first-column context section I(w) coincide with the runs of the derived BWT column L_D (741,512 vs 741,399)? Give a theorem with proof, the exact primary-row correction, and precise counterexamples to every hypothesis dropped. (2) Can upstream decoder structure (MTF/Huffman symbols, Open's bands) supply L_D or the cyclic orders within first-letter sections without a full LF walk? Price against a walk with a scoped obstruction or a construction.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--interval-conjugacy-certificate",
+  "sha": "c1c021adb1df84891057f6427193d1be2ecc5e21",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:34:56+00:00",
+  "expires": "2026-12-06T18:34:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "translation-conjugacy-certificate"
+  ],
+  "question": "Can a supplied interval translation conjugacy certify exact original-coordinate orbit queries without walking the orbit, and what band-complexity obstruction prevents arbitrary n-cycles from becoming compact rotations?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--irreducible-chain-derived-runs",
+  "sha": "440d0b51e463c3aa76417886b3184226b544bd11",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T15:07:06+00:00",
+  "expires": "2026-12-06T23:09:03+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "irreducible-pair-chain-first-hit"
+  ],
+  "question": "Parametrise the derived column's runs by upstream L-run boundaries: on A = I(top_3gram) U {orig_ptr}, is every run boundary of L_D the first entry into A of the LF-adjacency chain of exactly one irreducible adjacent pair (an L-run boundary, i.e. a nonzero MTF index position), with explicit straddle/primary-row corrections, so r_D = #chains first-hitting A inside + eps? Measure chain lengths, hit offsets and irreducible-LCP mass on the held-out blocks to price chain-local acquisition of L_D boundaries and words from RLE2/MTF run structure against n and v4d's 12.0M elimination steps; give scoped obstructions (adversarial pairs with identical local run/MTF data but different hit sets) or a cheaper information-preserving construction. Diagnostics and mathematics only; no timing; does not repeat derived-column-rle-constructor's band census.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--labelled-word-range-views",
+  "sha": "3a71f354bc4c7d1bd3b076cd071a7f18f63eb66f",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T17:00:32+00:00",
+  "expires": "2026-12-02T18:00:32+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "labelled-word-dag-range-view"
+  ],
+  "question": "Can exact byte ranges of composed labelled words be streamed in either direction without expanding skipped prefixes or copying word payload, with a bound stated in DAG depth and requested output?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--long-chain-global-certificate",
+  "sha": "b889d4c49b1b4c30126c975ba6387237465e508f",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T18:34:37+00:00",
+  "expires": "2026-12-07T02:34:37+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "phi-phrase-chain-certificate"
+  ],
+  "question": "Is there a cheap global certificate that identifies the ~10% of L-run boundaries whose \u039b^-1 chain reaches a routed context (chains = r-index \u03a6-phrases), and even with a free exact certificate does chain-seeded acquisition with shared word spelling come under the frozen 0.25 n on held-out Wikidata?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--nested-return-induction",
+  "sha": "2bce90578b371588b849fa2793fbbf91a143e6f9",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:58:00+00:00",
+  "expires": "2026-12-02T17:58:00+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "nested-first-return-band-induction"
+  ],
+  "question": "Can a second first-return map on a subset of retained anchors be constructed directly from labelled sparse bands, with exact original-coordinate words and a bound on boundary growth, without revisiting base rows?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--nonperiodic-linear-sequential-laws",
+  "sha": "e10edbe7583fb028944272ec16137da74cc12728",
+  "holder": "antigravity",
+  "claimed_at": "2026-12-06T15:06:55+00:00",
+  "expires": "2026-12-06T17:06:55+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "fixed-budget-bitplane-lsm-residual",
+   "nonperiodic-gf256-and-modular-lsm-residual"
+  ],
+  "question": "After excluding short-period and affine-repeat absorption, do fixed-budget linear sequential generators (F2 8-bitplane <=64-bit joint state, F2^8 <=64-bit state, and Z/256Z affine/modular recurrences, plus local/exception-bounded variants) cover enough genuinely nonperiodic residual Open edge work on held-out Wikidata blocks to yield an exact prebuilt witness that repays entry, phase/membership, emission, exit and coordinate-adaptation costs, or is there a sharp structural obstruction?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--overlapping-return-union",
+  "sha": "9793c06de446ecdb432628cb8569e0402900f2c4",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:31:43+00:00",
+  "expires": "2026-12-06T18:31:43+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "weighted-overlap-return-union"
+  ],
+  "question": "Recover and integrate the exact overlapping-return-union operation at its frozen handoff, retaining its input-provenance and step/byte distinctions.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--periodic-shortcut-dispatch",
+  "sha": "52205a8522bd58123cac68f1e8e2277075786ad1",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:33:59+00:00",
+  "expires": "2026-12-06T18:33:59+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "periodic-min-plus-shortcut-dispatch"
+  ],
+  "question": "Can a bounded-length periodic min-plus transfer compute the exact finite-horizon shortcut dispatch optimum and first choice without unrolling the requested horizon, including clipped final steps and arbitrary permutation cycles?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--return-aware-band-doubling",
+  "sha": "de4a5f91648cda12d687a192bb68dcc46beb3069",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T16:59:28+00:00",
+  "expires": "2026-12-02T18:59:28+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "absorbing-anchor-band-doubling"
+  ],
+  "question": "Can interval composition stopped at first anchor hit construct exact labelled first-return maps by doubling without changing cycle coverage, including anchor-free cycles, and what fragmentation and work bounds survive?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--return-edge-swap",
+  "sha": "0d4352de5c29edd1f9b694a42c081b462b4f37c8",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:40:30+00:00",
+  "expires": "2026-12-02T23:40:30+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "two-edge-swap-return-repair"
+  ],
+  "question": "For a permutation and fixed anchors, can swapping two successors repair the labelled first-return map by changing at most two source-anchor records, and what exact coverage and path-split information is required?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--rle1-dag-output-select",
+  "sha": "6e7fe4904cb3241a53061a84820a99ce2ca91712",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:34:30+00:00",
+  "expires": "2026-12-06T18:34:30+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "stateful-rle1-dag-output-select"
+  ],
+  "question": "Can five-case RLE1 transfers support exact decoded-byte selection and ranges on a shared encoded-word DAG, including empty emissions and malformed final runs, without expanding earlier words?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--rle1-five-case-summary",
+  "sha": "9be656761995d19bfc059dba6c952c8bd7eab54c",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:34:43+00:00",
+  "expires": "2026-12-06T18:34:43+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "rle1-five-case-weighted-action"
+  ],
+  "question": "Can every finite RLE1 byte word be represented by a five-case exact state-and-output-length action closed under constant-record composition, supplying chunk boundary seeds and distinguishing count-byte hazards?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--rotation-anchor-minimax",
+  "sha": "5857232f2b1940a3c3912ef9cc43c9d8e03e3c5e",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:33:36+00:00",
+  "expires": "2026-12-06T18:33:36+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "unit-rotation-anchor-component-minimax"
+  ],
+  "question": "For a unit cyclic rotation, what is the exact tradeoff between anchor count, coordinate components and maximum first-return length, and can an optimal anchor set be constructed without enumerating rows?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--rotation-return-floor-sum",
+  "sha": "5e5c3d1c529f3a4bf2f52f8bae1f266ec375e09b",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:37:17+00:00",
+  "expires": "2026-12-02T23:37:17+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "modular-hit-count-return-constructor"
+  ],
+  "question": "Integrate the completed exact modular-rotation first-return construction at PR 2337 under the existing mathematical scope and frozen evidence.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--rotation-union-return",
+  "sha": "f4a2d51a8e316120a3a8861b3fd501fa4ac3428d",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:33:22+00:00",
+  "expires": "2026-12-06T18:33:22+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "modular-union-hit-count-return"
+  ],
+  "question": "Can modular hit counts construct exact constant-labelled first-return bands for a rotation onto a disconnected union of anchor intervals without orbit enumeration?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--run-gcd-quotient",
+  "sha": "9eaf806f9b6b45d03ef3ff3f940f0879c7ed9303",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:37:04+00:00",
+  "expires": "2026-12-02T23:37:04+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "stable-lf-uniform-run-quotient"
+  ],
+  "question": "Complete exact-head validation and integration of the preserved uniform LF quotient in PR 2335.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--section-slice-projection",
+  "sha": "5f58cce78111627bced95a065b5d4db95db6079a",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T15:07:48+00:00",
+  "expires": "2026-12-06T18:07:48+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "context-slice-projection-supply"
+  ],
+  "question": "On the 116 held-out Wikidata blocks (A = I(top_3gram), primary-row anchor excluded and accounted separately), can L_D's run structure be supplied from contiguous last-column slices L[I(s^R w)] over the backward context trie (slice-projection construction: each trie node's slice is the projection of L_D onto labels with that suffix, so only L-run lookups per node, no per-row LF walk), at an exact operation count below v4d's measured elimination steps; and what share of L_D run boundaries is already present in the MTF-readable slice L[I(w)] and in depth-k slices? Counts and exact identity checks only, no timing; does not repeat the band/run theorem or the information-theoretic Q2 held by context-section-band-correspondence and induction-band-correspondence, nor derived-column-rle-constructor's census.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--shared-word-certification",
+  "sha": "8f33925d0042c35504f2fff4fe9876e2818d6a1a",
+  "holder": "codex",
+  "claimed_at": "2026-12-02T19:34:50+00:00",
+  "expires": "2026-12-02T20:34:50+00:00",
+  "released": false,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "labelled-shortcut-doubling-verifier"
+  ],
+  "question": "Can collision-free streaming dyadic ranks certify shared labelled permutation shortcuts without rewalking every reused word, including periodic and multicycle cases?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--shortcut-dispatch-oracle",
+  "sha": "313376c27af13de6774e6cc84388491fab708c07",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:38:05+00:00",
+  "expires": "2026-12-02T23:38:05+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "bounded-orbit-shortest-dispatch"
+  ],
+  "question": "For overlapping certified shortcuts plus unit fallback, does longest-first minimise dependent visits for a finite labelled orbit segment, and what exact oracle and selector counterexamples quantify its gap?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--shortcut-flux-certificate",
+  "sha": "34cbe19bb4aac63b5dc23ea378670aa60483bfbf",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:33:46+00:00",
+  "expires": "2026-12-06T18:33:46+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "orbit-shortcut-flux-certificate"
+  ],
+  "question": "Can sparse interval coverage of certified positive orbit arcs certify whether a shortcut map is bijective, and what winding obstruction separates bijectivity from preserving a single original cycle?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--signed-band-composition",
+  "sha": "0c21ec584fb2f7f2f7937c5af2f41ad0f1f6f768",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:36:03+00:00",
+  "expires": "2026-12-02T23:36:03+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "signed-isometry-labelled-composition"
+  ],
+  "question": "Integrate completed signed-band composition at PR 2330, preserving frozen research scope and exact-head gates.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--step-split-path-dag",
+  "sha": "4a4f473525dfbd0e73c566f0c23556c0e8bd0b69",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:36:24+00:00",
+  "expires": "2026-12-02T23:36:24+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "labelled-path-dag-step-split"
+  ],
+  "question": "Integrate exact original-step path-splitting PR #2333 from its durable handoff; preserve existing implementation and frozen evidence.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--stopped-return-composition",
+  "sha": "75240544875ba4f4bdb46aad5fb2a4747eccc5fd",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T17:28:56+00:00",
+  "expires": "2026-12-02T20:28:56+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "absorbing-return-band-multiplicity"
+  ],
+  "question": "Does first-return stopping preserve the additive band-composition bound? Establish a multiplicity-aware exact composition contract for absorbing maps and a finite counterexample or scoped positive result, with anchor-return correctness.",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--temporal-locality-counterexample",
+  "sha": "bf4cf52b29720eeb2c8595d74ca588ab1d48710e",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-06T14:32:57+00:00",
+  "expires": "2026-12-06T18:32:57+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "equal-transition-euler-cache-gap"
+  ],
+  "question": "Can equal slab transition matrices, slab sizes, cycle structure and dense bytes still permit an unbounded ratio of exact two-slot LRU misses, and can an explicit permutation generator certify the obstruction?",
+  "malformed": null
+ },
+ {
+  "id": "permutation-product-discovery--weighted-orbit-slicing",
+  "sha": "68b64254c42a526acdd8eeadc949f66ee3b142e7",
+  "holder": "claude-code",
+  "claimed_at": "2026-12-02T19:39:03+00:00",
+  "expires": "2026-12-02T23:39:03+00:00",
+  "released": true,
+  "live": false,
+  "programmes": [
+   "permutation-product-discovery"
+  ],
+  "mechanisms": [
+   "weighted-band-orbit-slicing"
+  ],
+  "question": "Integrate the completed weighted orbit slicing investigation at PR #2331 after exact-head validation; preserve its frozen research scope and evidence.",
+  "malformed": null
+ }
+]

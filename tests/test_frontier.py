@@ -8385,6 +8385,66 @@ class TestResearchInvestigations(unittest.TestCase):
         self.assertNotEqual(prod.returncode, 0)
         self.assertIn("refused", prod.stderr)
 
+    def test_near_identical_question_is_listed_not_refused(self) -> None:
+        """A second peer entering the same question under new names acquires, and is shown it.
+
+        Replays incident 2026-12-06T175500Z-5d70b8 (two slugs, two mechanism ids, one question)
+        across two programmes, as the #2616 ledger duplicates entered through two.
+        """
+        a, b = self.sb.clone("first"), self.sb.clone("second")
+        q1 = ("Can a complete derived-column constructor from F-band wavefront batching plus "
+              "single-letter factoring, charging pair updates, code assignment and spelling, "
+              "beat v4d_endpoint_direct7 on held-out Wikidata blocks?")
+        q2 = ("Does a complete derived-column constructor built from F-band wavefront batching "
+              "plus single-letter factoring, charging all pair updates, code assignment and "
+              "spelling, beat v4d_endpoint_direct7 on the held-out Wikidata blocks?")
+        first = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "first", "--investigation", "derived-column-wavefront",
+            "--mechanism", "derived-column-fband-wavefront", "--question", q1)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertNotIn("similar live investigation", first.stdout)
+        second = self.sb.run_frontier(
+            b, "claim", DC, "--by", "second", "--investigation", "wavefront-factored-column",
+            "--mechanism", "f-band-wavefront-column", "--question", q2)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("similar live investigation", second.stdout)
+        self.assertIn(f"{SPC}--derived-column-wavefront", second.stdout)
+        self.assertIn(f"release {DC}--wavefront-factored-column --session", second.stdout)
+        # A different question in the same programme lists nothing.
+        third = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "third", "--investigation", "crc-folding",
+            "--mechanism", "crc-pclmul-fold", "--question",
+            "Does carry-less multiply folding of the block CRC hide behind RLE1 emission?")
+        self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
+        self.assertNotIn("similar live investigation", third.stdout)
+
+    def test_question_overlaps_scoring(self) -> None:
+        """Only live investigation leases with a similar question are listed."""
+        mod = _load_frontier_module(self.sb.seed)
+        held = {
+            f"{SPC}--depth-one-storage-pricing": (None, {
+                "released": False, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Priced on held-out Wikidata blocks: do depth-one derived columns "
+                            "plus the context interval tree, as a stored representation, beat "
+                            "per-context routing tables in bytes?"}),
+            f"{SPC}--old-released": (None, {
+                "released": True, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Do depth-one derived columns plus the interval tree beat routing "
+                            "tables in bytes?"}),
+            "plain-claim": (None, {"released": False, "expires": "2999-01-01T00:00:00+00:00",
+                                   "question": "depth-one interval tree routing tables"}),
+        }
+        got = mod.question_overlaps(
+            f"{DC}--depth-one-interval-tree-storage", ["depth-one-plus-interval-tree"],
+            "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost "
+            "as a stored representation (bytes) against per-context routing tables?", held)
+        self.assertEqual([k for _, k, _ in got], [f"{SPC}--depth-one-storage-pricing"])
+        self.assertGreaterEqual(got[0][0], mod.OVERLAP_QUESTION_JACCARD)
+        self.assertEqual(mod.question_overlaps(
+            f"{DC}--crc", ["crc-fold"], "Does PCLMUL folding hide the CRC?", held), [])
+
     def test_existing_gates_still_bind_investigations(self) -> None:
         a = self.sb.clone("gated")
         # Terminal verdict: the same investigation is not reopened; a changed one may start.
