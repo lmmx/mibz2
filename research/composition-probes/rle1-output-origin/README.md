@@ -144,3 +144,22 @@ Workstation: `just submit bench-rle1-output-origin` at the ready pin. Local smok
 `python3 research/composition-probes/rle1-output-origin/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/rle1-output-origin/test_physical.py` and
 `cargo test --release --lib --features scan-oracle,ideal-crossing,ideal-mtf,ideal-rle1,ideal-delivery`.
+
+## Result (i9, 7 December; frozen scorer reproduces the bundle's outcome)
+
+**VALID: NO-PLACEMENT-HEADROOM**, in an unchanged cell. `A` 82.42 ms (10 of 12 rounds at or below
+83.88 ms), `B` 82.39 ms (8 of 12), `C` 82.78 ms (10 of 12). Paired wall ratios against `A`:
+`B` 1.0126 [0.9783, 1.0481], `C` 1.0045 [0.9842, 1.0252]. Memory-controller bytes per decode
+against `A`: `C` −0.0005 GB [−0.047, 0.046] (reads +0.001, writes −0.0015), `B` +0.026 GB
+[−0.031, 0.083]. The timed peak resident set is unchanged at about 604 MB. Every arm ran as
+registered: 932 late blocks in `B` and `C` (696 with H = 0), no fallback, guard trip or
+normalisation, and `B` was given every start. Rows: [findings.tsv](findings.tsv); bundle
+`rle1-output-origin/run-20261207T033733Z.tar.gz` (SHA-256 c19b06e7…) at evidence e8a8e485.
+
+Per the frozen rule: keep the algebra and counts and stop this placement route in this cell. The
+186,789,824 B of logical movement it removes is about 0.02 GB/decode of memmove inside L2-hot
+worker buffers, which at eight workers is below what wall time or the memory controller resolves.
+This agrees with `rle1-inplace-shift`'s finding that all RLE1 byte moves are a fraction of a
+percent of a decode. The constructor cost that a supplied start would be allowed stays unpriced,
+because nothing here pays for one. The caller copy (838.8 MB under `Read`) is the larger
+delivery cost, and `bench-oracle-crossing-lend` measured lending it at 0.9702 for real MTF/RLE2.

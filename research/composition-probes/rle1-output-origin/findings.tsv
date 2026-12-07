@@ -1,0 +1,7 @@
+arm	origin	median_wall_ms	ratio_vs_A	ci_lo	ci_hi	rounds_le_83.88	median_dram_GB_per_decode	reads_GB	writes_GB	median_timed_peak_rss_kB	summed_walk_ms	late_blocks	H0_blocks	fallbacks	guard_trips	literals_moved_B
+A	zero	82.42	1.0	1.0	1.0	10	1.291	1.023	0.268	604404	351.1	0		0	0	
+B	supplied	82.39	1.0126	0.9783	1.0481	8	1.301	1.029	0.270	604494	358.6	932	696	0	0	758778124
+C	late	82.78	1.0045	0.9842	1.0252	10	1.300	1.030	0.269	604490	362.1	932	696	0	0	758778124
+# NO-PLACEMENT-HEADROOM; cell unchanged (A 82.42 ms, 10/12 rounds <= 83.88 ms, inside 79.186-91.998). Neither challenger credited: B/A 1.0126 [0.9783, 1.0481], C/A 1.0045 [0.9842, 1.0252].
+# DRAM vs A (paired mean [95%]): B +0.026 GB [-0.031, 0.083]; C -0.0005 GB [-0.047, 0.046] (reads +0.001 [-0.028, 0.030], writes -0.0015 [-0.019, 0.016]). Peak RSS unchanged (~604 MB). The 186.8 MB of logical movement removed inside the workers is not visible in wall or memory-controller bytes at 8 workers.
+# source: evidence branch rle1-output-origin/run-20261207T033733Z.tar.gz sha256 c19b06e7c29b116da03fa3434cbc0f60b09e06a3e647ebfaaaece1b5e911c0e7 at evidence e8a8e485; pin 46dc6fdd; frozen scorer at the pin reproduces outcome.txt
