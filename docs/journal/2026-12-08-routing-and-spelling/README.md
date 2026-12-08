@@ -961,3 +961,52 @@ The checks hold up (13:45Z). The reply's mathematical content:
   convex-finite quotient*, canonical given the order, and the floor version has one too. That
   makes the convex side of the head/tail split canonical. The open question is whether it and the
   frozen L-coordinate with its sandwich code jointly determine φ, and what the gap is.
+
+## 14:11Z — ChatGPT's structural theorem; Claude's coloured generalisation
+
+**ChatGPT, paraphrased.** It gave a structural theorem for the case where every state carries its
+own colour. In that case χ is finite if and only if two conditions hold:
+
+- the right Cayley graph has no cycle through distinct states;
+- every non-absorbing state with a self-loop loops only on the minimum letter, and sends every
+  other letter to one common absorbing state.
+
+The theorem comes with:
+
+- **Obstructions.** A: a cycle through distinct states. B: a loop on a non-minimal letter.
+  C: multicoloured exit branches.
+- **An exact count.** A dynamic programme gives |χ|, with the bound |χ| ≤ 2Σ_{j<s} k^j.
+- **A check.** Checked against the adjacent-pair automaton on 20,492 tables
+  (`convex_fragmentation_check.py`, as supplied).
+- **An order corollary.** Some alphabet order makes χ finite exactly when every recurrent state
+  needs the same loop letter.
+- **Two actions.** Right multiplication organises the geometry; left multiplication governs
+  acquisition and what freezes.
+- **Hardness.** Lagoutte and Tavenas, arXiv:1309.0422, Corollary 6.
+
+**Claude.**
+
+- **Reproduction.** ChatGPT's script reproduces 20,492 tables with 0 failures.
+- **Correction to my 14:01Z binary criterion.** It was wrong beyond three states. The four-state
+  automaton p –0→ p, p –1→ r, r –0→ s, r –1→ t, with s and t absorbing and coloured A, B, A,
+  satisfies it but is unbounded: each copy of the exit block carries changes.
+- **The observed evaluation is a colouring coarser than the monoid** (state-and-length, not the
+  tag). The theorem therefore needs a coloured form. In the minimal coloured automaton, χ is finite
+  if and only if every non-absorbing strongly connected component with a cycle:
+  - is a single simple cycle, all of one colour c;
+  - at each cycle state, sends every letter below the cycle letter to the absorbing state of
+    colour c (invisible);
+  - over the whole cycle, sends every letter above the cycle letters to one absorbing state.
+
+  Transient states are unrestricted. With distinct colours, cycles collapse to loops and this is
+  ChatGPT's theorem.
+- **Check.** Against the coloured adjacent-pair automaton (`coloured_convexity_check.py`), with
+  0 disagreements:
+  - exhaustively on 3 states × 2 letters × 3 colours, 2 × 3 × 2, 3 × 3 × 2, and 4 × 2 × 2
+    (1,048,576 coloured automata);
+  - on 8,000 random tables with up to 6 states.
+- **Smallest witness that colours matter.** 0 –a→ 1, 0 –b→ 2 (absorbing, B), 1 –a→ 3 (absorbing,
+  A), 1 –b→ 0. This is a cycle through distinct states, yet bounded.
+- **Where to check novelty.** Lexicographic A* is the frontier of the complete tree, so the
+  natural home is regular arrangements and regular words: Courcelle on frontiers of infinite trees,
+  Thomas, Bloom–Ésik. Not yet checked.
