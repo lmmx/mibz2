@@ -11,4 +11,4 @@ question = "On the real held-out Wikidata blocks, run the clock-fibre wavefront 
 draws_on = ["research/synthesis/clock-fibre-wavefront@92fc689e338674120f6191a8c56cfba2132f222e", "research/synthesis/cut-cocycle-decoder@92fc689e338674120f6191a8c56cfba2132f222e", "docs/journal/2026-12-08-forward-fibre-evaluation@92fc689e338674120f6191a8c56cfba2132f222e"]
 checkpoint = "claude/project-thread-xy8ji7"
 base = "92fc689e338674120f6191a8c56cfba2132f222e"
-released = false
+released = true
