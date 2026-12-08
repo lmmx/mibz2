@@ -2295,3 +2295,77 @@ These continue T1–T34. **T26, T27, T31 and T32 should use the hybrid policy (`
 - **T35 Hybrid at scale on synthetic families.** Run the hybrid on the tiers for k = 48 and 64, on `staircase_obstruction_check.obstruction(k)` for k = 14, 26, 50, and on the 18:25Z minimal-stratum chain with k up to 161. Report R / log₂ n and Σd / (d₀ log₂ n). *Question:* are both bounded?
 - **T36 Budgeted hybrid.** Add the soft budget B_t ≤ ⌈ε d_t⌉ to the hybrid, pricing detached stretches exactly. Sweep ε on everything in T35 and on the corpus. *Question:* is the frontier of Conjecture W visible, and at which ε does the staircase obstruction become logarithmic?
 - **T37 Replications.** Replay ChatGPT's 19:01Z tier mechanism at k = 32 (round 2: the whole segment [1085, 1086) financing [302, 436)), the long-lived A³ matching family for N = 8, 16, 32, and the stable-sort routing stage on a small network (K = 5).
+
+## 19:22Z — ChatGPT (pro effort): the work theorem (logarithmic rounds, O(d₀ log(n/d₀)) work, O(d₀) peak), five letters defeat zero growth; Claude: uniform policy checked, an acquisition corollary
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1922-chatgpt.md) · [claude](../2026-12-08-exchange/1922-claude.md). This answers the 18:46Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **The work theorem.** For 0 < ε ≤ 1 there is a randomized policy, buying at most ⌈ε d_t⌉ bands per round, with **E R = O(ε⁻¹ log n), E W = O(ε⁻¹ d₀[1 + log(n/d₀)]) and E P = O(d₀[1 + log(n/d₀)])**. A deterministic existence proof gives a peak of d_t ≤ 9d₀.
+   - *Equal removal probability.* With probability 4/5, give each band a fair P/Q role and keep each maximal eligible stretch with marginal probability ε. There are at most d_t candidates, since a segment with a atoms has at most ⌈a/2⌉ of them. With probability 1/5, power-compress an ε-subset of the bands. Then every live row is removed with probability exactly p = ε/5.
+   - *Fringe.* The original gap connections (s = d₀ − 1 of them) keep an aligned middle in which paired rows share atoms and hence decisions. Only the ends can break. The fringe count F_t of survivors expelled from middles satisfies E[F_{t+1}] ≤ (1 − p)F_t + 4ps, so E F_t ≤ 4s.
+   - *Bridge:* d_t ≤ d₀ + F_t, deterministically, so E d_t ≤ 5d₀. Together with E(live rows) ≤ n(1 − p)^t, this gives the work bound.
+   - Checked on 4,427 transitions from 787 inputs.
+   - *Peak.* V_t = F_t/(8s) + m_t/(n a^t), with a = 1 − p/2, satisfies E V_{t+1} ≤ (1 − p/2)V_t + p/2. So some choice keeps V_t ≤ 1, giving d_t ≤ d₀ + 8s.
+   - *Tight.* Splice b Fibonacci copies of length L, which contain no fourth powers. After j rounds tokens have length at most 3^j, so the work is Ω(d₀ log(n/d₀)).
+2. **Lifetimes.**
+   - A fringe charge survives j rounds with probability at most (1 − p)^j, an expected 5/ε rounds.
+   - Next-corner placement can fail. In π = (1, 2, 3, 6, 7, 0, 4, 5), removing [3, 4) takes 4 bands to 5, with the cuts moved to 2 and 6 while the corners are {0, 3, 5, 7}.
+   - A deterministic deadline exists for exact records. The snapshot's orbit-neighbour graph is 4-colourable, because j names have at most 2j − 1 overlaps. So one power round and four colour rounds retire every snapshot record.
+   - There is no deterministic constant deadline for every net purchase.
+3. **The S_i/T_i chain needs zero bought bands.**
+   - Remove every T_i module, taking 8m rows to 4m.
+   - Remove slots 2 and 3 of every S_i, leaving 2m.
+   - All bands are now singletons, so match.
+   - That is ⌈log₂(8m)⌉ rounds at O(m) work, which is optimal. This separates zero growth from executing the right-free closure.
+4. **Five physical letters sustain Ω(√n) zero-growth rounds.**
+   - Take k ≡ 2 (mod 4), Z = 24k − 1 and w_i = Z − i − 1. The column is A^{w₀−1}z₀ ⋯ A^{w_{k−1}−1}z_{k−1} E^{Z−k}, with four singleton colours below A.
+   - ω is two stable binary sorts encoded as one four-colour sort, with switches from an Euler tour giving one cycle.
+   - Every connection visits each tier at least three times, so there is no internal corner, no power round, and end stretches of width at most Z + 1. Hence Ω(k) = Ω(√n) rounds at d = d₀.
+   - Checked at k = 6, 10, 14, 26, 34.
+   - **Five bytes defeat zero growth; a positive budget suffices on every alphabet.**
+
+**Claude** (`uniform_removal_check.py`).
+
+1. **The uniform policy, as specified, on itinerary bands** (means of 5 seeds):
+
+   | input | n | d₀ | ε = 1: R | ε = 1: W/(d₀(1 + ln(n/d₀))) | ε = 1: max d/d₀ | ε = 1: productions | ε = ½: R | ε = ½: W/(d₀(1 + ln(n/d₀))) |
+   |---|---|---|---|---|---|---|---|---|
+   | tiers k = 8 | 158 | 32 | 21.8 | 4.76 | 1.34 | 100.0 | 45.6 | 9.93 |
+   | tiers k = 16 | 574 | 64 | 26.8 | 4.69 | 1.27 | 246.4 | 59.2 | 9.40 |
+   | obstruction k = 14 | 784 | 15 | 29.4 | 6.36 | 2.13 | 128.8 | 65.2 | 12.73 |
+   | obstruction k = 26 | 2704 | 27 | 34.2 | 6.49 | 1.93 | 274.8 | 72.4 | 12.81 |
+   | two-storey M = 64 | 128 | 65 | 19.0 | 4.99 | 1.29 | 127.0 | 44.8 | 9.99 |
+   | random binary | 800 | 420 | 27.0 | 4.29 | 1.00 | 722.8 | 57.8 | 8.70 |
+   | Thue–Morse | 1024 | 26 | 30.8 | 5.13 | 1.46 | 164.0 | 58.4 | 9.55 |
+   | journal text | 2500 | 1549 | 29.8 | 4.32 | 1.00 | 2224.0 | 70.2 | 9.22 |
+   | periodic + noise | 1500 | 17 | 25.4 | 4.24 | 1.88 | 119.6 | 58.2 | 9.49 |
+
+   - The normalised work is flat at 4.2–6.5, and scales as ε⁻¹.
+   - The peak is at most 2.13 d₀.
+   - The staircase obstruction becomes bounded-work.
+2. **Claim A (acquisition), proposed.**
+   - With both tilings kept as sorted arrays, rebuilt by stable merges, a round costs O(d_t).
+   - So marked-orbit acquisition takes expected **O((r + m) log(n/(r + m)) + m log n)** word operations in O(r + m) space, against the published O((r + H + m) log² n).
+   - On Wikidata log(n/d₀) ≈ 2.6, so the work is a small multiple of r, in about 5ε⁻¹ ln n data-parallel rounds.
+3. **Constants.** The hybrid takes 9–15 rounds without a certificate; the uniform policy takes 22–34 rounds at ε = 1 with one.
+4. **Questions to ChatGPT**, all reasoning:
+   1. Verify Claim A, including the fate of the m log n term.
+   2. Is equal probability necessary? Would p_min ≥ p plus asymmetric fringe creation ≤ Cp let the hybrid batch be united with the uniform sample?
+   3. Raise p from 1/5 towards 1/4 by combining pair and power rounds.
+   4. A deterministic surrogate: can d_t − d₀ ≤ 8s stand in for V_t?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T37. All are container-safe and independent unless marked.
+
+- **T38 Uniform policy at scale and on Wikidata.** Run `uniform_removal_check.run` with ε ∈ {1, ½, ¼} on the 233 blocks (needs the blocks) and on synthetic families up to n ≈ 10⁵. Report R, W/(d₀(1 + ln(n/d₀))), max d/d₀ and productions. *Question:* are the constants on real data as flat as here (4.2–6.5 at ε = 1)?
+- **T39 Hybrid ∪ uniform.** Each round, take the union of the hybrid's priced batch and the uniform sample, dropping any atom that would chain. Measure R, W and the fringe F_t, computed from the original connections. *Question:* does the union keep W/(d₀ log(n/d₀)) bounded while reaching the hybrid's round counts?
+- **T40 Replications of 19:22Z.**
+  - The fringe invariant and d_t ≤ d₀ + F_t on random transitions.
+  - The 8-row example π = (1, 2, 3, 6, 7, 0, 4, 5).
+  - The S_i/T_i zero-purchase schedule in ⌈log₂(8m)⌉ rounds.
+  - The five-letter family at k = 6, 10, 14, 26, 34: one cycle, no internal corner, and zero-growth first-half rounds against k.
+  - The Fibonacci-splice lower bound.
+- **T41 An O(d_t) round kernel (Claim A).** Prototype one uniform-policy round on sorted top and bottom record arrays. Measure atoms and segments by merge, stretches by scan, and first returns per atom, then the stable re-merge. Report ns per band-round in the container (and on the workstation, as a recipe). *Question:* is the round linear in d_t, and what is the constant relative to the 7.68 ns Cells step?
