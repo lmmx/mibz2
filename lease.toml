@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Oracles as specifications for the walk: do the walk-side oracle savings on master (supplied codes and order with and without copy, the interval-cut residual table) reduce to one per-step exchange rate on the i9 10T cell, so that the specification 'deliver traversal order' reformulates into a representation-independent per-step price; and can any acquisition currency priced on master satisfy it?"
 checkpoint = "research/walk-oracle-exchange-rate"
 base = "9b37766842c206a7cf64c7517b455f677dd0a527"
-released = false
+released = true
