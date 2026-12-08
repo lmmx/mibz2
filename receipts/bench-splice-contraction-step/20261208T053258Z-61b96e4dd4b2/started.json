@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-splice-contraction-step/20261208T053258Z-61b96e4dd4b2",
+ "branch": "claude/project-thread-v2ikst",
+ "eta": "2026-12-08T05:42:58Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-splice-contraction-step-20261208T053251Z.log",
+ "overdue_at": "2026-12-08T05:52:58Z",
+ "overrun_factor": 2,
+ "pin": "61b96e4dd4b2bbfc4f511dc3da8ccb51741e4f35",
+ "recipe": "bench-splice-contraction-step",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T05:32:58Z"
+}
