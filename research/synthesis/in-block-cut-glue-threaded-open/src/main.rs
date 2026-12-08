@@ -299,10 +299,36 @@ fn copy_slice(dst: &mut [u8], lo: usize, recs: &[Seg; S], off: &[u32; S], done: 
     }
 }
 
+/// A barrier: the standard one (`T_W`) or a spinning one (`P_W`)
+trait Wait: Sync {
+    fn wait_all(&self);
+}
+
+impl Wait for Barrier {
+    fn wait_all(&self) {
+        self.wait();
+    }
+}
+
+/// A single-use spinning barrier for `w` threads
+struct Spin {
+    w: usize,
+    arrived: AtomicUsize,
+}
+
+impl Wait for Spin {
+    fn wait_all(&self) {
+        self.arrived.fetch_add(1, Ordering::AcqRel);
+        while self.arrived.load(Ordering::Acquire) < self.w {
+            std::hint::spin_loop();
+        }
+    }
+}
+
 struct Shared<'c, 's> {
     ctx: &'c Ctx<'c>,
     published: &'c [OnceLock<Done<'s>>],
-    barrier: &'c Barrier,
+    barrier: &'c dyn Wait,
     glued: &'c AtomicBool,
     chunk: usize,
 }
@@ -319,7 +345,7 @@ impl<'s> Shared<'_, 's> {
         let nseg = segs.len();
         let stage: &'s Stage = stage;
         let _ = self.published[t].set(Done { stage, segs });
-        self.barrier.wait();
+        self.barrier.wait_all();
         if ctx.bad.load(Ordering::Relaxed) {
             self.glued.store(false, Ordering::Relaxed);
             return;
@@ -426,6 +452,103 @@ fn walk_threaded(
     ok
 }
 
+/// Follow-up P: the same cut and glue handed to `w - 1` helpers already spinning in their
+/// scope. Returns whether it took the block, and the timed part in µs: zeroing the output, then
+/// from the epoch's advance to the last thread's report (spawn and join untimed).
+fn walk_pooled(
+    perm: &mut LabelledPerm,
+    n: usize,
+    w: usize,
+    stages: &mut [Stage],
+    out: &mut Vec<u8>,
+) -> (bool, f64) {
+    let m = perm.m as usize;
+    assert!(w >= 2 && lanes_fits(perm) && m >= 4 * S);
+    let mark = perm.mark;
+    let anchors: [u32; S] =
+        std::array::from_fn(|k| ((mark as u64 + (k as u64 * m as u64) / S as u64) % m as u64) as u32);
+    let tz = Instant::now();
+    out.clear();
+    out.resize(n, 0);
+    let zero = us(tz);
+    for &a in &anchors {
+        perm.edges[a as usize] |= TAG;
+    }
+    let (ok, timed) = {
+        let ctx = Ctx {
+            edges: &perm.edges[..m],
+            spelling: &perm.spelling,
+            inline: &perm.inline16,
+            lens: &perm.lens,
+            bits: perm.bits,
+            mask: (1u32 << perm.bits) - 1,
+            m,
+            n,
+            mark,
+            anchors: &anchors,
+            next: AtomicUsize::new(0),
+            bad: AtomicBool::new(false),
+        };
+        let published: Vec<OnceLock<Done>> = (0..w).map(|_| OnceLock::new()).collect();
+        let barrier = Spin {
+            w,
+            arrived: AtomicUsize::new(0),
+        };
+        let glued = AtomicBool::new(true);
+        let chunk = n.div_ceil(w);
+        let mut slices: Vec<&mut [u8]> = out.chunks_mut(chunk).collect();
+        while slices.len() < w {
+            slices.push(&mut []);
+        }
+        let sh = Shared {
+            ctx: &ctx,
+            published: &published,
+            barrier: &barrier,
+            glued: &glued,
+            chunk,
+        };
+        let ready = AtomicUsize::new(0);
+        let epoch = AtomicUsize::new(0);
+        let done = AtomicUsize::new(0);
+        let mut it = stages[..w].iter_mut();
+        let st0 = it.next().expect("stage 0");
+        let mut sl = slices.into_iter();
+        let d0 = sl.next().expect("slice 0");
+        let mut timed = 0.0;
+        std::thread::scope(|sc| {
+            for (t, (st, d)) in it.zip(sl).enumerate() {
+                let (sh, ready, epoch, done) = (&sh, &ready, &epoch, &done);
+                sc.spawn(move || {
+                    ready.fetch_add(1, Ordering::AcqRel);
+                    while epoch.load(Ordering::Acquire) == 0 {
+                        std::hint::spin_loop();
+                    }
+                    sh.run(t + 1, st, d);
+                    done.fetch_add(1, Ordering::AcqRel);
+                });
+            }
+            while ready.load(Ordering::Acquire) < w - 1 {
+                std::hint::spin_loop();
+            }
+            let t0 = Instant::now();
+            epoch.store(1, Ordering::Release);
+            sh.run(0, st0, d0);
+            while done.load(Ordering::Acquire) < w - 1 {
+                std::hint::spin_loop();
+            }
+            timed = us(t0);
+        });
+        (glued.load(Ordering::Relaxed), timed)
+    };
+    for &a in &anchors {
+        perm.edges[a as usize] &= !TAG;
+    }
+    if !ok {
+        perm.emit_reference(n, out);
+    }
+    (ok, zero + timed)
+}
+
 /// An empty scope with `w - 1` spawned threads and one barrier: the spawn and join a
 /// persistent pool would not pay
 fn spawn_only(w: usize) {
@@ -474,9 +597,11 @@ struct Row {
     a0: f64,
     t: [f64; 3],
     spawn: [f64; 3],
+    /// follow-up P: `P_2`, `P_4` (NaN when not run)
+    p: [f64; 2],
 }
 
-fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage]) -> Option<Row> {
+fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage], pooled: bool) -> Option<Row> {
     let k = Kernels::detect();
     let mut kern = Open1Kernel::default();
     let mut perm = LabelledPerm::default();
@@ -494,6 +619,16 @@ fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage]) -> Option<Row> {
     let mut a0 = vec![];
     let mut tw: [Vec<f64>; 3] = Default::default();
     let mut sp: [Vec<f64>; 3] = Default::default();
+    let mut pp: [Vec<f64>; 2] = Default::default();
+    let steps = if pooled { 10 } else { 8 };
+    if pooled {
+        for (i, w) in [2usize, 4].into_iter().enumerate() {
+            let (took, _) = walk_pooled(&mut perm, c.n, w, stages, &mut out);
+            assert!(took, "P{w} fell back on block {}", c.index);
+            assert_eq!(sha256_hex(&out), want, "P{w} block {}", c.index);
+            let _ = i;
+        }
+    }
     // warm every arm once and check every output
     walk_perm(&mut perm, c.n, &mut arena, &mut out);
     assert_eq!(sha256_hex(&out), want, "A0 block {}", c.index);
@@ -503,8 +638,8 @@ fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage]) -> Option<Row> {
         assert_eq!(sha256_hex(&out), want, "T{w} block {}", c.index);
     }
     for round in 0..ROUNDS {
-        for step in 0..8 {
-            match (step + round) % 8 {
+        for step in 0..steps {
+            match (step + round) % steps {
                 0 => {
                     let t0 = Instant::now();
                     let mut br = Bits::at(bz2, c.bit);
@@ -530,13 +665,19 @@ fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage]) -> Option<Row> {
                     a0.push(us(t0));
                 }
                 2 | 3 | 4 => {
-                    let wi = (step + round) % 8 - 2;
+                    let wi = (step + round) % steps - 2;
                     let t0 = Instant::now();
                     walk_threaded(&mut perm, c.n, WS[wi], stages, &mut out);
                     tw[wi].push(us(t0));
                 }
+                8 | 9 => {
+                    let pi = (step + round) % steps - 8;
+                    let (took, t) = walk_pooled(&mut perm, c.n, [2, 4][pi], stages, &mut out);
+                    assert!(took);
+                    pp[pi].push(t);
+                }
                 _ => {
-                    let wi = (step + round) % 8 - 5;
+                    let wi = (step + round) % steps - 5;
                     let t0 = Instant::now();
                     spawn_only(WS[wi]);
                     sp[wi].push(us(t0));
@@ -555,20 +696,27 @@ fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage]) -> Option<Row> {
         a0: median(&mut a0),
         t: std::array::from_fn(|i| median(&mut tw[i])),
         spawn: std::array::from_fn(|i| median(&mut sp[i])),
+        p: std::array::from_fn(|i| {
+            if pp[i].is_empty() {
+                f64::NAN
+            } else {
+                median(&mut pp[i])
+            }
+        }),
     })
 }
 
 fn report(label: &str, rows: &[Row]) {
     println!("# {label}: {} blocks", rows.len());
     println!(
-        "index\tn\tm\tscan_us\tfront_us\tinvert_us\trle_crc_us\tD_us\tA0_us\tT1_us\tT2_us\tT4_us\tspawn2_us\tspawn4_us"
+        "index\tn\tm\tscan_us\tfront_us\tinvert_us\trle_crc_us\tD_us\tA0_us\tT1_us\tT2_us\tT4_us\tspawn2_us\tspawn4_us\tP2_us\tP4_us"
     );
     for r in rows {
         let d = r.scan + r.front + r.invert + r.rle_crc;
         println!(
-            "{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}",
+            "{}\t{}\t{}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}\t{:.1}",
             r.index, r.n, r.m, r.scan, r.front, r.invert, r.rle_crc, d, r.a0, r.t[0], r.t[1], r.t[2],
-            r.spawn[1], r.spawn[2]
+            r.spawn[1], r.spawn[2], r.p[0], r.p[1]
         );
     }
     let col = |f: &dyn Fn(&Row) -> f64| {
@@ -596,6 +744,18 @@ fn report(label: &str, rows: &[Row]) {
             col(&|r| (r.a0 - r.t[i]) / d(r)),
             col(&|r| (r.a0 - (r.t[i] - r.spawn[i])) / d(r)),
         );
+    }
+    if rows.iter().all(|r| !r.p[1].is_nan()) {
+        for (i, w) in [2, 4].iter().enumerate() {
+            println!(
+                "P{w}: {:.1} us  A0/P {:.3}  g=median((A0-P)/D) {:+.4}  blocks P<A0 {}/{}",
+                col(&|r| r.p[i]),
+                col(&|r| r.a0 / r.p[i]),
+                col(&|r| (r.a0 - r.p[i]) / d(r)),
+                rows.iter().filter(|r| r.p[i] < r.a0).count(),
+                rows.len()
+            );
+        }
     }
 }
 
@@ -667,7 +827,8 @@ fn main() {
             }
             return;
         }
-        "confirm" => open[117..].to_vec(),
+        "confirm" | "confirm_p" => open[117..].to_vec(),
+        "dev_p" => open[..16].to_vec(),
         "exact" => {
             let mut taken = 0;
             let mut out = Vec::new();
@@ -695,7 +856,7 @@ fn main() {
     let mut rows = Vec::new();
     let mut skipped = 0;
     for c in pick {
-        match measure(&bz2, c, &mut stages) {
+        match measure(&bz2, c, &mut stages, mode.ends_with("_p")) {
             Some(r) => rows.push(r),
             None => skipped += 1,
         }
