@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial independent review, verification, and integration of PR #2895 (T17 binary family neutral recompression scaling on L_k)"
 checkpoint = "claude/project-thread-sw3gs1"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
