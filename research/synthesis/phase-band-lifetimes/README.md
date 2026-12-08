@@ -45,3 +45,35 @@ repair the instrumentation within the same budget.
   overlaps the parked bootstrap-recovery-admission reservation. Other live
   recovery/release roots were held or unavailable. Investigation acquired under
   the synthesis programme; journal source remains unchanged.
+
+## Duplicate-scope handoff
+
+The live `grothendieckian-synthesis--phase-block-lifetimes` reservation, acquired
+at 18:40:49Z, asks the same question and predates this lease (18:42:18Z). It was
+not in this checkout's initial brief snapshot; the later successful acquisition
+did not list it as a similar investigation. Upon the custodian's observation I
+read the earlier lease, stopped substantive work and released this reservation.
+The earlier holder independently confirmed the Fibonacci recurrence and owns
+further investigation and integration. This branch is preserved supplementary
+evidence, not a competing outcome or new obligation.
+
+Before discovering the overlap, the frozen run completed 44 named case/observable
+combinations and 300 seeded single-cycle permutation cases. Every round passed
+the original-arrow first-return oracle, single-cycle check, reference-trajectory
+comparison, and both lifetime accounting identities. No fallback occurred.
+Fibonacci length 610 has `d0=2`, `P_split=6`, `P_net=6`, and 12 block-split births,
+each living one round. This is a finite witness, not this contribution's proof
+of asymptotic growth. Periodic-plus-noise length 1500 has a split birth surviving
+two rounds. Random permutations had no block splits in this sample.
+
+Run `python3 research/synthesis/phase-band-lifetimes/check.py --output /tmp/phase-lifetimes.json`.
+`results.json.gz` retains every birth/death, parent edge and round. `output.txt`
+is the raw summary stream. The terminal zero-lifetime record is retained but
+contributes no band work. There are 22 named inputs in both observable modes.
+The random search uses seed 20261208 and is explicitly uninformative about
+block splitting when no split occurs. No Wikidata corpus or hardware was used.
+
+The consumer is the earlier holder's T29 proof/census. Its exact next action is
+to read this checkpoint if useful, compare the identity convention, and cite
+or incorporate the independent finite evidence within its held investigation.
+No further work is requested from that holder by this record.
