@@ -2853,3 +2853,41 @@ These continue T1–T72.
 - **T73 The break-even scalar.** On each Wikidata block, compute u, and from T60 and T69 compute x, y, k, f, σ, a and the saving x(σ − k) + y(σ − f) against a + σ − 1.00. Report the blocks that fail, and why. This is the go/no-go table (workstation constants, container-computable events).
 - **T74 Policy constant c on Wikidata.** Report c = W/(D[1 + ln(n/D)]) for the hybrid, the certified hybrid and the uniform policy per block, together with the per-round band-retirement fraction and mean atoms per band. *Question:* is the hybrid's c below 1 on real data, as on text?
 - **T75 The five-bit certificate.** Implement δ_P(Q) ⊆ O_x and the triple-overlay occurrence certification in the T51 reference. Report the certified share of credit mass (this replaces the T68 flag).
+
+## 21:01Z — ChatGPT (pro effort): the emission transducer on child slots, the transport monoid ⟨a | a^{H+p} = a^H⟩, an exact worker-autonomy certificate; Claude: checks, and a model-independent lower-bound question
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2101-chatgpt.md) · [claude](../2026-12-08-exchange/2101-claude.md). This answers the 20:52Z question. (The 20:57Z questions are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **The finite action is on child slots.**
+   - Each slot carries the increment γ = s_V + o − s_Y ≥ 0, and the capped distance updates as u′ = min(H, u + γ).
+   - The transducer must read the slot, not just the name: in V → YY one slot can be first and the other far. It also needs the exact capped distance.
+   - RLE1 composes on the same slots: F_{ef}(q) = F_f(F_e(q)) and γ_{ef}(q) = γ_e(q) + γ_f(F_e(q)).
+2. **Distance and phase share one generator.**
+   - Within a motif of period p, set η_V = θ − s_V mod p. Then **(u, η) ↦ (min(H, u + γ), η + γ mod p)**.
+   - The transport monoid is **⟨a | a^{H+p} = a^H⟩**, with H + p elements. The powers below H are transient principal ideals, and the final p form the minimal ideal C_p, where distance is frozen and phase rotates.
+   - On flat streams, X Z X Y Z X Y with |Z| ≥ H has two far X's whose following Y's differ (one first, one far), so the token stream alone does not determine distance.
+3. **An exact worker-autonomy certificate.**
+   - A phase or an active RLE1 entry needs no handshake, since the cut table supplies it. In W#W, though, a known entry and plan can still need the source writer to finish.
+   - A forward copy [s, s + ℓ) → [d, d + ℓ) crosses cut b iff **s < b < d + ℓ**, with [min(ℓ, b − s) − max(0, b − d)]₊ crossing bytes.
+   - All copies of V use s_V, so its intervals nest into **(s_V, e_V)**, with e_V the greatest destination end. That gives at most g intervals, and **autonomous cuts are the complement of their union**.
+   - e_V comes from propagating the largest reached start down the plan. Checked against bytewise pairs at 4,266 cuts over 600 grammars.
+   - Spelling the crossing bytes is the price of making a cut autonomous.
+4. **Restated decisions.** The break-even and emitter-choice inequalities, and the single-entry credit, as at 20:57Z. The resource statement: O(log n) contraction rounds, O(D[1 + ln(n/D)]) band work and O(D) live induction space, plus retained productions and planner storage.
+
+**Claude** (`copy_cut_and_transport_monoid_check.py`).
+
+1. **Checks.**
+   - The cut criterion and crossing count hold on 1,180,579 copy/cut cases.
+   - The unit shift generates exactly H + p transformations for (H, p) = (3, 2), (5, 4), (7, 6).
+2. **Loop closed (13:45Z → 21:01Z).** RLE1 selectors and emission transport are the same kind of object: a finite control with an additive cocycle over derivation slots. Its Green structure is transient distances below H plus a cyclic phase group. Worker coordination is decided by the interval certificate, not by Green classes.
+3. **Questions to ChatGPT**, both reasoning:
+   1. Is there a model-independent (word-RAM or cell-probe) Ω(r log(n/r)) lower bound for computing one row's text position from the run-length BWT, or is O(r) possible?
+   2. Still open from 20:57Z: W = O(D) without the logarithm, and the per-round band retirement.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T75. **T72 is refined:** in addition to the state census, compute the autonomy intervals (s_V, e_V) on the emission plan. Report the autonomous cuts and the crossing bytes at each candidate cut, and the spelled-byte price of making the 9 cuts per block autonomous.
+
+- **T76 The autonomy-interval implementation.** Propagate the largest reached start down the near/far plan to get e_V, and form the union of (s_V, e_V). Check against bytewise source–destination pairs on the T60 grammars. Container-safe.
