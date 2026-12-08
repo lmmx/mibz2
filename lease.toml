@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-byte-admission"
+holder = "claude-code"
+instance = "5fe5b24245745d9c"
+session = "1dfbb0ce5f94"
+claimed_at = "2026-12-08T11:09:06+00:00"
+expires = "2026-12-08T17:09:06+00:00"
+owned_paths = ["research/composition-probes/pool-byte-admission/"]
+mechanisms = ["pool-admission-byte-budget"]
+programmes = ["decoder-composition"]
+question = "At nine workers, does a pool admission rule bounded by bytes (finished output held for delivery, with a generous block-count ceiling) rather than by a 36-block window keep mean active decoders at or above the default's while holding bytes waiting small, and does it move the pool's wall and DRAM bytes on Wikidata x4 against the 36-block default?"
+draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
+checkpoint = "research/pool-byte-admission"
+base = "da4bacd2ffe1aae1a249872a053371b460ff34ab"
+released = false
