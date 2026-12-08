@@ -505,6 +505,17 @@ fn block_starts(data: &[u8]) -> Option<Vec<u64>> {
     }
 }
 
+/// This process's user plus system CPU so far, in ns, from /proc/self/stat (clock ticks of
+/// 10 ms, USER_HZ = 100 on Linux; exited threads included)
+fn process_cpu_ns() -> u64 {
+    let stat = std::fs::read_to_string("/proc/self/stat").expect("/proc/self/stat");
+    let rest = &stat[stat.rfind(')').expect("comm") + 2..];
+    let f: Vec<&str> = rest.split_whitespace().collect();
+    // fields 14 and 15 (utime, stime) are the 12th and 13th after the comm
+    let ticks: u64 = f[11].parse::<u64>().expect("utime") + f[12].parse::<u64>().expect("stime");
+    ticks * 10_000_000
+}
+
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<String> = std::env::args().collect();
     if a.len() != 6 {
@@ -560,9 +571,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     for rep in 0..reps {
         construction::reset_phase_stats();
+        let cpu0 = process_cpu_ns();
         let t = Instant::now();
         let timed = pool(data, threads, workers, &mut |_| {});
         let wall = t.elapsed().as_nanos();
+        let cpu_ns = process_cpu_ns() - cpu0;
         let s = construction::take_phase_stats();
         let (timed_bytes, acc) = timed?;
         assert_eq!(
@@ -574,7 +587,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             "timed fold differs from the hashed check pass's"
         );
         println!(
-            "{{\"arm\":\"{arm}\",\"rep\":{rep},\"threads\":{threads},\"workers\":{workers},\"paid\":{paid},\"wall_ns\":{wall},\"out\":{bytes},\"blocks\":{},\"candidates\":{},\
+            "{{\"arm\":\"{arm}\",\"rep\":{rep},\"threads\":{threads},\"workers\":{workers},\"paid\":{paid},\"wall_ns\":{wall},\"cpu_ns\":{cpu_ns},\"out\":{bytes},\"blocks\":{},\"candidates\":{},\
 \"walk_ns\":{},\"walk_lanes\":{},\"walk_fallback\":{},\"construct_admitted\":{},\"construct_admitted_ns\":{},\"construct_refused\":{},\"construct_refused_ns\":{},\
 \"replay_walk_ns\":{},\"replay_edge_copy_ns\":{},\"replay_edge_copy_bytes\":{},\"replay_lanes\":{},\"replay_fallback\":{},\
 \"substituted\":{substituted},\"record_admitted\":{},\"record_construct_admitted_ns\":{},\"record_walk_ns\":{},\"record_walk_lanes\":{},\

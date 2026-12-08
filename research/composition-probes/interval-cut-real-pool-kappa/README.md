@@ -29,6 +29,20 @@ saving reaches the wall in the fully real pool (κ), with Open's construction pa
 (the workload a builder would actually run in), and with it supplied?** κ prices the builder
 (`interval-cut-wavefront-builder`) in wall time before its i9 arm.
 
+κ belongs to a cell, κ(architecture, representation, concurrency, stage balance), not to the
+representation (routing and spelling journal, 13:06Z): this run measures it in one cell, the
+pool at nine workers on today's decoder. Following that entry, three quantities are reported
+separately for each pair of tables:
+
+1. **the consumer saving**: summed worker walk (and walk plus edge copy) saved by the residual;
+2. **the wall conversion**: κ, the verdict below;
+3. **the contention difference**: whether the residual table changes the cost of the work that
+   is identical in both arms, done by the same and the other concurrent workers. It is read as
+   the paired difference in Open's paid construction time (identical work in `POc` and `PRc`)
+   and in process CPU outside the walk, copy and construction (scanning, MTF/RLE2, RLE1, CRC,
+   delivery: identical work in every replayed arm). Negative means the residual makes the other
+   work cheaper.
+
 ### 2. Arms (one fresh process each; all the pool)
 
 Every arm runs `mibz2::pooled::decode_pooled_with` with 10 requested threads: nine workers and
@@ -43,6 +57,10 @@ discovering its own), RLE1 and CRC are real in every arm.
 | `PRc` | **paid**, as `POc` | the residual of `fixed:GF:1:4`, prebuilt |
 | `PO` | supplied (not run) | Open's own, prebuilt |
 | `PR` | supplied | the residual, prebuilt |
+
+**Labelling.** `POc`, `PRc`, `PO` and `PR` are **construction-oracle variants of the fully real
+pool**, not fully paid measurements: their tables were built before the clock. `PRL` is the only
+fully paid arm.
 
 The residual builder is the emitter consumer harness's `residual()`, copied verbatim into
 `harness/src/main.rs` (`test_physical.py` checks the copy). Prebuilt tables are recorded in an
@@ -112,7 +130,8 @@ time (C per block in the paid arms and in `PRL`), process CPU and package temper
 the wall and walk savings, rounds in which the residual is faster, the paired wall ratio with its
 95% interval, κ as a share of 1/W, and the walk saving per block (compare `g` = 151.2 µs in the
 stream decoder); `POc/PRL` (what replaying Open's own table costs against the real path) and
-`PO/PRL` (what supplying construction gains); the reference κ values 0.011 (stream, real
+`PO/PRL` (what supplying construction gains); the contention differences of §1, per cell, with
+their 95% t-intervals (process CPU is read from `/proc/self/stat` per rep, in 10 ms clock ticks); the reference κ values 0.011 (stream, real
 scanning) and 0.098 to 0.121 (stream, scanning ideal).
 
 ### 7. Standing and scope

@@ -330,6 +330,17 @@ def per_process(row: dict[str, Any]) -> dict[str, float]:
         "construct_ns": statistics.median(x["construct_admitted_ns"] for x in reps),
         "construct_blocks": reps[0]["construct_admitted"],
         "cpu_s": row["user_s"] + row["sys_s"],
+        # process CPU outside the timed walk, copy and construction, per rep (the record and
+        # check passes are the same work in both arms of a cell, so they cancel in differences)
+        "other_cpu_ns": statistics.median(
+            x["cpu_ns"]
+            - x["walk_ns"]
+            - x["replay_walk_ns"]
+            - x["replay_edge_copy_ns"]
+            - x["construct_admitted_ns"]
+            - x["construct_refused_ns"]
+            for x in reps
+        ),
     }
 
 
@@ -397,6 +408,10 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         kappa = mdw / mdt if mdt > 0 else float("nan")
         kappa_lo = lo / mdt if mdt > 0 else float("nan")
         kappa_hi = hi / mdt if mdt > 0 else float("nan")
+        dcon = [P[(r, s)]["construct_ns"] - P[(r, o)]["construct_ns"] for r in rounds]
+        doth = [P[(r, s)]["other_cpu_ns"] - P[(r, o)]["other_cpu_ns"] for r in rounds]
+        con_mean, con_lo, con_hi = interval(dcon)
+        oth_mean, oth_lo, oth_hi = interval(doth)
         ratio = paired_ratio_ci(
             [P[(r, s)]["wall_ns"] for r in rounds], [P[(r, o)]["wall_ns"] for r in rounds]
         )
@@ -417,6 +432,10 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
             "rounds_residual_wall_faster": sum(d > 0 for d in dw),
             "rounds_residual_walk_faster": sum(d > 0 for d in dwalk),
             "wall_ratio_residual_over_open": list(ratio),
+            # contention difference (residual minus Open; negative = the residual makes the
+            # identical work cheaper)
+            "contention_construct_ms": [con_mean / 1e6, con_lo / 1e6, con_hi / 1e6],
+            "contention_other_cpu_ms": [oth_mean / 1e6, oth_lo / 1e6, oth_hi / 1e6],
         }
     replay_cost = paired_ratio_ci(
         [P[(r, "POc")]["wall_ns"] for r in rounds], [P[(r, "PRL")]["wall_ns"] for r in rounds]

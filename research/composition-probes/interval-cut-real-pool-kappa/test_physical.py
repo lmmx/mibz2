@@ -32,6 +32,7 @@ def rep(arm, wall, total):
         "workers": 9,
         "paid": paid,
         "wall_ns": wall,
+        "cpu_ns": total + (600_000_000 if built else 0) + 1_000_000_000,
         "out": ph.DECODED_BYTES,
         "blocks": 1724,
         "candidates": 1724,
@@ -111,6 +112,9 @@ def test_converts():
     c = res["summary"]["cells"]["paid"]
     assert abs(c["kappa"] - 12 / 130) < 1e-6
     assert c["rounds_residual_wall_faster"] == 12
+    # construction and other work identical in both arms: no contention difference
+    assert c["contention_construct_ms"][0] == 0
+    assert c["contention_other_cpu_ms"][0] == 0
 
 
 def test_partial_masked_reverses():
