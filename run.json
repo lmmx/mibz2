@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "00:42Z: retired 7kWB (consolidation, #2764); refilled consolidation (open claims back at 15/15). native archives=0; verified terminal retirements=3; outstanding custody=12",
+  "reason": "00:47Z: retired 63Ku (constructor golf #2765, line exhausted), 8suC (atlas #2770; 54-receipt import pinned at 07791f63, landing waits for a claim slot). native archives=0; verified terminal retirements=5; outstanding custody=10",
   "requested": 11,
   "started": 15,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
   "unarchived": 15,
-  "updated_at": "2026-12-08T00:42:13Z"
+  "updated_at": "2026-12-08T00:47:12Z"
 }
