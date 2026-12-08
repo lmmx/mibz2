@@ -153,4 +153,123 @@ found by C1 or C2 before the census is read; the frozen rules are not changed af
 
 ## Results
 
-(Filled after the run.)
+Reproduce with `sh checker/run.sh WINDOWS_DIR WORK_DIR` (about 2 minutes). `data/c1.txt` and the
+two census files regenerate byte for byte (`data/SHA256SUMS`); `data/price-heldout.tsv` is a
+timing on this host (`data/env.txt`).
+
+### Checker repair (the one allowed), before the census was read
+
+The first C1 run found 126,628 glue mismatches out of 654,039 glues, and no payload or group
+mismatch. Cause: when the primary lies in `B` and its cycle has a single base row, the glue loop
+started and stopped at the same row and glued nothing. The repair glues the excursions starting
+at `p` with a do-while when `p` is in `B`. C1 then passed in full; the census ran after it.
+
+### C1 (small cases): PASS
+
+`data/c1.txt`: 117,684 cases (115,684 exhaustive over the two byte mappings, 2,000 random byte
+columns), every group equal to `induce`'s residual, and the lean variant equal to the checked one.
+**1,351,057 base rows, every payload equal to the direct summary of its walked return word**, in
+all five cases and every field, and the two-counter identity of #2774 holds on every one.
+654,039 glues (285,388 with the primary outside the base, 20,759 ending pending) equal the eager
+decode of the cycle's text. 200,000 carry-less products agree with the bitwise reference.
+**0 mismatches.**
+
+### C2 (held-out exactness): PASS on 116 of 116 blocks
+
+| held-out, B1 `fixed:GF:1:4` | |
+|---|---:|
+| groups (= clock-fibre record) | 1,546,491 |
+| wavefront pieces `W` (guard 6,707,182) | **6,707,182** |
+| sub-pieces (guard 8,244,961) | **8,244,961** |
+| compositions (`h(c)·P` per sub-piece, plus 8,712 letter units) | 8,253,673 (1.231 per piece, about 71,200 a block) |
+| exterior rows carried | 78,907,734 |
+| passes per block, mean (max) | 129.5 (227) |
+| base rows checked against a direct walk; mismatches | 25,491,111; **0** |
+| two-counter identity failures | 0 |
+| glue: decoded bytes = `.block` length; CRC = CRC of `.block` = CRC stored in the stream | **116 / 116** (104,396,034 bytes) |
+| glue steps; letters walked directly for the straddling excursion | 25,491,199; 728 |
+
+Training (information only, `data/census-train.tsv`): 117 of 117 blocks pass every check.
+
+So the forward fibre evaluation is exact on real blocks with a nontrivial monoid. One payload per
+sub-piece, composed in constant work, carries every excursion's RLE1 exit state and decoded length
+for each of the five entering cases, and its CRC contribution. Glued in text order, those
+summaries reproduce each block's decoded length and bzip2 CRC without decoding a byte of it,
+apart from the one excursion split at the origin.
+
+### Section 6 pricing (development host, held-out)
+
+| variant | ns per piece (aggregate) | ns per piece, per-block median (range) | µs per block, median |
+|---|---:|---:|---:|
+| `plain` (wavefront alone) | **15.36** | 14.45 (12.21–24.54) | 729 |
+| `rle` (+ states and lengths) | **17.60** | 15.04 (13.18–37.61) | — |
+| `full` (+ CRC registers) | **35.65** | 29.96 (25.53–91.46) | 1,473 |
+
+The aggregates are from the first pricing run, which decides. Its file was overwritten by a second
+run of the same binary plus a diagnostic timing of the glue chain (below). That second run gives
+14.98, 16.77 and 34.55 ns per piece, `I` = 19.56, with the same verdicts. The per-block columns
+come from the second run.
+
+**Frozen verdicts (section 6, applied once):**
+
+- **A, the summaries' own price: COSTLY.** `I = (t_full − t_plain) / W` = **20.29 ns per piece**,
+  at least 8.2.
+- **B, the whole pass: OVER.** `t_full / W` = **35.65 ns per piece**, more than 16.4.
+
+Information, not verdicts:
+
+- The **RLE1 state-and-length part rides almost free**: `rle − plain` = 2.24 ns per piece (1.78
+  in the second run), against the 2.0 ns threshold that verdict A applied to the full payload.
+  It is 1.8 ns per composition. The cost is in the **CRC**: about 18 ns per piece, from three to
+  five carry-less products per composition and a 44-byte register block per payload.
+- The plain wavefront alone, 15.36 ns per piece on this host, would fall in verdict B's MARGINAL
+  band. It is a first development-host figure for the idea claim `interval-cut-wavefront-builder`,
+  with per-row `LF` and run-end arrays uncharged. It is not that claim's frozen gate.
+
+### The glue is a walk over the base (diagnostic)
+
+The journal note expected "a CRC fold over excursion summaries then checks the block in |B|
+steps". It does, but for this base `|B|` is not small. B1 holds about 24% of the rows: 25,491,111
+held-out base rows, 3.8 glue steps per wavefront piece and **1.88 times Open's 13.53M visits on
+the same blocks**. Each step depends on the previous one (the next base row in text order is the
+inverse of the induced map). Timed alone, with the inverse array built untimed, the chain costs
+**11.1 ns per base row, about 2.5 ms a block** (median), more than the wavefront itself. The
+whole glue as written, which also builds the inverse by binary search over groups, costs
+105 ns per piece.
+
+Row by row, the glue is the induced system's walk at row level. The census's residual `D` keeps
+about 32,600 rows a block (`V(B)`), so the economical glue is Open's own induction on `D`
+with `M`-valued labels in place of bytes, which #2774 section 6 says gives the same product.
+That is not built or priced here.
+
+## What this changes in the programme's picture
+
+- **Forward fibre evaluation is exact on real data with the decoder's own monoid.** The
+  free-monoid check of the journal note extends to `M` (five-case RLE1 states and lengths with
+  CRC) on all 233 blocks: 25.5M held-out excursion summaries, each equal to a direct walk, and
+  116/116 block CRCs from summaries alone. Shared past, one payload: 1.23 compositions per
+  wavefront piece.
+- **What rides cheaply is state and length.** About 2 ns per piece buys every excursion's RLE1
+  exit state and decoded length in every entering case, which is what output offsets and entering
+  states need. The CRC in register form costs about eight times as much. A CRC is better computed
+  by whoever writes the bytes, or carried in a presentation that uses the tracks' merging (at most
+  two distinct tails after #2774's synchronisation point), which this record does not build.
+- **Offsets are not yet cheap.** Turning summaries into offsets and entering states needs the
+  text order of the base, and at row level that is a dependent walk of `|B|` steps, 1.9 times
+  Open's visits for B1. The open question moves to the residual: can the prefix over `M` be taken
+  along Open's induction on `D`, about 32,600 kept rows a block, instead of along base rows?
+
+## Handoff (exact)
+
+- Journal next step 1 is done (this record). Step 3 (summaries-first emission on an i9 cell) is
+  **not earned** in this form. CRC riding is COSTLY. The state-and-length payload is cheap, but
+  its glue at row level costs more than the pass.
+- The justified next question is the glue over `D`: label the residual's tokens by their
+  groups' `M`-summaries (`rle` payload only) and take the prefix product along Open's induction
+  on `D`, priced against the 2.5 ms row-level chain and against Open's construction on `D`. It
+  draws on `research/synthesis/interval-cut-emitter-consumer/` (the consumer of `D`) and #2774
+  section 6.
+- Journal next step 2 (the composition law written formally, and the question to word-algebra
+  and species-calculus) is untouched.
+
+No decoder, queue or `src/` change was made.
