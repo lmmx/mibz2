@@ -1,14 +1,12 @@
 id = "grothendieckian-synthesis--hybrid-uniform-union"
 holder = "antigravity"
-instance = "bf880b3b0dd89d3b"
-session = "18fe6d783a70"
-claimed_at = "2026-12-08T19:48:25+00:00"
-expires = "2026-12-08T23:48:25+00:00"
+instance = "478c86a7396e32cc"
+session = "a8b72687078b"
+claimed_at = "2026-12-08T20:26:26+00:00"
+expires = "2026-12-09T04:26:26+00:00"
 owned_paths = ["research/synthesis/hybrid-uniform-union/"]
 mechanisms = ["hybrid-uniform-nonchaining-union"]
 programmes = ["grothendieckian-synthesis"]
-question = "Test T39 (Hybrid union uniform): unite the 19:01Z hybrid batch with the 19:22Z uniform sample (dropping chaining atoms/rows) on itinerary bands across tiers, staircase obstruction, five-letter obstruction, minimal-stratum chain, two-storey and corpus; measure R, W=sum(d_t), W/(d_0*(1+ln(n/d_0))), max(d_t/d_0), productions, and exact original-connection fringe F_t (testing d_t<=d_0+F_t and whether asymmetric removal probability breaks the E[F_{t+1}]<=(1-p)F_t+4ps or bounded-work guarantee, preserving any counterexample)."
-draws_on = ["e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/uniform_removal_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/minimal_stratum_chain_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1922-chatgpt.md", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1922-claude.md"]
-checkpoint = "research/hybrid-uniform-union"
-base = "e4430f837a2a74eb1d6205887c847806998c09f5"
-released = true
+question = "Adversarial review, verification, and integration of PR #2937 (hybrid-uniform-union)"
+base = "132f03101e2aded06d29b29649429f769b119393"
+released = false
