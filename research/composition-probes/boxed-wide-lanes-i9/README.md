@@ -1,5 +1,10 @@
 # boxed-wide-lanes-i9: eight forward Open lanes on the shipped boxed slabs, screened on the i9
 
+**Verdict: STOP (i9, final).** Both eight-lane candidates are slower than the shipped four-lane
+walk at one worker, with intervals clear of 1: 1.018 [1.010, 1.027] as the shipped loop and
+1.011 [1.004, 1.017] with the per-lane step written out. At ten workers both are within noise
+(1.012 and 1.011, intervals spanning 1); the text guard is unchanged. See "i9 result".
+
 Investigation `decoder-composition--boxed-wide-lanes-i9` (mechanism `open-lanes-width`), drawing
 on `decoder-composition--register-lean-wide-lanes` (#2787, merged 86870dd6). The run's pin is
 `e8fa7ad0463c3f2a5948492293f1bb96c6abd9fa` on `claude/project-thread-ghbm17`: the features, the
@@ -94,6 +99,41 @@ One i9 run (18 rounds x 3 cells x 3 arms, each a timed and a hashed decode, plus
 builds; expect 20 minutes). No rerun on an
 INCONCLUSIVE without a distinct registration.
 
+## i9 result (evidence `aeaef0cc`, `boxed-wide-lanes/run-20261208T055708Z.tar.gz`)
+
+i9-10900K, pin `e8fa7ad0`, Rust 1.99.1, 18 complete Williams rounds (162 samples), every output
+SHA-256 equal to the reference, bundle SHA-256 `154e8fa9...` checked and rescored locally with
+the same verdict (`data/i9-*`, `findings.tsv`). Package temperature 56 C at the start, 44 C at
+the end.
+
+| cell | base median | `cand` / base | `candu` / base |
+|---|---:|---|---|
+| `wikidata/1` | 0.9958 s | **1.018 [1.010, 1.027]** | **1.011 [1.004, 1.017]** |
+| `wikidata/10` | 0.1680 s | 1.012 [0.992, 1.031] | 1.011 [0.991, 1.032] |
+| `text/1` | 0.1414 s | 1.002 [0.992, 1.012] | 1.000 [0.990, 1.011] |
+
+Median paired RSS change: 0 KiB at one worker; +80 KiB (`cand`) and +800 KiB (`candu`) at ten.
+
+Each arm is STOP by its `R1` lower bound (1.010 and 1.004 >= 0.99), so the investigation is
+STOP. The prediction scored `cand` correctly (STOP, `R1` in [0.99, 1.06]) and `candu` wrongly
+(INCONCLUSIVE predicted as most likely; its `R1` of 1.011 fell inside the predicted
+[0.96, 1.04], but its interval [1.004, 1.017] lies wholly above the 0.99 STOP line).
+
+### What it means
+
+The i9's L3-resident maps did not turn #2787's arena lane gain into a decoder gain on the shipped
+lane structure. With boxed slabs and per-lane `Lane` records, both ways rustc can compile eight
+lanes cost more per visit than the four extra loads in flight repay: the rolled loop pays its
+stack round-trips and back-edge, the straight-line form its spills. Writing the step out
+recovers about 0.7 points of the rolled loop's 1.8. At ten workers any per-walk cost or gain is
+below this run's resolution.
+
+This closes K = 8 on the shipped walk's lane structure. It does not close wider lanes with a
+different lane-state layout: #2787 measured a 9-12% lane gain on a contiguous arena whose own
+cost (+7% at four VM threads) was the obstacle. A distinct next question would compose the
+arena's constant-offset addressing with the shipped walk's emission and price it on the i9; it is
+not opened here.
+
 ## VM screens (not evidence)
 
 ### First screen: two arms
@@ -133,4 +173,6 @@ carry the widest intervals. Screens only.
 - `physical.py`: build, corpora, paired schedule, scoring and the frozen rule (`run`, `score`).
 - `physical.sh`: the recipe body (`just bench-boxed-wide-lanes`), one bundle back.
 - `test_physical.py`: scorer and schedule tests.
+- `data/i9-*`: the i9 bundle's rows, summary, plan, inputs, binaries, thermal and commits;
+  `findings.tsv` its per-arm ratios.
 - `data/vm-*`: the first VM screen's rows, summary, binaries and inputs; `data/vm3-*` the second.
