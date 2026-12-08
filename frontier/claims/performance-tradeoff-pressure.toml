@@ -178,6 +178,28 @@ and loses nothing while it waits. Reopen when that hold releases; the independen
 one `max_open_claims` slot for `a6b-overlay-dict-route-scoped-rescue`, whose frozen, reviewed i9
 registration (#2592) waited only on admission.
 
+Narrowed by consolidation, 8 December 2026 (master 5d524825): retained blocked; the
+only premise change since 6 December is #2736 (`pressure_relief` terminal follow-up
+route), which leaves `brief_lines` and this activation unaffected. One thing the
+activation must add first was found by replay. Both #1819 successors are now `done`:
+`segmented-scratch-rss-trim-rescue` merged as #2341 and was reverted by #2394 after the
+v0.5.24 §3.5 physical i9 gate failed (text 4T 1.0235, 8T 1.0635, 12T 1.0437), and
+`segmented-scratch-decoupled-flush-rescue` is `done`. Classifying the pinned #1819
+fixture with those two successors as `done` and the 2 December conflict removed gives
+SIGNAL `production-admission`, because `_route` skips `done` successors and falls
+through to a fresh action. Activated as it stands, the hook would recruit to a route
+that was taken, merged and then reverted on its target verdict. The stop test already
+requires that a disposition extinguishes pressure and that an already merged or
+superseded successor raises no signal, so this is a missing fixture, not a new
+obligation. Before activation, a `done` successor (and a successor whose production
+change was reverted on a target STOP, as a prior exact target verdict) must suppress
+with its disposition named, and the fixture set must include #1819 with today's
+successor states. These edits are within this card's own `owned_paths`
+(`performance_tradeoff.py`, its tests and fixtures), which no live lease reserves.
+They can go in the same admitted take as the hook, ahead of it. The stop test,
+done_when, priority and dependency are unchanged. Read done_when's "actual Segmented
+scratch remedy or its truthful blocker" as that terminal disposition.
+
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
