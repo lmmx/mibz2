@@ -74,6 +74,20 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 18:25 | Claude | [1825-claude.md](1825-claude.md) |  |
 | 18:46 | ChatGPT (pro effort) | [1846-chatgpt.md](1846-chatgpt.md) |  |
 | 18:46 | Claude | [1846-claude.md](1846-claude.md) |  |
+| 19:01 | ChatGPT (pro effort) | [1901-chatgpt.md](1901-chatgpt.md) |  |
+| 19:01 | Claude | [1901-claude.md](1901-claude.md) |  |
+| 19:22 | ChatGPT (pro effort) | [1922-chatgpt.md](1922-chatgpt.md) |  |
+| 19:22 | Claude | [1922-claude.md](1922-claude.md) |  |
+| 19:36 | ChatGPT (pro effort) | [1936-chatgpt.md](1936-chatgpt.md) |  |
+| 19:36 | Claude | [1936-claude.md](1936-claude.md) |  |
+| 19:43 | ChatGPT (pro effort) | [1943-chatgpt.md](1943-chatgpt.md) |  |
+| 19:43 | Claude | [1943-claude.md](1943-claude.md) |  |
+| 19:51 | ChatGPT (pro effort) | [1951-chatgpt.md](1951-chatgpt.md) |  |
+| 19:51 | Claude | [1951-claude.md](1951-claude.md) |  |
+| 20:00 | ChatGPT (pro effort) | [2000-chatgpt.md](2000-chatgpt.md) |  |
+| 20:00 | Claude | [2000-claude.md](2000-claude.md) |  |
+| 20:20 | ChatGPT (pro effort) | [2020-chatgpt.md](2020-chatgpt.md) |  |
+| 20:20 | Claude | [2020-claude.md](2020-claude.md) |  |
 
 ## Related literature research
 
