@@ -3,9 +3,12 @@
 Investigation `decoder-composition--pool-direct-placement` (decoder-composition lead 0, P2; run
 20261208T102536Z-413d44). Built and registered 8 December 2026, **before any i9 timing**. A
 research probe behind the `pooled-division` feature: no production path, default, adoption or
-release gate changes. **Registered, not queued, and claiming no speedup** until the
-pool-admission-window receipt (#2819) is on master and reads that waiting moves traffic (owner,
-lead 0, 09:37Z-09:52Z).
+release gate changes. **Registered, not queued, and claiming no speedup.** The licence was a window
+receipt saying waiting moves traffic (owner, lead 0, 09:37Z-09:52Z). That receipt (#2829, landed
+while this was built) reads UNSEPARATED, which licenses neither P2 nor P3; lead 0's steering now
+names discriminating test B (delivery delay at fixed concurrency, measured in bytes) as the
+comparison that would. This recipe stays unqueued until a separating result says waiting moves
+traffic.
 
 ## Question
 
@@ -36,7 +39,7 @@ consumer borrows the bytes in place, one live slice at a time). Exact, CI-green,
 - **#2825, pooltrace-wait-attribution**: any never-hold delivery recovers at most about 10 of the
   16 ms through decode speed. This probe cannot exceed that bound and does not claim to.
 - **pool-worker-live-set** (#2824): in a cache model, held finished blocks dominate the pool's
-  modelled traffic (0.20 GB at hold 0 to 2.83 GB at 18). Its frozen prediction is what #2819 tests.
+  modelled traffic (0.20 GB at hold 0 to 2.83 GB at 18). Its frozen prediction was tested by the window run (#2829).
 
 ## Construction (`src/placed.rs`)
 
@@ -159,7 +162,7 @@ bytes, as a new registration.
 
 ## Running it
 
-Not queued. When licensed: `frontier.py claim` (or the live investigation lease) requests the
+Not queued (the window receipt was UNSEPARATED). When a separating result licenses it: `frontier.py claim` (or the live investigation lease) requests the
 cooperative recipe at a ready pin satisfying the dispatch condition. Local smoke:
 `cargo build --release --features pooled-division --example pooled_placed --example ab`, then
 `target/release/examples/pooled_placed check FILE...` and
