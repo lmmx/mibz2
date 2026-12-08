@@ -1017,6 +1017,19 @@ impl Kernel {
             if ic::mode() == Mode::Replay {
                 std::hint::black_box(records);
                 if let Some(idx) = crate::ideal::current_block() {
+                    if ic::paid() {
+                        // (the real construction's load, its tables discarded: the walk below
+                        // reads the recorded table, and `out` is resized as on the real path)
+                        let t_construct = std::time::Instant::now();
+                        let res = self.construct_capped::<INDUCE, QUEUE>(
+                            records, injective, n as u32, p, limit, cap, out,
+                        );
+                        ic::record_construct(
+                            res.is_some(),
+                            t_construct.elapsed().as_nanos().min(u64::MAX as u128) as u64,
+                        );
+                        std::hint::black_box(res);
+                    }
                     match ic::with_built(idx, n as u32, |b| {
                         let m = b.m as usize;
                         debug_assert_eq!(b.edges.len(), m);

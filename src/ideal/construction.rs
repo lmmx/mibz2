@@ -11,7 +11,7 @@
 
 use std::cell::RefCell;
 use std::collections::HashMap;
-use std::sync::atomic::{AtomicU64, AtomicU8, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicU8, Ordering};
 use std::sync::{Arc, RwLock};
 
 use super::frozen::FrozenSlot;
@@ -242,6 +242,23 @@ pub type SubstituteFn = fn(records: &[u16], n: u32, p: u32) -> Option<Substitute
 
 static SUBSTITUTE: RwLock<Option<SubstituteFn>> = RwLock::new(None);
 static SUBSTITUTED: AtomicU64 = AtomicU64::new(0);
+
+static PAID: AtomicBool = AtomicBool::new(false);
+
+/// Research only (`research/composition-probes/interval-cut-real-pool-kappa/`): with `paid` set,
+/// every `Mode::Replay` block that Open admits first runs Open's real construction on the block
+/// (its result discarded, its time counted in [`PhaseStats`] as in `Mode::Real`) and then walks
+/// the recorded table, so the workers carry the fully real construction load while the table
+/// they walk is the recorded one. Off by default; no effect outside `Mode::Replay`.
+pub fn set_paid(paid: bool) {
+    PAID.store(paid, Ordering::SeqCst);
+}
+
+/// Whether replay pays Open's construction ([`set_paid`]).
+#[inline]
+pub fn paid() -> bool {
+    PAID.load(Ordering::Relaxed)
+}
 
 /// Install (or remove) the Record-mode substitute. Research harnesses only.
 pub fn set_substitute(f: Option<SubstituteFn>) {

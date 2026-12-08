@@ -292,6 +292,16 @@ impl Pool<'_> {
                 };
                 let crc = b.crc;
                 let given = out.take();
+                // (research oracles: the candidate's rank is its block index when every
+                // candidate is a block, as on Wikidata; a false magic makes the replayed
+                // stores disagree with the real block, so the output check refuses it)
+                #[cfg(any(
+                    feature = "scan-oracle",
+                    feature = "ideal-construction",
+                    feature = "ideal-mtf",
+                    feature = "ideal-rle1",
+                ))]
+                let _block = crate::ideal::enter_block(i as u64);
                 let bytes = decode_owned(&mut b, k, &mut scratch, |n, s| {
                     syms = s;
                     let mut v = given.unwrap_or_default();

@@ -2352,6 +2352,13 @@ bench-interval-cut-i9:
 bench-interval-cut-consumer-i9:
     bash research/synthesis/interval-cut-consumer-i9/physical.sh
 
+# Frozen i9 kappa of the interval-cut consumer inside the fully real whole-block pool
+# (decoder-composition--interval-cut-real-pool-kappa, diagnostic only): how much of the residual
+# table's summed walk saving reaches the wall with nine pool workers, construction paid in both
+# arms and supplied; rule in research/composition-probes/interval-cut-real-pool-kappa/README.md.
+bench-interval-cut-real-pool-kappa:
+    bash research/composition-probes/interval-cut-real-pool-kappa/physical.sh
+
 # Frozen writer-affine output recycling in the whole-block pool (pooled-buffer-affinity-i9): the
 # owner's affinity arm against the current shared-LIFO pool at 8 and 9 workers, wall and
 # memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.

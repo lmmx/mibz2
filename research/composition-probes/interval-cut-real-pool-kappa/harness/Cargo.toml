@@ -1,0 +1,17 @@
+[package]
+name = "interval-cut-real-pool-kappa"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The pool and the construction oracle (Record/Replay, the substitute and paid replay), nothing
+# else: scanning, MTF/RLE2, codes and order, RLE1 and CRC are the decoder's own work.
+[dependencies]
+mibz2 = { path = "../../../..", features = ["pooled-division", "ideal-construction"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
+
+[workspace]
