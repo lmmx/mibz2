@@ -1,0 +1,3 @@
+C1 columns 5325 cases 183398 (random 8000) mismatching cases 0 W>S cases 0
+Psi: sorted sets 419513 whose bucket-concatenated Psi image is not sorted 268103
+Psi example L=ba: Psi(0)=1 Psi(1)=0 (decreasing: not sorted)

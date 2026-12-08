@@ -5,9 +5,9 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
 status = "idea"
-owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py"]
+owned_paths = ["frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["regulatory-demand-projection"]
-regulates = ["pressure-sensing", "recruitment"]
+regulates = ["pressure-sensing", "recruitment", "admission"]
 needs_louis = ""
 question = """
 Observed 6 December 2026 (master be83dcec, regulatory run 20261206T151237Z-c27002): `swarm.py regulate`
@@ -25,6 +25,47 @@ with the delta name) rather than eligible, keeping it visible in Demand and Obst
 Any change to the question, stop test, done_when or live successors (the fingerprint) restores
 eligibility. Do not let a retention suppress a recovery, integration, operational-verification or
 needs_louis root, and do not let a retention by the claim's own current holder self-suppress.
+
+**Implementation ready (7 December 2026, consolidation deferral):** branch
+`claude/regulatory-admit-retention` at `d3e1c00efe81531b4a364ebb7ca145222a4131c5`, from master
+`f842fa96`: `regulation_frontier(..., deltas=())` plus six hermetic tests, which pass along with
+tests/test_swarm.py and tests/test_pressure_relief.py (177). It adds two refinements that live
+deltas showed were needed. A retention counts only while it is the claim's latest delta: a later
+6 December decision on continuation-cas-push-diagnostics supersedes its 2 December retention.
+A release-critical (P1) claim is never suppressed: research-intent-pressure was retained only for
+open-claim capacity. Next step at the next free open slot: admit, take an ordinary claim, rebase
+the branch, open the PR and ask for independent review of the gate semantics.
+
+**Deferred (8 December 2026, consolidation on master 0686cc03):** a free open slot is not
+enough. This card owns `frontier/tools/swarm.py` and `tests/test_swarm.py`, and the parked
+`bootstrap-recovery-admission` lease (PR #2291, phase parked, live regardless of expiry) still
+reserves both, so `claim` would refuse it even after admission. The named lever is that lease's
+release, integration or owner-authorised narrowing (the needs_louis on investigation-pr-recovery),
+together with a free slot. `admit-slot-shared-capacity` edits the same admit classification in
+`regulation_frontier`; whoever admits first should rebase the other onto it rather than
+interleave.
+
+**Absorbed `admit-slot-shared-capacity` (consolidation, 8 December 2026, master 5d524825).**
+That card was merged here (delta 2026-12-08-admit-slot-shared-capacity-merge.md); this card now
+carries its obligation, and one PR and one independent review of the admit semantics serve both.
+Re-checked on 5d524825: `pressure_relief.admission_action` still marks each unadmitted card eligible
+on `open_count < max_open` alone, and `swarm.regulatory_bound` still charges `admit:` actions only
+against free live holds, so the remaining open-claim capacity is advertised once per card
+(incident 2026-12-06T154000Z-b48cc7: seven admits advertised for one free slot). The absorbed part:
+charge `max_open - open_count` once across all `admit:` actions in `regulate` and the brief
+projection. With k free slots and n > k eligible admit candidates, at most k count toward supply;
+the rest are reported as sharing the remaining slot(s), each with its acquisition command still
+listed. At the cap every admit stays blocked as now. Apply the retention filter first, then the
+slot charge, so a retained idea never takes a slot. The pinned branch above predates this and needs
+the three absorbed fixtures beside its six. The sequencing is unchanged: the parked
+`bootstrap-recovery-admission` lease (#2291) still reserves all four owned paths, so this waits on
+the same lever as before (that lease's integration, release or owner-authorised narrowing) and a
+free open slot. The merged card's frozen stop test is carried as part of this obligation (this
+card's own stop test stays frozen): (a) at `open_count = max_open - k` with n > k eligible admit
+candidates, `regulate` reports at most k admit actions toward its bound and names the others as
+sharing the remaining slot(s), each acquisition command still listed; (b) at the cap all admit
+actions are blocked exactly as now; (c) non-admit actions and their bounds are unchanged byte for
+byte on the existing regulate and pressure-relief suites.
 """
 why = """
 Regulatory swarms are scarce, scoped launches. Spending a peer per run on an unchanged retention is
@@ -40,7 +81,8 @@ Existing regulation and consolidation tests stay green. Independent review of th
 """
 done_when = """
 Reviewed change merged with those tests, and `swarm.py regulate` on live master shows retained
-capability-gated ideas as obstructed with their retaining delta.
+capability-gated ideas as obstructed with their retaining delta, and at most `max_open - open_count` admit actions
+counted toward supply; incident 2026-12-06T154000Z-b48cc7 answered by a new receipt naming the merge.
 """
-premises = ["frontier/SWARM.md", "frontier/tools/swarm.py", "tests/test_swarm.py"]
-links = ["frontier/claims/pulse-durable-terminal-receipts.toml", "frontier/claims/flux-equivalent-peer-custody.toml", "frontier/claims/regulatory-demand-projection.toml"]
+premises = ["frontier/SWARM.md", "frontier/tools/swarm.py", "tests/test_swarm.py", "frontier/tools/pressure_relief.py"]
+links = ["frontier/claims/pulse-durable-terminal-receipts.toml", "frontier/claims/flux-equivalent-peer-custody.toml", "frontier/claims/regulatory-demand-projection.toml", "frontier/claims/admit-slot-shared-capacity.toml", "frontier/claims/bootstrap-recovery-admission.toml"]

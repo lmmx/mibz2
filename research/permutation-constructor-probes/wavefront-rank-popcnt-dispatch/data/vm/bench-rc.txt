@@ -1,0 +1,6 @@
+A_base rc=0 secs=48
+B_popcnt rc=0 secs=45
+C_native rc=0 secs=44
+D_bytecum rc=0 secs=48
+E_bytecum_native rc=0 secs=43
+DONE

@@ -1,0 +1,12 @@
+blocks 233 (all Open-route blocks with a residual; dump order, not census indices)
+groups 3153867 (13536/block); sub-pieces 16320618 (70046/block); sum delta 16338056 = sub-pieces + roots (17438 roots)
+delta mean 5.180, E[delta^2] 70.0, max 227
+  share of groups with delta <= 1: 0.148
+  share of groups with delta <= 2: 0.297
+  share of groups with delta <= 4: 0.671
+  share of groups with delta <= 8: 0.863
+  share of groups with delta <= 16: 0.972
+  share of groups with delta <= 32: 0.990
+  share of groups with delta <= 64: 0.998
+overflow chunks K=8: 668362 (2869/block); K=16: 147705 (634/block)
+peak floor (pieces before cut) per block: median 10241, max 29339; peak sub-pieces in one floor: max 29339

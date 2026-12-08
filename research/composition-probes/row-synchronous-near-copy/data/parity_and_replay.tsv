@@ -1,0 +1,3 @@
+split	blocks	n	visits	u1_bytes	u1_visits	replay_exact_blocks	max_copy_distance	priced_u1_ops	same_lrun_at_start	same_lrun_every_step
+heldout	116	104398845	13525480	17720930	8485986	116	256	54108	9796	9793
+train	117	105298817	13042101	17489951	8548740	117	256	51844	8360	8359

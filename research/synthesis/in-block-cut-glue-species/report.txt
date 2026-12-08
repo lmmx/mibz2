@@ -1,0 +1,15 @@
+in-block-cut-glue-species check report
+
+check 1 (series): exp(C(x)+C(tL(x))) has (a+b)! structures at x^a t^b for a+b<=7: PASS
+check 2 (bijection): decompose/recompose round trip and injectivity for n<=6, every marked set: PASS
+  refined by (#cycles without marks, #cycles of the induced permutation): 148 cells against u^p v^q coefficients, 0 mismatches: PASS
+check 3 (rejoin = walk, exhaustive n<=7): 2406609 (permutation, origPtr, kept set) cases, 2058868 on multi-cycle permutations, 0 mismatches: PASS
+check 3 (seeded BWTs): 240 blocks (80 random, 80 periodic, 80 text-like), 80 with origPtr's cycle shorter than n; serial walk inverts BWT: PASS; glued output = text: PASS (0 mismatches)
+check 4 (placement and CRC): offsets are prefix sums of piece lengths; block CRC from zero-seeded piece CRCs, one shift per piece, repetition by doubling: PASS (0 mismatches)
+
+glue census (seeded text-like blocks, n=4096, k lanes = kept rows, origPtr kept):
+  k= 2: longest piece 2468 of 4096 bytes (span 0.603 of serial; ideal 0.500); glue 2 lengths, 2 shifts
+  k= 4: longest piece 2446 of 4096 bytes (span 0.597 of serial; ideal 0.250); glue 4 lengths, 4 shifts
+  k= 8: longest piece  835 of 4096 bytes (span 0.204 of serial; ideal 0.125); glue 8 lengths, 8 shifts
+  k=16: longest piece  782 of 4096 bytes (span 0.191 of serial; ideal 0.062); glue 16 lengths, 16 shifts
+  k=64: longest piece  232 of 4096 bytes (span 0.057 of serial; ideal 0.016); glue 64 lengths, 64 shifts

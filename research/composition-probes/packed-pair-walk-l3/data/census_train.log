@@ -1,0 +1,3 @@
+TOTAL n=105298817 visits r0..r3=[13042101, 7572236, 5070762, 4974314] bytes/visit r0..r3=["8.074", "13.906", "20.766", "21.169"]
+units l3=false: 117 units, 117 narrow, m min 65112 max 231600
+units l3=true: 14 units, 0 narrow, m min 722133 max 1414561

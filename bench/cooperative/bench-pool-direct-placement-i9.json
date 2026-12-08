@@ -1,0 +1,68 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--pool-direct-placement",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "d6cb44c6783f0d4636faf129fcd8bba11aabc50a"
+  },
+  "note": "Registered, NOT queued (decoder-composition lead 0 P2; research/composition-probes/pool-direct-placement/README.md, Frozen contract). The window receipt (#2829) read UNSEPARATED, which licenses neither P2 nor P3: queue only after a separating result (lead 0's discriminating test B, delivery delay at fixed concurrency) says waiting moves traffic; until then it claims no speedup. Direct placement (src/placed.rs, feature pooled-division: each block undone from its worker's scratch straight into its final offset in a 32 MiB output ring, at most 4 blocks pending a worker) against the whole-block pool that holds finished blocks (mibz2-pooled-w, the control), and the same placement into a 1 GiB ring (mibz2-placed-w-bulk, every output line distinct: the bulk decode_into cell of #2823's counterexample), all with real scanning and every stage real, nine workers beside the calling thread (threads 9, the pool's cell), the consumer copying every lent byte through ab's 4 MiB buffer into its hash. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored by the README's frozen rule with bench/coop_decoder.py geo_ci, paired by global round. Wall, CPU and peak RSS only: ab sees no memory-controller bytes, so traffic is the window harness's, not this plan's.",
+  "batches": 2,
+  "rounds_per_batch": 6,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--features",
+      "pooled-division"
+    ],
+    "arms": [
+      "mibz2-pooled-w",
+      "mibz2-placed-w",
+      "mibz2-placed-w-bulk"
+    ],
+    "threads": [
+      9
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2": "24141e111ba46d81122e4186124595690944c27ee40f31cc7c4aca52efd451ec",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+      "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--spread",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

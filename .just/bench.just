@@ -2290,7 +2290,7 @@ bench-runs-front-i9:
 
 # Frozen C1a physical i9 five-factor (S, C, M, R, D) ideal-parts paired screen on the shipped
 # 10T unpinned plan (ideal-parts-model-renewal-run;
-# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md).
+# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md).
 bench-ideal-screen:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -2313,6 +2313,17 @@ bench-ideal-screen:
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
 
+# Frozen i9 sustainable-bandwidth calibration (decoder-composition--i9-bandwidth-budget): streaming,
+# write-allocate and non-temporal stores, copies and random-line chases at 1-20 threads; a machine
+# calibration, decides nothing in production; rule in its README.md.
+bench-i9-bandwidth-budget:
+    bash research/composition-probes/i9-bandwidth-budget/physical.sh
+
+# Frozen physical i9 screen (decoder-composition--splice-contraction-step, diagnostic only): one-pass
+# index-order splice list ranking against the four-lane chase on Open-sized cycles, one pinned core.
+bench-splice-contraction-step:
+    bash research/composition-probes/splice-contraction-step/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
@@ -2329,3 +2340,28 @@ bench-packed32-long-transfer:
 # w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
 bench-derived-wavefront:
     bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen i9 replication of the interval-cut emitter consumer screen (#2616), diagnostic only;
+# rule in research/synthesis/interval-cut-i9-consumer-replication/README.md.
+bench-interval-cut-i9:
+    bash research/synthesis/interval-cut-i9-consumer-replication/physical.sh
+# Frozen i9 replication of the interval-cut emitter consumer screen
+# (grothendieckian-synthesis--interval-cut-consumer-i9): does the census-chosen residual table save
+# worker walk time over Open's own table at 10T unpinned on Wikidata x4; mechanism only, rule in
+# research/synthesis/interval-cut-consumer-i9/README.md.
+bench-interval-cut-consumer-i9:
+    bash research/synthesis/interval-cut-consumer-i9/physical.sh
+
+# Frozen writer-affine output recycling in the whole-block pool (pooled-buffer-affinity-i9): the
+# owner's affinity arm against the current shared-LIFO pool at 8 and 9 workers, wall and
+# memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.
+bench-pooled-buffer-affinity:
+    bash research/pooled-division/buffer-affinity/physical.sh
+
+# Frozen contention-competitor injection test (decoder-composition--pool-contention-competitor,
+# lead 0): the whole-block pool at window 9 alone and with three paced aggressor threads of one
+# class (capacity, cold-stream reads, write-allocate output stream) against the default window,
+# per-thread part passes H1-H3 on the decoder library at 5ba9b1e5; which competitor raises the
+# walk's DRAM stall; diagnostic, rule in research/composition-probes/pool-contention-competitor/README.md.
+bench-pool-contention-competitor:
+    bash research/composition-probes/pool-contention-competitor/physical.sh

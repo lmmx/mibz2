@@ -1408,6 +1408,83 @@ fn decode(
             h,
             last,
         ),
+        // the equal-core whole-block pool (research, `pooled-division` feature;
+        // pooled-division-equal-cores-i9): the file read whole, then every block read and
+        // decoded from a magic finder's candidates by `threads - 1` workers
+        // (`mibz2-pooled`) or `threads` (`mibz2-pooled-w`) beside this thread, which follows
+        // the chain; the bytes copied through a 4 MiB buffer into `h`, as `drain` does
+        #[cfg(feature = "pooled-division")]
+        "mibz2-pooled" | "mibz2-pooled-w" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let workers = if arm == "mibz2-pooled" {
+                threads.saturating_sub(1).max(1)
+            } else {
+                threads
+            };
+            let mut buf = vec![0u8; 4 << 20];
+            let mut n = 0;
+            mibz2::pooled::decode_pooled_with(&data, threads, workers, |mut b: &[u8]| {
+                while !b.is_empty() {
+                    let k = (buf.len() - n).min(b.len());
+                    buf[n..n + k].copy_from_slice(&b[..k]);
+                    n += k;
+                    b = &b[k..];
+                    if n == buf.len() {
+                        h.update(&buf);
+                        n = 0;
+                    }
+                }
+            })
+            .map_err(|e| e.to_string())?;
+            h.update(&buf[..n]);
+            last();
+            Ok(())
+        }
+        // direct placement (research, `pooled-division` feature; decoder-composition lead 0
+        // P2, research/composition-probes/pool-direct-placement/): `mibz2-pooled-w`'s pool,
+        // finder, chain and consumer, each block undone straight from its worker's scratch
+        // into its final offset in an output ring (`placed.rs`; at most 4 blocks pending a
+        // worker), the ring 32 MiB (`mibz2-placed-w`) or 1 GiB, every output line distinct
+        // up to that size (`mibz2-placed-w-bulk`, the bulk `decode_into` cell). A run that
+        // falls back to production's decoder is refused, so the timed path is the placement
+        #[cfg(feature = "pooled-division")]
+        "mibz2-placed-w" | "mibz2-placed-w-bulk" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let ring = if arm == "mibz2-placed-w" {
+                32 << 20
+            } else {
+                1 << 30
+            };
+            let mut buf = vec![0u8; 4 << 20];
+            let mut n = 0;
+            let stats = mibz2::placed::decode_placed_with(
+                &data,
+                threads,
+                threads,
+                ring,
+                4,
+                |mut b: &[u8]| {
+                    while !b.is_empty() {
+                        let k = (buf.len() - n).min(b.len());
+                        buf[n..n + k].copy_from_slice(&b[..k]);
+                        n += k;
+                        b = &b[k..];
+                        if n == buf.len() {
+                            h.update(&buf);
+                            n = 0;
+                        }
+                    }
+                },
+            )
+            .map_err(|e| e.to_string())?;
+            // (a fallback is production's decoder, not the placed pool: never timed as it)
+            if stats.fallback {
+                return Err("the placed pool fell back to decode_parallel".into());
+            }
+            h.update(&buf[..n]);
+            last();
+            Ok(())
+        }
         // the memory-lever experiment's two arms (research, `memory-lever` feature; #145
         // QUEUED 6901989466): `mibz2-workers-w` with Cells' lazy letters, or with its rules
         // staged and stored past the cache. The plan and the window are `mibz2-workers-w`'s,

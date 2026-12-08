@@ -1,0 +1,9 @@
+STOP
+cand (open-lanes8): STOP
+  wikidata/1: cand/base 1.0180 [1.0095, 1.0265] base 0.9958s cand 1.0164s rss +0 KiB
+  wikidata/10: cand/base 1.0115 [0.9924, 1.0308] base 0.1680s cand 0.1684s rss +80 KiB
+  text/1: cand/base 1.0022 [0.9924, 1.0121] base 0.1414s cand 0.1417s rss +0 KiB
+candu (open-lanes8 open-lanes-unrolled): STOP
+  wikidata/1: candu/base 1.0105 [1.0041, 1.0168] base 0.9958s candu 1.0090s rss +0 KiB
+  wikidata/10: candu/base 1.0109 [0.9905, 1.0317] base 0.1680s candu 0.1681s rss +800 KiB
+  text/1: candu/base 1.0003 [0.9901, 1.0106] base 0.1414s candu 0.1416s rss +0 KiB

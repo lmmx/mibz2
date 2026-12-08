@@ -1,0 +1,16 @@
+# ASan, ORIGINAL reviewed code bb923006952dff2b007d4e68684ea830766f2f81 + tests/ll_reserve_e2e.rs (end-to-end case only)
+# RUSTFLAGS=-Zsanitizer=address cargo +nightly test --release --target x86_64-unknown-linux-gnu --test ll_reserve_e2e  (rustc 1.102.0-nightly (522d96a57 2026-12-05))
+# filtered: grep -E 'ERROR: AddressSanitizer|WRITE of size|#[0-9] .*(flush_chunk|write_bytes|direct_mtf)|^test |test result|error'
+==19597==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7ea484cf4ea0 at pc 0x55c2800499a4 bp 0x7b7482dfd030 sp 0x7b7482dfc800
+WRITE of size 6562 at 0x7ea484cf4ea0 thread T1
+    #1 0x55c2802918bd in write_bytes<u8> ~/.rustup/toolchains/nightly-x86_64-unknown-linux-gnu/lib/rustlib/src/rust/library/core/src/ptr/mod.rs:741:9
+    #2 0x55c2802918bd in <direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink>::flush_chunk_column_avx2 research/composition-probes/direct-mtf-rolling-slab-open/src/direct_mtf.rs:813:30
+    #3 0x55c2802e2451 in <direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink as fused_scan_mtf::fused_huff::ChunkSink>::flush_chunk research/composition-probes/direct-mtf-rolling-slab-open/src/direct_mtf.rs:1545:42
+    #4 0x55c280148661 in decode_run<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink> research/fused-scan-mtf/src/fused_huff.rs:659:40
+    #5 0x55c280148661 in decode_runs_inner<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink> research/fused-scan-mtf/src/fused_huff.rs:825:21
+    #6 0x55c280148661 in fused_scan_mtf::fused_huff::decode_runs_bmi2::<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink> research/fused-scan-mtf/src/fused_huff.rs:863:5
+    #7 0x55c280126be5 in fused_scan_mtf::fused_huff::decode_runs::<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink> research/fused-scan-mtf/src/fused_huff.rs:878:25
+    #8 0x55c28027fe46 in read_item_fused<direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink> research/fused-scan-mtf/src/fused_huff.rs:1192:24
+    #6 0x55c2802e2451 in <direct_mtf_rolling_slab_open::direct_mtf::DirectOpenSink as fused_scan_mtf::fused_huff::ChunkSink>::flush_chunk research/composition-probes/direct-mtf-rolling-slab-open/src/direct_mtf.rs:1545:42
+error: test failed, to rerun pass `--test ll_reserve_e2e`
+

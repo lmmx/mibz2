@@ -13,6 +13,16 @@
 submit recipe *args:
     #!/usr/bin/env bash
     set -uo pipefail
+    # Under the Podman housing (bench/podman/README.md) experiments run only in its container,
+    # through the queue or `just submit-when-ready`; a native run needs the owner's explicit
+    # WORKSTATION_HOUSING=native for that invocation.
+    housing_conf=${XDG_CONFIG_HOME:-}; [[ $housing_conf == /* ]] || housing_conf=$HOME/.config
+    housing=${WORKSTATION_HOUSING:-$(sed -n 's/^[[:space:]]*backend[[:space:]]*=[[:space:]]*\([A-Za-z]*\).*/\1/p' "$housing_conf/workstation/housing" 2>/dev/null | tail -1)}
+    if [[ ${housing:-native} != native ]]; then
+      echo "submit: the workstation housing selects '$housing', so {{ recipe }} is not run natively (nothing was run)."
+      echo "submit: queue it (just workstation-queue / just submit-when-ready), or run natively by choice with WORKSTATION_HOUSING=native just submit {{ recipe }}"
+      exit 1
+    fi
     if ! { [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && flock -n "$WORKSTATION_LOCK_FD" 2>/dev/null; }; then
       lock=${XDG_STATE_HOME:-}; [[ $lock == /* ]] || lock=$HOME/.local/state
       lock=$lock/workstation/queue.lock
@@ -78,3 +88,11 @@ workstation-repos *paths:
       if grep -qxF "$d" "$f"; then echo "already listed: $d"; else echo "$d" >> "$f"; echo "added: $d"; fi
     done
     if [[ -f $f ]]; then echo "$f:"; sed 's/^/  /' "$f"; else echo "no $f: just workstation-queue serves the checkout it is run from"; fi
+
+# build the Podman housing's image (bench/podman/README.md): run by the owner, with network, outside any experiment
+housing-image:
+    podman build --pull=newer -t "$(python3 -I bench/podman/housing.py image)" -f bench/podman/Containerfile bench/podman
+
+# the Podman housing's real containment acceptance (bench/podman/ACCEPTANCE.md, part C), on this host
+housing-acceptance:
+    MIBZ2_PODMAN_ACCEPTANCE=1 python3 bench/test_podman_containment.py -v

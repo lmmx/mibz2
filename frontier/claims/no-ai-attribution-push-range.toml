@@ -1,0 +1,29 @@
+id = "no-ai-attribution-push-range"
+title = "no-AI-attribution check scans every commit of a push to master, not only the tip"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = [".github/workflows/no-ai-attribution.yml"]
+needs_louis = ""
+question = """
+On a push to master, `.github/workflows/no-ai-attribution.yml` sets `range="$AFTER^..$AFTER"`, so it scans only the pushed tip. A direct push of several commits (journal commits and idea cards do land this way) would check one of them; a leaked identity on any earlier commit of the push reaches master with a green check. Incident 2026-12-06T203800Z-a6cb04 found five such commits on 6 December; each was a single-commit push, so each was caught, but only because of how they happened to be pushed. Make the push path scan `$BEFORE..$AFTER` when `BEFORE` is a present, non-zero ancestor, keep the tip-only scan for a zero `BEFORE` (branch creation), and fail closed when `BEFORE` is not present or not an ancestor (a force-push), never silently narrowing.
+"""
+why = """
+The check is the only mechanical guard on direct master pushes, and its push path is narrower than the comment above it claims ("fails on master if one gets through"). The fix is a few lines in one workflow, keeps the pattern and the PR path byte-identical, and makes the master signal cover what actually landed.
+"""
+stop_test = """
+Frozen before data: done when (1) for a push event the scanned range is every commit in `BEFORE..AFTER` when `BEFORE` is non-zero, present and an ancestor of `AFTER`; `AFTER^..AFTER` (or the root commit alone) when `BEFORE` is all zeros; and a job failure with an explicit error otherwise; (2) the pattern, the PR path and the footer-stripping step are byte-identical to before; (3) a local replay of the scan step over a synthetic two-commit push whose first commit carries `noreply@anthropic.com` as committer fails, and over master's own last two single-commit pushes passes. A workflow gate change: independent review of the diff before merge.
+"""
+done_when = """
+The workflow change merged with its own PR's checks green, the replay evidence in the PR description, and an independent review recorded on the PR at its exact head.
+"""
+premises = [
+  ".github/workflows/no-ai-attribution.yml",
+  "frontier/incidents/2026-12-06T203800Z-a6cb04.md",
+  "CLAUDE.md",
+]
+links = [
+  "frontier/claims/no-ai-attribution-live-metadata.toml",
+]

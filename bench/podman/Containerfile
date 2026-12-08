@@ -1,0 +1,12 @@
+# The Podman housing's image (bench/podman/README.md): a userland for the exact pin's recipes and
+# nothing else. No Rust toolchain (the host's exact toolchain is mounted read-only at /opt/rust),
+# no credentials, no repository. Built by the owner once per change of this file, with network,
+# outside any experiment: `just housing-image`. Its tag is the first 12 hex of this file's sha256,
+# so a changed file is a new image that the housing refuses to use until it is built.
+FROM docker.io/library/debian:trixie-slim
+RUN apt-get update \
+ && apt-get install -y --no-install-recommends \
+      bash bzip2 ca-certificates coreutils gcc git jq just lbzip2 libc6-dev linux-perf make \
+      pkg-config procps python3 python3-numpy time util-linux xz-utils zstd \
+ && rm -rf /var/lib/apt/lists/*
+ENV LANG=C.UTF-8

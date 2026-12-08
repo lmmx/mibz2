@@ -88,6 +88,10 @@ Follow [`docs/team/CI-INCIDENTS.md`](../docs/team/CI-INCIDENTS.md):
   merge, never other work.
 - **The green-head gate in `docs/STEWARDSHIP.md` holds.**
 
+## Editing a PR's title or body
+
+`gh pr edit` fails in these environments: it queries the retired GraphQL Projects (classic) field `projectCards`, and GraphQL is refused here anyway. Use REST instead: `gh api -X PATCH repos/lmmx/mibz2/pulls/<n> --input body.json` (JSON with `title`/`body`), or a connector's update-pull-request operation. Check the returned head. This failure is not an incident (12 reports on 2 December, each recovered this way).
+
 ## Releases
 
 Any integration session may release mibz2 when merged work is worth releasing (a `ship` in the lexicon). **Before any release, read and follow [`docs/RELEASING.md`](../docs/RELEASING.md),** the release runbook. It covers:
@@ -203,6 +207,15 @@ command, `just workstation-queue`, runs every ready entry once, then suspends.
   all hold an flock on `${XDG_STATE_HOME:-~/.local/state}/workstation/queue.lock`, and refuse
   while anything else holds it. Another repository's runner (wikidata-pq's) is kept apart only
   once it takes the same lock.
+- **Housing (optional, owner-configured):** with `backend = podman` in
+  `${XDG_CONFIG_HOME:-~/.config}/workstation/housing`, every experiment's pin code runs only in a
+  rootless Podman container that sees the exact-pin source, its build and output directories,
+  the toolchain and declared inputs, and nothing else (no network, capabilities or credentials;
+  the owner's memory limit verified or dispatch refuses). Dispatch, locks, markers, receipts and
+  submission stay host-side and come from the default branch. Refusals consume no attempt and
+  never fall back to native. Deployment, configuration and trust boundary:
+  [bench/podman/README.md](../bench/podman/README.md). A recipe meant to run housed must write
+  only under `target/`, need no network, sudo or MSRs, and read corpora from `corpora/`.
 
 `bench-team-size` and `bench-release-scaling` follow it; give any older recipe the same
 shape when it is next used.

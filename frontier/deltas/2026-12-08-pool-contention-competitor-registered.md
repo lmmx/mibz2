@@ -1,0 +1,13 @@
+claim: decoder-composition--pool-contention-competitor
+by: claude-code
+outcome: partial
+evidence: research/composition-probes/pool-contention-competitor/{README.md,posthoc.py,physical.py,src/main.rs,test_physical.py}; post-hoc reading of receipts/bench-pool-thread-counters/20261208T112858Z-5ba9b1e5e431 (bundle sha256 0504257c verified); local smoke SMOKE VALID (software pass, VM); 8 scorer tests pass
+
+**What was asked:** run 20261208T131107Z-6666ef: what evicts the Open walk's working set under concurrency, which #2873 left open (other walks' tables, output streams or waiting blocks).
+**What I found:** post hoc, from #2873's own bundle (leads, not verdicts): at the default window nearly all 838.8 MB of output reaches DRAM (memory-controller writes +889 MB, reads +957 MB over window 9), while at window 9 recycled output buffers are rewritten in L3; the walk's L2 prefetch requests fall 22% per block (1,916 to 1,502 KB) while its demand L3 misses rise from 19 to 131 KB, with the same L2 fills, so lost prefetch coverage is a candidate beside eviction; waiting blocks lose only 6% of their lines before delivery; and in this oracle cell the walk borrows 907.7 MB of cold construction and codes stores a decode, close to its 889.6 MB of L3 fills at window 9.
+**What changed:** registered and froze an injection test before any timing: at window 9, three paced aggressor threads of one class (+cap: 12 MiB of reused lines at 4 GB/s a thread; +read: cold sequential reads at 9.3 GB/s in all; +write: write-allocate stream at 8.7 GB/s in all, the default's own excess rates) against the default window, per-thread passes H1 to H3 on the counters run's library pin 5ba9b1e5; REPRODUCES at half the default's invert DRAM stall, with DOSE-SHORT, CONCURRENCY-SHIFTED, L2-POLLUTED and NOT-RESIDENT flags and a PREFETCH-LOST reading. Recipe bench-pool-contention-competitor, queue row added.
+**What's next:** once the ready tag is set at this branch's pin and the receipt lands, re-acquire this investigation, rescore the bundle with the frozen physical.py at that pin, and read back which class reproduces, its share of the default's DRAM stall, and the paired test the README names for it.
+**Caveats:** an aggressor is an analogue; the test runs in the construction-oracle cell, whose cold stores may make it more stream-sensitive than the fully real pool. Aggressor placement on SMT siblings is not controlled, only flagged.
+**Incidents:** none
+**Utility:** 3 | separates eviction from lost prefetch coverage and names the activity class to remove before anyone builds a remedy.
+**Enjoyment:** 4. **Strain:** 2.

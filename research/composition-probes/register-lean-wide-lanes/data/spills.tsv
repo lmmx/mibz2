@@ -1,0 +1,7 @@
+<register_lean_wide_lanes::wide::Ctx>::run_split::<4>	bytes=1606	instrs=363	rsp_ops=113	rsp_reads=80	rsp_writes=32
+<register_lean_wide_lanes::wide::Ctx>::run_packed::<4>	bytes=1684	instrs=383	rsp_ops=112	rsp_reads=78	rsp_writes=34
+<register_lean_wide_lanes::open1::WalkCtx>::run::<4>	bytes=2201	instrs=499	rsp_ops=128	rsp_reads=90	rsp_writes=37
+<register_lean_wide_lanes::wide::Ctx>::run_split::<6>	bytes=2459	instrs=539	rsp_ops=212	rsp_reads=157	rsp_writes=54
+<register_lean_wide_lanes::wide::Ctx>::run_packed::<6>	bytes=2547	instrs=561	rsp_ops=176	rsp_reads=127	rsp_writes=49
+<register_lean_wide_lanes::wide::Ctx>::run_split::<8>	bytes=3164	instrs=648	rsp_ops=238	rsp_reads=166	rsp_writes=71
+<register_lean_wide_lanes::wide::Ctx>::run_packed::<8>	bytes=3328	instrs=711	rsp_ops=236	rsp_reads=169	rsp_writes=67

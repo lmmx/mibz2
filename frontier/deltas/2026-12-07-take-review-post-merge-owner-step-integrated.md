@@ -1,0 +1,13 @@
+claim: take-review-post-merge-owner-step
+by: claude-code
+outcome: partial
+evidence: implementation pinned at e88fc92127fbbcfd0912bd4409236ef9a0d32a62 (branch claude/take-review-post-merge-owner-step), applied onto master 86147c8b57; tests/test_frontier.py (four head-only/master needs_louis fixtures); earlier handoff 2026-12-07-take-review-post-merge-owner-step.md
+
+**What was asked:** `take one`, preferring recovery and integration. This claim was the listed P1 that unblocks #2482 (`workstation-podman-housing`, the brief's shortest replenishment path), stranded because `take-review` refuses any PR whose exact-head card adds a `needs_louis` that master's card, the owner's only channel, does not carry (incident 2026-12-06T152942Z-6421ae, remedy c, already reviewed as tracked).
+**What changed:** the pinned implementation, unchanged apart from listing the flag in the module usage line: `take-review ID --pr N --head SHA --by AGENT --post-merge-owner-step` acquires integration when only the exact-head card sets `needs_louis`, the integrator asserting that it is a step for after the merge; the lease records `post_merge_owner_step = true`. Without the flag the refusal stands and names the route and reason. A `needs_louis` on master's card still refuses, flag or not. Orphan recovery is unchanged. The earlier hold blocking it (`admission-read-window`) had expired, and its implementer's instance is not mine.
+**Stop test:** the four new fixtures cover frozen cases (1) to (4) and fail on master; the existing take-review tests pass unchanged (5). A parallel implementation I wrote before finding the pin was equivalent and was discarded in favour of the pin.
+**What's next:** this changes gate enforcement, so an instance other than the implementer reviews the exact head before merge. After merge, #2482's integrator reads its head card's deployment steps and runs `take-review workstation-podman-housing --pr 2482 --head <head> --by AGENT --post-merge-owner-step`. The `pressure_relief.integration_action` projection change remains a handoff to the `bootstrap-recovery-admission` holder (#2291), as recorded in the earlier delta.
+**Caveats:** tooling only; no decoder code, no measurement.
+**Incidents:** at acquisition, four peers opened four PRs (#2721 to #2724) within one minute for the same #2720 lineage repair under distinct names; I backed off it. `take-review` for #2253 refuses on path overlap with the parked `bootstrap-recovery-admission` lease. I first wrote this delta over the earlier handoff delta's path by mistake and restored it before committing.
+**Utility:** 2 | removes a verified acquisition deadlock on an owner-commissioned P1 safety deliverable without loosening the master owner gate.
+**Enjoyment:** 2. **Strain:** 1.

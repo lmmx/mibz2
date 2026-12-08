@@ -1,0 +1,40 @@
+block 1 W=1 total 522.4 us
+  t0: start 19.1 walked 434.0 copied 521.3 segs 256
+block 1 W=2 total 615.5 us
+  t0: start 93.2 walked 510.4 copied 569.2 segs 148
+  t1: start 130.3 walked 513.6 copied 593.1 segs 108
+block 1 W=4 total 487.1 us
+  t0: start 138.9 walked 357.5 copied 431.0 segs 60
+  t1: start 116.3 walked 351.9 copied 463.6 segs 71
+  t2: start 149.4 walked 346.0 copied 462.9 segs 61
+  t3: start 157.3 walked 371.4 copied 448.6 segs 64
+block 2 W=1 total 604.1 us
+  t0: start 17.4 walked 539.2 copied 602.8 segs 256
+block 2 W=2 total 585.4 us
+  t0: start 82.8 walked 474.7 copied 536.7 segs 117
+  t1: start 110.5 walked 478.6 copied 552.9 segs 139
+block 2 W=4 total 522.1 us
+  t0: start 135.2 walked 403.6 copied 466.3 segs 61
+  t1: start 139.7 walked 402.5 copied 475.6 segs 60
+  t2: start 137.7 walked 397.9 copied 492.7 segs 69
+  t3: start 167.4 walked 399.0 copied 498.0 segs 66
+block 3 W=1 total 677.0 us
+  t0: start 18.5 walked 614.0 copied 675.7 segs 256
+block 3 W=2 total 620.3 us
+  t0: start 90.2 walked 513.0 copied 579.4 segs 115
+  t1: start 117.3 walked 522.9 copied 597.4 segs 141
+block 3 W=4 total 531.1 us
+  t0: start 136.7 walked 413.3 copied 478.1 segs 34
+  t1: start 124.2 walked 404.3 copied 482.0 segs 86
+  t2: start 141.4 walked 399.3 copied 508.1 segs 70
+  t3: start 160.8 walked 393.5 copied 505.2 segs 66
+block 5 W=1 total 715.6 us
+  t0: start 18.7 walked 651.8 copied 714.3 segs 256
+block 5 W=2 total 701.2 us
+  t0: start 112.3 walked 595.6 copied 645.6 segs 141
+  t1: start 147.5 walked 581.5 copied 676.1 segs 115
+block 5 W=4 total 519.8 us
+  t0: start 138.9 walked 401.9 copied 462.9 segs 37
+  t1: start 118.4 walked 397.8 copied 472.7 segs 87
+  t2: start 148.6 walked 385.6 copied 493.2 segs 55
+  t3: start 155.9 walked 382.4 copied 491.6 segs 77

@@ -1,0 +1,34 @@
+cell  median ns/row  spread  status  source
+   16384 chase-16-full       3.57  1.536 VOID   run1+retry VOID
+   16384 chase-256-full      3.33  1.601 VOID   run1+retry VOID
+   16384 chase-4-full        4.05  1.564 VOID   run1+retry VOID
+   16384 isr                61.82  1.171 VALID  run1
+   16384 splice1             4.93  1.401 VOID   run1+retry VOID
+   16384 splice1-pred        4.29  1.459 VOID   run1+retry VOID
+   65536 chase-16-full       5.24  1.455 VOID   run1+retry VOID
+   65536 chase-256-full      3.79  1.267 VOID   run1+retry VOID
+   65536 chase-4-full        4.77  1.751 VOID   run1+retry VOID
+   65536 isr                74.57  1.248 VALID  run1
+   65536 splice1             6.17  1.405 VOID   run1+retry VOID
+   65536 splice1-pred        5.21  1.541 VOID   run1+retry VOID
+  116600 chase-16-full       6.92  1.687 VOID   run1+retry VOID
+  116600 chase-256-full      4.55  2.072 VOID   run1+retry VOID
+  116600 chase-4-full        8.69  1.521 VOID   run1+retry VOID
+  116600 isr                70.96  1.379 VOID   run1+retry VOID
+  116600 splice1             8.39  1.639 VOID   run1+retry VOID
+  116600 splice1-pred        6.47  1.630 VOID   run1+retry VOID
+  262144 chase-16-full      10.24  1.292 VOID   run1+retry VOID
+  262144 chase-256-full      9.06  1.221 VALID  run1
+  262144 chase-4-full       23.84  1.296 VOID   run1+retry VOID
+  262144 isr                81.05  1.235 VALID  retry
+  262144 splice1            12.64  1.270 VOID   run1+retry VOID
+  262144 splice1-pred        7.87  1.131 VALID  retry
+ 1048576 chase-16-full      20.25  1.288 VOID   run1+retry VOID
+ 1048576 chase-256-full     17.11  1.274 VOID   run1+retry VOID
+ 1048576 chase-4-full       27.41  1.219 VALID  retry
+ 1048576 isr               111.15  1.132 VALID  run1
+ 1048576 splice1            24.94  1.326 VOID   run1+retry VOID
+ 1048576 splice1-pred       20.45  1.649 VOID   run1+retry VOID
+
+decision cell m=116600: S=splice1 8.39 (VOID), T4=chase-4-full 8.69 (VOID); splice1-pred 6.47 (VOID, reported only); S/T4 = 0.966
+frozen rule: VOID (a decision cell is VOID after its retry; no verdict)

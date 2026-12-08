@@ -496,6 +496,20 @@
     "section": " · Research blog",
     "title": "The derived BWT: a block's return words form a BWT of their own"
   },
+  "assets/social/blog-2026-12-08-taking-a-bwt-apart.png": {
+    "description": "One-letter derived columns rebuild every deeper column and even the block itself on two letters, but distinct three-letter texts can share them all.",
+    "foot": "lmmx.github.io/mibz2 · 8 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Taking a BWT apart is reversible on two letters and lossy on three"
+  },
+  "assets/social/blog-2026-12-08-the-return-boundary.png": {
+    "description": "Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree.",
+    "foot": "lmmx.github.io/mibz2 · 8 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "The return boundary: where neighbouring BWT rows stop sharing a word"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

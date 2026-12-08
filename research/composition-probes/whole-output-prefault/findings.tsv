@@ -1,0 +1,12 @@
+key	value	unit	source	scope
+verdict	ROOM		data/summary.tsv	frozen rule, registration b96a77f4; VM
+primary_a0_wall_median	819.1	ms	data/primary-wikidata-x4-t4.tsv	wikidata x4, 4 threads, 15 rounds, VM
+primary_p8x2_wall_median	792.5	ms	data/primary-wikidata-x4-t4.tsv	same
+primary_p8x2_over_a0_wall_median	0.931	ratio	data/summary.tsv	paired per round; 11/15 below 1; range 0.791..1.033
+primary_p8x2_over_a0_cpu_median	0.984	ratio	data/summary.tsv	process utime+stime
+primary_p8x2_vmhwm_excess_median	25.3	MiB	data/summary.tsv	bound 48
+primary_drain_over_a0_wall_median	0.778	ratio	data/summary.tsv	diagnostic: assembly ceiling, 15/15 below 1
+primary_o8x2_over_a0_wall_median	0.956	ratio	data/summary.tsv	diagnostic: exact sizing, not better than epochs
+guard_wikidata_t2_wall_ratio	0.984	ratio	data/summary.tsv	10 rounds; bound 1.02
+guard_text_x4_t4_wall_ratio	1.008	ratio	data/summary.tsv	10 rounds; bound 1.02
+guard_random_x2_t4_wall_ratio	0.988	ratio	data/summary.tsv	10 rounds; bound 1.02

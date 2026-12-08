@@ -1,0 +1,15 @@
+==5468== Callgrind, a call-graph generating cache profiler
+==5468== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==5468== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==5468== Command: /tmp/wf/bin-A_base irwf /tmp/wf/corp/wikidata-base.bz2
+==5468== 
+==5468== For interactive control, run 'callgrind_control -h'.
+==5468== brk segment overflow in thread #1: can't grow to 0x4858000
+==5468== (see section Limitations in user manual)
+==5468== NOTE: further instances of this message will not be shown
+irwf: blocks=116 bytes=104398845
+==5468== 
+==5468== Events    : Ir
+==5468== Collected : 4660217170
+==5468== 
+==5468== I   refs:      4,660,217,170

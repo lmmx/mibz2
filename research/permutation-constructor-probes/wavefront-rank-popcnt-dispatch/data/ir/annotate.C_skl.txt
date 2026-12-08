@@ -1,0 +1,36 @@
+--------------------------------------------------------------------------------
+Profile data file 'cg.C_skl.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 
+D1 cache: 
+LL cache: 
+Timerange: Basic block 0 - 2402042370
+Trigger: Program termination
+Profiled target:  /tmp/wf/bin-C_skl irwf /tmp/wf/corp/wikidata-base.bz2 (PID 5960, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                     
+--------------------------------------------------------------------------------
+3,912,106,340 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,041,403,772 (77.74%)  ???:wavefront_rank_popcnt_dispatch::wavefront::construct_wf::<true, false, false> [/tmp/wf/bin-C_skl]
+  488,396,612 (12.48%)  ???:wavefront_rank_popcnt_dispatch::endpoint_v4b::discover_top_3gram_bnb [/tmp/wf/bin-C_skl]
+  160,487,167 ( 4.10%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  145,197,556 ( 3.71%)  ???:wavefront_rank_popcnt_dispatch::rle::consume_rle_u8 [/tmp/wf/bin-C_skl]
+   41,482,994 ( 1.06%)  ???:wavefront_rank_popcnt_dispatch::rle::write_rle [/tmp/wf/bin-C_skl]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+

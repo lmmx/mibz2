@@ -643,6 +643,42 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("lab-notebook entry", r.stdout)
 
+    def test_check_validates_ledger_and_rejects_row_raced_onto_master(self) -> None:
+        """`check` runs ledger.py's validation, and refuses a row that origin/master gained meanwhile."""
+        header = "pr\tmerged\teffect\tstate\tmeasured\tevidence\n"
+        row = "{pr}\t2026-12-06\tAdds a research-only hook.\texperimental\tnot measured\tPR #{pr}\n"
+        a = self.sb.clone("ledger-a")
+        shutil.copy2(REPO_ROOT / "frontier" / "tools" / "ledger.py", a / "frontier" / "tools" / "ledger.py")
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501))
+        _git(a, "add", "frontier/tools/ledger.py", "frontier/ledger.tsv")
+        _git(a, "commit", "-m", "ledger fixture")
+        _git(a, "push", "origin", "master")
+        b = self.sb.clone("ledger-b")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+        # A duplicate row in the working tree fails like `ledger.py --check`.
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) * 2)
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("duplicate PR 501", r.stdout)
+
+        # Peer a lands a row for #600 first; b's branch adds its own #600 row from the older base.
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) + row.format(pr=600))
+        _git(a, "commit", "-am", "ledger: #600")
+        _git(a, "push", "origin", "master")
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=600) + row.format(pr=501))
+        _git(b, "commit", "-am", "ledger: #600 from a stale base")
+        _git(b, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("origin/master has recorded PR 600 since this branch's base", r.stdout)
+
+        # Rebased onto origin/master, the branch carries one row and passes.
+        _git(b, "reset", "-q", "--hard", "origin/master")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_blog_advance_cites_ledger_and_master_and_discovery_cites_evidence(self) -> None:
         """Advance cards require ledgered merged PRs; discovery cards require existing evidence."""
         a = self.sb.clone("agent-a")
@@ -1416,7 +1452,7 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIsNone(mod.check_pr_lineage(event_path, items))
 
 
-    def _submitted_review(self):
+    def _submitted_review(self, head_needs_louis=""):
         """Fill the canary and publish an exact submitted claim in the sandbox."""
         author = self.sb.clone("producer")
         sessions = {}
@@ -1426,7 +1462,11 @@ class TestFrontierStress(unittest.TestCase):
             sessions[cid] = _extract_session(result.stdout)
         _git(author, "switch", "-c", "submitted")
         card = author / "frontier/claims/c1.toml"
-        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        text = card.read_text().replace('status = "open"', 'status = "review"\npr = 42')
+        if head_needs_louis:
+            text = text.replace('needs_louis = ""', f'needs_louis = "{head_needs_louis}"')
+            assert head_needs_louis in text
+        card.write_text(text)
         _git(author, "add", str(card))
         _git(author, "commit", "-m", "submit result for integration")
         _git(author, "push", "origin", "HEAD:refs/pull/42/head")
@@ -1473,6 +1513,113 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual(sum(newcomer.live(v) for _, v in newcomer.holds().values()), 2)
         result = self.sb.run_frontier(fresh, "claim", "c4", "--by", "newcomer")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_follow_up_pr_after_terminal_merge_is_recovered(self):
+        """A follow-up PR naming itself is not bound by a reservation terminally merged for another PR."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        _git(author, "push", "origin", "HEAD:master")
+        merged = {**pr, "state": "closed", "merged": True, "merge_commit_sha": head}
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, head)
+        finished = reviewer.holds()["c1"][1]
+        self.assertTrue(finished["released"])
+        self.assertEqual((finished["pr"], finished["terminal"]), (42, head))
+
+        # The follow-up PR #43 re-declares c1 (still `review` on master) under its own number.
+        _git(author, "switch", "-c", "follow-up")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace("pr = 42", "pr = 43"))
+        (author / "follow-up.txt").write_text("follow-up repair\n")
+        _git(author, "add", str(card), "follow-up.txt")
+        _git(author, "commit", "-m", "follow-up under the same claim")
+        _git(author, "push", "origin", "HEAD:refs/pull/43/head")
+        head43 = _git(author, "rev-parse", "HEAD")
+        pr43 = {**pr, "number": 43, "head": {"sha": head43}}
+
+        def reader(prev):
+            return lambda n: {42: prev, 43: pr43}[n]
+
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        # Unless #42 reads as merged now, the terminal reservation still refuses #43.
+        for prev in ({**merged, "merged": False}, {**pr, "state": "open"}):
+            with mock.patch.object(fresh, "read_pr", side_effect=reader(prev)):
+                with self.assertRaises(SystemExit) as cm:
+                    fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+            self.assertIn("different PR", str(cm.exception))
+        # A head card still naming #42 is not a follow-up of its own.
+        stale = self.sb.clone("stale-follow-up")
+        _git(stale, "fetch", "origin", "refs/pull/43/head")
+        _git(stale, "switch", "-c", "stale", "FETCH_HEAD")
+        stale_card = stale / "frontier/claims/c1.toml"
+        stale_card.write_text(stale_card.read_text().replace("pr = 43", "pr = 42"))
+        _git(stale, "add", str(stale_card))
+        _git(stale, "commit", "-m", "card still names the merged PR")
+        _git(stale, "push", "origin", "HEAD:refs/pull/44/head")
+        head44 = _git(stale, "rev-parse", "HEAD")
+        pr44 = {**pr, "number": 44, "head": {"sha": head44}}
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 44: pr44}[n]):
+            with self.assertRaises(SystemExit):
+                fresh.take_review("c1", 44, head44, "fresh-reviewer", 1)
+        # With #42 verified merged, #43 is recovered: unattested provenance, its own PR and head.
+        with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
+            fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        lease = fresh.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+        self.assertNotIn("terminal", lease)
+
+    def test_head_only_needs_louis_refuses_without_acknowledgement(self):
+        """A needs_louis only the PR head sets names the post-merge route and acquires nothing."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1)
+        msg = str(cm.exception)
+        self.assertIn("requires an owner decision", msg)
+        self.assertIn("--post-merge-owner-step", msg)
+        self.assertIn("owner's only channel", msg)
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
+
+    def test_head_only_needs_louis_acquires_with_acknowledgement(self):
+        """The integrator's acknowledgement acquires integration and is recorded in the lease."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertIs(lease.get("post_merge_owner_step"), True)
+
+    def test_acknowledgement_without_head_needs_louis_records_nothing(self):
+        """The flag on an ordinary handoff changes nothing."""
+        _, _, head, pr = self._submitted_review()
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertNotIn("post_merge_owner_step", lease)
+
+    def test_master_needs_louis_refuses_even_with_acknowledgement(self):
+        """An owner decision on master's card is never bypassed by the flag."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        owner = self.sb.clone("owner")
+        card = owner / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"'))
+        _git(owner, "add", str(card))
+        _git(owner, "commit", "-m", "owner decision pending")
+        _git(owner, "push", "origin", "HEAD:master")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        self.assertIn("not an admitted, unreserved integration candidate", str(cm.exception))
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
 
     def test_handoff_head_change_and_yield(self):
         """A changed PR head invalidates authority; yielding lets a fresh participant take it."""
@@ -6420,6 +6567,72 @@ COOP = {"cooperative": True, "registration": "r" * 16, "batches": 2, "batch_seco
         "purpose": "comparative-development", "investigation": "explore--coop"}
 
 
+class TestReceiptDeclaredBundles(unittest.TestCase):
+    """evidence-archive-directory-lookup: a run script may archive outside the recipe's name."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def qs(self, recipe, pin, rel, *, receipt_recipe=None, bundle_pins=None, tree=True, **info):
+        q = _qs()
+        q["attempts"] = _receipts(receipt_recipe or recipe, pin, evidence={"bundle": rel, "run": rel[:-7]})
+        q["bundles_by_dir"].setdefault(rel.split("/", 1)[0], []).append(rel)
+        q["bundle_cache"][rel] = {"commits": set(bundle_pins or [pin]), "sha256": "",
+                                  "sidecar": "missing", **info}
+        q["tree_files"] = {rel} if tree else set()
+        return q
+
+    def test_receipt_declared_directory_is_found_by_both_readers(self) -> None:
+        rel = "x-physical-runs/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+        self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIsNone(ev["error"])
+        self.assertEqual([m["rel"] for m in ev["matched"]], [rel])
+
+    def test_conventional_layouts_unchanged_and_not_duplicated(self) -> None:
+        for d in ("bench-x", "x"):
+            rel = f"{d}/run-20261203T120000Z.tar.gz"
+            q = self.qs("bench-x", FAKE_PIN, rel)
+            self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+            self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = _qs(evidence={"x": [FAKE_PIN]})
+        q["attempts"] = {}
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
+
+    def test_cooperative_and_partial_never_count(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", final=False)
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)["matched"], [])
+
+    def test_sidecar_mismatch_still_fails_closed(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", sidecar="mismatch")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIn("sidecar mismatch", ev["error"])
+
+    def test_no_cross_recipe_claim_and_pin_still_checked(self) -> None:
+        rel = "shared-runs/run-1.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel, receipt_recipe="bench-y")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-y"), [rel])
+        q = self.qs("bench-x", FAKE_PIN, rel, bundle_pins=[OTHER_PIN])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertEqual((ev["matched"], ev["superseded"]), ([], [rel]))
+
+    def test_declared_path_missing_from_tree_is_skipped(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", tree=False)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+
+
 class TestCooperativeLifecycleIntegration(unittest.TestCase):
     """coop-frontier-integration: receipts-first supply and evidence (LIFECYCLE.md)."""
 
@@ -6973,6 +7186,178 @@ class TestFrontierLeaseDamage(unittest.TestCase):
             for k, v in saved.items():
                 setattr(m, k, v)
         self.assertIn("malformed", str(cm.exception.code))
+
+def _push_bulk_holds(repo: pathlib.Path, holds: dict[str, str]) -> None:
+    """Push many hand-made hold commits in one push; values are `git mktree --missing` input."""
+    refspecs = []
+    for ref_name, entries in holds.items():
+        tree = subprocess.run(
+            ["git", "-C", str(repo), "mktree", "--missing"], input=entries.encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
+        sha = _git(repo, "commit-tree", tree, "-m", f"fixture hold {ref_name}")
+        refspecs.append(f"{sha}:refs/heads/hold/{ref_name}")
+    _git(repo, "push", "-q", "origin", *refspecs)
+
+
+def _blob(repo: pathlib.Path, data: bytes) -> str:
+    """Write `data` as a blob in `repo`; return its object id."""
+    return subprocess.run(
+        ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+        input=data, capture_output=True, check=True,
+    ).stdout.decode().strip()
+
+
+class TestAdmissionReadWindowFixture(unittest.TestCase):
+    """Claim admission-read-window: frozen private-remote inventory before batching lease reads.
+
+    At least 255 valid released leases beside malformed, oversized, missing and wrong-type lease
+    objects. `holds()` must return exactly the per-ref `_read_lease` decision for every ref, and
+    read the inventory's lease objects with fewer subprocesses than one per ref; concurrent
+    contenders for one claim still yield exactly one acquisition, and disjoint ones both acquire.
+    """
+
+    BULK = 260
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-read-window-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.a = self.sb.clone("agent-a")
+        self.mod = _load_frontier_module(self.a)
+        a = self.a
+        released = _blob(a, b'holder = "bulk"\nreleased = true\n')
+        live = _blob(a, b'holder = "bulk"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                        b'owned_paths = ["docs/elsewhere.md"]\n')
+        big = _blob(a, b'holder = "big"\nreleased = true\nquestion = "'
+                    + b"x" * (3 << 20) + b'"\n')
+        bad_toml = _blob(a, b'holder = "o"reilly"\n')
+        not_utf8 = _blob(a, b'holder = "\xff"\n')
+        no_expires = _blob(a, b'holder = "a"\n')
+        bad_bool = _blob(a, b'holder = "a"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                         b'released = "false"\n')
+        empty = _blob(a, b"")
+        other = _blob(a, b"no lease here\n")
+        subtree = subprocess.run(
+            ["git", "-C", str(a), "mktree"], input=f"100644 blob {released}\tlease.toml\n".encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
+        spec = {f"bulk-{i:03d}": f"100644 blob {released}\tlease.toml\n" for i in range(self.BULK)}
+        spec["bulk-live"] = f"100644 blob {live}\tlease.toml\n"
+        spec["oversized"] = f"100644 blob {big}\tlease.toml\n"
+        spec["bad-toml"] = f"100644 blob {bad_toml}\tlease.toml\n"
+        spec["not-utf8"] = f"100644 blob {not_utf8}\tlease.toml\n"
+        spec["no-expires"] = f"100644 blob {no_expires}\tlease.toml\n"
+        spec["bad-bool"] = f"100644 blob {bad_bool}\tlease.toml\n"
+        spec["empty"] = f"100644 blob {empty}\tlease.toml\n"
+        spec["missing"] = f"100644 blob {other}\tother.txt\n"
+        spec["symlink"] = f"120000 blob {released}\tlease.toml\n"
+        spec["tree"] = f"040000 tree {subtree}\tlease.toml\n"
+        spec["gitlink"] = f"160000 commit {'ab' * 20}\tlease.toml\n"
+        spec["nested/one"] = f"100644 blob {released}\tlease.toml\n"
+        _push_bulk_holds(a, spec)
+        # A second ref at an identical commit: the same object read twice must still agree.
+        sha = _git(a, "ls-remote", "origin", "refs/heads/hold/bulk-000").split()[0]
+        _git(a, "push", "-q", "origin", f"{sha}:refs/heads/hold/bulk-dup")
+        self.names = set(spec) | {"bulk-dup"}
+        self.fallback = {"missing", "tree", "gitlink"}  # lease.toml is not a readable blob
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _reference(self):
+        """{id: (sha, lease)} from one `_read_lease` per ref: the pre-batching decision."""
+        rc, out = self.mod.git(
+            "for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold"
+        )
+        self.assertEqual(rc, 0, out)
+        prefix = "refs/remotes/origin/hold/"
+        return {
+            ref[len(prefix):]: (sha, self.mod._read_lease(sha, ref))
+            for sha, ref in (line.split() for line in out.splitlines())
+        }
+
+    def test_batched_inventory_matches_per_ref_decisions(self) -> None:
+        got = self.mod.holds()
+        self.assertEqual(set(got), self.names)
+        self.assertGreaterEqual(sum(1 for k in got if k.startswith("bulk-")), 255)
+        self.assertEqual(got, self._reference())
+        for cid, reason in (("bad-toml", "invalid TOML"), ("not-utf8", "not UTF-8"),
+                            ("no-expires", "expires"), ("bad-bool", "released must be a bool"),
+                            ("empty", "empty lease.toml"), ("missing", "no readable lease.toml"),
+                            ("nested/one", "nested hold ref")):
+            self.assertIn(reason, got[cid][1]["_malformed"], cid)
+            self.assertTrue(self.mod.live(got[cid][1]), cid)
+        for cid in ("tree", "gitlink"):
+            self.assertIn("_malformed", got[cid][1], cid)
+        for cid in ("oversized", "bulk-000", "bulk-dup"):
+            self.assertNotIn("_malformed", got[cid][1], cid)
+            self.assertFalse(self.mod.live(got[cid][1]), cid)
+        self.assertEqual(len(got["oversized"][1]["question"]), 3 << 20)
+        self.assertTrue(self.mod.live(got["bulk-live"][1]))
+        self.assertNotIn("_malformed", got["bulk-live"][1])
+
+    def test_list_and_identity_defects_match_per_ref_decisions(self) -> None:
+        """Defects found by `_lease_defect` after parsing are classified as per-ref reads are."""
+        _push_bulk_holds(self.a, {
+            "bad-list": f"100644 blob {_blob(self.a, b'holder = \"a\"\nreleased = true\nowned_paths = [1]\n')}\tlease.toml\n",
+            "bad-holder": f"100644 blob {_blob(self.a, b'holder = 7\nreleased = true\n')}\tlease.toml\n",
+        })
+        got = self.mod.holds()
+        self.assertEqual(got, self._reference())
+        self.assertIn("owned_paths must be a list", got["bad-list"][1]["_malformed"])
+        self.assertIn("holder must be a string", got["bad-holder"][1]["_malformed"])
+
+    def test_inventory_reads_use_fewer_subprocesses_than_refs(self) -> None:
+        self.mod.holds()  # fetch once, then count only the inventory and lease reads
+        calls = []
+        real = subprocess.run
+
+        def counting(cmd, *args, **kwargs):
+            calls.append(tuple(cmd[3:5]))
+            return real(cmd, *args, **kwargs)
+
+        with mock.patch.object(self.mod.subprocess, "run", counting):
+            got = self.mod.holds(fetch=False)
+        self.assertEqual(got, self._reference())
+        # One inventory listing, one batched lease read, one exact re-read per non-blob lease.
+        self.assertLessEqual(len(calls), 2 + len(self.fallback), calls[:8])
+
+    def test_failed_batch_falls_back_to_per_ref_reads(self) -> None:
+        """A batch that fails or returns inconsistent output never changes a decision."""
+        self.mod.holds()
+        want = self._reference()
+        sha = self.mod.holds()["bulk-000"][0]
+        for out in ((1, b""), (0, b"garbage\n"), (0, b""),
+                    (0, f"{sha} blob 999\nshort\n".encode()),
+                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n"),
+                    (0, f"{sha} submodule\n".encode())):
+            with mock.patch.object(self.mod, "_cat_file_batch", lambda specs, out=out: out):
+                self.assertEqual(self.mod.holds(fetch=False), want, out)
+
+    def test_concurrent_identical_and_disjoint_claims_on_large_inventory(self) -> None:
+        clones = [self.sb.clone(f"contender-{i}") for i in range(4)]
+
+        def claim(repo, cid, who):
+            return self.sb.run_frontier(repo, "claim", cid, "--by", who)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            r1, r2 = pool.map(lambda x: claim(*x), ((clones[0], "c1", "a"), (clones[1], "c1", "b")))
+        self.assertEqual(sorted((r1.returncode == 0, r2.returncode == 0)), [False, True],
+                         f"{r1.stdout}{r1.stderr}\n{r2.stdout}{r2.stderr}")
+        for r in (r1, r2):
+            self.assertNotIn("Traceback", r.stderr)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            r3, r4 = pool.map(lambda x: claim(*x), ((clones[2], "c3", "c"), (clones[3], "c4", "d")))
+        # Disjoint claims both acquire, unless one lost the CAS race on a shared epoch, in which
+        # case it refused without acquiring; neither may crash or acquire stale.
+        winners = {cid for cid, r in (("c3", r3), ("c4", r4)) if r.returncode == 0}
+        for r in (r3, r4):
+            self.assertNotIn("Traceback", r.stderr)
+        held = {k for k, (_, v) in self.mod.holds().items() if not v.get("_malformed")
+                and self.mod.live(v)} - {"bulk-live"}
+        self.assertEqual(held, {"c1"} | winners)
+        self.assertTrue(winners, f"{r3.stdout}{r3.stderr}\n{r4.stdout}{r4.stderr}")
+
 
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""
@@ -8384,6 +8769,66 @@ class TestResearchInvestigations(unittest.TestCase):
         prod = self.sb.run_frontier(b, "claim", "prod-adopt", "--by", "other")
         self.assertNotEqual(prod.returncode, 0)
         self.assertIn("refused", prod.stderr)
+
+    def test_near_identical_question_is_listed_not_refused(self) -> None:
+        """A second peer entering the same question under new names acquires, and is shown it.
+
+        Replays incident 2026-12-06T175500Z-5d70b8 (two slugs, two mechanism ids, one question)
+        across two programmes, as the #2616 ledger duplicates entered through two.
+        """
+        a, b = self.sb.clone("first"), self.sb.clone("second")
+        q1 = ("Can a complete derived-column constructor from F-band wavefront batching plus "
+              "single-letter factoring, charging pair updates, code assignment and spelling, "
+              "beat v4d_endpoint_direct7 on held-out Wikidata blocks?")
+        q2 = ("Does a complete derived-column constructor built from F-band wavefront batching "
+              "plus single-letter factoring, charging all pair updates, code assignment and "
+              "spelling, beat v4d_endpoint_direct7 on the held-out Wikidata blocks?")
+        first = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "first", "--investigation", "derived-column-wavefront",
+            "--mechanism", "derived-column-fband-wavefront", "--question", q1)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertNotIn("similar live investigation", first.stdout)
+        second = self.sb.run_frontier(
+            b, "claim", DC, "--by", "second", "--investigation", "wavefront-factored-column",
+            "--mechanism", "f-band-wavefront-column", "--question", q2)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("similar live investigation", second.stdout)
+        self.assertIn(f"{SPC}--derived-column-wavefront", second.stdout)
+        self.assertIn(f"release {DC}--wavefront-factored-column --session", second.stdout)
+        # A different question in the same programme lists nothing.
+        third = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "third", "--investigation", "crc-folding",
+            "--mechanism", "crc-pclmul-fold", "--question",
+            "Does carry-less multiply folding of the block CRC hide behind RLE1 emission?")
+        self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
+        self.assertNotIn("similar live investigation", third.stdout)
+
+    def test_question_overlaps_scoring(self) -> None:
+        """Only live investigation leases with a similar question are listed."""
+        mod = _load_frontier_module(self.sb.seed)
+        held = {
+            f"{SPC}--depth-one-storage-pricing": (None, {
+                "released": False, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Priced on held-out Wikidata blocks: do depth-one derived columns "
+                            "plus the context interval tree, as a stored representation, beat "
+                            "per-context routing tables in bytes?"}),
+            f"{SPC}--old-released": (None, {
+                "released": True, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Do depth-one derived columns plus the interval tree beat routing "
+                            "tables in bytes?"}),
+            "plain-claim": (None, {"released": False, "expires": "2999-01-01T00:00:00+00:00",
+                                   "question": "depth-one interval tree routing tables"}),
+        }
+        got = mod.question_overlaps(
+            f"{DC}--depth-one-interval-tree-storage", ["depth-one-plus-interval-tree"],
+            "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost "
+            "as a stored representation (bytes) against per-context routing tables?", held)
+        self.assertEqual([k for _, k, _ in got], [f"{SPC}--depth-one-storage-pricing"])
+        self.assertGreaterEqual(got[0][0], mod.OVERLAP_QUESTION_JACCARD)
+        self.assertEqual(mod.question_overlaps(
+            f"{DC}--crc", ["crc-fold"], "Does PCLMUL folding hide the CRC?", held), [])
 
     def test_existing_gates_still_bind_investigations(self) -> None:
         a = self.sb.clone("gated")
