@@ -92,3 +92,20 @@ deadlock choice: walk the smallest-row **source-blocked** head (its location car
 nothing) if any exists; only otherwise the smallest-row table-blocked head. Everything else,
 the assertions and the decision rule (`D < 0.130 n` SELF-LOCATES, else OVER) are unchanged.
 Arm A's verdict stands whatever B returns; B answers whether the overshoot was the policy.
+
+## Addendum 2 (after arm B's result; diagnostic only, decides nothing)
+
+Arm B returned OVER (`D = 0.1726 n`). One post-hoc diagnostic, reported and not decided on: the
+same simulation with every run end's location supplied before the start (the certificate in
+`I`-relative coordinates, free). Its `D = F + T` separates the scheme's lookup cost from the
+cost of its write/read cycles (`S + O`).
+
+## Addendum 3: model correction (found reading the oracle diagnostic, before any corrected count)
+
+The registered model writes the table only for run ends outside `I` but, after a literal step,
+reads it for every run end `w`. When `w ∈ I`, `LF w` sits at `(w, 1)` by definition, so the
+location is known without any table; under the registered model such a head waits for a write
+that never comes and is resolved only by a deadlock walk. Arms A, B and the diagnostic keep
+their registered results and verdicts. Corrected arms A2, B2 and oracle2 change only this rule
+(no lookup is charged for it), under the same decision rule; they are reported beside, not
+instead of, the frozen ones.

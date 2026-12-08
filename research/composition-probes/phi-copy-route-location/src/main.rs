@@ -186,7 +186,15 @@ struct Head {
 }
 
 /// The simulation for interval `[lo, hi)` of column `l` (registration.md, "Model").
-fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
+fn simulate(
+    l: &[u8],
+    lf: &[u32],
+    lo: usize,
+    hi: usize,
+    prefer_source: bool,
+    oracle_table: bool,
+    i_ends: bool,
+) -> Counts {
     let n = l.len();
     let mut cnt = Counts {
         n: n as u64,
@@ -279,11 +287,22 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
         .collect();
     let mut table_y = vec![NONE; n];
     let mut table_j = vec![NONE; n];
+    if oracle_table {
+        // diagnostic: every run end's location supplied up front (the certificate, free)
+        for z in 0..n.saturating_sub(1) {
+            if l[z] != l[z + 1] && loc_y[z] != NONE && !in_i(z) {
+                table_y[z] = loc_y[z];
+                table_j[z] = loc_j[z];
+            }
+        }
+    }
     let mut table_waiters: Vec<Vec<u32>> = vec![Vec::new(); n];
     let mut src_waiters: Vec<Vec<(u32, u32)>> = vec![Vec::new(); nh];
     let mut queue: VecDeque<u32> = (0..nh as u32).collect();
     let mut queued = vec![true; nh];
     let mut waiting: BTreeSet<u32> = BTreeSet::new();
+    // the waiting heads blocked on a source reading (rescue B's preference)
+    let mut src_blocked: BTreeSet<u32> = BTreeSet::new();
     let mut done = 0usize;
     let mut finished = vec![false; nh];
     for &x in &heads {
@@ -307,7 +326,12 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
                 (Some(k), NONE)
             } else {
                 let w = inv[zn - 1] as usize;
-                if table_y[w] != NONE {
+                if i_ends && in_i(w) {
+                    // correction: an I row's location is itself, so LF w sits at (w, 1)
+                    let k = (w as u32, 1);
+                    assert_eq!((loc_y[zn - 1], loc_j[zn - 1]), k, "I-row end");
+                    (Some(k), NONE)
+                } else if table_y[w] != NONE {
                     cnt.t += 1;
                     // w is not the last row of its return (else zn - 1 would be in I)
                     let k = (table_y[w], table_j[w] + 1);
@@ -435,6 +459,7 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
                         finished[h] = true;
                         done += 1;
                     }
+                    src_blocked.remove(&(h as u32));
                     waiting.remove(&(h as u32));
                     // complete heads satisfy every source need
                     for (wh, _) in std::mem::take(&mut src_waiters[h]) {
@@ -447,10 +472,12 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
                 Block::Table(w) => {
                     table_waiters[w as usize].push(h as u32);
                     waiting.insert(h as u32);
+                    src_blocked.remove(&(h as u32));
                 }
                 Block::Source(hy, need) => {
                     src_waiters[hy].push((h as u32, need));
                     waiting.insert(h as u32);
+                    src_blocked.insert(h as u32);
                 }
             }
         }
@@ -460,11 +487,14 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
         // deadlock: the waiting head with the smallest row index walks one step
         cnt.deadlocks += 1;
         let h = loop {
-            let h = *waiting
-                .iter()
-                .next()
-                .expect("deadlock with no waiting head") as usize;
+            let pick = if prefer_source {
+                src_blocked.iter().next().or_else(|| waiting.iter().next())
+            } else {
+                waiting.iter().next()
+            };
+            let h = *pick.expect("deadlock with no waiting head") as usize;
             waiting.remove(&(h as u32));
+            src_blocked.remove(&(h as u32));
             let len = start[h + 1] - start[h];
             if (st[h].p as usize) + 1 < len {
                 break h;
@@ -507,9 +537,10 @@ fn simulate(l: &[u8], lf: &[u32], lo: usize, hi: usize) -> Counts {
 
 /// Every column over {a,b} (n <= 12) and {a,b,c} (n <= 8): the simulation's assertions hold and
 /// every head completes. Returns (columns, totals).
-fn exhaustive() -> (u64, Counts) {
+fn exhaustive() -> (u64, Counts, Counts) {
     let mut cols = 0u64;
     let mut t = Counts::default();
+    let mut tb = Counts::default();
     for (sigma, nmax) in [(2u8, 12usize), (3u8, 8usize)] {
         for n in 2..=nmax {
             let total = (sigma as u64).pow(n as u32);
@@ -523,12 +554,13 @@ fn exhaustive() -> (u64, Counts) {
                     })
                     .collect();
                 let (lf, lo, hi) = lf_and_interval(&l);
-                t.add(&simulate(&l, &lf, lo, hi));
+                t.add(&simulate(&l, &lf, lo, hi, false, false, false));
+                tb.add(&simulate(&l, &lf, lo, hi, true, false, false));
                 cols += 1;
             }
         }
     }
-    (cols, t)
+    (cols, t, tb)
 }
 
 fn fmt(c: &Counts) -> String {
@@ -545,10 +577,20 @@ fn main() {
     let args: Vec<String> = std::env::args().collect();
     match args.get(1).map(String::as_str) {
         Some("exhaustive") => {
-            let (cols, t) = exhaustive();
-            println!("exhaustive columns {cols}\n{}", fmt(&t));
+            let (cols, t, tb) = exhaustive();
+            println!(
+                "exhaustive columns {cols}\n[arm A]\n{}\n[arm B]\n{}",
+                fmt(&t),
+                fmt(&tb)
+            );
         }
         Some("census") => {
+            // arm A (registered policy) unless the fourth argument is "B" (rescue B)
+            let arm = args.get(4).map(String::as_str);
+            // A, B, oracle: as registered; A2, B2, oracle2: with the I-row-end correction
+            let prefer_source = matches!(arm, Some("B") | Some("B2"));
+            let oracle_table = matches!(arm, Some("oracle") | Some("oracle2"));
+            let i_ends = matches!(arm, Some("A2") | Some("B2") | Some("oracle2"));
             let (total, blocks) = load_admitted(&args[2]);
             let held = &blocks[TRAIN_SPLIT_BLOCKS.min(blocks.len())..];
             let mut out = std::fs::File::create(&args[3]).unwrap();
@@ -560,7 +602,7 @@ fn main() {
             let mut t = Counts::default();
             for (bi, (l, _p)) in held.iter().enumerate() {
                 let (lf, lo, hi) = lf_and_interval(l);
-                let c = simulate(l, &lf, lo, hi);
+                let c = simulate(l, &lf, lo, hi, prefer_source, oracle_table, i_ends);
                 writeln!(
                     out,
                     "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
