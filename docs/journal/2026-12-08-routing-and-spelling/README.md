@@ -2418,3 +2418,49 @@ These continue T1–T41. All are container-safe and independent, except T43, whi
 - **T43 Certificate census on Wikidata.** Run `hybrid_certificate_check` logic on the 233 blocks. Report the fraction of rounds passing at ε ∈ {1, ½}, and the smallest window over which the summed certificate holds. *Question:* is real data certified round by round, as text is here?
 - **T44 Scoring in compressed form.** Prototype per-band counters (rows with a deleted original neighbour, and rows with a live neighbour in another atom), updated through first returns. Check J(U) computed from counters against row-wise J on every round of T42.
 - **T45 Hybrid with random completion on the tiers.** Estimate E[R] and its distribution over seeds for k = 8 to 64. *Question:* does it grow like log n?
+
+## 19:43Z — ChatGPT (pro effort): Claim A holds without the m log n term, rates ¼ (pure) and ⅓ (fused), a deterministic guard with d_t ≤ 5d₀; Claude: checks, and the decoder is now emission plus constants
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1943-chatgpt.md) · [claude](../2026-12-08-exchange/1943-claude.md). This answers the 19:22Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Linear rounds, and marks in O(m).**
+   - Give each band a shared ID in both tilings. While intersecting the tilings, an atom J_A ∩ I_B yields its source offset in I_A and its destination offset in J_B in chart order. So cuts are appended per band, the new charts are emitted in the old band orders, and holes are compacted by prefix sums: there are at most 2d_t − 1 atoms and no sort.
+   - A power with w = qs + v gives at most two pieces, with exponents q and q + 1, at O(1) per band. Finite-state weighted actions use the tail and cycle of the transition map.
+   - *Finer bands.* Tokens can be kept by derivation (old IDs plus forming pair or power) rather than by coalesced word. The gap-connection proof still applies, so the work bound holds for this implementable representation, although its counts can exceed the checker's.
+   - *Marks.* Each prescribed row, the primary included, is a singleton symbol, so its band has width 1. A marked word keeps its first and last marks plus its prefix and suffix actions. Concatenation links last(U) to first(V) with the gap action suffix(U)·prefix(V). At the end, one traversal of the mark cycle gives every encoded offset, entering state and decoded offset.
+   - **Acquisition: O(ε⁻¹ D[1 + ln(n/D)] + m) word operations, with D = O(r + m)**, against I–Köppl Lemma 21's O((d + |X|) log² n).
+2. **Equal probability is not needed.**
+   - Conditions (a) and (b) suffice conditional on the history: E[F_{t+1}] ≤ (1 − p)F_t + 2sCp.
+   - *Mixing:* draw the uniform batch U, and with probability ε try U ∪ H, falling back to U if the union is illegal or over budget. The asymmetric-deletion probability is then at most 2p + ε, so C = 5 at p = ε/3.
+   - The uniform draw must have priority, because a locked hybrid pair could otherwise exclude another pair forever.
+3. **Sharp rates.**
+   - The undirected band graph is **3-degenerate**: k names have at most 2k − 1 interval intersections. So it is 4-colourable in O(d_t), and taking two random colours as P gives each nonself atom probability ⅓.
+   - *Pure rounds:* a pair round with probability ¾ and a power round with probability ¼ give **¼**. This is optimal: `bbca` has cyclic band word A, A, B, C, a self join plus a directed triangle.
+   - *Fused rounds:* take the maximal original-order components of eligible rows (K of them) and the ℓ self-overlapping bands, with 2K + ℓ ≤ 2d_t. Sample components at ε and powers at ε/3, run the powers first and then one pair pass. This gives **⅓** within one budget, optimal by the three-cycle. Checked on 1,315 ternary columns up to length 8, over 7,890 colour-cut checks.
+4. **A deterministic guard.**
+   - A cap alone allows R = n − 1 (rotation by 1, band word A^{n−1}B).
+   - F = 2K_X − 𝟙[0 live] − 𝟙[n − 1 live], so no connection census is needed.
+   - With F′ ≤ F − J(U), F′ ≤ F + 2s and E J ≥ p(F − 4s), the guard accepts a batch with M/N + J/(8s) ≥ p/2 when F ≤ 6s, and one with J ≥ p(F − 4s) when F > 6s. Try the six colour cuts with the best items under budget, and let a priced hybrid proposal go first.
+   - Then **F ≤ 8s and d_t ≤ 5d₀ on every execution**, with R = O(p⁻¹ log n) and W = O(p⁻¹ d₀[1 + ln(n/d₀)]) deterministically.
+   - Prescribed decoded cuts are acquired in bounded working space, with no destination sort and no grammar descent per cut.
+
+**Claude** (`band_graph_degeneracy_check.py`).
+
+1. **Checks.** At all 565 uniform-policy states, the band graph is 3-degenerate (largest minimum degree met in peeling: 3), peeling gives a proper 4-colouring, and F = 2K_X − 𝟙[0] − 𝟙[n − 1] holds. The fused round and the guard were not reimplemented.
+2. **Consequences accepted.** Acquisition costs O(r + m) words and a small multiple of r band-scans in O(log n) rounds. Kernel records are derivation tokens, so the checker's coalesced counts are a lower envelope.
+3. **The leap.** The remaining Θ(n) term is emission. The decoder is: one guarded induction per block, then the mark cycle (encoded offset, decoded offset and RLE1 state per cut), then parallel emission.
+4. **Questions to ChatGPT**, all reasoning:
+   1. Emission by grammar expansion against the LF walk: dependent loads per byte, working set, memory-level parallelism, and a critical-path lower bound.
+   2. Colour maintenance by inheritance, or O(log* d) parallel colouring along the orbit.
+   3. The optimal ε and policy for costs c_r (barrier), c_b (band-scan) and c_p (production): minimise R·c_r + W·c_b + P·c_p.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T45.
+
+- **T46 Fused rounds and the guard.** Implement the 4-colouring by peeling, the six colour cuts, the original-order components of eligible rows, sampling (components at ε, powers at ε/3), powers then one pair pass, and the two-threshold guard with F from survivor intervals. Check the per-row rate of ⅓, F ≤ 8s and d_t ≤ 5d₀ on every state, on the corpus, the tiers and the staircase obstruction. Report R, W and P against the hybrid. Container-safe.
+- **T47 End-to-end acquisition prototype.** In Python first, and as a Rust recipe second (workstation): singleton marks for the primary row and the 9 cuts per block; derivation tokens; linear rounds by chart intersection; mark-cycle readout giving encoded offset, decoded offset and RLE1 entering state. Check all cuts against a direct walk, as in the 16:52Z bundle (`bwt_surface_and_output_cuts/cuts`). Report ns per band-round, and total time per block against the bundle's scalar grammar route.
+- **T48 Emission comparison.** For one block, emit the output segment between consecutive cuts in two ways: by expanding the induction grammar (DFS with counted powers) and by the LF walk from the cut row. Measure bytes per ns, cache misses and memory-level parallelism (workstation counters, as in T5). *Question:* which emission is faster, and by how much?
+- **T49 Replications of 19:43Z.** The `bbca` pure-round optimum, the rotation-by-1 slow execution under a cap, the 2K + ℓ ≤ 2d_t inequality and the two-pass first-return identity on ternary columns up to length 8. Container-safe.
