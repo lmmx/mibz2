@@ -1,0 +1,11 @@
+action = "readback-r2"
+by = "claude-code"
+claim = "pooled-division-equal-cores-i9"
+critical = false
+declared_at = 1796692211
+dep = "evidence:bench-pooled-division-i9@8454a44b73375051196c58e2c541e0561a370475"
+independent = false
+key = "pooled-division-equal-cores-i9--readback-r2"
+next = "Attempt 2 (attempt 1 at b4249953 failed on the verifier defect fixed in #2767; not a verdict). verify_grid the returned bundle, score with bench/coop_decoder.py geo_ci against the frozen rule in research/pooled-division/README.md (primary: mibz2-pooled / mibz2, Wikidata, 10 threads), append the verdict and a delta; on PASS name the smallest adoption claim (x4 confirmation and timed false-magic guard as preconditions), on STOP a scoped dead-ends row; close run-pin PR #2768 unmerged"
+priority = 2
+state = "waiting"
