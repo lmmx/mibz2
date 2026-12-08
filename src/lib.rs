@@ -126,6 +126,9 @@ pub mod parallel;
 pub mod phase;
 #[cfg(feature = "pooled-division")]
 #[doc(hidden)]
+pub mod placed;
+#[cfg(feature = "pooled-division")]
+#[doc(hidden)]
 pub mod pooled;
 mod read;
 pub mod rle;
@@ -801,6 +804,70 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     out.clear();
     column(s, n, orig_ptr, crc, b.max_len, k, &mut out)?;
     Ok(out)
+}
+
+/// Where `decode_inverted` left a block's inverted bytes (RLE1 not yet undone)
+#[cfg(feature = "pooled-division")]
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(crate) enum Inverted {
+    /// in the caller's buffer (`pre`)
+    Pre,
+    /// over the MTF stage's output (`Scratch::ll`)
+    Ll,
+    /// in `Scratch::rle`
+    Rle,
+}
+
+/// Research only (`pooled-division`, the placed pool, `placed.rs`): `decode_owned`'s steps
+/// up to and including the inverse BWT, with the RLE1 and the CRC check left to the caller.
+/// The run route inverts into `pre` (reused as `decode_owned`'s `take` buffer is); the column
+/// route into `s`'s own buffers. The research oracles (`ideal-*`, `mtf-fold`) are never
+/// consulted: this path decodes for real.
+#[cfg(feature = "pooled-division")]
+pub(crate) fn decode_inverted<I: bwt::InverseBwt>(
+    b: &mut block::Symbols,
+    k: Kernels,
+    s: &mut Scratch<I>,
+    pre: &mut Vec<u8>,
+) -> Result<Inverted, ErrorKind> {
+    let orig_ptr = b.orig_ptr;
+    let at = if s.inverse.reads_runs() && runs::takes_runs(b) {
+        let n = runs::front(b, &mut s.runs, k)?;
+        if orig_ptr as usize >= n {
+            return Err(ErrorKind::BadOrigPtr);
+        }
+        pre.reserve(n.saturating_sub(pre.len()));
+        if !s.inverse.invert_runs(&s.runs, n, orig_ptr, pre, k) || pre.len() != n {
+            return Err(ErrorKind::Internal(
+                "the run records don't tile the block".into(),
+            ));
+        }
+        Inverted::Pre
+    } else {
+        let cooperative = s.inverse.wants_checkpoints();
+        let n = if cooperative {
+            mtf::mtf_checkpoints(b, &mut s.ll, &mut s.counts, &mut s.checkpoints, k)?
+        } else {
+            mtf::mtf(b, &mut s.ll, &mut s.counts, k)?
+        };
+        if orig_ptr as usize >= n {
+            return Err(ErrorKind::BadOrigPtr);
+        }
+        let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, orig_ptr);
+        if cooperative {
+            let cps = &s.checkpoints;
+            s.inverse
+                .invert_checkpointed(&s.ll, &s.counts, cps, orig_ptr, &mut s.rle);
+        } else if !in_place {
+            s.inverse.invert(&s.ll, &s.counts, orig_ptr, &mut s.rle);
+        }
+        if in_place {
+            Inverted::Ll
+        } else {
+            Inverted::Rle
+        }
+    };
+    Ok(at)
 }
 
 /// `decode_block`'s column route after the move-to-front (`n` rows in `ll`): the inverse,

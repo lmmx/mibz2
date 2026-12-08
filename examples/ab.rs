@@ -1440,6 +1440,46 @@ fn decode(
             last();
             Ok(())
         }
+        // direct placement (research, `pooled-division` feature; decoder-composition lead 0
+        // P2, research/composition-probes/pool-direct-placement/): `mibz2-pooled-w`'s pool,
+        // finder, chain and consumer, each block undone straight from its worker's scratch
+        // into its final offset in an output ring (`placed.rs`; at most 4 blocks pending a
+        // worker), the ring 32 MiB (`mibz2-placed-w`) or 1 GiB, every output line distinct
+        // up to that size (`mibz2-placed-w-bulk`, the bulk `decode_into` cell)
+        #[cfg(feature = "pooled-division")]
+        "mibz2-placed-w" | "mibz2-placed-w-bulk" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let ring = if arm == "mibz2-placed-w" {
+                32 << 20
+            } else {
+                1 << 30
+            };
+            let mut buf = vec![0u8; 4 << 20];
+            let mut n = 0;
+            mibz2::placed::decode_placed_with(
+                &data,
+                threads,
+                threads,
+                ring,
+                4,
+                |mut b: &[u8]| {
+                    while !b.is_empty() {
+                        let k = (buf.len() - n).min(b.len());
+                        buf[n..n + k].copy_from_slice(&b[..k]);
+                        n += k;
+                        b = &b[k..];
+                        if n == buf.len() {
+                            h.update(&buf);
+                            n = 0;
+                        }
+                    }
+                },
+            )
+            .map_err(|e| e.to_string())?;
+            h.update(&buf[..n]);
+            last();
+            Ok(())
+        }
         // the memory-lever experiment's two arms (research, `memory-lever` feature; #145
         // QUEUED 6901989466): `mibz2-workers-w` with Cells' lazy letters, or with its rules
         // staged and stored past the cache. The plan and the window are `mibz2-workers-w`'s,
