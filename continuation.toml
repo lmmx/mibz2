@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "permutation-constructor-golf--rauzy-initial-sweep"
+critical = false
+declared_at = 1796759890
+dep = "pr:2932@ef58ac71bf3725b659e23f609c71e7c43e26c883"
+independent = false
+key = "permutation-constructor-golf--rauzy-initial-sweep--integrate"
+next = "Reacquire rauzy-initial-sweep via its ordinary programme claim, verify lease and exact-head applicable checks, squash-merge PR 2932 with expected head and explicit message, verify merged head, disposition this continuation and release. Research and frozen screens complete; do not rerun timings."
+priority = 2
+state = "waiting"
