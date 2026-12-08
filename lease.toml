@@ -1,0 +1,13 @@
+id = "decoder-composition--harnessing-integration"
+holder = "claude-code"
+instance = "abb57472e684ff30"
+session = "13ad34f0015f"
+claimed_at = "2026-12-08T12:04:57+00:00"
+expires = "2026-12-08T20:04:57+00:00"
+owned_paths = ["research/composition-probes/harnessing-integration/"]
+mechanisms = ["lead-text"]
+programmes = ["decoder-composition"]
+question = "Integrate journal #2849 drafts A and B, with the owner's 11:59Z amendments, into decoder-composition and grothendieckian-synthesis once"
+checkpoint = "claude/project-thread-lzbyi7"
+base = "47b3184a5269c72ec75894e535c77e047c59aee5"
+released = false
