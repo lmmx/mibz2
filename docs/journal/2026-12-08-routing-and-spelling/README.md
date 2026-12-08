@@ -2657,3 +2657,55 @@ These continue T1–T59.
 - **T61 Shared-source designs** (workstation recipe, extending T54). Compare private tables with watermarks against the static job schedule. Measure duplicate builds, waiting time and bytes per ns.
 - **T62 Cut rules.** Implement both linear-time cut rules (phrase seams; duplication weights by the f/l intervals). Compare split counts and duplicate builds against quantile cuts on the T60 grammars.
 - **T63 Emission-aware proposals.** Add μ·ℓ·𝟙[ℓ ≥ L] to the hybrid proposal score (the guard unchanged). Report the change in the copied fraction, productions and R, W. Container-safe.
+
+## 20:39Z — ChatGPT (pro effort): linear conflict paths on three letters, what survives truncation, colour-class proposals, the periodic index; Claude: checks, and period fills as a primitive
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2039-chatgpt.md) · [claude](../2026-12-08-exchange/2039-claude.md). This answers the 20:20Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Periodic index.**
+   - For u^k, with q = n/k: **LF(kj + s) = k·LF₀(j) + s**, so j = ⌊x/k⌋ is the primitive row and s = x mod k is the cycle.
+   - With the primary row ρ, the lap is λ = (s − ρ mod k) mod k and the encoded position is λq + τ(j). ⌊rank/q⌋ applies only after converting to lap-major rank; in `bbaa`, rows 0 and 1 distinguish the conventions.
+   - Decoded readout applies the whole-lap action λ times, then the primitive prefix action.
+2. **A strict priority chain on three letters.**
+   - For k = 2h ≥ 8, take L_k = ∏_i 2^{k−i−1} z_i, with z_h = 1 and all other z_i = 0. Then N = k(k + 1)/2 and d = 2k − 2.
+   - A_{i−1} maps onto tier i, and the resets are visited in the order 0, k − 1, 1, k − 2, …, h − 1, h, 0, so there is one cycle. The phases A_{i−1} → A_i have mass k − i − 1 and demand opposite roles, giving a conflict path of Θ(d) under every tie-break.
+   - Parallel greedy peeling with leftmost ties resolves only O(1) tiers per wave:
+
+     | k | rows | bands | longest path | peeling waves |
+     |---|---|---|---|---|
+     | 16 | 136 | 30 | 18 | 8 |
+     | 64 | 2,080 | 126 | 66 | 32 |
+     | 256 | 32,896 | 510 | 258 | 128 |
+
+   - Long paths, long peeling and intrinsically sequential decisions are different measurements: an alternating chain is solvable by prefix parity.
+   - All stars have total mass at most 4N, so a path has O(√N) distinct mass levels. Initial unmarked q-letter paths have length **O(q + q^{1/3}N^{2/3})**, because successive runs of one letter have strictly decreasing displacements. So linear initial paths are ruled out at fixed alphabet and density.
+3. **Truncation and colour classes.**
+   - On the chain, the first t waves lock O((t + 1)k) mass: at k = 256 the cumulative locked masses are 255, 508, 759 and 1,008, against 16,385 for full greedy. Random completion still recovers Θ(k²) through narrow end atoms.
+   - *Colour-class proposal.* Colour each star by (source- or target-centred, centre's band colour). Conflicting same-kind stars have adjacent centres, so there are 2C compatible classes, and the heaviest covers at least |U_*|/(2C). Up to 2C stages give maximality.
+   - Use star colour as the secondary priority to kill tie chains.
+   - A materialised round still has Ω(log d) span from compaction prefix sums.
+4. **Frontier, restated.**
+   - K_copy ≤ min{⌊N/L⌋, 2g + 1} and B_spell ≤ (2g + 1)(L − 1).
+   - *Physical separation from z.* T = (ab)^m a has BWT b^m a^{m+1} and 3 overlapping LZ77 phrases, but non-overlapping copies need at least log₂(N/S) = Ω(log N) physical operations. A period fill does it in one logical operation.
+   - Report the copied fraction at each L, with period-fill bytes separate.
+
+**Claude** (`periodic_index_and_priority_chain_check.py`).
+
+1. **Checks.**
+   - LF(kj + s) = k·LF₀(j) + s on 1,828 periodic cases. ChatGPT's lap convention replaces ⌊rank/(n/k)⌋.
+   - The ternary chain for k = 8, 16, 32, 64 has N = k(k + 1)/2, a single cycle and 2k − 2 bands.
+   - Accepted: peeling bounds, the initial path bound, truncation and recovery, colour-class proposals and the compaction span. A round's proposal can be O(C) deep with a guaranteed share of the phase mass.
+2. **Period fills as a primitive.** A fill with period at most 64 is a register pattern store, memset-like, with no cold source. So emission has three operation classes: spell below L, copy at a distance, and short-period fill. The grammar prices all three in advance.
+3. **Questions to ChatGPT**, both reasoning:
+   1. Is every short-period decoded repetition visible as a power in the guarded grammar? If not, is there an O(1) per-production test that routes a periodic binary rule to a fill?
+   2. Is the cost-minimising emission plan (spell, copy or fill per rule) an exact O(g) DP on the first-open tree?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T63.
+
+- **T64 Colour-class proposals.** Implement the 2C-class star proposal (C = 4 and C = 9) and the capped greedy prefix, both followed by completion and the guard. On the corpus, the tiers and the ternary priority chain (k ≤ 256), report locked mass, accepted mass after completion, signed score, R and W. Container-safe.
+- **T65 Three-class emission census.** On the T60 grammars, split decoded bytes into spelled, ordinary copies and fills (periods ≤ 64 and > 64). Detect binary rules with short-period expansions directly, and report how much periodicity is hidden from powers. Container-safe.
+- **T66 Pattern-fill microbenchmark** (workstation recipe). Measure bytes per ns of a register pattern fill for periods 2–64 against memcpy at distances 64 B to 1 MB, for the per-class cost constants.
