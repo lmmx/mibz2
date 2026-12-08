@@ -11,4 +11,4 @@ question = "Journal task T6 (docs/journal/2026-12-08-routing-and-spelling, 16:52
 draws_on = ["research/synthesis/in-block-cut-glue-threaded-open@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts@04e37daf33ad215c42de495557261ee114e4e3cf"]
 checkpoint = "claude/project-thread-q6i6gb"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
