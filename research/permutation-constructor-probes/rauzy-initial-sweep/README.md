@@ -4,7 +4,9 @@ One or two descending free sweeps are executable, byte-exact replacements for
 the initial moves' scheduler work. Both miss the frozen all-family timing screen:
 the runs development case does not improve consistently. Text, random and records
 show useful paired reductions, but this contended VM screen establishes no overall
-gain and makes no i9, production, or decoder-throughput claim.
+gain and makes no i9, production, or decoder-throughput claim. A separately frozen
+composition with the immutable readiness primitive passes the observed ratio bars,
+but its control spread fails validity; that screen is UNRESOLVED (below).
 
 ## Mechanism and boundary
 
@@ -116,6 +118,55 @@ Fresh-process VmHWM (KiB), with equal corpus/oracle acquisition included:
 These are one observation per arm/family, not confidence intervals or a memory
 acceptance result. Full logs and exactness rows accompany `data/rss-summary.tsv`.
 
+## Composition with the immutable readiness primitive
+
+After preserving the first screen, Appendix A was frozen at `2bd2feee1`.
+`src/dedup.rs` is byte-for-byte the independent candidate at
+`9eb2b551ef09d4c98d73ec473d40d7a67f3dbea6` on
+`research/rauzy-ready-dedup`. It reuses evaluated events and coalesces same-step
+participant/fresh/waiter notifications. Its mechanism and files were not changed.
+`src/combined.rs` adds only the initial sweeps to that fixed component; the sweep
+passes its already evaluated event into that component's existing `step` API.
+Code, binary and environment were pinned at `a5d57ba70` before measurement.
+The separate `combined` binary compares reference, dedup-only, one/two composed
+sweeps and OpenCells. It uses the same five families and charges the same complete
+C+E, plus a matched dedup-only control to isolate the value of initial sweeps.
+This is exploratory composition on already seen fixtures, not new held-out data.
+
+The additional 159,032 exhaustive and 336 deterministic composed outputs pass;
+all 12 crate tests pass. All 1,100 composed-screen timed outputs and 220 separate
+RSS outputs match Plain. No unsafe or root dependency changes were introduced.
+
+| Family | Combined1 / reference | Combined2 / reference | Combined1 / dedup | Combined2 / dedup |
+| --- | ---: | ---: | ---: | ---: |
+| text | 0.626362 | 0.596672 | 0.772731 | 0.713883 |
+| runs | 0.640509 | 0.689667 | 0.916321 | 0.917730 |
+| pattern | 0.570260 | 0.595847 | 1.002364 | 1.022943 |
+| random | 0.251737 | 0.227080 | 0.321285 | 0.302245 |
+| records | 0.250189 | 0.236301 | 0.311195 | 0.293922 |
+
+Both combined arms satisfy the frozen ratio conditions against the original
+reference and against dedup-only. **The frozen timing verdict is UNRESOLVED for
+both:** reference/dedup-only runs control max/min spreads are 1.543/1.613, and
+pattern's dedup-only spread is 1.285, exceeding Appendix A's 1.25 cap. The other
+seven control cells are within that cap. Exactness, execution and counts remain
+valid evidence; no unchanged rerun or relaxed control bound rehabilitates timing.
+The raw tables, separate C/E totals, paired ratios, capacity and controls are in
+`data/combined/`. Fresh-process VmHWM (KiB) preserves the intermediate component's memory cost:
+
+| Family | Reference | Dedup-only | Combined1 | Combined2 | OpenCells |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| text | 81,928 | 89,652 | 78,136 | 78,100 | 40,656 |
+| runs | 14,248 | 13,608 | 13,608 | 13,608 | 4,148 |
+| pattern | 77,140 | 77,140 | 77,140 | 77,140 | 52,400 |
+| random | 92,220 | 97,336 | 69,456 | 69,136 | 14,712 |
+| records | 94,056 | 99,424 | 70,508 | 70,392 | 16,032 |
+
+The composition reduces observed peaks on text/random/records, including the
+increase seen in dedup-only. This is one fresh-child observation per cell with
+common acquisition included, not repeated memory qualification. This closes the initial-sweep implementation and its
+concrete composition; target qualification and production remain outside scope.
+
 ## Reproduce and continue
 
 From the repository root:
@@ -132,8 +183,14 @@ and the final argument `reference`, `sweep1`, `sweep2`, or `open`. Fixture paths
 and hashes are in the environment receipt. Preserve checked-in raw observations;
 write any new screen to a separate location with its own pre-data rule.
 
+For the composed screen, build `--bin combined` with the same manifest, run
+`target/release/combined INPUT.bz2 5`, and use `summarise_combined.py`. Its optional
+single-arm arguments are `reference`, `dedup`, `combined1`, `combined2`, and `open`.
+
 This bounded implementation is complete. Additional dense passes have little
-remaining opportunity on the losing regimes. The concrete next lever is composing
-with the independent readiness-dedup or run-end bootstrap operations once their
-own contributions are available and their ownership permits it, then charging the
-whole combined constructor against the same reference. That is not measured here.
+remaining opportunity on the original losing regimes. Readiness composition is
+now executable and measured, with the invalid timing screen preserved. The next
+independent lever is the run-end bootstrap operation after its contribution and
+ownership permit composition; it is not included here. A fresh stable-control or
+target-machine comparison needs its own pre-data contract and ordinary authority.
+No new hardware experiment or unchanged rerun was queued.
