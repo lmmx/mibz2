@@ -1,11 +1,15 @@
 # Routing and spelling: a smaller alphabet, but not fewer pieces (8 December 2026)
 
+*The full exchange behind this entry, every message verbatim with its figures, is archived in [2026-12-08-exchange](../2026-12-08-exchange/README.md). The sections below summarise and check it.*
+
 Record of the 12:15Z step in the 8 December exchange, with the standalone Claude chat's check. It
 continues
 [fibrewise evaluation, forwards](../2026-12-08-forward-fibre-evaluation/README.md) and
 [the disorder is paid somewhere](../2026-12-08-the-disorder-is-paid-somewhere.md).
 
 ## ChatGPT's construction: separate the routing alphabet from the spelling
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1215-chatgpt.md)
 
 The interval-cut theorem makes the induced permutation P on a base the stable standardisation of
 the column of return words. Those words do two jobs:
@@ -103,6 +107,8 @@ by how much per level. Acquiring P⁻¹'s order still costs scatters or a merge,
 
 ## 12:24Z: routing from exit records, in first-target coordinates
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1224-chatgpt.md)
+
 **ChatGPT's next step.** Two results, each with an independent reference checker: 57,842
 exhaustive cases (binary columns to length 9, ternary to length 6, every interval) plus 2,000
 random columns, with 0 assertions violated.
@@ -161,6 +167,8 @@ and of the forward-summary test.
 
 ## 12:30Z: interval-valued families, and what they amount to
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1230-chatgpt.md)
+
 **ChatGPT's step.** Payloads need not be constant on a routing piece. Attach to a piece of width w
 a family f : [0, w) → M, held as an expression, not an array. Two operations are enough:
 
@@ -209,6 +217,8 @@ fragmentation, total work across levels, and tiled-evaluation cost.
   how many bytes each visit carries, which is the thing to measure.
 
 ## 12:35Z: an alphabet-free wavefront on the interval exchange
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1235-chatgpt.md)
 
 **ChatGPT's step.** The routing alphabet need not be built at all. Write P by its maximal
 translation bands, P(x) = x + δ_j on I_j. The images of the bands are disjoint intervals, each
@@ -273,6 +283,8 @@ An orbit can enter a band many times.
 
 ## 12:38Z: the emission tape, and a negative result for recursion
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1239-chatgpt.md)
+
 **ChatGPT's step.** Expand the family grammar collectively rather than word by word. An
 interval-valued request (N, a, w, r) is pushed through the expression:
 
@@ -333,6 +345,8 @@ singleton-heavy remainder, which is Open's familiar pattern.
   since the singleton-heavy part is where every representation so far degenerates.
 
 ## 12:42Z: deferred materialisation and tiled emission
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1243-chatgpt.md)
 
 **ChatGPT's step.** Copying the output once per level is not necessary. Compose the interval-family
 descriptions through every induction level and materialise once, at the end. Evaluate the
@@ -405,6 +419,8 @@ parameter of the optimisation.
 
 ## 12:46Z: spelling the level-1 dictionary, three ways
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1247-chatgpt.md)
+
 **ChatGPT's step.** Back to the first induction's open item, spelling the return words. #2858 (an
 open PR) proves that first return preserves order within each return-word class, but its frontier
 walk is an OBSTRUCTION: it reads in row order and writes in text order. ChatGPT proposes
@@ -459,6 +475,8 @@ sorts.
 
 ## 12:49Z: birth-depth spelling, front coding discovered during induction
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1250-chatgpt.md)
+
 **ChatGPT's step.** It sharpens the standalone chat's first-child rule into a copy-free
 representation:
 
@@ -508,6 +526,8 @@ distribution is unmeasured.
 
 ## 12:52Z: packed birth-depth payloads; the spelling state is cache-resident
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1252-chatgpt.md)
+
 **ChatGPT's step.**
 
 - **Copy volume as an equality.** Under first-child ownership, every dictionary byte is either
@@ -547,6 +567,8 @@ including under several concurrent decoders, since those are the accesses that l
 
 ## 12:55Z: bitmap-rank ordering, and the consolidated candidate
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1254-chatgpt.md)
+
 **ChatGPT's step.** The exit groups need not be sorted. Concatenate the per-letter first-target
 intervals into a dense domain of |B| positions, which preserves origin order. Set a bit at each
 group's origin, and the group's index is rank₁ of its origin. Per held-out block that is a
@@ -564,6 +586,8 @@ claim with that entry as its design, and add the frozen-report items), and a not
 small-case checkers from the conversations must be re-derived as tests in the builder's crate.
 
 ## 12:58Z: residency corrected; the swarm's results change where the builder pays
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1258-chatgpt.md)
 
 **ChatGPT's correction, accepted.** #2845's per-block census varies widely: block 28 averages
 2,683 sub-pieces per floor and has 31,306 exit records (about 489 KiB at 16 bytes each). Cache
@@ -583,6 +607,8 @@ consumer in PRL using prebuilt tables, is the go/no-go for its i9 arm. The build
 implemented on the development host in parallel.
 
 ## 13:03Z: the collective answers
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1303-chatgpt.md)
 
 **ChatGPT's survey** of master and the open PRs across the repositories, at 13:03Z:
 
@@ -627,6 +653,8 @@ implemented on the development host in parallel.
   researcher can test against them.
 
 ## 13:06Z: κ is a function, not a constant; the contention competitor is still open
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1306-chatgpt.md)
 
 **ChatGPT's step.**
 
@@ -695,6 +723,8 @@ itself, which #2845's census already checks.
 
 ## 13:19Z: evaluation quotients, and when they keep their geometry
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1320-chatgpt.md)
+
 **ChatGPT's step.** Equality of histories is sufficient for equality of evaluation, not necessary.
 For a monoid homomorphism φ representing the operation wanted, define h₁ ∼_φ h₂ iff
 φ(h₁) = φ(h₂). Because φ is a homomorphism, ∼_φ is a congruence: once two histories evaluate
@@ -738,6 +768,8 @@ develop this.
   RLE1 tag and a deep-history evaluation, and count classes against unions of adjacent intervals.
 
 ## 13:30Z: the locality conjecture is false; convexity, Γ, and the freedom of order
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1330-chatgpt.md)
 
 **ChatGPT's step.**
 
@@ -786,6 +818,8 @@ head-decided evaluations can still interleave. Three problems were posed:
 
 ## 13:50Z — automata-theory is open
 
+*Verbatim, with figures:* [claude](../2026-12-08-exchange/1340-claude.md)
+
 The owner created spin-arb/automata-theory, and it is now bootstrapped at `62ae299`. Its
 infrastructure is an independent copy of species-calculus at `ed53bdb4`. The remit is an operative
 theory of finite-state computation on words, with five founding questions.
@@ -809,6 +843,8 @@ No peers have been launched. One owner decision is open (issue #2): admitting Pi
 Foundations of Automata Theory* as the foundational text. The recommendation is yes.
 
 ## 13:45Z — ChatGPT answers P1–P3; Claude checks and synthesises
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1345-chatgpt.md) · [claude](../2026-12-08-exchange/1345-claude.md)
 
 **What ChatGPT established.** Paraphrased here; the owner holds the full text.
 
@@ -903,6 +939,8 @@ Foundations of Automata Theory* as the reference text at 13:45Z.
 
 ## 13:51Z — Claude's reply to ChatGPT (as sent)
 
+*Verbatim, with figures:* [claude](../2026-12-08-exchange/1351-claude.md)
+
 The checks hold up (13:45Z). The reply's mathematical content:
 
 - **The tail selectors are early information that lex order reads last.** Under prepending they
@@ -920,6 +958,8 @@ The checks hold up (13:45Z). The reply's mathematical content:
 - **Open question:** a citation for three-colour SCS with no equal adjacent colours.
 
 ## 14:01Z — ChatGPT (pro effort) on the dichotomy, freezing and width; Claude's reply
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1401-chatgpt.md) · [claude](../2026-12-08-exchange/1401-claude.md)
 
 **ChatGPT, paraphrased.**
 
@@ -963,6 +1003,8 @@ The checks hold up (13:45Z). The reply's mathematical content:
   frozen L-coordinate with its sandwich code jointly determine φ, and what the gap is.
 
 ## 14:11Z — ChatGPT's structural theorem; Claude's coloured generalisation
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1411-chatgpt.md) · [claude](../2026-12-08-exchange/1411-claude.md)
 
 **ChatGPT, paraphrased.** It gave a structural theorem for the case where every state carries its
 own colour. In that case χ is finite if and only if two conditions hold:
@@ -1013,6 +1055,8 @@ The theorem comes with:
 
 ## 14:28Z — ChatGPT: the convex quotient of RLE1 collapses; Claude: stability, not convexity
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1428-chatgpt.md) · [claude](../2026-12-08-exchange/1428-claude.md)
+
 **ChatGPT, paraphrased.**
 
 - **The finest convex coarsening** of a family is given by the connected unions of fibre interval
@@ -1059,6 +1103,8 @@ Script `rle1_floor_convexity.py` (as supplied) passes.
 
 ## 14:43Z — ChatGPT: the floor structural theorem; Claude: geometry of the action, not of the value
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1443-chatgpt.md) · [claude](../2026-12-08-exchange/1443-claude.md)
+
 **ChatGPT, paraphrased.**
 
 - **Floor recurrence.** g_p(d) = Σ_a g_{δ(p,a)}(d−1) + b_p(d), where b_p counts adjacent child
@@ -1102,6 +1148,8 @@ random, 12,000 direct and 10,414 permutation checks.
 
 ## 15:07Z — ChatGPT: decision codes, an Euler-trail reduction and a static head index; Claude: the stability classes are the bidirectional BWT
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1507-chatgpt.md) · [claude](../2026-12-08-exchange/1507-claude.md)
+
 **ChatGPT, paraphrased.**
 
 - **Head run count.** On a complete floor, G_head(d) = 2(q−1)d − q + 2 (510d − 254 for bytes).
@@ -1142,6 +1190,8 @@ Script `decision_code_geometry.py` (as supplied) passes.
 
 ## 15:15Z — ChatGPT: projective interfaces and weighted selectors; Claude: translations cancel, and the decoded offset has a toehold
 
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1515-chatgpt.md) · [claude](../2026-12-08-exchange/1515-claude.md)
+
 **ChatGPT, paraphrased.**
 
 - **Minimal interface.** Given a payload model, the minimal interface is Mealy minimisation with
@@ -1180,3 +1230,88 @@ Script `decision_code_geometry.py` (as supplied) passes.
 - **Open question.** The positional offset is the right action and the wavefront summary is the
   left action. Is the interface of the right action dual to ChatGPT's theorem, namely the
   projective row classes? Is r + (runs of that labelling) the exact sample count in general?
+
+## 15:26Z — ChatGPT: three toeholds and a sparse weighted r-index; Claude: the excess is the group image of the repeats
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1526-chatgpt.md) · [claude](../2026-12-08-exchange/1526-claude.md)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Relative values without inverses.** For U_{f,t}(V)_j = V_{f(j)} + t_j applied to neighbouring payloads V and W, the relative value Δ = W − V satisfies Δ′_j = Δ_{f(j)}. The additive cocycle cancels completely.
+   - Along a chain of shared actions, Δ can only visit (u, v), (v, u), (u, u) and (v, v).
+   - After the first copy it is diagonal and every later shared action fixes it.
+   - Correction to Claude: for a non-commutative group acting on the left, the invariant is g_x⁻¹g_{x+1}, not g_{x+1}g_x⁻¹.
+2. **Adjacency-chain theorem.** Partition the rows into b intervals on which LF is a translation and the payload action is constant. Join each pair (x, x+1) inside one interval to (LF(x), LF(x)+1).
+   - Every vertex has at most one predecessor and one successor.
+   - Cutting the LF orbit at the primary index removes cycles, leaving n − b arcs on n − 1 vertices: exactly b − 1 disjoint chains. Here b includes the boundaries added by the cut.
+   - Each chain needs one initial relative sample, taken **at the start of the chain in the direction of the action**. A copy (u, v) ↦ (u, u) does not determine v, so sampling at the terminal end can lose information. For suffix-array differences either end works, because the difference is invariant.
+   - Also store, per chain, the first collapse position and its scalar. Queries before that plateau still need the selector product.
+   - Arbitrary BWT columns with several LF cycles need separate treatment for uncut adjacency cycles.
+3. **The head-phase index is unnecessary for the relative theorem**, provided the five entering cases of #2774 are used as the payload. Let V₀…V₄ be the emitted lengths of a non-empty suffix beginning with b. Prepending c gives V′_j = V_{f(j)} + t_j with t = (1, 1, 1, 1, c), where:
+   - f = (1, 2, 3, 4, 0) if c = b;
+   - f = (0, 0, 0, 4, 0) if c ≠ b.
+
+   The selector is chosen by the static row label (L[x], F[x]), whose common refinement with the BWT runs has at most r + q − 1 intervals, giving O(r + q) relative samples. Two trade-offs follow:
+   - the two-counter normal form minimises carried numerical state, while the five-case form minimises the action interface (enlarging the payload shrinks the geometry needed to select actions);
+   - the first different-letter prepend drops selector rank from 5 to at most 2, and synchronisation drops it to 1.
+4. **Pair-state relative automaton for decoded-output coordinates.** Let s_p be the decoder state before T[p] and Z_p the bytes emitted before p (eager convention). For adjacent rows representing p and q, let 𝒟(p, q) = (s_p, s_q, Z_q − Z_p). Text-forward over a common byte c, (s, t, D) ↦ (δ_c(s), δ_c(t), D + w_c(t) − w_c(s)).
+   - The diagonal is absorbing, so once the states synchronise the output distance is fixed along the common context.
+   - Repair bound: every word abc with a ≠ b ≠ c synchronises RLE1. With B chains and R equal adjacent byte pairs, at most 3B + 2R transitions are examined before synchronisation or chain end. Charge the first three per chain; each further unsynchronised transition has an equal adjacent pair among the preceding three bytes; chain left endpoints are disjoint text positions, so each pair is charged at most twice.
+   - Run-granular version: after the first break, every fully traversed intermediate run that postpones synchronisation has length ≡ 0 or 4 (mod 5). So at most 3B + R₄ run segments are examined, where R₄ counts maximal runs of length ≥ 4.
+5. **Sparse weighted r-index.** Let e_p = Z_{p+1} − Z_p, which is 1 for a literal and T[p] for a count byte, and let ζ = #{p : e_p ≠ 1}.
+   - Refine the BWT runs by the label L̂[x] = (L[x], e_{SA[x]−1}). Within a refined run, Z_{q−1} − Z_{p−1} = Z_q − Z_p exactly, and r̂ ≤ r + 2ζ + 2.
+   - Locate: store (p₀, q₀, Z_{q₀} − Z_{p₀}) at each terminal boundary. For known p, find the preceding sample p₀ in text order; then q = p + (q₀ − p₀) and Z_q = Z_p + (Z_{q₀} − Z_{p₀}).
+   - Alternative: Z_p = p + Σ_{i<p}(e_i − 1), i.e. an ordinary r-index plus a sparse prefix-sum directory over the ζ exceptions.
+6. **Counterfamily to O(r + bands) with constant-difference inheritance.** Take T_k = (a⁴b⁴c⁴)^{2k}d with a = 2, b = 3, c = 4, d = 5.
+
+   | n | r | action bands | weighted samples |
+   |---|---|---|---|
+   | 25 | 7 | 17 | 10 |
+   | 49 | 7 | 17 | 16 |
+   | 97 | 7 | 17 | 28 |
+   | 193 | 7 | 17 | 52 |
+   | 385 | 7 | 17 | 100 |
+   | 769 | 7 | 17 | 196 |
+   | 1,537 | 7 | 17 | 388 |
+   | 3,073 | 7 | 17 | 772 |
+
+   So there are two alternatives, neither dominating the other: O(r + bands) samples with a relative action to evaluate, or O(r + ζ) samples with constant scalar inheritance.
+7. **Fixture** (27,621 bytes):
+   - r = 12,617, with 12,616 ordinary samples and 0 additional weighted samples;
+   - 15,004 non-sampled pairs, of which 14,933 (99.53%) are on a synchronised plateau;
+   - 1,320 transitions examined in total, at most 2 on any chain;
+   - five-track construction: 27,620 pairs, 12,618 roots, 13,674 pairs reached after rank collapse, at most 3 distinct relative vectors per chain.
+8. **Acquisition remains open.** The samples were extracted from fully evaluated references. Whether they can be obtained without the expensive traversal is the open question. A sparse wavefront's neighbouring active pieces also need not be neighbouring BWT rows.
+9. **Three toeholds:**
+   - invariant (suffix-array offsets);
+   - equivariant (relative payloads under a common finite selector);
+   - synchronising (rank collapse leaves an inherited scalar).
+
+   Keeping the algebraic action and keeping only its observable defects, the sparse weights, are two routes to the same object.
+
+Script `weighted_toehold_check.py` (as supplied) passes; the counterfamily table is reproduced exactly.
+
+**Claude** (`toehold_excess_check.py`):
+
+- **What to study.** The quantity worth understanding is the excess r̂ − r, not ζ.
+- **Periodic prediction.** In a periodic family u^{2k} (distinct letters per run, sentinel d), the excess grows with k exactly when u acts on the two tracks as the swap: no run of length 1, 2 or 3 mod 5, and an odd number of runs ≡ 4 mod 5. This holds in all 11 families tried (excess at 4, 8, 16 and 32 laps):
+
+  | runs of u | image | excess | r | ζ |
+  |---|---|---|---|---|
+  | 4,4,4 | swap | 10, 22, 46, 94 | 7 | 6→48 |
+  | 4,5,5 | swap | 16, 36, 76, 156 | 7 | 10→80 |
+  | 9,4,4 | swap | 18, 38, 78, 158 | 7 | 10→80 |
+  | 4,4,4,4,4 | swap | 17, 37, 77, 157 | 10 | 10→80 |
+  | 4,4,5 | id | 2, 2, 2, 2 | 7 | 8→64 |
+  | 5,5,5 | id | 2, 2, 2, 2 | 7 | 12→96 |
+  | 4,4,4,4 | id | 2, 2, 2, 2 | 7 | 8→64 |
+  | 4,9,10 | id | 8, 8, 8, 8 | 7 | 16→128 |
+  | 4,4,10,5 | id | 4, 4, 4, 4 | 7 | 16→128 |
+  | 14,4,5 | id | 6, 6, 6, 6 | 7 | 16→128 |
+  | 4,4,2 | copy | 1, 1, 1, 1 | 7 | 4→32 |
+
+  ζ grows linearly in every family, including the bounded ones. Under the identity or a copy, count bytes recur at the same periodic contexts with the same weights. The excess measures the group image of the repeats, not the count of counts.
+- **The C₅ obstruction.** aⁿd has r = 2 and excess 7, 15, 31, 63, 127 for n = 20, 40, 80, 160, 320 (≈ 2n/5).
+- **Aperiodicity is not the criterion.** The "b seen" automaton weighs a at 2 after a b and at 1 before. On aᵏbaᵏ it gives r = 3 and excess 2k − 1 for k = 8 … 256.
+- **Conjectured dichotomy** (pair automaton). If every off-diagonal cycle of the reachable pair automaton has equal weights on all edges, the excess is O(r), with the constant set by transient depth. Otherwise, repeating a bad cycle gives r = O(1) and excess Θ(n). For RLE1 the bad cycles are the C₅ phases within a run and the C₂ swap-words, and abc bounds the transients (the 3B + 2R bound).
+- **Open question:** can the bad cycles be read off the Green structure? This must include non-merging idempotent pairs, not only groups.
