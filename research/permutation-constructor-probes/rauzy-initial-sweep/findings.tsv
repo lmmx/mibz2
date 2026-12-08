@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	One/two dense descending initial free sweeps preserve inverse-BWT bytes with the unchanged g2 residual scheduler and labelled emitter.	data/tests.log; src/lib.rs	159032 exhaustive candidate outputs and 336 deterministic checks; 1056 corpus timing/RSS outputs exact; no unsafe.
+obstruction	Neither initial-sweep arm passes its frozen all-family screen: runs ratios 1.081252/1.044823; two sweeps also miss pattern at 1.052023.	PROTOCOL.md; data/ratios.tsv	Five alternating rounds on a contended Xeon 8573C VM; no unchanged rerun or fitted selector.
+observation	Text median paired C+E is 0.808455/0.729332 of the same reference; random and records are 0.25-0.26; no i9 or overall gain established.	data/ratios.tsv; data/environment.json	Default Rust build, pinned vCPU 2, full C+E including scans and unchanged scheduler bootstrap, outputs exact.
+observation	A second dense scan adds only 122 initial free moves on runs and zero on pattern; residual paid scheduling remains the principal scope left there.	data/summary.tsv	Counts from the exact candidate and reference; not a timing attribution.

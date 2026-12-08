@@ -45,3 +45,33 @@ invalid arguments. Finite budget: 75 minutes implementation/repair and at most
 15 CPU minutes test/timing, one five-round corpus screen per distinct variant.
 Stop on correctness obstruction, exhausted budget or a complete reusable receipt.
 Wikidata is not present and remains unmeasured. No workstation queue or spending.
+
+## Appendix A: immutable readiness composition, frozen before its data
+
+The initial five-round screen is complete. Both sweep arms fail runs; two sweeps
+also fail pattern. These verdicts and data are retained. An independently
+implemented readiness component at
+`9eb2b551ef09d4c98d73ec473d40d7a67f3dbea6` is now available: per-step
+notification deduplication plus reuse of evaluated events. Copy its exact source
+as `src/dedup.rs`; derive `src/combined.rs` by adding only the same initial sweep
+operation. This is composition with a frozen component, not modification of the
+independent mechanism or an unchanged rerun of a failing arm. The hold question
+records this provenance. Remain within the original 75-minute / 15-CPU-minute
+budget, with no second independent investigation or workstation run.
+
+Run reference, dedup-only, combined1, combined2 and OpenCells in five alternating
+rounds over all the same 44 blocks. Data go under `data/combined/`, never overwrite
+the first screen. Every output must match Plain; exhaustive/guard/invalid checks
+also cover both composed sweep counts. C+E and capacity/RSS accounting are the
+same. Keep construction and emission separate, but judge complete paid cost.
+
+Against the same #2927 reference, retain the original <=0.95 text/runs medians,
+all five development pairs <1, and <=1.05 guard medians. To attribute a benefit
+to adding sweeps after deduplication, separately require <=0.95 text median and
+<=1.05 each guard median against dedup-only, with all five text pairs <1. Report
+both comparisons and all controls, even if either fails. This is exploratory
+composition on already seen fixtures; it is not held-out confirmation. Add an
+explicit control-validity screen: reference and dedup-only max/min family total
+spread must each be <=1.25 in every family, otherwise timing is UNRESOLVED even
+if ratios pass. The stronger validity check cannot rehabilitate the first screen.
+No fitted routing, unchanged retry, or transfer to an i9 claim is permitted.
