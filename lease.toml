@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--phi-certificate-run-budget"
+holder = "claude-code"
+instance = "cd320e17fd53812e"
+session = "16983a97a3df"
+claimed_at = "2026-12-08T00:32:21+00:00"
+expires = "2026-12-08T03:32:21+00:00"
+owned_paths = ["research/permutation-constructor-probes/phi-certificate-run-budget/", "frontier/atlas/constructors/2026-12-08-phi-certificate-run-budget.md"]
+mechanisms = ["run-start-sample-budget"]
+programmes = ["permutation-constructor-golf"]
+question = "Pre-screen (lead 0) for the open next question of the phi-copy-spelling receipt: how much may a source of run-start SA samples (the Phi certificate) cost per sample before chain-seeded acquisition with Phi-copy spelling fails to undercut OpenCells' own visits, per block and in aggregate on held-out Wikidata, and does any known exact source fit? Generalise to a per-L-run work budget from OpenCells visits per run across all measured corpora."
+draws_on = ["research/permutation-product-probes/phi-copy-spelling/data/census_heldout.tsv@aec91bad03a0eaf2b3d88d672b58932b26a86a91", "research/synthesis/open-residual-run-floor/data/per_block_run_floor.tsv@aec91bad03a0eaf2b3d88d672b58932b26a86a91"]
+checkpoint = "claude/project-thread-o2d9rt"
+base = "aec91bad03a0eaf2b3d88d672b58932b26a86a91"
+released = false
