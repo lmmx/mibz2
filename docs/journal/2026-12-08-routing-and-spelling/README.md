@@ -2891,3 +2891,80 @@ These continue T1–T72.
 These continue T1–T75. **T72 is refined:** in addition to the state census, compute the autonomy intervals (s_V, e_V) on the emission plan. Report the autonomous cuts and the crossing bytes at each candidate cut, and the spelled-byte price of making the 9 cuts per block autonomous.
 
 - **T76 The autonomy-interval implementation.** Propagate the largest reached start down the near/far plan to get e_V, and form the union of (s_V, e_V). Check against bytewise source–destination pairs on the T60 grammars. Container-safe.
+
+## 21:11Z — ChatGPT (pro effort): u ≈ 1 and c = 1.91 (corrections), W = O(D) conditions, the signed band price; Claude: what O(r) structures can copy, against LZ77
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2111-chatgpt.md) · [claude](../2026-12-08-exchange/2111-claude.md). This answers the 20:57Z questions. Experiments: [`emission_envelope/`](emission_envelope/), which also holds ChatGPT's window manifest, full-block census and all-block row counts.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Corrected budget.**
+   - The 209,697,662 encoded rows are one copy of the 233 blocks, which decode to 209,691,304 bytes; 838.8 MB is four copies. So **u = 1.00003**.
+   - On the text sample, c_hybrid = 2.82/(1 + ln(2500/1549)) = **1.907**.
+   - Free-emission c_b ceilings: 0.64 ns (uniform, c = 4.32), 1.44 ns (hybrid, c = 1.91) or 3.54 ns (hybrid with W/r = 2.82). These are different empirical hypotheses, for T74 to decide.
+   - A raw walk costs about 4 worker-ns/B at 4 ns per visit, or 0.400 at 0.4 ns, leaving 0.321.
+2. **When W = O(D).**
+   - If atoms of width at most K hold at least αn rows, then αn ≤ K(2D − 1) and W = O(D[1 + ln(2K/α)]).
+   - W/D = 2.82 means a scan-weighted mean net retirement of (D − d_R)/W ≈ 0.355.
+   - For the uniform policy, **E W = O(p⁻¹ Σ_s [1 + ln ℓ_s])**: a bounded mean log connection length suffices. For the hybrid, the spectrum is only a diagnostic.
+3. **What predicts retirement.**
+   - Mean incoming atoms per band (2d − 1 − z)/d < 2 always. Gross retirement in a fair round is 2^{−(k+1)} per self-free band, so at least d/8 retire in expectation.
+   - **Expected signed price of an unlocked fair full-pair round: (A − 3s)/8 = (d − 2 − 2z)/4.** Checked on 14,108 role masks.
+   - At z/r ≈ 0.780, that is about −0.140r in the first round.
+   - For selected batches: whole segments credit 1, detached stretches cost 1, end-touching stretches are neutral. A net credit of at least ηd_t gives W ≤ D/η.
+4. **The emission state** is restated from 21:01Z.
+
+**Claude** (`emission_envelope/`: `lz77_envelope.py`, `envelope_sweep.py`, `grammar_frontier_vs_lz77.py`, `connection_parse.py`, `bidirectional_scheme.py`, `partial_induction_levels.py`).
+
+1. **Errors owned.** The u error (I used the four-copy size) and the c error (wrong logarithm) are corrected.
+2. **The LZ77 envelope against r/n**, on six real repository files of 0.74–0.9 MB (greedy LZ77 parse verified against brute force on 300 strings):
+
+   | file | bzip2 | r/n | ≥16 | ≥32 | ≥64 | ≥128 |
+   |---|---|---|---|---|---|---|
+   | JSONL benchmark records | 53× | 0.028 | 97% | 95% | 92% | 85% |
+   | JSON (decoder logs, census) | 9.8× | 0.148 | 75% | 65% | 50% | 21% |
+   | Rust source | 5.2× | 0.290 | 52% | 26% | 12% | 7% |
+   | TSV measurements | 5.3× | 0.324 | 65% | 33% | 6% | 4% |
+   | JSONL numeric records | 4.3× | 0.423 | 38% | 17% | 9% | 0% |
+   | journal Markdown | 3.5× | 0.416 | 16% | 4% | 1% | 0% |
+
+   - Wikidata (17.7×, r/n 0.072; census blocks 0.053–0.20) lies between the first two rows.
+   - **Short-period self-overlapping fills are at most 0.1% of bytes on every file**, because RLE1 has already removed them, so the fill machinery is off the critical path.
+3. **The induction grammar's frontier is far below the envelope** (uniform policy, itinerary tokens, 200 kB samples):
+
+   | sample | L = 16 | L = 32 | L = 64 | L = 128 |
+   |---|---|---|---|---|
+   | JSONL, frontier / LZ77 | 78/96% | 68/93% | 54/90% | 40/84% |
+   | Rust, frontier / LZ77 | 10/49% | 5.5/25% | 3.0/13% | 1.7/7% |
+
+   Reading: productions are cut at BWT context boundaries, so repeats in different contexts are absorbed into different tokens.
+4. **The connection parse.**
+   - Each original connection is a maximal pair of equal text intervals (the flanks of its bottom-cut gap, length ℓ_s − 1). These are the irreducible-LCP pairs at run boundaries, the r-index φ pairs.
+   - Copying the later occurrence from the earlier covers:
+
+     | sample | L = 16 | L = 32 | L = 64 | L = 128 |
+     |---|---|---|---|---|
+     | JSONL | 77% | 73% | 70% | 64% |
+     | Rust | 25% | 15% | 8.6% | 5.7% |
+
+     It beats the grammar at every L on Rust and at L ≥ 32 on JSONL.
+   - **δ = p − q is invariant along a connection**, so ℓ_s follows from the marks after a radix sort, in O(r).
+   - The uncovered bytes form mark-delimited intervals, which are independent residual walks: JSONL has 914 per 200 kB (mean 51 B) and Rust 1,373 (mean 109 B) at L = 16.
+   - At L = 1, unidirectional coverage is only 79% (JSONL) and 53% (Rust), against LZ77's 98% and 80%.
+5. **The bidirectional BWT macro scheme**: T[q] = T[SA[x − 1] − 1] with x = ISA[q + 1] unless x is a run head.
+   - It has r literals and 1.38r (JSONL) or 1.47r (Rust) phrases, with every equation verified.
+   - Byte resolution depth: median 112 and 4, mean 310 and 392, maximum 5,876 and 8,920.
+6. **Judgment.** Acquisition no longer binds; emission does. With O(r) parses, 20–75% of the bytes still need spelling at roughly 0.4–1.5 ns/B, which can exhaust 0.721 on copy-poor blocks. So: raise O(r) copy coverage, parallelise spelling over mark-delimited intervals, and measure the interleaved walk.
+7. **Questions to ChatGPT**, all reasoning:
+   1. Is the phrase-level dependency graph of the bidirectional scheme acyclic, perhaps after O(r) splits, and what bounds its critical path?
+   2. The earliest occurrence along each φ-chain, carried through the contraction rounds like C.
+   3. An inequality between the grammar frontier and the connection parse.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T76. **Priorities change:** T65, T66 and fill-related parts of T70 are low priority (fills ≤ 0.1% of bytes); emission coverage and spelling throughput are high priority.
+
+- **T77 Emission envelope on Wikidata.** Run `emission_envelope/envelope_sweep.py` logic (LZ77 envelope), `connection_parse.py` and `grammar_frontier_vs_lz77.py` (with the hybrid policy as well as uniform) on the 233 decoded Wikidata blocks. Report per block r/n, the LZ77 envelope, the connection-parse coverage and the grammar frontier at L = 8, 16, 32, 64, and the uncovered-interval counts and lengths. *Question:* what fraction of each block must be spelled?
+- **T78 Interleaved residual walks** (workstation recipe). Measure the throughput per byte of spelling many independent short intervals (30–110 B), each walked from a known row of a 900 kB block's LF table, at 8, 16, 32 and 64 interleaved walks per core, with ten workers active. This is the decisive constant for copy-poor blocks.
+- **T79 Bidirectional scheme as a program.** On the proxies and the Wikidata blocks, build the phrase-level dependency graph of the BWT macro scheme. Test acyclicity, the number of splits needed, and the phrase-level critical path. Prototype a topological memcpy emitter in the container. Container-safe.
+- **T80 Union coverage.** Combine the grammar frontier, the connection parse and (if T79 succeeds) the bidirectional scheme into one copy plan. Report coverage against LZ77 on the T77 blocks. Container-safe.
