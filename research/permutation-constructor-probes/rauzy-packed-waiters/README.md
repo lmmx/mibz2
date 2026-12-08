@@ -10,7 +10,8 @@ scheduler storage improvement, not a labelled constructor or byte emitter.
 
 Input: row count and a sequence of `add(row, value)`, `detach(row)`, `pop(drain)`
 and `finish(drain)` operations, with additions allowed while a detached list is
-being consumed. Output: the same FIFO values as the dense table, including
+being consumed. Every detached list must be exhausted before `finish` (as the
+scheduler does). Row indices must be in range. Output: the same FIFO values as the dense table, including
 repeated values. Rows are independent. A detached list contains exactly the
 values present at detachment; later additions belong to a new list. All code
 is safe Rust, and the compiled probe forbids unsafe code.
