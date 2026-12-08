@@ -1,13 +1,14 @@
-id = "decoder-composition--neutral-round-kernel-cost"
+id = "decoder-composition--count-candidate-route"
 holder = "claude-code"
-instance = "71c4edb288ef65ec"
-session = "4a8b58295f15"
-claimed_at = "2026-12-08T18:24:23+00:00"
-expires = "2026-12-09T02:24:23+00:00"
-owned_paths = ["research/composition-probes/neutral-round-kernel-cost/", "research/synthesis/neutral-round-kernel-cost/"]
-mechanisms = ["neutral-round-kernel-price"]
-programmes = ["decoder-composition", "grothendieckian-synthesis"]
-question = "Journal T15 (2026-12-08 routing-and-spelling): price one observable-attached neutral/stretch recompression round as a compiled kernel (atom overlay, corner typing, bipartition, stretch selection, first return) in ns per live band, and decide whether R x cost-per-round at d_t ~ r (and at measured sum d_t) beats 1.279r sequential Rauzy steps at 7.68 ns on ten workers."
-checkpoint = "claude/project-thread-q699m8"
+instance = "0e580ee5a30021f9"
+session = "b4a8f17a7b65"
+claimed_at = "2026-12-08T18:24:30+00:00"
+expires = "2026-12-09T02:24:30+00:00"
+owned_paths = ["research/composition-probes/count-candidate-route/"]
+mechanisms = ["rle1-count-acquisition-before-inversion"]
+programmes = ["decoder-composition"]
+question = "T7 (docs/journal/2026-12-08-routing-and-spelling, run ab99f2): in Rust, acquire every RLE1 count edge of a block in BWT row coordinates before inversion (backward search of I(x^4) per byte over run records, 4 Psi steps per match, links within 4, greedy acceptance), exact against the shipped walk+unrle on every Wikidata block; price run extraction, index and search against the shipped rle::unrle pass (and walk) single-thread on the dev host; certify the weighted labels give r-hat = r (no non-unit count splits an L run). Draws on the C++ sparse_counts reference."
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/sparse_counts@04e37daf33ad215c42de495557261ee114e4e3cf"]
+checkpoint = "claude/project-thread-w7twsd"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
