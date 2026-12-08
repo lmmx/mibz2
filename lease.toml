@@ -9,4 +9,4 @@ mechanisms = ["t49-1943z-replication"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial replication and falsification stress-test of the 19:43Z claims (T49): bbca pure-round 1/4 optimum, rotation-by-1 slow execution R=n-1 under band cap, 2K+l<=2d_t inequality, and two-pass first-return identity on ternary columns up to length 8 plus higher-alphabet and boundary stress cases"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
