@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pool-delivery-delay/20261208T131140Z-3daa2cdaf5fc",
+ "ended_at": "2026-12-08T13:19:25Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-delivery-delay-20261208T131132Z.log",
+ "outcome": "passed",
+ "pin": "3daa2cdaf5fca64a12abf8e06b532e2770366407",
+ "recipe": "bench-pool-delivery-delay",
+ "schema": 1,
+ "started_at": "2026-12-08T13:11:40Z"
+}
