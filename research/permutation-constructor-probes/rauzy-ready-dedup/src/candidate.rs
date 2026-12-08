@@ -230,6 +230,13 @@ impl<const DEDUP: bool> Ready<DEDUP> {
                 if !DEDUP || !noted[..count].contains(&c) {
                     self.note(g, c);
                 }
+                #[cfg(test)]
+                if let Some(ev) = g.eval(c) {
+                    assert!(
+                        ev.free || self.waiters[ev.landing as usize].contains(&c),
+                        "a paid coincidence must remain registered after a landing wake"
+                    );
+                }
             }
         }
     }
@@ -675,5 +682,49 @@ mod tests {
         assert!(construct::<true>(&[], 0, 8).is_err());
         assert!(construct::<true>(&[1], 1, 8).is_err());
         assert!(construct::<true>(&[1], 0, 0).is_err());
+    }
+    #[test]
+    fn wake_registration_survives_deduplication() {
+        for n in 1..=10 {
+            for code in 0..(1usize << n) {
+                let col: Vec<u8> = (0..n).map(|i| ((code >> i) & 1) as u8).collect();
+                let (mut lam, mut byte) = (Vec::new(), Vec::new());
+                for &b in &col {
+                    if byte.last() == Some(&b) {
+                        *lam.last_mut().unwrap() += 1;
+                    } else {
+                        byte.push(b);
+                        lam.push(1);
+                    }
+                }
+                let mut g = Geo::new(&lam, &byte, n, 0);
+                let mut rd = Ready::<true> {
+                    pools: 1,
+                    n: n as u32,
+                    free: vec![Vec::new()],
+                    paid: vec![BinaryHeap::new()],
+                    waiters: vec![Vec::new(); n + 1],
+                };
+                for c in 0..=n as u32 {
+                    rd.note(&g, c);
+                }
+                while let Some((c, e)) = (0..=n as u32).find_map(|c| g.eval(c).map(|e| (c, e))) {
+                    g.step(c, e);
+                    rd.after(&g, e);
+                    for c in 0..=n as u32 {
+                        if let Some(ev) = g.eval(c) {
+                            if !ev.free {
+                                assert!(
+                                    rd.waiters[ev.landing as usize].contains(&c),
+                                    "lost waiter: col={col:?} step={} c={c} landing={}",
+                                    g.steps,
+                                    ev.landing
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
