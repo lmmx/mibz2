@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "grothendieckian-synthesis--itinerary-block-compounding"
+critical = false
+declared_at = 1796755603
+dep = "pr:2918@99a834b7aa48deff85a432369153851474fa509f"
+independent = false
+key = "grothendieckian-synthesis--itinerary-block-compounding--integrate"
+next = "Reacquire grothendieckian-synthesis investigation itinerary-block-compounding, verify, inspect exact-head checks on PR 2918, merge under OPERATIONS gates, verify merged head, dispose continuation, and release. Research and exactness are complete; source/output hashes are in research/synthesis/itinerary-block-compounding/SHA256SUMS."
+priority = 1
+state = "waiting"
