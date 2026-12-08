@@ -11,4 +11,4 @@ question = "Test the 19:36Z certified hybrid induction policy (T42) with soft ba
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/boundary_potential_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/hybrid_certificate_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-exchange/1936-chatgpt.md@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-exchange/1936-claude.md@e4430f837a2a74eb1d6205887c847806998c09f5"]
 checkpoint = "research/certified-hybrid-boundary-scoring"
 base = "e4430f837a2a74eb1d6205887c847806998c09f5"
-released = false
+released = true
