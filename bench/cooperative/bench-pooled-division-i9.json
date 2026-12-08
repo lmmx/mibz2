@@ -6,12 +6,12 @@
   "roles": {
     "candidate": "16a38fbb24de762fda4491e656433f92eb07f9d4"
   },
-  "note": "Frozen before data (research/pooled-division/README.md, Registration): the equal-core whole-block pool (src/pooled.rs, feature pooled-division) against the shipped decoder (ab's mibz2, BzReader::parallel) in one executable built at the pin with --features pooled-division, at 4, 10 and 20 threads with --spread (10 = one CPU on each of the i9's ten physical cores, production's pinned 10T plan), on Wikidata and four guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid, with bench/coop_decoder.py geo_ci, by the README's frozen rule as corrected in its pre-data review section. Diagnostic: no production default follows.",
+  "note": "Frozen before data (research/pooled-division/README.md, Registration): the equal-core whole-block pool (src/pooled.rs, feature pooled-division) against the shipped decoder (ab's mibz2, BzReader::parallel) in one executable built at the pin with --features pooled-division, at 4, 10 and 20 threads with --spread (10 = one CPU on each of the i9's ten physical cores, production's pinned 10T plan), on Wikidata and four guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid, with bench/coop_decoder.py geo_ci, by the README's frozen rule as corrected in its pre-data review section. Diagnostic: no production default follows. Attempt 2 (README, Attempt 2 registration): the verifier checks one output hash per registered file; batch_seconds 1100 and budget_seconds 2200 fit the investigation ceiling; nothing else changed.",
   "batches": 2,
   "rounds_per_batch": 6,
   "warmups": 1,
-  "batch_seconds": 1500,
-  "budget_seconds": 3000,
+  "batch_seconds": 1100,
+  "budget_seconds": 2200,
   "measure": {
     "ab": "target/release/examples/ab",
     "prepare": [

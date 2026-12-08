@@ -1,0 +1,25 @@
+id = "sparse-trigram-staged-induction"
+title = "Implement two-stage thick-strip then anchor-directed interval induction without retained-row wiring"
+kind = "build"
+zone = "striated"
+needs = ["shell","rust","math"]
+priority = 2
+status = "idea"
+owned_paths = ["research/permutation-constructor-probes/sparse-trigram-staged/","frontier/atlas/constructors/2026-12-01-sparse-trigram-staged-induction.md"]
+mechanisms = ["sparse-trigram-staged-induction"]
+needs_louis = ""
+question = """
+Owner request, 1 December 2026: implement the distinct staged schedule from journal section 9 once the direct constructor has left a reproducible exact contract and baseline (or precise obstruction whose remedy this schedule addresses). Do not admit before that evidence is integrated and available. Let S0 be the current Open retained set and A the top_3gram interval union marker; use S=S0 union A. Reuse the thick-strip complement induction with the few additional anchor endpoint cuts; obtain P and grammar handles, compose P with stable LF of the retained subcolumn by interval refinement, retaining labelled interval records rather than wiring dense S0 edges; induce onto A in S-rank space using transitivity, maintaining original coordinate mapping and complete word orientation. Reuse the selector, endpoint/word primitives and consumer of the direct route at explicit pins, not another independent implementation of them. Charge intermediate construction, refinement, grammar retention and materialisation. Also compare raw interval count to canonical return bands without assuming equality. The purpose is to reduce the direct constructor's all-r initial-node/step cost, not to alter the desired sparse product.
+"""
+why = """
+Direct induction has at most r+6 live interval records, but today's thick-strip endpoint engine may start from far fewer nodes. Nested induction gives exactly the same labelled first returns and a plausible route preserving that smaller first elimination without paying the old row wiring.
+"""
+stop_test = """
+Freeze same input/anchor/output contract, current Open control, matched direct induction record (or documented unavailable comparator), shared consumer, split and finite research budget. Independently verify transitivity for ordered words, rank conversion, original-coordinate destinations, every marked cycle including periodic and multicycle, tiny exhaustive/invalid and representative real/guard inputs. Audit common refinement bounds, raw/canonical counts, actual stage1/2 nodes and steps, joins, retained scratch lifetimes, selection, dict/materialisation, final E and complete paid C+E in matched warm/cold cells, both builds where feasible. No summation of unrelated runs, no uncharged intermediate or dense row-table build. Retain a slower exact first staged record; nominate a concrete expensive primitive for further golf, or record scoped obstruction. No production/default changes, queue or spending.
+"""
+done_when = """
+Reproducible staged constructor and exact matched paid comparison/receipt or scoped obstruction, with source pins and deltas. Preserve interval composition and staged scheduling primitives independently; valuation handles current prices.
+"""
+premises = ["docs/journal/2026-12-01-trigram-interval-induction.md","docs/journal/2026-11-18-open-return/proof.md","src/open/endpoint.rs","src/open.rs","frontier/atlas/products/2026-11-30-return-band-sparse-limits.md"]
+links = ["frontier/claims/sparse-trigram-direct-induction.toml","frontier/claims/sparse-trigram-consumer.toml","frontier/claims/permutation-constructor-golf.toml","frontier/claims/permutation-atlas-valuation.toml"]
+depends_on = ["sparse-trigram-direct-induction"]

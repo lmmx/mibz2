@@ -438,7 +438,9 @@ def verify_grid(plan, batch_records):
     """Raise MeasureError unless the batches are the plan's complete registered grid.
 
     Every (round, file, threads, arm) cell exactly once, in the registered global order, every
-    run a success with no error, one output hash, every batch's regime comparable to batch 0's
+    run a success with no error, one output hash per registered file (every arm, thread count
+    and round decoding a file must agree; distinct files rightly differ), every batch's regime
+    comparable to batch 0's
     (ALWAYS_EQUAL and the plan's regime.equal), and the effort within the budget. Returns the
     flat sample list in order."""
     errs = validate_measure(plan)
@@ -449,7 +451,7 @@ def verify_grid(plan, batch_records):
         raise MeasureError(f"incomplete grid: {len(records)} of {plan['batches']} batches")
     keys = list(ALWAYS_EQUAL) + list(plan["measure"].get("regime", {}).get("equal", []))
     base = records[0].get("machine") or {}
-    samples, hashes, effort = [], set(), 0.0
+    samples, hashes, effort = [], {}, 0.0
     for i, rec in enumerate(records):
         if rec.get("index", i) != i:
             raise MeasureError(f"batch {i} records index {rec.get('index')}")
@@ -478,15 +480,16 @@ def verify_grid(plan, batch_records):
                 v = s.get(k)
                 if not isinstance(v, (int, float)) or not math.isfinite(v) or v <= 0:
                     raise MeasureError(f"batch {i}: invalid {k} in round {s['round']}")
-            hashes.add(s.get("hash"))
+            hashes.setdefault(s.get("file"), set()).add(s.get("hash"))
         e = rec.get("effort_seconds")
         if e is not None:
             if not isinstance(e, (int, float)) or not math.isfinite(e) or e <= 0:
                 raise MeasureError(f"batch {i}: invalid effort")
             effort += e
         samples += got
-    if len(hashes) != 1 or None in hashes:
-        raise MeasureError(f"output hashes differ: {len(hashes)} distinct")
+    for path, seen in hashes.items():
+        if len(seen) != 1 or None in seen:
+            raise MeasureError(f"output hashes differ: {len(seen)} distinct on {path}")
     if effort > plan["budget_seconds"]:
         raise MeasureError("cumulative budget exceeded")
     return samples
