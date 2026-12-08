@@ -1,0 +1,23 @@
+id = "release-scaling-tag-selection"
+title = "Select the actual published release for scaling after partial publication"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = [".just/bench.just", "bench/release_scaling.py", "bench/test_release_scaling.py"]
+mechanisms = ["release-scaling-tag-selection"]
+question = """
+Repair the release-scaling selector which silently measured v0.5.23 against v0.5.22 after py-0.5.24 published without a v0.5.24 crate tag. Resolve stable vX.Y.Z and py-X.Y.Z tags by semantic version, deduplicate aliases only when they name the same commit, and preserve explicit revision comparisons. Freeze a bounded corrected run separately through the existing workstation queue after this recipe repair is integrated. Publication stays blocked under release-0-5-24-a6a; this claim neither creates release tags nor publishes packages.
+"""
+why = """
+Returned bundle d68f5e657f5ca3e7b1b7e08baee13860a8b93f18:release-scaling/run-20261207T094646Z.tar.gz measures 0.5.23 versus 0.5.22 despite receipt pin a62c6de6. This is the shortest independent repair for release-0-5-24-history, whose holder owns the History records/disclosure. RELEASING §2a allows the smallest nonconflicting dependency while publication waits on the owner.
+"""
+stop_test = """
+Fixtures cover paired aliases, Python-only latest publication, numeric version ordering, prerelease exclusion, mismatched aliases, missing predecessor and explicit revisions. The recipe fails before timing when automatic identity cannot be established. Existing record semantics and paired timing protocol remain intact.
+"""
+done_when = """
+Selector and regression tests are merged, with a durable exact-pin corrected-run handoff; no 0.5.23 data is relabelled 0.5.24.
+"""
+premises = ["docs/RELEASING.md", "frontier/deltas/2026-12-07-release-0-5-24-a6a-handoff.md", ".just/bench.just"]
+links = ["frontier/claims/release-0-5-24-a6a.toml"]

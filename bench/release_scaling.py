@@ -29,6 +29,63 @@ from datetime import date
 from pathlib import Path
 
 
+RELEASE_TAG = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
+
+
+def release_version(ref: str) -> tuple[int, int, int] | None:
+    match = RELEASE_TAG.fullmatch(ref)
+    return tuple(map(int, match.groups())) if match else None
+
+
+def release_label(ref: str) -> str:
+    version = release_version(ref)
+    return ".".join(map(str, version)) if version else ref
+
+
+def select_releases(new: str = "", old: str = "") -> tuple[str, str]:
+    """Pick published stable versions, including a Python-only partial publication.
+
+    Matching crate/Python aliases are one release. Divergent aliases are ambiguous,
+    so automatic selection fails before timing. Two explicit revisions remain usable
+    for registered comparisons, independently of the release inventory.
+    """
+    if new and old:
+        return new, old
+    tags = subprocess.run(
+        ["git", "tag", "--list", "v*", "py-*"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines()
+    releases: dict[tuple[int, int, int], tuple[str, str]] = {}
+    for tag in sorted(tags):
+        version = release_version(tag)
+        if version is None:
+            continue
+        commit = subprocess.run(
+            ["git", "rev-parse", "--verify", f"refs/tags/{tag}^{{commit}}"],
+            capture_output=True,
+            text=True,
+            check=True,
+        ).stdout.strip()
+        if version in releases and releases[version][1] != commit:
+            raise ValueError(f"release {release_label(tag)} has conflicting v/py tag commits")
+        # Prefer the conventional crate tag when both aliases agree.
+        if version not in releases or tag.startswith("v"):
+            releases[version] = tag, commit
+    if not new:
+        if not releases:
+            raise ValueError("no stable vX.Y.Z or py-X.Y.Z release tags")
+        new = releases[max(releases)][0]
+    if not old:
+        version = release_version(new)
+        earlier = [v for v in releases if version is not None and v < version]
+        if not earlier:
+            raise ValueError(f"no release before {new}; provide both revisions explicitly")
+        old = releases[max(earlier)][0]
+    return new, old
+
+
 def lscpu_fields(text: str) -> dict:
     """`lscpu`'s 'Key: value' lines, as a dict."""
     out = {}
@@ -50,7 +107,11 @@ def machine(lscpu: Path | None) -> dict:
             text = ""
     f = lscpu_fields(text)
     num = lambda k: int(f[k]) if f.get(k, "").isdigit() else None  # noqa: E731
-    sockets, per_socket, per_core = num("Socket(s)"), num("Core(s) per socket"), num("Thread(s) per core")
+    sockets, per_socket, per_core = (
+        num("Socket(s)"),
+        num("Core(s) per socket"),
+        num("Thread(s) per core"),
+    )
     return {
         "cpu": f.get("Model name"),
         "cpus": num("CPU(s)"),
@@ -120,6 +181,9 @@ def record(a: argparse.Namespace) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = ap.add_subparsers(dest="cmd", required=True)
+    select = sub.add_parser("select", help="select NEW/OLD stable release tags")
+    select.add_argument("--new", default="")
+    select.add_argument("--old", default="")
     r = sub.add_parser("record")
     r.add_argument("dir", type=Path)
     r.add_argument("--runs", type=Path, required=True)
@@ -134,6 +198,12 @@ def main() -> None:
     a = ap.parse_args()
     if a.cmd == "record":
         record(a)
+    elif a.cmd == "select":
+        try:
+            new, old = select_releases(a.new, a.old)
+        except (ValueError, subprocess.CalledProcessError) as exc:
+            sys.exit(f"bench-release-scaling: {exc}")
+        print("\t".join((new, old, release_label(new), release_label(old))))
 
 
 if __name__ == "__main__":
