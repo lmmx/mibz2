@@ -1,0 +1,12 @@
+quantity	value (cache model per Wikidata copy unless marked; Q = one worker at a share of the 20 MB L3; P/S = round-robin model)
+calibration (totals only)	Q21 (2.10 MB) 264.3 MB ~ stream decoder measured 252 MB/copy (1.01 GB/x4); Q16 (1.57 MB) 700.3 MB ~ pool measured 655 MB/copy (2.62 GB/x4)
+walk DRAM, Q24/Q21/Q18/Q16/Q13	19.5 / 52.2 / 107.6 / 204.5 / 395.5 MB
+of which slab flush memcpy into out (write-allocate + evicted dirty lines)	14.3 / 42.6 / 85.3 / 144.4 / 222.2 MB
+of which random table reads (Walk::run<K> self)	1.0 / 2.2 / 3.6 / 5.8 / 12.2 MB
+of which chunk permute / tail stitch	0.1+1.5 / 0.3+2.4 / 2.9+6.1 / 22.3+13.2 / 114.1+23.4 MB
+stream-like to pool-like share (Q21 to Q16)	total +436.0 MB; walk +152.3 (35%): flush +101.8, permute+stitch +32.8, table reads +3.6; outside the walk +283.7 (65%)
+gather arm (disjoint cycle-order copy, +1 output-sized buffer per worker), total DRAM	Q29 396.5 vs 46.1; Q24 809.5 vs 146.9; Q21 950.9 vs 264.3; Q18 1094.7 vs 449.0; Q16 1325.8 vs 700.3; Q13 1676.6 vs 1031.8; Q10 2021.6 vs 1428.3; P9h10 887.4 vs 259.5 MB: worse in every arm (STOP in this model); exact (fold equal; 52 open:: tests pass with the arm on)
+walk census (233 walked blocks, measured exact)	retained rows median 101,980 (p10 87,678, p90 168,897), m/n 0.113; edges median 408 KB; inline16 17 KB; spelling 45 KB; total random-access tables median 473 KB (p10 414, p90 728); 0 of 233 fit 256 KiB
+L2-sized arm (LL = 256 KiB, 4-way)	walk misses L2 12.7 M times on reads and 3.4 M times on writes per copy (51 M / 14 M per x4)
+latency arithmetic (not measured)	134.7 core-ms walk excess = ~660 M cycles at 4.905 GHz; over 51 M L2 read misses with 4-lane overlap ~52 extra cycles each
+ms of the 16 moved	0 (model only; i9 gate unchanged)
