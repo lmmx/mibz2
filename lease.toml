@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 0a readback follow-up: integrate the owner's steering draft (#2830) into lead 0 as written."
 checkpoint = "claude/project-thread-vow817"
 base = "91baf968e95b9264769a236831b5004c5fe4bda5"
-released = false
+released = true
