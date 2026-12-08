@@ -649,7 +649,9 @@ fn pieces(blocks: &[BlockCase]) {
         let m = p.m as usize;
         let anchors = packed::anchors_of(p.mark, p.m);
         let mut anc = vec![false; m];
-        for a in anchors { anc[a as usize] = true; }
+        for a in anchors {
+            anc[a as usize] = true;
+        }
         // per-row Q1 decision: (target, key)
         let mut tgt = vec![0u32; m];
         let mut key = vec![0u64; m];
@@ -658,33 +660,85 @@ fn pieces(blocks: &[BlockCase]) {
             let (s1, c1) = p.next_and_code(u);
             let (s2, c2) = p.next_and_code(s1 as usize);
             let (l1, l2) = (p.lens[c1 as usize], p.lens[c2 as usize]);
-            let ok = l1 != open2::LONG && l2 != open2::LONG
-                && usize::from(l1) + usize::from(l2) <= open2::INLINE && !anc[s1 as usize];
-            if ok { tgt[u] = s2; key[u] = (1u64 << 63) | (u64::from(c1) << 32) | u64::from(c2); doubled += 1; }
-            else { tgt[u] = s1; key[u] = u64::from(c1); }
+            let ok = l1 != open2::LONG
+                && l2 != open2::LONG
+                && usize::from(l1) + usize::from(l2) <= open2::INLINE
+                && !anc[s1 as usize];
+            if ok {
+                tgt[u] = s2;
+                key[u] = (1u64 << 63) | (u64::from(c1) << 32) | u64::from(c2);
+                doubled += 1;
+            } else {
+                tgt[u] = s1;
+                key[u] = u64::from(c1);
+            }
         }
         let (mut pja, mut pj, mut pq) = (1usize, 1usize, 1usize);
         let mut wj = [0usize; 5];
         let mut wq = [0usize; 5];
-        let bucket = |w: usize| match w { 1 => 0, 2 => 1, 3..=4 => 2, 5..=8 => 3, _ => 4 };
+        let bucket = |w: usize| match w {
+            1 => 0,
+            2 => 1,
+            3..=4 => 2,
+            5..=8 => 3,
+            _ => 4,
+        };
         let (mut runj, mut runq) = (1usize, 1usize);
         for u in 1..m {
             let (a0, c0) = p.next_and_code(u - 1);
             let (a1, c1) = p.next_and_code(u);
             let aff = a1 == a0.wrapping_add(1);
-            if !aff { pja += 1; }
-            if aff && c0 == c1 { runj += 1; } else { pj += 1; wj[bucket(runj)] += runj; runj = 1; }
-            if tgt[u] == tgt[u - 1].wrapping_add(1) && key[u] == key[u - 1] { runq += 1; } else { pq += 1; wq[bucket(runq)] += runq; runq = 1; }
+            if !aff {
+                pja += 1;
+            }
+            if aff && c0 == c1 {
+                runj += 1;
+            } else {
+                pj += 1;
+                wj[bucket(runj)] += runj;
+                runj = 1;
+            }
+            if tgt[u] == tgt[u - 1].wrapping_add(1) && key[u] == key[u - 1] {
+                runq += 1;
+            } else {
+                pq += 1;
+                wq[bucket(runq)] += runq;
+                runq = 1;
+            }
         }
         wj[bucket(runj)] += runj;
         wq[bucket(runq)] += runq;
-        let row = [m, pja, pj, pq, doubled, wj[0], wj[1], wj[2], wj[3], wj[4], wq[0], wq[1], wq[2], wq[3], wq[4]];
-        for k in 0..15 { t[k] += row[k]; }
-        println!("{}\t{}", blocks[i].index, row.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("\t"));
+        let row = [
+            m, pja, pj, pq, doubled, wj[0], wj[1], wj[2], wj[3], wj[4], wq[0], wq[1], wq[2], wq[3],
+            wq[4],
+        ];
+        for k in 0..15 {
+            t[k] += row[k];
+        }
+        println!(
+            "{}\t{}",
+            blocks[i].index,
+            row.iter()
+                .map(|x| x.to_string())
+                .collect::<Vec<_>>()
+                .join("\t")
+        );
     }
-    println!("total\t{}", t.iter().map(|x| x.to_string()).collect::<Vec<_>>().join("\t"));
+    println!(
+        "total\t{}",
+        t.iter()
+            .map(|x| x.to_string())
+            .collect::<Vec<_>>()
+            .join("\t")
+    );
     let m = t[0] as f64;
-    eprintln!("rows/piece: J-affine {:.2}, J {:.2}, Q1 {:.2}; doubled {:.3}", m / t[1] as f64, m / t[2] as f64, m / t[3] as f64, t[4] as f64 / m);
+    eprintln!(
+        "rows/piece: J-affine {:.2}, J {:.2}, Q1 {:.2}; doubled {:.3}",
+        m / t[1] as f64,
+        m / t[2] as f64,
+        m / t[3] as f64,
+        t[4] as f64 / m
+    );
 }
 
 fn main() {
@@ -698,6 +752,7 @@ fn main() {
     match args[1].as_str() {
         "census" => census(&open[TRAIN]),
         "pieces" => pieces(&open[TRAIN]),
+        "pieces-held" => pieces(&open[HELD]),
         "census-held" => census(&open[HELD]),
         "exact" => exact(&open),
         "floor" => floor(&open[TRAIN]),
