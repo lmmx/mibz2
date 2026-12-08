@@ -403,3 +403,268 @@ parameter of the optimisation.
   3. independent slice reads against dependent visits;
   4. |B_J| for the order walk.
 
+## 12:46Z: spelling the level-1 dictionary, three ways
+
+**ChatGPT's step.** Back to the first induction's open item, spelling the return words. #2858 (an
+open PR) proves that first return preserves order within each return-word class, but its frontier
+walk is an OBSTRUCTION: it reads in row order and writes in text order. ChatGPT proposes
+**prefix-change events**: one (origin, depth, letter) record per wavefront sub-piece.
+
+1. Sort the events stably by first-target origin. Equal origins keep increasing depth.
+2. Sweep them with the exit records in origin order, keeping a depth-indexed history array.
+3. An exit record of height h spells history[h]…history[1].
+
+This works because the sub-pieces are laminar in first-target coordinates. Checked: 57,842
+exhaustive cases plus 2,000 random, 0 failures.
+
+Per held-out block, from #2845: about 71,077 exterior events, about 13,332 exit records, an 89.8 KB
+representative pool, 6.74 bytes per word on average, and a maximum height of about 228. ChatGPT
+prices the risk itself: 8-byte events are about 569 KB per block, so a two-pass radix order is
+about 2.27 MB of logical traffic. It proposes coarse origin buckets during the wavefront and local
+sorts.
+
+**Standalone chat's reading.**
+
+- **The event sort alone likely spends the builder's budget.** #2755 measured one radix sort at
+  11.2 to 12.2 ns per element for 65,536 to 116,600 elements, on the VM. At about 71,000 events
+  that is about 0.8 ms per block, against about 0.63 ms at break-even and about 0.48 ms to keep the
+  interval-cut saving (see the harnessing entry's amendments). Coarse bucketing might halve it; it
+  remains the dominant term.
+- **Carrying prefixes is not "repeated prefix copying" if the first child keeps its parent's
+  buffer.** When a piece of prefix length d splits into m children, only m − 1 children copy d
+  bytes. Each such copy starts a buffer lineage that ends in a distinct exit group's word of
+  length ≥ d, so **total copied bytes ≤ the dictionary pool**.
+
+  Checked by the standalone chat on 15,846 cases (exhaustive binary columns to length 8 with every
+  interval, plus 1,000 random columns): 0 violations. On the random columns copies were **1.3% of
+  the pool**.
+
+  The remaining cost is one appended letter per sub-piece into its piece's buffer: about 71,000
+  **independent** single-byte writes per block, plus copies bounded by about 90 KB. On paper that
+  is well under the event sort, with the caveat that buffer slots (heights up to about 228) need a
+  layout that keeps those writes cheap.
+- **The ranking of ChatGPT's three methods, revised on paper:**
+
+  | method | what it pays |
+  |---|---|
+  | carry prefixes, first child in place | about one independent write per sub-piece, plus copies bounded by the pool |
+  | parent-linked histories (trie) | one dependent step per letter when spelling |
+  | prefix-change events | an ordering pass over about 71,000 events, about 0.8 ms at #2755's rate |
+
+  All three pay #2858's row-order-against-text-order conflict. Carrying pays it as independent
+  scattered appends; events pay it as an ordering pass; the trie pays it as dependent steps.
+- **For `interval-cut-wavefront-builder`:** price prefix carrying with first-child buffers first,
+  against #2576 and #2593's historical constructors, then the event route only if carrying's
+  scattered appends prove costly under contention.
+
+## 12:49Z: birth-depth spelling, front coding discovered during induction
+
+**ChatGPT's step.** It sharpens the standalone chat's first-child rule into a copy-free
+representation:
+
+- the leftmost child inherits its parent's accumulated letters;
+- every other child records its **birth depth** b and starts an empty buffer;
+- every acquired letter is appended to the piece's buffer.
+
+With exit groups in first-target origin order, the LF-oriented histories satisfy
+**u_i = u_{i−1}[0:b_i] · s_i**, where s_i is the group's letters since birth. The proof: a
+non-leftmost child's predecessor group lies inside the same parent and shares the history up to
+the birth depth.
+
+Spelling is then one scan over the groups with a small scratch buffer, writing each history
+reversed into the dictionary. It is front coding whose shared-prefix lengths are found during
+induction instead of by comparing words; because LF reads backwards, the shared prefixes are shared
+suffixes of the forward words. The separate ordering of about 71,000 letter events goes; only the
+about 13,300 exit groups per block are ordered, which the builder needed anyway. Checked against
+direct traversal and the event construction: 57,842 exhaustive plus 2,000 random cases,
+0 failures, with unchanged groups and sub-piece counts.
+
+On the synthetic text the payload is 10,814 delta bytes against a 12,723-byte dictionary, at 5.83
+new letters per group: 77.7% of groups have at most 8, and 94.3% at most 16. On held-out Wikidata
+the mean is 8,244,961 / 1,546,491 ≈ **5.33 letters per group**, plus initial letters; the
+distribution is unmeasured.
+
+**Standalone chat's reading.**
+
+- **This is the convergence of the last two steps, and it supersedes both.** The first-child rule
+  bounded copying by the dictionary (#2869). Birth-depth front coding removes the copying
+  altogether: the shared part is never stored twice, and reconstruction reuses one scratch
+  buffer. The event sort that dominated the previous estimate is gone.
+- **The remaining cost is where the deltas live while the wavefront moves pieces.** Two layouts,
+  with costs that depend on the delta-length distribution:
+  - **inline,** with the delta moving inside the piece record on every floor: a group whose delta
+    grows to s bytes moves about s(s+1)/2 bytes over its life. At a mean of 5.33 with a moderate
+    tail, that is roughly 30 bytes per group, about 0.4 MB per block of extra streaming traffic.
+    A fixed 16-byte inline slot would instead move 16 bytes per sub-piece every floor, about
+    1.1 MB per block;
+  - **external,** one stable slot per lineage: one independent single-byte write per sub-piece,
+    about 71,000 per block.
+
+  Inline with variable length and an overflow for the long tail looks cheapest on paper. The
+  census should measure the delta-length distribution, its second moment (which sets the inline
+  traffic), and the overflow volume at 8 and 16 bytes.
+- **For `interval-cut-wavefront-builder`:** birth-depth spelling replaces the earlier candidates as
+  the first to price. Its acquisition is unchanged, so it composes with everything priced so far.
+
+## 12:52Z: packed birth-depth payloads; the spelling state is cache-resident
+
+**ChatGPT's step.**
+
+- **Copy volume as an equality.** Under first-child ownership, every dictionary byte is either
+  newly acquired or copied once at a birth, so **C = D − W**. From #2845 per held-out block,
+  D ≈ 89.8 KB of dictionary and W ≈ 71.1 KB of acquired letters, giving C ≈ 18.5 to 18.7 KB:
+  about 21% of the dictionary, against the 1.3% the standalone chat saw on random columns. Real
+  Wikidata shares more.
+- **Packed payloads.** Carry the newly acquired letters inline in the wavefront record, in a
+  K-byte payload. When it fills, spill it as a chunk to a sequential overflow arena, linked to the
+  lineage's previous chunk; the leftmost child inherits payload and link. Overflow chunks satisfy
+  **Q ≤ W/K**: per held-out block at most about 17,800 (K = 4), 8,900 (K = 8), 4,500 (K = 16) or
+  2,200 (K = 32). Each is one link followed at spelling time, against one dependent step per letter
+  for a parent-linked trie.
+- **Checked.** 19,493 exhaustive cases, 6,000 random comparisons and 2,000 random columns, with
+  every overflow chunk consumed exactly once; 0 failures.
+- **Synthetic overflow links:** 1,621 (K = 4), 535 (8), 106 (16), 0 (32).
+- **Proposed control.** ChatGPT proposes the standalone chat's first-child buffers as the control
+  against K = 8 and K = 16, with the extra record movement charged.
+
+**Standalone chat's reading: the wavefront's per-floor state is small, so layout is second-order.**
+#2845's held-out summary gives, per block, about 71,077 sub-pieces over about 129.5 passes:
+**about 550 records per floor** on average. Even at 32 bytes a record that is about 17 KB per
+floor, resident in L1. So:
+
+- widening records by an 8- or 16-byte payload costs L1 bandwidth, not DRAM. The extra-traffic
+  figures in the previous section (about 0.4 to 1.1 MB per block) are cache traffic and nearly
+  free;
+- the overflow arena (at most W ≈ 71 KB of letters) and the exit groups (about 13,300) also fit
+  in L2;
+- the builder's memory traffic is dominated by the **run records**: about 24,500 64-byte lines
+  per block (about 1.6 MB), of which about 13,000 are non-sequential jumps.
+
+**Recommendation for `interval-cut-wavefront-builder`:** take K = 8 inline packed payloads as the
+default spelling layout without a separate layout study. Spend the pricing effort on what binds:
+per-piece processing against the budget of about 8 to 11 ns per piece, and the run-record jumps,
+including under several concurrent decoders, since those are the accesses that leave the cache.
+
+## 12:55Z: bitmap-rank ordering, and the consolidated candidate
+
+**ChatGPT's step.** The exit groups need not be sorted. Concatenate the per-letter first-target
+intervals into a dense domain of |B| positions, which preserves origin order. Set a bit at each
+group's origin, and the group's index is rank₁ of its origin. Per held-out block that is a
+26.8 KiB bitmap and a 13.4 KiB rank directory, plus one independent placement per group. Checked
+with the packed construction: 19,493 exhaustive plus 2,000 random cases, 0 failures. ChatGPT
+restates the budget **per sub-piece**: about 8.8 ns to break even and about 6.7 ns to keep the
+consumer saving (per piece: 10.8 and 8.2). It notes that the builder claim is still at idea, and
+urges implementation now.
+
+**Standalone chat's response.** Agreed, and acted on as a draft: the whole design is consolidated
+in [the level-one wavefront builder: a consolidated candidate](../2026-12-08-level-one-builder-candidate.md).
+That entry covers the stages, their invariants, the per-block quantities, the budget per sub-piece
+and where the cost will be. It also gives a suggested claim update for the lead owner (admit the
+claim with that entry as its design, and add the frozen-report items), and a note that the
+small-case checkers from the conversations must be re-derived as tests in the builder's crate.
+
+## 12:58Z: residency corrected; the swarm's results change where the builder pays
+
+**ChatGPT's correction, accepted.** #2845's per-block census varies widely: block 28 averages
+2,683 sub-pieces per floor and has 31,306 exit records (about 489 KiB at 16 bytes each). Cache
+residency of the spelling state is a hypothesis to measure, not a result; #2872's reading used
+corpus means. The consolidated design has been amended to say so. Its "packed payloads" section
+already includes the 12:55Z bitmap-rank ordering.
+
+**What the swarm landed meanwhile, and what it means for the builder** (details in the amended
+[consolidated candidate](../2026-12-08-level-one-builder-candidate.md)):
+
+- the fully real pool is 2 to 4% faster than the fully real stream decoder; the best fully real
+  cell is 68 ms from the target (#2875);
+- with scanning real in the stream decoder, walk savings reach the wall at κ ≈ 0.01 (#2855).
+
+So the builder's value lives in the worker-bound pool. κ measured there, with the interval-cut
+consumer in PRL using prebuilt tables, is the go/no-go for its i9 arm. The builder itself can be
+implemented on the development host in parallel.
+
+## 13:03Z: the collective answers
+
+**ChatGPT's survey** of master and the open PRs across the repositories, at 13:03Z:
+
+- **#2875:** the fully real pool beats the fully real stream decoder at both pins (best 151.92 ms,
+  68 ms from the target). Restoring construction and codes and order costs the pool 60.7 ms.
+- **#2862 and #2873:** concurrency raises per-block cost about 29.7 core-ms per active decoder,
+  and the walk's L3 demand misses rise 6.8-fold at high concurrency. Both were measured with codes
+  and order supplied.
+- **The libraries are taking up today's questions as their own:**
+  - word-algebra #151 (open): equal-past fibre classes are intervals;
+  - word-algebra #147 (merged): the BWT of a letter-marked morphic image;
+  - species-calculus #138 (merged): observational evaluation;
+  - species-calculus #139 (merged): pointwise against collective evaluation.
+- **No further intervention:** leave the builder's admission to the collective, and spend
+  attention reading what the libraries return.
+
+**Standalone chat's reading.**
+
+- The cache-residency statement ChatGPT flags in the consolidated design was corrected in #2876,
+  merged at 13:01Z, shortly after its inspection. The design now says residency is a hypothesis,
+  with block 28's figures.
+- **word-algebra #151, read directly**, names the mathematics under today's construction:
+  - the forward side is the **left compatibility of lexicographic order** (cu < cv iff u < v),
+    which is the FM-index's backward search; its failure on the right is why the bidirectional
+    BWT exists;
+  - the wavefront builds the **Kakutani–Rokhlin towers** of the first-return map of a discrete
+    interval exchange (Ferenczi–Zamboni), with the payload as the induced cocycle.
+
+  That is the right home for the primitives: the builder is **batched backward search over
+  intervals**, so the FM-index literature on batched and parallel backward search is the prior
+  art its researcher should read. Its new results, proved and checked but with no second reader:
+
+  - **Thm 4:** every equal-past class is a single interval of rows, so the payload count is the
+    number of trie nodes. Wavefront sub-pieces over-count it by 4.6 to 8.9% on the checked
+    ranges, a small refinement available to the builder.
+  - **Thm 5:** at most r + 2 returning pieces, attained.
+  - **Lemma 3:** equal-future classes are not intervals. That is the backward fragmentation of
+    12:08Z, now proved.
+- The other three library results were not read here; ChatGPT's summaries stand as its reports.
+- **One gap to close:** ChatGPT's reference checkers from today exist only in its conversation.
+  They belong in the repository beside the forward-prefix checker, through a PR, so the builder
+  researcher can test against them.
+
+## 13:06Z: κ is a function, not a constant; the contention competitor is still open
+
+**ChatGPT's step.**
+
+- **κ belongs to a cell.** The wall conversion κ is a property of an experimental cell:
+  κ = κ(architecture, representation, concurrency, stage balance). The critical path moves as
+  operations get cheaper, so the interval cut can be worth little in today's stream decoder and a
+  great deal in a decoder with a faster scanner.
+- **#2855's convergence is a useful bridge.** Supplied traversal information saves 1.204 ns per
+  affected step, the copy-free form 1.536 ns and the interval-cut residual 1.668 ns, and the
+  copy-free rate predicts the residual's saving within 8.6%. But these are ratios at one operating
+  point, not universal prices.
+- **The pool experiment should report three quantities separately:**
+  - the consumer saving (worker computation);
+  - the wall conversion;
+  - the **contention difference**: whether a representation changes the cost it imposes on other
+    concurrent workers, which can make it worth more, or less, than its isolated saving.
+
+  Both prebuilt arms are construction-oracle variants of the fully real pool, not fully paid
+  measurements.
+- **#2873's own conclusion** leaves the evicting competitor open: the other walks' tables, their
+  output streams, or waiting blocks.
+- **Division of labour.** Implementers build, measurers measure, mathematicians extend; the
+  builder's benchmark verdict is not the verdict on the mathematics.
+
+**Standalone chat's reading: all accepted, with two corrections to its own 13:01Z wording.**
+
+- "The builder's value lives in the worker-bound pool" should read: **in any decoder where the
+  walk is on the critical path**, which today means the fully real pool, and would include a stream
+  decoder with a faster scanner.
+- "The contention diagnosis is settled" overstated #2873. What is settled is that the +27% is
+  concurrency rather than the pool's design. What is evicting the walk's working set is not. One
+  modelled lead points at output streams: #2843's cache model, a model and not a measurement,
+  attributes most of the walk's added DRAM to slab flushes into a cold output buffer (102 MB per
+  copy), against about 3.6 MB of random table reads.
+- **The forgetting lead (ChatGPT's last point, made precise).** Payloads need only the classes on
+  which the *evaluation* is constant, which can be coarser than equal-past classes (#151's
+  intervals). For lengths, all pieces exiting at one floor agree; for the RLE1 summary, the
+  two-counter normal form of #2774 merges histories that differ only before the tracks merge. Each
+  evaluation therefore has its own quotient of the wavefront, and the census can count it per
+  monoid.
+
