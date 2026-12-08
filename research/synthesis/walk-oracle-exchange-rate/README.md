@@ -61,3 +61,74 @@ Two active hours, local CPU, Python standard library. No `src/`, `bench/` or que
 ---
 
 <!-- RESULTS BELOW THE FROZEN PROTOCOL -->
+## Results
+
+Reproduce with `python3 -I research/synthesis/walk-oracle-exchange-rate/check.py` from the repository root (standard library, under a second). It reads the files of section 2, checks that every constant quoted from prose occurs verbatim in its source, and prints `report.txt`; `--check` compares. The frozen rules were applied once, to the output below.
+
+### 1. One exchange rate (ONE-RATE)
+
+`N` = 106,270,324 Open walk steps on Wikidata x4, which is exactly the supplied code store (425,081,296 bytes = 4 N). The residual table has 30,074,428 steps, so it removes 76,195,896 (71.7%).
+
+| cell (same run, same machine) | Open walk per step `s` | saving | rate per step | rate / `s` |
+|---|---:|---:|---:|---:|
+| `SCa` against `SC`: codes and order supplied (de-chained) | 4.915 ns | 128.00 ms | 1.204 ns | 0.245 |
+| `SCMa0` against `SCM`: the same, lent, no copy (de-chained) | 5.105 ns | 163.20 ms | 1.536 ns | 0.301 |
+| residual table against Open's (removed) | 4.742 ns | 127.12 ms | 1.668 ns | 0.352 |
+
+Max/min of the normalised rates is 1.436, inside the frozen 1.5: **ONE-RATE**. With the edge copy included the rates are 0.194, 0.351 and 0.395; `SCa`'s fall because its supplied store is copied (the 425 MB scratch copy that the copy-free run removed), and the other two rise because their arms copy less.
+
+**Reading.** Three oracles that supply different information (425 MB of codes in traversal order; the same lent in place; a coarser table of return words) have one consequence: each dependent step of Open's walk that is no longer exposed is worth about **0.25–0.35 of a walk visit**, about 1.2–1.7 ns on this cell. Removing a step entirely (the residual table) is worth only about 1.1–1.4 times de-chaining it: the residual's shorter walk pays most of its non-dependent step overhead back in a 7× larger dictionary and more `LONG` copies (`interval-cut-emitter-consumer`).
+
+### 2. The reformulation and its first consequence (PREDICTS)
+
+The specification "deliver the traversal order" reformulates to "make ΔD dependent steps unexposed", priced at about 0.3 of a visit each, whatever representation does it. Its first consequence is a cross-prediction between independent receipts. From the supplied-code oracle alone and the residual's step count:
+
+| prediction of the residual table's saving | ms | measured 127.12 ms |
+|---|---:|---:|
+| `λ(SCMa0) × ΔN` | 117.01 | +8.6% |
+| `λ(SCa) × ΔN` | 91.78 | +38.5% |
+
+The measurement is within 8.6% of the copy-free prediction: **PREDICTS**. The interval-cut residual table's consumer saving, measured on the i9 on 7 December, is what supplying codes would have given on its removed steps. Its value lies in the dependent steps it removes, not in the derived BWT as an object, and any other representation that removes the same steps has the same consumer value, to this precision.
+
+### 3. What can pay it (every priced random-access currency is SUB-ITEM ONLY)
+
+`r_max` = 0.352 of a visit per removed step. A construction that keeps Open's construction and adds acquisition must therefore spend at most that much per step it removes.
+
+| currency (same-host ratio to a four-lane walk visit) | cost per item | items per removed step it can afford |
+|---|---:|---:|
+| a dependent walk visit | 1.000 | 0.352 |
+| an independent gather round (dead-end row 25; VM, same host as its walk) | 1.000–1.184 | 0.297–0.352 |
+| Open's construction per kept row (i9, 660.9 µs over 114,023 rows = 5.80 ns) | 1.222 | 0.288 |
+| streamed pass item, stable-partition append, word byte | unpriced on the i9 | — |
+
+No random-access currency priced on master can pay item for item: an acquisition that spends one gather, visit or Open-rate construction item per step it removes loses 2.8–3.5× on this cell. Acquisition must touch fewer than about one item in three of the steps it removes, or be streamed and cheap.
+
+The clock-fibre wavefront (#2845), as an addition to Open's full construction, spends per removed step 0.155 non-sequential line fetches, 0.688 piece visits, 0.846 appends and 1.069 word bytes (held-out). Pricing its fetches at one visit uses 44% of `r_max`, which leaves at most **0.076 of a visit (about 0.36 ns) per streamed item**. That is the additive bar. The replacement accounting of #2851 (the builder displaces Open's construction on the cut: about 8.2–10.8 ns per piece within C0 + g = 812.1 µs per block) is a different and more generous contract, and it remains the one for `interval-cut-wavefront-builder`. The two agree that the jumps must stay rare.
+
+### 4. Wall (CONDITIONAL)
+
+| pair (same run) | wall saved | summed walk + copy saved | κ |
+|---|---:|---:|---:|
+| `SCa` against `SC` (scanning and construction ideal) | 10.83 ms | 110.20 ms | 0.098 |
+| `SCMa0` against `SCM` (scanning, construction, MTF/RLE2 ideal) | 25.12 ms | 207.20 ms | 0.121 |
+| residual against Open (real scanning and MTF; construction replayed) | 1.72 ms (paired 1.28) | 152.61 ms | 0.011 (0.008) |
+
+With scanning real, a summed-walk saving reaches the wall at about one tenth of the rate it does with scanning ideal: **CONDITIONAL**. The walk-side specification has a wall value only after the scanner leaves the critical path. In composition terms, the order in which consequences are acquired matters: S before the walk.
+
+### What this changes in the programme's picture
+
+- **One specification, not three.** Supplied codes, supplied order and the interval-cut residual are one consequence, ΔD, at one price on this cell (0.25–0.35 visit per step), cross-validated to 8.6%. New walk-side representations report ΔD and are valued by it before any timing. That is the paper estimate the programme standard asks of a bridge, made numerical.
+- **The information is not the point.** The 425 MB code oracle and the residual table carry very different information and buy the same thing. Reformulations should aim at exposed dependent steps, not at reproducing any oracle's information.
+- **Satisfaction by random access is closed on this cell.** Any construction that pays one gather, visit or construction item per removed step loses about 3×. What remains is acquisition at under a third of an item per removed step: a by-product of work already paid, or streamed passes at under about 0.36 ns per item as an addition (or within #2851's replacement budget).
+- **The wall value waits on scanning.** At 10T with real scanning the walk-side consequence reaches the wall at κ ≈ 0.01.
+
+### Caveats
+
+- One machine, one concurrency (10T unpinned). #2853 predicts the rate moves with cache per decoder; this record says nothing about 4 to 9 active decoders. Draft A's representation-under-contention test and #2853's kernel grid are the measurements that would move it.
+- The rates are ratios of medians of summed worker time across different runs and host states (s ranges over 4.74–5.11 ns), not marginal per-step costs. The 1.5 and ±25% thresholds were frozen before computing.
+- The gather ratio comes from a VM (dead-end row 25, same host as its walk); Open's construction ratio is i9. Streamed-item costs on the i9 are unpriced, so the wavefront's bar is a bound to meet, not a verdict on it.
+- `SCMa0` and `SCa` keep every step and its word copy, so their rate isolates exposure; the residual also changes words. The agreement in section 2 is empirical, not a theorem.
+
+### Handoff
+
+No engineering claim is opened: no bridge passed a paper estimate here. Two numbers are now available to every walk-side investigation: **0.30 ± 0.05 of a visit per removed dependent step** as its consumer value on the i9 10T cell, and **κ ≈ 0.1 / 0.01** for converting summed walk time to wall with scanning ideal / real. `interval-cut-wavefront-builder` should report its streamed-item cost on the i9 against 0.36 ns (additive) and #2851's per-piece budget (replacement).
