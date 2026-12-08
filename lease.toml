@@ -11,4 +11,4 @@ question = "T3 (docs/journal/2026-12-08-routing-and-spelling): simulate L = 4 an
 draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/monodromy/2026-11-15-width-orders/free_closure.rs.txt"]
 checkpoint = "claude/project-thread-k104tv"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
