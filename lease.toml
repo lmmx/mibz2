@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--in-block-cut-glue-species"
+holder = "claude-code"
+instance = "a33b9cd3d35992cb"
+session = "72f2b405c4ec"
+claimed_at = "2026-12-08T01:02:18+00:00"
+expires = "2026-12-08T05:02:18+00:00"
+owned_paths = ["research/synthesis/in-block-cut-glue-species/"]
+mechanisms = ["in-block-cut-glue-ceiling"]
+programmes = ["grothendieckian-synthesis"]
+question = "Does composing the cut-cocycle decoder with the species laws C(X+T)=C(X)+C(T.L(X)) (pointing/derivative C'=L, chain rule (E o C)'=E(C).L, cancellation L(1-X)=1) give an exact k-lane in-block split-and-rejoin of a block's cycles, including multi-cycle (periodic) blocks, and what is that construction's ceiling on the destination 10T/8W cell given measured stage shares and the drain?"
+draws_on = ["db9d32c5686e75946a4498b2cf8e6559d6f809ee:research/synthesis/cut-cocycle-decoder/README.md"]
+checkpoint = "claude/project-thread-e8f40f"
+base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
+released = false
