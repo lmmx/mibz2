@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--rauzy-coalesced-ready"
+holder = "codex"
+instance = "c66903b14c552b9c"
+session = "ef1c0df567e9"
+claimed_at = "2026-12-08T19:40:44+00:00"
+expires = "2026-12-08T21:40:44+00:00"
+owned_paths = ["research/permutation-constructor-probes/rauzy-coalesced-ready/"]
+mechanisms = ["rauzy-coalesced-readiness"]
+programmes = ["permutation-constructor-golf"]
+question = "Can coalescing duplicate readiness notifications and reusing validated events reduce full labelled g2 constructor plus emission cost while preserving exact bytes?"
+draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor"]
+checkpoint = "research/rauzy-coalesced-ready"
+base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
+released = false
