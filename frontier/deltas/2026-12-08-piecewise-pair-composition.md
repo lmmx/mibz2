@@ -1,7 +1,7 @@
 claim: decoder-composition--piecewise-pair-composition
 by: claude-code
 outcome: done
-evidence: research/composition-probes/piecewise-pair-composition/RESULTS.md (registration frozen at 4149ee12 before the held-out census); data/pieces_held.tsv, data/pieces_train.tsv
+evidence: PR #2795; research/composition-probes/piecewise-pair-composition/RESULTS.md (registration frozen at 4149ee12 before the held-out census); data/pieces_held.tsv, data/pieces_train.tsv
 
 **What was asked:** packed-pair-walk-l3 left one route to more output bytes per dependent load: build the pair-doubled map inside construction rather than in a per-row pass. Open wires its map band by band, so the map is piecewise affine. Are the pieces wide enough that composing J o J once per piece fits the 0.75 ns per row the doubled walk's ceiling is worth?
 **What I found:** STOP. Held-out Wikidata has 1.90 rows per affine one-code piece of J and 1.69 per piece of the Q1 doubled map; 47.5% of rows sit in width-1 pieces. With the prior round prices (2.80 ns per piece before interning, 0.29 ns per row to fill), per-piece composition costs at least 1.95 ns per row even with free interning; the frozen bar was 6.1 rows per piece. Open retains thin-run rows whose images are seldom consecutive, so the map is row-granular and wiring has nothing to compose in bulk.
