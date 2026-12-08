@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--binary-family-at-scale"
+holder = "claude-code"
+instance = "90b6f8b0dcbbcca7"
+session = "3a33faa3be90"
+claimed_at = "2026-12-08T18:25:03+00:00"
+expires = "2026-12-08T22:25:03+00:00"
+owned_paths = ["research/synthesis/binary-family-at-scale/"]
+mechanisms = ["binary-family-neutral-recompression-scaling"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal 2026-12-08 T17 (with the 18:12Z correction to observable-attached bands): run binary_family_check.py on L_k beyond k = 25, and band-neutral recompression on L_k for k up to 200, under both translation-reduced and observable-attached bands. Do neutral rounds grow like log k?"
+draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/binary_family_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/recompression_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py"]
+checkpoint = "claude/project-thread-sw3gs1"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
