@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "From existing i9 bundles (timeline, pooltrace, pool8) and an exact Wikidata x4 block census, no workstation slot: which stage carries the pool's per-block excess, which written bytes make up its extra DRAM write-backs, whether bytes waiting or decoding separate the pool from the faithful floor, and what bound a stream-style buffer recycling policy or direct placement could put on that traffic; each reported against the 16 ms gap as ms or as a bound."
 checkpoint = "claude/project-thread-xba9i8"
 base = "1ac4c60e38aa90d972c0bc2e6caf6c67018c3f48"
-released = false
+released = true
