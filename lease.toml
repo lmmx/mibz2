@@ -1,14 +1,14 @@
-id = "decoder-composition--register-lean-wide-lanes"
+id = "decoder-composition--row-synchronous-near-copy"
 holder = "claude-code"
-instance = "d3909979b2db6a3d"
-session = "c0d80a418aa4"
-claimed_at = "2026-12-08T01:14:39+00:00"
-expires = "2026-12-08T05:14:39+00:00"
-owned_paths = ["research/composition-probes/register-lean-wide-lanes/"]
-mechanisms = ["broadword-packed-lane-state"]
-programmes = ["decoder-composition"]
-question = "On Open's real retained maps, does packing each lane's walk state (row link and slab offset) into one u64 register and addressing lane slabs from one contiguous arena by a constant stride let K = 8 (and 6) forward lanes compile without the 15-GPR spills that stopped K>=6 (w4-v3 probe, forward-lanes-mlp-and-prefetch), and in the L3-resident regime (several blocks' maps interleaved, as on the i9) does the wider lane count cut ns per Open visit against the shipped K = 4 kernel with emission charged? Closest prior: forward-lanes-mlp-and-prefetch (K=8 + edges[next] prefetch won the isolated walk -11..-18% but lost whole-decoder on a 2-vCPU VM whose L2 holds the map); changed: register-lean state, no new loads, and an L3-regime arm."
-draws_on = ["3d7edebbb576c9a0189508f50d58f3b1646bb639:research/composition-probes/iterated-open-contraction"]
-checkpoint = "claude/project-thread-2gbqtv"
+instance = "2e1f7c927c3c0e9f"
+session = "748b643ffdc0"
+claimed_at = "2026-12-08T01:16:57+00:00"
+expires = "2026-12-08T07:16:57+00:00"
+owned_paths = ["research/composition-probes/row-synchronous-near-copy/", "research/synthesis/row-synchronous-near-copy/"]
+mechanisms = ["row-synchronous-copy-census"]
+programmes = ["decoder-composition", "grothendieckian-synthesis"]
+question = "After #2783 placed periodicity, can a near-copy or dictionary operation with distance <= 256 bytes (entity IDs and UTF-8 first) remove Open's once-used residual U_1 visits on held-out Wikidata at under one random load per two eliminated walk hops (residual-visit-contraction's load-conservation wall)? Exact census: byte-level near-copy coverage (unpriced bound) against row-synchronous copies, whose induced walk rows follow the source occurrence's rows at a constant offset and so can be replayed from a recent-row ring without edges loads (priced); frozen rule; no src/ or bench/ edits."
+draws_on = ["0cafb667296c940b6b5f79b1c95aa133a3ed88d4:research/synthesis/residual-square-tails", "research/composition-probes/residual-visit-contraction@3d7edebbb576c9a0189508f50d58f3b1646bb639"]
+checkpoint = "claude/project-thread-12z3eh"
 base = "3d7edebbb576c9a0189508f50d58f3b1646bb639"
 released = false
