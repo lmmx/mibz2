@@ -105,3 +105,67 @@ own rather than a service to mibz2:
   constructing the intermediate species?
 
 If either programme takes it up, results flow back through the existing cross-repository channel.
+
+## Amendments after review (11:58Z), for integration with the drafts above
+
+From ChatGPT's review of this entry and of #2845, checked against the clock-fibre record
+(`research/synthesis/clock-fibre-wavefront/README.md`).
+
+**The clock-fibre result is collective evaluation that is not list ranking.** Every pointwise form
+of a clock on the residual has failed (context clocks 0/6; GUID membership witnesses at 97.7%). The
+clock-fibre result instead enumerates the clock's fibres in row order. It does this by a stable
+partition by letter along LF: the counting-sort step LF itself is, as the record says, applied to
+whole floors rather than single rows. This needs no merge, sort or gather. The previous entry's
+table filed "collective evaluation" under "joint ranking" and its #2755 representative; that
+filing was too narrow, and this is a live counterexample to it. The general point stands: priced
+families are prior art, not boundaries.
+
+**The acquisition budget for a builder that replaces construction.** #2846's "about 6.3 µs" is
+extra acquisition *on top of* Open's construction. The wavefront builder instead **replaces** Open's
+construction on the cut region, so its cost is measured against the construction it displaces.
+On the i9 (#2686, the record's section 6), builder plus Open's construction on the residual D must
+fit within C0 + g = 812.1 µs per block, leaving about 627 µs per block for the strip work after D:
+
+| outcome | strip work per block | per piece (57,821 a block) |
+|---|---|---|
+| break-even (nothing kept) | about 627 µs | about 10.8 ns |
+| all of g kept (builder plus D no more than C0) | about 476 µs | about 8.2 ns |
+
+The record's per-piece items are 0.225 jumps, 1.23 stable-partition appends and 1.55 word bytes;
+the walked builder reached about 70 ns per strip visit. About 8 to 11 ns per piece is a demanding
+but not absurd bar for streaming passes. This makes `interval-cut-wavefront-builder` a live
+candidate, to be decided by its frozen microbenchmark and then the i9. The 15.66 ms ceiling remains
+idealised arithmetic.
+
+**Draft A refinements.**
+
+- Test A's design (admission by bytes waiting, fit against measured active decoders) can be reused;
+  its cell cannot. Both representations run their real traversal, with matched supplied
+  construction (#2850).
+- The four outcome classes need quantitative definitions before measurement, and the rule must
+  admit **NONMONOTONE** (an advantage that grows over part of the range, then shrinks) and
+  **UNRESOLVED** results instead of forcing four categories.
+- The builder matters under contention too. Streaming passes are prefetchable and lean on
+  bandwidth rather than latency, so they may contend differently from dependent loads, in either
+  direction. `interval-cut-wavefront-builder` should report its per-block cost at more than one
+  concurrency once it reaches the i9.
+
+**Draft B refinement: specifications may be reformulated.** Oracle specifications are starting
+points, not requirements. A specification that a construction must cheaply evaluate the clock at a
+row would have excluded the fibre result. All three activities belong in the programme:
+
+- **satisfy a specification:** obtain the information the oracle supplies, cheaply;
+- **reformulate it:** obtain the computational consequence without that information;
+- **find an object** in which the distinction disappears.
+
+**Libraries: active questions, not optional material.** These are posed as questions of the
+libraries' own, for their synthesis programmes to take up independently:
+
+- **word-algebra:** when can a transformation that is costly at individual positions be evaluated
+  economically on whole fibres, through order, factorisation or substitution properties of words?
+- **species-calculus:** how do pointwise evaluation, collective evaluation by fibres, and
+  evaluation of a composition without constructing its intermediate species relate?
+
+The observation-evaluation question (the set F_E(a) of consequences compatible with observation a;
+H(E | O) as the information still missing, which bounds information, not dependency cost) belongs
+with them too.
