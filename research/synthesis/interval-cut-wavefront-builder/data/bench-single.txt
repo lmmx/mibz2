@@ -10,3 +10,7 @@ unsorted wave rep 2: 233 blocks, built 232, 4305.4 us/block; phases us/block: ru
 fast rep 0: 233 blocks, built 232, 4916.0 us/block
 fast rep 1: 233 blocks, built 232, 4858.0 us/block
 fast rep 2: 233 blocks, built 232, 4812.3 us/block
+check2: 233 blocks, 0 mismatches
+wave2 rep 0: 233 blocks, built 232, 4283.0 us/block; phases us/block: runs 253.3 rank 189.6 scatter 267.4 mark 0.2 level1 1002.3 spell+order 497.1 D 365.5 level2 1676.9 mark 29.4; per block: pieces 56585 subpieces 70046 passes 127.9 dictbytes 183766 l2visits 43366 segs 19452 m 32269 chunks 13419
+wave2 rep 1: 233 blocks, built 232, 4282.9 us/block; phases us/block: runs 252.5 rank 188.0 scatter 265.7 mark 0.2 level1 1018.4 spell+order 501.5 D 358.2 level2 1672.0 mark 25.5; per block: pieces 56585 subpieces 70046 passes 127.9 dictbytes 183766 l2visits 43366 segs 19452 m 32269 chunks 13419
+wave2 rep 2: 233 blocks, built 232, 3986.9 us/block; phases us/block: runs 234.7 rank 173.0 scatter 246.9 mark 0.2 level1 934.5 spell+order 474.1 D 332.3 level2 1567.2 mark 23.1; per block: pieces 56585 subpieces 70046 passes 127.9 dictbytes 183766 l2visits 43366 segs 19452 m 32269 chunks 13419
