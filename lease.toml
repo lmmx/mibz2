@@ -9,5 +9,5 @@ mechanisms = ["rauzy-free-closure-sweep-census"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, independent verification, CI recovery, and integration of PR #2897 (free-closure-sweeps)"
 base = "fdb775de6f4e0a977c56aedab3fa49ea561571a9"
-released = false
+released = true
 checkpoint = "claude/project-thread-p2rpcc"
