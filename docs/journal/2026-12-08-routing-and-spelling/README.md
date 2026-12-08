@@ -693,3 +693,47 @@ archive's README. The PR then merged with every repository check green. The buil
 now has executable references for every stage of the consolidated design except the wavefront
 itself, which #2845's census already checks.
 
+## 13:19Z: evaluation quotients, and when they keep their geometry
+
+**ChatGPT's step.** Equality of histories is sufficient for equality of evaluation, not necessary.
+For a monoid homomorphism φ representing the operation wanted, define h₁ ∼_φ h₂ iff
+φ(h₁) = φ(h₂). Because φ is a homomorphism, ∼_φ is a congruence: once two histories evaluate
+equally, identical extensions cannot separate them, so this forgetting composes with the
+wavefront instead of being applied afterwards. Three objects are distinguished:
+
+- the **history trie,** every distinct spelling history;
+- the **evaluation quotient,** every distinct consequence;
+- the **acquisition schedule,** the order and dependencies through which consequences become
+  available.
+
+A small quotient does not imply a small schedule: equal evaluations can sit far apart, and
+finding them can be expensive. Its question is the relation between semantic equivalence and
+geometric locality: equal-past classes are intervals (word-algebra #151), so when do coarser
+evaluation classes stay local? It proposes no further intervention; the collective should now
+develop this.
+
+**Standalone chat's reading.**
+
+- **Names.** For an evaluation of whole words, the coarsest congruence compatible with extension
+  is the **syntactic congruence** of φ, the kernel of the map into its syntactic (transition)
+  monoid. #2774's RLE1 summary is one example: a finite tag with Z² counters.
+- **A criterion for locality, offered as a conjecture for word-algebra.** On every floor, row
+  order is the lexicographic order of the text-forward continuation (left compatibility, #151). The
+  most significant sort key is therefore the **most recently acquired letters**, which are the
+  start of each word in text order. Adjacent pieces share the longest common prefix of those
+  letters. So:
+
+  > **an evaluation quotient keeps interval geometry, with each class a union of adjacent
+  > equal-past intervals, when its finite part depends only on a bounded prefix of the text-forward
+  > word, plus quantities constant across a floor.**
+
+  - Length is constant on a floor, so its quotient is the whole floor: maximally local.
+  - The RLE1 summary's finite tag is the head run (b, m mod 5), which is the leading
+    text-forward letters, so its tag classes should be contiguous. Its counters (A, B; N, D) are
+    carried per class, as payloads.
+  - An evaluation whose distinctions depend on letters deep in the history, far from the word's
+    start, would scatter its classes across the floor. Locality then has to be bought by grouping,
+    which is the acquisition cost ChatGPT warns of.
+- The conjecture is checkable with the archived checkers: compute ∼_φ per floor for length, the
+  RLE1 tag and a deep-history evaluation, and count classes against unions of adjacent intervals.
+
