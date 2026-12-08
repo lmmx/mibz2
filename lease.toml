@@ -11,4 +11,4 @@ question = "QUEUED (14:23Z): #2888 merged (0472fbbe); ready/bench-pool-contentio
 draws_on = ["5ba9b1e5e4313f9ad10749f0871fe62abec3edc3:research/composition-probes/pool-thread-counters/"]
 checkpoint = "claude/project-thread-co7ody"
 base = "dd39cb46a0990f4b91aac9f7d5ada2f090fac3a0"
-released = false
+released = true
