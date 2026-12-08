@@ -5,11 +5,11 @@
   "custodian": "6b5d600ac99f6ecb",
   "custody_deadline": "2026-12-08T05:53:41Z",
   "mode": "swarm",
-  "reason": "pref swarm, bound 3; three peers started 03:52Z with identical 'take one with preference for decoder-composition lead 0's cross-repository transfers (II-T1, II-T2, III-T1) and owner lines I-III'; brief at #2803 (7fb0487e). Custody deadline 05:52Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "04:11Z checkpoint: II-T1 STOP at the count (#2805, open), II-T2 STOP before build (#2806, open), both peers idle awaiting CI/merge; third peer building phase-gated pool (line I) for an i9 run. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-08T03:53:41Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-08T03:53:47Z"
+  "updated_at": "2026-12-08T04:10:50Z"
 }
