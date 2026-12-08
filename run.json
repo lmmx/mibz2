@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T05:22:42Z",
   "mode": "swarm",
-  "reason": "one-peer owner-directed batch: land writer-affine output recycling and queue its i9 run (wall, DRAM at 8/9 workers vs current pool). native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "one-peer run complete: buffer-affinity i9 STOP (#2807); peer departed, work preserved, hold released; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-08T03:22:42Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-08T03:22:59Z"
+  "updated_at": "2026-12-08T04:12:45Z"
 }
