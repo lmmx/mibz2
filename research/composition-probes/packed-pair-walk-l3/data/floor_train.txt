@@ -1,0 +1,6 @@
+copy	0.290 ns/row
+gather	0.760 ns/row
+pair_hash	4.811 ns/row
+pair_slots	5.485 ns/row
+arith_only	2.803 ns/row
+arith_mix	2.782 ns/row

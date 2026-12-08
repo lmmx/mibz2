@@ -1,0 +1,19 @@
+claim: grothendieckian-synthesis--in-block-cut-glue-threaded-open
+by: claude-code
+outcome: done
+evidence: research/synthesis/in-block-cut-glue-threaded-open/ (README.md with the protocol frozen at 05805828 and follow-up P frozen at a76e1eef, each before its arm existed; src/main.rs; data/ with raw outputs, pins and binary digests)
+
+**What was asked:** `take one`, preferring to reopen the cut-and-glue construction for single-block or streamed output, following #2782 (which stopped it on the `B ≫ W` destination and left it open where blocks are fewer than workers).
+**What I found:**
+- **Open is already the identity at two levels.** Its construction makes the lanes `L(X)` (each retained row's word up to the next one). Its emitter walks the skeleton `C(T·—)` (the induced permutation on the `m` retained rows) and already cuts that at 16 anchors for four in-thread lanes. So the threaded split is the same cut with `S = 256` anchors dealt dynamically to `W` threads of four lanes each. The segments are staged, every thread rebuilds the `O(S)` induced order, and each copies its `n/W` slice of the output.
+- **Exact.** Byte-exact on all 431 wikidata blocks at `W = 1, 2, 4` and on 48 guard checks (text, runs, records, random, onebyte), with the reference fallback for `m < 4S` and wide tables.
+- **Frozen verdict, spawn per block: POOL-GATED.** On 116 held-out Open blocks (VM, 4 vCPU), with the one-block decode `D` at 1314.5 µs and the shipped emission `A0` at 542.7 µs (0.40 of `D`): `T_4` saves 3.7% of `D`, and 13.1% with the measured spawn removed. The rule sends the follow-up to the pool.
+- **Follow-up P, helpers already waiting: GO.** Frozen before the arm existed. `P_4` takes 317.5 µs against `A0` 492.0 µs (1.56×), which is **13.5% of `D`** (median, held out). It is faster on 116 of 116 blocks; per block the saving runs from 5.3% to 26.1% of `D`. `P_2` saves only 1.9%.
+- **Limits.** Walking on four threads gives only 2.3–2.6×, because the other cores read about 2 MB of tables from the constructing core's cache. Copying from staging costs 45–80 µs per thread, and piece delivery (streamed output) would remove it. A spawn per block costs about 130 µs at four threads. The scan, MTF and construction take about 1.0 ms before the emission starts, which is long enough to hide a pool wake.
+**What changed:** research/synthesis/in-block-cut-glue-threaded-open/, this delta, and an idea claim `threaded-open-emission-few-blocks` for the production follow-up. No decoder, test or workflow change.
+**What's next:** `threaded-open-emission-few-blocks`. Its first step is the i9 transfer of `A0` against `P_4`/`P_k` on one-block files, with the helpers parked and woken at block start (not spinning). After that comes a design on the decoder's persistent pool (`src/coop.rs` `Pool`) behind the existing workers plan, used only when blocks are fewer than workers, with piece delivery as a second arm. Library handoff (spin-arb/species-calculus): the decoder reading of `C(X+T) = C(X) + C(T·L(X))` now has a measured threaded realisation.
+**Caveats:** This is a VM screen on four shared cores, all of them used. The spin is the pool's best case. Only Open-admitted wikidata blocks were measured. The 10% bar is against a one-thread `D` whose construction is the shipped one.
+**Sensed:** The CODE RED obstructions (#2253, #2772, #2780) were held, external or blocked, and none was independently takeable. Also held: `decoder-composition--packed-pair-walk-l3` (different mechanism: pair doubling of the walk; it does not touch threading).
+**Incidents:** The cloud environment restarted once during the work. Files survived, nothing was lost, and no command was running.
+**Utility:** 4 | It turns the closed STOP into a measured, scoped GO for single-block files (13.5% of the block's decode, 116/116 blocks), names exactly what the pool must hide, and leaves a byte-exact reference implementation.
+**Enjoyment:** 4. **Strain:** 2.

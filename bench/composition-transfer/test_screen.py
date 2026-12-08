@@ -99,3 +99,27 @@ def test_reference_handles_multistream(tmp_path):
     p = tmp_path / "x.bz2"
     p.write_bytes(bz2.compress(data) * 3)
     assert s.reference(p) == (hashlib.sha256(data * 3).hexdigest(), 3 * len(data))
+
+
+def test_crossover_grid_covers_intermediate_counts_and_guards():
+    cells = s.crossover_cells()
+    for corpus in (*s.PRIMARY, *s.GUARDS):
+        for t in range(1, 9):
+            for placement in ("pinned", "unpinned"):
+                assert any(c[:3] == (corpus, t, placement) for c in cells)
+    assert not any(t > 10 and p == "pinned" for _, t, p, _ in cells)
+
+
+def test_crossover_rejects_missing_duplicate_and_failed_rows():
+    rows = [{"arm": arm, "corpus": "text", "t": 3, "round": r,
+             "wall_ns": 100_000_000 if arm == "ship" else 90_000_000}
+            for r in range(8) for arm in s.crossover_arms(3)]
+    assert s.crossover_cell(rows, "text", 3, 8, "ok")["class"] == "FASTER"
+    for broken in (rows[:-1], rows + [rows[0]], []):
+        assert s.crossover_cell(broken, "text", 3, 8, "ok")["class"] == "INVALID"
+    assert s.crossover_cell(rows, "text", 3, 8, "exit 3")["class"] == "INVALID"
+    for row in rows:
+        if row["arm"] != "ship":
+            row["wall_ns"] = 101_000_000
+    # The historical transfer screen's 2% harm line cannot hide a primary loss.
+    assert s.crossover_cell(rows, "text", 3, 8, "ok")["class"] == "SLOWER"

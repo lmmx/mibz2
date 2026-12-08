@@ -1,0 +1,15 @@
+blocks 431 admitted 233 held-out 116
+n 104398845
+r 7508693
+r_d 741399
+c_word 34522200
+literals (N_pred) 7508693
+F literal LF steps 7508569 (0.0719 n)
+T lookups 7461866 (0.0715 n)
+S deadlock walk steps 1697070 (0.0163 n)
+O orphan walk steps 0 (0.0000 n)
+D = F+T+S+O 16667505 (0.1597 n)
+W table writes 0
+C copied positions 24575162 (0.2354 n)
+wraps 30
+deadlocks 1697070

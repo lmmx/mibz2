@@ -4,7 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
+status = "blocked"
+depends_on = ["bootstrap-recovery-admission"]
 owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
@@ -162,6 +163,42 @@ not a sweep that reopens every dead end. Keep the two existing evidence classes
 and original frozen stop_test/done_when unchanged. Independent review and ordinary
 brief integration still apply. The current holder may incorporate this extension
 in the same work; do not preempt or duplicate its implementation.
+
+Third class implemented, 6 December 2026 (delta 2026-12-06-performance-tradeoff-auxiliary-class.md):
+inert `auxiliary` class with findings and pooled-run adapters. Replay: #1795 UNKNOWN (declared
+unchanged-route mibz2/wikidata/1 wall 1.0090 [1.0010, 1.0170]); #2313 UNKNOWN (no structured
+identity; V1 measured, V2 current; local text/1 lazy wall flag) with #2405's blocker shown.
+Remaining: activation hook after the pressure_relief.py hold releases, and independent review.
+
+Blocked, 6 December 2026 (consolidation, delta 2026-12-06-performance-tradeoff-blocked.md): the only remaining
+step, the `pressure_relief.brief_lines` activation, edits `frontier/tools/pressure_relief.py`, which
+`bootstrap-recovery-admission` owns and holds live (PR #2291). The inert classifier is merged (#2532)
+and loses nothing while it waits. Reopen when that hold releases; the independent review of the
+`auxiliary` class's gate semantics goes with the activation, before it, in the same claim. This frees
+one `max_open_claims` slot for `a6b-overlay-dict-route-scoped-rescue`, whose frozen, reviewed i9
+registration (#2592) waited only on admission.
+
+Narrowed by consolidation, 8 December 2026 (master 5d524825): retained blocked; the
+only premise change since 6 December is #2736 (`pressure_relief` terminal follow-up
+route), which leaves `brief_lines` and this activation unaffected. One thing the
+activation must add first was found by replay. Both #1819 successors are now `done`:
+`segmented-scratch-rss-trim-rescue` merged as #2341 and was reverted by #2394 after the
+v0.5.24 §3.5 physical i9 gate failed (text 4T 1.0235, 8T 1.0635, 12T 1.0437), and
+`segmented-scratch-decoupled-flush-rescue` is `done`. Classifying the pinned #1819
+fixture with those two successors as `done` and the 2 December conflict removed gives
+SIGNAL `production-admission`, because `_route` skips `done` successors and falls
+through to a fresh action. Activated as it stands, the hook would recruit to a route
+that was taken, merged and then reverted on its target verdict. The stop test already
+requires that a disposition extinguishes pressure and that an already merged or
+superseded successor raises no signal, so this is a missing fixture, not a new
+obligation. Before activation, a `done` successor (and a successor whose production
+change was reverted on a target STOP, as a prior exact target verdict) must suppress
+with its disposition named, and the fixture set must include #1819 with today's
+successor states. These edits are within this card's own `owned_paths`
+(`performance_tradeoff.py`, its tests and fixtures), which no live lease reserves.
+They can go in the same admitted take as the hook, ahead of it. The stop test,
+done_when, priority and dependency are unchanged. Read done_when's "actual Segmented
+scratch remedy or its truthful blocker" as that terminal disposition.
 
 """
 why = """

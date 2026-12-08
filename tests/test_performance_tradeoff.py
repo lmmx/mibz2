@@ -22,8 +22,14 @@ C2274 = "6ec25f3602074614a29b32860a769dfc2c769333"
 OTHER = "f" * 40
 
 
+_LOADED = []
+
+
 def loaded():
-    return {ev.source: (ev, ctx) for ev, ctx in pt.load_manifest(FIX)}
+    """The pinned fixtures, loaded once (the #2313 bootstrap is slow); contexts are fresh copies."""
+    if not _LOADED:
+        _LOADED.append({ev.source: (ev, ctx) for ev, ctx in pt.load_manifest(FIX)})
+    return {k: (ev, copy.deepcopy(ctx)) for k, (ev, ctx) in _LOADED[0].items()}
 
 
 def cell(corpus, threads, metric, p, lo, hi, control=False):
@@ -97,8 +103,11 @@ class FixtureIntegrity(unittest.TestCase):
 
     def test_pins_and_digests_verify(self):
         items = loaded()
-        self.assertEqual(set(items), {"#1819", "#2274"})
+        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313"})
         for ev, _ in items.values():
+            if ev.source == "#2313":  # digests verify; no structured commit identity exists
+                self.assertIsNone(ev.verified)
+                continue
             self.assertTrue(ev.verified, ev.source)
 
     def test_tampered_file_fails_closed(self):
@@ -438,11 +447,184 @@ class TradeoffNegatives(unittest.TestCase):
         self.assertEqual(pt.classify(dataclasses.replace(ev, policy="v2"), ctx).status, "signal")
 
     def test_brief_lines(self):
-        lines = pt.format_lines(pt.project(pt.load_manifest(FIX)))
+        lines = pt.format_lines(pt.project(list(loaded().values())))
         self.assertTrue(lines[1].startswith("## Performance trade-off pressure"))
         self.assertTrue(any(line.startswith("- SUPPRESSED escalation #2274") for line in lines))
         self.assertEqual(pt.format_lines([cl(target(verdict="PASS", failed=()))])[-1],
                          "- nothing sensed")
+
+
+C1795 = "2a9ba07bcb5a749719975983b3902b9df9e4f082"
+V1 = "ff332dbbf84c702e2f2142f19c551ff7c306e566"
+V2 = "6908d990ae94ec0648a7902d3aacd31633771e2e"
+
+
+def aux(**kw):
+    """A synthetic auxiliary-only STOP shaped like #1795 without its unchanged-route flag."""
+    base = dict(
+        source="synthetic", instrument="target", verdict="STOP", candidate=C1795, base="b" * 40,
+        verified=True, parity=(38, 38), errors_ok=True,
+        cells=(cell("wikidata", 1, "wall", 0.9609, 0.9486, 0.9734),
+               cell("wikidata", 1, "rss", 0.988, 0.955, 1.022),
+               cell("runs", 8, "wall", 1.0102, 0.9887, 1.0321)),
+        failed=(pt.Gate("runs", 8, "auxiliary"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+def find(cells, corpus, threads, metric, scope_part=""):
+    return [c for c in cells if (c.corpus, c.threads, c.metric) == (corpus, threads, metric)
+            and scope_part in c.scope]
+
+
+class AuxiliaryClass(unittest.TestCase):
+    """PERFORMANCE-POLICY §2b: established gain vetoed only by a target stricter than §1–2."""
+
+    def test_2313_pooled_adapter_reproduces_the_frozen_decision(self):
+        ev, ctx = loaded()["#2313"]
+        want = {("default", 1): (0.9161, 0.8869, 0.9440), ("default", 4): (0.9177, 0.8965, 0.9398),
+                ("jcc", 1): (0.9388, 0.8997, 0.9934), ("jcc", 4): (0.9415, 0.9058, 0.9840)}
+        for (build, t), (p, lo, hi) in want.items():
+            (c,) = find(ev.cells, "wikidata", t, "cpu", f"mibz2-workers-lazy {build}")
+            self.assertEqual((round(c.point, 4), round(c.lo, 4), round(c.hi, 4)), (p, lo, hi))
+        (g,) = find(ev.cells, "text", 1, "wall", "mibz2-workers-lazy default")
+        self.assertEqual((round(g.point, 4), round(g.lo, 4)), (1.0509, 1.0005))
+        self.assertEqual(ev.verdict, "STOP")
+        self.assertEqual(sorted((g.corpus, g.threads, g.kind) for g in ev.failed),
+                         [("wikidata", 1, "auxiliary"), ("wikidata", 4, "auxiliary")])
+        self.assertEqual(ev.parity, (42, 42))
+        self.assertTrue(ev.controls_declared)
+        self.assertTrue(all(c.control for c in ev.cells if c.scope.startswith("mibz2 ")))
+
+    def test_2313_replay_is_unknown_with_the_real_blocker(self):
+        ev, ctx = loaded()["#2313"]
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "unknown"))
+        self.assertIn("identity verification", d.reasons[0])
+        self.assertTrue(any("PR #2405" in r and "lineage" in r for r in d.reasons))
+        # Identity supplied: the measured V1 is not the authorised current V2.
+        d = pt.classify(dataclasses.replace(ev, verified=True), ctx)
+        self.assertIn("stale", d.reasons[0])
+        # Were V1 current, its local text/1 primary flag still decides nothing but is not ignored.
+        d = pt.classify(dataclasses.replace(ev, verified=True),
+                        dataclasses.replace(ctx, current={"candidate": V1, "base": ev.base}))
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("local primary flag", d.reasons[0])
+        self.assertIn("text/1", d.reasons[0])
+
+    def test_2313_without_the_flag_signals_ordinary_validation_not_admission(self):
+        ev, ctx = loaded()["#2313"]
+        cells = tuple(c for c in ev.cells if not (c.corpus == "text" and c.lo > 1.0))
+        ev = dataclasses.replace(ev, verified=True, cells=cells)
+        ctx = dataclasses.replace(ctx, current={"candidate": V1, "base": ev.base}, successors=[])
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.status, d.route), ("signal", "production-validation"))
+        self.assertTrue(any("local diagnostic" in r for r in d.risks))
+        cpu_only = dataclasses.replace(ev, cells=tuple(c for c in cells if c.metric != "wall"))
+        d = pt.classify(cpu_only, ctx)
+        self.assertEqual(d.route, "production-validation")
+        self.assertTrue(any("wall-time gain unknown" in r for r in d.risks))
+        # The successor's recorded blocker suppresses; it is never a second demand.
+        _, live = loaded()["#2313"]
+        blocked = dataclasses.replace(live, current={"candidate": V1, "base": ev.base})
+        d = pt.classify(ev, blocked)
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("lineage", d.action)
+
+    def test_1795_findings_adapter_and_unchanged_route_flag(self):
+        ev, ctx = loaded()["#1795"]
+        self.assertTrue(ev.verified)
+        self.assertEqual(ev.parity, (38, 38))
+        self.assertEqual(sorted((g.corpus, g.threads, g.kind) for g in ev.failed),
+                         [("onebyte", 8, "auxiliary"), ("pattern", 1, "auxiliary"), ("runs", 8, "auxiliary")])
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "unknown"))
+        self.assertIn("declared primary control shows established harm", d.reasons[0])
+        self.assertIn("wikidata/1 mibz2 wall 1.0090", d.reasons[0])
+        self.assertTrue(any("a6b-overlay-dict-route-scoped-rescue" in r for r in d.reasons))
+        # Undeclared, the same cell is a genuine primary loss on the target instrument.
+        bare = dataclasses.replace(ev, cells=tuple(dataclasses.replace(c, control=False) for c in ev.cells))
+        self.assertEqual(pt.classify(bare, ctx).status, "none")
+        # Without that cell the established target wall gain exposes the admission route.
+        clean = dataclasses.replace(ev, cells=tuple(c for c in ev.cells if not c.harm))
+        d = pt.classify(clean, ctx)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertIn("a6b-overlay-dict-route-scoped-rescue", d.action)
+        self.assertTrue(any("primary wall gain beyond noise: wikidata/1 mibz2-workers-lazy" in r
+                            for r in d.reasons))
+
+    def test_1795_tamper_and_stale_fail_closed(self):
+        ev, ctx = loaded()["#1795"]
+        moved = dataclasses.replace(ctx, current={"candidate": OTHER, "base": ev.base})
+        self.assertIn("stale", pt.classify(ev, moved).reasons[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "fx"
+            shutil.copytree(FIX, root)
+            prov = root / "1795" / "provenance.json"
+            data = json.loads(prov.read_text())
+            data["head"] = OTHER
+            prov.write_text(json.dumps(data))
+            m = json.loads((root / "manifest.json").read_text())
+            item = next(i for i in m["items"] if i["source"] == "#1795")
+            item["files"]["provenance"][1] = pt.sha256_bytes(prov.read_bytes())
+            (root / "manifest.json").write_text(json.dumps(m))
+            tampered = {e.source: e for e, _ in pt.load_manifest(root)}["#1795"]
+            self.assertIs(tampered.verified, False)
+            self.assertNotEqual(tampered.identity, ev.identity)
+
+    def test_gate_bounds_decide_auxiliary_from_structure_only(self):
+        summary = {"verdict": "STOP", "gates": {"pattern/1 secondary wall <= 1.010": False,
+                                                "text/1 no primary wall loss": True},
+                   "cells": {"pattern/1": {"wall_ratio_ci": [1.012, 0.97, 1.05]},
+                             "text/1": {"wall_ratio_ci": [0.95, 0.93, 0.97]}}}
+        kw = dict(source="s", candidate=C1795, base="b" * 40, parity=(1, 1), verified=True)
+        ev = pt.from_gate_summary(summary, **kw)
+        self.assertEqual(ev.failed, (pt.Gate("pattern", 1, "auxiliary"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        summary["cells"]["pattern/1"]["wall_ratio_ci"] = [1.06, 1.02, 1.10]
+        self.assertEqual(pt.from_gate_summary(summary, **kw).failed[0].kind, "secondary-timing")
+        summary["gates"] = {"pattern/1 secondary wall <= 1.050": False}
+        summary["cells"]["pattern/1"]["wall_ratio_ci"] = [1.04, 1.02, 1.06]
+        self.assertEqual(pt.from_gate_summary(summary, **kw).failed[0].kind, "secondary-timing")
+        self.assertEqual(pt._finding_gate("rule 3: mibz2/runs/8 wall 1.0102 > 1.01").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 3: mibz2/runs/8 wall 1.0602 > 1.01").kind,
+                         "secondary-timing")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.01").kind, "other")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.0").kind, "primary-timing")
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.03 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "memory")
+        self.assertEqual(pt._finding_gate("guard exceeded somewhere").kind, "other")
+        no_findings = pt.from_findings_summary({"verdict": "STOP", "cells": {}}, [], {}, **{
+            k: v for k, v in kw.items() if k != "parity"})
+        self.assertEqual(no_findings.failed[0].kind, "other")
+
+    def test_negative_and_mixed(self):
+        self.assertEqual((cl(aux()).status, cl(aux()).route), ("signal", "production-admission"))
+        mixed = aux(failed=(pt.Gate("runs", 8, "auxiliary"), pt.Gate("text", 1, "primary-timing")))
+        self.assertNotEqual(pt.evidence_class(mixed), "auxiliary")
+        self.assertEqual(cl(aux(parity=(37, 38))).status, "none")
+        flat = aux(cells=(cell("wikidata", 1, "wall", 0.99, 0.97, 1.01), cell("runs", 8, "wall", 1.0102, 0.98, 1.03)))
+        self.assertEqual(cl(flat).status, "none")
+        heavy = aux(cells=aux().cells + (cell("pattern", 1, "wall", 1.07, 1.01, 1.12),))
+        d = cl(heavy)
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("rule 3", d.reasons[-1])
+        self.assertEqual(cl(aux(verdict="PASS", failed=())).status, "none")
+        self.assertEqual(pt.classify(aux(), ctx_for(aux(), target_verdicts=None)).status, "unknown")
+        held = [{"claim": "x", "status": "open", "holder": "peer"}]
+        self.assertEqual(cl(aux(), successors=held).status, "suppressed")
+        ev = aux()
+        self.assertEqual(pt.classify(ev, ctx_for(ev, dispositions={ev.identity: "deferred"})).status,
+                         "relieved")
+        # A local auxiliary STOP whose exact target verdict already stands is answered.
+        loc = aux(instrument="local")
+        self.assertEqual(cl(loc, target_verdicts={C1795: "STOP"}).status, "none")
+        self.assertEqual(cl(loc).route, "production-validation")
+
+    def test_original_classes_unchanged_by_the_third(self):
+        got = {ev.source: pt.classify(ev, ctx) for ev, ctx in loaded().values()}
+        self.assertEqual((got["#1819"].evidence_class, got["#1819"].status), ("tradeoff", "suppressed"))
+        self.assertEqual((got["#2274"].evidence_class, got["#2274"].status), ("escalation", "suppressed"))
 
 
 if __name__ == "__main__":

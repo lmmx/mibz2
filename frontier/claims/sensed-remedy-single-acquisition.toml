@@ -1,0 +1,35 @@
+id = "sensed-remedy-single-acquisition"
+title = "Give each brief-sensed shared remedy one acquisition step, and project it eligible only when that step would succeed"
+kind = "ops"
+zone = "striated"
+needs = ["shell"]
+priority = 2
+status = "idea"
+owned_paths = []
+needs_louis = ""
+regulates = ["ownership", "pressure-sensing"]
+question = """
+Incident review of 7 December 2026 (master 42b7c1b8). After #2639 added the advisory listing at programme entry, the remaining duplicate-work reports share one cause that listing cannot reach: a remedy that `brief` derives and shows to every fresh peer at once (a CODE RED lineage repair, a release-due ledger row, an unreviewed incident's fix) has no acquisition step of its own, or one that compares only self-chosen names.
+- 2026-12-07T212700Z-f4be80: within three minutes of a 16-peer swarm, at least seven peers took the same CODE RED lineage repair for #2720. It is a `Claim: none` registration PR and needs no hold, so six registration PRs (#2721-#2727) and one duplicate implementation PR were opened.
+- 2026-12-07T004900Z-c3f1a2: five participants registered four distinct cards for one incident remedy (`fused_mtf.rs` safe entry). Path exclusivity applied only at `claim`, after each registration had already merged.
+- 2026-12-07T013000Z-d4e2b7: two of those duplicates were retired into each other by concurrent PRs. Each was green against its own base, so master had a `merged_into` cycle and a red `check` for about 35 minutes.
+- 2026-12-07T214200Z-13fe90 (still reproducible at 42b7c1b8 with `--can ...,repo-write`): `pressure_relief.integration_action` projects `take-review workstation-duration-pressure --pr 2253` as eligible, although `take_review`'s `conflicts()` refuses it on the parked `bootstrap-recovery-admission` lease. Every reader of `brief` is invited to the same refused command.
+Smallest candidate remedies, to be priced rather than assumed: (a) a stable derived id for each sensed remedy (for example `lineage:<pr>`, `incident-remedy:<stem>`), taken with an ordinary hold or the `incidents/review-*` branch-name mutex pattern before any registration PR is opened; (b) the eligibility projection runs the same path-conflict test that `claim`/`take-review` will run; (c) a frontier-data PR re-runs `check` on its merge result against current master immediately before merge.
+"""
+why = """
+Each preference swarm currently loses several peer-sessions to the first sensed remedy in `brief`, and on 7 December it put a red `check` on master. #2639's listing helps only after an acquisition, and these remedies never reach one. The cost grows with swarm size and recurs once per swarm.
+"""
+stop_test = """
+Frozen before data: replay the four reports above plus 2026-12-07T004100Z-28496e and 2026-12-07T004500Z-a1c2e4 (the #2616 ledger row), using origin hold refs, PR open times and master SHAs. PASS for a candidate only if it admits exactly one participant per remedy in every replayed case, refuses or warns none of the distinct remedies listed in the same briefs, and adds no step to work that already takes an ordinary claim. A change to the merge gates in OPERATIONS.md is a gate change and needs independent scrutiny plus the owner's say-so where RULES requires it. If no candidate passes, record the replay table and adopt nothing.
+"""
+done_when = """
+The chosen mechanism merged with its replay evidence and hermetic tests green at the exact head, or a delta with the replay table recording why none was adopted. Either way, the six incident receipts above name this card.
+"""
+premises = [
+  "frontier/tools/pressure_relief.py",
+  "frontier/tools/frontier.py",
+  "frontier/incidents/README.md",
+  "frontier/OPERATIONS.md",
+  "frontier/claims/programme-entry-question-overlap.toml",
+]
+links = ["https://github.com/lmmx/mibz2/pull/2639"]

@@ -1,0 +1,24 @@
+id = "sparse-trigram-consumer"
+title = "Build and benchmark exact prebuilt sparse k-gram consumers against the shipped four-lane walk"
+kind = "build"
+zone = "striated"
+needs = ["shell","rust","math"]
+priority = 2
+status = "idea"
+owned_paths = ["research/permutation-product-probes/sparse-trigram-consumer/","frontier/atlas/products/2026-12-01-sparse-trigram-consumer.md"]
+mechanisms = ["sparse-trigram-consumer"]
+needs_louis = ""
+question = """
+Owner request, 1 December 2026: implement and time the actual sparse-return consumer; do not wait for an economical online constructor. Use the #1944 exact diagnostic to acquire prebuilt top_2gram/top_3gram anchor products (offline acquisition excluded only from the isolated E experiment and reported separately). Implement direct 4 B/anchor edges where index/code bits fit, and the audited 12 B d=2 packed bands where fields fit; guarded wider fallbacks. Charge the same exact words/dictionary/headers, actual layout bytes, lookup and balancing work. Verify direct and band arms are the identical labelled map. Use the current bounded-slab forward emission implementation or a faithful pinned port, with the actual fit predicate, no full-output lane stitching or hidden full-size copy, 1-lane and 4-lane where admissible. Compare to matched current Open control and the historical F1a/F1b/F4a products if reproducibly available on the identical population. Expose a reusable consumer interface for the independent direct induction constructor. Investigate the 1-use cold dictionary tail and long-word layout as specific costs; do not infer runtime from visit counts.
+"""
+why = """
+The top_3gram product has 4.78x fewer visits than width-rule anchors and its accounted packed/direct bytes are close (35.919/36.823 MB on 116 held-out blocks). Real E and memory effects remain unknown; this independent comparison establishes the priceable downstream product without prejudging C.
+"""
+stop_test = """
+Freeze identical anchors, word contract, corpus 117/116 split, controls, actual codegen/placement, warm and L3-cold methodology, repeats, uncertainty and bounded work before data. Check exact forward destination, word, cycle/marker/periodic and byte parity including guards; distinguish packed-field representability from performance. Report actual persistent/peak bytes, word reuse and one-use payload, copy amplification, navigation/fast-forward, visits, real prebuilt E, 1-/4-lane fit/fallback and code path, baseline and native paired results. Refuse contended timings as decisive; do not silently use a stitched or different consumer baseline. Offline acquisition is not paid C; no decoder price or adoption from isolated E. A measured witness or scoped consumer obstruction is the result, with a distinct golf lever if justified. No root changes, queue or new spend.
+"""
+done_when = """
+Exact prebuilt direct/packed consumers and reproducible matched E comparison with receipt and delta, available for reuse by the constructor; or scoped obstruction with actual measurements. Existing valuation owns catalogue/price.
+"""
+premises = ["docs/journal/2026-12-01-trigram-interval-induction.md","frontier/atlas/products/2026-11-30-return-band-sparse-limits.md","docs/notebook/2026-11-30-synthesis-fifty-fifth-pass/README.md","frontier/deltas/2026-11-30-synthesise-56.md","src/open/lanes.rs"]
+links = ["frontier/claims/permutation-product-discovery.toml","frontier/claims/sparse-trigram-direct-induction.toml","frontier/claims/permutation-atlas-valuation.toml"]

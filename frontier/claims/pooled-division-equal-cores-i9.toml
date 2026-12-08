@@ -4,8 +4,18 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
-owned_paths = []
+status = "done"
+owned_paths = [
+  "src/pooled.rs",
+  "src/lib.rs",
+  "Cargo.toml",
+  "tests/pooled.rs",
+  "examples/pooled_division.rs",
+  "examples/ab.rs",
+  "research/pooled-division/",
+  "bench/cooperative/bench-pooled-division-i9.json",
+  ".just/pooled-division-i9.just",
+]
 mechanisms = ["pooled-division-equal-cores"]
 needs_louis = ""
 question = """
@@ -18,6 +28,10 @@ Consolidation correction, 2 December 2026 (master `5cf626ef`): retain at idea, w
 The smallest valid hardware comparison remains the frozen stop test's shipped `decode_parallel(data, 10)` against the unfused whole-block pool on the same verified ten-physical-core affinity. Record the actual selected worker/window/backend, CPU IDs and whole-process CPU in each arm. Allowed physical cores, requested threads and measured average busy cores are different quantities: production's scanner, feeder and output reader remain charged, even if they are not all busy continuously. An explicit `occ-8-32` arm may diagnose scheduling, but must be labelled unshipped and must not replace the shipped control. Keep the output consumer, input/corpus and backend policy matched; charge discovery, chain verification, false candidates, buffering and output assembly, and retain per-round samples rather than only confidence-interval summaries. These measurement clarifications do not alter the frozen stop test or earlier verdicts.
 
 New source evidence `docs/notebook/2026-12-02-scanner-composition-controls/README.md` identifies a reusable safe finder/window implementation but also the whole-input requirement, candidate-position rather than output-byte bounds, and unmatched sink-versus-Vec controls. The existing held `decoder-composition-capability` owns that construction/composition work. This retained hardware question does not authorize editing its prototype, importing unreviewed unsafe, creating a recipe or queueing a run. Admission, an exact reproducible candidate, the existing C6 independent review and all safety/queue gates precede execution; no new claim is needed.
+
+Checkpoint, 8 December 2026: the first i9 attempt (`receipts/bench-pooled-division-i9/20261207T021258Z-b42499532d50/`) archived batch 0 (partial, 270 samples, 680.7 s) and then ended exit 1 without final evidence: `verify_grid` demanded one output hash across all five corpora, so no multi-file `measure` plan could verify (reproduced from the archived batch-0 record). The verifier now checks one hash per file. Attempt 2 is a budget-only re-registration (`batch_seconds` 1100, `budget_seconds` 2200, within the 3600 s ceiling even charging attempt 1's unreceipted batch 1) at `bench/pooled-division-i9-r2` (b4249953 plus the fix); question, arms, grid and frozen rule unchanged (research/pooled-division/README.md, Attempt 2 registration). Next: read the attempt-2 bundle back against the frozen rule. The pre-registered evidence-informed variant no longer fits the ceiling.
+
+Readback, 8 December 2026 (delta `2026-12-08-pooled-division-i9-stop.md`): **STOP**. Attempt 2 (`receipts/bench-pooled-division-i9/20261208T011628Z-8454a44b7337/`, bundle sha256 `f6a9704e`, evidence `6261efa8`) completed the registered grid exactly (540 samples, one hash per file). Primary `mibz2-pooled / mibz2` on Wikidata x1 at 10T: 1.138 [1.132, 1.145] (56.7 against 49.8 ms), RSS 1.50x, CPU 1.29x. The pool wins at 4T (0.934; T workers 0.813, half the RSS) and on every guard at 10 (0.72-0.90), but its CPU grows with threads (0.357 -> 0.475 -> 0.782 CPU-s at 4/10/20) while the shipped plan's stays flat. Per-run `cpus` was not carried into the samples by `coop_measure.py`; the verdict holds under any affinity the control could have planned for (research/pooled-division/README.md, Attempt 2 readback). Scoped dead-ends row added; no adoption claim follows.
 
 """
 why = """
