@@ -78,3 +78,86 @@ Three active hours in this session, local CPU only. No timing runs, no workstati
 ---
 
 <!-- RESULTS APPENDED BELOW THE FROZEN PROTOCOL -->
+## Results
+
+Reproduce with `sh checker/run.sh WINDOWS_DIR WORK_DIR`, which takes about 6 minutes and needs C++17 and Python's standard library. It regenerates `data/` byte for byte; `data/SHA256SUMS` lists the files.
+
+### Lemma (proved; C1 checked)
+
+**Lemma.** Let `S` be any set of rows, `A = {r ∈ S : LF(r) ∉ S}` and `B = S ∖ LF(S)`. Then for every byte `c`, the `k`-th row of `S ∖ A` with `L = c`, in row order, maps under `LF` to the `k`-th row of `S ∖ B` with `F = c`.
+
+*Proof.* `LF` restricted to the rows with `L = c` is an order-preserving bijection onto the `c` bucket `{s : F[s] = c}`: the standard LF property (bzip2's inverse uses exactly this). Restricting an order-preserving bijection to a subset gives an order-preserving bijection onto the image. `LF` maps `{r ∈ S ∖ A : L[r] = c}` into `S`, and so into `{s ∈ S : F[s] = c}`. Its image there is exactly `{s ∈ S ∖ B : F[s] = c}`, because every `s ∈ S ∖ B` is `LF(r)` for some `r ∈ S`, which then lies in `S ∖ A` and has `L[r] = F[s] = c`. Two finite chains with an order-preserving bijection between them are matched rank for rank. ∎
+
+The lemma is the stable letter matching of an extended (multi-string) BWT (Mantaci, Restivo, Rosone, Sciortino 2007), stated here for any row set of an ordinary BWT. It has no contiguity condition. The interval theorem of #2597 is the case where `S` is an interval and first return takes several steps. Here first return takes one step on `S ∖ A`.
+
+**C1** (`data/c1.txt`): 5,325 cyclic texts (every binary text up to length 10, every ternary text up to length 7) and 1,734,022 row sets. There were 0 mismatches for `LF_std` on all texts. On the 5,191 primitive texts there were 0 mismatches for the rotation map, which equals `LF_std` on all of them. **PASS.**
+
+### Spelling and placement given membership (C2; checked on all held-out fields)
+
+Given only the sorted phase sets `R_1, …, R_36`, the column `L` and its histogram, 36 stable counting passes give every field's 36 bytes, its `$` row and its end row. Each pass matches `R_j` by `L` to `R_{j-1}` by `F`, a 16-way stable partition of about 920 rows per block. Bytes are the `F` of each row, read from the bucket. The `$` row of `r ∈ R_1` is `C['$'] + rank_$(L, r)`, a prefix count. The end row is `Ψ` of each `R_36` row, one select per field. **No step gathers along a field.**
+
+| held-out, 116 blocks | value |
+|---|---:|
+| fields (8-4-4-4-12 hex after `$`, in the RLE1 text) | 106,394 |
+| spelling, `$` row or end row wrong | **0** |
+| `$` rows outside the field grammar in the RLE1 text | 376 |
+
+In the decoded held-out text there are 106,770 `$` bytes. Of these, 106,758 begin a GUID, 387 of those GUIDs hold a run of four equal bytes (RLE1 inserts a count byte, which breaks the grammar in `w`), and 12 `$` are something else: prices such as `$750,000`, and fields cut at a block's end. The checker does not apportion the 376 between these causes.
+
+**Placement needs no read-back once the `$` bucket is the key.** Every field's `$` row lies in the contiguous bucket `[C['$'], C['$'+1])`, and on this workload all but 12 of 106,770 `$` bytes begin a GUID. A forward walk that reaches row `r` in that range (one range test) looks up entry `r − C['$']`. If it holds a spelling, the walk emits it and continues at that field's end row; otherwise it walks on as usual. GUIDs whose RLE1 text holds a count byte need the same construction over a grammar that admits it, which this check does not build. So the lead's "3.15 bytes read back from each end" is a pairing cost for unkeyed boundaries. With the bucket as key the pairing is free, and **placement is not where the cost lies.**
+
+### Membership (C3)
+
+| held-out, 116 blocks | value |
+|---|---:|
+| member rows `|S|` (phases 1..36) | 3,830,184 |
+| Open's visits on them, `V_S` | 3,826,925 (99.91% of member rows) |
+| `V_S` plus the `[QPL]\d+$` prefix | 4,190,704 (the guard's 4,192,731: −0.05%) |
+| candidate rows (`F` hex or `-`) | 37,791,439 |
+| maximal row intervals of `S`, `m` | 442,430 (`m/|S|` = 0.116; per block 0.075–0.216) |
+| member rows certified by the free key `(L, F_1)` | 86,481 (2.26%) |
+| member rows with a witness at depth `D(r) − 1` | 3,743,526 (every member row with `1 < D ≤ 64`; 0 bad) |
+
+**Reproduction guards.** The field count (106,394) is 0.04% below 106,440. Here the grammar is matched in the RLE1 text, where GUIDs holding a run of four lose their shape (see C2), and the earlier class was counted on decoded bytes. `V_S` alone is 8.7% below the guard, outside the 5% band. The explanation is the class definition: `guid_hex` also counts the `[QPL]\d+$` prefix. Adding the prefix's Open visits (363,779) gives 4,190,704, within 0.05%, so the guard is met. Training reproduces the same way (4,518,629 against 4,521,776).
+
+**Certification depth** (member rows; `(L, F_k)`, cumulative): 2.26% at `k = 1`, 5.85% at 2, 69.2% at 3, **96.13% at 4**, 99.96% at 8, and 177 rows above 64. The 96.1% at `(L, F_4)` and 100.0% at `(L, F_8)` of the context-clock record are reproduced exactly. Without `L` every depth shifts by about one. Among the 33,961,255 non-member candidates, 53.6% are excluded by `(L, F_1)`, and the rest need depth 2–4. The brute-force audit (`fields … audit`, one row in 997 against every row of its block) agrees with the RMQ depths on every sampled row.
+
+**Witnesses.** For each of the 3,743,526 member rows with `1 < D(r) ≤ 64`, the checker exhibits a row of the same `L` byte and a different membership or phase that shares the first `D(r) − 1` bytes of its rotation. It verifies the shared prefix directly. So **membership is not a function of the data a run pass already has** (`L` and the bucket) for 97.7% of member rows. Deciding them needs forward context or links.
+
+### Routes and the frozen verdict
+
+| route (section 5) | held-out paper cost (gathers) | ÷ `V_S` |
+|---|---:|---:|
+| (a) propagation from the `$` anchors, `R_{j+1} = Ψ(R_j)` | 3,830,184 | **1.001** |
+| (b) local certification by doubling, `Σ ⌈log₂ D⌉` over candidates (optimistic) | 33,361,734 | 8.72 |
+| (b) with `F` only | 65,473,789 | 17.1 |
+| (c) intervals | `m/|S|` = 0.116 (no producer assumed) | — |
+
+`M` = 3,830,184 ≥ `V_S`, so the result is not PRODUCER. Routes (a) and (b) both cost at least `V_S`, but route (c) has `m/|S|` = 0.116 < 0.25, so the OBSTRUCTION condition fails on its third clause. **Verdict (frozen rule, applied once): MARGINAL**, with the exact handoff below.
+
+### Exploration after the verdict: pricing route (c)'s boundaries (outside the frozen rule)
+
+Membership in few intervals is only useful if something produces the boundaries. The one producer that reads nothing but the column refines contexts. A context of depth `k` is a maximal row range sharing `F_k`. Its range comes from its depth-`(k−1)` suffix by backward search, at two rank queries. A producer must materialise every context, or every `(L, context)` pair, that holds a candidate row and whose parent context is mixed. The checker counts them (`#explore` in `data/fields-heldout.tsv`):
+
+| held-out | nodes | ÷ `V_S` |
+|---|---:|---:|
+| certification trie over `F_k` | 5,830,756 | 1.52 |
+| certification trie over `(L, F_k)` | 5,788,295 | **1.51** |
+
+At one gather per node (two rank queries are charged as one), the boundaries cost 1.5 times Open's own visits to the rows they classify. The few-interval structure is real, but it is a property of the hex contexts. Reaching it means walking the same contexts. This places route (c) above `V_S` too. Because it was counted after the verdict, it does not change the frozen verdict. It is recorded as the handoff's first fact.
+
+### What this changes in the programme's picture
+
+- **"Placement against spelling" becomes "membership against walk".** Spelling is 36 stable counting passes. Placement is a range test on the `$` bucket. Both are free of gathers once each member row's phase is known (proved; exact on 106,394 held-out fields). All the cost sits in membership.
+- **What any producer must already have walked, in the stated model** (information from `L`, buckets, rank/select, `LF`/`Ψ` links and forward context): 97.7% of member rows have a witness that they are indistinguishable from a non-member or another phase by everything a run pass sees. The known ways to separate them cost, per member row: 1.001 gathers (propagation from the `$` anchors, which is the walk itself, restricted to the fields), 1.51 (context refinement to the interval boundaries) and 8.7 or more (doubling). Open pays 0.999 visits per member row (`V_S/|S|`). So Open on the GUID third is **already at the cheapest membership route found**, and that route is the walk.
+- **Outside the model**, and not priced: sorting-based list ranking (independent-set contraction with radix passes), and any upstream stage that could deliver membership. No stage before the BWT inverse sees rows. The dead-end rows on independent gathers (about one visit per row) and wider lanes (four coupled lanes beat every wider or decoupled chase) bound what reordering the same gathers can buy.
+
+### Handoff (exact)
+
+A producer earns the engineering claim only if it delivers the phase sets `R_1..R_36` (or the 442,430 interval boundaries with phases) for at most 0.5 `V_S` = 1,913,463 gathers on the held-out blocks. The streaming spelling and keyed placement of C2 are then ready to consume it, already checked. Candidates not tried, in order of plausibility:
+
+1. A **sorting-based** producer for the 37.8M candidate rows, priced in streaming passes against the walk's 3.83M gathers.
+2. **Grammar-certified contexts.** A context such as digit-then-`A`..`F` is all-GUID on this workload, but nothing in the column proves it. Exactness would need a verifier: the counting passes of C2 fail visibly (a phase set of the wrong size) when membership is wrong, which may serve as one.
+3. **Phase-synchronous anchors.** The anchors give about 920 independent chains a block, against Open's 16 anchors, but each chain still costs one gather per row. This only moves span, and the wider-lane dead-ends price that.
+
+No engineering claim is opened, and no decoder, timing or queue entry changed.
