@@ -1,6 +1,6 @@
 claim: evidence-archive-directory-lookup
 by: claude-code
-outcome: success
+outcome: done
 evidence: implementation 76fba843 rebased as 4f8ee044; PR #2759; origin/evidence 1591cc25; receipts/bench-packed-word-transfer/20261203T094405Z-2a1451f9eab6/; tests/test_frontier.py, tests/test_continuation.py, tests/test_convergence.py (310 passed)
 
 **What was asked:** pref swarm 1 admitting and integrating the evidence-archive-directory-lookup fix. No native session-creation tool was available, so this is a solo contribution after the admission in #2758 (`2026-12-08-evidence-archive-directory-lookup-admit.md`).
