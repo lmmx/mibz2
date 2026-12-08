@@ -1,0 +1,12 @@
+id = "decoder-composition--runab-broadword-streak"
+holder = "claude-code"
+instance = "ec0362076bf3ab2b"
+session = "6451f83e4123"
+claimed_at = "2026-12-08T03:55:37+00:00"
+expires = "2026-12-08T11:55:37+00:00"
+owned_paths = ["research/composition-probes/runab-broadword-streak/"]
+mechanisms = ["runab-swar-streak-parse"]
+programmes = ["decoder-composition"]
+question = "II-T1: can a broadword parse of RUNA/RUNB streaks straight from Huffman bits (equal-length RUN codewords as SWAR fields, (m,value) composed across selector boundaries) remove a material share of the 16 ms gap on Wikidata x4? First count removable scanner+run-builder work per selector group; build only if it clears that bar."
+base = "7fb0487efbf34ded733ee65e2fc1f1c646e90ae1"
+released = false
