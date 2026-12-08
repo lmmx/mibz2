@@ -11,4 +11,4 @@ question = "In the fully real whole-block pool (9 workers, scanning, codes and o
 draws_on = ["research/synthesis/interval-cut-consumer-i9/README.md@6f5d223692df5cd9d715013a459466052fb4b74b", "research/synthesis/interval-cut-emitter-consumer/harness/src/main.rs@6f5d223692df5cd9d715013a459466052fb4b74b", "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf:research/composition-probes/fully-paid-pool-x4/real/src/main.rs"]
 checkpoint = "claude/project-thread-0zstmk"
 base = "6f5d223692df5cd9d715013a459466052fb4b74b"
-released = false
+released = true
