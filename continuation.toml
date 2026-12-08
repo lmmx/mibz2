@@ -9,3 +9,6 @@ key = "permutation-constructor-golf--rauzy-g2-labelled-constructor--merge-refere
 next = "Verify exact head and applicable CI for #2927; squash-merge the byte-exact labelled g2 reference with expected head, verify merged head, release investigation hold and record disposition."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "bc88a78cf98e"
+waiter_until = 1796758076
