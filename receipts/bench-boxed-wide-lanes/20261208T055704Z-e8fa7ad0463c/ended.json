@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-boxed-wide-lanes/20261208T055704Z-e8fa7ad0463c",
+ "ended_at": "2026-12-08T06:02:45Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-boxed-wide-lanes-20261208T055657Z.log",
+ "outcome": "passed",
+ "pin": "e8fa7ad0463c3f2a5948492293f1bb96c6abd9fa",
+ "recipe": "bench-boxed-wide-lanes",
+ "schema": 1,
+ "started_at": "2026-12-08T05:57:04Z"
+}
