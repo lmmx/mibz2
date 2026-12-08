@@ -74,3 +74,94 @@ This session, about two active hours. Checker in C++17 and Python's standard lib
 Recorded at 13:05Z, after the checker's first output on training blocks 0 and 1 and before any held-out read. The write-miss definition of section 3 charged every first touch of an output line, including a lane's next line in sequence. That charges the frontier walk for output that Open also writes (Open writes its lanes sequentially and the clock-fibre convention prices a line one past the previous one at zero). Amended: a write touching a line not in the cache is a **miss** unless that line is exactly one past the line of the same lane's previous write, in which case it is **streamed** and free (it still enters the cache). Both counts are reported; `W_c` is the misses. This favours the frontier walk (no hardware tracks thousands of write streams), consistent with the optimistic pricing of section 5. Nothing else changes.
 
 <!-- RESULTS APPENDED BELOW THE FROZEN PROTOCOL -->
+## Results
+
+Reproduce with `sh checker/run.sh WINDOWS_DIR WORK_DIR` (about one minute; C++17 and Python's standard library). It regenerates `data/` byte for byte; `data/SHA256SUMS` lists the files. `data/summary.txt` is the rule's output.
+
+### Theorem A: Open's first return is word-stable (proved; C1 and held-out checked)
+
+**Theorem A.** Let `L` be any column with its stable map `LF` (the `i`-th occurrence of letter `c` in `L` goes to the `i`-th row of bucket `c`), and let `K` be any non-empty set of rows. For `r ∈ K` let `w(r)` be the letters read along `LF` until the first return to `K`, and `g(r)` the row of that return. Then for every word `u`, `g` is increasing on `Z_u = {r ∈ K : w(r) = u}`, and it is the rank-for-rank bijection from `Z_u` onto `Y_u = g(Z_u)`.
+
+*Proof.* Take `r < r'` in `Z_u`, with `|u| = j`. For `0 ≤ i < j`, `LF^i r` and `LF^i r'` both carry the letter `u_i`. `LF` restricted to the rows of one letter is increasing, so by induction `LF^i r < LF^i r'` for every `i ≤ j`, and in particular `g(r) < g(r')`. An increasing bijection between two finite chains matches them rank for rank. ∎
+
+So the per-row evaluation `E(r) = (w(r), g(r))` **factors through (word class, rank in class)**: given the row-sorted sets `Y_u`, `g(r)` is the `k`-th row of `Y_{w(r)}` where `k` is the rank of `r` in `Z_{w(r)}`. This is the observation–evaluation factorisation of the 8 December journal on Open's residual, with an exact kernel: two rows are interchangeable for evaluation exactly when they share a return word, and their order among themselves is all that the evaluation needs.
+
+Theorem A contains three integrated results as instances:
+- the **stable letter matching** of placement-against-spelling is the case of a one-step first return (`w` a single letter, on `S ∖ A`);
+- the **fibre-order lemma** of the clock-fibre wavefront is the case of the floors of the excursion tower, where the classes are letters and the images fall in buckets;
+- the **interval theorem** (#2597) is the case of a contiguous `K`, where in addition the `Y_u` are contiguous and ordered by `uv < vu`, so the induced column is again a BWT.
+
+What Theorem A adds is that no contiguity, no BWT and no special kept set is needed for the rank matching itself. For a general `K` the `Y_u` interleave, and the induced column is not a BWT.
+
+**Corollary B (stable concatenation).** Let `X ⊆ K` be listed in row order. Partition `X` by return word, keeping row order, map each part by `g`, and concatenate the parts in increasing lexicographic order of the reversed words `ū`. If no two of these words nest (one reversed word a proper prefix of another), the result is in row order.
+
+*Proof.* Each part's images are increasing by Theorem A. Every row of `Y_u` reads `ū` forward: its first letter is `u`'s last, and so on. Take `s ∈ Y_u` and `s' ∈ Y_v` with `ū < v̄`, not nesting, and let `i` be their first differing position. If `i = 0`, `s` and `s'` lie in different buckets, ordered by letter. Otherwise both are `LF`-images of rows carrying the same letter, so their order is that of their preimages, which read `ū` and `v̄` from position 1. Induction on `i` gives `s < s'`. ∎
+
+So a row-sorted frontier advances to a row-sorted frontier by a stable partition by word, with no sort, and merges arise only where words nest.
+
+| C1 (`data/c1.txt`) | value |
+|---|---:|
+| columns (every binary `n ≤ 10`, every ternary `n ≤ 7`) | 5,325 |
+| row sets `K` (every non-empty subset) | 1,728,697 |
+| word-stability violations | **0** |
+| sets whose words do not nest; descents of their stable concatenation | 401,303; **0** |
+| sets with nesting words; of these with a descent | 1,327,394; 928,175 |
+
+**PASS.** Nesting is common in small cases and does produce descents, so Corollary B's condition is needed.
+
+On the held-out blocks, Theorem A holds on all 13,525,480 kept rows (**0 violations**). They fall into 107,899 return-word classes (about 930 a block), about 125 rows a class. Training: 13,042,101 rows, 98,179 classes, 0 violations. The guard holds exactly: `Σ V` = 13,525,480 = the census's `V0`.
+
+### The frontier walk (C2; held-out, 116 blocks)
+
+All costs are per Open visit (`÷ V`). `E = A + R + W` at `M = 4,096` lines; `E32k` uses `M = 32,768` lines. Descents are the stable concatenation's, summed over rounds.
+
+| `c` | skeleton `A` | read jumps `R` | write misses `W` (4k) | write misses (32k) | **`E`** | `E32k` | rounds | descents | in rounds wider than `M` |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 2 | 0.500 | 0.104 | 0.952 | 0.688 | 1.556 | 1.291 | 1,987 | 0.008 | 0.946 |
+| 4 | 0.250 | 0.245 | 0.862 | 0.283 | 1.357 | 0.778 | 4,459 | 0.014 | 0.878 |
+| 8 | 0.125 | 0.465 | 0.697 | 0.125 | 1.287 | 0.715 | 8,860 | 0.021 | 0.740 |
+| 16 | 0.063 | 0.756 | 0.400 | 0.063 | 1.219 | 0.881 | 16,762 | 0.028 | 0.455 |
+| 64 | 0.016 | 0.923 | 0.016 | 0.016 | **0.954** | 0.954 | 59,006 | 0.038 | 0.000 |
+
+Training gives the same picture (every entry within 0.02); its minimum `E/V` is at `c = 64` (0.954), so `c* = 64`.
+
+**Verdict (frozen rule, applied once): OBSTRUCTION.** `ρ = E_64 / V = 0.954` on the held-out blocks (every block 0.947–0.959), and `E_c / V ≥ 1.0` for every other `c`. Even with an 8x larger cache (`E32k`), no spacing goes below 0.71.
+
+The table reads as a trade with no good corner:
+- **Dense anchors stream their reads.** At `c = 2` only 0.104 reads per visit are fresh lines, the best any form of Open's residual has shown, and the stable concatenation needs a merge at only 0.8% of visits. Collective *realisation* works.
+- **But then the output does not.** Dense anchors mean wide rounds: 95% of visits at `c = 2` happen in rounds with more than 4,096 lanes active, and 95% of writes miss.
+- **Sparse anchors keep writes in cache but lose the reads.** At `c = 64` no round is wider than 4,096, and writes cost only each lane's first line. But the frontier is too thin to share lines, and 92% of reads are fresh.
+
+### Proposition C: rows read in one order, written in another
+
+Why every spacing fails comes down to two orders. The frontier walk reads in **row order**, which Corollary B supplies for free, and writes in **lane order**, which is the output's.
+
+**Proposition C.** (i) *Writes.* Suppose each lane owns its own output lines, and lanes are processed in any order within each round. Then the mean LRU reuse distance, over the lanes active in round `t+1`, of each lane's line from round `t` to round `t+1` is at least `(f_{t+1} − 1)/2`, where `f_{t+1}` is the number of those lanes. (ii) *Reads.* A row-sorted round with `f ≤ M` elements over a table of `V/8` lines, with `V > 8M`, touches on average fewer than one element per line, so it streams only as far as its elements cluster.
+
+*Proof.* (i) Take a lane `l` active in round `t+1` (and so in round `t`). Between its touch in round `t` and its touch in round `t+1`, every lane processed after `l` in round `t` and every lane processed before `l` in round `t+1` touches a line of its own, distinct from `l`'s. A lane may fall in both groups, so the number of distinct lines between the two touches is at least `max(f_t − 1 − p_t(l), p_{t+1}(l)) ≥ ((f_t − 1 − p_t(l)) + p_{t+1}(l))/2`, where `p` is the position in processing order. Sum over the `f_{t+1}` lanes of round `t+1`. Their positions in round `t+1` are `0, …, f_{t+1} − 1`, which sum to `f_{t+1}(f_{t+1} − 1)/2`. The values `f_t − 1 − p_t(l)` are distinct non-negative integers, so they sum to at least the same. The mean is therefore at least `(f_{t+1} − 1)/2`, **whatever the processing orders**. (ii) is counting. ∎
+
+The protocol's wording of (i) (section 4: every append misses once the round exceeds `M`) was too strong for an arbitrary processing order. The proved form is this bound on the mean. The verdict does not use Proposition C; it rests on the census.
+
+So under LRU with `M` lines, rounds wider than about `2M` lanes evict most lanes' lines, whatever order they are processed in. Rounds narrower than `M`, on a table of more than `8M` entries, are sparse in row space. Every visit is then charged a fresh line on one side or the other, unless the frontier clusters. On Wikidata it barely does: at `c = 64`, 7.7% of reads are free or streamed. The census matches (i): at every spacing, write misses track the visits made in rounds wider than `M` (0.952 against 0.946 at `c = 2`, 0.697 against 0.740 at `c = 8`).
+
+The bound in (i) holds for any processing order, so re-ordering a round's work cannot escape it. Only reducing the number of lanes live at once can: by processing them in batches, which is again a walk, or by sorting the round's output into lane order. The atlas prices that sort at 2.4x the four-lane chase in cache (`frontier/atlas/products/2026-12-07-sort-gather-vs-chase-prescreen.md`).
+
+### What this changes in the programme's picture
+
+- **Determination and realisation on Open's residual are solved; acquiring the order is all that is left.** Theorem A gives the exact kernel of Open's per-row evaluation (return-word classes, matched by rank), and Corollary B gives a sort-free collective realisation (0.8–3.8% of visits need a merge). Neither saves anything by itself, because Open's construction already pays for `(w, g)`. The residual's cost lies entirely in producing output **in order**.
+- **That cost is a conflict between two orders**, not a missing piece of structure. A collective evaluator observes in row order and must emit in text order. Proposition C shows the conflict costs a fresh line per visit unless the frontier clusters, and the census shows it does not cluster on Wikidata. The four-lane walk takes the other corner: it reads at random and writes in order, and 0.954 is the best the frontier walk gets against that walk's 1.0.
+- **A scope for the clock-fibre builder.** The clock-fibre wavefront priced its reads (E/Δ = 0.155) and left the spelling unpriced: 10,417,084 word bytes, written group by group as each floor passes. Writing the spelling is the same transpose. Proposition C(i) applies whenever more than about `M` groups are open at once. `interval-cut-wavefront-builder` should therefore price spelling writes with an explicit cache model, or spell through a piece tree read back in group order, before timing.
+- **One pilot observation outside the rule** (training blocks 0–2 only, not reproduced by the checker): in coordinates of (word class, rank), `g` has about as many translation bands as in retained-rank coordinates, about 2 rows a band, so this coordinate exposes no composable structure that #2810 and assembly.md section 4 missed.
+
+### Scope
+
+- Open's kept set with `LIMIT = 16` on the pinned Wikidata corpus, the 116 held-out blocks. Theorem A and Corollary B are general; the census is not.
+- The cost model is a paper estimate and deliberately optimistic. Appends, partitions, merges and streamed lines are free. Writes stream per lane at any number of lanes. A fresh line costs one Open visit. With these prices, a frontier walk that pays its output does not beat the walk. That is a scoped dead-end for frontier-synchronous evaluation of Open's kept set at line granularity. It is not a statement about decoders that do not emit in text order, such as delivery in pieces with a later gather. That route would move the transpose, not remove it, and is not priced here.
+- The skeleton is priced as a plain chase of `A` steps. Recursing on it, as ruling-set list ranking does, lowers `A` but leaves `R + W`, which already exceed 0.95 at every spacing.
+
+### Handoff
+
+No engineering claim is opened, and no decoder, timing or queue entry has changed. A collective evaluation of the residual that escapes Proposition C would need one of:
+1. a frontier that **clusters in row space** while staying narrower than the cache. A clock over a base of large measure (the clock-fibre case) is the only known one, and it moves the conflict into its spelling;
+2. output that need not be **placed in text order** at evaluation time (delivery in pieces), priced including the later placement;
+3. a representation in which a lane's next write is **predictable from the row order**, so both orders agree on long stretches. That is a band structure, and the pilot found none in word-class coordinates.
