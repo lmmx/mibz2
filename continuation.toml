@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "grothendieckian-synthesis--observable-pair-price"
+critical = false
+declared_at = 1796755807
+dep = "pr:2920@7f0b066ab952e4ebb5aa5acf54e5f7ff027d77e8"
+independent = false
+key = "grothendieckian-synthesis--observable-pair-price--integrate"
+next = "Re-acquire observable-pair-price if its hold is released; inspect exact-head checks and merge PR 2920 under OPERATIONS.md. Source, proof and receipts are complete; no additional research or rerun is needed."
+priority = 1
+state = "waiting"
