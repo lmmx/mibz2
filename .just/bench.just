@@ -2365,3 +2365,11 @@ bench-pooled-buffer-affinity:
 # walk's DRAM stall; diagnostic, rule in research/composition-probes/pool-contention-competitor/README.md.
 bench-pool-contention-competitor:
     bash research/composition-probes/pool-contention-competitor/physical.sh
+
+# Frozen i9 hardware counters of MONODROMY 1's Cells step (grothendieckian-synthesis--cells-step-counters,
+# swarm task T5 of docs/journal/2026-12-08-routing-and-spelling): is the step instruction-bound or
+# latency-bound (IPC, cycles and uops a step, top-down level 1, L1D-miss MLP) at 1 and 10 pinned
+# copies, so do Rauzy lanes need SIMD or is overlap enough; diagnostic, rule in
+# research/synthesis/cells-step-counters/README.md.
+bench-cells-step-counters:
+    bash research/synthesis/cells-step-counters/physical.sh
