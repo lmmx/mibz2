@@ -1,0 +1,7 @@
+EXACT_WIKIDATA blocks=431 open=233 threaded_takes=702
+guard text: ok
+guard runs: ok
+guard records: ok
+guard random: ok
+guard onebyte: ok
+EXACT_GUARDS checks=48 reference_fallbacks=12

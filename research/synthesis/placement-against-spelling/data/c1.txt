@@ -1,0 +1,7 @@
+texts	5325
+primitive	5191
+sets	1734022
+bad_std	0
+bad_rot	0
+rot_ne_std	0
+C1 PASS
