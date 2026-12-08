@@ -1,0 +1,13 @@
+id = "decoder-composition--regular-points-reduction"
+holder = "claude-code"
+instance = "43564bc6eef6e081"
+session = "07fb9565b55f"
+claimed_at = "2026-12-08T18:26:15+00:00"
+expires = "2026-12-09T00:26:15+00:00"
+owned_paths = ["research/composition-probes/regular-points-reduction/", "research/synthesis/regular-points-reduction/"]
+mechanisms = ["regular-point-reduction"]
+programmes = ["decoder-composition", "grothendieckian-synthesis"]
+question = "Journal T19 (2026-12-08 routing-and-spelling): per Wikidata block count regular cuts (fixed points of tau) and the reduced band count d_red, then rerun T12 (free-closure synchronous rounds, longest carry) and T14/T22 (neutral and stretch recompression, observable-attached bands) on the reduced exchange; decide whether reduction measurably changes depth or rules on real data."
+checkpoint = "claude/project-thread-paxfbu"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
