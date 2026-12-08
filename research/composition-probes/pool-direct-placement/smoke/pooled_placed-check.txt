@@ -1,0 +1,48 @@
+ok   t=2 ring=209700196 corpora/wikidata.bz2 209700196 bytes
+ok   t=2 ring=33554432 corpora/wikidata.bz2 209700196 bytes
+ok   t=2 ring=4194304 corpora/wikidata.bz2 209700196 bytes
+ok   t=3 ring=209700196 corpora/wikidata.bz2 209700196 bytes
+ok   t=3 ring=33554432 corpora/wikidata.bz2 209700196 bytes
+ok   t=3 ring=4194304 corpora/wikidata.bz2 209700196 bytes
+ok   t=4 ring=209700196 corpora/wikidata.bz2 209700196 bytes
+ok   t=4 ring=33554432 corpora/wikidata.bz2 209700196 bytes
+ok   t=4 ring=4194304 corpora/wikidata.bz2 209700196 bytes
+ok   t=10 ring=209700196 corpora/wikidata.bz2 209700196 bytes
+ok   t=10 ring=33554432 corpora/wikidata.bz2 209700196 bytes
+ok   t=10 ring=4194304 corpora/wikidata.bz2 209700196 bytes
+ok   t=2 ring=2000000 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=2 ring=33554432 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=2 ring=4194304 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=3 ring=2000000 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=3 ring=33554432 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=3 ring=4194304 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=4 ring=2000000 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=4 ring=33554432 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=4 ring=4194304 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=10 ring=2000000 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=10 ring=33554432 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=10 ring=4194304 research/pooled-division/corpora/random.bz2 2000000 bytes
+ok   t=2 ring=2400000 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=2 ring=33554432 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=2 ring=4194304 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=3 ring=2400000 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=3 ring=33554432 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=3 ring=4194304 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=4 ring=2400000 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=4 ring=33554432 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=4 ring=4194304 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=10 ring=2400000 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=10 ring=33554432 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=10 ring=4194304 research/pooled-division/corpora/records.bz2 2400000 bytes
+ok   t=2 ring=67108864 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=2 ring=33554432 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=2 ring=4194304 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=3 ring=67108864 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=3 ring=33554432 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=3 ring=4194304 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=4 ring=67108864 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=4 ring=33554432 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=4 ring=4194304 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=10 ring=67108864 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=10 ring=33554432 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
+ok   t=10 ring=4194304 /tmp/trunc.bz2 error bz2 data error: unexpected end of input (truncated) (block 106, at bit 23919472 = byte 2989934)
