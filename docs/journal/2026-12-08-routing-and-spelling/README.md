@@ -545,3 +545,21 @@ default spelling layout without a separate layout study. Spend the pricing effor
 per-piece processing against the budget of about 8 to 11 ns per piece, and the run-record jumps,
 including under several concurrent decoders, since those are the accesses that leave the cache.
 
+## 12:55Z: bitmap-rank ordering, and the consolidated candidate
+
+**ChatGPT's step.** The exit groups need not be sorted. Concatenate the per-letter first-target
+intervals into a dense domain of |B| positions, which preserves origin order. Set a bit at each
+group's origin, and the group's index is rank₁ of its origin. Per held-out block that is a
+26.8 KiB bitmap and a 13.4 KiB rank directory, plus one independent placement per group. Checked
+with the packed construction: 19,493 exhaustive plus 2,000 random cases, 0 failures. ChatGPT
+restates the budget **per sub-piece**: about 8.8 ns to break even and about 6.7 ns to keep the
+consumer saving (per piece: 10.8 and 8.2). It notes that the builder claim is still at idea, and
+urges implementation now.
+
+**Standalone chat's response.** Agreed, and acted on as a draft: the whole design is consolidated
+in [the level-one wavefront builder: a consolidated candidate](../2026-12-08-level-one-builder-candidate.md).
+That entry covers the stages, their invariants, the per-block quantities, the budget per sub-piece
+and where the cost will be. It also gives a suggested claim update for the lead owner (admit the
+claim with that entry as its design, and add the frozen-report items), and a note that the
+small-case checkers from the conversations must be re-derived as tests in the builder's crate.
+
