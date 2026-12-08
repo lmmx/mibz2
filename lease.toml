@@ -1,9 +1,9 @@
-id = "evidence-archive-directory-lookup"
+id = "admit-slot-shared-capacity"
 holder = "claude-code"
-instance = "c8086effa06a1306"
-session = "77a0207e245e"
-claimed_at = "2026-12-08T00:24:40+00:00"
-expires = "2026-12-08T06:24:40+00:00"
+instance = "e563c1543ef87433"
+session = "09993f837c39"
+claimed_at = "2026-12-08T00:28:25+00:00"
+expires = "2026-12-08T02:28:25+00:00"
 owned_paths = []
 mechanisms = []
 base = "b00efa0a793fa67036178ebd24b12de961fdc1fd"
