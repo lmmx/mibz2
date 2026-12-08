@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pool-thread-counters/20261208T112858Z-5ba9b1e5e431",
+ "ended_at": "2026-12-08T11:37:55Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-thread-counters-20261208T112850Z.log",
+ "outcome": "passed",
+ "pin": "5ba9b1e5e4313f9ad10749f0871fe62abec3edc3",
+ "recipe": "bench-pool-thread-counters",
+ "schema": 1,
+ "started_at": "2026-12-08T11:28:58Z"
+}
