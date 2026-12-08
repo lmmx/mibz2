@@ -10,4 +10,4 @@ programmes = ["permutation-atlas-valuation"]
 question = "Import every unimported product and constructor receipt (55 on master after #2778) as catalogue families rows with exact adding-commit sources and no price, record or lever."
 checkpoint = "atlas-import"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
-released = false
+released = true
