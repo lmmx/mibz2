@@ -5,11 +5,11 @@
   "custodian": "0d0ecf37c03a914e",
   "custody_deadline": "2026-12-08T21:34:05Z",
   "mode": "swarm",
-  "reason": "pref swarm (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples); Peer 2 retired after independent depart audit exit 0, PR #2933 at c8c247bf158d69f1a43e7f755a3b924f88db46b2 (grothendieckian-synthesis--certified-hybrid-boundary-scoring, exact-head handoff), origin hold released, no remaining peer processes, clone intact; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=4",
+  "reason": "pref swarm (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples); Peers 1 and 2 retired after independent depart audit exit 0, origin holds released, no remaining peer processes, clones intact: Peer 1 PR #2935 at 62e4212aaa066d84753cf78985b6a3b34caa6f99 (grothendieckian-synthesis--hybrid-budget-induction-bounds), Peer 2 PR #2933 at c8c247bf158d69f1a43e7f755a3b924f88db46b2 (grothendieckian-synthesis--certified-hybrid-boundary-scoring); native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=3",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-08T19:34:05Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-08T20:05:57Z"
+  "updated_at": "2026-12-08T20:08:48Z"
 }
