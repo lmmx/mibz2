@@ -31,16 +31,26 @@ implementations.
 
 ## Draft A: decoder-composition, a representation-under-contention test (after test A)
 
+**Correction (ChatGPT, 11:55Z, verified against the #2839 registration).** Test A runs in the
+admission-window probe's pool cell, with construction **and codes and order supplied**: its walk
+replays supplied codes and order, not Open's real traversal. So test A gives the curve of the
+partially idealised pool, not Open's curve, and this test **cannot reuse its design unchanged**. Both
+representations must be measured through the real consumer, the four-lane walk discovering its own
+codes and order, with construction supplied and matched in both arms. Test A's admission limit and
+fit against measured active decoders carry over; its cell does not. The arms below are amended
+accordingly.
+
 Proposed as a lead 0 investigation, registered once test A's receipt (#2839,
 `bench-pool-concurrency-sweep`) is on master and its design can be reused unchanged:
 
 - **Question:** does the interval-cut residual representation keep, gain or lose its evaluation
   advantage over Open's own table as more decoders run at once?
 - **Arms:** prebuilt Open tables against prebuilt interval-cut residual tables
-  (`research/synthesis/interval-cut-emitter-consumer/`; #2644's harness), construction supplied in
-  both, the real four-lane walk, real scanning, in test A's sweep: 4 to 9 pool workers under its
-  admission limit in decoded bytes waiting. Fit against **measured** active decoders, not requested
-  workers. Byte-exact output and #2644's VOID checks apply.
+  (`research/synthesis/interval-cut-emitter-consumer/`; #2644's harness), construction supplied and
+  matched in both. Codes and order are **not** supplied: the real four-lane walk discovers them, as
+  in #2644. Real scanning, on 4 to 9 pool workers under test A's admission limit in decoded bytes
+  waiting. Fit against **measured** active decoders, not requested workers. Byte-exact output and
+  #2644's VOID checks apply.
 - **Frozen outcome classes** (ChatGPT, 11:51Z), on the residual arm's per-block saving against
   Open's as a function of measured active decoders:
   - **ADVANTAGE-GROWS:** the representation relieves shared-cache contention;
