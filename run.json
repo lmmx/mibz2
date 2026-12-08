@@ -5,11 +5,11 @@
   "custodian": "9f242fd6f1a0e9ed",
   "custody_deadline": "2026-12-08T21:32:39Z",
   "mode": "swarm",
-  "reason": "Three peers launched under owner work-sized preference; native limit seven including root, six free before launch. First independent clone/full-history, GitHub access and claim path verified; shared Rust 1.99.1 warm. Identical constructor preference, no assignments or refill. Bounded native join; verify terminal preservation and released holds individually. Native archives 0, verified terminal retirements 0, outstanding custody 3.",
+  "reason": "All three independently acquired distinct constructor investigations in own clones. Pushed protocol/reference checkpoints exist. Shell transport interruption reconciled by peers; work continues without duplicate commands. Native archives 0, verified terminal retirements 0, outstanding custody 3. No timing verdict or i9 claim.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T19:32:39Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-08T19:38:40Z"
+  "updated_at": "2026-12-08T19:45:44Z"
 }
