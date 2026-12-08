@@ -1,0 +1,185 @@
+{
+  "checks": {
+    "partitions": 43691,
+    "associative": 18943,
+    "arbitrary_states": 72775,
+    "random_cases": 1000,
+    "closed_form_runs": 9728,
+    "run_compositions": 1000
+  },
+  "uniform_counterexamples": [
+    {
+      "length": 1,
+      "transitions": 5,
+      "synchronized_at": null
+    },
+    {
+      "length": 4,
+      "transitions": 20,
+      "synchronized_at": null
+    },
+    {
+      "length": 5,
+      "transitions": 25,
+      "synchronized_at": null
+    },
+    {
+      "length": 9,
+      "transitions": 45,
+      "synchronized_at": null
+    },
+    {
+      "length": 64,
+      "transitions": 320,
+      "synchronized_at": null
+    },
+    {
+      "length": 4096,
+      "transitions": 20480,
+      "synchronized_at": null
+    },
+    {
+      "length": 65536,
+      "transitions": 327680,
+      "synchronized_at": null
+    }
+  ],
+  "source_byte_census": [
+    {
+      "input": "tests/fixtures/induction-prose.txt",
+      "sha256": "ed66c31b28d693b1f42419661d9c7e38bd524abd0a3264162c83a018cf175563",
+      "decoded_bytes": 12745,
+      "rle_bytes": 12745,
+      "chunk_bytes": 64,
+      "chunks": 200,
+      "summary_transitions": 15165,
+      "unsynchronized": 0,
+      "max_sync_prefix": 4,
+      "expansion_transitions": 12745,
+      "run_descriptors": 12503,
+      "run_discovery_bytes": 12745,
+      "exact": true
+    },
+    {
+      "input": "tests/fixtures/induction-prose.txt",
+      "sha256": "ed66c31b28d693b1f42419661d9c7e38bd524abd0a3264162c83a018cf175563",
+      "decoded_bytes": 12745,
+      "rle_bytes": 12745,
+      "chunk_bytes": 256,
+      "chunks": 50,
+      "summary_transitions": 13353,
+      "unsynchronized": 0,
+      "max_sync_prefix": 4,
+      "expansion_transitions": 12745,
+      "run_descriptors": 12497,
+      "run_discovery_bytes": 12745,
+      "exact": true
+    },
+    {
+      "input": "tests/fixtures/induction-prose.txt",
+      "sha256": "ed66c31b28d693b1f42419661d9c7e38bd524abd0a3264162c83a018cf175563",
+      "decoded_bytes": 12745,
+      "rle_bytes": 12745,
+      "chunk_bytes": 4096,
+      "chunks": 4,
+      "summary_transitions": 12793,
+      "unsynchronized": 0,
+      "max_sync_prefix": 3,
+      "expansion_transitions": 12745,
+      "run_descriptors": 12495,
+      "run_discovery_bytes": 12745,
+      "exact": true
+    },
+    {
+      "input": "src/rle.rs",
+      "sha256": "913ab6e26f7f7b21cf6f9339a1aa6891f43785fefd646e2950d9f08fc6ce319c",
+      "decoded_bytes": 31824,
+      "rle_bytes": 28468,
+      "chunk_bytes": 64,
+      "chunks": 445,
+      "summary_transitions": 34384,
+      "unsynchronized": 0,
+      "max_sync_prefix": 8,
+      "expansion_transitions": 28468,
+      "run_descriptors": 25721,
+      "run_discovery_bytes": 28468,
+      "exact": true
+    },
+    {
+      "input": "src/rle.rs",
+      "sha256": "913ab6e26f7f7b21cf6f9339a1aa6891f43785fefd646e2950d9f08fc6ce319c",
+      "decoded_bytes": 31824,
+      "rle_bytes": 28468,
+      "chunk_bytes": 256,
+      "chunks": 112,
+      "summary_transitions": 30012,
+      "unsynchronized": 0,
+      "max_sync_prefix": 8,
+      "expansion_transitions": 28468,
+      "run_descriptors": 25690,
+      "run_discovery_bytes": 28468,
+      "exact": true
+    },
+    {
+      "input": "src/rle.rs",
+      "sha256": "913ab6e26f7f7b21cf6f9339a1aa6891f43785fefd646e2950d9f08fc6ce319c",
+      "decoded_bytes": 31824,
+      "rle_bytes": 28468,
+      "chunk_bytes": 4096,
+      "chunks": 7,
+      "summary_transitions": 28556,
+      "unsynchronized": 0,
+      "max_sync_prefix": 4,
+      "expansion_transitions": 28468,
+      "run_descriptors": 25678,
+      "run_discovery_bytes": 28468,
+      "exact": true
+    },
+    {
+      "input": "src/open/lanes.rs",
+      "sha256": "c535e28192bc48777616670cef81d91d150c3f0186b576998b069dc84ef3ac1e",
+      "decoded_bytes": 28723,
+      "rle_bytes": 25741,
+      "chunk_bytes": 64,
+      "chunks": 403,
+      "summary_transitions": 31181,
+      "unsynchronized": 0,
+      "max_sync_prefix": 8,
+      "expansion_transitions": 25741,
+      "run_descriptors": 23086,
+      "run_discovery_bytes": 25741,
+      "exact": true
+    },
+    {
+      "input": "src/open/lanes.rs",
+      "sha256": "c535e28192bc48777616670cef81d91d150c3f0186b576998b069dc84ef3ac1e",
+      "decoded_bytes": 28723,
+      "rle_bytes": 25741,
+      "chunk_bytes": 256,
+      "chunks": 101,
+      "summary_transitions": 27133,
+      "unsynchronized": 0,
+      "max_sync_prefix": 8,
+      "expansion_transitions": 25741,
+      "run_descriptors": 23062,
+      "run_discovery_bytes": 25741,
+      "exact": true
+    },
+    {
+      "input": "src/open/lanes.rs",
+      "sha256": "c535e28192bc48777616670cef81d91d150c3f0186b576998b069dc84ef3ac1e",
+      "decoded_bytes": 28723,
+      "rle_bytes": 25741,
+      "chunk_bytes": 4096,
+      "chunks": 7,
+      "summary_transitions": 25853,
+      "unsynchronized": 0,
+      "max_sync_prefix": 7,
+      "expansion_transitions": 25741,
+      "run_descriptors": 23055,
+      "run_discovery_bytes": 25741,
+      "exact": true
+    }
+  ],
+  "python": "3.12.14"
+}

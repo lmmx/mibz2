@@ -1,0 +1,24 @@
+[
+  {
+    "name": "text",
+    "source_bytes": 4194304,
+    "source_sha256": "fedca0a9dbfc732c7ec3a154d096c3443e58755a1098a3d2bc382d7cd3453b85",
+    "compressed_sha256": "9c789263f5a363a7d62868fce20ebc695836fa5ebf45e8e4c8fb971538e0321a"
+  },
+  {
+    "name": "constant",
+    "source_bytes": 262144,
+    "source_sha256": "97a2fc5541dcc9c06b99b2a84c34961fa0c3af20dba3968df2f96a56c6bc00c9",
+    "compressed_sha256": "7ac975c1fda6391f4ae2350a58683f286659dca61f96b69b296330961a9d00cc"
+  },
+  {
+    "name": "random",
+    "source_bytes": 262144,
+    "source_sha256": "82756facf4a6ea695a8b7160cb1e98539fc9116f6bcab89efc2cdeea36da6505",
+    "compressed_sha256": "a962c0290bdd5f886c5fa8533d201231cd0a3ded601be8494df977003884a197"
+  },
+  {
+    "name": "wikidata-first-window-first16",
+    "source_sha256": "b03bd32b1e03616c73c10e12981a500ec4829f46b1040a48dcd4a55cb1cc7024"
+  }
+]

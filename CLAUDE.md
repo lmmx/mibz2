@@ -1,6 +1,6 @@
 # mibz2
 
-**Start with the compact execution loop in [frontier/README.md](frontier/README.md), then `python3 frontier/tools/frontier.py brief --can <your execution abilities>`.** There is no coordinator. Shared files, atomic claims and independent agents carry the work. Read detailed runbooks at the point of use, not as a full startup packet.
+**From current `origin/master`, start with `python3 frontier/tools/frontier.py brief --rules --can <your execution abilities>`.** It prints the mandatory compact loop and live state; do not first read the full frontier README. Later checkpoints use `brief` without `--rules`. Without a shell, read only the marked loop in [frontier/README.md](frontier/README.md) and compact issue #943. There is no coordinator. Read applicable runbook sections at point of use; use `frontier.py evidence TERM` to search prior records.
 
 **Research destination: 10 GB/s.** [CAPABILITIES.md](frontier/CAPABILITIES.md) defines bounded capability investigations. `take one` can include many variants and the implementation, repair, validation and integration sequence. Carry a justified next step forward autonomously within scope and budget. A failed arm, PR, recipe or queued run alone is not completion. Checkpoint and resume after compaction. Respect finite deadlines and make exact durable handoffs for genuinely unavailable dependencies.
 
@@ -22,7 +22,7 @@
 - Immutable evidence and frozen verdicts. Lightweight exploratory records do not qualify production changes.
 - Commits as `Louis Maddox <louismmx@gmail.com>`, author and committer. No AI attribution in commit/PR metadata; internal provenance stays internal. Omit a footer yourself; an unavoidable harness-added PR-body footer is handled by the existing stripping workflow and must not prevent opening the PR.
 - Author-owned integration under applicable checks. `coord.py head-sha` before and after, the expected head enforced, and an explicit squash title/message. Independent scrutiny remains where substantive B5/C6, safety, authority or gate changes require it. Reserved decisions still require Louis.
-- No redirects; name mechanisms, not models. Blog news is for outside readers; routine process and negative results belong in the notebook.
+- No redirects; name mechanisms, not models. Blog news includes substantive research-method changes (frontier/README.md); write for outside readers. Routine process and isolated negative results belong in the notebook.
 
 ## Procedures, when needed
 

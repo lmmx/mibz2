@@ -1,0 +1,17 @@
+commit	slack_S	test	verdict	rc	asan	failed	seconds
+aff3db5bf28aca53d232d1cbad7621e8a6545937	16 (unmutated)	crafted_mixed_20bit_pair_truncation_sweep	pass	rc=0	asan=[]	failed=[]	79s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	16 (unmutated)	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	84s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	0	crafted_mixed_20bit_pair_truncation_sweep	pass	rc=0	asan=[]	failed=[]	54s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	0	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	59s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-8	crafted_mixed_20bit_pair_truncation_sweep	pass	rc=0	asan=[]	failed=[]	52s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-8	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	57s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-16	crafted_mixed_20bit_pair_truncation_sweep	pass	rc=0	asan=[]	failed=[]	53s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-16	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	58s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-24	crafted_mixed_20bit_pair_truncation_sweep	pass	rc=0	asan=[]	failed=[]	52s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-24	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	57s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-48	crafted_mixed_20bit_pair_truncation_sweep	KILLED	rc=1	asan=['==25642==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d762e116580 at pc 0x560037493a3d bp 0x7b662bff5b50 sp 0x7b662bff5b48']	failed=[]	28s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-112	crafted_mixed_20bit_pair_truncation_sweep	KILLED	rc=1	asan=['==25673==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d260cde60ba at pc 0x5560b3a50a3d bp 0x7b160aff5b50 sp 0x7b160aff5b48']	failed=[]	24s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-384	crafted_mixed_20bit_pair_truncation_sweep	KILLED	rc=1	asan=['==25703==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d82c15e60bd at pc 0x558bbfae9a3d bp 0x7b72bf7f5b50 sp 0x7b72bf7f5b48']	failed=[]	24s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-384	crafted_20bit_pair_truncation_sweep_all_arms	pass	rc=0	asan=[]	failed=[]	31s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-32	crafted_mixed_20bit_pair_truncation_sweep	KILLED	rc=1	asan=['==25765==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7dc5dd756d7c at pc 0x557a5b7eba3d bp 0x7ba5db7f5b50 sp 0x7ba5db7f5b48']	failed=[]	46s
+aff3db5bf28aca53d232d1cbad7621e8a6545937	-40	crafted_mixed_20bit_pair_truncation_sweep	KILLED	rc=1	asan=['==25799==ERROR: AddressSanitizer: heap-buffer-overflow on address 0x7d5e83873bdc at pc 0x55fc51ba5a3d bp 0x7b4e813f5b50 sp 0x7b4e813f5b48']	failed=[]	34s

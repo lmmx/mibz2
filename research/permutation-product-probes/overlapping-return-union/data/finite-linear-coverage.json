@@ -1,0 +1,25 @@
+{
+  "accepted_cases": 6090,
+  "code_sha256": {
+    "check.py": "3db873a7c0dbef38b8d2e9a24ee08767b4145d4169b1d93f13dd384a37a635a1",
+    "union.py": "cc211edbc157424c75fec69b47e724fb8dbf70fcb4c33bfabf4a8b37f5794bc0"
+  },
+  "counterexamples": {
+    "uncovered_cycle_rows": 4,
+    "unweighted_interleaving_rows": 4
+  },
+  "coverage_rejections": 11722,
+  "cpu_seconds": 0.478119,
+  "exhaustive_cases": 16812,
+  "failures": 0,
+  "invalid_fixtures": 15,
+  "max_rss_kib": 29792,
+  "seed": 2026120204,
+  "seeded_cases": 1000,
+  "symbolic": {
+    "input_edges_scanned": 3,
+    "output_edges": 2,
+    "step_decimal_digits": 101,
+    "word_decimal_digits": 201
+  }
+}

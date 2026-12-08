@@ -812,6 +812,34 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         )
         self.assertEqual(act_live.state, "held")
 
+    def test_follow_up_pr_after_terminal_merge_projection(self):
+        """pressure_relief agrees with take-review on a follow-up after a terminal merge."""
+        H = "a" * 40
+        BASE = "b" * 40
+        T = "c" * 40
+        live = lambda lease: bool(lease.get("live"))
+        trunk = {"c": {"id": "c", "status": "review", "pr": 2643}}
+        card = {"id": "c", "status": "review", "pr": 2720}
+        terminal = {"c": ("s", {"live": False, "holder": "prod", "released": True, "base": BASE,
+                                "phase": "integration", "pr": 2643, "terminal": T})}
+
+        def act(holds=terminal, card=card, merged=None):
+            return p.integration_action(
+                2720, H, "c", claims=trunk, all_holds=holds, live=live, card=card,
+                ancestry={}, merged_prs={2643: True} if merged is None else merged)
+
+        ok = act()
+        self.assertEqual(ok.state, "eligible")
+        self.assertIn(f"take-review c --pr 2720 --head {H} --by AGENT", ok.reason)
+        self.assertIn("recovers unreserved work", ok.reason)
+        self.assertEqual(act(merged={}).state, "unknown")
+        self.assertIn("reconcile lineage", act(merged={2643: False}).reason)
+        # A head card still naming the merged PR, or a closed-unmerged / unreleased terminal, stays blocked.
+        self.assertEqual(act(card={"id": "c", "status": "review", "pr": 2643}).state, "blocked")
+        for change in ({"terminal": "closed-unmerged"}, {"released": False}):
+            lease = {**terminal["c"][1], **change}
+            self.assertEqual(act(holds={"c": ("s", lease)}).state, "blocked", change)
+
     def test_inherited_merged_open_pr_end_to_end_and_observe_cache_reset(self):
         """Bare-remote end-to-end check: projection, recovery_supply, take-review and cache reset."""
         from unittest import mock
@@ -956,6 +984,30 @@ class RecoveryAdapterParityTests(unittest.TestCase):
         self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
         self.f.read_open_prs = lambda: (self.prs, None)
         self.f.holds = Mock(side_effect=SystemExit("hold read failed"))
+        self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
+
+    def test_brief_resenses_a_moved_snapshot_but_admission_stays_strict(self):
+        from unittest.mock import Mock
+        moved = [{**self.prs[0], "base": {"sha": "c" * 40, "ref": "master"}}]
+        # The brief read self.prs; master then merged, moving every open PR's base.
+        self.f.read_open_prs = lambda: (moved, None)
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        self.assertTrue(any("**consolidate:" + self.cid in line for line in lines), lines)
+        self.assertTrue(any("re-sensed on a fresher consistent snapshot" in l for l in lines))
+        # Bounded: movement on every attempt stays unknown, never empty.
+        self.observe.return_value = ([], ["PR snapshot moved; refresh before projecting"], False)
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        self.assertEqual(len(lines), 1)
+        self.assertIn("unknown: recovery sensor failed (ValueError: snapshot not fresh", lines[0])
+        self.assertEqual(self.observe.call_count, 2 + 1 + p.SNAPSHOT_REFRESHES)
+        # Other failures are not retried.
+        self.observe.reset_mock()
+        self.observe.return_value = ([], ["PR discovery unavailable"], False)
+        self.assertIn("(ValueError)", p.brief_lines(self.f, claims=[], prs=self.prs)[0])
+        self.assertEqual(self.observe.call_count, 1)
+        # Admission never re-senses: the strict single-snapshot check is unchanged.
+        self.observe.return_value = ([], [], True)
+        self.f.read_open_prs = Mock(side_effect=[(self.prs, None), (moved, None)])
         self.assertIsNone(self.swarm.sense_recovery("long-context")[0])
 
 

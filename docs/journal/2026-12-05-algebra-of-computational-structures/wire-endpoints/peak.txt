@@ -1,0 +1,5 @@
+order	blocks	peak	min_over_m	median_over_m	max_over_m	within_m_over_32	final_source_is_anchor
+queued	233	paths	0.209720125	0.228256653	0.242209680	0	0
+queued	233	chunks	0.209720125	0.228256653	0.242209680	0	0
+row	233	paths	0.206517620	0.222421943	0.236368474	0	0
+row	233	chunks	0.206523541	0.222421943	0.236368474	0	0

@@ -1,0 +1,96 @@
+00000000000a6400 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>>:
+   a6400:	55                   	push   %rbp
+   a6401:	41 57                	push   %r15
+   a6403:	41 56                	push   %r14
+   a6405:	41 55                	push   %r13
+   a6407:	41 54                	push   %r12
+   a6409:	53                   	push   %rbx
+   a640a:	50                   	push   %rax
+   a640b:	48 8b 44 24 48       	mov    0x48(%rsp),%rax
+   a6410:	4c 8b 7c 24 40       	mov    0x40(%rsp),%r15
+   a6415:	4c 8b 30             	mov    (%rax),%r14
+   a6418:	48 83 fe 02          	cmp    $0x2,%rsi
+   a641c:	0f 92 c0             	setb   %al
+   a641f:	49 81 fe 00 40 00 00 	cmp    $0x4000,%r14
+   a6426:	41 0f 93 c2          	setae  %r10b
+   a642a:	41 08 c2             	or     %al,%r10b
+   a642d:	0f 85 8b 01 00 00    	jne    a65be <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1be>
+   a6433:	41 bc 01 00 00 00    	mov    $0x1,%r12d
+   a6439:	31 c0                	xor    %eax,%eax
+   a643b:	0f 1f 44 00 00       	nopl   0x0(%rax,%rax,1)
+   a6440:	48 39 f0             	cmp    %rsi,%rax
+   a6443:	0f 83 d4 02 00 00    	jae    a671d <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x31d>
+   a6449:	44 0f b7 14 47       	movzwl (%rdi,%rax,2),%r10d
+   a644e:	4c 39 d1             	cmp    %r10,%rcx
+   a6451:	0f 86 d6 02 00 00    	jbe    a672d <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x32d>
+   a6457:	46 0f b7 1c 67       	movzwl (%rdi,%r12,2),%r11d
+   a645c:	4c 39 d9             	cmp    %r11,%rcx
+   a645f:	0f 86 db 02 00 00    	jbe    a6740 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x340>
+   a6465:	41 c1 e2 05          	shl    $0x5,%r10d
+   a6469:	49 01 d2             	add    %rdx,%r10
+   a646c:	41 c1 e3 05          	shl    $0x5,%r11d
+   a6470:	45 0f b6 6a 1f       	movzbl 0x1f(%r10),%r13d
+   a6475:	42 0f b6 5c 1a 1f    	movzbl 0x1f(%rdx,%r11,1),%ebx
+   a647b:	89 dd                	mov    %ebx,%ebp
+   a647d:	44 08 ed             	or     %r13b,%bpl
+   a6480:	40 80 fd 20          	cmp    $0x20,%bpl
+   a6484:	73 5a                	jae    a64e0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0xe0>
+   a6486:	49 01 d3             	add    %rdx,%r11
+   a6489:	4f 8d 24 37          	lea    (%r15,%r14,1),%r12
+   a648d:	41 0f 10 02          	movups (%r10),%xmm0
+   a6491:	41 0f 10 4a 10       	movups 0x10(%r10),%xmm1
+   a6496:	43 0f 11 4c 37 10    	movups %xmm1,0x10(%r15,%r14,1)
+   a649c:	43 0f 11 04 37       	movups %xmm0,(%r15,%r14,1)
+   a64a1:	41 0f 10 03          	movups (%r11),%xmm0
+   a64a5:	41 0f 10 4b 10       	movups 0x10(%r11),%xmm1
+   a64aa:	43 0f 11 4c 25 10    	movups %xmm1,0x10(%r13,%r12,1)
+   a64b0:	43 0f 11 44 25 00    	movups %xmm0,0x0(%r13,%r12,1)
+   a64b6:	44 00 eb             	add    %r13b,%bl
+   a64b9:	44 0f b6 d3          	movzbl %bl,%r10d
+   a64bd:	4d 01 d6             	add    %r10,%r14
+   a64c0:	48 83 c0 02          	add    $0x2,%rax
+   a64c4:	4c 8d 60 01          	lea    0x1(%rax),%r12
+   a64c8:	49 39 f4             	cmp    %rsi,%r12
+   a64cb:	0f 82 de 00 00 00    	jb     a65af <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1af>
+   a64d1:	e9 ea 00 00 00       	jmp    a65c0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1c0>
+   a64d6:	66 2e 0f 1f 84 00 00 	cs nopw 0x0(%rax,%rax,1)
+   a64dd:	00 00 00 
+   a64e0:	41 80 fd 20          	cmp    $0x20,%r13b
+   a64e4:	73 2a                	jae    a6510 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x110>
+   a64e6:	41 0f 10 02          	movups (%r10),%xmm0
+   a64ea:	41 0f 10 4a 10       	movups 0x10(%r10),%xmm1
+   a64ef:	43 0f 11 4c 37 10    	movups %xmm1,0x10(%r15,%r14,1)
+   a64f5:	43 0f 11 04 37       	movups %xmm0,(%r15,%r14,1)
+   a64fa:	4d 01 ee             	add    %r13,%r14
+   a64fd:	e9 a1 00 00 00       	jmp    a65a3 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1a3>
+   a6502:	66 66 66 66 66 2e 0f 	data16 data16 data16 data16 cs nopw 0x0(%rax,%rax,1)
+   a6509:	1f 84 00 00 00 00 00 
+   a6510:	45 8b 1a             	mov    (%r10),%r11d
+   a6513:	45 8b 52 04          	mov    0x4(%r10),%r10d
+   a6517:	4c 89 d3             	mov    %r10,%rbx
+   a651a:	4c 29 db             	sub    %r11,%rbx
+   a651d:	41 bd 00 00 00 00    	mov    $0x0,%r13d
+   a6523:	4c 0f 43 eb          	cmovae %rbx,%r13
+   a6527:	49 8d 5a 20          	lea    0x20(%r10),%rbx
+   a652b:	4c 39 cb             	cmp    %r9,%rbx
+   a652e:	0f 87 8c 00 00 00    	ja     a65c0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1c0>
+   a6534:	4d 01 f5             	add    %r14,%r13
+   a6537:	49 81 fd ff 3f 00 00 	cmp    $0x3fff,%r13
+   a653e:	0f 87 7c 00 00 00    	ja     a65c0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1c0>
+   a6544:	45 39 da             	cmp    %r11d,%r10d
+   a6547:	76 57                	jbe    a65a0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1a0>
+   a6549:	4d 8d 53 20          	lea    0x20(%r11),%r10
+   a654d:	4d 39 ca             	cmp    %r9,%r10
+   a6550:	0f 87 ae 01 00 00    	ja     a6704 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x304>
+   a6556:	49 83 c6 20          	add    $0x20,%r14
+   a655a:	66 0f 1f 44 00 00    	nopw   0x0(%rax,%rax,1)
+   a6560:	43 0f 10 04 18       	movups (%r8,%r11,1),%xmm0
+   a6565:	43 0f 10 4c 18 10    	movups 0x10(%r8,%r11,1),%xmm1
+   a656b:	43 0f 11 4c 37 f0    	movups %xmm1,-0x10(%r15,%r14,1)
+   a6571:	43 0f 11 44 37 e0    	movups %xmm0,-0x20(%r15,%r14,1)
+   a6577:	4d 39 ee             	cmp    %r13,%r14
+   a657a:	73 24                	jae    a65a0 <rle_certified_packed_direct_out::open_core::rle_cert::spell_v3d_p32_dual2_leaf::<16384>+0x1a0>
+   a657c:	49 8d 43 20          	lea    0x20(%r11),%rax
+   a6580:	49 83 c3 40          	add    $0x40,%r11
+   a6584:	49 83 c6 20          	add    $0x20,%r14
+   a6588:	4d 39 cb             	cmp    %r9,%r11

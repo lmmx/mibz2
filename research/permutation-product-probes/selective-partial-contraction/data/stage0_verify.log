@@ -1,0 +1,2 @@
+STAGE0_FINITE: exhaustive_bijections=5913 exhaustive_emit_checks=1277208 seeded_bijections=1000 seeded_emit_checks=4000 thm2_finite_bwts=4809 thm2_finite_checks=19236 invalid_rejections=8
+STAGE0_REAL_THM2: blocks=20 taus=5 checks=100 failures=0 elapsed_s=22.52

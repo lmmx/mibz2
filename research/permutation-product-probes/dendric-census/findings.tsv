@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+observation	On 116 held-out Wikidata blocks only 4.28% of Open edge work (13,525,480 retained rows) sits under a tree extension graph at its deepest maximal repeat; the frozen dendric rule records a scoped DEAD_END (95.7% non-tree, 50.9% far-from-tree)	research/permutation-product-probes/dendric-census/data/census.txt	deepest-maximal-repeat attribution; Open LIMIT=16 retained rows
+observation	The non-tree mass is forests, not cycles: 91.7% of Open work under disconnected extension graphs, 88.2% under weak bispecials (mu<0), only 6.7% under mu>0; derived vocabularies are smaller than #A, so the obstruction to return-word induction here is routing, not vocabulary	research/permutation-product-probes/dendric-census/data/census.txt; README.md	BPS return-count formula
+observation	55% of Open edge work attributes to maximal repeats of length 3-4	research/permutation-product-probes/dendric-census/data/census.txt depth rows	same

@@ -1,0 +1,7 @@
+finding	corpus	threads	ratio	ci_low	ci_high	rounds	provenance
+aos6fp_u128_vs_shipped_opencells_kernel	wikidata	1	0.959	0.953	0.964	56	receipts/bench-a6b-aos6fp-ship-i9-v1/20261204T203251Z-e77fb2fdce55/ (also 0.958 [0.948,0.969] n=20, receipts/bench-a6b-aos6fp-ship-i9/20261204T200023Z-7de3aeb71af3/)
+lpair_vs_shipped_opencells_shipped_shape	wikidata	10	0.982	0.970	0.994	96	receipts/bench-a6b-aos6fp-ship-i9-v2/20261205T074116Z-0cd477b7e251/
+lpair_vs_shipped_opencells_shipped_shape	wikidata	20	0.981	0.970	0.993	96	receipts/bench-a6b-aos6fp-ship-i9-v2/20261205T074116Z-0cd477b7e251/
+aos6fp_vs_shipped_opencells_shipped_shape_reported	wikidata	10	0.978	0.968	0.989	96	receipts/bench-a6b-aos6fp-ship-i9-v2/20261205T074116Z-0cd477b7e251/
+aos6fp_vs_shipped_opencells_text_guard	text	1-20	0.987-1.010	all_lows<1	-	10	receipts/bench-a6b-aos6fp-ship-i9-text/20261204T200508Z-7de3aeb71af3/
+ab_native_child_vs_armexe_child_process_shape	wikidata	10	1.020	1.004	1.036	56	receipts/bench-a6b-aos6fp-ship-i9-v1/20261204T203251Z-e77fb2fdce55/ (1.029 [1.003,1.057] n=20 first attempt)

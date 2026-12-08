@@ -1,0 +1,8 @@
+run1_void baseline WARM: ctrl4 spread 1.6393 VOID | C+E med ctrl4 155.30 v4d 424.11 v4e 438.51 | v4e/v4d 1.0339 paired v4e<v4d 3/7 | v4e/ctrl4 2.8235 v4d/ctrl4 2.7308 | E med v4d 17.35 v4e 22.61 (1.303x)
+run1_void baseline EVICT64: ctrl4 spread 1.9786 VOID | C+E med ctrl4 180.84 v4d 465.67 v4e 460.37 | v4e/v4d 0.9886 paired v4e<v4d 3/7 | v4e/ctrl4 2.5457 v4d/ctrl4 2.5750 | E med v4d 19.47 v4e 23.66 (1.215x)
+run1_void native WARM: ctrl4 spread 1.6820 VOID | C+E med ctrl4 150.97 v4d 384.07 v4e 371.10 | v4e/v4d 0.9662 paired v4e<v4d 5/7 | v4e/ctrl4 2.4581 v4d/ctrl4 2.5440 | E med v4d 16.10 v4e 20.89 (1.297x)
+run1_void native EVICT64: ctrl4 spread 1.7314 VOID | C+E med ctrl4 208.45 v4d 551.20 v4e 560.01 | v4e/v4d 1.0160 paired v4e<v4d 4/7 | v4e/ctrl4 2.6865 v4d/ctrl4 2.6443 | E med v4d 22.87 v4e 27.86 (1.218x)
+run2_void baseline WARM: ctrl4 spread 1.3994 VOID | C+E med ctrl4 163.60 v4d 401.95 v4e 418.18 | v4e/v4d 1.0404 paired v4e<v4d 2/7 | v4e/ctrl4 2.5561 v4d/ctrl4 2.4569 | E med v4d 16.43 v4e 21.96 (1.336x)
+run2_void baseline EVICT64: ctrl4 spread 1.4342 VOID | C+E med ctrl4 165.21 v4d 444.96 v4e 421.66 | v4e/v4d 0.9476 paired v4e<v4d 5/7 | v4e/ctrl4 2.5523 v4d/ctrl4 2.6933 | E med v4d 18.93 v4e 22.76 (1.202x)
+run2_void native WARM: ctrl4 spread 1.3865 VOID | C+E med ctrl4 156.04 v4d 452.93 v4e 443.25 | v4e/v4d 0.9786 paired v4e<v4d 3/7 | v4e/ctrl4 2.8407 v4d/ctrl4 2.9027 | E med v4d 17.67 v4e 22.35 (1.264x)
+run2_void native EVICT64: ctrl4 spread 1.3782 VOID | C+E med ctrl4 157.51 v4d 416.42 v4e 412.87 | v4e/v4d 0.9915 paired v4e<v4d 4/7 | v4e/ctrl4 2.6212 v4d/ctrl4 2.6437 | E med v4d 17.55 v4e 21.93 (1.249x)

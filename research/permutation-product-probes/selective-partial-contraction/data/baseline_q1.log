@@ -1,0 +1,13 @@
+Q1 exactness PASS (116/116): ctrl_fl_1lane
+Q1 exactness PASS (116/116): ctrl_fl_4lane
+Q1 exactness PASS (116/116): ctrl_move_d2_1lane
+Q1 exactness PASS (116/116): ctrl_open_4lane
+Q1 exactness PASS (116/116): complete_top3_flat_c32
+Q1 exactness PASS (116/116): top3_sel_move_t2
+Q1 exactness PASS (116/116): top3_sel_move_t4
+Q1 exactness PASS (116/116): top3_sel_move_t8
+Q1 exactness PASS (116/116): top3_sel_move_t16
+Q1 exactness PASS (116/116): top3_sel_fl_t2
+Q1 exactness PASS (116/116): top3_sel_fl_t4
+Q1 exactness PASS (116/116): top3_sel_fl_t8
+Q1 exactness PASS (116/116): top3_sel_fl_t16

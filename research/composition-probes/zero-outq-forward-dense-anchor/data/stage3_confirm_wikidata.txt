@@ -1,0 +1,20 @@
+=== WIKIDATA 1T COLD16-SLOTS (pool-matched clear) n=7 ===
+HEAP	C2_defoutq	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6_priv_hot_outq	total_kib=2532.1	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V6c_out_nomemset	total_kib=1598.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+HEAP	V5a_seq_b4	total_kib=1592.2	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=497.7	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	1t_cold16	true	C2_defoutq	1806.956	0.1253	110.7	664.325	0.0552	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	wikidata	1t_cold16	true	V6_priv_hot_outq	1690.494	0.0767	118.3	638.245	0.0437	0.9541	[0.9450,0.9838]	6/7	0.9456	[0.8922,1.0644]
+ROW	wikidata	1t_cold16	true	V6c_out_nomemset	1732.237	0.1589	115.4	668.581	0.1193	0.9918	[0.9709,1.0228]	4/7	0.9685	[0.8665,1.0944]
+ROW	wikidata	1t_cold16	true	V5a_seq_b4	1926.980	0.1471	103.8	733.753	0.0406	1.1030	[1.0551,1.1477]	0/7	1.1648	[1.0646,1.2148]
+=== WIKIDATA PAR2 OVERLAPPING POOL n=7 ===
+HEAP	C2_defoutq	total_kib=1601.0	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=500.5	tape_only=452.3
+HEAP	V6_priv_hot_outq	total_kib=2534.9	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=500.5	tape_only=452.3
+HEAP	V6c_out_nomemset	total_kib=1601.0	edges=904.7	bands=64.0	spell=96.0	inl=29.8	spill=6.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=500.5	tape_only=452.3
+SUMMARY	corpus	mode	cold64m	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	wikidata	par2	true	C0_ship	1202.307	0.2588	166.3	877.716	0.0337	1.3025	[1.2642,1.3221]	0/7	1.2917	[0.9933,1.3069]
+ROW	wikidata	par2	true	C1_2391_orig	1027.784	0.1500	194.6	711.290	0.0739	1.0614	[1.0560,1.0817]	0/7	1.0937	[1.0595,1.1051]
+ROW	wikidata	par2	true	C2_defoutq	1016.602	0.1635	196.7	689.767	0.0721	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	wikidata	par2	true	V6_priv_hot_outq	957.545	0.2438	208.9	664.863	0.0808	0.9898	[0.9530,1.0689]	4/7	0.9897	[0.8576,1.1090]
+ROW	wikidata	par2	true	V6c_out_nomemset	965.308	0.2922	207.2	658.013	0.1116	1.0142	[0.9509,1.0300]	3/7	1.0303	[0.8716,1.0740]

@@ -1437,6 +1437,245 @@ class RegulationTests(unittest.TestCase):
             self.assertIn("native headroom cannot be negative", r.stdout)
 
 
+class RegulatoryDemandTests(unittest.TestCase):
+    """Regulatory demand, eligibility and supply, kept distinct (owner direction, 2 December 2026).
+
+    Frozen before implementation. The fixtures are this morning's incidents: a parked
+    consolidation integration (#2003 behind #2202), moved-head completion of a recurring claim
+    (#2164, finish-review-recurring-moved-head), independent recovery of a stranded reservation
+    (#1816, stranded-lease-recovery), preservation of interrupted work held by a vanished
+    checkout (take-review-parked-consolidation's clone), and late verified custody evidence after
+    a stopped run (pulse-durable-terminal-receipts). A regulatory mechanism is recognised by its
+    declared function, not by which file it lives in; zero eligible launches is not zero demand.
+    """
+
+    H2202, H2003, BASE = "a" * 40, "c" * 40, "d" * 40
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+        cls.pr = cls.m._tool("pressure_relief")
+
+    def card(self, cid, status="open", premises=("frontier/tools/frontier.py",), **kw):
+        return {"id": cid, "status": status, "premises": list(premises), "needs": ["shell"],
+                "needs_louis": "", "owned_paths": [], "mechanisms": [], **kw}
+
+    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None):
+        from unittest import mock
+
+        live = lambda lease: lease.get("live", True)  # noqa: E731
+        obs = {
+            "OBSERVED_ANCESTRY": {(self.BASE, self.H2003): True, (self.BASE, self.H2202): True},
+            "OBSERVED_SHAPES": {(2003, self.H2003): True},
+            "OBSERVED_HEAD_CARDS": {(2003, self.H2003): {"id": "preflight-scope-alignment",
+                                                         "status": "idea"}},
+        }
+        with mock.patch.multiple(self.pr, **{k: dict(v) for k, v in obs.items()}):
+            return self.m.regulation_frontier(
+                self.pr, [], claims=claims, all_holds=holds or {}, live=live, prs=list(prs),
+                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count)
+
+    # --- classification: function, not location -------------------------------------------
+
+    def test_vocabulary_is_closed_and_names_regulatory_functions(self):
+        for f in ("ownership", "admission", "integration", "reservation-liveness",
+                  "contribution-terminality", "preservation", "custody", "recruitment",
+                  "pressure-sensing", "recovery"):
+            self.assertIn(f, self.m.REGULATORY_FUNCTIONS)
+
+    def test_declared_function_is_regulatory_wherever_the_mechanism_lives(self):
+        c = self.card("take-review-parked-consolidation", regulates=["ownership", "integration"],
+                      premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"])
+        cls = self.m.regulatory_class(c)
+        self.assertEqual(cls["functions"], ("integration", "ownership"))
+        self.assertEqual(cls["source"], "declared")
+        self.assertEqual(self.m.regulation_ids([c]), ["take-review-parked-consolidation"])
+
+    def test_legacy_location_inference_is_kept_and_labelled(self):
+        c = self.card("pulse-local-custody-barrier", status="review", pr=1808,
+                      premises=["frontier/tools/swarm.py", "frontier/SWARM.md"])
+        cls = self.m.regulatory_class(c)
+        self.assertEqual(cls["source"], "inferred")
+        self.assertEqual(self.m.regulation_ids([c]), ["pulse-local-custody-barrier"])
+
+    def test_explicit_empty_declaration_opts_out_and_unknown_function_is_malformed(self):
+        research = self.card("research-on-swarm-doc", regulates=[], premises=["frontier/SWARM.md"])
+        self.assertEqual(self.m.regulatory_class(research)["source"], None)
+        self.assertEqual(self.m.regulation_ids([research]), [])
+        bad = self.card("typo", regulates=["ownrship"])
+        cls = self.m.regulatory_class(bad)
+        self.assertIn("ownrship", cls["error"])
+        # A malformed declaration is visible demand (fail closed), never silently dropped.
+        self.assertIn("typo", self.m.regulatory_demand([bad]))
+
+    def test_unadmitted_regulatory_claims_are_demand_but_not_admitted_scope(self):
+        claims = [
+            self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality", "reservation-liveness"]),
+            self.card("done-one", status="done", regulates=["ownership"]),
+            self.card("dropped-one", status="dropped", regulates=["ownership"]),
+        ]
+        self.assertEqual(self.m.regulation_ids(claims), [])
+        self.assertEqual(self.m.regulatory_demand(claims), ["finish-review-recurring-moved-head"])
+
+    def test_every_declared_regulates_on_this_checkout_is_known(self):
+        import tomllib
+
+        bad = {}
+        for path in sorted((REPO_ROOT / "frontier" / "claims").glob("*.toml")):
+            card = tomllib.loads(path.read_text())
+            if "regulates" in card and self.m.regulatory_class(card)["error"]:
+                bad[path.name] = self.m.regulatory_class(card)["error"]
+        self.assertEqual(bad, {})
+
+    # --- the five incidents -----------------------------------------------------------------
+
+    def parked(self):
+        claims = [
+            self.card("take-review-parked-consolidation", status="review", pr=2202,
+                      regulates=["ownership", "integration"],
+                      links=["https://github.com/lmmx/mibz2/pull/2003"]),
+            self.card("preflight-scope-alignment", status="idea",
+                      premises=["docs/RELEASING.md"]),
+        ]
+        prs = [
+            {"number": 2202, "head": {"sha": self.H2202},
+             "body": "Claim: take-review-parked-consolidation\n"},
+            {"number": 2003, "head": {"sha": self.H2003},
+             "body": "Claim: preflight-scope-alignment\n"},
+        ]
+        holds = {
+            "take-review-parked-consolidation": (None, {"holder": "codex", "live": False,
+                                                       "released": True, "base": self.BASE}),
+            "preflight-scope-alignment": (None, {"holder": "codex", "live": True,
+                                                 "purpose": "consolidation", "phase": "parked",
+                                                 "pr": 2003, "base": self.BASE,
+                                                 "producer": "codex"}),
+        }
+        return claims, prs, holds
+
+    def test_parked_consolidation_repair_and_its_verification_dependency_are_actions(self):
+        claims, prs, holds = self.parked()
+        out = self.frontier(claims, prs=prs, holds=holds)
+        self.assertIn("take-review-parked-consolidation", out["demand"])
+        self.assertIn(f"integration:2202:{self.H2202}", out["eligible"])
+        # done_when names #2003's disposition: operational verification follows the link.
+        self.assertIn(f"integration:2003:{self.H2003}", out["eligible"])
+        self.assertIn("take-review preflight-scope-alignment --pr 2003",
+                      out["actions"][f"integration:2003:{self.H2003}"].reason)
+
+    def test_parked_dependency_with_an_active_integration_holder_stays_visible_and_held(self):
+        claims, prs, holds = self.parked()
+        holds["preflight-scope-alignment"][1].update(phase="integration",
+                                                     expires="2999-01-01T00:00:00+00:00")
+        out = self.frontier(claims, prs=prs, holds=holds)
+        self.assertNotIn(f"integration:2003:{self.H2003}", out["eligible"])
+        why = dict(out["blocked"]).get("regulation:take-review-parked-consolidation", "")
+        self.assertIn("active integration holder", " ".join(w for r, w in out["blocked"]))
+        del why
+
+    def test_a_linked_registration_pr_without_a_claim_names_its_actual_route(self):
+        c = self.card("stranded-lease-recovery", status="idea", regulates=["recovery"],
+                      links=["https://github.com/lmmx/mibz2/pull/1816"])
+        prs = [{"number": 1816, "head": {"sha": self.H2202}, "body": "Claim: none\n"}]
+        out = self.frontier([c], prs=prs, max_open=12, open_count=12)
+        reasons = " ".join(w for _r, w in out["blocked"])
+        self.assertIn("declares no claim", reasons)
+        self.assertNotIn("not on master", reasons)
+
+    def test_moved_head_recurring_completion_waits_on_admission_with_exact_obstruction(self):
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality", "reservation-liveness"],
+                      links=["https://github.com/lmmx/mibz2/pull/2164"])
+        at_cap = self.frontier([c], max_open=12, open_count=12)
+        self.assertEqual(at_cap["eligible"], {})
+        self.assertEqual(at_cap["demand"], ["finish-review-recurring-moved-head"])
+        reasons = " ".join(w for _r, w in at_cap["blocked"])
+        self.assertIn("admit:finish-review-recurring-moved-head", reasons)
+        self.assertIn("12/12", reasons)
+        below = self.frontier([c], max_open=12, open_count=11)
+        self.assertIn("admit:finish-review-recurring-moved-head", below["eligible"])
+        self.assertIn("claim finish-review-recurring-moved-head --consolidate",
+                      below["actions"]["admit:finish-review-recurring-moved-head"].reason)
+        unknown = self.frontier([c])
+        self.assertEqual(unknown["eligible"], {})
+        self.assertIn("unknown", " ".join(w for _r, w in unknown["blocked"]))
+
+    def test_stranded_reservation_recovery_is_demand_and_a_live_consolidation_holds_it(self):
+        c = self.card("stranded-lease-recovery", status="idea",
+                      regulates=["reservation-liveness", "recovery", "preservation"],
+                      premises=["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py"])
+        held = self.frontier([c], max_open=12, open_count=11,
+                             holds={"stranded-lease-recovery": (None, {"holder": "x",
+                                                                       "purpose": "consolidation"})})
+        self.assertEqual(held["eligible"], {})
+        self.assertIn("held", " ".join(w for _r, w in held["blocked"]))
+        self.assertEqual(held["demand"], ["stranded-lease-recovery"])
+
+    def test_interrupted_work_held_by_a_vanished_checkout_is_not_revoked_or_duplicated(self):
+        c = self.card("take-review-parked-consolidation", regulates=["ownership", "integration"],
+                      owned_paths=["frontier/tools/frontier.py"])
+        out = self.frontier([c], holds={"take-review-parked-consolidation":
+                                        (None, {"holder": "codex", "live": True})})
+        self.assertEqual(out["eligible"], {})
+        self.assertEqual(out["demand"], ["take-review-parked-consolidation"])
+        self.assertIn("held by codex", " ".join(w for _r, w in out["blocked"]))
+
+    def test_late_custody_evidence_after_a_stopped_run_is_regulatory_demand(self):
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"])
+        out = self.frontier([c], max_open=12, open_count=12)
+        self.assertEqual(out["demand"], ["pulse-durable-terminal-receipts"])
+        self.assertEqual(out["eligible"], {})
+
+    # --- reporting: empty eligibility is not health -------------------------------------------
+
+    def test_report_separates_demand_eligibility_and_supply(self):
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality"])
+        out = self.frontier([c], max_open=12, open_count=12)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("Regulatory demand: 1", lines)
+        self.assertIn("finish-review-recurring-moved-head", lines)
+        self.assertIn("contribution-terminality", lines)
+        self.assertIn("12/12", lines)
+        self.assertIn("not a healthy regulatory system", lines)
+        self.assertNotIn("empty means stop", lines)
+        none = self.frontier([])
+        self.assertIn("no regulatory demand", "\n".join(self.m.regulation_report(none, 0)))
+
+    def test_gates_are_not_relaxed_to_make_the_projection_nonzero(self):
+        claims = [
+            self.card("owner", regulates=["ownership"], needs_louis="decide"),
+            self.card("rust", regulates=["ownership"], needs=["rust"]),
+            self.card("held", regulates=["ownership"]),
+        ]
+        out = self.frontier(claims, holds={"held": (None, {"holder": "x"})},
+                            max_open=12, open_count=0)
+        self.assertEqual(out["eligible"], {})
+        self.assertEqual(sorted(out["demand"]), ["held", "owner", "rust"])
+        self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
+
+    def test_admit_and_consolidate_actions_require_free_holds(self):
+        # claim --consolidate consumes a budgeted live hold, so admit:/consolidate: cannot
+        # supply launches when max_live_holds is full; integration take-review still can.
+        b = self.m.regulatory_bound
+        self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 0, 10)[0], 0)
+        self.assertEqual(b({"consolidate:x": ["r"]}, 0, 40, 0, 10)[0], 0)
+        self.assertEqual(b({"admit:x": ["r"]}, 0, 40, 1, 10)[0], 1)
+        self.assertEqual(b({"admit:x": ["r"], f"integration:2202:{self.H2202}": ["r"]},
+                           0, 40, 0, 10)[0], 1)
+
+    def test_zero_max_open_reports_exact_cap_instead_of_unknown(self):
+        c = self.card("finish-review-recurring-moved-head", status="idea",
+                      regulates=["contribution-terminality"])
+        out = self.frontier([c], max_open=0, open_count=0)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("open claims 0/0", lines)
+        self.assertNotIn("open-claim count unknown", lines)
+
+
 PULSE = SETTINGS + """\
 pulse_enabled = 1
 pulse_generations = 3

@@ -1,0 +1,11 @@
+blocks 431 admitted 233 targets 116
+E0 sum n 104398845 (expected 104398845)
+continuity cyclic occurrences 2831933 (expected k_i 2831933); cyclic distinct words 422571
+continuity linear occurrences 2832044 (expected 2832044) distinct words 422682 (expected 422682)
+gate E: PASS
+V bytes 22113574 U1 bytes 17720977 (0.1697 n)
+prev: cov_bytes 0.0254 cov_occ 0.1691 cov_u1 0.0095 median_block_cov_bytes 0.0000
+prev4: cov_bytes 0.1575 cov_occ 0.8027 cov_u1 0.0679 median_block_cov_bytes 0.1819
+control: cov_bytes 0.0286 cov_occ 0.4164 cov_u1 0.0072 median_block_cov_bytes 0.0224
+linear (reported only): cov_bytes prev 0.0254 control 0.0286
+decision: cov_bytes(prev) 0.0254 (>= 0.25: false), minus control -0.0032 (>= 0.10: false) -> STOP

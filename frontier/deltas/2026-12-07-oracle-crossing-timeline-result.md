@@ -1,0 +1,10 @@
+claim: decoder-composition--oracle-crossing-composition
+by: claude-code
+outcome: partial
+evidence: evidence branch oracle-crossing-timeline/run-20261207T090829Z.tar.gz (sha256 cb5c1741…6d976, pin fa25974a, 7 December 09:08Z; ready-tagged before CI on the owner's instruction, Test and Miri passed at the pin afterwards); research/composition-probes/oracle-crossing-composition/timeline/findings.tsv; the frozen scorer reproduces outcome.txt
+
+**What was asked:** is the 71 ms of restored real scanning the scanner's own work or workers getting its output late, and does the total busy work fit ten cores even optimistically?
+**What I found:** VALID, SCANNER-WORK, timeline not perturbing (traced/untraced 0.991 [0.961, 1.021]), clocks 4.905 GHz in every arm. With real scanning the scanner scans for 145.5 of 150.9 ms (97%), waits 0.14 ms for slots and 1.2 ms for input; 608 of the workers' 619 core-ms of starvation falls while it is scanning, and a block is taken 0.04 ms after it is issued. So the wall is the scanner's serial work, not its handoff. With scanning supplied, the roles reverse: the replay scanner waits 76 ms for slots and the workers, at 599 core-ms of work, bind. Busy work in the real-scanning arm is 730.8 core-ms (scanner 146.4, workers 564.2, reader 20.6): 73.08 ms per core over ten, under 83.88 in the optimistic screen.
+**What changed:** findings.tsv and this delta.
+**What's next:** the screen earns the next test: the existing whole-block pool (pooled-division, exact, a stride-4 magic finder and bit-chain verification) in the faithful cell, with block discovery, verification and the last straggler charged inside the clock. The screen's 10.8 ms of slack is all that discovery, verification, the reader's own core and uneven blocks can spend.
+**Caveats:** an oracle cell (construction and codes and order supplied); the screen assumes the scan's work moves to other cores at the same cost per block and that every core is busy throughout, neither of which a pool guarantees.

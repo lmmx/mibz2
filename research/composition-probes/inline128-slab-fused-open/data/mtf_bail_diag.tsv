@@ -1,0 +1,9 @@
+corpus	blocks	open_blks	non_open_blks	refused_028_caught	refused_021_caught	false_neg_021	wasted_pass2_028	wasted_pass2_021
+open_low_rn	14	14	0	0	0	0	0	0
+open_mid_rn	14	14	0	0	0	0	0	0
+open_dense_rn	11	11	0	0	0	0	0	0
+real_repo_open	10	0	10	8	10	0	2	0
+guard_text	7	0	7	7	7	0	0	0
+guard_runs	8	8	0	0	0	0	0	0
+guard_records	8	7	0	0	0	0	0	0
+guard_random	4	0	4	4	4	0	0	0

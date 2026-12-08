@@ -1,0 +1,14 @@
+claim: segmented-scratch-decoupled-flush-rescue
+by: claude-code
+outcome: done
+verdict: stop
+evidence: branch build/segmented-scratch-decoupled-flush 08c1c9d33d (SEG_CHUNK 512) and 5244d3847b (SEG_CHUNK 1024); #1819 0e422376 vs a176654b; docs/notebook/2026-12-02-segmented-scratch-decoupled-flush/ (runs.jsonl 432 runs, runs-v3.jsonl 96 runs, callgrind_ir.txt, inputs.sha256)
+
+**What was asked:** take one; acquired the newly admitted decoupled-flush rescue and ran its stop_test clause 1 (VM instruction and safety gate) before any i9 spend.
+**What I found:** freezing the VM rule before data, three arms (master, #1819 unchanged, decoupled) on `ab gen` corpora, 12 paired rounds at 1T and 4T, all byte-exact. The VM has no PMU, so retired instructions came from exact callgrind Ir. #1819 retires 1.2135x master's instructions on `pattern` (the i9 bundle measured 1.2193), which confirms the coupled pass truncation on real code. Decoupling cuts that to 1.0484; an inline flush gives 1.0488, and 1024-byte chunks 1.0395. All three are above the 1.03 bar, so this is a STOP at clause 1, with the variant budget spent. On wall, `pattern/1` is 0.940 [0.853, 1.035] and passes; `text/1` is 1.022 against #1819's 1.109 [1.012, 1.215]; `text/4` is 0.912 [0.859, 0.967]. RSS is preserved (`text/1` 0.841; 0.856 at 1024). The callgrind profile places the residual in chunk-boundary spills with `alloc_chunk`, chunk-granular reversed assembly and bounds checks.
+**What changed:** branch preserved; investigation record copied to master; dead-ends row; claim `done` with its scoped verdict. Test fix on the branch: `miri_room_walk_handoffs`'s deterministic cycle now scales with `SEG_CHUNK` (unchanged at 512).
+**What's next:** the §2a production route (`segmented-scratch-rss-trim-rescue`) can now use a candidate whose `pattern/1` instruction excess is about +4-5%, not +22%.
+**Flag:** segmented-scratch-rss-trim-rescue | consider `08c1c9d3` (or `5244d384`) as the candidate for the owner-authorised §2a production admission instead of a bare cherry-pick of `0e422376`. It keeps the arena's RSS gain with about a fifth of the `pattern/1` instruction excess. Its own Gate 1 still applies (Miri was not run here: no nightly toolchain in this container), and so does a current target-machine pin.
+**Caveats:** VM wall intervals are about ±10%, so the 1T decision rests on the instruction counts. Callgrind Ir is single-threaded and counts instructions, not cycles. `src/coop.rs`'s cooperative walk still truncates passes at chunk room and was not changed (that would be new unsafe code under B5). Variant 1 is not separately pinned (it differs from `08c1c9d3` only in closure emission, and its Ir is within 0.05%).
+**Incidents:** none
+**Utility:** 2 | decisively prices the decoupling (78-82% of the tax removed, a residual of about 4%) with exact counts that reproduce the i9 ratio, and hands the §2a route a much smaller exception; no i9 run spent.

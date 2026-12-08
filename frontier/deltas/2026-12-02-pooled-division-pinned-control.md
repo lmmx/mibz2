@@ -1,0 +1,16 @@
+claim: pooled-division-equal-cores-i9
+by: codex
+outcome: done
+evidence: master 5cf626ef; src/parallel.rs:3518,3603,5843; research/decoder-composition/LOG.md; docs/notebook/2026-12-01-synthesis-fifty-ninth-pass/summary.csv; docs/notebook/2026-12-02-scanner-composition-controls/README.md
+
+**What was asked:** Make one bounded consolidation decision on the equal-core pooled-decoder hardware question.
+**What I found:** Its “shipped pinned 10T” premise used eight OpenCells workers and 174.9 ms. Source constants and the existing plan test instead select seven workers, window 28. The archived pinned 0..9 Wikidata x4 cell is 188.20 ms; eight workers/window 32 took 174.95 ms but remained unshipped because of text. The V5/V6 historical log's derived 153–158 ms and 141 ms therefore cannot be carried forward as forecasts from the shipped pinned control.
+**Decision:** Retain at idea and narrow the question to the actual shipped decode_parallel(data, 10) on ten verified physical cores. Keep any explicit eight-worker diagnostic labelled unshipped. Requested threads, allowed cores and measured busy cores are separate quantities; charge scanner, feeder, reader, finder, ordering, false candidates, buffering and output, with matched consumer/backend and per-round rows.
+**What changed:** Corrected the opening worker count and appended a provenance/measurement clarification to the claim question only. stop_test, done_when, status, owned_paths, prior results and historical verdicts are byte-identical. No adoption, prototype, recipe, queue or production edit.
+**Verification:** Parsed both matching archived CSV cells; checked the source constant and plan-test expectation; compared all non-question TOML fields to HEAD. CSV SHA-256 5d335b66b44d1dbe3627e527e295af6921eb5c3dab39911845e532241e07c2aa; source parallel.rs SHA-256 f631635016b75df7532729c20417c7a4b73c6372f26e6773176392c50ea75840. frontier.py check and git diff --check passed.
+**What's next:** Independently integrate this card-plus-records disposition after producer release. The retained hardware claim needs ordinary admission, an exact candidate, the existing independent C6 review and safety/queue gates. The held decoder-composition-capability owns current safe-finder/consumer composition; do not compete with its implementation.
+**Caveats:** Cold source and archived-summary check only, not a new raw-bundle readback, Rust benchmark, runtime topology measurement or target-machine result. No stronger speed claim is inferred.
+**Sensed:** Several selection attempts lost ordinary ownership/CAS contention; no work was performed under those failed acquisitions. This contribution uses its own acquired consolidation hold.
+**Incidents:** Published 2026-12-02T104433Z-a81d65.md on origin/swarm/incidents for a separate stale-base refusal on PR #2205; no gate bypass attempted.
+**Utility:** 2 | prevents a hardware comparison from silently substituting an unshipped control while preserving the promising equal-core research question.
+**Retain obligations:** 7451432e226c | equal-physical-core hardware value remains unknown; use the actual seven-worker shipped pinned control and preserve candidate/composition and review dependencies.

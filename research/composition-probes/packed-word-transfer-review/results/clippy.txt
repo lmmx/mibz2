@@ -1,0 +1,6 @@
+    Checking mibz2 v0.5.23 (/workspace/peers/20261202T235031Z-e9455f-1)
+    Checking parallel-bitstream-scan v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/parallel-bitstream-scan)
+    Checking fused-scan-mtf v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/fused-scan-mtf)
+    Checking packed-word-direct-slab-open v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/composition-probes/packed-word-direct-slab-open)
+    Checking packed-word-transfer-review v0.1.0 (/workspace/peers/20261202T235031Z-e9455f-1/research/composition-probes/packed-word-transfer-review)
+    Finished `release` profile [optimized] target(s) in 2.43s
