@@ -1,9 +1,9 @@
-id = "continuation-cas-push-diagnostics"
+id = "permutation-atlas-valuation"
 holder = "claude-code"
-instance = "c9592b12d7291627"
-session = "bbd9ccb54c44"
-claimed_at = "2026-12-08T00:29:12+00:00"
-expires = "2026-12-08T03:29:12+00:00"
+instance = "05f128c44e66cb0e"
+session = "ce654387485d"
+claimed_at = "2026-12-08T00:29:23+00:00"
+expires = "2026-12-08T02:29:23+00:00"
 owned_paths = []
 mechanisms = []
 base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
