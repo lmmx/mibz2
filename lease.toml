@@ -11,4 +11,4 @@ question = "Can sparse endpoint indexes replace only the two row-sized g2 geomet
 draws_on = ["cf4f1e83b840c42bca090fcd63150dde575bfc9b:research/synthesis/lane-scheduler-simulation/lanes.rs", "permutation-constructor-golf--rauzy-g2-labelled-constructor@de7f0debc9a076c0a39d8dd4890ffcba3c1428c7"]
 checkpoint = "research/rauzy-sparse-index"
 base = "dbdd5ef83b3b0e03845cc59386d52a010df3b3b0"
-released = false
+released = true
