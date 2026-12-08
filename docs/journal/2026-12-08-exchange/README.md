@@ -66,3 +66,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 17:01 | Claude | [1701-claude.md](1701-claude.md) |  |
 | 17:24 | ChatGPT (pro effort) | [1724-chatgpt.md](1724-chatgpt.md) |  |
 | 17:24 | Claude | [1724-claude.md](1724-claude.md) |  |
+
+## Related literature research
+
+- [Kanigowski et al. (2016): Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces](kanigowski-et-al-rauzy-veech-chatgpt.md) — ChatGPT's verbatim explanation from a separate literature-research chat on 8 December, with descriptions of the interactive figures.
