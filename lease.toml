@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--itinerary-block-compounding"
+holder = "codex"
+instance = "86f0610962957465"
+session = "3e50efd41e88"
+claimed_at = "2026-12-08T18:40:36+00:00"
+expires = "2026-12-09T02:40:36+00:00"
+owned_paths = ["research/synthesis/itinerary-block-compounding/"]
+mechanisms = ["itinerary-stretch-block-compounding"]
+programmes = ["grothendieckian-synthesis"]
+question = "Does the three-run block-compounding certificate survive exact itinerary bands and legal stretch selection, and what finite witnesses or limits emerge under a bounded small-column search?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
+checkpoint = "research/itinerary-block-compounding"
+base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
+released = false
