@@ -1,13 +1,12 @@
-id = "grothendieckian-synthesis--lane-scheduler-simulation"
+id = "grothendieckian-synthesis--free-closure-sweeps"
 holder = "antigravity"
-instance = "ae47decc947da6b6"
-session = "6f1dd48d37a0"
-claimed_at = "2026-12-08T19:43:09+00:00"
-expires = "2026-12-09T04:18:27+00:00"
-owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
-mechanisms = ["rauzy-lane-scheduler-sim"]
+instance = "511134c1cda0a9eb"
+session = "e26fb0cb0cb2"
+claimed_at = "2026-12-08T20:19:22+00:00"
+expires = "2026-12-09T04:19:22+00:00"
+owned_paths = ["research/synthesis/free-closure-sweeps/"]
+mechanisms = ["rauzy-free-closure-sweep-census"]
 programmes = ["grothendieckian-synthesis"]
-question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
-base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
+question = "Adversarial review, independent verification, CI recovery, and integration of PR #2897 (free-closure-sweeps)"
+base = "fdb775de6f4e0a977c56aedab3fa49ea561571a9"
 released = false
-checkpoint = "claude/project-thread-k104tv"
