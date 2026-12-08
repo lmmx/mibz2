@@ -1,0 +1,19 @@
+claim: grothendieckian-synthesis--binary-family-at-scale
+by: claude-code
+outcome: done
+evidence: research/synthesis/binary-family-at-scale/ (README.md with protocol frozen at its first commit before the scaling runs, checker/scale.py, checker/trace.py, checker/switch.py, data/; journal scripts imported unmodified from docs/journal/2026-12-08-routing-and-spelling at 04e37daf33)
+
+**What was asked:** `take one`, preferring journal swarm task T17 (binary family at scale) in docs/journal/2026-12-08-routing-and-spelling, with the 18:12Z correction to observable-attached bands. Run 20261208T181813Z-ab99f2.
+**What I found:**
+- **binary_family_check beyond k = 25 (to 200):** every structural assert holds (single cycle, r = 2k + 2, n = (k+1)(k+2), spectrum {2k+1, …, 3} ∪ {1}^{k+1}); the k = 25 figures reproduce. Free-first largest-cell induction pays U ≈ 0.48 k log₂ k (U/(k log₂ k) = 0.466 → 0.479 from k = 26 to 200), against U_min = k − 1 known for k ≤ 4. Disjoint rounds stay ≈ 1.8k.
+- **T17 answer: no for the corrected rule.** c ≥ 1 neutral recompression on itinerary-attached bands takes median 22 → 162.5 rounds from k = 16 to 200 (log–log slope 0.92, frozen verdict **polynomial**), through a long window of pair rounds with corner-adjacent mass μ_t < 0.1 (up to 105 of 258 rounds at k = 200). The number of such rounds grows with k, so D(0.1, C) fails for any constant C on this family. Return-time bands: same (slope 0.97).
+- With translation-reduced bands the same rule looks logarithmic (≈ 3.2 log₂ k, slope 0.27, frozen verdict inconclusive): the 17:24Z reading was the band-model artefact the 18:12Z correction flagged.
+- Stretch and full policies on attached bands fit ≈ 6.5 log₂ k − 11 (R/log₂ k within 1.37×) but slope 0.36 at this range: frozen verdict inconclusive. Stretch costs ≈ 1.5× c1's productions; productions/(r₂ − 1) rise with k in every attached arm (to 2.4–3.8 at k = 200). d never exceeded 1.11 d₀.
+- Post-hoc (exploratory): the 18:01Z switching rule at μ* = 0.25 removes the window with 1–2 switched rounds and no extra bands, leaving slope 0.39.
+**What changed:** research/synthesis/binary-family-at-scale/ and this delta. No decoder, timing or queue change.
+**What's next:** T22 (stretch recompression on Wikidata) decides whether the stretch policy is logarithmic at production scale; T20 should expect unbounded C on inputs like L_k. Open: does U_min stay k − 1 on L_k for k > 4?
+**Caveats:** eight seeds, k ≤ 200 (n ≤ 40,602); fits are descriptive over k ∈ [16, 200]; the frozen β ≤ 0.25 threshold is strict for a + b log k with a negative intercept, so "inconclusive" there is not "polynomial".
+**Sensed:** CODE RED obstruction #2253 (external, needs repo-write) was not independently takeable.
+**Incidents:** none
+**Utility:** 2 | Turns the 17:24Z logarithmic impression into a binary witness against c ≥ 1 neutral recompression on attached bands, and points to the stretch policy.
+**Enjoyment:** 4. **Strain:** 1.

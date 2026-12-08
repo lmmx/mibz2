@@ -75,4 +75,87 @@ exceeds 5 minutes. No change to the journal scripts; any wrapper lives in `check
 
 ## Results
 
-(pending)
+Data: `data/partA.tsv`, `data/partB.tsv` (960 runs), `data/verdict.txt` (summary and the frozen verdict), the post-hoc
+`data/switch.tsv`, and three per-round traces. Regenerate with the commands in each checker's docstring; all runs
+together take under a minute. Standing: **checked** (computation on the stated inputs); the fits are descriptive.
+
+### Part A: atom-level induction (`binary_family_check`), k = 1…80 and 100, 128, 160, 200
+
+- **Every assert holds for all 84 values of k:** a single LF cycle, r = 2k + 2, n = (k + 1)(k + 2), and the connection
+  spectrum {2k + 1, 2k − 1, …, 3} ∪ {1}^{k+1}, so r₂ − 1 = 3k + 1 and z₀ = k + 1. The 17:24Z figures at k = 25
+  (S = 130, U = 54, 52 rounds) reproduce exactly.
+- **Free-first largest-cell induction pays Θ(k log k), not Θ(k).** U / (k log₂ k) = 0.466, 0.471, 0.476, 0.479 at
+  k = 26, 50, 100, 200 (log–log slope of U over k ∈ [26, 200]: 1.26). Since S = r₂ − 1 + U, S / k rises from 5.2 to
+  6.7. The exact optimum is U_min = k − 1 for k ≤ 4 (17:24Z); so on this family the greedy schedule's payment exceeds
+  that by a growing factor, about 0.48 log₂ k if U_min stays k − 1 (not checked beyond k = 4).
+- **Disjoint-participant rounds stay linear:** rounds / k = 2.08, 1.90, 1.83, 1.78 at k = 26, 50, 100, 200 (slope 0.94).
+
+### Part B: recompression on L_k, k ≤ 200, eight seeds
+
+Seed-median rounds R (min–max over seeds):
+
+| k | n | T-neutral | T-full | H-c1 | H-stretch | I-c1 | I-stretch | I-full |
+|---|---|---|---|---|---|---|---|---|
+| 16 | 306 | 11.5 (11–14) | 13.5 | 21 | 15.5 | 22 (17–25) | 15.5 (14–17) | 15.5 |
+| 32 | 1,122 | 14.5 (12–18) | 17.5 | 32 | 22 | 30 (26–49) | 21.5 (20–23) | 21 |
+| 64 | 4,290 | 18.5 (17–21) | 24.5 | 55 | 28.5 | 64.5 (39–96) | 28 (25–30) | 28 |
+| 128 | 16,770 | 22 (17–25) | 31.5 | 163 | 36 | 124.5 (64–167) | 34 (33–36) | 34 |
+| 200 | 40,602 | 22.5 (20–25) | 37 | 206 | 40 | 162.5 (86–258) | 39.5 (37–42) | 39 |
+
+Frozen verdicts (k ∈ [16, 200]; β is the log–log slope of the median; "spread" is max/min of R / log₂ k):
+
+| arm | β | spread | R ≈ a + b log₂ k | verdict |
+|---|---|---|---|---|
+| T-neutral | 0.270 | 1.09 | −1.1 + 3.2 log₂ k | inconclusive at this range |
+| T-full | 0.417 | 1.44 | −15.5 + 6.8 log₂ k | inconclusive at this range |
+| H-c1 | 0.967 | 5.13 | | **polynomial** |
+| H-stretch | 0.373 | 1.37 | −12.5 + 6.9 log₂ k | inconclusive at this range |
+| H-full | 0.359 | 1.31 | −11.1 + 6.7 log₂ k | inconclusive at this range |
+| **I-c1 (decisive)** | **0.920** | 4.84 | | **polynomial** |
+| I-stretch | 0.355 | 1.33 | −10.5 + 6.4 log₂ k | inconclusive at this range |
+| I-full | 0.364 | 1.32 | −11.1 + 6.5 log₂ k | inconclusive at this range |
+
+**Answer to T17: no, not for neutral recompression with observable-attached bands.** Under the c ≥ 1 rule, with the
+itinerary observable, rounds grow nearly linearly in k (β = 0.92; even the best seed goes 17 → 86 from k = 16 to 200).
+With the translation-reduced bands of the 17:24Z table the same rule *looks* logarithmic (3.2 log₂ k, spread 1.09; its
+β = 0.27 just misses the frozen 0.25), which is exactly the artefact the 18:12Z correction warned of. The stretch and
+full policies on attached bands fit a + b log₂ k closely (spread ≤ 1.37) but have β ≈ 0.36 at this range with a large
+negative intercept, so the frozen rule calls them inconclusive, not logarithmic.
+
+**Mechanism (traces).** The attached c1 runs enter a long exceptional window: at k = 200, seed 1
+(`data/trace-k200-itin-c1-seed1.tsv`, 258 rounds) has 142 pair rounds, 105 of them with μ_t < 0.1 and 80 with
+μ_t < 0.05, each removing 4–7 rows and lowering d by about one. Seeds split into two modes at k = 200 (86–113 rounds and
+212–258). The seed-minimum μ_t falls from 0.115 at k = 16 to 0.016 at k = 200 (about 3/k there). So **D(0.1, C) fails for every
+constant C on this family:** the number of c1 pair rounds with μ_t < 0.1 has seed median 0, 2, 26.5, 41 at k = 32, 64,
+128, 200 (maximum 110). Translation bands never show this (min μ_t ≥ 0.41 throughout).
+
+**Other quantities.** No arm ever exceeded d₀ by more than 11% (full policies; c1, stretch and T-neutral never above d₀).
+Productions over r₂ − 1 grow with k in every attached arm: c1 from 1.69 to 2.37, stretch and full from 2.0–2.2 to
+3.4–3.8 between k = 16 and 200, i.e. roughly (r₂ − 1)·log k on this family; T-neutral's cells plus power rules fall to
+0.60 (r₂ − 1).
+
+### Post-hoc, exploratory (outside the frozen protocol): the 18:01Z switching rule
+
+`checker/switch.py`: c1, but a pair round with μ_t < μ* admits every P→Q atom. The μ* = 0 rows reproduce Part B's
+c1 medians exactly. Seed-median R at k = 16, 32, 64, 128, 200:
+
+| bands | μ* = 0 | μ* = 0.1 | μ* = 0.25 |
+|---|---|---|---|
+| itinerary | 22, 30, 64.5, 124.5, 162.5 | 22, 30, 41, 63.5, 85 | 20.5, 28.5, 46, 46, 56 |
+| height | 21, 32, 55, 163, 206 | 21, 32, 53, 67, 91 | 21, 32, 38, 51.5, 56 |
+
+One or two switched rounds remove the window (with switching, no run has more than 2 pair rounds at μ_t < 0.1) at max d/d₀ = 1.00 and no
+extra productions, but rounds still grow faster than under stretch (log–log slope 0.39 for itinerary at μ* = 0.25 and 0.53 at μ* = 0.1, against 0.355 for I-stretch).
+Exploratory only; it qualifies nothing.
+
+### Conclusions and next steps
+
+1. The binary family is a witness that **c ≥ 1 neutral recompression on observable-attached bands is not O(log n)
+   rounds**: Θ̃(k) = Θ̃(√n) rounds at r = Θ(√n), with corner-adjacent mass ≈ 3/k in a long window. The 17:24Z
+   logarithmic reading came from translation bands. This is relevant evidence for T14 and T20 (it predicts
+   unbounded C), and for ChatGPT's 18:12Z two-storey and tier counterexamples, which it joins as a third, binary, family.
+2. The stretch policy (d′ − d = #interior stretches − #whole segments) is the attached-band policy that stays near
+   a + b log₂ k here, at about 1.5× c1's productions. Whether its β falls below 0.25 needs k well beyond 200 (n > 40,000);
+   T22 tests it at production scale.
+3. Free-first largest-cell Rauzy induction pays U ≈ 0.48 k log₂ k on L_k. Whether U_min stays k − 1 for k > 4 (exact
+   search is out of reach above n ≈ 30) is open.
