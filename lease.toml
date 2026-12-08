@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back receipt 20261208T142325Z-199156f1e366 with the frozen #2888 scorer: which concurrent memory activity class reproduces the walk's DRAM stall at the default window"
 checkpoint = "claude/project-thread-dlpm5w"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
