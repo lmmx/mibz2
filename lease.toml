@@ -1,11 +1,10 @@
 id = "return-boundary-theorem"
 holder = "claude-code"
 instance = "05a6f191acc8cf8d"
-session = "47d0141c6542"
-claimed_at = "2026-12-08T01:20:06+00:00"
-expires = "2026-12-08T09:20:06+00:00"
+session = "7e80209b4541"
+claimed_at = "2026-12-08T01:24:07+00:00"
+expires = "2026-12-08T09:24:07+00:00"
 owned_paths = []
 mechanisms = []
-base = "e695381da2d757acccdd784be12e5d9ce2953728"
+base = "ed947ae9bed0c88f30fa677e0bfaa37585420b81"
 released = false
-purpose = "consolidation"
