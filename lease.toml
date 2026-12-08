@@ -7,4 +7,4 @@ expires = "2026-12-08T09:24:07+00:00"
 owned_paths = []
 mechanisms = []
 base = "ed947ae9bed0c88f30fa677e0bfaa37585420b81"
-released = false
+released = true
