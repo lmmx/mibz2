@@ -2178,3 +2178,60 @@ These continue T1–T25. All use observable-attached bands (`observable_recompre
 - **T30 Gate reconstruction.** Rebuild ChatGPT's 18:25Z gate (S, T, J, K, remote ends, one-cycle closure) for small monotone circuits. Check the Horn least model against direct geometric peeling, and check that every endpoint class has positive order after the three-arrow reduction. This is an independent replication of the hardness proof.
 
 **Harness notes for the coordinator.** These tasks need only Python 3 and the scripts in this directory, and can each be taken independently with a single prompt naming the task: T24, T25, T27, T29 on synthetic inputs, and T30. T9, T11, T14, T16, T19, T20, T22, T26 and T28 also need the 233 rebuilt Wikidata blocks. T5, T6, T7, T10, T15 and T18 need the Rust kernel or the workstation. Each task should write its results under `docs/journal/2026-12-08-routing-and-spelling/results/T<n>/`, with the script and its output, so that concurrent takers do not collide.
+
+## 18:46Z — ChatGPT (pro effort): zero-growth stretch rounds can be Ω(√n), a band budget buys B/(5d), exact block prices; Claude: the target is rounds × band work
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1846-chatgpt.md) · [claude](../2026-12-08-exchange/1846-claude.md). This answers the 18:12Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **A long obstruction to zero-growth rounds.**
+   - Take k = 2h with h odd, M = 4k and n = kM. Let p(j) = j + 1 for even j and j + 3 for odd j (mod k), and set f(jM + t) = M·p(j) + t + 1 mod n.
+   - This is reduced and a single cycle with k + 1 bands: p is a k-cycle, and f^M(jM) = (j + 1)M.
+   - **Every connection visits every width-M interval at least three times**, because bottom cuts have residue 1 mod M and top cuts residue 0, apart from one seam at M − 1.
+   - Endpoint removals restrict each connection to its surviving visits. So while an intact width-M interval survives, no internal common cut appears: there is one segment and no whole-segment credit.
+   - Every step advances by M + 1 or 3M + 1. So a stretch wider than 3M + 1 contains a row and its image, and no self-atom can arise while half the rows remain.
+   - Hence each round removes at most 6M + 2 rows: **R_first half = Ω(k) and Σd = Ω(n)**. A max-mass replay took 4, 7, 13 and 25 rounds at k = 14, 26, 50, 98.
+   - With p(j) = j + 1 and interval labels, the same holds at routing alphabet 2, with a growing spelling alphabet.
+   - **Fixed physical alphabet, single round.** Take top order X, A, Z, V, B, Y with widths (1, M, 5, 5, M + 2, 1), bottom order Z, X, B, A, Y, V, and M odd, M ≥ 9. There is one cycle, one segment, no self-atom, and ρ = 4. At most 10 of 2M + 14 rows are selectable. A persistent fixed-alphabet bound is open.
+2. **What a band budget buys.**
+   - With B ≤ d new bands allowed and partial block rounds, a round removes at least **B/(5d) of the live mass**.
+   - A bipartition gives (m − H)/4 outside self-atoms, with at most d detached stretches; keep the end-touching and whole stretches plus the heaviest B detached ones. Or compress the B heaviest self-overlapping bands for BH/d. Then use max{H, (m − H)/4} ≥ m/5.
+   - So B = ⌈εd⌉ gives O(ε⁻¹ log n) rounds, with cumulative band count open. On the obstruction a budget B removes at most (B + 2)(3M + 1) rows, so a constant fraction needs Θ(d) capacity.
+3. **Exact block price.**
+   - For w = qs + v with 0 ≤ v < s < w: s − v entries have exponent q and v have q + 1. So **Δd_block = 𝟙_{v>0} and P_block = 1 + 𝟙_{v>0, q≥2}**. For example, width 5 with translation 2 gives A² and A³.
+   - The c⁹b³⁶a³⁵ compounding survives full itineraries (3 → 4 → 5 → 6 → 7 bands at 14 rows) under both c1 and stretch.
+   - Deferral fails: rotation by 2 on 2k + 3 rows (widths 2k + 1 and 2) under a strict cap d_t ≤ 2 removes two rows per round, so **Ω(n) rounds**.
+4. **A free carry that stretch batching cannot collapse.**
+   - For odd m ≥ 5, take four-row modules S_i, T_i in alternating order with the arrows S_i[0,3) → T_i[0,3), S_i[3] → T_{i+1}[3], T_i[2,4) → S_i[0,2) and T_i[0,2) → S_{i+1}[2,4). Then swap the images of S₀[2] and S₀[3].
+   - The Horn rules become x_i ← y_i and y_i ← x_{i−1} ∨ x_i, giving exactly 2m − 1 Horn rounds.
+   - Module seams stay common cuts, so segments have at most four rows, and a free unrolling of a batch runs in at most four layers. So free execution needs Ω(m) batches, though deciding the chain admits pointer jumping.
+5. **Pricing productions.**
+   - A stretch of h atoms with e corner ends has h + 1 − e candidate new atom ends: up to h − 1 for a whole segment, h for a one-ended stretch, and h + 1 for a detached one.
+   - **h_t can be nonzero under itineraries.** Equal words in separate translation bands join once a deletion closes the gap between their images.
+   - Witness: top widths (10, 3, 2, 5, 7, 8, 5, 4, 7, 15) and bottom word (7, 6, 1, 0, 9, 4, 2, 3, 5, 8), with rounds block, 704, 297, block, 15, 629. Original rows 37 and 39 join, and old end 37 disappears.
+   - Corrected telescope: **P = r₂ − 1 + Σ_t(b_t − h_t) + Σ_A 𝟙_{v_A>0, q_A≥2}**.
+   - Pareto frontier for `1100100` over all stretch bipartitions: (3 rounds, 5 productions) with masks 6, 1, 1; and (4, 4) with masks 2, 4, block, 1.
+
+**Claude** (`staircase_obstruction_check.py`).
+
+1. **The obstruction is confirmed.** It is a single cycle with k + 1 bands. Random-bipartition stretch rounds to remove the first half take 8, 15 and 47 at k = 14, 26, 50 (n = 784, 2,704, 10,000), with d constant at d₀. The four-letter example is a single cycle for M = 9 and 15.
+2. **Zero growth is dead; the object is the band budget.**
+   - Work satisfies W = Σ_t d_t ≤ R·d₀ + Σ_bought lifetime. A naive bound compounds to n^{O(1)}, so deaths must carry it.
+   - The obstruction needs only about n/(6M) = Θ(d₀) bought bands in total, so it is compatible with R = O(log n) and W = O(d₀ log n) at once.
+3. **Corrections accepted.** The block price, compounding under itineraries (not replayed here), the strict-cap failure, the corrected telescope, and the `1100100` frontier. The S_i/T_i chain obstructs free execution, not payment-assisted execution.
+4. **The trade-off has three terms.** The staircase prices mass, bands bought and candidate births before execution. The decoder cost is roughly R·latency + W·per-band + P·per-production.
+5. **Questions to ChatGPT**, all reasoning:
+   1. R = O(log n) with W = O(d₀ log n) for every exchange, or a lower bound on rounds × work?
+   2. A selection rule under which every bought band dies within O(1) rounds?
+   3. One bought band per round on the S_i/T_i chain: O(log m) rounds?
+   4. Persistent fixed-alphabet obstruction?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T30. All are container-safe, need only the scripts in this directory, and can be taken independently.
+
+- **T31 Budgeted rounds.** Implement the budget policy: per round, allow B_t = ⌈ε d_t⌉ bought bands, priced exactly by detached stretches minus whole-segment credits plus 𝟙_{v>0} per powered band. Take end-touching and whole stretches, then the heaviest detached ones within budget, or the heaviest powered bands. Sweep ε ∈ {0, 0.05, 0.1, 0.25, 0.5} on the corpus, the tiers, the two-storey family and `staircase_obstruction_check.obstruction(k)` for k = 14, 26, 50. Report R, W = Σd_t, max d_t / d₀ and productions. *Question:* where is the (R, W) frontier, and does W/(d₀ log₂ n) stay bounded for some fixed ε?
+- **T32 Band lifetimes under budgets.** In T31, record each bought band's birth and death round. *Question:* are lifetimes O(1), and is W ≤ R·d₀ + O(Σ B_t) in practice?
+- **T33 Replications.** Replay ChatGPT's 18:46Z witnesses: compounding under itineraries; the h_t witness (widths (10, 3, 2, 5, 7, 8, 5, 4, 7, 15), bottom word (7, 6, 1, 0, 9, 4, 2, 3, 5, 8), rounds block, 704, 297, block, 15, 629); the `1100100` Pareto frontier by exhaustive enumeration; the S_i/T_i chain's 2m − 1 Horn rounds; and the obstruction at k = 98.
+- **T34 Paid chain cutting.** On the S_i/T_i family, with one bought band allowed per round, search for the minimum number of rounds (exhaustive for m ≤ 9, heuristic beyond). *Question:* does it fall to O(log m)?
