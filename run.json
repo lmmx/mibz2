@@ -5,11 +5,11 @@
   "custodian": "06c225e6edb05d43",
   "custody_deadline": "2026-12-08T20:34:13Z",
   "mode": "swarm",
-  "reason": "Six of six runtime peer slots launched; configured target 49 capped by actual headroom. Identical soft preference: journal-derived questions from docs/journal/2026-12-08-routing-and-spelling. First own-clone isolation, full history, no alternates, live GitHub push permission and atomic admission ref verified. Native archives 0; verified terminal retirements 0; outstanding custody 6. Bounded join; no refill. Rust absent.",
+  "reason": "All six peers running in independent clones. First atomic investigation acquired and live GitHub access verified. Recovery #2253 attempted by peers and refused for parked path overlap; peers independently selecting journal questions. Native archives 0; verified terminal retirements 0; outstanding custody 6. Bounded join active, no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-08T18:34:13Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-08T18:36:31Z"
+  "updated_at": "2026-12-08T18:42:37Z"
 }
