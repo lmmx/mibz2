@@ -33,6 +33,14 @@ and byte admission (#2838). The reasoning:
 
 ## 2. Contention is general to any design that feeds many decoders
 
+**Correction (11:55Z).** Every concurrency figure in this section comes from cells with
+construction and codes and order supplied: the admission-window probe, pooltrace and pool8, and
+the timeline's stream arm. The walk measured there **replays supplied codes and order; it is not
+Open's real traversal.** Read "Open" below as "the replayed walk in the oracle cell". The same is true
+of the 85% "walk" share in #2822 and #2823, whose own text says "replayed walk". Whether Open's real
+four-lane chase inflates the same way under concurrency is unmeasured. The fully paid run (#2840,
+PRL against RL) is the first evidence on it.
+
 The 11:08 entry asks whether we are "solving a contention problem specific to an architecture we
 have not yet established". Post-run analysis of the admission-window receipt (#2830) suggests the
 problem is not pool-specific:
