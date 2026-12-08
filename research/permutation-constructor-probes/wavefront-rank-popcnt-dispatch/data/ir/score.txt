@@ -1,0 +1,9 @@
+A_base        4,660,217,170  1.0000 of A
+B_popcnt      3,944,311,246  0.8464 of A
+C_skl         3,912,106,340  0.8395 of A
+D_bytecum     4,693,113,984  1.0071 of A
+E_skl         4,361,563,363  0.9359 of A
+F_swarcum     4,467,971,812  0.9587 of A
+R1' popcount share of A-C_skl = 715,905,924/748,110,830 = 0.957 -> POPCOUNT-ACCOUNTS
+R2' D <= 4,123,287,727: False (recovers -0.046); E_skl/C_skl 1.1149
+R2'' F <= 4,123,287,727: False (recovers +0.269) -> STOP
