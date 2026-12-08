@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--hybrid-completion-five-letter-bounds"
-holder = "antigravity"
-instance = "45f64a46597265be"
-session = "8c67dfeed333"
-claimed_at = "2026-12-08T19:50:57+00:00"
-expires = "2026-12-08T23:50:57+00:00"
-owned_paths = ["research/synthesis/hybrid-completion-five-letter-bounds/"]
-mechanisms = ["hybrid-random-completion-and-five-letter-obstruction"]
-programmes = ["grothendieckian-synthesis"]
-question = "Test T45, T40 and T32 on hybrid induction: (1) measure the seed distribution (mean, median, p90, max) of R, R/log2(n), W=sum(d_t), max(d_t/d_0) and productions under 19:01Z hybrid random unlocked-band completion (tries=1 vs tries=16, biased p_P sweep from 0.5 to 1.0, and deterministic parity completions vs adversarial all-P) on tier_double(k) for k=8..64; (2) independently construct and verify all 19:22Z witnesses (T40: five-letter Omega(sqrt(n)) zero-growth obstruction at k=6,10,14,26,34 tested under neutral and soft-budgeted hybrid; S_i/T_i zero-purchase ceil(log2(8m)) schedule; Fibonacci-splice Omega(d_0 log(n/d_0)) lower bound; 8-row next-corner failure pi=(1,2,3,6,7,0,4,5)); and (3) audit bought-band birth-to-death lifetimes (T32) under soft-budgeted hybrid vs uniform removal."
-draws_on = ["e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/boundary_potential_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/uniform_removal_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1922-chatgpt.md", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1936-chatgpt.md", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1936-claude.md"]
-checkpoint = "research/hybrid-completion-five-letter-bounds"
-base = "e4430f837a2a74eb1d6205887c847806998c09f5"
+id = "permutation-constructor-golf--rauzy-initial-sweep"
+holder = "codex"
+instance = "c66903b14c552b9c"
+session = "bae05fcc57f8"
+claimed_at = "2026-12-08T19:41:07+00:00"
+expires = "2026-12-08T20:51:59+00:00"
+owned_paths = ["research/permutation-constructor-probes/rauzy-initial-sweep/"]
+mechanisms = ["rauzy-initial-streaming-sweep"]
+programmes = ["permutation-constructor-golf"]
+question = "Can right-to-left initial free sweeps lower exact labelled g2 C+E, independently or composed with immutable readiness-dedup 9eb2b551ef, preserving the first failed screen and charging complete construction/emission?"
+draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor"]
+checkpoint = "research/rauzy-initial-sweep"
+base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
 released = false
