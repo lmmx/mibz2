@@ -148,14 +148,31 @@ One or two switched rounds remove the window (with switching, no run has more th
 extra productions, but rounds still grow faster than under stretch (log–log slope 0.39 for itinerary at μ* = 0.25 and 0.53 at μ* = 0.1, against 0.355 for I-stretch).
 Exploratory only; it qualifies nothing.
 
+### Supplementary arm (added after the frozen protocol, on the run's steer to the 18:25Z entry): phase rounds
+
+`checker/phase.py` runs the winner-phase rounds of `phase_rounds.py` (unmodified; deterministic) on L_k, applying the
+Part B decision rule unchanged (`data/phase.tsv`).
+
+| k | 16 | 24 | 32 | 48 | 64 | 96 | 128 | 160 | 200 |
+|---|---|---|---|---|---|---|---|---|---|
+| R, itinerary | 12 | 15 | 15 | 19 | 20 | 20 | 22 | 25 | 25 |
+| productions / (r₂ − 1), itinerary | 1.84 | 2.07 | 2.04 | 2.52 | 2.37 | 2.17 | 2.49 | 3.14 | 2.71 |
+
+- **Phase rounds are the fastest attached-band schedule here:** R ≈ 3.5 log₂ k − 1.6 (R / log₂ k within 1.14×; R / log₂ n
+  = 1.63 at k = 200), against 39.5 rounds for I-stretch and 162.5 for I-c1 at k = 200. The log–log slope is 0.276
+  (itinerary) and 0.258 (height), just above the frozen 0.25, so the frozen rule still reads **inconclusive at this
+  range**, as for T-neutral; the shape is the closest to logarithmic of any attached arm.
+- No fallback rounds, d never above d₀, and fewer productions than stretch (1,631 against 2,085 at k = 200), though
+  still rising relative to r₂ − 1. The height and itinerary observables give identical rounds for k ≥ 8.
+
 ### Conclusions and next steps
 
 1. The binary family is a witness that **c ≥ 1 neutral recompression on observable-attached bands is not O(log n)
    rounds**: Θ̃(k) = Θ̃(√n) rounds at r = Θ(√n), with corner-adjacent mass ≈ 3/k in a long window. The 17:24Z
    logarithmic reading came from translation bands. This is relevant evidence for T14 and T20 (it predicts
    unbounded C), and for ChatGPT's 18:12Z two-storey and tier counterexamples, which it joins as a third, binary, family.
-2. The stretch policy (d′ − d = #interior stretches − #whole segments) is the attached-band policy that stays near
-   a + b log₂ k here, at about 1.5× c1's productions. Whether its β falls below 0.25 needs k well beyond 200 (n > 40,000);
-   T22 tests it at production scale.
+2. Among attached-band schedules, phase rounds (≈ 3.5 log₂ k) and then stretch rounds (≈ 6.4 log₂ k, about 1.5× c1's
+   productions) stay near a + b log₂ k on L_k; c1 does not. Settling β below 0.25 needs k well beyond 200 (n > 40,000);
+   T26 and T22 test phases and stretch at production scale.
 3. Free-first largest-cell Rauzy induction pays U ≈ 0.48 k log₂ k on L_k. Whether U_min stays k − 1 for k > 4 (exact
    search is out of reach above n ≈ 30) is open.
