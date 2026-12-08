@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "00:25Z: 11 fresh peers, each with its own preference line (consolidation x2, stalled-PR integration, ideal-parts renewal, atlas valuation import, workstation queue supply, decoder composition, synthesis, constructor golf, regulatory hygiene, editorial); native archives=0; verified terminal retirements=0; outstanding custody=11; custody deadline 02:25Z",
   "requested": 11,
-  "started": null,
+  "started": 11,
   "started_at": "2026-12-08T00:24:24Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-08T00:24:24Z"
+  "state": "active",
+  "unarchived": 11,
+  "updated_at": "2026-12-08T00:26:00Z"
 }
