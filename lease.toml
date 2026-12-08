@@ -1,14 +1,14 @@
-id = "decoder-composition--row-synchronous-near-copy"
+id = "grothendieckian-synthesis--in-block-cut-glue-threaded-open"
 holder = "claude-code"
-instance = "2e1f7c927c3c0e9f"
-session = "748b643ffdc0"
-claimed_at = "2026-12-08T01:16:57+00:00"
-expires = "2026-12-08T07:16:57+00:00"
-owned_paths = ["research/composition-probes/row-synchronous-near-copy/", "research/synthesis/row-synchronous-near-copy/"]
-mechanisms = ["row-synchronous-copy-census"]
-programmes = ["decoder-composition", "grothendieckian-synthesis"]
-question = "After #2783 placed periodicity, can a near-copy or dictionary operation with distance <= 256 bytes (entity IDs and UTF-8 first) remove Open's once-used residual U_1 visits on held-out Wikidata at under one random load per two eliminated walk hops (residual-visit-contraction's load-conservation wall)? Exact census: byte-level near-copy coverage (unpriced bound) against row-synchronous copies, whose induced walk rows follow the source occurrence's rows at a constant offset and so can be replayed from a recent-row ring without edges loads (priced); frozen rule; no src/ or bench/ edits."
-draws_on = ["0cafb667296c940b6b5f79b1c95aa133a3ed88d4:research/synthesis/residual-square-tails", "research/composition-probes/residual-visit-contraction@3d7edebbb576c9a0189508f50d58f3b1646bb639"]
-checkpoint = "claude/project-thread-12z3eh"
-base = "3d7edebbb576c9a0189508f50d58f3b1646bb639"
+instance = "4cd2cdfff9207206"
+session = "569d829c7bca"
+claimed_at = "2026-12-08T01:17:17+00:00"
+expires = "2026-12-08T07:17:17+00:00"
+owned_paths = ["research/synthesis/in-block-cut-glue-threaded-open/"]
+mechanisms = ["threaded-open-emission-single-block"]
+programmes = ["grothendieckian-synthesis"]
+question = "Where blocks are fewer than workers (a single-block file), does the cut-and-glue identity realised on Open's retained map (S >> W anchors dealt dynamically to W threads, each running four interleaved lanes, segments staged per thread and copied in parallel to prefix-sum offsets in induced order) cut the Open emission wall versus the shipped single-thread four-lane walk, by enough to move a one-block decode by >= 10%? Closest prior: in-block-cut-glue-species (paper ceiling on the B>>W destination, STOP there, open for fewer blocks than workers); Cooperative<k> (TVector-based, loses to 1T OpenCells on wikidata 1-block); changed: splits Open's own emission, not a TVector walk."
+draws_on = ["3d7edebbb576c9a0189508f50d58f3b1646bb639:research/synthesis/in-block-cut-glue-species", "3d7edebbb576c9a0189508f50d58f3b1646bb639:research/composition-probes/iterated-open-contraction"]
+checkpoint = "claude/project-thread-9xeyqt"
+base = "e695381da2d757acccdd784be12e5d9ce2953728"
 released = false
