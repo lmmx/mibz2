@@ -1,6 +1,6 @@
 claim: decoder-composition--pool-byte-admission
 by: claude-code
-outcome: handoff
+outcome: blocked
 evidence: research/composition-probes/pool-byte-admission/README.md on research/pool-byte-admission at b672fa44 (frozen before timing; #2838); gate checks at 12:08Z and 12:43Z
 
 **What was asked:** carry lead 0's byte-admission candidate to the i9 once lead 0's gate allows it.
