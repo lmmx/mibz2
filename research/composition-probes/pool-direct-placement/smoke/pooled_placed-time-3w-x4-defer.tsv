@@ -1,0 +1,25 @@
+round	arm	wall_ms	cpu_ms	offset_wait_ms	ring_wait_ms	window_wait_ms	deferred	max_unconsumed_mib	fallback
+0	pool	555.11	1810	-	-	-	-	-	-
+0	placed_32_d0	903.36	2060	841.02	0.00	0.00	0	3.4	false
+0	placed_32_d2	579.75	1830	89.79	0.00	6.55	878	6.0	false
+0	placed_32_d4	591.82	1910	31.43	0.00	0.32	956	5.1	false
+1	placed_32_d0	855.51	2000	780.20	0.00	0.00	0	3.4	false
+1	placed_32_d2	629.73	1950	107.24	0.00	0.00	888	3.4	false
+1	placed_32_d4	646.35	2050	31.20	0.00	2.19	959	5.1	false
+1	pool	646.61	2090	-	-	-	-	-	-
+2	placed_32_d2	654.04	1970	158.95	0.00	0.11	919	4.3	false
+2	placed_32_d4	533.71	1770	11.32	0.00	0.00	914	4.3	false
+2	pool	477.09	1570	-	-	-	-	-	-
+2	placed_32_d0	809.73	1890	725.75	0.00	0.00	0	3.4	false
+3	placed_32_d4	537.71	1770	7.45	0.00	0.06	894	4.3	false
+3	pool	495.39	1650	-	-	-	-	-	-
+3	placed_32_d0	807.61	1900	732.95	0.00	0.00	0	4.3	false
+3	placed_32_d2	612.27	1900	110.64	0.00	2.14	891	5.1	false
+4	pool	528.71	1740	-	-	-	-	-	-
+4	placed_32_d0	876.77	2070	776.61	0.00	0.00	0	3.4	false
+4	placed_32_d2	623.98	1930	103.24	0.00	0.22	892	4.3	false
+4	placed_32_d4	556.25	1830	31.06	0.00	0.53	937	5.1	false
+median pool 528.71 ms
+median placed_32_d0 855.51 ms
+median placed_32_d2 623.98 ms
+median placed_32_d4 556.25 ms
