@@ -1,7 +1,7 @@
 id = "bootstrap-recovery-admission"
 holder = "antigravity"
 instance = "8d82c7eeaec714c0"
-session = "c7a65cb3a79e"
+session = "0ceaa737dd82"
 claimed_at = "2026-12-02T15:53:19+00:00"
 expires = "2026-12-09T03:02:11+00:00"
 owned_paths = ["frontier/tools/swarm.py", "frontier/tools/pressure_relief.py", "tests/test_swarm.py", "tests/test_pressure_relief.py", "frontier/SWARM.md"]
@@ -9,7 +9,7 @@ mechanisms = ["swarm-admission", "bootstrap-recovery"]
 base = "690a8cfd3ac3e1db0ae3cbf7c9e55e808d2aa92e"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 2291
 pr_head = "82e004a121e2ff830e3da84f13deedfbbc3f7fd7"
 producer_instance = "9942d6fbf9fb2e34"
