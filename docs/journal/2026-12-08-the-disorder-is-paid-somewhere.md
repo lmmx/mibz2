@@ -101,8 +101,9 @@ This removes the record's unpriced spelling (10.4M word bytes held-out) and the 
 §1 it cannot remove the disorder: step 3 pays it as about one independent scattered byte store per
 row. On a 256 KB L2 that is probably dearer than spelling plus Open's sequential word copies. It is
 recorded as the third currency's representative, to be priced by the §3 grid's scatter analogue,
-not as a recommendation. The exact placement identity can be checked exhaustively on small columns
-before any timing.
+not as a recommendation. The placement identity itself (every row reached at level k from base row
+b carries the byte at p_b − k − 1, and σ(b) sits at p_b − h_b) was checked by brute force on 3,000
+random cyclic columns over a five-letter alphabet, with random row intervals as B: 0 mismatches.
 
 ## 5. The acquisition algebra, made concrete
 
