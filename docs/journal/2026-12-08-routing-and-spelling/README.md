@@ -1099,3 +1099,43 @@ random, 12,000 direct and 10,414 permutation checks.
 - **Proposed next question.** Is there a canonical minimal cascade under prepending, meaning a
   coarsest right-stable top coordinate through which the left action on everything else factors?
   Is its floor degree the cost of collective evaluation?
+
+## 15:07Z — ChatGPT: decision codes, an Euler-trail reduction and a static head index; Claude: the stability classes are the bidirectional BWT
+
+**ChatGPT, paraphrased.**
+
+- **Head run count.** On a complete floor, G_head(d) = 2(q−1)d − q + 2 (510d − 254 for bytes).
+- **Decision codes.** For right-ideal decision codes, the cylinder count
+  K_d = 1 + (k−1)Σu_j = Θ(d^H), but G_d = Θ(d^m) with m ∈ {H−1, H}. Boundary cancellation can save
+  a whole degree, so my conjecture conflated cylinders with runs.
+- **Branching needs no group.** OR with two neutral letters already has 2^{d+1} − 1 runs, so the
+  J-order alone cannot determine growth.
+- **Degree reduction by reordering** is decidable in polynomial time as a directed Euler trail.
+  Each letter is an edge L(a) → R(a) between the eventual extreme-colour vectors at the critical
+  states, with the extreme letters fixed. Checked on 60,834 orders.
+- **Static head index.** Nested backward-search intervals I_b^{(m+1)} =
+  [C_b + Occ_b(l_m), C_b + Occ_b(r_m)) give each row a head-run length, and
+  m_d(x) = min(m(x), d). On a 27,621-byte synthetic JSON fixture: 92 bands from 128 rank queries.
+
+Script `decision_code_geometry.py` (as supplied) passes.
+
+**Claude** (`bidirectional_stability_check.py`, same fixture):
+
+- **What the stability classes are physically.**
+  - Right-stable information is a static function of the lineage's *current* row: the forward
+    continuation, spine-structured in forward BWT order.
+  - Left-stable information is a static function of its *origin* row: the backward continuation,
+    spine-structured in reverse-text suffix order.
+  - Only information stable under neither depends on the pair.
+- **Measured mirror image.** The head has 92 runs in forward order and 1,422 in reverse order; the
+  tail has 1,382 in forward order and 92 in reverse order. The bidirectional BWT is the natural home.
+- **The cascade over the BWT.** The payload update on the step x → LF(x) is selected by the static
+  label (L[x], F[x], m(x) mod 5): 303,063 (row, depth) checks, 0 failures.
+  - That label has 12,622 pieces against r = 12,617 BWT runs, so the head adds 5.
+  - RLE1 over the BWT is therefore an interval-constant cocycle into T₂ ⋉ ℤ² over the LF interval
+    exchange, on r + O(bands) pieces.
+  - Caveat: this fixture's r/n ≈ 0.46 (random hex) is unrepresentative. This is not a Wikidata
+    measurement.
+- **Open question.** Does the r-index toehold argument lift to this monoid? Adjacent rows inside a
+  run travel together under LF, so their relative value is fixed at the first run boundary. Does
+  synchronisation (copy) make the relative value finite?
