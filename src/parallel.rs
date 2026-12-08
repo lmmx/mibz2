@@ -3605,7 +3605,9 @@ fn trim_cell(threads: usize, plan: Plan) -> Option<(usize, bool)> {
         t if t >= TEN_CORES.0 && plan == Plan::Workers(TEN_CORES.0) => {
             Some((TRIMMED_WORKERS, true))
         }
+        9 if plan == Plan::Workers(9) => Some((7, true)),
         8 if plan == Plan::Workers(8) => Some((TRIMMED_AT_EIGHT, true)),
+        7 if plan == Plan::Workers(7) => Some((6, true)),
         6 if plan == Plan::Workers(6) => Some((TRIMMED_AT_SIX, true)),
         4 if plan == Plan::Workers(4) => Some((TRIMMED_AT_FOUR, false)),
         _ => None,
@@ -5317,10 +5319,10 @@ mod plan_tests {
     }
 
     /// The low cells' predicate (`trimmed_workers`) holds on the measured i9 alone, pinned at
-    /// exactly 8, 6 and 4 threads asked with the plan there (8, 6 and 4 workers), unpinned at
-    /// 4 to 7, and at 10 or more as `trims_from_ten` does: not at 9 (nor pinned at 5 or 7), not with another plan at 8 or 6 (a
-    /// machine whose policy plans teams there), not on the scalar kernels or either kernel
-    /// alone, and not one fact off the profile (`near_misses`)
+    /// exactly 9, 8, 7, 6 and 4 threads asked with a worker per requested thread, unpinned at
+    /// 4 to 7, and at 10 or more as `trims_from_ten` does. It leaves 9 unpinned and 5 pinned
+    /// alone, and rejects a different plan, a missing kernel, or any mismatch in the measured
+    /// machine profile (`near_misses`).
     #[test]
     fn the_low_trims() {
         let both = Kernels {
@@ -5420,7 +5422,7 @@ mod plan_tests {
                 clmul: true,
             },
         ] {
-            for t in [4, 6, 8, 10] {
+            for t in [4, 6, 7, 8, 9, 10] {
                 assert_eq!(
                     trimmed_workers(t, w(t), k, &pinned(&i9, t)),
                     None,
@@ -5430,7 +5432,7 @@ mod plan_tests {
         }
         // one fact off the profile, pinned as measured
         for (what, m) in near_misses() {
-            for t in [4, 6, 8, 10] {
+            for t in [4, 6, 7, 8, 9, 10] {
                 let m = pinned(&m, t);
                 assert_eq!(trimmed_workers(t, w(t), both, &m), None, "{what} at {t}");
             }
@@ -5467,7 +5469,9 @@ mod plan_tests {
         assert_eq!(LAZY_FROM_THREADS, 8);
         for (t, n, lazy) in [
             (10, TRIMMED_WORKERS, true),
+            (9, 7, true),
             (8, TRIMMED_AT_EIGHT, true),
+            (7, 6, true),
             (6, TRIMMED_AT_SIX, true),
             (4, TRIMMED_AT_FOUR, false),
         ] {

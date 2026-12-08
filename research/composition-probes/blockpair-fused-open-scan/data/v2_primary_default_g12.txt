@@ -1,0 +1,64 @@
+
+=== default | keyed_r08 | WARM | cpu_ms (n=11, gate=12, C0_v2b med=16.101 ms, IQR/med=0.042) ===
+  C0_ship            med= 35.763 ms  IQR=0.043 V  vs_v2b=2.2153 [2.1782,2.2626] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 16.101 ms  IQR=0.042 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.4514
+  A1_stream_fix      med= 16.368 ms  IQR=0.042 V  vs_v2b=1.0300 [1.0064,1.0462] ( 2/11)  vs_ship=0.4637
+  A2_bp_u32_stream   med= 18.012 ms  IQR=0.047 V  vs_v2b=1.1145 [1.0969,1.1481] ( 0/11)  vs_ship=0.5051
+  A3_bp_hybrid_u16   med= 17.956 ms  IQR=0.040 V  vs_v2b=1.1123 [1.1004,1.1335] ( 0/11)  vs_ship=0.4970
+  A4_bp_u8_staged    med= 16.950 ms  IQR=0.021 V  vs_v2b=1.0695 [1.0446,1.0795] ( 1/11)  vs_ship=0.4817
+
+=== default | keyed_r08 | COLD64M | cpu_ms (n=11, gate=12, C0_v2b med=16.167 ms, IQR/med=0.041) ===
+  C0_ship            med= 34.853 ms  IQR=0.028 V  vs_v2b=2.1558 [2.0925,2.2412] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 16.167 ms  IQR=0.041 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.4639
+  A1_stream_fix      med= 16.492 ms  IQR=0.038 V  vs_v2b=1.0205 [1.0095,1.0601] ( 1/11)  vs_ship=0.4790
+  A2_bp_u32_stream   med= 18.008 ms  IQR=0.017 V  vs_v2b=1.1269 [1.1005,1.1562] ( 0/11)  vs_ship=0.5174
+  A3_bp_hybrid_u16   med= 18.015 ms  IQR=0.021 V  vs_v2b=1.1193 [1.0986,1.1494] ( 0/11)  vs_ship=0.5127
+  A4_bp_u8_staged    med= 16.916 ms  IQR=0.014 V  vs_v2b=1.0494 [1.0337,1.0888] ( 1/11)  vs_ship=0.4830
+
+=== default | keyed_r13 | WARM | cpu_ms (n=11, gate=12, C0_v2b med=36.141 ms, IQR/med=0.053) ===
+  C0_ship            med= 72.199 ms  IQR=0.051 V  vs_v2b=2.0018 [1.9433,2.0629] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 36.141 ms  IQR=0.053 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.4996
+  A1_stream_fix      med= 36.182 ms  IQR=0.066 V  vs_v2b=1.0157 [0.9826,1.0540] ( 3/11)  vs_ship=0.5125
+  A2_bp_u32_stream   med= 38.559 ms  IQR=0.014 V  vs_v2b=1.0731 [1.0314,1.1282] ( 1/11)  vs_ship=0.5320
+  A3_bp_hybrid_u16   med= 38.690 ms  IQR=0.017 V  vs_v2b=1.0692 [1.0371,1.0980] ( 1/11)  vs_ship=0.5371
+  A4_bp_u8_staged    med= 37.609 ms  IQR=0.045 V  vs_v2b=1.0632 [1.0240,1.0906] ( 1/11)  vs_ship=0.5270
+
+=== default | keyed_r13 | COLD64M | cpu_ms (n=11, gate=12, C0_v2b med=33.937 ms, IQR/med=0.033) ===
+  C0_ship            med= 69.048 ms  IQR=0.066 V  vs_v2b=2.0119 [1.9405,2.0722] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 33.937 ms  IQR=0.033 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.4970
+  A1_stream_fix      med= 35.329 ms  IQR=0.018 V  vs_v2b=1.0359 [1.0192,1.0438] ( 0/11)  vs_ship=0.5175
+  A2_bp_u32_stream   med= 37.738 ms  IQR=0.023 V  vs_v2b=1.1103 [1.0989,1.1385] ( 0/11)  vs_ship=0.5589
+  A3_bp_hybrid_u16   med= 37.978 ms  IQR=0.018 V  vs_v2b=1.1239 [1.1016,1.1321] ( 0/11)  vs_ship=0.5593
+  A4_bp_u8_staged    med= 36.363 ms  IQR=0.018 V  vs_v2b=1.0774 [1.0562,1.0836] ( 2/11)  vs_ship=0.5276
+
+=== default | open_low_rn | WARM | cpu_ms (n=11, gate=12, C0_v2b med=24.939 ms, IQR/med=0.030) ===
+  C0_ship            med= 82.035 ms  IQR=0.048 V  vs_v2b=3.3043 [3.2546,3.3797] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 24.939 ms  IQR=0.030 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.3026
+  A1_stream_fix      med= 25.762 ms  IQR=0.038 V  vs_v2b=1.0337 [1.0069,1.0371] ( 1/11)  vs_ship=0.3114
+  A2_bp_u32_stream   med= 27.793 ms  IQR=0.031 V  vs_v2b=1.0983 [1.0733,1.1224] ( 0/11)  vs_ship=0.3333
+  A3_bp_hybrid_u16   med= 27.550 ms  IQR=0.056 V  vs_v2b=1.1047 [1.0748,1.1418] ( 0/11)  vs_ship=0.3394
+  A4_bp_u8_staged    med= 26.460 ms  IQR=0.039 V  vs_v2b=1.0550 [1.0429,1.0782] ( 2/11)  vs_ship=0.3225
+
+=== default | open_low_rn | COLD64M | cpu_ms (n=11, gate=12, C0_v2b med=25.471 ms, IQR/med=0.021) ===
+  C0_ship            med= 84.762 ms  IQR=0.031 V  vs_v2b=3.3047 [3.2643,3.3849] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 25.471 ms  IQR=0.021 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.3026
+  A1_stream_fix      med= 26.321 ms  IQR=0.046 V  vs_v2b=1.0353 [1.0249,1.0627] ( 1/11)  vs_ship=0.3107
+  A2_bp_u32_stream   med= 28.044 ms  IQR=0.042 V  vs_v2b=1.1041 [1.0895,1.1120] ( 0/11)  vs_ship=0.3319
+  A3_bp_hybrid_u16   med= 27.980 ms  IQR=0.025 V  vs_v2b=1.1081 [1.0652,1.1158] ( 0/11)  vs_ship=0.3279
+  A4_bp_u8_staged    med= 26.747 ms  IQR=0.019 V  vs_v2b=1.0534 [1.0216,1.0736] ( 1/11)  vs_ship=0.3142
+
+=== default | open_mid_rn | WARM | cpu_ms (n=11, gate=12, C0_v2b med=44.558 ms, IQR/med=0.048) ===
+  C0_ship            med= 67.005 ms  IQR=0.088 X  vs_v2b=1.4877 [1.4281,1.5316] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 44.558 ms  IQR=0.048 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.6722
+  A1_stream_fix      med= 45.311 ms  IQR=0.016 V  vs_v2b=1.0050 [0.9890,1.0268] ( 5/11)  vs_ship=0.6720
+  A2_bp_u32_stream   med= 47.154 ms  IQR=0.021 V  vs_v2b=1.0523 [1.0252,1.0799] ( 1/11)  vs_ship=0.7054
+  A3_bp_hybrid_u16   med= 46.993 ms  IQR=0.041 V  vs_v2b=1.0584 [1.0240,1.1035] ( 1/11)  vs_ship=0.7095
+  A4_bp_u8_staged    med= 47.378 ms  IQR=0.056 V  vs_v2b=1.0465 [1.0322,1.0755] ( 1/11)  vs_ship=0.7181
+
+=== default | open_mid_rn | COLD64M | cpu_ms (n=11, gate=12, C0_v2b med=44.474 ms, IQR/med=0.048) ===
+  C0_ship            med= 67.316 ms  IQR=0.026 V  vs_v2b=1.4888 [1.4593,1.5590] ( 0/11)  vs_ship=1.0000
+  C0_v2b             med= 44.474 ms  IQR=0.048 V  vs_v2b=1.0000 [1.0000,1.0000] ( 0/11)  vs_ship=0.6717
+  A1_stream_fix      med= 45.575 ms  IQR=0.028 V  vs_v2b=1.0080 [0.9813,1.0357] ( 4/11)  vs_ship=0.6730
+  A2_bp_u32_stream   med= 46.944 ms  IQR=0.012 V  vs_v2b=1.0492 [1.0111,1.0717] ( 1/11)  vs_ship=0.6926
+  A3_bp_hybrid_u16   med= 46.967 ms  IQR=0.026 V  vs_v2b=1.0580 [1.0235,1.0745] ( 1/11)  vs_ship=0.6991
+  A4_bp_u8_staged    med= 47.744 ms  IQR=0.062 V  vs_v2b=1.0557 [1.0388,1.0796] ( 1/11)  vs_ship=0.7069

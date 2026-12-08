@@ -1,0 +1,52 @@
+symbol	insns	rsp_ops	vzeroupper	call_memcpy
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<1>	241	45	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::spill_word	125	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::flush_full_chunk	72	0	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<2>	284	67	0	2
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<3>	407	100	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::run::<4>	279	77	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<1>	196	33	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::spill_word	107	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<2>	288	58	0	2
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<3>	410	86	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::run::<4>	501	113	0	4
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<1>	173	22	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<2>	280	49	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<3>	428	87	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<2>>::run::<4>	278	70	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<1>	165	24	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::spill_word	107	3	0	1
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<2>	283	43	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<3>	386	64	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::run::<4>	271	67	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<1, 128>	70	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<2, 128>	61	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<3, 128>	71	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<4, 128>	93	1	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<5, 128>	107	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<6, 128>	127	2	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<7, 128>	140	5	0	0
+<packed_word_emitter_interaction::emitters::ChunkWalk<0>>::chase_batch::<8, 128>	149	15	0	0
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<0, 2048>	116	15	0	1
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<1, 2048>	88	11	0	1
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<2, 2048>	90	0	0	0
+packed_word_emitter_interaction::emitters::spell_slab_leaf::<3, 2048>	92	0	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<1, 128>	105	7	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<8, 128>	510	115	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k::<4, 128>	278	49	0	0
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<0>	146	21	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<1>	123	15	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<2>	160	16	0	1
+packed_word_emitter_interaction::emitters::spell_direct_out_leaf::<3>	161	16	0	1
+packed_word_emitter_interaction::emitters::assemble_slabs::<32, 2048, 2080>	742	191	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<0>>::start	168	6	0	0
+packed_word_emitter_interaction::emitters::assemble_slabs::<16, 4096, 4128>	624	131	0	3
+<packed_word_emitter_interaction::emitters::CoupledWalk<1>>::start	149	6	0	0
+<packed_word_emitter_interaction::emitters::CoupledWalk<3>>::start	151	6	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k_v2::<1, 128>	178	15	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k_v2::<8, 128>	924	255	0	0
+packed_word_emitter_interaction::emitters::chase_tape_k_v2::<4, 128>	471	85	0	0
+packed_word_emitter_interaction::emitters::spell_cycle_leaf_v2::<0>	159	29	0	1
+packed_word_emitter_interaction::emitters::spell_cycle_leaf_v2::<1>	151	27	0	1
+packed_word_emitter_interaction::emitters::spell_cycle_leaf_v2::<2>	167	27	0	0
+packed_word_emitter_interaction::emitters::spell_cycle_leaf_v2::<3>	169	27	0	0

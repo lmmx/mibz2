@@ -1,0 +1,8 @@
+invalid_inputs: 3/3 rejected PASS (v0/v1/v2), 3/3 rejected PASS (v3), 3/3 rejected PASS (v4a), 3/3 rejected PASS (v4b), 3/3 rejected PASS (v4c), 3/3 rejected PASS (v4d)
+exhaustive_n1_to_6: 5039/5039 PASS (873 perms x all marks x 3 arms)
+exhaustive_binary_n1_to_6: 642/642 PASS
+synthetic_suite: 14/14 PASS
+guard_runs_exact: 8/8 PASS
+guard_text_exact: 8/8 PASS
+guard_random_exact: 8/8 PASS
+wikidata_exact: 431/431 PASS (admitted=233, non_admitted=198, density_guard_declined_on_admitted=0)

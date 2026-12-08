@@ -27,9 +27,9 @@ Worth releasing:
   change.
 
 - **A batch of default-path changes,** each accepted under its own PR's rule (the CI bench, or a
-  measurement admitted under PERFORMANCE-POLICY.md §2), even with no workstation run of any of
-  them (Louis, 27 November 2026). A release doesn't wait for each change to be validated on the
-  i9 one at a time. The combined release candidate must, however, pass the pre-publication i9
+  measurement admitted under PERFORMANCE-POLICY.md §2), subject to risk-proportionate early physical validation under PERFORMANCE-POLICY §2c.
+  Low-risk changes need not each run on the i9; compatible higher-risk changes may share
+  a justified exact-input screen. The combined release candidate must, however, pass the pre-publication i9
   regression gate in §3.5 when default-path performance can change. The paired CI bench and the
   workstation gate decide whether the candidate may ship; the post-release scaling run records
   what shipped. A primary loss is fixed or reverted before publication, not deferred to the next
@@ -105,7 +105,14 @@ A release never requires the maintainer to keep reminding the swarm to finish it
    purpose and a removal condition that hasn't been met. Remove any whose reason has lapsed in
    its own PR, never in the release's. The review never delays the release, and a removal is
    never automatic: list what was reviewed, and what is to go, in the release's report.
-4. **Recalibrate the worker counts first, if the cost model has moved (§5c).** When the release
+4. **Check early target evidence, then recalibrate if the cost model has moved (§5c).**
+   Before spending on recalibration, verify applicable §2c physical screen evidence for
+   the candidate's performance inputs. If absent or stale, run the smallest registered
+   representative screen first; a clear primary regression stops the release path before
+   recalibration. Reuse adequate existing evidence, including a repair's exact-input screen.
+   The full §3.5 gate remains mandatory after applicable recalibration.
+
+   **Recalibrate the worker counts if the cost model has moved (§5c).** When the release
    would change what a worker costs, the trims are re-measured on master *before* the release, and
    any retune ships in the same release. Then the release never ships a kernel change with
    stale worker counts that could worsen the knee or the profile. This step is mandatory when its trigger applies, including a change in work performed within an
@@ -165,7 +172,7 @@ real many-core machine (`bench/release-scaling/`, `docs/generated/release-scalin
 shows what CI's 4-CPU runners can't, such as the decoder's knee past 8 threads (the
 three-team policy came from it). Every release gets one.
 
-1. **As soon as the tag exists, queue it** (PROTOCOL.md §9):
+1. **As soon as the tag exists, queue it** (`frontier/OPERATIONS.md`, workstation recipes):
    - update `bench-release-scaling`'s line in `bench/workstation-queue.txt` to name the new
      release and its tag commit, in a queue-only PR (merged without waiting for CI, after
      `python3 bench/test_workstation_queue.py`);
@@ -173,17 +180,23 @@ three-team policy came from it). Every release gets one.
      moves the tag left from the last release;
    - check the tag on origin: `git ls-remote --tags origin ready/bench-release-scaling`
      must show the tag commit. Then the run is queued, not before;
-   - the workstation's "**Started:**" notice on #145 confirms it was picked up. A runner
-     under `--wait` checks origin every 5 minutes. If none comes within about 10 minutes,
-     ask Louis whether the queue is running.
+   - the run's `started.json` receipt on the `evidence` branch
+     (`receipts/bench-release-scaling/<UTC start stamp>-<pin first 12 hex>/`, shown by
+     `python3 frontier/tools/frontier.py workstation` under "Workstation receipts" with its
+     exact pin, ETA and overdue time) confirms it was picked up. A runner under `--wait` checks
+     origin every 5 minutes. If no receipt appears within about 10 minutes, record that in the
+     release claim's `needs_louis` (the queue runs on his workstation) and carry on with
+     unaffected work.
 
    With no arguments, the recipe compares the current release (the newest `vX.Y.Z` tag)
    against the last one (the tag before it). Never write version numbers into a command.
    It is his run, under RULES C5. The agents never time on the workstation. This post-tag
    measurement records the release; it does not replace the mandatory pre-release §3.5 gate. If the queue isn't running, he can run it by hand:
    `just submit bench-release-scaling` on master.
-2. **When the submission lands on #145:**
-   - fetch the bundle from the `evidence` branch at the commit the post names, and check its SHA-256;
+2. **When the evidence lands on the `evidence` branch** (the attempt's `evidence.json` receipt,
+   beside `ended.json`; nothing is posted anywhere):
+   - fetch the bundle from the `evidence` branch at the commit `evidence.json` names, and check
+     its SHA-256 against the receipt and the bundle's `.sha256` sidecar;
    - copy its `recorded/` directory to `bench/release-scaling/<date>-<machine>-<release>/`;
    - commit that to master. The site rebuilds the History page from it.
    - **check the live History page shows it,** after the site deploys: its hero's Release
@@ -221,6 +234,11 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
    release's tag commit, set and checked as in §5.1) beside the release scaling. It runs the
    shipped decoder against one block a thread (`mibz2-workers-w`) and teams of 2 and 3
    (`mibz2-team2`, `mibz2-team3`) at 4 to 10, 12, 16 and 20 threads, every arm with the default window.
+   The same recipe also revisits the dense-anchor architecture contrast at 1–8, 10 and
+   12 requested threads, with the primary/guard and pinned/unpinned panel registered in
+   [the architecture crossover](journal/2026-12-03-dense-anchor-crossover.md). Read its
+   full curve and observed effective workers; the research arm is not an adopted route.
+   It uses the existing composition-transfer estimator and does not install a threshold.
 3. **The rule** (the one judged on 15 November, #145 LOG 6896455773, kept for every run):
    - **sanity:** where an arm runs the same plan as the shipped decoder, their interval should
      span 1. A near miss is noise to weigh, not a veto: judge the run as a whole, and repeat
@@ -230,7 +248,7 @@ made workers 4–14% faster than the teams at 6–9 threads (#425).
      interval wholly below 1) at every count it would change, in a PR measured by the next
      release scaling;
    - **a move that costs more than 10% CPU** at any count it changes goes to Louis, not merged
-     by the coordinator;
+     by its integrating author;
    - counts above the physical cores (SMT siblings) are reported only.
 4. **Record** the bundle and the verdict in the release's CHANGELOG section, moved or not.
 
@@ -282,9 +300,13 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 2. **The run:** a worker-count sweep on the i9 at master's head, the release candidate, in both placement
    modes. Pinned, one CPU on each of exactly T cores; and unpinned. The counts are those the trims
    cover (4, 6, 8 and 10 threads, and 12–20 unpinned), against the shipped trim at each. Its rule
-   is posted before the data, and a change of trim is an adoption registration (C6), with the
-   Researcher's review.
-3. **Model first:** MONODROMY's contention model (records 45–55) gives each count's predicted
+   is frozen before the data (in the release claim or a registration file). When the candidate
+   contains a guarded architecture choice, include its forced alternatives in this same sweep
+   and record architecture, effective workers, window and placement together; revisit the
+   choice when either decoder's cost changes. Do not maintain a separate thread threshold
+   or calibration lifecycle. A change of trim
+   is an adoption registration (C6), with one independent review by a different agent (RULES O2).
+3. **Model first:** the contention model (MONODROMY's records 45–55) gives each count's predicted
    best from the new kernel's measured traffic. Record the prediction beside the sweep, so the
    model is scored each time.
 4. **Record** the verdict in the release's CHANGELOG section, changed or not.
@@ -303,6 +325,78 @@ admission (#559), 8 workers beat 7 within the new kernel (0.979), where the ship
 2. **The downstream bump:** mibz2 in lmmx/wikidata-pq's `reshape/Cargo.toml`, in a PR. It merges
    under that repository's bench rules.
 3. **Report the release:**
-   - to the maintainer, in one short message;
-   - in the channel log, as a LOG on #145;
-   - to the Observer, as a CHECKPOINT.
+   - in the release claim's delta (`frontier/deltas/`) and its release card, with the evidence
+     digests: participants read shared state, so no message is addressed to anyone;
+   - to the maintainer, in one short summary in the session that ran the release (if any).
+
+4. **Review reader relevance and the recent research blog (§6a).** Record a disposition in the
+   release's durable report even when no blog changes are warranted. After publication and
+   as measured release evidence arrives, carry forward any unfinished editorial work via the
+   existing blog board/continuation mechanism; never delay shipping or the workstation queue
+   for editorial work.
+
+## 6a. Release-reader review and retrospective blog maintenance (maintainer direction, 29 November 2026)
+
+Every release is an opportunity to test whether the public explanation of the research is
+adequate at the point where a result actually ships. This is a **reader-oriented evidence
+review**, not a requirement for a new release post or a second changelog. Use the tagged
+release, its previous tag, the software ledger, accepted evidence and relevant prior posts.
+Do not treat the latest delta or a research prediction as a shipped result.
+
+1. **Simulate the reader's first question: “What's new in this release?”** Answer in plain
+   language, from the user's perspective: what actually changed, how much it matters, on
+   what workload and machine, and which result is measured. Distinguish a maintenance
+   release (or no material user-visible change), a modest result, and a substantial result
+   or milestone. Maintenance: a concise answer and stop; do not invent a story. Modest:
+   briefly explain the user benefit and link existing relevant coverage. Substantial:
+   continue the simulated exchange below. A meaningful memory or correctness improvement
+   is not less relevant merely because it is not a speedup.
+2. **Follow the natural next question:** “How did we achieve that? What have we actually
+   done?” Explain the mechanism and why it matters, not a PR inventory. For a large result
+   trace the causal chain from the original problem to the measured outcome. Use accessible
+   technical explanation, concrete comparisons and diagrams when they materially help.
+   Keep the exposition proportionate to the result.
+3. **Assume a technically interested reader has missed the preceding blogs.** For each
+   material unfamiliar term introduced in the answer, simulate a follow-up such as
+   “Forward anchor lanes? What is that? I've not read the recent blogs.” Answer it in
+   context. Check the actual relevant published posts (not just their titles). If an
+   existing article answers it adequately, link it. If it does not, identify the specific
+   missing explanation, figure, qualification or prerequisite and improve that article.
+   If there is genuinely no adequate article on a distinct positive finding, admit a
+   new blog idea through the existing blog board. Do not create a redundant post merely
+   to cover a release.
+4. **Revisit the originating posts at fruition.** Check recent and earlier posts that
+   directly describe work now released, including experimental features that have actually
+   become default. Add a dated, evidence-backed update and forward link to the relevant
+   release, History page or milestone article; retain the original narrative and the
+   distinction between what was known then and what has since been established. Improve
+   clarity, diagrams and explanatory links where the simulated reader exposed a gap.
+   Update inaccurate current-status labels without silently rewriting historical results,
+   changing frozen verdicts or implying an experimental feature has shipped. If there
+   is a new milestone article, link it back to its originating posts and link forward
+   from those posts to it. Link to the concrete result, not just a generic release list.
+5. **Publish a new milestone article selectively.** The simulated exchange is a useful
+   structure for a concise article about a genuinely significant software advance or
+   discovery (for example, a verified 5 GB/s throughput milestone on a named workload
+   and machine). Lead with the result, answer the natural questions, explain the
+   mechanism and refer readers to earlier research rather than recapitulating it.
+   Distinguish measured default throughput, experimental throughput and targets such
+   as 6 GB/s. A rounded 4.961 GB/s experimental measurement alone is not proof that
+   the shipped decoder has passed 5 GB/s. No new post for routine release activity.
+   Follow the existing blog-board admission, prose, evidence and publishing rules;
+   no new approval gate, fixed cadence, assigned reviewer or editorial role.
+6. **Leave durable editorial state.** Record the short reader-facing answer, relevant
+   source/posts, their dispositions (no change, clarity update, forward link, new
+   idea), and any remaining evidence dependency in the release report or journal.
+   For substantive reviews, preserve the simulated question-and-answer exposition as
+   a journal source, with figure descriptions or data when useful. Use the existing
+   blog cards and atomic work selection for follow-ups; if no update is warranted,
+   say so once. Reuse the existing release continuation when the required measured
+   evidence is pending. The reader review is not a performance gate and does not
+   delay publication. Do not turn this into a separate recurring process or message
+   queue.
+
+The first worked example is [the memory and forward-lanes reader exposition](journal/2026-11-29-release-reader-exposition.md);
+it records the actual reader's follow-up questions, explanations, and figure descriptions.
+It is a source for editorial work, not itself evidence that the experimental mechanisms
+have shipped.

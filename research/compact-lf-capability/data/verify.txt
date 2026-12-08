@@ -1,0 +1,8 @@
+corpus          blks  runs  u32_MiB  p10_MiB  p11_MiB  u21_MiB  lut10B  lut11B
+text.bz2          52    52    3.407    2.636    2.718    2.351    2745    1429
+random.bz2        36     0    3.391    2.706    2.939    2.433    2811    1531
+records.bz2       43     0    3.407    2.727    2.977    2.483    2816    1536
+runs.bz2           2     2    1.938    1.611    1.818    1.434    2738    1456
+pattern.bz2       88    88    3.399    2.551    2.558    2.267    2639    1323
+onebyte.bz2        2     2    2.992    2.246    2.246    1.996    2638    1319
+VERIFY PASS: 223/223 blocks (144 runs-route) 100% bit-exact across all 7 variants.

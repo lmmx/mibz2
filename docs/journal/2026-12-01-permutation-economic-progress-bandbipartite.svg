@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 480" role="img" aria-labelledby="title desc">
+<title id="title">BandBipartite versions 2–6: measured total time towards break-even</title>
+<desc id="desc">In a single baseline cold-cache benchmark on 116 held-out Wikidata blocks, the BandBipartite online construction plus emission medians in milliseconds for versions 2, 3, 4, 5, and 6 were 626.60, 530.18, 491.98, 476.44, and 413.87. The conventional single-lane control was 255.62. All measured variants remain uneconomical.</desc>
+<rect width="750" height="480" rx="14" fill="#1c1c1c"/>
+<g font-family="system-ui, sans-serif" fill="#f3f4f6">
+<text x="28" y="35" font-size="23" font-weight="650">BandBipartite: measured progress to break-even</text>
+<text x="28" y="59" font-size="14" fill="#b9c0c8">Baseline x86-64 · cold cache · 116 held-out blocks · same benchmark session</text>
+<rect x="88" y="270.1002857142857" width="590" height="105.89971428571431" fill="#185a35" opacity=".28"/>
+<path d="M88 376 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="381" text-anchor="end" font-size="14">0</text>
+<path d="M88 334.57142857142856 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="339.57142857142856" text-anchor="end" font-size="14">100</text>
+<path d="M88 293.1428571428571 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="298.1428571428571" text-anchor="end" font-size="14">200</text>
+<path d="M88 251.71428571428572 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="256.7142857142857" text-anchor="end" font-size="14">300</text>
+<path d="M88 210.28571428571428 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="215.28571428571428" text-anchor="end" font-size="14">400</text>
+<path d="M88 168.85714285714286 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="173.85714285714286" text-anchor="end" font-size="14">500</text>
+<path d="M88 127.42857142857142 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="132.42857142857142" text-anchor="end" font-size="14">600</text>
+<path d="M88 86 h590" stroke="#b6bcc5" stroke-opacity=".17"/><text x="76" y="91" text-anchor="end" font-size="14">700</text>
+<rect x="110" y="116.4085714285714" width="66" height="259.5914285714286" rx="4" fill="#94a3b8"/><text x="143" y="107.4085714285714" font-size="15" font-weight="600" text-anchor="middle">626.60</text><text x="143" y="399" text-anchor="middle" font-size="15">v2</text>
+<rect x="226" y="156.354" width="66" height="219.646" rx="4" fill="#94a3b8"/><text x="259" y="147.354" font-size="15" font-weight="600" text-anchor="middle">530.18</text><text x="259" y="399" text-anchor="middle" font-size="15">v3</text>
+<rect x="342" y="172.17971428571428" width="66" height="203.82028571428572" rx="4" fill="#94a3b8"/><text x="375" y="163.17971428571428" font-size="15" font-weight="600" text-anchor="middle">491.98</text><text x="375" y="399" text-anchor="middle" font-size="15">v4</text>
+<rect x="458" y="178.61771428571427" width="66" height="197.38228571428573" rx="4" fill="#94a3b8"/><text x="491" y="169.61771428571427" font-size="15" font-weight="600" text-anchor="middle">476.44</text><text x="491" y="399" text-anchor="middle" font-size="15">v5</text>
+<rect x="574" y="204.53957142857143" width="66" height="171.46042857142857" rx="4" fill="#94a3b8"/><text x="607" y="195.53957142857143" font-size="15" font-weight="600" text-anchor="middle">413.87</text><text x="607" y="399" text-anchor="middle" font-size="15">v6</text>
+<path d="M88 270.1002857142857 h590" stroke="#4ade80" stroke-dasharray="9 6" stroke-width="2.5"/>
+<rect x="205" y="278.1002857142857" width="350" height="27" rx="5" fill="#14532d"/>
+<text x="380" y="297.1002857142857" text-anchor="middle" font-size="14" font-weight="600">Break-even: conventional control 255.62 ms</text>
+<path d="M88 86 V376 H678" fill="none" stroke="#e5e7eb" stroke-width="1.6"/>
+<text x="24" y="237" transform="rotate(-90 24 237)" text-anchor="middle" font-size="15">Construction + emission (ms)</text>
+<text x="380" y="430" text-anchor="middle" font-size="15">BandBipartite constructor version</text>
+<text x="28" y="458" font-size="13" fill="#b9c0c8">57.3% of the initial excess time removed; no profitable candidate. Source: v6 receipt.</text>
+</g>
+</svg>

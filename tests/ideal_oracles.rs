@@ -4,6 +4,7 @@
 //! - M (`ideal-mtf`, target T3)
 //! - R (`ideal-rle1`, target T6)
 //! - D (`ideal-delivery`, reader mode)
+//! - S (`scan-oracle`, the scanner recorded then replayed zero-copy)
 //!
 //! Tested at 1, 4 and 8 workers on the `ab gen corpora` set (`common::corpora(1)`, level 9)
 //! and multi-stream repeated inputs; plus an env-driven (`MIBZ2_WIKIDATA`) test on
@@ -13,6 +14,7 @@
     feature = "ideal-mtf",
     feature = "ideal-rle1",
     feature = "ideal-delivery",
+    feature = "scan-oracle",
 ))]
 
 mod common;
@@ -85,6 +87,31 @@ fn count_blocks(z: &[u8]) -> u64 {
     n
 }
 
+/// One level-9 block of JSON-like records (about 850 kB), an id per `id_every` lines: the
+/// open kernel's admitted bands (see `ab_corpora_inputs`)
+fn keyed_records(id_every: u64) -> Vec<u8> {
+    const LABELS: [&str; 12] = [
+        "alpha", "beta", "gamma", "delta", "epsilon", "zeta", "eta", "theta", "iota", "kappa",
+        "lambda", "mu",
+    ];
+    let mut rng = common::Rng(0x1234_5678);
+    let mut d = Vec::new();
+    let mut i = 0u64;
+    while d.len() < 850_000 {
+        let label = LABELS[rng.below(12) as usize];
+        let p31 = rng.below(4);
+        d.extend(
+            format!(
+                "{{\"id\":\"Q{}\",\"label\":\"{label}\",\"P31\":{p31},\"lang\":\"en\"}}\n",
+                i / id_every
+            )
+            .bytes(),
+        );
+        i += 1;
+    }
+    d
+}
+
 fn ab_corpora_inputs() -> Vec<CorpusInput> {
     let sets = corpora(1);
     let mut inputs = Vec::new();
@@ -99,24 +126,32 @@ fn ab_corpora_inputs() -> Vec<CorpusInput> {
             blocks,
         });
     }
-    // Repeated streams (3x runs): admitted by OpenCells, testing cross-stream indexing and store sharing.
-    let runs_data = &sets.iter().find(|(n, _)| *n == "runs").unwrap().1;
-    let one = compress(runs_data, 9);
-    let mut multi = Vec::with_capacity(one.len() * 3);
-    let mut multi_data = Vec::with_capacity(runs_data.len() * 3);
-    for _ in 0..3 {
-        multi.extend_from_slice(&one);
-        multi_data.extend_from_slice(runs_data);
+    // OpenCells' admission (`OpenCellsOf::cap`, src/open.rs; recalibrated in #1222) takes only
+    // blocks with 1/64 <= r/n < 0.21, so none of the `corpora` blocks reaches the construction
+    // hook (`runs` is r/n ~ 0.008, the rest are refused or past the dense cap). Two
+    // Wikidata-like record fixtures give C real coverage, one in each admitted band:
+    // `keyed` (sequential ids, r/n ~ 0.13, `within_cap`'s dense band) and `keyed x3` (an id per
+    // 64 lines, r/n ~ 0.08, admitted outright) repeated as three streams, which tests
+    // cross-stream indexing and store sharing.
+    for (name, id_every, streams) in [("keyed", 1u64, 1usize), ("keyed x3", 64, 3)] {
+        let data = keyed_records(id_every);
+        let one = compress(&data, 9);
+        let mut multi = Vec::with_capacity(one.len() * streams);
+        let mut multi_data = Vec::with_capacity(data.len() * streams);
+        for _ in 0..streams {
+            multi.extend_from_slice(&one);
+            multi_data.extend_from_slice(&data);
+        }
+        let z: &'static [u8] = multi.leak();
+        let blocks = count_blocks(z);
+        inputs.push(CorpusInput {
+            name: name.to_string(),
+            z,
+            len: multi_data.len() as u64,
+            sha: sha256(&multi_data),
+            blocks,
+        });
     }
-    let multi_z: &'static [u8] = multi.leak();
-    let blocks = count_blocks(multi_z);
-    inputs.push(CorpusInput {
-        name: "runs x3".to_string(),
-        z: multi_z,
-        len: multi_data.len() as u64,
-        sha: sha256(&multi_data),
-        blocks,
-    });
     inputs
 }
 
@@ -140,6 +175,97 @@ fn reset_all_modes() {
     mibz2::ideal::rle1::set_mode(mibz2::ideal::Mode::Real);
     #[cfg(feature = "ideal-delivery")]
     mibz2::ideal::delivery::set_mode(mibz2::ideal::delivery::Mode::Real);
+    #[cfg(feature = "scan-oracle")]
+    mibz2::scan_oracle::set_mode(mibz2::scan_oracle::Mode::Scan);
+}
+
+/// S on the default route: the scanner recorded at 4 workers, then replayed zero-copy at 1, 4
+/// and 8 workers through whatever routes the shipped planner picks (lazy, open, segmented). Every
+/// worker kernel that reads `Symbols::syms` must borrow through `scan_oracle::with_syms`, since a
+/// replayed header carries an empty `syms`; a kernel that reads `b.syms` directly fails the byte
+/// identity here. The real scanner must not run, every block must replay, and the frozen
+/// `OnceLock` path must serve them without the fallback lock.
+#[cfg(feature = "scan-oracle")]
+#[test]
+fn scan_oracle_byte_identical_and_skips_work() {
+    use mibz2::scan_oracle as so;
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    reset_all_modes();
+    so::set_scanner_cpu(None);
+    // Only a process's first published store can take the `OnceLock`: another test in this
+    // binary may already have taken it, so judge the fast path only when it is still empty.
+    let mut first = !so::is_frozen_lock_free() && so::store_size().0 == 0;
+
+    for CorpusInput {
+        name,
+        z,
+        len: want_len,
+        sha: want_sha,
+        blocks: total_blocks,
+    } in ab_corpora_inputs()
+    {
+        so::clear_store();
+        let _ = so::take_scanned();
+        let _ = so::take_replayed();
+        let _ = so::take_lock_acquires();
+
+        so::set_mode(so::Mode::Record);
+        let (rec_len, rec_sha) = decode_workers_sha256(z, 4);
+        assert_eq!((rec_len, rec_sha), (want_len, want_sha), "{name} record");
+        assert_eq!(so::take_scanned(), total_blocks, "{name} record scanned");
+        assert_eq!(so::take_replayed(), 0, "{name} record replayed");
+        let (blocks, distinct, bytes, conflicts, missing) = so::store_size();
+        assert_eq!((blocks, conflicts, missing), (total_blocks, 0, 0), "{name}");
+        assert!(distinct >= 1 && distinct <= blocks && bytes > 0, "{name}");
+        if name == "keyed x3" {
+            assert_eq!(blocks, 3 * distinct, "{name} deduplicates repeated streams");
+        }
+
+        for w in WORKERS {
+            so::set_mode(so::Mode::Replay);
+            let _ = so::take_scanned();
+            let _ = so::take_replayed();
+            let _ = so::take_lock_acquires();
+            let (got_len, got_sha) = decode_workers_sha256(z, w);
+            assert_eq!(
+                (got_len, got_sha),
+                (want_len, want_sha),
+                "{name} S replay w={w}: got {} want {}",
+                hex(got_sha),
+                hex(want_sha)
+            );
+            assert_eq!(
+                so::take_scanned(),
+                0,
+                "{name} S replay w={w}: the real scanner must not run"
+            );
+            assert_eq!(
+                so::take_replayed(),
+                total_blocks,
+                "{name} S replay w={w}: every block must replay"
+            );
+            // The `OnceLock` holds the first store published in the process; a later corpus
+            // (after `clear_store`) is served by the generation-tagged fallback, which takes the
+            // lock at most once per thread (the scanner and each worker), never per block.
+            let locks = so::take_lock_acquires();
+            if first {
+                assert!(
+                    so::is_frozen_lock_free(),
+                    "{name} S replay w={w}: not on the lock-free path"
+                );
+                assert_eq!(locks, 0, "{name} S replay w={w}: fallback lock acquired");
+            } else {
+                assert!(
+                    locks <= w as u64 + 1,
+                    "{name} S replay w={w}: {locks} fallback locks for {} threads",
+                    w + 1
+                );
+            }
+        }
+        so::set_mode(so::Mode::Scan);
+        first = false;
+    }
+    so::clear_store();
 }
 
 #[cfg(feature = "ideal-construction")]
@@ -172,7 +298,11 @@ fn ideal_construction_byte_identical_and_skips_work() {
         if rec_constructed > 0 {
             assert!(blocks >= 1 && distinct >= 1 && bytes > 0, "{name}");
         }
-        if name == "runs x3" {
+        if name.starts_with("keyed") {
+            // both admitted bands reach the hook: a C arm that removes nothing is vacuous
+            assert_eq!(rec_constructed, total_blocks, "{name} constructed");
+        }
+        if name == "keyed x3" {
             assert_eq!(blocks, total_blocks, "{name} indexed");
             assert_eq!(blocks, 3 * distinct, "{name} deduplicates repeated streams");
         }
@@ -233,7 +363,7 @@ fn ideal_mtf_byte_identical_and_skips_work() {
         let (blocks, distinct, bytes, conflicts, missing) = im::store_size();
         assert_eq!((blocks, conflicts, missing), (total_blocks, 0, 0), "{name}");
         assert!(distinct >= 1 && distinct <= blocks && bytes > 0, "{name}");
-        if name == "runs x3" {
+        if name == "keyed x3" {
             assert_eq!(blocks, 3 * distinct, "{name} deduplicates repeated streams");
         }
 
@@ -292,7 +422,7 @@ fn ideal_rle1_byte_identical_and_skips_work() {
         let (blocks, distinct, bytes, conflicts, missing) = ir::store_size();
         assert_eq!((blocks, conflicts, missing), (total_blocks, 0, 0), "{name}");
         assert!(distinct >= 1 && distinct <= blocks && bytes > 0, "{name}");
-        if name == "runs x3" {
+        if name == "keyed x3" {
             assert_eq!(blocks, 3 * distinct, "{name} deduplicates repeated streams");
         }
 

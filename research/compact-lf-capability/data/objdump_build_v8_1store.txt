@@ -1,0 +1,526 @@
+
+/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-2/target/compact-lf-default/release/compact-lf-capability:     file format elf64-x86-64
+
+
+Disassembly of section .text:
+
+0000000000025250 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability>:
+   25250:	55                   	push   rbp
+   25251:	48 89 e5             	mov    rbp,rsp
+   25254:	41 57                	push   r15
+   25256:	41 56                	push   r14
+   25258:	41 55                	push   r13
+   2525a:	41 54                	push   r12
+   2525c:	53                   	push   rbx
+   2525d:	48 83 e4 e0          	and    rsp,0xffffffffffffffe0
+   25261:	48 81 ec 60 04 00 00 	sub    rsp,0x460
+   25268:	48 89 cb             	mov    rbx,rcx
+   2526b:	49 89 d6             	mov    r14,rdx
+   2526e:	49 89 ff             	mov    r15,rdi
+   25271:	4c 8b a1 18 08 00 00 	mov    r12,QWORD PTR [rcx+0x818]
+   25278:	49 83 c4 20          	add    r12,0x20
+   2527c:	49 8b 50 10          	mov    rdx,QWORD PTR [r8+0x10]
+   25280:	49 29 d4             	sub    r12,rdx
+   25283:	48 89 74 24 10       	mov    QWORD PTR [rsp+0x10],rsi
+   25288:	76 54                	jbe    252de <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x8e>
+   2528a:	49 8b 00             	mov    rax,QWORD PTR [r8]
+   2528d:	48 29 d0             	sub    rax,rdx
+   25290:	49 39 c4             	cmp    r12,rax
+   25293:	0f 87 f1 01 00 00    	ja     2548a <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x23a>
+   25299:	4d 8b 68 08          	mov    r13,QWORD PTR [r8+0x8]
+   2529d:	4a 8d 3c 2a          	lea    rdi,[rdx+r13*1]
+   252a1:	49 83 fc 02          	cmp    r12,0x2
+   252a5:	72 2b                	jb     252d2 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x82>
+   252a7:	48 89 54 24 18       	mov    QWORD PTR [rsp+0x18],rdx
+   252ac:	49 8d 54 24 ff       	lea    rdx,[r12-0x1]
+   252b1:	31 f6                	xor    esi,esi
+   252b3:	4c 89 44 24 08       	mov    QWORD PTR [rsp+0x8],r8
+   252b8:	ff 15 9a f0 06 00    	call   QWORD PTR [rip+0x6f09a]        # 94358 <memset@GLIBC_2.2.5>
+   252be:	48 8b 54 24 18       	mov    rdx,QWORD PTR [rsp+0x18]
+   252c3:	4c 8b 44 24 08       	mov    r8,QWORD PTR [rsp+0x8]
+   252c8:	4c 01 e2             	add    rdx,r12
+   252cb:	48 ff ca             	dec    rdx
+   252ce:	4a 8d 3c 2a          	lea    rdi,[rdx+r13*1]
+   252d2:	c6 07 00             	mov    BYTE PTR [rdi],0x0
+   252d5:	48 ff c2             	inc    rdx
+   252d8:	49 89 50 10          	mov    QWORD PTR [r8+0x10],rdx
+   252dc:	eb 04                	jmp    252e2 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x92>
+   252de:	4d 8b 68 08          	mov    r13,QWORD PTR [r8+0x8]
+   252e2:	48 81 c3 18 04 00 00 	add    rbx,0x418
+   252e9:	48 8d 7c 24 48       	lea    rdi,[rsp+0x48]
+   252ee:	ba 00 04 00 00       	mov    edx,0x400
+   252f3:	48 89 de             	mov    rsi,rbx
+   252f6:	ff 15 74 f0 06 00    	call   QWORD PTR [rip+0x6f074]        # 94370 <memcpy@GLIBC_2.14>
+   252fc:	c4 c1 7e 6f 06       	vmovdqu ymm0,YMMWORD PTR [r14]
+   25301:	c5 e9 ef d2          	vpxor  xmm2,xmm2,xmm2
+   25305:	c5 f5 76 c9          	vpcmpeqd ymm1,ymm1,ymm1
+   25309:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2530e:	74 1e                	je     2532e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0xde>
+   25310:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25314:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25318:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2531e:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25322:	31 f6                	xor    esi,esi
+   25324:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+   25329:	e9 86 05 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2532e:	c4 c1 7e 6f 46 20    	vmovdqu ymm0,YMMWORD PTR [r14+0x20]
+   25334:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25339:	48 8b 44 24 10       	mov    rax,QWORD PTR [rsp+0x10]
+   2533e:	74 1c                	je     2535c <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x10c>
+   25340:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25344:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25348:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2534e:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25352:	be 08 00 00 00       	mov    esi,0x8
+   25357:	e9 58 05 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2535c:	c4 c1 7e 6f 46 40    	vmovdqu ymm0,YMMWORD PTR [r14+0x40]
+   25362:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25367:	74 1c                	je     25385 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x135>
+   25369:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2536d:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25371:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25377:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   2537b:	be 10 00 00 00       	mov    esi,0x10
+   25380:	e9 2f 05 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25385:	c4 c1 7e 6f 46 60    	vmovdqu ymm0,YMMWORD PTR [r14+0x60]
+   2538b:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25390:	74 1c                	je     253ae <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x15e>
+   25392:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25396:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2539a:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   253a0:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   253a4:	be 18 00 00 00       	mov    esi,0x18
+   253a9:	e9 06 05 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   253ae:	c4 c1 7e 6f 86 80 00 	vmovdqu ymm0,YMMWORD PTR [r14+0x80]
+   253b5:	00 00 
+   253b7:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   253bc:	74 1c                	je     253da <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x18a>
+   253be:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   253c2:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   253c6:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   253cc:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   253d0:	be 20 00 00 00       	mov    esi,0x20
+   253d5:	e9 da 04 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   253da:	c4 c1 7e 6f 86 a0 00 	vmovdqu ymm0,YMMWORD PTR [r14+0xa0]
+   253e1:	00 00 
+   253e3:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   253e8:	74 1c                	je     25406 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x1b6>
+   253ea:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   253ee:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   253f2:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   253f8:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   253fc:	be 28 00 00 00       	mov    esi,0x28
+   25401:	e9 ae 04 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25406:	c4 c1 7e 6f 86 c0 00 	vmovdqu ymm0,YMMWORD PTR [r14+0xc0]
+   2540d:	00 00 
+   2540f:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25414:	74 1c                	je     25432 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x1e2>
+   25416:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2541a:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2541e:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25424:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25428:	be 30 00 00 00       	mov    esi,0x30
+   2542d:	e9 82 04 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25432:	c4 c1 7e 6f 86 e0 00 	vmovdqu ymm0,YMMWORD PTR [r14+0xe0]
+   25439:	00 00 
+   2543b:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25440:	74 1c                	je     2545e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x20e>
+   25442:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25446:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2544a:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25450:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25454:	be 38 00 00 00       	mov    esi,0x38
+   25459:	e9 56 04 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2545e:	c4 c1 7e 6f 86 00 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x100]
+   25465:	00 00 
+   25467:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2546c:	74 5c                	je     254ca <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x27a>
+   2546e:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25472:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25476:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2547c:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25480:	be 40 00 00 00       	mov    esi,0x40
+   25485:	e9 2a 04 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2548a:	b9 01 00 00 00       	mov    ecx,0x1
+   2548f:	4c 89 44 24 08       	mov    QWORD PTR [rsp+0x8],r8
+   25494:	41 b8 01 00 00 00    	mov    r8d,0x1
+   2549a:	48 8b 7c 24 08       	mov    rdi,QWORD PTR [rsp+0x8]
+   2549f:	48 89 d6             	mov    rsi,rdx
+   254a2:	4c 89 e2             	mov    rdx,r12
+   254a5:	e8 26 39 00 00       	call   28dd0 <_RINvNvMs5_NtCs3BN1jqgSbDf_5alloc7raw_vecINtB8_11RawVecInnerpE7reserve21do_reserve_and_handleNtNtBa_5alloc6GlobalECs19pbcXtwoV6_21compact_lf_capability>
+   254aa:	4c 8b 44 24 08       	mov    r8,QWORD PTR [rsp+0x8]
+   254af:	49 8b 50 10          	mov    rdx,QWORD PTR [r8+0x10]
+   254b3:	4d 8b 68 08          	mov    r13,QWORD PTR [r8+0x8]
+   254b7:	4a 8d 3c 2a          	lea    rdi,[rdx+r13*1]
+   254bb:	49 83 fc 02          	cmp    r12,0x2
+   254bf:	0f 83 e2 fd ff ff    	jae    252a7 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x57>
+   254c5:	e9 08 fe ff ff       	jmp    252d2 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x82>
+   254ca:	c4 c1 7e 6f 86 20 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x120]
+   254d1:	00 00 
+   254d3:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   254d8:	74 1c                	je     254f6 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x2a6>
+   254da:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   254de:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   254e2:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   254e8:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   254ec:	be 48 00 00 00       	mov    esi,0x48
+   254f1:	e9 be 03 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   254f6:	c4 c1 7e 6f 86 40 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x140]
+   254fd:	00 00 
+   254ff:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25504:	74 1c                	je     25522 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x2d2>
+   25506:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2550a:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2550e:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25514:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25518:	be 50 00 00 00       	mov    esi,0x50
+   2551d:	e9 92 03 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25522:	c4 c1 7e 6f 86 60 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x160]
+   25529:	00 00 
+   2552b:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25530:	74 1c                	je     2554e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x2fe>
+   25532:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25536:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2553a:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25540:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25544:	be 58 00 00 00       	mov    esi,0x58
+   25549:	e9 66 03 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2554e:	c4 c1 7e 6f 86 80 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x180]
+   25555:	00 00 
+   25557:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2555c:	74 1c                	je     2557a <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x32a>
+   2555e:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25562:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25566:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2556c:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25570:	be 60 00 00 00       	mov    esi,0x60
+   25575:	e9 3a 03 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2557a:	c4 c1 7e 6f 86 a0 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x1a0]
+   25581:	00 00 
+   25583:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25588:	74 1c                	je     255a6 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x356>
+   2558a:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2558e:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25592:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25598:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   2559c:	be 68 00 00 00       	mov    esi,0x68
+   255a1:	e9 0e 03 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   255a6:	c4 c1 7e 6f 86 c0 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x1c0]
+   255ad:	00 00 
+   255af:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   255b4:	74 1c                	je     255d2 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x382>
+   255b6:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   255ba:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   255be:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   255c4:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   255c8:	be 70 00 00 00       	mov    esi,0x70
+   255cd:	e9 e2 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   255d2:	c4 c1 7e 6f 86 e0 01 	vmovdqu ymm0,YMMWORD PTR [r14+0x1e0]
+   255d9:	00 00 
+   255db:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   255e0:	74 1c                	je     255fe <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x3ae>
+   255e2:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   255e6:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   255ea:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   255f0:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   255f4:	be 78 00 00 00       	mov    esi,0x78
+   255f9:	e9 b6 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   255fe:	c4 c1 7e 6f 86 00 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x200]
+   25605:	00 00 
+   25607:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2560c:	74 1c                	je     2562a <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x3da>
+   2560e:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25612:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25616:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2561c:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25620:	be 80 00 00 00       	mov    esi,0x80
+   25625:	e9 8a 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2562a:	c4 c1 7e 6f 86 20 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x220]
+   25631:	00 00 
+   25633:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25638:	74 1c                	je     25656 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x406>
+   2563a:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2563e:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25642:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25648:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   2564c:	be 88 00 00 00       	mov    esi,0x88
+   25651:	e9 5e 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25656:	c4 c1 7e 6f 86 40 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x240]
+   2565d:	00 00 
+   2565f:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25664:	74 1c                	je     25682 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x432>
+   25666:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2566a:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2566e:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25674:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25678:	be 90 00 00 00       	mov    esi,0x90
+   2567d:	e9 32 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25682:	c4 c1 7e 6f 86 60 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x260]
+   25689:	00 00 
+   2568b:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25690:	74 1c                	je     256ae <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x45e>
+   25692:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25696:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2569a:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   256a0:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   256a4:	be 98 00 00 00       	mov    esi,0x98
+   256a9:	e9 06 02 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   256ae:	c4 c1 7e 6f 86 80 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x280]
+   256b5:	00 00 
+   256b7:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   256bc:	74 1c                	je     256da <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x48a>
+   256be:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   256c2:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   256c6:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   256cc:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   256d0:	be a0 00 00 00       	mov    esi,0xa0
+   256d5:	e9 da 01 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   256da:	c4 c1 7e 6f 86 a0 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x2a0]
+   256e1:	00 00 
+   256e3:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   256e8:	74 1c                	je     25706 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x4b6>
+   256ea:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   256ee:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   256f2:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   256f8:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   256fc:	be a8 00 00 00       	mov    esi,0xa8
+   25701:	e9 ae 01 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25706:	c4 c1 7e 6f 86 c0 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x2c0]
+   2570d:	00 00 
+   2570f:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25714:	74 1c                	je     25732 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x4e2>
+   25716:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2571a:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2571e:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25724:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25728:	be b0 00 00 00       	mov    esi,0xb0
+   2572d:	e9 82 01 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25732:	c4 c1 7e 6f 86 e0 02 	vmovdqu ymm0,YMMWORD PTR [r14+0x2e0]
+   25739:	00 00 
+   2573b:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25740:	74 1c                	je     2575e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x50e>
+   25742:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25746:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2574a:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25750:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25754:	be b8 00 00 00       	mov    esi,0xb8
+   25759:	e9 56 01 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2575e:	c4 c1 7e 6f 86 00 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x300]
+   25765:	00 00 
+   25767:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2576c:	74 1c                	je     2578a <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x53a>
+   2576e:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25772:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25776:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2577c:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25780:	be c0 00 00 00       	mov    esi,0xc0
+   25785:	e9 2a 01 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2578a:	c4 c1 7e 6f 86 20 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x320]
+   25791:	00 00 
+   25793:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25798:	74 1c                	je     257b6 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x566>
+   2579a:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2579e:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   257a2:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   257a8:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   257ac:	be c8 00 00 00       	mov    esi,0xc8
+   257b1:	e9 fe 00 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   257b6:	c4 c1 7e 6f 86 40 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x340]
+   257bd:	00 00 
+   257bf:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   257c4:	74 1c                	je     257e2 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x592>
+   257c6:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   257ca:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   257ce:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   257d4:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   257d8:	be d0 00 00 00       	mov    esi,0xd0
+   257dd:	e9 d2 00 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   257e2:	c4 c1 7e 6f 86 60 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x360]
+   257e9:	00 00 
+   257eb:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   257f0:	74 1c                	je     2580e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x5be>
+   257f2:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   257f6:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   257fa:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25800:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25804:	be d8 00 00 00       	mov    esi,0xd8
+   25809:	e9 a6 00 00 00       	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   2580e:	c4 c1 7e 6f 86 80 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x380]
+   25815:	00 00 
+   25817:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2581c:	74 19                	je     25837 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x5e7>
+   2581e:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25822:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25826:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2582c:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25830:	be e0 00 00 00       	mov    esi,0xe0
+   25835:	eb 7d                	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25837:	c4 c1 7e 6f 86 a0 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x3a0]
+   2583e:	00 00 
+   25840:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25845:	74 19                	je     25860 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x610>
+   25847:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   2584b:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   2584f:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   25855:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25859:	be e8 00 00 00       	mov    esi,0xe8
+   2585e:	eb 54                	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25860:	c4 c1 7e 6f 86 c0 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x3c0]
+   25867:	00 00 
+   25869:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   2586e:	74 19                	je     25889 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x639>
+   25870:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   25874:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   25878:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   2587e:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   25882:	be f0 00 00 00       	mov    esi,0xf0
+   25887:	eb 2b                	jmp    258b4 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x664>
+   25889:	c4 c1 7e 6f 86 e0 03 	vmovdqu ymm0,YMMWORD PTR [r14+0x3e0]
+   25890:	00 00 
+   25892:	c4 e2 7d 17 c0       	vptest ymm0,ymm0
+   25897:	0f 84 ef 01 00 00    	je     25a8c <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x83c>
+   2589d:	c5 fd 76 d2          	vpcmpeqd ymm2,ymm0,ymm2
+   258a1:	c5 ed ef c9          	vpxor  ymm1,ymm2,ymm1
+   258a5:	c4 e3 7d 39 ca 01    	vextracti128 xmm2,ymm1,0x1
+   258ab:	c5 f1 6b ca          	vpackssdw xmm1,xmm1,xmm2
+   258af:	be f8 00 00 00       	mov    esi,0xf8
+   258b4:	48 85 c0             	test   rax,rax
+   258b7:	0f 84 cf 01 00 00    	je     25a8c <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x83c>
+   258bd:	49 8d 04 47          	lea    rax,[r15+rax*2]
+   258c1:	48 89 44 24 10       	mov    QWORD PTR [rsp+0x10],rax
+   258c6:	c5 f1 71 f1 0f       	vpsllw xmm1,xmm1,0xf
+   258cb:	c5 f1 71 e1 0f       	vpsraw xmm1,xmm1,0xf
+   258d0:	c5 f1 db 0d d8 0d fe 	vpand  xmm1,xmm1,XMMWORD PTR [rip+0xfffffffffffe0dd8]        # 66b0 <GCC_except_table542+0x2a8>
+   258d7:	ff 
+   258d8:	c5 e9 76 d2          	vpcmpeqd xmm2,xmm2,xmm2
+   258dc:	c5 f1 ef ca          	vpxor  xmm1,xmm1,xmm2
+   258e0:	c4 e2 79 41 c9       	vphminposuw xmm1,xmm1
+   258e5:	c5 f9 7e c8          	vmovd  eax,xmm1
+   258e9:	83 c0 09             	add    eax,0x9
+   258ec:	0f b7 c8             	movzx  ecx,ax
+   258ef:	83 e0 07             	and    eax,0x7
+   258f2:	c5 fd 7f 44 24 20    	vmovdqa YMMWORD PTR [rsp+0x20],ymm0
+   258f8:	8b 44 84 20          	mov    eax,DWORD PTR [rsp+rax*4+0x20]
+   258fc:	48 01 ce             	add    rsi,rcx
+   258ff:	48 8d 3c 40          	lea    rdi,[rax+rax*2]
+   25903:	44 8b 14 b3          	mov    r10d,DWORD PTR [rbx+rsi*4]
+   25907:	4c 01 d7             	add    rdi,r10
+   2590a:	49 b9 ab aa aa aa aa 	movabs r9,0xaaaaaaaaaaaaaaab
+   25911:	aa aa aa 
+   25914:	c5 fd 6f 05 84 12 fe 	vmovdqa ymm0,YMMWORD PTR [rip+0xfffffffffffe1284]        # 6ba0 <GCC_except_table542+0x798>
+   2591b:	ff 
+   2591c:	c5 fd 6f 0d bc 11 fe 	vmovdqa ymm1,YMMWORD PTR [rip+0xfffffffffffe11bc]        # 6ae0 <GCC_except_table542+0x6d8>
+   25923:	ff 
+   25924:	c5 fd 6f 15 f4 11 fe 	vmovdqa ymm2,YMMWORD PTR [rip+0xfffffffffffe11f4]        # 6b20 <GCC_except_table542+0x718>
+   2592b:	ff 
+   2592c:	c5 e1 ef db          	vpxor  xmm3,xmm3,xmm3
+   25930:	c4 e2 7d 58 25 23 11 	vpbroadcastd ymm4,DWORD PTR [rip+0xfffffffffffe1123]        # 6a5c <GCC_except_table542+0x654>
+   25937:	fe ff 
+   25939:	eb 14                	jmp    2594f <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x6ff>
+   2593b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+   25940:	49 83 c7 02          	add    r15,0x2
+   25944:	4c 3b 7c 24 10       	cmp    r15,QWORD PTR [rsp+0x10]
+   25949:	0f 84 3d 01 00 00    	je     25a8c <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x83c>
+   2594f:	41 0f b7 07          	movzx  eax,WORD PTR [r15]
+   25953:	0f b6 c8             	movzx  ecx,al
+   25956:	c1 e8 08             	shr    eax,0x8
+   25959:	44 8b 5c 84 48       	mov    r11d,DWORD PTR [rsp+rax*4+0x48]
+   2595e:	4c 8d 24 49          	lea    r12,[rcx+rcx*2]
+   25962:	43 8d 14 1c          	lea    edx,[r12+r11*1]
+   25966:	89 54 84 48          	mov    DWORD PTR [rsp+rax*4+0x48],edx
+   2596a:	4b 8d 04 22          	lea    rax,[r10+r12*1]
+   2596e:	48 39 f8             	cmp    rax,rdi
+   25971:	0f 86 d9 00 00 00    	jbe    25a50 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x800>
+   25977:	66 85 c9             	test   cx,cx
+   2597a:	75 09                	jne    25985 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x735>
+   2597c:	eb c2                	jmp    25940 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x6f0>
+   2597e:	66 90                	xchg   ax,ax
+   25980:	49 29 cc             	sub    r12,rcx
+   25983:	74 bb                	je     25940 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x6f0>
+   25985:	49 39 fa             	cmp    r10,rdi
+   25988:	75 37                	jne    259c1 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x771>
+   2598a:	48 81 fe 00 01 00 00 	cmp    rsi,0x100
+   25991:	bf ff 00 00 00       	mov    edi,0xff
+   25996:	48 0f 43 fe          	cmovae rdi,rsi
+   2599a:	66 0f 1f 44 00 00    	nop    WORD PTR [rax+rax*1+0x0]
+   259a0:	48 39 f7             	cmp    rdi,rsi
+   259a3:	0f 84 f5 00 00 00    	je     25a9e <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x84e>
+   259a9:	41 8b 44 b6 04       	mov    eax,DWORD PTR [r14+rsi*4+0x4]
+   259ae:	48 ff c6             	inc    rsi
+   259b1:	48 85 c0             	test   rax,rax
+   259b4:	74 ea                	je     259a0 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x750>
+   259b6:	44 8b 14 b3          	mov    r10d,DWORD PTR [rbx+rsi*4]
+   259ba:	48 8d 3c 40          	lea    rdi,[rax+rax*2]
+   259be:	4c 01 d7             	add    rdi,r10
+   259c1:	48 89 f9             	mov    rcx,rdi
+   259c4:	4c 29 d1             	sub    rcx,r10
+   259c7:	49 39 cc             	cmp    r12,rcx
+   259ca:	49 0f 42 cc          	cmovb  rcx,r12
+   259ce:	48 89 c8             	mov    rax,rcx
+   259d1:	49 f7 e1             	mul    r9
+   259d4:	48 83 f9 03          	cmp    rcx,0x3
+   259d8:	72 a6                	jb     25980 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x730>
+   259da:	48 d1 ea             	shr    rdx,1
+   259dd:	4c 8d 42 ff          	lea    r8,[rdx-0x1]
+   259e1:	89 d0                	mov    eax,edx
+   259e3:	83 e0 03             	and    eax,0x3
+   259e6:	49 83 f8 03          	cmp    r8,0x3
+   259ea:	72 3b                	jb     25a27 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x7d7>
+   259ec:	48 83 e2 fc          	and    rdx,0xfffffffffffffffc
+   259f0:	47 89 5c 15 00       	mov    DWORD PTR [r13+r10*1+0x0],r11d
+   259f5:	45 8d 43 03          	lea    r8d,[r11+0x3]
+   259f9:	47 89 44 15 03       	mov    DWORD PTR [r13+r10*1+0x3],r8d
+   259fe:	45 8d 43 06          	lea    r8d,[r11+0x6]
+   25a02:	47 89 44 15 06       	mov    DWORD PTR [r13+r10*1+0x6],r8d
+   25a07:	45 8d 43 09          	lea    r8d,[r11+0x9]
+   25a0b:	47 89 44 15 09       	mov    DWORD PTR [r13+r10*1+0x9],r8d
+   25a10:	49 83 c2 0c          	add    r10,0xc
+   25a14:	41 83 c3 0c          	add    r11d,0xc
+   25a18:	48 83 c2 fc          	add    rdx,0xfffffffffffffffc
+   25a1c:	75 d2                	jne    259f0 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x7a0>
+   25a1e:	48 85 c0             	test   rax,rax
+   25a21:	0f 84 59 ff ff ff    	je     25980 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x730>
+   25a27:	48 8d 04 40          	lea    rax,[rax+rax*2]
+   25a2b:	0f 1f 44 00 00       	nop    DWORD PTR [rax+rax*1+0x0]
+   25a30:	47 89 5c 15 00       	mov    DWORD PTR [r13+r10*1+0x0],r11d
+   25a35:	49 83 c2 03          	add    r10,0x3
+   25a39:	41 83 c3 03          	add    r11d,0x3
+   25a3d:	48 83 c0 fd          	add    rax,0xfffffffffffffffd
+   25a41:	75 ed                	jne    25a30 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x7e0>
+   25a43:	e9 38 ff ff ff       	jmp    25980 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x730>
+   25a48:	0f 1f 84 00 00 00 00 	nop    DWORD PTR [rax+rax*1+0x0]
+   25a4f:	00 
+   25a50:	c4 c1 79 6e eb       	vmovd  xmm5,r11d
+   25a55:	c4 e2 7d 58 ed       	vpbroadcastd ymm5,xmm5
+   25a5a:	c5 d5 fe e8          	vpaddd ymm5,ymm5,ymm0
+   25a5e:	66 90                	xchg   ax,ax
+   25a60:	c4 e2 55 00 f1       	vpshufb ymm6,ymm5,ymm1
+   25a65:	c4 e2 6d 36 f6       	vpermd ymm6,ymm2,ymm6
+   25a6a:	c4 e3 4d 02 f3 c0    	vpblendd ymm6,ymm6,ymm3,0xc0
+   25a70:	c4 81 7e 7f 74 15 00 	vmovdqu YMMWORD PTR [r13+r10*1+0x0],ymm6
+   25a77:	49 83 c2 18          	add    r10,0x18
+   25a7b:	c5 d5 fe ec          	vpaddd ymm5,ymm5,ymm4
+   25a7f:	49 39 c2             	cmp    r10,rax
+   25a82:	72 dc                	jb     25a60 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x810>
+   25a84:	49 89 c2             	mov    r10,rax
+   25a87:	e9 b4 fe ff ff       	jmp    25940 <_RINvCsfR7e8qRjNjk_21compact_lf_capability29build_u24_page_runs_v8_1storeKma_ECs19pbcXtwoV6_21compact_lf_capability+0x6f0>
+   25a8c:	48 8d 65 d8          	lea    rsp,[rbp-0x28]
+   25a90:	5b                   	pop    rbx
+   25a91:	41 5c                	pop    r12
+   25a93:	41 5d                	pop    r13
+   25a95:	41 5e                	pop    r14
+   25a97:	41 5f                	pop    r15
+   25a99:	5d                   	pop    rbp
+   25a9a:	c5 f8 77             	vzeroupper
+   25a9d:	c3                   	ret
+   25a9e:	48 ff c7             	inc    rdi
+   25aa1:	48 8d 15 c8 b7 06 00 	lea    rdx,[rip+0x6b7c8]        # 91270 <__frame_dummy_init_array_entry+0x2f0>
+   25aa8:	be 00 01 00 00       	mov    esi,0x100
+   25aad:	c5 f8 77             	vzeroupper
+   25ab0:	e8 2c 0a 02 00       	call   464e1 <_RNvNtCs8uuN1nrGffB_4core9panicking18panic_bounds_check>
+
+Disassembly of section .init:
+
+Disassembly of section .fini:
+
+Disassembly of section .plt:

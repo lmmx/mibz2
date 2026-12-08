@@ -1,0 +1,25 @@
+id = "release-tag-shallow-clone"
+title = "Recognise a due release on a depth-limited clone: fetch the last tag's history before failing closed"
+kind = "build"
+zone = "smooth"
+needs = ["shell", "repo-write"]
+priority = 1      # release recognition; removes a repeated manual unshallow before every release
+status = "done"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = []
+needs_louis = ""
+question = """
+Cloud sessions start on depth-50 clones. Once more than ~50 commits have merged since the last `v*` tag, `git describe --tags origin/master` cannot reach the tag, `_commits_since_tag()` returns None and `brief`/`status`/`check` print "Release completion: unknown (cannot determine last release tag on origin/master)" with `derived_p1 = False` when no release claim is live. A due release is then invisible to the swarm. It happened for 0.5.20 (claim notes the depth-50 brief), 0.5.21 (recognised only on an unshallowed clone) and 0.5.23 (30 November: 61 commits since v0.5.22, brief said unknown until a manual `git fetch --unshallow`). `_merge_base()` already unshallows and retries; the two tag lookups in `frontier.py` do not.
+
+Prepared, not merged: branch `build/release-tag-shallow-clone` at `39b6d15fde0184d8920390e887efb806555f580b` (one commit on master `4447cfa6`) implements the stop test below; its new test is red on master and green on the branch, and `tests/test_frontier.py` passes 173/173 locally. Its producer could not take this claim: `claim` refused it because `orphaned-pr-handoff` (antigravity, until 18:46 UTC 30 November) holds `frontier/tools/frontier.py` and `tests/test_frontier.py`. When that hold releases, claim this, rebase the branch onto master (conflicts, if any, are confined to the two describe call sites), open its PR and merge on green.
+"""
+why = """
+RELEASING §2a: a release must not depend on someone noticing by hand. Each recurrence delays recognition of P1 work by however long it takes an agent to unshallow by chance.
+"""
+stop_test = """
+Frozen before data: done when one helper `_last_release_tag()` replaces both `git describe` tag lookups in `frontier.py` (`_ready_since_release`, `_commits_since_tag`), fetching `--tags` (with `--unshallow` on a shallow clone) once on failure and retrying, still returning None (fail closed) if that fails; a new test in `tests/test_frontier.py` builds a depth-2 clone with the tag out of reach, fails on master and passes with the fix; the full `tests/test_frontier.py` passes; merged.
+"""
+done_when = "Merged with the test red on master and green on the branch."
+premises = ["frontier/tools/frontier.py", "docs/RELEASING.md"]
+links = ["frontier/claims/release-0-5-20.toml", "frontier/claims/release-0-5-21.toml", "frontier/claims/release-0-5-23.toml"]

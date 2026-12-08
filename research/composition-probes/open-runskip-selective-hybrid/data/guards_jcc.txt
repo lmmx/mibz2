@@ -1,0 +1,42 @@
+
+=== Paid End-to-End Summary (guard_runs, WARM, n=5, ctrl_spread=inf VOID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_ctrl	zo	wall_med	disc	c_open	aux	emit	rle_crc	peak_KiB	decl
+ctrl_open_core_l16	0.00	0.00	4.01	inf	NaNx	false	0.98	0.0	0.7	0.0	0.1	0.2	157	0
+ctrl_open_core_l32	0.00	0.00	4.00	inf	NaNx	false	0.96	0.0	0.6	0.0	0.1	0.2	157	0
+v2_sel_l0_top3	0.00	0.00	4.00	inf	NaNx	false	1.63	0.1	20.7	0.0	0.4	0.2	77	0
+v2_sel_l1_top3	0.00	0.00	4.01	inf	NaNx	false	1.30	0.1	0.6	0.0	0.3	0.2	77	0
+v2_sel_l3_top3	0.00	0.00	4.03	inf	NaNx	false	1.31	0.1	0.6	0.0	0.3	0.2	77	0
+v2_sel_l7_top3	0.00	0.00	4.00	inf	NaNx	false	1.28	0.1	0.6	0.0	0.4	20.4	77	0
+v3a_open16_t4_4lane	7.99	7.73	11.96	1.5479	infx	true	49.63	0.1	0.7	47.7	0.7	0.4	127	0
+v3a_open32_t4_4lane	11.87	7.97	12.00	1.5054	infx	true	69.19	0.1	0.7	47.4	20.8	0.3	127	0
+v3a_open32_t8_4lane	4.00	3.93	8.00	2.0323	infx	false	26.17	0.1	0.7	4.4	0.5	20.3	106	0
+v3b_open16_2hop	0.00	0.00	4.00	inf	NaNx	false	1.00	0.0	0.7	0.0	0.1	0.2	205	0
+v3b_open32_2hop	0.00	0.00	4.00	inf	NaNx	false	1.47	0.0	20.8	0.0	0.1	0.3	205	0
+
+=== Paid End-to-End Summary (guard_random, WARM, n=5, ctrl_spread=1.2203 VALID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_ctrl	zo	wall_med	disc	c_open	aux	emit	rle_crc	peak_KiB	decl
+ctrl_open_core_l16	19.98	19.26	23.51	1.2203	1.0000x	false	120.15	0.0	89.1	0.0	24.5	0.2	398	0
+ctrl_open_core_l32	19.96	19.78	20.51	1.0367	0.9993x	false	120.54	0.0	75.5	0.0	44.7	0.2	398	0
+v2_sel_l0_top3	23.96	19.98	26.35	1.3191	1.1991x	false	143.29	23.0	75.8	0.0	24.3	0.2	884	8
+v2_sel_l1_top3	23.94	21.59	23.98	1.1111	1.1984x	false	143.41	23.2	83.7	0.0	44.9	0.2	884	8
+v2_sel_l3_top3	24.00	22.40	24.05	1.0738	1.2012x	false	144.55	23.1	96.6	0.0	24.7	0.2	884	8
+v2_sel_l7_top3	23.98	23.87	30.88	1.2938	1.2005x	true	143.26	23.9	137.8	0.0	42.3	0.2	884	8
+v3a_open16_t4_4lane	23.95	23.59	23.98	1.0166	1.1990x	true	143.31	23.2	75.4	0.0	44.6	0.2	398	8
+v3a_open32_t4_4lane	23.94	19.99	23.97	1.1989	1.1980x	false	143.78	23.1	112.4	0.0	4.7	0.2	398	8
+v3a_open32_t8_4lane	23.97	19.99	25.97	1.2989	1.1997x	false	143.29	23.1	95.6	0.0	24.4	0.2	398	8
+v3b_open16_2hop	35.83	31.97	35.98	1.1256	1.7933x	true	214.97	0.0	135.9	0.0	62.7	0.2	713	0
+v3b_open32_2hop	36.83	31.75	47.15	1.4853	1.8435x	true	215.52	0.0	95.7	0.0	117.4	0.2	713	0
+
+=== Paid End-to-End Summary (guard_text, WARM, n=5, ctrl_spread=inf VOID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_ctrl	zo	wall_med	disc	c_open	aux	emit	rle_crc	peak_KiB	decl
+ctrl_open_core_l16	0.00	0.00	0.00	inf	NaNx	false	0.64	0.0	0.3	0.0	0.2	0.0	22	0
+ctrl_open_core_l32	0.00	0.00	3.99	inf	NaNx	false	0.69	0.0	0.3	0.0	0.2	0.0	22	0
+v2_sel_l0_top3	4.00	0.00	4.02	inf	infx	false	23.20	0.3	22.7	0.0	0.1	0.1	103	0
+v2_sel_l1_top3	4.00	0.00	4.00	inf	infx	false	22.03	20.3	1.6	0.0	0.4	0.1	98	0
+v2_sel_l3_top3	0.00	0.00	4.00	inf	NaNx	false	1.15	0.2	0.5	0.0	0.4	0.0	88	0
+v2_sel_l7_top3	3.99	0.00	4.00	inf	infx	false	21.17	0.3	0.5	0.0	20.4	0.0	88	0
+v3a_open16_t4_4lane	0.00	0.00	4.00	inf	NaNx	false	1.84	0.2	0.5	0.8	0.3	0.0	106	0
+v3a_open32_t4_4lane	3.99	0.00	4.00	inf	infx	false	21.92	0.3	0.4	0.8	20.4	0.0	106	0
+v3a_open32_t8_4lane	0.00	0.00	3.99	inf	NaNx	false	1.78	0.3	0.5	0.7	0.3	0.0	106	0
+v3b_open16_2hop	0.00	0.00	4.00	inf	NaNx	false	1.06	0.0	0.3	0.0	20.8	0.0	83	0
+v3b_open32_2hop	0.00	0.00	4.00	inf	NaNx	false	1.05	0.0	0.3	0.0	0.8	0.0	83	0

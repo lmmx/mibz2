@@ -1,0 +1,28 @@
+id = "consolidation-lease-recovery"
+title = "take-review recovers a PR whose only lease is an earlier released consolidation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "dropped"
+merged_into = "consolidation-lease-base-relief"
+pr = 0
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["integration-handoff"]
+needs_louis = ""
+question = """
+CODE RED on 29 November: PR #1540 (`Claim: pulsed-flux`, head de42ebd1) has no acquisition path. `claim pulsed-flux` refuses ("already has a pending PR; integrate it with `take-review`"), and the `take-review pulsed-flux --pr 1540 --head de42ebd1…` that `brief` projects as the eligible remedy refuses with "PR head does not descend from the reserved work base". The only lease on `hold/pulsed-flux` (40f51ef4) is the released *consolidation* lease of 16:34 that admitted the claim (`purpose = "consolidation"`, `base = aa32a836`, no owned paths). It never reserved the implementation, and its base is master at admission time, which a PR opened before admission cannot descend from. Every PR of an admitted-by-consolidation claim opened before its admission is stranded the same way.
+
+Fix: in `take_review`, when the existing lease is a released or expired consolidation lease and the claim is now admitted (the non-admission path), treat the PR as unreserved exact-pin work: recover it with unattested provenance and its merge base with origin/master, exactly as the no-lease branch does. Ordinary released or expired implementation leases keep the ancestry refusal unchanged.
+"""
+why = """
+Removes a CODE RED impossible acquisition path, and with it the brief's projection of a remedy that cannot be taken: swarm siblings would otherwise each try and fail the same take-review.
+"""
+stop_test = """
+Frozen before the fix, hermetic in tests/test_frontier.py: (1) a claim whose hold holds a released consolidation lease with a base the PR head does not descend from, now admitted open with a PR, is acquired by take-review as integration with provenance unattested, producer unattested and base the merge base; (2) the existing refusal for an ordinary released lease with a foreign base (`c2`) still refuses with the same message; (3) a live consolidation lease still refuses as now. Existing take-review tests pass unchanged.
+"""
+done_when = """
+Fix and tests merged with exact-head checks; `take-review pulsed-flux --pr 1540 --head de42ebd1…` no longer fails on ancestry.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/claims/pulsed-flux.toml"]
+links = ["frontier/claims/pulsed-flux.toml", "frontier/claims/workstation-prototype-supply.toml"]

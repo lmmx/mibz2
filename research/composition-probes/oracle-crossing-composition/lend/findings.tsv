@@ -1,0 +1,9 @@
+arm	median_wall_ms	ratio_vs_SCa0	ci_lo	ci_hi	rounds_le_83.88	median_dram_GB_per_decode
+SCa0	82.85	1.0	1.0	1.0	7	1.375
+SCa0L	80.81	0.9702	0.9448	0.9962	11	1.261
+SCMa0	83.08	0.9195	0.8425	1.0037	8	1.85
+SCMa0L	64.03	0.7742	0.7492	0.8	12	1.103
+# SCa0L/SCa0 0.9702 [0.9448, 0.9962]; saved 2.04 ms; DRAM -0.134 GB [-0.197, -0.071]; LEND-HELPS
+# SCMa0L/SCMa0 0.8419 [0.7811, 0.9075]; saved 19.05 ms; DRAM -0.566 GB [-0.756, -0.376]; LEND-HELPS
+# crossing: SCa0 does not cross (margin 1.03 ms); SCa0L crosses (margin 3.07 ms); SCMa0 crosses (margin 0.80 ms); SCMa0L crosses (margin 19.85 ms)
+# source: evidence branch oracle-crossing-lend/run-20261207T024202Z.tar.gz sha256 38310c215331b18eb0ae797c43fbaeb097f5c7aedb8e62cc4423b618a67f4ef4; pin cf8801d3; scorer reproduces outcome.txt

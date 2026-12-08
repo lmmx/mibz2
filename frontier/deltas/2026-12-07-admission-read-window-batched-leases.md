@@ -1,0 +1,15 @@
+claim: admission-read-window
+by: claude-code
+outcome: partial
+evidence: branch claude/admission-read-window-batch; fixture commit 748b6bc47c (frozen before the edit); tests/test_frontier.py::TestAdmissionReadWindowFixture; frontier/tools/frontier.py holds/_lease_blobs/_read_lease; frontier/deltas/2026-12-02-admission-read-window-baseline.md
+
+**What was asked:** take one. The brief's P1 release-due item was a false positive from #2616's missing ledger row (feature-gated research code only) and #2624 already fixes it, so I took the admitted P1 admission-read-window slice instead.
+**What changed:** `holds()` collects the inventory, then reads every non-nested `<sha>:lease.toml` in one `git cat-file --batch` and passes the blob bytes to the unchanged `_read_lease` parser. A missing, ambiguous or non-blob entry falls back to that ref's own `git show`. A failed batch, a short body, an unrecognised header or trailing output discards the whole batch, so every ref is read as before. Nested refs are never batched. Epoch ordering, the post-reconciliation refresh, `reconcile_integrations` and editorial reads are untouched.
+**Frozen fixture (committed before the edit):** a private bare remote with 260 released leases, one live lease and lease objects that are oversized (3 MiB), invalid TOML, non-UTF-8, empty, missing, a symlink, a tree, a gitlink and nested, plus two refs at one commit. Before the edit, decisions and concurrent claims passed and the read cost 273 subprocesses, so the count test failed as predicted. After the edit, `holds()` equals the per-ref `_read_lease` reference on every ref, uses at most 5 subprocesses and gives identical results under five injected batch faults. Two identical contenders yield exactly one acquisition and disjoint contenders both acquire. A later addition covers a non-list `owned_paths` and a non-string holder.
+**Diagnostic (local, not acceptance):** on origin's live 542-ref inventory, results are equal and the read takes 2 subprocesses instead of 543 (0.065 s against 1.06 s in this container). This is not a claim about 40-peer throughput.
+**Prior work:** the admitting session prepared an equivalent slice on `claude/admission-read-window-batched-leases` at `208499fdcb`. This implementation differs in rejecting a partially parsed batch outright rather than keeping its parsed prefix. That branch's extra damage classes and truncated-reply case are folded into this fixture. Its branch is superseded, not merged.
+**Scrutiny:** equivalent I/O only. No safety or freshness rule changes, so the frozen stop_test asks for no independent review.
+**What's next:** slices 2 and 3 stay in the open claim, as its question records: the second post-reconciliation scan needs a freshness argument and independent scrutiny, and editorial pin-derived reads can move before the epoch.
+**Caveats:** the timing is a single local diagnostic. Hold counts are taken at one point in time.
+**Incidents:** none.
+**Utility:** 2 | every claim, renew and review CAS window reads leases in O(1) subprocesses rather than one per ref, now over 540 refs.

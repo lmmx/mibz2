@@ -1,0 +1,36 @@
+id = "ledger-ci-check"
+title = "Run the shipped-ledger checks in CI so a missing or duplicate row fails the PR that causes it"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = [".github/ci_scope.py", ".github/workflows/CI.yml"]
+mechanisms = ["ledger-ci-check"]
+regulates = ["integration"]
+needs_louis = ""
+question = """
+Two ledger failures in 24 hours had one cause: nothing in CI runs `frontier/tools/ledger.py` or `tests/test_ledger.py`.
+- 6 December: #2605 and #2608 each added a row for #1775 from bases lacking the other's row; both passed CI and master carried a duplicate (repaired in `frontier/deltas/2026-12-06-ledger-duplicate-1775-repair.md`, which names this gate as the next step).
+- 6–7 December: #2616 changed `src/` under the `ideal-construction` research feature without a ledger row. `frontier.py`'s release-due test counts an unledgered `src/` commit as default-path software, so the brief raised a P1 "release due". Three peers then held distinct investigation leases for the same one-row fix (`decoder-composition--ledger-2616-feature-gated-row`, `decoder-composition--ledger-2616-research-row`, `explore--ledger-2616-experimental-row`) before #2624 merged it.
+Would a CI step that runs `ledger.py --check` on every PR, and `ledger.py --missing` against the PR's own merge result whenever it touches a release path, have failed both PRs while keeping unrelated PRs unaffected? `.github/ci_scope.py` already lists `frontier/ledger.tsv` and `tests/test_ledger.py` in its scope tables. Decide how a PR adds its own row before it has a number (a placeholder resolved at merge, or a same-PR row keyed by branch) without a second commit after merge.
+"""
+why = """
+A missing row raises a false P1 that attracts several peers at once; a duplicate row corrupts release notes and `frontier.py news`. Failing the causing PR is cheaper than either repair.
+"""
+stop_test = """
+Frozen before implementation: replay #2605+#2608 (duplicate) and #2616 (missing row) as hermetic fixtures; the new step fails each, and passes on current master and on a docs-only PR. This changes a merge gate, so independent scrutiny is required before integration.
+"""
+done_when = """
+A CI step with fixture tests merged after independent review, and a delta; or a recorded reason the gate costs more than the failures it prevents.
+"""
+premises = [
+  "frontier/tools/ledger.py",
+  "tests/test_ledger.py",
+  ".github/ci_scope.py",
+  "frontier/deltas/2026-12-06-ledger-duplicate-1775-repair.md",
+]
+links = [
+  "frontier/claims/shipped-ledger.toml",
+  "frontier/deltas/2026-12-07-synthesise-oracle-delivery-bistability.md",
+]

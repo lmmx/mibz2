@@ -1,0 +1,28 @@
+ 22:51:42 up  2:57,  0 user,  load average: 1.77, 1.87, 2.35
+=== Exhaustive Theorem Verification (n = 1..=7, 5,913 bijections) ===
+  PASS exhaustive n=1..=7: 5913 bijections, 35478 exact DP optimality checks, 604785 exact queries, quant_splits=0
+  PASS seeded DP optimality: 1000 cases (200 arrays x 5 eps), quant_splits=0
+  PASS Theorem 2 tightness: 712 exact extremal bijections attained ceil(B/(2*eps+2)), 184700 boundary queries, quant_splits=0
+  PASS synthetic BWT orbit-walk exactness: 24/24 arms byte-identical with 0xA5 poison prefill
+=== Loading pinned corpora from /tmp/pla-band-navigation-corpora (stage=q1) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508693 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362226 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Running Q1 Structural Census ===
+=== Stage q1 outputs written to data/baseline_*.tsv ===
+=== Loading pinned corpora from /tmp/pla-band-navigation-corpora (stage=q2) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508693 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362226 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Running Q2 Random-Access Bijection Benchmark (repeats=7) ===
+  [Q2 wikidata] ctrl bsearch_std spread warm=2.1293 cold=2.1570 => VOID
+  [Q2 docs_md] ctrl bsearch_std spread warm=1.0449 cold=1.0693 => VALID
+  [Q2 src_rs] ctrl bsearch_std spread warm=1.0336 cold=1.0926 => VALID
+  [Q2 repo_json] ctrl bsearch_std spread warm=1.0448 cold=1.0412 => VALID
+  [Q2 uniform_b60] ctrl bsearch_std spread warm=1.0429 cold=1.0245 => VALID
+  [Q2 zipf_clustered_b60] ctrl bsearch_std spread warm=1.0046 cold=1.0996 => VALID
+  [Q2 piecewise_regime_b60] ctrl bsearch_std spread warm=1.0156 cold=1.0341 => VALID
+=== Stage q2 outputs written to data/baseline_*.tsv ===
+ 23:01:27 up  3:06,  0 user,  load average: 1.01, 1.41, 1.93

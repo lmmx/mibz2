@@ -1,0 +1,10 @@
+{
+  "topic": "b69980a039ac8ade44782c50",
+  "evidence_fingerprint": "5787b3428f15ad14e1d86852b78421575e75a1470e1480356b3dd58f3b4645fa",
+  "blog_tree": "a69b98257129545e0e74218595b260734ed37d58",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md": "83f0f7ac10955729bbeb4378b93b36c80f1c734c"
+  },
+  "reason": "Covered by the discovery post docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md (card kgram-return-maps, editorial_topics includes this key), published on master. Section 5 (move-structure crossover: 2.1x faster than the row walk on Wikidata in 124 vs 418 MB, larger and 1.3-1.5x slower on dense corpora, the sixteen-bytes-per-band against four-bytes-per-row arithmetic near 0.24 runs per row; the segment bound proved and checked, 150-320 fold compression but 2-3x slower than a plain directory, which is 2-3x faster than binary search). Scope kept: prebuilt VM consumer evidence, no decoder change, online builders about twice the shipped decoder's total."
+}

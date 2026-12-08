@@ -1,0 +1,132 @@
+{
+  "counterexample": {
+    "concatenated_length": 4,
+    "left_hex": "616161",
+    "right_hex": "6100",
+    "separate_lengths": 5
+  },
+  "counts": {
+    "invalid": 14,
+    "malformed_roots": 282,
+    "ranges": 44429,
+    "roots": 10340,
+    "selects": 570393
+  },
+  "huge_nonuniform": {
+    "encoded_length": 6597069766674,
+    "height": 45,
+    "nodes": 50,
+    "output_length": 285873023222540
+  },
+  "huge_uniform": [
+    {
+      "encoded_length": 1099511627776,
+      "error": null,
+      "height": 41,
+      "nodes": 42,
+      "output_length": 56954702318746,
+      "selects": [
+        {
+          "descents": 40,
+          "event": 4,
+          "offset": 0
+        },
+        {
+          "descents": 40,
+          "event": 4,
+          "offset": 258
+        },
+        {
+          "descents": 40,
+          "event": 9,
+          "offset": 259
+        },
+        {
+          "descents": 40,
+          "event": 549755813889,
+          "offset": 28477351159373
+        },
+        {
+          "descents": 0,
+          "event": 1099511627776,
+          "offset": 56954702318745
+        }
+      ]
+    },
+    {
+      "encoded_length": 1125899906842624,
+      "error": "RunUnfinished",
+      "height": 51,
+      "nodes": 52,
+      "output_length": 58321615174447716,
+      "selects": [
+        {
+          "descents": 50,
+          "event": 4,
+          "offset": 0
+        },
+        {
+          "descents": 50,
+          "event": 4,
+          "offset": 258
+        },
+        {
+          "descents": 50,
+          "event": 9,
+          "offset": 259
+        },
+        {
+          "descents": 50,
+          "event": 562949953421314,
+          "offset": 29160807587223858
+        },
+        {
+          "descents": 50,
+          "event": 1125899906842619,
+          "offset": 58321615174447715
+        }
+      ]
+    },
+    {
+      "encoded_length": 1208925819614629174706176,
+      "error": null,
+      "height": 81,
+      "nodes": 82,
+      "output_length": 62622357456037791249779866,
+      "selects": [
+        {
+          "descents": 80,
+          "event": 4,
+          "offset": 0
+        },
+        {
+          "descents": 80,
+          "event": 4,
+          "offset": 258
+        },
+        {
+          "descents": 80,
+          "event": 9,
+          "offset": 259
+        },
+        {
+          "descents": 80,
+          "event": 604462909807314587353089,
+          "offset": 31311178728018895624889933
+        },
+        {
+          "descents": 0,
+          "event": 1208925819614629174706176,
+          "offset": 62622357456037791249779865
+        }
+      ]
+    }
+  ],
+  "seed": 20261202,
+  "sha256": {
+    "research/composition-probes/rle1-boundary-summary/probe.py": "6c219cd42995da1c7a164ace9a8a8d2d7d48f285d6c21bc78e1d915018e9e160",
+    "research/permutation-product-probes/rle1-dag-output-select/check.py": "a44b02cb4a6a34888c4ec1bb2b18b7098dea92eaf91ad20c9bc8c4410019a991",
+    "research/permutation-product-probes/rle1-dag-output-select/select.py": "fb53a61a4911246414f7d32f391746291ab0dc5888acd55ce989d69e4291a15b"
+  },
+  "skew_height": 1500
+}

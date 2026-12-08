@@ -1,0 +1,201 @@
+=== build=jcc32 warm 1T (Rule 2, gen4, pinned CPU 0, n=11) ===
+BENCH dir=/tmp/dc-corpora/gen4 rounds=11 cache=warm pin=Some(0) arms=["unfused_local_1t", "prod_open_1t", "v2_fused_2k_early", "v7a_rescue_u16", "v7b_fused_postwalk"]
+
+--- corpus=wikidata (in=11854933 B, out=209700196 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         777.81 [  765.45..  797.74]    2340.01 [ 1533.33.. 2415.35]           1.0000 (control)
+prod_open_1t             794.52 [  777.92..  818.11]    2397.80 [ 1559.46.. 2556.01]    1.0168 [1.0092, 1.0246]
+v2_fused_2k_early        763.54 [  744.23..  776.16]    2289.21 [ 1491.93.. 2338.56]    0.9768 [0.9717, 0.9820]
+v7a_rescue_u16           761.61 [  742.48..  793.23]    2291.98 [ 1487.35.. 2383.98]    0.9770 [0.9655, 0.9886]
+v7b_fused_postwalk       757.84 [  740.34..  797.96]    2280.00 [ 1480.04.. 2405.45]    0.9734 [0.9608, 0.9862]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         777.84 [  765.46..  797.75]               0.33           1.0000 (control)
+prod_open_1t             794.54 [  777.94..  818.13]               0.33    1.0169 [1.0092, 1.0246]
+v2_fused_2k_early        763.55 [  744.24..  776.17]               0.33    0.9768 [0.9717, 0.9820]
+v7a_rescue_u16           761.61 [  742.49..  793.24]               0.33    0.9770 [0.9655, 0.9886]
+v7b_fused_postwalk       757.87 [  740.35..  797.97]               0.33    0.9734 [0.9608, 0.9862]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          88.19 [   86.72..   91.48]     176.54 [  174.70..  184.03]           1.0000 (control)
+prod_open_1t              88.82 [   86.91..   91.48]     178.43 [  176.00..  184.16]    1.0067 [0.9938, 1.0197]
+v2_fused_2k_early         95.30 [   94.10..  102.62]     191.87 [  186.05..  212.52]    1.0901 [1.0697, 1.1109]
+v7a_rescue_u16            87.30 [   86.06..   90.02]     175.09 [  170.00..  182.94]    0.9916 [0.9787, 1.0047]
+v7b_fused_postwalk        88.33 [   85.65..   91.04]     177.00 [  173.70..  187.21]    1.0037 [0.9898, 1.0177]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          88.19 [   86.73..   91.50]               0.50           1.0000 (control)
+prod_open_1t              88.84 [   86.94..   91.49]               0.50    1.0067 [0.9939, 1.0197]
+v2_fused_2k_early         95.31 [   94.11..  102.64]               0.50    1.0901 [1.0697, 1.1109]
+v7a_rescue_u16            87.30 [   86.07..   90.03]               0.50    0.9917 [0.9788, 1.0047]
+v7b_fused_postwalk        88.34 [   85.66..   91.06]               0.50    1.0037 [0.9898, 1.0178]
+
+--- corpus=random (in=7097921 B, out=8000000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         171.87 [  169.29..  177.93]     344.07 [  337.45..  368.00]           1.0000 (control)
+prod_open_1t             174.07 [  171.89..  193.59]     351.42 [  340.08..  390.03]    1.0171 [0.9962, 1.0385]
+v2_fused_2k_early        174.55 [  171.80..  175.96]     350.69 [  344.05..  355.58]    1.0093 [0.9983, 1.0204]
+v7a_rescue_u16           174.04 [  171.42..  179.33]     349.90 [  343.65..  367.50]    1.0086 [1.0010, 1.0163]
+v7b_fused_postwalk       175.08 [  172.17..  175.99]     352.02 [  344.46..  356.62]    1.0119 [1.0004, 1.0235]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         171.88 [  169.30..  177.95]               0.50           1.0000 (control)
+prod_open_1t             174.09 [  171.90..  193.59]               0.50    1.0171 [0.9962, 1.0385]
+v2_fused_2k_early        174.57 [  171.81..  175.98]               0.50    1.0093 [0.9983, 1.0204]
+v7a_rescue_u16           174.05 [  171.43..  179.33]               0.50    1.0086 [1.0010, 1.0163]
+v7b_fused_postwalk       175.10 [  172.18..  176.00]               0.50    1.0119 [1.0003, 1.0235]
+
+--- corpus=records (in=9587840 B, out=9600000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         203.70 [  200.07..  357.30]     408.00 [  400.84..  724.01]           1.0000 (control)
+prod_open_1t             202.42 [  200.74..  249.54]     405.70 [  399.99..  499.88]    0.9155 [0.8068, 1.0388]
+v2_fused_2k_early        210.56 [  208.80..  212.53]     420.97 [  416.86..  426.73]    0.9341 [0.8061, 1.0824]
+v7a_rescue_u16           207.91 [  205.55..  255.22]     416.36 [  410.17..  507.98]    0.9395 [0.8305, 1.0628]
+v7b_fused_postwalk       209.89 [  206.53..  367.12]     424.03 [  414.59..  762.28]    0.9875 [0.8826, 1.1049]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         203.73 [  200.08..  357.32]               0.50           1.0000 (control)
+prod_open_1t             202.44 [  200.75..  249.56]               0.50    0.9155 [0.8068, 1.0388]
+v2_fused_2k_early        210.59 [  208.81..  212.54]               0.50    0.9341 [0.8061, 1.0824]
+v7a_rescue_u16           207.92 [  205.56..  255.25]               0.50    0.9395 [0.8305, 1.0628]
+v7b_fused_postwalk       209.91 [  206.54..  367.14]               0.50    0.9875 [0.8826, 1.1049]
+
+--- corpus=runs (in=37995 B, out=10000235 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t           4.62 [    4.22..    4.80]       8.76 [    7.99..   15.07]           1.0000 (control)
+prod_open_1t               4.59 [    4.39..    5.64]       8.50 [    7.59..   14.05]    1.0113 [0.9571, 1.0685]
+v2_fused_2k_early          5.94 [    5.67..    7.44]      10.48 [    8.56..   16.00]    1.3314 [1.2561, 1.4111]
+v7a_rescue_u16             5.65 [    5.50..    5.93]      12.00 [    8.01..   14.75]    1.2404 [1.2147, 1.2668]
+v7b_fused_postwalk         5.39 [    5.20..    5.69]      13.21 [    7.90..   15.61]    1.1772 [1.1577, 1.1971]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t           4.64 [    4.23..    4.81]               0.53           1.0000 (control)
+prod_open_1t               4.61 [    4.39..    5.66]               0.54    1.0109 [0.9563, 1.0687]
+v2_fused_2k_early          5.96 [    5.68..    7.46]               0.57    1.3314 [1.2542, 1.4134]
+v7a_rescue_u16             5.67 [    5.51..    5.94]               0.47    1.2388 [1.2125, 1.2658]
+v7b_fused_postwalk         5.40 [    5.21..    5.71]               0.41    1.1760 [1.1558, 1.1964]
+
+--- corpus=pattern (in=1116 B, out=19600000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          40.79 [   39.91..   48.11]      40.85 [   39.92..   48.51]           1.0000 (control)
+prod_open_1t              40.61 [   39.35..   43.14]      40.63 [   39.35..   43.90]    0.9755 [0.9442, 1.0077]
+v2_fused_2k_early         39.87 [   39.37..   41.20]      39.93 [   39.44..   41.24]    0.9585 [0.9185, 1.0003]
+v7a_rescue_u16            40.24 [   39.15..   48.37]      40.24 [   39.16..   48.73]    0.9860 [0.9275, 1.0481]
+v7b_fused_postwalk        41.02 [   40.53..   50.43]      41.08 [   40.54..   51.04]    1.0071 [0.9822, 1.0326]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          40.80 [   39.92..   48.12]               1.00           1.0000 (control)
+prod_open_1t              40.61 [   39.35..   43.14]               1.00    0.9755 [0.9442, 1.0077]
+v2_fused_2k_early         39.87 [   39.38..   41.21]               1.00    0.9585 [0.9185, 1.0003]
+v7a_rescue_u16            40.25 [   39.16..   48.38]               1.00    0.9860 [0.9275, 1.0481]
+v7b_fused_postwalk        41.03 [   40.54..   50.44]               1.00    1.0071 [0.9822, 1.0326]
+
+--- corpus=onebyte (in=51 B, out=20000000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t           6.61 [    6.37..    7.18]       6.62 [    6.37..    8.71]           1.0000 (control)
+prod_open_1t               6.56 [    6.08..    7.05]       6.56 [    6.08..    7.21]    0.9901 [0.9635, 1.0175]
+v2_fused_2k_early          6.40 [    6.12..    6.56]       6.41 [    6.16..    6.56]    0.9615 [0.9387, 0.9849]
+v7a_rescue_u16             6.34 [    6.08..    6.69]       6.34 [    6.09..    6.69]    0.9568 [0.9315, 0.9829]
+v7b_fused_postwalk         5.67 [    5.43..    5.94]       5.67 [    5.43..    7.57]    0.8544 [0.8332, 0.8761]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t           6.62 [    6.38..    7.18]               1.00           1.0000 (control)
+prod_open_1t               6.56 [    6.09..    7.05]               1.00    0.9901 [0.9635, 1.0174]
+v2_fused_2k_early          6.41 [    6.13..    6.57]               1.00    0.9615 [0.9387, 0.9849]
+v7a_rescue_u16             6.35 [    6.09..    6.70]               1.00    0.9569 [0.9315, 0.9829]
+v7b_fused_postwalk         5.67 [    5.44..    5.94]               1.00    0.8545 [0.8332, 0.8762]
+
+=== build=default warm 1T (Rule 2, gen4, pinned CPU 0, n=11) ===
+BENCH dir=/tmp/dc-corpora/gen4 rounds=11 cache=warm pin=Some(0) arms=["unfused_local_1t", "prod_open_1t", "v2_fused_2k_early", "v7a_rescue_u16", "v7b_fused_postwalk"]
+
+--- corpus=wikidata (in=11854933 B, out=209700196 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         849.27 [  822.36.. 1230.06]    1792.95 [ 1081.04.. 2655.01]           1.0000 (control)
+prod_open_1t             830.54 [  819.65.. 1167.24]    1719.99 [ 1639.76.. 2602.83]    1.0033 [0.9523, 1.0571]
+v2_fused_2k_early        788.62 [  770.71..  819.12]    1609.33 [ 1494.90.. 2515.58]    0.9029 [0.8329, 0.9788]
+v7a_rescue_u16           805.96 [  795.92.. 1154.83]    1673.76 [ 1600.00.. 2546.60]    0.9551 [0.9393, 0.9711]
+v7b_fused_postwalk       806.17 [  781.92.. 1247.57]    1762.88 [ 1585.35.. 2516.83]    0.9616 [0.9441, 0.9795]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         849.28 [  822.37.. 1230.08]               0.47           1.0000 (control)
+prod_open_1t             830.55 [  819.66.. 1167.25]               0.48    1.0033 [0.9523, 1.0571]
+v2_fused_2k_early        788.64 [  770.72..  819.13]               0.49    0.9029 [0.8329, 0.9788]
+v7a_rescue_u16           805.98 [  795.94.. 1154.86]               0.48    0.9551 [0.9393, 0.9710]
+v7b_fused_postwalk       806.17 [  781.94.. 1247.59]               0.46    0.9616 [0.9441, 0.9795]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          97.37 [   92.21..  103.27]     294.79 [  276.08..  322.95]           1.0000 (control)
+prod_open_1t             102.26 [   95.24..  112.76]     313.06 [  287.16..  342.92]    1.0518 [1.0180, 1.0867]
+v2_fused_2k_early        100.93 [   97.15..  111.43]     303.18 [  294.97..  335.90]    1.0435 [1.0163, 1.0715]
+v7a_rescue_u16            95.57 [   91.89..  102.36]     287.70 [  275.85..  312.00]    0.9826 [0.9565, 1.0093]
+v7b_fused_postwalk        95.57 [   93.27..  100.30]     289.56 [  256.11..  300.47]    0.9789 [0.9537, 1.0047]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          97.38 [   92.21..  103.28]               0.33           1.0000 (control)
+prod_open_1t             102.27 [   95.25..  112.78]               0.33    1.0517 [1.0179, 1.0867]
+v2_fused_2k_early        100.95 [   97.16..  111.45]               0.33    1.0435 [1.0162, 1.0715]
+v7a_rescue_u16            95.58 [   91.90..  102.39]               0.33    0.9826 [0.9565, 1.0094]
+v7b_fused_postwalk        95.58 [   93.28..  100.32]               0.33    0.9789 [0.9537, 1.0047]
+
+--- corpus=random (in=7097921 B, out=8000000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         184.36 [  182.07..  189.07]     368.45 [  365.57..  379.46]           1.0000 (control)
+prod_open_1t             186.79 [  185.25..  190.90]     374.06 [  369.65..  388.01]    1.0129 [1.0064, 1.0195]
+v2_fused_2k_early        182.27 [  180.67..  203.13]     367.24 [  361.03..  408.00]    0.9961 [0.9705, 1.0224]
+v7a_rescue_u16           181.74 [  179.31..  200.41]     364.21 [  359.44..  405.48]    0.9913 [0.9676, 1.0155]
+v7b_fused_postwalk       182.35 [  180.04..  186.56]     367.88 [  360.16..  383.45]    0.9896 [0.9785, 1.0009]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         184.37 [  182.08..  189.09]               0.50           1.0000 (control)
+prod_open_1t             186.79 [  185.26..  190.93]               0.50    1.0129 [1.0064, 1.0195]
+v2_fused_2k_early        182.29 [  180.68..  203.15]               0.50    0.9961 [0.9705, 1.0224]
+v7a_rescue_u16           181.75 [  179.31..  200.42]               0.50    0.9913 [0.9676, 1.0155]
+v7b_fused_postwalk       182.36 [  180.04..  186.57]               0.50    0.9896 [0.9785, 1.0009]
+
+--- corpus=records (in=9587840 B, out=9600000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t         211.81 [  208.19..  355.22]     424.29 [  416.72..  720.02]           1.0000 (control)
+prod_open_1t             212.30 [  209.71..  248.40]     426.77 [  418.65..  505.71]    0.9749 [0.8890, 1.0691]
+v2_fused_2k_early        218.20 [  217.04..  334.67]     440.93 [  433.77..  672.14]    1.0193 [0.8842, 1.1749]
+v7a_rescue_u16           216.19 [  213.58..  229.36]     438.88 [  430.31..  462.79]    0.9749 [0.8770, 1.0839]
+v7b_fused_postwalk       218.70 [  214.87..  352.20]     439.45 [  429.25..  704.98]    1.0294 [1.0097, 1.0494]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t         211.82 [  208.20..  355.25]               0.50           1.0000 (control)
+prod_open_1t             212.32 [  209.71..  248.42]               0.50    0.9749 [0.8890, 1.0691]
+v2_fused_2k_early        218.21 [  217.05..  334.71]               0.49    1.0193 [0.8843, 1.1750]
+v7a_rescue_u16           216.21 [  213.60..  229.38]               0.49    0.9750 [0.8770, 1.0839]
+v7b_fused_postwalk       218.71 [  214.88..  352.21]               0.50    1.0293 [1.0097, 1.0494]
+
+--- corpus=runs (in=37995 B, out=10000235 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t           4.58 [    4.36..    4.80]       8.79 [    8.35..   13.86]           1.0000 (control)
+prod_open_1t               4.73 [    4.29..    6.12]       9.09 [    8.48..   13.28]    1.0449 [0.9826, 1.1113]
+v2_fused_2k_early          5.79 [    5.70..    6.34]      14.32 [    9.70..   19.81]    1.2710 [1.2396, 1.3033]
+v7a_rescue_u16             5.77 [    5.56..    6.42]      14.34 [    7.97..   15.47]    1.2652 [1.2206, 1.3115]
+v7b_fused_postwalk         5.41 [    5.29..    5.85]       9.59 [    9.27..   15.69]    1.1836 [1.1649, 1.2026]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t           4.59 [    4.36..    4.81]               0.52           1.0000 (control)
+prod_open_1t               4.74 [    4.30..    6.13]               0.52    1.0447 [0.9826, 1.1109]
+v2_fused_2k_early          5.81 [    5.71..    6.36]               0.41    1.2712 [1.2392, 1.3041]
+v7a_rescue_u16             5.78 [    5.58..    6.44]               0.40    1.2657 [1.2207, 1.3124]
+v7b_fused_postwalk         5.42 [    5.31..    5.86]               0.57    1.1833 [1.1638, 1.2030]
+
+--- corpus=pattern (in=1116 B, out=19600000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t          48.06 [   43.74..   53.40]      96.07 [   87.73..  109.51]           1.0000 (control)
+prod_open_1t              49.04 [   43.75..   54.30]      97.07 [   83.73..  112.81]    1.0051 [0.9362, 1.0791]
+v2_fused_2k_early         45.34 [   43.37..   52.17]      89.30 [   87.45..  104.17]    0.9520 [0.9015, 1.0054]
+v7a_rescue_u16            45.17 [   42.45..   48.19]      89.14 [   82.42..  101.06]    0.9409 [0.8966, 0.9875]
+v7b_fused_postwalk        43.90 [   43.17..   50.83]      88.01 [   84.00..  109.24]    0.9449 [0.9030, 0.9888]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t          48.07 [   43.75..   53.40]               0.50           1.0000 (control)
+prod_open_1t              49.06 [   43.77..   54.31]               0.51    1.0050 [0.9361, 1.0790]
+v2_fused_2k_early         45.35 [   43.38..   52.17]               0.51    0.9520 [0.9014, 1.0054]
+v7a_rescue_u16            45.17 [   42.47..   48.20]               0.51    0.9409 [0.8965, 0.9875]
+v7b_fused_postwalk        43.91 [   43.18..   50.85]               0.50    0.9449 [0.9029, 0.9889]
+
+--- corpus=onebyte (in=51 B, out=20000000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+unfused_local_1t           6.79 [    6.70..    7.04]      14.79 [   10.72..   16.01]           1.0000 (control)
+prod_open_1t               6.85 [    6.75..    7.07]      14.94 [   10.75..   16.00]    1.0081 [0.9905, 1.0260]
+v2_fused_2k_early          6.76 [    6.50..    7.27]      14.68 [   10.98..   16.00]    0.9918 [0.9717, 1.0122]
+v7a_rescue_u16             6.66 [    6.44..    6.79]      14.74 [   10.58..   15.98]    0.9747 [0.9581, 0.9917]
+v7b_fused_postwalk         5.88 [    5.71..    6.01]      12.00 [    8.00..   14.01]    0.8606 [0.8479, 0.8735]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+unfused_local_1t           6.80 [    6.71..    7.04]               0.46           1.0000 (control)
+prod_open_1t               6.87 [    6.77..    7.08]               0.46    1.0079 [0.9908, 1.0253]
+v2_fused_2k_early          6.78 [    6.51..    7.28]               0.46    0.9916 [0.9723, 1.0113]
+v7a_rescue_u16             6.67 [    6.46..    6.80]               0.45    0.9747 [0.9585, 0.9912]
+v7b_fused_postwalk         5.90 [    5.72..    6.02]               0.49    0.8610 [0.8487, 0.8735]

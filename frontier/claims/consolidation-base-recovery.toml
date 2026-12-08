@@ -1,0 +1,26 @@
+id = "consolidation-base-recovery"
+title = "take-review recovers a pending PR whose only lease is a released consolidation"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "dropped"
+merged_into = "take-review-stale-lease-base"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["pressure-relief-enablement"]
+needs_louis = ""
+question = """
+Residual of pressure-relief-enablement's integration-deadlock repair (#1599), found live on 29 November (incident in this PR). A claim admitted by `claim --consolidate` keeps a released consolidation lease whose base is master at admission. `take_review` reads that base as the pending PR's work base and refuses every implementation PR produced before admission ("PR head does not descend from the reserved work base"), while `claim` refuses because a PR is pending. #1540 (pulsed-flux) is unacquirable by any path although `brief` projects take-review as eligible.
+Repair: a released (not live) lease whose purpose is consolidation reserved no implementation work, so take-review recovers the PR exactly as it recovers unreserved work: work base = merge-base of origin/master and the head, producer and provenance "unattested". Ordinary work leases keep the ancestry check. Every other gate is unchanged: exact head, draft, quiet, capacity, live consolidation still refused, overlap, producer-differs, review pointer.
+"""
+why = """
+Unblocks the live CODE RED on #1540 and the designed consolidate-then-integrate route for every future admitted implementation PR. Without it each fresh brief attracts participants to a command that cannot succeed.
+"""
+stop_test = """
+Frozen before implementation, hermetic in tests/test_frontier.py, reusing the released-PR fixtures: (1) an open claim whose released consolidation lease has a base newer than (not an ancestor of) the PR head is acquired by take-review, as integration with producer and provenance "unattested", base equal to the merge-base, on the exact head; (2) the same with the consolidation lease still live is refused (unchanged message); (3) an ordinary released work lease with a non-ancestor base is still refused "does not descend from the reserved work base"; (4) the existing take-review, recovery and pressure-relief tests pass unchanged. Done when (1)-(4) hold and the change has had one independent review, since it changes acquisition enforcement.
+"""
+done_when = """
+Merged with (1)-(4) green on the exact head and one independent review; then `take-review pulsed-flux --pr 1540` (or its successor) is acquirable.
+"""
+premises = ["frontier/tools/frontier.py", "frontier/claims/pressure-relief-enablement.toml", "frontier/claims/pulsed-flux.toml"]
+links = ["frontier/claims/pulsed-flux.toml", "frontier/claims/workstation-prototype-supply.toml"]

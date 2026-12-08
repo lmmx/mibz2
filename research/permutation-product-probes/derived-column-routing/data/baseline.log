@@ -1,0 +1,12 @@
+synthetic exactness: 150/150 PASS (15 fixtures x 10 arms; Inside=8, OutsideMeeting=6, OutsideDisjoint=1)
+[wikidata] derived-column anchor exactness: 116/116 PASS (Inside=5, OutsideMeeting=111, OutsideDisjoint=0; tot_k=2831933, tot_sigma=422571, tot_runs=741399 (26.18% of k))
+[wikidata] full decode exactness: 1160/1160 PASS (116 blocks x 10 arms)
+[wikidata] start timing (build=baseline, 10 arms, 116 blocks, 104398845 B, 7 repeats), loadavg: 0.79 0.56 0.38 1/74 24841
+[wikidata] repeat 1/7 done, loadavg: 0.82 0.57 0.39 1/73 24841
+[wikidata] repeat 2/7 done, loadavg: 0.86 0.59 0.40 1/73 24841
+[wikidata] repeat 3/7 done, loadavg: 0.88 0.61 0.41 1/73 24841
+[wikidata] repeat 4/7 done, loadavg: 0.91 0.63 0.42 1/73 24841
+[wikidata] repeat 5/7 done, loadavg: 0.92 0.64 0.43 1/73 24841
+[wikidata] repeat 6/7 done, loadavg: 0.94 0.66 0.44 1/73 24841
+[wikidata] repeat 7/7 done, loadavg: 0.95 0.67 0.44 1/73 24841
+[wikidata] validity (packed_edges): warm_spread=1.2057 (20.052..24.176, valid=true), cold_spread=1.1296 (39.505..44.627, valid=true)

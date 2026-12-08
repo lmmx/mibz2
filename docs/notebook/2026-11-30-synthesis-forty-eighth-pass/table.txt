@@ -1,0 +1,13 @@
+alt   s=16  median   158.9 ms
+alt   s=32  median   160.4 ms
+base  s= 8  median   161.0 ms
+base  s=16  median   159.3 ms
+base  s=32  median   148.6 ms
+grp   s=16  median   172.6 ms
+alt16/base16  1.008 [0.950, 1.065]
+grp16/base16  1.086 [0.996, 1.173]
+alt16/base8  0.978 [0.925, 1.032]
+alt32/base16  1.031 [0.956, 1.121]
+alt32/base32  1.112 [1.028, 1.203]
+base8/base16  1.030 [0.960, 1.112]
+base32/base16  0.927 [0.881, 0.975]

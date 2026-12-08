@@ -1,0 +1,6 @@
+=== Rule 0: Exhaustive, Synthetic, Guard, and Real-Corpus Exactness ===
+invalid_rejections: 3/3 PASS
+exhaustive_binary_ternary: 2283 cases, 34245 checks, 0 failures PASS
+guards: 24/24 blocks, 192 checks, 0 failures PASS
+wikidata_open: 233/233 blocks, 6058 checks, 0 mismatches, 0 U_1 violations PASS
+RULE 0 OVERALL: PASS

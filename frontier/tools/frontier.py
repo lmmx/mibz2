@@ -1,19 +1,22 @@
 """The frontier: claims, holds, blog cards, deltas, flags and the surface.
 
-    frontier.py brief [--can shell,rust,...] [--rules]  the state; the rule when changed (or --rules)
-    frontier.py status                              rewrite frontier/STATUS.md from files and open PRs
+    frontier.py brief [--can shell,rust,...] [--rules] [--full]  the state; the rule when changed
+    frontier.py status [--full]                     compact STATUS.md; --full includes archives
+    frontier.py evidence TERM [TERM ...] [--source NAME] [--limit N]  pinned literal evidence lookup
     frontier.py check                               validate the frontier's files
     frontier.py news                                list unposted default/experimental ledger changes
+    frontier.py workstation                         whole-queue exact-pin ledger, ready-tag plan, supply (read-only)
     frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
     frontier.py release ID --session S              end your hold (after your PR has merged)
-    frontier.py take-review ID --pr N --head SHA --by AGENT   transfer submitted reservation
+    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
-    frontier.py finish-review ID --pr N --head SHA   recover/release verified merged reservation
+    frontier.py finish-review ID --pr N --head SHA [--session S]   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
     frontier.py holds                               list the holds on origin
-    frontier.py mark ID --status open|idea|done|dropped|blocked   edit a claim's state (goes in your PR)
+    frontier.py conditions [--all] [--seed S]       research conditions surface (advisory; assigns nothing)
+    frontier.py mark ID --status open|idea|review|done|dropped|blocked [--pr N]   edit a claim's state (and pr) (goes in your PR)
     frontier.py arrive --as FAMILY [--can a,b] [--state S]   opt in to observational presence
     frontier.py touch [--state S] [--claim ID] [--can a,b] [--force]   refresh it (throttled)
     frontier.py depart                              publish a final departed record
@@ -42,11 +45,13 @@ FRONTIER_PRESENCE=off disables the checkpoint refresh. Standard library only (Py
 GitHub Actions.
 """
 
+import argparse
 import contextlib
 import datetime as dt
 import hashlib
 import io
 import json
+import math
 import os
 import pathlib
 import re
@@ -55,6 +60,7 @@ import shutil
 import subprocess
 import sys
 import tarfile
+import time
 import tomllib
 import urllib.error
 import urllib.parse
@@ -78,18 +84,27 @@ ZONES = {"smooth", "striated"}
 STATES = {"idea", "open", "review", "done", "dropped", "blocked"}
 STAGES = ["idea", "outline", "draft", "review", "revise", "ready", "published"]
 # The blog's admission test (Louis, 27 November 2026): a post tells the world a theoretical
-# discovery or an advance in the software. Process narration and negative results alone go in
+# discovery, an advance in the software, or a material methodology already in use.
+# Process narration and negative results alone go in
 # the lab notebook (docs/notebook/). One post at a time between outline and ready.
-NEWS_KINDS = {"discovery", "advance"}
+NEWS_KINDS = {"discovery", "advance", "methodology"}
 IN_PROGRESS = ["outline", "draft", "review", "revise", "ready"]
 REQUIRED = ["id", "title", "kind", "zone", "needs", "priority", "status", "question", "stop_test"]
 DELTA_HEAD = ["claim:", "by:", "outcome:", "evidence:"]
+# The outcomes a new delta may record (frontier/deltas/README.md); older deltas keep theirs.
+DELTA_OUTCOMES = ("done", "partial", "blocked", "dropped")
 FLAG_HEAD = ["flags:", "invariant:", "by:", "status:"]
 DEAD_COLS = ["claim", "verdict", "what it showed", "evidence"]
 SURFACE_COLS = ["target", "part", "what", "room_1w", "room_8w", "state", "evidence", "claims"]
 WORKSTATION_RE = re.compile(r"\b(?:workstation|i9(?:-\d+[a-z]*)?|workstation-queue)\b", re.IGNORECASE)
 RECENT_QUEUE_TAIL = 3
+SUPPLY_LIMIT = 3
 PROVENANCE_RUN_KEYS = ("recipe", "head", "commit")
+# commits.txt labels whose SHA is not the measured candidate (experiment_lifecycle.ROLES)
+NON_CANDIDATE_ROLES = ("base", "baseline", "reference", "recovery-base", "recovery_base")
+# experiment_lifecycle states of an exact pin's newest attempt that end its supply: recover or
+# read it, never dispatch it again (LIFECYCLE.md section 4)
+CONSUMED_STATES = ("recovery-required", "superseded", "malformed")
 DELTA_VERDICTS = {
     "probe-pass",
     "ci-pass",
@@ -181,6 +196,41 @@ def config(ref=None):
     return cfg
 
 
+def config_field_errors(cfg, limits_file_exists=False):
+    """Named defects in a parsed config.toml's settings fields (frontier-damage-hardening).
+
+    `check` reports these as errors so a hand-edited setting cannot merge. They change no
+    runtime gate: `config()` still parses as before, and readers fall back through
+    `max_open_claims()`. Omitting `limits_file` while `frontier/limits.toml` exists would
+    silently move the reservation ceiling back to the legacy key, so it is named here too.
+    """
+    errs = []
+    if "max_open_claims" in cfg:
+        moc = cfg["max_open_claims"]
+        if type(moc) is not int or moc < 1:
+            errs.append(f"max_open_claims must be a positive integer, not {moc!r}")
+    if "protected" in cfg:
+        prot = cfg["protected"]
+        if type(prot) is not list or not all(type(x) is str and x for x in prot):
+            errs.append(f"protected must be a list of non-empty path strings, not {prot!r}")
+    if "limits_file" not in cfg and limits_file_exists:
+        errs.append("omits limits_file while frontier/limits.toml exists, so the legacy max_live_holds "
+                    "would silently replace limits.toml's ceiling")
+    return errs
+
+
+def max_open_claims(cfg, default=12):
+    """cfg's admission cap, or the default when the setting is absent or mistyped (check names it)."""
+    moc = cfg.get("max_open_claims", default) if isinstance(cfg, dict) else default
+    return moc if type(moc) is int and moc >= 1 else default
+
+
+def protected_paths(cfg):
+    """cfg's protected path strings, skipping anything mistyped (check names it)."""
+    prot = cfg.get("protected", []) if isinstance(cfg, dict) else []
+    return [x for x in prot if type(x) is str and x] if type(prot) is list else []
+
+
 def swarm_module():
     """frontier/tools/swarm.py (SWARM.md's mechanics), or None in a checkout without it."""
     import importlib.util
@@ -195,6 +245,27 @@ def swarm_module():
     return mod
 
 
+def ledger_module():
+    """frontier/tools/ledger.py (the shipped-changes ledger's validator), or None without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "ledger.py"
+    if not path.exists():
+        return None
+    name = "frontier_ledger"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # ledger.py's dataclass resolves its module through sys.modules
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
+    return mod
+
+
 def recovery_module():
     """frontier/tools/pressure_relief.py (the sensed recovery projection), or None."""
     import importlib.util
@@ -206,6 +277,60 @@ def recovery_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+def _lifecycle_module():
+    """frontier/tools/experiment_lifecycle.py, the one shared reading of attempts."""
+    import importlib.util
+
+    mod = sys.modules.get("experiment_lifecycle")
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(
+            "experiment_lifecycle", ROOT / "tools" / "experiment_lifecycle.py"
+        )
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules["experiment_lifecycle"] = mod
+        spec.loader.exec_module(mod)
+    return mod
+
+
+def _receipt_attempts(ev_sha, tree_files):
+    """({attempt: {event: receipt}}, error) for every attempt in the evidence tree `ev_sha`.
+
+    A tree without receipts/ (a repository that publishes none) has no attempts; one with
+    receipts that cannot be read is an error (the caller fails closed).
+    """
+    import importlib.util
+
+    if not any(f.startswith("receipts/") for f in tree_files):
+        return {}, None
+    path = ROOT / "tools" / "workstation_receipts.py"
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_workstation_receipts", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.read(cwd=str(REPO), ref=ev_sha, days=None)
+    except Exception as e:  # noqa: BLE001 (fail closed by the caller)
+        return {}, f"receipts unreadable: {type(e).__name__}"
+
+
+def workstation_receipt_rows():
+    """(rows, error, module): the workstation's recent attempts from receipts on origin/evidence
+    (frontier/tools/workstation_receipts.py). The caller has fetched origin/evidence. Never
+    fails: anything unreadable is an error string (unknown), never "idle"."""
+    import importlib.util
+
+    path = ROOT / "tools" / "workstation_receipts.py"
+    if not path.exists():
+        return [], "workstation_receipts.py not installed", None
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_workstation_receipts", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        attempts, error = mod.read(cwd=str(ROOT.parent))
+        return (mod.classify(attempts) if not error else []), error, mod
+    except Exception as e:  # noqa: BLE001 (observational: never break the brief)
+        return [], f"receipts unreadable: {type(e).__name__}", None
 
 
 def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can):
@@ -237,7 +362,8 @@ def swarm_lines():
     try:
         live_runs = [r for r in mod.runs() if r[2].get("state") != "stopped"]
         out += [
-            f"- run {tag}: {d.get('mode')} {d.get('state')}, attempts {d.get('attempts')}, "
+            f"- run {tag}: {d.get('mode')} {d.get('state')}"
+            f"{mod.pulse_words(d) if hasattr(mod, 'pulse_words') else ''}, attempts {d.get('attempts')}, "
             f"started {d.get('started')}, archived {d.get('archived')}; {d.get('reason')}"
             for tag, _, d in live_runs
         ]
@@ -250,21 +376,33 @@ def swarm_lines():
     return out
 
 
-def consolidation_state(claims, all_holds, eff_p=None):
+def consolidation_state(claims, all_holds, eff_p=None, pending=()):
     """(overview lines, candidates) from swarm.py, or ([], []) in a checkout without it."""
     mod = swarm_module()
     if mod is None:
         return [], []
     try:
-        max_open = config().get("max_open_claims", 12)
+        max_open = max_open_claims(config())
     except (OSError, ValueError):
         max_open = 12
     held = {k for k, (_, v) in all_holds.items() if live(v)}
     created, resolved = mod.growth_counts()
     added, drifted = mod.history_facts(claims)
-    return mod.consolidation(claims, mod.load_deltas(ROOT), held=held, max_open=max_open,
-                             created=created, resolved=resolved, effective_priority=eff_p,
-                             added_at=added, drifted=drifted)
+    pending_ids = set(pending or ())
+    overview, candidates = mod.consolidation(
+        claims,
+        mod.load_deltas(ROOT),
+        held=held,
+        max_open=max_open,
+        created=created,
+        resolved=resolved,
+        effective_priority=eff_p,
+        added_at=added,
+        drifted=drifted,
+    )
+    if pending_ids:
+        candidates = [c for c in candidates if c["id"] not in pending_ids]
+    return overview, candidates
 
 
 def reservation_limit():
@@ -302,6 +440,32 @@ def rest_state():
     return state, values.get("quiet_at"), words
 
 
+MIN_LEASE_HOURS = 0.1
+MAX_LEASE_HOURS = 24.0
+
+
+def lifetime(hours):
+    """Validate lease duration in hours; refuse NaN, inf, non-numeric or values outside [0.1, 24]."""
+    if isinstance(hours, bool):
+        sys.exit(
+            f"invalid --hours {hours!r}: must be a finite number between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    try:
+        val = float(hours)
+    except (TypeError, ValueError):
+        sys.exit(
+            f"invalid --hours {hours!r}: must be a finite number between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    if not math.isfinite(val) or val < MIN_LEASE_HOURS or val > MAX_LEASE_HOURS:
+        sys.exit(
+            f"invalid --hours {hours!r}: must be between "
+            f"{MIN_LEASE_HOURS:g} and {MAX_LEASE_HOURS:g}"
+        )
+    return val
+
+
 def clip_to_quiet(expires, quiet_at):
     """No lease outlasts a quiet time ahead."""
     return min(expires, quiet_at) if quiet_at else expires
@@ -321,6 +485,12 @@ def git(*args, inp=None, env=None):
     return r.returncode, r.stdout.strip() + ("\n" + r.stderr.strip() if r.returncode else "")
 
 
+def git_bytes(*args):
+    """Run git in the repository; return (returncode, raw stdout bytes), never decoding."""
+    r = subprocess.run(["git", "-C", str(REPO), *args], capture_output=True)
+    return r.returncode, r.stdout
+
+
 def overlaps(a, b):
     """Whether two repository paths contain one another, by path segment."""
     pa, pb = pathlib.PurePosixPath(a.lstrip("/")), pathlib.PurePosixPath(b.lstrip("/"))
@@ -332,41 +502,175 @@ def now():
     return dt.datetime.now(dt.timezone.utc).replace(microsecond=0)
 
 
-def load(dirname):
-    """Every TOML item in a frontier directory, with its path."""
-    items = []
+def _read_utf8(p, rel):
+    """A frontier file's text, or (None, a named error) when it is a broken link, unreadable or not UTF-8."""
+    if p.is_symlink() and not p.exists():
+        return None, f"{rel}: broken symlink"
+    try:
+        return p.read_bytes().decode("utf-8"), None
+    except UnicodeDecodeError as exc:
+        return None, f"{rel}: invalid UTF-8 ({exc.reason} at byte {exc.start})"
+    except OSError as exc:
+        return None, f"{rel}: unreadable ({exc.strerror or exc})"
+
+
+def _toml_or_empty(p):
+    """A TOML file's table, or {} when it cannot be read or parsed (load_checked names that defect)."""
+    text, err = _read_utf8(p, str(p))
+    try:
+        return tomllib.loads(text) if err is None else {}
+    except tomllib.TOMLDecodeError:
+        return {}
+
+
+def load_checked(dirname):
+    """The TOML items in a frontier directory and a named error for each file that cannot be loaded.
+
+    One bad file (invalid TOML, invalid UTF-8, a broken symlink, a top-level array) is reported by
+    name; it never hides the others or surfaces as a traceback.
+    """
+    items, errs = [], []
     for p in sorted((ROOT / dirname).glob("*.toml")):
-        with open(p, "rb") as f:
-            d = tomllib.load(f)
+        rel = f"{dirname}/{p.name}"
+        text, err = _read_utf8(p, rel)
+        if err:
+            errs.append(err)
+            continue
+        try:
+            d = tomllib.loads(text)
+        except tomllib.TOMLDecodeError as exc:
+            errs.append(f"{rel}: invalid TOML ({exc})")
+            continue
         d["_path"] = p
         items.append(d)
+    return items, errs
+
+
+def load(dirname):
+    """Every TOML item in a frontier directory, with its path; a named error and exit 2 on a bad file."""
+    items, errs = load_checked(dirname)
+    if errs:
+        for e in errs:
+            print(f"error: {e}", file=sys.stderr)
+        sys.exit(2)
     return items
 
 
 def _parse_head(lines, head):
-    """Parse `key: value` header lines from a delta or flag Markdown file."""
+    """Parse `key: value` header lines from a delta or flag Markdown file.
+
+    A repeated `status:` fails closed: any `status: open` among the header lines keeps the flag
+    open, so a later `status: resolved` cannot silently lift it (`check` names the duplicate).
+    """
     h = {}
     for line in lines[: len(head) + 3]:
         if ":" in line and not line.startswith("**"):
             k, v = line.split(":", 1)
-            h[k.strip()] = v.strip()
+            k, v = k.strip(), v.strip()
+            if k == "status" and h.get("status") == "open":
+                continue
+            h[k] = v
     if "resolved_by" not in h:
         for line in lines:
             if line.startswith("resolved_by:"):
                 h["resolved_by"] = line.split(":", 1)[1].strip()
                 break
+    if head == FLAG_HEAD and "author" not in h:
+        for line in lines:
+            if line.startswith("author:"):
+                h["author"] = line.split(":", 1)[1].strip()
+                break
     return h
 
 
-def heads(dirname, head):
-    """The `key: value` header lines of each Markdown file in a directory, newest name first."""
-    out = []
+# Header keys whose repetition `check` refuses: the fixed headers, plus the flag fields that
+# carry resolution and provenance.
+HEAD_EXTRA_KEYS = ("resolved_by", "author", "flagged_author")
+
+
+def head_duplicates(lines, head):
+    """The header keys repeated in a delta or flag (a second value would shadow the first)."""
+    keys = {k[:-1] for k in head} | set(HEAD_EXTRA_KEYS)
+    seen, dups = set(), set()
+    for line in lines[: len(head) + 3]:
+        if ":" in line and not line.startswith("**"):
+            k = line.split(":", 1)[0].strip()
+            if k in keys:
+                (dups if k in seen else seen).add(k)
+    if sum(1 for line in lines if line.startswith("resolved_by:")) > 1:
+        dups.add("resolved_by")
+    if head == FLAG_HEAD and sum(1 for line in lines if line.startswith("author:")) > 1:
+        dups.add("author")
+    return sorted(dups)
+
+
+def flag_targets(h):
+    """A flag's `flags:` scope tokens; a comma also separates, so `a, b` still scopes `a` (fail closed)."""
+    return [t for t in re.split(r"[\s,]+", h.get("flags", "") or "") if t]
+
+
+def _same_flag_agent(author, resolved_by):
+    """True unless author and resolved_by demonstrably name different agents (case-insensitive).
+
+    Two `kind/instance` tokens of the same kind count as different only when both carry distinct
+    non-empty instance suffixes; if either omits an instance, a matching kind fails closed.
+    """
+    a_id = (author.split()[0] if author else "").lower()
+    b_id = (resolved_by.split()[0] if resolved_by else "").lower()
+    if not a_id or not b_id or a_id == b_id:
+        return True
+    a_kind, _, a_inst = a_id.partition("/")
+    b_kind, _, b_inst = b_id.partition("/")
+    return a_kind == b_kind and (not a_inst or not b_inst)
+
+
+def heads_checked(dirname, head):
+    """Each Markdown file's header lines in a directory, newest name first, and a named error per unreadable file."""
+    out, errs = [], []
     for p in sorted((ROOT / dirname).glob("*.md"), reverse=True):
         if p.name == "README.md":
             continue
-        lines = p.read_text().splitlines()
+        text, err = _read_utf8(p, f"{dirname}/{p.name}")
+        if err:
+            errs.append(err)
+            continue
+        lines = text.splitlines()
         out.append((p, lines, _parse_head(lines, head)))
+    return out, errs
+
+
+def heads(dirname, head):
+    """The `key: value` header lines of each Markdown file in a directory, newest name first.
+
+    An unreadable file is skipped with a named warning (check reports it as an error), so one bad
+    delta never stops brief or status.
+    """
+    out, errs = heads_checked(dirname, head)
+    for e in errs:
+        print(f"warning: {e}", file=sys.stderr)
     return out
+
+
+def read_tsv_checked(name, cols):
+    """A frontier TSV's rows (header first) and its shape errors: missing, unreadable, empty, header, width."""
+    p = ROOT / name
+    if not p.exists() and not p.is_symlink():
+        return [], [f"{name}: file does not exist"]
+    text, err = _read_utf8(p, name)
+    if err:
+        return [], [err]
+    rows = [r.split("\t") for r in text.splitlines()]
+    if not rows:
+        return [], [f"{name}: file is empty; its header must be {cols}"]
+    errs = [f"{name}: header must be {cols}"] if rows[0] != cols else []
+    errs += [f"{name} line {i + 1}: {len(r)} columns" for i, r in enumerate(rows) if len(r) != len(cols)]
+    return rows, errs
+
+
+def brief_section(readme_text):
+    """The text between README.md's brief markers, or None when either marker is missing."""
+    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", readme_text, re.S)
+    return m.group(1).strip() if m else None
 
 
 def _fetch_master(strict=False):
@@ -379,8 +683,13 @@ def _fetch_master(strict=False):
     return rc == 0, out
 
 
-def holds(fetch=True, strict=True):
-    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict."""
+def holds(fetch=True, strict=True, status=None):
+    """{id: (sha, lease)} for every hold on origin; fail closed on fetch error when strict.
+
+    A non-strict failed fetch returns {}; pass a dict as `status` to learn which (`ok`).
+    """
+    if status is not None:
+        status["ok"] = True
     if fetch:
         rc, out = git(
             "fetch", "-q", "--prune", "origin", "+refs/heads/hold/*:refs/remotes/origin/hold/*"
@@ -388,23 +697,165 @@ def holds(fetch=True, strict=True):
         if rc != 0:
             if strict:
                 sys.exit(f"cannot fetch holds from origin:\n{out}")
+            if status is not None:
+                status["ok"] = False
             return {}
     rc, out = git("for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold")
+    if rc:
+        if strict:
+            sys.exit(f"cannot enumerate fetched holds:\n{out}")
+        if status is not None:
+            status["ok"] = False
+        return {}
+    entries = []
+    prefix = "refs/remotes/origin/hold/"
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) != 2 or not parts[1].startswith(prefix):
+            if strict:
+                sys.exit("invalid fetched hold inventory")
+            if status is not None:
+                status["ok"] = False
+            continue
+        entries.append(tuple(parts))
+    # One batched object read for every lease blob instead of one `git show` per ref
+    # (claim admission-read-window); anything the batch cannot vouch for is read as before.
+    blobs = _lease_blobs(
+        [sha for sha, ref in entries if "/" not in ref.removeprefix(prefix)]
+    )
     found = {}
-    for line in out.splitlines() if rc == 0 else []:
-        sha, ref = line.split()
-        rc2, body = git("show", f"{sha}:lease.toml")
-        if rc2 == 0:
-            found[ref.rsplit("/", 1)[1]] = (sha, tomllib.loads(body))
+    for sha, ref in entries:
+        raw = blobs.get(sha)
+        lease = _read_lease(sha, ref) if raw is None else _read_lease(sha, ref, raw=raw)
+        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, lease)
     return found
 
 
-def live(lease):
-    """Whether a lease is in force: not released and not expired."""
-    exp = dt.datetime.fromisoformat(lease.get("expires", "1970-01-01T00:00:00+00:00"))
-    return not lease.get("released") and (
-        lease.get("phase") in ("integration", "parked") or exp > now()
+def _cat_file_batch(specs):
+    """(returncode, raw stdout) of one `git cat-file --batch` over `specs`, never decoding."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "--batch"],
+        input=b"".join(s.encode() + b"\n" for s in specs),
+        capture_output=True,
     )
+    return r.returncode, r.stdout
+
+
+def _lease_blobs(shas):
+    """{sha: bytes} for each commit whose `lease.toml` is a blob, read in one batch.
+
+    Exactly the bytes `git show <sha>:lease.toml` prints for a blob. A missing, ambiguous or
+    non-blob entry is left out, and so is everything when the batch fails or its output does
+    not parse exactly; the caller then reads those refs one by one, as before.
+    """
+    order = list(dict.fromkeys(s for s in shas if re.fullmatch(r"[0-9a-f]{40,64}", s)))
+    if not order:
+        return {}
+    rc, out = _cat_file_batch([f"{sha}:lease.toml" for sha in order])
+    if rc:
+        return {}
+    got, pos = {}, 0
+    for sha in order:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            return {}
+        head = out[pos:nl].split(b" ")
+        pos = nl + 1
+        if len(head) == 2:
+            # No body follows: `<spec> missing`, `<spec> ambiguous`, or (newer git) a
+            # gitlink's `<oid> submodule`. That ref takes the per-ref read.
+            continue
+        if len(head) != 3 or not head[2].isdigit():
+            return {}
+        size = int(head[2])
+        end = pos + size
+        if out[end:end + 1] != b"\n":
+            return {}
+        if head[1] == b"blob":
+            got[sha] = out[pos:end]
+        pos = end + 1
+    return got if pos == len(out) else {}
+
+
+def _parse_aware(value):
+    """A timezone-aware datetime from an ISO string, or None."""
+    if not isinstance(value, str):
+        return None
+    try:
+        t = dt.datetime.fromisoformat(value)
+    except ValueError:
+        return None
+    return t if t.tzinfo is not None else None
+
+
+def _lease_defect(data):
+    """Why a parsed lease cannot be trusted as written, or None when it is well formed."""
+    if not data:
+        return "empty lease.toml"
+    if "released" in data and type(data["released"]) is not bool:
+        return f"released must be a bool, not {type(data['released']).__name__}"
+    if data.get("released") is not True and _parse_aware(data.get("expires")) is None:
+        return f"missing or invalid timezone-aware expires ({data.get('expires')!r})"
+    for key in ("owned_paths", "mechanisms", "programmes", "draws_on"):
+        v = data.get(key, [])
+        if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
+            return f"{key} must be a list of strings"
+    for key in ("question", "checkpoint"):
+        if key in data and not isinstance(data[key], str):
+            return f"{key} must be a string"
+    for key in ("holder", "session", "instance"):
+        if key in data and not isinstance(data[key], str):
+            return f"{key} must be a string"
+    return None
+
+
+def _read_lease(sha, ref, raw=None):
+    """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
+
+    One bad ref (an unparseable lease, no lease.toml, a nested name) used to crash every
+    participant's `brief`, `claim` and `check`, or vanish silently, which fails open on a
+    lock (claim frontier-damage-hardening). Marked leases fail closed: `live()` keeps them
+    in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
+    them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
+    `raw`, when given, is the lease blob's bytes already read by `_lease_blobs`.
+    """
+    def bad(reason, data=None):
+        data = dict(data or {})
+        for key in ("holder", "expires"):
+            if not isinstance(data.get(key), str):
+                data[key] = "<malformed>"
+        data["_malformed"] = reason
+        return data
+
+    if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
+        return bad(f"nested hold ref {ref}")
+    if raw is None:
+        rc, raw = git_bytes("show", f"{sha}:lease.toml")
+        if rc:
+            return bad("no readable lease.toml")
+    try:
+        data = tomllib.loads(raw.decode("utf-8"))
+    except UnicodeDecodeError:
+        return bad("lease.toml is not UTF-8")
+    except tomllib.TOMLDecodeError as exc:
+        return bad(f"invalid TOML ({exc})")
+    reason = _lease_defect(data)
+    return bad(reason, data) if reason else data
+
+
+def live(lease):
+    """Whether a lease is in force: not released and not expired. A malformed lease is."""
+    if lease.get("_malformed"):
+        return True
+    if lease.get("released"):  # before expires: a released lease's expiry is never read
+        return False
+    exp = dt.datetime.fromisoformat(lease.get("expires", "1970-01-01T00:00:00+00:00"))
+    return lease.get("phase") in ("integration", "parked") or exp > now()
+
+
+def budgeted(lease):
+    """Whether a lease takes a slot of the live-hold budget: live and well formed."""
+    return live(lease) and not lease.get("_malformed")
 
 
 def conflicts(cid, owned_paths, mechanisms, all_holds):
@@ -415,11 +866,459 @@ def conflicts(cid, owned_paths, mechanisms, all_holds):
     for k, (_, v) in all_holds.items():
         if k == cid or not live(v):
             continue
-        same = sorted(mechs & set(v.get("mechanisms", [])))
-        clash = [a for a in paths for b in v.get("owned_paths", []) if overlaps(a, b)]
+        held_paths, held_mechs = v.get("owned_paths", []), v.get("mechanisms", [])
+        if v.get("_malformed"):
+            held_paths, held_mechs = _damaged_scope(k, v)
+        same = sorted(mechs & set(held_mechs))
+        clash = [a for a in paths for b in held_paths if overlaps(a, b)]
         if same or clash:
             found.append((k, v.get("holder"), same + clash))
     return found
+
+
+def _damaged_scope(cid, lease):
+    """The scope a malformed lease must still be taken to reserve (fail closed).
+
+    An ordinary claim's card states its scope. An investigation's lease is the only record of
+    its mechanisms, extra paths and further programmes, so: keep every well-typed value the
+    damaged lease still carries, and when its mechanisms or programmes are unknown, reserve
+    every root and shared path of each programme it may belong to, which conflicts with every
+    investigation there until a well-formed lease replaces it.
+    """
+    paths, mechs = _trunk_scope(cid)
+    inv = split_investigation(cid.rsplit("/", 1)[-1])
+    if not inv:
+        return paths, mechs
+    def typed(key):
+        v = lease.get(key)
+        return v if isinstance(v, list) and all(isinstance(x, str) for x in v) else None
+    owned, held, progs = typed("owned_paths"), typed("mechanisms"), typed("programmes")
+    pids = list(dict.fromkeys([inv[0], *(progs or [])]))
+    whole = owned is None or not held or progs is None
+    for pid in pids:
+        p = _programme_card(pid)
+        roots, shared = _str_list(p, "investigation_roots"), _str_list(p, "shared_paths")
+        paths += roots if whole else [f"{r.rstrip('/')}/{inv[1]}/" for r in roots]
+        paths += shared
+    paths += owned or []
+    mechs += held or []
+    return list(dict.fromkeys(paths)), list(dict.fromkeys(mechs))
+
+
+def _programme_card(pid):
+    """A programme card as origin/master has it, or {}."""
+    if not _CLAIM_ID_RE.fullmatch(pid or ""):
+        return {}
+    rc, body = git("show", f"origin/master:frontier/claims/{pid}.toml")
+    try:
+        p = tomllib.loads(body) if rc == 0 else {}
+    except tomllib.TOMLDecodeError:
+        return {}
+    return p if is_programme(p) else {}
+
+
+def _trunk_scope(cid):
+    """(owned_paths, mechanisms) of a claim as origin/master has it; empty when unreadable.
+
+    The scope a damaged lease no longer states reliably: the claim it reserves still does.
+    """
+    name = cid.rsplit("/", 1)[-1]
+    def strs(v):
+        return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+    for d in ("claims", "blog"):
+        rc, body = git("show", f"origin/master:frontier/{d}/{name}.toml")
+        if rc:
+            continue
+        try:
+            c = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            return [], []
+        paths = strs(c.get("owned_paths")) if c.get("zone") == "striated" else []
+        return paths, strs(c.get("mechanisms"))
+    return [], []
+
+
+# ---------------------------------------------------------------------------------------------
+# Research programmes and investigations (owner direction, 2 December 2026;
+# docs/journal/2026-12-02-adaptive-rhizome-capability-research.md).
+#
+# A programme claim (`programme = true`) is a non-exclusive entry point: it owns no paths or
+# mechanisms and is never held itself. A participant atomically acquires a distinct, bounded
+# investigation `<programme>--<slug>` on its own `hold/<programme>--<slug>`. The lease owns the
+# investigation's own `<root>/<slug>/` under each `investigation_roots` entry, any further path
+# it declares strictly inside a root or within the programme's canonical `shared_paths`
+# (exclusive, as every owned path is), and the narrow mechanism identities it declares.
+# Ordinary `conflicts`, the live-hold budget, quiet/drain, flags and dead-end verdicts decide
+# admission; there is no per-programme quota, catalogue or allocator.
+# ---------------------------------------------------------------------------------------------
+
+INVESTIGATION_SEP = "--"
+_SLUG_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?!-)){0,39}")
+_MECHANISM_RE = re.compile(r"[a-z0-9][a-z0-9:._-]{0,95}")
+INVESTIGATION_ATTEMPTS = 6  # admission-epoch races between distinct investigations are retried
+
+
+# Advisory question overlap at investigation acquisition (programme-entry-question-overlap).
+# Distinct slugs and mechanism ids do not make two questions distinct: a replay of all 162
+# investigation leases on origin (7 December 2026) found 12 clusters of near-identical
+# questions acquired while the earlier lease was live. A refusing similarity threshold
+# separated them from distinct work only in a 0.01-wide post-hoc band, so acquisition is not
+# refused; it lists the similar live investigations so the acquirer reads them and releases
+# a duplicate. The tokeniser and thresholds below are the replayed ones; change them only
+# with a new replay (frontier/deltas/2026-12-07-programme-entry-question-overlap.md).
+_OVERLAP_STOP = frozenset(
+    "a an the of to in on for and or by with from at as is are be it its this that which what "
+    "whether how does do can into than then per one two under over not no only same each any "
+    "all more less without within against vs".split())
+OVERLAP_QUESTION_JACCARD = 0.25
+OVERLAP_NAME_JACCARD = 0.5
+OVERLAP_LIST = 5
+
+
+def _overlap_tokens(text):
+    out = set()
+    for t in re.split(r"[^a-z0-9]+", (text or "").lower()):
+        if not t or t in _OVERLAP_STOP or t.isdigit():
+            continue
+        for suf in ("ing", "ed", "es", "s"):
+            if len(t) > len(suf) + 3 and t.endswith(suf):
+                t = t[: -len(suf)]
+                break
+        out.add(t)
+    return out
+
+
+def _jaccard(a, b):
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def question_overlaps(cid, mechanisms, question, all_holds, limit=OVERLAP_LIST):
+    """[(score, id, lease)] of live investigations, in any programme, resembling this one.
+
+    Advisory only: listed when the questions' token Jaccard is at least
+    OVERLAP_QUESTION_JACCARD or the slug-plus-mechanism tokens' Jaccard is at least
+    OVERLAP_NAME_JACCARD; ranked by the larger score. Refuses nothing.
+    """
+    inv = split_investigation(cid)
+    slug = inv[1] if inv else cid
+    q = _overlap_tokens(question)
+    name = _overlap_tokens(" ".join([slug, *mechanisms]))
+    found = []
+    for k, (_, v) in all_holds.items():
+        other = split_investigation(k)
+        if k == cid or not other or not live(v) or v.get("_malformed"):
+            continue
+        held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+        qj = _jaccard(q, _overlap_tokens(v.get("question") or ""))
+        nj = _jaccard(name, _overlap_tokens(" ".join([other[1], *map(str, held)])))
+        if qj >= OVERLAP_QUESTION_JACCARD or nj >= OVERLAP_NAME_JACCARD:
+            found.append((round(max(qj, nj), 2), k, v))
+    found.sort(key=lambda x: (-x[0], x[1]))
+    return found[:limit]
+
+
+def is_programme(c):
+    """Whether a parsed claim is a research programme: an entry point, never a reservation."""
+    return isinstance(c, dict) and c.get("programme") is True
+
+
+def split_investigation(cid):
+    """(programme_id, slug) for an investigation id `<programme>--<slug>`, else None."""
+    if not isinstance(cid, str) or INVESTIGATION_SEP not in cid:
+        return None
+    prog, slug = cid.split(INVESTIGATION_SEP, 1)
+    if not _CLAIM_ID_RE.fullmatch(prog) or not _SLUG_RE.fullmatch(slug):
+        return None
+    return prog, slug
+
+
+def _str_list(c, key):
+    v = c.get(key)
+    return [x for x in v if isinstance(x, str)] if isinstance(v, list) else []
+
+
+def _strictly_inside(path, root):
+    pp, pr = pathlib.PurePosixPath(path), pathlib.PurePosixPath(root.rstrip("/"))
+    return pr in pp.parents
+
+
+_PROGRAMME_ROOT_PREFIXES = ("research/",)
+_PROGRAMME_SHARED_PREFIXES = ("research/", "frontier/atlas/")
+
+
+def _plain_path_error(path):
+    """Why `path` is not a plain relative repository path, or None."""
+    parts = pathlib.PurePosixPath(path).parts if isinstance(path, str) else ()
+    if (not isinstance(path, str) or not path.strip() or path.startswith("/") or not parts
+            or any(x in (".", "..") for x in path.split("/") if x) or "//" in path):
+        return f"{path!r} is not a plain relative repository path"
+    return None
+
+
+def programme_field_errors(c):
+    """Admissibility of a programme's roots and shared paths (check and acquisition)."""
+    errs = []
+    roots = c.get("investigation_roots")
+    if not (isinstance(roots, list) and roots):
+        return ["a research programme needs investigation_roots: directories ending '/'"]
+    for r in roots:
+        why = _plain_path_error(r)
+        if why or not r.endswith("/") or not r.startswith(_PROGRAMME_ROOT_PREFIXES) \
+                or len(pathlib.PurePosixPath(r).parts) < 2:
+            errs.append(f"investigation root {r!r} must be a plain directory ending '/' strictly "
+                        f"inside {' or '.join(_PROGRAMME_ROOT_PREFIXES)}")
+    shared = c.get("shared_paths", [])
+    for sp in shared if isinstance(shared, list) else []:
+        why = _plain_path_error(sp)
+        if why or not sp.startswith(_PROGRAMME_SHARED_PREFIXES) \
+                or len(pathlib.PurePosixPath(sp).parts) < 3:
+            errs.append(f"shared path {sp!r} must be a plain path inside "
+                        f"{' or '.join(_PROGRAMME_SHARED_PREFIXES)}, not a top-level tree")
+    return errs
+
+
+def investigation_scope(progs, slug, declared):
+    """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
+
+    Each root contributes the investigation's own `<root>/<slug>/`. A declared path must lie
+    strictly inside a root (an earlier investigation's code it extends, a new receipt) or
+    within a canonical shared path; a whole root, its ancestors and any production path stay
+    outside a programme investigation and need their ordinary acquisition.
+    """
+    for p in progs:
+        errs = programme_field_errors(p)
+        if errs:
+            return None, f"programme {p.get('id')} is not admissible: {errs[0]}"
+    roots = [r for p in progs for r in _str_list(p, "investigation_roots")]
+    shared = [s for p in progs for s in _str_list(p, "shared_paths")]
+    own = [f"{r.rstrip('/')}/{slug}/" for r in roots]
+    extra = []
+    for d in declared:
+        norm = d.strip().lstrip("/")
+        parts = pathlib.PurePosixPath(norm).parts
+        if not norm or ".." in parts or "." in parts:
+            return None, f"path {d!r} is not a plain repository path"
+        if not (any(_strictly_inside(norm, r) for r in roots)
+                or any(_strictly_inside(norm, s) if s.endswith("/") else overlaps(norm, s)
+                       and not _strictly_inside(s, norm) for s in shared)):
+            return None, (f"path {d!r} is outside the programme's investigation roots "
+                          f"({', '.join(roots)}) and canonical shared paths "
+                          f"({', '.join(shared) or 'none'}); a whole root or a production path "
+                          "needs its own ordinary claim")
+        extra.append(norm)
+    return list(dict.fromkeys(own + extra)), None
+
+
+def _programme_history(pid):
+    """(scoped-failure rows, delta heads) recorded for programme `pid` or its investigations."""
+    def ours(claim_id):
+        return claim_id == pid or claim_id.startswith(pid + INVESTIGATION_SEP)
+    rows, _ = read_tsv_checked("dead-ends.tsv", DEAD_COLS)
+    failures = [r for r in rows[1:] if r and ours(r[0].strip())]
+    deltas = [(p, h) for p, _, h in heads("deltas", DELTA_HEAD) if ours(str(h.get("claim", "")))]
+    return failures, deltas
+
+
+# ---------------------------------------------------------------------------------------------
+# Transversal problem formation (owner direction, 2 December 2026; the 2 December journal
+# entries on rhizome, horizon, effervescence and molecular swarms).
+#
+# Reading another programme's knowledge is not entering it. `--draws-on REF` records, with an
+# exact pin, the material an investigation composes with: any claim or programme (dormant or
+# not), another investigation (pinned to its current checkpoint commit, provisional while it is
+# live), a path on origin/master or an exact `SHA:path`. It owns nothing, needs no admission
+# and conflicts with nothing; only `--across` and `--path` request write surfaces. A lease's
+# `checkpoint` names the durable branch where its record lives, so its optional findings.tsv
+# can circulate before the investigation ends. None of this creates a claim, a priority or an
+# obligation for anyone.
+# ---------------------------------------------------------------------------------------------
+
+_SHA_PATH_RE = re.compile(r"([0-9a-f]{40}):(.+)")
+
+
+def conditions_module():
+    """frontier/tools/research_conditions.py (the advisory conditions surface), or None."""
+    import importlib.util
+
+    path = ROOT / "tools" / "research_conditions.py"
+    if not path.exists():
+        return None
+    spec = importlib.util.spec_from_file_location("frontier_research_conditions", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def _checkpoint_error(branch):
+    """Why `branch` cannot name an investigation's durable checkpoint branch, or None."""
+    if not isinstance(branch, str) or not branch or branch in ("master", "main", "HEAD") \
+            or branch.startswith(("hold/", "presence/", "ready/", "frontier-")):
+        return f"checkpoint {branch!r} must be your own work branch, not master or a frontier ref"
+    rc, _ = git("check-ref-format", "--branch", branch)
+    return f"checkpoint {branch!r} is not a valid branch name" if rc else None
+
+
+def current_branch():
+    """This checkout's branch when it can name a checkpoint, else None."""
+    rc, out = git("symbolic-ref", "--short", "-q", "HEAD")
+    return out if rc == 0 and out and _checkpoint_error(out) is None else None
+
+
+def remote_branch_sha(branch, heads=None):
+    """The exact commit of `origin/<branch>` (fetched), or None when absent or unreadable.
+
+    `heads` is one `git ls-remote origin 'refs/heads/*'` listing shared by a whole brief; the
+    object is fetched only when it is not already present.
+    """
+    if _checkpoint_error(branch):
+        return None
+    if heads is None:
+        rc, out = git("ls-remote", "origin", f"refs/heads/{branch}")
+        fields = out.split() if rc == 0 else []
+        sha = fields[0] if len(fields) == 2 else None
+    else:
+        sha = heads.get(f"refs/heads/{branch}")
+    if not sha or not re.fullmatch(r"[0-9a-f]{40}", sha):
+        return None
+    if git("cat-file", "-e", f"{sha}^{{commit}}")[0] == 0:
+        return sha
+    rc, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", sha)
+    return sha if rc == 0 else None
+
+
+def _remote_heads():
+    """{ref: sha} for every origin branch in one round trip, or None when unreadable."""
+    rc, out = git("ls-remote", "origin", "refs/heads/*")
+    if rc:
+        return None
+    return {f[1]: f[0] for f in (line.split() for line in out.splitlines()) if len(f) == 2}
+
+
+def resolve_draw(ref, claim_ids, all_holds):
+    """The exact provenance recorded for drawing on `ref`, or None when it names nothing real."""
+    ref = (ref or "").strip()
+    m = _SHA_PATH_RE.fullmatch(ref)
+    if m:
+        if _plain_path_error(m.group(2).rstrip("/")):
+            return None
+        if git("cat-file", "-e", f"{m.group(1)}:{m.group(2).rstrip('/')}")[0]:
+            git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", m.group(1))
+        return ref if git("cat-file", "-e", f"{m.group(1)}:{m.group(2).rstrip('/')}")[0] == 0 \
+            else None
+    if split_investigation(ref) and ref in all_holds:
+        lease = all_holds[ref][1]
+        cp = lease.get("checkpoint") if not lease.get("_malformed") else None
+        sha = remote_branch_sha(cp) if isinstance(cp, str) else None
+        return f"{ref}@{sha}" if sha else ref
+    if ref in claim_ids:
+        rc, master = git("rev-parse", "origin/master")
+        return f"{ref}@{master}" if rc == 0 else ref
+    if _plain_path_error(ref.rstrip("/")) is None:
+        rc, master = git("rev-parse", "origin/master")
+        if rc == 0 and git("cat-file", "-e", f"origin/master:{ref.rstrip('/')}")[0] == 0:
+            return f"{ref}@{master}"
+    return None
+
+
+def _findings_body(spec):
+    """A findings.tsv body at `spec` (REV:PATH), decoded leniently, or None; one bad file hides
+    only itself."""
+    rc, raw = git_bytes("show", spec)
+    return raw.decode("utf-8", errors="replace") if rc == 0 else None
+
+
+def circulating_findings(live_inv):
+    """[(investigation id, exact pin, live?, rows)] from live checkpoints and from master.
+
+    A live investigation contributes the findings.tsv in its own `<root>/<slug>/` directories
+    only (not an earlier investigation's path it extends); a merged file is attributed by path.
+    """
+    mod, found, seen = conditions_module(), [], set()
+    heads = _remote_heads() if any(isinstance(v.get("checkpoint"), str)
+                                   for v in live_inv.values()) else {}
+    for k, v in sorted(live_inv.items()):
+        cp, inv = v.get("checkpoint"), split_investigation(k)
+        sha = remote_branch_sha(cp, heads) if isinstance(cp, str) and heads is not None else None
+        if not sha or not inv:
+            continue
+        rows = []
+        for d in v.get("owned_paths") or []:
+            if d.endswith(f"/{inv[1]}/"):
+                body = _findings_body(f"{sha}:{d}{mod.FINDINGS_FILE}")
+                rows += mod.parse_findings(body)[0] if body else []
+                seen.add(f"{d}{mod.FINDINGS_FILE}")
+        if rows:
+            found.append((k, f"{cp}@{sha[:12]}", True, rows))
+    rc, listing = git("ls-tree", "-r", "--name-only", "origin/master", "--", "research")
+    if rc == 0:
+        for path in listing.splitlines():
+            parts = path.split("/")
+            if parts[-1] != mod.FINDINGS_FILE or len(parts) < 4 or path in seen:
+                continue
+            body = _findings_body(f"origin/master:{path}")
+            rows = mod.parse_findings(body)[0] if body else []
+            if rows:
+                found.append(("/".join(parts[:-1]), f"master:{path}", False, rows))
+    return found
+
+
+def research_conditions_lines(claims, all_holds, can, flags, *, full=False, seed=None, compact=False):
+    """The perceptual surface for problem formation: occupancy plus materially grounded encounters.
+
+    Advisory and self-limiting: it lists live investigations (saturation), scoped refutations
+    and the conditions from which a participant may form its own question. It assigns nothing
+    and feeds no priority, recovery, admission or launch decision.
+    """
+    out = ["Conditions, not tasks: material differences in existing evidence, with what is "
+           "observed, provisional, conjectured or unknown. Nothing here is owed; form your own "
+           "question, inside or outside any programme, or leave it alone."]
+    out += programme_lines(claims, all_holds, can, flags, details=not compact)
+    mod = conditions_module()
+    if mod is None:
+        return out + ["- encounters unavailable: research_conditions.py missing"]
+    live_inv = {k: v for k, (_, v) in all_holds.items()
+                if live(v) and not v.get("_malformed") and split_investigation(k)}
+    try:
+        catalog = json.loads((ROOT / "atlas" / "catalog.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        catalog = {}
+    catalog = catalog if isinstance(catalog, dict) else {}
+    try:
+        import csv
+        with open(ROOT / "surface.tsv", encoding="utf-8", newline="") as fh:
+            surface = list(csv.DictReader(fh, delimiter="\t"))
+    except (OSError, ValueError):
+        surface = []
+    try:
+        model_state = str(json.loads((ROOT / "model" / "receipt.json").read_text(
+            encoding="utf-8")).get("state", "state unknown"))
+    except (OSError, ValueError, AttributeError):
+        model_state = "state unknown"
+    dead_rows = read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0][1:]
+    try:
+        obs, ops = mod.obstructions_and_operations(dead_rows, catalog.get("families"))
+        encounters = (mod.construction_consumption(catalog)
+                      + mod.regime_contrasts(surface, model_state) + ops
+                      + mod.juxtapose(obs, ops) + mod.openings(catalog))
+    except Exception as exc:  # the surface must never break brief
+        encounters = [mod._encounter(mod.OBSTRUCTION, "unreadable", "structured evidence "
+                                     f"unreadable ({type(exc).__name__}); read the sources directly",
+                                     "unknown")]
+    try:
+        encounters = mod.circulating(circulating_findings(live_inv)) + encounters
+    except Exception as exc:
+        encounters.append(mod._encounter(mod.CIRCULATING, "unknown", "findings in circulation "
+                                         f"unreadable ({type(exc).__name__})", "unknown"))
+    mod.mark_occupancy(encounters, [(k, v.get("question", ""), v.get("draws_on") or [])
+                                    for k, v in live_inv.items()])
+    totals = {}
+    for e in encounters:
+        totals[e["kind"]] = totals.get(e["kind"], 0) + 1
+    shown = encounters if full else mod.select(encounters, seed or checkout_instance() or "", 2)
+    out += ["Encounters" + ("" if full else " (newest of each kind, then a rotation for this "
+                            "checkout)") + ":"]
+    out += mod.format_lines(shown, None if full else totals) or ["- none recorded"]
+    return out
 
 
 ADMISSION_REF = "refs/heads/frontier-admission"
@@ -458,15 +1357,101 @@ def lease_identity():
     }
 
 
+INSTANCE_FILE = "frontier-instance"
+
+
+def checkout_instance():
+    """This checkout's participant instance: random, minted once, kept in its own git dir.
+
+    It is tool-derived rather than a free-text label, so a producer cannot pass the
+    producer-differs check under another `--by`, and a session id read off origin does not
+    make another checkout its holder (claim producer-identity-kind; Louis, 28 November 2026:
+    "Independent instance"). It is still self-declared: deleting the file mints a new one.
+    Returns None when the git dir cannot be resolved or written.
+    """
+    rc, out = git("rev-parse", "--git-path", INSTANCE_FILE)
+    if rc or not out:
+        return None
+    p = pathlib.Path(out)
+    p = p if p.is_absolute() else REPO / p
+    try:
+        value = p.read_text(encoding="utf-8").strip()
+        if re.fullmatch(r"[0-9a-f]{16}", value):
+            return value
+    except OSError:
+        pass
+    value = secrets.token_hex(8)
+    try:
+        tmp = p.with_name(p.name + f".{secrets.token_hex(4)}.tmp")
+        tmp.write_text(value + "\n", encoding="utf-8")
+        tmp.replace(p)
+        return p.read_text(encoding="utf-8").strip()
+    except OSError:
+        return None
+
+
+def _holder_words(lease):
+    """Name a live holder for a refusal: its kind and instance, never its session secret."""
+    inst = lease.get("instance")
+    return f"{lease.get('holder')}" + (f" (instance {inst[:8]})" if inst else "")
+
+
+def _same_instance_or_exit(lease, action):
+    """Refuse when the lease records an instance and this checkout is not it."""
+    recorded = lease.get("instance")
+    if recorded and checkout_instance() != recorded:
+        sys.exit(
+            f"refused: {action}: this checkout is not the holder's instance "
+            f"(held by {_holder_words(lease)}); a session id read off origin is not a hold"
+        )
+
+
+def _merged_chain_errors(c, items):
+    """Follow a dropped claim's merged_into chain; its end must be live or done, never a cycle.
+
+    The diff-time test reads each PR's own base, so two concurrent consolidations could merge
+    two claims into each other with `check` green (incident 2026-11-29T145600Z-c7e1a9).
+    """
+    by_id = {o.get("id"): o for o in items}
+    seen, cur = [c.get("id")], c
+    while cur.get("status") == "dropped" and cur.get("merged_into"):
+        nxt = by_id.get(cur["merged_into"])
+        if nxt is None:
+            return [f"merged_into chain {' -> '.join(seen)} -> {cur['merged_into']!r} "
+                    "names no existing claim"]
+        if nxt.get("id") in seen:
+            return [f"merged_into chain is a cycle: {' -> '.join(seen + [nxt['id']])}"]
+        seen.append(nxt["id"])
+        cur = nxt
+    if cur.get("status") == "dropped":
+        return [f"merged_into chain {' -> '.join(seen)} ends at a dropped claim; "
+                "name the live (or done) claim that carries the obligations"]
+    return []
+
+
+def _toml_value(value):
+    """A lease value as valid TOML: JSON string escapes are TOML basic-string escapes.
+
+    `repr(v).replace("'", '"')` wrote `--by "o'reilly"` as `holder = "o"reilly"`, which no
+    TOML parser reads, so one apostrophe bricked `hold/*` for every participant.
+    """
+    if isinstance(value, bool):
+        return "true" if value else "false"
+    if isinstance(value, int):
+        return str(value)
+    if isinstance(value, str):
+        return json.dumps(value, ensure_ascii=False)
+    if isinstance(value, (list, tuple)):
+        return "[" + ", ".join(_toml_value(x) for x in value) + "]"
+    raise TypeError(f"unsupported lease value type: {type(value).__name__}")
+
+
 def write_lease(cid, lease, parent, expected, admission=None):
     """Commit `lease` onto hold/<cid> (child of `parent`) and push it, guarded by `expected`."""
     identity = lease_identity()
     if identity is None:
         return False, "repository-local Git identity is not configured; no lease was written"
-    body = "".join(
-        f"{k} = {str(v).lower() if isinstance(v, bool) else repr(v).replace(chr(39), chr(34))}\n"
-        for k, v in lease.items()
-    )
+    body = "".join(f"{k} = {_toml_value(v)}\n" for k, v in lease.items() if not k.startswith("_"))
     rc, blob = git("hash-object", "-w", "--stdin", inp=body)
     if rc:
         return False, blob
@@ -513,7 +1498,7 @@ def item(cid, ref="origin/master", fetch=True, required=True):
 
 def _flag_matches(h, cid, claim_data=None):
     """Whether flag header `h` applies to `cid` by id or by premise/owned path."""
-    targets = h.get("flags", "").split()
+    targets = flag_targets(h)
     if cid in targets:
         return True
     if not claim_data:
@@ -562,6 +1547,87 @@ def table(rows):
     """A Markdown table from rows of strings, the first row the header."""
     out = ["| " + " | ".join(rows[0]) + " |", "|" + "---|" * len(rows[0])]
     return out + ["| " + " | ".join(r) + " |" for r in rows[1:]]
+
+
+def _tsv_table(name, cols):
+    """A frontier TSV as a Markdown table; an unreadable or empty file is a one-line note, never a traceback."""
+    rows, errs = read_tsv_checked(name, cols)
+    if not rows:
+        return [f"_{errs[0] if errs else name + ': empty'}; `frontier.py check` names the defect._"]
+    return table(rows)
+
+
+def archive_summary(name, cols, head):
+    """Expose a ledger's size, provenance and errors without copying its contents."""
+    rows, errs = read_tsv_checked(name, cols)
+    repo = github_repository()
+    path = f"frontier/{name}"
+    source = f"[`{path}`](https://github.com/{repo}/blob/{head}/{path})" if repo else f"`{path}`"
+    if errs:
+        return [f"- {source}: unreadable or malformed ({errs[0]}); `frontier.py check` names the defects."]
+    return [
+        f"- {max(len(rows) - 1, 0)} rows preserved in {source} at {head}.",
+        "- Search by mechanism or question with `frontier.py evidence TERM`; "
+        "read exact matching rows and their pinned sources. "
+        "`frontier.py status --full` restores the complete tables locally.",
+    ]
+
+
+EVIDENCE_PATHS = {
+    "dead-ends": ["frontier/dead-ends.tsv"],
+    "surface": ["frontier/surface.tsv"],
+    "atlas": ["frontier/atlas/"],
+    "claims": ["frontier/claims/"],
+    "notes": ["frontier/deltas/", "docs/journal/", ":(glob)docs/notebook/**/*.md"],
+    "findings": [":(glob)research/**/findings.tsv"],
+}
+
+
+def evidence_excerpt(line, term, width=360):
+    """Bound displayed context, favouring the first matching literal."""
+    if len(line) <= width:
+        return line
+    pos = max(line.casefold().find(term.casefold()), 0)
+    start = min(max(pos - width // 3, 0), len(line) - width)
+    return ("…" if start else "") + line[start:start + width] + ("…" if start + width < len(line) else "")
+
+
+def evidence_lookup(terms, source="all", limit=12, ref="origin/master"):
+    """Search immutable tracked text; terms are literal AND matches on the same line.
+
+    Read-only, no network fetch, no ranking that affects acquisition, and no raw
+    benchmark dump. Each result carries a commit, path and line number.
+    """
+    rc, pin = git("rev-parse", "--verify", "--end-of-options", f"{ref}^{{commit}}")
+    if rc:
+        print(f"Evidence ref {ref!r} unavailable; fetch or name an existing commit. {pin}", file=sys.stderr)
+        return 1
+    paths = [p for ps in EVIDENCE_PATHS.values() for p in ps] if source == "all" else EVIDENCE_PATHS[source]
+    args = ["grep", "-n", "-I", "-i", "-F", "--no-color"]
+    for i, term in enumerate(terms):
+        if i:
+            args.append("--and")
+        args.extend(["-e", term])
+    rc, body = git(*args, pin, "--", *paths)
+    if rc not in (0, 1) or (rc == 1 and body.strip()):
+        print(f"Evidence lookup failed: {body}", file=sys.stderr)
+        return 1
+    matches = body.splitlines() if rc == 0 else []
+    print(f"Evidence at {pin}; source={source}; {len(matches)} matching line(s).")
+    # Lead with scoped negative evidence, then retain deterministic Git order.
+    matches.sort(key=lambda line: (not line.startswith(f"{pin}:frontier/dead-ends.tsv:"),))
+    for line in matches[:limit]:
+        fields = line.split(":", 3)
+        if len(fields) != 4:
+            print(f"  unreadable match location: {evidence_excerpt(line, terms[0])}")
+            continue
+        commit, path, number, content = fields
+        print(f"- {commit}:{path}:{number}: {evidence_excerpt(content, terms[0])}")
+    if len(matches) > limit:
+        print(f"{len(matches) - limit} omitted; narrow the terms/source or increase --limit.")
+    print("Search matches are leads, not verdicts. Read the relevant full rows, contracts and evidence. "
+          "No match is not proof of novelty; try alternative terms and inspect live mechanisms.")
+    return 0
 
 
 def claim_header(body):
@@ -693,22 +1759,93 @@ def check_review_pr(cid, number, head, *, merged=False):
     return pr
 
 
-def review_card(cid, number, head, *, statuses=("review",)):
-    """Fetch the immutable PR head and require the producer's PR card declaration."""
+CLOSING = ("done", "dropped")
+
+
+def _card_declares(c, number, *, statuses=("review",), closing=False):
+    """True iff parsed card `c` declares handoff (or closing disposition) for PR `number`."""
+    if not isinstance(c, dict) or not c.get("id"):
+        return False
+    pr = c.get("pr")
+    if c.get("status") in statuses and type(pr) is int and pr == number:
+        return True
+    # A closing card may omit `pr` (check doesn't require it): read that as 0.
+    pr = 0 if pr is None else pr
+    return bool(closing and c.get("status") in CLOSING and type(pr) is int and pr in (number, 0))
+
+
+def _card_other_pr(c, number):
+    """Positive PR number named by `c` if it differs from `number`, else None."""
+    if not isinstance(c, dict):
+        return None
+    pr = c.get("pr")
+    return pr if type(pr) is int and pr > 0 and pr != number else None
+
+
+def _terminal_other_pr(lease, number, c):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    card `c` names `number` itself; else None (frontier/tools/pressure_relief.py mirrors it)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr, terminal = lease.get("pr"), lease.get("terminal")
+    if type(pr) is not int or pr < 1 or pr == number:
+        return None
+    if not isinstance(terminal, str) or not re.fullmatch(r"[0-9a-f]{40}", terminal):
+        return None  # "closed-unmerged" or malformed: not a verified merge
+    if not isinstance(c, dict) or c.get("pr") != number or type(c.get("pr")) is not int:
+        return None
+    return pr
+
+
+def _pr_verified_merged(number):
+    """True only when PR `number` reads as closed and merged; unreadable fails closed."""
+    try:
+        pr = read_pr(number)
+    except (Exception, SystemExit):
+        return False
+    return (isinstance(pr, dict) and pr.get("number") == number
+            and pr.get("state") == "closed" and pr.get("merged") is True)
+
+
+def _inherited_open_pr(c, trunk, other_pr):
+    """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
+    return (
+        isinstance(c, dict)
+        and isinstance(trunk, dict)
+        and c.get("status") == "open"
+        and trunk.get("status") == "open"
+        and type(other_pr) is int
+        and other_pr > 0
+        and trunk.get("pr") == other_pr
+    )
+
+
+def _fetch_head_card(cid, number, head):
+    """Fetch the immutable PR head and return `cid`'s parsed card there, or {} if absent/invalid."""
     rc, out = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
     if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
         sys.exit(f"cannot fetch exact PR #{number} head: {out}")
     for dirname in ("claims", "blog"):
         rc, body = git("show", f"{head}:frontier/{dirname}/{cid}.toml")
         if rc == 0:
-            c = tomllib.loads(body)
-            if (
-                c.get("id") == cid
-                and c.get("status") in statuses
-                and type(c.get("pr")) is int
-                and c.get("pr") == number
-            ):
+            try:
+                c = tomllib.loads(body)
+            except tomllib.TOMLDecodeError:
+                return {}
+            if c.get("id") == cid:
                 return c
+    return {}
+
+
+def review_card(cid, number, head, *, statuses=("review",), closing=False):
+    """Fetch the immutable PR head and require the producer's PR card declaration.
+
+    With ``closing``, a head card that disposes of the claim (done or dropped) also
+    declares the PR: a drop names no PR of its own, so its ``pr`` may be 0, never another.
+    """
+    c = _fetch_head_card(cid, number, head)
+    if _card_declares(c, number, statuses=statuses, closing=closing):
+        return c
     sys.exit(f"PR #{number} has not declared this claim ready for handoff")
 
 
@@ -726,32 +1863,212 @@ def _trunk_item(cid):
     return {}
 
 
-def take_review(cid, number, head, by, hours):
-    """Transfer a live claim reservation, or resume a released/expired PR claim into integration."""
+def pr_paths(number, head):
+    """Paths the exact PR head changes against its merge base with origin/master, or None."""
+    rc, _ = git("fetch", "-q", "--no-tags", "origin", f"refs/pull/{number}/head")
+    if rc or git("rev-parse", "FETCH_HEAD")[1] != head:
+        return None
+    rc, base = git("merge-base", "origin/master", head)
+    if rc:
+        return None  # shallow or unrelated history: unknown, never an empty diff
+    rc, out = git("diff", "--name-only", base, head)
+    return None if rc else [line for line in out.splitlines() if line]
+
+
+ADMISSION_RECORD_PREFIXES = ("frontier/deltas/", "frontier/incidents/")
+_FRONTIER_LEDGER_FILES = ("frontier/surface.tsv", "frontier/dead-ends.tsv", "frontier/ledger.tsv")
+
+
+def _is_frontier_record(cid, path):
+    """True for `cid`'s own card and append-only frontier records (never code or tools)."""
+    return (
+        path in (f"frontier/claims/{cid}.toml", f"frontier/blog/{cid}.toml", *_FRONTIER_LEDGER_FILES)
+        or path.startswith(ADMISSION_RECORD_PREFIXES)
+    )
+
+
+_ANY_CARD = object()
+
+
+def _card_paths(cid):
+    """The two places a card for `cid` can live: a claim, or a blog card."""
+    return (f"frontier/claims/{cid}.toml", f"frontier/blog/{cid}.toml")
+
+
+def trunk_card_path(cid):
+    """`cid`'s card path on origin/master (claims or blog), or None when it has none."""
+    if not re.fullmatch(r"[A-Za-z0-9_-]+", cid or ""):
+        return None
+    for path in _card_paths(cid):
+        if git("cat-file", "-e", f"origin/master:{path}")[0] == 0:
+            return path
+    return None
+
+
+def admission_shaped(cid, paths, card=_ANY_CARD):
+    """True iff a PR changes only `cid`'s own card plus delta/incident records.
+
+    Such a PR is a consolidation (admission, narrowing, rest) of the claim, not an
+    implementation of it. Unknown paths (None) are never admission-shaped. The card is
+    `frontier/claims/{cid}.toml` or `frontier/blog/{cid}.toml`, exactly one of them; when
+    ``card`` is passed explicitly (trunk's location, `trunk_card_path`), only that exact
+    card path is accepted and ``None`` fails closed.
+    """
+    if not paths or not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+        return False
+    valid = _card_paths(cid)
+    if card is _ANY_CARD:
+        allowed = valid
+    elif card in valid:
+        allowed = (card,)
+    else:
+        return False
+    touched = [p for p in valid if p in paths]
+    return len(touched) == 1 and touched[0] in allowed and all(
+        p == touched[0] or p.startswith(ADMISSION_RECORD_PREFIXES) for p in paths
+    )
+
+
+def consolidation_shaped(cid, paths, card=_ANY_CARD):
+    """A card decision or a records-only receipt, with the same card identity guard.
+
+    Keep admission_shaped's card-changing contract: a retain receipt need not edit
+    the card (and doing so can invalidate its frozen obligation fingerprint).
+    """
+    if admission_shaped(cid, paths, card):
+        return True
+    if not paths or not isinstance(cid, str) or not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
+        return False
+    if card is not _ANY_CARD and card not in _card_paths(cid):
+        return False
+    return all(path.startswith(ADMISSION_RECORD_PREFIXES) for path in paths)
+
+
+def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner_step=False):
+    """Transfer a live claim reservation, or resume a released/expired PR claim into integration.
+
+    With ``recover=True``, an admitted claim's PR whose exact-head card has not declared a
+    handoff (and does not name a different PR) may be acquired into integration once any
+    producer hold is released, expired or absent. Live producer holds still refuse, and the
+    acquired integration lease records ``provenance = "unattested"``.
+
+    A ``needs_louis`` on master's card always refuses: that is the owner's channel. One that
+    only the exact-head card sets has never reached the owner; merging is what publishes it.
+    It refuses unless ``post_merge_owner_step=True``, by which the integrator asserts having
+    read it as a step for after the merge; the lease records ``post_merge_owner_step = true``.
+    """
+    hours = lifetime(hours)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
         sys.exit("invalid claim id")
-    if not by or by == "unknown" or hours <= 0:
-        sys.exit("integration requires a named participant and positive lease duration")
+    if not by or by == "unknown":
+        sys.exit("integration requires a named participant")
     check_review_pr(cid, number, head)
-    c = review_card(cid, number, head, statuses=("open", "review"))
     _fetch_master(strict=True)
     trunk = _trunk_item(cid)
-    if not trunk or trunk.get("status") not in ("open", "review") or trunk.get("needs_louis"):
+    # An unadmitted (idea/blocked) claim's PR is integrable here only when it is the
+    # claim's own consolidation: card plus records, or records alone. Implementation
+    # needs admission first (`claim ID --consolidate`), never a review lease.
+    admission = trunk.get("status") in ("idea", "blocked") and not trunk.get("needs_louis")
+    orphan_recovery = False
+    if admission:
+        paths = pr_paths(number, head)
+        if paths is None:
+            sys.exit(f"cannot read PR #{number}'s exact diff; refusing integration transition")
+        card_path = trunk_card_path(cid)
+        if not consolidation_shaped(cid, paths, card_path):
+            sys.exit(f"{cid} is {trunk.get('status')}: PR #{number} implements an unadmitted claim; "
+                     f"admit it first with `frontier.py claim {cid} --consolidate`")
+        rc, body = git("show", f"{head}:{card_path}")
+        try:
+            c = tomllib.loads(body) if rc == 0 else {}
+        except tomllib.TOMLDecodeError:
+            c = {}
+        if c.get("id") != cid:
+            sys.exit(f"PR #{number} does not carry {cid}'s card at its exact head")
+    elif recover:
+        c = _fetch_head_card(cid, number, head)
+        orphan_recovery = not _card_declares(c, number, statuses=("open", "review"), closing=True)
+        if orphan_recovery:
+            other_pr = _card_other_pr(c, number)
+            if other_pr is not None:
+                if not _inherited_open_pr(c, trunk, other_pr):
+                    sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
+                             "reconcile lineage")
+                other = read_pr(other_pr)
+                if not (
+                    isinstance(other, dict)
+                    and other.get("number") == other_pr
+                    and other.get("state") == "closed"
+                    and other.get("merged") is True
+                ):
+                    sys.exit(f"PR #{number}'s exact-head {cid} card names a different PR (#{other_pr}); "
+                             "reconcile lineage")
+    else:
+        # A PR that closes the claim (done, or dropped with pr = 0) is its disposition;
+        # `claim` refuses it as pending, so take-review is its only acquisition path.
+        c = review_card(cid, number, head, statuses=("open", "review"), closing=True)
+    if not trunk or trunk.get("needs_louis") or (
+        not admission and trunk.get("status") not in ("open", "review")
+    ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
-    if c.get("needs_louis"):
-        sys.exit(f"{cid} requires an owner decision")
+    head_owner_step = "" if orphan_recovery else str(c.get("needs_louis") or "")
+    if head_owner_step and not post_merge_owner_step:
+        sys.exit(
+            f"{cid} requires an owner decision: PR #{number}'s exact-head card sets needs_louis "
+            f"({head_owner_step!r}), which master's card does not carry. Master is the owner's only "
+            "channel, so merging is what publishes it. If it is a step for after the merge, re-run "
+            "with --post-merge-owner-step; if the merge itself waits on the owner, record it on "
+            "master's card instead."
+        )
+    if not head_owner_step:
+        post_merge_owner_step = False
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
-    admission = admission_snapshot()
+    snapshot = admission_snapshot()
     all_holds = holds()
     sha, lease = all_holds.get(cid, (None, None))
-    if not lease:
-        sys.exit(f"{cid} has no existing reservation to transfer")
+    # A finished (released or expired) consolidation lease reserved a decision on the card,
+    # not work: it owns no paths, and its base is master at that decision, which an older
+    # implementation PR cannot descend from. It is no reservation of the PR's work, so the PR
+    # is recovered like never-reserved work below; the hold's tip is kept for the CAS.
+    if (lease is not None and not admission and lease.get("purpose") == "consolidation"
+            and not live(lease)):
+        lease = None
+    # A released reservation whose terminal records the verified merge of a different PR
+    # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
+    # is no part of it, so it is recovered like never-reserved work below. The previous
+    # PR must read as merged now; anything else keeps the refusal below.
+    if (lease is not None and not admission and _terminal_other_pr(lease, number, c) is not None
+            and _pr_verified_merged(lease["pr"])):
+        lease = None
+    # Recovery of exact-pin work that never had (or no longer has) a reservation:
+    # the lease records unattested provenance, never a fabricated producer lease.
+    recovered = lease is None
+    if recovered:
+        mb_rc, work_base = git("merge-base", "origin/master", head)
+        if mb_rc:
+            sys.exit("cannot establish the PR's work base (shallow history?); "
+                     "`git fetch --unshallow origin` and retry")
+        lease = {"id": cid, "producer": "unattested", "base": work_base,
+                 "owned_paths": [], "mechanisms": [], "released": True,
+                 "provenance": "unattested"}
+    if lease and lease.get("_malformed"):
+        sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed "
+                 "until a well-formed lease replaces it (frontier/README.md)")
     is_live = live(lease)
+    if (is_live and admission and lease.get("purpose") == "consolidation"
+            and lease.get("phase") is None):
+        sys.exit(f"{cid}'s consolidation is still held by {lease.get('holder')}; "
+                 "its holder integrates it, or wait for release or expiry")
+    if orphan_recovery and is_live and lease.get("phase") is None:
+        sys.exit(
+            f"refused: {cid} is still held live by {lease.get('holder')}; "
+            "--recover applies only when the producer hold is released, expired or absent"
+        )
     if is_live and lease.get("phase") is None and c.get("status") != "review":
         sys.exit(f"PR #{number} has not declared this claim ready for handoff")
-    if not is_live and sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if not is_live and sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
         state = "released" if lease.get("released") else "expired"
         sys.exit(f"{state} reservation cannot be revived at capacity")
     if (
@@ -765,20 +2082,41 @@ def take_review(cid, number, head, by, hours):
     if lease.get("terminal") and lease.get("pr") != number:
         sys.exit(f"{cid} was already closed for a different PR")
     producer = lease.get("producer", lease.get("holder"))
-    if not producer or by == producer:
+    # The producer's instance: on a first handoff the claim lease's own; afterwards carried.
+    producer_instance = (
+        lease.get("producer_instance") if "producer" in lease else lease.get("instance")
+    )
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
+    if not producer:
         sys.exit("integration handoff requires a participant different from the producer")
+    if producer_instance and instance == producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(this checkout is the producer's instance, whatever --by says)")
+    if by == producer and not producer_instance:
+        sys.exit("refused: integration handoff requires a participant different from the producer "
+                 "(the producer's lease records no instance, so an equal name cannot be told apart)")
     if not lease.get("base") or git("merge-base", "--is-ancestor", lease["base"], head)[0]:
         sys.exit("PR head does not descend from the reserved work base")
-    trunk_paths = trunk.get("owned_paths", []) if trunk.get("zone") == "striated" else []
-    card_paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+    diff_paths = []
+    if orphan_recovery:
+        changed = pr_paths(number, head)
+        if changed is None:
+            sys.exit(f"cannot read PR #{number}'s exact diff; refusing orphan recovery")
+        diff_paths = [p for p in changed if not _is_frontier_record(cid, p)]
+    trunk_paths = [] if admission else list(trunk.get("owned_paths", []) or [])
+    card_paths = [] if admission else list(c.get("owned_paths", []) or [])
     owned_paths = list(
-        dict.fromkeys(list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths))
+        dict.fromkeys(
+            list(lease.get("owned_paths", [])) + list(trunk_paths) + list(card_paths) + diff_paths
+        )
     )
     mechanisms = list(
         dict.fromkeys(
             list(lease.get("mechanisms", []))
-            + list(trunk.get("mechanisms", []))
-            + list(c.get("mechanisms", []))
+            + ([] if admission else list(trunk.get("mechanisms", [])))
+            + ([] if admission else list(c.get("mechanisms", [])))
         )
     )
     hit = conflicts(cid, owned_paths, mechanisms, all_holds)
@@ -789,6 +2127,7 @@ def take_review(cid, number, head, by, hours):
         **lease,
         "holder": by,
         "producer": producer,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "owned_paths": owned_paths,
         "mechanisms": mechanisms,
@@ -798,15 +2137,40 @@ def take_review(cid, number, head, by, hours):
         "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat(),
         "released": False,
     }
+    if orphan_recovery or recovered:
+        updated["provenance"] = "unattested"
+    if post_merge_owner_step:
+        updated["post_merge_owner_step"] = True
+    else:
+        updated.pop("post_merge_owner_step", None)
+    if producer_instance:
+        updated["producer_instance"] = producer_instance
+    else:
+        updated.pop("producer_instance", None)
     updated.pop("terminal", None)
-    ok, out = write_lease(cid, updated, sha, sha, admission)
+    if admission:
+        updated["purpose"] = "consolidation"
+    else:
+        updated.pop("purpose", None)
+    ok, out = write_lease(cid, updated, sha, sha, snapshot)
     if not ok:
         sys.exit(f"integration not acquired: {out}")
     print(f"acquired integration {cid} for PR #{number}; your session is {updated['session']}")
-    if is_live:
+    if orphan_recovery:
+        print("Recovered orphaned undeclared PR: provenance unattested. This lease is ownership "
+              "of the integration, not independent approval of the inherited implementation; "
+              "rebase/update the head card, then verify every review, CI and merge gate.")
+    elif recovered:
+        print("Recovered unreserved exact-pin work: provenance unattested. This lease is ownership "
+              "of the integration, not independent approval of the inherited implementation; "
+              "every review, CI and merge gate applies as written.")
+    elif is_live:
         print("Existing reservation transferred; verify exact head and all normal merge gates.")
     else:
         print("Fresh integration reservation acquired; verify exact head and all normal merge gates.")
+    if post_merge_owner_step:
+        print("Post-merge owner step acknowledged: merging publishes the head card's needs_louis "
+              "to the owner's channel. If it turns out to gate the merge itself, yield instead.")
 
 
 def yield_review(cid, session):
@@ -843,8 +2207,15 @@ def _merged_pr_head_descends(number, recorded_head, actual_head, merge):
     return False
 
 
-def finish_review(cid, number, head, *, cancelled=False):
-    """Release exactly a verified terminal PR reservation, even after session loss."""
+def finish_review(cid, number, head, *, cancelled=False, session=None):
+    """Release exactly a verified terminal PR reservation, even after session loss.
+
+    `session` is the integration holder's attestation for a merge whose head moved after
+    take-review on a claim that stays open (a recurring claim): only the live integration
+    lease's own session, from its own checkout instance, may release that case.
+    """
+    if session is not None and cancelled:
+        sys.exit("--session applies only to finish-review of a merged reservation")
     sha, lease = holds().get(cid, (None, None))
     if not lease or lease.get("phase") not in ("integration", "parked") or lease.get("pr") != number:
         sys.exit("no matching integration reservation")
@@ -881,7 +2252,20 @@ def finish_review(cid, number, head, *, cancelled=False):
             # paths without certifying a verified-head merge: it needs the claim terminal on
             # origin/master, a merged head descending from the recorded one, and a record of both.
             if _trunk_item(cid).get("status") not in TERMINAL_CLAIM_STATES:
-                sys.exit("moved-head merge needs the claim terminal on origin/master")
+                # A recurring claim stays open after each merged contribution, so terminal
+                # status cannot identify the reservation. The integration holder that ran
+                # the exact-head merge gates attests the merged head instead: its own live
+                # integration session from its own checkout instance, never a session string
+                # read off origin by another instance (#2164).
+                if session is None:
+                    sys.exit("moved-head merge needs the claim terminal on origin/master, "
+                             "or the integration holder's own --session")
+                if lease.get("phase") != "integration" or lease.get("session") != session:
+                    sys.exit(f"moved-head merge of an open claim: {cid} is not in integration "
+                             f"under session {session}")
+                if not re.fullmatch(r"[0-9a-f]{16}", lease.get("instance", "")):
+                    sys.exit("moved-head merge of an open claim needs a valid recorded checkout instance")
+                _same_instance_or_exit(lease, f"{cid} session {session}")
             if not _merged_pr_head_descends(number, lease.get("pr_head"), head, merge):
                 sys.exit("merged PR head does not descend from recorded integration head")
         terminal = merge
@@ -952,7 +2336,7 @@ def reconcile_integrations(all_holds, *, fetch_master=True):
     if has_ordinary and fetch_master:
         master_ok, _ = _fetch_master(strict=False)
     for cid, (sha, lease) in sorted(all_holds.items()):
-        if not live(lease):
+        if not live(lease) or lease.get("_malformed"):
             continue
         phase = lease.get("phase")
         if phase in ("integration", "parked"):
@@ -1027,7 +2411,8 @@ def review_projection(items, prs, error):
             for number, pr in sorted(group.items()):
                 state = "draft, not ready" if pr["draft"] else "open; integration gates apply"
                 notes = []
-                if cid not in by_id:
+                inv = split_investigation(cid)
+                if cid not in by_id and not (inv and is_programme(by_id.get(inv[0]))):
                     notes.append("claim not in this checkout")
                 if len(group) > 1:
                     notes.append("multiple open PRs for claim")
@@ -1065,7 +2450,10 @@ def check_pr_lineage(event_path, items):
         cid = claim_header(pr.get("body"))
         if cid is None:
             return "frontier PR needs its existing Claim: <id> or Claim: none first line"
-        if cid != "none" and cid not in {c["id"] for c in items}:
+        inv = split_investigation(cid)
+        if inv and is_programme(next((c for c in items if c["id"] == inv[0]), None)):
+            pass  # an investigation inside a programme carries its programme's lineage
+        elif cid != "none" and cid not in {c["id"] for c in items}:
             return f"PR Claim: {cid} has no claim or blog card in the checked tree"
         for c in items:
             if (
@@ -1079,13 +2467,19 @@ def check_pr_lineage(event_path, items):
     return None
 
 
-def _dead_end_ids():
-    """Claim IDs with a terminal verdict in frontier/dead-ends.tsv."""
+def _dead_end_ids(ref=None):
+    """Claim IDs with a terminal verdict in frontier/dead-ends.tsv (at `ref` when given)."""
     dead = set()
-    path = ROOT / "dead-ends.tsv"
-    if not path.exists():
-        return dead
-    for line in path.read_text(encoding="utf-8").splitlines()[1:]:
+    if ref:
+        rc, text = git("show", f"{ref}:frontier/dead-ends.tsv")
+        if rc:
+            sys.exit(f"cannot read frontier/dead-ends.tsv at {ref}")
+    else:
+        path = ROOT / "dead-ends.tsv"
+        if not path.exists():
+            return dead
+        text = path.read_text(encoding="utf-8")
+    for line in text.splitlines()[1:]:
         parts = line.split("\t")
         if len(parts) >= 2 and parts[1].strip().upper() in (
             "KILL",
@@ -1121,7 +2515,7 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                 sidecar_status = "ok"
             else:
                 sidecar_status = "mismatch"
-    commits = set()
+    commits, others, labelled, completeness = set(), set(), set(), None
     with tarfile.open(fileobj=io.BytesIO(raw), mode="r:gz") as tf:
         for member in tf.getmembers():
             if not member.isfile():
@@ -1132,6 +2526,19 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                 if fh is not None:
                     text = fh.read().decode("utf-8", errors="replace").lower()
                     commits.update(re.findall(r"\b[0-9a-f]{40}\b", text))
+                    for line in text.splitlines():
+                        parts = line.strip().split()
+                        shas = re.findall(r"\b[0-9a-f]{40}\b", line)
+                        if len(parts) >= 2 and parts[0].rstrip(":") in NON_CANDIDATE_ROLES:
+                            others.update(shas)
+                        else:  # a bare SHA or a head/candidate/recipe line speaks for the run
+                            labelled.update(shas)
+            elif name == "completeness.json":
+                fh = tf.extractfile(member)
+                try:
+                    completeness = json.loads(fh.read().decode("utf-8", errors="replace")) if fh else {}
+                except ValueError:
+                    raise ValueError(f"malformed completeness.json in {rel_path}") from None
             elif name == "provenance.json":
                 fh = tf.extractfile(member)
                 if fh is not None:
@@ -1141,7 +2548,21 @@ def _bundle_inspect(ev_sha, rel_path, tree_files=None):
                             val = data.get(key)
                             if isinstance(val, str) and re.fullmatch(r"[0-9a-f]{40}", val.lower()):
                                 commits.add(val.lower())
-    return {"commits": commits, "sha256": digest, "sidecar": sidecar_status}
+    # a SHA recorded only under a baseline/base/reference role never speaks for the run (an A/A
+    # bundle whose head is also its base still does)
+    candidates = {c for c in commits if c not in others or c in labelled}
+    final = None
+    if completeness is not None:
+        # a malformed or contradictory record is unknown evidence, never absence: raise, and the
+        # queue reading fails closed (unknown) rather than offering the pin as supply again
+        final = _lifecycle_module().bundle_is_final(completeness)
+    return {
+        "commits": commits,
+        "candidates": candidates,
+        "final": final,
+        "sha256": digest,
+        "sidecar": sidecar_status,
+    }
 
 
 def _bundle_commits(ev_sha, rel_path):
@@ -1155,6 +2576,100 @@ def _evidence_bundle_commit(ev_sha, rel_path):
     if rc == 0 and re.fullmatch(r"[0-9a-f]{40}", out.strip()):
         return out.strip()
     return ev_sha
+
+
+def _last_release_tag():
+    """Find the nearest release tag, fetching missing history once on a shallow clone."""
+    args = ("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
+    rc, tag = git(*args)
+    if rc == 0 and tag:
+        return tag
+    rc_s, shallow = git("rev-parse", "--is-shallow-repository")
+    fetch = ["fetch", "-q", "--tags", "origin"]
+    if rc_s == 0 and shallow.strip() == "true":
+        fetch.insert(2, "--unshallow")
+    fetch_rc, _ = git(*fetch)
+    if fetch_rc != 0:
+        return None
+    rc, tag = git(*args)
+    return tag if rc == 0 and tag else None
+
+
+MAX_READY_OBJECT_FETCH = 8
+
+
+def _queue_lines_at(tag):
+    """Stripped non-comment lines of `<tag>:bench/workstation-queue.txt`, or None if unreadable."""
+    rc, body = git("show", f"{tag}:bench/workstation-queue.txt")
+    if rc != 0:
+        return None
+    return {ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def _commit_times(shas):
+    """{sha: committer epoch} for the locally present commits among `shas`; None if git fails."""
+    if not shas:
+        return {}
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return None
+    return {
+        p[0]: int(p[1])
+        for p in (line.split() for line in out.splitlines())
+        if len(p) == 2 and p[1].isdigit()
+    }
+
+
+def _post_release_ready(cands, fetch=False, needs_fetch=None):
+    """Positions among `cands` [(pos, sha, queue_line)] that count as queued since the last release.
+
+    The last-three tail alone drops an entry inserted ahead of one already run
+    (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
+    19 November entries whose bundles never recorded their tagged commit. The last
+    release tag separates the two: a locally present ready commit counts when it is
+    dated no earlier than the tag's commit. With no tag nothing is kept, so the bound
+    only ever adds to the tail.
+
+    A ready commit on an unmerged recipe branch is absent from a master-only clone
+    (incident 2026-11-30T175145Z-aedfd9). Such an entry counts when its queue line
+    is not in `<tag>:bench/workstation-queue.txt` (master's own history; no object
+    or network needed). Otherwise, with `fetch`, at most MAX_READY_OBJECT_FETCH
+    absent commits are fetched by exact SHA, never a ref glob, and dated; one still
+    missing, or beyond the bound, is left out. `needs_fetch(pos)` narrows the fetch to
+    entries that could still be runnable (no archived evidence).
+    """
+    if not cands:
+        return set()
+    tag = _last_release_tag()
+    if not tag:
+        return set()
+    rc, floor = git("log", "-1", "--format=%ct", f"{tag}^{{commit}}")
+    if rc != 0 or not floor.strip().isdigit():
+        return set()
+    floor = int(floor.strip())
+    times = _commit_times([sha for _, sha, _ in cands])
+    if times is None:
+        return set()
+    keep = set()
+    absent = [(pos, sha, line) for pos, sha, line in cands if sha not in times]
+    if absent:
+        release_lines = _queue_lines_at(tag)
+        if release_lines is not None:
+            keep |= {pos for pos, _, line in absent if line not in release_lines}
+        unresolved = list(
+            dict.fromkeys(
+                sha
+                for pos, sha, _ in absent
+                if pos not in keep and (needs_fetch is None or needs_fetch(pos))
+            )
+        )
+        unresolved = unresolved[:MAX_READY_OBJECT_FETCH]
+        if fetch and unresolved:
+            rc_f, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *unresolved)
+            if rc_f == 0:
+                times.update(_commit_times(unresolved) or {})
+    keep |= {pos for pos, sha, _ in cands if times.get(sha, -1) >= floor}
+    return keep
 
 
 def read_workstation_queue_state(fetch=True):
@@ -1254,12 +2769,22 @@ def read_workstation_queue_state(fetch=True):
             bundles_by_dir.setdefault(top, []).append(rel)
     for rels in bundles_by_dir.values():
         rels.sort(reverse=True)
+    attempts, receipts_error = _receipt_attempts(ev_sha, tree_files)
+    if receipts_error:
+        return {
+            "state": "unknown",
+            "reason": f"cannot read origin/evidence receipts: {receipts_error}",
+            "runnable": [],
+            "ready_count": 0,
+            "held_tags": [],
+        }
     held_tags = [recipe for recipe, _ in entries if recipe in ready_tags and recipe in hold_tags]
-    ready_list = [
-        (recipe, branch, ready_tags[recipe])
-        for recipe, branch in entries
+    ready_lines = [
+        (recipe, branch, ready_tags[recipe], line)
+        for recipe, branch, line in entry_lines
         if recipe in ready_tags and recipe not in hold_tags
     ]
+    ready_list = [(recipe, branch, sha) for recipe, branch, sha, _ in ready_lines]
     extra = {
         "entries": entry_lines,
         "ready_tags": ready_tags,
@@ -1268,6 +2793,8 @@ def read_workstation_queue_state(fetch=True):
         "tree_files": tree_files,
         "bundles_by_dir": bundles_by_dir,
         "bundle_cache": {},
+        "attempts": attempts,
+        "lifecycle_cache": {},
     }
     if not ready_list:
         return {
@@ -1278,17 +2805,8 @@ def read_workstation_queue_state(fetch=True):
             "held_tags": held_tags,
             **extra,
         }
-    bundle_cache = extra["bundle_cache"]
-
     def has_evidence(recipe, sha):
-        dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
-        for d in dirs:
-            for rel in bundles_by_dir.get(d, []):
-                if rel not in bundle_cache:
-                    bundle_cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                if sha in bundle_cache[rel]["commits"]:
-                    return True
-        return False
+        return pin_has_evidence(extra, recipe, sha)
 
     try:
         watermark = -1
@@ -1299,18 +2817,42 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        for pos in range(tail_start, max(tail_start, watermark)):
+        post_release = _post_release_ready(
+            [
+                (pos, ready_list[pos][2], ready_lines[pos][3])
+                for pos in range(0, max(0, min(tail_start, watermark)))
+            ],
+            fetch=fetch,
+            needs_fetch=lambda pos: not has_evidence(ready_list[pos][0], ready_list[pos][2]),
+        )
+        for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
+            if pos < tail_start and pos not in post_release:
+                continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))
         for pos in range(watermark + 1, len(ready_list)):
             recipe, _, sha = ready_list[pos]
             runnable.append((recipe, sha))
+        runnable, consumed, cooperative = split_supply(extra, runnable)
+        extra["consumed"], extra["cooperative_pending"] = consumed, cooperative
     except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
         return {
             "state": "unknown",
             "reason": f"cannot inspect evidence bundle: {exc}",
             "runnable": [],
+            "ready_count": len(ready_list),
+            "held_tags": held_tags,
+            **extra,
+        }
+    if queue_supply_state(runnable, cooperative) == "cooperative":
+        return {
+            "state": "cooperative",
+            "reason": (
+                f"only {len(runnable)} started cooperative attempt(s) pending, no fresh entry: "
+                + ", ".join(f"{r} {st}" for r, _, st in cooperative)
+            ),
+            "runnable": runnable,
             "ready_count": len(ready_list),
             "held_tags": held_tags,
             **extra,
@@ -1326,7 +2868,14 @@ def read_workstation_queue_state(fetch=True):
         }
     return {
         "state": "starved",
-        "reason": f"all {len(ready_list)} ready/* queue entries already have archived evidence",
+        "reason": (
+            f"all {len(ready_list)} ready/* queue entries already have archived evidence"
+            if not extra.get("consumed")
+            else f"no runnable ready/* entry: {len(extra['consumed'])} consumed without final "
+            "evidence (recover, never rerun: "
+            + ", ".join(f"{r} {st}" for r, _, st, _ in extra["consumed"][:4])
+            + "), the rest evidenced"
+        ),
         "runnable": [],
         "ready_count": len(ready_list),
         "held_tags": held_tags,
@@ -1358,6 +2907,19 @@ def _mentions_workstation(c):
 def workstation_pressure(
     claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
 ):
+    """Derived replenishment pressure plus, on a verified starved queue, prototype supply."""
+    result = _workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=can
+    )
+    result["supply"] = prototype_supply(
+        claims, result, prs, flags, all_holds, queue_state, can=can
+    )
+    return result
+
+
+def _workstation_pressure(
+    claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
+):
     """Derive ephemeral effective P1 priority for shortest eligible workstation validation path."""
     result = {
         "queue_state": queue_state,
@@ -1380,6 +2942,10 @@ def workstation_pressure(
     if queue_state["state"] == "replenished":
         result["status_note"] = "inactive (queue replenished; declared priorities govern)"
         return result
+    # Only started cooperative attempts are pending and nothing fresh can run between their
+    # batches: attract at most one useful short experiment (LIFECYCLE.md section 6), never a
+    # pressure wave. A fresh entry of any length already present is the existing case above.
+    one_short = queue_state["state"] == "cooperative"
     dead = _dead_end_ids()
     direct = {
         c["id"]
@@ -1425,7 +2991,7 @@ def workstation_pressure(
             holder = live_holds[cid].get("holder", "unknown")
             result["in_progress"].append((c, f"leased by {holder}"))
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -1445,10 +3011,30 @@ def workstation_pressure(
     result["actionable"].sort(key=lambda x: (x[0], x[1]["priority"], x[1]["id"]))
     result["capability_blocked"].sort(key=lambda x: (x[0], x[1]["priority"], x[1]["id"]))
     result["in_progress"].sort(key=lambda x: (x[0]["priority"], x[0]["id"]))
+    if one_short:
+        if result["review_ready"] or result["in_progress"]:
+            # one is already on its way: attract nothing more
+            for _, c in result["actionable"]:
+                result["effective_priority"].pop(c["id"], None)
+                result["tiers"].pop(c["id"], None)
+            result["actionable"] = []
+        else:
+            for _, c in result["actionable"][1:]:
+                result["effective_priority"].pop(c["id"], None)
+                result["tiers"].pop(c["id"], None)
+            result["actionable"] = result["actionable"][:1]
     if result["review_ready"] or result["actionable"]:
         result["active"] = True
         result["status_note"] = (
-            "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)"
+            "active (cooperative attempts pending with no fresh entry: attract at most one "
+            "experiment, preferably no longer than one of their batches; declared priorities unchanged)"
+            if one_short
+            else "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)"
+        )
+    elif one_short and result["in_progress"]:
+        result["status_note"] = (
+            "inactive (cooperative attempts pending; one experiment to run between their batches "
+            "is already in progress)"
         )
     elif result["capability_blocked"]:
         result["status_note"] = (
@@ -1461,12 +3047,454 @@ def workstation_pressure(
     return result
 
 
+def split_supply(queue_state, pins):
+    """(runnable, consumed, cooperative) of unevidenced ready pins, from their attempts.
+
+    A pin whose newest attempt ended without final evidence, was superseded or is malformed is
+    consumed: recover or read it, never dispatch it again. A started cooperative attempt still
+    in progress (yielded, stalled, running, suspended) stays runnable and is also listed in
+    `cooperative` with its state. Raises when unreadable.
+    """
+    runnable, consumed, cooperative = [], [], []
+    for recipe, sha in pins:
+        state, attempt, coop = pin_lifecycle(queue_state, recipe, sha)
+        if state == "complete":
+            continue
+        if state in CONSUMED_STATES:
+            consumed.append((recipe, sha, state, attempt))
+            continue
+        runnable.append((recipe, sha))
+        if coop and state is not None:
+            cooperative.append((recipe, sha, state))
+    return runnable, consumed, cooperative
+
+
+def queue_supply_state(runnable, cooperative):
+    """The replenishment reading of runnable supply (LIFECYCLE.md section 6): `starved` when
+    nothing can run, `cooperative` when only started cooperative attempts are pending (nothing
+    fresh to run between their batches), else `replenished`."""
+    if not runnable:
+        return "starved"
+    return "cooperative" if len(cooperative) == len(runnable) else "replenished"
+
+
+def pin_lifecycle(queue_state, recipe, sha):
+    """(state, attempt, cooperative) of evidence:<recipe>@<sha> from receipts first.
+
+    Receipts are read through experiment_lifecycle.evidence_state (role-aware, final only);
+    (None, None, False) when no receipt names the pin. A historical final archive for the exact
+    pin (`_archive_has_pin`) makes the pin complete whatever its receipts say, so a lost
+    evidence receipt never turns returned evidence into supply. Raises when unreadable.
+    """
+    cache = queue_state.setdefault("lifecycle_cache", {})
+    key = (recipe, sha)
+    if key not in cache:
+        state = attempt = None
+        coop = False
+        attempts = queue_state.get("attempts")
+        if attempts:
+            now = dt.datetime.now(dt.timezone.utc)
+            state, attempt, _ = _lifecycle_module().evidence_state(attempts, recipe, sha, now)
+            started = (attempts.get(attempt) or {}).get("started") or {}
+            coop = bool(started.get("cooperative"))
+        if state != "complete" and _archive_has_pin(queue_state, recipe, sha):
+            state = "complete"
+        cache[key] = (state, attempt, coop)
+    return cache[key]
+
+
+def _recipe_bundles(queue_state, recipe):
+    """Archived bundle paths to read for `recipe` on origin/evidence, newest first per source.
+
+    The historical convention (a top-level directory named after the recipe or its
+    `bench-`-stripped name), then every bundle one of the recipe's own evidence receipts
+    declares (`receipts/<recipe>/<stamp>/evidence.json`, field `bundle`), wherever its run
+    script archived it. Receipts name exact files, so another recipe's directory is never
+    claimed wholesale; a declared path missing from the tree is skipped. Never cooperative/
+    (the retired shared directory). Callers still check each bundle's pin and finality.
+    """
+    by_dir = queue_state.get("bundles_by_dir") or {}
+    tree = queue_state.get("tree_files")
+    out = []
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        if d != "cooperative":
+            out.extend(by_dir.get(d, []))
+    seen = set(out)
+    attempts = queue_state.get("attempts") or {}
+    for attempt in sorted(attempts, reverse=True):
+        if attempt.split("/", 1)[0] != recipe:
+            continue
+        rel = ((attempts.get(attempt) or {}).get("evidence") or {}).get("bundle")
+        if (
+            isinstance(rel, str)
+            and rel.endswith(".tar.gz")
+            and "/" in rel
+            and rel.split("/", 1)[0] != "cooperative"
+            and (tree is None or rel in tree)
+            and rel not in seen
+        ):
+            seen.add(rel)
+            out.append(rel)
+    return out
+
+
+def _archive_has_pin(queue_state, recipe, sha):
+    """Whether a final historical bundle under `recipe` records `sha` as its run.
+
+    A partial cooperative bundle never counts, and a SHA recorded only under a baseline, base
+    or reference label never speaks for the candidate.
+    """
+    cache = queue_state["bundle_cache"]
+    for rel in _recipe_bundles(queue_state, recipe):
+        if rel not in cache:
+            cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+        info = cache[rel]
+        if info.get("final") is False:
+            continue
+        if sha in info.get("candidates", info["commits"]):
+            return True
+    return False
+
+
+def pin_has_evidence(queue_state, recipe, sha):
+    """Whether `recipe`@`sha` has final evidence: a complete attempt or a final archive.
+
+    Presence only: the bundle's result is never read or scored here. Raises on an unreadable
+    bundle (missing or invalid evidence is not absence of evidence). Partial evidence, a
+    baseline-only role and an attempt that ended without evidence are never evidence.
+    """
+    return pin_lifecycle(queue_state, recipe, sha)[0] == "complete"
+
+
+def workstation_ledger(queue_state):
+    """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
+
+    Unlike the replenishment read, which trusts the evidence watermark beyond a recent tail,
+    every signalled queue entry's exact ready pin is checked against origin/evidence, so this
+    is a completion proof, not an approximation. Fails closed: any unreadable input is
+    `unknown`, never `clear`.
+    - outstanding: queued, ready-tagged, not held, no bundle for the exact pin. Outstanding
+      pins are treated as occupied workstation capacity whether or not a run is observed.
+    - evidenced: queued and ready-tagged, with returned exact-pin evidence: readback and
+      disposition work, then retirement; never execution supply.
+    - held: queued recipes with a hold/ tag, excluded from barriers and reported apart.
+    - unsignalled: queued without a ready tag (not runnable).
+    - orphans: ready tags with no queue entry (never runnable, never demand).
+    - consumed: (recipe, pin, state, attempt) whose newest attempt ended without final evidence,
+      was superseded or is malformed: recover or read it; neither occupied capacity nor supply.
+    The physical workstation's state is unknown throughout; nothing here infers idleness.
+    """
+    empty = {
+        "state": "unknown",
+        "reason": queue_state.get("reason", "queue state unavailable"),
+        "outstanding": [],
+        "evidenced": [],
+        "held": [],
+        "unsignalled": [],
+        "orphans": [],
+        "consumed": [],
+    }
+    if queue_state.get("state") == "unknown" or "entries" not in queue_state:
+        return empty
+    ready_tags, hold_tags = queue_state["ready_tags"], queue_state["hold_tags"]
+    queued = list(dict.fromkeys(r for r, _, _ in queue_state["entries"]))
+    in_queue = set(queued)
+    out = {**empty, "state": "clear", "reason": ""}
+    out["held"] = [r for r in queued if r in hold_tags]
+    out["unsignalled"] = [r for r in queued if r not in ready_tags and r not in hold_tags]
+    try:
+        for r in queued:
+            if r in hold_tags or r not in ready_tags:
+                continue
+            sha = ready_tags[r]
+            state, attempt, _ = pin_lifecycle(queue_state, r, sha)
+            if state == "complete":
+                out["evidenced"].append((r, sha))
+            elif state in CONSUMED_STATES:
+                out["consumed"].append((r, sha, state, attempt))
+            else:
+                out["outstanding"].append((r, sha))
+        for r in sorted(ready_tags):
+            if r not in in_queue:
+                sha = ready_tags[r]
+                out["orphans"].append((r, sha, pin_has_evidence(queue_state, r, sha)))
+    except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+        return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    n = len(out["outstanding"])
+    out["state"] = "outstanding" if n else "clear"
+    out["reason"] = (
+        f"{n} queued exact pin(s) without returned evidence"
+        if n
+        else f"every one of {len(out['evidenced'])} signalled queue entry(ies) has exact-pin evidence"
+        if not out["consumed"]
+        else f"{len(out['evidenced'])} signalled queue entry(ies) have exact-pin evidence; "
+        f"{len(out['consumed'])} consumed without it (recover, never rerun)"
+    )
+    return out
+
+
+def retirement_plan(ledger):
+    """Ready-tag hygiene: what may be retired, in which order, and what is only reported.
+
+    Never a destructive action itself, and nothing here dispatches. Master's run-signal.yml has
+    no race-safe `retire` signal (a delete guarded by a compare-and-swap on the named pin and the
+    absence of a hold tag), so every tag retirement is a reported candidate only. Nothing is a
+    candidate because of its age, and an unknown ledger plans nothing.
+    """
+    if ledger["state"] == "unknown":
+        return [("report", None, None, f"ledger unknown ({ledger['reason']}); plan nothing")]
+    plan = []
+    for r, sha in ledger["evidenced"]:
+        plan.append(
+            (
+                "dequeue",
+                r,
+                sha,
+                "exact-pin evidence returned: once its verdict is read and recorded in a delta, "
+                "remove the queue line (a queue-only PR), then retire the tag",
+            )
+        )
+    for r, sha, evidenced in ledger["orphans"]:
+        if evidenced:
+            plan.append(
+                (
+                    "retire",
+                    r,
+                    sha,
+                    "bare tag, already evidenced: a retirement candidate once its verdict is "
+                    "recorded; reported only, since run-signal.yml has no guarded retire signal yet",
+                )
+            )
+        else:
+            plan.append(
+                (
+                    "report",
+                    r,
+                    sha,
+                    "bare tag without evidence or queue entry: not runnable supply; may be in "
+                    "preparation, so report only",
+                )
+            )
+    return plan
+
+
+def _supply_pin(c, prs_by_claim, preserved):
+    """(pin, provenance) of claim `c`'s already-implemented candidate, or (None, why)."""
+    for pr in prs_by_claim.get(c["id"], []):
+        sha = ((pr.get("head") or {}).get("sha")) or ""
+        if not pr.get("draft") and re.fullmatch(r"[0-9a-f]{40}", sha):
+            return sha, f"PR #{pr['number']} head"
+    blob = " ".join(
+        str(x)
+        for x in [c.get("branch", ""), *(c.get("links") or []), c.get("question", ""), c.get("why", "")]
+    )
+    names = list(dict.fromkeys(re.findall(r"\bpreserve/[A-Za-z0-9._/-]*[A-Za-z0-9]", blob)))
+    if names and preserved is None:
+        return None, "preserved branch named, but origin's preserve/* refs could not be listed"
+    for name in names:
+        if name in (preserved or {}):
+            return preserved[name], f"{name} tip"
+    return None, "no exact-head PR or verified preserved branch"
+
+
+def prototype_supply(
+    claims, pressure, prs, flags, all_holds, queue_state, preserved=None, can=None, ledger=None
+):
+    """Already-implemented, unvalidated candidates, only when the queue is verified starved.
+
+    An extension of workstation-pressure, never a second pressure: it assigns nothing, changes
+    no priority and dispatches nothing. Existing replenishment paths (actionable, under review
+    or being prepared) suppress it, so one shortage is never procured twice. Returns a dict
+    with `note`, `candidates` [(rank, claim, pin, provenance, action)] and `preparing`.
+    """
+    out = {"note": "", "candidates": [], "preparing": []}
+    if queue_state.get("state") != "starved":
+        out["note"] = (
+            "inactive (fail-closed: queue state unknown)"
+            if queue_state.get("state") == "unknown"
+            else "inactive (an outstanding runnable pin occupies capacity; no extra procurement)"
+        )
+        return out
+    if prs is None:
+        out["note"] = "inactive (fail-closed: open PR discovery unavailable)"
+        return out
+    existing = pressure["review_ready"] or pressure["actionable"] or pressure["in_progress"]
+    if existing:
+        out["note"] = (
+            "satisfied by the existing replenishment path above; no duplicate procurement"
+        )
+        return out
+    # The recent-tail read is not a completion proof: starvation is confirmed on the whole queue.
+    ledger = ledger or workstation_ledger(queue_state)
+    if ledger["state"] == "unknown":
+        out["note"] = f"inactive (fail-closed: {ledger['reason']})"
+        return out
+    if ledger["outstanding"]:
+        names = ", ".join(r for r, _ in ledger["outstanding"][:4])
+        out["note"] = (
+            f"inactive ({len(ledger['outstanding'])} queued exact pin(s) without evidence in the "
+            f"whole-queue ledger occupy capacity: {names}{'…' if len(ledger['outstanding']) > 4 else ''}; "
+            "retire completed ones under `frontier.py workstation`)"
+        )
+        return out
+    if preserved is None:
+        names_preserved = any(
+            "preserve/" in " ".join(str(x) for x in [c.get("branch", ""), *(c.get("links") or []),
+                                                    c.get("question", ""), c.get("why", "")])
+            for c in claims
+            if c.get("status") not in ("done", "dropped")
+        )
+        preserved = preserved_branches() if names_preserved else {}
+    dead = _dead_end_ids()
+    prs_by_claim = {}
+    for pr in prs:
+        cid = claim_header(pr.get("body"))
+        if cid and cid != "none":
+            prs_by_claim.setdefault(cid, []).append(pr)
+    entries = queue_state.get("entries", [])
+    queued = {r for r, _, _ in entries}
+    live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
+    ranked = []
+    for c in claims:
+        if c.get("status") not in ("idea", "open", "review", "blocked"):
+            continue
+        if c.get("kind") not in ("build", "run") or c.get("needs_louis") or c["id"] in dead:
+            continue
+        if any(_flag_matches(h, c["id"], c) for _, h in flags):
+            continue
+        recipe, ambiguity = _claim_recipe(c, entries)
+        if ambiguity or _is_ordinary_ci_claim(c, recipe):
+            continue
+        pin, provenance = _supply_pin(c, prs_by_claim, preserved)
+        if pin is None:
+            continue
+        try:
+            if recipe and pin_has_evidence(queue_state, recipe, pin):
+                continue  # already tested at this exact pin: readback, not supply
+        except (OSError, tarfile.TarError, EOFError, ValueError):
+            continue  # uncertain evidence is never supply
+        if c["id"] in live_holds:
+            out["preparing"].append((c, f"leased by {live_holds[c['id']].get('holder', 'unknown')}"))
+            continue
+        if c.get("status") == "blocked":
+            rank, action = 3, "resolve its recorded prerequisite first"
+        elif recipe and recipe in queued:
+            rank, action = 0, f"set ready/{recipe} at the reviewed, green pin (standing authorisation)"
+        elif recipe:
+            rank, action = 0, f"add the {recipe} queue entry and its ready signal once reviewed and green"
+        elif c.get("status") == "review":
+            rank, action = 1, "finish the exact-head review, then freeze a paired validation recipe"
+        else:
+            rank, action = 2, "freeze a paired validation recipe against its merge base (registration first)"
+        if c.get("status") == "idea":
+            action += "; admit through the existing route first (under max_open_claims)"
+        missing = sorted(set(c.get("needs", [])) - can) if can else []
+        if missing:
+            action += f" [needs {', '.join(missing)}]"
+        ranked.append((rank, c, pin, provenance, action))
+    if out["preparing"]:
+        out["note"] = "a candidate is already being prepared; exposed instead of procuring more"
+        return out
+    eu = lambda c: c.get("expected_utility") if isinstance(c.get("expected_utility"), int) else -1  # noqa: E731
+    ranked.sort(key=lambda x: (x[0], x[1].get("priority", 5), -eu(x[1]), x[1]["id"]))
+    out["candidates"] = ranked
+    out["note"] = (
+        f"active (verified starved queue; {len(ranked)} implemented, unvalidated candidate(s); "
+        "one valid queued pin clears this)"
+        if ranked
+        else "inactive (no eligible implemented, unvalidated candidate; legitimate idleness)"
+    )
+    return out
+
+
+def preserved_branches():
+    """{preserve/<name>: tip} on origin, or None when they cannot be listed (fail closed)."""
+    rc, out = git("ls-remote", "origin", "refs/heads/preserve/*")
+    if rc:
+        return None
+    found = {}
+    for line in out.splitlines():
+        parts = line.split()
+        if len(parts) == 2 and re.fullmatch(r"[0-9a-f]{40}", parts[0]):
+            found[parts[1].removeprefix("refs/heads/")] = parts[0]
+    return found
+
+
+def format_supply_lines(supply, queue_state, limit=SUPPLY_LIMIT):
+    """Render prototype supply and the cheap ready-tag hygiene count."""
+    lines = [f"- Prototype supply: {supply['note']}"]
+    for c, note in supply["preparing"]:
+        lines.append(f"- Preparing: **{c['id']}** ({note})")
+    for _, c, pin, prov, action in supply["candidates"][:limit]:
+        lines.append(
+            f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}, {c['status']}, declared "
+            f"P{c.get('priority')}): {action}"
+        )
+    if len(supply["candidates"]) > limit:
+        lines.append(f"- … {len(supply['candidates']) - limit} more (`frontier.py workstation`)")
+    if "entries" in queue_state:
+        queued = {r for r, _, _ in queue_state["entries"]}
+        bare = [r for r in queue_state["ready_tags"] if r not in queued]
+        if bare:
+            lines.append(
+                f"- Ready-tag hygiene: {len(bare)} bare ready tag(s) without a queue entry (never "
+                "runnable supply); `frontier.py workstation` gives the exact-pin ledger and the "
+                "report-only retirement plan"
+            )
+    return lines
+
+
+def workstation_report():
+    """`frontier.py workstation`: the whole-queue ledger, retirement plan and supply. Read-only."""
+    claims = load("claims")
+    queue_state = read_workstation_queue_state(fetch=True)
+    ledger = workstation_ledger(queue_state)
+    print(f"## Exact-pin ledger (whole queue)\n- {ledger['state']}: {ledger['reason']}")
+    rows, error, mod = workstation_receipt_rows()
+    print("\n## Workstation receipts (origin/evidence receipts/; observations, not verdicts)")
+    if mod is None:
+        print(f"- unknown: {error}")
+    else:
+        print("\n".join(mod.lines(rows, error)))
+    print("")
+    for r, sha in ledger["outstanding"]:
+        print(f"- outstanding: {r} @ {sha[:12]}")
+    for r, sha, state, attempt in ledger["consumed"]:
+        print(f"- {state} (not supply; recover or read receipts/{attempt}/): {r} @ {sha[:12]}")
+    if ledger["held"]:
+        print(f"- held (excluded from barriers): {', '.join(ledger['held'])}")
+    if ledger["unsignalled"]:
+        print(f"- queued without a ready tag: {', '.join(ledger['unsignalled'])}")
+    print("\n## Ready-tag hygiene (plan only; nothing is cleared here)")
+    plan = retirement_plan(ledger)
+    for action, r, sha, why in plan:
+        print(f"- {action}: {r or '-'}{' @ ' + sha[:12] if sha else ''}: {why}")
+    if not plan:
+        print("- nothing to retire")
+    all_holds = holds(strict=False)
+    flags = open_flags()
+    prs, pr_error = read_open_prs()
+    review_lines, pending = review_projection(claims + load("blog"), prs, pr_error)
+    pressure = workstation_pressure(
+        claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state
+    )
+    print("\n## Replenishment and prototype supply")
+    print("\n".join(format_pressure_lines(pressure)))
+    supply = pressure.get("supply")
+    if supply:
+        for _, c, pin, prov, action in supply["candidates"][SUPPLY_LIMIT:]:
+            print(f"- Supply candidate: **{c['id']}** ({prov} {pin[:12]}): {action}")
+    return 1 if ledger["state"] == "unknown" else 0
+
+
 def format_pressure_lines(pressure):
     """Render concise repository-local queue and derived replenishment pressure lines."""
     qs = pressure["queue_state"]
     if qs["state"] == "replenished":
         names = ", ".join(r for r, _ in qs["runnable"])
         q_line = f"- Repository queue: replenished ({qs['reason']}: {names})"
+    elif qs["state"] == "cooperative":
+        q_line = f"- Repository queue: cooperative attempts pending ({qs['reason']})"
     elif qs["state"] == "starved":
         held_note = f"; held tags: {', '.join(qs['held_tags'])}" if qs["held_tags"] else ""
         q_line = f"- Repository queue: starved ({qs['reason']}{held_note})"
@@ -1497,6 +3525,8 @@ def format_pressure_lines(pressure):
         lines.append(
             f"- In progress / held: **{c['id']}** ({note}, declared P{c['priority']}, {c['kind']})"
         )
+    if pressure.get("supply"):
+        lines += format_supply_lines(pressure["supply"], qs)
     return lines
 
 
@@ -1605,45 +3635,59 @@ def _conflicting_successors(succs):
 def _inspect_recipe_evidence(recipe, pin_sha, queue_state):
     """Inspect archived bundles for `recipe` against `pin_sha`; fail closed on corruption."""
     ev_sha = queue_state.get("ev_sha")
-    bundles_by_dir = queue_state.get("bundles_by_dir") or {}
     tree_files = queue_state.get("tree_files")
     cache = queue_state.setdefault("bundle_cache", {})
     if not ev_sha:
         return {"error": "origin/evidence unavailable", "matched": [], "superseded": []}
-    dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
     matched, superseded = [], []
-    for d in dirs:
-        for rel in bundles_by_dir.get(d, []):
-            try:
-                if rel not in cache:
-                    cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                info = cache[rel]
-            except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
-                return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
-            if pin_sha and pin_sha in info["commits"]:
-                if info["sidecar"] == "mismatch":
-                    return {
-                        "error": f"SHA-256 sidecar mismatch for {rel}",
-                        "matched": [],
-                        "superseded": [],
-                    }
-                ev_commit = info.get("ev_commit")
-                if not ev_commit:
-                    ev_commit = _evidence_bundle_commit(ev_sha, rel)
-                    info["ev_commit"] = ev_commit
-                stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
-                matched.append(
-                    {
-                        "rel": rel,
-                        "stamp": stamp,
-                        "ev_commit": ev_commit,
-                        "sha256": info["sha256"],
-                        "sidecar": info["sidecar"],
-                    }
-                )
-            elif info["commits"]:
-                superseded.append(rel)
+    for rel in _recipe_bundles(queue_state, recipe):
+        try:
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
+            info = cache[rel]
+        except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+            return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
+        if info.get("final") is False:
+            continue  # a partial cooperative batch bundle is progress, never evidence
+        if pin_sha and pin_sha in info.get("candidates", info["commits"]):
+            if info["sidecar"] == "mismatch":
+                return {
+                    "error": f"SHA-256 sidecar mismatch for {rel}",
+                    "matched": [],
+                    "superseded": [],
+                }
+            ev_commit = info.get("ev_commit")
+            if not ev_commit:
+                ev_commit = _evidence_bundle_commit(ev_sha, rel)
+                info["ev_commit"] = ev_commit
+            stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
+            matched.append(
+                {
+                    "rel": rel,
+                    "stamp": stamp,
+                    "ev_commit": ev_commit,
+                    "sha256": info["sha256"],
+                    "sidecar": info["sidecar"],
+                }
+            )
+        elif info["commits"]:
+            superseded.append(rel)
     return {"error": None, "matched": matched, "superseded": superseded}
+
+
+def _registered_purpose(queue_state, recipe, sha):
+    """(purpose, investigation) registered by the attempt that returned recipe@sha, else
+    (None, None): a historical atomic run has no registered purpose and keeps the existing
+    acceptance path. The purpose was fixed before data (LIFECYCLE.md section 2)."""
+    try:
+        _, attempt, _ = pin_lifecycle(queue_state, recipe, sha)
+    except (OSError, tarfile.TarError, EOFError, ValueError):
+        return None, None
+    started = ((queue_state.get("attempts") or {}).get(attempt) or {}).get("started") or {}
+    purpose = started.get("purpose")
+    if not isinstance(purpose, str) or not purpose:
+        return None, None
+    return purpose, started.get("investigation") or "(unregistered)"
 
 
 def _delta_disposes_bundle(claim_deltas, bundle):
@@ -1661,10 +3705,37 @@ def _delta_disposes_bundle(claim_deltas, bundle):
     return None
 
 
+def _claim_prs_of_commit(sha):
+    """PR numbers named by the `pr` field of the claim files a commit touched, at that commit.
+
+    A squash merged with an explicit `commit_title` may omit `(#N)`; the claim the PR carried
+    still names it. No claim, or a claim without a positive `pr`, gives [] (the commit then
+    counts as default-path: fail toward releasing).
+    """
+    rc, names = git("diff-tree", "--no-commit-id", "--name-only", "-r", sha, "--", "frontier/claims")
+    if rc != 0:
+        return []
+    prs = set()
+    for name in names.splitlines():
+        name = name.strip()
+        if not name.endswith(".toml"):
+            continue
+        rc_s, text = git("show", f"{sha}:{name}")
+        if rc_s != 0:
+            continue
+        try:
+            pr = tomllib.loads(text).get("pr")
+        except Exception:
+            continue
+        if isinstance(pr, int) and not isinstance(pr, bool) and pr > 0:
+            prs.add(pr)
+    return sorted(prs)
+
+
 def _commits_since_tag():
     """Return (tag, commits, default_commits, experimental_only, recalibration_needed) or None."""
-    rc, tag = git("describe", "--tags", "--abbrev=0", "--match", "v[0-9]*", "origin/master")
-    if rc != 0 or not tag:
+    tag = _last_release_tag()
+    if not tag:
         return None
     rc, log = git(
         "log", "--first-parent", "--format=%h %s", f"{tag}..origin/master", "--", *RELEASE_PATHS
@@ -1676,12 +3747,30 @@ def _commits_since_tag():
     exp_commits = []
     for line in commits:
         prs_in_line = [int(m) for m in PR_SUBJECT_RE.findall(line)]
+        if not prs_in_line:
+            prs_in_line = _claim_prs_of_commit(line.split(" ", 1)[0])
         if prs_in_line and all(
             pr in by_pr and by_pr[pr] in NON_DEFAULT_LEDGER_STATES for pr in prs_in_line
         ):
             exp_commits.append(line)
         else:
             default_commits.append(line)
+    # A default commit whose release paths are all byte-identical between the tag and master
+    # has been undone (an exact revert, or a change and its revert): it leaves nothing to
+    # release, so it neither makes a release due nor counts as releasable software.
+    netted = []
+    if default_commits:
+        kept = []
+        for line in default_commits:
+            rc_f, files = git(
+                "show", "--format=", "--name-only", line.split(" ", 1)[0], "--", *RELEASE_PATHS
+            )
+            touched = [f for f in files.splitlines() if f.strip()] if rc_f == 0 else []
+            if touched and git("diff", "--quiet", tag, "origin/master", "--", *touched)[0] == 0:
+                netted.append(line)
+            else:
+                kept.append(line)
+        default_commits = kept
     experimental_only = bool(commits) and not default_commits
     recal = False
     if default_commits:
@@ -1697,6 +3786,7 @@ def _commits_since_tag():
         "commits": commits,
         "default_commits": default_commits,
         "exp_commits": exp_commits,
+        "netted_commits": netted,
         "experimental_only": experimental_only,
         "recalibration": recal,
     }
@@ -1960,7 +4050,7 @@ def release_completion_state(
     live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
     try:
         local_cfg = config()
-        max_open = local_cfg.get("max_open_claims", 12)
+        max_open = max_open_claims(local_cfg)
     except (OSError, ValueError):
         local_cfg = {}
         max_open = 12
@@ -2003,7 +4093,7 @@ def release_completion_state(
             if not (allow_parked and live_holds[cid].get("phase") == "parked"):
                 b.append(f"held by {holder}")
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -2088,8 +4178,14 @@ def release_completion_state(
                     "completion_stage": "no-releasable-work",
                     "derived_p1": False,
                     "action": (
-                        f"{len(info['exp_commits'])} experimental-only software commit(s) since {tag}; "
-                        "does not by itself imply a production performance release"
+                        f"{len(info['exp_commits'])} experimental-only software commit(s) since {tag}"
+                        + (
+                            f" and {len(info.get('netted_commits', []))} default-path commit(s) "
+                            "undone to the tag's bytes"
+                            if info.get("netted_commits")
+                            else ""
+                        )
+                        + "; does not by itself imply a production performance release"
                     ),
                     "blockers": [],
                     "evidence": tag,
@@ -2617,7 +4713,7 @@ def result_to_release(
     live_holds = {k: v for k, (_, v) in all_holds.items() if live(v)}
     try:
         cfg = config()
-        max_open = cfg.get("max_open_claims", 12)
+        max_open = max_open_claims(cfg)
     except (OSError, ValueError):
         max_open = 12
     try:
@@ -2649,7 +4745,7 @@ def result_to_release(
             if not (allow_parked and live_holds[cid].get("phase") == "parked"):
                 blockers.append(f"held by {holder}")
         else:
-            paths = c.get("owned_paths", []) if c.get("zone") == "striated" else []
+            paths = list(c.get("owned_paths", []) or [])
             hit = conflicts(cid, paths, c.get("mechanisms", []), all_holds)
             if hit:
                 other_id, holder, shared = hit[0]
@@ -2795,12 +4891,14 @@ def result_to_release(
                     eligible = not blockers
                     if eligible and status == "open":
                         out["effective_priority"][cid] = 1
+                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                    origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
                     out["items"].append(
                         {
                             "id": cid,
                             "stage": "returned-unread",
                             "derived_p1": eligible,
-                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref})",
+                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
                             "blockers": blockers,
                             "evidence": ev_ref,
                         }
@@ -2810,12 +4908,19 @@ def result_to_release(
                     _dp, dh = disp
                     v = dh.get("verdict", "")
                     if v == "diagnostic-pass":
+                        purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                        action = (
+                            "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
+                            if purpose in (None, "transfer-confirmation", "adoption-qualification")
+                            else f"{purpose} result returns to investigation {inv}: "
+                            f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
+                        )
                         out["items"].append(
                             {
                                 "id": cid,
                                 "stage": "diagnostic-pass",
                                 "derived_p1": False,
-                                "action": "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build",
+                                "action": action,
                                 "blockers": blockers,
                                 "evidence": ev_ref,
                             }
@@ -2944,8 +5049,8 @@ def format_result_to_release_lines(r2r):
     return lines
 
 
-def render():
-    """STATUS.md from files and live PRs (live holds are in `brief` and `holds`)."""
+def render(full=False):
+    """Compact status from files and live PRs; full archives only on explicit request."""
     claims, cards = load("claims"), load("blog")
     every = claims + cards
     queue_state = read_workstation_queue_state(fetch=True)
@@ -2985,7 +5090,9 @@ def render():
     out += ["", "## Result-to-release", ""] + format_result_to_release_lines(r2r)
     cv = rel_state.get("candidate_validation")
     cv_active = bool(cv and not cv.get("invalidated"))
-    c_over, c_cands = consolidation_state(claims, all_holds, r2r.get("effective_priority"))
+    c_over, c_cands = consolidation_state(
+        claims, all_holds, r2r.get("effective_priority"), pending=pending
+    )
     mod = swarm_module()
     if mod:
         out += ["", "## Consolidation and utility (advisory)", ""]
@@ -3039,11 +5146,12 @@ def render():
         for p, _, h in heads("deltas", DELTA_HEAD)[:12]
     ] or ["- none"]
     out += ["", "## Dead ends (`dead-ends.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "dead-ends.tsv").read_text().splitlines()])
+    out += _tsv_table("dead-ends.tsv", DEAD_COLS) if full else archive_summary("dead-ends.tsv", DEAD_COLS, head)
     out += ["", "## The surface (`surface.tsv`)", ""]
-    out += table([line.split("\t") for line in (ROOT / "surface.tsv").read_text().splitlines()])
+    out += _tsv_table("surface.tsv", SURFACE_COLS) if full else archive_summary("surface.tsv", SURFACE_COLS, head)
     done = [c["id"] for c in every if c.get("status") in ("done", "dropped")]
-    return "\n".join(out + ["", f"Closed: {', '.join(done) or 'none'}.", ""])
+    closed = ', '.join(done) or 'none' if full else f"{len(done)} (full list: `frontier.py status --full`)"
+    return "\n".join(out + ["", f"Closed: {closed}.", ""])
 
 
 def _merge_base():
@@ -3086,6 +5194,41 @@ def release_due(claims):
 LEDGER_STATES = {"default", "experimental", "awaiting-review", "prototype", "target"}
 POST_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 PR_SUBJECT_RE = re.compile(r"\(#(\d+)\)")
+
+
+def _ledger_prs_at(ref):
+    """PR numbers in frontier/ledger.tsv at a Git ref, or None if the file is absent there."""
+    rc, text = git("show", f"{ref}:frontier/ledger.tsv")
+    if rc != 0:
+        return None
+    prs = set()
+    for raw in text.splitlines()[1:]:
+        head = raw.split("\t", 1)[0].strip()
+        if re.fullmatch(r"\d+", head):
+            prs.add(int(head))
+    return prs
+
+
+def _ledger_check_errors(base):
+    """Errors in frontier/ledger.tsv: ledger.py's validation plus rows raced in on origin/master."""
+    path = ROOT / "ledger.tsv"
+    mod = ledger_module() if path.is_file() else None
+    if mod is None:
+        return []
+    errs = [f"frontier/ledger.tsv: {e}" for e in mod.validate_ledger(path)]
+    if not base:
+        return errs
+    base_prs, master_prs = _ledger_prs_at(base), _ledger_prs_at("origin/master")
+    if base_prs is None or master_prs is None:
+        return errs
+    rows, _ = mod.load_ledger(path)
+    added = {r.pr for r in rows} - base_prs
+    for pr in sorted(added & (master_prs - base_prs)):
+        errs.append(
+            f"frontier/ledger.tsv: this branch adds a row for PR {pr}, and origin/master has "
+            f"recorded PR {pr} since this branch's base; rebase onto origin/master and keep one row"
+        )
+    return errs
 
 
 def _ledger_rows():
@@ -3187,22 +5330,87 @@ def news():
     return 0
 
 
+_CLAIM_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
+_STR_LIST_FIELDS = ("needs", "owned_paths", "mechanisms", "premises", "links", "regulates")
+_NONEMPTY_STR_FIELDS = ("title", "question", "stop_test")
+_STR_FIELDS = ("needs_louis", "why", "done_when")
+
+
+def _claim_field_errors(c):
+    """Type and range defects in one claim or card's fields, as named messages.
+
+    A hand-edited `owned_paths = "src/foo.rs"` or `priority = "1"` used to pass `check`
+    and then mislead or crash `brief`, `claim` and the overlap test (claim
+    frontier-damage-hardening, prove-frontier-damaged). Every rule here holds for every
+    claim and card on master when it was added; `pr = 0` stays the "no PR" convention.
+    """
+    errs = []
+    cid = c.get("id")
+    if "id" in c and not (isinstance(cid, str) and _CLAIM_ID_RE.fullmatch(cid)):
+        errs.append(f"id {cid!r} must be lowercase letters, digits, '.', '_' or '-' (ref-safe)")
+    if "priority" in c:
+        pri = c["priority"]
+        if type(pri) is not int or not 1 <= pri <= 5:
+            errs.append(f"priority {pri!r} must be an integer 1-5")
+    for key in _STR_LIST_FIELDS:
+        v = c.get(key)
+        if key in c and not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
+            errs.append(f"{key} must be a list of strings, not {type(v).__name__}")
+    for key in _NONEMPTY_STR_FIELDS:
+        if key in c and not (isinstance(c[key], str) and c[key].strip()):
+            errs.append(f"{key} must be a non-empty string")
+    for key in _STR_FIELDS:
+        if key in c and not isinstance(c[key], str):
+            errs.append(f"{key} must be a string, not {type(c[key]).__name__}")
+    if isinstance(cid, str) and INVESTIGATION_SEP in cid:
+        errs.append(f"id {cid!r} must not contain '--' (reserved for programme investigations)")
+    if "programme" in c and type(c["programme"]) is not bool:
+        errs.append("programme must be a bool")
+    for key in ("investigation_roots", "shared_paths"):
+        v = c.get(key)
+        if key in c and not (isinstance(v, list) and all(isinstance(x, str) and x for x in v)):
+            errs.append(f"{key} must be a list of non-empty strings")
+        elif key in c and c.get("programme") is not True:
+            errs.append(f"{key} is meaningful only on a research programme (programme = true)")
+    if c.get("programme") is True:
+        if c.get("owned_paths") or c.get("mechanisms"):
+            errs.append("a research programme reserves no owned_paths or mechanisms; its "
+                        "investigations do (canonical surfaces go in shared_paths)")
+        errs += programme_field_errors(c)
+    pr = c.get("pr")
+    if "pr" in c and (type(pr) is not int or pr < 0):
+        errs.append(f"pr {pr!r} must be a non-negative integer (0 for none)")
+    elif c.get("status") == "review" and not (type(pr) is int and pr > 0):
+        errs.append("status review needs pr = <the PR number under review>")
+    return errs
+
+
 def check(pr_event=None):
     """Validate the frontier's files (five checks); return 1 on any error."""
     errs, warn = [], []
-    claims, cards = load("claims"), load("blog")
+    (claims, claim_errs), (cards, card_errs) = load_checked("claims"), load_checked("blog")
+    errs += claim_errs + card_errs
     ledger_rows = None
     merged_prs = None
     merged_err = None
     # 1. claims and cards: fields, enums, and premises
+    swarm_mod = swarm_module()
+    reg_vocab = set(getattr(swarm_mod, "REGULATORY_FUNCTIONS", ()) or ())
     for c in claims + cards:
         n = c["_path"].name
+        regulates = c.get("regulates")
+        if reg_vocab and isinstance(regulates, list):
+            unknown = sorted({str(x) for x in regulates} - reg_vocab)
+            if unknown:
+                errs.append(f"{n}: regulates names unknown regulatory function(s) "
+                            f"{', '.join(unknown)} (frontier/tools/swarm.py REGULATORY_FUNCTIONS)")
         errs += [f"{n}: missing {k}" for k in REQUIRED if k not in c]
         errs += [f"{n}: id must equal the file name"] if c.get("id") != c["_path"].stem else []
+        errs += [f"{n}: {e}" for e in _claim_field_errors(c)]
         for key, allowed in (("kind", KINDS), ("zone", ZONES), ("status", STATES)):
             if c.get(key) not in allowed:
                 errs.append(f"{n}: {key} {c.get(key)!r} not in {sorted(allowed)}")
-        for prem in c.get("premises", []):
+        for prem in c.get("premises", []) if isinstance(c.get("premises"), list) else []:
             if not (REPO / prem).exists():
                 errs.append(f"{n}: premise path does not exist: {prem}")
         eu = c.get("expected_utility")
@@ -3215,6 +5423,8 @@ def check(pr_event=None):
                 errs.append(f"{n}: merged_into is for a dropped claim whose obligations moved")
             elif target is None:
                 errs.append(f"{n}: merged_into {dest!r} must name an existing claim")
+            else:
+                errs.extend(f"{n}: {e}" for e in _merged_chain_errors(c, claims + cards))
         if c in cards and c.get("stage") not in STAGES:
             errs.append(f"{n}: stage {c.get('stage')!r} not in {STAGES}")
         if c in cards and not c.get("legacy") and c.get("stage", "idea") != "idea":
@@ -3261,7 +5471,7 @@ def check(pr_event=None):
                                 errs.append(
                                     f"{n}: change #{pr_num} has no merge commit on origin/master"
                                 )
-            elif kind == "discovery":
+            elif kind in {"discovery", "methodology"}:
                 evidence = c.get("evidence")
                 if (
                     not isinstance(evidence, list)
@@ -3269,12 +5479,26 @@ def check(pr_event=None):
                     or not all(isinstance(p, str) and p.strip() for p in evidence)
                 ):
                     errs.append(
-                        f"{n}: news_kind 'discovery' past idea requires non-empty evidence = [paths]"
+                        f"{n}: news_kind {kind!r} past idea requires non-empty evidence = [paths]"
                     )
                 else:
                     for ev_path in evidence:
                         if not (REPO / ev_path).exists():
                             errs.append(f"{n}: evidence path does not exist: {ev_path}")
+                if kind == "methodology":
+                    use = c.get("use")
+                    if (
+                        not isinstance(use, list)
+                        or not use
+                        or not all(isinstance(p, str) and p.strip() for p in use)
+                    ):
+                        errs.append(
+                            f"{n}: news_kind 'methodology' past idea requires non-empty use = [paths]"
+                        )
+                    else:
+                        for use_path in use:
+                            if not (REPO / use_path).is_file():
+                                errs.append(f"{n}: use path is not a file: {use_path}")
         late = c in cards and STAGES.index(c.get("stage", "idea")) > STAGES.index("review")
         if late and (not c.get("reviewed_by") or c.get("reviewed_by") == c.get("drafted_by")):
             errs.append(
@@ -3289,7 +5513,21 @@ def check(pr_event=None):
             f"release due: {len(due[1])} software commit(s) on master since {due[0]} and no live "
             "release claim; open release-<version> at priority 1 (docs/RELEASING.md section 1)"
         )
-    busy = [c["id"] for c in cards if not c.get("legacy") and c.get("stage") in IN_PROGRESS]
+    busy = [
+        c["id"]
+        for c in cards
+        if not c.get("legacy")
+        and c.get("stage") in IN_PROGRESS
+        and not (
+            c.get("status") == "dropped"
+            or (
+                c.get("status") == "done"
+                and isinstance(c.get("post"), str)
+                and bool(c["post"].strip())
+                and (REPO / c["post"]).is_file()
+            )
+        )
+    ]
     if len(busy) > 1:
         errs.append(
             f"blog: {len(busy)} posts in progress ({', '.join(busy)}); one at a time between "
@@ -3304,15 +5542,32 @@ def check(pr_event=None):
         for p, lines, h in heads(d, head):
             if not all(any(line.startswith(k) for line in lines[: len(head) + 2]) for k in head):
                 errs.append(f"{d}/{p.name}: the first lines must be {' / '.join(head)}")
+            else:
+                blank = [k for k in head if not (h.get(k[:-1]) or "").strip()]
+                if blank:
+                    errs.append(f"{d}/{p.name}: blank required header(s) {' '.join(blank)}")
+            dups = head_duplicates(lines, head)
+            if dups:
+                errs.append(f"{d}/{p.name}: repeated header key(s) {', '.join(dups)}; one value each")
             if d == "deltas" and len(lines) > 40:
                 errs.append(f"deltas/{p.name}: {len(lines)} lines, over 40")
+            if d == "flags" and "," in (h.get("flags") or ""):
+                errs.append(f"flags/{p.name}: `flags:` is space-separated, not comma-separated")
             if d == "flags":
+                if "author" in h and not (h.get("author") or "").strip():
+                    errs.append(f"flags/{p.name}: blank optional header author: (omit it when unknown)")
                 st = h.get("status")
                 if st not in ("open", "resolved"):
                     errs.append(f"flags/{p.name}: status {st!r} must be 'open' or 'resolved'")
                 elif st == "resolved":
-                    rb = h.get("resolved_by", "")
-                    if not rb or rb == h.get("by"):
+                    rb = (h.get("resolved_by") or "").strip()
+                    author = (h.get("author") or "").strip()
+                    if author:
+                        if not rb or _same_flag_agent(author, rb):
+                            errs.append(
+                                f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from author:"
+                            )
+                    elif not rb or rb == h.get("by"):
                         errs.append(
                             f"flags/{p.name}: resolved flag needs resolved_by: by a different agent from by:"
                         )
@@ -3336,6 +5591,7 @@ def check(pr_event=None):
         )
         if rc != 0:
             errs.append(f"git diff against merge-base {base[:8]} failed: {diff}")
+        new_deltas = set()
         for line in diff.splitlines() if rc == 0 else []:
             st, path = line.split("\t", 1)
             if path.endswith("README.md"):
@@ -3357,19 +5613,41 @@ def check(pr_event=None):
                     )
                 elif "/flags/" in path and st.startswith("M"):
                     rc_old, old_body = git("show", f"{base}:{path}")
-                    if rc_old == 0 and (REPO / path).exists():
+                    cur_text = _read_utf8(REPO / path, path)[0] if (REPO / path).exists() else None
+                    if rc_old == 0 and cur_text is not None:
                         old_h = _parse_head(old_body.splitlines(), FLAG_HEAD)
-                        cur_h = _parse_head((REPO / path).read_text().splitlines(), FLAG_HEAD)
+                        cur_h = _parse_head(cur_text.splitlines(), FLAG_HEAD)
                         if old_h.get("by") and cur_h.get("by") != old_h.get("by"):
                             errs.append(f"{path}: flag provenance `by:` cannot be rewritten")
+                        if (cur_h.get("author") or "") != (old_h.get("author") or ""):
+                            errs.append(
+                                f"{path}: flag provenance `author:` cannot be rewritten"
+                                if old_h.get("author")
+                                else f"{path}: flag provenance `author:` cannot be added retroactively"
+                            )
+                        if old_h.get("invariant") and cur_h.get("invariant") != old_h.get("invariant"):
+                            errs.append(f"{path}: flag `invariant:` cannot be rewritten")
+                        lost = set(flag_targets(old_h)) - set(flag_targets(cur_h))
+                        if lost:
+                            errs.append(f"{path}: flag scope `flags:` cannot be narrowed "
+                                        f"(removes {' '.join(sorted(lost))}); resolve it instead")
+                elif "/deltas/" in path and st.startswith("A"):
+                    new_deltas.add(path)
             elif path.endswith(".toml") and st.startswith("D"):
                 errs.append(f"{path}: a claim or card is never deleted; drop it with the reason (or merged_into)")
             elif path.endswith(".toml") and st.startswith("M"):
                 rc_old, old_body = git("show", f"{base}:{path}")
+                old_c = cur_c = None
                 if rc_old == 0 and (REPO / path).exists():
-                    old_c = tomllib.loads(old_body)
-                    cur_c = tomllib.loads((REPO / path).read_text())
-                    if old_c.get("stop_test", "").strip() != cur_c.get("stop_test", "").strip():
+                    # An unparseable side is already a named load error above (check fails); compare
+                    # only when both parse, so the frozen-field tests never raise a traceback.
+                    try:
+                        old_c = tomllib.loads(old_body)
+                        cur_c = tomllib.loads((REPO / path).read_bytes().decode("utf-8"))
+                    except (tomllib.TOMLDecodeError, UnicodeDecodeError, OSError):
+                        old_c = cur_c = None
+                if old_c is not None and cur_c is not None:
+                    if str(old_c.get("stop_test", "")).strip() != str(cur_c.get("stop_test", "")).strip():
                         errs.append(f"{path}: stop_test is frozen once committed (C2)")
                     # Consolidation may narrow or merge release-critical work, never make it vanish.
                     critical = old_c.get("priority") == 1 or old_c.get("kind") == "run" or str(
@@ -3377,49 +5655,65 @@ def check(pr_event=None):
                     dest = cur_c.get("merged_into")
                     if dest and dest != old_c.get("merged_into"):
                         tp = ROOT / "claims" / f"{dest}.toml"
-                        if tp.exists() and tomllib.loads(tp.read_text()).get("status") == "dropped":
+                        if tp.exists() and _toml_or_empty(tp).get("status") == "dropped":
                             errs.append(f"{path}: merged_into {dest!r} is itself dropped; name the live claim")
                     if (critical and cur_c.get("status") == "dropped"
                             and old_c.get("status") not in ("done", "dropped")
                             and not cur_c.get("merged_into")):
                         errs.append(f"{path}: a release-critical claim is dropped only with merged_into "
                                     "naming the live claim that now carries its obligation")
+        # A new delta (committed on this branch or not yet added) records one of the README's
+        # outcomes; deltas already on master keep whatever they recorded.
+        rc_new, untracked = git("ls-files", "--others", "--exclude-standard", "--", "frontier/deltas")
+        new_deltas |= set(untracked.splitlines()) if rc_new == 0 else set()
+        for path in sorted(new_deltas):
+            if not path.endswith(".md") or path.endswith("README.md") or not (REPO / path).is_file():
+                continue
+            text = _read_utf8(REPO / path, path)[0]
+            oc = _parse_head(text.splitlines(), DELTA_HEAD).get("outcome", "") if text else ""
+            if oc and oc not in DELTA_OUTCOMES:
+                errs.append(f"{path}: outcome {oc!r} is not one of {' | '.join(DELTA_OUTCOMES)}")
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {
-                line
-                for line in (ROOT / "dead-ends.tsv").read_text().splitlines()[1:]
-                if line.strip()
+                "\t".join(r)
+                for r in read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0][1:]
+                if "\t".join(r).strip()
             }
             for row_line in old_dead.splitlines()[1:]:
                 if row_line.strip() and row_line not in cur_dead:
                     errs.append(
                         f"frontier/dead-ends.tsv: existing verdict {row_line.split(chr(9), 1)[0]!r} was removed or rewritten"
                     )
-    # 4. the surface's shape
-    rows = [r.split("\t") for r in (ROOT / "surface.tsv").read_text().splitlines()]
-    errs += [f"surface.tsv: header must be {SURFACE_COLS}"] if rows[0] != SURFACE_COLS else []
-    errs += [
-        f"surface.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(rows)
-        if len(r) != len(SURFACE_COLS)
-    ]
-    dead = [r.split("\t") for r in (ROOT / "dead-ends.tsv").read_text().splitlines()]
-    errs += [f"dead-ends.tsv: header must be {DEAD_COLS}"] if dead[0] != DEAD_COLS else []
-    errs += [
-        f"dead-ends.tsv line {i + 1}: {len(r)} columns"
-        for i, r in enumerate(dead)
-        if len(r) != len(DEAD_COLS)
-    ]
+    # 4. the surface's shape (and the dead ends', and the brief markers brief reads)
+    errs += read_tsv_checked("surface.tsv", SURFACE_COLS)[1]
+    errs += read_tsv_checked("dead-ends.tsv", DEAD_COLS)[1]
+    readme, readme_err = _read_utf8(ROOT / "README.md", "README.md")
+    if readme_err:
+        errs.append(readme_err)
+    elif brief_section(readme) is None:
+        errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
+    # The shipped-changes ledger: `ledger.py --check`'s schema, prose and duplicate rules, and a
+    # row this branch adds for a PR that origin/master has meanwhile also recorded (concurrent
+    # peers each adding the same row merge cleanly at different lines; #1775 shipped twice).
+    errs += _ledger_check_errors(base)
     # 5. the admission budget and protected files (warnings, using origin/master config)
+    # Each snapshot is read on its own, so a broken working-tree config.toml still meets
+    # master's protected list, and its error is reported beside everything steps 1-4 found.
+    base_cfg = local_cfg = None
     try:
-        base_cfg = config("origin/master") if base else config()
         local_cfg = config()
     except (OSError, ValueError) as exc:
-        print(f"error: invalid frontier configuration: {exc}")
-        return 1
+        errs.append(f"invalid frontier configuration: {exc}")
+    try:
+        base_cfg = config("origin/master") if base else local_cfg
+    except (OSError, ValueError) as exc:
+        errs.append(f"invalid frontier configuration on origin/master: {exc}")
+    if local_cfg is not None:
+        errs += [f"frontier/config.toml: {e}"
+                 for e in config_field_errors(local_cfg, (ROOT / "limits.toml").exists())]
     n_open = sum(c.get("status") == "open" for c in claims)
-    if n_open > base_cfg.get("max_open_claims", 12):
+    if n_open > max_open_claims(base_cfg or local_cfg or {}):
         warn.append(f"{n_open} open claims, over max_open_claims: leave new ones at status idea")
     if base:
         rc, touched = git("diff", "--name-only", base)
@@ -3428,7 +5722,7 @@ def check(pr_event=None):
             untracked.splitlines() if rc_u == 0 else []
         )
         protected = list(
-            dict.fromkeys(base_cfg.get("protected", []) + local_cfg.get("protected", []))
+            dict.fromkeys(protected_paths(base_cfg or {}) + protected_paths(local_cfg or {}))
         )
         hit = [t for t in changed if any(overlaps(t, p) for p in protected)]
         if hit:
@@ -3456,8 +5750,13 @@ def brief_rule(rules=False):
     section differs from what this checkout last printed (with a note saying so). The cursor is a local,
     disposable file: deleting it, or an unreadable one, only means the rule is printed again.
     """
-    m = re.search(r"<!-- brief -->(.*?)<!-- /brief -->", (ROOT / "README.md").read_text(), re.S)
-    text = m.group(1).strip()
+    readme, err = _read_utf8(ROOT / "README.md", "frontier/README.md")
+    text = brief_section(readme) if readme is not None else None
+    if text is None:
+        return (
+            f"## The loop: unavailable ({err or 'frontier/README.md is missing its <!-- brief --> markers'})\n"
+            "Read frontier/README.md directly; `frontier.py check` names the defect."
+        )
     digest = hashlib.sha256(text.encode()).hexdigest()[:12]
     cursor = brief_cursor()
     try:
@@ -3479,11 +5778,12 @@ def brief_rule(rules=False):
     return text
 
 
-def brief(can, rules=False):
+def brief(can, rules=False, full=False):
     """Print the loop, Needs Louis, flags, live holds, what can be taken, and recent deltas."""
     print(brief_rule(rules))
     claims, cards = load("claims"), load("blog")
-    all_holds = holds(strict=False)
+    hold_read = {}
+    all_holds = holds(strict=False, status=hold_read)
     held = {k: v for k, (_, v) in all_holds.items() if live(v)}
     flags = open_flags(fetch=True, strict=False)
     prs, pr_error = read_open_prs()
@@ -3512,6 +5812,10 @@ def brief(can, rules=False):
         + "\n".join(recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can))
     )
     print("\n## Release due (P1)\n" + "\n".join(format_release_completion_lines(rel_state)))
+    ws_rows, ws_error, ws_mod = workstation_receipt_rows()
+    ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
+    if ws_lines:
+        print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
     print(
         "\n## Open flags\n"
         + ("\n".join(f"- {p.name}: {h.get('flags')}" for p, h in flags) or "- none")
@@ -3519,7 +5823,9 @@ def brief(can, rules=False):
     print(
         "\n## Held now (live leases on origin)\n"
         + (
-            "\n".join(f"- {k}: {v.get('holder')} until {v.get('expires')}" for k, v in held.items())
+            "\n".join(f"- {k}: malformed ({v['_malformed']}); fails closed, takes no budget slot"
+                      if v.get("_malformed") else f"- {k}: {v.get('holder')} until {v.get('expires')}"
+                      for k, v in held.items())
             or "- nothing"
         )
     )
@@ -3558,10 +5864,20 @@ def brief(can, rules=False):
         if c.get("status") == "open"
         and c["id"] not in held
         and c["id"] not in pending
+        and not is_programme(c)
         and not c.get("needs_louis")
         and (not can or set(c["needs"]) <= can)
         and not any(_flag_matches(h, c["id"], c) for _, h in flags)
     ]
+    # `claim` refuses a claim whose owned_paths or mechanisms overlap a live hold
+    # (`conflicts`); listing it here sends every reader to a certain refusal.
+    path_blocked = []
+    for c in list(take):
+        hit = conflicts(c["id"], c.get("owned_paths", []), c.get("mechanisms", []), all_holds)
+        if hit:
+            take.remove(c)
+            k, _holder, shared = hit[0]
+            path_blocked.append(f"- {c['id']}: shares {', '.join(shared)} with live hold {k}")
     take.sort(
         key=lambda c: (
             eff_p.get(c["id"], c["priority"]),
@@ -3573,7 +5889,7 @@ def brief(can, rules=False):
             c["id"],
         )
     )
-    c_over, c_cands = consolidation_state(claims, all_holds, eff_p)
+    c_over, c_cands = consolidation_state(claims, all_holds, eff_p, pending=pending)
     mod = swarm_module()
     c_lines = mod.consolidation_lines(c_over, c_cands, limit=6) if mod else []
     elevated = bool(c_over) and "ELEVATED" in c_over[0]
@@ -3583,6 +5899,9 @@ def brief(can, rules=False):
         print(c_title + " - ELEVATED: after P1 work, take this before discretionary work\n"
               + "\n".join(c_lines))
     print("\n## What you can take (highest priority first)")
+    if not hold_read.get("ok", True):
+        print("- UNVERIFIED: holds could not be read from origin, so neither the live holds nor "
+              "the path conflicts below are known; `claim` decides.")
     if review_lines[0].startswith("- UNAVAILABLE:"):
         print("- Review discovery unavailable: these local suggestions are not a verified queue.")
     for c in take:
@@ -3593,20 +5912,79 @@ def brief(can, rules=False):
                 f"{cv['fingerprint']}; branch work OK]"
             )
         print(row(c, eff_p.get(c["id"])) + suffix)
+    if path_blocked:
+        print(
+            "\n## Open but blocked by a live hold's paths (`claim` refuses; "
+            "take these when the hold releases)\n" + "\n".join(path_blocked)
+        )
     if c_lines and not elevated:
         print(c_title + "\n" + "\n".join(c_lines))
+    print("\n## Research conditions: material for forming an investigation (advisory; assigns nothing)\n"
+          + "\n".join(research_conditions_lines(claims, all_holds, can, flags, compact=not full)))
     other = [c for c in take if c["kind"] in ("explore", "synthesise")]
     if other:
         print(
-            f"\n## Or explore or synthesise (about one session in five): {', '.join(c['id'] for c in other)}"
+            f"\n## Or synthesise (about one session in five; explore is a programme above): {', '.join(c['id'] for c in other)}"
         )
-    n_dead = len((ROOT / "dead-ends.tsv").read_text().splitlines()) - 1
+    n_dead = max(len(read_tsv_checked("dead-ends.tsv", DEAD_COLS)[0]) - 1, 0)
     print(
-        f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Read it before proposing a direction."
+        f"\n## Dead ends: {n_dead} in frontier/dead-ends.tsv. Search relevant attempts with "
+        "`frontier.py evidence TERM --source dead-ends` before proposing a direction; read their full evidence."
     )
     print("\n## Recent deltas")
     for p, _, h in heads("deltas", DELTA_HEAD)[:6]:
         print(f"- {p.name}: {h.get('claim')}, {h.get('outcome')} ({h.get('by')})")
+
+
+def programme_lines(claims, all_holds, can, flags, *, details=True):
+    """Attraction and saturation evidence for each open programme; never an allocation.
+
+    Shows the live investigations (their questions and held mechanisms), recorded scoped
+    failures and recent findings, so a participant can judge whether a materially different
+    hypothesis remains. Equivalent mechanisms and paths are refused at acquisition.
+    """
+    out = []
+    progs = [c for c in claims if is_programme(c) and c.get("status") == "open"]
+    live_inv = {k: v for k, (_, v) in all_holds.items()
+                if live(v) and not v.get("_malformed") and split_investigation(k)}
+    for p in sorted(progs, key=lambda c: (c.get("priority", 9), c["id"])):
+        pid = p["id"]
+        blocked = ("needs Louis" if p.get("needs_louis")
+                   else "open flag" if any(_flag_matches(h, pid, p) for _, h in flags)
+                   else "needs " + ",".join(sorted(set(p.get("needs", [])) - can))
+                   if can and not set(p.get("needs", [])) <= can else "")
+        inv = {k: v for k, v in live_inv.items() if pid in (v.get("programmes") or [])}
+        failures, deltas = _programme_history(pid)
+        out.append(f"- {pid} (P{p.get('priority')}): {len(inv)} live investigation(s), "
+                   f"{len(failures)} scoped failure(s), {len(deltas)} delta(s)"
+                   + (f" [{blocked}]" if blocked else ""))
+        for k, v in sorted(inv.items()):
+            if not details:
+                out.append(f"  - {k}: mechanisms {', '.join(v.get('mechanisms') or [])}")
+                continue
+            q = str(v.get("question", ""))
+            out.append(f"  - {k}: {v.get('holder')} until {v.get('expires')}; "
+                       f"mechanisms {', '.join(v.get('mechanisms') or [])}"
+                       + (f"; {q[:140]}{'...' if len(q) > 140 else ''}" if q else ""))
+            if v.get("checkpoint"):
+                out.append(f"    checkpoint origin/{v['checkpoint']}: provisional record, readable now")
+            if v.get("draws_on"):
+                out.append(f"    draws on {', '.join(v['draws_on'][:4])}")
+        for path, h in deltas[:2]:
+            out.append(f"  - recent: {path.name} ({h.get('claim')}, {h.get('outcome')})")
+    if not progs:
+        return ["- programmes: none"]
+    if not details:
+        out.append("Expand questions, checkpoint refs and dependencies with `frontier.py conditions` "
+                   "or `brief --full`; all held mechanism IDs remain visible above.")
+    out.append("Enter with `claim PROGRAMME --investigation SLUG --mechanism NARROW-ID "
+               "--question '...'` [--draws-on REF] [--path P] [--across OTHER]; `explore` takes "
+               "a question outside every category. Composing with other material is `--draws-on` "
+               "(a claim, investigation, path or SHA:path; owns nothing, admits nothing); only "
+               "`--path`/`--across` take write surfaces. A held mechanism or path is refused and a "
+               "scoped failure invites only a changed mechanism; the live-hold budget, not a "
+               "quota, bounds concurrency.")
+    return out
 
 
 def claim(cid, by, hours, consolidate=False):
@@ -3615,11 +5993,16 @@ def claim(cid, by, hours, consolidate=False):
     With `consolidate`, an idea or blocked claim may also be held, exclusively, for one bounded
     consolidation decision (retain, narrow, merge, defer or drop; frontier/SWARM.md).
     """
+    hours = lifetime(hours)
     _fetch_master(strict=True)
     state, quiet_at, words = rest_state()
     if state in ("quiet", "drain"):
         sys.exit(f"not acquired: {words}")
     c = item(cid, fetch=False)
+    if is_programme(c) and not consolidate:
+        sys.exit(f"{cid} is a research programme: a non-exclusive entry point, never held itself. "
+                 f"Acquire a distinct bounded investigation in it: `claim {cid} --investigation SLUG "
+                 "--mechanism NARROW-ID --question '...'` (frontier/CAPABILITIES.md)")
     allowed = ("open", "idea", "blocked") if consolidate else ("open",)
     if c.get("status") not in allowed:
         sys.exit(f"{cid} is {c.get('status')}, not {' or '.join(allowed)}"
@@ -3634,27 +6017,56 @@ def claim(cid, by, hours, consolidate=False):
         if lines[0].startswith("- UNAVAILABLE:"):
             sys.exit("cannot verify pending work before acquisition")
         if cid in pending:
-            sys.exit(f"{cid} already has a pending PR; finish it before starting again")
+            mine_prs = sorted(
+                (pr for pr in prs if claim_header(pr.get("body")) == cid),
+                key=lambda pr: pr["number"],
+            )
+            if not consolidate or c.get("status") == "open":
+                hint = (" (integrate it with `take-review`" + ("" if c.get("status") == "open"
+                        else f", or admit it first with `claim {cid} --consolidate`") + ")")
+                sys.exit(f"{cid} already has a pending PR; finish it before starting again{hint}")
+            # Admission of an unadmitted claim is the dependency its pending implementation
+            # PR waits on; it owns no paths. A pending consolidation PR is not duplicated.
+            card_path = trunk_card_path(cid)
+            for pr in mine_prs:
+                paths = pr_paths(pr["number"], pr["head"]["sha"])
+                if paths is None or card_path is None or consolidation_shaped(cid, paths, card_path):
+                    detail = (" (exact diff unreadable)" if paths is None
+                              else " (trunk card location unreadable)" if card_path is None else "")
+                    sys.exit(f"{cid} already has a pending consolidation PR #{pr['number']}"
+                             + detail
+                             + f"; integrate it with `take-review {cid} --pr {pr['number']} "
+                             f"--head {pr['head']['sha']}`")
+            print(f"note: pending PR(s) {', '.join('#' + str(pr['number']) for pr in mine_prs)} "
+                  f"wait on this admission decision")
     admission = admission_snapshot()
     all_holds = holds()
     if any(live(v) for _, v in all_holds.values()):
         all_holds = reconcile_integrations(all_holds, fetch_master=False)
-    if sum(live(v) for _, v in all_holds.values()) >= reservation_limit():
+    if sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
         sys.exit(
-            "the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
+            "refused: the live-hold budget is full (max_live_holds); take nothing, or help finish something held"
         )
     sha, lease = all_holds.get(cid, (None, None))
+    if lease and lease.get("_malformed"):
+        sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed "
+                 "until a well-formed lease replaces it (frontier/README.md)")
     if lease and live(lease):
-        sys.exit(f"{cid} is held by {lease['holder']} until {lease['expires']}")
-    paths = c.get("owned_paths", []) if c.get("zone") == "striated" and not consolidate else []
+        sys.exit(f"refused: {cid} is held by {_holder_words(lease)} until {lease['expires']}; "
+                 "you do not hold it")
+    paths = [] if consolidate else list(c.get("owned_paths", []) or [])
     hit = conflicts(cid, paths, [] if consolidate else c.get("mechanisms", []), all_holds)
     if hit:
         k, holder, shared = hit[0]
-        sys.exit(f"{cid} would share {shared} with {k}, held by {holder}")
+        sys.exit(f"refused: {cid} would share {shared} with {k}, held by {holder}")
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
     t = now()
     new = {
         "id": cid,
         "holder": by,
+        "instance": instance,
         "session": secrets.token_hex(6),
         "claimed_at": t.isoformat(),
         "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
@@ -3676,12 +6088,181 @@ def claim(cid, by, hours, consolidate=False):
         print(f"premises to re-read first: {', '.join(c['premises'])}")
 
 
+def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), across=(), question="",
+                        draws_on=(), checkpoint=None):
+    """Atomically acquire one bounded investigation `<prog_id>--<slug>` (see is_programme).
+
+    Distinct investigations share no lock but the admission epoch, so losing an epoch race to
+    a different investigation is retried from fresh state; a real conflict is never retried.
+    `draws_on` records pinned provenance only (resolve_draw); `checkpoint` names the durable
+    branch holding the investigation's record (default: this checkout's work branch).
+    """
+    hours = lifetime(hours)
+    if not _SLUG_RE.fullmatch(slug or ""):
+        sys.exit(f"investigation slug {slug!r} must be 1-40 lowercase letters, digits or single '-'")
+    cid = f"{prog_id}{INVESTIGATION_SEP}{slug}"
+    question = " ".join((question or "").split())
+    if not question:
+        sys.exit("state the investigation's bounded question with --question; it is recorded on the lease")
+    mechanisms = list(dict.fromkeys(m.strip() for m in mechanisms or [] if m.strip()))
+    if not mechanisms:
+        sys.exit("name the investigation's conflicting mechanism(s) with --mechanism, as narrowly as honest")
+    _fetch_master(strict=True)
+    state, quiet_at, words = rest_state()
+    if state in ("quiet", "drain"):
+        sys.exit(f"not acquired: {words}")
+    pids = list(dict.fromkeys([prog_id, *across]))
+    progs = []
+    for pid in pids:
+        p = item(pid, fetch=False, required=False)
+        if not is_programme(p):
+            sys.exit(f"{pid} is not a research programme (`programme = true`); claim it ordinarily")
+        if p.get("status") != "open":
+            sys.exit(f"programme {pid} is {p.get('status')}, not open")
+        if p.get("needs_louis"):
+            sys.exit(f"programme {pid} needs Louis: {p['needs_louis']}")
+        if open_flags(pid, claim_data=p, fetch=False, strict=True):
+            sys.exit(f"programme {pid} has an open flag; resolve it first")
+        progs.append(p)
+    claimed = {c.get("id") for c in load("claims")} | set(pids)
+    for m in mechanisms:
+        if not _MECHANISM_RE.fullmatch(m):
+            sys.exit(f"mechanism {m!r} must be lowercase letters, digits, ':', '.', '_' or '-'")
+        if m in claimed:
+            sys.exit(f"mechanism {m!r} names a whole claim or programme; name the conflicting "
+                     "mechanism itself (a broad reservation is not bypassed by renaming it)")
+    owned, why = investigation_scope(progs, slug, paths)
+    if owned is None:
+        sys.exit(f"refused: {why}")
+    if checkpoint is not None and _checkpoint_error(checkpoint):
+        sys.exit(f"refused: {_checkpoint_error(checkpoint)}")
+    checkpoint = checkpoint or current_branch()
+    draws = []
+    if draws_on:
+        known = holds()
+        for ref in dict.fromkeys(r.strip() for r in draws_on if r.strip()):
+            got = resolve_draw(ref, claimed, known)
+            if got is None:
+                sys.exit(f"refused: --draws-on {ref!r} names nothing on origin: give a claim or "
+                         "programme id, an investigation id, a path on origin/master or SHA:path")
+            draws.append(got)
+    dead = _dead_end_ids("origin/master")
+    if cid in dead:
+        sys.exit(f"refused: {cid} has a terminal verdict in dead-ends.tsv; a distinct rescue is a "
+                 "new investigation with a changed substantive mechanism")
+    if open_flags(cid, claim_data={"owned_paths": owned}, fetch=False, strict=True):
+        sys.exit(f"{cid} has an open flag on its id or paths; resolve it first")
+    carried = []
+    if github_repository():
+        prs, error = read_open_prs()
+        lines, pending = review_projection([], prs, error)
+        if lines[0].startswith("- UNAVAILABLE:"):
+            sys.exit("cannot verify pending work before acquisition")
+        carried = [pr["number"] for pr in prs if claim_header(pr.get("body")) == cid]
+    instance = checkout_instance()
+    if instance is None:
+        sys.exit("refused: this checkout's instance identity cannot be recorded; no lease was written")
+    for attempt in range(INVESTIGATION_ATTEMPTS):
+        admission = admission_snapshot()
+        all_holds = holds()
+        if any(live(v) for _, v in all_holds.values()):
+            all_holds = reconcile_integrations(all_holds, fetch_master=False)
+        if sum(budgeted(v) for _, v in all_holds.values()) >= reservation_limit():
+            sys.exit("refused: the live-hold budget is full (max_live_holds); take nothing, "
+                     "or help finish something held")
+        sha, lease = all_holds.get(cid, (None, None))
+        if lease and lease.get("_malformed"):
+            sys.exit(f"refused: hold/{cid} is malformed ({lease['_malformed']}); it fails closed")
+        if lease and live(lease):
+            sys.exit(f"refused: investigation {cid} is held by {_holder_words(lease)} until "
+                     f"{lease['expires']}; choose a distinct investigation")
+        hit = conflicts(cid, owned, mechanisms, all_holds)
+        if hit:
+            k, holder, shared = hit[0]
+            sys.exit(f"refused: {cid} would share {shared} with live hold {k}, held by {holder}; "
+                     "choose a materially different mechanism or path")
+        # A terminal investigation's released lease still names its mechanisms: renaming the
+        # slug does not reopen the same mechanism (a rescue changes it).
+        for k, (_, v) in all_holds.items():
+            held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+            same = set(mechanisms) & set(held) if k in dead else set()
+            if same and split_investigation(k):
+                sys.exit(f"refused: mechanism {', '.join(sorted(same))} ended with a terminal "
+                         f"verdict as {k}; a rescue names a changed substantive mechanism")
+        t = now()
+        new = {
+            "id": cid,
+            "holder": by,
+            "instance": instance,
+            "session": secrets.token_hex(6),
+            "claimed_at": t.isoformat(),
+            "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
+            "owned_paths": owned,
+            "mechanisms": mechanisms,
+            "programmes": pids,
+            "question": question,
+            **({"draws_on": draws} if draws else {}),
+            **({"checkpoint": checkpoint} if checkpoint else {}),
+            "base": git("rev-parse", "origin/master")[1],
+            "released": False,
+        }
+        ok, out = write_lease(cid, new, sha, sha, admission)
+        if ok:
+            break
+        # Lost to someone: if it was this investigation, the loss is final; if it was only
+        # the shared epoch (another acquisition), re-decide from fresh state.
+        _, again = holds().get(cid, (None, None))
+        if again and live(again):
+            sys.exit(f"not acquired: {cid} was acquired by {_holder_words(again)} first")
+        time.sleep(0.05 + secrets.randbelow(400) / 1000 * (attempt + 1))
+    else:
+        sys.exit(f"not acquired after {INVESTIGATION_ATTEMPTS} admission races; refresh and retry:\n{out}")
+    print(f"acquired investigation {cid} until {new['expires']}; your session is {new['session']}")
+    if words:
+        print(words)
+    print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
+    print(f"owns paths: {', '.join(owned)}; mechanisms: {', '.join(mechanisms)}")
+    if draws:
+        print(f"draws on (provenance only; owns and admits nothing): {', '.join(draws)}")
+    print(f"checkpoint: origin/{checkpoint} (push your record there; others may read it now)"
+          if checkpoint else "checkpoint: none recorded (`renew --checkpoint BRANCH` names one)")
+    if carried:
+        print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
+              "investigation; you now carry them")
+    try:
+        similar = question_overlaps(cid, mechanisms, question, holds())
+    except Exception as e:  # advisory: never turn a granted hold into a failure
+        similar = []
+        print(f"similar live investigations: unknown ({e}); read `holds` before working")
+    if similar:
+        print("similar live investigation(s); read their questions now. If yours asks the same "
+              f"bounded question, `release {cid} --session {new['session']}` and choose "
+              "different work (a different slug or mechanism id is not a different question):")
+        for score, k, v in similar:
+            print(f"  - {k} ({_holder_words(v)}, since {str(v.get('claimed_at', '?'))[:19]}, "
+                  f"similarity {score:.2f}): {' '.join(str(v.get('question') or '').split())[:240]}")
+    for pid, p in zip(pids, progs):
+        failures, _ = _programme_history(pid)
+        if failures:
+            print(f"scoped failures in {pid} (read before spending): "
+                  + "; ".join(f"{r[0]} {r[1]}" for r in failures[-5:]))
+        if p.get("premises"):
+            print(f"{pid} premises to re-read first: {', '.join(p['premises'])}")
+
+
 def mine(cid, session, all_holds=None):
     """(sha, lease) if `session` holds `cid` live; exit otherwise."""
     src = holds() if all_holds is None else all_holds
     sha, lease = src.get(cid, (None, None))
     if not lease or lease.get("session") != session:
         sys.exit(f"{cid} is not held by session {session}")
+    if lease.get("_malformed"):
+        sys.exit(f"{cid}'s hold is malformed ({lease['_malformed']}); re-claim after repair")
+    _same_instance_or_exit(lease, f"{cid} session {session}")
+    if lease.get("released"):
+        sys.exit(
+            f"{cid}'s hold by {session} was already released: re-claim it before any consequential action"
+        )
     if not live(lease) or lease.get("phase") == "parked" or (
         dt.datetime.fromisoformat(lease["expires"]) <= now()
     ):
@@ -4184,43 +6765,266 @@ def presence_checkpoint(state=None, claim_id=None, caps=None, *, ended=None):
         print(f"(presence not refreshed: {exc})", file=sys.stderr)
 
 
+_STATUS_LINE = re.compile(r"""(?m)^(status[ \t]*=[ \t]*)("[^"\n]*"|'[^'\n]*')([ \t]*(?:#[^\n]*)?)$""")
+_PR_LINE = re.compile(r"""(?m)^(pr[ \t]*=[ \t]*)(\d+)([ \t]*(?:#[^\n]*)?)$""")
+
+
+def _nonempty(value):
+    """Require a non-blank CLI string option value."""
+    if not value or not value.strip():
+        raise argparse.ArgumentTypeError("must not be blank")
+    return value
+
+
+def set_pr_text(text, pr, name="card"):
+    """Rewrite or insert a card's top-level `pr`, keeping any inline comment.
+
+    Exactly one key (`pr`) changes or is added: the result must parse, carry the new
+    integer `pr`, and equal the original in every other key, or nothing is written.
+    """
+    if type(pr) is not int or pr < 0:
+        sys.exit(f"not marked: pr must be a non-negative integer, not {pr!r}")
+    try:
+        before = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        sys.exit(f"not marked: {name} is not valid TOML ({exc})")
+    if "pr" in before:
+        for m in _PR_LINE.finditer(text):
+            new = text[: m.start()] + f"{m[1]}{pr}{m[3]}" + text[m.end():]
+            try:
+                after = tomllib.loads(new)
+            except tomllib.TOMLDecodeError:
+                continue
+            if after.get("pr") == pr and {k: v for k, v in after.items() if k != "pr"} == {
+                k: v for k, v in before.items() if k != "pr"
+            }:
+                return new
+        sys.exit(f"not marked: no single top-level pr line found in {name}")
+    for m in _STATUS_LINE.finditer(text):
+        new = text[: m.end()] + f"\npr = {pr}" + text[m.end():]
+        try:
+            after = tomllib.loads(new)
+        except tomllib.TOMLDecodeError:
+            continue
+        if after.get("pr") == pr and {k: v for k, v in after.items() if k != "pr"} == before:
+            return new
+    sys.exit(f"not marked: could not insert top-level pr in {name}")
+
+
+def set_status_text(text, status, name="card", *, pr=None):
+    """Rewrite a card's top-level `status` (and optionally `pr`), keeping quoting and inline comments.
+
+    Only `status` (and `pr` when supplied) changes: the result must parse, carry the new
+    values and equal the original in every other key, or nothing is written (`mark` never
+    exits 0 unchanged).
+    """
+    try:
+        before = tomllib.loads(text)
+    except tomllib.TOMLDecodeError as exc:
+        sys.exit(f"not marked: {name} is not valid TOML ({exc})")
+    if "status" not in before:
+        sys.exit(f"not marked: {name} has no top-level status")
+    for m in _STATUS_LINE.finditer(text):
+        new = text[: m.start()] + f'{m[1]}"{status}"{m[3]}' + text[m.end():]
+        try:
+            after = tomllib.loads(new)
+        except tomllib.TOMLDecodeError:
+            continue
+        if after.get("status") == status and {k: v for k, v in after.items() if k != "status"} == {
+            k: v for k, v in before.items() if k != "status"
+        }:
+            return set_pr_text(new, pr, name) if pr is not None else new
+    sys.exit(f"not marked: no single top-level status line found in {name}")
+
+
+def _build_parser():
+    """Build the CLI argument parser for frontier.py."""
+    parser = argparse.ArgumentParser(
+        prog="frontier.py",
+        description=__doc__,
+        formatter_class=argparse.RawDescriptionHelpFormatter,
+        allow_abbrev=False,
+    )
+    sub = parser.add_subparsers(dest="cmd", metavar="COMMAND")
+
+    def add_cmd(name, help_text):
+        return sub.add_parser(name, help=help_text, allow_abbrev=False)
+
+    p_brief = add_cmd("brief", "print the frontier state (and loop rule when changed)")
+    p_brief.add_argument("--can", default="", help="comma-separated capabilities")
+    p_brief.add_argument("--rules", action="store_true", help="print the full loop rule")
+
+    p_brief.add_argument("--full", action="store_true", help="expand live investigation questions and provenance")
+
+    p_status = add_cmd("status", "rewrite compact frontier/STATUS.md from files and open PRs")
+    p_status.add_argument("--full", action="store_true", help="include full historical ledgers and closed IDs")
+
+    p_evidence = add_cmd("evidence", "search pinned research records without loading archives")
+    p_evidence.add_argument("terms", nargs="+", type=_nonempty, help="literal terms; AND on the same line")
+    p_evidence.add_argument("--source", choices=["all", *EVIDENCE_PATHS], default="all")
+    p_evidence.add_argument("--limit", type=int, default=12, help="maximum displayed matches (default 12)")
+    p_evidence.add_argument("--ref", default="origin/master", help="existing local ref or commit; no fetch")
+
+    p_check = add_cmd("check", "validate the frontier's files")
+    p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
+
+    add_cmd("news", "list unposted default/experimental ledger changes")
+    add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
+    add_cmd("holds", "list the holds on origin")
+
+    p_claim = add_cmd("claim", "acquire a hold, atomically, on origin")
+    p_claim.add_argument("id", help="claim or blog card id")
+    p_claim.add_argument("--by", required=True, type=_nonempty, help="agent kind claiming the hold")
+    p_claim.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
+    p_claim.add_argument("--consolidate", action="store_true", help="hold an idea/blocked claim for consolidation")
+    p_claim.add_argument("--investigation", default=None,
+                         help="acquire this distinct investigation slug inside research programme ID")
+    p_claim.add_argument("--mechanism", action="append", default=[],
+                         help="an investigation's narrow conflicting mechanism (repeatable)")
+    p_claim.add_argument("--path", action="append", default=[],
+                         help="an extra path inside a programme root or shared path (repeatable)")
+    p_claim.add_argument("--across", action="append", default=[],
+                         help="another programme this investigation also enters (repeatable)")
+    p_claim.add_argument("--question", default="", help="the investigation's bounded question")
+    p_claim.add_argument("--draws-on", dest="draws_on", action="append", default=[],
+                         help="material composed with, recorded with an exact pin; owns nothing (repeatable)")
+    p_claim.add_argument("--checkpoint", default=None,
+                         help="durable branch holding the investigation's record (default: current branch)")
+
+    p_cond = add_cmd("conditions", "the research conditions surface (advisory; assigns nothing)")
+    p_cond.add_argument("--all", action="store_true", help="every encounter, not a rotated selection")
+    p_cond.add_argument("--seed", default=None, help="rotation seed (default: this checkout's instance)")
+    p_cond.add_argument("--can", default="", help="comma-separated capabilities")
+
+    p_tr = add_cmd("take-review", "transfer a submitted reservation into integration")
+    p_tr.add_argument("id", help="claim or blog card id")
+    p_tr.add_argument("--pr", required=True, type=int, help="pull request number")
+    p_tr.add_argument("--head", required=True, type=_nonempty, help="exact 40-char PR head SHA")
+    p_tr.add_argument("--by", required=True, type=_nonempty, help="integrating agent kind")
+    p_tr.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
+    p_tr.add_argument("--recover", action="store_true", help="recover an orphaned undeclared PR")
+    p_tr.add_argument("--post-merge-owner-step", action="store_true",
+                      help="acknowledge a head-card-only needs_louis as a step for after the merge")
+
+    p_yr = add_cmd("yield-review", "park an unfinished integration")
+    p_yr.add_argument("id", help="claim or blog card id")
+    p_yr.add_argument("--session", required=True, type=_nonempty, help="active integration session id")
+
+    for name, help_text in (
+        ("finish-review", "recover/release a verified merged reservation"),
+        ("cancel-review", "release a verified closed-unmerged reservation"),
+    ):
+        p_fr = add_cmd(name, help_text)
+        p_fr.add_argument("id", help="claim or blog card id")
+        p_fr.add_argument("--pr", required=True, type=int, help="pull request number")
+        p_fr.add_argument("--head", required=True, type=_nonempty, help="exact 40-char PR head SHA")
+        if name == "finish-review":
+            p_fr.add_argument("--session", default=None, type=_nonempty,
+                              help="integration holder's session: attests a moved-head merge of an open claim")
+
+    p_arrive = add_cmd("arrive", "opt in to observational presence")
+    p_arrive.add_argument("--as", dest="as_family", required=True, type=_nonempty, help="participant family")
+    p_arrive.add_argument("--can", default="", help="comma-separated capabilities")
+    p_arrive.add_argument("--state", default="idle", help="initial presence state")
+
+    p_touch = add_cmd("touch", "refresh observational presence (throttled)")
+    p_touch.add_argument("--state", default=None, help="presence state")
+    p_touch.add_argument("--claim", default=None, help="active claim id")
+    p_touch.add_argument("--can", default="", help="comma-separated capabilities")
+    p_touch.add_argument("--force", action="store_true", help="bypass throttle")
+
+    add_cmd("depart", "publish a final departed presence record")
+    add_cmd("population", "observed instances, apart from reservations")
+
+    p_verify = add_cmd("verify", "exit 0 iff session holds id live and no open flag names it")
+    p_verify.add_argument("id", help="claim or blog card id")
+    p_verify.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+
+    p_renew = add_cmd("renew", "extend your hold")
+    p_renew.add_argument("id", help="claim or blog card id")
+    p_renew.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+    p_renew.add_argument("--hours", default="8", help="new lease duration in hours (0.1..24)")
+    p_renew.add_argument("--question", default=None,
+                         help="an investigation's reformulated question (history stays on the hold ref)")
+    p_renew.add_argument("--checkpoint", default=None, help="an investigation's checkpoint branch")
+
+    p_release = add_cmd("release", "end your hold (after your PR has merged)")
+    p_release.add_argument("id", help="claim or blog card id")
+    p_release.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
+
+    p_mark = add_cmd("mark", "edit a claim's state (and optional pr) locally")
+    p_mark.add_argument("id", help="claim or blog card id")
+    p_mark.add_argument("--status", required=True, choices=sorted(STATES), help="new status")
+    p_mark.add_argument("--pr", type=int, default=None, help="PR number to record on the card")
+
+    return parser
+
+
 def main(argv):
     """Dispatch a subcommand."""
-    cmd = argv[1] if len(argv) > 1 else "brief"
-    opt = lambda name, default=None: argv[argv.index(name) + 1] if name in argv else default  # noqa: E731
-    hours = float(opt("--hours", "8"))
-    can = [c for c in (opt("--can") or "").split(",") if c]
+    parser = _build_parser()
+    raw_args = list(argv[1:]) if len(argv) > 1 else ["brief"]
+    args = parser.parse_args(raw_args)
+    cmd = args.cmd
+    can = [c for c in (getattr(args, "can", "") or "").split(",") if c]
     if cmd == "brief":
         presence_checkpoint(caps=can or None)
-        brief(set(can), rules="--rules" in argv)
+        brief(set(can), rules=args.rules, full=args.full)
+    elif cmd == "conditions":
+        _fetch_master(strict=False)
+        print("\n".join(research_conditions_lines(
+            load("claims"), holds(strict=False), set(can), open_flags(fetch=False, strict=False),
+            full=args.all, seed=args.seed)))
+    elif cmd == "evidence":
+        if args.limit < 1:
+            parser.error("--limit must be positive")
+        return evidence_lookup(args.terms, args.source, args.limit, args.ref)
     elif cmd == "status":
-        (ROOT / "STATUS.md").write_text(render())
+        (ROOT / "STATUS.md").write_text(render(full=args.full))
         print("wrote frontier/STATUS.md")
     elif cmd == "check":
-        return check(opt("--pr-event"))
+        return check(args.pr_event)
     elif cmd == "news":
         return news()
+    elif cmd == "workstation":
+        return workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
-            state = "live" if live(v) else ("released" if v.get("released") else "expired")
+            state = (f"malformed ({v['_malformed']})" if v.get("_malformed")
+                     else "live" if live(v) else ("released" if v.get("released") else "expired"))
             print(
                 f"{k}: {state}, {v.get('holder')} (session {v.get('session')}) until {v.get('expires')} [{sha[:8]}]"
             )
     elif cmd == "claim":
-        claim(argv[2], opt("--by", "unknown"), hours, consolidate="--consolidate" in argv)
-        presence_checkpoint("active", argv[2])
+        if args.investigation is not None:
+            if args.consolidate:
+                sys.exit("usage: --consolidate decides a claim card, not an investigation")
+            claim_investigation(args.id, args.investigation, args.by, args.hours,
+                                mechanisms=args.mechanism, paths=args.path,
+                                across=args.across, question=args.question,
+                                draws_on=args.draws_on, checkpoint=args.checkpoint)
+            presence_checkpoint("active", f"{args.id}{INVESTIGATION_SEP}{args.investigation}")
+            return 0
+        if (args.mechanism or args.path or args.across or args.question or args.draws_on
+                or args.checkpoint):
+            sys.exit("usage: --mechanism, --path, --across, --question, --draws-on and "
+                     "--checkpoint need --investigation")
+        claim(args.id, args.by, args.hours, consolidate=args.consolidate)
+        presence_checkpoint("active", args.id)
     elif cmd == "take-review":
-        take_review(argv[2], int(opt("--pr", "0")), opt("--head"), opt("--by", "unknown"), hours)
-        presence_checkpoint("integrating", argv[2])
+        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover,
+                    post_merge_owner_step=args.post_merge_owner_step)
+        presence_checkpoint("integrating", args.id)
     elif cmd == "yield-review":
-        yield_review(argv[2], opt("--session"))
-        presence_checkpoint(ended=argv[2])
+        yield_review(args.id, args.session)
+        presence_checkpoint(ended=args.id)
     elif cmd in ("finish-review", "cancel-review"):
-        finish_review(argv[2], int(opt("--pr", "0")), opt("--head"), cancelled=cmd == "cancel-review")
-        presence_checkpoint(ended=argv[2])
+        finish_review(args.id, args.pr, args.head, cancelled=cmd == "cancel-review",
+                      session=getattr(args, "session", None))
+        presence_checkpoint(ended=args.id)
     elif cmd == "arrive":
         try:
-            rec, (ok, msg) = presence_arrive(opt("--as", "unknown"), can, opt("--state", "idle"))
+            rec, (ok, msg) = presence_arrive(args.as_family, can, args.state)
         except ValueError as exc:
             sys.exit(f"not arrived: {exc}")
         if not ok:
@@ -4229,8 +7033,7 @@ def main(argv):
         print(f"present as {rec['participant']}/{rec['instance']} ({rec['state']}); "
               "refreshed at checkpoints, `depart` when leaving")
     elif cmd == "touch":
-        ok, msg = presence_touch(opt("--state"), opt("--claim"), can or None,
-                                 force="--force" in argv)
+        ok, msg = presence_touch(args.state, args.claim, can or None, force=args.force)
         print("presence refreshed" if ok else f"presence not refreshed: {msg}")
         return 0 if ok or msg == "throttled" else 1
     elif cmd == "depart":
@@ -4240,12 +7043,12 @@ def main(argv):
     elif cmd == "population":
         print("\n".join(presence_population(holds(strict=False))))
     elif cmd == "verify":
-        cid = argv[2]
+        cid = args.id
         rest, _, words = rest_state()
         if rest == "quiet":
             sys.exit(f"{cid}: not verified. {words} (no merge, tag or queue entry now)")
         all_holds = holds()
-        _, lease = mine(cid, opt("--session"), all_holds)
+        _, lease = mine(cid, args.session, all_holds)
         if lease.get("phase") == "integration":
             check_review_pr(cid, lease["pr"], lease["pr_head"])
         hit = conflicts(cid, lease.get("owned_paths", []), lease.get("mechanisms", []), all_holds)
@@ -4254,7 +7057,14 @@ def main(argv):
             sys.exit(f"{cid} conflicts on {shared} with live hold {k} (held by {holder})")
         _fetch_master(strict=True)
         c = item(cid, fetch=False, required=False)
-        if lease.get("purpose") == "consolidation" and c.get("status") != "open":
+        # A consolidation hold decides the card, not its work. Its own exact-head
+        # integration of a consolidation-shaped PR (take-review's admission path) is that
+        # decision, whatever status it leaves; anything else under it is implementation.
+        consolidating = (lease.get("phase") == "integration"
+                         and consolidation_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
+                                                  trunk_card_path(cid)))
+        if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
+                and not consolidating):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
                      "so implementing it needs admission to open and an ordinary claim")
         claim_data = {
@@ -4263,51 +7073,76 @@ def main(argv):
         }
         if open_flags(cid, claim_data=claim_data, fetch=False, strict=True):
             sys.exit(f"{cid} has an open flag")
+        for pid in lease.get("programmes", []) or []:
+            p = item(pid, fetch=False, required=False)
+            if not is_programme(p) or p.get("status") != "open" or p.get("needs_louis"):
+                sys.exit(f"{cid}: programme {pid} is no longer an open, unreserved programme")
+            if open_flags(pid, claim_data=p, fetch=False, strict=True):
+                sys.exit(f"{cid}: programme {pid} has an open flag")
         print(f"{cid}: held live by this session; no open flag")
     elif cmd == "renew":
+        hours = lifetime(args.hours)
         rest, quiet_at, words = rest_state()
         if rest == "quiet":
             sys.exit(f"not renewed: {words}")
         admission = admission_snapshot()
-        sha, lease = mine(argv[2], opt("--session"))
+        sha, lease = mine(args.id, args.session)
         updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
-        ok, out = write_lease(argv[2], updated, sha, sha, admission)
+        if args.question is not None or args.checkpoint is not None:
+            if not split_investigation(args.id) or "programmes" not in lease:
+                sys.exit("usage: --question and --checkpoint reformulate an investigation's lease only")
+            if args.question is not None:
+                q = " ".join(args.question.split())
+                if not q:
+                    sys.exit("usage: --question needs the reformulated question")
+                updated["question"] = q
+            if args.checkpoint is not None:
+                if _checkpoint_error(args.checkpoint):
+                    sys.exit(f"not renewed: {_checkpoint_error(args.checkpoint)}")
+                updated["checkpoint"] = args.checkpoint
+        ok, out = write_lease(args.id, updated, sha, sha, admission)
         if not ok:
             print(f"not renewed:\n{out}", file=sys.stderr)
             return 1
         print(f"renewed until {updated['expires']}")
         presence_checkpoint()
     elif cmd == "release":
-        sha, lease = holds().get(argv[2], (None, None))
-        if not lease or lease.get("session") != opt("--session"):
-            sys.exit(f"{argv[2]} is not held by session {opt('--session')}")
+        sha, lease = holds().get(args.id, (None, None))
+        if not lease or lease.get("session") != args.session:
+            sys.exit(f"{args.id} is not held by session {args.session}")
+        _same_instance_or_exit(lease, f"release {args.id}")
         if lease.get("phase") in ("integration", "parked"):
             sys.exit("use finish-review after merge, or yield-review before leaving")
+        if lease.get("released"):
+            print(f"{args.id} already released")
+            presence_checkpoint(ended=args.id)
+            return 0
         updated = {**lease, "released": True}
-        ok, out = write_lease(argv[2], updated, sha, sha)
+        ok, out = write_lease(args.id, updated, sha, sha)
         if not ok:
             print(f"not released (someone took over):\n{out}", file=sys.stderr)
             return 1
-        print(f"released {argv[2]}")
-        presence_checkpoint(ended=argv[2])
+        print(f"released {args.id}")
+        presence_checkpoint(ended=args.id)
     elif cmd == "mark":
         p = next(
             (
-                ROOT / d / f"{argv[2]}.toml"
+                ROOT / d / f"{args.id}.toml"
                 for d in ("claims", "blog")
-                if (ROOT / d / f"{argv[2]}.toml").exists()
+                if (ROOT / d / f"{args.id}.toml").exists()
             ),
             None,
         )
-        if not p or opt("--status") not in STATES:
-            sys.exit(f"usage: mark ID --status {'|'.join(sorted(STATES))}")
-        p.write_text(
-            re.sub(r'(?m)^status = ".*"$', f'status = "{opt("--status")}"', p.read_text(), count=1)
-        )
-        print(f"{argv[2]}: status {opt('--status')} (commit this in your PR)")
-    else:
-        print(__doc__)
-        return 2
+        if not p:
+            sys.exit(f"not marked: unknown claim {args.id!r}")
+        if args.pr is not None:
+            if args.pr < 0:
+                sys.exit("usage: mark --pr must be a non-negative integer")
+            if args.status == "review" and args.pr <= 0:
+                sys.exit("usage: mark --pr must be a positive integer for --status review")
+        p.write_text(set_status_text(p.read_text(), args.status, p.name, pr=args.pr))
+        pr_note = f", pr {args.pr}" if args.pr is not None else ""
+        print(f"{args.id}: status {args.status}{pr_note} (commit this in your PR)")
     return 0
 
 

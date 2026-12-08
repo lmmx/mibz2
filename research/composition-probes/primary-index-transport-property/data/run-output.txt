@@ -1,0 +1,14 @@
+suite1_exhaustive_columns	blocks=39758	derived_decodes=496166	oracle_ok=37754	oracle_err=2004	partial_lap=21724	cases={"Inside": 119274, "OutsideDisjoint": 154398, "OutsideMeeting": 222494}	mismatches=0	shipped_disagree=0
+suite2_malformed_headers	blocks=9093	derived_decodes=77275	oracle_ok=0	oracle_err=9093	partial_lap=2262	cases={"Inside": 19971, "OutsideDisjoint": 25488, "OutsideMeeting": 31816}	mismatches=0	shipped_disagree=0
+suite3_random_wide_columns	blocks=2000	derived_decodes=191725	oracle_ok=1983	oracle_err=17	partial_lap=1972	cases={"Inside": 14127, "OutsideDisjoint": 29196, "OutsideMeeting": 148402}	mismatches=0	shipped_disagree=0
+suite4_real_encoder	blocks=13754	derived_decodes=172700	oracle_ok=13754	oracle_err=0	partial_lap=0	cases={"Inside": 41281, "OutsideMeeting": 131419}	mismatches=0	shipped_disagree=0
+suite4_periodic_copy_choice	(copy index, copies) -> count	{(0, 2): 22, (0, 3): 2, (1, 2): 120, (1, 3): 2, (2, 3): 18, (3, 4): 8, (4, 5): 2, (5, 6): 2, (6, 7): 2, (57, 58): 1, (562, 563): 1, (659, 660): 1}
+suite5_multi_block	blocks=50	derived_decodes=185	oracle_ok=43	oracle_err=7	partial_lap=0	cases={"Inside": 71, "OutsideDisjoint": 37, "OutsideMeeting": 77}	mismatches=0	shipped_disagree=0
+mutant	reference	blocks_rejected=0
+mutant	ignore_delta	blocks_rejected=4344
+mutant	ignore_exception	blocks_rejected=4140
+mutant	unstable_ties	blocks_rejected=1566
+mutant	whole_laps	blocks_rejected=2052
+TOTAL	blocks=64655	derived_decodes=938051	oracle_ok=53534	oracle_err=11121	partial_lap=25958	cases={"Inside": 194724, "OutsideDisjoint": 209119, "OutsideMeeting": 534208}	mismatches=0	shipped_disagree=0
+elapsed_s	9.2
+verdict	PASS

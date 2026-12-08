@@ -1,0 +1,10 @@
+blocks_total=431 admitted=233 heldout=116
+n=104398845 r=7508693 irreducible=7508577 r_D=741399 hits=741283 sigma_D=422571
+C_bnd=21069647 C_word=34522200 (pins: 21069647, 34522200)
+feature groups=132774 boundaries=7508577 hits=741283 discard_at_99pct_hits=0.2811
+walk_hits Sigma(h+1)=10929786 (0.1047 n)  |I|=2831933 (0.0271 n)  walk=min=2831933 (0.0271 n)
+spell_run=34522200 (0.3307 n)  spell_prefix=15367677 (0.1472 n)  spell_suffix=13388010 (0.1282 n)  distinct_len_sum=22113574 (0.2118 n)  spell_floor=22854973 (0.2189 n)
+cert(1.68 r)=12614604 (0.1208 n)
+promising test: cert+walk+min(spell_suffix,spell_prefix)=28834547 (0.2762 n)  (gate 0.25 n)
+free-certificate floor: walk+spell_floor=25686906 (0.2460 n)  (STOP if > 0.25 n)
+free certificate, shared spelling: walk+min(spell)=16219943 (0.1554 n)

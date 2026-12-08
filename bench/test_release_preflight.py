@@ -31,6 +31,7 @@ import sys
 import tarfile
 import tempfile
 import unittest
+from unittest.mock import patch
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 if str(REPO_ROOT / "bench") not in sys.path:
@@ -615,6 +616,78 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
                     any("stale" in p and rel in p for p in res["problems"]), res["problems"]
                 )
 
+    def test_01c_check_only_workflow_after_receipt_keeps_it_fresh(self) -> None:
+        # Added for preflight-check-only-workflows (not a frozen fixture): a workflow none of
+        # whose steps builds, packages or publishes the crate or wheels cannot change the shipped
+        # decoder, so it must not stale a receipt; CI.yml, deploy.yml and any other .github/ path
+        # still must.
+        self.repo.write("src/open/dense.rs", "// prescan removed\n")
+        cand = self.repo.commit("perf(open): remove dense prescan")
+        rows = make_paired_rows(wall_ratios={})
+        tar_bytes, digest = build_tarball_bytes(
+            rows=rows, candidate_sha=cand, base_sha=self.repo.v0517_sha
+        )
+        ev_commit, _ = self.repo.publish_evidence(
+            "release-preflight/20261128T010002Z.tar.gz", tar_bytes
+        )
+        for name in rp.CHECK_ONLY_WORKFLOWS:
+            self.repo.write(f".github/workflows/{name}", "# check-only churn\n")
+        self.repo.commit("ci: check-only workflow churn")
+        head = self.repo.write_preflight_delta(
+            "2026-11-28-release-0-5-18-preflight-check-only.md",
+            candidate_sha=cand,
+            base_sha=self.repo.v0517_sha,
+            ev_commit=ev_commit,
+            bundle_path="release-preflight/20261128T010002Z.tar.gz",
+            sha256=digest,
+            recalibration="completed",
+            recalibration_commit=cand,
+        )
+        res = rp.verify_release(self.repo.work, expected_head=head)
+        self.assertTrue(res["allowed"], res)
+        self.assertEqual(res["mode"], "verified-i9-pass")
+
+        for rel in (
+            ".github/workflows/CI.yml",
+            ".github/workflows/deploy.yml",
+            ".github/workflows/tag.yml",
+            ".github/workflows/new-check.yml",
+            ".github/actions/setup/action.yml",
+            ".github/dependabot.yml",
+        ):
+            with self.subTest(rel=rel):
+                self.repo.write(rel, f"# build input change {rel}\n")
+                head = self.repo.commit(f"ci: change {rel}")
+                res = rp.verify_release(self.repo.work, expected_head=head)
+                self.assertFalse(res["allowed"], res)
+                self.assertTrue(
+                    any("stale" in p and rel in p for p in res["problems"]), res["problems"]
+                )
+
+    def test_01d_check_only_workflows_classify_and_build_nothing(self) -> None:
+        names = [f".github/workflows/{n}" for n in rp.CHECK_ONLY_WORKFLOWS]
+        shipped = [".github/workflows/CI.yml", ".github/workflows/deploy.yml"]
+        res = rp.classify_paths(names + shipped)
+        self.assertEqual(res["non_performance"], sorted(names))
+        self.assertEqual(res["performance_relevant"], shipped)
+        self.assertFalse(rp.classify_paths(names)["requires_i9_gate"])
+        # The allowlist is sound only while each listed workflow builds and ships nothing. Audit
+        # the real files, so adding a build or publish step to one fails here, not at release.
+        ships = re.compile(
+            r"maturin|cargo\s+(build|publish|package|install)|twine|pypi-publish|crates\.io|"
+            r"action-gh-release|pip\s+wheel|python\s+-m\s+build|\.whl|\bwheels?\b",
+            re.IGNORECASE,
+        )
+        for n in rp.CHECK_ONLY_WORKFLOWS:
+            with self.subTest(workflow=n):
+                path = REPO_ROOT / ".github/workflows" / n
+                if not path.exists():
+                    # a retired check-only workflow (channel-routing.yml, 2 December 2026): it
+                    # stays listed so its deletion classifies as metadata, and it builds nothing
+                    continue
+                text = path.read_text(encoding="utf-8")
+                self.assertIsNone(ships.search(text), f"{n} builds or ships an artifact")
+
     # ------------------------------------------------------------------
     # 2. Simulated 0.5.17-style primary regression at 8T / 10T (<3%, neutral CI)
     # ------------------------------------------------------------------
@@ -1084,6 +1157,80 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertEqual(git(dirs["base"], "rev-parse", "HEAD"), self.repo.v0517_sha)
         self.assertIn("shallow test change", (dirs["candidate"] / "src/open/dense.rs").read_text())
         self.assertIn("v0.5.17 prescan", (dirs["base"] / "src/open/dense.rs").read_text())
+
+    def _text_candidate(self, pin: str) -> tuple[str, Path]:
+        self.repo.write("tests/common/mod.rs", f'pub const BENCH_TEXT_COMMIT: &str = "{pin}";\n')
+        cand = self.repo.commit("test: candidate corpus pin")
+        dest = self.tmp / "text-materialized"
+        dest.mkdir()
+        candidate = rp.materialize_sources(dest, self.repo.work, {"candidate": cand})["candidate"]
+        self.assertNotEqual(rp._git(candidate, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+        return cand, candidate
+
+    def test_text_pin_full_parent_supplies_isolated_candidate_without_remote(self) -> None:
+        pin = self.repo.v0516_sha
+        cand, candidate = self._text_candidate(pin)
+        # Parent source deliberately disagrees: only the materialized generator is authoritative.
+        self.repo.write(
+            "tests/common/mod.rs", 'pub const BENCH_TEXT_COMMIT: &str = "' + "f" * 40 + '";\n'
+        )
+        git(self.repo.work, "remote", "set-url", "origin", str(self.tmp / "unavailable"))
+        self.assertTrue(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertEqual(git(candidate, "show", f"{pin}:src/open/dense.rs"), "// v0.5.16 dense")
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        self.assertEqual(git(candidate, "status", "--porcelain"), "")
+        # Already-present objects must require no fetch.
+        with patch.object(rp, "_git", wraps=rp._git) as calls:
+            self.assertTrue(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertFalse(any("fetch" in call.args for call in calls.call_args_list))
+
+    def test_text_pin_shallow_parent_fetches_exact_pin_from_remote(self) -> None:
+        pin = self.repo.v0516_sha
+        cand, candidate = self._text_candidate(pin)
+        shallow = self.tmp / "text-shallow"
+        git(self.tmp, "clone", "-q", "--depth=1", f"file://{self.repo.origin}", str(shallow))
+        self.assertNotEqual(rp._git(shallow, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+        self.assertTrue(rp.prepare_text_pin(candidate, shallow))
+        self.assertEqual(git(candidate, "show", f"{pin}:src/open/dense.rs"), "// v0.5.16 dense")
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        self.assertEqual(git(shallow, "rev-parse", "HEAD"), cand)
+        # Object supply is candidate-local, not a mutation of the parent's history.
+        self.assertNotEqual(rp._git(shallow, "cat-file", "-e", f"{pin}^{{tree}}")[0], 0)
+
+    def test_text_pin_failure_and_generator_provenance_remain_visible(self) -> None:
+        cand, candidate = self._text_candidate("f" * 40)
+        with patch("sys.stderr", new_callable=io.StringIO) as warnings:
+            self.assertFalse(rp.prepare_text_pin(candidate, self.repo.work))
+        self.assertIn("generator may fall back", warnings.getvalue())
+        self.assertEqual(git(candidate, "rev-parse", "HEAD"), cand)
+        fallback = (
+            "working tree (pinned v0.5.22 unavailable: git ls-tree failed), 100 bytes, sha256 abc"
+        )
+        for source in (fallback, "pinned v0.5.22 (88178376434f), 100 bytes, sha256 abc", None):
+            stderr = "ab gen: warning: retained warning\n"
+            if source:
+                stderr += f"text source: {source}\n"
+            result = subprocess.CompletedProcess([], 0, stderr=stderr)
+            with (
+                patch.object(rp.subprocess, "run", return_value=result),
+                patch("sys.stderr", new_callable=io.StringIO) as echoed,
+            ):
+                actual = rp.generate_corpora(Path("ab-candidate"), self.tmp / "corpora", self.tmp)
+            self.assertEqual((self.tmp / "generator-stderr.txt").read_text(), stderr)
+            self.assertEqual(echoed.getvalue(), stderr)
+            self.assertEqual(actual, source or "unknown (missing or ambiguous generator report)")
+            report = rp._format_markdown({"pass": True}, {"candidate": cand}, actual)
+            self.assertIn(actual, report)
+
+    def test_generator_failure_preserves_stderr(self) -> None:
+        result = subprocess.CompletedProcess([], 1, stderr="generator failed\n")
+        with (
+            patch.object(rp.subprocess, "run", return_value=result),
+            patch("sys.stderr", new_callable=io.StringIO),
+        ):
+            with self.assertRaises(subprocess.CalledProcessError):
+                rp.generate_corpora(Path("ab-candidate"), self.tmp / "corpora", self.tmp)
+        self.assertEqual((self.tmp / "generator-stderr.txt").read_text(), result.stderr)
 
     # ------------------------------------------------------------------
     # 10. Required §5c recalibration before final candidate comparison

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 750 728" role="img" aria-labelledby="title desc">
+<title id="title">Permutation economic feasibility: BandBipartite v9 versus trigram FlatSpan C32</title>
+<desc id="desc">The horizontal axis is additional online construction cost, and the vertical axis is consumption savings, in milliseconds. The diagonal y=x is break-even; the region above it is economical. A solid red point at 105.375, 11.705 is the measured native cold-cache four-lane BandBipartite v9 result. A dashed teal horizontal line at 90.760 indicates the measured prebuilt trigram FlatSpan C32 consumption saving against its separate standalone reference; its online construction cost remains unknown. A hollow diamond at 90.760, 90.760 is the hypothetical break-even ceiling, not an observed algorithm. The plot shows only nonnegative incremental construction costs.</desc>
+<rect width="750" height="728" rx="14" fill="#1c1c1c"/>
+<g font-family="system-ui, sans-serif" fill="#f3f4f6">
+<text x="28" y="35" font-size="23" font-weight="650">Permutation economic feasibility</text>
+<text x="28" y="59" font-size="14" fill="#b9c0c8">Native CPU-optimised · 116 held-out Wikidata blocks · cold / EVICT64</text>
+<rect x="104" y="75" width="560" height="490" fill="#482b2b" opacity=".25"/>
+<path d="M104 565 L104 75 L594 75 Z" fill="#185a35" opacity=".30"/>
+<path d="M104 75 V565" stroke="#b6bcc5" stroke-opacity=".17"/><text x="104" y="590" font-size="16" text-anchor="middle">0</text>
+<path d="M244 75 V565" stroke="#b6bcc5" stroke-opacity=".17"/><text x="244" y="590" font-size="16" text-anchor="middle">40</text>
+<path d="M384 75 V565" stroke="#b6bcc5" stroke-opacity=".17"/><text x="384" y="590" font-size="16" text-anchor="middle">80</text>
+<path d="M524 75 V565" stroke="#b6bcc5" stroke-opacity=".17"/><text x="524" y="590" font-size="16" text-anchor="middle">120</text>
+<path d="M664 75 V565" stroke="#b6bcc5" stroke-opacity=".17"/><text x="664" y="590" font-size="16" text-anchor="middle">160</text>
+<path d="M104 565 H664" stroke="#b6bcc5" stroke-opacity=".17"/><text x="87" y="570" font-size="16" text-anchor="end">0</text>
+<path d="M104 425 H664" stroke="#b6bcc5" stroke-opacity=".17"/><text x="87" y="430" font-size="16" text-anchor="end">40</text>
+<path d="M104 285 H664" stroke="#b6bcc5" stroke-opacity=".17"/><text x="87" y="290" font-size="16" text-anchor="end">80</text>
+<path d="M104 145 H664" stroke="#b6bcc5" stroke-opacity=".17"/><text x="87" y="150" font-size="16" text-anchor="end">120</text>
+<path d="M104 75 H664" stroke="#b6bcc5" stroke-opacity=".17"/><text x="87" y="80" font-size="16" text-anchor="end">140</text>
+<path d="M104 75 V565 H664" fill="none" stroke="#e5e7eb" stroke-width="1.6"/>
+<path d="M104 565 L594 75" fill="none" stroke="#4ade80" stroke-width="2.7" stroke-dasharray="9 6"/>
+<text x="132" y="118" font-size="19" fill="#86efac" font-weight="600">Economical</text>
+<text x="488" y="389" font-size="19" fill="#ded0d0">Uneconomical</text>
+<text x="240" y="417" transform="rotate(-45 240 417)" font-size="15" fill="#86efac">Break-even: savings = extra cost</text>
+<path d="M104 247.33999999999997 H664" stroke="#38bdb2" stroke-width="3" stroke-dasharray="10 7"/>
+<rect x="120" y="197" width="350" height="31" rx="5" fill="#115e59"/>
+<text x="132" y="218" font-size="15" fill="#ffffff" font-weight="600">Trigram FlatSpan C32: construction cost unknown</text>
+<path d="M421.66 241.33999999999997 l6 6 -6 6 -6 -6 Z" fill="#1c1c1c" stroke="#5eead4" stroke-width="2.5"/>
+<path d="M421.66 254.33999999999997 v26 h68" fill="none" stroke="#5eead4" stroke-width="1.3"/>
+<text x="495.66" y="277.34" fill="#99f6e4" font-size="12">90.76 ms ceiling</text>
+<text x="495.66" y="292.34" fill="#99f6e4" font-size="12">not a measurement</text>
+<circle cx="472.8125" cy="524.0325" r="8" fill="#f87171" stroke="#fecaca" stroke-width="1.2"/>
+<path d="M469.8125 515.0325 L400 461 H270" stroke="#f87171" stroke-width="1.6" fill="none"/>
+<text x="270" y="438" font-size="16" font-weight="600">BandBipartite v9, four-lane</text>
+<text x="270" y="455" font-size="14">Measured: (+105.38, +11.71) ms</text>
+<text x="384" y="621" font-size="17" text-anchor="middle">Additional online construction cost (ms)</text>
+<text x="27" y="320" font-size="17" text-anchor="middle" transform="rotate(-90 27 320)">Consumption savings (ms)</text>
+<circle cx="117" cy="647" r="6" fill="#f87171"/><text x="131" y="652" font-size="14">Measured online algorithm</text>
+<path d="M385 647 h32" stroke="#38bdb2" stroke-width="3" stroke-dasharray="8 5"/><text x="427" y="652" font-size="14">Conditional prebuilt opportunity</text>
+<text x="28" y="682" font-size="13" fill="#b9c0c8">The two experiments use separate controls. The trigram line is not a matched production price.</text>
+<text x="28" y="701" font-size="13" fill="#b9c0c8">No extrapolation to full decoder wall time. Source: synthesis 62, PR #2123 (22:35 GMT).</text>
+</g>
+</svg>

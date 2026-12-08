@@ -1,0 +1,11 @@
+[package]
+edition = "2021"
+name = "scanner-u16-two-lane-probe"
+version = "0.1.0"
+
+[profile.release]
+codegen-units = 16
+debug = "line-tables-only"
+opt-level = 3
+
+[workspace]

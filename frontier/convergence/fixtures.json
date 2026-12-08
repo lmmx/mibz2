@@ -1,0 +1,187 @@
+{
+  "_about": "Frozen before frontier/tools/convergence.py existed (claim convergence-pressure, stop_test clauses 1-7). Each case is an env plus normalised chain records; `expect` names what sense() must return. Times are UTC. Do not edit an expectation to make an implementation pass: change the implementation, or add a new case with its reason.",
+  "cases": [
+    {
+      "name": "accepted-candidate-optional-improvement-no-pickup-yet",
+      "clause": 1,
+      "env": {"now": "2026-11-28T03:00:00Z", "quiet": false, "can": ["shell", "repo-write", "workflow-dispatch"], "acquisitions": []},
+      "chains": [
+        {"id": "R", "kind": "release", "result": {"kind": "candidate-verified", "at": "2026-11-28T00:00:00Z", "verdict": "PASS"}, "accepted": true,
+         "obligations": [{"id": "faster-crc", "role": "optional", "opened": "2026-11-28T02:00:00Z"}],
+         "pins": [{"sha": "p1", "at": "2026-11-28T00:00:00Z", "material": true}],
+         "next": {"action": "dispatch Deploy Release (bump=patch)", "kind": "publish", "eligible_since": "2026-11-28T01:00:00Z", "needs": ["workflow-dispatch"]},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {"R": {"state": "actionable", "pressure": false, "next_kind": "publish", "accepted": true, "required_open": 0, "opportunities": ["faster-crc"]}}}
+    },
+    {
+      "name": "accepted-candidate-optional-improvement-passed-over",
+      "clause": 1,
+      "env": {"now": "2026-11-28T03:00:00Z", "quiet": false, "can": ["shell", "repo-write", "workflow-dispatch"], "acquisitions": ["2026-11-28T02:00:00Z", "2026-11-28T02:30:00Z"]},
+      "chains": [
+        {"id": "R", "kind": "release", "result": {"kind": "candidate-verified", "at": "2026-11-28T00:00:00Z", "verdict": "PASS"}, "accepted": true,
+         "obligations": [{"id": "faster-crc", "role": "optional", "opened": "2026-11-28T02:00:00Z"}],
+         "pins": [{"sha": "p1", "at": "2026-11-28T00:00:00Z", "material": true}],
+         "next": {"action": "dispatch Deploy Release (bump=patch)", "kind": "publish", "eligible_since": "2026-11-28T01:00:00Z", "needs": ["workflow-dispatch"]},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {"R": {"state": "actionable", "pressure": true, "next_kind": "publish", "required_open": 0, "opportunities": ["faster-crc"], "reasons_include": ["passed over by 2 acquisitions"]}}}
+    },
+    {
+      "name": "diagnostic-pass-stays-unaccepted",
+      "clause": 2,
+      "env": {"now": "2026-11-28T06:00:00Z", "quiet": false, "can": ["shell", "repo-write"], "acquisitions": []},
+      "chains": [
+        {"id": "D", "kind": "adoption", "result": {"kind": "diagnostic-pass", "at": "2026-11-28T00:00:00Z", "verdict": "diagnostic PASS"}, "accepted": false,
+         "obligations": [], "pins": [{"sha": "d1", "at": "2026-11-27T20:00:00Z", "material": true}],
+         "next": {"action": "write and review the C6 adoption registration", "kind": "validate", "eligible_since": "2026-11-28T00:00:00Z", "needs": ["shell"]},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {"D": {"state": "actionable", "pressure": false, "accepted": false, "next_kind": "validate", "next_excludes": ["integrate", "adopt as default", "merge"]}}}
+    },
+    {
+      "name": "near-pass-failed-criterion-owner-gate",
+      "clause": 3,
+      "env": {"now": "2026-11-28T23:40:00Z", "quiet": false, "can": ["shell", "repo-write", "rust"], "acquisitions": ["2026-11-28T18:00:00Z", "2026-11-28T19:00:00Z", "2026-11-28T20:00:00Z", "2026-11-28T23:30:00Z"]},
+      "chains": [
+        {"id": "F", "kind": "adoption", "result": {"kind": "verdict-fail", "at": "2026-11-28T17:32:00Z", "verdict": "DO NOT ADOPT (10/11 clauses PASS)"}, "accepted": false,
+         "obligations": [{"id": "promote-decision", "role": "required", "opened": "2026-11-28T17:40:00Z", "cause": "verdict:not-adopted 22f2d7d6"}],
+         "pins": [{"sha": "575fa98a", "at": "2026-11-28T16:40:00Z", "material": true}],
+         "next": {"action": "owner: promote on 22f2d7d6 or require a fresh C6 run", "kind": "owner", "owner_decision": "forward-emission-promote-decision: Option 1 or Option 2", "eligible_since": "2026-11-28T17:40:00Z"},
+         "history": "complete"},
+        {"id": "F-mirror", "kind": "adoption", "result": {"kind": "verdict-fail", "at": "2026-11-28T17:32:00Z", "verdict": "DO NOT ADOPT (10/11 clauses PASS)"}, "accepted": false,
+         "obligations": [], "pins": [],
+         "next": {"action": "owner: promote on 22f2d7d6 or require a fresh C6 run", "kind": "owner", "owner_decision": "forward-emission-promote-decision: Option 1 or Option 2", "eligible_since": "2026-11-28T17:40:00Z"},
+         "history": "complete"}
+      ],
+      "expect": {"owner_decisions": 1,
+        "chains": {"F": {"state": "owner-gate", "pressure": false, "accepted": false, "verdict": "DO NOT ADOPT (10/11 clauses PASS)", "next_excludes": ["poll", "waive", "adopt"]},
+                   "F-mirror": {"state": "owner-gate", "pressure": false, "accepted": false}}}
+    },
+    {
+      "name": "stall-signals-versus-justified-motion",
+      "clause": 4,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": false, "can": ["shell", "repo-write", "rust"], "acquisitions": ["2026-11-28T08:00:00Z", "2026-11-28T09:00:00Z"]},
+      "chains": [
+        {"id": "M", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T00:00:00Z", "verdict": "ADOPT"}, "accepted": false,
+         "obligations": [],
+         "pins": [{"sha": "m1", "at": "2026-11-27T20:00:00Z", "material": true}, {"sha": "m2", "at": "2026-11-28T02:00:00Z", "material": false}, {"sha": "m3", "at": "2026-11-28T04:00:00Z", "material": false}, {"sha": "m4", "at": "2026-11-28T06:00:00Z", "material": true}],
+         "next": {"action": "integrate #1 under exact-head gates", "kind": "integrate", "eligible_since": "2026-11-28T10:00:00Z", "needs": ["shell"]},
+         "history": "complete"},
+        {"id": "A", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T00:00:00Z", "verdict": "ADOPT"}, "accepted": false,
+         "obligations": [{"id": "a1", "role": "required", "opened": "2026-11-28T01:00:00Z"}, {"id": "a2", "role": "required", "opened": "2026-11-28T03:00:00Z"}, {"id": "a3", "role": "required", "opened": "2026-11-28T05:00:00Z"}, {"id": "a0", "role": "required", "opened": "2026-11-27T22:00:00Z", "resolved": "2026-11-28T02:00:00Z"}],
+         "pins": [{"sha": "x1", "at": "2026-11-27T20:00:00Z", "material": true}],
+         "next": {"action": "resolve a1", "kind": "blocker", "eligible_since": "2026-11-28T10:00:00Z", "needs": ["shell"]},
+         "history": "complete"},
+        {"id": "G", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z", "verdict": ""}, "accepted": false,
+         "obligations": [], "pins": [{"sha": "g1", "at": "2026-11-28T05:00:00Z", "material": true}],
+         "next": {"action": "read, verify SHA-256 and judge the preflight bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]},
+         "history": "complete"},
+        {"id": "J", "kind": "adoption", "result": {"kind": "verdict-fail", "at": "2026-11-28T00:00:00Z", "verdict": "VOID"}, "accepted": false,
+         "obligations": [{"id": "j-fix", "role": "required", "opened": "2026-11-28T01:00:00Z", "cause": "verdict:void harness defect"}, {"id": "j-rescue", "role": "required", "opened": "2026-11-28T03:00:00Z", "cause": "verdict:not-adopted rss clause"}],
+         "pins": [{"sha": "j1", "at": "2026-11-27T20:00:00Z", "material": true}, {"sha": "j2", "at": "2026-11-28T02:00:00Z", "material": true}],
+         "next": {"action": "run the frozen rescue", "kind": "corrective", "eligible_since": "2026-11-28T11:30:00Z", "needs": ["shell"]},
+         "history": "complete"},
+        {"id": "X", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T00:00:00Z", "verdict": "ADOPT"}, "accepted": false,
+         "obligations": [], "pins": [{"sha": "x1", "at": "2026-11-27T20:00:00Z", "material": true}],
+         "next": {"action": "i9 bundle running at pin x1", "kind": "executing", "eligible_since": "2026-11-28T07:00:00Z"},
+         "history": "complete"},
+        {"id": "N", "kind": "research", "result": {"kind": "diagnostic-pass", "at": "2026-11-28T00:00:00Z", "verdict": "probe PASS"}, "accepted": false,
+         "obligations": [{"id": "n1", "role": "independent", "opened": "2026-11-28T01:00:00Z"}, {"id": "n2", "role": "independent", "opened": "2026-11-28T02:00:00Z"}, {"id": "n3", "role": "independent", "opened": "2026-11-28T03:00:00Z"}],
+         "pins": [],
+         "next": {"action": "admit the successor build", "kind": "validate", "eligible_since": "2026-11-28T11:00:00Z", "needs": ["shell"]},
+         "history": "complete"}
+      ],
+      "expect": {"chains": {
+        "M": {"pressure": true, "reasons_include": ["re-pinned 2 times without a material change"]},
+        "A": {"pressure": true, "reasons_include": ["obligations accumulating: 3 opened, 1 resolved since the result"]},
+        "G": {"pressure": true, "reasons_include": ["passed over by 2 acquisitions"]},
+        "J": {"state": "actionable", "pressure": false},
+        "X": {"state": "moving", "pressure": false},
+        "N": {"pressure": false, "required_open": 0, "opportunities": ["n1", "n2", "n3"]}}}
+    },
+    {
+      "name": "disposition-removes-only-its-own-pressure",
+      "clause": 5,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": false, "can": ["shell"], "acquisitions": ["2026-11-28T08:00:00Z"]},
+      "chains": [
+        {"id": "S", "kind": "adoption", "result": {"kind": "verdict-fail", "at": "2026-11-28T00:00:00Z", "verdict": "STOP"}, "accepted": false,
+         "terminal": {"kind": "stop", "at": "2026-11-28T10:00:00Z"},
+         "obligations": [{"id": "s1", "role": "required", "opened": "2026-11-28T01:00:00Z"}, {"id": "s2", "role": "required", "opened": "2026-11-28T02:00:00Z"}],
+         "pins": [{"sha": "s1", "at": "2026-11-27T20:00:00Z", "material": true}, {"sha": "s2", "at": "2026-11-28T02:00:00Z", "material": false}, {"sha": "s3", "at": "2026-11-28T03:00:00Z", "material": false}],
+         "next": {"action": "none", "kind": "readback", "eligible_since": "2026-11-28T04:00:00Z"},
+         "history": "complete"},
+        {"id": "G2", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z", "verdict": ""}, "accepted": false,
+         "obligations": [], "pins": [],
+         "next": {"action": "read the returned bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]},
+         "history": "complete"}
+      ],
+      "expect": {"order": ["G2", "S"],
+        "chains": {"S": {"state": "dispositioned", "pressure": false, "verdict": "STOP"}, "G2": {"pressure": true}}}
+    },
+    {
+      "name": "fail-closed-and-unknown",
+      "clause": 6,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": false, "can": ["shell"], "acquisitions": ["2026-11-28T08:00:00Z", "2026-11-28T09:00:00Z"]},
+      "chains": [
+        {"id": "H", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read the bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "held_by": "antigravity", "needs": ["shell"]}, "history": "complete"},
+        {"id": "C", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T06:00:00Z", "verdict": "ADOPT"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "queue the i9 run", "kind": "validate", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["i9"]}, "history": "complete"},
+        {"id": "P", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T06:00:00Z", "verdict": "ADOPT"}, "accepted": false, "obligations": [],
+         "pins": [{"sha": "aaaaaaaa", "at": "2026-11-28T05:00:00Z", "material": true}], "current_pin": "aaaaaaaa", "candidate_pin": "bbbbbbbb",
+         "next": {"action": "integrate", "kind": "integrate", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "complete"},
+        {"id": "I", "kind": "adoption", "result": {"kind": "adoption-pass", "at": "2026-11-28T06:00:00Z", "verdict": "ADOPT"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "integrate", "kind": "integrate", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "incomplete"},
+        {"id": "E", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read the bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "complete", "missing": ["origin/evidence"]},
+        {"id": "Z", "kind": "release", "result": {"kind": "none"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "prepare the candidate", "kind": "validate", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "complete"}
+      ],
+      "expect": {"chains": {
+        "H": {"state": "held", "pressure": false, "reasons_include": ["held by antigravity"]},
+        "C": {"state": "capability-blocked", "pressure": false, "reasons_include": ["needs i9"]},
+        "P": {"state": "unknown", "pressure": false, "reasons_include": ["stale pin"]},
+        "I": {"state": "unknown", "pressure": false, "reasons_include": ["history incomplete"]},
+        "E": {"state": "unknown", "pressure": false, "reasons_include": ["missing origin/evidence"]},
+        "Z": {"state": "immature", "pressure": false}}}
+    },
+    {
+      "name": "pickup-history-unknown-is-not-zero",
+      "clause": 6,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": false, "can": ["shell"], "acquisitions": null},
+      "chains": [
+        {"id": "G", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read the bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "complete"}
+      ],
+      "expect": {"chains": {"G": {"state": "actionable", "pressure": false, "reasons_include": ["pickup history unknown"]}}}
+    },
+    {
+      "name": "quiet-state-suppresses-new-pressure",
+      "clause": 6,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": true, "can": ["shell"], "acquisitions": ["2026-11-28T08:00:00Z", "2026-11-28T09:00:00Z"]},
+      "chains": [
+        {"id": "G", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T06:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read the bundle", "kind": "readback", "eligible_since": "2026-11-28T07:00:00Z", "needs": ["shell"]}, "history": "complete"}
+      ],
+      "expect": {"chains": {"G": {"pressure": false, "reasons_include": ["quiet"]}}}
+    },
+    {
+      "name": "deterministic-order-and-dedupe",
+      "clause": 7,
+      "env": {"now": "2026-11-28T12:00:00Z", "quiet": false, "can": ["shell"], "acquisitions": ["2026-11-28T09:00:00Z"]},
+      "chains": [
+        {"id": "b-young", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T08:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read", "kind": "readback", "eligible_since": "2026-11-28T08:00:00Z", "needs": ["shell"]}, "history": "complete"},
+        {"id": "a-old", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T02:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read", "kind": "readback", "eligible_since": "2026-11-28T08:00:00Z", "needs": ["shell"]}, "history": "complete"},
+        {"id": "c-calm", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T01:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read", "kind": "readback", "eligible_since": "2026-11-28T11:00:00Z", "needs": ["shell"]}, "history": "complete"},
+        {"id": "a-old", "kind": "release", "result": {"kind": "evidence-returned", "at": "2026-11-28T02:00:00Z"}, "accepted": false, "obligations": [], "pins": [],
+         "next": {"action": "read", "kind": "readback", "eligible_since": "2026-11-28T08:00:00Z", "needs": ["shell"]}, "history": "complete"}
+      ],
+      "expect": {"order": ["a-old", "b-young", "c-calm"], "duplicates": ["a-old"],
+        "chains": {"a-old": {"pressure": true}, "b-young": {"pressure": true}, "c-calm": {"pressure": false}}}
+    }
+  ]
+}

@@ -23,17 +23,19 @@
 # already run), then the next repository has its turn, until every repository's list for the
 # pass is done. So a busy repository can't starve another.
 #
-# Work added while the queue runs is run too. After each pass, every repository's queue and
-# ready tags are read again from its origin. Another pass runs every entry whose ready commit
-# has not yet run on this machine, such as a rerun queued after an earlier bundle was read.
-# The queue suspends only after a pass where no repository has anything new (at most 10
-# passes in all).
+# After every attempt, reread queues and bulk ready/hold tags before fresh selection.
+# Exact attempted pins are skipped from the first scan onward.
 #
 # --wait H keeps the queue open for new work: once nothing is left to run, it checks every
-# origin every 5 minutes and runs any entry that becomes ready, until H hours pass with nothing
+# origin every minute and runs any entry that becomes ready, until H hours pass with nothing
 # new (H may be fractional, such as 1.5). Each run restarts that clock. An empty queue waits
 # too, so it can be started before an entry is admitted. An entry refused at one commit (a
 # dirty checkout, say) is not retried at that commit. Without --wait, nothing waits.
+# While it waits, what it says changes only when the picture does: an entry's state (completed
+# with evidence, failed, ended without evidence, unended, attempted here unpublished, held, not
+# ready, runnable) when first seen terminal and at each change, an unreadable origin once per
+# reason and at recovery, and one "idle, nothing runnable:" count line when it changes or
+# every RUN_QUEUE_HEARTBEAT seconds (default 1800).
 #
 # One repository's trouble never stops the others: a checkout that is missing, dirty or whose
 # origin can't be read is logged and left out (for the run, or for that pass), and a failed
@@ -63,7 +65,8 @@ if [[ "${RUN_QUEUE_COPY:-}" != 1 ]]; then
 fi
 
 suspend=1; hours=0; wait=0; repo_args=()
-poll=${RUN_QUEUE_POLL:-300}  # seconds between checks under --wait
+poll=${RUN_QUEUE_POLL:-60}  # seconds between checks under --wait
+heartbeat=${RUN_QUEUE_HEARTBEAT:-1800}  # seconds between unchanged idle summaries under --wait
 while (($#)); do
   case $1 in
     --no-suspend) suspend=0 ;;
@@ -74,6 +77,8 @@ while (($#)); do
   esac
   shift
 done
+[[ $poll =~ ^[1-9][0-9]*$ ]] || { echo "RUN_QUEUE_POLL must be positive seconds"; exit 2; }
+[[ $heartbeat =~ ^[1-9][0-9]*$ ]] || { echo "RUN_QUEUE_HEARTBEAT must be positive seconds"; exit 2; }
 wait_secs=$(awk -v h="$wait" 'BEGIN { if (h !~ /^[0-9]*\.?[0-9]+$/) exit 1; printf "%d", h * 3600 }') \
   || { echo "--wait takes a number of hours, such as 2 or 1.5"; exit 2; }
 
@@ -124,12 +129,17 @@ mkdir -p "$log_dir" || { echo "could not make $log_dir"; exit 2; }
 log=$log_dir/workstation-queue-$(date -u +%Y%m%dT%H%M%SZ).log
 exec > >(tee -a "$log" 9>&-) 2>&1
 say() { echo "[$(date -u +%H:%M:%S)] $*"; }
+obs=$(mktemp /tmp/run-queue-states.XXXXXX)
 indent() { awk '{printf "  %s %s", $1, $2; if ($3 != "-") printf " args=%s", $3; if ($4 != "") printf " %s", $4; print ""}'; }
 
 # Per repository i: its checkout, name, state directory, origin's default branch, waiter
 # (a copy of its bench/await-submit.sh from that branch), queue entries, and this pass's to-do.
-R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=()
-summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=()
+R_DIR=(); R_NAME=(); R_STATE=(); R_BRANCH=(); R_WAITER=(); R_ENTRIES=(); R_TODO=(); R_TAGS=(); R_ATTEMPTED=(); R_RECEIPTS=(); R_QUEUE=(); R_COUNTS=(); R_ERR=(); R_ERRN=(); R_EVSHA=(); R_RECEIPT_CACHE=()
+summary=(); worst=0; ran=0; served=0; declare -A tried=() seen=() pending=() allowance=() passed=()
+# Cooperative boundaries (bench/cooperative/LIFECYCLE.md): a fresh entry chosen over another
+# fresh one may be passed over at most this many boundaries before it goes first.
+max_passover=${RUN_QUEUE_MAX_PASSOVER:-3}
+[[ $max_passover =~ ^[0-9]+$ ]] || { echo "RUN_QUEUE_MAX_PASSOVER must be a count"; exit 2; }
 label() { ((multi)) && printf '[%s] ' "${R_NAME[$1]}"; return 0; }
 refuse_repo() { say "REFUSED: $1"; summary+=("$1"); }
 
@@ -164,43 +174,173 @@ for path in "${repos[@]}"; do
 done
 ((multi)) && say "serving ${#R_DIR[@]} of ${#repos[@]} repositories (machine lock $lock)"
 
-# Read repository i's queue and waiter afresh from its origin's default branch.
+# Read repository i's queue and waiter afresh from its origin's default branch. On failure the
+# reason is left in rq_err for the caller, which reports a failure once and its recovery.
 read_queue() {
-  local i=$1 queue
-  cd "${R_DIR[i]}" || { say "$(label "$i")could not enter ${R_DIR[i]}"; return 1; }
-  git fetch --quiet origin "${R_BRANCH[i]}" || { say "$(label "$i")could not fetch ${R_BRANCH[i]}"; return 1; }
+  local i=$1 queue evidence
+  rq_err=""
+  cd "${R_DIR[i]}" || { rq_err="could not enter ${R_DIR[i]}"; return 1; }
+  timeout 60 git fetch --quiet origin "${R_BRANCH[i]}" 2>"$obs.err" \
+    || { rq_err="could not fetch ${R_BRANCH[i]}$(first_err)"; return 1; }
   queue=$(git show "origin/${R_BRANCH[i]}:bench/workstation-queue.txt") \
-    || { say "$(label "$i")no queue on ${R_BRANCH[i]}"; return 1; }
+    || { rq_err="no queue on ${R_BRANCH[i]}"; return 1; }
   git show "origin/${R_BRANCH[i]}:bench/await-submit.sh" > "${R_WAITER[i]}" \
-    || { say "$(label "$i")no bench/await-submit.sh on ${R_BRANCH[i]}"; return 1; }
+    || { rq_err="no bench/await-submit.sh on ${R_BRANCH[i]}"; return 1; }
   # grep exits 1 on a queue of comments only; that is an empty queue, not a failure
   # each entry as "recipe branch args", args being - when the line has no args= column
+  R_TAGS[i]=$(timeout 60 git ls-remote origin 'refs/tags/ready/*' 'refs/tags/hold/*' refs/heads/evidence 2>"$obs.err") \
+    || { rq_err="unknown tag state$(first_err)"; return 1; }
+  R_ATTEMPTED[i]=""; R_RECEIPTS[i]=""
+  evidence=$(awk '$2=="refs/heads/evidence" {print $1}' <<<"${R_TAGS[i]}")
+  if [[ -n $evidence && $evidence == "${R_EVSHA[i]:-}" ]]; then
+    R_ATTEMPTED[i]=$(awk '{print $1, $2}' <<<"${R_RECEIPT_CACHE[i]}"); R_RECEIPTS[i]=${R_RECEIPT_CACHE[i]}
+  elif [[ -n $evidence ]]; then
+    timeout 60 git fetch --quiet --no-tags origin "$evidence" 2>"$obs.err" \
+      || { rq_err="could not fetch the evidence branch$(first_err)"; return 1; }
+    # Every attempted exact pin, and how its latest attempt stands, from the receipts:
+    # "recipe pin state attempt", state being evidence (a bundle was published), failed:<exit>,
+    # unpublished (ended 0 with no evidence receipt) or unended (no ended receipt yet).
+    R_RECEIPTS[i]=$(python3 -I -c "$RECEIPT_STATES" "$evidence" 2>"$obs.err") \
+      || { rq_err="unreadable receipts on the evidence branch$(first_err)"; return 1; }
+    R_ATTEMPTED[i]=$(awk '{print $1, $2}' <<<"${R_RECEIPTS[i]}")
+    R_EVSHA[i]=$evidence; R_RECEIPT_CACHE[i]=${R_RECEIPTS[i]}  # reused while the branch is unchanged
+  fi
+  R_QUEUE[i]=$queue
   R_ENTRIES[i]=$( { grep -v '^[[:space:]]*#' <<<"$queue" || true; } \
-    | awk 'NF>=2 {a = ($3 ~ /^args=./) ? substr($3, 6) : "-"; print $1, $2, a}')
+    | awk 'NF>=2 {a = "-"; for (k=3; k<=4 && k<=NF; k++) if ($k ~ /^args=./) a=substr($k,6); print $1, $2, a}')
 }
+# The first line of the last captured error, as ": <line>", for a reason reported once.
+first_err() { local l; l=$(grep -m1 . "$obs.err" 2>/dev/null) && printf ': %s' "${l:0:200}"; }
+# Reads receipts/<recipe>/<attempt>/{started,ended,evidence}.json at the evidence commit argv[1]
+# (run in the checkout). A malformed started receipt fails the read, as before.
+RECEIPT_STATES='import json, re, subprocess, sys
+ev = sys.argv[1]
+names = subprocess.run(["git", "ls-tree", "-r", "--name-only", ev, "--", "receipts"],
+                       capture_output=True, text=True, check=True).stdout.split()
+want = [n for n in names if re.fullmatch(r"receipts/[^/]+/[^/]+/(started|ended|evidence)\.json", n)]
+out = subprocess.run(["git", "cat-file", "--batch"], input="".join(f"{ev}:{n}\n" for n in want).encode(),
+                     capture_output=True, check=True).stdout
+att = {}
+pos = 0
+for n in want:
+    nl = out.index(b"\n", pos)
+    head = out[pos:nl].split()
+    if len(head) != 3 or head[1] != b"blob":
+        raise ValueError("missing receipt " + n)
+    size = int(head[2])
+    body = out[nl + 1:nl + 1 + size].decode()
+    pos = nl + 1 + size + 1
+    a, kind = n.rsplit("/", 1)
+    att.setdefault(a, {})[kind[:-5]] = body
+pins = {}
+for a in sorted(att):
+    if "started" not in att[a]:
+        continue
+    r = json.loads(att[a]["started"])
+    if r["event"] != "started" or not re.fullmatch(r"[0-9a-f]{40}", r["pin"]) or not re.fullmatch(r"[A-Za-z0-9_.-]+", r["recipe"]):
+        raise ValueError("malformed started receipt")
+    if "evidence" in att[a]:
+        state = "evidence"
+    elif "ended" in att[a]:
+        try:
+            rc = json.loads(att[a]["ended"]).get("exit")
+        except ValueError:
+            rc = None
+        state = "unpublished" if rc == 0 else "failed:%s" % (rc if isinstance(rc, int) else "unknown")
+    else:
+        state = "unended"
+    key = (r["recipe"], r["pin"])
+    if pins.get(key, ("", ""))[0] != "evidence":  # any attempt with evidence settles the pin
+        pins[key] = (state, a[len("receipts/"):])
+for (recipe, pin), (state, a) in pins.items():
+    print(recipe, pin, state, a)'
 # The commit ready/<recipe> names, or nothing when it is unset or hold/<recipe> is set
 # (run in the repository's checkout).
 ready_of() {
-  local refs
-  refs=$(git ls-remote --tags origin "refs/tags/ready/$1" "refs/tags/ready/$1^{}" \
-           "refs/tags/hold/$1" 2>/dev/null) || return 0
-  grep -q "refs/tags/hold/$1\$" <<<"$refs" && return 0
-  awk -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
-      '$2==p {pk=$1} $2==r {pl=$1} END {print (pk ? pk : pl)}' <<<"$refs"
+  awk -v h="refs/tags/hold/$1" -v p="refs/tags/ready/$1^{}" -v r="refs/tags/ready/$1" \
+      '$2==h {held=1} $2==p {pk=$1} $2==r {pl=$1}
+       END {if (!held) print (pk ? pk : pl)}' <<<"${R_TAGS[$2]}"
 }
 # Repository i's entries whose ready tag is set, with no hold, at a commit not yet run on this
 # machine (no marker in its ran/, which the waiter makes just before a run), and not already
-# tried at that commit by this queue run.
+# tried at that commit by this queue run. It runs in a subshell, so how every other entry
+# stands goes to the file $obs as "recipe pin state [attempt]" lines, for note_states.
 new_entries() {
-  local i=$1 recipe branch args ready
+  local i=$1 recipe branch args ready rec
   cd "${R_DIR[i]}" || return 0
+  : > "$obs"
   while read -r recipe branch args; do
     [[ -z "$recipe" ]] && continue
-    ready=$(ready_of "$recipe")
-    [[ -n "$ready" && ! -e ${R_STATE[i]}/ran/$recipe-$ready ]] || continue
-    [[ -n "${tried[$i $recipe-$ready]:-}" ]] && continue
+    ready=$(ready_of "$recipe" "$i")
+    if [[ -z "$ready" ]]; then
+      if awk -v h="refs/tags/hold/$recipe" '$2==h {f=1} END {exit !f}' <<<"${R_TAGS[i]}"; then
+        echo "$recipe - held" >> "$obs"
+      else
+        echo "$recipe - not-ready" >> "$obs"
+      fi
+      continue
+    fi
+    if [[ ! -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+      rec=$(awk -v r="$recipe" -v p="$ready" '$1==r && $2==p {print $3, $4; exit}' <<<"${R_RECEIPTS[i]}")
+      if [[ -n $rec ]]; then echo "$recipe $ready $rec" >> "$obs"; continue; fi
+      if [[ -e ${R_STATE[i]}/ran/$recipe-$ready ]]; then echo "$recipe $ready local" >> "$obs"; continue; fi
+    fi
+    if [[ -n "${tried[$i $recipe-$ready]:-}" ]]; then echo "$recipe $ready tried" >> "$obs"; continue; fi
+    echo "$recipe $ready runnable" >> "$obs"
     echo "$recipe $branch $args $ready"
   done <<<"${R_ENTRIES[i]}"
+}
+# How each of repository i's entries stands (from $obs), reported once when first seen in a
+# terminal state and again whenever it changes, never once per poll: the runner refreshes every
+# minute under --wait. Attempted exact pins are never retried, whatever they report.
+declare -A last_state=()
+note_states() {
+  local i=$1 recipe pin state attempt was msg
+  declare -gA last_state
+  R_COUNTS[i]=""
+  while read -r recipe pin state attempt; do
+    [[ -n $recipe ]] || continue
+    R_COUNTS[i]+="${state%%:*}"$'\n'
+    was=${last_state[$i $recipe]:-}
+    last_state[$i $recipe]="$pin $state"
+    [[ $was == "$pin $state" ]] && continue
+    case $state in
+      evidence) msg="completed: evidence published (receipts/$attempt); not rerun" ;;
+      failed:*) msg="attempted remotely and failed (exit ${state#failed:}); inspect receipts/$attempt and its log; never retried" ;;
+      unpublished) msg="attempted remotely, ended 0 with no evidence receipt; recover publication from receipts/$attempt; never retried" ;;
+      unended) msg="attempted remotely with no ended receipt (running elsewhere or interrupted); inspect receipts/$attempt; never retried" ;;
+      local) msg="attempted on this machine with no published receipt; preserve ran/$recipe-$pin for publication recovery; never retried" ;;
+      held|not-ready|runnable) [[ -n $was ]] || continue; msg=$state ;;
+      *) continue ;;
+    esac
+    [[ $pin == - ]] && say "$(label "$i")$recipe: $msg" || say "$(label "$i")$recipe@${pin:0:12} $msg"
+  done < "$obs"
+}
+# One line for what the queue is doing while nothing is runnable: per repository, how many
+# entries are settled with evidence, failed, missing evidence, unended, held or not ready.
+idle_line() {
+  local i out="" counts
+  for i in "${!R_DIR[@]}"; do
+    if [[ -n ${R_ERR[i]:-} ]]; then out+="; $(label "$i")unreadable (${R_ERR[i]})"; continue; fi
+    counts=$(sort <<<"${R_COUNTS[i]:-}" | uniq -c | awk 'NF == 2 {
+      n[$2] = $1 } END {
+      split("evidence:completed,failed:failed,unpublished:missing evidence,unended:unended,local:local unpublished,tried:refused this run,held:held,not-ready:not ready", k, ",")
+      for (j = 1; j in k; j++) { split(k[j], kv, ":"); if (n[kv[1]]) printf "%s%d %s", (s++ ? ", " : ""), n[kv[1]], kv[2] } }')
+    out+="; $(label "$i")${counts:-no entries}"
+  done
+  echo "${out#; }"
+}
+# Report a repository's unreadable origin once per distinct reason, and its recovery.
+note_read() {
+  local i=$1 ok=$2
+  if ((ok)); then
+    [[ -n ${R_ERR[i]:-} ]] && say "$(label "$i")readable again (after: ${R_ERR[i]}, ${R_ERRN[i]} poll(s))"
+    R_ERR[i]=""; R_ERRN[i]=0
+  else
+    R_ERRN[i]=$(( ${R_ERRN[i]:-0} + 1 ))
+    [[ ${R_ERR[i]:-} == "$rq_err" ]] || say "$(label "$i")$rq_err; left out until it can be read (reported again only if the reason changes)"
+    R_ERR[i]=$rq_err
+  fi
 }
 # Run one "recipe branch args [ready]" line of repository i through its waiter; 0 if it ran.
 run_one() {
@@ -209,13 +349,31 @@ run_one() {
   [[ -n $args && $args != - ]] && with=(--args "$args")
   [[ -z "$recipe" ]] && return 1
   cd "${R_DIR[i]}" || { summary+=("$(label "$i")$recipe: refused: could not enter ${R_DIR[i]}"); return 1; }
-  [[ -z "$ready" ]] && ready=$(ready_of "$recipe")
+  [[ -z "$ready" ]] && ready=$(ready_of "$recipe" "$i")
   [[ -n "$ready" ]] && tried[$i $recipe-$ready]=1
+  local entry="$recipe $branch $args $ready" was_pending=0 had_pending=0
+  [[ -n ${pending[$i]:-} ]] && had_pending=1
+  grep -Fxq "$entry" <<<"${pending[$i]:-}" && was_pending=1
   say "== $(label "$i")$recipe ($branch)"
   # stdin from /dev/null, so that nothing the run starts can read this loop's entries
-  AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours "$hours" "${with[@]}" </dev/null
+  WORKSTATION_QUEUE_ARGS=$args WORKSTATION_EXPECTED_PIN=$ready AWAIT_SUBMIT_COPY=1 bash "${R_WAITER[i]}" "$recipe" "$branch" --no-suspend --hours 0 "${with[@]}" </dev/null
   rc=$?
+  # Admission versus advancement: a fresh experiment admitted while others were pending
+  # spends the allowance whether it completes or yields; advancing a pending experiment
+  # (oldest first, then to the back) restores one fresh admission. A refusal measured
+  # nothing and changes neither.
+  if ((rc == 0 || rc == 1 || rc == 75)); then
+    pending[$i]=$(grep -Fxv "$entry" <<<"${pending[$i]:-}" || true)
+    if ((rc == 75)) && [[ -f ${R_STATE[i]}/ran/$recipe-$ready/resumable ]]; then
+      unset 'tried[$i $recipe-$ready]'
+      pending[$i]="${pending[$i]:+${pending[$i]}$'\n'}$entry"
+      ran=1
+    fi
+    if ((was_pending || !had_pending)); then allowance[$i]=1; else allowance[$i]=0; fi
+    unset 'passed[$i $recipe-$ready]'
+  fi
   case $rc in
+    75) what="yielded: archived balanced batch" ;;
     0) what="ran: passed" ;; 1) what="ran: failed" ;; 3) what="on hold: not run" ;;
     4) what="not ready: not run" ;; 5) what="refused: not run" ;; *) what="exit $rc" ;;
   esac
@@ -224,20 +382,139 @@ run_one() {
   (( rc == 0 || rc == 1 )) || return 1
   ran=1
 }
-# One pass over every repository's R_TODO: in turn, each runs entries until one runs (or its
-# list is done), then the next has its turn; round after round until every list is empty.
+# A single fresh dispatch per turn. Advance the cursor after refusals too, and
+# refresh every repository before selecting again; no network activity during a run.
+# Seconds one turn of an entry is expected to occupy the machine: a cooperative plan's
+# registered batch_seconds at the ready pin, else the queue line's expect=, else unknown (long).
+estimate_of() {
+  local i=$1 recipe=$2 ready=$3 v
+  v=$(git -C "${R_DIR[i]}" show "$ready:bench/cooperative/$recipe.json" 2>/dev/null \
+    | python3 -I -c 'import json,sys
+try:
+    v = json.load(sys.stdin).get("batch_seconds")
+    print(int(v) if isinstance(v, (int, float)) and v > 0 else "")
+except Exception:
+    print("")' 2>/dev/null)
+  if [[ -z $v ]]; then
+    v=$(awk -v r="$recipe" '!/^[[:space:]]*#/ && $1 == r {
+          for (k = 3; k <= 5 && k <= NF; k++) if ($k ~ /^expect=/) {print substr($k, 8); exit} exit }' \
+        <<<"${R_QUEUE[i]}" | awk '{
+          if (match($0, /^[0-9]+(\.[0-9]+)?/)) { n = substr($0, 1, RLENGTH); u = substr($0, RLENGTH + 1) } else exit
+          m = (u == "s") ? 1 : (u == "m" || u == "min") ? 60 : (u == "h") ? 3600 : 0
+          if (m && n > 0) printf "%d\n", n * m + 0.5 }')
+  fi
+  echo "${v:-999999999}"
+}
+# At a cooperative boundary, the fresh entry to admit: one passed over max_passover times
+# first (in queue order), else the shortest estimate (queue order breaks ties; an unknown
+# estimate counts as long). Nothing here grants more than one admission.
+choose_fresh() {
+  local i=$1 recipe branch args ready best="" best_s="" s
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    if (( ${passed[$i $recipe-$ready]:-0} >= max_passover )); then
+      echo "$recipe $branch $args $ready"; return
+    fi
+    s=$(estimate_of "$i" "$recipe" "$ready")
+    if [[ -z $best ]] || (( s < best_s )); then best="$recipe $branch $args $ready"; best_s=$s; fi
+  done <<<"${R_TODO[i]}"
+  echo "$best"
+}
+# Every other eligible fresh entry at this boundary was passed over once more.
+note_passed() {
+  local i=$1 chosen=$2 recipe branch args ready
+  while read -r recipe branch args ready; do
+    [[ -n $recipe && "$recipe $branch $args $ready" != "$chosen" ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    passed[$i $recipe-$ready]=$(( ${passed[$i $recipe-$ready]:-0} + 1 ))
+  done <<<"${R_TODO[i]}"
+}
+# Pending cooperative attempts survive a runner restart: every eligible entry whose exact
+# attempt marker is resumable is pending, oldest resumable marker first.
+reconstruct_pending() {
+  local i=$1 recipe branch args ready mark found=""
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    mark=${R_STATE[i]}/ran/$recipe-$ready
+    [[ -f $mark/resumable ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${pending[$i]:-}" && continue
+    found+="$(stat -c %Y "$mark/resumable") $recipe $branch $args $ready"$'\n'
+  done <<<"${R_TODO[i]}"
+  [[ -n $found ]] || return 0
+  while read -r _ recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    pending[$i]="${pending[$i]:+${pending[$i]}$'\n'}$recipe $branch $args $ready"
+    say "$(label "$i")resuming pending cooperative attempt $recipe@${ready:0:12}"
+  done < <(sort -n <<<"$found")
+}
+# A pending attempt that stopped being eligible between batches gets an explicit, once-only
+# suspended receipt (held, moved or removed); its marker stays resumable at the same pin only.
+suspend_stale() {
+  local i=$1 recipe branch args ready mark reason now_ready rec sh attempt
+  while read -r recipe branch args ready; do
+    [[ -n $recipe ]] || continue
+    grep -Fxq "$recipe $branch $args $ready" <<<"${R_TODO[i]}" && continue
+    pending[$i]=$(grep -Fxv "$recipe $branch $args $ready" <<<"${pending[$i]}" || true)
+    mark=${R_STATE[i]}/ran/$recipe-$ready
+    [[ -f $mark/resumable && ! -e $mark/suspended ]] || continue
+    now_ready=$(ready_of "$recipe" "$i")
+    if awk -v r="refs/tags/hold/$recipe" '$2==r {f=1} END {exit !f}' <<<"${R_TAGS[i]}"; then
+      reason=held
+    elif ! awk -v r="$recipe" -v b="$branch" '$1==r && $2==b {f=1} END {exit !f}' <<<"${R_ENTRIES[i]}"; then
+      reason=removed
+    elif [[ -n $now_ready && $now_ready != "$ready" ]]; then
+      reason=moved
+    else
+      continue
+    fi
+    say "$(label "$i")$recipe@${ready:0:12} suspended between batches ($reason); resumable at the same pin only"
+    summary+=("$(label "$i")$recipe: suspended ($reason)")
+    : > "$mark/suspended"
+    [[ -f $mark/receipt ]] || continue
+    read -r attempt _ < "$mark/receipt"
+    sh=$(mktemp /tmp/receipt.XXXXXX.sh); rec=$(mktemp)
+    if (cd "${R_DIR[i]}" && git show "origin/${R_BRANCH[i]}:bench/receipt.sh" > "$sh" \
+        && [[ $(bash "$sh" meta receipts) == evidence ]] \
+        && bash "$sh" json schema:int=1 event=suspended attempt="$attempt" recipe="$recipe" \
+             pin="$ready" reason="$reason" ready_now="$now_ready" \
+             at="$(date -u +%Y-%m-%dT%H:%M:%SZ)" note="observed by run-queue.sh at a batch boundary" > "$rec" \
+        && timeout 120 bash "$sh" publish "$attempt" suspended "$rec"); then
+      say "$(label "$i")receipt: published receipts/$attempt/suspended.json"
+    else
+      say "$(label "$i")receipt: suspended.json not published (kept locally in $mark/suspended)"
+    fi
+    rm -f "$sh" "$rec"
+  done <<<"${pending[$i]:-}"
+}
+cursor=0
 run_pass() {
-  local i line left=1
-  while ((left)); do
-    left=0
-    for i in "${!R_DIR[@]}"; do
-      while [[ -n ${R_TODO[i]} ]]; do
-        line=${R_TODO[i]%%$'\n'*}
-        if [[ ${R_TODO[i]} == *$'\n'* ]]; then R_TODO[i]=${R_TODO[i]#*$'\n'}; else R_TODO[i]=""; fi
-        run_one "$i" "$line" && break
-      done
-      [[ -n ${R_TODO[i]} ]] && left=1
+  local offset i line found
+  while :; do
+    found=0
+    for ((offset=0; offset<${#R_DIR[@]}; offset++)); do
+      i=$(( (cursor + offset) % ${#R_DIR[@]} ))
+      [[ -n ${R_TODO[i]} ]] || continue
+      line=${R_TODO[i]%%$'\n'*}
+      # At most one other recipe between a long job's batches. Only choose the
+      # pending pin if it is still freshly eligible (holds/removal always win).
+      eligible_pending=$(grep -Fx -f <(printf '%s\n' "${R_TODO[i]}") <<<"${pending[$i]:-}" | head -1)
+      if [[ -n $eligible_pending ]]; then
+        if [[ ${allowance[$i]:-0} == 0 ]]; then
+          line=$eligible_pending
+        else
+          other=$(choose_fresh "$i")
+          line=${other:-$eligible_pending}
+        fi
+        note_passed "$i" "$line"
+      fi
+      run_one "$i" "$line" || true
+      cursor=$(( (i + 1) % ${#R_DIR[@]} ))
+      found=1
+      break
     done
+    ((found)) || break
+    gather_new "after attempt:" || break
   done
 }
 # Read every repository afresh; set each R_TODO to its new entries. 0 if any has something new.
@@ -245,8 +522,12 @@ gather_new() {
   local i any=1
   for i in "${!R_DIR[@]}"; do
     R_TODO[i]=""
-    read_queue "$i" || { say "$(label "$i")left out of this pass"; continue; }
+    if ! read_queue "$i"; then note_read "$i" 0; continue; fi
+    note_read "$i" 1
     R_TODO[i]=$(new_entries "$i")
+    note_states "$i"
+    suspend_stale "$i"
+    reconstruct_pending "$i"
     if [[ -n ${R_TODO[i]} ]]; then
       any=0; say "$1 $(label "$i")new on origin:"; indent <<<"${R_TODO[i]}"
     fi
@@ -257,7 +538,9 @@ gather_new() {
 # The first pass: every entry of every repository's queue, through its waiter.
 for i in "${!R_DIR[@]}"; do
   if ! read_queue "$i"; then
+    say "$(label "$i")$rq_err"
     ((multi)) || exit 5
+    R_ERR[i]=$rq_err; R_ERRN[i]=1
     refuse_repo "${R_NAME[i]}: its queue could not be read; none of its entries were run"
     continue
   fi
@@ -267,7 +550,9 @@ for i in "${!R_DIR[@]}"; do
   else
     say "$(label "$i")queue:"; indent <<<"${R_ENTRIES[i]}"
   fi
-  R_TODO[i]=${R_ENTRIES[i]}
+  R_TODO[i]=$(new_entries "$i")
+  note_states "$i"
+  reconstruct_pending "$i"
 done
 if ! ((served)); then
   say "no repository could be served: nothing was run"
@@ -276,21 +561,30 @@ if ! ((served)); then
 fi
 run_pass
 
-# Later passes: whatever was queued or re-tagged meanwhile, until a pass finds nothing new.
-pass=1
-while (( ran && pass < 10 )); do
-  ran=0; pass=$((pass + 1))
-  gather_new "pass $pass:" || { say "pass $pass: nothing new on origin"; break; }
-  run_pass
-done
-
+# Preserve --hours as a shared readiness window, without sleeping on absent
+# entries ahead of runnable work. --wait remains an idle window reset by progress.
+hours_secs=$(awk -v h="$hours" 'BEGIN {if (h !~ /^[0-9]*\.?[0-9]+$/) exit 1; printf "%d", h*3600}') || exit 2
+(( hours_secs > wait_secs )) && wait_secs=$hours_secs
 # --wait: keep checking every origin until H hours pass with nothing new to run.
 if (( wait_secs > 0 )); then
   deadline=$(( $(date +%s) + wait_secs ))
+  last_idle=$(idle_line); last_idle_at=$(date +%s)
+  say "idle, nothing runnable: $last_idle"
   say "waiting up to $wait h for new work (checking origin every $(( poll / 60 )) min)"
-  while (( $(date +%s) + poll <= deadline )); do
-    sleep "$poll"
-    gather_new "" || continue
+  while (( $(date +%s) < deadline )); do
+    remaining=$((deadline - $(date +%s)))
+    delay=$poll; ((delay > remaining)) && delay=$remaining
+    sleep "$delay"
+    if ! gather_new ""; then
+      # nothing runnable: say so when the picture changes, else once every heartbeat
+      line=$(idle_line)
+      if [[ $line != "$last_idle" ]] || (( $(date +%s) - last_idle_at >= heartbeat )); then
+        say "idle, nothing runnable: $line"
+        last_idle=$line; last_idle_at=$(date +%s)
+      fi
+      continue
+    fi
+    last_idle=""
     run_pass
     deadline=$(( $(date +%s) + wait_secs ))
     say "waiting up to $wait h more for new work"
@@ -304,6 +598,7 @@ for i in "${!R_DIR[@]}"; do
     && git -C "${R_DIR[i]}" merge --quiet --ff-only "origin/$b" 2>/dev/null
   rm -f "${R_WAITER[i]}"
 done
+rm -f "$obs" "$obs.err"
 say "summary:"; for s in "${summary[@]}"; do say "  $s"; done
 if ((suspend)); then
   say "suspending in 30 s (Ctrl-C to cancel)"; sleep 30

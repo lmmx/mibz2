@@ -1,0 +1,72 @@
+=== Stage 0: Independent Mathematical Verification ===
+[PASS] Exhaustive binary n=1..8 (510 arrays):
+       All-occurring-words k=1..n interval checks: 563,814 (0 failures)
+       All-words k=0..min(n,4) interval checks:    459,114 (affine=35,794, empty=312,054, 0 failures)
+       Weiner expansions=5,708, segments=10,282, FM-splits=7,982, adjoint=14,298
+[PASS] Exhaustive ternary n=1..5 (363 arrays, wrap-around k<=n+2): interval_checks=120,999, weiner_segments=5,475 (0 failures)
+[PASS] Seeded stress (300 arbitrary/periodic/multicycle L, n<=48, sigma<=16): weiner_segments=26,820, fm_splits=16,628, adjoint=34,272 (0 failures)
+[PASS] Negative assumption violations confirmed: {'wrong_composition_order_fails': True, 'wrong_label_orientation_fails': True, 'unstable_tie_breaking_fails': True}
+[PASS] Adversarial families verified:
+{
+  "family_A_zero_transport_compressibility": {
+    "n": 513,
+    "r": 389,
+    "word": [
+      1
+    ],
+    "occ": 32,
+    "m_w": 32,
+    "kappa_trans": 1.0
+  },
+  "family_B_high_r_perfect_word_transport": {
+    "n": 1025,
+    "r": 655,
+    "r_over_n": 0.639,
+    "word": [
+      1,
+      2,
+      3
+    ],
+    "occ": 64,
+    "m_w": 1,
+    "kappa_trans": 64.0
+  },
+  "family_C_short_cheap_vs_long_expensive": {
+    "n": 1985,
+    "short_word": {
+      "w": [
+        1,
+        2
+      ],
+      "occ": 64,
+      "m_w": 1,
+      "kappa": 64.0
+    },
+    "long_word": {
+      "w": [
+        4,
+        5,
+        6,
+        7
+      ],
+      "occ": 64,
+      "m_w": 64,
+      "kappa": 1.0
+    }
+  },
+  "family_D_tight_rk_bound": {
+    "n": 32,
+    "r": 2,
+    "exact_match_k_1_to_33": true,
+    "sample_rk": [
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ]
+  }
+}

@@ -1,0 +1,12 @@
+   Compiling band-bipartite-f1a v0.1.0 (/workspace/peers/20261201T162713Z-b7f01d-3/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 11.30s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/release/deps/band_bipartite_f1a-11e41ce2e440ce15)
+
+running 4 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test band_bipartite::directory_tests::exhaustive_partitions_and_bucket_boundaries ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.08s
+

@@ -1,0 +1,10 @@
+{
+  "topic": "4074ebf593d9fb8bc07ab5c1",
+  "evidence_fingerprint": "5f0bf07759b5e3afc9cca499423162868716fc0cf867a348c0a5d1d5f035ee61",
+  "blog_tree": "a69b98257129545e0e74218595b260734ed37d58",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md": "83f0f7ac10955729bbeb4378b93b36c80f1c734c"
+  },
+  "reason": "Covered by the discovery post docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md (card kgram-return-maps, editorial_topics includes this key), published on master. Section 4 (why four walks slowed it: word-length census, 94% vs 91%/42% long words, stack operations, the two-byte 32-byte-copy cure making four walks 18% faster) and section 2 (packed single-walk three-byte table beating the four-walk grammar table in all four cells). Scope kept: prebuilt VM consumer evidence, no decoder change, online builders about twice the shipped decoder's total."
+}

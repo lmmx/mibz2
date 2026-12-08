@@ -1,0 +1,11 @@
+{
+  "topic": "026cdcc829692c64c34bd35c",
+  "evidence_fingerprint": "680b143f03fec6735236acbe1242d760adb21426cfb22bae8286e20ea2aba4f0",
+  "blog_tree": "215167236db86083fbc3bdb0de1a027be482596d",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-26-complementary-bottlenecks.md": "64c0a2b75214f240406ed779ebf305f70363df7d",
+    "docs/site/blog/2026-11-26-from-bottlenecks-to-better-algorithms.md": "6cf3b886c808f4cd9ca5f9647d33c8876b6f639c"
+  },
+  "reason": "The delta is itself the editorial update that carried the synthesis-59 finding into the published corpus, and the exact post blobs it names are current on master. The reader-facing finding (bounded 80 KiB four-lane forward wiring ships by default in v0.5.23; four-copy Wikidata serial scan fell from 179.4 to 140.0 ms in 10 ms ticks; every shipped Wikidata plan is worker-bound again, pinned 8T +54.2 ms, pinned 10T +30.0 ms, unpinned 8T-20T +12.5..+24.4 ms; a 9-11% worker CPU cut converted to 7-12% shorter wall) is conveyed by the dated 'Update (1 December 2026)' paragraph near the end of 2026-11-26-complementary-bottlenecks.md (Takeaways/section 7-8, lines ~499-510) and the matching note in the introduction and section 10 of 2026-11-26-from-bottlenecks-to-better-algorithms.md, each with immutable Sources links to the v0.5.23 tag, the synthesis-59 readback at 43ef5556 and DECODER.md. Both keep the renewed ideal-parts matrix as unmeasured. Synthesis 59's other two findings (the fallback-walk text cliff blocking an 8-worker pinned-10T plan, and the pinned-5T EagerCells cliff) are prospective or unshipped diagnoses tied to open claims (fallback-walk-footprint, low-thread-open-unification), not demonstrated shipped gains; they are not part of this delta and should be assessed when those claims return verdicts."
+}

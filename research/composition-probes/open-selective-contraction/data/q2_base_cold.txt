@@ -1,0 +1,7 @@
+
+Q2_SUMMARY	suite=wikidata_ho	cache=EVICT64	repeats=7	prod_spread=1.1280	valid=true
+Q2_ROW	wikidata_ho	prod_mibz2_open	301.05	291.12	328.38	1.1280	1.0000x_prod(CTRL)	0.8924x_oc(DISJOINT_FASTER)	wall=2457.73
+Q2_ROW	wikidata_ho	open_core_L16	337.36	329.97	369.96	1.1212	1.1206x_prod(DISJOINT_SLOWER)	1.0000x_oc(OC_CTRL)	wall=2733.07
+Q2_ROW	wikidata_ho	hyb_open_t4	685.84	674.78	712.41	1.0558	2.2781x_prod(DISJOINT_SLOWER)	2.0330x_oc(DISJOINT_SLOWER)	wall=5657.67
+Q2_ROW	wikidata_ho	hyb_open_t8	645.43	628.72	663.42	1.0552	2.1439x_prod(DISJOINT_SLOWER)	1.9132x_oc(DISJOINT_SLOWER)	wall=5193.55
+Q2_ROW	wikidata_ho	hyb_open_t16	615.64	604.75	627.14	1.0370	2.0450x_prod(DISJOINT_SLOWER)	1.8249x_oc(DISJOINT_SLOWER)	wall=4974.35

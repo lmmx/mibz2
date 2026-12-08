@@ -1,0 +1,10 @@
+{"name": "synthetic: congestion with sensed recovery remedies, then verified relief", "max_live": 10, "attempts": 30,
+ "windows": [
+  {"t": "w0", "live": 0, "spare": 12, "useful": 0, "pending": 0, "duplicates": 0, "capability_blocked": 0, "recovery": 0, "reliable": true},
+  {"t": "w1", "live": 2, "spare": 11, "useful": 2, "pending": 2, "duplicates": 0, "capability_blocked": 0, "recovery": 0, "reliable": true},
+  {"t": "w2", "live": 4, "spare": 10, "useful": 1, "pending": 4, "duplicates": 0, "capability_blocked": 0, "recovery": 2, "reliable": true},
+  {"t": "w3", "live": 4, "spare": 10, "useful": 0, "pending": 5, "duplicates": 0, "capability_blocked": 0, "recovery": 1, "reliable": true},
+  {"t": "w4", "live": 4, "spare": 10, "useful": 1, "pending": 4, "duplicates": 0, "capability_blocked": 0, "recovery": 0, "reliable": true},
+  {"t": "w5", "live": 3, "spare": 10, "useful": 3, "pending": 2, "duplicates": 0, "capability_blocked": 0, "recovery": 0, "reliable": true},
+  {"t": "w6", "live": 3, "spare": 9, "useful": 2, "pending": 1, "duplicates": 0, "capability_blocked": 0, "recovery": 0, "reliable": true}
+ ]}

@@ -1,0 +1,12 @@
+run-20261128T100510Z decoder 7be50513 text 52,791,095 B (7,949,704 compressed)
+  k=8 W 10/8 1.333 [1.216, 1.422]; k=8 wall beyond k=6 regime-only 1.062 [1.016, 1.090]
+  per MB: k=8@8 wall 1.053 ms, k=8@10 1.267 ms, k=6@8 0.968 ms, k=8@8 W 4.55 ms
+run-20261128T221506Z decoder 00df0ba3 text 53,864,741 B (8,048,097 compressed)
+  k=8 W 10/8 1.260 [1.192, 1.375]; k=8 wall beyond k=6 regime-only 1.096 [1.060, 1.144]
+  per MB: k=8@8 wall 1.054 ms, k=8@10 1.281 ms, k=6@8 1.021 ms, k=8@8 W 4.64 ms
+run-20261129T124646Z decoder 513a321d text 54,758,648 B (8,179,767 compressed)
+  k=8 W 10/8 1.367 [1.314, 1.447]; k=8 wall beyond k=6 regime-only 1.103 [1.059, 1.149]
+  per MB: k=8@8 wall 1.072 ms, k=8@10 1.301 ms, k=6@8 0.991 ms, k=8@8 W 4.47 ms
+run-20261130T030136Z decoder 91b7d73f text 55,560,764 B (8,346,706 compressed)
+  k=8 W 10/8 1.340 [1.269, 1.420]; k=8 wall beyond k=6 regime-only 1.147 [1.078, 1.224]
+  per MB: k=8@8 wall 1.066 ms, k=8@10 1.317 ms, k=6@8 1.040 ms, k=8@8 W 4.50 ms

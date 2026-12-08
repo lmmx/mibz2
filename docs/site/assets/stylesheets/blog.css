@@ -1467,3 +1467,10 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* A wide diagram keeps a readable size on a phone and scrolls sideways inside its figure. */
+.md-typeset .bf-fig .bf-scroll { overflow-x: auto; overflow-y: hidden; }
+.md-typeset .bf-fig .bf-scroll > svg { display: block; width: 100%; height: auto; }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .bf-fig .bf-scroll > svg { width: 44rem; max-width: none; }
+}

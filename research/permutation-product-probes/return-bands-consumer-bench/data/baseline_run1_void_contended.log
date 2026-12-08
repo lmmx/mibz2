@@ -1,0 +1,14 @@
+=== return-bands-consumer-bench [build=baseline] repeats=7 ===
+loadavg_start: 1.04 1.21 1.47 1/86 239092
+synthetic exactness: 240/240 PASS
+loaded 116 held-out blocks (104,398,845 B) in 10.90 s
+held-out exactness: 1740/1740 PASS (15 arms x 116 blocks)
+repeat 1/7 done (loadavg: 1.10 1.21 1.45 1/76 242689)
+repeat 2/7 done (loadavg: 1.09 1.20 1.44 1/74 242713)
+repeat 3/7 done (loadavg: 1.09 1.20 1.44 1/77 242754)
+repeat 4/7 done (loadavg: 1.08 1.20 1.44 1/77 242754)
+repeat 5/7 done (loadavg: 1.08 1.20 1.44 1/77 242765)
+repeat 6/7 done (loadavg: 1.07 1.19 1.44 1/77 242765)
+repeat 7/7 done (loadavg: 1.06 1.19 1.43 1/76 242765)
+loadavg_end: 1.06 1.19 1.43 1/76 242765
+validity ctrl_open_fwd_4lane: warm spread=1.422x (94.29..134.08 ms), cold spread=1.176x (133.22..156.73 ms)

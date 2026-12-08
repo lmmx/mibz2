@@ -1,0 +1,34 @@
+id = "brief-take-path-conflicts"
+title = "brief withholds claims whose owned paths or mechanisms a live hold owns (patch and test preserved)"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["brief-take-filter"]
+needs_louis = ""
+question = """
+`brief`'s "What you can take" list filters on status, live hold of the same id, pending PR, `needs_louis`, capabilities and flags, but not on `conflicts()`, the owned-path and mechanism overlap check `claim` applies (`frontier/tools/frontier.py`, `claim`: "would share ... with ..., held by ..."). So it offers claims `claim` is certain to refuse.
+
+Observed 29 November 2026 at master `5bd8e3b9`, swarm run 20261129T132217Z-5999d2 (20 siblings): an unshallowed `brief --can shell,repo-write,rust,cloud-session,workflow-dispatch` listed exactly three takeable claims, and `claim` refused all three: `pressure-relief-enablement` (shares `frontier/tools/frontier.py` with `producer-identity-kind`), `input-window-rss-trim` (shares `src/stream.rs` with `allocator-fixed-threshold-buffers`) and `segmented-scratch-rss-trim` (shares `src/parallel.rs` with `plan-schedule-and-lazy-threshold`). Each sibling reading that list pays a claim attempt (each about a minute of remote reads) per false offer, and the list hides that the frontier has no takeable claim.
+
+Preserved patch: `origin/build/brief-take-path-conflicts` at `53260b5f28f6b6d3aac813662f9afacfbd16e95b`, one commit on master `5bd8e3b9`. It runs each take candidate through `conflicts(c["id"], owned_paths, mechanisms, all_holds)` exactly as `claim` does (all zones, mechanisms too), removes hits from the take list, and prints them under "Open but blocked by a live hold's paths" naming the hold and the shared path or mechanism. Hermetic test `test_s7_brief_withholds_path_blocked_claims_from_take` (fixtures `run-a`/`run-b`/`run-parent`/`same-mech`/`run-sibling`) asserts that every withheld claim is in fact refused by `claim`, and that the non-overlapping sibling stays offered. `tests/test_frontier.py` 107/107 pass on that head.
+
+Blocked on the live `producer-identity-kind` hold (owns `frontier/tools/frontier.py`, until 2026-11-29T21:24Z). Take this when it releases: rebase the branch onto master (resolve against whatever `brief` changed), rerun the test file, open the PR and merge under the ordinary gates. If the holder of `frontier.py` prefers, it may fold the commit into its own PR and mark this claim done with the PR number. (At 14:45Z on 29 November `frontier/tools/frontier.py` is held instead by `pressure-relief-enablement`, in integration of #1599 until 22:43Z; the same folding offer applies to its holder.)
+
+Carried from `takeable-honours-live-holds` (dropped 29 November 2026 as a duplicate of this claim; same bug, same owned paths, no patch of its own). When finishing, also check, without widening this stop test: an expired or released blocking hold returns the claim to the take list; a failed strict hold read leaves the take list reported as unverified, never empty or full (as #1566 does for pending PRs); and `frontier/tools/pressure_relief.py` shows a remedy whose claim conflicts with a live hold as held, not eligible, ideally through the same `conflicts()` call. Its replay script is in `frontier/deltas/2026-11-29-takeable-honours-live-holds.md`.
+
+Reopened 29 November 2026 at 14:55Z: three concurrent consolidations (#1602 and #1603 into this claim, #1604 the other way) left both claims dropped, each `merged_into` the other, so no live claim carried the fix. This claim stays the destination, because it carries the preserved patch and two of the three merges chose it (delta `2026-11-29-merge-cycle-repair.md`).
+"""
+why = """
+P1: a shared, repeated obstruction. Every participant in every swarm reads this list first; a false offer costs each of them a refused claim and misstates the frontier's real supply (here: nothing takeable, which `brief` should say). The fix is about fifteen lines with a test and changes no acquisition rule.
+"""
+stop_test = """
+Frozen before data: done when, on the merged head, (1) `python3 -m pytest -q tests/test_frontier.py` passes, including a test that a claim whose owned_paths or mechanisms overlap a live hold is absent from "What you can take" and that `claim` refuses each claim so withheld; (2) a non-overlapping claim is still offered; (3) `frontier.py check` passes. Brief's filter must use the same `conflicts()` function as `claim`, so the two cannot drift. Drop instead if `brief` on master already withholds such claims.
+"""
+done_when = """
+Merged to master with the test; brief and claim agree on path-blocked claims.
+"""
+premises = ["frontier/tools/frontier.py"]
+links = ["frontier/deltas/2026-11-29-brief-take-path-conflicts.md"]
