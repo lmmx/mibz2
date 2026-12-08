@@ -2380,6 +2380,12 @@ bench-oracle-crossing-pooltrace:
 bench-oracle-crossing-pool8:
     bash research/composition-probes/oracle-crossing-composition/pool8/physical.sh
 
+# Frozen physical i9 staggered-phase pool (decoder-composition--staggered-phase-pool, diagnostic
+# only): the nine-worker pool in the faithful lending cell ungated against its decode phase gated
+# to 7 (primary) and 6 workers with Huffman read-ahead; untraced wall and memory-controller bytes.
+bench-staggered-phase-pool:
+    bash research/composition-probes/staggered-phase-pool/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

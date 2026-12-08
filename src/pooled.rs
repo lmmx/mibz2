@@ -280,6 +280,25 @@ struct Pool<'a> {
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
+    /// (research, `staggered-phase-pool`) at most this many workers in the decode after
+    /// Huffman reading at once; 0: no gate, the original worker
+    gate: usize,
+    /// (research, `staggered-phase-pool`) blocks a gated worker may hold read but not yet
+    /// decoded, beyond the one it is about to decode
+    ahead: usize,
+    /// decode permits left
+    permits: Mutex<usize>,
+    /// a permit came back, or the pool stopped
+    freed: Condvar,
+}
+
+/// A block a gated worker has read and not yet decoded: its candidate, the bit after it, its
+/// level and its symbols
+struct Read {
+    i: usize,
+    end: u64,
+    level: u32,
+    b: block::Symbols,
 }
 
 impl Pool<'_> {
@@ -412,6 +431,225 @@ impl Pool<'_> {
         }
     }
 
+    /// (research, `staggered-phase-pool`) The worker with the decode gated: Huffman reading
+    /// runs freely, but at most `gate` workers decode at once. A worker that cannot have a
+    /// permit reads ahead instead, up to `ahead` blocks beyond the one waiting, but only
+    /// candidates already inside the window; it never waits for the window while it holds a
+    /// read block, so the base block always reaches a decoder (permits are held only across
+    /// a decode, which waits on nothing).
+    fn worker_gated(&self, k: Kernels) {
+        let mut scratch = Scratch::<bwt::OpenCells>::default();
+        let mut scan = ScanScratch::default();
+        let mut spare: Vec<Vec<u16>> = Vec::new();
+        let mut held: std::collections::VecDeque<Read> = std::collections::VecDeque::new();
+        loop {
+            if self.stop.load(Ordering::Acquire) {
+                return;
+            }
+            if !held.is_empty() {
+                if self.try_permit() {
+                    let r = held.pop_front().unwrap();
+                    self.decode_one(r, k, &mut scratch, &mut spare);
+                    self.release_permit();
+                    continue;
+                }
+                if held.len() <= self.ahead {
+                    if let Some(i) = self.try_next() {
+                        self.read_one(i, &mut scan, &mut scratch, &mut spare, &mut held);
+                        continue;
+                    }
+                }
+                if !self.wait_permit() {
+                    return;
+                }
+                let r = held.pop_front().unwrap();
+                self.decode_one(r, k, &mut scratch, &mut spare);
+                self.release_permit();
+                continue;
+            }
+            let i = self.next.fetch_add(1, Ordering::Relaxed);
+            if i >= self.cands.len() || self.stop.load(Ordering::Acquire) {
+                return;
+            }
+            pmark!(SlotWait, u64::MAX);
+            {
+                let mut st = self.state.lock().unwrap();
+                while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+                    st = self.moved.wait(st).unwrap();
+                }
+                pmark!(SlotGot, i);
+                if self.stop.load(Ordering::Acquire) {
+                    return;
+                }
+                if i < st.base {
+                    continue; // (the chain has passed it: a magic inside a block's payload)
+                }
+            }
+            self.read_one(i, &mut scan, &mut scratch, &mut spare, &mut held);
+        }
+    }
+
+    /// The next candidate, if it is inside the window now (never waits)
+    fn try_next(&self) -> Option<usize> {
+        let base = self.state.lock().unwrap().base;
+        let mut i = self.next.load(Ordering::Relaxed);
+        loop {
+            if i >= self.cands.len() || i >= base + self.window {
+                return None;
+            }
+            match self
+                .next
+                .compare_exchange_weak(i, i + 1, Ordering::Relaxed, Ordering::Relaxed)
+            {
+                Ok(_) => return Some(i),
+                Err(now) => i = now,
+            }
+        }
+    }
+
+    fn try_permit(&self) -> bool {
+        let mut p = self.permits.lock().unwrap();
+        if *p > 0 {
+            *p -= 1;
+            true
+        } else {
+            false
+        }
+    }
+
+    /// A permit, waiting for one; false if the pool stopped first
+    fn wait_permit(&self) -> bool {
+        let mut p = self.permits.lock().unwrap();
+        loop {
+            if self.stop.load(Ordering::Acquire) {
+                return false;
+            }
+            if *p > 0 {
+                *p -= 1;
+                return true;
+            }
+            p = self.freed.wait(p).unwrap();
+        }
+    }
+
+    fn release_permit(&self) {
+        *self.permits.lock().unwrap() += 1;
+        self.freed.notify_one();
+    }
+
+    /// Read candidate `i`'s Huffman symbols: a block joins `held`; anything else (not a block
+    /// of its level, an overrun, an error, a panic) is posted as `None` at once, exactly as the
+    /// original worker posts it
+    fn read_one(
+        &self,
+        i: usize,
+        scan: &mut ScanScratch,
+        scratch: &mut Scratch<bwt::OpenCells>,
+        spare: &mut Vec<Vec<u16>>,
+        held: &mut std::collections::VecDeque<Read>,
+    ) {
+        pmark!(JobGot, i);
+        let (bit, level) = (self.cands[i], self.levels[i]);
+        let syms = spare.pop().unwrap_or_default();
+        let res = catch_unwind(AssertUnwindSafe(|| {
+            let mut br = Bits::at(self.data, bit);
+            let item = block::read_item_with_scratch(&mut br, level, syms, scan);
+            if br.overran() {
+                match item {
+                    Ok(Item::Block(b)) => return Err(Some(b.syms)),
+                    Err((_, s)) => return Err(Some(s)),
+                    Ok(Item::End(_)) => return Err(None),
+                }
+            }
+            let end = br.bit_pos();
+            match item {
+                Ok(Item::Block(b)) => Ok(Read { i, end, level, b }),
+                Ok(Item::End(_)) => Err(None),
+                Err((_, s)) => Err(Some(s)),
+            }
+        }));
+        match res {
+            Ok(Ok(r)) => held.push_back(r),
+            Ok(Err(s)) => {
+                if let Some(s) = s {
+                    spare.push(s);
+                }
+                self.post(i, None);
+            }
+            Err(_) => {
+                *scratch = Scratch::default();
+                *scan = ScanScratch::default();
+                self.post(i, None);
+            }
+        }
+    }
+
+    /// Decode a read block with production's kernel and post its result
+    fn decode_one(
+        &self,
+        r: Read,
+        k: Kernels,
+        scratch: &mut Scratch<bwt::OpenCells>,
+        spare: &mut Vec<Vec<u16>>,
+    ) {
+        let Read {
+            i,
+            end,
+            level,
+            mut b,
+        } = r;
+        let out = self.state.lock().unwrap().free.pop();
+        let res = catch_unwind(AssertUnwindSafe(|| {
+            let crc = b.crc;
+            #[cfg(any(
+                feature = "scan-oracle",
+                feature = "ideal-construction",
+                feature = "ideal-mtf",
+                feature = "ideal-rle1",
+            ))]
+            let _block = crate::ideal::enter_block(i as u64);
+            pmark!(DecodeStart, i);
+            #[cfg(test)]
+            let _in = tests::InDecode::enter(self.gate);
+            let mut back = None;
+            let bytes = decode_owned(&mut b, k, scratch, |n, s| {
+                back = Some(s);
+                let mut v = out.unwrap_or_default();
+                v.reserve(n.saturating_sub(v.len()));
+                v
+            });
+            let s = back.unwrap_or_else(|| std::mem::take(&mut b.syms));
+            if s.capacity() > 0 {
+                spare.push(s);
+            }
+            pmark!(DecodeEnd, i);
+            bytes.ok().map(|bytes| Done {
+                end,
+                level,
+                bytes,
+                crc,
+            })
+        }));
+        let res = res.unwrap_or_else(|_| {
+            *scratch = Scratch::default();
+            None
+        });
+        self.post(i, res);
+    }
+
+    /// Candidate `i`'s result to the chain (its buffer back if the chain has passed it)
+    fn post(&self, i: usize, res: Option<Done>) {
+        let mut st = self.state.lock().unwrap();
+        if i >= st.base {
+            st.results[i] = Some(res);
+            pmark!(Ready, i);
+        } else if let Some(d) = res {
+            Self::recycle(&mut st, self.window, d.bytes);
+        }
+        drop(st);
+        self.moved.notify_all();
+    }
+
     /// The decoded candidate `i`, once it is there
     fn take(&self, i: usize) -> Option<Done> {
         let mut st = self.state.lock().unwrap();
@@ -473,6 +711,9 @@ impl Pool<'_> {
         // (poisoned or not: this also runs while a panic unwinds)
         let _st = self.state.lock().unwrap_or_else(|e| e.into_inner());
         self.moved.notify_all();
+        drop(_st);
+        let _p = self.permits.lock().unwrap_or_else(|e| e.into_inner());
+        self.freed.notify_all();
     }
 }
 
@@ -557,7 +798,22 @@ pub fn decode_pooled_with(
     workers: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
-    pooled(data, threads, workers, &[], sink)
+    pooled(data, threads, workers, 0, 0, &[], sink)
+}
+
+/// (research, `staggered-phase-pool`) `decode_pooled_with` with the decode after Huffman
+/// reading gated to `gate` workers at once (0: no gate, exactly `decode_pooled_with`), each
+/// gated worker reading up to `ahead` blocks ahead while it waits for a permit
+#[doc(hidden)]
+pub fn decode_pooled_gated(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    gate: usize,
+    ahead: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled(data, threads, workers, gate, ahead, &[], sink)
 }
 
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
@@ -565,6 +821,8 @@ fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
+    gate: usize,
+    ahead: usize,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
@@ -598,6 +856,10 @@ fn pooled(
             free: Vec::new(),
         }),
         moved: Condvar::new(),
+        gate,
+        ahead,
+        permits: Mutex::new(gate),
+        freed: Condvar::new(),
     };
     let k = Kernels::detect();
     let mut delivered = 0usize;
@@ -605,7 +867,13 @@ fn pooled(
         for w in 0..workers {
             std::thread::Builder::new()
                 .name(format!("pool-{w}"))
-                .spawn_scoped(s, || pool.worker(k))
+                .spawn_scoped(s, || {
+                    if pool.gate == 0 {
+                        pool.worker(k)
+                    } else {
+                        pool.worker_gated(k)
+                    }
+                })
                 .expect("spawn a pool worker");
         }
         // (the workers stopped however the chain ends, a panic in it or the sink included)
@@ -642,6 +910,25 @@ pub fn decode_pooled(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::AtomicUsize as Count;
+
+    /// Gated workers decoding at once, per gate (the most seen), for the gate's own test
+    static IN: [Count; 9] = [const { Count::new(0) }; 9];
+    static MOST: [Count; 9] = [const { Count::new(0) }; 9];
+
+    pub(super) struct InDecode(usize);
+    impl InDecode {
+        pub(super) fn enter(gate: usize) -> Self {
+            let n = IN[gate].fetch_add(1, Ordering::SeqCst) + 1;
+            MOST[gate].fetch_max(n, Ordering::SeqCst);
+            InDecode(gate)
+        }
+    }
+    impl Drop for InDecode {
+        fn drop(&mut self) {
+            IN[self.0].fetch_sub(1, Ordering::SeqCst);
+        }
+    }
 
     /// False candidates everywhere (every 97th bit of a real stream, as magics inside
     /// payloads would be): the output and errors stay production's, and the chain's skipped
@@ -669,19 +956,41 @@ mod tests {
         let enc = c.wait_with_output().unwrap().stdout;
         feed.join().unwrap();
         let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
-        for t in [1, 2, 4] {
+        // (gate 0: the original worker; otherwise the staggered-phase-pool gated worker,
+        // including gates that bind hard and read-ahead deeper than the window allows)
+        for (t, gate, ahead) in [
+            (1, 0, 0),
+            (2, 0, 0),
+            (4, 0, 0),
+            (1, 1, 1),
+            (2, 1, 2),
+            (4, 1, 1),
+            (4, 3, 1),
+            (4, 2, 8),
+        ] {
             let mut out = Vec::new();
-            pooled(&enc, t + 1, t, &extra, |b| out.extend_from_slice(b)).unwrap();
-            assert_eq!(out, text, "threads {t}");
+            pooled(&enc, t + 1, t, gate, ahead, &extra, |b| {
+                out.extend_from_slice(b)
+            })
+            .unwrap();
+            assert_eq!(out, text, "threads {t} gate {gate} ahead {ahead}");
             let bad = &enc[..enc.len() - 7];
             let mut o = Vec::new();
-            let got = pooled(bad, t + 1, t, &extra[..extra.len() / 2], |b| {
+            let got = pooled(bad, t + 1, t, gate, ahead, &extra[..extra.len() / 2], |b| {
                 o.extend_from_slice(b)
             });
             assert_eq!(
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
-                "threads {t}"
+                "threads {t} gate {gate} ahead {ahead}"
+            );
+        }
+        // (no gate ever exceeded; the hard gates bound)
+        for (gate, most) in MOST.iter().enumerate().take(4).skip(1) {
+            let most = most.load(Ordering::SeqCst);
+            assert!(
+                most >= 1 && most <= gate,
+                "gate {gate}: {most} decoding at once"
             );
         }
     }
