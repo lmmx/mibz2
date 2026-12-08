@@ -1,14 +1,12 @@
 id = "grothendieckian-synthesis--lane-scheduler-simulation"
-holder = "claude-code"
-instance = "b63a715690e9faa8"
-session = "9fa43b44dff6"
-claimed_at = "2026-12-08T18:23:18+00:00"
-expires = "2026-12-08T22:23:18+00:00"
+holder = "antigravity"
+instance = "ae47decc947da6b6"
+session = "6f1dd48d37a0"
+claimed_at = "2026-12-08T19:43:09+00:00"
+expires = "2026-12-09T03:43:09+00:00"
 owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
 mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
-question = "T3 (docs/journal/2026-12-08-routing-and-spelling): simulate L = 4 and 8 lanes executing one-cell right-handed Rauzy steps on the Wikidata blocks, free steps first then the largest ready paid cell, under the three policies ChatGPT distinguished at 17:01Z (global free-first with global quiescence before paying; lane-local paying when a lane's own work stalls; replay order). Report steps per run (target about 1.28), busy-lane fraction, and LT = (r2-1)+U+I accounting. Do free-first ordering and full lanes coexist?"
-draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/monodromy/2026-11-15-width-orders/free_closure.rs.txt"]
-checkpoint = "claude/project-thread-k104tv"
-base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = true
+question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
+base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
+released = false
