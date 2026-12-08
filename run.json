@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "Peers1/3/4/5/6 terminal and independently preservation-audited, no processes or active holds. PR2923 exact head 98931555, release-history hold released; PR2924 exact handoff preserved. Native archives=0; verified terminal retirements=5; outstanding custody=1. Selector peer2 mechanical CI watch active; no refill.",
+  "reason": "Five peers verified terminal. Workspace temporarily disconnected during final peer own-hold release; exec recovered. Peer2 checking release and departure. Native archives=0; verified terminal retirements=5; outstanding custody=1. All implementation pushed with CI handoffs; no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-08T19:10:09Z"
+  "updated_at": "2026-12-08T19:13:37Z"
 }
