@@ -42,7 +42,7 @@ order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
 - [Routing and spelling (8 December 2026)](2026-12-08-routing-and-spelling/README.md): the minimal routing alphabet 1 + des(P⁻¹) separates progression from emission; a junction bound shows routing runs and word runs almost coincide on text (synthetic census: alphabet halved, pieces unchanged); nesting widens pieces (3.30 to 7.46 rows each); the disorder is paid per irreducible piece, not per byte.
 - [From walking the BWT to building an output recipe (8 December 2026)](2026-12-08-from-walking-the-bwt-to-building-an-output-recipe.md): ChatGPT Dot's reading of why guarded induction, exact decoded positions and copy-based emission now reinforce one another, and what the fully paid test must establish.
 - [2026-12-08-exchange](2026-12-08-exchange/README.md) — the day's steering-chat exchange verbatim (ChatGPT, Claude, relayed messages), with figures and links to the reference checkers.
-  - [Thirty-one rounds of BWT inversion research](2026-12-08-exchange/round-map.md): ChatGPT Dot’s numbered reading of the exchange through 20:45 UTC.
+  - [BWT inversion research: round map](2026-12-08-exchange/round-map.md): ChatGPT Dot’s numbered reading of the exchange and its shifts in direction.
 - [The level-one wavefront builder: a consolidated candidate (8 December 2026)](2026-12-08-level-one-builder-candidate.md): clock-fibre wavefront, first-target coordinates, birth-depth ownership with packed payloads, bitmap-rank ordering and sequential dictionary reconstruction, with per-sub-piece budgets (6.7 to 8.8 ns) and a suggested admission of `interval-cut-wavefront-builder`.
 
 ## Release regulation

@@ -2,7 +2,7 @@
 
 Every message received in, and every reply sent from, the standalone steering chat from 10:43 onwards, kept verbatim with their figures. The dated journal entries summarise and check this material; this archive keeps the full text, including the detailed reasoning the summaries leave out.
 
-**Reading guide:** [Thirty-one rounds of BWT inversion research](round-map.md), ChatGPT Dot’s map of how the exchange developed through 20:45 UTC.
+**Reading guide:** [BWT inversion research: round map](round-map.md), ChatGPT Dot’s numbered account of how the exchange developed.
 
 Not preserved: messages that were pasted inline rather than attached before 13:40 (their substance is in the journal entries), Claude's replies before 13:40 (journalled as they happened), and the quoted third-party text in the 11:44 long-shot.
 
