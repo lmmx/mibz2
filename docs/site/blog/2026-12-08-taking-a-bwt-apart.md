@@ -144,7 +144,7 @@ the one thing this cannot: which rows belong to $W$.
 
 <aside class="il-gloss" markdown>
 
-**The return-boundary links** were the earlier description of the deeper columns: a formula
+**The [return-boundary links](2026-12-08-the-return-boundary.md)** were the earlier description of the deeper columns: a formula
 that reads, from where adjacent rows stop agreeing, which contexts each pair of neighbouring
 rows separates. It looked like a third source of information beside the one-letter columns
 and the tree. The reconstruction shows it is a consequence of them, a point first suggested by
