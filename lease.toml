@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--fibre-prefix-composition-law"
+holder = "claude-code"
+instance = "e2b4cfcd245d61aa"
+session = "059038344d45"
+claimed_at = "2026-12-08T12:54:44+00:00"
+expires = "2026-12-08T20:54:44+00:00"
+owned_paths = ["research/synthesis/fibre-prefix-composition-law/"]
+mechanisms = ["filtration-direction-payload-law"]
+programmes = ["grothendieckian-synthesis"]
+question = "Write the composition law of monoid-valued excursion values over the fibre filtrations of a base interval formally: which payloads are piece-constant on the forward (departure) wavefront and on the dual arrival (Psi) wavefront, what do forward, backward-over-departure and arrival evaluation cost exactly (tree nodes vs Kakutani-Rokhlin tower cells), does evaluation compose in stages over nested bases as the derived-BWT law, and what bound holds on the column count; checked exhaustively on small columns"
+checkpoint = "claude/project-thread-k0swvl"
+base = "19d7b0af7b7fdd89e087a12e7b53ce564a1ab80b"
+released = false
