@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T01:04:40Z",
   "mode": "swarm",
-  "reason": "23:06Z: 16 fresh peers launched with one shared preference; native archives=0; verified terminal retirements=0; outstanding custody=16; custody deadline 01:06Z",
+  "reason": "all 16 peers departed (work preserved, holds released): merges #2736, #2438, #2743-#2755; #2739 repair handed off and integrated via #2756. No b0148c hold remains in Held now (remaining leases belong to run 8c9705 and the parked bootstrap-recovery-admission). Incident: 8Fkq duplicated 96FN on #2744. native archives=0; verified terminal retirements=16; outstanding custody=0",
   "requested": 16,
   "started": 16,
   "started_at": "2026-12-07T23:04:40Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 16,
-  "updated_at": "2026-12-07T23:07:09Z"
+  "updated_at": "2026-12-08T00:36:03Z"
 }
