@@ -563,3 +563,22 @@ and where the cost will be. It also gives a suggested claim update for the lead 
 claim with that entry as its design, and add the frozen-report items), and a note that the
 small-case checkers from the conversations must be re-derived as tests in the builder's crate.
 
+## 12:58Z: residency corrected; the swarm's results change where the builder pays
+
+**ChatGPT's correction, accepted.** #2845's per-block census varies widely: block 28 averages
+2,683 sub-pieces per floor and has 31,306 exit records (about 489 KiB at 16 bytes each). Cache
+residency of the spelling state is a hypothesis to measure, not a result; #2872's reading used
+corpus means. The consolidated design has been amended to say so. Its "packed payloads" section
+already includes the 12:55Z bitmap-rank ordering.
+
+**What the swarm landed meanwhile, and what it means for the builder** (details in the amended
+[consolidated candidate](../2026-12-08-level-one-builder-candidate.md)):
+
+- the fully real pool is 2 to 4% faster than the fully real stream decoder; the best fully real
+  cell is 68 ms from the target (#2875);
+- with scanning real in the stream decoder, walk savings reach the wall at κ ≈ 0.01 (#2855).
+
+So the builder's value lives in the worker-bound pool. κ measured there, with the interval-cut
+consumer in PRL using prebuilt tables, is the go/no-go for its i9 arm. The builder itself can be
+implemented on the development host in parallel.
+
