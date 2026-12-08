@@ -100,3 +100,62 @@ what #2845 already computes. Per level, for the interval-cut base and then one n
 
 The question is whether nesting widens pieces on Wikidata as it does on the synthetic column, and
 by how much per level. Acquiring P⁻¹'s order still costs scatters or a merge, and must be charged.
+
+## 12:24Z: routing from exit records, in first-target coordinates
+
+**ChatGPT's next step.** Two results, each with an independent reference checker: 57,842
+exhaustive cases (binary columns to length 9, ternary to length 6, every interval) plus 2,000
+random columns, with 0 assertions violated.
+
+1. **Coordinates.** #2854's checker groups excursions by consecutive base rows. #2845's census
+   groups them by **first LF targets**, which is stronger. Stable partition by letter can make
+   non-adjacent base rows adjacent: in L = 10100 with B = [0, 3), rows 0 and 2 land on 3 and 4,
+   and share one piece. The forward payload stays constant on such a piece, because adjacent first
+   targets in one letter bucket all took that one letter, so their histories agree. #2854's
+   checker verified the weaker grouping, but its held-out sizes (8,244,961 sub-pieces) are #2845's,
+   which use first-target coordinates. ChatGPT's checker covers that form.
+2. **The routing alphabet from exit records.** The wavefront's exit records G = (o, w, e, h) map
+   first targets o..o+w−1 to return rows e..e+w−1 at height h. Within a letter bucket, first targets
+   keep their sources' order, so P⁻¹ increases inside each exit record and every descent of P⁻¹
+   lies at a record boundary. Hence the minimal routing alphabet satisfies
+   **σ_route ≤ G**, found by comparing only the last source of one record with the first source of
+   the next. The routing column can then be produced in run space. Per letter, B's own runs and the
+   exit records partition the same occurrence ranks, so the intermediate pieces number at most
+   **r_B + G − σ_B**. No return words are spelled and no row-wise inverse is built; ordering the
+   records still has to be paid.
+
+**Held-out sizes (from #2845's census, checked against `data/summary.txt`).** B1 has 1,546,491
+groups (exit records), about 13,332 per block, against about 219,751 base rows per block: 16.5×
+fewer. So the minimal routing alphabet is at most about 13,300 letters per block, and P is
+described by about 13,300 affine records in first-target coordinates. This bounds the routing
+problem; it is not yet a measurement of the routing alphabet or of any cost.
+
+**Standalone chat's reading.**
+
+- The coordinate point is right, and it matters for the count the forward evaluator pays.
+- **The benchmark for any walk or recursion over P is what Open already pays on the residual.** In
+  base-row coordinates, P's translation pieces are the common refinement of B's runs of L and the
+  pulled-back exit records, at most r_B + G − σ_B. A dependent walk along P makes one visit per such
+  piece. Open's remaining walk on the interval-cut residual is V = 3,782,581 visits held-out, about
+  32,600 per block. A recursive scheme earns its place only if a second induction on P, routed by
+  the minimal alphabet, leaves fewer dependent visits than that, with its passes and record
+  ordering charged.
+- This agrees with the synthetic census above. In base coordinates, routing halves the alphabet
+  without reducing pieces, so the gain must come from **nesting widening pieces**. That is the
+  measurement the census below should make on real blocks.
+- **CRC (ChatGPT's caveat, accepted).** #2774's two-counter normal form carries state and length
+  but not the CRC of the state-dependent head. A full CRC-carrying monoid is a further exact object
+  to construct and price.
+
+**The census, restated with this step's sharper quantities.** For B1 and one nested sub-base, on
+real held-out blocks:
+
+- G and the minimal routing alphabet 1 + des(P⁻¹);
+- r_B + G − σ_B against the refinement actually produced;
+- P's translation pieces in base coordinates against Open's 32,600 visits per block;
+- after a second and third induction, the dependent visits left;
+- a check against direct induction to the final base.
+
+This is one bounded investigation for a synthesis researcher, independent of the wavefront builder
+and of the forward-summary test.
+
