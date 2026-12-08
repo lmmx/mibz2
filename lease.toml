@@ -11,4 +11,4 @@ question = "Lead 0 pre-screen: for a cache-resident Open-sized successor map, ca
 draws_on = ["docs/journal/2026-12-05-algebra-of-computational-structures/walk-free-decoding-and-prior-formulation.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-11-20-carbon-depth-audit.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912", "docs/journal/2026-12-05-algebra-of-computational-structures/derived-bwt-campaign-opportunities.md@cc5ce8cb6ba3d20d3589cfd781cea29744b35912"]
 checkpoint = "claude/project-thread-9o6pg4"
 base = "cc5ce8cb6ba3d20d3589cfd781cea29744b35912"
-released = false
+released = true
