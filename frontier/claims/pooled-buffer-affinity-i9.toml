@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "done"
+pr = 2802
 recipe = "bench-pooled-buffer-affinity"
 owned_paths = [
   "src/pooled.rs",
@@ -18,6 +19,7 @@ needs_louis = ""
 question = """
 Owner patch (8 December 2026, project file patches/pooled-buffer-affinity.patch, sha256 e9c0bdb56fcbca66e71b395e1979ebe73565dd53bb7a664e85888b97f0804e25, base de58e8b8): the whole-block pool (src/pooled.rs, feature pooled-division) recycles delivered output buffers through one shared LIFO, so about 84-87% of reused buffers were last written by another worker. The patch tags each free buffer with the worker that wrote it and lets a worker take its own newest buffer first, falling back to the same shared LIFO; capacity, window and fresh allocation are unchanged. VM screen (owner): other-writer reuse 83.5% -> 15.7% at 8 workers and 87.2% -> 28.9% at 9, median paired wall 1.003 and 1.020, fresh picks unchanged. Question: on the i9-10900K, on Wikidata x4 with every byte delivered, does writer-affine recycling change wall time or memory-controller (DRAM) bytes per decode against the current shared-LIFO pool, at 8 and at 9 pool workers?
 Checkpoint, 8 December 2026: the owner's patch applied unchanged at master 74eeb0d8 (sha256 verified), with the frozen i9 registration, child crate, runner and scorer in research/pooled-division/buffer-affinity/ (recipe `bench-pooled-buffer-affinity`). Pool unit tests pass with both policies; scorer tests pass; local smoke VALID. VM screen of the child on Wikidata x4 (4 vCPUs, oversubscribed; not evidence): every arm byte-exact against libbzip2, no fallback, other-writer reuse 89.5% -> 54.4% at 8 workers and 89.7% -> 56.3% at 9. Next: CI green at the pin, ready tag, queue entry, then read the bundle back.
+Readback, 8 December 2026 (delta `2026-12-08-pooled-buffer-affinity-i9-stop.md`): **STOP**. The i9 run (`receipts/bench-pooled-buffer-affinity/20261208T040128Z-762d4c51bd48/`, bundle sha256 `a7ccb013`, evidence `2b19a283`, pin 762d4c51) is VALID: AFFINITY-SLOWER and MORE-TRAFFIC at both 8 and 9 workers. Affinity cut other-writer reuse 73.0% -> 15.0% and 77.1% -> 11.8%, but cost +0.607 and +0.734 GB DRAM per decode and 1.6% / 3.1% wall (1.0159 [1.0133, 1.0185], 1.0309 [1.0225, 1.0394]). Scoped dead-ends row added; no production follow-up.
 """
 why = """
 The pool's eight-against-nine run (decoder-composition, oracle-crossing pool8, pin 7e477d58) found the ninth worker adds about 0.5 GB of DRAM traffic per decode at flat wall, and the pool moves about 1.6 GB more than the stream decoder. Which worker last wrote an output page is one cheap, isolated lever on that traffic: if foreign-writer reuse is a source of it, affinity should move fewer bytes. VM timings cannot see DIMM traffic, so only the i9 decides.
