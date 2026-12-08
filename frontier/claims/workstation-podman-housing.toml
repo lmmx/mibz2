@@ -4,11 +4,11 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
-pr = 0
+status = "review"
+pr = 2482
 owned_paths = ["bench/podman/", "bench/run-queue.sh", "bench/await-submit.sh", "bench/submit.sh", "bench/cooperative.py", "bench/coop_measure.py", "bench/cooperative/LIFECYCLE.md", "bench/test_cooperative_acceptance.py", "bench/test_run_queue_multi.py", "bench/test_workstation_queue.py", ".just/submit.just", "frontier/OPERATIONS.md"]
 mechanisms = ["workstation-podman-execution-boundary"]
-needs_louis = ""
+needs_louis = "Deploy the Podman housing on the workstation once PR #2482 is reviewed and merged (bench/podman/README.md, Deploying it): (1) confirm `podman info` shows rootless, cgroups v2 and memory+pids delegated (else add a systemd user@ Delegate= drop-in; a host change only you make); (2) `just housing-image`; (3) write ~/.config/workstation/housing with `backend = podman` and your memory limit (recommended `memory = 32g`, swap 0, on the 128 GB i9; there is no default); (4) `just housing-acceptance` must pass all of ACCEPTANCE.md layer C (it could not run in a cloud session without Podman). Until then the queue stays native and nothing changes. After (4), the paired native/container diagnostic can be registered as a bounded cooperative recipe under the standing queue authorisation."
 question = """
 Owner commission, 4 December 2026: develop rootless Podman housing for the existing physical experimental queue, using the owner's lmmx/claude-container as the concrete reference for lockdown and configurable RAM. The primary benefit is filesystem containment: host directories that are not explicitly mounted must not be accessible to experimental code or subject to accidental damage. Earlier physical experimentation brings less mature agent-authored code onto the workstation, so make this boundary real before expanding its use.
 
