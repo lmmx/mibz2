@@ -9,5 +9,5 @@ mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
 checkpoint = "claude/project-thread-k104tv"
