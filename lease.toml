@@ -1,0 +1,14 @@
+id = "decoder-composition--phi-copy-route-location"
+holder = "claude-code"
+instance = "d6a6d47a4e5d576b"
+session = "d92cf3afd6fc"
+claimed_at = "2026-12-08T00:34:21+00:00"
+expires = "2026-12-08T06:34:21+00:00"
+owned_paths = ["research/composition-probes/phi-copy-route-location/", "research/permutation-product-probes/phi-copy-route-location/"]
+mechanisms = ["phi-copy-self-location"]
+programmes = ["decoder-composition", "permutation-product-discovery"]
+question = "Copy-route location cost left by #2749: can the Φ-copy scheme locate every post-literal copy source from a run-end location table written by earlier literals (no SA samples), and how many dependent ops (literal LF steps + table lookups + deadlock-breaking walk steps) does it cost on held-out Wikidata against OpenCells' 0.130 n?"
+draws_on = ["research/permutation-product-probes/phi-copy-spelling/INVESTIGATION.md@aec91bad03a0eaf2b3d88d672b58932b26a86a91"]
+checkpoint = "claude/project-thread-3sdbnl"
+base = "aec91bad03a0eaf2b3d88d672b58932b26a86a91"
+released = false
