@@ -43,6 +43,8 @@ order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
 - [2026-12-08-exchange](2026-12-08-exchange/README.md) — the day's steering-chat exchange verbatim (ChatGPT, Claude, relayed messages), with figures and links to the reference checkers.
 - [The level-one wavefront builder: a consolidated candidate (8 December 2026)](2026-12-08-level-one-builder-candidate.md): clock-fibre wavefront, first-target coordinates, birth-depth ownership with packed payloads, bitmap-rank ordering and sequential dictionary reconstruction, with per-sub-piece budgets (6.7 to 8.8 ns) and a suggested admission of `interval-cut-wavefront-builder`.
 
+- [Weighted toehold excess and comparable-pair cycles (8 December 2026)](2026-12-08-weighted-toehold-pair-cycles.md): exact marked-pair cycle dichotomy with primitive cyclic witnesses, an idempotent criterion, periodic RLE1 qualifications, and reproducible reference checks; no construction timing.
+
 ## Release regulation
 
 - [Release significance and hill climbing (30 November 2026)](2026-11-30-release-significance.md): verbatim outside review of release cadence and the structural work task for evidence-based release initiation.
