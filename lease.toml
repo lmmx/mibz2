@@ -11,4 +11,4 @@ question = "Does K=8 forward Open lanes (A=16) on the shipped boxed 4 KiB slabs 
 draws_on = ["research/composition-probes/register-lean-wide-lanes@86870dd61be5b207a52e0da89c6e8b71c71d949f"]
 checkpoint = "claude/project-thread-ghbm17"
 base = "86870dd61be5b207a52e0da89c6e8b71c71d949f"
-released = false
+released = true
