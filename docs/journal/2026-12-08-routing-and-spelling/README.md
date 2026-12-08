@@ -457,3 +457,52 @@ sorts.
   against #2576 and #2593's historical constructors, then the event route only if carrying's
   scattered appends prove costly under contention.
 
+## 12:49Z: birth-depth spelling, front coding discovered during induction
+
+**ChatGPT's step.** It sharpens the standalone chat's first-child rule into a copy-free
+representation:
+
+- the leftmost child inherits its parent's accumulated letters;
+- every other child records its **birth depth** b and starts an empty buffer;
+- every acquired letter is appended to the piece's buffer.
+
+With exit groups in first-target origin order, the LF-oriented histories satisfy
+**u_i = u_{i−1}[0:b_i] · s_i**, where s_i is the group's letters since birth. The proof: a
+non-leftmost child's predecessor group lies inside the same parent and shares the history up to
+the birth depth.
+
+Spelling is then one scan over the groups with a small scratch buffer, writing each history
+reversed into the dictionary. It is front coding whose shared-prefix lengths are found during
+induction instead of by comparing words; because LF reads backwards, the shared prefixes are shared
+suffixes of the forward words. The separate ordering of about 71,000 letter events goes; only the
+about 13,300 exit groups per block are ordered, which the builder needed anyway. Checked against
+direct traversal and the event construction: 57,842 exhaustive plus 2,000 random cases,
+0 failures, with unchanged groups and sub-piece counts.
+
+On the synthetic text the payload is 10,814 delta bytes against a 12,723-byte dictionary, at 5.83
+new letters per group: 77.7% of groups have at most 8, and 94.3% at most 16. On held-out Wikidata
+the mean is 8,244,961 / 1,546,491 ≈ **5.33 letters per group**, plus initial letters; the
+distribution is unmeasured.
+
+**Standalone chat's reading.**
+
+- **This is the convergence of the last two steps, and it supersedes both.** The first-child rule
+  bounded copying by the dictionary (#2869). Birth-depth front coding removes the copying
+  altogether: the shared part is never stored twice, and reconstruction reuses one scratch
+  buffer. The event sort that dominated the previous estimate is gone.
+- **The remaining cost is where the deltas live while the wavefront moves pieces.** Two layouts,
+  with costs that depend on the delta-length distribution:
+  - **inline,** with the delta moving inside the piece record on every floor: a group whose delta
+    grows to s bytes moves about s(s+1)/2 bytes over its life. At a mean of 5.33 with a moderate
+    tail, that is roughly 30 bytes per group, about 0.4 MB per block of extra streaming traffic.
+    A fixed 16-byte inline slot would instead move 16 bytes per sub-piece every floor, about
+    1.1 MB per block;
+  - **external,** one stable slot per lineage: one independent single-byte write per sub-piece,
+    about 71,000 per block.
+
+  Inline with variable length and an overflow for the long tail looks cheapest on paper. The
+  census should measure the delta-length distribution, its second moment (which sets the inline
+  traffic), and the overflow volume at 8 and 16 bytes.
+- **For `interval-cut-wavefront-builder`:** birth-depth spelling replaces the earlier candidates as
+  the first to price. Its acquisition is unchanged, so it composes with everything priced so far.
+
