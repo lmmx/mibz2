@@ -2404,3 +2404,11 @@ bench-derived-wavefront:
 # from finished blocks waiting.
 bench-pool-admission-window:
     bash research/composition-probes/pool-admission-window/physical.sh
+
+# Frozen pool concurrency sweep (decoder-composition--pool-concurrency-sweep, lead 0's test A):
+# the default pool (nine workers, window 36) against 4 to 9 workers under an admission limit
+# counted in decoded bytes waiting (1 MiB; 0.5 MiB at eight and nine), untraced and traced;
+# per-block decode cost against active decoders with waiting held small, whole-decode
+# memory-controller reads and writes beside wall.
+bench-pool-concurrency-sweep:
+    bash research/composition-probes/pool-concurrency-sweep/physical.sh

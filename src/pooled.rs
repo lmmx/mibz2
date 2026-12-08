@@ -268,6 +268,9 @@ struct State {
     base: usize,
     /// delivered blocks' buffers, for the workers to reuse
     free: Vec<Vec<u8>>,
+    /// decoded bytes of the finished results the chain has not taken (the concurrency sweep's
+    /// admission limit counts these)
+    waiting: usize,
 }
 
 struct Pool<'a> {
@@ -277,6 +280,9 @@ struct Pool<'a> {
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
+    /// (concurrency sweep) a worker starts a candidate past the one the chain waits for only
+    /// while fewer than this many decoded bytes are waiting; `usize::MAX`: no limit
+    byte_limit: usize,
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
@@ -295,7 +301,9 @@ impl Pool<'_> {
             pmark!(SlotWait, u64::MAX);
             let mut out = {
                 let mut st = self.state.lock().unwrap();
-                while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+                while (i >= st.base + self.window || (i > st.base && st.waiting >= self.byte_limit))
+                    && !self.stop.load(Ordering::Acquire)
+                {
                     st = self.moved.wait(st).unwrap();
                 }
                 pmark!(SlotGot, i);
@@ -401,6 +409,9 @@ impl Pool<'_> {
                         stats::hold(1, d.bytes.len() as i64);
                     }
                 }
+                if let Some(d) = &res {
+                    st.waiting += d.bytes.len();
+                }
                 st.results[i] = Some(res);
                 pmark!(Ready, i);
             } else if let Some(d) = res {
@@ -420,6 +431,7 @@ impl Pool<'_> {
             // dropped, so skipped work never holds memory past the window
             for j in st.base..i {
                 if let Some(Some(d)) = st.results[j].take() {
+                    st.waiting -= d.bytes.len();
                     #[cfg(feature = "trace")]
                     if stats::on() {
                         stats::hold(-1, -(d.bytes.len() as i64));
@@ -434,6 +446,9 @@ impl Pool<'_> {
         pmark!(ReadWait, u64::MAX);
         loop {
             if let Some(r) = st.results[i].take() {
+                if let Some(d) = &r {
+                    st.waiting -= d.bytes.len();
+                }
                 #[cfg(feature = "trace")]
                 if stats::on() {
                     if let Some(d) = &r {
@@ -441,6 +456,11 @@ impl Pool<'_> {
                     }
                 }
                 pmark!(Taken, i);
+                if self.byte_limit != usize::MAX {
+                    // (bytes left waiting: a worker held by the limit may start)
+                    drop(st);
+                    self.moved.notify_all();
+                }
                 return r;
             }
             st = self.moved.wait(st).unwrap();
@@ -562,6 +582,8 @@ pub fn decode_pooled_with(
         threads,
         workers,
         WINDOW_PER_WORKER * workers.max(1),
+        usize::MAX,
+        workers,
         &[],
         sink,
     )
@@ -578,20 +600,61 @@ pub fn decode_pooled_window(
     window: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
-    pooled(data, threads, workers, window, &[], sink)
+    pooled(
+        data,
+        threads,
+        workers,
+        window,
+        usize::MAX,
+        workers,
+        &[],
+        sink,
+    )
 }
 
-/// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
+/// `decode_pooled_window` with an admission limit counted in decoded bytes: a worker starts a
+/// candidate past the block being delivered only while fewer than `byte_limit` decoded bytes
+/// of finished blocks wait for delivery (the block being delivered always starts), and the
+/// finder runs on `threads - 1` stripes whatever the worker count. For the concurrency sweep
+/// (research/composition-probes/pool-concurrency-sweep/), where the worker count caps the
+/// active decoders and the byte limit keeps waiting small
+#[doc(hidden)]
+pub fn decode_pooled_admit(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    window: usize,
+    byte_limit: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    let finder = threads.saturating_sub(1).max(1);
+    pooled(
+        data,
+        threads,
+        workers,
+        window,
+        byte_limit,
+        finder,
+        &[],
+        sink,
+    )
+}
+
+/// The pool, with `extra` candidate bits beside the finder's (the tests' false magics), the
+/// finder on `finder` stripes
+#[allow(clippy::too_many_arguments)]
 fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
     window: usize,
+    byte_limit: usize,
+    finder: usize,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
     let workers = workers.max(1);
-    let mut cands = block_magics(data, workers);
+    let mut cands = block_magics(data, finder);
     if !extra.is_empty() {
         cands.extend_from_slice(extra);
         cands.sort_unstable();
@@ -614,10 +677,12 @@ fn pooled(
         next: AtomicUsize::new(0),
         stop: AtomicBool::new(false),
         window: window.max(1),
+        byte_limit,
         state: Mutex::new(State {
             results: (0..cands.len()).map(|_| None).collect(),
             base: 0,
             free: Vec::new(),
+            waiting: 0,
         }),
         moved: Condvar::new(),
     };
@@ -692,23 +757,37 @@ mod tests {
         feed.join().unwrap();
         let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
         // (every window the admission-window probe uses, scaled: one, one a worker, the
-        // default four a worker, eight a worker)
-        for (t, window) in [1usize, 2, 4]
-            .into_iter()
-            .flat_map(|t| [1, t, WINDOW_PER_WORKER * t, 8 * t].map(|w| (t, w)))
-        {
+        // default four a worker, eight a worker; and the concurrency sweep's byte limits, from
+        // one byte (past the block being delivered, nothing starts while any bytes wait) to
+        // none, with the finder on a different stripe count from the workers)
+        for (t, window, limit) in [1usize, 2, 4].into_iter().flat_map(|t| {
+            [1, t, WINDOW_PER_WORKER * t, 8 * t]
+                .into_iter()
+                .flat_map(move |w| [usize::MAX, 1, 50_000, 300_000].map(|l| (t, w, l)))
+        }) {
+            let finder = if limit == usize::MAX { t } else { 3 };
             let mut out = Vec::new();
-            pooled(&enc, t + 1, t, window, &extra, |b| out.extend_from_slice(b)).unwrap();
-            assert_eq!(out, text, "threads {t} window {window}");
+            pooled(&enc, t + 1, t, window, limit, finder, &extra, |b| {
+                out.extend_from_slice(b)
+            })
+            .unwrap();
+            assert_eq!(out, text, "threads {t} window {window} limit {limit}");
             let bad = &enc[..enc.len() - 7];
             let mut o = Vec::new();
-            let got = pooled(bad, t + 1, t, window, &extra[..extra.len() / 2], |b| {
-                o.extend_from_slice(b)
-            });
+            let got = pooled(
+                bad,
+                t + 1,
+                t,
+                window,
+                limit,
+                finder,
+                &extra[..extra.len() / 2],
+                |b| o.extend_from_slice(b),
+            );
             assert_eq!(
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
-                "threads {t} window {window}"
+                "threads {t} window {window} limit {limit}"
             );
         }
     }
