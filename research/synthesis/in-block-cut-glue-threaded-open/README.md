@@ -99,8 +99,9 @@ screen, not acceptance evidence, and the i9 transfer would be the follow-up's fi
   fallback ([data/exact.txt](data/exact.txt)).
 - `dev` (16 train blocks, [data/dev.tsv](data/dev.tsv)) and a phase diagnostic on four of them
   ([data/diag.txt](data/diag.txt)), then `confirm` (116 held-out blocks, one run,
-  [data/confirm.tsv](data/confirm.tsv)). Code pin and binary digest:
-  [data/pin.txt](data/pin.txt).
+  [data/confirm.tsv](data/confirm.tsv)). The binary digest is in [data/pin.txt](data/pin.txt).
+  Its first line names the protocol commit the binary was built on. The source of that binary
+  was committed unchanged at `c0df2c1e`.
 
 ## Results
 
@@ -168,3 +169,66 @@ compared within one run.
 
 The spin is a best case for the pool's handoff (a helper that has parked pays an unpark). The
 result is a VM screen; the i9 transfer stays the first step of any production follow-up.
+
+### 3. Follow-up P result: GO (pooled handoff)
+
+The arm `P_W` was added at `b84bf670` (after the freeze at `a76e1eef`), checked exact again on
+all 431 blocks and the guards ([data/exact_p.txt](data/exact_p.txt)), developed on the 16 train
+blocks ([data/dev_p.tsv](data/dev_p.tsv)) and run once on the 116 held-out blocks
+([data/confirm_p.tsv](data/confirm_p.tsv); pin and binary digest in
+[data/pin_p.txt](data/pin_p.txt)). The frozen columns were re-measured in the same run.
+
+| arm | median µs | `A0/arm` | `median((A0 − arm)/D)` | blocks faster than `A0` |
+|---|---:|---:|---:|---:|
+| `A0` (shipped walk) | 492.0 | 1 | — | — |
+| `T_4` (spawn per block) | 458.6 | 1.055 | +1.9% | — |
+| `P_2` (pooled) | 471.2 | 1.055 | +1.9% | 77 / 116 |
+| `P_4` (pooled) | 317.5 | 1.562 | **+13.5%** | **116 / 116** |
+
+`D` = 1336.3 µs in this run (scan 181.2, MTF/RLE2 113.1, Open invert 928.9, RLE1+CRC 118.2).
+Per block, `(A0 − P_4)/D` runs from 5.3% to 26.1% (10th–90th percentile 9.0%–18.0%).
+`g = 13.5% ≥ 10%`: **GO** under the frozen rule. `P_4` includes zeroing the output (about 15 µs),
+which a reused output buffer would not pay.
+
+The run reproduces the frozen arms: `f` = +1.9% and `f′` = +12.0% at four threads (against
++3.7% and +13.1% in the frozen run), so the verdict of §1 stands.
+
+## Placement
+
+- **Where it pays.** On a file with fewer blocks than workers, Open's emission, about 40% of a
+  one-block decode on this VM, can be cut at 256 anchors and walked by four threads. This removes
+  13.5% of the block's decode (median, held out), provided the threads are already waiting when
+  the emission begins. The handoff must not be a spawn: a spawn per block (`T_4`) keeps only
+  1.9%. Nothing else in the identity changes. The skeleton `C(T·—)` is the `O(S)` glue every
+  thread recomputes, the lanes `L(X)` are the segments, and cycles without an anchor are never
+  walked.
+- **Why the wake can be hidden.** The scan, MTF/RLE2 and Open's construction take about 1.0 ms
+  before the emission starts. A pool's helpers woken at block start are spinning by then. This VM
+  run spins for the whole timed part, so it measures that best case; the unpark is not timed.
+- **What limits the speedup to 1.56× at four threads.** Three of the cores read about 2 MB of
+  construction tables from another core's cache (a 2.3–2.6× walk speedup, not 4×). The copy from
+  staging takes 45–80 µs per thread. A delivery that keeps output in pieces (streamed reads, the
+  routine's second case) removes the copy, since each segment is already a contiguous piece in
+  induced order.
+- **Not shown here.** Behaviour on the i9 (ten cores, a different cache hierarchy). Whether
+  helpers that were parked wake in time. The cost of the same split on 2- and 3-block files,
+  where some workers are busy. Non-Open routes (`Segmented`, text blocks with high `m/n`).
+  The destination cell's own STOP (#2782) is unchanged: on `B ≫ W` streams the split moves only
+  span.
+
+## Files
+
+- `src/main.rs`: the probe (`exact`, `dev`, `confirm`, `diag`, `dev_p`, `confirm_p`), with the
+  Open replica included by path. `#![forbid(unsafe_code)]`, standard library threads only.
+- `data/`: raw outputs and pins.
+
+Reproduce (about 10 s per mode on this VM, after building the corpus once):
+
+```bash
+cd research/synthesis/in-block-cut-glue-threaded-open
+cargo build --release
+./target/release/in-block-cut-glue-threaded-open confirm_p <windows_dir> <cache_wikidata_bz2>
+```
+
+`<windows_dir>` holds `w00.bin..w11.bin` from `origin/bench-data`
+`windows/wikidata-20261019/`.
