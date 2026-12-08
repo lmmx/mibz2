@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--level-one-builder-censuses"
+holder = "claude-code"
+instance = "11feac7ea3ebf19f"
+session = "a75123728296"
+claimed_at = "2026-12-08T13:58:29+00:00"
+expires = "2026-12-08T19:58:29+00:00"
+owned_paths = ["research/synthesis/level-one-builder-censuses/", "research/synthesis/level-one-builder-censuses"]
+mechanisms = ["level-one-floor-fragmentation-and-selector-sync-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "With the 13:45Z/13:51Z amendment (head-decided information as convex interval cuts, RLE1 exit state as a two-bit per-lineage selector payload, never row ranges), on the 116 held-out Wikidata blocks of the fixed:GF:1:4 level-1 wavefront: (1) per floor, how do internal changes sum g_i compare with the at-most m-1 removable bucket-boundary changes, under the RLE1 evaluation and its head/tail parts; (2) what is the distribution of selector synchronisation depth (internal runs until one of length not 0,4 mod 5)?"
+draws_on = ["research/synthesis/clock-fibre-wavefront@744e87bda5ea00e95f52716170c795ffc78cb8b2", "docs/journal/2026-12-08-routing-and-spelling@744e87bda5ea00e95f52716170c795ffc78cb8b2"]
+checkpoint = "claude/project-thread-vvoone"
+base = "744e87bda5ea00e95f52716170c795ffc78cb8b2"
+released = false
