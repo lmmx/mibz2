@@ -783,3 +783,27 @@ head-decided evaluations can still interleave. Three problems were posed:
   G_φ for finite φ through the trie, and characterise when G_φ = Q_φ for every sorted family. This
   is the founding question for the automata-theory repository.
 
+
+## 13:50Z — automata-theory is open
+
+The owner created spin-arb/automata-theory, and it is now bootstrapped at `62ae299`. Its
+infrastructure is an independent copy of species-calculus at `ed53bdb4`. The remit is an operative
+theory of finite-state computation on words, with five founding questions.
+
+Seed results are pinned by commit, not copied:
+
+- the RLE1 boundary-state pilot (`a14a5a66`);
+- cut and glue (`0f095e39`);
+- forward fibre evaluation (`6a17a655`);
+- this journal at 13:30Z (`a621a00b`);
+- word-algebra #151 (`89a99387`).
+
+The three problems put to ChatGPT at 13:30Z are lodged there as commissioning leads
+(`docs/campaigns/2026-12-08.md`):
+
+- the freedom of order (P1);
+- convexification of the end-decided tracks (P2);
+- the trie bound on fragmentation (P3).
+
+No peers have been launched. One owner decision is open (issue #2): admitting Pin's *Mathematical
+Foundations of Automata Theory* as the foundational text. The recommendation is yes.
