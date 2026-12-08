@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Journal task T13 (2026-12-08 routing-and-spelling, 17:01Z): adding flush-left (two-handed) moves to the free-first largest-cell Rauzy schedule on the 233 Wikidata Open blocks, does U = steps - (r2 - 1) fall measurably below the recorded 0.059r, and at what cost in kernel complexity?"
 checkpoint = "claude/project-thread-21zooy"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
