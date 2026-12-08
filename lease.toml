@@ -10,4 +10,4 @@ programmes = ["decoder-composition", "grothendieckian-synthesis"]
 question = "Adversarial review, CI/check recovery, and integration of PR #2907 (T15 neutral-round kernel cost)"
 checkpoint = "claude/project-thread-q699m8"
 base = "f3ac8fd4686b16a892547c3bfb3d233dd409fdd0"
-released = false
+released = true
