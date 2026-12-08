@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "06c225e6edb05d43",
   "custody_deadline": "2026-12-08T20:34:13Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference: journal-derived questions from docs/journal/2026-12-08-routing-and-spelling. Runtime headroom six peers. First independent-clone preflight in progress; native archive unavailable, verified terminal retirement applies. Rust toolchain absent.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-08T18:34:13Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-08T18:34:13Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-08T18:34:33Z"
 }
