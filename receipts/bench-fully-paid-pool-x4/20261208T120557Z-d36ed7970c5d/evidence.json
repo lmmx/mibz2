@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-fully-paid-pool-x4/20261208T120557Z-d36ed7970c5d",
+ "bundle": "fully-paid-pool-x4/run-20261208T120602Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "bd7f650c5a2a92e0c1e05dc3150a7b253884574f",
+ "head": "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf",
+ "outcome": "VALID: pin POOL-FASTER, NO-CROSSING; v0.5.24 POOL-FASTER, NO-CROSSING; fully real pool against fully real stream, lent: PRL/RL 0.9830 [0.9758, 0.9902] (159.82 against 162.65 ms), PSHL/SHL 0.9645 [0.9616, 0.9675] (151.92 against 157.53 ms); restoring construction and codes and order: PRL/PCa0nL 1.6107 [1.5874, 1.6344] (98.74 ms supplied), RL/SCa0nL 2.0522 [2.0266, 2.0780] (79.26 ms supplied); shipped default SH 160.01 ms (SH/SHL 1.0375 [1.0066, 1.0693]); DRAM per decode GB: SCa0nL 1.333, PCa0nL 2.572, RL 1.439, PRL 2.491, SH 1.548, SHL 1.349, PSHL 2.503",
+ "repo": "lmmx/mibz2",
+ "run": "fully-paid-pool-x4/run-20261208T120602Z",
+ "schema": 1,
+ "sha256": "c0bc19e83908cccbd9e04caff6675bb3e0fc626bd34e16a0bd1c73a2181e3460",
+ "size": 17560
+}
