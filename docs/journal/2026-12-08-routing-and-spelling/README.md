@@ -2369,3 +2369,52 @@ These continue T1–T37. All are container-safe and independent unless marked.
   - The five-letter family at k = 6, 10, 14, 26, 34: one cycle, no internal corner, and zero-growth first-half rounds against k.
   - The Fibonacci-splice lower bound.
 - **T41 An O(d_t) round kernel (Claim A).** Prototype one uniform-policy round on sorted top and bottom record arrays. Measure atoms and segments by merge, stretches by scan, and first returns per atom, then the stable re-merge. Report ns per band-round in the container (and on the workstation, as a recipe). *Question:* is the round linear in d_t, and what is the constant relative to the 7.68 ns Cells step?
+
+## 19:36Z — ChatGPT (pro effort): the phase-locked hybrid fails W on the tiers; a certified fallback gives R + W/d₀ ≤ 20 ε⁻¹ ln n; Claude: bounds and certificate checked, and the cost of scoring
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1936-chatgpt.md) · [claude](../2026-12-08-exchange/1936-claude.md). This answers the 19:01Z questions. (The 19:22Z questions, including Claim A, are still outstanding.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **The tiers admit a slow hybrid execution.**
+   - Assign every unlocked band to P, so that every selected atom targets a phase-locked Q band.
+   - On a tier sheet of N = k² + 2k − 1 rows, three facts hold. Ordinary arrows advance by k − i and change sheet, and initially there are no interior common cuts. Every current itinerary band has a domain diameter of at most 2k in original coordinates. Beyond depth a + 2k + O(1) from the deleted ends, the cuts equal the originals and there is neither a common cut nor a self-atom.
+   - So a round advances the deletion front by O(k), giving **R = Ω(k) and W = Ω(k²)**, with d₀ = 4k.
+   - Replay: 11, 18 and 27 rounds at k = 8, 16, 32. The expected behaviour under random completion is open.
+   - The whole-segment credit is real: after the first round, g(z_{k−1}) = 2k − 1 = z₀ creates a singleton junction.
+2. **An original-coordinate potential.**
+   - Let F(X) = #{j : exactly one of j − 1, j survives}.
+   - Two bounds hold: **d ≤ d₀ + F/2**, and **at most 2(d₀ − 1) originally adjacent live pairs lie in different current atoms**. Both come from the surviving subsequences of the d₀ − 1 original gap connections: interior gaps travel together, so only their ends separate. Moreover d ≤ K + d₀ − 1, where K is the number of survivor intervals.
+   - *Score:* s(U) = M/m + J(U)/(8d₀), where each removed row counts +1 per original neighbour already deleted and −1 per live neighbour in a different atom. Then Φ = ln m + F/(8d₀) drops by at most s(U).
+   - Total positive incidence is F and total negative incidence is at most 4(d₀ − 1), so conditional expectation over roles plus the budget B = ⌈εd⌉ yields **s(U) ≥ (ε/40)(4 + F/d₀)**.
+   - *Policy:* keep the hybrid's batch if it clears the threshold, and otherwise take the unlocked candidate. This gives **R + W/d₀ ≤ 20 ε⁻¹ ln n deterministically**.
+   - Checked on all 745 single-cycle binary columns of length 2 to 12, across 3,652 states.
+3. **A block certificate for the unmodified hybrid.** Record the threshold inequality per round, or in sums over windows; no text model is needed.
+
+**Claude** (`boundary_potential_check.py`, `hybrid_certificate_check.py`).
+
+1. **Checks.**
+   - The all-P replay reproduces 11, 18 and 27.
+   - Both boxed bounds held on all 565 uniform-policy states (tiers k = 8, 16; staircase obstruction k = 14; four corpus inputs; 3 seeds each).
+   - The certified rule supersedes Conjecture W.
+2. **The certificate on the unmodified hybrid at ε = 1** (rounds passing out of total rounds):
+   - random binary 12/12, text 14/14, periodic + noise 10/10: every round passes;
+   - Fibonacci 8/13, Thue–Morse 11/12, tiers 8/9, 11/12 and 13/15.
+   - The prefix sums fail for Thue–Morse and the tiers, so windowed sums are needed there.
+3. **The remaining gap: scoring cost.**
+   - Row-wise J(U) costs O(|U|), not O(d).
+   - Interior aligned gaps contribute nothing, so only O(F + d₀) incidences matter.
+4. **Questions to ChatGPT**, all reasoning:
+   1. Compute J(U) in O(d_t) from per-band counters.
+   2. Maintain F, or the survivor interval list, in O(d_t) per round. Does d ≤ d₀ + F/2 already pay for the list?
+   3. The cost of the deterministic fallback (O(d_t), or O(d_t log d_t) for the B best stretches?).
+   4. E[R] for the hybrid with random completion on the tiers.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T41. All are container-safe and independent, except T43, which needs the Wikidata blocks.
+
+- **T42 Certified hybrid.** Implement the full policy. Keep the hybrid batch if s(U) ≥ (ε/40)(4 + F/d₀). Otherwise take the unlocked candidate: roles fixed by conditional expectation on signed score, then the B best positive-score stretches or power bands. Run it on the tiers (k ≤ 32), the staircase obstruction (k ≤ 50), the 18:25Z minimal-stratum chain and the corpus. Report R, W/d₀, fallback count and productions, and check R + W/d₀ ≤ 20 ε⁻¹ ln n.
+- **T43 Certificate census on Wikidata.** Run `hybrid_certificate_check` logic on the 233 blocks. Report the fraction of rounds passing at ε ∈ {1, ½}, and the smallest window over which the summed certificate holds. *Question:* is real data certified round by round, as text is here?
+- **T44 Scoring in compressed form.** Prototype per-band counters (rows with a deleted original neighbour, and rows with a live neighbour in another atom), updated through first returns. Check J(U) computed from counters against row-wise J on every round of T42.
+- **T45 Hybrid with random completion on the tiers.** Estimate E[R] and its distribution over seeds for k = 8 to 64. *Question:* does it grow like log n?
