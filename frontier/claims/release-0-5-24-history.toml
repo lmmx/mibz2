@@ -1,0 +1,25 @@
+id = "release-0-5-24-history"
+title = "Record the returned 0.5.24 release scaling on History"
+kind = "write"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "blocked"
+pr = 2923
+owned_paths = ["bench/release-scaling/", "CHANGELOG.md", "docs/site/benchmarks/history.md"]
+mechanisms = ["release-0524-history-reporting"]
+needs_louis = ""
+question = """
+Complete the independent reporting dependency of release-0-5-24-a6a: verify the returned post-tag release-scaling bundle, preserve its recorded data, document the paired result with its clock-mode limitations, and verify the deployed History page selects the new run. Readback found that the returned bundle measured 0.5.23 against 0.5.22, because only the Python 0.5.24 tag exists. The independent selector repair is release-scaling-tag-selection; after it merges, queue a verified 0.5.24/0.5.23 pair and resume reporting. The crate publication decision in the parent claim remains untouched. No new measurement, release dispatch, gate exception, or crate publication is in scope.
+"""
+why = """
+The 7 December 0.5.24 release-scaling run completed at a62c6de6, but bench/release-scaling still ends at 0.5.23. The parent release claim's owner-only crate publication blocker prevents acquiring it; RELEASING 2a requires independently actionable reporting to continue. This bounded successor owns only reporting paths, within the current open-claim cap.
+"""
+stop_test = """
+Verify the exact evidence commit, receipt and bundle sidecar SHA-256, release identities and byte parity before importing recorded/. Preserve all observations without changing any frozen verdict. Regenerate release-scaling and release-note assets and run their existing tests. Integrate under exact-head checks and verify the live History release-scaling choice for a fresh and returning reader. If deployment is blocked, preserve the exact PR/head/run and resume action; do not claim live completion.
+"""
+done_when = """
+The verified 0.5.24 post-tag scaling record and measured changelog summary are integrated and the live History view opens on 0.5.24 against 0.5.23. Publication remains explicitly partial under the parent claim.
+"""
+premises = ["docs/RELEASING.md", "docs/site/benchmarks/history.md", "frontier/claims/release-0-5-24-a6a.toml"]
+links = ["frontier/claims/release-0-5-24-a6a.toml", "frontier/claims/release-scaling-tag-selection.toml"]
