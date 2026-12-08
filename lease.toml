@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-bytes-waiting"
+holder = "claude-code"
+instance = "ae5295082a726d7b"
+session = "c98a51d05a47"
+claimed_at = "2026-12-08T10:48:06+00:00"
+expires = "2026-12-08T14:48:06+00:00"
+owned_paths = ["research/composition-probes/pool-bytes-waiting/", "research/composition-probes/pool-bytes-waiting"]
+mechanisms = ["pool-bytes-waiting-readback"]
+programmes = ["decoder-composition"]
+question = "In the admission-window receipt (20261208T100908Z-e2791500df3c, UNSEPARATED), do exact bytes waiting for delivery (blocks_x4.tsv sizes) predict the pool slowdown and DRAM traffic better than the held block count? Report in ms of the 16."
+draws_on = ["research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv@f9ca0af9f936cba9d13fc78a0f04b8eba8d1b99e", "decoder-composition--pool-output-writeback-bounds@09d026ed6ea1b46201933c02af782f2ac992770c"]
+checkpoint = "claude/project-thread-y3m3m5"
+base = "f9ca0af9f936cba9d13fc78a0f04b8eba8d1b99e"
+released = false
