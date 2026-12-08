@@ -9,4 +9,4 @@ mechanisms = ["rle1-count-acquisition-before-inversion"]
 programmes = ["decoder-composition"]
 question = "Adversarial review and recovery of PR #2899 (T7 count-candidate-route: audit RLE1 count acquisition before inversion, exactness vs walk+unrle, r-hat=r claim, timing methodology, repair CI and integrate)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
