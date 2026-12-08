@@ -1,0 +1,29 @@
+id = "zero-stitch-k8-prefetch-lanes"
+title = "Rerun K=8 + edges[next] prefetch forward lanes with in-lane RLE1/CRC and no chunk permutation"
+kind = "probe"
+zone = "smooth"
+needs = ["shell", "rust", "workstation"]
+priority = 2
+status = "idea"
+expected_utility = 2
+owned_paths = []
+mechanisms = ["forward-anchor-lanes-mlp-zero-stitch"]
+needs_louis = ""
+question = """
+Does the K=8 forward-lane walk with 1-step edges[next] prefetch (the M7/M8 arms of forward-lanes-mlp-and-prefetch) clear the frozen base L3-cold gate once each lane finishes RLE1 and CRC on its own slab, so that the invariant 4 KiB chunk permutation and stitch disappear?
+
+Two results change each other's meaning here. dead-ends.tsv row 65 (the parent) found that K=8 + prefetch won disjointly in three of four cells (jcc L3-cold A7 -16.6/-17.1%, jcc L3-warm -18.5/-15.7%, base L3-warm -11.2/-11.0%) and missed only base L3-cold at -5.5/-6.2% against the frozen >=12.0% gate. It attributed about 20% of A7 to the invariant 4 KiB chunk permutation and stitch, and explicitly left open "K=8 + edges[next] prefetch ... paired with L6a zero-stitch streaming / 8W i9 L3 contention". The cut-cocycle decoder (#2774, research/synthesis/cut-cocycle-decoder/) proved that a piece entered in an unknown RLE1 state has an exact two-counter summary composing in constant work, with a zero-seeded tail CRC per piece and one CRC shift per piece in order. That is what lets each lane finish RLE1 and CRC in place on its own slab, which removes the permutation/stitch that held the M7/M8 arms below the gate. #2755 (loads in flight, not sorting, limit the chase) and #2782 (cut-and-glue priced only across cores, where it moves span not work) are consistent with the in-core reading: the lever is overlapping dependent loads within one core, not more cores.
+
+Distinct from: dead-ends rows 74 (post-walk chunked RLE1+CRC fusion on #1312 with Walk::run<4> untouched, not in-lane summaries at K=8), 123 (RLE1/CRC piece-summary delivery to the consumer, not inside the walk), 125 (RLE1 output origin after spelling) and the dropped forward-lane-count-probe (K=6/8/10 coupled regress from GPR spills without prefetch, which row 65 M3/M6 reconfirmed).
+"""
+why = """
+A7 (forward-lane walk) is the largest residual worker stage in the B4 decomposition. Row 65's three passing cells already show 9-15% E2E; removing the ~20% invariant permutation/stitch share is the one change with a stated mechanism for the failing cell. Moves bytes per dependent load toward the 9.5 B budget by raising effective loads in flight per core (R = pqb/l), not by fewer edges.
+"""
+stop_test = """
+Frozen before data. On the i9 workstation, rerun the M7 (T0) and M8 (T1) arms of forward-lanes-mlp-and-prefetch (K=8, 1-step edges[next] prefetch, <=92 KiB/w) with per-lane in-place RLE1 and CRC via the #2774 two-counter summary and zero-seeded tail CRC, and no 4 KiB chunk permutation or stitch. Same corpus (233 Wikidata Open blocks + forced-Open runs.bz2), same base/JCC-32B x L3-warm/L3-cold cells, same byte+CRC exactness against bwt::Plain, same paired-round method and the same frozen gate: A7 >= 12.0% faster on base L3-cold with a disjoint interval, and no cell slower than the shipped K=4 path. Also report 8W i9 L3-contention E2E. PURSUE (build claim) if the base L3-cold gate passes. STOP if it fails, or if removing the stitch moves less than half of the ~20% permutation/stitch share (the mechanism is then not what limited row 65). No gate relaxation.
+"""
+done_when = """
+An i9 evidence bundle and delta with exact-head byte+CRC parity and the four-cell paired result, plus either a build claim for the shipped forward lanes or a dead-ends row that closes K=8 + prefetch under zero-stitch streaming.
+"""
+premises = ["frontier/dead-ends.tsv", "docs/notebook/2026-11-28-forward-lanes-mlp-and-prefetch.md", "frontier/deltas/2026-11-28-forward-lanes-mlp-and-prefetch.md", "research/synthesis/cut-cocycle-decoder/README.md", "frontier/deltas/2026-12-08-cut-cocycle-decoder.md", "research/synthesis/in-block-cut-glue-species/README.md"]
+links = ["frontier/claims/forward-lanes-mlp-and-prefetch.toml", "https://github.com/lmmx/mibz2/pull/2774", "https://github.com/lmmx/mibz2/pull/2755", "https://github.com/lmmx/mibz2/pull/2782"]
