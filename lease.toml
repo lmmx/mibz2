@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independently verify the pair-entry OOB pointer repair at 735cd47c (flag 2026-12-07-pair-entry-oob-pointer), resolve the flag if it holds, and integrate #2739 (superseding #2386) under the research gates"
 checkpoint = "claude/project-thread-2151u1"
 base = "245d06ede5500bc149046b20792300d33e5aae5c"
-released = false
+released = true
