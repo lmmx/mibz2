@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T06:50:53Z",
   "mode": "swarm",
-  "reason": "two peers, distinct preferences, i9 validation required; native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "run complete: 2/2 departed with work preserved and holds released; splice-step i9 STOP (#2813), eight-lane i9 STOP (#2815); native archives=0; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-08T04:50:53Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-08T04:51:23Z"
+  "updated_at": "2026-12-08T06:18:17Z"
 }
