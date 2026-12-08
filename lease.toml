@@ -11,4 +11,4 @@ question = "Inside Open's once-used residual U_1 on held-out Wikidata (17% of by
 draws_on = ["research/synthesis/open-residual-run-floor@408fba1c99b93a9da285446a73b35a8ee60dbbb8", "research/composition-probes/residual-visit-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
 checkpoint = "work"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
-released = false
+released = true
