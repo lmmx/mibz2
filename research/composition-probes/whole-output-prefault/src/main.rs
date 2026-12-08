@@ -39,7 +39,11 @@ fn feed(dec: &StreamDecoder, data: &[u8]) {
 }
 
 fn new_dec(threads: usize) -> StreamDecoder {
-    StreamDecoder::new(threads, SLOTS_PER_THREAD * threads.max(1), Kernels::detect())
+    StreamDecoder::new(
+        threads,
+        SLOTS_PER_THREAD * threads.max(1),
+        Kernels::detect(),
+    )
 }
 
 fn drain(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
@@ -70,8 +74,8 @@ fn drain(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
 /// Copy `src` into `out`'s spare capacity from offset 0, with a helper thread touching
 /// that capacity `piece` bytes at a time, at most `ahead` pieces in front. Returns how
 /// many bytes of `src` it placed (all of them, or the whole spare capacity).
-fn fill_epoch<'a>(
-    spare: &'a mut [MaybeUninit<u8>],
+fn fill_epoch(
+    spare: &mut [MaybeUninit<u8>],
     blocks: &mut dyn FnMut(Vec<u8>) -> Option<Result<Vec<u8>, Error>>,
     carry: &mut Vec<u8>,
     carry_at: &mut usize,
@@ -146,12 +150,10 @@ fn prefault(
         s.spawn(|| feed(&dec, data));
         let mut carry: Vec<u8> = Vec::new();
         let mut carry_at = 0usize;
-        let mut next = |give: Vec<u8>| {
-            match dec.read_block(give) {
-                Ok(None) => None,
-                Ok(Some(b)) => Some(Ok(b)),
-                Err(e) => Some(Err(e)),
-            }
+        let mut next = |give: Vec<u8>| match dec.read_block(give) {
+            Ok(None) => None,
+            Ok(Some(b)) => Some(Ok(b)),
+            Err(e) => Some(Err(e)),
         };
         let res = loop {
             let want = match exact {
