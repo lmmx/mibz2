@@ -253,6 +253,26 @@ pub fn take_substituted() -> u64 {
     SUBSTITUTED.swap(0, Ordering::SeqCst)
 }
 
+/// Research only: a rule giving, per block, a row interval `[lo, hi)` to which Open's kept set
+/// is restricted (`research/synthesis/fused-interval-cut/`). With a rule installed, Open's
+/// construction takes its generic first pass with no cap, splits each maximal run at `lo` and
+/// `hi`, eliminates every piece outside the interval as a strip, and keeps the pieces inside it
+/// of at most `LIMIT` rows (the marked row is always retained). `None` from the rule, or no rule,
+/// leaves Open unchanged.
+pub type KeepIntervalFn = fn(records: &[u16], n: u32, p: u32) -> Option<(u32, u32)>;
+
+static KEEP_INTERVAL: RwLock<Option<KeepIntervalFn>> = RwLock::new(None);
+
+/// Install (or remove) the kept-interval rule. Research harnesses only.
+pub fn set_keep_interval(f: Option<KeepIntervalFn>) {
+    *KEEP_INTERVAL.write().unwrap_or_else(|e| e.into_inner()) = f;
+}
+
+pub(crate) fn keep_interval(records: &[u16], n: u32, p: u32) -> Option<(u32, u32)> {
+    let f = *KEEP_INTERVAL.read().unwrap_or_else(|e| e.into_inner());
+    f?(records, n, p)
+}
+
 pub(crate) fn substitute(records: &[u16], n: u32, p: u32) -> Option<Substitute> {
     let f = *SUBSTITUTE.read().unwrap_or_else(|e| e.into_inner());
     let s = f?(records, n, p)?;

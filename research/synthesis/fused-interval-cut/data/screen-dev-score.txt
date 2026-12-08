@@ -1,0 +1,5 @@
+pairs 9; fused lower P in 0, higher in 9; rho = median(P_K/P_A) = 2.907 (range 2.686-3.973) -> STOP
+open: per process (median of pairs) P 701.9 ms, C 436.7 ms, E 248.1 ms, wall 353.3 ms; per block C 1874.3 us, E 1064.9 us; admitted 233, lanes 233, fallback 0
+fused: per process (median of pairs) P 2100.8 ms, C 1872.6 ms, E 206.0 ms, wall 474.9 ms; per block C 8037.1 us, E 883.9 us; admitted 233, lanes 233, fallback 0
+paired medians per block: extra construction 6162.8 us, walk saving 176.0 us, ratio 35.0
+shipped (context, 9 reps): P 416.0 ms, C 240.1 ms, E 176.0 ms

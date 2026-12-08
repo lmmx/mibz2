@@ -63,3 +63,54 @@ Four active hours on this host. No workstation time. The hook compiles only with
 ---
 
 <!-- RESULTS BELOW -->
+
+## Results
+
+**Order of work.** The registration above was committed and pushed at `b7e98d1fa7` before any code existed. Next came the hook (`src/open.rs` `Kernel::construct_in`, `Pass::take_in`; `src/ideal/construction.rs` `set_keep_interval`) and the harness (`harness/`). A single smoke rep of each arm checked exactness (all three hashes matched). The `count` arm ran after that, and the frozen screen after the counts. The two-second lemma checker ran on the same host while the screen's first pairs were running. That overlap is disclosed here. It cannot move a verdict decided 9 to 0 at $\rho$ = 2.9.
+
+### Exactness
+
+The fused construction is **byte-exact on all 233 Open-route blocks**. Every rep of every process in the screen (63 reps) reproduced the reference output SHA-256 `3f075e30…cdaf`. All blocks took the four-lane `lanes::walk` with 0 fallbacks in both arms. Open's endpoint elimination needed no change beyond the classification. A kept set restricted to the cut is a valid input to it, including eliminated strips of width 1 and the marked row inside an eliminated piece.
+
+### T1 and T2
+
+`checker/lemmas.py` (standard library; `python3 -I checker/lemmas.py` reproduces `checker/report.txt` in about 2 s) checks all 7,371 columns, every primary and every bucket-boundary interval: 299,312 first-return comparisons for T1 and 673,050 kept-set inclusions for T2, **0 failures**. On the corpus, the `count` arm computes $S'$ independently from return words. It finds **0 rows of $K\setminus\{p\}$ outside $S'$** on all 233 blocks, and no block where $|K|$ exceeds #2616's residual $m$ + 1.
+
+### Counts (all 233 Open-route blocks; `data/counts.jsonl`)
+
+| per block (mean) | Open | fused $K$ | #2616 residual |
+|---|---:|---:|---:|
+| kept rows = dependent walk steps | 114.0k | **27.4k** (24.0% of Open) | 32.0k ($m$) |
+| eliminated strips | 3.24k | **49.3k** (15.2×) | n/a (75.2k + 44.3k strip visits) |
+| edges with words over 16 bytes | 7.3k | 7.9k | |
+| bytes through those edges | 81.3% | 88.3% | |
+
+$K$ takes 76% fewer dependent steps than Open, more than the residual's 72%, because $K\subseteq S'$ (T2). It is decided from $L$'s runs and two cut rows, with no return word, token or derived column. The whole price sits in one place: **46k more strips per block for the elimination to compose**.
+
+### Frozen screen (9 AB/BA pairs, 8 threads; `data/screen-dev.jsonl`, `data/screen-dev-score.txt`)
+
+| per process, median rep, summed worker time | A: Open's kept set | K: fused | per block A | per block K |
+|---|---:|---:|---:|---:|
+| construction $C$ | 436.7 ms | 1,872.6 ms | 1,874 µs | 8,037 µs |
+| walk $E$ | 248.1 ms | 206.0 ms | 1,065 µs | 884 µs |
+| $P=C+E$ | 701.9 ms | 2,100.8 ms | | |
+| wall, 8 threads on 4 vCPUs | 353.3 ms | 474.9 ms | | |
+
+**Verdict: STOP.** K had the higher $P$ in **9 of 9** pairs, with $\rho=\operatorname{median}(P_K/P_A)$ = **2.907** (range 2.686–3.973). Paired per block, the fused construction costs **6,163 µs more**, and the walk saves **176 µs**, which is 16.5% of $E$ (35:1). The shipped first pass (context, 9 reps, no hook) gives $P$ = 416.0 ms. The hook's generic first pass and the absent cap cost A more than the shipped `slot8` path, so A is a matched control, not the shipped decoder.
+
+### What this establishes
+
+1. **The intermediate object was not the waste.** The fused form removes everything #2664 charged to representation: the derived column, return-word grouping, the token dictionary and the second construction. It still costs 8.0 ms per block against the stopped builder's 8.4 ms on the same host. The price is the induction itself, eliminating about 49k strips per block, and Open's own streaming elimination pays it at about 134 ns per extra strip in this oversubscribed cell. Direction C's question "can we obtain the consequence without constructing the intermediate object?" has the answer *yes, exactly and simply* (T1, T2, byte-exact output), and the consequence is still not worth its acquisition on this cell.
+2. **The price of a dependent step.** When the walk is paid in place, the 4-lane walk saves 176 µs per block for 86.7k fewer kept rows. That is **about 2.0 ns per dependent step removed**, or 3.8 ns per extra eliminated strip. This is the exchange rate for direction C on the block-parallel cell. A representation that removes a step must acquire it for about 2 ns, which is less than one L2 access. No method that touches memory once per removed step can be paid for. Only information the decoder already holds can be. The same rate explains #2616's thin $g$ and #2644's unchanged 10T wall: the four-lane walk already hides most of each step's latency, and its cost is in the bytes it places.
+3. **Where the consequence could still be worth having.** The saving is span, not work. Under T1 the cut is only a choice of kept set, and the kept rows serve as anchors. In regimes bound by span (single-block or few-block files, streamed delivery) the cut-and-glue route of `research/synthesis/in-block-cut-glue-threaded-open/` already cuts Open's own walk at anchors, without any elimination. The interval adds nothing to that route that anchors do not already supply.
+
+### Scope and caveats
+
+- Development host only: 4 vCPUs with 8 threads oversubscribed, as #2616 and #2664. Worker times from `Instant` include preemption. Only the paired comparison is the frozen quantity, and its margin is 9 to 0 at 2.9×.
+- The STOP is scoped to `fixed:GF:1:4`, `LIMIT` = 16 inside the cut, and Open's shipped elimination. A different elimination order, or a cut with fewer outside strips per displaced step, is not tested. Point 2 bounds any of them: it would have to eliminate a strip in under about 4 ns.
+- No i9 time is spent. With 46k extra strips per block against a 2 ns-per-step walk saving, nothing on this cell licenses one.
+- The hook compiles only with `ideal-construction`. Without that feature the decoder is unchanged.
+
+### Exact handoff
+
+None is owed on this cut: the interval cut's consequence is now both obtained without its intermediate object and priced. The reusable outputs are T1 and T2, the `set_keep_interval` hook, and the 2 ns-per-step exchange rate. The hook gives Open's own construction on any interval-restricted kept set, so later kept-set questions can be priced with no new builder. The exchange rate is a test every direction-C proposal can apply on paper before implementation.
