@@ -1,9 +1,9 @@
-id = "performance-tradeoff-pressure"
+id = "regulatory-admit-retention"
 holder = "claude-code"
-instance = "cef1910fd3632b94"
-session = "0101f9d19672"
-claimed_at = "2026-12-08T00:45:37+00:00"
-expires = "2026-12-08T08:45:37+00:00"
+instance = "86f24f10a905adc3"
+session = "f3a8ed98b891"
+claimed_at = "2026-12-08T00:45:45+00:00"
+expires = "2026-12-08T08:45:45+00:00"
 owned_paths = []
 mechanisms = []
 base = "5d524825cbed01b3942e31ef0eddfb0560d14e45"
