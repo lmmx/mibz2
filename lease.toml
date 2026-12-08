@@ -11,4 +11,4 @@ question = "Placement against spelling: decompose a producer of GUID spellings a
 draws_on = ["research/synthesis/open-residual-run-floor@ed947ae9bed0c88f30fa677e0bfaa37585420b81", "research/permutation-product-probes/context-clock-numeric-induction@ed947ae9bed0c88f30fa677e0bfaa37585420b81"]
 checkpoint = "claude/project-thread-7wg9jl"
 base = "ed947ae9bed0c88f30fa677e0bfaa37585420b81"
-released = false
+released = true
