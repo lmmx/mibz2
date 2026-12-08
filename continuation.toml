@@ -9,3 +9,6 @@ key = "bootstrap-recovery-admission--merge-pr2291"
 next = "verify green checks at 05f1bbc9eaa9c0e4985c6bf3d4127867fb329b93, squash-merge PR #2291 with explicit clean message and expectedHeadSha, confirm merged exact head, and finish-review bootstrap-recovery-admission"
 priority = 1
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "59f305edbae4"
+waiter_until = 1796760852
