@@ -11,4 +11,4 @@ question = "Owner line III-T1: can an interval-first elimination order keep the 
 draws_on = ["research/composition-probes/piecewise-pair-composition/README.md@6c750482b9de0f1ceac4a60e42ca91fd195a50e7"]
 checkpoint = "claude/project-thread-w2sfqp"
 base = "6c750482b9de0f1ceac4a60e42ca91fd195a50e7"
-released = false
+released = true
