@@ -68,3 +68,11 @@ if __name__ == "__main__":
         assert sp["F0"] == ref == k + 1 and rp["Z"] == 1
         print(f"{k:2d} {len(T):2d} {mm:8d} {len(Tr):5d} | {o['R']:6d} {o['S']:3d} {o['U']:2d} {o['carry']:5d} | "
               f"{sp['F0']:8d} ({ref}) | {red['R']:9d} {red['S']:2d} {red['U']:2d} | {rp['R']:15d} {rp['S']:2d} {rp['Z']:2d}")
+    # Regression: dynamic re-reduction must remap surviving corner carries across coordinate collapse.
+    import random as _rnd
+    _rng = _rnd.Random(42)
+    _s = [_rng.choice("aaabbcde") for _ in range(300)]
+    _rots = sorted(range(300), key=lambda i: _s[i:] + _s[:i])
+    _T, _B, _W, _ = bands([_s[(i - 1) % 300] for i in _rots])
+    _d = t.schedule(_T, _B, _W, dynamic=True)
+    assert _d["left"] == 1 and _d["carry"] == 4, _d

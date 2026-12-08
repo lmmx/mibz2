@@ -13,7 +13,7 @@ Task (18:01Z): per block, count regular cuts (fixed points of τ) and the reduce
 - paid rounds ×3.4;
 - moves about the same (+1%).
 
-Carries become shorter, but power rules (the same pair met again at the slid corner) almost never fire: 64 repeats in the whole corpus on the original exchanges, and a median of 89 per block, out of about 80,000 moves, after re-reduction. The rotation family's mechanism (reduction plus a power rule collapses a Θ(r) chain into a single rule) does not occur on Wikidata.
+Power rules (the same pair met again at the slid corner) almost never fire: 64 repeats in the whole corpus on the original exchanges, and a median of 89 per block, out of about 80,000 moves, after re-reduction. The rotation family's mechanism (reduction plus a power rule collapses a Θ(r) chain into a single rule) does not occur on Wikidata.
 
 **T12 depth is large, and it is not caused by regular points.** On the batched schedule, R has a median of 4,360 rounds, about 0.074r. The longest carry has a median of 306 free moves. R tracks r (correlation +0.84) and not ρ (R/ρ from 33 to 123) or log₂ n (R/log₂ n from 138 to 563). Since n is about 900,000 on every block, the corpus cannot separate r from n/r. This fits the 18:25Z result that the free closure is P-complete on reduced exchanges, with Θ(d) depth in the minimal stratum.
 
@@ -89,10 +89,12 @@ Batching paid moves buys rounds with payments. The batch schedule runs at about 
 
 **Dynamic re-reduction** (`dred` against `orig`, batch schedule, 27 blocks, min / median / max of the ratio):
 
-| | R | S | U | paid rounds | longest carry |
+| | R | S | U | paid rounds | longest carry (retracted*) |
 |---|---|---|---|---|---|
-| elementary | 0.87 / 1.17 / 1.64 | 0.94 / 1.01 / 1.12 | 0.93 / 1.26 / 2.04 | 1.38 / 3.38 / 8.58 | 0.07 / 0.20 / 0.58 |
-| with power rules | 0.87 / 1.17 / 1.63 | 0.94 / 1.01 / 1.12 | 0.93 / 1.26 / 2.04 | 0.96 / 3.17 / 8.40 | 0.07 / 0.20 / 0.58 |
+| elementary | 0.87 / 1.17 / 1.64 | 0.94 / 1.01 / 1.12 | 0.93 / 1.26 / 2.04 | 1.38 / 3.38 / 8.58 | 0.07 / 0.20 / 0.58* |
+| with power rules | 0.87 / 1.17 / 1.63 | 0.94 / 1.01 / 1.12 | 0.93 / 1.26 / 2.04 | 0.96 / 3.17 / 8.40 | 0.07 / 0.20 / 0.58* |
+
+*\*Retracted measurement artifact:* during the `t19_bands.csv` / `summary.txt` run, `t19_bands.py` executed `carry = {}` after `merge_regular` collapsed coordinates on every `dred` merge round, wiping active carry counts at unrelated surviving corners (verified on 48/50 synthetic n = 300 single-cycle BWT columns, where remapped `dred` carries can exceed `orig`). The `dred` carry column in `t19_bands.csv` and `summary.txt` is therefore not used; `R`, `S`, `U`, `P`, `Z`, `merged` and all `orig`/`sred` figures (including `orig`/`sred` carries) are unaffected. `t19_bands.py` is now fixed to remap surviving corner coordinates across `merge_regular`.
 
 Each block merges a median of 2,666 pairs, between 2,100 and 7,171. A regular cut can sit at a corner: the top end of one band can be the bottom end of another. Merging the pair removes that cut, and with it the moves the elementary schedule would make there, so free moves become paid ones.
 

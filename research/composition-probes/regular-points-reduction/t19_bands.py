@@ -235,8 +235,16 @@ def schedule(T, B, W, dynamic=False, trace=False, single=False, power=False):
         P += paid_round; R += 1
         if trace and R % trace == 0: reg_trace.append(ex.regular())
         if dynamic and len(ex.T) > 1 and ex.regular():
+            ids = sorted(ex.T, key=ex.T.get)
+            old_to_new = {}
+            row = 0
+            for i in ids:
+                row += ex.W[i]
+                old_to_new[ex.T[i] + ex.W[i]] = row
             T2, B2, W2, m = merge_regular(*ex.arrays())
-            merged += m; ex = Ex(T2, B2, W2); carry = {}
+            merged += m; ex = Ex(T2, B2, W2)
+            carry = {old_to_new[c]: v for c, v in carry.items()
+                     if c in old_to_new and old_to_new[c] in ex.corners}
     if F0 is None: F0 = R
     return dict(R=R, F0=F0, S=S, U=U, P=P, Z=Z, carry=longest, left=len(ex.T), merged=merged,
                 reg_max=max(reg_trace, default=0), reg_rounds=sum(1 for x in reg_trace if x), reg_samples=len(reg_trace),
