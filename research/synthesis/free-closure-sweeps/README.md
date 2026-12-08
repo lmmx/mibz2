@@ -69,3 +69,56 @@ queue or workstation change.
 **Corpus.** `corpora/wikidata.bz2` built from `origin/bench-data` by `bench/wikidata.py build`
 (SHA-256 `82f65ace…c29915`), blocks with at least 65,536 rows in stream order, the selection of
 `ctree.rs.txt`.
+
+## Results (233 blocks, all exactness gates passed)
+
+Regenerate: build the corpus and `cp dump_columns.rs examples/fcs_dump.rs; cargo run --release
+--example fcs_dump -- corpora/wikidata.bz2 DIR`, then `python3 -I sweeps.py blocks DIR
+data/sweeps-wikidata.jsonl` (about 4 minutes, one thread) and `python3 -I summarise.py
+data/sweeps-wikidata.jsonl > data/summary.txt`. `python3 -I sweeps.py small` is the small-column
+gate ([`data/small.txt`](data/small.txt)). Full figures: [`data/summary.txt`](data/summary.txt).
+
+**Exactness.** On 5,350 small single-cycle columns, RL, LR and the worklist take the same number
+of moves as `wake_rule_check.closure_global` and end in the same collapsed geometry. On all 233
+blocks RL = LR = worklist = F, each ends with no free corner, and F and r equal MONODROMY's
+`free_steps` and `runs` for every block (so ChatGPT's 13,584,524 is reproduced independently,
+with the 17:01Z move system).
+
+| | |
+|---|---|
+| rows / runs | 209,697,662 / 15,141,602 |
+| initial free closure F | 13,584,524 (0.8972 per run) |
+| recorded largest-cell schedule S_rec | 19,363,539 (1.2788 per run); F / S_rec = 0.7016 |
+
+| sweep | RL moves | RL cumulative share of F | LR cumulative share |
+|---|---:|---:|---:|
+| 1 | 12,887,384 | 94.87% | 86.09% |
+| 2 | 615,580 | 99.40% | 96.30% |
+| 3 | 61,600 | 99.85% | 98.37% |
+| 4 | 15,868 | 99.97% | 98.96% |
+| 5 | 3,142 | 99.993% | 99.22% |
+
+- **RL:** one sweep takes 92.4% to 97.7% of each block's closure (median 94.8%); 99% within
+  2 sweeps on 220 blocks and 3 on the other 13; the whole closure in 4 to 9 sweeps (median 5).
+  17,739,963 corner tests, 1.31 per move and 1.17 per run, against the worklist's 1.17 per move.
+- **LR (control):** 86.1% in the first sweep, 99% in a median 4 sweeps (max 18), the closure in
+  a median 26 sweeps (max 118), at 2.65 tests per move.
+
+**Frozen verdict: SWEEPABLE** (RL; LR also meets the rule). The initial closure is 70% of the
+recorded schedule, and one right-to-left streaming sweep takes 94.9% of it, so **a single
+streaming pass performs about two thirds (0.666) of the whole recorded induction**, and a
+second pass brings that to 0.697.
+
+**Why the direction matters (from the move definition, `Geo.step`).** A move at corner c leaves
+its narrower participant's partner with a new end at c − w_min, strictly left of c (the *slid*
+corner); its only other new position is the landing, which for a free move is already in the
+footprint. So a chain of slides is always met later in the same right-to-left pass, while a
+left-to-right pass has already passed it. What a second RL sweep picks up are corners completed
+at landings and re-labelled ends to the right of the cursor.
+
+**What this does not show.** The remaining 30% of the schedule (the paid steps and the free
+closures that follow each one) is not swept here; whether the post-closure phase also streams is
+T3's question (the lane scheduler, refilling after paid steps). Counts only: no instruction or
+time cost, and a sweep's heap is a stand-in for a streaming scan over the corner list in row
+order. Form sought, stated here after the fact because the frozen text omitted it: (b), the
+census half of a bridge, for the 16:36Z lane-parallel free-first induction.
