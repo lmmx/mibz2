@@ -114,3 +114,10 @@ $K$ takes 76% fewer dependent steps than Open, more than the residual's 72%, bec
 ### Exact handoff
 
 None is owed on this cut: the interval cut's consequence is now both obtained without its intermediate object and priced. The reusable outputs are T1 and T2, the `set_keep_interval` hook, and the 2 ns-per-step exchange rate. The hook gives Open's own construction on any interval-restricted kept set, so later kept-set questions can be priced with no new builder. The exchange rate is a test every direction-C proposal can apply on paper before implementation.
+
+### Relation to the owner's local-evaluation note
+
+`docs/journal/2026-12-08-local-evaluation-without-constructing-the-induced-system.md` (f88bb8e, committed while this investigation was running) asks a narrower question. Can a *local decoding certificate* $\mathcal E(A,r)=(w,r')$ emit a region's word and its exact continuation row from information the decoder already holds, *within the regions Open has found uneconomical to compose*? This record bears on that question in two measured ways, and does not answer it.
+
+- K is exactly "compose more of Open's residual", carried out by Open's own composition machinery on the interval the census chose. The composition is exact and needs no intermediate object, but it pays about 134 ns per extra composed strip in this cell. The note's caution that recognition and exit must be charged is borne out: here the elimination *is* the recognition.
+- The exchange rate gives a certificate its budget. On this cell, in the shipped four-lane walk, $\mathcal E$ must cost less than about 2 ns for each Open edge it replaces, with recognition, acquisition and continuation all charged. A certificate that reads memory once per replaced edge cannot meet that. One that replaces many edges with O(1) reads of already-held information could. Placement-against-spelling's membership obstruction (1.001 gathers per member row) is the closest prior bound on that.
