@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T06:13:28Z",
   "mode": "swarm",
-  "reason": "one peer: owner line III compose-in-elimination, i9 validation required; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "one-peer run complete: line III-T1 STOP by exact count (#2810); peer departed, work preserved, hold released; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-08T04:13:28Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-08T04:13:49Z"
+  "updated_at": "2026-12-08T04:50:43Z"
 }
