@@ -1,0 +1,58 @@
+{"d_in": 3, "n": 64, "d": 2, "stat": "phases", "max": 6, "per_dlog": 0.5, "lengths": [1, 22, 41], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 64, "d": 2, "stat": "zorich", "max": 7, "per_dlog": 0.5833333333333334, "lengths": [1, 22, 41], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 64, "d": 3, "stat": "phases", "max": 10, "per_dlog": 0.5555555555555556, "lengths": [16, 19, 29], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 64, "d": 3, "stat": "zorich", "max": 12, "per_dlog": 0.6666666666666666, "lengths": [16, 19, 29], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 128, "d": 2, "stat": "phases", "max": 8, "per_dlog": 0.5714285714285714, "lengths": [1, 46, 81], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 128, "d": 2, "stat": "zorich", "max": 9, "per_dlog": 0.6428571428571429, "lengths": [1, 46, 81], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 128, "d": 3, "stat": "phases", "max": 12, "per_dlog": 0.5714285714285714, "lengths": [22, 53, 53], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 128, "d": 3, "stat": "zorich", "max": 14, "per_dlog": 0.6666666666666666, "lengths": [22, 53, 53], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 256, "d": 2, "stat": "phases", "max": 8, "per_dlog": 0.5, "lengths": [1, 93, 162], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 256, "d": 2, "stat": "zorich", "max": 9, "per_dlog": 0.5625, "lengths": [1, 93, 162], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 256, "d": 3, "stat": "phases", "max": 13, "per_dlog": 0.5416666666666666, "lengths": [15, 161, 80], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 256, "d": 3, "stat": "zorich", "max": 15, "per_dlog": 0.625, "lengths": [15, 161, 80], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 512, "d": 2, "stat": "phases", "max": 9, "per_dlog": 0.5, "lengths": [1, 110, 401], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 512, "d": 2, "stat": "zorich", "max": 10, "per_dlog": 0.5555555555555556, "lengths": [1, 110, 401], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 512, "d": 3, "stat": "phases", "max": 16, "per_dlog": 0.5925925925925926, "lengths": [101, 188, 223], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 512, "d": 3, "stat": "zorich", "max": 18, "per_dlog": 0.6666666666666666, "lengths": [101, 188, 223], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 1024, "d": 2, "stat": "phases", "max": 11, "per_dlog": 0.55, "lengths": [1, 274, 749], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 1024, "d": 2, "stat": "zorich", "max": 12, "per_dlog": 0.6, "lengths": [1, 274, 749], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 1024, "d": 3, "stat": "phases", "max": 19, "per_dlog": 0.6333333333333333, "lengths": [181, 415, 428], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 1024, "d": 3, "stat": "zorich", "max": 21, "per_dlog": 0.7, "lengths": [181, 415, 428], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 2048, "d": 2, "stat": "phases", "max": 11, "per_dlog": 0.5, "lengths": [1, 549, 1498], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 2048, "d": 2, "stat": "zorich", "max": 12, "per_dlog": 0.5454545454545454, "lengths": [1, 549, 1498], "bottom": [2, 0, 1]}
+{"d_in": 3, "n": 2048, "d": 3, "stat": "phases", "max": 20, "per_dlog": 0.6060606060606061, "lengths": [261, 981, 806], "bottom": [2, 1, 0]}
+{"d_in": 3, "n": 2048, "d": 3, "stat": "zorich", "max": 22, "per_dlog": 0.6666666666666666, "lengths": [261, 981, 806], "bottom": [2, 1, 0]}
+{"d_in": 4, "n": 32, "d": 2, "stat": "phases", "max": 4, "per_dlog": 0.4, "lengths": [1, 1, 5, 25], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 32, "d": 2, "stat": "zorich", "max": 5, "per_dlog": 0.5, "lengths": [1, 1, 5, 25], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 32, "d": 3, "stat": "phases", "max": 7, "per_dlog": 0.4666666666666667, "lengths": [1, 4, 14, 13], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 32, "d": 3, "stat": "zorich", "max": 9, "per_dlog": 0.6, "lengths": [1, 4, 14, 13], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 32, "d": 4, "stat": "phases", "max": 9, "per_dlog": 0.45, "lengths": [3, 9, 13, 7], "bottom": [3, 2, 1, 0]}
+{"d_in": 4, "n": 32, "d": 4, "stat": "zorich", "max": 12, "per_dlog": 0.6, "lengths": [3, 9, 13, 7], "bottom": [3, 2, 1, 0]}
+{"d_in": 4, "n": 64, "d": 2, "stat": "phases", "max": 6, "per_dlog": 0.5, "lengths": [1, 1, 21, 41], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 64, "d": 2, "stat": "zorich", "max": 7, "per_dlog": 0.5833333333333334, "lengths": [1, 1, 21, 41], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 64, "d": 3, "stat": "phases", "max": 10, "per_dlog": 0.5555555555555556, "lengths": [1, 15, 19, 29], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 64, "d": 3, "stat": "zorich", "max": 12, "per_dlog": 0.6666666666666666, "lengths": [1, 15, 19, 29], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 64, "d": 4, "stat": "phases", "max": 13, "per_dlog": 0.5416666666666666, "lengths": [9, 24, 20, 11], "bottom": [3, 0, 2, 1]}
+{"d_in": 4, "n": 64, "d": 4, "stat": "zorich", "max": 16, "per_dlog": 0.6666666666666666, "lengths": [9, 24, 20, 11], "bottom": [3, 0, 2, 1]}
+{"d_in": 4, "n": 128, "d": 2, "stat": "phases", "max": 8, "per_dlog": 0.5714285714285714, "lengths": [1, 1, 45, 81], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 128, "d": 2, "stat": "zorich", "max": 9, "per_dlog": 0.6428571428571429, "lengths": [1, 1, 45, 81], "bottom": [3, 0, 1, 2]}
+{"d_in": 4, "n": 128, "d": 3, "stat": "phases", "max": 12, "per_dlog": 0.5714285714285714, "lengths": [1, 21, 53, 53], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 128, "d": 3, "stat": "zorich", "max": 14, "per_dlog": 0.6666666666666666, "lengths": [1, 21, 53, 53], "bottom": [3, 2, 0, 1]}
+{"d_in": 4, "n": 128, "d": 4, "stat": "phases", "max": 15, "per_dlog": 0.5357142857142857, "lengths": [9, 45, 46, 28], "bottom": [3, 2, 1, 0]}
+{"d_in": 4, "n": 128, "d": 4, "stat": "zorich", "max": 18, "per_dlog": 0.6428571428571429, "lengths": [9, 45, 46, 28], "bottom": [3, 2, 1, 0]}
+{"d_in": 5, "n": 24, "d": 2, "stat": "phases", "max": 3, "per_dlog": 0.32715643797829735, "lengths": [1, 1, 1, 2, 19], "bottom": [4, 0, 1, 2, 3]}
+{"d_in": 5, "n": 24, "d": 2, "stat": "zorich", "max": 4, "per_dlog": 0.4362085839710631, "lengths": [1, 1, 1, 2, 19], "bottom": [4, 0, 1, 2, 3]}
+{"d_in": 5, "n": 24, "d": 3, "stat": "phases", "max": 6, "per_dlog": 0.4362085839710631, "lengths": [1, 1, 1, 13, 8], "bottom": [4, 3, 0, 1, 2]}
+{"d_in": 5, "n": 24, "d": 3, "stat": "zorich", "max": 8, "per_dlog": 0.5816114452947508, "lengths": [1, 1, 1, 13, 8], "bottom": [4, 3, 0, 1, 2]}
+{"d_in": 5, "n": 24, "d": 4, "stat": "phases", "max": 8, "per_dlog": 0.4362085839710631, "lengths": [1, 1, 7, 10, 5], "bottom": [4, 3, 2, 0, 1]}
+{"d_in": 5, "n": 24, "d": 4, "stat": "zorich", "max": 11, "per_dlog": 0.5997868029602118, "lengths": [1, 1, 7, 10, 5], "bottom": [4, 3, 2, 0, 1]}
+{"d_in": 5, "n": 24, "d": 5, "stat": "phases", "max": 10, "per_dlog": 0.43620858397106316, "lengths": [2, 5, 6, 7, 4], "bottom": [4, 3, 2, 1, 0]}
+{"d_in": 5, "n": 24, "d": 5, "stat": "zorich", "max": 14, "per_dlog": 0.6106920175594884, "lengths": [2, 5, 6, 7, 4], "bottom": [4, 3, 2, 1, 0]}
+{"d_in": 5, "n": 32, "d": 2, "stat": "phases", "max": 4, "per_dlog": 0.4, "lengths": [1, 1, 1, 4, 25], "bottom": [4, 0, 1, 2, 3]}
+{"d_in": 5, "n": 32, "d": 2, "stat": "zorich", "max": 5, "per_dlog": 0.5, "lengths": [1, 1, 1, 4, 25], "bottom": [4, 0, 1, 2, 3]}
+{"d_in": 5, "n": 32, "d": 3, "stat": "phases", "max": 7, "per_dlog": 0.4666666666666667, "lengths": [1, 1, 3, 14, 13], "bottom": [4, 3, 0, 1, 2]}
+{"d_in": 5, "n": 32, "d": 3, "stat": "zorich", "max": 9, "per_dlog": 0.6, "lengths": [1, 1, 3, 14, 13], "bottom": [4, 3, 0, 1, 2]}
+{"d_in": 5, "n": 32, "d": 4, "stat": "phases", "max": 9, "per_dlog": 0.45, "lengths": [1, 2, 9, 13, 7], "bottom": [4, 3, 2, 0, 1]}
+{"d_in": 5, "n": 32, "d": 4, "stat": "zorich", "max": 12, "per_dlog": 0.6, "lengths": [1, 2, 9, 13, 7], "bottom": [4, 3, 2, 0, 1]}
+{"d_in": 5, "n": 32, "d": 5, "stat": "phases", "max": 11, "per_dlog": 0.44, "lengths": [2, 4, 5, 12, 9], "bottom": [4, 2, 1, 3, 0]}
+{"d_in": 5, "n": 32, "d": 5, "stat": "zorich", "max": 15, "per_dlog": 0.6, "lengths": [2, 4, 5, 12, 9], "bottom": [4, 2, 1, 3, 0]}
