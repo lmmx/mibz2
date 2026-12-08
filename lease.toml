@@ -11,4 +11,4 @@ question = "On real held-out Wikidata blocks, for the interval-cut base B1 and o
 draws_on = ["research/synthesis/clock-fibre-wavefront@40fdff23fd33f1720890438d713ac1b2cb6526a5", "research/synthesis/interval-cut-position-census@40fdff23fd33f1720890438d713ac1b2cb6526a5", "docs/journal/2026-12-08-routing-and-spelling@40fdff23fd33f1720890438d713ac1b2cb6526a5"]
 checkpoint = "research/real-block-induction-census"
 base = "40fdff23fd33f1720890438d713ac1b2cb6526a5"
-released = false
+released = true
