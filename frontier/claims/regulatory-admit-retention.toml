@@ -35,6 +35,15 @@ deltas showed were needed. A retention counts only while it is the claim's lates
 A release-critical (P1) claim is never suppressed: research-intent-pressure was retained only for
 open-claim capacity. Next step at the next free open slot: admit, take an ordinary claim, rebase
 the branch, open the PR and ask for independent review of the gate semantics.
+
+**Deferred (8 December 2026, consolidation on master 0686cc03):** a free open slot is not
+enough. This card owns `frontier/tools/swarm.py` and `tests/test_swarm.py`, and the parked
+`bootstrap-recovery-admission` lease (PR #2291, phase parked, live regardless of expiry) still
+reserves both, so `claim` would refuse it even after admission. The named lever is that lease's
+release, integration or owner-authorised narrowing (the needs_louis on investigation-pr-recovery),
+together with a free slot. `admit-slot-shared-capacity` edits the same admit classification in
+`regulation_frontier`; whoever admits first should rebase the other onto it rather than
+interleave.
 """
 why = """
 Regulatory swarms are scarce, scoped launches. Spending a peer per run on an unchanged retention is
