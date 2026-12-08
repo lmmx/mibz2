@@ -11,4 +11,4 @@ question = "In the admission-window receipt (20261208T100908Z-e2791500df3c, UNSE
 draws_on = ["research/composition-probes/pool-output-writeback-bounds/blocks_x4.tsv@f9ca0af9f936cba9d13fc78a0f04b8eba8d1b99e", "decoder-composition--pool-output-writeback-bounds@09d026ed6ea1b46201933c02af782f2ac992770c"]
 checkpoint = "claude/project-thread-y3m3m5"
 base = "f9ca0af9f936cba9d13fc78a0f04b8eba8d1b99e"
-released = false
+released = true
