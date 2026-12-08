@@ -1,0 +1,13 @@
+id = "decoder-composition--whole-output-prefault"
+holder = "claude-code"
+instance = "c497f29a3b5e1cbf"
+session = "7021ecdbd87d"
+claimed_at = "2026-12-08T02:40:28+00:00"
+expires = "2026-12-08T06:40:28+00:00"
+owned_paths = ["research/composition-probes/whole-output-prefault/"]
+mechanisms = ["decode-parallel-output-assembly"]
+programmes = ["decoder-composition"]
+question = "decode_parallel (and Python decompress) assembles the whole output by a serial append on the reader thread into fresh pages (#2752 follow-up 2): is that append on the critical path, and does a safe helper thread that first-touches the output ahead of the append cut whole-call wall without raising CPU or peak RSS beyond a frozen bound?"
+checkpoint = "claude/project-thread-9rvsg4"
+base = "8bb59f600131b2954cbe5daf733a94cb29993800"
+released = false
