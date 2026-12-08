@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Write the composition law of monoid-valued excursion values over the fibre filtrations of a base interval formally: which payloads are piece-constant on the forward (departure) wavefront and on the dual arrival (Psi) wavefront, what do forward, backward-over-departure and arrival evaluation cost exactly (tree nodes vs Kakutani-Rokhlin tower cells), does evaluation compose in stages over nested bases as the derived-BWT law, and what bound holds on the column count; checked exhaustively on small columns"
 checkpoint = "claude/project-thread-k0swvl"
 base = "19d7b0af7b7fdd89e087a12e7b53ce564a1ab80b"
-released = false
+released = true
