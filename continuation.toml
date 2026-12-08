@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "permutation-constructor-golf--rauzy-sparse-endpoints"
+critical = false
+declared_at = 1796757607
+dep = "pr:2928@f3297e60ca1558ba988631703f191ff0ae25cea0"
+independent = false
+key = "permutation-constructor-golf--rauzy-sparse-endpoints--integrate"
+next = "Reacquire investigation permutation-constructor-golf--rauzy-sparse-endpoints, inspect PR #2928 at exact head f3297e60ca1558ba988631703f191ff0ae25cea0, run ordinary exact-head gates and integrate; endpoint probe and both frozen outcomes are complete, no further timing is required."
+priority = 2
+state = "waiting"
