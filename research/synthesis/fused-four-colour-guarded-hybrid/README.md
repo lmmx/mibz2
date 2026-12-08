@@ -17,13 +17,13 @@ All 19:43Z fused four-colour round and two-threshold deterministic guard theorem
 
 **Headline empirical finding:** At $\varepsilon = 1$, the pure deterministic six-cut fused guard (`guarded_fused`, no 16-trial random bipartition search and no greedy phase-role heuristic) **strictly dominates or ties the unmodified 19:01Z reference `hybrid` across all 25 benchmark instances with 0 losses**:
 - **Rounds $R$:** 22 wins, 3 ties, **0 losses** (e.g. `journal text 2500`: $14 \to 12$; `random binary 800`: $12 \to 10$; `tiers k=64`: $17 \to 15$; `obstruction k=50`: $52 \to 15$; `five-letter k=14`: $23 \to 12$; `rot-recur t=6`: $13 \to 7$).
-- **Cumulative live bands $W = \sum_t d_t$:** 23 wins, 2 ties, **0 losses** (normalized $W / (d_0(1 + \ln(n/d_0))) \in [1.45, 1.78]$ everywhere at $\varepsilon = 1$, vs $4.2$–$6.5$ for the 19:22Z uniform policy and $1.69$–$2.77$ for randomized `fused_rand`).
+- **Cumulative live bands $W = \sum_t d_t$:** 23 wins, 2 ties, **0 losses** (normalized $W / (d_0(1 + \ln(n/d_0))) \in [0.79, 1.96]$ across all 25 instances at $\varepsilon = 1$ — `0.7925` on `rot-recur t=6` to `1.9620` on `obstruction k=26`, vs $4.2$–$6.5$ for the 19:22Z uniform policy and $1.69$–$2.77$ for randomized `fused_rand`).
 - **Productions $P$:** 15 wins, 10 ties, **0 losses** (`tiers k=64`: $990 \to 862$; `obstruction k=50`: $779 \to 375$; `journal text 2500`: $2163 \to 2138$).
-- **Peak space:** $\max_t d_t / d_0 \le 1.30$ (ceiling $5.0$) and $\max_t F_t / s \le 0.52$ (ceiling $8.0$).
+- **Peak space:** $\max_t d_t / d_0 \le 1.30$ (ceiling $5.0$) and $\max_t F_t / s \le 1.00$ at $\varepsilon = 1$ ($\le 2.00$ across $\varepsilon \in \{1, \tfrac12, \tfrac14\}$, ceiling $8.0$).
 
 Why `guarded_fused` beats `hybrid`: (1) fusing Pass-1 powers with Pass-2 pairs eliminates alternating block/pair rounds (halving rotation recurrences $2t+1 \to t+1$ and saving 2 rounds on text and random binary), and (2) exact 3-degenerate 4-colouring gives every non-self atom cut probability $1/3$ instead of $1/4$, deterministically, with zero Monte Carlo sampling.
 
-When the hybrid proposal is tried first (`guarded_hybrid`), it also has 0 losses against `hybrid` (17 wins, 8 ties) and trims 1 round off `guarded_fused` on `tiers k=32..64` ($R = 14$ vs $15$ at $k = 64$, $1.07 \log_2 n$), at higher work ($W/d_0 = 7.43$ vs $6.70$) and productions ($1288$ vs $862$). On the adversarial `allP_hybrid` tier execution, **one single guard fallback** (`fb = 1`) collapses the $\Omega(k)$ failure at every $k = 8 \dots 64$ ($k=64$: $R = 51 \to 15$, $W/d_0 = 30.41 \to 7.73$).
+When the hybrid proposal is tried first (`guarded_hybrid`), it also has 0 losses against `hybrid` in rounds $R$ and work $W$ (17 wins, 8 ties; productions $P$: 7 wins, 13 ties, 5 losses) and trims 1 round off `guarded_fused` on `tiers k=32..64` ($R = 14$ vs $15$ at $k = 64$, $1.07 \log_2 n$), at higher work ($W/d_0 = 7.43$ vs $6.70$) and productions ($1288$ vs $862$). On the adversarial `allP_hybrid` tier execution, **one single guard fallback** (`fb = 1`) collapses the $\Omega(k)$ failure at every $k = 8 \dots 64$ ($k=64$: $R = 51 \to 15$, $W/d_0 = 30.41 \to 7.73$).
 
 ---
 
@@ -48,8 +48,8 @@ Repeatedly contracting the single `(A, B)` pair preceding the composite ending i
 ### 3. Exhaustive small columns (`2K + ell <= 2d`, two-pass identity, analytical rate `eps/3`, guard existence)
 | suite | columns | colour cuts | max peeling min-deg | $\max (2K+\ell)/(2d)$ | min slack $2d-(2K+\ell)$ | violations |
 |---|---:|---:|---:|---:|---:|---:|
-| ternary $n = 2 \dots 8$ (`itin`) | 1,315 | 7,890 | 2 | 0.833333 | 1 | **0** |
-| ternary $n = 2 \dots 8$ (`deriv`) | 1,315 | 7,890 | 2 | 0.833333 | 1 | **0** |
+| ternary $n = 2 \dots 8$ (`itin`) | 1,315 | 7,890 | 2 | 0.750000 | 1 | **0** |
+| ternary $n = 2 \dots 8$ (`deriv`) | 1,315 | 7,890 | 2 | 0.750000 | 1 | **0** |
 | binary $n = 2 \dots 12$ (`itin`) | 745 | 4,470 | 2 | 0.750000 | 1 | **0** |
 
 - Across all 7,890 ternary cuts, `K + ell <= d` held on 7,890/7,890 cuts and $\max (K + \ell/3)/d = 0.666667 \le 1$.
@@ -134,3 +134,4 @@ Every check passed at all three $\varepsilon \in \{1, 1/2, 1/4\}$ with 0 violati
 - All results are exact combinatorial / operation-count checks in Python (container CPU only, standard library). No workstation wall-clock timings, no Wikidata 233-block census (Wikidata blocks are absent from this container), and no Rust/production decoder edits are claimed here.
 - Physical clock cost of peeling 4-colouring, computing $J(U)$ across 6 cuts, and the two-pass linear chart rebuild (T47) remains to be priced in Rust on the target i9-10900K.
 - The `guarded_fused` dominance over `hybrid` holds in rounds, band-scans, and productions on these 25 synthetic + corpus instances; its wall-clock trade-off against unguarded `hybrid` (single-pass pair rounds without 6-cut scoring) depends on the hardware ratio $c_r : c_b : c_p$ (19:43Z Claude Question 3).
+- Frozen [PROTOCOL.md](PROTOCOL.md) listed `five-letter k in {6, 10, 14, 26}` and `rot-recur t in {1..6}`; `check.py` ran the 25-case grid with `five-letter k in {6, 10, 14}` and `rot-recur t in {3, 5, 6}` (plus `tiers k=64` in Part E).
