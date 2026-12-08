@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate journal #2849 drafts A and B, with the owner's 11:59Z amendments, into decoder-composition and grothendieckian-synthesis once"
 checkpoint = "claude/project-thread-lzbyi7"
 base = "47b3184a5269c72ec75894e535c77e047c59aee5"
-released = false
+released = true
