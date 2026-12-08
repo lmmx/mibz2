@@ -88,4 +88,49 @@ screen, not acceptance evidence, and the i9 transfer would be the follow-up's fi
 
 ## Investigation log
 
+- The protocol was committed at `05805828` before the probe existed. The probe compiled at the
+  second attempt (a closure lifetime, fixed by a named `Shared` struct); no arm, rule or
+  parameter changed. The guard and wikidata exactness checks were widened before any timing to
+  every block, not only Open-admitted ones (the reference output is the shipped inverse for
+  every block).
+- `exact`: all 431 wikidata blocks × `W ∈ {1,2,4}` equal the shipped output byte for byte (702
+  threaded takes; the rest are blocks with `m < 4S` or a wide table, which take the reference
+  emitter); 48 guard checks (text, runs, records, random, onebyte) pass, 12 by the reference
+  fallback ([data/exact.txt](data/exact.txt)).
+- `dev` (16 train blocks, [data/dev.tsv](data/dev.tsv)) and a phase diagnostic on four of them
+  ([data/diag.txt](data/diag.txt)), then `confirm` (116 held-out blocks, one run,
+  [data/confirm.tsv](data/confirm.tsv)). Code pin and binary digest:
+  [data/pin.txt](data/pin.txt).
+
 ## Results
+
+### 1. Frozen verdict: POOL-GATED
+
+Held-out medians over 116 blocks (µs; one thread unless stated):
+
+| scan | MTF/RLE2 | Open invert (construct + emit) | RLE1 + CRC | one-block decode `D` | `A0` emission |
+|---:|---:|---:|---:|---:|---:|
+| 166.3 | 111.1 | 942.4 | 101.7 | 1314.5 | 542.7 (0.397 of `D`) |
+
+| `W` | `T_W` | `A0/T_W` | `SPAWN_W` | `f = median(Δ_W/D)` | `f′` (spawn removed) |
+|---:|---:|---:|---:|---:|---:|
+| 1 | 598.8 | 0.864 | 0.1 | −6.2% | −6.2% |
+| 2 | 564.3 | 0.957 | 62.8 | −1.9% | +2.8% |
+| 4 | 512.5 | 1.101 | 131.8 | **+3.7%** | **+13.1%** |
+
+`f = 3.7% < 10% ≤ f′ = 13.1%`: under the frozen rule the gain exists only without the per-block
+spawn, and the follow-up must first price the pool's wake on the same cell. `T_4` beat `A0` on 85
+of 116 blocks.
+
+### 2. Where the time goes (diagnostic, four train blocks)
+
+- Staging costs about 6–10% at one thread (`T_1` against `A0`): the extra copy of every byte
+  from the lane buffers to its offset (about 30 µs) and zeroing the output (about 15 µs).
+- At four threads the walk phase takes about 170–190 µs per thread, against 380–470 µs on one: a
+  2.3–2.6× speedup, not 4×, because three of the cores read the construction's tables (about 2
+  MB of edges and inline words) from another core's cache.
+- The copy phase takes 45–80 µs per thread for a quarter of the block, since three quarters of
+  what each thread copies was staged on other cores.
+- The main thread starts walking 65–100 µs late, after spawning three threads. Dynamic dealing
+  absorbs the stagger (the segment counts per thread vary from 0 to 101), but the spawn sits on
+  the critical path.
