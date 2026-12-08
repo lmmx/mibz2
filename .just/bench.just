@@ -2290,7 +2290,7 @@ bench-runs-front-i9:
 
 # Frozen C1a physical i9 five-factor (S, C, M, R, D) ideal-parts paired screen on the shipped
 # 10T unpinned plan (ideal-parts-model-renewal-run;
-# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md).
+# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md).
 bench-ideal-screen:
     #!/usr/bin/env bash
     set -euo pipefail
