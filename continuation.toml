@@ -1,0 +1,11 @@
+action = "merge-selector"
+by = "codex"
+claim = "release-scaling-tag-selection"
+critical = true
+declared_at = 1796756766
+dep = "pr:2925@be1a45ba1445d8a1e0dffff0b4619773bbba9cea"
+independent = false
+key = "release-scaling-tag-selection--merge-selector"
+next = "Review exact-head validation, merge selector repair, then prepare corrected release scaling with py-0.5.24 and v0.5.23"
+priority = 1
+state = "waiting"
