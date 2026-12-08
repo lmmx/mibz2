@@ -1,0 +1,14 @@
+id = "decoder-composition--phi-chain-step-locality"
+holder = "claude-code"
+instance = "529bbc75c2f28258"
+session = "db8a72a3ce5f"
+claimed_at = "2026-12-08T01:57:20+00:00"
+expires = "2026-12-08T05:57:20+00:00"
+owned_paths = ["research/composition-probes/phi-chain-step-locality/", "research/permutation-product-probes/phi-chain-step-locality/"]
+mechanisms = ["phi-chain-successor-walk-timing"]
+programmes = ["decoder-composition", "permutation-product-discovery"]
+question = "Inside a research copy of the real walk on held-out Wikidata blocks, what is kappa = time per literal step on the compact r-entry run-start successor array / time per LF step on the decoder's n-entry array, and is it below 0.62 (chain walk only) or 0.174 (all construction)?"
+draws_on = ["b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/phi-literal-chain-units", "b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/packed-pair-walk-l3"]
+checkpoint = "claude/project-thread-v70l29"
+base = "2045f755eb604262384786f5bd4f1e5ae65ee683"
+released = false
