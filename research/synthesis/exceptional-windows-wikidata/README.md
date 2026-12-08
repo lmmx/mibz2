@@ -143,3 +143,31 @@ first shrinks d well below it.
 - **Scope.** Itinerary bands, best-of-16 hash bipartitions (not conditional expectation), c ≥ 1 neutral policy
   as in `observable_recompression_check.py`; not the stretch criterion (T22). n is nearly constant, so growth of
   the switched C with n is untested here.
+
+## 11. Exploratory comparison after freezing: the unrestricted policy
+
+Not a frozen rule. The T14 record (PR #2912 at 30e84e93, `research/synthesis/band-neutral-recompression-wikidata/`,
+bipartitions by conditional expectation) reports that unrestricted rounds, taking every P→Q atom, are also
+band-neutral on all 233 blocks, in 23–27 rounds with 1.735r productions. To compare the policies under this
+record's own bipartition rule, `T20_MUSTARS=1.01` switches every pair round
+([`data/exploratory-unrestricted-summary.csv`](data/exploratory-unrestricted-summary.csv); seeds 1–3 agree to the
+third decimal):
+
+| policy (best-of-16 hash bipartitions) | R median (min–max) | R / log₂ n | max_t d_t/d₀ | Σd/d₀ median | productions / r | productions / (r₂ − 1) |
+|---|---|---|---|---|---|---|
+| neutral (c ≥ 1) | 2,835 (904–6,930) | 143 | 1.000 | 140.60 | 1.802 | 1.477 |
+| switched μ\* = 0.1 | 105 (83–159) | 5.3 | 1.000 | 10.77 | 1.741 | 1.426 |
+| switched μ\* = 0.25 | 71 (62–95) | 3.6 | 1.000 | 8.90 | 1.749 | 1.433 |
+| unrestricted | 40 (38–43) | 2.0 | 1.000 | 6.81 | 2.012 | 1.649 |
+
+- Under this bipartition rule, switching and unrestricted rounds form a trade-off. Unrestricted rounds are the
+  fastest, at 40 rounds, but cost 16% more productions than switching. Switching at μ\* = 0.1 gives the fewest
+  productions. No policy here lets d exceed d₀ on any block.
+- T14's conditional-expectation bipartitions remove that trade-off for the unrestricted policy: 23–27 rounds and
+  1.735r productions, which is fewer than any arm here. So the bipartition rule moves productions by about 0.28r
+  in the unrestricted arm. The c ≥ 1 restriction is the obstruction to logarithmic rounds; the choice of
+  bipartition decides the production overhead. Switching with conditional-expectation bipartitions was not run.
+- With 18:25Z's capture bound (a quarter of the eligible mass per round, enforced by conditional expectation,
+  gives R = O(μ\*⁻¹ log n) without D), these figures read as follows. D(μ\*, C) is false with any small C for
+  neutral rounds on real data. It is unnecessary for the switched process. Its 2^C bound on max d is very loose:
+  observed C ≤ 8 here, against an observed max d/d₀ of 1.

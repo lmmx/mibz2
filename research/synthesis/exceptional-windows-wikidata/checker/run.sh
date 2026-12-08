@@ -19,3 +19,7 @@ awk -F, 'NR>1 && $4==0 && $6!="B" {k=$1","$2; if (k!=p) {if (p!="") print line; 
 python3 -I "$here/summarise.py" "$journal/bwt_surface_and_output_cuts/strata/wikidata_strata.csv" "$rec/data" > "$rec/data/summary.txt"
 cp "$rec/data/summary.csv" "$work/summary.csv"
 python3 -I "$here/switch_anatomy.py" "$work" > "$rec/data/switch_anatomy.txt"
+# Exploratory arm after freezing (README §11): mu* = 1.01 switches every pair round (unrestricted policy).
+for w in "$win"/w??.bin; do b=$(basename "$w" .bin); mkdir -p "$work/full-$b"; echo "$b"; done |
+  xargs -P4 -I{} sh -c "cd '$work/full-{}' && T20_SEEDS=3 T20_MUSTARS=1.01 ../windows --wikidata '$win/{}.bin' 2> log.txt"
+{ head -n1 "$work/full-w00/summary.csv"; for d in "$work"/full-w??; do tail -n+2 "$d/summary.csv"; done; } > "$rec/data/exploratory-unrestricted-summary.csv"

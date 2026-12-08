@@ -207,6 +207,14 @@ std::vector<int> run_labels(const std::vector<int>& L) {
     return lab;
 }
 const double MUSTARS[4] = {0.0, 0.05, 0.1, 0.25};
+// Exploratory arms after freezing (README §11): T20_MUSTARS="1.01" replaces the frozen thresholds in --wikidata;
+// mu* > 1 switches every pair round, i.e. the unrestricted (all P->Q atoms) policy.
+std::vector<double> wikidata_mustars() {
+    std::vector<double> v; const char* e = std::getenv("T20_MUSTARS");
+    if (!e) return std::vector<double>(MUSTARS, MUSTARS + 4);
+    std::stringstream ss(e); std::string tok; while (std::getline(ss, tok, ',')) v.push_back(std::stod(tok));
+    return v;
+}
 
 void validation(const char* path) {
     std::ifstream in(path); std::string line; u64 b = 0;
@@ -252,7 +260,7 @@ int main(int argc, char** argv) {
                 auto lf = lf_of(L); auto lab = run_labels(L); int r = lab.back() + 1;
                 if (!single_cycle(lf)) throw std::runtime_error("not a single cycle");
                 int fl = floor_r2(lf, lab);
-                for (int seed = 1; seed <= seeds; ++seed) for (double ms : MUSTARS) {
+                for (int seed = 1; seed <= seeds; ++seed) for (double ms : wikidata_mustars()) {
                     auto res = run(lf, lab, ms, seed, index);
                     long long sumd = 0; int maxd = 0, pr = 0, br = 0; std::vector<double> mus; int C[3] = {0, 0, 0};
                     for (auto& x : res.rounds) {
