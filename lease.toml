@@ -11,4 +11,4 @@ question = "Does composing the cut-cocycle decoder with the species laws C(X+T)=
 draws_on = ["db9d32c5686e75946a4498b2cf8e6559d6f809ee:research/synthesis/cut-cocycle-decoder/README.md"]
 checkpoint = "claude/project-thread-e8f40f"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
-released = false
+released = true
