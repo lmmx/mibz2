@@ -1,0 +1,11 @@
+action = "integrate-consolidation-20261208"
+by = "codex"
+claim = "ledger-ci-check"
+critical = false
+declared_at = 1796756541
+dep = "pr:2924@f7517cf39408ca38f513459af8bf1d9d14037173"
+independent = true
+key = "ledger-ci-check--integrate-consolidation-20261208"
+next = "Read the consolidation card and delta; take-review ledger-ci-check --pr 2924 --head f7517cf39408ca38f513459af8bf1d9d14037173 --by AGENT from an independent checkout, verify the lease, require equivalent exact-head pre-commit validation and applicable checks, merge under coord.py gates, then finish-review and dispose this continuation. This is consolidation only: retain idea, no new CI gate."
+priority = 2
+state = "waiting"
