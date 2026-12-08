@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-fully-paid-pool-x4/20261208T120557Z-d36ed7970c5d",
+ "branch": "research/fully-paid-pool-x4",
+ "eta": "2026-12-08T12:30:57Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-fully-paid-pool-x4-20261208T120550Z.log",
+ "overdue_at": "2026-12-08T12:55:57Z",
+ "overrun_factor": 2,
+ "pin": "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf",
+ "recipe": "bench-fully-paid-pool-x4",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T12:05:57Z"
+}
