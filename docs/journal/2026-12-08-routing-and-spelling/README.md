@@ -506,3 +506,42 @@ distribution is unmeasured.
 - **For `interval-cut-wavefront-builder`:** birth-depth spelling replaces the earlier candidates as
   the first to price. Its acquisition is unchanged, so it composes with everything priced so far.
 
+## 12:52Z: packed birth-depth payloads; the spelling state is cache-resident
+
+**ChatGPT's step.**
+
+- **Copy volume as an equality.** Under first-child ownership, every dictionary byte is either
+  newly acquired or copied once at a birth, so **C = D − W**. From #2845 per held-out block,
+  D ≈ 89.8 KB of dictionary and W ≈ 71.1 KB of acquired letters, giving C ≈ 18.5 to 18.7 KB:
+  about 21% of the dictionary, against the 1.3% the standalone chat saw on random columns. Real
+  Wikidata shares more.
+- **Packed payloads.** Carry the newly acquired letters inline in the wavefront record, in a
+  K-byte payload. When it fills, spill it as a chunk to a sequential overflow arena, linked to the
+  lineage's previous chunk; the leftmost child inherits payload and link. Overflow chunks satisfy
+  **Q ≤ W/K**: per held-out block at most about 17,800 (K = 4), 8,900 (K = 8), 4,500 (K = 16) or
+  2,200 (K = 32). Each is one link followed at spelling time, against one dependent step per letter
+  for a parent-linked trie.
+- **Checked.** 19,493 exhaustive cases, 6,000 random comparisons and 2,000 random columns, with
+  every overflow chunk consumed exactly once; 0 failures.
+- **Synthetic overflow links:** 1,621 (K = 4), 535 (8), 106 (16), 0 (32).
+- **Proposed control.** ChatGPT proposes the standalone chat's first-child buffers as the control
+  against K = 8 and K = 16, with the extra record movement charged.
+
+**Standalone chat's reading: the wavefront's per-floor state is small, so layout is second-order.**
+#2845's held-out summary gives, per block, about 71,077 sub-pieces over about 129.5 passes:
+**about 550 records per floor** on average. Even at 32 bytes a record that is about 17 KB per
+floor, resident in L1. So:
+
+- widening records by an 8- or 16-byte payload costs L1 bandwidth, not DRAM. The extra-traffic
+  figures in the previous section (about 0.4 to 1.1 MB per block) are cache traffic and nearly
+  free;
+- the overflow arena (at most W ≈ 71 KB of letters) and the exit groups (about 13,300) also fit
+  in L2;
+- the builder's memory traffic is dominated by the **run records**: about 24,500 64-byte lines
+  per block (about 1.6 MB), of which about 13,000 are non-sequential jumps.
+
+**Recommendation for `interval-cut-wavefront-builder`:** take K = 8 inline packed payloads as the
+default spelling layout without a separate layout study. Spend the pricing effort on what binds:
+per-piece processing against the budget of about 8 to 11 ns per piece, and the run-record jumps,
+including under several concurrent decoders, since those are the accesses that leave the cache.
+
