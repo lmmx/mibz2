@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+counterexample	The c^9 b^36 a^35 LF certificate reaches 7 itinerary bands from 3 under mandatory block priority and exact archived stretch selections.	results.json; check.py; README.md	Single-cycle finite LF; original run-ID itineraries; arbitrary legal bipartition sequence, not global maximum mass.
+observation	All globally maximum-mass archived stretch tie branches on that 80-row input stay at most 4 bands (158 retained states, 48 singleton terminal states).	results.json:maximum_certificate; check.py	Exhaustive bipartitions; deterministic interior-stretch tie ordering of archived choose; one input, no universal bound or timing claim.
+observation	630 small single-cycle columns and 39808 reachable retained states have no d greater than twice initial d; maximum ratio 1.5.	results.json:small_search; check.py	Binary length at most 9; ternary length at most 7; mandatory blocks and archived stretch selection; finite search only.

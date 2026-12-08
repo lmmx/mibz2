@@ -51,3 +51,82 @@ mechanisms being checked; existing production-count corrections are
 retained. The programme's STOPs concern other mechanisms (cut/glue drain
 pricing, periodic residual generation, row-ordered frontier emission and
 CRC-carrying wavefronts), none of which is reopened here.
+
+## Result: the certificate survives, but maximum mass avoids it here
+
+Protocol commit: `f7e94d7e5`. Run `python3
+research/synthesis/itinerary-block-compounding/check.py --small` from the
+repository root. The complete output is `results.json`; `SHA256SUMS`
+pins the checker and output, and the output pins the imported reference
+sources. This is a finite mathematical falsifier, not a decoder timing.
+
+All three replays agree exactly: the original-row lifted certificate,
+the same numeric masks under itinerary bands with the corner criterion,
+and those masks under the stronger stretch criterion. Their bands are
+already itinerary-homogeneous; refinement introduces no extra bands in
+this example. Every block move is mandatory, and every pair move is the
+**full selection returned by the archived stretch policy** for its mask.
+
+| Operation | Live rows | Itinerary bands | Removed rows | Maximum legal pair mass |
+|---|---:|---:|---:|---:|
+| initial | 80 | 3 | — | — |
+| Block | 70 | 4 | 10 | — |
+| mask 1 | 61 | 4 | 9 | 35 |
+| mask 2 | 51 | 4 | 10 | 26 |
+| Block | 48 | 5 | 3 | — |
+| mask 1 | 39 | 5 | 9 | 16 |
+| mask 1 | 30 | 5 | 9 | 16 |
+| Block | 28 | 6 | 2 | — |
+| mask 54 | 26 | 6 | 2 | 14 |
+| mask 29 | 18 | 6 | 8 | 12 |
+| mask 62 | 15 | 6 | 3 | 7 |
+| Block | 14 | **7** | 1 | — |
+
+Thus `max d <= 2 d0` is false for **itinerary-preserving stretch rounds
+with mandatory block priority**, already at `d0 = 3`. Each pair round
+keeps the band count unchanged; the four block rounds each add one.
+The witness is relevant to finite random sampling too: sampling the
+same displayed mask on all 16 trials has positive probability at each
+pair round. It does not say this outcome is likely or typical.
+
+The hypothesis about a globally maximum-mass policy remains distinct.
+Every pair move in this certificate is submaximal (table). Exhaustively
+enumerating all maximum-mass mask choices and all resulting tie branches
+on this same input visits **158 distinct retained sets**, reaches 48
+singleton terminal sets, and never exceeds **4 bands**. This is exhaustive
+for `choose(..., 'stretch')` as archived, including its deterministic
+ordering of equal-mass interior stretches; it does not enumerate alternate
+interior-stretch tie rules or prove a bound for other inputs.
+
+## Bounded searches and exactness
+
+- All single-cycle binary columns through length 9 and ternary columns
+  through length 7: **630 columns and 39,808 distinct retained states**,
+  enumerating every mask at each non-block state and deduplicating equal
+  successor retained sets. No state exceeds `2 d0`; the greatest ratio
+  is 1.5, attained by `11000`, where one block round changes `(n,d)` from
+  `(5,2)` to `(4,3)`. The entire planned small-column search completed.
+- Coordinatewise shrinking of `(9,36,35)` under the fixed numeric-mask
+  certificate tried **77** smaller positive widths. None retains a
+  single-cycle, mandatory-block, positive-progress certificate with
+  more than six bands. This is local irreducibility for that schedule,
+  not minimality among columns or schedules. The broader reversed-run
+  census was unnecessary once the exact witness was established.
+- At every checked state, an independent walk of the **original** LF
+  arrows reconstructs each retained row's target and full original-label
+  word. Targets are a permutation of the retained set and total word
+  length equals the original length. There were zero assertion failures.
+  This checks both composition order and coverage; it does not infer
+  exactness from matching band counts.
+
+## Consequence and remaining boundary
+
+Keeping the required observable attached fixes the earlier production
+accounting, but cannot rescue the `2d0` storage invariant. Stretch
+neutrality controls each pair move only: new composites can acquire a
+self-overlap later, so repeated block splits remain a separate resource
+to budget. A constructor needs a proved schedule constraint, a paid
+bound on split births/lifetimes, or an explicit dynamic-storage policy.
+This witness supplies none of those bounds and makes no production
+performance claim. Maximum-mass selection is an evidenced remaining
+question, with its exponential selection cost explicitly unpriced.
