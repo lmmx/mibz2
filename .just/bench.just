@@ -2357,3 +2357,11 @@ bench-interval-cut-consumer-i9:
 # memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.
 bench-pooled-buffer-affinity:
     bash research/pooled-division/buffer-affinity/physical.sh
+
+# Frozen contention-competitor injection test (decoder-composition--pool-contention-competitor,
+# lead 0): the whole-block pool at window 9 alone and with three paced aggressor threads of one
+# class (capacity, cold-stream reads, write-allocate output stream) against the default window,
+# per-thread part passes H1-H3 on the decoder library at 5ba9b1e5; which competitor raises the
+# walk's DRAM stall; diagnostic, rule in research/composition-probes/pool-contention-competitor/README.md.
+bench-pool-contention-competitor:
+    bash research/composition-probes/pool-contention-competitor/physical.sh
