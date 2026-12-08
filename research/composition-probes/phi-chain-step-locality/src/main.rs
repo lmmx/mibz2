@@ -9,10 +9,16 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code, clippy::needless_range_loop, clippy::too_many_arguments)]
 
+#[allow(dead_code)]
+mod open1;
+#[allow(dead_code)]
+mod open2;
 mod open_core;
 
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
+use open1::{walk_perm, LanesArena, Open1Kernel};
+use open2::LabelledPerm;
 use open_core::{maximal, open_cap, Cap, First, Pass, Queues, Spill, INLINE, PROD_LIMIT};
 use std::hint::black_box;
 use std::io::Write;
@@ -151,10 +157,13 @@ struct Block {
     /// expected outputs (exactness)
     want_r: Vec<u8>,
     want_c: Vec<u8>,
+    want_o: Vec<u8>,
     /// census-structure diagnostics
     in_i_runstarts: usize,
     singletons: usize,
     l_max: usize,
+    /// rescue Q: OpenCells' retained map (research copy), and its visit count
+    perm: LabelledPerm,
 }
 
 fn build(l: &[u8], p: u32) -> Block {
@@ -174,6 +183,7 @@ fn build(l: &[u8], p: u32) -> Block {
         fwd.push(l[q]);
     }
     let want_r: Vec<u8> = fwd.iter().rev().copied().collect();
+    let want_o = fwd;
     // walk positions from orig_ptr (untimed), for lane segment starts
     let mut walkpos = Vec::with_capacity(n);
     let mut q = p as usize;
@@ -257,7 +267,10 @@ fn build(l: &[u8], p: u32) -> Block {
         "a link lies on a cycle or is unreachable"
     );
     let in_i_runstarts = zs.iter().filter(|&&z| in_i(z)).count();
+    let mut perm = LabelledPerm::default();
+    Open1Kernel::default().construct(&records_of(l), n as u32, p, 16, &mut perm);
     Block {
+        perm,
         n,
         r,
         tt,
@@ -270,6 +283,7 @@ fn build(l: &[u8], p: u32) -> Block {
         nodes,
         want_r,
         want_c,
+        want_o,
         in_i_runstarts,
         singletons,
         l_max,
@@ -381,6 +395,99 @@ fn run_arm(arm: usize, b: &Block, out: &mut [u8]) -> u128 {
     dt
 }
 
+fn warm_u32(a: &[u32]) {
+    black_box(warm(a));
+}
+
+/// Rescue Q (registration.md): `O_4` against `C_k`, block-paired, 15 rounds.
+fn rescue_q(built: &mut [Block], links: usize, out_path: &str) {
+    const QR: usize = 15;
+    let nmax = built.iter().map(|b| b.n).max().unwrap();
+    let mut out = vec![0u8; nmax];
+    let mut ov: Vec<u8> = Vec::with_capacity(nmax + 64);
+    let mut arena = LanesArena::default();
+    let visits: usize = built.iter().map(|b| b.perm.m as usize).sum();
+    // gate 0 for O_4
+    for b in built.iter_mut() {
+        walk_perm(&mut b.perm, b.n, &mut arena, &mut ov);
+        assert_eq!(&ov[..], &b.want_o[..], "O_4 inexact");
+    }
+    // arms: 0 = O4, 1 = C1, 2 = C4, 3 = C8
+    let mut per = vec![vec![vec![0u128; QR]; 4]; built.len()];
+    let mut tot = vec![vec![0u128; QR]; 4];
+    for round in 0..QR {
+        for (bi, b) in built.iter_mut().enumerate() {
+            for s in 0..4 {
+                let arm = (s + round + bi) % 4;
+                let dt = if arm == 0 {
+                    warm_u32(&b.perm.edges);
+                    let t0 = Instant::now();
+                    walk_perm(&mut b.perm, b.n, &mut arena, &mut ov);
+                    let dt = t0.elapsed().as_nanos();
+                    black_box(&ov[..]);
+                    dt
+                } else {
+                    run_arm(2 + arm, b, &mut out)
+                };
+                per[bi][arm][round] = dt;
+                tot[arm][round] += dt;
+            }
+        }
+    }
+    let med = |xs: &[u128]| -> f64 {
+        let mut v = xs.to_vec();
+        v.sort_unstable();
+        v[v.len() / 2] as f64
+    };
+    let mut f = std::fs::File::create(out_path).unwrap();
+    writeln!(f, "block\tn\tm\tlinks\tO4_ns\tC1_ns\tC4_ns\tC8_ns\tkappaO4").unwrap();
+    for (bi, b) in built.iter().enumerate() {
+        let m: Vec<f64> = (0..4).map(|a| med(&per[bi][a])).collect();
+        writeln!(
+            f,
+            "{}\t{}\t{}\t{}\t{:.0}\t{:.0}\t{:.0}\t{:.0}\t{:.4}",
+            TRAIN_SPLIT_BLOCKS + bi,
+            b.n,
+            b.perm.m,
+            b.links,
+            m[0],
+            m[1],
+            m[2],
+            m[3],
+            (m[2] / b.links as f64) / (m[0] / b.perm.m as f64)
+        )
+        .unwrap();
+    }
+    println!("rounds (ns, per arm):");
+    for (a, name) in ["O4", "C1", "C4", "C8"].iter().enumerate() {
+        let v: Vec<String> = tot[a].iter().map(|x| x.to_string()).collect();
+        println!("{name}\t{}", v.join("\t"));
+    }
+    let o_visit = med(&tot[0]) / visits as f64;
+    println!(
+        "visits {visits} ({:.4} n) links {links} O4 ns/visit {o_visit:.3} spread O4 {:.3}",
+        visits as f64 / built.iter().map(|b| b.n).sum::<usize>() as f64,
+        *tot[0].iter().max().unwrap() as f64 / *tot[0].iter().min().unwrap() as f64
+    );
+    for k in 0..3 {
+        let rk: Vec<f64> = (0..QR)
+            .map(|q| (tot[1 + k][q] as f64 / links as f64) / (tot[0][q] as f64 / visits as f64))
+            .collect();
+        let mut srt = rk.clone();
+        srt.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        println!(
+            "k={} C ns/link {:.3} round-kappaO median {:.4} min {:.4} max {:.4} spread {:.3} rounds {}",
+            [1, 4, 8][k],
+            med(&tot[1 + k]) / links as f64,
+            srt[QR / 2],
+            srt[0],
+            srt[QR - 1],
+            srt[QR - 1] / srt[0],
+            rk.iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(",")
+        );
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     assert!(
@@ -389,7 +496,7 @@ fn main() {
     );
     let (total, blocks) = load_admitted(&args[2]);
     let held = &blocks[TRAIN_SPLIT_BLOCKS.min(blocks.len())..];
-    let built: Vec<Block> = held.iter().map(|(l, p)| build(l, *p)).collect();
+    let mut built: Vec<Block> = held.iter().map(|(l, p)| build(l, *p)).collect();
     let nmax = built.iter().map(|b| b.n).max().unwrap();
     let mut out = vec![0u8; nmax];
     // gate 0: exactness, every arm, every block
@@ -417,6 +524,10 @@ fn main() {
         blocks.len(),
         built.len()
     );
+    if std::env::var("RESCUE_Q").is_ok() {
+        rescue_q(&mut built, links, &args[3]);
+        return;
+    }
     // timing: rescue P, block-paired, arms rotated by round and block
     let paired = std::env::var("PAIRED").is_ok();
     let rounds = if paired { PAIRED_ROUNDS } else { ROUNDS };
