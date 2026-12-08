@@ -11,4 +11,4 @@ question = "Does collapsing consecutive Φ-copy literals into batch-built chain 
 draws_on = ["research/composition-probes/phi-copy-route-location/@ee7c56da13c15a129a37148419b6b52a446dffc3"]
 checkpoint = "claude/project-thread-9c12mj"
 base = "ee7c56da13c15a129a37148419b6b52a446dffc3"
-released = false
+released = true
