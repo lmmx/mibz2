@@ -36,3 +36,25 @@ round 26, eight live rows/bands, fixed-role upper bound 3 versus legal batch mas
 4. Original-coordinate itinerary and band-neutrality checks pass for that
 alternative batch. The preserved certificate proves a local completion barrier,
 not a global growth bound or the sole cause of the observed degradation.
+
+## Independent adversarial review (2026-12-08)
+
+Re-ran `check.py` and `role_lock.py` cleanly: `summary.csv`, `rounds.csv`,
+`role_lock.csv` and `role_lock.json` match byte-for-byte (1,978 checked
+transitions, 0 mismatches). Direct first-return recomputation from
+`tier_double(48)` and exhaustive enumeration of all 256 bipartitions on the
+8-row witness `(2, 3, 4, 5, 6, 0, 7, 1)` confirm exact max unrestricted stretch
+mass 4 vs max compatible completion mass 3 (even under `full`).
+
+Post-hoc sensitivity check on the same 187 frozen pair states with 256
+unrestricted stretch trials (seed 12345) per state finds 4 states strictly
+exceeding `compatible_upper_bound`, all passing the original-coordinate oracle
+and `d' <= d`: `(k=48, seed=9, round=21)` with 206 rows, 66 -> 65 bands (75 vs
+76), the frozen `(k=48, seed=19, round=26)` 8-row state (3 vs 4), and two 6-row
+states `(k=64, seed=19, round=27)` and `(k=64, seed=29, round=29)` (6 -> 3
+bands, 2 vs 3). Frozen diagnostic outputs and verdicts are preserved unchanged;
+README.md clarifies that the 16-trial count of 1/187 is a lower bound.
+
+CI recovery: `pre-commit (all files)` on head `2a0b695a` failed exclusively on
+28 files under `docs/journal/2026-12-08-exchange/` predating #2913 (`3f3d60c5`);
+merging current `origin/master` resolves it.

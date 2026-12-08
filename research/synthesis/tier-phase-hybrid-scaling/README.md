@@ -61,8 +61,9 @@ by the selected phases. Every completion must exclude an atom (a,b) when
 `a in Q₀` or `b in P₀`. Summing the masses of all other non-self atoms is an
 upper bound even if the completion could ignore the end-touch condition.
 
-One of 187 states has a legal unrestricted stretch batch larger than this
-permissive bound. It is an eight-row state of k=48, seed 19, round 26 (zero-based),
+In the frozen 16-trial seed-9 diagnostic, one of 187 states yields a legal
+unrestricted stretch batch larger than this permissive bound. It is an
+eight-row state of k=48, seed 19, round 26 (zero-based),
 with eight itinerary bands. In current row coordinates its permutation is
 
 ```text
@@ -115,3 +116,32 @@ no target-machine wall time, construction saving, RLE1/CRC pricing, or Wikidata
 claim. The computational consequence is narrower: preserve alternatives to
 phase commitment when seeking a low-depth band-neutral constructor, and price
 productions and cumulative bands as well as rounds.
+
+## Independent adversarial review
+
+An independent review re-executed `check.py` and `role_lock.py` from scratch,
+reproducing `summary.csv`, `rounds.csv`, `role_lock.csv` and `role_lock.json`
+byte-for-byte across all 1,978 checked transitions and 187 diagnostic pair
+states, and verified every figure reported above and in the delta against the
+CSVs.
+
+- **Exhaustive check of the 8-row witness:** direct first return from
+  `tier_double(48)` onto `kept_rows` reproduces `(2, 3, 4, 5, 6, 0, 7, 1)` with
+  eight distinct itineraries. Enumerating all 256 bipartitions confirms that
+  unrestricted legal stretch batches reach mass 4 (`(1,3), (2,4), (5,0), (6,7)`
+  as well as `(0,2), (3,5), (4,6), (7,1)`), while every completion compatible
+  with `P₀={2,5,7}`, `Q₀={0,1,4}` removes at most 3 rows even under the `full`
+  policy.
+- **Sensitivity audit of the 187 pair states (post-hoc, frozen records
+  unchanged):** running 256 unrestricted stretch trials (seed 12345) per state
+  on the same 187 frozen pair states finds **at least 4** states where a legal
+  band-neutral unrestricted stretch strictly exceeds `compatible_upper_bound`,
+  all verified against the original-coordinate oracle and `d′ ≤ d`:
+  - `k=48`, seed 9, round 21: 206 rows, 66 → 65 bands, phase = compatible bound
+    = 75 vs unrestricted = 76 (shows role-lock is not restricted to small
+    endgame states);
+  - `k=48`, seed 19, round 26: 8 rows, 8 → 4 bands, 3 vs 4 (frozen witness);
+  - `k=64`, seed 19, round 27: 6 rows, 6 → 3 bands, 2 vs 3;
+  - `k=64`, seed 29, round 29: 6 rows, 6 → 3 bands, 2 vs 3.
+  Hence the frozen 16-trial diagnostic count of 1/187 is a lower bound; the
+  frozen verdict and local-obstruction claim stand.
