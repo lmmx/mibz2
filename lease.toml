@@ -1,13 +1,13 @@
-id = "explore--atom-type-census"
+id = "grothendieckian-synthesis--connection-spectrum-floor"
 holder = "claude-code"
-instance = "c3778069a82c244f"
-session = "7f3c4a6a95aa"
-claimed_at = "2026-12-08T18:23:32+00:00"
-expires = "2026-12-08T22:23:32+00:00"
-owned_paths = ["research/explorations/atom-type-census/"]
-mechanisms = ["journal-t16-atom-type-census"]
-programmes = ["explore"]
-question = "T16: per Wikidata block and level, counts and masses of c=0,1,2 atoms (observable-attached bands); check #atoms=2d-1-z and sum delta=2d-3-3z; corner-adjacent mass fraction mu under Rauzy and neutral rounds"
-checkpoint = "claude/project-thread-cqciun"
+instance = "c0ccd43c38cebba9"
+session = "828b47cbe2ba"
+claimed_at = "2026-12-08T18:24:09+00:00"
+expires = "2026-12-09T02:24:09+00:00"
+owned_paths = ["research/synthesis/connection-spectrum-floor/"]
+mechanisms = ["connection-spectrum-wikidata-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal T9 (2026-12-08 routing-and-spelling, 17:01Z): on all 233 Wikidata blocks, does Σ(2(r−1) − z₀), z₀ = |T∩B| computed from L and C before inversion, reproduce the 1.220r floor exactly, and what is the connection spectrum #{ℓ_s = k}?"
+checkpoint = "claude/project-thread-w17eok"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
