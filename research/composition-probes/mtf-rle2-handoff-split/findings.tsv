@@ -1,0 +1,14 @@
+arm	median_wall_ms	ratio_vs_SC	ci_lo	ci_hi	rounds_le_83.88	median_replay_walk_ms	edge_copy_bytes	median_dram_GB_per_decode
+SC	108.57	1.0000	1.0000	1.0000	0	529.4	425081296	1.858
+SCa0	81.96	0.7488	0.7302	0.7680	11	352.0	0	1.303
+SCa0t	82.27	0.7443	0.7270	0.7620	12	348.9	0	1.321
+SCa0s	80.30	0.7313	0.7038	0.7598	9	363.7	0	1.134
+SCMa0	63.13	0.5813	0.5631	0.5999	12	366.1	0	1.050
+# total SCa0-SCMa0 paired mean 18.44 ms [16.97, 19.90]; DRAM +0.225 GB [+0.184, +0.265]
+# step widths SCa0->SCa0t: ratio 0.9939 [0.9712, 1.0172] UNRESOLVED; saves 0.52 ms [-1.42, 2.45], 2.8% of total; DRAM -0.015 GB [-0.067, +0.038]
+# step tokens SCa0t->SCa0s: ratio 0.9825 [0.9543, 1.0115] UNRESOLVED; saves 1.36 ms [-1.01, 3.73], 7.4% of total; DRAM +0.176 GB [+0.110, +0.241]
+# step labels_and_records SCa0s->SCMa0: ratio 0.7949 [0.7645, 0.8264] SAVES; saves 16.56 ms [13.58, 19.54], 89.8% of total; DRAM +0.064 GB [-0.030, +0.157]
+# primary SCa0s/SCa0 0.9765 [0.9441, 1.0101] SHAPE-UNRESOLVED; saves 1.88 ms (10.2% of total); SCa0s crosses: True
+# shape store: {'input': 'shape', 'blocks': 1532, 'distinct': 382, 'store_bytes': 30778920, 'entries': 15147618, 'long': 116337, 'shaped': 1532, 'missing': 0, 'refused': 0, 'record_bad': 0} M store bytes: 33508597
+# scorer reproduces outcome.txt: VALID: SHAPE-UNRESOLVED (SCa0s/SCa0 0.9765 [0.9441, 1.0101]; saves 1.88 of 18.44 ms SCa0-SCMa0); steps widths UNRESOLVED 0.52 ms, tokens UNRESOLVED 1.36 ms, labels_and_records SAVES 16.56 ms; SCa0s crosses 83.88 ms; SC 108.57 ms, SCa0 81.96 ms, SCa0t 82.27 ms, SCa0s 80.30 ms, SCMa0 63.13 ms
+# source: evidence branch mtf-rle2-handoff-split/run-20261207T025043Z.tar.gz sha256 8c06addc9f5e43576a6cc2d69188ea9caaddc7751524b7889afa08b9999ccb48 (evidence commit 4d29055e); pin c82a03f2; 12 rounds, measurement 198 s

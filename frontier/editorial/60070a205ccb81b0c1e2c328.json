@@ -1,0 +1,10 @@
+{
+  "topic": "60070a205ccb81b0c1e2c328",
+  "evidence_fingerprint": "64eeabcb25ed0f8bd16ac463e9a0f57eba0920e94633ad324c63156cde28d608",
+  "blog_tree": "a69b98257129545e0e74218595b260734ed37d58",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md": "83f0f7ac10955729bbeb4378b93b36c80f1c734c"
+  },
+  "reason": "Covered by the discovery post docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md (card kgram-return-maps, editorial_topics includes this key), published on master. Section 2 (32-byte copies with packed spans, 21.1/35.2 ms vs grammar 30.0/43.6 and shipped 94.5/132.9, the 16-byte padding rule failure reported beside the finding), section 3 (k = 3 as the only compact, mostly-reused length; k = 4 at 29% single-use) and section 5 (dense-corpus transcript boundary, 77-98% single-use, 0/12 cells). Scope kept: prebuilt VM consumer evidence, no decoder change, online builders about twice the shipped decoder's total."
+}

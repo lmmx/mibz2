@@ -1,0 +1,8 @@
+export_log	export: blocks=116 bwt_rows=104398845 decoded_bytes=104396034 bz2_bytes=5941646
+heldout116_bz2_sha256	c4684e410587cba17e92ac82691295bc3001b8a15e734be1256ace4d3bae7c0f
+opencells_decoded_sha256	c26fa60ac09172ba6fe4d0a519fdefe50a4295d2784d4a5a5ee1a8bcad2a3129
+libbzip2_decoded_sha256	c26fa60ac09172ba6fe4d0a519fdefe50a4295d2784d4a5a5ee1a8bcad2a3129
+opencells_decoded_bytes	104396034
+libbzip2_decoded_bytes	104396034
+bzip2_version	bzip2, a block-sorting file compressor.  Version 1.0.8, 13-Jul-2019.
+pass	True

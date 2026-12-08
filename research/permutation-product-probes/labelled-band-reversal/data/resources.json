@@ -1,0 +1,8 @@
+{
+  "user_cpu_seconds": 2.901852,
+  "system_cpu_seconds": 0.015078,
+  "max_rss_kib": 12160,
+  "wall_seconds": 2.883573695999985,
+  "cpu_limit_seconds": 120,
+  "address_space_limit_bytes": 268435456
+}

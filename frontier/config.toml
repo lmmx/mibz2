@@ -9,7 +9,7 @@ needs_louis_issue = 944
 # work until refreshed, but can finish and release existing reservations.
 limits_file = "limits.toml"
 max_live_holds = 0
-max_open_claims = 12
+max_open_claims = 15
 
 # Conservation of authority: these paths flag changes needing an authority/risk check.
 # The path alone does not require a second agent; substantive gates and RULES D still apply.

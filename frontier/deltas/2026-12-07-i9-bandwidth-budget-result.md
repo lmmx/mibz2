@@ -1,0 +1,10 @@
+claim: decoder-composition--i9-bandwidth-budget
+by: claude-code
+outcome: done
+evidence: origin/evidence e86a167b i9-bandwidth-budget/run-20261207T025937Z.tar.gz (sha256 ed78f64b0bc0f3e30f672f03d77830fbb55230137d742b781a6f8d117202b36c; report reproduced byte for byte); attempt 1 bb11160d (sha256 d4fe8f23...4a3e); research/composition-probes/i9-bandwidth-budget/findings.tsv and README.md
+
+**What was asked:** replace decoder-composition lead 7's estimated 1.8–2.9 GB per-decode byte budget for 83.88 ms with the i9's measured sustainable bandwidth by access kind.
+**What I found:** the i9 sustains 32.95 GB/s of streaming reads at 10 threads (35.8 at 4), so 83.88 ms buys 2.76 GB of reads, below today's ~3.0 GB all-real traffic: the destination needs fewer bytes, not more parallelism. Ordinary stores sustain only 16.1 GB/s against 37.6 GB/s for non-temporal stores (2.341 [2.317, 2.364], replicated across both attempts), so writing the 838.8 MB output with ordinary stores costs 52 ms of the 83.88 ms; non-temporal, 22 ms. Deep random 64-byte access keeps 0.666 [0.615, 0.722] of streaming bandwidth (22.8 GB/s at 32 chains per thread), but only 13.8 GB/s at 4 chains and 7.1 at one.
+**What changed:** findings.tsv, README attempt records, and decoder-composition lead 7's budget paragraph now cite the measurement; the queue row is retired. Attempt 1's read row was an instrument defect (GCC hoisted the pure read kernel), repaired and guarded before attempt 2, with attempt 1's store and copy results kept.
+**What's next:** an opening, not a claim: price whether the decoder's final output writes can avoid write-allocate (non-temporal stores, or a cache-resident handoff), where the machine says up to ~30 ms of the destination's 83.88 ms is at stake. Any such investigation measures the decoder's own delivery, not this calibration.
+**Caveats:** logical bytes, not IMC counters; a calibration of the machine, not a decoder result. The output floor assumes the whole machine writes at full rate with nothing else running.

@@ -1,0 +1,44 @@
+id = "kgram-return-maps"
+title = "Cutting repetitive text at its commonest three bytes"
+kind = "blog"
+zone = "smooth"
+needs = ["long-context"]
+priority = 2
+status = "done"
+owned_paths = []
+needs_louis = ""
+stage = "review"
+news_kind = "discovery"
+news = "Anchoring a BWT first-return table on the rows that begin with a block's most frequent three-byte string gives a contiguous anchor set from one pass, and on repetitive Wikidata blocks its prebuilt table is spelled faster and stored smaller than the best grammar-built table, while on dense prose, code and JSON the words stop repeating and both this and band-based move structures fail near the same run density."
+evidence = [
+  "frontier/atlas/products/2026-12-01-return-band-consumer-witness.md",
+  "frontier/atlas/products/2026-12-01-kgram-4lane-consumer-diagnosis.md",
+  "frontier/atlas/products/2026-12-01-kgram-flat-frontier.md",
+  "frontier/atlas/products/2026-12-01-pla-band-navigation.md",
+  "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md",
+  "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md",
+  "frontier/editorial/4074ebf593d9fb8bc07ab5c1.json",
+  "frontier/editorial/60070a205ccb81b0c1e2c328.json",
+  "frontier/editorial/8be0564f8394bd66551012e6.json",
+  "frontier/editorial/b69980a039ac8ade44782c50.json",
+]
+post = "docs/site/blog/2026-12-02-cutting-repetitive-text-at-its-commonest-three-bytes.md"
+drafted_by = "claude-code"
+reviewed_by = ""
+question = """
+Publish the four verified editorial gaps on single-interval k-gram first-return maps and band navigation as one discovery post: the contiguous k-gram anchor interval, the prebuilt consumer witnesses against grammar-built and shipped tables, the k = 3 optimum, the four-walk word-length slowdown, the dense-corpus transcript boundary and the move-structure crossover. Scope: prebuilt consumer timings on a VM, online builders still about twice the shipped decoder's total; no decoder change, no i9 evidence.
+"""
+why = """
+Four independent cold-verified gap receipts recommended one shared discovery post; none existed, so the coverage check recurred on every corpus change.
+"""
+stop_test = """
+The site's rules: outside-reader prose with no claim ids, PR numbers, hashes or code-formatted numbers in the body; every figure traced to the receipts; strict build, check_site.py, check_render.py, check_prose.py and frontier.py check clean. A post-publication independent source-check may revise it.
+"""
+done_when = """
+Published on master with social card, index card, navigation and llms.txt entries.
+"""
+editorial_topics = ["4074ebf593d9fb8bc07ab5c1", "60070a205ccb81b0c1e2c328", "8be0564f8394bd66551012e6", "b69980a039ac8ade44782c50"]
+links = [
+  "docs/site/blog/2026-11-19-open-returns.md",
+  "docs/site/blog/2026-12-01-letting-go-3-the-shape-of-the-work.md",
+]

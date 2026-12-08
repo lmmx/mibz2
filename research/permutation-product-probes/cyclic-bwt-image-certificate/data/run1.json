@@ -1,0 +1,159 @@
+{
+  "by_length": [
+    {
+      "accepted": 2,
+      "alphabet": 2,
+      "columns": 2,
+      "images": 2,
+      "n": 1
+    },
+    {
+      "accepted": 3,
+      "alphabet": 2,
+      "columns": 4,
+      "images": 3,
+      "n": 2
+    },
+    {
+      "accepted": 4,
+      "alphabet": 2,
+      "columns": 8,
+      "images": 4,
+      "n": 3
+    },
+    {
+      "accepted": 6,
+      "alphabet": 2,
+      "columns": 16,
+      "images": 6,
+      "n": 4
+    },
+    {
+      "accepted": 8,
+      "alphabet": 2,
+      "columns": 32,
+      "images": 8,
+      "n": 5
+    },
+    {
+      "accepted": 14,
+      "alphabet": 2,
+      "columns": 64,
+      "images": 14,
+      "n": 6
+    },
+    {
+      "accepted": 20,
+      "alphabet": 2,
+      "columns": 128,
+      "images": 20,
+      "n": 7
+    },
+    {
+      "accepted": 36,
+      "alphabet": 2,
+      "columns": 256,
+      "images": 36,
+      "n": 8
+    },
+    {
+      "accepted": 60,
+      "alphabet": 2,
+      "columns": 512,
+      "images": 60,
+      "n": 9
+    },
+    {
+      "accepted": 108,
+      "alphabet": 2,
+      "columns": 1024,
+      "images": 108,
+      "n": 10
+    },
+    {
+      "accepted": 188,
+      "alphabet": 2,
+      "columns": 2048,
+      "images": 188,
+      "n": 11
+    },
+    {
+      "accepted": 352,
+      "alphabet": 2,
+      "columns": 4096,
+      "images": 352,
+      "n": 12
+    },
+    {
+      "accepted": 3,
+      "alphabet": 3,
+      "columns": 3,
+      "images": 3,
+      "n": 1
+    },
+    {
+      "accepted": 6,
+      "alphabet": 3,
+      "columns": 9,
+      "images": 6,
+      "n": 2
+    },
+    {
+      "accepted": 11,
+      "alphabet": 3,
+      "columns": 27,
+      "images": 11,
+      "n": 3
+    },
+    {
+      "accepted": 24,
+      "alphabet": 3,
+      "columns": 81,
+      "images": 24,
+      "n": 4
+    },
+    {
+      "accepted": 51,
+      "alphabet": 3,
+      "columns": 243,
+      "images": 51,
+      "n": 5
+    },
+    {
+      "accepted": 130,
+      "alphabet": 3,
+      "columns": 729,
+      "images": 130,
+      "n": 6
+    },
+    {
+      "accepted": 315,
+      "alphabet": 3,
+      "columns": 2187,
+      "images": 315,
+      "n": 7
+    },
+    {
+      "accepted": 834,
+      "alphabet": 3,
+      "columns": 6561,
+      "images": 834,
+      "n": 8
+    }
+  ],
+  "counterexamples": {
+    "equal_cycle_lengths_invalid": "ab",
+    "invalid_marked_output": "aa",
+    "valid_multicycle": "bbaa"
+  },
+  "counts": {
+    "accepted": 2175,
+    "columns": 18030,
+    "least_rotation_checks": 18030,
+    "marked_rows": 18564,
+    "primitive_checks": 18030,
+    "rejected": 15855
+  },
+  "failures": 0,
+  "invalid_rejections": 8
+}

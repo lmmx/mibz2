@@ -63,7 +63,8 @@ How the resulting algorithms would work is the subject of a technical companion.
   still to be measured.
 - New mathematics can do less work (contraction) or make existing work yield more (enrichment). Four
   candidate algorithms followed, unbuilt on this 25 November decoder baseline; forward wiring with
-  lanes has since been built and measured ([§8](#8-from-characterisation-to-invention)).
+  lanes now ships by default in mibz2 0.5.23, and the combined scanner and worker gains shifted the
+  shipped decoder's balance again ([§8](#8-from-characterisation-to-invention)).
 
 <div class="post-companion" data-role="has-companion" markdown>
 
@@ -452,8 +453,8 @@ by its real machine cost, in four currencies that keep a saving in one from bein
 
 The measurements from the 25 November decoder baseline pointed to four concrete algorithms, each
 named by its mechanism. None had been built or measured when this post was written (see the
-30 November update in [§8](#8-from-characterisation-to-invention) for the forward-lanes
-measurements); each comes with a forecast and with the smallest measurement that would reject it,
+updates in [§8](#8-from-characterisation-to-invention) for the forward-lanes measurements and
+shipped release); each comes with a forecast and with the smallest measurement that would reject it,
 and [the companion](2026-11-26-from-bottlenecks-to-better-algorithms.md) develops them in turn.
 
 | Proposed change | What it could achieve | The finding it answers |
@@ -493,8 +494,22 @@ In the subsequent [bounded-scratch recheck](2026-11-28-shrinking-worker-scratch-
 limiting each worker's slab arena to 80 KiB removed 99.1% of the experimental eight-worker scanner
 cycle excess, cutting excess scaling from 4.17% to 0.04%. Eight-worker peak memory fell below
 baseline (103.29 MiB against 104.61 MiB), and pinned-scanner throughput rose from 4.69 GB/s to
-4.96 GB/s (169.1 ms against 191.0 ms). Because the decoder itself has moved on since 25 November, a
-current full ideal-parts matrix still awaits measurement.
+4.96 GB/s (169.1 ms against 191.0 ms).
+
+*Update (1 December 2026).* The bounded 80 KiB four-lane forward walk now ships by default in
+mibz2 0.5.23, alongside faster default Huffman scanning that cut four-copy Wikidata serial scan
+time on the Core i9-10900K from 179.4 ms to 140.0 ms (measured in 10 ms per-thread ticks). Because
+both stations sped up together, every shipped Wikidata plan on that machine flipped back to
+worker-bound. At pinned eight threads (six workers), per-worker service reaches 194.2 ms against
+140.0 ms of scanning, a 54.2 ms gap. At pinned ten threads (seven workers), the gap is 30.0 ms
+(170.0 ms against 140.0 ms). Unpinned runs from eight to twenty threads (eight workers) sit 12.5 to
+24.4 ms worker-bound (155.6 to 164.4 ms against 140.0 to 145.0 ms). Microsecond-precision
+pre-release comparisons against version 0.5.22 corroborate that balance directly: cutting worker CPU
+by 9.3% to 10.8% turned into 7.0% to 12.0% faster elapsed times across eight to twenty threads, a
+saving a scanner-bound pipeline would have hidden. That second flip is a direct hardware
+demonstration of the main argument: once a decoder changes, its opportunity map must be
+re-established from fresh measurement. A renewed full ideal-parts matrix on the changed decoder
+still awaits measurement.
 
 Each measurement that remains has a single decision to make, and then it stops
 ([the plan](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md)).
@@ -528,3 +543,4 @@ at all.
 - The independent review of the experiment, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt.md), and its review of an earlier version of this post, [recorded in full](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/ideal-parts/reviews/2026-11-26-chatgpt-on-the-post.md); journal §91.
 - [The plan](https://github.com/lmmx/mibz2/blob/37ffea9e5980f2685053a730f7e7c9014217776f/docs/journal/2026-11-24-algorithm-level/plan.md), and [the floor run](https://github.com/lmmx/mibz2/pull/917).
 - Follow-up measurements (30 November 2026 update): [Walking the Burrows–Wheeler cycle forward across four lanes](2026-11-28-four-lanes-forward.md#3-ten-core-measurements-and-the-bottleneck-flip), [How shrinking one thread's scratch memory sped up a different thread](2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md#4-the-causal-test-on-physical-silicon), [the bounded-scratch recheck verdict](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md), and [the decoder system baseline](https://github.com/lmmx/mibz2/blob/58a0dd2dc0e70e68ef8f57b1b32e7d6c64fa1b3d/frontier/DECODER.md).
+- Shipped mibz2 0.5.23 station balance (1 December 2026 update): [mibz2 0.5.23 release tag](https://github.com/lmmx/mibz2/releases/tag/v0.5.23), [the post-0.5.23 i9 station-balance readback](https://github.com/lmmx/mibz2/blob/43ef5556d6a5324bd6bfad832a4cc973a7817cca/docs/notebook/2026-12-01-synthesis-fifty-ninth-pass/README.md), and [the updated decoder system baseline](https://github.com/lmmx/mibz2/blob/43ef5556d6a5324bd6bfad832a4cc973a7817cca/frontier/DECODER.md).

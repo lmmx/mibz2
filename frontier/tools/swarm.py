@@ -1,6 +1,8 @@
 """Launch, quiet, run records, incidents and departure feedback: the mechanics of frontier/SWARM.md.
     swarm.py settings                         launch target, Claude ceiling, quiet state, flux bounds
     swarm.py incidents                        unreviewed operational incident reports, by kind
+    swarm.py incidents record FILE            publish a passive report or receipt without a PR
+    swarm.py incidents show NAME              read an off-master report or receipt
     swarm.py runs                             every run record on origin (swarm/run/*)
     swarm.py run start --mode swarm|reswarm|flux|pulse [--requested N]   publish a new run record
     swarm.py run note TAG [--started N] [--archived N] [--unarchived N] [--blocked N]
@@ -17,6 +19,7 @@
                           pulse only: pass the barrier and open generation G (no refill within it)
     swarm.py run start --mode pulse --custody terminal    use independently audited peer clones
     swarm.py run retire TAG --attempt N --peer HANDLE --repo DIR --evidence FULL_SHA --verified-terminal
+    swarm.py run recover TAG [--close-expired FULL_RUN_SHA]   diagnose terminal pulse custody; close only a pinned grant
     swarm.py run seal TAG --reason R          pulse only: end the open generation's admission early
     swarm.py run barrier TAG                  pulse only: read-only barrier report for a wakeup
     swarm.py consolidation                    every consolidation candidate (brief shows the first few)
@@ -32,6 +35,7 @@ an expenditure ledger, never an authority: only the owner's own command starts a
 here creates, archives or messages a session. Standard library only (Python 3.11+).
 """
 
+import argparse
 import datetime as dt
 import hashlib
 import json
@@ -75,7 +79,26 @@ FLOW_OBSERVATIONS = ("useful", "pending", "duplicates", "capability_blocked")
 # admitted against distinct remedies sensed by the shared recovery projection (pressure_relief.py),
 # never against a custodian's count. Each is told only `take one`.
 RECOVERY_PER_WINDOW = 1
-# A claim is part of the swarm's regulation when its premises name one of these (`regulate`).
+# What a regulatory mechanism does, not where it lives: a claim declares the functions it
+# repairs or builds with `regulates = [...]` from this closed vocabulary (`frontier.py check`
+# validates it). Regulatory demand is an evidenced defect in the swarm's ability to organise,
+# regulate, integrate, recover and discharge its own work (owner direction, 2 December 2026).
+REGULATORY_FUNCTIONS = (
+    "ownership",                 # exclusive acquisition, leases, independence of review
+    "admission",                 # claim admission, open-claim cap, consolidation
+    "integration",               # take-review, exact-head merge, review handoff
+    "reservation-liveness",      # expiry, parking, stranded or fenced reservations
+    "contribution-terminality",  # a contribution's terminal disposition apart from its claim
+    "preservation",              # durable preservation of interrupted or unpushed work
+    "custody",                   # launcher custody, retirement and archive evidence
+    "recruitment",               # launch, flux/pulse admission and native capacity
+    "pressure-sensing",          # recovery, backpressure and supply projections
+    "recovery",                  # independent recovery of obstructed obligations
+)
+REGULATORY_STATUSES = ("idea", "open", "review", "blocked")  # not yet terminal
+ADMITTED_STATUSES = ("open", "review", "blocked")
+# Legacy inference only, for undeclared cards: a premise on the swarm's own control files.
+# Location is evidence of a regulatory function, never the definition; declare `regulates`.
 REGULATION_PREMISES = (
     "frontier/sensate-backpressure.md",
     "frontier/SWARM.md",
@@ -86,6 +109,7 @@ SIBLING_CAN = "shell,repo-write"  # what a fresh sibling is assumed to have, unl
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
 FEEDBACK_REF = "refs/heads/swarm/feedback"
+INCIDENT_REF = "refs/heads/swarm/incidents"
 FLUX_POINTER = "refs/heads/swarm/flux"
 MODES = ("swarm", "reswarm", "flux", "pulse")
 RECRUITING = ("flux", "pulse")  # modes sharing the CAS recruitment registry
@@ -410,7 +434,29 @@ def _registered_recruiting(ptr):
     return found
 
 
-def _pulse_other_runs(tag, data, independent_runs):
+def _stopped_custody(tag, revision, record, owner, independent_runs, headroom, arrivals):
+    """A stopped recruitment window can still have charged peers in custody."""
+    if record.get("mode") != "pulse" or record.get("custody_mode") != "terminal":
+        if "administrative_closure" in record or "terminal_peers" in record:
+            raise RuntimeError(f"{tag}: stopped custody ledger is malformed; admit nobody")
+        return None
+    _validate_pulse_ledger(tag, record)
+    outstanding = sum("evidence" not in peer for peer in record["terminal_peers"])
+    if not outstanding:
+        return None
+    pin = f"{tag}@{revision}"
+    if owner is None:  # flux does not store a custodian id on its record
+        frontier = _frontier()
+        owner = frontier.checkout_instance() if frontier else None
+    if (not valid_custodian(owner) or owner == record["custodian"] or pin not in independent_runs
+            or type(headroom) is not int or headroom <= 0 or type(arrivals) is not int or arrivals < 0):
+        raise RuntimeError(f"{pin}: {outstanding} unresolved custody exception(s); only an "
+                           "independently observed separate custodian with fresh positive native "
+                           "headroom, known arrivals and exact --independent-run may recruit")
+    return f"independent stopped pulse {pin} with {outstanding} custody exception(s)"
+
+
+def _pulse_other_runs(tag, data, independent_runs, headroom=None, arrivals=None):
     """Classify unfinished records at this checkpoint. Exact native attestations cover legacy runs."""
     _, ptr = read_ref(FLUX_POINTER, "flux.json")
     registered = _registered_recruiting(ptr)
@@ -427,7 +473,13 @@ def _pulse_other_runs(tag, data, independent_runs):
             raise RuntimeError("cannot corroborate legacy custody from the launcher checkout")
     blocking, concurrent = [], []
     for other, revision, record in runs():
-        if other == tag or record["state"] == "stopped":
+        if other == tag:
+            continue
+        if record["state"] == "stopped":
+            exception = _stopped_custody(other, revision, record, native_owner, independent_runs,
+                                         headroom, arrivals)
+            if exception:
+                concurrent.append(exception)
             continue
         mode = record["mode"]
         row = f"{mode} run {other} is {record['state']}"
@@ -451,7 +503,7 @@ def valid_custodian(value):
     return isinstance(value, str) and re.fullmatch(r"[0-9a-f]{16}", value) is not None
 
 
-def run_start(mode, requested, custody=None):
+def run_start(mode, requested, custody=None, *, independent_runs=(), headroom=None, arrivals=None):
     unknown = fetch_master()
     if unknown:
         sys.exit(f"not started: {unknown}")
@@ -514,11 +566,10 @@ def run_start(mode, requested, custody=None):
         # changing its tag, attempts, deadline or custody.
         ptr_sha, ptr = read_ref(FLUX_POINTER, "flux.json")
         registered = _registered_recruiting(ptr)
-        live_runs = [
-            r for r in runs() if r[2].get("mode") in RECRUITING and r[2].get("state") != "stopped"
-        ]
-        for other, _, current in live_runs:
-            if other not in registered:
+        for other, revision, current in runs():
+            if current["state"] == "stopped":
+                _stopped_custody(other, revision, current, custodian, independent_runs, headroom, arrivals)
+            elif current["mode"] in RECRUITING and other not in registered:
                 sys.exit(
                     f"not started: unresolved unregistered {current.get('mode')} run {other}; "
                     "account for its custody before another start"
@@ -783,7 +834,10 @@ def run_charge(tag, live_count, spare, obs=None, *, generation=None, attempt=Non
         sys.exit(
             f"not charged; admit nobody: the flux pointer names {(ptr or {}).get('run')}, not {tag} exclusively"
         )
-    for other, _, record in runs():
+    for other, revision, record in runs():
+        if record["state"] == "stopped":
+            _stopped_custody(other, revision, record, None, independent_runs,
+                             obs.get("headroom"), obs.get("arrivals"))
         if other != tag and record["mode"] in RECRUITING and record["state"] != "stopped":
             sys.exit(f"not charged; admit nobody: unresolved {record['mode']} run {other}; "
                      "asynchronous flux requires exclusive recruitment")
@@ -920,21 +974,12 @@ def sense_recovery(can=SIBLING_CAN):
             pressure,
             can=caps,
         )
-        signals, issues, fresh = pr.observe(queue_state=queue_state, f=f)
-        if fresh is not True:
-            return None, None, None, "snapshot not fresh: " + "; ".join(issues or ["unknown"])
-        projected = pr.sensed_frontier(
-            signals,
-            claims=claims,
-            all_holds=all_holds,
-            live=f.live,
-            prs=prs,
-            pressure=pressure,
+        projected, _claims, _holds, prs, signals = pr.live_projection(
+            f, claims=claims, all_holds=all_holds, prs=prs, pressure=pressure,
             release_ids=r2r["release_state"].get("release_critical_ids") or (),
-            can=caps,
-            fresh=True,
+            queue_state=queue_state, can=caps,
         )
-        projected["issues"] = issues
+        projected["observation"] = {"claims": list(_claims.values()), "holds": _holds}
         return projected, f, prs, signals
     except SystemExit as exc:  # frontier's strict readers exit on unknown state
         return None, None, None, f"shared state unknown ({exc})"
@@ -959,72 +1004,159 @@ def recovery_admissions(arrivals, remaining, can=None):
     return supply, "" if supply else "no distinct takeable remedy beyond pending arrivals"
 
 
+def regulatory_class(claim):
+    """{"functions", "source", "error"}: whether, and why, a claim is regulatory.
+
+    `source` is "declared" (its `regulates` names functions from REGULATORY_FUNCTIONS),
+    "inferred" (undeclared, but premised on the swarm's control files: legacy evidence), or
+    None. An explicit empty `regulates = []` opts out. An unknown or malformed declaration is
+    reported as `error` and treated as regulatory, so a typo fails visible, not silent.
+    """
+    declared = claim.get("regulates")
+    if declared is not None:
+        if not (isinstance(declared, list) and all(isinstance(x, str) for x in declared)):
+            return {"functions": (), "source": "declared",
+                    "error": f"regulates must be a list of strings, not {declared!r}"}
+        unknown = sorted(set(declared) - set(REGULATORY_FUNCTIONS))
+        if unknown:
+            return {"functions": tuple(sorted(set(declared))), "source": "declared",
+                    "error": f"unknown regulatory function(s): {', '.join(unknown)} "
+                             f"(known: {', '.join(REGULATORY_FUNCTIONS)})"}
+        if not declared:
+            return {"functions": (), "source": None, "error": None}
+        return {"functions": tuple(sorted(set(declared))), "source": "declared", "error": None}
+    if set(claim.get("premises") or ()) & set(REGULATION_PREMISES):
+        return {"functions": (), "source": "inferred", "error": None}
+    return {"functions": (), "source": None, "error": None}
+
+
+def _is_regulatory(claim):
+    cls = regulatory_class(claim)
+    return cls["source"] is not None or cls["error"] is not None
+
+
 def regulation_ids(claims):
-    """Claims that make up the swarm's regulation: live cards premised on its mechanism files."""
-    return sorted(
-        c["id"]
-        for c in claims
-        if c.get("status") in ("open", "review", "blocked")
-        and set(c.get("premises") or ()) & set(REGULATION_PREMISES)
-    )
+    """Admitted regulatory claims (open, review or blocked): the scope peers may take."""
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in ADMITTED_STATUSES and _is_regulatory(c))
 
 
-def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True):
+def regulatory_demand(claims):
+    """Every unterminated regulatory claim, admitted or not: demand, not eligibility."""
+    return sorted(c["id"] for c in claims
+                  if c.get("status") in REGULATORY_STATUSES and _is_regulatory(c))
+
+
+_PR_LINK = re.compile(r"github\.com/[^/\s]+/[^/\s]+/pull/(\d+)/?$")
+
+
+def regulation_frontier(pr, signals, *, claims, all_holds, live, prs, can, fresh=True,
+                        conflicts=None, max_open=None, open_count=None):
     """The recovery subset restricted to regulation, through the same projection and actions.
 
-    Roots are each unfinished regulatory claim (its open claim or its PR's integration) and the
-    observed red-check or lineage obstructions on PRs carrying a regulatory claim. Leaves are
-    classified only by the existing atomic acquisition paths (claim_action, integration_action),
-    so held, external and unknown actions supply nothing; shared dependencies count once.
+    Demand is every unterminated regulatory claim (`regulatory_demand`). Its roots follow
+    dependencies through registration, admission, implementation, review, integration and
+    operational verification: an unadmitted claim without a PR waits on `admit:` (its
+    consolidation, within max_open_claims); a claim's PR on its integration; and an open PR its
+    card links (done_when's verification, such as a parked integration the repair must free)
+    on that PR's integration. Leaves are classified only by the existing atomic acquisition
+    paths, so held, external and unknown actions supply nothing; shared dependencies count
+    once. Zero eligible actions with nonzero demand is a set of exact blockers, not health.
     """
     by_id = {c["id"]: c for c in claims}
-    reg = set(regulation_ids(claims))
+    demand = regulatory_demand(claims)
     ready_prs = [p for p in prs if not p.get("draft") and pr._pin((p.get("head") or {}).get("sha"))]
     heads = {p.get("number"): (p.get("head") or {}).get("sha") for p in ready_prs}
     headers = {p.get("number"): pr.claim_header(p.get("body")) for p in ready_prs}
-    actions, roots = {}, []
-
-    def integration(n):
-        a = pr.integration_action(
-            n, heads[n], headers.get(n), claims=by_id, all_holds=all_holds, live=live
-        )
-        actions[a.key] = a
-        return a.key
-
-    for sig in signals:
-        if sig.action.startswith("integration:"):
-            n = int(sig.action.split(":")[1])
-            if headers.get(n) in reg and n in heads:
-                roots.append(pr.Signal(sig.key, integration(n), sig.reason))
-    for cid in sorted(reg):
-        prn = [n for n, h in headers.items() if h == cid]
+    reg = set(demand)
+    roots = [sig for sig in signals if sig.action.startswith("integration:")
+             and headers.get(int(sig.action.split(":")[1])) in reg]
+    used = set()
+    for cid in demand:
+        c = by_id[cid]
+        prn = sorted(n for n, h in headers.items() if h == cid)
+        for n in prn:
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"regulatory mechanism awaiting integration (#{n})"))
+        used.update(prn)
+        linked = []
+        for link in c.get("links") or ():
+            m = _PR_LINK.search(str(link))
+            n = int(m.group(1)) if m else None
+            if n in heads and n not in prn:
+                linked.append(n)
+        for n in sorted(set(linked)):
+            roots.append(pr.Signal(f"regulation:{cid}", f"integration:{n}:{heads[n]}",
+                                   f"operational verification dependency (#{n})"))
+        used.update(linked)
         if prn:
-            for n in sorted(prn):
-                roots.append(
-                    pr.Signal(
-                        f"regulation:{cid}",
-                        integration(n),
-                        f"regulatory mechanism awaiting integration (#{n})",
-                    )
-                )
             continue
-        a = pr.claim_action(cid, claims=by_id, all_holds=all_holds, live=live, can=can)
-        actions[a.key] = a
-        roots.append(
-            pr.Signal(f"regulation:{cid}", a.key, "regulatory mechanism not yet operational")
-        )
-    projected = pr.project(roots, actions, fresh=fresh)
-    projected["actions"], projected["roots"] = actions, {s.key: s.reason for s in roots}
-    return projected
+        if c.get("status") in ("idea", "blocked") and not c.get("needs_louis"):
+            roots.append(pr.Signal(f"regulation:{cid}", f"admit:{cid}",
+                                   "regulatory mechanism not yet admitted"))
+        else:
+            roots.append(pr.Signal(f"regulation:{cid}", f"claim:{cid}",
+                                   "regulatory mechanism not yet operational"))
+    out = pr.sensed_frontier(
+        roots, claims=by_id, all_holds=all_holds, live=live,
+        prs=[row for row in ready_prs if headers[row["number"]] in reg or row["number"] in used],
+        can=can, fresh=fresh, conflicts=conflicts, open_count=open_count, max_open=max_open)
+    out["demand"] = demand
+    out["classes"] = {cid: regulatory_class(by_id[cid]) for cid in demand}
+    out["status"] = {cid: by_id[cid].get("status") for cid in demand}
+    out["admission"] = (open_count, max_open)
+    return out
+
+
+def regulation_report(reg, arrivals, bound=None):
+    """Lines distinguishing regulatory demand, eligible actions and supply.
+
+    Demand: every unterminated regulatory claim, its functions and how it was recognised.
+    Eligibility: the distinct takeable actions, each with its atomic acquisition. Blockers:
+    each obstructed root with its exact reason and legitimate remedy. Supply: the launch bound.
+    Zero eligible actions with nonzero demand is reported as unmet demand, never as health.
+    """
+    demand = reg.get("demand") or []
+    open_count, max_open = reg.get("admission") or (None, None)
+    cap = (f"open claims {open_count}/{max_open}"
+           if type(open_count) is int and type(max_open) is int
+           else "open-claim count unknown")
+    lines = [f"Regulatory demand: {len(demand)} unterminated regulatory claim(s); {cap}"]
+    for cid in demand:
+        cls = reg["classes"][cid]
+        what = ", ".join(cls["functions"]) or "undeclared function"
+        how = cls["source"] or "malformed"
+        err = f"; MALFORMED: {cls['error']}" if cls["error"] else ""
+        lines.append(f"- {cid} [{reg['status'][cid]}; {what}; {how}{err}]")
+    eligible = reg.get("eligible") or {}
+    lines.append(f"Eligible regulatory actions: {len(eligible)}")
+    for key, origins in eligible.items():
+        lines.append(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
+    blocked = reg.get("blocked") or ()
+    if blocked:
+        lines.append(f"Obstructed (visible, not takeable; do not duplicate): {len(blocked)}")
+        for root, why in blocked:
+            lines.append(f"- {root}: {why}")
+    if bound is not None:
+        n, bounds = bound
+        lines.append("Supply bound: " + ", ".join(f"{k} {v}" for k, v in bounds.items()))
+    if not demand:
+        lines.append("no regulatory demand: launch nobody")
+    elif not eligible:
+        lines.append(f"launch nobody: {len(demand)} regulatory obligation(s) unmet and no "
+                     "eligible action; the blockers above are the work (not a healthy "
+                     "regulatory system)")
+    return lines
 
 
 def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
     """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
 
-    A `claim:` action needs a new live hold; an integration's `take-review` transfers an existing
-    reservation, so it needs none. Every bound is a ceiling, never a target; the floor is zero.
+    `claim:`, `admit:` and `consolidate:` actions each need a new budgeted live hold; an
+    integration's `take-review` transfers an existing reservation, so it needs none. Every bound
+    is a ceiling, never a target; the floor is zero.
     """
-    need_hold = sum(1 for k in eligible if k.startswith("claim:"))
+    need_hold = sum(1 for k in eligible if k.startswith(("claim:", "admit:", "consolidate:")))
     bounds = {
         "eligible less arrivals": max(0, len(eligible) - max(0, arrivals)),
         "launch target": max(0, target),
@@ -1070,29 +1202,33 @@ def regulate(arrivals, headroom, can):
         return 1
     pr = _tool("pressure_relief")
     try:
-        claims, all_holds = f.load("claims"), f.holds(strict=True)
+        claims = projected["observation"]["claims"]
+        all_holds = projected["observation"]["holds"]
         limit = f.reservation_limit()
     except SystemExit as exc:
         print(f"unavailable; launch nobody: shared state unknown ({exc})")
         return 1
+    try:
+        max_open = f.max_open_claims(f.config())
+    except (OSError, ValueError, AttributeError):
+        max_open = None  # unknown: admissions are reported unknown, never eligible
+    open_count = sum(1 for c in claims if c.get("status") == "open")
     reg = regulation_frontier(
-        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps
+        pr, signals, claims=claims, all_holds=all_holds, live=f.live, prs=prs, can=caps,
+        conflicts=getattr(f, "conflicts", None), max_open=max_open, open_count=open_count,
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
     n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
-    print(f"Regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
-    for key, origins in eligible.items():
-        print(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
-    for root, why in reg["blocked"]:
-        print(f"- not takeable: {root}: {why}")
-    print(
-        "bound: "
-        + ", ".join(f"{k} {v}" for k, v in bounds.items())
-        + ("" if headroom is not None else " (native headroom not given: also bounded by it)")
-    )
+    print(f"Admitted regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
+    for line in regulation_report(reg, arrivals, (n, bounds)):
+        print(line)
+    if headroom is None:
+        print("(native headroom not given: launches are also bounded by it)")
     if n == 0:
-        print("launch nobody: no distinct takeable regulatory action (empty means stop)")
+        if eligible:
+            print("launch nobody: eligible actions are consumed by pending arrivals, the launch "
+                  "target, free holds or native headroom")
     else:
         print(
             f"launch at most {n} fresh sibling(s), each told only: take one, within regulation "
@@ -1266,7 +1402,8 @@ def _terminal_peers(data):
     peers = data.get("terminal_peers")
     if data.get("custody_mode") != "terminal" or not isinstance(peers, list):
         raise RuntimeError("invalid terminal custody ledger")
-    if len(peers) != data["attempts"] or data.get("archived") != 0:
+    if (not valid_custodian(data.get("custodian")) or len(peers) != data["attempts"]
+            or type(data.get("archived")) is not int or data["archived"] != 0):
         raise RuntimeError("terminal custody ledger disagrees with attempts or native archives")
     handles, instances = set(), set()
     for peer in peers:
@@ -1276,8 +1413,11 @@ def _terminal_peers(data):
         if (not isinstance(handle, str) or not re.fullmatch(r"[0-9a-f]{64}", handle) or not valid_custodian(instance)
                 or handle in handles or instance in instances or instance == data["custodian"]):
             raise RuntimeError("invalid or reused terminal peer binding")
-        if "evidence" in peer and not re.fullmatch(r"[0-9a-f]{40}", str(peer["evidence"])):
-            raise RuntimeError("invalid terminal retirement evidence pin")
+        if "retired_at" in peer or "evidence" in peer:
+            if (not isinstance(peer.get("evidence"), str)
+                    or not re.fullmatch(r"[0-9a-f]{40}", peer["evidence"])
+                    or _parse_time(peer.get("retired_at")) is None):
+                raise RuntimeError("incomplete or invalid terminal retirement receipt")
         handles.add(handle)
         instances.add(instance)
     return peers
@@ -1333,7 +1473,16 @@ def _bind_clone(path, tag, attempt, digest, create=False):
         raise RuntimeError("peer clone binding is unavailable or already taken") from exc
 
 
-def _peer_checkout(repo):
+def _existing_instance(repo):
+    try:
+        return _private_path(repo, "frontier-instance").read_text(encoding="ascii").strip()
+    except FileNotFoundError:
+        return None
+    except (OSError, UnicodeError) as exc:
+        raise RuntimeError("private checkout identity is unreadable") from exc
+
+
+def _peer_checkout(repo, *, readonly=False):
     """Identify a separate own-clone checkout on the same remote using the trusted controller."""
     if not repo:
         raise RuntimeError("supply the independent peer's --repo")
@@ -1350,9 +1499,12 @@ def _peer_checkout(repo):
     rc, trees = git("-C", str(path), "worktree", "list", "--porcelain")
     if rc or sum(line.startswith("worktree ") for line in trees.splitlines()) != 1:
         raise RuntimeError("peer checkout has additional or unreadable worktrees")
-    f = _frontier()
-    f.REPO = path
-    instance = f.checkout_instance()
+    if readonly:
+        instance = _existing_instance(path)
+    else:
+        f = _frontier()
+        f.REPO = path
+        instance = f.checkout_instance()
     if not valid_custodian(instance):
         raise RuntimeError("cannot identify the peer checkout")
     return path, instance
@@ -1423,6 +1575,164 @@ def _terminal_barrier(data, unarchived, outstanding, headroom):
     return blocked, recovered
 
 
+def _validate_pulse_birth(tag, root, record):
+    # A shallow boundary can look like a root to rev-list. Inspect the actual object.
+    rc, commit = git("cat-file", "-p", root)
+    headers, _, message = commit.partition("\n\n")
+    start = _parse_time(record.get("started_at"))
+    if (rc or any(h.startswith("parent ") for h in headers.splitlines())
+            or message != f"run {tag}: pulse started" or not start
+            or tag.split("-")[0] != start.strftime("%Y%m%dT%H%M%SZ")
+            or record.get("state") != "active" or record["generation"] or record["attempts"]):
+        raise RuntimeError("original tagged pulse creation could not be established")
+    bounds = record.get("bounds")
+    required = ("minutes", "reserve_minutes", "check_minutes", "max_launches",
+                "generations", "wave_size", "claude_ceiling")
+    if (not isinstance(bounds, dict) or any(type(bounds.get(k)) is not int or bounds[k] <= 0 for k in required)
+            or bounds["reserve_minutes"] >= bounds["minutes"]
+            or not re.fullmatch(r"[0-9a-f]{64}", str(record.get("custody_key", "")))):
+        raise RuntimeError("invalid original pulse bounds or key binding")
+    end = _parse_time(record.get("custody_deadline"))
+    cutoff = _parse_time(record.get("deadline"))
+    if (not end or not cutoff or (end - start).total_seconds() != 60 * bounds["minutes"]
+            or (end - cutoff).total_seconds() != 60 * bounds["reserve_minutes"]):
+        raise RuntimeError("original custody deadline disagrees with the launch window")
+
+
+def _recovery_lineage(tag, head):
+    """Walk the fetched record chain back to the controller's original, tagged creation."""
+    rc, history = git("rev-list", "--reverse", "--parents", head)
+    if rc or not history:
+        raise RuntimeError("cannot read pulse lineage")
+    fixed = ("mode", "custody_mode", "custody_key", "custodian", "bounds",
+             "started_at", "deadline", "custody_deadline")
+    previous = None
+    parent = None
+    root = None
+    for line in history.splitlines():
+        revision, *parents = line.split()
+        if parents != ([parent] if parent else []):
+            raise RuntimeError("pulse lineage is not a single record chain")
+        rc, body = git("show", f"{revision}:run.json")
+        record = json.loads(body) if not rc else None
+        if (not isinstance(record, dict) or record.get("mode") != "pulse"
+                or record.get("custody_mode") != "terminal"):
+            raise RuntimeError("recovery requires the original terminal pulse ledger")
+        _validate_pulse_ledger(tag, record)
+        if previous is None:
+            root = revision
+            _validate_pulse_birth(tag, root, record)
+        else:
+            if (any(record.get(k) != previous.get(k) for k in fixed)
+                    or previous.get("state") == "stopped" or record["attempts"] < previous["attempts"]):
+                raise RuntimeError("pulse authority, deadline, final state or charge lineage changed")
+            for old, new in zip(previous["terminal_peers"], record["terminal_peers"]):
+                if any(new.get(k) != old[k] for k in old.keys() & {"instance", "handle_digest", "evidence", "retired_at"}):
+                    raise RuntimeError("a charged peer binding or completed receipt changed")
+        if "administrative_closure" in record:
+            audit = record["administrative_closure"]
+            remaining = [n for n, p in enumerate(record["terminal_peers"], 1) if "evidence" not in p]
+            if (record.get("state") != "stopped" or not isinstance(audit, dict) or not parent
+                    or audit.get("source_head") != parent or audit.get("root") != root
+                    or audit.get("outstanding_attempts") != remaining or audit.get("outstanding") != len(remaining)
+                    or audit.get("retired") != record["attempts"] - len(remaining)):
+                raise RuntimeError("administrative closure disagrees with its parent or custody ledger")
+        previous, parent = record, revision
+    return root, previous
+
+
+def _recovery_binding(record):
+    """Inspect, never mint, private launcher identity and key. Never publish either."""
+    if _existing_instance(REPO) != record["custodian"]:
+        return "other checkout"
+    try:
+        if hashlib.sha256(_terminal_key()).hexdigest() == record["custody_key"]:
+            return "original checkout and key"
+    except RuntimeError:
+        pass
+    return "original checkout without matching key"
+
+
+def pulse_recover(tag, close_head=None, *, attempt=None, handle=None, repo=None):
+    """Diagnose without taking custody. Only the owner-granted run revision may be closed."""
+    if not re.fullmatch(r"[0-9]{8}T[0-9]{6}Z-[0-9a-f]{6}", tag):
+        raise ValueError("supply the exact pulse tag")
+    head, _ = read_ref(RUN_PREFIX + tag, "run.json")
+    if not head:
+        raise RuntimeError(f"no run record for {tag}")
+    root, record = _recovery_lineage(tag, head)
+    state = record.get("state")
+    total, started, raw, blocked = (record.get(k) for k in ("attempts", "started", "unarchived", "blocked"))
+    if (state not in ("active", "draining", "stopped") or any(k not in record for k in COUNTS)
+            or raw != started or any(v is not None and (type(v) is not int or not 0 <= v <= total)
+                                     for v in (started, raw, blocked))
+            or (blocked is not None and started is not None and blocked > started)):
+        raise RuntimeError("malformed pulse state or custody counts")
+    registry, pointer = read_ref(FLUX_POINTER, "flux.json")
+    members = _registered_recruiting(pointer)
+    registered = tag in members
+    if registered and members[tag] != record:
+        raise RuntimeError("run changed during registry read; repeat diagnosis")
+    outstanding = [n for n, peer in enumerate(record["terminal_peers"], 1) if "evidence" not in peer]
+    receipts = total - len(outstanding)
+    current_time = now()
+    expired = current_time >= _parse_time(record["custody_deadline"])
+    report = {
+        "tag": tag, "head": head, "root": root, "state": state, "registered": registered,
+        "unfinished_member": registered and state != "stopped", "registry_head": registry,
+        "custody_deadline": record["custody_deadline"], "deadline": record["deadline"], "expired": expired,
+        "local_binding": _recovery_binding(record), "attempts": total, "started": started,
+        "archived": record["archived"], "unarchived": raw, "blocked": blocked, "retired": receipts,
+        "outstanding": len(outstanding), "outstanding_attempts": outstanding, "native_headroom": None,
+        "charges": [{"attempt": n, "instance": peer["instance"], "handle_digest": peer["handle_digest"],
+                     "receipt": peer.get("evidence"), "retired_at": peer.get("retired_at")}
+                    for n, peer in enumerate(record["terminal_peers"], 1)],
+    }
+    if any(value is not None for value in (attempt, handle, repo)):
+        if (close_head is not None or report["local_binding"] != "original checkout and key"
+                or not handle or not repo or attempt is None or not 1 <= attempt <= total):
+            raise RuntimeError("checking a clone requires its original launcher, key, attempt, handle and checkout")
+        path, instance = _peer_checkout(repo, readonly=True)
+        digest = _handle_digest(tag, record, handle)
+        _bind_clone(path, tag, attempt, digest)
+        peer = record["terminal_peers"][attempt - 1]
+        if instance != peer["instance"] or digest != peer["handle_digest"]:
+            raise RuntimeError("private checkout or handle does not match the charged attempt")
+        report["verified_clone_attempt"] = attempt
+    if close_head is None:
+        return report
+    if state == "stopped" and record.get("administrative_closure", {}).get("source_head") == close_head:
+        return report  # acknowledged late or delivered twice
+    if close_head != head or state == "stopped":
+        raise RuntimeError("stale run head or already final; repeat diagnosis")
+    if not expired:
+        raise RuntimeError(f"original custody deadline {record['custody_deadline']} has not elapsed")
+    orphan = not registered and head == root and total == 0
+    if not orphan and not (registered and state == "draining" and record["phase"] == "barrier"):
+        raise RuntimeError("requires a sealed registered draining pulse or its exact unregistered birth")
+    if receipts and started is not None and receipts > started:
+        raise RuntimeError("receipt count exceeds recorded starts; custody counts need reconciliation")
+    unknown = fetch_master()
+    if unknown:
+        raise RuntimeError(unknown)
+    rc, master = git("rev-parse", "refs/remotes/origin/master")
+    if rc:
+        raise RuntimeError("cannot pin the owner authorisation")
+    rc, card = git("show", f"{master}:frontier/claims/pulse-reconnect-drain-recovery.toml")
+    if rc or tomllib.loads(card).get("expired_pulse_closure") != f"{tag}@{head}":
+        raise RuntimeError("no matching owner authorisation on current master for this tag and head")
+    starts = "unknown" if started is None else str(started)
+    summary = (f"expired pulse administratively closed: {total} charged, {starts} recorded starts, "
+               f"0 native archives, {receipts} verified terminal retirements, {len(outstanding)} "
+               "outstanding custody; native headroom unknown")
+    record.update(state="stopped", updated_at=stamp(current_time), reason=summary,
+                  administrative_closure={"source_head": head, "authority_master": master, "root": root,
+                                          "registry_head": registry, "retired": receipts,
+                                          "outstanding": len(outstanding), "outstanding_attempts": outstanding})
+    _pulse_write(tag, head, record, summary)
+    return pulse_recover(tag)  # read the durable result, including its exact new head
+
+
 def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
                headroom=None, arrivals=None, transfers=0, independent_runs=(), outstanding=None):
     """Pass the barrier and open the next generation, by compare-and-swap. No other path opens one.
@@ -1463,7 +1773,7 @@ def pulse_open(tag, generation, unarchived, unhanded, uncertain, spare, *,
         for k, v in seen.items()
         if k != "spare" and not (terminal and k == "unarchived") and isinstance(v, int) and v != 0
     ]
-    others, concurrent = _pulse_other_runs(tag, data, independent_runs)
+    others, concurrent = _pulse_other_runs(tag, data, independent_runs, headroom, arrivals)
     blocked += [f"prior custody unfinished: {o}" for o in others]
     spare, limits = _pulse_capacity(concurrent, spare, headroom, arrivals, transfers)
     blocked.extend(limits)
@@ -1539,7 +1849,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
     if (generation, attempt) != (data.get("generation"), data.get("attempts", 0) + 1):
         refused.append("stale or missing --generation and --attempt; no retry")
     if not refused:
-        blocking, concurrent = _pulse_other_runs(tag, data, independent_runs)
+        blocking, concurrent = _pulse_other_runs(tag, data, independent_runs, obs.get("headroom"), obs.get("arrivals"))
         refused.extend(blocking)
         available, why = _pulse_capacity(
             concurrent, spare, obs.get("headroom"), obs.get("arrivals"), obs.get("transfers", 0)
@@ -1579,7 +1889,7 @@ def pulse_charge(tag, sha, data, generation, attempt, spare, obs, independent_ru
 def pulse_seal(tag, reason):
     """End the open generation's admission early (a harness refusal, doubt): no refill after."""
     sha, data = _mine(tag)
-    if data.get("mode") != "pulse" or data.get("phase") != "admitting":
+    if data.get("mode") != "pulse" or data.get("state") == "stopped" or data.get("phase") != "admitting":
         sys.exit(f"nothing to seal: run {tag} is not a pulse run with an admitting generation")
     gen = data["generations"][-1]
     gen["sealed"] = reason
@@ -1618,7 +1928,7 @@ def pulse_barrier(tag, independent_runs=(), spare=None, headroom=None, arrivals=
     if tag not in _recruiting_tags(ptr):
         print("- run is not registered for recruitment")
         return 1
-    others, concurrent = _pulse_other_runs(tag, data, independent_runs)
+    others, concurrent = _pulse_other_runs(tag, data, independent_runs, headroom, arrivals)
     for other in others:
         print(f"- prior custody unfinished: {other}")
     for other in concurrent:
@@ -1677,65 +1987,134 @@ def front_matter(text):
     return out
 
 
-def incidents(root=ROOT):
+def incident_snapshot():
+    """One guarded off-master record surface; failed reads are not empty state."""
+    sha, data = read_ref(INCIDENT_REF, "incidents.json")
+    if data is None and not sha:
+        return sha, {}
+    if not isinstance(data, dict) or any(
+        not isinstance(body, str)
+        or not INCIDENT_NAME.fullmatch(name.removeprefix("review-"))
+        for name, body in data.items()
+    ):
+        raise RuntimeError("malformed incident snapshot; shared state unknown")
+    return sha, data
+
+
+def record_incident(path):
+    """Append an immutable report or receipt, with no PR or claim."""
+    name = path.name
+    if not INCIDENT_NAME.fullmatch(name.removeprefix("review-")):
+        raise ValueError("invalid incident filename")
+    body = path.read_text(encoding="utf-8")
+    fm = front_matter(body) or {}
+    if not re.sub(r"^---\n.*?\n---\n", "", body, count=1, flags=re.S).strip():
+        raise ValueError("incident needs front matter and nonempty explanation")
+    sha, data = incident_snapshot()
+    if name.startswith("review-"):
+        report = name[7:]
+        if fm.get("report") != report or fm.get("disposition") not in DISPOSITIONS:
+            raise ValueError("invalid incident receipt")
+        if report not in data and git("show", f"origin/master:frontier/incidents/{report}")[0]:
+            raise ValueError("receipt needs an existing published report")
+    elif not all(fm.get(k) for k in ("kind", "by", "operation")):
+        raise ValueError("incident needs kind, by and operation")
+    rc, _ = git("show", f"origin/master:frontier/incidents/{name}")
+    if rc == 0:
+        raise ValueError("incident name already on master; do not duplicate it")
+    if name in data:
+        if data[name] == body:
+            print(f"already published: {name}")
+            return 0
+        raise ValueError("immutable incident name already published")
+    ok, why = write_ref(
+        INCIDENT_REF, "incidents.json", {**data, name: body}, sha,
+        f"record incident {name}",
+    )
+    print(f"published: {name}" if ok else f"incident NOT published: {why}")
+    return 0 if ok else 1
+
+
+def incidents(root=ROOT, remote=None):
     """(reports, problems). Each report: name, kind, reviewed."""
     d = root / "incidents"
-    if not d.is_dir():
-        return [], []
     reports, problems, receipts = [], [], {}
-    for p in sorted(d.iterdir()):
+    records = {}
+    for p in sorted(d.iterdir()) if d.is_dir() else []:
         if (
             p.name != "README.md"
             and not p.name.startswith(".")
             and (p.is_dir() or p.suffix != ".md")
         ):
             problems.append(f"incidents/{p.name}: not read; a report is incidents/<name>.md")
-    for p in sorted(d.glob("review-*.md")):
-        text = read_text(p)
+    for p in sorted(d.glob("*.md")):
+        if p.name != "README.md":
+            records[p.name] = read_text(p)
+    conflicts = set()
+    for name, body in (remote or {}).items():
+        if name in records and records[name] != body:
+            problems.append(f"incidents/{name}: conflicting local and remote records")
+            # A conflicting receipt cannot extinguish pressure.
+            records[name] = None
+            conflicts.add(name)
+        else:
+            records[name] = body
+    for name in sorted(records):
+        if not name.startswith("review-"):
+            continue
+        text = records[name]
         if text is None:
-            problems.append(f"incidents/{p.name}: not readable as UTF-8")
+            problems.append(f"incidents/{name}: not readable as UTF-8")
             continue
         fm = front_matter(text)
         body = re.sub(r"^---\n.*?\n---\n", "", text, count=1, flags=re.S).strip()
         if (
             not fm
             or fm.get("disposition") not in DISPOSITIONS
-            or fm.get("report") != p.name[7:]
+            or fm.get("report") != name[7:]
             or not body
         ):
             problems.append(
-                f"incidents/{p.name}: a receipt names its report exactly (report: {p.name[7:]}), "
+                f"incidents/{name}: a receipt names its report exactly (report: {name[7:]}), "
                 f"gives a disposition in {sorted(DISPOSITIONS)} and an explanation; "
                 "the observation stays unreviewed"
             )
             continue
-        if not (d / fm["report"]).is_file():
+        if fm["report"] not in records:
             problems.append(
-                f"incidents/{p.name}: no report {fm['report']} beside it (orphan receipt)"
+                f"incidents/{name}: no report {fm['report']} beside it (orphan receipt)"
             )
             continue
-        receipts[fm["report"]] = fm["disposition"]
-    for p in sorted(d.glob("*.md")):
-        if p.name == "README.md" or p.name.startswith("review-"):
+        if fm["report"] not in conflicts:
+            receipts[fm["report"]] = fm["disposition"]
+    for name in sorted(records):
+        if name.startswith("review-"):
             continue
-        text = read_text(p)
+        text = records[name]
         if text is None:
             problems.append(
-                f"incidents/{p.name}: not readable as UTF-8; it stays an unreviewed observation"
+                f"incidents/{name}: not readable as UTF-8; it stays an unreviewed observation"
             )
         fm = front_matter(text or "") or {}
-        if not INCIDENT_NAME.fullmatch(p.name) and p.name not in receipts:
-            problems.append(f"incidents/{p.name}: name it YYYY-MM-DDTHHMMSSZ-<hex>.md")
-        if not fm.get("kind") and p.name not in receipts:
-            problems.append(f"incidents/{p.name}: front matter needs kind, by and operation")
+        if not INCIDENT_NAME.fullmatch(name) and name not in receipts:
+            problems.append(f"incidents/{name}: name it YYYY-MM-DDTHHMMSSZ-<hex>.md")
+        if not fm.get("kind") and name not in receipts:
+            problems.append(f"incidents/{name}: front matter needs kind, by and operation")
         reports.append(
-            {"name": p.name, "kind": fm.get("kind", "unknown"), "reviewed": receipts.get(p.name)}
+            {"name": name, "kind": fm.get("kind", "unknown"), "reviewed": receipts.get(name)}
         )
     return reports, problems
 
 
 def incident_lines(root=ROOT):
-    reports, problems = incidents(root)
+    try:
+        _, remote = incident_snapshot()
+    except (RuntimeError, ValueError) as exc:
+        remote = {}
+        unavailable = [f"- incidents off-master unavailable (not absent): {exc}"]
+    else:
+        unavailable = []
+    reports, problems = incidents(root, remote)
     open_ = {}
     for r in reports:
         if not r["reviewed"]:
@@ -1746,7 +2125,7 @@ def incident_lines(root=ROOT):
         "(frontier/incidents/README.md). Not an assignment."
         for kind, names in sorted(open_.items())
     ]
-    return out + [f"- illegible: {p}" for p in problems]
+    return out + [f"- illegible: {p}" for p in problems] + unavailable
 
 
 # ---------------------------------------------------------------- departure feedback
@@ -1883,12 +2262,29 @@ def feedback(advance=False, init=False):
         sha, cur = read_ref(FEEDBACK_REF, "feedback.json")
     except (RuntimeError, ValueError) as exc:
         sys.exit(f"{exc}; cursor unchanged")
+    try:
+        incident_head, incident_data = incident_snapshot()
+        incident_base = (cur or {}).get("incidents_reviewed_through", "")
+        previous = {}
+        if incident_base:
+            if not incident_head or git("merge-base", "--is-ancestor", incident_base, incident_head)[0]:
+                raise RuntimeError("incident feedback cursor is not an ancestor")
+            rc, previous_body = git("show", f"{incident_base}:incidents.json")
+            if rc:
+                raise RuntimeError("cannot read incident feedback cursor")
+            previous = json.loads(previous_body)
+            if not isinstance(previous, dict) or any(
+                incident_data.get(name) != body for name, body in previous.items()
+            ):
+                raise RuntimeError("incident history changed")
+    except (RuntimeError, ValueError) as exc:
+        sys.exit(f"{exc}; cursor unchanged")
     base = (cur or {}).get("reviewed_through")
     if not base and init:
         ok, msg = write_ref(
             FEEDBACK_REF,
             "feedback.json",
-            {"reviewed_through": head},
+            {"reviewed_through": head, "incidents_reviewed_through": incident_head},
             "",
             f"feedback cursor initialised at {head[:12]}",
         )
@@ -1924,11 +2320,14 @@ def feedback(advance=False, init=False):
         f = _fields(body)
         if f:
             print(f"- {n}: " + " | ".join(f"{k}: {v[:110]}" for k, v in f.items()))
+    for name in sorted(incident_data.keys() - previous.keys()):
+        fm = front_matter(incident_data[name]) or {}
+        print(f"- swarm/incidents:{name}: incident {fm.get('kind', fm.get('disposition', '?'))}")
     if advance:
         ok, msg = write_ref(
             FEEDBACK_REF,
             "feedback.json",
-            {"reviewed_through": head},
+            {"reviewed_through": head, "incidents_reviewed_through": incident_head},
             sha,
             f"feedback reviewed through {head[:12]}",
         )
@@ -2305,8 +2704,22 @@ def _main(argv):
             print(f"- {p}")
         return 1 if problems else 0
     if cmd == "incidents":
-        print("\n".join(incident_lines()) or "- no unreviewed incidents")
-        return 0
+        if len(argv) == 4 and argv[2] == "record":
+            unknown = fetch_master()
+            if unknown:
+                raise RuntimeError(unknown)
+            return record_incident(pathlib.Path(argv[3]))
+        if len(argv) == 4 and argv[2] == "show":
+            _, records = incident_snapshot()
+            if argv[3] not in records:
+                raise ValueError("no such off-master incident")
+            print(records[argv[3]], end="")
+            return 0
+        if len(argv) != 2:
+            raise ValueError("invalid incidents command")
+        lines = incident_lines()
+        print("\n".join(lines) or "- no unreviewed incidents")
+        return int(any("unavailable (not absent)" in line for line in lines))
     if cmd == "runs":
         for tag, _, d in runs():
             print(
@@ -2321,7 +2734,18 @@ def _main(argv):
         if sub == "start":
             if opt("--mode") not in MODES:
                 sys.exit(f"--mode must be one of {MODES}")
-            run_start(opt("--mode"), num("--requested"), opt("--custody"))
+            run_start(opt("--mode"), num("--requested"), opt("--custody"),
+                      independent_runs=independent_runs, headroom=num("--headroom"), arrivals=num("--arrivals"))
+        elif sub == "recover":
+            parser = argparse.ArgumentParser(prog="swarm.py run recover", allow_abbrev=False)
+            parser.add_argument("tag")
+            parser.add_argument("--close-expired", metavar="FULL_RUN_SHA")
+            parser.add_argument("--attempt", type=int)
+            parser.add_argument("--peer")
+            parser.add_argument("--repo")
+            args = parser.parse_args(argv[3:])
+            print(json.dumps(pulse_recover(args.tag, args.close_expired, attempt=args.attempt,
+                                           handle=args.peer, repo=args.repo), indent=2))
         elif sub == "note":
             run_note(
                 argv[3],

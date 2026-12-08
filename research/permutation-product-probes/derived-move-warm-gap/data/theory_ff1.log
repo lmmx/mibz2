@@ -1,0 +1,33 @@
+=== Family 1 (B_0 = 4, k = 2w + 1) ===
+  w=  8 k= 17 B0=4 | d1:4 | ff1_left:15 | ff1_right:6 | ff1_minc:13 | ff1_slack:13 | ff1_d1_then_slack:13
+  w= 16 k= 33 B0=4 | d1:4 | ff1_left:31 | ff1_right:6 | ff1_minc:29 | ff1_slack:29 | ff1_d1_then_slack:29
+  w= 32 k= 65 B0=4 | d1:4 | ff1_left:63 | ff1_right:6 | ff1_minc:61 | ff1_slack:61 | ff1_d1_then_slack:61
+  w= 64 k=129 B0=4 | d1:4 | ff1_left:127 | ff1_right:6 | ff1_minc:125 | ff1_slack:125 | ff1_d1_then_slack:125
+  w=128 k=257 B0=4 | d1:4 | ff1_left:255 | ff1_right:6 | ff1_minc:253 | ff1_slack:253 | ff1_d1_then_slack:253
+  w=256 k=513 B0=4 | d1:4 | ff1_left:511 | ff1_right:6 | ff1_minc:509 | ff1_slack:509 | ff1_d1_then_slack:509
+
+=== Family 1R (mirror, B_0 = 4, k = 2w + 1) ===
+  w=  8 k= 17 B0=4 | d1:4 | ff1_left:6 | ff1_right:15 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+  w= 16 k= 33 B0=4 | d1:4 | ff1_left:6 | ff1_right:31 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+  w= 32 k= 65 B0=4 | d1:4 | ff1_left:6 | ff1_right:63 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+  w= 64 k=129 B0=4 | d1:4 | ff1_left:6 | ff1_right:127 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+  w=128 k=257 B0=4 | d1:4 | ff1_left:6 | ff1_right:255 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+  w=256 k=513 B0=4 | d1:4 | ff1_left:6 | ff1_right:511 | ff1_minc:6 | ff1_slack:6 | ff1_d1_then_slack:6
+
+=== Family 1+1R (two-sided, B_0 = 8, k = 4w + 2) ===
+  w=  8 k=  34 B0=8 const_wit=12(True) | d1:8 | ff1_left:21 | ff1_right:21 | ff1_minc:19 | ff1_slack:19 | ff1_d1_then_slack:19
+  w= 16 k=  66 B0=8 const_wit=12(True) | d1:8 | ff1_left:37 | ff1_right:37 | ff1_minc:35 | ff1_slack:35 | ff1_d1_then_slack:35
+  w= 32 k= 130 B0=8 const_wit=12(True) | d1:8 | ff1_left:69 | ff1_right:69 | ff1_minc:67 | ff1_slack:67 | ff1_d1_then_slack:67
+  w= 64 k= 258 B0=8 const_wit=12(True) | d1:8 | ff1_left:133 | ff1_right:133 | ff1_minc:131 | ff1_slack:131 | ff1_d1_then_slack:131
+  w=128 k= 514 B0=8 const_wit=12(True) | d1:8 | ff1_left:261 | ff1_right:261 | ff1_minc:259 | ff1_slack:259 | ff1_d1_then_slack:259
+  w=256 k=1026 B0=8 const_wit=12(True) | d1:8 | ff1_left:517 | ff1_right:517 | ff1_minc:515 | ff1_slack:515 | ff1_d1_then_slack:515
+
+=== Random single-cycle search (k=256, B0<=6, 1500 trials) ===
+  d1                : b0=6 -> b_final=9 (1.50x, splits=3)
+  ff1_left          : b0=5 -> b_final=100 (20.00x, splits=95)
+  ff1_right         : b0=4 -> b_final=39 (9.75x, splits=35)
+  ff1_minc          : b0=5 -> b_final=96 (19.20x, splits=91)
+  ff1_slack         : b0=5 -> b_final=72 (14.40x, splits=67)
+  ff1_d1_then_slack : b0=5 -> b_final=72 (14.40x, splits=67)
+
+Saved /home/antigravity/lmmx/peers/20261206T182224Z-6956e0-3/research/permutation-product-probes/derived-move-warm-gap/data/theory_ff1.json

@@ -1,0 +1,135 @@
+=== BENCH open_low_rn.bz2 (WARM, rounds=15, blocks=15, open_blocks=15, open_B=13470415) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median= 95.335 ms  ratio=1.0000
+  a1_reread    median=109.483 ms  ratio=1.1500 [1.0413, 1.2266]  wins=2/15  kernel_scratch=460.7 KiB
+  a2_thin      median=110.067 ms  ratio=1.0950 [1.0255, 1.1512]  wins=3/15  kernel_scratch=460.7 KiB
+  a5_packed16  median= 95.969 ms  ratio=1.0059 [0.9498, 1.0219]  wins=7/15  kernel_scratch=460.7 KiB
+  a5_soa16     median= 94.936 ms  ratio=0.9579 [0.8979, 1.1026]  wins=10/15  kernel_scratch=705.8 KiB
+  a5_soa24     median= 95.079 ms  ratio=1.0013 [0.8727, 1.0424]  wins=7/15  kernel_scratch=663.3 KiB
+  a5_soa32     median= 95.540 ms  ratio=1.0021 [0.9037, 1.1583]  wins=6/15  kernel_scratch=670.4 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=127.310 ms  ratio=1.0000
+  a5_p16_wkr   median=126.736 ms  ratio=1.0055 [0.8999, 1.1068]  wins=7/15
+  a5_s24_wkr   median=126.136 ms  ratio=0.9950 [0.9340, 1.0953]  wins=8/15
+  a5_s32_wkr   median=126.451 ms  ratio=1.0013 [0.9521, 1.0779]  wins=7/15
+  a4_fused16   median=174.147 ms  ratio=1.4061 [1.2888, 1.4195]  wins=0/15
+  a4_fused24   median=174.101 ms  ratio=1.3313 [1.2949, 1.4074]  wins=0/15
+  a4_fused32   median=174.396 ms  ratio=1.3741 [1.2549, 1.4649]  wins=1/15
+  process VmHWM: 17956 KiB
+=== BENCH open_low_rn.bz2 (COLD64M, rounds=15, blocks=15, open_blocks=15, open_B=13470415) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median=118.742 ms  ratio=1.0000
+  a1_reread    median=130.664 ms  ratio=1.1486 [1.0237, 1.2041]  wins=1/15  kernel_scratch=460.7 KiB
+  a2_thin      median=133.617 ms  ratio=1.1207 [1.0899, 1.2827]  wins=2/15  kernel_scratch=460.7 KiB
+  a5_packed16  median=119.041 ms  ratio=1.0032 [0.9256, 1.1054]  wins=6/15  kernel_scratch=460.7 KiB
+  a5_soa16     median=119.150 ms  ratio=1.0501 [0.8697, 1.1187]  wins=6/15  kernel_scratch=705.8 KiB
+  a5_soa24     median=118.648 ms  ratio=0.9972 [0.8677, 1.0444]  wins=8/15  kernel_scratch=663.3 KiB
+  a5_soa32     median=119.427 ms  ratio=1.0045 [0.9856, 1.0880]  wins=6/15  kernel_scratch=670.4 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=167.747 ms  ratio=1.0000
+  a5_p16_wkr   median=173.716 ms  ratio=1.0115 [0.8998, 1.1173]  wins=7/15
+  a5_s24_wkr   median=174.553 ms  ratio=1.0000 [0.9651, 1.0928]  wins=8/15
+  a5_s32_wkr   median=173.014 ms  ratio=1.0083 [0.9848, 1.0626]  wins=7/15
+  a4_fused16   median=238.177 ms  ratio=1.4319 [1.2964, 1.4848]  wins=1/15
+  a4_fused24   median=238.396 ms  ratio=1.4212 [1.3809, 1.5360]  wins=0/15
+  a4_fused32   median=236.408 ms  ratio=1.3957 [1.3474, 1.5374]  wins=0/15
+  process VmHWM: 83476 KiB
+=== BENCH open_mid_rn.bz2 (WARM, rounds=15, blocks=17, open_blocks=16, open_B=14399696) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median=198.171 ms  ratio=1.0000
+  a1_reread    median=202.575 ms  ratio=1.0790 [1.0008, 1.1077]  wins=3/15  kernel_scratch=771.8 KiB
+  a2_thin      median=216.237 ms  ratio=1.0923 [1.0656, 1.1705]  wins=2/15  kernel_scratch=771.8 KiB
+  a5_packed16  median=178.865 ms  ratio=0.9771 [0.8962, 1.0378]  wins=8/15  kernel_scratch=771.8 KiB
+  a5_soa16     median=178.980 ms  ratio=0.9340 [0.8700, 0.9974]  wins=12/15  kernel_scratch=995.0 KiB
+  a5_soa24     median=182.138 ms  ratio=0.9792 [0.9178, 1.0151]  wins=9/15  kernel_scratch=956.4 KiB
+  a5_soa32     median=182.592 ms  ratio=0.9361 [0.8688, 0.9952]  wins=12/15  kernel_scratch=951.8 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=259.964 ms  ratio=1.0000
+  a5_p16_wkr   median=254.304 ms  ratio=0.9762 [0.9175, 1.0123]  wins=11/15
+  a5_s24_wkr   median=255.803 ms  ratio=0.9481 [0.9141, 0.9796]  wins=11/15
+  a5_s32_wkr   median=259.663 ms  ratio=0.9949 [0.9303, 1.0569]  wins=8/15
+  a4_fused16   median=380.917 ms  ratio=1.4425 [1.3676, 1.5312]  wins=0/15
+  a4_fused24   median=380.683 ms  ratio=1.4438 [1.4040, 1.5165]  wins=0/15
+  a4_fused32   median=381.880 ms  ratio=1.4894 [1.4309, 1.5870]  wins=0/15
+  process VmHWM: 29848 KiB
+=== BENCH open_mid_rn.bz2 (COLD64M, rounds=15, blocks=17, open_blocks=16, open_B=14399696) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median=201.180 ms  ratio=1.0000
+  a1_reread    median=223.337 ms  ratio=1.1069 [1.0605, 1.1294]  wins=1/15  kernel_scratch=771.8 KiB
+  a2_thin      median=239.259 ms  ratio=1.1684 [1.1246, 1.2240]  wins=1/15  kernel_scratch=771.8 KiB
+  a5_packed16  median=196.916 ms  ratio=0.9681 [0.9123, 1.0180]  wins=10/15  kernel_scratch=771.8 KiB
+  a5_soa16     median=193.875 ms  ratio=0.9963 [0.9124, 1.0293]  wins=8/15  kernel_scratch=995.0 KiB
+  a5_soa24     median=198.430 ms  ratio=0.9456 [0.9169, 1.0392]  wins=10/15  kernel_scratch=956.4 KiB
+  a5_soa32     median=203.913 ms  ratio=1.0381 [0.9876, 1.0788]  wins=4/15  kernel_scratch=951.8 KiB
+=== BENCH open_dense_rn.bz2 (WARM, rounds=15, blocks=13, open_blocks=12, open_B=10799772) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median=177.981 ms  ratio=1.0000
+  a1_reread    median=161.299 ms  ratio=0.9664 [0.9130, 1.0510]  wins=9/15  kernel_scratch=815.0 KiB
+  a2_thin      median=162.553 ms  ratio=0.9925 [0.9107, 1.0395]  wins=10/15  kernel_scratch=815.0 KiB
+  a5_packed16  median=132.718 ms  ratio=0.8420 [0.7515, 0.8903]  wins=14/15  kernel_scratch=815.0 KiB
+  a5_soa16     median=126.988 ms  ratio=0.8172 [0.7878, 0.8571]  wins=15/15  kernel_scratch=1035.5 KiB
+  a5_soa24     median=135.411 ms  ratio=0.8658 [0.7768, 0.8786]  wins=15/15  kernel_scratch=940.0 KiB
+  a5_soa32     median=131.725 ms  ratio=0.8445 [0.7392, 0.8833]  wins=15/15  kernel_scratch=931.6 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=219.326 ms  ratio=1.0000
+  a5_p16_wkr   median=188.378 ms  ratio=0.8640 [0.8171, 0.9295]  wins=14/15
+  a5_s24_wkr   median=212.650 ms  ratio=0.9172 [0.8638, 1.0453]  wins=9/15
+  a5_s32_wkr   median=184.208 ms  ratio=0.8558 [0.8004, 0.9935]  wins=12/15
+  a4_fused16   median=280.906 ms  ratio=1.2648 [1.1703, 1.4264]  wins=1/15
+  a4_fused24   median=278.917 ms  ratio=1.3129 [1.1657, 1.3710]  wins=1/15
+  a4_fused32   median=280.304 ms  ratio=1.2406 [1.1958, 1.3463]  wins=0/15
+  process VmHWM: 30700 KiB
+=== BENCH open_dense_rn.bz2 (COLD64M, rounds=15, blocks=13, open_blocks=12, open_B=10799772) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median=107.303 ms  ratio=1.0000
+  a1_reread    median=107.133 ms  ratio=0.9634 [0.9196, 1.0044]  wins=9/15  kernel_scratch=815.0 KiB
+  a2_thin      median=107.330 ms  ratio=0.9992 [0.9897, 1.0091]  wins=9/15  kernel_scratch=815.0 KiB
+  a5_packed16  median= 92.353 ms  ratio=0.8071 [0.7982, 0.8845]  wins=15/15  kernel_scratch=815.0 KiB
+  a5_soa16     median= 94.416 ms  ratio=0.8799 [0.8023, 0.9196]  wins=14/15  kernel_scratch=1035.5 KiB
+  a5_soa24     median= 97.782 ms  ratio=0.8945 [0.8697, 0.9234]  wins=13/15  kernel_scratch=940.0 KiB
+  a5_soa32     median= 94.270 ms  ratio=0.8717 [0.8110, 0.9137]  wins=13/15  kernel_scratch=931.6 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=172.007 ms  ratio=1.0000
+  a5_p16_wkr   median=128.792 ms  ratio=0.8239 [0.7918, 0.8535]  wins=14/15
+  a5_s24_wkr   median=141.121 ms  ratio=0.8753 [0.8050, 1.0589]  wins=11/15
+  a5_s32_wkr   median=155.556 ms  ratio=0.8469 [0.7940, 0.9373]  wins=12/15
+  a4_fused16   median=224.037 ms  ratio=1.2965 [1.1995, 1.3759]  wins=0/15
+  a4_fused24   median=238.555 ms  ratio=1.3182 [1.2452, 1.4039]  wins=0/15
+  a4_fused32   median=219.926 ms  ratio=1.2828 [1.2414, 1.3139]  wins=0/15
+  process VmHWM: 96236 KiB
+=== BENCH open_low_rn_runts.bz2 (WARM, rounds=15, blocks=32, open_blocks=16, open_B=13470427) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median= 69.613 ms  ratio=1.0000
+  a1_reread    median= 75.290 ms  ratio=1.1108 [1.0514, 1.1904]  wins=1/15  kernel_scratch=442.7 KiB
+  a2_thin      median= 77.119 ms  ratio=1.1800 [1.0472, 1.2365]  wins=2/15  kernel_scratch=442.7 KiB
+  a5_packed16  median= 62.442 ms  ratio=0.9981 [0.9463, 1.0112]  wins=8/15  kernel_scratch=442.7 KiB
+  a5_soa16     median= 70.639 ms  ratio=1.0587 [0.9987, 1.1536]  wins=5/15  kernel_scratch=683.1 KiB
+  a5_soa24     median= 62.698 ms  ratio=0.9799 [0.9532, 1.0046]  wins=9/15  kernel_scratch=651.8 KiB
+  a5_soa32     median= 70.045 ms  ratio=1.0600 [0.8870, 1.1450]  wins=6/15  kernel_scratch=655.9 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median=103.028 ms  ratio=1.0000
+  a5_p16_wkr   median= 97.611 ms  ratio=0.9147 [0.8404, 1.1170]  wins=9/15
+  a5_s24_wkr   median= 97.477 ms  ratio=0.9955 [0.8316, 1.1902]  wins=9/15
+  a5_s32_wkr   median= 95.644 ms  ratio=0.9372 [0.9234, 1.0238]  wins=9/15
+  a4_fused16   median=143.334 ms  ratio=1.3921 [1.0562, 1.5941]  wins=1/15
+  a4_fused24   median=136.803 ms  ratio=1.2974 [1.0961, 1.4680]  wins=3/15
+  a4_fused32   median=145.000 ms  ratio=1.3155 [1.1490, 1.4036]  wins=1/15
+  process VmHWM: 17588 KiB
+=== BENCH open_low_rn_runts.bz2 (COLD64M, rounds=15, blocks=32, open_blocks=16, open_B=13470427) ===
+-- Suite A: Open kernel only (Runs -> BWT) --
+  ctrl_open    median= 61.391 ms  ratio=1.0000
+  a1_reread    median= 73.113 ms  ratio=1.3114 [0.9891, 1.4983]  wins=4/15  kernel_scratch=442.7 KiB
+  a2_thin      median= 71.920 ms  ratio=1.1644 [1.0334, 1.4209]  wins=3/15  kernel_scratch=442.7 KiB
+  a5_packed16  median= 59.283 ms  ratio=1.1423 [0.8321, 1.2887]  wins=6/15  kernel_scratch=442.7 KiB
+  a5_soa16     median= 62.562 ms  ratio=1.0231 [0.9099, 1.1587]  wins=4/15  kernel_scratch=683.1 KiB
+  a5_soa24     median= 65.982 ms  ratio=1.1474 [0.9475, 1.4533]  wins=5/15  kernel_scratch=651.8 KiB
+  a5_soa32     median= 62.509 ms  ratio=1.0721 [0.9823, 1.2288]  wins=6/15  kernel_scratch=655.9 KiB
+-- Suite B: Full worker (Symbols -> decoded RLE1 + CRC) --
+  ctrl_worker  median= 88.634 ms  ratio=1.0000
+  a5_p16_wkr   median= 90.008 ms  ratio=1.0078 [0.8951, 1.1592]  wins=6/15
+  a5_s24_wkr   median= 81.300 ms  ratio=0.9564 [0.8326, 1.0058]  wins=10/15
+  a5_s32_wkr   median= 88.655 ms  ratio=0.9878 [0.9112, 1.1204]  wins=8/15
+  a4_fused16   median=100.579 ms  ratio=1.2411 [1.1348, 1.3362]  wins=1/15
+  a4_fused24   median=116.052 ms  ratio=1.3250 [1.1899, 1.4774]  wins=0/15
+  a4_fused32   median=123.096 ms  ratio=1.3255 [1.2392, 1.4382]  wins=0/15
+  process VmHWM: 83028 KiB

@@ -1,0 +1,72 @@
+{
+  "deep": {
+    "doubling_arena_nodes": 4098,
+    "doubling_depth": 4096,
+    "logical_length_bit_length": 4098,
+    "requests": [
+      {
+        "backwards": false,
+        "max_stack": 5,
+        "offset": "start",
+        "visits": 4112
+      },
+      {
+        "backwards": true,
+        "max_stack": 4,
+        "offset": "start",
+        "visits": 4112
+      },
+      {
+        "backwards": false,
+        "max_stack": 4,
+        "offset": "middle",
+        "visits": 8204
+      },
+      {
+        "backwards": true,
+        "max_stack": 4,
+        "offset": "middle",
+        "visits": 8204
+      },
+      {
+        "backwards": false,
+        "max_stack": 4,
+        "offset": "end",
+        "visits": 4112
+      },
+      {
+        "backwards": true,
+        "max_stack": 5,
+        "offset": "end",
+        "visits": 4112
+      },
+      {
+        "backwards": false,
+        "max_stack": 1,
+        "shape": "right-skew",
+        "visits": 4097
+      },
+      {
+        "backwards": true,
+        "max_stack": 1,
+        "shape": "right-skew",
+        "visits": 4097
+      }
+    ]
+  },
+  "edges": {
+    "invalid_ranges_rejected": 10,
+    "large_leaf_bytes": 100000
+  },
+  "failures": 0,
+  "finite": {
+    "paths": 41505,
+    "range_queries": 676074
+  },
+  "random": {
+    "cases": 500,
+    "nested_queries": 20000,
+    "range_queries": 10000,
+    "seed": 20261202
+  }
+}

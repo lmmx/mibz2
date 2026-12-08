@@ -1,10 +1,10 @@
 {
   "topic": "13358d75f06acdef2082a871",
   "evidence_fingerprint": "83e92397d2d569032c1359b286d30f946dc076cb954b21b0c9113438af00b28c",
-  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
-  "disposition": "update",
+  "blog_tree": "bbc7efc1aba8e9f7b250bfcc6a23f8ecc1cd5ad6",
+  "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "861e23d1beb51198b3b2b415882a30841e6b3ad8"
   },
-  "reason": "Section 2 of the scaling article shows how worker count affects real text corpora. Add the later generated-text experiment alongside the pinned-clock assessment (184e04f5926435025b176ba6). With ten physical i9-10900K cores available, six workers decoded the same bytes in 54.55 ms and eight took 68.60 ms. L2 misses per output byte changed little (1.429 and 1.397). At 64 bytes per miss, those counts over whole-decode wall time imply estimated fill rates of 93.2 and 72.4 GB/s. The demand-read counter recorded only 0.082 events per byte and omits software prefetches, so the data leave both shared-cache contention and per-core fill-buffer pressure plausible. A dedicated walk-concurrency cap still needs testing. The November 30 expander article covers a different decoding stage and adds no measurement of concurrent walks."
+  "reason": "Covered in the dated 2 December 2026 update at the end of Section 2 ('where the extra processor time goes', PR #2173) and its closing Sources list of docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md: conveys the ten-core i9-10900K snoop and L2-fill-rate findings from docs/journal/2026-11-30-text-walk-snoop/verdict.md (origin/evidence 60b963b4, SHA-256 1cea4cbe…), reporting flat cross-core snoop hits relative to the six-worker control, aggregate L2 fill throughput falling as concurrent walks rise (about 93 GB/s at six workers, 84 GB/s for eight sharing eight cores, 72 GB/s for eight running at once on ten cores) as the signature of queueing rather than a bandwidth ceiling, and keeping the scope limits explicit (demand-only counter sees about 6% of misses because of per-step software prefetch, leaving shared L3/ring queueing versus per-core fill buffers unresolved, and a concurrent-walk cap is priced from timings only, not built or measured)."
 }
