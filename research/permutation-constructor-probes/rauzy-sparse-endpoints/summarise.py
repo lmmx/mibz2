@@ -8,12 +8,15 @@ from statistics import median
 ROOT = Path(sys.argv[1]) if len(sys.argv)>1 else Path(__file__).resolve().parent / "data"
 ARM = sys.argv[2] if len(sys.argv)>2 else "sparse"
 pooled = [0, 0, 0, 0]
-print("corpus,blocks,dense_ms,sparse_ms,time_ratio,endpoint_ratio,dense_rss_kib,sparse_rss_kib")
+print(f"corpus,blocks,dense_ms,{ARM}_ms,time_ratio,endpoint_ratio,dense_rss_kib,{ARM}_rss_kib")
 for file in sorted(ROOT.glob("*-bench.csv")):
     groups = {}
     for arm, block, repeat, n, r, ns, endpoint, terminal in csv.reader(file.open()):
         groups.setdefault((arm, block), []).append((int(ns), int(endpoint)))
     blocks = {block for arm, block in groups}
+    check_path = file.with_name(file.name.replace("-bench.csv", "-check.csv"))
+    checked_blocks = {row[1] for row in csv.reader(check_path.open())}
+    assert blocks == checked_blocks, (file, "incomplete block grid")
     assert all(len(groups[arm, block]) == 5 for arm in ["dense", ARM] for block in blocks)
     totals = [sum(median(x[0] for x in groups[arm, block]) for block in blocks) for arm in ["dense", ARM]]
     endpoints = [sum(groups[arm, block][0][1] for block in blocks) for arm in ["dense", ARM]]

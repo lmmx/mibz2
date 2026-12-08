@@ -1,4 +1,5 @@
 """Run frozen VM cells; completed files are never overwritten."""
+import csv
 import os
 from pathlib import Path
 import subprocess
@@ -17,6 +18,13 @@ for path in FILES:
     if not timed.exists():
         with timed.open("x") as output:
             subprocess.run(["taskset", "-c", "2", str(BINARY), MODE, str(path), "5"], stdout=output, check=True)
+    checked = DEST / f"{path.stem}-check.csv"
+    assert checked.exists(), "run the exactness check for this corpus before timing"
+    expected = {row[1] for row in csv.reader(checked.open())}
+    rows = list(csv.reader(timed.open()))
+    actual = {(row[0], row[1], int(row[2])) for row in rows}
+    grid = {(arm, block, rep) for arm in ["dense", ARM] for block in expected for rep in range(5)}
+    assert actual == grid and len(rows) == len(grid), "incomplete timing grid; preserve and stop"
     for arm in ["dense", ARM]:
         output = DEST / f"{path.stem}-{arm}-rss.json"
         if output.exists():
