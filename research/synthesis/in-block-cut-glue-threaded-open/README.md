@@ -102,6 +102,9 @@ screen, not acceptance evidence, and the i9 transfer would be the follow-up's fi
   [data/confirm.tsv](data/confirm.tsv)). The binary digest is in [data/pin.txt](data/pin.txt).
   Its first line names the protocol commit the binary was built on. The source of that binary
   was committed unchanged at `c0df2c1e`.
+- After all measurements, `ef21b76f` applied `rustfmt` to `src/main.rs` (layout only) and told
+  `cargo-machete` that `bzip2` is used by the path-included `corpora.rs`. The measured binaries
+  are the ones whose digests are in `data/pin*.txt`.
 
 ## Results
 
