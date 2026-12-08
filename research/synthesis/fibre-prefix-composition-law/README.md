@@ -27,6 +27,7 @@ Form sought: **(a)** a small framework (the Kakutani–Rokhlin tower of LF over 
 - `docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md` §2 (`D_v ∘ D_w ≅ D_{η_w(v) w}` for contexts).
 - `docs/journal/2026-11-18-deep-research-common-structure.md` (cylinders of LF cut by boundary orbits).
 - Unmerged, cited only as nearest prior attempt: PR #2858 (`residual-frontier-evaluation`, Theorem A: first return is increasing on each return-word class).
+- *Found after the checker's first full run (added to this list then, not part of the frozen material):* spin-arb/word-algebra #151, merged 8 December, `library/derivations/2026-12-08-explore--synthesis-51c970.md`. It answers the journal's naming question and proves the departure side independently: its Theorem 2 is Theorem A below, its Lemma 3 is the non-convexity of future classes, its Theorem 4 says past classes are row intervals, and its Theorem 5 is Proposition E. See "Relation to word-algebra #151" below.
 
 ### 3. Definitions (frozen)
 
@@ -64,7 +65,7 @@ One session. Checker under 15 minutes. At most one repair of the checker per cla
 
 ## Results
 
-Checker: [`checker/composition_law.py`](checker/composition_law.py) (Python 3.13, standard library, 22 s). Output: [`data/k1k2.txt`](data/k1k2.txt). **177,398 cases (K1 175,398 exhaustive, K2 2,000 random), 0 failures on all 23 checks**, including 236,518 nested sub-bases for D. One amendment to the frozen checks, made before the full run and after the smoke run: the real held-out counts turned out to be in **first-target coordinates** (#2845's bundled floor 0, flagged in [routing-and-spelling](../../../docs/journal/2026-12-08-routing-and-spelling/README.md) at 12:24Z), not base-row coordinates. Seven checks were added: six (`Bb …`) so that claim B is also checked in that form, which is the one the quoted real figures use, and `C |C| - N<- identity` for the dual identity stated in claim C. No frozen check was removed or weakened.
+Checker: [`checker/composition_law.py`](checker/composition_law.py) (Python 3.13, standard library, 22 s). Output: [`data/k1k2.txt`](data/k1k2.txt). **177,398 cases (K1 175,398 exhaustive, K2 2,000 random), 0 failures on all 24 checks**, including 236,518 nested sub-bases for D. Two amendments. The first to the frozen checks, made before the full run and after the smoke run: the real held-out counts turned out to be in **first-target coordinates** (#2845's bundled floor 0, flagged in [routing-and-spelling](../../../docs/journal/2026-12-08-routing-and-spelling/README.md) at 12:24Z), not base-row coordinates. Seven checks were added: six (`Bb …`) so that claim B is also checked in that form, which is the one the quoted real figures use, and `C |C| - N<- identity` for the dual identity stated in claim C. The second, after the first full run and after reading word-algebra #151, adds one check (`A equal-past classes are intervals`, an independent computational reading of #151's Theorem 4) and one census (arrival classes that are not intervals). No frozen check was removed or weakened.
 
 Throughout, **departure** means the LF direction (the clock-fibre floors, text read backwards), **arrival** the Ψ direction (text read forwards). The words "forward" and "backward" in the journal entry mean departure-floor order and its reverse.
 
@@ -78,6 +79,8 @@ Throughout, **departure** means the LF direction (the clock-fibre floors, text r
 *Statement.* Every node of the departure wavefront is a pair `(t, I)`: a level `t` and an interval `I ⊆ B` of base rows such that, for every `s ≤ t`, `LF^s(I)` is an interval inside one run of `L`, and `LF^s(I) ∩ B = ∅` for `0 < s ≤ t`. The rows of `I` therefore have the same departure history `L[LF^t x] ⋯ L[x]`. For any monoid `M` and `h: Σ → M`, the law `P_t = h(L[LF^t x]) · P_{t−1}`, `P_{−1} = 1`, gives `P_t = ĥ(history)` for all of `I` at once, and at a node's exit `P = V(x) = ĥ(w(x))` with return rows `g(x) = LF^{t+1}(x)`. Evaluation costs exactly `N→` compositions, one per node.
 
 *Proof.* Induction on `t`. A floor piece is `LF^t` of an interval of base rows (true at `t = 0`). Splitting at letter changes leaves sub-intervals inside one run each; by F1 their images are intervals; cutting at `lo, hi` keeps intervals. Rows of one sub-interval read one letter at each level by construction, so their histories agree, and the payload is the image of the common history under the homomorphism `ĥ`. ∎
+
+*Fewer payloads (word-algebra #151, Theorem 4; checked here independently).* On each departure floor, the exterior rows with one past form a **single row interval**. Adjacent sub-pieces with equal history can therefore be merged in floor order, and the payload count falls from `N→` to the number of nodes of the trie of return-word suffixes. The check `A equal-past classes are intervals` gives 0 failures over 610,989 exterior past classes in the 177,398 cases. That is a computational second reading of #151's proof, not of its argument. In aggregate, sub-pieces `N→ = 1,160,483` against 984,685 suffix-trie nodes on the small cases; #151 reports a 4.6–8.9% excess on its ranges.
 
 *Remarks.* (i) Nothing but the history is used, so **every** function of the departure history is node-constant, not only homomorphic images. The monoid buys incremental evaluation, one composition per node with bounded payload. (ii) Because the excursion's entry state is unknown when a departure node is formed, a text-forward finite-state quantity (RLE1, CRC) must ride as an element of its transition monoid (a summary), not as a state. That is why #2774's two-counter normal form is the right payload. (iii) The fibre-order lemma of #2845 is the access-order half: the next floor is row-ordered after a stable distribution by letter, because LF is increasing on the `c`-rows onto bucket `c` and buckets are ordered by `c`.
 
@@ -109,9 +112,13 @@ The excess is exactly the **prefix sharing between adjacent columns**: a node sh
 
 *Statement.* The arrival wavefront has the mirror properties. Its nodes are pairs `(t, K)`, `K ⊆ B` an interval of **return rows**, with `Ψ^s(K)` an interval inside one `LF(R)` for each `s ≤ t`. Their rows share the text-forward prefix of their excursions. The law `Q_t = Q_{t−1} · h(L[Ψ^{t+1} y])` gives `Q = V(x)` at each departure row `x` in `N←` compositions, and `N← ≤ |C|` with `|C| − N← = Σ (m′ − 1)` over arrival nodes, `m′` counting the images `g(J)` of columns met (checked), by the proof of B with F1′ for F1.
 
-So **the algebra is symmetric between the two filtrations**. A payload is node-constant when it is a prefix in the filtration's own direction: text-suffixes (prepend) on departure floors, text-prefixes (append) on arrival floors. Each direction has its own tree; the cells are their common refinement. The journal's "shared past, unshared future" is the departure half of this statement.
+So **at the level of nodes the algebra is symmetric between the two filtrations**. A payload is node-constant when it is a prefix in the filtration's own direction: text-suffixes (prepend) on departure floors, text-prefixes (append) on arrival floors. Each direction has its own tree; the cells are their common refinement. The journal's "shared past, unshared future" is the departure half of this statement.
 
-**The access order is not symmetric.** Departure floors come out row-ordered from a stable **distribution** by letter (#2845's lemma). Arrival floors do not: Ψ is increasing on each bucket onto the `c`-rows of `L`, and those interleave across letters, so the next arrival floor is a σ-way **merge** of increasing lists. Smallest witness found: `L = baba`, `B = [1, 3)`. The images `{3}` (letter `a`) and `{0}` (letter `b`) concatenate out of order. A merge was needed in 26,103 of the 177,398 cases.
+**Two things are not symmetric, and both come from the left compatibility of lexicographic order** (`cu < cv` iff `u < v`, #151's Lemma 1, the FM-index's backward-search property).
+
+**(i) Class convexity.** On arrival floors, the exterior rows with one text-forward prefix need **not** form an interval: 34,782 such classes in 19,404 of the 177,398 cases. Smallest witness found: `L = babaa`, `B = [3, 5)`. Both arrival rows step by Ψ to letter `b`, at rows 0 and 2. Row 1 lies between them and carries the prefix `ba`. So the dual of #151's Theorem 4 fails. The departure payloads can be merged down to trie nodes; the arrival payloads cannot, by row intervals. Prefix classes would be intervals in the BWT of the reversed text, which is the bidirectional-BWT situation #151 names.
+
+**(ii) Access order.** Departure floors come out row-ordered from a stable **distribution** by letter (#2845's lemma). Arrival floors do not: Ψ is increasing on each bucket onto the `c`-rows of `L`, and those interleave across letters, so the next arrival floor is a σ-way **merge** of increasing lists. Smallest witness found: `L = baba`, `B = [1, 3)`. The images `{3}` (letter `a`) and `{0}` (letter `b`) concatenate out of order. A merge was needed in 26,103 of the 177,398 cases.
 
 Neither tree is smaller in general (`N→ < N←` in 29,553 cases, `N→ > N←` in 29,822; totals 1,160,483 and 1,158,483), and both are bounded by `|C|`.
 
@@ -139,29 +146,42 @@ This is the cocycle form of the derived-BWT composition law `D_v ∘ D_w ≅ D_{
 
 *Proof.* A column boundary is an adjacent base pair `(x−1, x)` with `w(x−1) ≠ w(x)`. By F1 the pair stays adjacent until the first level `t` at which it separates. There, `(LF^t(x−1), LF^t(x))` is either a letter change of `L` (`r − 1` pairs) or, for `t ≥ 1`, a pair straddling `lo` or `hi` with exactly one row returning (`[lo > 0] + [hi < n]` pairs). Two base pairs cannot first separate at the same boundary pair. If `LF^t(x) = LF^{t′}(x′)` with `t < t′`, then `x` lies at level `t′ − t ≥ 1` on the excursion of `x′`. That is impossible before the return, and at the return the pair `(x′−1, x′)` returned together, so it had one word. Translation: rows of a column share their whole path through runs, so F1 applies at every step. ∎
 
-This is the finite form of the cylinder statement in [deep-research-common-structure](../../../docs/journal/2026-11-18-deep-research-common-structure.md): itineraries are constant on intervals cut by boundary orbits, with no Keane hypothesis. It is the analogue of the classical count for an exchange of `d` intervals induced on a subinterval. That count is cited from the literature, not re-checked here, and its exact form in the discrete setting is this proposition. With `r` runs, the departure tree has at most `r + 2` leaves and at most `r + 1` branchings. `N→` is otherwise height: unary chains.
+This is the finite form of the cylinder statement in [deep-research-common-structure](../../../docs/journal/2026-11-18-deep-research-common-structure.md): itineraries are constant on intervals cut by boundary orbits, with no Keane hypothesis. It is the analogue of the classical count for an exchange of `d` intervals induced on a subinterval. That count is cited from the literature, not re-checked here. Its exact discrete form is this proposition, which is also word-algebra #151's Theorem 5, proved there independently. With `r` runs, the departure tree has at most `r + 2` leaves and at most `r + 1` branchings. `N→` is otherwise height: unary chains.
 
 ### The framework, in one statement
 
 Over a base interval `B`, LF is the Kakutani–Rokhlin tower of its first-return map `g`. Its columns are at most `r + 2` intervals (E), each with a return word, and its cells are `|C| = Σ_J |w_J|`. The tower carries two filtrations, by departure index and by arrival index. A monoid cocycle `h` induces `V = ĥ ∘ w` on `B`, and inducing composes over nested bases (D). Each filtration evaluates exactly the prefixes in its own direction, one composition per node of its tree (A, C). Anything that needs the other side is constant only on cells, and the excess over the tree is the adjacent-column sharing `Σ (m − 1)` (B). The access orders differ: departure floors distribute, arrival floors merge (C). The forward-fibre law, #2845's fibre-order lemma, the interval theorem's stability and the derived-BWT composition theorem are instances. #2858's Theorem A is the column statement in exit coordinates (that PR is unmerged and blocked, so this cites it as the nearest prior attempt).
 
-**Standing of the names** (proposed correspondences; not checked against sources in this record):
+**Standing of the names.**
 
-- tower, columns and cells: the Kakutani–Rokhlin tower (ergodic theory);
-- `V_B`: the induced cocycle;
-- D: transitivity of inducing; for words, Durand's derived sequences of derived sequences;
-- the two trees: the suffix and prefix tries of the return-word set;
-- the two-sided cost: the shape of a bimachine (a left and a right sequential function combined).
+- word-algebra #151 locates, bibliographically:
+  - the Kakutani–Rokhlin towers of a discrete interval exchange's first return (Ferenczi–Zamboni);
+  - the induced cocycle;
+  - backward search and the bidirectional BWT (Ferragina–Manzini; Lam et al.);
+  - Durand's derived sequences.
+- Two correspondences remain proposals of this record, unchecked against sources:
+  - the two-sided cost as the shape of a bimachine (a left and a right sequential function combined);
+  - D as transitivity of inducing.
 
-Whether Lothaire and Bergeron–Labelle–Leroux name the asymmetry is the cross-repository question below.
+### Relation to word-algebra #151
+
+#151 and this record were written in parallel from the same journal entry; this record's protocol (707d5c112b) predates reading #151. #151 holds the departure side in full: exactness (its Theorem 2 = A), non-convex future classes (Lemma 3), convex past classes and the trie count (Theorem 4), and the bound (Theorem 5 = E, the same expression). This record adds:
+
+- the exact cost of the opposite-side evaluation, `|C|`, with the identity `|C| − N→ = Σ (m − 1)` and the held-out ratio (B);
+- the arrival filtration as a dual, exact at node level, with the two failures of symmetry: non-convex arrival classes (dual of Theorem 4 false) and merge against distribution (C);
+- the two-pass schedule this implies;
+- composition over nested bases, with no count law either way (D);
+- an independent computational reading of #151's Theorems 4 and 5.
 
 ### What changed in the programme's picture
 
 - ChatGPT's open problem (lifting the backward sweep from rows to intervals) is answered exactly. Organised by departure floors, a suffix evaluation needs `|C|` payloads, about 1.26 `N→` held-out on B1. Organised by arrival floors, it needs `N←`, at the price of a merge per floor.
-- The "forward/backward asymmetry" is reformulated. It is not an asymmetry of algebra: payloads ride in the direction of their filtration. It is an asymmetry of access order: distribution against merge.
+- The "forward/backward asymmetry" is reformulated. At node level it is not an asymmetry of algebra: payloads ride in the direction of their filtration. It shows in two places. One is class convexity: departure classes are intervals and arrival classes are not. The other is access order: departure floors distribute and arrival floors merge. Both come from the left compatibility of lexicographic order.
 - For the journal's step 3 (summaries-first emission), the second pass belongs on arrival floors.
 
 ### Next steps (exact handoff; nothing opened in mibz2)
 
 1. **`N←` and the merge cost on real blocks.** Run the arrival wavefront for B1 in #2845's harness: count nodes, merge fan-in and merge inversions per floor, against `N→_b` and `|C_b|`. This is a natural extension of `forward-fibre-summaries` (held by a peer), or a separate take after it integrates.
-2. **Library questions,** opened as idea claims in word-algebra and species-calculus (see the delta for the claim ids): does the departure/arrival asymmetry over a first-return tower, with the cost identity `|C| − N = Σ (m − 1)`, have a name and a theorem in their sources?
+2. **Library questions,** opened as idea claims in word-algebra and species-calculus (see the delta for the claim ids).
+   - word-algebra, after #151: can the arrival filtration be made convex in the reversed text's BWT, synchronised as in a bidirectional index? Do the trilogy's sequential transducers and bimachines state the two-sided cost?
+   - species-calculus: is `V` an instance of its noncommutative evaluation along linear orders, and is nested-base composition a substitution?

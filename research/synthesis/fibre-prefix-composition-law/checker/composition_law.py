@@ -179,7 +179,7 @@ def departure(col, lf, lo, hi, monoids, letter_key=None):
                 c, y = col[x], lf[x]
                 pay2 = tuple(m[1](m[0](c), p) for m, p in zip(monoids, pay))
                 hist2 = (c,) + hist
-                nodes.append((level, base + i, k, hist2))
+                nodes.append((level, base + i, k, hist2, x))
                 for a, b, inside in split_at_base(y, k, lo, hi):
                     first = base + i + (a - y)
                     if inside:
@@ -287,7 +287,7 @@ def arrival(col, lf, lo, hi, monoids):
                 c = col[x]
                 pay2 = tuple(m[1](p, m[0](c)) for m, p in zip(monoids, pay))
                 fut2 = fut + (c,)
-                nodes.append((level, arr + i, k, fut2))
+                nodes.append((level, arr + i, k, fut2, z))
                 for a, b, inside in split_at_base(x, k, lo, hi):
                     first = arr + i + (a - x)
                     if inside:
@@ -355,7 +355,7 @@ def check_case(col, lo, hi, tally, trans_h, stages):
             break
     if not ordered:
         tally.bad("A floor order", info)
-    for level, first, k, hist in dnodes:
+    for level, first, k, hist, _ in dnodes:
         for b in range(first, first + k):
             w = ref[b][0]
             if len(w) <= level or w[len(w) - level - 1 :] != hist:
@@ -385,7 +385,7 @@ def check_case(col, lo, hi, tally, trans_h, stages):
             col_of[x] = idx
     nboth = 0
     excess = 0
-    for level, first, k, hist in dnodes:
+    for level, first, k, hist, _ in dnodes:
         m = len({col_of[b] for b in range(first, first + k)})
         # maximal sub-intervals on which the remaining word is constant
         segs = 1 + sum(
@@ -452,19 +452,52 @@ def check_case(col, lo, hi, tally, trans_h, stages):
             break
     # future (text-forward prefix) constant on arrival nodes, keyed by arrival row
     inv = {ret: b for b, (_, ret) in ref.items()}
-    for level, first, k, fut in anodes:
+    for level, first, k, fut, _ in anodes:
         for a in range(first, first + k):
             w = ref[inv[a]][0]
             if len(w) <= level or w[: level + 1] != fut:
                 tally.bad("C future constant", info)
                 break
     nback = len(anodes)
+    # Classes in word-algebra #151's sense (Thm 4, read independently): exterior rows grouped
+    # by the letters already read. On departure floors these are the exterior parts of node
+    # images keyed by history (past classes); on arrival floors, keyed by the text-forward
+    # prefix read so far. Past classes must be row intervals; arrival classes need not be.
+    psi = [0] * n
+    for x_, y_ in enumerate(lf):
+        psi[y_] = x_
+    for name, nodes_, step in (
+        ("A equal-past classes are intervals", dnodes, lf),
+        ("C arrival classes", anodes, psi),
+    ):
+        groups_ = {}
+        for level, _, k, key_, x0 in nodes_:
+            for a, b, inside in split_at_base(step[x0], k, lo, hi):
+                if not inside:
+                    groups_.setdefault((level, key_), []).append((a, b - a))
+        broken = 0
+        for ivs in groups_.values():
+            ivs.sort()
+            if any(a + w != b for (a, w), (b, _) in itertools.pairwise(ivs)):
+                broken += 1
+        if name.startswith("A"):
+            if broken:
+                tally.bad(name, info)
+            tally.add("A exterior past classes", len(groups_))
+        else:
+            tally.add("C exterior arrival classes", len(groups_))
+            tally.add("C arrival classes not intervals", broken)
+            if broken:
+                tally.add("C cases with a non-interval arrival class", 1)
+                tally.witness.setdefault("C non-interval arrival class witness", info)
     # dual of B: columns in return-row coordinates are g(J); |C| - N<- = sum over nodes (m' - 1)
     gcol = {}
     for idx, (s0, e0, _) in enumerate(cols):
         for x in range(s0, e0):
             gcol[ref[x][1]] = idx
-    if cells - nback != sum(len({gcol[a] for a in range(f, f + k)}) - 1 for _, f, k, _ in anodes):
+    if cells - nback != sum(
+        len({gcol[a] for a in range(f, f + k)}) - 1 for _, f, k, _, _ in anodes
+    ):
         tally.bad("C |C| - N<- identity", info)
     if nback > cells or nfwd > cells:
         tally.bad("C N<=|C|", "C |C| - N<- identity", info)
@@ -570,6 +603,7 @@ def main():
         "A values",
         "A floor order",
         "A history constant",
+        "A equal-past classes are intervals",
         "E columns translate",
         "E column bound",
         "B segments = columns per node",
@@ -598,7 +632,11 @@ def main():
         )
     for name in sorted(tally.stats):
         print(f"{name}: {tally.stats[name]}")
-    for name in ("C merge witness", "D staged-cheaper witness"):
+    for name in (
+        "C merge witness",
+        "C non-interval arrival class witness",
+        "D staged-cheaper witness",
+    ):
         if name in tally.witness:
             print(f"{name}: {tally.witness[name]}")
     return 1 if tally.fail else 0

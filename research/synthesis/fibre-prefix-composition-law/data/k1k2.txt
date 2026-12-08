@@ -2,6 +2,7 @@ cases K1 175398 K2 2000
 A values: 0 failures
 A floor order: 0 failures
 A history constant: 0 failures
+A equal-past classes are intervals: 0 failures
 E columns translate: 0 failures
 E column bound: 0 failures
 B segments = columns per node: 0 failures
@@ -22,7 +23,11 @@ C tries are quotients: 0 failures
 D interval theorem: 0 failures
 D derived floor order: 0 failures
 D stage values: 0 failures
+A exterior past classes: 610989
+C arrival classes not intervals: 34782
 C cases needing a merge: 26103
+C cases with a non-interval arrival class: 19404
+C exterior arrival classes: 587051
 D N->(D,B'): 781007
 D N->(L,B'): 1195551
 D N->(L,B): 1278049
@@ -41,4 +46,5 @@ suffix-trie nodes: 984685
 |C_b|: 1114282
 |C|: 1224273
 C merge witness: ('baba', 1, 3)
+C non-interval arrival class witness: ('babaa', 3, 5)
 D staged-cheaper witness: ('bbaaaaa', 0, 2, 0, 1)
