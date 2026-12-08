@@ -11,4 +11,4 @@ question = "Test 19:01Z full-stretch hybrid induction (T35-T37) at scale, under 
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-routing-and-spelling/minimal_stratum_chain_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-exchange/1901-chatgpt.md@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-exchange/1901-claude.md@f4bde7639689605b70f4120f60f3b487b8913dcc"]
 checkpoint = "research/hybrid-budget-induction-bounds"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
