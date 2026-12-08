@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "permutation-constructor-golf--rauzy-ready-dedup"
+critical = false
+declared_at = 1796759597
+dep = "pr:2931@6da2b3d32b47d7db7644af71e3dd883d15365887"
+independent = false
+key = "permutation-constructor-golf--rauzy-ready-dedup--integrate"
+next = "Acquire the existing investigation with mechanism rauzy-ready-idempotent-notification, preserve branch research/rauzy-ready-dedup, verify ownership, run exact-head checks and applicable CI gates, squash-merge PR 2931 with expected head and explicit title/message, verify merged head, record disposition and release. No repeat of the frozen screen."
+priority = 2
+state = "waiting"
