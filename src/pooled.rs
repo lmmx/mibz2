@@ -268,6 +268,9 @@ struct State {
     base: usize,
     /// delivered blocks' buffers, for the workers to reuse
     free: Vec<Vec<u8>>,
+    /// decoded bytes finished and held for in-order delivery: results at or past `base` not
+    /// yet taken (the byte-admission probe's measure; kept only when `budget` is finite)
+    held: usize,
 }
 
 struct Pool<'a> {
@@ -277,6 +280,11 @@ struct Pool<'a> {
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
+    /// (byte admission) past the first `floor` candidates from the base, a worker starts a
+    /// candidate only while fewer than `budget` decoded bytes are held for delivery;
+    /// `usize::MAX`: the block window alone, as before
+    budget: usize,
+    floor: usize,
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
@@ -295,7 +303,7 @@ impl Pool<'_> {
             pmark!(SlotWait, u64::MAX);
             let mut out = {
                 let mut st = self.state.lock().unwrap();
-                while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+                while self.refused(&st, i) && !self.stop.load(Ordering::Acquire) {
                     st = self.moved.wait(st).unwrap();
                 }
                 pmark!(SlotGot, i);
@@ -401,6 +409,11 @@ impl Pool<'_> {
                         stats::hold(1, d.bytes.len() as i64);
                     }
                 }
+                if self.budget != usize::MAX {
+                    if let Some(d) = &res {
+                        st.held += d.bytes.len();
+                    }
+                }
                 st.results[i] = Some(res);
                 pmark!(Ready, i);
             } else if let Some(d) = res {
@@ -420,6 +433,9 @@ impl Pool<'_> {
             // dropped, so skipped work never holds memory past the window
             for j in st.base..i {
                 if let Some(Some(d)) = st.results[j].take() {
+                    if self.budget != usize::MAX {
+                        st.held -= d.bytes.len();
+                    }
                     #[cfg(feature = "trace")]
                     if stats::on() {
                         stats::hold(-1, -(d.bytes.len() as i64));
@@ -441,10 +457,26 @@ impl Pool<'_> {
                     }
                 }
                 pmark!(Taken, i);
+                if self.budget != usize::MAX {
+                    if let Some(d) = &r {
+                        st.held -= d.bytes.len();
+                    }
+                    // (bytes left the hold without the base moving: a worker refused by the
+                    // budget may start now)
+                    drop(st);
+                    self.moved.notify_all();
+                }
                 return r;
             }
             st = self.moved.wait(st).unwrap();
         }
+    }
+
+    /// Whether candidate `i` must wait: past the block window, or (byte admission) past the
+    /// floor while the bytes held for delivery have reached the budget. The base itself is
+    /// always admitted (`floor` is at least one), so the chain never waits on a refusal
+    fn refused(&self, st: &State, i: usize) -> bool {
+        i >= st.base + self.window || (i >= st.base + self.floor && st.held >= self.budget)
     }
 
     fn give_back(&self, v: Vec<u8>) {
@@ -581,12 +613,45 @@ pub fn decode_pooled_window(
     pooled(data, threads, workers, window, &[], sink)
 }
 
+/// Byte admission: `decode_pooled_window` with, past the first `floor` candidates from the
+/// block being delivered (at least one), a worker starting a candidate only while fewer than
+/// `budget` decoded bytes are finished and held for in-order delivery. `window` stays a
+/// ceiling in blocks. For the byte-admission probe
+/// (research/composition-probes/pool-byte-admission/)
+#[doc(hidden)]
+pub fn decode_pooled_bytes(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    window: usize,
+    budget: usize,
+    floor: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled_admit(data, threads, workers, window, budget, floor, &[], sink)
+}
+
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
 fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
     window: usize,
+    extra: &[u64],
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled_admit(data, threads, workers, window, usize::MAX, 1, extra, sink)
+}
+
+/// `pooled` with byte admission (`budget`, `floor`; `usize::MAX`: none)
+#[allow(clippy::too_many_arguments)]
+fn pooled_admit(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    window: usize,
+    budget: usize,
+    floor: usize,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
@@ -614,10 +679,13 @@ fn pooled(
         next: AtomicUsize::new(0),
         stop: AtomicBool::new(false),
         window: window.max(1),
+        budget,
+        floor: floor.max(1),
         state: Mutex::new(State {
             results: (0..cands.len()).map(|_| None).collect(),
             base: 0,
             free: Vec::new(),
+            held: 0,
         }),
         moved: Condvar::new(),
     };
@@ -709,6 +777,38 @@ mod tests {
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
                 "threads {t} window {window}"
+            );
+        }
+        // (byte admission: budgets from below one block to none, a floor of one and of one
+        // a worker, under the byte-admission probe's ceiling of eight a worker)
+        for (t, budget, floor) in [1usize, 2, 4].into_iter().flat_map(|t| {
+            [0usize, 1, 50_000, 1 << 20, usize::MAX]
+                .into_iter()
+                .flat_map(move |b| [1, t].map(move |f| (t, b, f)))
+        }) {
+            let window = 8 * t;
+            let mut out = Vec::new();
+            pooled_admit(&enc, t + 1, t, window, budget, floor, &extra, |b| {
+                out.extend_from_slice(b)
+            })
+            .unwrap();
+            assert_eq!(out, text, "threads {t} budget {budget} floor {floor}");
+            let bad = &enc[..enc.len() - 7];
+            let mut o = Vec::new();
+            let got = pooled_admit(
+                bad,
+                t + 1,
+                t,
+                window,
+                budget,
+                floor,
+                &extra[..extra.len() / 2],
+                |b| o.extend_from_slice(b),
+            );
+            assert_eq!(
+                got,
+                crate::decode_parallel(bad, t + 1).map(|_| ()),
+                "threads {t} budget {budget} floor {floor}"
             );
         }
     }

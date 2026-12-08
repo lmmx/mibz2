@@ -2404,3 +2404,10 @@ bench-derived-wavefront:
 # from finished blocks waiting.
 bench-pool-admission-window:
     bash research/composition-probes/pool-admission-window/physical.sh
+
+# Frozen pool byte-admission screen (decoder-composition--pool-byte-admission, lead 0's second
+# algorithm candidate): nine pool workers throughout; the default window (36, no byte budget) as
+# the control against admission bounded by bytes (budget 1, 4 or 12 MiB of finished output held
+# for delivery, ceiling 72, floor 9), untraced and traced, and the stream decoder for context.
+bench-pool-byte-admission:
+    bash research/composition-probes/pool-byte-admission/physical.sh
