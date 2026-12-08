@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 0 walk-footprint candidate: in a shared-L3 cache model of nine (and seven) concurrent pool workers, how much of the Open walk's DRAM traffic and misses sits in the lane walk proper versus its post-walk chunk permutation and tail shift (each a full read+write pass over the block's output), and does an exact construction that removes those passes or shrinks the walk's working set cut per-block decode traffic at seven or more active decoders? Oracle before constructor; branch-only; queues nothing on the i9 (gate stays)."
 checkpoint = "research/pool-walk-footprint"
 base = "da4bacd2ffe1aae1a249872a053371b460ff34ab"
-released = false
+released = true
