@@ -1,14 +1,13 @@
-id = "decoder-composition--run-record-handoff"
+id = "decoder-composition--staggered-phase-pool"
 holder = "claude-code"
-instance = "9c4661c227128af3"
-session = "d1240fdb7325"
-claimed_at = "2026-12-08T03:59:41+00:00"
-expires = "2026-12-08T07:59:41+00:00"
-owned_paths = ["research/composition-probes/run-record-handoff/"]
-mechanisms = ["run-record-scanner-handoff"]
+instance = "ec0362076bf3ab2b"
+session = "de2bceacbe0a"
+claimed_at = "2026-12-08T03:56:45+00:00"
+expires = "2026-12-08T12:07:54+00:00"
+owned_paths = ["research/composition-probes/staggered-phase-pool/"]
+mechanisms = ["pool-decode-phase-gate"]
 programmes = ["decoder-composition"]
-question = "II-T2: on Wikidata, how many RUN-digit symbol-buffer bytes and per-digit run-builder steps would a scanner that hands the run builder finished (rank, width) records remove, what does producing those records cost the scanner (dispatch steps, given the K<=3 root LUT already packs RUN digits with literals), and does any paid producer stay inside the i9 oracle ceiling lead 6a measured for a supplied run shape?"
-draws_on = ["research/composition-probes/mtf-rle2-handoff-split/findings.tsv@762d4c51bd4880936bf1bdbb99505359406cfd55"]
-checkpoint = "claude/project-thread-21n9jp"
-base = "762d4c51bd4880936bf1bdbb99505359406cfd55"
+question = "Owner line I: with the same nine pool workers, blocks and cores, does gating the post-Huffman decode phase to k<9 concurrent workers, with gated workers Huffman-reading their next block ahead (bounded scan-ahead, extra symbol buffers charged), cut Wikidata x4 wall against the current pool (PCa0nL) on the i9?"
+base = "7fb0487efbf34ded733ee65e2fc1f1c646e90ae1"
 released = false
+checkpoint = "claude/project-thread-edz0tn"
