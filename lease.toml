@@ -9,4 +9,4 @@ mechanisms = ["phase-block-split-lifetime"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, independent reproduction, and CI recovery/integration of PR #2919 (phase-block-lifetimes refutation of linear total block births with Fibonacci phases)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
