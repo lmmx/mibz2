@@ -9,4 +9,4 @@ mechanisms = ["hybrid-uniform-nonchaining-union"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, verification, and integration of PR #2937 (hybrid-uniform-union)"
 base = "132f03101e2aded06d29b29649429f769b119393"
-released = false
+released = true
