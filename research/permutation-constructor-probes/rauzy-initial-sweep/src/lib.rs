@@ -2,6 +2,8 @@
 // Geometry/scheduler adapted from #2898 at cf4f1e83; see PROTOCOL.md.
 use std::collections::BinaryHeap;
 
+pub mod combined;
+pub mod dedup;
 pub mod reference;
 
 const NONE: u32 = u32::MAX;
