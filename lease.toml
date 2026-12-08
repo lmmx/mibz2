@@ -10,5 +10,5 @@ programmes = ["grothendieckian-synthesis"]
 question = "Under itinerary-aware winner-phase rounds, how many block-born fragments are created, how long do their unchanged affine observable families survive, and does a synthetic family refute constant lifetime or linear total split count?"
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
-released = false
+released = true
 checkpoint = "research/phase-block-lifetimes"
