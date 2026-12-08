@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--residual-frontier-evaluation"
+holder = "claude-code"
+instance = "8d9b24588b69ce91"
+session = "fe7890080f4a"
+claimed_at = "2026-12-08T12:16:09+00:00"
+expires = "2026-12-08T17:16:09+00:00"
+owned_paths = ["research/synthesis/residual-frontier-evaluation/"]
+mechanisms = ["word-stable-frontier-walk"]
+programmes = ["grothendieckian-synthesis"]
+question = "Observation-evaluation factorisation on Open's residual: is Open's first return on its kept set K word-stable (increasing on each return-word class, matched rank for rank), so that its per-row evaluation factors through (word class, rank) and a sorted frontier advances by stable partition instead of a sort; and, with that collective (frontier-synchronous) evaluation of the walk from anchors, do reads and lane-ordered output writes both stream, or is there a read-write density obstruction?"
+draws_on = ["grothendieckian-synthesis--clock-fibre-wavefront@7777e6159ec89bc1ed8976d23f66b105c4501a5a", "grothendieckian-synthesis--placement-against-spelling@584ac34e0e99ad65f7adcbc73b80167bd4ada2ee"]
+checkpoint = "research/residual-frontier-evaluation"
+base = "f7698c774a4441aa0ae7e9cd795ff031d4c85694"
+released = false
