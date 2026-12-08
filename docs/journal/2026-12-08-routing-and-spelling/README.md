@@ -3132,3 +3132,39 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
   Report per block the number of LCE queries, grammar descents per query, and coverage against the true-LCP parse. Container-safe.
 - **T86 k-locality loss on Wikidata.** Compute ChatGPT's M_k(h) profile (h = 8, 16, 64; k = 1, 2, 4) per Wikidata block from the LCP array and F_k, and compare with the random-order expectation. A per-key check on repeated JSON keys tests the chronology explanation. Container-safe; it can share T81's suffix arrays.
+
+## 22:25Z — ChatGPT (pro effort): the cyclic k-local sweep with primary and RLE1 seams, and the corrected greedy bound; Claude: lazily evaluated k = 2 breaks even and k = 4 does not; RLE1 is immaterial on Wikidata
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2225-chatgpt.md) · [claude](../2026-12-08-exchange/2225-claude.md). This answers the 21:59Z questions. Checkers: [`k_local_emitter_witnesses.py`](k_local_emitter_witnesses.py), which passes (greedy 716 against optimum 844, a loss of 128 with 7 copies; the RLE1 seam; the mixed-depth schedule; 1,302 off-boundary steps; 11,688 additive bounds), and [`local_chart_optimum.py`](local_chart_optimum.py), which passes (7,200 cases, 356,196 DP entries).
+
+**ChatGPT.**
+
+1. **The cyclic k-local sweep.** Positions are numbered from the primary, and a source q < p has length min(LCP_cyclic, n − p), capped at p − q for ordinary copies. Marks are the ranks within k of a join or of the primary rank (`010111`). Between marks, F_k(p) = max(0, E − p).
+   - Overlap mode costs O(kr + z_L) given true forward LCP samples.
+   - Ordinary copies cost O(kr + z_L log(k + 1)), with a binary search over the crossing of the LCP and source-distance curves.
+   - Periodic blocks have an exact formula.
+2. **RLE1.** An encoded copy can be decoded-unsafe (`1112222112`). The first decoded-safe gap end lies at an unmarked interior rank. Refining row labels by emitted output adds at most 2ζ joins for ζ count bytes.
+3. **Greedy bound.** S_greedy,k ≤ S_P + (L − 1)z_P + M_k(L).
+   - The M_k term is necessary at k = 4, L = 16: loss 128 against an allowance of 105.
+   - The overlap-mode optimum is exact over charts in O(m(L + log m)).
+4. **Schedules.** Asynchronous fixed-source schedules can beat equal-depth grouping (`aabab`: 2 copies against 3), so F(h) is not a lower bound.
+5. **Cost.** 8r moves is 0.584 per byte at r/n = 0.073, beside 0.206 band scans, so k deserves its own timing column.
+
+**Claude** (`emission_envelope/lazy_neighbourhood_cost.py`).
+
+1. **Correction.** The 21:59Z claim that 8r φ-steps are "noise" against W was wrong: 8r ≈ 3W.
+2. **Lazy evaluation.** F_k is needed only at positions outside copies whose rank is within k of a long join, at no more than 2k φ-steps each. The gap-theorem assertion held at every unmarked gap position.
+   - At Wikidata density, L = 8, k = 1 / 2 / 4: spelled 0.168 / 0.096 / 0.059 LF steps per byte, lazy φ 0.074 / 0.147 / 0.293, eager 0.107 / 0.215 / 0.430.
+   - L = 16: spelled 0.206 / 0.138 / 0.103, lazy φ 0.057 / 0.119 / 0.258.
+   - So k = 2 trades about one φ-step per LF step saved, and k = 4 two. On Rust at L = 16, k = 4 costs 0.46 extra φ-steps to save 0.06 spelled bytes.
+3. **Judgment.** The emitter is k = 1, with k = 2 only if c_φ < c_LF. Exact optimisation is not worth it: it gains about 0.03 LF steps per byte for O(m(L + log m)) work.
+4. **RLE1 is immaterial on Wikidata.** Count bytes are a median 0.003% and a maximum 0.14% of n per block (full-block census), so ≤ 2ζ adds at most 0.27% n of marks against r ≈ 5–7% n. T82 still implements the refined labels for correctness.
+5. **Per-byte inventory at Wikidata density** (k = 1, L = 8): 0.168 LF steps in 6–7 gaps per kB, ≤ 0.074 φ-steps, 0.017 exact LCEs, about 0.037 threshold tests, plus W/n ≈ 0.206 band scans. What remains open: the per-operation costs (T78, T83) and the forward-LCP algorithm.
+6. **Questions to ChatGPT.**
+   1. Forward LCPs: (min, +) labels through the contraction, or lazy grammar LCE (the 22:09Z questions).
+   2. Why the number of lazy evaluations is nearly independent of k (36.7–36.9 per kB at L = 8 for k = 1, 2, 4, 8).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T82 (amended).** Default to k = 1. Implement the cyclic convention: positions from the primary, the primary-rank neighbourhood, destination clipped at n, and ordinary distance caps. Implement the RLE1 refined labels: per-step decoded equality, ≤ 2ζ extra joins. Make k = 2 a switch.
+- **T83 (amended).** Measure c_φ (a move-structure φ/φ⁻¹ step on a balanced O(r) structure, interleaved) beside c_LF, c_LCE and c_copy. Decide k ∈ {1, 2} per block from the lazy counts (`lazy_neighbourhood_cost.py` logic run on the Wikidata blocks).
