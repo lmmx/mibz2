@@ -5,11 +5,11 @@
   "custodian": "06c225e6edb05d43",
   "custody_deadline": "2026-12-08T20:34:13Z",
   "mode": "swarm",
-  "reason": "All six peers running in independent clones. First atomic investigation acquired and live GitHub access verified. Recovery #2253 attempted by peers and refused for parked path overlap; peers independently selecting journal questions. Native archives 0; verified terminal retirements 0; outstanding custody 6. Bounded join active, no refill.",
+  "reason": "Native archives 0; verified terminal retirements 2 (duplicate-scope evidence handoff and PR 2918 exact-head CI continuation); outstanding custody 4. Independent departure checks passed, origin handoff and hold release verified, no remaining peer processes for the retired pair. PRs 2916, 2917, 2918, 2919 open; CI queued. Duplicated-work report 2026-12-08T184650Z-887265.md published. Bounded join; no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-08T18:34:13Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-08T18:42:37Z"
+  "updated_at": "2026-12-08T18:49:39Z"
 }
