@@ -9,4 +9,4 @@ mechanisms = ["pool-contention-competitor"]
 programmes = ["decoder-composition"]
 question = "Adversarial review, independent i9 evidence bundle verification, and recovery/integration of PR #2896 (pool-contention-competitor readback of receipt 20261208T142325Z-199156f1e366)"
 base = "f3ac8fd4686b16a892547c3bfb3d233dd409fdd0"
-released = false
+released = true
