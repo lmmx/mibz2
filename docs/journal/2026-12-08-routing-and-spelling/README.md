@@ -668,3 +668,28 @@ implemented on the development host in parallel.
   evaluation therefore has its own quotient of the wavefront, and the census can count it per
   monoid.
 
+## 13:09Z: the reference checkers are in the repository
+
+ChatGPT opened #2881, archiving its eight saved reference checkers beside the forward-prefix
+checker, with a replay guide and digests. They cover:
+
+- prefix-change spelling;
+- birth-depth spelling;
+- packed spelling with overflow;
+- bitmap-rank ordering;
+- interval-family induction;
+- the interval-span wavefront;
+- the collective emission tape;
+- tiled emission.
+
+That is 365,145 replayed comparisons. The backward-fibre and minimal-routing-alphabet checkers were
+not saved and are documented as missing.
+
+**Standalone chat's review.** It replayed all eight on its own host: every exhaustive and random
+population, and the synthetic counts (for example 535 overflow chunks at K = 8; 41,911 against
+30,452 collective calls), reproduced with 0 failures. The repository's end-of-file check failed on
+one file without a final newline; the standalone chat added it and recorded both digests in the
+archive's README. The PR then merged with every repository check green. The builder researcher
+now has executable references for every stage of the consolidated design except the wavefront
+itself, which #2845's census already checks.
+
