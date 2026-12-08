@@ -566,6 +566,153 @@ fn pooled(
     }
 }
 
+/// The probe's blocks (compressed bits, symbols, rows, decoded bytes), its fold of every
+/// delivered byte, and a worker's buffers by name and capacity
+type ProbeResult = (
+    Vec<(u64, usize, usize, usize)>,
+    u64,
+    Vec<(&'static str, usize)>,
+);
+
+/// Research probe (pool-worker-live-set, lead 0): one worker's per-block loop on one thread, in
+/// the pool's order (`interleaved`: each block's Huffman symbols read by the worker just before
+/// it decodes them) or the stream decoder's (the symbols of `batch` blocks read first, with a
+/// scanner's own scratch and slot buffers, as a scanner thread would, then decoded). Finished
+/// blocks are held `hold` deep before a consumer folds every byte, their buffers then reused
+/// LIFO as the pool's are. For a cache model (callgrind's `--toggle-collect`): `probe_read` and
+/// `probe_decode` wrap the two phases. Returns per block (compressed bits, symbols, rows,
+/// decoded bytes) and the fold, so the output is checked. Never a decoder.
+#[doc(hidden)]
+pub fn live_set_probe(
+    data: &[u8],
+    spans: &[(u64, u32)],
+    interleaved: bool,
+    batch: usize,
+    hold: usize,
+    workers: usize,
+) -> ProbeResult {
+    let k = Kernels::detect();
+    let workers = workers.max(1);
+    // (each worker's own buffers, the blocks dealt round-robin: their footprints share the one
+    // modelled cache as concurrent workers' share a last-level cache)
+    let mut scratches: Vec<Scratch<bwt::OpenCells>> =
+        (0..workers).map(|_| Scratch::default()).collect();
+    let mut scans: Vec<ScanScratch> = (0..workers).map(|_| ScanScratch::default()).collect();
+    let mut symss: Vec<Vec<u16>> = (0..workers).map(|_| Vec::new()).collect();
+    let mut scan_other = ScanScratch::default();
+    let mut slots: Vec<Vec<u16>> = (0..batch.max(1)).map(|_| Vec::new()).collect();
+    let mut free: Vec<Vec<u8>> = Vec::new();
+    let mut held: std::collections::VecDeque<Vec<u8>> = std::collections::VecDeque::new();
+    let mut rows_out = Vec::new();
+    let mut fold = 0u64;
+    let mut peak: Vec<(&'static str, usize)> = Vec::new();
+    let deliver = |v: Vec<u8>,
+                   held: &mut std::collections::VecDeque<Vec<u8>>,
+                   free: &mut Vec<Vec<u8>>,
+                   fold: &mut u64| {
+        held.push_back(v);
+        while held.len() > hold {
+            let b = held.pop_front().unwrap();
+            *fold = probe_fold(*fold, &b);
+            free.push(b);
+        }
+    };
+    let decode_one = |b: &mut block::Symbols,
+                      back: &mut Vec<u16>,
+                      free: &mut Vec<Vec<u8>>,
+                      scratch: &mut Scratch<bwt::OpenCells>|
+     -> (usize, Vec<u8>) {
+        let mut rows = 0;
+        let given = free.pop();
+        let out = probe_decode(b, k, scratch, |n, s| {
+            rows = n;
+            *back = s;
+            let mut v = given.unwrap_or_default();
+            v.reserve(n.saturating_sub(v.len()));
+            v
+        })
+        .expect("probe input decodes");
+        if back.capacity() == 0 {
+            *back = std::mem::take(&mut b.syms);
+        }
+        (rows, out)
+    };
+    if interleaved {
+        for (i, &(bit, level)) in spans.iter().enumerate() {
+            let w = i % workers;
+            let mut br = Bits::at(data, bit);
+            let mut b = probe_read(&mut br, level, std::mem::take(&mut symss[w]), &mut scans[w]);
+            let start = (bit, b.syms.len());
+            let (rows, out) = decode_one(&mut b, &mut symss[w], &mut free, &mut scratches[w]);
+            rows_out.push((br.bit_pos() - start.0, start.1, rows, out.len()));
+            deliver(out, &mut held, &mut free, &mut fold);
+        }
+    } else {
+        for chunk in spans.chunks(batch.max(1)) {
+            let mut read: Vec<(block::Symbols, u64, usize)> = Vec::new();
+            for (j, &(bit, level)) in chunk.iter().enumerate() {
+                let mut br = Bits::at(data, bit);
+                let b = probe_read(
+                    &mut br,
+                    level,
+                    std::mem::take(&mut slots[j]),
+                    &mut scan_other,
+                );
+                let n = b.syms.len();
+                read.push((b, br.bit_pos() - bit, n));
+            }
+            for (j, (mut b, bits, n)) in read.into_iter().enumerate() {
+                let w = (rows_out.len()) % workers;
+                let (rows, out) = decode_one(&mut b, &mut slots[j], &mut free, &mut scratches[w]);
+                rows_out.push((bits, n, rows, out.len()));
+                deliver(out, &mut held, &mut free, &mut fold);
+            }
+        }
+    }
+    while let Some(b) = held.pop_front() {
+        fold = probe_fold(fold, &b);
+    }
+    #[cfg(feature = "trace")]
+    for buf in scratches[0].buffers() {
+        peak.push((buf.name, buf.cap));
+    }
+    peak.push(("syms", symss[0].capacity() * 2));
+    (rows_out, fold, peak)
+}
+
+#[doc(hidden)]
+#[inline(never)]
+pub fn probe_read(
+    br: &mut Bits,
+    level: u32,
+    syms: Vec<u16>,
+    scan: &mut ScanScratch,
+) -> block::Symbols {
+    match block::read_item_with_scratch(br, level, syms, scan) {
+        Ok(Item::Block(b)) if !br.overran() => b,
+        _ => panic!("probe span is not a block"),
+    }
+}
+
+#[inline(never)]
+fn probe_decode(
+    b: &mut block::Symbols,
+    k: Kernels,
+    s: &mut Scratch<bwt::OpenCells>,
+    take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
+) -> Result<Vec<u8>, crate::ErrorKind> {
+    decode_owned(b, k, s, take)
+}
+
+#[inline(never)]
+fn probe_fold(acc: u64, b: &[u8]) -> u64 {
+    b.chunks(8).fold(acc, |a, c| {
+        let mut w = [0u8; 8];
+        w[..c.len()].copy_from_slice(c);
+        a.rotate_left(5) ^ u64::from_le_bytes(w)
+    })
+}
+
 /// `decode_pooled_into`, its bytes collected: exactly `decode_parallel(data, threads)`'s
 #[doc(hidden)]
 pub fn decode_pooled(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
