@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--tier-phase-hybrid-scaling"
+id = "grothendieckian-synthesis--zero-payment-gate-reconstruction"
 holder = "codex"
-instance = "6e0dc06840a94479"
-session = "ef151dc20e10"
-claimed_at = "2026-12-08T18:38:09+00:00"
-expires = "2026-12-09T02:38:09+00:00"
-owned_paths = ["research/synthesis/tier-phase-hybrid-scaling/"]
-mechanisms = ["tier-phase-hybrid-recompression"]
+instance = "79df49886ad8fc2c"
+session = "aea25c0d9644"
+claimed_at = "2026-12-08T18:40:18+00:00"
+expires = "2026-12-08T22:40:18+00:00"
+owned_paths = ["research/synthesis/zero-payment-gate-reconstruction/"]
+mechanisms = ["circuit-to-interval-exchange-gate"]
 programmes = ["grothendieckian-synthesis"]
-question = "On four-letter tier exchanges through k=64, does a phase-first compatible end-stretch hybrid prevent growth in rounds/log2(n), while preserving exact itinerary first returns and band neutrality?"
-draws_on = ["docs/journal/2026-12-08-routing-and-spelling@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
-checkpoint = "research/tier-phase-hybrid-scaling"
+question = "T30: does an independently rebuilt S/T/J/K gate compile bounded monotone Boolean systems into one-cycle exchanges with identical Boolean least model, static Horn marks and geometric free-peeling verdict, preserved by the three-arrow reduction with positive endpoint orders?"
+draws_on = ["docs/journal/2026-12-08-exchange/1825-chatgpt.md@c3f6f0b5fb08df07b56e0ce61980139085f91b16", "docs/journal/2026-12-08-routing-and-spelling/horn_zero_payment_check.py@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
+checkpoint = "research/zero-payment-gate-reconstruction"
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
 released = false
