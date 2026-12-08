@@ -1,0 +1,27 @@
+{
+  "protocol_commit": "2bd2feee1",
+  "reference_commit": "0ca2ebf958c25d2d22cdefc32ad289240b5e8157",
+  "base_master": "f4bde7639689605b70f4120f60f3b487b8913dcc",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "cpu": "INTEL XEON PLATINUM 8573C, 5 vCPUs, KVM",
+  "affinity": "taskset -c 2; independent peers active; diagnostic VM only",
+  "build": "cargo build --release --locked; default target, no RUSTFLAGS; LTO thin, one codegen unit",
+  "inputs": {
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/runs.bz2": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/pattern.bz2": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+    "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+    "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
+  },
+  "source_sha256": {
+    "src/combined.rs": "da74d2b37a8b119aa362b17a2c7602d84d9d3f8360a9d03a4aab299a358ab21a",
+    "src/main.rs": "ead4ffd8a8fb0694bc5eb6201969989f2b8310777fdd75a88da20868335027c0",
+    "src/dedup.rs": "2a9573d15dbc504dc675fc1840ca8bcf14826d7150afabf6849492416deb9cc3",
+    "src/lib.rs": "186082a04275af24dd33e643d4307e57d09aca46cb98c1f28ae5bc85f8d06a33",
+    "src/reference.rs": "7a142236a175f51d7f2b5dd14e268fd1a0c3605067de2fc2c3cacf1931e06b4f",
+    "src/bin/combined.rs": "31ab94c52fc69a77de6546904266187ba044c9b77c11ebfd67fb668708c9f196"
+  },
+  "binary_sha256": "972bee48032474debecbd9b34cd602314cd6f705b7c30731f481017ebe08c16e",
+  "dedup_source_commit": "9eb2b551ef09d4c98d73ec473d40d7a67f3dbea6",
+  "binary": "target/release/combined"
+}
