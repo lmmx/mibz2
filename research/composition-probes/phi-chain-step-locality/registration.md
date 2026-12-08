@@ -1,0 +1,87 @@
+# Registration: what does a Φ-copy chain step cost against an `LF` step?
+
+Investigation `decoder-composition--phi-chain-step-locality` (mechanism
+`phi-chain-successor-walk-timing`, across `permutation-product-discovery`). Draws on
+`decoder-composition--phi-literal-chain-units` (`research/composition-probes/phi-literal-chain-units/`
+at `b292ca46`), whose "next distinct question" this is, and on the warm-map timing protocol of
+`decoder-composition--packed-pair-walk-l3`. Frozen before any timing below is taken. Exploratory
+timing on a session VM; nothing here prices the i9 or changes `src/`.
+
+## Question
+
+The chain-units census put the Φ-copy route's dependent count at `D_C = 0.0952 n`, under
+`OpenCells`' 0.130 `n`, but only by moving each chain-internal literal step (`F − F_C = 0.0560 n`)
+onto a compact successor array over `L`-run starts, plus a scan and links (`B_lin = 0.1998 n` in
+all). With `κ` the cost of one compact step in units of one `LF` step on the decoder's `n`-entry
+array, the route earns a paid constructor comparison only if
+
+- `κ < 0.62` (chain walk alone charged; scan and links folded into the existing run-record pass), or
+- `κ < 0.174` (all of `B_lin` charged at `κ`).
+
+**What is `κ` inside a research copy of the real walk, on held-out Wikidata blocks?**
+
+## Structures (per held-out block, built untimed)
+
+- `L` = the block's BWT column (pre-RLE2 `ll`, as the census loads it); `I = [lo, hi)` its
+  top-3-gram interval, by the census's `lf_and_interval`, byte for byte.
+- **Reference array** `tt[i] = (LF i) << 8 | L[i]`, `u32`, `n` entries: the decoder's inverse-BWT
+  vector in bzip2's layout.
+- **Compact array** over run starts `z` (`z = 0` or `L[z] ≠ L[z−1]`), indexed by run number `j`:
+  `sc[j] = (j' << 8) | L[z]` where `j'` is the run number of `LF z` when `LF z` is a run start
+  outside `I` (a link), else a terminal sentinel `0xFFFFFF << 8 | L[z]`. `r` entries.
+- **Chains:** maximal link paths, walked from their starts (run starts with no incoming link),
+  starts taken in row order, the order a pass over the run records produces them.
+
+## Arms (one thread, pinned, warm maps)
+
+Each arm does one dependent load and one byte store per step, with `k` lanes interleaved.
+
+- **`R_k` (reference, `LF` on the `n`-entry array).** The inverse-BWT walk over `tt`: `k` lanes
+  started at `k` equally spaced points of the walk from `orig_ptr` (found untimed), each emitting
+  its segment's bytes at its own output offset. `n` steps per block.
+- **`C_k` (chain walk on the compact array).** Each lane takes the next chain start, follows
+  `sc` until the sentinel, storing each letter at the next output position, then takes the next
+  start. Steps counted = links (chain-internal steps); chain switches are charged inside the arm.
+
+`k ∈ {1, 4, 8}`. **Primary: `k = 4`** (the shipped walk's four lanes). Nine rounds, arms rotated
+each round; every timed walk follows an untimed read of its own array (warm maps, as packed-pair
+amendment 3). Per round, an arm's time is the sum over held-out blocks; reported value is the
+median of nine. `κ_k = (t(C_k) / links) / (t(R_k) / n)`.
+
+## Exactness (gate 0; any failure voids)
+
+`R_1`'s output equals the inverse BWT computed independently through `F`/`FL`; `R_4`, `R_8` equal
+`R_1`. Every chain's emitted letters equal a naive walk of `LF` on the full arrays from its start
+until the next position is not a run start outside `I`. Every link is visited exactly once per
+walk; link count per block reported beside the census's `F − F_C` (a structural count over all
+run starts versus the census's per-reading count; reported, not gated).
+
+**Spread (void condition):** if `R_4`'s max/min over the nine rounds exceeds 1.25, the run is VOID
+and is retried once, the void kept.
+
+## Decision rule (frozen, on `κ_4`)
+
+- **ROOM-ALL:** `κ_4 < 0.174`. A compact step is cheap enough to charge all of `B_lin`; the
+  Φ-copy route earns a paid constructor comparison against `OpenCells`.
+- **ROOM-WALK:** `0.174 ≤ κ_4 < 0.62`. It earns one only if the scan and links fold into the
+  run-record pass that already exists; that fold is the next question, not a result.
+- **CLOSED:** `κ_4 ≥ 0.62`. The route is closed in operation units under table self-location
+  with chain collapse; scoped STOP.
+
+`κ_1` and `κ_8` are reported beside it and decide nothing.
+
+**Caveat frozen in advance.** `D` counts an `LF` step at an `n`-entry array and an `OpenCells`
+visit as one unit each. `OpenCells`' retained map is much smaller than `n` entries, so its visit
+can be cheaper than `R`'s step; any ROOM here stays a lower bound until a paid comparison against
+`OpenCells` itself.
+
+## Prediction (before any timing)
+
+The compact array (`r ≈ 65k` entries, about 260 KB) sits in this VM's 2 MiB L2; `tt` (3.6 MB)
+does not. Chains are short (mean 4.5), so the chain-switch branch and the next-start load cost
+roughly one extra step per chain. Guess: `κ_4 ≈ 0.45` (**ROOM-WALK**), with `κ_1` lower than
+`κ_4` because one lane exposes the full L3 latency in `R_1`.
+
+## Budget
+
+Session VM only, about one hour of wall time; one retry on VOID. No i9 time, no queue entry.
