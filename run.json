@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "9f046bfd1907d086",
   "custody_deadline": "2026-12-08T20:37:31Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm (shared preference: adversarial review and recovery); Peer 1 own-clone preflight started on hosted Antigravity devbox from master c3f6f0b5; Rust toolchain 1.99.1 pre-warmed; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-08T18:37:31Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-08T18:37:31Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-08T18:37:58Z"
 }
