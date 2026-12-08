@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--free-closure-carry-depth"
+holder = "claude-code"
+instance = "71b42d39dbc13627"
+session = "d2ffbf154c2d"
+claimed_at = "2026-12-08T18:27:05+00:00"
+expires = "2026-12-08T22:27:05+00:00"
+owned_paths = ["research/synthesis/free-closure-carry-depth/"]
+mechanisms = ["free-closure-synchronous-depth"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal swarm task T12 (2026-12-08 routing-and-spelling, 17:01Z): under Proposition 4's wake rule, run the initial free closure of each Wikidata block in synchronous rounds (all ready free corners with disjoint participants per round). Report rounds per block and the longest carry (consecutive free moves sliding one corner). Do rounds scale as log n, as rho, or as n/r?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf"]
+checkpoint = "claude/project-thread-3n9no5"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
