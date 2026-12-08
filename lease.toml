@@ -1,14 +1,12 @@
 id = "grothendieckian-synthesis--exceptional-windows-wikidata"
-holder = "claude-code"
-instance = "182b299dbac3dfae"
-session = "eebdf089a6ec"
-claimed_at = "2026-12-08T18:27:54+00:00"
-expires = "2026-12-08T22:27:54+00:00"
+holder = "antigravity"
+instance = "1fb7b0ded585161a"
+session = "61406c9145f8"
+claimed_at = "2026-12-08T20:13:59+00:00"
+expires = "2026-12-09T04:13:59+00:00"
 owned_paths = ["research/synthesis/exceptional-windows-wikidata/"]
-mechanisms = ["wikidata-neutral-recompression-exceptional-windows"]
+mechanisms = ["exceptional-windows-wikidata"]
 programmes = ["grothendieckian-synthesis"]
-question = "Journal 2026-12-08 T20 (18:01Z, with the 18:12Z correction to observable-attached bands): on the 233 Wikidata blocks, record the mu_t trace of neutral (c>=1) recompression per block and the smallest C with D(mu*, C) for mu* in {0.05, 0.1, 0.25}; run the switching rule (admit delta=+1 atoms when mu_t < mu*) and report rounds, max d/d0, sum d/d0 and productions. Is C bounded by a small constant across blocks?"
-draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/exceptional_window_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py"]
-checkpoint = "claude/project-thread-1bxze1"
-base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = true
+question = "Adversarial review, independent reproduction, and CI/integration recovery of PR #2921 (T20 exceptional windows and switching on Wikidata)"
+base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
+released = false
