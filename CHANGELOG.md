@@ -51,7 +51,7 @@ therefore do not establish 0.5.24's scaling. The existing 0.5.23 history is reta
 
 ### <!-- 3 -->Performance
 
-- *(parallel)* pinned 4-thread lazy 3/12 retune ([#2703](https://github.com/lmmx/mibz2/pull/2703)), reverted before publication ([#2709](https://github.com/lmmx/mibz2/pull/2709))
+- *(parallel)* pinned 4-thread lazy 3/12 retune, reverted before publication ([#2703](https://github.com/lmmx/mibz2/pull/2703), [#2709](https://github.com/lmmx/mibz2/pull/2709))
 - *(open)* guarded A6a V2 for the default decoder, i9-adopted ([#2663](https://github.com/lmmx/mibz2/pull/2663))
 - *(frontier)* read every hold lease in one batched object read ([#2662](https://github.com/lmmx/mibz2/pull/2662))
 
