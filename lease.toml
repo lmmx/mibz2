@@ -1,0 +1,11 @@
+id = "ledger-ci-check"
+holder = "codex"
+instance = "7d5dab9da99ad604"
+session = "378bc5ae9ef7"
+claimed_at = "2026-12-08T18:57:23+00:00"
+expires = "2026-12-09T02:57:23+00:00"
+owned_paths = []
+mechanisms = []
+base = "9e2f57e45499d84e1c26546ed167e65c6d10f85c"
+released = false
+purpose = "consolidation"
