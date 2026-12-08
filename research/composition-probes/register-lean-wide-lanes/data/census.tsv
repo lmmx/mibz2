@@ -1,0 +1,18 @@
+CENSUS	wikidata_train117	blocks=117	visits=13042101	bytes=105298817	bytes_per_visit=8.074	words=118647	map_bytes_mean=504960	max_link_bits=18
+OCCUPANCY	wikidata_train117	S4_a16	fast=117	steps=13042101	lockstep_iters=4098675	eff_lanes=3.182	run_calls_by_active=[117, 117, 117, 1520, 0, 0, 0, 0]
+OCCUPANCY	wikidata_train117	P4_a16	fast=117	steps=13042101	lockstep_iters=4098675	eff_lanes=3.182	run_calls_by_active=[117, 117, 117, 1520, 0, 0, 0, 0]
+OCCUPANCY	wikidata_train117	S6_a24	fast=117	steps=13042101	lockstep_iters=3023151	eff_lanes=4.314	run_calls_by_active=[117, 117, 117, 117, 117, 2223, 0, 0]
+OCCUPANCY	wikidata_train117	P6_a24	fast=117	steps=13042101	lockstep_iters=3023151	eff_lanes=4.314	run_calls_by_active=[117, 117, 117, 117, 117, 2223, 0, 0]
+OCCUPANCY	wikidata_train117	S8_a32	fast=117	steps=13042101	lockstep_iters=2357984	eff_lanes=5.531	run_calls_by_active=[117, 117, 117, 117, 117, 117, 117, 2919]
+OCCUPANCY	wikidata_train117	P8_a32	fast=117	steps=13042101	lockstep_iters=2357984	eff_lanes=5.531	run_calls_by_active=[117, 117, 117, 117, 117, 117, 117, 2919]
+OCCUPANCY	wikidata_train117	S8_a16	fast=117	steps=13042101	lockstep_iters=2869960	eff_lanes=4.544	run_calls_by_active=[117, 116, 117, 117, 117, 117, 117, 1050]
+OCCUPANCY	wikidata_train117	P8_a16	fast=117	steps=13042101	lockstep_iters=2869960	eff_lanes=4.544	run_calls_by_active=[117, 116, 117, 117, 117, 117, 117, 1050]
+CENSUS	wikidata_heldout116	blocks=116	visits=13525480	bytes=104398845	bytes_per_visit=7.719	words=127999	map_bytes_mean=530594	max_link_bits=18
+OCCUPANCY	wikidata_heldout116	S4_a16	fast=116	steps=13525480	lockstep_iters=4325790	eff_lanes=3.127	run_calls_by_active=[116, 116, 116, 1507, 0, 0, 0, 0]
+OCCUPANCY	wikidata_heldout116	P4_a16	fast=116	steps=13525480	lockstep_iters=4325790	eff_lanes=3.127	run_calls_by_active=[116, 116, 116, 1507, 0, 0, 0, 0]
+OCCUPANCY	wikidata_heldout116	S6_a24	fast=116	steps=13525480	lockstep_iters=3020822	eff_lanes=4.477	run_calls_by_active=[116, 116, 116, 116, 116, 2203, 0, 0]
+OCCUPANCY	wikidata_heldout116	P6_a24	fast=116	steps=13525480	lockstep_iters=3020822	eff_lanes=4.477	run_calls_by_active=[116, 116, 116, 116, 116, 2203, 0, 0]
+OCCUPANCY	wikidata_heldout116	S8_a32	fast=116	steps=13525480	lockstep_iters=2433283	eff_lanes=5.559	run_calls_by_active=[116, 116, 116, 116, 116, 116, 116, 2895]
+OCCUPANCY	wikidata_heldout116	P8_a32	fast=116	steps=13525480	lockstep_iters=2433283	eff_lanes=5.559	run_calls_by_active=[116, 116, 116, 116, 116, 116, 116, 2895]
+OCCUPANCY	wikidata_heldout116	S8_a16	fast=116	steps=13525480	lockstep_iters=3188298	eff_lanes=4.242	run_calls_by_active=[116, 116, 116, 116, 116, 116, 116, 1044]
+OCCUPANCY	wikidata_heldout116	P8_a16	fast=116	steps=13525480	lockstep_iters=3188298	eff_lanes=4.242	run_calls_by_active=[116, 116, 116, 116, 116, 116, 116, 1044]

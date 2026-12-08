@@ -1,0 +1,3 @@
+EXACT per-block: 233 blocks, 2330 packed checks, lane walks taken r0..r3 [233, 233, 233, 233]
+EXACT spliced train: 8 groups below 1048576 rows (from 117 single-cycle blocks), ctrl fast 1248 fallback 0
+EXACT spliced held: 3 groups below 1048576 rows (from 116 single-cycle blocks), ctrl fast 1276 fallback 0

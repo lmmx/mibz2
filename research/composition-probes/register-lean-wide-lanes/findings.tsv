@@ -1,0 +1,11 @@
+question	arm	cell	statistic	value	interval	verdict
+Q2	S8_a16/C0	T1	paired geomean ns/visit	0.9078	[0.8479,0.9721]	pass-cell
+Q2	S8_a16/C0	T4	paired geomean ns/visit	0.9466	[0.9032,0.9922]	miss (>0.94)
+Q2	S8_a16	both	frozen rule	-	-	STOP
+Q1	P8_a32/S8_a32	T1	paired geomean ns/visit	1.0289	[0.9724,1.0887]	inconclusive
+Q1	P8_a32/S8_a32	T4	paired geomean ns/visit	1.0468	[0.9977,1.0983]	inconclusive
+Q1	P8_a32/S8_a32	both	frozen rule	-	-	INCONCLUSIVE
+obs	S8_a16/S4_a16	T1	paired geomean ns/visit	0.9139	[0.8652,0.9653]	lane gain
+obs	S8_a16/S4_a16	T4	paired geomean ns/visit	0.8845	[0.8393,0.9321]	lane gain
+obs	S4_a16/C0	T4	paired geomean ns/visit	1.0703	[1.0329,1.1090]	arena cost
+obs	P{4,6,8}/S	T1,T4	paired geomean ns/visit	1.076-1.166	all lower bounds > 1.01	packing hurts
