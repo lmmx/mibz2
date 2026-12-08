@@ -85,3 +85,12 @@ roughly one extra step per chain. Guess: `κ_4 ≈ 0.45` (**ROOM-WALK**), with `
 ## Budget
 
 Session VM only, about one hour of wall time; one retry on VOID. No i9 time, no queue entry.
+
+## Amendment 1 (before any timing or count)
+
+"Chain starts" means run starts with an outgoing link and no incoming link, i.e. paths of at
+least one link. Run starts with neither link (zero-link paths) are not walked: there is no
+successor to learn there, and the census's `B_lin` charges compact steps only for chain-internal
+literals. Their number is reported (`singletons`). Lane segment starts for `R_k` are taken from
+the single `n`-cycle of `LF` from `orig_ptr`; a block whose `LF` from `orig_ptr` is not one
+`n`-cycle stops the run (assertion), it is not skipped.
