@@ -7,4 +7,4 @@ expires = "2026-12-09T02:56:29+00:00"
 owned_paths = [".just/bench.just", "bench/release_scaling.py", "bench/test_release_scaling.py"]
 mechanisms = ["release-scaling-tag-selection"]
 base = "9e2f57e45499d84e1c26546ed167e65c6d10f85c"
-released = false
+released = true
