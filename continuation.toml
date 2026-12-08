@@ -9,3 +9,6 @@ key = "decoder-composition--count-candidate-route--merge-pr-2899"
 next = "Run exact-head checks (coord.py head-sha and checks at 48a85280524d69d8a7fa516df637f14698869ab3), squash-merge PR #2899 with expectedHeadSha and explicit title/message, verify head-sha --merged, and release hold."
 priority = 3
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "411632e50f5c"
+waiter_until = 1796764112
