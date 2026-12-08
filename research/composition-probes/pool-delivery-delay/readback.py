@@ -18,9 +18,19 @@ import sys
 
 FRESH_SHARE = 0.01
 WAIT_RISE = 0.25
-POOL_STATS = ("fresh_outputs", "reused_outputs", "fresh_output_bytes", "grown_output_bytes",
-              "recycled_outputs", "dropped_outputs", "peak_held_blocks", "peak_held_bytes",
-              "passed_results", "symbol_growths", "symbol_growth_bytes")
+POOL_STATS = (
+    "fresh_outputs",
+    "reused_outputs",
+    "fresh_output_bytes",
+    "grown_output_bytes",
+    "recycled_outputs",
+    "dropped_outputs",
+    "peak_held_blocks",
+    "peak_held_bytes",
+    "passed_results",
+    "symbol_growths",
+    "symbol_growth_bytes",
+)
 
 
 def main(argv):
@@ -46,11 +56,14 @@ def main(argv):
         clean = med_stat(arm + "t", "fresh_output_bytes") <= FRESH_SHARE * out_bytes
         assert clean == v["clean"], (arm, clean)
         assert (v["waiting_rel"] >= WAIT_RISE) == v["waiting_varied"], arm
-        assert v["qualifies"] == (v["concurrency_held"] and v["delay_realised"]
-                                  and v["waiting_varied"] and v["clean"])
+        assert v["qualifies"] == (
+            v["concurrency_held"] and v["delay_realised"] and v["waiting_varied"] and v["clean"]
+        )
     assert tb["qualifying"] == [] and tb["outcome"] == "UNTESTED" and tb["removal"] == "UNTESTED"
-    print("frozen test B outcome consistent with the recorded conditions: UNTESTED; "
-          f"control waiting {tb['control_waiting_bytes'] / 1e6:.1f} MB")
+    print(
+        "frozen test B outcome consistent with the recorded conditions: UNTESTED; "
+        f"control waiting {tb['control_waiting_bytes'] / 1e6:.1f} MB"
+    )
     for arm, v in sm["verdict"].items():
         r = v["wall_ratio"]
         wall = "FASTER" if r[2] < 1 else "SLOWER" if r[1] > 1 else "WALL-UNRESOLVED"
@@ -58,26 +71,34 @@ def main(argv):
 
     # Post-hoc: what the zero-delay control did that the registration did not expect.
     e = sm["explanation"]
-    print("arm\tactive\tbusy\tMB waiting\tpeak MB\thold ms\tdeliverer busy ms\twall ms\t"
-          "decode core-ms\tfresh MB\tdeliverer MB/ms")
+    print(
+        "arm\tactive\tbusy\tMB waiting\tpeak MB\thold ms\tdeliverer busy ms\twall ms\t"
+        "decode core-ms\tfresh MB\tdeliverer MB/ms"
+    )
     for arm in ("PCa0nLt", "PD0Ca0nLt", "PD250Ca0nLt", "PD1000Ca0nLt", "PD2500Ca0nLt"):
         x = e[arm]
         fresh = med_stat(arm, "fresh_output_bytes")
-        print(f"{arm}\t{x['span_active_decoders']:.2f}\t{x['span_busy_workers']:.2f}\t"
-              f"{x['mean_waiting_bytes'] / 1e6:.1f}\t{x['peak_waiting_bytes'] / 1e6:.1f}\t"
-              f"{x['hold_median_ns'] / 1e6:.2f}\t{x['reader_busy_ns'] / 1e6:.1f}\t"
-              f"{x['wall_ns'] / 1e6:.1f}\t{x['decode_sum_ns'] / 1e6:.1f}\t{fresh / 1e6:.1f}\t"
-              f"{out_bytes / x['reader_busy_ns'] * 1e6 / 1e6:.1f}")
+        print(
+            f"{arm}\t{x['span_active_decoders']:.2f}\t{x['span_busy_workers']:.2f}\t"
+            f"{x['mean_waiting_bytes'] / 1e6:.1f}\t{x['peak_waiting_bytes'] / 1e6:.1f}\t"
+            f"{x['hold_median_ns'] / 1e6:.2f}\t{x['reader_busy_ns'] / 1e6:.1f}\t"
+            f"{x['wall_ns'] / 1e6:.1f}\t{x['decode_sum_ns'] / 1e6:.1f}\t{fresh / 1e6:.1f}\t"
+            f"{out_bytes / x['reader_busy_ns'] * 1e6 / 1e6:.1f}"
+        )
     p, c = e["PCa0nLt"], e["PD0Ca0nLt"]
     dw = (c["mean_waiting_bytes"] - p["mean_waiting_bytes"]) / 1e6
     dd = (c["decode_sum_ns"] - p["decode_sum_ns"]) / 1e6
-    print(f"post-hoc, production against the zero-delay control, medians (not a frozen comparison): "
-          f"+{dw:.1f} MB waiting, {dd:+.1f} core-ms decode, {dd / dw:.2f} core-ms per MB; "
-          f"active decoders {c['span_active_decoders'] / p['span_active_decoders'] - 1:+.1%}")
+    print(
+        f"post-hoc, production against the zero-delay control, medians (not a frozen comparison): "
+        f"+{dw:.1f} MB waiting, {dd:+.1f} core-ms decode, {dd / dw:.2f} core-ms per MB; "
+        f"active decoders {c['span_active_decoders'] / p['span_active_decoders'] - 1:+.1%}"
+    )
     for arm, v in tb["arms"].items():
         mid, lo, hi = (x / 1e6 for x in v["slope_ns_per_mb"])  # point, then interval
-        print(f"{arm}: slope {mid:.2f} [{lo:.2f}, {hi:.2f}] core-ms per MB beyond the control "
-              f"(+{v['added_waiting_bytes'] / 1e6:.1f} MB; not clean, so without standing)")
+        print(
+            f"{arm}: slope {mid:.2f} [{lo:.2f}, {hi:.2f}] core-ms per MB beyond the control "
+            f"(+{v['added_waiting_bytes'] / 1e6:.1f} MB; not clean, so without standing)"
+        )
     return 0
 
 
