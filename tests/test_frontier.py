@@ -643,6 +643,42 @@ class TestFrontierStress(unittest.TestCase):
         self.assertNotEqual(r.returncode, 0)
         self.assertIn("lab-notebook entry", r.stdout)
 
+    def test_check_validates_ledger_and_rejects_row_raced_onto_master(self) -> None:
+        """`check` runs ledger.py's validation, and refuses a row that origin/master gained meanwhile."""
+        header = "pr\tmerged\teffect\tstate\tmeasured\tevidence\n"
+        row = "{pr}\t2026-12-06\tAdds a research-only hook.\texperimental\tnot measured\tPR #{pr}\n"
+        a = self.sb.clone("ledger-a")
+        shutil.copy2(REPO_ROOT / "frontier" / "tools" / "ledger.py", a / "frontier" / "tools" / "ledger.py")
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501))
+        _git(a, "add", "frontier/tools/ledger.py", "frontier/ledger.tsv")
+        _git(a, "commit", "-m", "ledger fixture")
+        _git(a, "push", "origin", "master")
+        b = self.sb.clone("ledger-b")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
+        # A duplicate row in the working tree fails like `ledger.py --check`.
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) * 2)
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("duplicate PR 501", r.stdout)
+
+        # Peer a lands a row for #600 first; b's branch adds its own #600 row from the older base.
+        (a / "frontier" / "ledger.tsv").write_text(header + row.format(pr=501) + row.format(pr=600))
+        _git(a, "commit", "-am", "ledger: #600")
+        _git(a, "push", "origin", "master")
+        (b / "frontier" / "ledger.tsv").write_text(header + row.format(pr=600) + row.format(pr=501))
+        _git(b, "commit", "-am", "ledger: #600 from a stale base")
+        _git(b, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(b, "check")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertIn("origin/master has recorded PR 600 since this branch's base", r.stdout)
+
+        # Rebased onto origin/master, the branch carries one row and passes.
+        _git(b, "reset", "-q", "--hard", "origin/master")
+        r = self.sb.run_frontier(b, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+
     def test_blog_advance_cites_ledger_and_master_and_discovery_cites_evidence(self) -> None:
         """Advance cards require ledgered merged PRs; discovery cards require existing evidence."""
         a = self.sb.clone("agent-a")
@@ -821,6 +857,28 @@ class TestFrontierStress(unittest.TestCase):
         out = r.stdout + r.stderr
         self.assertIn("release due: 4 software commit(s) on master since v0.0.1", out)
         self.assertNotIn("cannot determine last release tag", out)
+
+    def test_release_due_ignores_a_change_and_its_exact_revert(self) -> None:
+        """A default-path change reverted to the tag's bytes leaves no release due (0.5.24)."""
+        a = self.sb.clone("agent-a")
+        (a / "src").mkdir(exist_ok=True)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "add", "src/lib.rs")
+        _git(a, "commit", "-m", "seed")
+        _git(a, "tag", "v0.0.1")
+        _git(a, "push", "origin", "master", "v0.0.1")
+        (a / "src" / "lib.rs").write_text("pub fn f() -> u8 { 1 }\n")
+        _git(a, "commit", "-am", "perf: a default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertIn("release due: 1 software commit(s)", r.stdout + r.stderr)
+        (a / "src" / "lib.rs").write_text("pub fn f() {}\n")
+        _git(a, "commit", "-am", "Revert the default-path change")
+        _git(a, "push", "origin", "master")
+        _git(a, "fetch", "-q", "origin")
+        r = self.sb.run_frontier(a, "check")
+        self.assertNotIn("release due", r.stdout + r.stderr)
 
     def test_release_due_is_recognised_and_release_claims_are_p1(self) -> None:
         """Software merged since the last tag with no live release claim is a due release (P1)."""
@@ -1008,6 +1066,74 @@ class TestFrontierStress(unittest.TestCase):
         # Non-overlapping sibling path -> allowed (segment-aware matching)
         r_sib = self.sb.run_frontier(b, "claim", "run-sibling", "--by", "agent-b")
         self.assertEqual(r_sib.returncode, 0, r_sib.stdout + r_sib.stderr)
+
+    def test_compact_status_preserves_live_state_and_expands_archives(self) -> None:
+        a = self.sb.clone("context-status")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "".join(
+            f"historical-{i}\tSTOP\t{'x' * 300}\tpin-{i}\n" for i in range(30)
+        ))
+        mod = _load_frontier_module(a)
+        compact = mod.render()
+        full = mod.render(full=True)
+        for heading in ("## Needs Louis", "## Release due", "## Open flags",
+                        "## Population", "## Awaiting review or merge",
+                        "## Workstation replenishment pressure", "## Result-to-release"):
+            self.assertIn(heading, compact)
+        # Only historical sections change; the actual live projection is identical.
+        self.assertEqual(compact.split("## Dead ends", 1)[0],
+                         full.split("## Dead ends", 1)[0])
+        self.assertIn("frontier/dead-ends.tsv", compact)
+        self.assertIn("frontier/surface.tsv", compact)
+        self.assertIn("rows preserved", compact)
+        self.assertIn("status --full", compact)
+        self.assertNotIn("slower by 12%", compact)
+        self.assertIn("slower by 12%", full)
+        self.assertNotIn("demo row", compact)
+        self.assertIn("demo row", full)
+        self.assertLess(len(compact), len(full))
+        self.assertNotIn("historical-29", compact)
+        self.assertIn("historical-29", full)
+        run = self.sb.run_frontier(a, "status", "--full")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+        run = self.sb.run_frontier(a, "status")
+        self.assertEqual(run.returncode, 0, run.stdout + run.stderr)
+        self.assertNotIn("slower by 12%", (a / "frontier/STATUS.md").read_text())
+
+    def test_evidence_lookup_is_pinned_literal_bounded_and_read_only(self) -> None:
+        a = self.sb.clone("context-evidence")
+        archive = a / "frontier/dead-ends.tsv"
+        archive.write_text(BASE_DEAD_ENDS + "context-probe\tSTOP\t" + "x" * 500
+                           + " Literal Needle [abc] " + "y" * 500 + "\tpin-one\n"
+                           + "context-other\tSTOP\tLiteral Needle [abc]\tpin-two\n")
+        _git(a, "add", "frontier/dead-ends.tsv")
+        _git(a, "commit", "-m", "pinned evidence")
+        pin = _git(a, "rev-parse", "HEAD")
+        before = _git(a, "status", "--porcelain")
+        # The local commit is intentionally not on origin/master.
+        stale = self.sb.run_frontier(a, "evidence", "Needle", "--source", "dead-ends")
+        self.assertEqual(stale.returncode, 0, stale.stdout + stale.stderr)
+        self.assertIn("0 matching line(s)", stale.stdout)
+        got = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                   "dead-ends", "--ref", pin, "--limit", "1")
+        self.assertEqual(got.returncode, 0, got.stdout + got.stderr)
+        self.assertIn("2 matching line(s)", got.stdout)
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:3:", got.stdout)
+        self.assertIn("Literal Needle [abc]", got.stdout)
+        self.assertIn("1 omitted", got.stdout)
+        self.assertNotIn("x" * 500, got.stdout)
+        self.assertNotIn("pin-two", got.stdout)
+        both = self.sb.run_frontier(a, "evidence", "needle", "[abc]", "--source",
+                                    "dead-ends", "--ref", pin, "--limit", "10")
+        self.assertIn(f"{pin}:frontier/dead-ends.tsv:4:", both.stdout)
+        self.assertIn("pin-two", both.stdout)
+        missing = self.sb.run_frontier(a, "evidence", "needle", "--ref", "missing-ref")
+        self.assertNotEqual(missing.returncode, 0)
+        self.assertIn("unavailable", missing.stderr)
+        invalid = self.sb.run_frontier(a, "evidence", "needle", "--limit", "0")
+        self.assertNotEqual(invalid.returncode, 0)
+        self.assertEqual(_git(a, "status", "--porcelain"), before)
 
     def test_s7_brief_withholds_path_blocked_claims_from_take(self) -> None:
         """`brief` does not offer a claim that `claim` would refuse for path overlap."""
@@ -1326,7 +1452,7 @@ class TestFrontierStress(unittest.TestCase):
         self.assertIsNone(mod.check_pr_lineage(event_path, items))
 
 
-    def _submitted_review(self):
+    def _submitted_review(self, head_needs_louis=""):
         """Fill the canary and publish an exact submitted claim in the sandbox."""
         author = self.sb.clone("producer")
         sessions = {}
@@ -1336,7 +1462,11 @@ class TestFrontierStress(unittest.TestCase):
             sessions[cid] = _extract_session(result.stdout)
         _git(author, "switch", "-c", "submitted")
         card = author / "frontier/claims/c1.toml"
-        card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 42'))
+        text = card.read_text().replace('status = "open"', 'status = "review"\npr = 42')
+        if head_needs_louis:
+            text = text.replace('needs_louis = ""', f'needs_louis = "{head_needs_louis}"')
+            assert head_needs_louis in text
+        card.write_text(text)
         _git(author, "add", str(card))
         _git(author, "commit", "-m", "submit result for integration")
         _git(author, "push", "origin", "HEAD:refs/pull/42/head")
@@ -1383,6 +1513,113 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual(sum(newcomer.live(v) for _, v in newcomer.holds().values()), 2)
         result = self.sb.run_frontier(fresh, "claim", "c4", "--by", "newcomer")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
+    def test_follow_up_pr_after_terminal_merge_is_recovered(self):
+        """A follow-up PR naming itself is not bound by a reservation terminally merged for another PR."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        _git(author, "push", "origin", "HEAD:master")
+        merged = {**pr, "state": "closed", "merged": True, "merge_commit_sha": head}
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, head)
+        finished = reviewer.holds()["c1"][1]
+        self.assertTrue(finished["released"])
+        self.assertEqual((finished["pr"], finished["terminal"]), (42, head))
+
+        # The follow-up PR #43 re-declares c1 (still `review` on master) under its own number.
+        _git(author, "switch", "-c", "follow-up")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace("pr = 42", "pr = 43"))
+        (author / "follow-up.txt").write_text("follow-up repair\n")
+        _git(author, "add", str(card), "follow-up.txt")
+        _git(author, "commit", "-m", "follow-up under the same claim")
+        _git(author, "push", "origin", "HEAD:refs/pull/43/head")
+        head43 = _git(author, "rev-parse", "HEAD")
+        pr43 = {**pr, "number": 43, "head": {"sha": head43}}
+
+        def reader(prev):
+            return lambda n: {42: prev, 43: pr43}[n]
+
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        # Unless #42 reads as merged now, the terminal reservation still refuses #43.
+        for prev in ({**merged, "merged": False}, {**pr, "state": "open"}):
+            with mock.patch.object(fresh, "read_pr", side_effect=reader(prev)):
+                with self.assertRaises(SystemExit) as cm:
+                    fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+            self.assertIn("different PR", str(cm.exception))
+        # A head card still naming #42 is not a follow-up of its own.
+        stale = self.sb.clone("stale-follow-up")
+        _git(stale, "fetch", "origin", "refs/pull/43/head")
+        _git(stale, "switch", "-c", "stale", "FETCH_HEAD")
+        stale_card = stale / "frontier/claims/c1.toml"
+        stale_card.write_text(stale_card.read_text().replace("pr = 43", "pr = 42"))
+        _git(stale, "add", str(stale_card))
+        _git(stale, "commit", "-m", "card still names the merged PR")
+        _git(stale, "push", "origin", "HEAD:refs/pull/44/head")
+        head44 = _git(stale, "rev-parse", "HEAD")
+        pr44 = {**pr, "number": 44, "head": {"sha": head44}}
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 44: pr44}[n]):
+            with self.assertRaises(SystemExit):
+                fresh.take_review("c1", 44, head44, "fresh-reviewer", 1)
+        # With #42 verified merged, #43 is recovered: unattested provenance, its own PR and head.
+        with mock.patch.object(fresh, "read_pr", side_effect=reader(merged)):
+            fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        lease = fresh.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+        self.assertNotIn("terminal", lease)
+
+    def test_head_only_needs_louis_refuses_without_acknowledgement(self):
+        """A needs_louis only the PR head sets names the post-merge route and acquires nothing."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1)
+        msg = str(cm.exception)
+        self.assertIn("requires an owner decision", msg)
+        self.assertIn("--post-merge-owner-step", msg)
+        self.assertIn("owner's only channel", msg)
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
+
+    def test_head_only_needs_louis_acquires_with_acknowledgement(self):
+        """The integrator's acknowledgement acquires integration and is recorded in the lease."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertIs(lease.get("post_merge_owner_step"), True)
+
+    def test_acknowledgement_without_head_needs_louis_records_nothing(self):
+        """The flag on an ordinary handoff changes nothing."""
+        _, _, head, pr = self._submitted_review()
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        lease = mod.holds()["c1"][1]
+        self.assertEqual(lease["phase"], "integration")
+        self.assertNotIn("post_merge_owner_step", lease)
+
+    def test_master_needs_louis_refuses_even_with_acknowledgement(self):
+        """An owner decision on master's card is never bypassed by the flag."""
+        _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
+        owner = self.sb.clone("owner")
+        card = owner / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "decide first"'))
+        _git(owner, "add", str(card))
+        _git(owner, "commit", "-m", "owner decision pending")
+        _git(owner, "push", "origin", "HEAD:master")
+        mod = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(mod, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                mod.take_review("c1", 42, head, "reviewer", 1, post_merge_owner_step=True)
+        self.assertIn("not an admitted, unreserved integration candidate", str(cm.exception))
+        self.assertNotEqual(mod.holds()["c1"][1].get("phase"), "integration")
 
     def test_handoff_head_change_and_yield(self):
         """A changed PR head invalidates authority; yielding lets a fresh participant take it."""
@@ -1895,6 +2132,111 @@ class TestFrontierStress(unittest.TestCase):
                 fresh.finish_review("c1", 42, moved)
             fresh.reconcile_integrations(fresh.holds())
         self.assertFalse(fresh.holds()["c1"][1].get("released"))
+
+    def _moved_head_open_claim_merge(self, *, on_master=True, unrelated=False):
+        """Integrate PR #42 at a moved head and land it while c1 stays open on master.
+
+        Returns the integrating reviewer's module and session, the merged PR head, the
+        mocked merged PR and its merge commit (#2164: a recurring claim never turns terminal).
+        """
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        session = reviewer.holds()["c1"][1]["session"]
+        seed = self.sb.seed
+        if unrelated:
+            _git(seed, "checkout", "-q", "-b", "unrelated-pr")
+            _git(seed, "commit", "--allow-empty", "-m", "unrelated replacement head")
+            moved = _git(seed, "rev-parse", "HEAD")
+            _git(seed, "push", "-q", "origin", f"+{moved}:refs/pull/42/head")
+            _git(seed, "checkout", "-q", "master")
+        else:
+            _git(author, "commit", "--allow-empty", "-m", "integrator polish before squash")
+            moved = _git(author, "rev-parse", "HEAD")
+            _git(author, "push", "-q", "origin", f"{moved}:refs/pull/42/head")
+        if on_master:
+            _git(seed, "commit", "--allow-empty", "-m", "squash merge PR #42, recurring claim open")
+            _git(seed, "push", "origin", "master")
+            merge_sha = _git(seed, "rev-parse", "HEAD")
+        else:
+            _git(seed, "checkout", "-q", "-b", "off-master")
+            _git(seed, "commit", "--allow-empty", "-m", "merge commit never on master")
+            merge_sha = _git(seed, "rev-parse", "HEAD")
+            _git(seed, "push", "-q", "origin", "off-master")
+            _git(seed, "checkout", "-q", "master")
+        merged = {**pr, "head": {"sha": moved}, "state": "closed", "merged": True,
+                  "merge_commit_sha": merge_sha}
+        return reviewer, session, head, moved, merged, merge_sha
+
+    def test_moved_head_open_claim_releases_with_holder_session(self):
+        """(1) The integration holder's own session releases a moved-head merge of an open claim."""
+        reviewer, session, head, moved, merged, merge_sha = self._moved_head_open_claim_merge()
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            reviewer.finish_review("c1", 42, moved, session=session)
+            lease = reviewer.holds()["c1"][1]
+            self.assertTrue(lease["released"])
+            self.assertEqual(lease["terminal"], merge_sha)
+            self.assertEqual(lease["moved_head"], [head, moved])
+            # Idempotent once released; the claim itself is untouched (still open on master).
+            reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertIn('status = "open"', (self.sb.seed / "frontier/claims/c1.toml").read_text())
+
+    def test_moved_head_open_claim_refuses_wrong_session_or_instance(self):
+        """(2) A wrong session, another instance with the right session, or no session refuses."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        other = _load_frontier_module(self.sb.clone("other"))
+        with mock.patch.object(reviewer, "read_pr", return_value=merged), \
+                mock.patch.object(other, "read_pr", return_value=merged):
+            for mod, sess in ((reviewer, "0123456789ab"), (other, session), (reviewer, None)):
+                with self.assertRaises(SystemExit):
+                    mod.finish_review("c1", 42, moved, session=sess)
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, cancelled=True, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_unproven_instance(self):
+        """A public session cannot attest ownership without a valid recorded instance."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        other = _load_frontier_module(self.sb.clone("other"))
+        original = reviewer.holds()["c1"][1]
+        for instance in (None, "", "not-an-instance"):
+            with self.subTest(instance=instance):
+                sha = reviewer.holds()["c1"][0]
+                legacy = {k: v for k, v in original.items() if k != "instance"}
+                if instance is not None:
+                    legacy["instance"] = instance
+                self.assertTrue(reviewer.write_lease("c1", legacy, sha, sha)[0])
+                for mod in (reviewer, other):
+                    with mock.patch.object(mod, "read_pr", return_value=merged):
+                        with self.assertRaisesRegex(SystemExit, "recorded checkout instance"):
+                            mod.finish_review("c1", 42, moved, session=session)
+                self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_parked_lease(self):
+        """A yielded (parked) integration no longer belongs to its former session."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge()
+        reviewer.yield_review("c1", session)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_unrelated_head_with_session(self):
+        """(3) The holder's session does not excuse a merged head unrelated to the recorded one."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge(unrelated=True)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
+
+    def test_moved_head_open_claim_refuses_merge_off_master_with_session(self):
+        """(4) The holder's session does not excuse a merge commit absent from origin/master."""
+        reviewer, session, _, moved, merged, _ = self._moved_head_open_claim_merge(on_master=False)
+        with mock.patch.object(reviewer, "read_pr", return_value=merged):
+            with self.assertRaises(SystemExit):
+                reviewer.finish_review("c1", 42, moved, session=session)
+        self.assertFalse(reviewer.holds()["c1"][1].get("released"))
 
     def _stale_docs_team_pair(self):
         """Set up archive-team-strata holding docs/team/ and migrate-rules needing docs/team/RULES.md."""
@@ -3424,6 +3766,145 @@ class TestWorkstationPressure(unittest.TestCase):
         mod = _load_frontier_module(self.sb.clone("reader-tail-notag"))
         state = mod.read_workstation_queue_state(fetch=True)
         self.assertEqual(state["state"], "starved", state["reason"])
+
+    # queue-sensor-missing-ready-objects: ready commits on unmerged recipe branches are absent
+    # from a master-only single-branch clone (incident 2026-11-30T175145Z-aedfd9).
+    def _branch_commit(self, branch: str, when: str) -> str:
+        """Push a commit dated `when` to origin `branch` only (never master); return its SHA."""
+        env = {**os.environ, **GIT_ENV, "GIT_COMMITTER_DATE": when, "GIT_AUTHOR_DATE": when}
+        sha = subprocess.run(
+            ["git", "-C", str(self.sb.seed), "commit-tree", "HEAD^{tree}", "-p", "HEAD", "-m", f"{branch} at {when}"],
+            capture_output=True, text=True, check=True, env=env,
+        ).stdout.strip()
+        _git(self.sb.seed, "push", "-f", "origin", f"{sha}:refs/heads/{branch}")
+        return sha
+
+    def _master_only_clone(self, name: str) -> pathlib.Path:
+        """Clone as an own-clone peer does (`--branch master --single-branch`), over a transport, not hardlinks."""
+        dst = self.sb.tmp / name
+        _git(self.sb.tmp, "clone", "--branch", "master", "--single-branch", self.sb.remote.as_uri(), str(dst))
+        _git(dst, "config", "--local", "user.name", GIT_ENV["GIT_AUTHOR_NAME"])
+        _git(dst, "config", "--local", "user.email", GIT_ENV["GIT_AUTHOR_EMAIL"])
+        return dst
+
+    def _missing_ready_fixture(self, *, extra_release_lines: str = "", extra_post_lines: str = "") -> dict[str, str]:
+        """Release queue (old, a, b, c) tagged v0.5.23; afterwards lines may be inserted ahead of the tail."""
+        shas = {
+            "old": self._dated_commit("2026-11-19T10:00:00Z"),
+        }
+        release_queue = (
+            "# repo: lmmx/mibz2\n"
+            "bench-old bench/old queued 19 November, bundle lost its commit\n"
+            + extra_release_lines
+            + "bench-a bench/a ran\nbench-b bench/b ran\nbench-c bench/c ran\n"
+        )
+        self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=release_queue)
+        shas["tag"] = self._dated_commit("2026-11-29T00:04:00Z")
+        _git(self.sb.seed, "push", "origin", f"{shas['tag']}:refs/tags/v0.5.23")
+        shas["new"] = self._dated_commit("2026-11-29T12:00:00Z")
+        if extra_post_lines:
+            post_queue = release_queue.replace(
+                "bench-a bench/a ran\n", extra_post_lines + "bench-a bench/a ran\n"
+            )
+            self._reset_claims({"other-p2": _claim_toml("other-p2", kind="probe", priority=2)}, queue_text=post_queue)
+        self._tag_ready("bench-old", shas["old"])
+        for recipe in ("bench-a", "bench-b", "bench-c"):
+            self._tag_ready(recipe, shas["new"])
+        self._publish_evidence(
+            {f"{r}/run-20261129T13000{i}Z.tar.gz": shas["new"] for i, r in enumerate("abc")},
+            message="evidence: a b c",
+        )
+        return shas
+
+    def _read_recording_fetches(self, repo: pathlib.Path):
+        """Read the queue state in `repo`, returning (state, every git fetch argument list)."""
+        mod = _load_frontier_module(repo)
+        real_git, fetches = mod.git, []
+
+        def recording_git(*args, **kw):
+            if args and args[0] == "fetch":
+                fetches.append(list(args))
+            return real_git(*args, **kw)
+
+        with mock.patch.object(mod, "git", side_effect=recording_git):
+            state = mod.read_workstation_queue_state(fetch=True)
+        return state, fetches
+
+    def _assert_no_bulk_fetch(self, fetches) -> None:
+        """(4) no wildcard, mirror or all-remote fetch is introduced by the sensor."""
+        for args in fetches:
+            self.assertNotIn("--all", args, args)
+            self.assertNotIn("--mirror", args, args)
+            self.assertFalse(any("*" in a for a in args), args)
+
+    def test_missing_ready_object_added_after_release_is_runnable(self) -> None:
+        """(1) aedfd9 replay: a post-release line whose ready commit is absent locally is runnable."""
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
+        x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
+        self._tag_ready("bench-x", x_sha)
+        reader = self._master_only_clone("reader-missing-post")
+        rc = subprocess.run(["git", "-C", str(reader), "cat-file", "-e", f"{x_sha}^{{commit}}"], capture_output=True)
+        self.assertNotEqual(rc.returncode, 0, "fixture must lack the ready commit locally")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-x", x_sha)])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_legacy_pre_release_entry_without_evidence_is_not_counted(self) -> None:
+        """(2) Release-queue entries without evidence stay uncounted whether their object is present or absent."""
+        old_absent = "bench-old-absent bench/old-absent queued 19 November on a branch\n"
+        self._missing_ready_fixture(extra_release_lines=old_absent)
+        absent_sha = self._branch_commit("bench/old-absent", "2026-11-19T11:00:00Z")
+        self._tag_ready("bench-old-absent", absent_sha)
+        reader = self._master_only_clone("reader-missing-legacy")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "starved", state["reason"])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_unchanged_release_line_with_ready_commit_after_release_stays_runnable(self) -> None:
+        """(3) A release-queue line whose present ready commit is dated after the tag remains runnable."""
+        shas = self._missing_ready_fixture(extra_release_lines="bench-y bench/y retagged after the release\n")
+        self._tag_ready("bench-y", shas["new"])
+        reader = self._master_only_clone("reader-present-retag")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-y", shas["new"])])
+        self._assert_no_bulk_fetch(fetches)
+
+    def test_unchanged_release_line_retagged_to_absent_branch_commit_is_runnable(self) -> None:
+        """Residual boundary: an unchanged release line retagged to an absent post-release branch commit."""
+        self._missing_ready_fixture(extra_release_lines="bench-z bench/z retagged on its branch\n")
+        z_sha = self._branch_commit("bench/z", "2026-11-30T18:00:00Z")
+        self._tag_ready("bench-z", z_sha)
+        reader = self._master_only_clone("reader-absent-retag")
+        state, fetches = self._read_recording_fetches(reader)
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-z", z_sha)])
+        self._assert_no_bulk_fetch(fetches)
+        # Only the absent, unevidenced pre-watermark commit is requested, by exact SHA.
+        targeted = [a for a in fetches if z_sha in a]
+        self.assertEqual(len(targeted), 1, fetches)
+
+    def test_missing_ready_object_without_fetch_stays_offline(self) -> None:
+        """(3) fetch=False adds no network access; a post-release line is still counted from master's queue."""
+        self._missing_ready_fixture(extra_post_lines="bench-x bench/x prepended after the release\n")
+        x_sha = self._branch_commit("bench/x", "2026-11-30T17:00:00Z")
+        self._tag_ready("bench-x", x_sha)
+        reader = self._master_only_clone("reader-offline")
+        _git(reader, "fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence")
+        mod = _load_frontier_module(reader)
+        real_git, fetches = mod.git, []
+
+        def recording_git(*args, **kw):
+            if args and args[0] == "fetch":
+                fetches.append(list(args))
+            return real_git(*args, **kw)
+
+        with mock.patch.object(mod, "git", side_effect=recording_git):
+            state = mod.read_workstation_queue_state(fetch=False)
+        self.assertEqual(fetches, [])
+        self.assertEqual(state["state"], "replenished", state["reason"])
+        self.assertEqual(state["runnable"], [("bench-x", x_sha)])
 
     # Scenario 2: nonempty/running queue -> pressure decays on replenishment & re-activates on drain
     def test_wp2_replenished_queue_decays_pressure_and_redrains_on_evidence(self) -> None:
@@ -6073,6 +6554,235 @@ def _qs(entries=(), ready=None, hold=(), evidence=None, state="starved"):
     }
 
 
+def _receipts(recipe, pin, stamp="20261203T120000Z", **events):
+    """{attempt: {event: receipt}} for one attempt, the shape workstation_receipts.read gives."""
+    attempt = f"{recipe}/{stamp}-{pin[:12]}"
+    at = f"{stamp[:4]}-{stamp[4:6]}-{stamp[6:8]}T{stamp[9:11]}:{stamp[11:13]}:{stamp[13:15]}Z"
+    started = {"recipe": recipe, "pin": pin, "started_at": at, "attempt": attempt}
+    started.update(events.pop("started", {}))
+    return {attempt: {"started": started, **events}}
+
+
+COOP = {"cooperative": True, "registration": "r" * 16, "batches": 2, "batch_seconds": 600,
+        "purpose": "comparative-development", "investigation": "explore--coop"}
+
+
+class TestReceiptDeclaredBundles(unittest.TestCase):
+    """evidence-archive-directory-lookup: a run script may archive outside the recipe's name."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def qs(self, recipe, pin, rel, *, receipt_recipe=None, bundle_pins=None, tree=True, **info):
+        q = _qs()
+        q["attempts"] = _receipts(receipt_recipe or recipe, pin, evidence={"bundle": rel, "run": rel[:-7]})
+        q["bundles_by_dir"].setdefault(rel.split("/", 1)[0], []).append(rel)
+        q["bundle_cache"][rel] = {"commits": set(bundle_pins or [pin]), "sha256": "",
+                                  "sidecar": "missing", **info}
+        q["tree_files"] = {rel} if tree else set()
+        return q
+
+    def test_receipt_declared_directory_is_found_by_both_readers(self) -> None:
+        rel = "x-physical-runs/run-20261203T120000Z.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+        self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod.pin_lifecycle(q, "bench-x", FAKE_PIN)[0], "complete")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIsNone(ev["error"])
+        self.assertEqual([m["rel"] for m in ev["matched"]], [rel])
+
+    def test_conventional_layouts_unchanged_and_not_duplicated(self) -> None:
+        for d in ("bench-x", "x"):
+            rel = f"{d}/run-20261203T120000Z.tar.gz"
+            q = self.qs("bench-x", FAKE_PIN, rel)
+            self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [rel])
+            self.assertTrue(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = _qs(evidence={"x": [FAKE_PIN]})
+        q["attempts"] = {}
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), q["bundles_by_dir"]["x"])
+
+    def test_cooperative_and_partial_never_count(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "cooperative/run-1.tar.gz")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", final=False)
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)["matched"], [])
+
+    def test_sidecar_mismatch_still_fails_closed(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", sidecar="mismatch")
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertIn("sidecar mismatch", ev["error"])
+
+    def test_no_cross_recipe_claim_and_pin_still_checked(self) -> None:
+        rel = "shared-runs/run-1.tar.gz"
+        q = self.qs("bench-x", FAKE_PIN, rel, receipt_recipe="bench-y")
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-y"), [rel])
+        q = self.qs("bench-x", FAKE_PIN, rel, bundle_pins=[OTHER_PIN])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+        ev = self.mod._inspect_recipe_evidence("bench-x", FAKE_PIN, q)
+        self.assertEqual((ev["matched"], ev["superseded"]), ([], [rel]))
+
+    def test_declared_path_missing_from_tree_is_skipped(self) -> None:
+        q = self.qs("bench-x", FAKE_PIN, "x-runs/run-1.tar.gz", tree=False)
+        self.assertEqual(self.mod._recipe_bundles(q, "bench-x"), [])
+        self.assertFalse(self.mod._archive_has_pin(q, "bench-x", FAKE_PIN))
+
+
+class TestCooperativeLifecycleIntegration(unittest.TestCase):
+    """coop-frontier-integration: receipts-first supply and evidence (LIFECYCLE.md)."""
+
+    @classmethod
+    def setUpClass(cls) -> None:
+        cls.mod = _load_frontier_module(REPO_ROOT)
+
+    def qs(self, attempts=None, **kw):
+        q = _qs(**kw)
+        q["attempts"] = attempts or {}
+        return q
+
+    def test_baseline_only_and_partial_bundles_are_not_candidate_evidence(self) -> None:
+        q = self.qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN, OTHER_PIN]})
+        rel = q["bundles_by_dir"]["x"][0]
+        q["bundle_cache"][rel]["candidates"] = {OTHER_PIN}  # FAKE_PIN recorded as `base` only
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
+        self.assertTrue(self.mod.pin_has_evidence(q, "bench-x", OTHER_PIN))
+        q = self.qs(entries=["bench-x"], ready={"bench-x": FAKE_PIN}, evidence={"x": [FAKE_PIN]})
+        q["bundle_cache"][q["bundles_by_dir"]["x"][0]]["final"] = False  # one batch of several
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-x", FAKE_PIN))
+        self.assertEqual(self.mod.workstation_ledger(q)["outstanding"], [("bench-x", FAKE_PIN)])
+
+    def test_failed_and_superseded_attempts_are_consumed_not_supply(self) -> None:
+        failed = _receipts("bench-x", FAKE_PIN, ended={"exit": 1, "ended_at": "2026-12-03T12:30:00Z"})
+        q = self.qs(failed, entries=["bench-x"], ready={"bench-x": FAKE_PIN})
+        led = self.mod.workstation_ledger(q)
+        self.assertEqual(led["outstanding"], [])
+        self.assertEqual([c[:3] for c in led["consumed"]], [("bench-x", FAKE_PIN, "recovery-required")])
+        self.assertEqual(led["state"], "clear")
+        run, consumed, coop = self.mod.split_supply(q, [("bench-x", FAKE_PIN)])
+        self.assertEqual((run, len(consumed), coop), ([], 1, []))
+        self.assertEqual(self.mod.queue_supply_state(run, coop), "starved")
+        sus = _receipts("bench-y", OTHER_PIN, started=COOP,
+                        suspended={"reason": "superseded", "pin": OTHER_PIN})
+        q = self.qs(sus, entries=["bench-y"], ready={"bench-y": OTHER_PIN})
+        self.assertEqual(self.mod.split_supply(q, [("bench-y", OTHER_PIN)])[1][0][2], "superseded")
+
+    def test_final_cooperative_receipt_is_evidence_without_archive_discovery(self) -> None:
+        batch = {"index": 0, "registration": COOP["registration"], "completeness": "partial",
+                 "effort_seconds": 500}
+        last = {**batch, "index": 1, "completeness": "final"}
+        evd = {"completeness": "final", "roles": {"candidate": FAKE_PIN}, "run": "x/r"}
+        done = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch},
+                         **{"batch-0001": last}, evidence=evd,
+                         ended={"exit": 0, "ended_at": "2026-12-03T13:00:00Z"})
+        q = self.qs(done, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
+        self.assertTrue(self.mod.pin_has_evidence(q, "bench-c", FAKE_PIN))
+        self.assertEqual(self.mod.workstation_ledger(q)["evidenced"], [("bench-c", FAKE_PIN)])
+        self.assertEqual(self.mod._registered_purpose(q, "bench-c", FAKE_PIN),
+                         ("comparative-development", "explore--coop"))
+        # one partial batch alone is progress: pending supply, never evidence
+        part = _receipts("bench-c", FAKE_PIN, started=COOP, **{"batch-0000": batch})
+        q = self.qs(part, entries=["bench-c"], ready={"bench-c": FAKE_PIN})
+        self.assertFalse(self.mod.pin_has_evidence(q, "bench-c", FAKE_PIN))
+        run, consumed, coop = self.mod.split_supply(q, [("bench-c", FAKE_PIN)])
+        self.assertEqual((run, consumed), ([("bench-c", FAKE_PIN)], []))
+        self.assertEqual(coop[0][2], "yielded")
+        self.assertEqual(self.mod.queue_supply_state(run, coop), "cooperative")
+        # a fresh entry beside it is ordinary supply
+        run2 = run + [("bench-fresh", OTHER_PIN)]
+        self.assertEqual(self.mod.queue_supply_state(run2, coop), "replenished")
+
+    def _pressure(self, state, claims):
+        q = self.qs(entries=[], state=state)
+        return self.mod._workstation_pressure(claims, {}, [], [], None, [], set(), q)
+
+    def test_five_replenishment_cases(self) -> None:
+        def run_claim(i):
+            return {"id": f"run-{i}", "status": "open", "kind": "run", "priority": 2,
+                    "owned_paths": [f"bench/r{i}.sh"], "mechanisms": [], "needs": [], "title": "t"}
+        claims = [run_claim(i) for i in range(3)]
+        starved = self._pressure("starved", claims)  # no runnable work: existing pressure
+        self.assertEqual(len(starved["actionable"]), 3)
+        coop = self._pressure("cooperative", claims)  # pending cooperative only: one short
+        self.assertTrue(coop["active"])
+        self.assertEqual(len(coop["actionable"]), 1)
+        self.assertEqual(len(coop["effective_priority"]), 1)
+        self.assertIn("attract at most one experiment", coop["status_note"])
+        for state in ("replenished", "unknown"):  # fresh supply present / unknown: none
+            p = self._pressure(state, claims)
+            self.assertFalse(p["active"])
+            self.assertEqual(p["effective_priority"], {})
+        claims[0]["status"] = "review"  # one already on its way: attract nothing more
+        busy = self._pressure("cooperative", claims)
+        self.assertEqual(busy["actionable"], [])
+        self.assertFalse(busy["active"])
+
+    def _bundle(self, members):
+        """An evidence commit holding one tarball with `members`; returns (commit, rel)."""
+        import io as _io
+        import tarfile as _tar
+
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp, True)
+        _git(tmp, "init", "-q")
+        buf = _io.BytesIO()
+        with _tar.open(fileobj=buf, mode="w:gz") as tf:
+            for name, text in members.items():
+                data = text.encode()
+                info = _tar.TarInfo(f"run/{name}")
+                info.size = len(data)
+                tf.addfile(info, _io.BytesIO(data))
+        (tmp / "x").mkdir()
+        (tmp / "x" / "run.tar.gz").write_bytes(buf.getvalue())
+        _git(tmp, "add", "-A")
+        _git(tmp, "commit", "-qm", "e")
+        old = self.mod.REPO
+        self.mod.REPO = tmp
+        self.addCleanup(setattr, self.mod, "REPO", old)
+        return _git(tmp, "rev-parse", "HEAD").strip(), "x/run.tar.gz"
+
+    def test_bundle_roles_and_malformed_completeness_fail_closed(self) -> None:
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\ncandidate {FAKE_PIN}\nbase {OTHER_PIN}\n"})
+        info = self.mod._bundle_inspect(ev, rel)
+        self.assertEqual((info["candidates"], info["final"]), ({FAKE_PIN}, None))
+        ev, rel = self._bundle({"commits.txt": f"head {FAKE_PIN}\nbase {FAKE_PIN}\n"})  # A/A
+        self.assertEqual(self.mod._bundle_inspect(ev, rel)["candidates"], {FAKE_PIN})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": "{broken"})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        bad = json.dumps({"completeness": "final", "batch": 0, "batches": 3})  # contradictory
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": bad})
+        with self.assertRaises(ValueError):
+            self.mod._bundle_inspect(ev, rel)
+        part = json.dumps({"completeness": "partial", "batch": 0, "batches": 3})
+        ev, rel = self._bundle({"commits.txt": f"{FAKE_PIN}\n", "completeness.json": part})
+        self.assertIs(self.mod._bundle_inspect(ev, rel)["final"], False)
+
+    def test_receipt_cited_findings_circulate_with_provenance(self) -> None:
+        import importlib.util
+
+        spec = importlib.util.spec_from_file_location(
+            "conditions_under_test", REPO_ROOT / "frontier" / "tools" / "research_conditions.py"
+        )
+        cond = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cond)
+        rows, errs = cond.parse_findings(
+            "observation\tworkers 1.08x faster at 20 threads\treceipts/bench-c/20261203T120000Z-aaaaaaaaaaaa/evidence.json\t\n"
+            "observation\tfirst batch leans workers\treceipts/bench-c/20261203T120000Z-aaaaaaaaaaaa/batch-0000.json\t\n"
+            "observation\t12.3 s\t\t\n"
+        )
+        self.assertEqual(errs, [])
+        final, partial, raw = cond.circulating([("explore--coop", "abc:findings.tsv", True, rows)])
+        self.assertIn("physical, receipts of bench-c/20261203T120000Z-aaaaaaaaaaaa", final["standing"])
+        self.assertIn("partial evidence", partial["standing"])
+        self.assertIn("not final", partial["standing"])
+        self.assertTrue(raw["standing"].startswith("conjecture"))  # a bare timing is not promoted
+
+
 class TestWorkstationLedger(unittest.TestCase):
     """The whole-queue exact-pin ledger the pulse barrier reads (pulsed-flux; from #1540)."""
 
@@ -6476,6 +7186,178 @@ class TestFrontierLeaseDamage(unittest.TestCase):
             for k, v in saved.items():
                 setattr(m, k, v)
         self.assertIn("malformed", str(cm.exception.code))
+
+def _push_bulk_holds(repo: pathlib.Path, holds: dict[str, str]) -> None:
+    """Push many hand-made hold commits in one push; values are `git mktree --missing` input."""
+    refspecs = []
+    for ref_name, entries in holds.items():
+        tree = subprocess.run(
+            ["git", "-C", str(repo), "mktree", "--missing"], input=entries.encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
+        sha = _git(repo, "commit-tree", tree, "-m", f"fixture hold {ref_name}")
+        refspecs.append(f"{sha}:refs/heads/hold/{ref_name}")
+    _git(repo, "push", "-q", "origin", *refspecs)
+
+
+def _blob(repo: pathlib.Path, data: bytes) -> str:
+    """Write `data` as a blob in `repo`; return its object id."""
+    return subprocess.run(
+        ["git", "-C", str(repo), "hash-object", "-w", "--stdin"],
+        input=data, capture_output=True, check=True,
+    ).stdout.decode().strip()
+
+
+class TestAdmissionReadWindowFixture(unittest.TestCase):
+    """Claim admission-read-window: frozen private-remote inventory before batching lease reads.
+
+    At least 255 valid released leases beside malformed, oversized, missing and wrong-type lease
+    objects. `holds()` must return exactly the per-ref `_read_lease` decision for every ref, and
+    read the inventory's lease objects with fewer subprocesses than one per ref; concurrent
+    contenders for one claim still yield exactly one acquisition, and disjoint ones both acquire.
+    """
+
+    BULK = 260
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory(prefix="frontier-read-window-")
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        self.a = self.sb.clone("agent-a")
+        self.mod = _load_frontier_module(self.a)
+        a = self.a
+        released = _blob(a, b'holder = "bulk"\nreleased = true\n')
+        live = _blob(a, b'holder = "bulk"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                        b'owned_paths = ["docs/elsewhere.md"]\n')
+        big = _blob(a, b'holder = "big"\nreleased = true\nquestion = "'
+                    + b"x" * (3 << 20) + b'"\n')
+        bad_toml = _blob(a, b'holder = "o"reilly"\n')
+        not_utf8 = _blob(a, b'holder = "\xff"\n')
+        no_expires = _blob(a, b'holder = "a"\n')
+        bad_bool = _blob(a, b'holder = "a"\nexpires = "2999-01-01T00:00:00+00:00"\n'
+                         b'released = "false"\n')
+        empty = _blob(a, b"")
+        other = _blob(a, b"no lease here\n")
+        subtree = subprocess.run(
+            ["git", "-C", str(a), "mktree"], input=f"100644 blob {released}\tlease.toml\n".encode(),
+            capture_output=True, check=True,
+        ).stdout.decode().strip()
+        spec = {f"bulk-{i:03d}": f"100644 blob {released}\tlease.toml\n" for i in range(self.BULK)}
+        spec["bulk-live"] = f"100644 blob {live}\tlease.toml\n"
+        spec["oversized"] = f"100644 blob {big}\tlease.toml\n"
+        spec["bad-toml"] = f"100644 blob {bad_toml}\tlease.toml\n"
+        spec["not-utf8"] = f"100644 blob {not_utf8}\tlease.toml\n"
+        spec["no-expires"] = f"100644 blob {no_expires}\tlease.toml\n"
+        spec["bad-bool"] = f"100644 blob {bad_bool}\tlease.toml\n"
+        spec["empty"] = f"100644 blob {empty}\tlease.toml\n"
+        spec["missing"] = f"100644 blob {other}\tother.txt\n"
+        spec["symlink"] = f"120000 blob {released}\tlease.toml\n"
+        spec["tree"] = f"040000 tree {subtree}\tlease.toml\n"
+        spec["gitlink"] = f"160000 commit {'ab' * 20}\tlease.toml\n"
+        spec["nested/one"] = f"100644 blob {released}\tlease.toml\n"
+        _push_bulk_holds(a, spec)
+        # A second ref at an identical commit: the same object read twice must still agree.
+        sha = _git(a, "ls-remote", "origin", "refs/heads/hold/bulk-000").split()[0]
+        _git(a, "push", "-q", "origin", f"{sha}:refs/heads/hold/bulk-dup")
+        self.names = set(spec) | {"bulk-dup"}
+        self.fallback = {"missing", "tree", "gitlink"}  # lease.toml is not a readable blob
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _reference(self):
+        """{id: (sha, lease)} from one `_read_lease` per ref: the pre-batching decision."""
+        rc, out = self.mod.git(
+            "for-each-ref", "--format=%(objectname) %(refname)", "refs/remotes/origin/hold"
+        )
+        self.assertEqual(rc, 0, out)
+        prefix = "refs/remotes/origin/hold/"
+        return {
+            ref[len(prefix):]: (sha, self.mod._read_lease(sha, ref))
+            for sha, ref in (line.split() for line in out.splitlines())
+        }
+
+    def test_batched_inventory_matches_per_ref_decisions(self) -> None:
+        got = self.mod.holds()
+        self.assertEqual(set(got), self.names)
+        self.assertGreaterEqual(sum(1 for k in got if k.startswith("bulk-")), 255)
+        self.assertEqual(got, self._reference())
+        for cid, reason in (("bad-toml", "invalid TOML"), ("not-utf8", "not UTF-8"),
+                            ("no-expires", "expires"), ("bad-bool", "released must be a bool"),
+                            ("empty", "empty lease.toml"), ("missing", "no readable lease.toml"),
+                            ("nested/one", "nested hold ref")):
+            self.assertIn(reason, got[cid][1]["_malformed"], cid)
+            self.assertTrue(self.mod.live(got[cid][1]), cid)
+        for cid in ("tree", "gitlink"):
+            self.assertIn("_malformed", got[cid][1], cid)
+        for cid in ("oversized", "bulk-000", "bulk-dup"):
+            self.assertNotIn("_malformed", got[cid][1], cid)
+            self.assertFalse(self.mod.live(got[cid][1]), cid)
+        self.assertEqual(len(got["oversized"][1]["question"]), 3 << 20)
+        self.assertTrue(self.mod.live(got["bulk-live"][1]))
+        self.assertNotIn("_malformed", got["bulk-live"][1])
+
+    def test_list_and_identity_defects_match_per_ref_decisions(self) -> None:
+        """Defects found by `_lease_defect` after parsing are classified as per-ref reads are."""
+        _push_bulk_holds(self.a, {
+            "bad-list": f"100644 blob {_blob(self.a, b'holder = \"a\"\nreleased = true\nowned_paths = [1]\n')}\tlease.toml\n",
+            "bad-holder": f"100644 blob {_blob(self.a, b'holder = 7\nreleased = true\n')}\tlease.toml\n",
+        })
+        got = self.mod.holds()
+        self.assertEqual(got, self._reference())
+        self.assertIn("owned_paths must be a list", got["bad-list"][1]["_malformed"])
+        self.assertIn("holder must be a string", got["bad-holder"][1]["_malformed"])
+
+    def test_inventory_reads_use_fewer_subprocesses_than_refs(self) -> None:
+        self.mod.holds()  # fetch once, then count only the inventory and lease reads
+        calls = []
+        real = subprocess.run
+
+        def counting(cmd, *args, **kwargs):
+            calls.append(tuple(cmd[3:5]))
+            return real(cmd, *args, **kwargs)
+
+        with mock.patch.object(self.mod.subprocess, "run", counting):
+            got = self.mod.holds(fetch=False)
+        self.assertEqual(got, self._reference())
+        # One inventory listing, one batched lease read, one exact re-read per non-blob lease.
+        self.assertLessEqual(len(calls), 2 + len(self.fallback), calls[:8])
+
+    def test_failed_batch_falls_back_to_per_ref_reads(self) -> None:
+        """A batch that fails or returns inconsistent output never changes a decision."""
+        self.mod.holds()
+        want = self._reference()
+        sha = self.mod.holds()["bulk-000"][0]
+        for out in ((1, b""), (0, b"garbage\n"), (0, b""),
+                    (0, f"{sha} blob 999\nshort\n".encode()),
+                    (0, f"{sha}:lease.toml missing\n".encode() + b"trailing junk\n"),
+                    (0, f"{sha} submodule\n".encode())):
+            with mock.patch.object(self.mod, "_cat_file_batch", lambda specs, out=out: out):
+                self.assertEqual(self.mod.holds(fetch=False), want, out)
+
+    def test_concurrent_identical_and_disjoint_claims_on_large_inventory(self) -> None:
+        clones = [self.sb.clone(f"contender-{i}") for i in range(4)]
+
+        def claim(repo, cid, who):
+            return self.sb.run_frontier(repo, "claim", cid, "--by", who)
+
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            r1, r2 = pool.map(lambda x: claim(*x), ((clones[0], "c1", "a"), (clones[1], "c1", "b")))
+        self.assertEqual(sorted((r1.returncode == 0, r2.returncode == 0)), [False, True],
+                         f"{r1.stdout}{r1.stderr}\n{r2.stdout}{r2.stderr}")
+        for r in (r1, r2):
+            self.assertNotIn("Traceback", r.stderr)
+        with concurrent.futures.ThreadPoolExecutor(max_workers=2) as pool:
+            r3, r4 = pool.map(lambda x: claim(*x), ((clones[2], "c3", "c"), (clones[3], "c4", "d")))
+        # Disjoint claims both acquire, unless one lost the CAS race on a shared epoch, in which
+        # case it refused without acquiring; neither may crash or acquire stale.
+        winners = {cid for cid, r in (("c3", r3), ("c4", r4)) if r.returncode == 0}
+        for r in (r3, r4):
+            self.assertNotIn("Traceback", r.stderr)
+        held = {k for k, (_, v) in self.mod.holds().items() if not v.get("_malformed")
+                and self.mod.live(v)} - {"bulk-live"}
+        self.assertEqual(held, {"c1"} | winners)
+        self.assertTrue(winners, f"{r3.stdout}{r3.stderr}\n{r4.stdout}{r4.stderr}")
+
 
 class TestMergedIntoChain(unittest.TestCase):
     """`check` follows merged_into chains over the full claim set."""
@@ -7888,6 +8770,66 @@ class TestResearchInvestigations(unittest.TestCase):
         self.assertNotEqual(prod.returncode, 0)
         self.assertIn("refused", prod.stderr)
 
+    def test_near_identical_question_is_listed_not_refused(self) -> None:
+        """A second peer entering the same question under new names acquires, and is shown it.
+
+        Replays incident 2026-12-06T175500Z-5d70b8 (two slugs, two mechanism ids, one question)
+        across two programmes, as the #2616 ledger duplicates entered through two.
+        """
+        a, b = self.sb.clone("first"), self.sb.clone("second")
+        q1 = ("Can a complete derived-column constructor from F-band wavefront batching plus "
+              "single-letter factoring, charging pair updates, code assignment and spelling, "
+              "beat v4d_endpoint_direct7 on held-out Wikidata blocks?")
+        q2 = ("Does a complete derived-column constructor built from F-band wavefront batching "
+              "plus single-letter factoring, charging all pair updates, code assignment and "
+              "spelling, beat v4d_endpoint_direct7 on the held-out Wikidata blocks?")
+        first = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "first", "--investigation", "derived-column-wavefront",
+            "--mechanism", "derived-column-fband-wavefront", "--question", q1)
+        self.assertEqual(first.returncode, 0, first.stdout + first.stderr)
+        self.assertNotIn("similar live investigation", first.stdout)
+        second = self.sb.run_frontier(
+            b, "claim", DC, "--by", "second", "--investigation", "wavefront-factored-column",
+            "--mechanism", "f-band-wavefront-column", "--question", q2)
+        self.assertEqual(second.returncode, 0, second.stdout + second.stderr)
+        self.assertIn("similar live investigation", second.stdout)
+        self.assertIn(f"{SPC}--derived-column-wavefront", second.stdout)
+        self.assertIn(f"release {DC}--wavefront-factored-column --session", second.stdout)
+        # A different question in the same programme lists nothing.
+        third = self.sb.run_frontier(
+            a, "claim", SPC, "--by", "third", "--investigation", "crc-folding",
+            "--mechanism", "crc-pclmul-fold", "--question",
+            "Does carry-less multiply folding of the block CRC hide behind RLE1 emission?")
+        self.assertEqual(third.returncode, 0, third.stdout + third.stderr)
+        self.assertNotIn("similar live investigation", third.stdout)
+
+    def test_question_overlaps_scoring(self) -> None:
+        """Only live investigation leases with a similar question are listed."""
+        mod = _load_frontier_module(self.sb.seed)
+        held = {
+            f"{SPC}--depth-one-storage-pricing": (None, {
+                "released": False, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Priced on held-out Wikidata blocks: do depth-one derived columns "
+                            "plus the context interval tree, as a stored representation, beat "
+                            "per-context routing tables in bytes?"}),
+            f"{SPC}--old-released": (None, {
+                "released": True, "expires": "2999-01-01T00:00:00+00:00",
+                "mechanisms": ["depth-one-interval-tree-storage"], "holder": "x",
+                "question": "Do depth-one derived columns plus the interval tree beat routing "
+                            "tables in bytes?"}),
+            "plain-claim": (None, {"released": False, "expires": "2999-01-01T00:00:00+00:00",
+                                   "question": "depth-one interval tree routing tables"}),
+        }
+        got = mod.question_overlaps(
+            f"{DC}--depth-one-interval-tree-storage", ["depth-one-plus-interval-tree"],
+            "On held-out Wikidata blocks, what do depth-one columns plus the interval tree cost "
+            "as a stored representation (bytes) against per-context routing tables?", held)
+        self.assertEqual([k for _, k, _ in got], [f"{SPC}--depth-one-storage-pricing"])
+        self.assertGreaterEqual(got[0][0], mod.OVERLAP_QUESTION_JACCARD)
+        self.assertEqual(mod.question_overlaps(
+            f"{DC}--crc", ["crc-fold"], "Does PCLMUL folding hide the CRC?", held), [])
+
     def test_existing_gates_still_bind_investigations(self) -> None:
         a = self.sb.clone("gated")
         # Terminal verdict: the same investigation is not reopened; a changed one may start.
@@ -7945,6 +8887,12 @@ class TestResearchInvestigations(unittest.TestCase):
         section = brief.stdout.split("## Research conditions", 1)[1]
         self.assertIn(f"{SPC}--spc-online-construction", section)
         self.assertIn("selective-contraction:online", section)
+        self.assertIn("Expand questions, checkpoint refs and dependencies", section)
+        expanded = self.sb.run_frontier(a, "brief", "--full")
+        self.assertEqual(expanded.returncode, 0, expanded.stderr)
+        expanded_section = expanded.stdout.split("## Research conditions", 1)[1]
+        self.assertIn("selective-contraction:online", expanded_section)
+        self.assertNotIn("Expand questions, checkpoint refs and dependencies", expanded_section)
         takeable = brief.stdout.split("## What you can take", 1)[1].split("##", 1)[0]
         self.assertNotIn(SPC, takeable)
         # check: a programme cannot reserve a domain, and '--' is reserved for investigations.

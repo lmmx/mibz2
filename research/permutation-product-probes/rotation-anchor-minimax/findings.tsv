@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Select m anchors with c cyclic components attaining min maximum return 1+ceil((n-m)/c), in O(c) interval records	anchors.py; data/run1.json	Unit rotation; 1<=m<n; 1<=c<=min(m,n-m); original coordinates
+counterexample	Equal n,m,c, mean, permutation and labels allow maximum returns whose ratio grows proportionally to c	data/run1.json paired; receipt proof	m=c; n=c^3+c; selector storage matched; no dictionary or timing match claimed
+operation	The minimum components meeting horizon H>=2 are ceil((n-m)/(H-1)) when feasible	anchors.py minimum_components; data/run1.json	Unit rotation; full anchors treated separately; cyclic rather than linear components

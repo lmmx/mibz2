@@ -58,13 +58,13 @@
             "cells": [
               "pattern/1"
             ],
-            "ref": "PERFORMANCE-POLICY §2a initial application"
+            "ref": "PERFORMANCE-POLICY \u00a72a initial application"
           }
         ],
         "current": {
           "candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5",
           "base": "a176654b8c45a3b6c811d9f7d4dea962987cd507",
-          "observed": "authorised exact candidate (PERFORMANCE-POLICY §2a); PR #1819 closed, branch kept"
+          "observed": "authorised exact candidate (PERFORMANCE-POLICY \u00a72a); PR #1819 closed, branch kept"
         }
       }
     },
@@ -124,6 +124,144 @@
       "base_blobs": {
         "src/parallel.rs": "a57beb535aed36c96be4084682ba4049e7940eaf"
       }
+    },
+    {
+      "source": "#1795",
+      "adapter": "findings-summary",
+      "candidate": "2a9ba07bcb5a749719975983b3902b9df9e4f082",
+      "base": "2a36ec3b7a0ad09cfb6426953d51058bc4dc9eb4",
+      "archive": {
+        "ref": "origin/evidence 811ca233b000009907c3cca6bcd1341801f6a153",
+        "path": "a6b-overlay-dict/run-20261130T150015Z.tar.gz",
+        "sha256": "b0de32300625332ae7ce6026d83dd073c947a21c26eec606b86011b9fdc6836a",
+        "members": "run-20261130T150015Z/{summary.json,parity.jsonl,inputs.json,provenance.json,outcome.txt}"
+      },
+      "controls": {
+        "cells": [
+          "mibz2/wikidata/1",
+          "mibz2/text/1",
+          "mibz2/records/1",
+          "mibz2/random/1",
+          "mibz2/runs/1",
+          "mibz2/pattern/1",
+          "mibz2/onebyte/1"
+        ],
+        "declared_by": "docs/notebook/2026-11-30-a6b-route-scoped-census.md (synthesis pass 52 s1): default 1T mibz2 routes through BzReader::new -> Scratch<Cells> -> Segmented and never enters OpenCells"
+      },
+      "files": {
+        "summary": [
+          "1795/summary.json",
+          "504944e3442c9d611e41d9f3963e710f4a0b360c64e9745649cce4fd00d40f88"
+        ],
+        "parity": [
+          "1795/parity.jsonl",
+          "ff4369ef743d509e4855af29263fa8979d6a3b577ff6f8ece9a4ff4cb8da0e21"
+        ],
+        "references": [
+          "1795/inputs.json",
+          "735bf46bc254f012142c2bcab6149adb1c2528a8789ec31959fb0fa406c60837"
+        ],
+        "provenance": [
+          "1795/provenance.json",
+          "276b5607a54c9f6102570ff5a3bf1a4f67d710805a7afc121b87e3a0c09285ad"
+        ],
+        "outcome": [
+          "1795/outcome.txt",
+          "8a975d63edf40427fe1df8b2e68b55452e80f0b21b267f031f6ab909b0bae3f9"
+        ]
+      },
+      "context": {
+        "target_verdicts": {},
+        "successors": [
+          {
+            "claim": "a6b-overlay-dict-route-scoped-rescue",
+            "status": "idea",
+            "holder": null
+          }
+        ],
+        "current": {
+          "candidate": "2a9ba07bcb5a749719975983b3902b9df9e4f082",
+          "base": "2a36ec3b7a0ad09cfb6426953d51058bc4dc9eb4",
+          "observed": "preserved exact candidate (PR #1795 closed unmerged, head kept); master has since moved src/open.rs, so the successor owns re-evaluation on current source"
+        }
+      }
+    },
+    {
+      "source": "#2313",
+      "adapter": "pooled-runs",
+      "candidate": "ff332dbbf84c702e2f2142f19c551ff7c306e566",
+      "base": "59065a5b73c5406e8c035a0e6b5136df929b39c8",
+      "receipt": "PR #2313 head d267f99b38a4d70d274817d67db970d618cf0ea9: docs/notebook/2026-12-02-default-a5a6a-vm-gate/{run1-guards,run2-decision,parity-sha256}.jsonl (gzip -9n here)",
+      "pins_from": "README.md prose only (V1 ff332dbb on 59065a5b); the rows carry build paths, not commits",
+      "runs": [
+        "run1",
+        "run2"
+      ],
+      "rule": {
+        "mode": "mibz2-workers-lazy",
+        "controls": [
+          "mibz2"
+        ],
+        "decision": {
+          "runs": [
+            0,
+            1
+          ],
+          "corpora": [
+            "wikidata"
+          ],
+          "metric": "cpu",
+          "hi_max": 0.96,
+          "rss_max": 1.02
+        },
+        "guards": {
+          "runs": [
+            0
+          ],
+          "corpora": [
+            "text",
+            "runs",
+            "records",
+            "random",
+            "pattern",
+            "onebyte"
+          ],
+          "lo_max": 1.02
+        },
+        "registered": "registration.md (before run 2 data) and the claim's frozen stop_test clause 3"
+      },
+      "files": {
+        "run1": [
+          "2313/run1-guards.jsonl.gz",
+          "c5b3a0e21bcbb6d81274693ca77702b4cea893a2a789d7595a81933ad135e852"
+        ],
+        "run2": [
+          "2313/run2-decision.jsonl.gz",
+          "21cd15cc8497f7595c9a22e4739e3fdd30453b0e8821af1b189075f0054a170a"
+        ],
+        "parity": [
+          "2313/parity-sha256.jsonl.gz",
+          "f4f1312c90d334742822e40790c616a48ba4b17a901d6475d596c5bf3b9408be"
+        ]
+      },
+      "context": {
+        "target_verdicts": {},
+        "successors": [
+          {
+            "claim": "default-a5a6a-fast-build",
+            "status": "idea",
+            "holder": null,
+            "pr": 2405,
+            "blocker": "PR #2405 head 5ae54be4 does not descend from its reserved work base (CODE RED lineage obstruction); the V2 physical screen a6a-v2-i9-screen returned VOID (throttled_ms null)"
+          }
+        ],
+        "current": {
+          "candidate": "6908d990ae94ec0648a7902d3aacd31633771e2e",
+          "base": "59065a5b73c5406e8c035a0e6b5136df929b39c8",
+          "observed": "owner-authorised guarded V2 (PERFORMANCE-POLICY s2b); V1 ff332dbb is what runs 1-2 measured"
+        }
+      }
     }
-  ]
+  ],
+  "snapshot2": "#1795 and #2313 contexts: shared state at master be83dcec, 6 December 2026"
 }

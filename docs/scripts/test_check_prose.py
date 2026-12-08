@@ -144,12 +144,33 @@ class ClaimsMatchState(unittest.TestCase):
                 ledger=real_ledger,
             )
         )
+        # Its card's changes as the ledger stood at publication (27 November: #1110 experimental)
+        # must fail. Against today's ledger the same changes may legitimately all be default
+        # (#2608 promoted #1110 on 6 December), so the live-ledger check uses a row that is not.
         self.assertTrue(
             cp.headline_state_problems(
                 six_gbs_post,
                 card={"changes": [1040, 1110]},
+                ledger=SAMPLE_LEDGER,
+            )
+        )
+        live_non_default = sorted(pr for pr, row in real_ledger.items() if row.get("state") != "default")
+        self.assertTrue(live_non_default, "expected frontier/ledger.tsv to hold a non-default row")
+        self.assertTrue(
+            cp.headline_state_problems(
+                six_gbs_post,
+                card={"changes": [1040, live_non_default[0]]},
                 ledger=real_ledger,
             )
+        )
+        live_default = sorted(pr for pr, row in real_ledger.items() if row.get("state") == "default")
+        self.assertEqual(
+            cp.headline_state_problems(
+                six_gbs_post,
+                card={"changes": live_default[:2]},
+                ledger=real_ledger,
+            ),
+            [],
         )
 
     def test_pre_26_november_posts_and_queueing_and_complementary_bottlenecks_pass(self):

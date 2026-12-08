@@ -1,0 +1,98 @@
+{
+  "counts": {
+    "bwt_instances": 6,
+    "consumers": 28760,
+    "exhaustive_instances": 6564,
+    "malformed_rejections": 18,
+    "queries": 323672,
+    "seeded_instances": 300,
+    "starts": 29095
+  },
+  "failures": 0,
+  "huge": [
+    {
+      "answer": [
+        1000000000000000000,
+        1,
+        0
+      ],
+      "cached_matrices": 60,
+      "dimension": 1,
+      "horizon": 1000000000000000000,
+      "length": 1,
+      "matrix_products": 60,
+      "n": 1
+    },
+    {
+      "answer": [
+        142857142857142858,
+        1,
+        0
+      ],
+      "cached_matrices": 60,
+      "dimension": 7,
+      "horizon": 1000000000000000000,
+      "length": 7,
+      "matrix_products": 60,
+      "n": 1
+    },
+    {
+      "answer": [
+        250000000000000000,
+        4,
+        1
+      ],
+      "cached_matrices": 118,
+      "dimension": 4,
+      "horizon": 1000000000000000000,
+      "length": 4,
+      "matrix_products": 122,
+      "n": 3
+    },
+    {
+      "answer": [
+        333333333333333334,
+        1,
+        1
+      ],
+      "cached_matrices": 114,
+      "dimension": 3,
+      "horizon": 1000000000000000000,
+      "length": 3,
+      "matrix_products": 126,
+      "n": 7
+    }
+  ],
+  "seed": 20261202,
+  "source_sha256": {
+    "INVESTIGATION.md": "0bef0a90058cd70bf57850058cb19bda4c2ee39c475b5cf1cd5c22e35611c622",
+    "check.py": "04316c1f35a5f21e835046808075d3418b465a583918824380a8aa542a6bf5fd",
+    "dispatch.py": "78e28571cccc82213cd213e069b4ff912a62f5d71ff1e70c66a105b6fdf974dd"
+  },
+  "tested_commit": "2cada5f02d99351e806654c52c9e9302717fcc18",
+  "witness": {
+    "exact_cost": 1000000000000002,
+    "horizon2": [
+      1,
+      2,
+      2
+    ],
+    "horizon4": [
+      2,
+      1,
+      1
+    ],
+    "huge_horizon": 3000000000000002,
+    "labels": [
+      97,
+      97,
+      98
+    ],
+    "permutation": [
+      1,
+      2,
+      0
+    ],
+    "rounded_asymptotic_cost": 1000000000000001
+  }
+}

@@ -1,0 +1,7 @@
+/target/
+/target-jcc32/
+/corpora/
+/build-jcc32/
+/build-def/
+*.out
+callgrind.out.*

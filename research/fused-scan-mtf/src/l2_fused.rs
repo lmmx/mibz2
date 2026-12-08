@@ -960,10 +960,8 @@ impl V4L2Scratch {
         use std::arch::x86_64::*;
 
         let max_len = self.max_len;
-        if self.ll.capacity() < max_len + 16 {
-            let cap = self.ll.capacity();
-            self.ll.reserve(max_len + 16 - cap);
-        }
+        // The unchecked `ll` writes below are bounded by `max_len`; they need this absolute floor.
+        crate::ensure_capacity(&mut self.ll, max_len + 16);
 
         let mut f0 = unsafe { _mm_loadu_si128(self.front.as_ptr() as *const __m128i) };
         let mut f1 = unsafe { _mm_loadu_si128(self.front.as_ptr().add(16) as *const __m128i) };

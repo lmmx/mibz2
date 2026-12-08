@@ -1,0 +1,7 @@
+# Saturation inside the free arcs
+
+**Checked starting observation.** After reading the first frozen census, two blocks still have at most sixteen disjoint windows under independent bucket orientations. This follow-up is exploratory on already seen blocks. Select exactly the rows with oriented_bad_windows <= 16 in the original by-block ledger. Retain every original count.
+
+**Proved rule to test.** Mark the exact occupied cyclic byte intervals of every occurrence of every saturated word identified by the first screen. Count the occurrences of each remaining physical spelling whose whole byte interval avoids occupied bytes. If its count equals its supply, all those places are forced in every feasible physical parse. Add the newly forced types together and repeat to a fixed point. The native parse is feasible as a tiling and supplies the locations for these additions. Merge equal spellings before using counts. Keep the original, full per-byte tape as the independent-copy relaxation. Apply the same disjoint window count to the enlarged forced set. Allow either direction independently per fragment and byte as in orientation-addendum.md.
+
+**Frozen decision.** Report every selected block, including non-rejections, closure depth, forced types and ends, and both forward and either-direction bad-window counts. More than sixteen windows rejects. Stop at closure even if undecided. Check circular free-arc handling and forced placements against small brute-force inventories. No further variants, equipment or timing.

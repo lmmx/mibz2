@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Exact first-return bands and marked entry for modular rotations onto disconnected anchor unions in O(K J log^2 n) arithmetic operations.	union.py; data/run1.json	Original coordinates; canonical J-interval union; constant byte label; arbitrary gcd; K output bands; arithmetic bit costs and output charged.
+counterexample	Connected three-band bound fails for n=5,d=1,A=[0,2) union [3,5): four exact bands.	data/run1.json	One-cycle rotation and original-coordinate constant-step translation bands.
+counterexample	A proposed 2J+1 bound fails with multiple cycles: n=8,d=2,A=[0,3) union [4,7), J=2, six bands.	data/disconnected-bound-witness.json	Arbitrary gcd permitted; no universal optimal bound asserted.
+unknown	Recognition of these rotations in upstream decoder intermediates and paid real-corpus value remain unknown.	registration.md	No production, corpus timing or adoption evidence.

@@ -1,0 +1,53 @@
+{
+  "exhaustive_cases": 224669,
+  "greedy_strict_losses": 4674,
+  "invalid_contract_rejections": 10,
+  "seeded_cases": 1000,
+  "set_savings_mask_abc": {
+    "0": 0,
+    "1": 2,
+    "2": 3,
+    "3": 3,
+    "4": 2,
+    "5": 4,
+    "6": 3,
+    "7": 4
+  },
+  "unbounded_gap_H_optimal_greedy": [
+    [
+      4,
+      2,
+      3
+    ],
+    [
+      8,
+      2,
+      7
+    ],
+    [
+      16,
+      2,
+      15
+    ],
+    [
+      32,
+      2,
+      31
+    ],
+    [
+      64,
+      2,
+      63
+    ],
+    [
+      128,
+      2,
+      127
+    ],
+    [
+      256,
+      2,
+      255
+    ]
+  ]
+}

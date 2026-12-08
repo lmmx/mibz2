@@ -15,7 +15,7 @@ makes the boundary explicit and resumable without a coordinator:
   |---|---|---|
   | `pr:<N>@<sha>` | PR N is open at exactly that head and every check run and commit status is green (or it merged at that head) | the head moved, or it closed unmerged |
   | `merged:<N>@<sha>` | PR N merged at exactly that head | it closed unmerged, or merged at another head |
-  | `evidence:<recipe>@<sha>` | a bundle for that recipe whose commits include that pin is archived on `origin/evidence` | never by itself; other pins are ignored |
+  | `evidence:<recipe>@<sha>` | final evidence for that recipe with that pin as candidate: a complete attempt's receipts on `origin/evidence`, else (no receipt names the pin) a final archived bundle; partial batches and baseline roles never count, and an attempt that ended without evidence is `failed` (recover its publication, never rerun) | its attempt was explicitly superseded; other pins are ignored |
   | `ref:<refname>@<sha>` | the ref (a `ready/` tag, a version tag) points at, or peels to, that commit | it points elsewhere |
   | `claim:<id>=<status>[,…]` | the claim on master has one of those statuses | — |
   | `hold-free:<id>` | no live hold on that claim | — |

@@ -1,0 +1,1 @@
+248/248 exact; matrices M_j (columns, bytes of x^(i+88) mod P): ['0x5ba1dcca', '0xb743b994', '0x6a466e9f', '0xd48cdd3e', '0xadd8a7cb', '0x5f705221', '0xbee0a442', '0x79005533']

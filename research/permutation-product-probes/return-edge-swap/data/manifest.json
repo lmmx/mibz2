@@ -1,0 +1,13 @@
+{
+  "baseline": "9a4df7bc2a169fa81d2b1e7863b30d07917d135e",
+  "frozen_contract": "a2e2f515",
+  "sha256": {
+    "repair.py": "dcb677d372d49bf01a57b7bf86166f9a9582ea5cbd4126fc78be3e8f66e369ee",
+    "check.py": "fefe18e13ffcaf46c273bd8a6680ac43b5f41ffdf8c35e3181b8b99c0838880d",
+    "INVESTIGATION.md": "416672004785ab09bcb93ef386a60ef4b6f43bfa13e8b36b3af8811dbd3142b4",
+    "data/finite.json": "f2122b85ace6114715ced6944619d751478c6d6a36443e20d41db996512a21ec",
+    "data/finite-initial.json": "a84b8a3d66a0c03aff97ddd538bc29bd584dcbeea664fa5dbc9cdafcd34610de",
+    "data/check-initial.diff": "7a34d6d4e6b5018d676ef8cffa7d48fbec025b634bf44b3c341f54e8d2663741"
+  },
+  "initial_checker_sha256": "412c4ca71d56da54cbfadef0045fa3fa5071963c676392122bf62bdd05e0f017"
+}

@@ -1,0 +1,16 @@
+quantity	value	unit	source	note
+crossing_cell_dram_writes	0.268	GB/decode	origin/research/rle1-output-origin findings.tsv arm A	S,C ideal, Read delivery, 82.42 ms
+crossing_cell_rfo_upper_bound	0.29	GB/decode	derived: writes + 23 MB cache	every DRAM RFO fill is written back once or left cached
+crossing_cell_rfo_upper_bound_ms	8.9	ms	derived: 0.29 GB / 32.95 GB/s (10T read)	only if read-bandwidth-bound; cell ran at 15.7 GB/s
+allreal_dram_writes_k10	1233	MiB/decode	math-targets/data/character-stage1/report.txt	24 Nov default, 0.1993 s
+allreal_rfo_upper_bound_ms	40	ms	derived: (1233 MiB + 23 MB) / 32.95 GB/s	scratch read back at once: NT-ineligible
+pinned_contract_eligible_sites	0	count	census (README)	verdict STOP for non-temporal output stores
+wholeoutput_store_floor_ordinary_1t	50.0	ms	838.8 MB / 16.79 GB/s (i9 1T write)	decode_parallel / Python decompress append
+wholeoutput_store_floor_nt_1t	21.6	ms	838.8 MB / 38.77 GB/s (i9 1T ntwrite)	credible site outside the pinned contract
+vm_append_memcpy_fresh	374.5	ms	data/append-vm.tsv	exploratory VM, median of 7
+vm_append_nt_fresh	502.8	ms	data/append-vm.tsv	exploratory VM
+vm_append_memcpy_prefault	121.2	ms	data/append-vm.tsv	exploratory VM
+vm_append_nt_prefault	60.9	ms	data/append-vm.tsv	exploratory VM; paired nt/memcpy 0.497
+vm_append_memcpy_thp	247.6	ms	data/append-vm.tsv	exploratory VM
+vm_append_nt_thp	248.1	ms	data/append-vm.tsv	exploratory VM
+vm_live_set_10t	27	MB	data/occupancy-vm-10t.txt	worker buffers 14 + ready mean 5.2 (max 16.2) + window 6.3, before open-kernel tables

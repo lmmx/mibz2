@@ -1,0 +1,19 @@
+{
+  "src": "c55bd0c1df6ce827f7cdc763061b7fe99a8dada2",
+  "Cargo.toml": "68f7d0221a5c2fb5e0f973af0a10bed42490bf2a",
+  "Cargo.lock": "e2a2ec8d232ab6d644f056cd64621d26f260bfdc",
+  "examples": "778d54b152cda0720801c94b17b87e8c471a2f85",
+  "bench/forward_adopt.py": "4f9e59f392eca9c175046ff37a6c5b58db23509e",
+  "bench/mtf_fold.py": "85a50c50c18a2d3aa0b4edc9ad95b4742fdf410f",
+  "bench/wikidata.json": "8360bb5a60cb1b18da5c42b6c06822dd766c8b97",
+  "research/fused-scan-mtf": "c47bd63d5934006c70431aeb7a3d91b4b2aa65cf",
+  "research/parallel-bitstream-scan": "2da4cb95bf51c4ed67ec860a33582ffc87b9a11a",
+  "research/composition-probes/denser-anchor-quadspell-cycle-pool": "673503277dc58301517e4727214f255aa5bbbb03",
+  "research/composition-probes/zero-outq-forward-dense-anchor/Cargo.toml": "c8ddc57d72751e0dc80a645c23bb19502a1f2fb8",
+  "research/composition-probes/zero-outq-forward-dense-anchor/Cargo.lock": "1475df51c994a52dba595d9dbd472575e182cbd2",
+  "research/composition-probes/zero-outq-forward-dense-anchor/src/lib.rs": "d57f712bd1bc8a4b66f226441d068fda8e3b47da",
+  "research/composition-probes/zero-outq-forward-dense-anchor/src/pipeline.rs": "759f3ecc5f33166ed746dd6a8421e664ff0da141",
+  "research/composition-probes/zero-outq-forward-dense-anchor/src/open_core": "059172b9f90e2e0f4fb184229db5e0344086a19e",
+  "research/composition-probes/zero-outq-forward-dense-anchor/src/stream_open.rs": "36983cc2132edefe7f609a8b79509e305db962a4",
+  "research/composition-probes/zero-outq-forward-dense-anchor/src/fast_seg.rs": "6b6ac76b5b07aaab0188749753f0de3d70417d43"
+}
