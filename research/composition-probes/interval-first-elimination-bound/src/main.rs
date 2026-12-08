@@ -868,6 +868,48 @@ fn bound(blocks: &[BlockCase]) {
     );
 }
 
+/// Outside the frozen rule: pieces of Open's actual map when the key drops the word's final byte
+/// (which equals `L[next]` and could be read from the L column instead): affine `+1` with the same
+/// word prefix and length. Reports rows per piece overall and residual image rows per piece.
+fn prefix_pieces(blocks: &[BlockCase]) {
+    let perms = construct(blocks);
+    let (mut m_t, mut pieces, mut res_t, mut pres) = (0usize, 0usize, 0usize, 0usize);
+    for (i, (p, _n, _)) in perms.iter().enumerate() {
+        let b = &blocks[i];
+        let (_byte, res) = retained(b.runs.records(), b.orig_ptr, LIMIT);
+        let m = p.m as usize;
+        let key = |d: usize| {
+            let (s, c) = p.next_and_code(d);
+            let w = open2::word_slice(c as usize, &p.inline16, &p.lens, &p.spelling);
+            (s, &w[..w.len() - 1])
+        };
+        let mut close = |d0: usize, d1: usize| {
+            pieces += 1;
+            let s0 = p.next_and_code(d0).0 as usize;
+            if res[s0..s0 + (d1 - d0)].iter().any(|&x| x) {
+                pres += 1;
+            }
+        };
+        let mut start = 0usize;
+        for u in 1..m {
+            let (a0, w0) = key(u - 1);
+            let (a1, w1) = key(u);
+            if !(a1 == a0.wrapping_add(1) && w0 == w1) {
+                close(start, u);
+                start = u;
+            }
+        }
+        close(start, m);
+        m_t += m;
+        res_t += res.iter().filter(|&&x| x).count();
+    }
+    eprintln!(
+        "prefix-keyed pieces: rows/piece {:.3}; residual rows per piece meeting residual {:.3}",
+        m_t as f64 / pieces as f64,
+        res_t as f64 / pres as f64
+    );
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let windows = PathBuf::from(&args[2]);
@@ -883,6 +925,8 @@ fn main() {
         "census-held" => census(&open[HELD]),
         "bound" => bound(&open[TRAIN]),
         "bound-held" => bound(&open[HELD]),
+        "prefix" => prefix_pieces(&open[TRAIN]),
+        "prefix-held" => prefix_pieces(&open[HELD]),
         "exact" => exact(&open),
         "floor" => floor(&open[TRAIN]),
         "bench" => {
