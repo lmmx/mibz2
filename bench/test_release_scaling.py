@@ -66,6 +66,28 @@ class ReleaseSelection(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "conflicting"):
             select_releases()
 
+    def test_conflicting_predecessor_refuses_automatic_selection(self):
+        self.tag("v0.5.24")
+        self.tag("py-0.5.24", self.second)
+        self.tag("v0.5.25", self.second)
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            select_releases()
+        with self.assertRaisesRegex(ValueError, "conflicting"):
+            select_releases("v0.5.25")
+
+    def test_unrelated_historical_conflict_does_not_block_newer_releases(self):
+        self.tag("v0.5.24")
+        self.tag("py-0.5.24", self.second)
+        self.tag("v0.5.25")
+        self.tag("v0.5.26", self.second)
+        self.assertEqual(select_releases(), ("v0.5.26", "v0.5.25"))
+
+    def test_explicit_disambiguated_new_allows_clean_predecessor(self):
+        self.tag("v0.5.23")
+        self.tag("v0.5.24")
+        self.tag("py-0.5.24", self.second)
+        self.assertEqual(select_releases("py-0.5.24"), ("py-0.5.24", "v0.5.23"))
+
     def test_explicit_revisions_preserved_even_with_ambiguous_inventory(self):
         self.tag("v0.5.24")
         self.tag("py-0.5.24", self.second)

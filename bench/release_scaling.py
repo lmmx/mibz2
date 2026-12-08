@@ -34,7 +34,9 @@ RELEASE_TAG = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
 
 def release_version(ref: str) -> tuple[int, int, int] | None:
     match = RELEASE_TAG.fullmatch(ref)
-    return tuple(map(int, match.groups())) if match else None
+    if match is None:
+        return None
+    return (int(match.group(1)), int(match.group(2)), int(match.group(3)))
 
 
 def release_label(ref: str) -> str:
@@ -46,8 +48,10 @@ def select_releases(new: str = "", old: str = "") -> tuple[str, str]:
     """Pick published stable versions, including a Python-only partial publication.
 
     Matching crate/Python aliases are one release. Divergent aliases are ambiguous,
-    so automatic selection fails before timing. Two explicit revisions remain usable
-    for registered comparisons, independently of the release inventory.
+    so automatic selection of that release fails before timing; an unrelated historical
+    conflict or an explicitly disambiguated tag does not block other releases. Two
+    explicit revisions remain usable for registered comparisons, independently of the
+    release inventory.
     """
     if new and old:
         return new, old
@@ -58,6 +62,7 @@ def select_releases(new: str = "", old: str = "") -> tuple[str, str]:
         check=True,
     ).stdout.splitlines()
     releases: dict[tuple[int, int, int], tuple[str, str]] = {}
+    conflicts: set[tuple[int, int, int]] = set()
     for tag in sorted(tags):
         version = release_version(tag)
         if version is None:
@@ -69,20 +74,29 @@ def select_releases(new: str = "", old: str = "") -> tuple[str, str]:
             check=True,
         ).stdout.strip()
         if version in releases and releases[version][1] != commit:
-            raise ValueError(f"release {release_label(tag)} has conflicting v/py tag commits")
+            conflicts.add(version)
+            continue
         # Prefer the conventional crate tag when both aliases agree.
         if version not in releases or tag.startswith("v"):
             releases[version] = tag, commit
     if not new:
         if not releases:
             raise ValueError("no stable vX.Y.Z or py-X.Y.Z release tags")
-        new = releases[max(releases)][0]
+        latest = max(releases)
+        if latest in conflicts:
+            raise ValueError(
+                f"release {'.'.join(map(str, latest))} has conflicting v/py tag commits"
+            )
+        new = releases[latest][0]
     if not old:
         version = release_version(new)
         earlier = [v for v in releases if version is not None and v < version]
         if not earlier:
             raise ValueError(f"no release before {new}; provide both revisions explicitly")
-        old = releases[max(earlier)][0]
+        prev = max(earlier)
+        if prev in conflicts:
+            raise ValueError(f"release {'.'.join(map(str, prev))} has conflicting v/py tag commits")
+        old = releases[prev][0]
     return new, old
 
 
