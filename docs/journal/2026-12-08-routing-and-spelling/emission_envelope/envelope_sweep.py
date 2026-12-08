@@ -1,5 +1,5 @@
 import sys, glob, os
-exec(open('proxy.py').read().split("src=bz2.decompress")[0])
+exec(open(os.path.join(os.path.dirname(os.path.abspath(__file__)),'lz77_envelope.py')).read().split("src=bz2.decompress")[0])
 R=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../../')+''
 def cat(paths, cap=900000):
     out=b""

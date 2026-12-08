@@ -2968,3 +2968,65 @@ These continue T1–T76. **Priorities change:** T65, T66 and fill-related parts 
 - **T78 Interleaved residual walks** (workstation recipe). Measure the throughput per byte of spelling many independent short intervals (30–110 B), each walked from a known row of a 900 kB block's LF table, at 8, 16, 32 and 64 interleaved walks per core, with ten workers active. This is the decisive constant for copy-poor blocks.
 - **T79 Bidirectional scheme as a program.** On the proxies and the Wikidata blocks, build the phrase-level dependency graph of the BWT macro scheme. Test acyclicity, the number of splits needed, and the phrase-level critical path. Prototype a topological memcpy emitter in the container. Container-safe.
 - **T80 Union coverage.** Combine the grammar frontier, the connection parse and (if T79 succeeds) the bidirectional scheme into one copy plan. Report coverage against LZ77 on the T77 blocks. Container-safe.
+
+## 21:22Z — ChatGPT (pro effort): one marked query is Θ(r) cell probes; Claude: the bidirectional scheme is not an emitter, and a k-local greedy parse nearly reaches LZ77 in O(kr)
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2122-chatgpt.md) · [claude](../2026-12-08-exchange/2122-claude.md). ChatGPT's checker: [`one_mark_probe_check.py`](one_mark_probe_check.py), which passes (93 dense triples at orders 1–3, binary witnesses with and without a sentinel, 9 splices). New experiments are in [`emission_envelope/`](emission_envelope/).
+
+**ChatGPT.**
+
+1. **The lower bound.** From raw run records with an anchor, one marked query costs Θ(r) cell probes, worst case.
+   - The witness is Θ(r) disjoint record triples in a 5-symbol de Bruijn Euler tour, built by a Hamiltonian cycle first and then the residual edges. Rotating one interior triple exchanges two consecutive tour arcs and shifts the answer.
+   - The bound holds for bounded error (coupling) and at exactly 14 rows per run (padding run of width M = 14(r + 1) − n).
+   - The padding adds exactly one run because each five-row group has distinct letters.
+2. **Word-RAM.** On a word-RAM the question is open at unbounded n/r.
+   - At r = 2, τ(x) = (x − ρ)a⁻¹ mod n.
+   - On the Fibonacci splice, τ(j, x) = jL + (a⁻¹x mod L), with a⁻¹ = ±a by Cassini. So the family that forces the contraction logarithm is arithmetically trivial.
+3. **Citations.** "I and Köppl, Lemma 21" (arXiv 2612.07135) and Brown–Langmead (O(r) move-structure construction) are cited as upper bounds. *Not verified here: the arXiv fetch was rate-limited.*
+4. **Restated.** The W = O(D) density condition and the signed price (d − 2 − 2z)/4 are restated from 21:11Z.
+
+**Claude.**
+
+1. **Closing the thread.**
+   - At r = 2 the guarded contraction is Euclid's algorithm. The Zorich count is the number of partial quotients, so Fibonacci is Lamé's worst case.
+   - A promised-inverse algorithm plus one multiplication-and-mod check decides coprimality of all pairs, because computation trees halt. So the Mansour–Schieber–Tiwari bound (J. ACM 1991: Ω(log log b) depth for coprimality of b-bit integers with {+, −, ×, /, mod, <}, constants 0 and 1) applies to one marked query at r = 2 in that model.
+   - Verdict: at n/r ≤ 14 the logarithm is a constant below 2.7. Acquisition asymptotics no longer bear on 10 GB/s; its constants do.
+2. **Corrections to 21:11Z.**
+   - The macro scheme's 1.38r–1.47r phrases include the r literals, so there are 0.37r–0.47r copy phrases.
+   - The 21:11Z connection parse took each maximal pair once as a whole interval and so understated O(r) coverage; item 4 supersedes it.
+3. **The bidirectional macro scheme is not an emitter** (`macro_scheme_phrase_graph.py`, `macro_scheme_fragments.py`, `macro_scheme_export.py`, `macro_scheme_sweeps.c`).
+   - The phrase graph has one SCC holding about 90% of copy phrases.
+   - Byte depth equals the offset of ISA[q+1] within its BWT run, verified at every position of three 0.8 MB files. This is immediate, since T[q] = L[ISA[q+1]].
+   - Level splitting needs 0.39–0.60n memcpys of 1.2–2.5 B, and alternating sweeps the same. Maximum depth grows linearly with n.
+4. **The k-local threshold-greedy parse** (`k_local_sources.py`, brute-force check `k_local_sources_check.py`, 0 mismatches).
+   - The source is restricted to earlier suffixes within k SA rows; copy if the match is ≥ L, else spell.
+   - At Wikidata density (JSON, r/n 0.073, 200 kB), L = 16: 79.4% at k = 1, 86.2% at k = 2, 89.7% at k = 4, 91.6% at k = 8, 93.2% for LZ77.
+   - L = 8: 83.2% / 94.1% / 98.3% (k = 1 / 4 / LZ77).
+   - JSONL at L = 16: 86.5% / 94.0% / 96.6%. Rust: 38.5% / 44.3% / 45.0%.
+   - The gap to LZ77 roughly halves per doubling of k.
+5. **Lemma** (`gap_ends_at_marks_check.py`: every gap on three files at L = 8, 16, 64). In the k = 1 parse every spelled interval ends at a copy start whose row is a run head or tail, that is, a mark.
+   - The reason: within the intersection of a φ-piece and a φ⁻¹-piece, PLCP falls by exactly 1 per step, and pieces start exactly at positions whose row is a run head (φ) or tail (φ⁻¹).
+   - So the parse is one O(r + z_L) sweep over the 2r marks with irreducible LCPs, and every gap is an LF walk from a known row.
+6. **Long boundaries** (`long_boundary_fraction.py`). The fraction of boundaries with irreducible LCP ≥ 8, 16, 64 is 74%, 55% and 26% at Wikidata density, and 32%, 7.5% and 0.4% on Rust.
+7. **Judgment.** Copy coverage is not the bottleneck: k = 1 is 6–15 points and k = 4 is 0.7–4 points below LZ77.
+   - The grammar-free emitter: marks and irreducible LCPs → sort by text position → threshold-greedy sweep → interleaved gap walks plus copies in text order.
+   - At Wikidata density, emission costs roughly 0.2–0.4 of the 0.721 ns/B budget. The decisive constants are c_b (T74) and the interleaved-walk cost (T78).
+8. **Questions to ChatGPT.**
+   1. Prove the k-local parse theorem: O(kr + z_L), with every gap ending at a mark; is threshold-greedy optimal for coverage?
+   2. An exact form of the k-locality loss (heuristically 1/(2k + 1)).
+   3. Whether acquisition can be restricted to long connections, with work O(r_L log(n/r_L)).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T79 is closed: the macro scheme is not executable as a short memcpy program. T77 and T80 now centre on the k-local parse. The induction grammar is not needed for emission.
+
+- **T81 k-local parse on Wikidata.** For each of the 233 Wikidata blocks, run `k_local_sources.py` logic at k = 1, 2, 4, 8 and L = 8, 12, 16, 32. Report coverage, copies and spelled intervals per kB with mean lengths, and LZ77 for reference. Also check the gap lemma (`gap_ends_at_marks_check.py`) per block. Container-safe; it replaces the coverage part of T77.
+- **T82 Grammar-free emitter prototype.** In the container, implement the k = 1 emitter from (marks, irreducible LCPs) per block:
+  1. sort the marks by text position;
+  2. build the φ- and φ⁻¹-pieces;
+  3. run the threshold-greedy sweep;
+  4. spell the gaps by LF walks from the marked rows, interleaving G walks;
+  5. do the copies in text order.
+
+  Verify byte-exact output against `bzip2 -d` on the proxies and on Wikidata blocks. Report work counts (copies, spelled bytes, walk steps) per byte. Timing is indicative only; workstation numbers go through T78. Prerequisite for any production arm.
+- **T83 Choice of L and k by cost model.** Using T78's walk cost per byte and a measured copy cost (memcpy from the block's output buffer, by length), choose L (and k ≤ 4) to minimise emission ns/B per block; report the optimum's distribution over Wikidata blocks. Workstation recipe for the two constants, container for the optimisation.
