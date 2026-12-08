@@ -1,11 +1,11 @@
 id = "take-review-terminal-successor-pr"
 holder = "claude-code"
-instance = "c98e704403c6e071"
-session = "817f5ac82996"
-claimed_at = "2026-12-07T23:10:27+00:00"
-expires = "2026-12-08T02:10:27+00:00"
+instance = "cef1910fd3632b94"
+session = "00a68a1d93bf"
+claimed_at = "2026-12-08T00:45:22+00:00"
+expires = "2026-12-08T08:45:22+00:00"
 owned_paths = []
 mechanisms = []
-base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = true
+base = "5d524825cbed01b3942e31ef0eddfb0560d14e45"
+released = false
 purpose = "consolidation"
