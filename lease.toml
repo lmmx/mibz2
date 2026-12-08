@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Independent adversarial review, CI recovery, and integration of PR #2909 (grothendieckian-synthesis--fragmentation-census)"
 checkpoint = "claude/project-thread-wu0y55"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
