@@ -57,6 +57,8 @@ e12863a408ffd364a66d792c9f3cfc9212e5fdf3f29d3ed41ed4ff5f6f1bc032  birth_suffix_s
 83442341cb345753097ea512b4af48791ee91e4ba0aff23a75fe7f181c35684d  exit_rank_order_check.py
 7ee52431de95edb2b1f8071e6865fd91db4bf98e6b545c80677071b2185bb044  family_tape_check.py
 e02c767bb0346d76ee4c5957be4706d5d93e2eea2ccac800b94e3eaff0929bb4  first_target_spelling_events.py
-81e825103bca88c73d2bb1c80ef9f1886f068ef8976fffd31ebdea92fe51b318  interval_family_induction_check.py
+2752a2e7cb348acd2f2373771853800076110445fe4340583537ac0d5e5c9215  interval_family_induction_check.py
 8af8f4033e804dc3a96519177bfbb8ff631ee16300e81de296ec6016bba0fce2  tiled_family_emission_check.py
 ```
+
+One change from the saved sources: `interval_family_induction_check.py` had no final newline, which the repository's end-of-file check requires, so one was added. Its digest above is of the archived file; the saved source's digest was `81e825103bca88c73d2bb1c80ef9f1886f068ef8976fffd31ebdea92fe51b318`. The script's content is otherwise unchanged and it replays identically.
