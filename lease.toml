@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--crc-excursion-monoid"
+holder = "claude-code"
+instance = "0b792abf0160a5e4"
+session = "5123f84513f7"
+claimed_at = "2026-12-08T12:55:53+00:00"
+expires = "2026-12-08T17:55:53+00:00"
+owned_paths = ["research/synthesis/crc-excursion-monoid/"]
+mechanisms = ["crc-two-register-normal-form"]
+programmes = ["grothendieckian-synthesis"]
+question = "What is the minimal exact composable summary of a piece entered in an unknown RLE1 state that also carries the bzip2 CRC of everything it emits (the head included), how many 32-bit registers must it carry beyond #2774's two counters, can it compose in constant work, and what does it cost at the forward-fibre evaluator's ~71,000 compositions per block against folding the CRC over emitted bytes?"
+draws_on = ["research/synthesis/cut-cocycle-decoder@88040705ffe5988b02cecb5aae1a6cbd68663a41", "research/composition-probes/rle1-crc-transfer-summary@88040705ffe5988b02cecb5aae1a6cbd68663a41"]
+checkpoint = "claude/project-thread-u34147"
+base = "88040705ffe5988b02cecb5aae1a6cbd68663a41"
+released = false
