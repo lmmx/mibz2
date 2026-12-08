@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--certified-hybrid-boundary-scoring"
+holder = "antigravity"
+instance = "de17ad2b96a7af11"
+session = "e60470b0f07d"
+claimed_at = "2026-12-08T19:47:07+00:00"
+expires = "2026-12-08T23:47:07+00:00"
+owned_paths = ["research/synthesis/certified-hybrid-boundary-scoring/"]
+mechanisms = ["original-coordinate-boundary-certified-hybrid", "compressed-boundary-score-counters"]
+programmes = ["grothendieckian-synthesis"]
+question = "Test the 19:36Z certified hybrid induction policy (T42) with soft band budget B_t <= ceil(eps*d_t) and unlocked conditional-expectation fallback on R, W/d_0, max d_t/d_0, productions, fallback rate, and R + W/d_0 <= 20 eps^{-1} ln n across tiers (standard + adversarial all-P), staircase and 5-letter obstructions, minimal-stratum chains, corpus, and small exhaustive columns; and test whether compressed O(d_t) per-band/per-atom scoring counters (T44) compute J(U) exactly or hit an original-coordinate fragmentation obstruction."
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/boundary_potential_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/hybrid_certificate_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-exchange/1936-chatgpt.md@e4430f837a2a74eb1d6205887c847806998c09f5", "docs/journal/2026-12-08-exchange/1936-claude.md@e4430f837a2a74eb1d6205887c847806998c09f5"]
+checkpoint = "research/certified-hybrid-boundary-scoring"
+base = "e4430f837a2a74eb1d6205887c847806998c09f5"
+released = false
