@@ -1,13 +1,13 @@
-id = "grothendieckian-synthesis--connection-spectrum-floor"
+id = "decoder-composition--neutral-round-kernel-cost"
 holder = "claude-code"
-instance = "c0ccd43c38cebba9"
-session = "828b47cbe2ba"
-claimed_at = "2026-12-08T18:24:09+00:00"
-expires = "2026-12-09T02:24:09+00:00"
-owned_paths = ["research/synthesis/connection-spectrum-floor/"]
-mechanisms = ["connection-spectrum-wikidata-census"]
-programmes = ["grothendieckian-synthesis"]
-question = "Journal T9 (2026-12-08 routing-and-spelling, 17:01Z): on all 233 Wikidata blocks, does Σ(2(r−1) − z₀), z₀ = |T∩B| computed from L and C before inversion, reproduce the 1.220r floor exactly, and what is the connection spectrum #{ℓ_s = k}?"
-checkpoint = "claude/project-thread-w17eok"
+instance = "71c4edb288ef65ec"
+session = "4a8b58295f15"
+claimed_at = "2026-12-08T18:24:23+00:00"
+expires = "2026-12-09T02:24:23+00:00"
+owned_paths = ["research/composition-probes/neutral-round-kernel-cost/", "research/synthesis/neutral-round-kernel-cost/"]
+mechanisms = ["neutral-round-kernel-price"]
+programmes = ["decoder-composition", "grothendieckian-synthesis"]
+question = "Journal T15 (2026-12-08 routing-and-spelling): price one observable-attached neutral/stretch recompression round as a compiled kernel (atom overlay, corner typing, bipartition, stretch selection, first return) in ns per live band, and decide whether R x cost-per-round at d_t ~ r (and at measured sum d_t) beats 1.279r sequential Rauzy steps at 7.68 ns on ten workers."
+checkpoint = "claude/project-thread-q699m8"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
