@@ -205,6 +205,10 @@ name = "pooled_division"
 required-features = ["pooled-division"]
 
 [[example]]
+name = "pool_live_set"
+required-features = ["pooled-division"]
+
+[[example]]
 name = "census"
 required-features = ["census"]
 

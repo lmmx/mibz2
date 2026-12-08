@@ -73,6 +73,9 @@ on:
       - "!bench/test_coop_measure.py"
       - "!bench/test_cooperative_acceptance.py"
       - "!bench/cooperative/**"
+      - "!bench/podman/**"
+      - "!bench/test_podman_housing.py"
+      - "!bench/test_podman_containment.py"
       - ".github/workflows/bench.yml"
   push:
     branches: [master]
@@ -104,6 +107,9 @@ on:
       - "!bench/test_coop_measure.py"
       - "!bench/test_cooperative_acceptance.py"
       - "!bench/cooperative/**"
+      - "!bench/podman/**"
+      - "!bench/test_podman_housing.py"
+      - "!bench/test_podman_containment.py"
       - ".github/workflows/bench.yml"
   workflow_dispatch:
     inputs:
