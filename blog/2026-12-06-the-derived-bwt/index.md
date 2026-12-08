@@ -106,6 +106,8 @@ It also composes exactly, which is what makes that construction question the onl
 
 [Taking a BWT apart is reversible on two letters and lossy on three](<https://lmmx.github.io/mibz2/blog/2026-12-08-taking-a-bwt-apart/index.md>) asks what the whole family of derived columns forgets about the block.
 
+[The return boundary](<https://lmmx.github.io/mibz2/blog/2026-12-08-the-return-boundary/index.md>) gives the exact rule that decides each derived column, from where neighbouring rows stop sharing a return word.
+
 ---
 
 **Sources:**
