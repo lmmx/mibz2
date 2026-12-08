@@ -5,11 +5,11 @@
   "custodian": "0d0ecf37c03a914e",
   "custody_deadline": "2026-12-08T21:34:05Z",
   "mode": "swarm",
-  "reason": "pref swarm (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples); 5 of 5 own-clone peers started on hosted Antigravity devbox from master 114f7b42 after Peer 1 preflight (requested 5, swarm_size 80, claude_swarm_size 49, 7/80 live holds before launch, 49-peer run 20261208T183731Z-2c27d6 active under independent custodian, 0 refused, no refill); Rust toolchain 1.99.1 pre-warmed; bounded reactive join active; custody deadline 2026-12-08T21:34:05Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=5",
+  "reason": "pref swarm (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples); Peer 2 retired after independent depart audit exit 0, PR #2933 at c8c247bf158d69f1a43e7f755a3b924f88db46b2 (grothendieckian-synthesis--certified-hybrid-boundary-scoring, exact-head handoff), origin hold released, no remaining peer processes, clone intact; native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=4",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-08T19:34:05Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-08T19:40:19Z"
+  "updated_at": "2026-12-08T20:05:57Z"
 }
