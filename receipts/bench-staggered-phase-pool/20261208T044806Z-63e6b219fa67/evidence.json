@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-staggered-phase-pool/20261208T044806Z-63e6b219fa67",
+ "bundle": "staggered-phase-pool/run-20261208T044811Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "8d7049e0874be84a7cf51f0e359ddcc42aae5167",
+ "head": "63e6b219fa67641bcf493bcc40b53f741de36a1a",
+ "outcome": "VALID: primary PG7Ca0nL SLOWER, MORE-TRAFFIC: 1.1223 [1.0638, 1.1840], 115.31 ms, DRAM 3.209 GB, difference +0.421 [+0.184, +0.658] GB, rounds at or below 83.88 ms 0/12; secondary PG6Ca0nL SLOWER, MORE-TRAFFIC: 1.2183 [1.1597, 1.2798], 125.40 ms, DRAM 3.129 GB, difference +0.323 [+0.094, +0.551] GB, rounds at or below 83.88 ms 0/12; control PCa0nL 99.29 ms, DRAM 2.619 GB",
+ "repo": "lmmx/mibz2",
+ "run": "staggered-phase-pool/run-20261208T044811Z",
+ "schema": 1,
+ "sha256": "050abd0a187d924c85cc0ec608b23a3f0c977e432f807933f687f3917dd1147d",
+ "size": 10002
+}
