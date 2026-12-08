@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-admission-window/20261208T100908Z-e2791500df3c",
+ "branch": "research/pool-admission-window",
+ "eta": "2026-12-08T10:44:08Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2100,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-admission-window-20261208T100901Z.log",
+ "overdue_at": "2026-12-08T11:19:08Z",
+ "overrun_factor": 2,
+ "pin": "e2791500df3ccbd7db9b471cf75c56810c50f9b2",
+ "recipe": "bench-pool-admission-window",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T10:09:08Z"
+}
