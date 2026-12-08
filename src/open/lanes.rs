@@ -267,6 +267,7 @@ impl Walk<'_> {
                 break;
             }
             done += 1;
+            #[cfg(not(feature = "open-lanes-unrolled"))]
             for i in 0..K {
                 let code = (e[i] >> bits) as usize;
                 j[i] = e[i] & mask;
@@ -298,6 +299,47 @@ impl Walk<'_> {
                     if self.bad {
                         break 'walk;
                     }
+                }
+            }
+            // Research (`open-lanes-unrolled`, decoder-composition--boxed-wide-lanes-i9): the same
+            // per-lane step written out once per lane, so `K = 8` compiles straight-line as
+            // `K = 4` does, rather than as a rolled loop over stack-resident `j`/`off` arrays.
+            #[cfg(feature = "open-lanes-unrolled")]
+            {
+                macro_rules! lane {
+                    ($i:expr) => {
+                        $i < K && {
+                            let i = $i;
+                            let code = (e[i] >> bits) as usize;
+                            j[i] = e[i] & mask;
+                            let len = lens[code];
+                            let o = off[i];
+                            if len != LONG && o <= SLAB - INLINE {
+                                lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
+                                off[i] = o + usize::from(len);
+                                false
+                            } else if len == LONG
+                                && long_word(&inline[code], spelling).len() <= SLAB - o
+                            {
+                                let word = long_word(&inline[code], spelling);
+                                lanes[i].slab[o..o + word.len()].copy_from_slice(word);
+                                off[i] = o + word.len();
+                                false
+                            } else {
+                                lanes[i].j = j[i];
+                                lanes[i].off = o as u16;
+                                self.spill_word(&mut lanes[i], code, len);
+                                off[i] = usize::from(lanes[i].off);
+                                self.bad
+                            }
+                        }
+                    };
+                }
+                if lane!(0) || lane!(1) || lane!(2) || lane!(3) {
+                    break 'walk;
+                }
+                if lane!(4) || lane!(5) || lane!(6) || lane!(7) {
+                    break 'walk;
                 }
             }
         }

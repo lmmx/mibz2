@@ -2,11 +2,13 @@
 """Frozen physical i9 screen of eight forward Open lanes on the shipped boxed slabs.
 
 Investigation `decoder-composition--boxed-wide-lanes-i9`. Registration: README.md beside this
-file (frozen before any i9 data). Recipe: `just bench-boxed-wide-lanes` (physical.sh). Both arms
-are built from the recipe's own checkout: `base` with default features (four lanes, the shipped
-walk) and `cand` with `--features open-lanes8` (eight lanes over the same 16 anchors and the same
-boxed 4 KiB slabs). Each sample is one fresh `examples/a6b_endpoint_run` process: a timed whole
-decode, then a second decode hashed by sha256sum. Diagnostic only: no production change,
+file (frozen before any i9 data). Recipe: `just bench-boxed-wide-lanes` (physical.sh). All three
+arms are built from the recipe's own checkout: `base` with default features (four lanes, the
+shipped walk), `cand` with `--features open-lanes8` (eight lanes over the same 16 anchors and the
+same boxed 4 KiB slabs, the per-lane step compiled as the shipped loop) and `candu` with
+`open-lanes8 open-lanes-unrolled` (the step written out once per lane). Each sample is one fresh
+`examples/a6b_endpoint_run` process: a timed whole decode, then a second decode hashed by
+sha256sum. Diagnostic only: no production change,
 adoption or release gate.
 
     python3 physical.py run OUT_DIR [--vm] [--rounds N]
@@ -35,12 +37,25 @@ sys.path.insert(0, str(ROOT / "bench"))
 
 from mtf_fold import paired_ratio_ci  # noqa: E402
 
-FEATURE = "open-lanes8"
-ARMS = ("base", "cand")
+# arm -> cargo features: the shipped four-lane walk; eight lanes as the shipped loop compiles them
+# (the per-lane step a rolled loop); eight lanes with the step written out once per lane
+FEATURES = {"base": "", "cand": "open-lanes8", "candu": "open-lanes8 open-lanes-unrolled"}
+ARMS = tuple(FEATURES)
+CANDIDATES = ("cand", "candu")
+# Williams design for three arms: each arm first, second and third, and each ordered pair
+# adjacent, equally often over every six rounds
+ORDERS = (
+    ("base", "cand", "candu"),
+    ("cand", "candu", "base"),
+    ("candu", "base", "cand"),
+    ("base", "candu", "cand"),
+    ("cand", "base", "candu"),
+    ("candu", "cand", "base"),
+)
 # (corpus, workers): primary, whole-machine secondary, non-Wikidata guard
 CELLS = (("wikidata", 1), ("wikidata", 10), ("text", 1))
 VM_CELLS = (("wikidata", 1), ("text", 1))
-ROUNDS = 15
+ROUNDS = 18
 TIMEOUT_S = 180.0
 TOOLCHAIN = "rustc 1.99.1 "
 MACHINE = "i9-10900K"
@@ -107,8 +122,8 @@ def build(build_root: Path) -> dict[str, dict[str, Path]]:
         target = build_root / f"target-{arm}"
         examples = ["a6b_endpoint_run"] + (["ab", "windows"] if arm == "base" else [])
         args = ["cargo", "build", "--release", "--locked", "--target-dir", str(target)]
-        if arm == "cand":
-            args += ["--features", FEATURE]
+        if FEATURES[arm]:
+            args += ["--features", FEATURES[arm]]
         for name in examples:
             args += ["--example", name]
         subprocess.run(args, cwd=ROOT, check=True, env=env)
@@ -117,8 +132,9 @@ def build(build_root: Path) -> dict[str, dict[str, Path]]:
             dest = build_root / f"{arm}-{name}"
             shutil.copy2(target / "release" / "examples" / name, dest)
             bins[arm][name] = dest
-    if sha256(bins["base"]["a6b_endpoint_run"]) == sha256(bins["cand"]["a6b_endpoint_run"]):
-        raise InvalidRun("base and cand binaries are identical")
+    digests = {sha256(bins[a]["a6b_endpoint_run"]) for a in ARMS}
+    if len(digests) != len(ARMS):
+        raise InvalidRun("two arms built identical binaries")
     return bins
 
 
@@ -187,10 +203,9 @@ def sample(binary: Path, path: Path, k: int) -> dict[str, Any]:
 
 
 def schedule(cells: tuple[tuple[str, int], ...], rounds: int) -> list[dict[str, Any]]:
-    """Complete paired rounds, AB in even rounds and BA in odd ones, every cell each round."""
+    """Complete rounds in the Williams orders, every cell each round."""
     return [
-        {"round": r, "order": list(ARMS) if r % 2 == 0 else list(reversed(ARMS)), "cells": cells}
-        for r in range(rounds)
+        {"round": r, "order": list(ORDERS[r % len(ORDERS)]), "cells": cells} for r in range(rounds)
     ]
 
 
@@ -210,7 +225,8 @@ def run(out: Path, *, vm: bool, rounds: int) -> int:
     if not output("rustc", "-V").startswith(TOOLCHAIN):
         raise InvalidRun(f"registered toolchain is {TOOLCHAIN.strip()}")
     (out / "commits.txt").write_text(
-        f"head {output('git', 'rev-parse', 'HEAD')}\nbase default features\ncand +{FEATURE}\n",
+        f"head {output('git', 'rev-parse', 'HEAD')}\n"
+        + "".join(f"{a} features [{f}]\n" for a, f in FEATURES.items()),
         encoding="utf-8",
     )
     shutil.copy2(HERE / "README.md", out / "registration.md")
@@ -246,8 +262,8 @@ def run(out: Path, *, vm: bool, rounds: int) -> int:
     return score(out)
 
 
-def summarise(rows: list[dict[str, Any]], cells, rounds: int) -> dict[str, Any]:
-    """Per-cell medians, paired cand/base ratio with its 95% interval, and RSS delta."""
+def summarise(rows: list[dict[str, Any]], cells, rounds: int, arm: str = "cand") -> dict[str, Any]:
+    """Per cell: medians, paired `arm`/base ratio with its 95% interval, and RSS delta."""
     cellsum: dict[str, Any] = {}
     for corpus, k in cells:
         key = f"{corpus}/{k}"
@@ -257,17 +273,15 @@ def summarise(rows: list[dict[str, Any]], cells, rounds: int) -> dict[str, Any]:
                 for r in rows
                 if r["arm"] == a and r["corpus"] == corpus and r["k"] == k
             }
-            for a in ARMS
+            for a in ("base", arm)
         }
-        rs = sorted(set(by["base"]) & set(by["cand"]))
+        rs = sorted(set(by["base"]) & set(by[arm]))
         if len(rs) != rounds:
-            raise InvalidRun(f"{key}: {len(rs)} complete pairs, {rounds} registered")
-        cand = [by["cand"][r]["wall_s"] for r in rs]
+            raise InvalidRun(f"{arm} {key}: {len(rs)} complete pairs, {rounds} registered")
+        cand = [by[arm][r]["wall_s"] for r in rs]
         base = [by["base"][r]["wall_s"] for r in rs]
         g, lo, hi = paired_ratio_ci(cand, base)
-        rss = statistics.median(
-            by["cand"][r]["maxrss_kib"] - by["base"][r]["maxrss_kib"] for r in rs
-        )
+        rss = statistics.median(by[arm][r]["maxrss_kib"] - by["base"][r]["maxrss_kib"] for r in rs)
         cellsum[key] = {
             "pairs": len(rs),
             "base_median_s": statistics.median(base),
@@ -281,7 +295,7 @@ def summarise(rows: list[dict[str, Any]], cells, rounds: int) -> dict[str, Any]:
 
 
 def verdict(cs: dict[str, Any], *, vm: bool) -> str:
-    """The frozen rule (README). A VM run is a screen and never yields GO or STOP."""
+    """One candidate under the frozen rule (README). A VM screen never yields GO or STOP."""
     if any(not math.isfinite(c["ratio"]) for c in cs.values()):
         return "VOID (non-finite ratio)"
     if vm:
@@ -299,6 +313,20 @@ def verdict(cs: dict[str, Any], *, vm: bool) -> str:
     return "INCONCLUSIVE"
 
 
+def combine(per_arm: dict[str, str]) -> str:
+    """The investigation's verdict: GO if any candidate GOes, STOP if every one STOPs."""
+    vs = list(per_arm.values())
+    for prefix in ("VOID", "SCREEN"):
+        hit = next((v for v in vs if v.startswith(prefix)), None)
+        if hit:
+            return hit
+    if "GO" in vs:
+        return "GO"
+    if all(v == "STOP" for v in vs):
+        return "STOP"
+    return "INCONCLUSIVE"
+
+
 def score(out: Path) -> int:
     """Score `out`'s rows under the frozen rule into summary.json and outcome.txt."""
     plan = json.loads((out / "plan.json").read_text(encoding="utf-8"))
@@ -306,16 +334,24 @@ def score(out: Path) -> int:
         json.loads(line) for line in (out / "rows.jsonl").read_text(encoding="utf-8").splitlines()
     ]
     cells = [tuple(c) for c in plan["cells"]]
-    cs = summarise(rows, cells, plan["rounds"])
     thermal_path = out / "thermal.json"
     thermal = json.loads(thermal_path.read_text()) if thermal_path.exists() else None
-    v = verdict(cs, vm=plan["vm"])
-    save(out / "summary.json", {"cells": cs, "verdict": v, "thermal": thermal})
-    lines = [f"{v}"] + [
-        f"{k}: cand/base {c['ratio']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}] "
-        f"base {c['base_median_s']:.4f}s cand {c['cand_median_s']:.4f}s rss {c['median_rss_delta_kib']:+.0f} KiB"
-        for k, c in cs.items()
-    ]
+    arms = {a: summarise(rows, cells, plan["rounds"], a) for a in CANDIDATES}
+    per_arm = {a: verdict(cs, vm=plan["vm"]) for a, cs in arms.items()}
+    v = combine(per_arm)
+    save(
+        out / "summary.json",
+        {"arms": arms, "per_arm": per_arm, "verdict": v, "thermal": thermal},
+    )
+    lines = [v]
+    for a, cs in arms.items():
+        lines.append(f"{a} ({FEATURES[a]}): {per_arm[a]}")
+        lines += [
+            f"  {k}: {a}/base {c['ratio']:.4f} [{c['lo']:.4f}, {c['hi']:.4f}] "
+            f"base {c['base_median_s']:.4f}s {a} {c['cand_median_s']:.4f}s "
+            f"rss {c['median_rss_delta_kib']:+.0f} KiB"
+            for k, c in cs.items()
+        ]
     (out / "outcome.txt").write_text("\n".join(lines) + "\n", encoding="utf-8")
     print("\n".join(lines))
     return 0

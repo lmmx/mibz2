@@ -2,8 +2,8 @@
 
 Investigation `decoder-composition--boxed-wide-lanes-i9` (mechanism `open-lanes-width`), drawing
 on `decoder-composition--register-lean-wide-lanes` (#2787, merged 86870dd6). Diagnostic only: no
-production default, adoption or release gate changes. The candidate is the research feature
-`open-lanes8` (Cargo.toml, never a default), on the research branch only.
+production default, adoption or release gate changes. The candidates are the research features
+`open-lanes8` and `open-lanes-unrolled` (Cargo.toml, never defaults), on the research branch only.
 
 ## Registration (frozen before any i9 data)
 
@@ -31,11 +31,22 @@ and fallback, make the whole decoder faster on the i9?
 - `cand`: the same checkout with `--features open-lanes8`. `LANES = 8`; `run::<K>` for
   K = 8..1. The only source difference is `LANES` and the four extra monomorphised dispatch arms.
   Slab scratch per worker rises from 16 KiB to 32 KiB; `tails` stays bounded at 64 KiB.
+- `candu`: `--features open-lanes8 open-lanes-unrolled`. As `cand`, with `run`'s per-lane step
+  written out once per lane (a macro, `lane!(0) || ... || lane!(7)`, each guarded by `i < K`)
+  instead of `for i in 0..K`.
 
-Both are built `--release --locked` into separate target directories with Rust 1.99.1; identical
-binaries VOID the run.
+Why two candidates. Static disassembly of the VM build (Rust 1.99.1, x86-64 baseline) shows
+that rustc unrolls the shipped `run::<4>`'s per-lane loop (491 instructions, 114 `rsp`-relative
+operations) but compiles `run::<8>`'s as a rolled loop over stack-resident `j`/`off` arrays
+(391 instructions, 109 `rsp` operations, an inner `cmp $0x20` back-edge). Written out once per
+lane, `run::<8>` is straight-line but spills (970 instructions, 267 `rsp` operations). Neither
+form is obviously the eight-lane walk's best; the i9 measures both rather than guessing. `#2787`'s
+arena arms had 238 `rsp` operations at K = 8 and still beat K = 4 on the same arena.
 
-### Cells (15 complete paired rounds, AB in even rounds and BA in odd ones)
+All three are built `--release --locked` into separate target directories with Rust 1.99.1; two
+identical binaries VOID the run.
+
+### Cells (18 complete rounds, three arms in a Williams design over each six rounds)
 
 Each sample is one fresh `examples/a6b_endpoint_run CORPUS K` process: wall seconds of one whole
 decode through `BzReader::parallel_workers(K)`, peak RSS, and the SHA-256 of a second decode,
@@ -49,35 +60,44 @@ which must equal the reference digest from Python's `bz2` (otherwise FAIL).
 
 ### Decision rule
 
-Ratios are paired geometric means of cand / base wall seconds with two-sided 95% t-intervals
-(`bench/mtf_fold.py::paired_ratio_ci`), `R1`, `R10`, `RT` for the three cells.
+For each candidate, ratios are paired geometric means of candidate / base wall seconds with
+two-sided 95% t-intervals (`bench/mtf_fold.py::paired_ratio_ci`), `R1`, `R10`, `RT` for the
+three cells. Each candidate gets a verdict:
 
 - **STOP** if any of: `R1` lower bound >= 0.99 (no 1% lane gain at one worker); `R10` lower
   bound > 1.00 (a whole-machine regression); `RT` lower bound > 1.02.
 - **GO** (to an adoption registration, not an adoption) if all of: `R1` upper < 0.98; `R10`
   upper <= 1.00; `RT` upper <= 1.01; median paired RSS delta on `wikidata/1` <= +512 KiB.
-- Otherwise **INCONCLUSIVE**. A precondition failure (machine, clean checkout, toolchain, all
+- Otherwise **INCONCLUSIVE**.
+
+The investigation's verdict is **GO** if either candidate is GO, **STOP** only if both are STOP,
+otherwise INCONCLUSIVE. Two candidates against one base at unadjusted 95% intervals: a GO from a
+single arm carries that multiplicity and is evidence for an adoption registration, never an
+adoption. A precondition failure (machine, clean checkout, toolchain, all
   20 CPUs, incomplete pairs, non-finite ratio) is **VOID**; any output mismatch is **FAIL**.
 - A VM run (`--vm`) is a screen, prints `SCREEN` and never yields GO or STOP. A GO or STOP is
   final only from the i9 run at the queued pin.
 
 ### Prediction
 
-`R1` in [0.95, 1.01], `R10` in [0.98, 1.01]: more likely INCONCLUSIVE or a small GO than a STOP
-at one worker, because the walk is a fraction of a block's decode and the i9's L3 latency is
-where extra loads in flight should pay; at ten workers the shared L3 and memory bandwidth may
-absorb the gain.
+After the two-arm VM screen below (`cand` 1.057 at one worker), and before any i9 data: `cand`
+STOP or INCONCLUSIVE (`R1` in [0.99, 1.06]); `candu` `R1` in [0.96, 1.04], INCONCLUSIVE most
+likely; `R10` within [0.98, 1.02] for both. A GO needs the L3-resident regime to repay the
+extra stack traffic, which the VM cannot show.
 
 ### Budget
 
-One i9 run (about 15 x 4 x 2 decodes plus builds, expect 15 minutes). No rerun on an
+One i9 run (18 rounds x 3 cells x 3 arms, each a timed and a hashed decode, plus three
+builds; expect 20 minutes). No rerun on an
 INCONCLUSIVE without a distinct registration.
 
-## VM screen (after the freeze; not evidence)
+## VM screens (not evidence)
 
-One shared 4-vCPU Xeon VM (2 MiB L2 per core), `physical.py run --vm --rounds 15`, both arms
-from the branch's working tree before the pin; every output SHA-256 equal to the reference
-(`data/vm-*`).
+### First screen: two arms
+
+One shared 4-vCPU Xeon VM (2 MiB L2 per core), the two-arm harness at 15 AB/BA rounds, `base`
+and `cand` from the branch's working tree (commit 7840db1c); every output SHA-256 equal to the
+reference (`data/vm-*`). This screen preceded the second candidate's addition.
 
 | cell | base median | cand median | cand / base |
 |---|---:|---:|---|
@@ -85,15 +105,29 @@ from the branch's working tree before the pin; every output SHA-256 equal to the
 | `text/1` | 0.1828 s | 0.2023 s | 0.998 [0.936, 1.064] |
 
 On the VM, eight boxed lanes are about 6% slower than four at one worker. That is the opposite
-of #2787's arena result, where K = 8 beat K = 4 on the same arena by 9-12%. A plausible reading,
-not measured here: with boxed slabs each of the eight lanes keeps its own slab pointer live
-beside its row link and offset, which the arena's constant-offset addressing avoided, so the
-eight-lane loop spills. The VM's L2-resident maps leave the extra loads in flight little
+of #2787's arena result, where K = 8 beat K = 4 on the same arena by 9-12%. The disassembly
+(Arms, above) gives one plausible reading: the shipped loop at K = 8 is rolled, so each lane's
+link and offset round-trip through the stack, and every lane's boxed slab pointer is reloaded
+from its `Lane`, where the arena's constant offsets needed none. This is a static reading, not
+a measured cause. The VM's L2-resident maps leave the extra loads in flight little
 latency to hide. Neither reading decides the i9 question; the queued i9 run does.
+
+### Second screen: three arms
+
+The frozen three-arm harness, `--vm --rounds 18`, same VM, from the working tree that became the
+pin (`data/vm3-*`); every output SHA-256 equal to the reference.
+
+| cell | base median | `cand` / base | `candu` / base |
+|---|---:|---|---|
+| `wikidata/1` | 1.2528 s | 1.033 [0.993, 1.075] | 1.022 [0.980, 1.066] |
+| `text/1` | 0.1841 s | 1.062 [0.993, 1.135] | 1.088 [1.007, 1.175] |
+
+Neither candidate is faster on the VM at one worker; the text guard's short decodes (0.18 s)
+carry the widest intervals. Screens only.
 
 ## Files
 
 - `physical.py`: build, corpora, paired schedule, scoring and the frozen rule (`run`, `score`).
 - `physical.sh`: the recipe body (`just bench-boxed-wide-lanes`), one bundle back.
 - `test_physical.py`: scorer and schedule tests.
-- `data/`: the VM screen's rows, summary, binaries and inputs.
+- `data/vm-*`: the first VM screen's rows, summary, binaries and inputs; `data/vm3-*` the second.
