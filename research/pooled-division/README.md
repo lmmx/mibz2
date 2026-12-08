@@ -201,3 +201,39 @@ threads). `roles.candidate` moves to the corrected source.
 - *Batch sizing:* 315 runs a batch (5 files x 3 threads x 3 arms x 7 rounds); with the 2 s gate,
   the 100 ms prespin and about 0.1-0.4 s a run, about 13-15 minutes. `batch_seconds` 1500,
   `budget_seconds` 3000 (within the 3600 s investigation budget).
+
+## Attempt 2 registration: a harness defect, a budget-only re-registration (8 December 2026)
+
+**What happened to attempt 1.** `bench-pooled-division-i9` ran at `b4249953` as attempt
+`20261207T021258Z-b42499532d50` (receipts on `origin/evidence`). Batch 0 measured 270 samples in
+680.7 s and was archived as a partial bundle (`sha256 f86fa715…`, evidence commit `cb94c459`).
+Batch 1 measured and then the attempt ended with exit 1 at 02:38Z without final evidence. The
+cause is in the harness, not the decoder: `bench/coop_measure.py`'s `verify_grid` required one
+output hash across the *whole* grid, while this plan registers five corpora, each with its own
+decoded output. Replaying the archived batch-0 record through the pin's verifier (a one-batch
+copy of the plan) raises `output hashes differ: 5 distinct`; every one of the five files has
+exactly one hash across all arms, thread counts and rounds. The final bundle therefore failed
+`verify` inside `publish_batch` before it was tarred or submitted, so batch 1 survives only in
+the workstation's local attempt state. This is the first multi-file `measure` plan; the
+fixture's fake `ab` gave every file the same hash, which hid the defect. The fix checks one
+hash per registered file, which is what the registration above already says ("every run of
+every arm on a file has one output hash").
+
+**Attempt 2.** A new experiment, the same question, arms, corpora, threads, grid, settle,
+regime keys and frozen decision rule above, unchanged. Only two things differ from attempt 1:
+
+- the pin: `bench/pooled-division-i9-r2`, which is `b4249953` plus the verifier fix (only
+  `bench/coop_measure.py` and its test) and this re-registration. `git diff --quiet 16a38fbb
+  <pin> -- src Cargo.toml Cargo.lock examples/ab.rs` holds, as the plan requires;
+- the budget: `batch_seconds` 1100 and `budget_seconds` 2200 (was 1500 and 3000), so that the
+  experiment fits the investigation's 3600 s ceiling even if attempt 1's unreceipted batch 1
+  (about 700 s, by batch 0's 680.7 s) is charged with its receipted 680.7 s: 680.7 + 700 + 2200
+  = 3580.7 s. A batch measured 680.7 s against the new 1100 s bound (1.6x).
+
+Attempt 1's batch 0 is partial evidence only and is not pooled into attempt 2's scoring;
+attempt 2 is scored on its own complete grid. The re-registering agent read batch 0's per-cell
+medians before this re-registration; nothing here bears on the decision rule, which stays as
+frozen above (C2 unchanged). Attempt 1's local batch 1 may still be published from the
+workstation (`cooperative.py --verify` with the fixed verifier), but nothing waits on it.
+With attempt 2's spend, the pre-registered evidence-informed variant has about 20 s of the
+ceiling left, so it needs a new investigation budget decision before it can run.
