@@ -81,3 +81,14 @@ blocks, held-out = last 116, `n = 104,398,845`; `open_core.rs` byte-identical.
 Also reported, not decided on: `S + O` against the certificate's 0.121 `n` (how much of the
 certificate the cycles actually need), `T` against #2749's 0.0226 `n` copy stretches, and the per
 block distribution.
+
+## Addendum (frozen after arm A's result, before any arm-B count): rescue B
+
+Arm A (the policy above) returned OVER: `D = 0.1590 n`, with orphan walks `O = 0.0636 n` the
+largest charged term after `F` and only 1,606,473 of `r` table writes made. A deadlock walk of a
+table-blocked head loses its location for good, so the head orphan-walks to its next literal and
+skips that literal's write, which starves the table further. Rescue B changes one thing, the
+deadlock choice: walk the smallest-row **source-blocked** head (its location carries, so it loses
+nothing) if any exists; only otherwise the smallest-row table-blocked head. Everything else,
+the assertions and the decision rule (`D < 0.130 n` SELF-LOCATES, else OVER) are unchanged.
+Arm A's verdict stands whatever B returns; B answers whether the overshoot was the policy.
