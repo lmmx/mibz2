@@ -144,8 +144,7 @@ c1 medians exactly. Seed-median R at k = 16, 32, 64, 128, 200:
 | itinerary | 22, 30, 64.5, 124.5, 162.5 | 22, 30, 41, 63.5, 85 | 20.5, 28.5, 46, 46, 56 |
 | height | 21, 32, 55, 163, 206 | 21, 32, 53, 67, 91 | 21, 32, 38, 51.5, 56 |
 
-One or two switched rounds remove the window (with switching, no run has more than 2 pair rounds at μ_t < 0.1) at max d/d₀ = 1.00 and no
-extra productions, but rounds still grow faster than under stretch (log–log slope 0.39 for itinerary at μ* = 0.25 and 0.53 at μ* = 0.1, against 0.355 for I-stretch).
+At most 1–3 switched rounds remove the window (0–1 at μ* = 0.1 and 0–3 at μ* = 0.25 on itinerary; 0–2 on height; with switching, no run has more than 2 pair rounds at μ_t < 0.1) at max d/d₀ = 1.00 and flat median productions (at k = 200, 1,401.5–1,424 against 1,424.5 on itinerary and 1,360.5–1,395.5 against 1,414 on height; per-seed delta −90 to +56), but rounds still grow faster than under stretch (log–log slope 0.39 for itinerary at μ* = 0.25 and 0.53 at μ* = 0.1, against 0.355 for I-stretch).
 Exploratory only; it qualifies nothing.
 
 ### Supplementary arm (added after the frozen protocol, on the run's steer to the 18:25Z entry): phase rounds
@@ -163,7 +162,7 @@ Part B decision rule unchanged (`data/phase.tsv`).
   (itinerary) and 0.258 (height), just above the frozen 0.25, so the frozen rule still reads **inconclusive at this
   range**, as for T-neutral; the shape is the closest to logarithmic of any attached arm.
 - No fallback rounds, d never above d₀, and fewer productions than stretch (1,631 against 2,085 at k = 200), though
-  still rising relative to r₂ − 1. The height and itinerary observables give identical rounds for k ≥ 8.
+  still rising relative to r₂ − 1. The height and itinerary observables give identical rounds for k ≥ 24 (and at k = 4, 8, 12; k = 16 is 12 vs 13).
 
 ### Conclusions and next steps
 
