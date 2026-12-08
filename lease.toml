@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-thread-counters"
+holder = "claude-code"
+instance = "a73884f8c9b324fb"
+session = "7263e53dc7a8"
+claimed_at = "2026-12-08T10:41:37+00:00"
+expires = "2026-12-08T18:41:37+00:00"
+owned_paths = ["research/composition-probes/pool-thread-counters/"]
+mechanisms = ["pool-stream-per-thread-core-pmu"]
+programmes = ["decoder-composition"]
+question = "Lead 0 P1: at nine workers in the faithful lending cell, per thread and per phase, what do core PMU counters (cycles, instructions, LLC misses, offcore data reads and RFOs, L3-miss and total stall cycles) attribute to the pool's per-block post-Huffman decode against the stream decoder's workers, and which counted difference accounts for the +27% (718.4 vs 564.2 summed core-ms)?"
+draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs", "src/phase.rs@461605e3751927faec99b94a25cfd810a408057a"]
+checkpoint = "research/pool-thread-counters"
+base = "461605e3751927faec99b94a25cfd810a408057a"
+released = false
