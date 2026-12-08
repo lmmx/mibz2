@@ -1,0 +1,11 @@
+action = "merge-pr"
+by = "antigravity"
+claim = "grothendieckian-synthesis--hybrid-uniform-union"
+critical = false
+declared_at = 1796760772
+dep = "pr:2937@8663318a382c4207a1a0fa298d5d6618d6504069"
+independent = false
+key = "grothendieckian-synthesis--hybrid-uniform-union--merge-pr"
+next = "verify exact-head checks (check, check-commit, no-ai-attribution, pre-commit (all files), scope) at 8663318a382c4207a1a0fa298d5d6618d6504069 and squash-merge PR #2937 under merge gates"
+priority = 2
+state = "waiting"
