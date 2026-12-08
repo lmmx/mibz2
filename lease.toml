@@ -1,0 +1,13 @@
+id = "decoder-composition--pool-direct-placement"
+holder = "claude-code"
+instance = "5805a097938d1fe8"
+session = "21dc120ae4ab"
+claimed_at = "2026-12-08T10:44:07+00:00"
+expires = "2026-12-08T16:44:07+00:00"
+owned_paths = ["research/composition-probes/pool-direct-placement/"]
+mechanisms = ["pool-direct-placement"]
+programmes = ["decoder-composition"]
+question = "Lead 0 P2: can a pool worker write its finished block straight into its place in the output (no hold of a finished per-block buffer for in-order delivery), earning the final offset without a second decode (RLE1 plan publishes the block length; offsets are a verified prefix), while the consumer borrows the placed bytes (lending contract, one live slice), exact on every input with production fallback? Build, test, VM smoke, register; not queued and claiming no speedup until the pool-admission-window receipt says waiting moves traffic."
+checkpoint = "claude/project-thread-yu5c0o"
+base = "461605e3751927faec99b94a25cfd810a408057a"
+released = false
