@@ -134,3 +134,23 @@ every block, plus the census `induce` and clock-fibre comparison.
   - overflow counts at K = 8 and 16;
   - run-record jumps;
   - one concurrency point beyond a single decoder.
+
+## Amendment (13:45Z, 13:51Z) and its censuses
+
+The routing-and-spelling entry at 13:45Z amends this design's representation:
+
+- head-decided information is carried as convex interval cuts;
+- the RLE1 exit state is a two-bit per-lineage selector payload (keep at m ≡ 0, swap at m ≡ 4,
+  copy at m ≡ 1 to 3, mod 5);
+- the exit summary is never carried as row ranges.
+
+The two censuses it named were run on the real `fixed:GF:1:4` wavefront
+([level-one builder censuses](../../research/synthesis/level-one-builder-censuses/README.md)).
+
+- **Ordering freedom (P1) gives nothing for the head.** Each stable-partition bucket is one head
+  byte, so every bucket boundary changes any head-reading evaluation in every order. The tail part
+  could save at most 3.15% of its changes by reordering.
+- **The selectors synchronise at the first internal run** for 99.97% of held-out lineages that
+  have one, after a mean of 3.11 letters. The residue has internal runs of length 4 only.
+
+Neither result changes the builder's development STOP (#2885).

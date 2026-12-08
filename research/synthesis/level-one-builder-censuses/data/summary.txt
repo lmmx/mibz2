@@ -1,0 +1,37 @@
+== held-out: 116 valid blocks; gate mismatches 0; group tag/selector mismatches 0
+piece visits W 6,707,182; exit groups 1,546,491; rows 25,491,111; floors 15,026
+-- C1: per-floor changes (sums over floors)
+   sum(m - 1) = 241,964
+   phi_full: internal sum g = 3,121,718; canonical boundary changes B = 241,964; G_can - 1 = 3,363,682; rho (registered bound) = 0.0719; matching bound u = 0; removable <= 0 = 0.00% of G_can - 1
+   phi_head: internal sum g = 96,109; canonical boundary changes B = 241,964; G_can - 1 = 338,073; rho (registered bound) = 0.7157; matching bound u = 0; removable <= 0 = 0.00% of G_can - 1
+   phi_tail: internal sum g = 3,116,918; canonical boundary changes B = 224,888; G_can - 1 = 3,341,806; rho (registered bound) = 0.0673; matching bound u = 122,330; removable <= 105,254 = 3.15% of G_can - 1
+-- C2: selector synchronisation
+   piece visits: single-run 1.36%; broken, live payload 17.46%; synchronised 81.18%
+   groups: single 1,094 (0.07%); noint 198,699 (12.85%); unsync 170 (0.01%); d1 1,346,291 (87.05%); d2 237 (0.02%); d3 0 (0.00%); d4plus 0 (0.00%)
+   rows:   single 6,639,701 (26.05%); noint 5,293,933 (20.77%); unsync 1,539 (0.01%); d1 13,555,460 (53.18%); d2 478 (0.00%); d3 0 (0.00%); d4plus 0 (0.00%)
+   groups with >= 1 internal run: 1,346,698; p1 (synchronised at depth 1) = 0.9997
+   mean letters acquired at synchronisation: 3.11
+   unsynchronised residue, internal run lengths: 4:170
+== training: 117 valid blocks; gate mismatches 0; group tag/selector mismatches 0
+piece visits W 6,477,007; exit groups 1,607,376; rows 25,725,515; floors 14,770
+-- C1: per-floor changes (sums over floors)
+   sum(m - 1) = 232,357
+   phi_full: internal sum g = 2,974,236; canonical boundary changes B = 232,357; G_can - 1 = 3,206,593; rho (registered bound) = 0.0725; matching bound u = 0; removable <= 0 = 0.00% of G_can - 1
+   phi_head: internal sum g = 90,003; canonical boundary changes B = 232,357; G_can - 1 = 322,360; rho (registered bound) = 0.7208; matching bound u = 0; removable <= 0 = 0.00% of G_can - 1
+   phi_tail: internal sum g = 2,969,952; canonical boundary changes B = 215,311; G_can - 1 = 3,185,263; rho (registered bound) = 0.0676; matching bound u = 116,319; removable <= 99,273 = 3.12% of G_can - 1
+-- C2: selector synchronisation
+   piece visits: single-run 1.52%; broken, live payload 18.68%; synchronised 79.80%
+   groups: single 1,092 (0.07%); noint 232,257 (14.45%); unsync 160 (0.01%); d1 1,373,620 (85.46%); d2 247 (0.02%); d3 0 (0.00%); d4plus 0 (0.00%)
+   rows:   single 6,627,735 (25.76%); noint 5,327,990 (20.71%); unsync 1,493 (0.01%); d1 13,767,671 (53.52%); d2 626 (0.00%); d3 0 (0.00%); d4plus 0 (0.00%)
+   groups with >= 1 internal run: 1,374,027; p1 (synchronised at depth 1) = 0.9997
+   mean letters acquired at synchronisation: 3.12
+   unsynchronised residue, internal run lengths: 4:160
+== held-out floors with m >= 2: 12,922
+   phi_tail: floors with sum g > B: 41.37%
+   m: median 13, p90 52, max 76
+   floors with >= 1000 pieces: 1,144; phi_tail sum g 2,594,926 vs B 62,826
+== training floors with m >= 2: 12,871
+   phi_tail: floors with sum g > B: 37.75%
+   m: median 11, p90 51, max 74
+   floors with >= 1000 pieces: 1,133; phi_tail sum g 2,500,994 vs B 61,551
+== frozen rules (held-out): C1 rho_head = 0.7157 -> OPEN; C2 p1 = 0.9997 -> CONFIRMED
