@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T15:53:22Z",
   "mode": "swarm",
-  "reason": "owner wind-down; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "7jas merged #2889 (C1 reorder saves 0 head-side; C2 99.97% sync at first internal run), hold released, no unpushed work; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-08T13:53:22Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-08T14:26:23Z"
+  "updated_at": "2026-12-08T14:32:12Z"
 }
