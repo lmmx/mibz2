@@ -11,4 +11,4 @@ question = "T30: does an independently rebuilt S/T/J/K gate compile bounded mono
 draws_on = ["docs/journal/2026-12-08-exchange/1825-chatgpt.md@c3f6f0b5fb08df07b56e0ce61980139085f91b16", "docs/journal/2026-12-08-routing-and-spelling/horn_zero_payment_check.py@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
 checkpoint = "research/zero-payment-gate-reconstruction"
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
-released = false
+released = true
