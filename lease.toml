@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 0, no workstation: which bytes does a whole-block pool worker touch or keep live per block that a stream-decoder worker does not (symbol buffer during Open, Huffman scratch, output buffers, compressed input), measured exactly on Wikidata and replayed through an i9-geometry cache model; and what bound in ms of the 16 can stopping their retention before the walk recover?"
 checkpoint = "claude/project-thread-gheril"
 base = "1ac4c60e38aa90d972c0bc2e6caf6c67018c3f48"
-released = false
+released = true
