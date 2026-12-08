@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T14:22:49Z",
   "mode": "swarm",
-  "reason": "readback of concurrency-sweep receipt; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "readback VALID CONCURRENCY-RAISES-COST, #2862 #2867 merged; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-08T12:22:49Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-08T12:23:09Z"
+  "updated_at": "2026-12-08T13:05:19Z"
 }
