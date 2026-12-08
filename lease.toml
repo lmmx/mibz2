@@ -1,14 +1,14 @@
-id = "decoder-composition--phi-literal-chain-units"
+id = "decoder-composition--phi-chain-step-locality"
 holder = "claude-code"
-instance = "f21811dabf77dd2b"
-session = "ed06d202d0bb"
-claimed_at = "2026-12-08T01:40:10+00:00"
-expires = "2026-12-08T07:40:10+00:00"
-owned_paths = ["research/composition-probes/phi-literal-chain-units/", "research/permutation-product-probes/phi-literal-chain-units/"]
-mechanisms = ["phi-literal-chain-collapse"]
+instance = "529bbc75c2f28258"
+session = "db8a72a3ce5f"
+claimed_at = "2026-12-08T01:57:20+00:00"
+expires = "2026-12-08T05:57:20+00:00"
+owned_paths = ["research/composition-probes/phi-chain-step-locality/", "research/permutation-product-probes/phi-chain-step-locality/"]
+mechanisms = ["phi-chain-successor-walk-timing"]
 programmes = ["decoder-composition", "permutation-product-discovery"]
-question = "Does collapsing consecutive Φ-copy literals into batch-built chain units (LF at run starts from a prefix scan of run records, chain ends by pointer doubling) bring the corrected table self-location count under OpenCells' 0.130 n on held-out Wikidata?"
-draws_on = ["research/composition-probes/phi-copy-route-location/@ee7c56da13c15a129a37148419b6b52a446dffc3"]
-checkpoint = "claude/project-thread-9c12mj"
-base = "ee7c56da13c15a129a37148419b6b52a446dffc3"
+question = "Inside a research copy of the real walk on held-out Wikidata blocks, what is kappa = time per literal step on the compact r-entry run-start successor array / time per LF step on the decoder's n-entry array, and is it below 0.62 (chain walk only) or 0.174 (all construction)?"
+draws_on = ["b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/phi-literal-chain-units", "b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/packed-pair-walk-l3"]
+checkpoint = "claude/project-thread-v70l29"
+base = "2045f755eb604262384786f5bd4f1e5ae65ee683"
 released = false
