@@ -11,4 +11,4 @@ question = "Can right-to-left initial free sweeps lower exact labelled g2 C+E, i
 draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor"]
 checkpoint = "research/rauzy-initial-sweep"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
