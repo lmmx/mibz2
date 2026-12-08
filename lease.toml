@@ -1,0 +1,11 @@
+id = "decode-parallel-prefault-output"
+holder = "claude-code"
+instance = "5d153844428ced67"
+session = "a28788f2d106"
+claimed_at = "2026-12-08T10:40:40+00:00"
+expires = "2026-12-08T16:40:40+00:00"
+owned_paths = []
+mechanisms = []
+base = "be7f618736c19cbfe5f561efde8b8f885df0c61b"
+released = false
+purpose = "consolidation"
