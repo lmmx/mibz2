@@ -11,4 +11,4 @@ question = "Adversarial review, verification, recovery, and exact-head integrati
 draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor/"]
 checkpoint = "research/rauzy-endpoint-bootstrap"
 base = "f3ac8fd4686b16a892547c3bfb3d233dd409fdd0"
-released = false
+released = true
