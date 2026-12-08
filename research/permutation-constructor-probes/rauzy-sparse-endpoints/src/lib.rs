@@ -33,6 +33,7 @@ mod tests {
                         let (dense, dt) = traced::<Dense>(&col, primary, lanes);
                         let (sparse, st) = traced::<Sparse>(&col, primary, lanes);
                         assert_eq!(dt, st);
+                        assert!(dense.same_grammar(&sparse));
                         let expected = lf_output(&col, primary);
                         assert_eq!(dense.emit(), expected, "{col:?} marker {primary}");
                         assert_eq!(sparse.emit(), expected);
@@ -69,6 +70,7 @@ mod tests {
                     let (dense, dt) = traced::<Dense>(&col, p, 8);
                     let (sparse, st) = traced::<Sparse>(&col, p, 8);
                     assert_eq!(dt, st);
+                    assert!(dense.same_grammar(&sparse));
                     assert_eq!(dense.emit(), lf_output(&col, p));
                     assert_eq!(sparse.emit(), dense.emit());
                 }

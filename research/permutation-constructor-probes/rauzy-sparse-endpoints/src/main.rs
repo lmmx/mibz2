@@ -40,6 +40,7 @@ fn main() {
             let (dense, dt) = traced::<Dense>(&ll, p, 8);
             let (sparse, st) = traced::<Sparse>(&ll, p, 8);
             assert_eq!(dt, st, "block {index}");
+            assert!(dense.same_grammar(&sparse));
             assert_eq!(dense.emit(), expected, "block {index}");
             assert_eq!(sparse.emit(), expected, "block {index}");
             println!(

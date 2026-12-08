@@ -484,6 +484,13 @@ pub struct Product {
     pub terminal_capacity: usize,
 }
 impl Product {
+    pub fn same_grammar(&self, other: &Self) -> bool {
+        self.rules == other.rules
+            && self.root == other.root
+            && self.offset == other.offset
+            && self.period == other.period
+            && self.n == other.n
+    }
     pub fn representation_bytes(&self) -> usize {
         self.rules.capacity() * 8 + std::mem::size_of::<Self>()
     }
