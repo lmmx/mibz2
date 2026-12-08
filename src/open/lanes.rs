@@ -39,8 +39,9 @@ const ANCHORS: usize = 16;
 const TAG: u32 = 1 << 31;
 /// One lane's slab (compile-time constant for bounds-check elimination; 4 * 4 KiB = 16 KiB fits L1d)
 const SLAB: usize = 4 * 1024;
-/// Lanes walking at once
-const LANES: usize = 4;
+/// Lanes walking at once (eight under the research feature `open-lanes8`,
+/// decoder-composition--boxed-wide-lanes-i9: the same 16 anchors and boxed slabs, 32 KiB of slabs)
+const LANES: usize = if cfg!(feature = "open-lanes8") { 8 } else { 4 };
 /// Maximum retained `tails` capacity (`ANCHORS * SLAB = 64 KiB`)
 const MAX_TAILS: usize = ANCHORS * SLAB;
 /// The fewest retained rows the walk takes: 16 distinct anchors need `m >= 16`, and below a few
@@ -377,6 +378,14 @@ pub(super) fn walk(
     }
     while !lanes.is_empty() && !w.bad {
         let ok = match lanes.len() {
+            #[cfg(feature = "open-lanes8")]
+            8 => w.run::<8>(&mut lanes),
+            #[cfg(feature = "open-lanes8")]
+            7 => w.run::<7>(&mut lanes),
+            #[cfg(feature = "open-lanes8")]
+            6 => w.run::<6>(&mut lanes),
+            #[cfg(feature = "open-lanes8")]
+            5 => w.run::<5>(&mut lanes),
             4 => w.run::<4>(&mut lanes),
             3 => w.run::<3>(&mut lanes),
             2 => w.run::<2>(&mut lanes),
