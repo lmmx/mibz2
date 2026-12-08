@@ -403,3 +403,57 @@ parameter of the optimisation.
   3. independent slice reads against dependent visits;
   4. |B_J| for the order walk.
 
+## 12:46Z: spelling the level-1 dictionary, three ways
+
+**ChatGPT's step.** Back to the first induction's open item, spelling the return words. #2858 (an
+open PR) proves that first return preserves order within each return-word class, but its frontier
+walk is an OBSTRUCTION: it reads in row order and writes in text order. ChatGPT proposes
+**prefix-change events**: one (origin, depth, letter) record per wavefront sub-piece.
+
+1. Sort the events stably by first-target origin. Equal origins keep increasing depth.
+2. Sweep them with the exit records in origin order, keeping a depth-indexed history array.
+3. An exit record of height h spells history[h]…history[1].
+
+This works because the sub-pieces are laminar in first-target coordinates. Checked: 57,842
+exhaustive cases plus 2,000 random, 0 failures.
+
+Per held-out block, from #2845: about 71,077 exterior events, about 13,332 exit records, an 89.8 KB
+representative pool, 6.74 bytes per word on average, and a maximum height of about 228. ChatGPT
+prices the risk itself: 8-byte events are about 569 KB per block, so a two-pass radix order is
+about 2.27 MB of logical traffic. It proposes coarse origin buckets during the wavefront and local
+sorts.
+
+**Standalone chat's reading.**
+
+- **The event sort alone likely spends the builder's budget.** #2755 measured one radix sort at
+  11.2 to 12.2 ns per element for 65,536 to 116,600 elements, on the VM. At about 71,000 events
+  that is about 0.8 ms per block, against about 0.63 ms at break-even and about 0.48 ms to keep the
+  interval-cut saving (see the harnessing entry's amendments). Coarse bucketing might halve it; it
+  remains the dominant term.
+- **Carrying prefixes is not "repeated prefix copying" if the first child keeps its parent's
+  buffer.** When a piece of prefix length d splits into m children, only m − 1 children copy d
+  bytes. Each such copy starts a buffer lineage that ends in a distinct exit group's word of
+  length ≥ d, so **total copied bytes ≤ the dictionary pool**.
+
+  Checked by the standalone chat on 15,846 cases (exhaustive binary columns to length 8 with every
+  interval, plus 1,000 random columns): 0 violations. On the random columns copies were **1.3% of
+  the pool**.
+
+  The remaining cost is one appended letter per sub-piece into its piece's buffer: about 71,000
+  **independent** single-byte writes per block, plus copies bounded by about 90 KB. On paper that
+  is well under the event sort, with the caveat that buffer slots (heights up to about 228) need a
+  layout that keeps those writes cheap.
+- **The ranking of ChatGPT's three methods, revised on paper:**
+
+  | method | what it pays |
+  |---|---|
+  | carry prefixes, first child in place | about one independent write per sub-piece, plus copies bounded by the pool |
+  | parent-linked histories (trie) | one dependent step per letter when spelling |
+  | prefix-change events | an ordering pass over about 71,000 events, about 0.8 ms at #2755's rate |
+
+  All three pay #2858's row-order-against-text-order conflict. Carrying pays it as independent
+  scattered appends; events pay it as an ordering pass; the trie pays it as dependent steps.
+- **For `interval-cut-wavefront-builder`:** price prefix carrying with first-child buffers first,
+  against #2576 and #2593's historical constructors, then the event route only if carrying's
+  scattered appends prove costly under contention.
+
