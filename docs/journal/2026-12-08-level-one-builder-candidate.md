@@ -113,8 +113,11 @@ builder's i9 arm. Build on the development host in parallel. The repeat is draft
 The small-case checks were run in the conversations, not in the repository. The ChatGPT checks
 covered, among others: the backward and forward fibre evaluators, routing from exit records, the
 prefix-change, birth-depth and packed constructions, and bitmap-rank ordering, each with 0
-failures. ChatGPT's checkers are not in the repository. The standalone chat's forward-prefix
-checker is (`2026-12-08-forward-fibre-evaluation/fibre_prefix_check.py`).
+failures. Eight saved reference checkers are archived with a
+[replay guide](2026-12-08-forward-fibre-evaluation/reference-checkers/README.md), next to the
+[forward-prefix checker](2026-12-08-forward-fibre-evaluation/fibre_prefix_check.py).
+The earlier transient backward-fibre and routing-alphabet checks are not standalone files in
+that archive. The packed spelling and rank-order checkers are included.
 
 **The researcher should re-derive the invariants above as tests in the builder's own crate,**
 against the claim's existing gate: field-by-field equality with the reference residual table on
