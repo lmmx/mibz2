@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pool-admission-window/20261208T100908Z-e2791500df3c",
+ "ended_at": "2026-12-08T10:16:05Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-admission-window-20261208T100901Z.log",
+ "outcome": "passed",
+ "pin": "e2791500df3ccbd7db9b471cf75c56810c50f9b2",
+ "recipe": "bench-pool-admission-window",
+ "schema": 1,
+ "started_at": "2026-12-08T10:09:08Z"
+}
