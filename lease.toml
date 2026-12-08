@@ -11,4 +11,4 @@ question = "Open's retained successor map is written band by band from the byte 
 draws_on = ["decoder-composition--packed-pair-walk-l3@a32c595ac89f9a4de06f596ccacbb930069f69f5"]
 checkpoint = "claude/project-thread-elg3ap"
 base = "e4c581b9b57bf90217f4eeb67202738a6ba9ebb7"
-released = false
+released = true
