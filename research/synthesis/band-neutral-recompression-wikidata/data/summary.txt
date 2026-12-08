@@ -1,0 +1,39 @@
+== itin_c1.jsonl: blocks 233 n 209697662 r 15141602 capped 0 recorded steps 19363539 floor 18477468
+ R min/med/max 1319/2710/6045; R/log2n min/med/max 66.7/137.0/305.6; blocks R<=4l 0, R>16l 233
+ block rounds total 57, blocks with any 45; fallbacks 0
+ d0/r min/max 1.0000/1.0000; max d/d0 max 1.0000, blocks above d0 0; max d/r max 1.0000
+ sum d/r min/med/max 51.2/136.1/440.3; pooled 146.9
+ prods 27886214 = 1.842 r; power 59 cells 27886155; sum(r2-1) 18477468 = 1.220 r; prods/(r2-1) 1.509; prods/recorded steps 1.440
+ min mu min/med 0.000180/0.000372; median mu min/med/max 0.00060/0.00158/0.00434
+ min removed frac min/med 0.000001/0.000263
+== itin_full.jsonl: blocks 233 n 209697662 r 15141602 capped 0 recorded steps 19363539 floor 18477468
+ R min/med/max 23/24/27; R/log2n min/med/max 1.2/1.2/1.4; blocks R<=4l 233, R>16l 0
+ block rounds total 41, blocks with any 34; fallbacks 0
+ d0/r min/max 1.0000/1.0000; max d/d0 max 1.0000, blocks above d0 0; max d/r max 1.0000
+ sum d/r min/med/max 2.8/3.3/5.2; pooled 3.4
+ prods 26266159 = 1.735 r; power 43 cells 26266116; sum(r2-1) 18477468 = 1.220 r; prods/(r2-1) 1.422; prods/recorded steps 1.356
+ min mu min/med 0.246704/0.455092; median mu min/med/max 0.75037/0.96864/1.00000
+ min removed frac min/med 0.000001/0.333333
+== height_c1.jsonl: blocks 233 n 209697662 r 15141602 capped 0 recorded steps 19363539 floor 18477468
+ R min/med/max 1498/2473/5716; R/log2n min/med/max 75.7/125.0/289.0; blocks R<=4l 0, R>16l 233
+ block rounds total 2217, blocks with any 217; fallbacks 0
+ d0/r min/max 1.0000/1.0000; max d/d0 max 1.0000, blocks above d0 0; max d/r max 1.0000
+ sum d/r min/med/max 51.7/117.0/413.6; pooled 127.4
+ prods 27240602 = 1.799 r; power 2228 cells 27238374; sum(r2-1) 18477468 = 1.220 r; prods/(r2-1) 1.474; prods/recorded steps 1.407
+ min mu min/med 0.000199/0.000392; median mu min/med/max 0.00069/0.00177/0.00432
+ min removed frac min/med 0.000001/0.000075
+== itin_c1.jsonl
+ rounds to d <= d0/2 median/max 2/4; to m <= n/2 2/5; to d <= d0/10 154/1666
+ share of rounds after d <= d0/10 min/median 0.715/0.942; bands removed per round there min/median/max 1.79/2.34/4.47
+ R/r min/median/max 0.0232/0.0453/0.0704; up-steps d_(t+1) > d_t in total 6
+ corr(R, r) 0.800; corr(R, 1/median mu) 0.865; R * median mu min/median/max 2.28/4.45/6.35
+== itin_full.jsonl
+ rounds to d <= d0/2 median/max 2/4; to m <= n/2 2/4; to d <= d0/10 8/10
+ share of rounds after d <= d0/10 min/median 0.615/0.680; bands removed per round there min/median/max 231.00/306.33/832.56
+ R/r min/median/max 0.0001/0.0004/0.0005; up-steps d_(t+1) > d_t in total 4
+ corr(R, r) 0.306; corr(R, 1/median mu) -0.021; R * median mu min/median/max 18.01/23.36/26.18
+== height_c1.jsonl
+ rounds to d <= d0/2 median/max 2/4; to m <= n/2 2/5; to d <= d0/10 99/1537
+ share of rounds after d <= d0/10 min/median 0.731/0.959; bands removed per round there min/median/max 1.86/2.55/4.83
+ R/r min/median/max 0.0213/0.0412/0.0690; up-steps d_(t+1) > d_t in total 30
+ corr(R, r) 0.788; corr(R, 1/median mu) 0.891; R * median mu min/median/max 2.88/4.57/7.09
