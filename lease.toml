@@ -9,5 +9,5 @@ mechanisms = ["observable-pair-pre-move-price"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review and recovery of PR #2920 (T23 observable pair price: independently verify pre-move overlay scan formula, audit exactness/code/tests, diagnose CI failures, repair/rebase and integrate)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
 checkpoint = "research/observable-pair-price"
