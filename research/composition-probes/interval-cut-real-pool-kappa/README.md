@@ -160,3 +160,86 @@ research/composition-probes/interval-cut-real-pool-kappa/test_physical.py`.
 ---
 
 <!-- RESULTS BELOW -->
+## Results (i9, one attempt; frozen rule)
+
+**Run:** attempt `bench-interval-cut-real-pool-kappa/20261208T135708Z-f613e33a007c` at ready pin
+`f613e33a007cf4bb73d9f06bba23ffe0584391e4` (Test and Miri green there before the ready tag),
+clean, i9-10900K. Bundle `interval-cut-real-pool-kappa/run-20261208T135713Z.tar.gz` on
+`origin/evidence` at `57e63165`, SHA-256
+`d4cf3a335c387bb43cedff55741af4c9c512eaa828d92665c64f7f09a8fa1e86`. The bundle's registration
+and `physical.py` hashes equal the pinned files, and the pinned scorer re-run on the bundle
+reproduces `score.json` byte for byte. Measurement took 260 s, uncapped. All 60 processes valid:
+1,724 blocks, every pool candidate a block, 932 Open blocks walked or replayed in every process,
+928 substituted in the residual arms, no fallback, paid construction on exactly the 932 replayed
+blocks.
+
+**Verdict: VALID. Paid cell CONVERTS (primary), κ = 0.107 [0.098, 0.110], 0.97 of 1/9. Supplied
+cell CONVERTS, κ = 0.144 [0.124, 0.149].**
+
+| arm (nine pool workers, 10T) | median wall | GB/s | summed walk | edge copy | Open's construction |
+|---|---:|---:|---:|---:|---:|
+| `PRL` fully real | 153.69 ms | 5.46 | 504.05 ms | none | 448.49 ms |
+| `POc` paid, Open's table | 163.55 ms | 5.13 | 529.51 ms | 49.93 ms | 456.52 ms |
+| `PRc` paid, residual table | 153.20 ms | 5.48 | 460.98 ms | 18.55 ms | 471.57 ms |
+| `PO` supplied, Open's table | 129.31 ms | 6.49 | 616.86 ms | 76.74 ms | supplied |
+| `PR` supplied, residual table | 118.75 ms | 7.06 | 591.46 ms | 25.26 ms | supplied |
+
+No arm reached 83.88 ms in any round.
+
+The three quantities, residual minus Open's table, paired over 12 rounds:
+
+| quantity | paid cell (`PRc` − `POc`) | supplied cell (`PR` − `PO`) |
+|---|---:|---:|
+| 1. consumer saving: summed walk | 70.51 ms (75.7 µs per Open block) | 24.97 ms (26.8 µs) |
+| 1. consumer saving: summed walk + copy | 101.52 ms | 76.63 ms |
+| 2. wall saving (mean, 95% interval) | 10.52 ms [9.91, 11.13], 12 of 12 rounds | 10.45 ms [9.48, 11.42], 12 of 12 |
+| 2. κ | **0.107** [0.098, 0.110] | **0.144** [0.124, 0.149] |
+| 2. paired wall ratio | 0.9357 [0.9322, 0.9393] | 0.9192 [0.9118, 0.9266] |
+| 3. contention: Open's identical construction | **+15.22 ms** [13.84, 16.61] | not run |
+| 3. contention: other process CPU (scan, MTF, RLE1, CRC, delivery) | **+9.96 ms** [4.82, 15.11] | +6.29 ms [0.04, 12.53] |
+
+Diagnostics: replaying Open's own table costs the paid pool 6.4% against the real path
+(`POc/PRL` 1.0644 [1.0593, 1.0696]), mostly the 49.9 ms of summed edge copy that a real
+construction does not pay. Supplying construction saves 15.9% (`PO/PRL` 0.8411 [0.8369,
+0.8454]). Open's construction is about 481 µs per Open block in `PRL` and 490 µs in `POc`.
+
+### Reading (not part of the verdict)
+
+1. **In the fully real pool the walk is on the critical path.** A summed worker saving reaches
+   the wall at κ ≈ 0.107, almost exactly the 1/9 that nine saturated workers predict. That is
+   about ten times the stream decoder's 0.011 and matches the stream decoder with scanning ideal
+   (0.098 to 0.121). Removing the serial scanner turns the walk-side consequence into wall time,
+   as the exchange-rate record predicted ("S before the walk").
+2. **κ belongs to the cell.** With construction supplied the pool converts at 0.144, above 1/9:
+   the wall saving there (10.45 ms) is nearly the paid cell's, from a smaller walk saving. So the
+   ratio says how the stage balance spreads a saving, not a property of the residual table.
+3. **The consumer saving is smaller in the pool than in the stream decoder.** With construction
+   paid the residual saves 75.7 µs of walk per Open block, half the 151.2 µs measured in the
+   stream decoder (#2644), and with construction supplied only 26.8 µs. Under nine workers'
+   contention the residual's walk does not keep its isolated advantage: a first, single-point
+   reading of draft A's question in the direction of ADVANTAGE-VANISHES, not its sweep.
+4. **The residual makes the other work dearer.** The identical Open construction costs 15.2 ms
+   more summed (+3.3%) beside the residual's walk, and the rest of the process about 10 ms more.
+   Both intervals exclude zero in the paid cell. The residual's larger dictionary (#2855: about
+   7 times the spelling, more `LONG` copies) is the likely competitor for cache; this run does
+   not locate it. Net of contention, the paid cell's 101.5 ms consumer saving buys about 76 ms
+   of summed worker time.
+5. **What the builder is worth here.** The paid cell is the one a builder would run in, with one
+   difference: it pays Open's construction (about 481 µs a block), while the builder must fit
+   builder plus Open's construction on D within C0 + g. A builder that exactly met C0 and
+   reproduced this cell's walk saving (70.5 ms, no copy, since a real builder writes its table
+   in place) would be worth about 0.107 × 70.5 ≈ 7.6 ms of wall, less about 0.107 × 25 ≈ 2.7 ms
+   if the contention persists: about **5 ms**, roughly 3% of 153.7 ms, against about 0.8 ms in
+   the stream decoder. Each microsecond per block saved over C0 adds about 0.107 × 932 ≈ 0.1 ms.
+   This is idealised arithmetic, not a measurement.
+
+### Next step (exact handoff)
+
+- `interval-cut-wavefront-builder`: price it in the pool cell with κ ≈ 0.107, not the stream
+  decoder's 0.011, and with the pool's walk saving of about 75.7 µs per block rather than
+  151.2 µs. Its wall value at break-even with C0 is about 5 ms on Wikidata x4. Its frozen report
+  should carry the contention term: the residual's cost to concurrent work, about +27 µs per
+  Open block.
+- Draft A proper: the same harness swept over 4 to 9 workers against measured active decoders
+  would say whether the walk advantage shrinks with concurrency (ADVANTAGE-VANISHES) or is a
+  fixed pool effect. It needs only a worker argument in the harness.
