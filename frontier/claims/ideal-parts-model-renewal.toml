@@ -4,13 +4,15 @@ kind = "probe"
 zone = "smooth"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "blocked"
+status = "open"
 pr = 0
 owned_paths = ["frontier/model", "docs/journal/2026-11-24-algorithm-level/ideal-parts", "tests/ideal_oracles.rs"]
 mechanisms = ["decoder-characterisation"]
 model_refresh = true
 needs_louis = ""
 question = """
+Reopened 8 December 2026 (delta `2026-12-08-ideal-parts-s6-returned-admission.md`): the exact awaited s6 bundle has returned. `origin/evidence` `9a0a31df`, `ideal-screen/run-20261208T010309Z.tar.gz`, SHA-256 `c9cd45560c2f0faccb95b7779106d41042c5a481d6be3db843f7d3771988921a` (matches its sidecar), pin `ebaec66307e554ae36789f83ec220ef1a539b6d6`. Read-only re-scoring with `research/ideal-screen/score.py --require-i9` (unchanged between the pin and master `5d4fa5c8`) reproduces the archived report: VALID, receipt_eligible=true, oracle/paired/cache `pass`. The external i9 blocker is gone. Next: an ordinary hold runs the independent raw-control audit, publishes `frontier/model/receipt.json` and the normalized rows if the frozen s5 publication gate holds, and returns this recurring card to idea. No new run.
+
 Queued 8 December 2026 (delta `2026-12-08-ideal-parts-renewal-s6-queued.md`): #2769 merged at `ebaec663` (fingerprint `98f3f37a4a4259f2`, verified at the merge commit); `ready/bench-ideal-screen` confirmed on origin at `ebaec66307e554ae36789f83ec220ef1a539b6d6` via `run-signal.yml`. Blocked only on the i9 bundle. Continuation `ideal-parts-model-renewal--read-ideal-screen-s6` waits on `evidence:bench-ideal-screen@ebaec66307e554ae36789f83ec220ef1a539b6d6`; on return, verify the bundle digest, score it under s6 (s5's frozen rules), have the raw controls independently reviewed, then publish the receipt and return this card to idea. If a performance input moves on master first, the receipt will read the pin, not master; re-pin only if the run has not started.
 
 Advanced 8 December 2026 (delta `2026-12-08-ideal-parts-renewal-s6-repin.md`), on master `aec91bad` (fingerprint `98f3f37a4a4259f2`): steps (1) and (2) of the narrowing below are done in branch form. Both standalone screen lockfiles are synced to mibz2 0.5.24 (a `--locked` build at master failed before, and passes now); `renewal-s6-registration.md` re-pins the frozen s5 design to fingerprint `98f3f37a…` and nothing else, and `bench/ideal_screen.py` now refuses any other fingerprint; the queue line names the new pin. Pre-data VM checks at this pin: ideal_oracles 6 passed, 1 ignored; `--smoke` VALID on all 17 arms; test_screen 28 of 29 (the known container reaping limitation). Next: once the re-pin PR merges, dispatch `run-signal.yml` ready for `bench-ideal-screen` at the merge commit and confirm the tag; then the i9 run, readback, independent raw-control review and a new receipt. If any performance input moves before the run executes, s6 lapses unrun and the re-pin repeats.
