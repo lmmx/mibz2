@@ -1,0 +1,14 @@
+id = "decoder-composition--fully-paid-pool-x4"
+holder = "claude-code"
+instance = "a60e425265413d02"
+session = "5916950a15f8"
+claimed_at = "2026-12-08T11:13:31+00:00"
+expires = "2026-12-08T17:13:31+00:00"
+owned_paths = ["research/composition-probes/fully-paid-pool-x4/"]
+mechanisms = ["fully-paid-pool-x4"]
+programmes = ["decoder-composition"]
+question = "On the i9 with Wikidata x4, how far is the fully real whole-block pool (scanning, construction, codes and order all paid) from the fully real stream decoder under the same lent-output contract, beside the shipped default and the partially idealised pool and stream cells?"
+draws_on = ["decoder-composition--oracle-crossing-composition@e37078697829dad442e65ac91eb6d8fae4730235"]
+checkpoint = "claude/project-thread-6dl7de"
+base = "07624df160b5c54be81bdf4e59bb930eb96e922f"
+released = false
