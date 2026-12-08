@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--forward-fibre-summaries"
+holder = "claude-code"
+instance = "c623a2d1d92a5df7"
+session = "45a6eb3ccbb5"
+claimed_at = "2026-12-08T12:51:04+00:00"
+expires = "2026-12-08T17:51:04+00:00"
+owned_paths = ["research/synthesis/forward-fibre-summaries/"]
+mechanisms = ["forward-fibre-excursion-summary"]
+programmes = ["grothendieckian-synthesis"]
+question = "On the real held-out Wikidata blocks, run the clock-fibre wavefront for fixed:GF:1:4 forwards with one monoid payload per sub-piece (the cut-cocycle two-counter RLE1 normal form, decoded length and zero-seeded tail CRC): do all excursion summaries match a direct walk, how many compositions does it take, and what does the payload-carrying pass cost per piece on the development host against the clock-fibre budget (about 8.2-10.8 ns per piece)?"
+draws_on = ["research/synthesis/clock-fibre-wavefront@92fc689e338674120f6191a8c56cfba2132f222e", "research/synthesis/cut-cocycle-decoder@92fc689e338674120f6191a8c56cfba2132f222e", "docs/journal/2026-12-08-forward-fibre-evaluation@92fc689e338674120f6191a8c56cfba2132f222e"]
+checkpoint = "claude/project-thread-xy8ji7"
+base = "92fc689e338674120f6191a8c56cfba2132f222e"
+released = false
