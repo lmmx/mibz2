@@ -1,0 +1,10 @@
+id = "pooled-buffer-affinity-i9"
+holder = "claude-code"
+instance = "892a6d596b2873c1"
+session = "44344aacb589"
+claimed_at = "2026-12-08T03:32:34+00:00"
+expires = "2026-12-08T07:32:34+00:00"
+owned_paths = ["src/pooled.rs", "examples/pooled_buffer_affinity.rs", "research/pooled-division/buffer-affinity/", ".just/bench.just", "bench/workstation-queue.txt"]
+mechanisms = ["pooled-buffer-writer-affinity"]
+base = "74eeb0d8ce03a256b455fbd206d8d7c72499015c"
+released = false
