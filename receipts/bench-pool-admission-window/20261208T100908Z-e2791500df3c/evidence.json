@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-admission-window/20261208T100908Z-e2791500df3c",
+ "bundle": "pool-admission-window/run-20261208T100913Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "ff622fc2fb9df71e0b19c90465e051303b70a586",
+ "head": "e2791500df3ccbd7db9b471cf75c56810c50f9b2",
+ "outcome": "VALID: against the default window (99.40 ms, DRAM 2.638 GB): window 9 SLOWER/LESS-TRAFFIC 153.08 ms (-53.67 ms moved), 1.5021 [1.4450, 1.5615], DRAM 0.950 GB, -1.830 [-2.027, -1.633]; window 18 WALL-UNRESOLVED/LESS-TRAFFIC 98.32 ms (+1.08 ms moved), 0.9748 [0.9300, 1.0217], DRAM 1.934 GB, -0.829 [-1.032, -0.626]; window 72 SLOWER/MORE-TRAFFIC 142.22 ms (-42.82 ms moved), 1.2655 [1.1160, 1.4350], DRAM 4.406 GB, +1.188 [+0.556, +1.821]; stream SLOWER/LESS-TRAFFIC 149.57 ms (-50.17 ms moved), 1.4698 [1.4098, 1.5323], DRAM 1.009 GB, -1.761 [-1.949, -1.574]. SEPARATION: UNSEPARATED (no window held mean active decoders within 5% of the default while moving mean bytes waiting by 25% or more; the comparison that would separate them holds the decoders' concurrency fixed and varies only how long finished blocks wait (a delivery delay at the default window)). Traced, 9 workers: PCa0nLt: active decoders 7.07, waiting 11.0 blocks / 2.1 MB, decode 737.1 core-ms; PW9Ca0nLt: active decoders 3.72, waiting 3.9 blocks / 0.3 MB, decode 563.8 core-ms; PW18Ca0nLt: active decoders 6.35, waiting 7.8 blocks / 0.9 MB, decode 627.1 core-ms; PW72Ca0nLt: active decoders 6.51, waiting 50.1 blocks / 21.3 MB, decode 891.9 core-ms",
+ "repo": "lmmx/mibz2",
+ "run": "pool-admission-window/run-20261208T100913Z",
+ "schema": 1,
+ "sha256": "cfd9c8b0660bca60494e31e366ea717b7b52481efee583737b4afa1c08968958",
+ "size": 5358724
+}
