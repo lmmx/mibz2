@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--hybrid-budget-induction-bounds"
+holder = "antigravity"
+instance = "b5416e56533a2c1b"
+session = "e085e9134733"
+claimed_at = "2026-12-08T19:39:43+00:00"
+expires = "2026-12-08T23:39:43+00:00"
+owned_paths = ["research/synthesis/hybrid-budget-induction-bounds/"]
+mechanisms = ["hybrid-soft-budget-scaling"]
+programmes = ["grothendieckian-synthesis"]
+question = "Test 19:01Z full-stretch hybrid induction (T35-T37) at scale, under soft band budget B_t <= ceil(eps*d_t) and adversarial counterexample search for Conjecture W, and independently replay the 19:01Z witnesses (k=32 tier mechanism, A^3 matching survival, K=5 40-symbol routing)."
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-routing-and-spelling/minimal_stratum_chain_check.py@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-exchange/1901-chatgpt.md@f4bde7639689605b70f4120f60f3b487b8913dcc", "docs/journal/2026-12-08-exchange/1901-claude.md@f4bde7639689605b70f4120f60f3b487b8913dcc"]
+checkpoint = "research/hybrid-budget-induction-bounds"
+base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
+released = false
