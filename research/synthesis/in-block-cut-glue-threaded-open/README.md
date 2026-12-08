@@ -134,3 +134,37 @@ of 116 blocks.
 - The main thread starts walking 65–100 µs late, after spawning three threads. Dynamic dealing
   absorbs the stagger (the segment counts per thread vary from 0 to 101), but the spawn sits on
   the critical path.
+
+## Follow-up P: price the pool (frozen before its arm existed)
+
+The verdict above sends the follow-up to the pool first. It is carried forward here, inside the
+same investigation and budget, as one further frozen arm.
+
+**Why the wake may be free.** On a single-block file the helpers can be woken when the block's
+scan starts. The emission is preceded by the scan, MTF/RLE2 and Open's construction, about
+1.0 ms of the 1.31 ms `D` here, so a wake (or even a spawn) of a few hundred microseconds is
+hidden if it is issued at block start. What remains on the critical path is the cost of handing
+the emission to threads that are already waiting.
+
+**Arm `P_W`, `W ∈ {2, 4}`.** Per block, one `std::thread::scope` spawns `W − 1` helpers once.
+Each helper owns its `n/W` slice of the output and its staging for the whole scope and spins on
+an epoch. Each round, the main thread resets the segment counter, advances the epoch and runs
+thread 0's part; a spin barrier separates the walk from the copy; the round ends when every
+thread reports done. The round is timed from the epoch's advance to the last report. The arm runs
+in the same rotation as the others (its scope is opened before the round's timed part and closed
+after it, so neither spawn nor join is timed). The anchors, lanes, staging, glue and copy are
+those of `T_W`. Its output is checked against the shipped output on every timed block.
+
+**Measurement.** Held-out blocks only, one run, seven rounds, medians as before; the frozen
+`A0`, `D` and `T_W` columns are re-measured in the same run (not reused) so that `P_W` is
+compared within one run.
+
+**Decision rule (frozen).** With `g = median((A0 − P_4)/D)`:
+
+- `g ≥ 10%`: **GO** — a production follow-up for files with fewer blocks than workers: threaded
+  Open emission on the decoder's persistent pool, the helpers woken at block start.
+- `2% ≤ g < 10%`: **NARROW** — record, no production follow-up.
+- `g < 2%`: **STOP** for single-block files on this route.
+
+The spin is a best case for the pool's handoff (a helper that has parked pays an unpark). The
+result is a VM screen; the i9 transfer stays the first step of any production follow-up.
