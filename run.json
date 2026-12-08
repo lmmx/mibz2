@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T20:18:13Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "25 launched 18:18-18:25Z: journal swarm tasks T1-T21, readbacks of pool-delivery-delay, pool-contention-competitor and prefault #2837, code-red #2253; native archives=0; verified terminal retirements=0; outstanding custody=25",
   "requested": 25,
-  "started": null,
+  "started": 25,
   "started_at": "2026-12-08T18:18:13Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-08T18:18:13Z"
+  "state": "active",
+  "unarchived": 25,
+  "updated_at": "2026-12-08T18:25:41Z"
 }
