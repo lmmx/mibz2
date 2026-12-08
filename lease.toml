@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Adversarial review, verification, and integration/recovery of PR #2928 (rauzy-sparse-endpoints)"
 checkpoint = "research/rauzy-sparse-index"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
