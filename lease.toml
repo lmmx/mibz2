@@ -11,4 +11,4 @@ question = "HANDOFF (12:45Z): lead 0 test B frozen before data at claude/project
 draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
 checkpoint = "claude/project-thread-ntxzrv"
 base = "538fa806c2f8fd6d66ad40a60c66b8297278ab36"
-released = false
+released = true
