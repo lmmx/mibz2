@@ -11,4 +11,4 @@ question = "Can a packed linked waiter arena replace the per-row Vec waiter tabl
 draws_on = ["cf4f1e83b840c42bca090fcd63150dde575bfc9b:research/synthesis/lane-scheduler-simulation/lanes.rs"]
 checkpoint = "peer2-eight-lane"
 base = "dbdd5ef83b3b0e03845cc59386d52a010df3b3b0"
-released = false
+released = true
