@@ -11,4 +11,4 @@ question = "Pre-screen (lead 0) for the open next question of the phi-copy-spell
 draws_on = ["research/permutation-product-probes/phi-copy-spelling/data/census_heldout.tsv@aec91bad03a0eaf2b3d88d672b58932b26a86a91", "research/synthesis/open-residual-run-floor/data/per_block_run_floor.tsv@aec91bad03a0eaf2b3d88d672b58932b26a86a91"]
 checkpoint = "claude/project-thread-o2d9rt"
 base = "aec91bad03a0eaf2b3d88d672b58932b26a86a91"
-released = false
+released = true
