@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-interval-cut-real-pool-kappa/20261208T135708Z-f613e33a007c",
+ "branch": "research/interval-cut-real-pool-kappa",
+ "eta": "2026-12-08T14:27:08Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-interval-cut-real-pool-kappa-20261208T135701Z.log",
+ "overdue_at": "2026-12-08T14:57:08Z",
+ "overrun_factor": 2,
+ "pin": "f613e33a007cf4bb73d9f06bba23ffe0584391e4",
+ "recipe": "bench-interval-cut-real-pool-kappa",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T13:57:08Z"
+}
