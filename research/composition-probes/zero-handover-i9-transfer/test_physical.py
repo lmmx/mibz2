@@ -80,6 +80,18 @@ class PhysicalTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "worker plan"):
             self.score(rows)
 
+    def test_warmup_and_timed_calls_share_remaining_deadline(self):
+        with (
+            patch.object(physical.time, "monotonic", return_value=17),
+            patch.object(physical, "call", return_value={}) as call,
+        ):
+            physical.call_budgeted("driver", "orig-a", "input", 4, 1, 20)
+            self.assertEqual(call.call_args.args[-1], 3)
+            call.reset_mock()
+            with self.assertRaisesRegex(ValueError, "deadline exhausted"):
+                physical.call_budgeted("driver", "bounded", "input", 4, 9, 16)
+            call.assert_not_called()
+
     def test_aa_invalidates_whole_attempt(self):
         rows = self.rows()
         for r in rows:

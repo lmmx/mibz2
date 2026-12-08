@@ -37,7 +37,7 @@ I think this takes us somewhere quite different from an LLM-generated wiki.
 
 # I. From a collection of books to an intellectual milieu
 
-At present, the scratchpad is organised bibliographically. It contains works, which contain chapters, which contain pages, which contain mathematical expressions.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 That is appropriate for preservation and faithful retrieval. But suppose we eventually add Lothaire, Stepanov, Bird and de Moor, Flajolet and numerous research papers.
 
@@ -125,7 +125,7 @@ Temporary experimental materials, intermediate conversions, working documents an
 
 I think your discomfort comes partly from having put the first kind of material into an environment originally conceived for the third.
 
-The mathematical transcription of Bergeron is now a substantial, carefully constructed intellectual resource. It has taken on a degree of permanence that doesn't sit particularly comfortably with the idea of periodically resetting the repository.
+[Redacted 6 December 2026: this passage described privately held source material.]
 
 I would establish a durable private mathematical library — perhaps `spin-arb/bibliotheca` or simply `spin-arb/library` — for authorised source materials and their prepared representations.
 
@@ -302,8 +302,7 @@ My recommendation is to make the prepared source library permanent, while allowi
 
 I would:
 
-1. Finish and integrate the current Bergeron preparation.
-2. Establish a durable private bibliotheca for authorised mathematical source materials, preserving the existing work and provenance.
+1. [Redacted 6 December 2026: this passage described privately held source material.]
 3. Launch species-calculus with its expanded mathematical remit.
 4. Allow particular constructions to develop into operative points of condensation.
 5. Let those constructions encounter material from other mathematical traditions and the obstructions arising from mibz2.

@@ -1,0 +1,5 @@
+sample	visits	parse_windows	parse_visits_gt16	parse_after_cuts	either_visits_gt16	max_after_cuts
+first117	117	2351	88	600	97	886
+remaining116	116	2518	90	715	98	984
+x1	233	4869	178	1315	195	1870
+x4	932	19476	712	5260	780	7480

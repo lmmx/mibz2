@@ -1,0 +1,15 @@
+[package]
+name = "interval-cut-emitter-consumer"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../..", features = ["ideal-construction"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
+
+[workspace]

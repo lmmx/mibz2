@@ -1,0 +1,10 @@
+arm	median_wall_ms	ratio_vs_SC	ci_lo	ci_hi	gap_closed	summed_walk_ms	summed_edge_copy_ms	grow_ms	verdict
+SC	107.88	1.0	1.0	1.0	0.0	522.3	46.3	0.0	
+SCv	107.88	1.008	0.9896	1.0267	-0.0	521.0	46.4	0.0	
+SCa	97.05	0.8936	0.8815	0.9059	0.451	394.3	64.1	0.0	NOT-CROSSED
+SCM	88.89	0.8216	0.8125	0.8308	0.791	536.3	48.1	0.0	NOT-CROSSED
+SCMa	113.14	0.9969	0.9261	1.0732	-0.219	519.3	95.8	0.0	NOT-CROSSED
+SCMab	119.3	1.0887	1.0486	1.1304	-0.476	360.6	100.7	6.42	NOT-CROSSED
+real-default	165.03	1.5341	1.5184	1.5499	-2.382	0.0	0.0	0.0	
+# primary SCMa/SCM ratio 1.2134 [1.1323, 1.3003]; saving alone 10.83 ms; saving given ideal MTF/RLE2 -24.24 ms; class OVERLAP
+# source: evidence branch oracle-crossing-composition/run-20261207T000427Z.tar.gz sha256 0595dab4b5997bbac4468234410951dbdcf93c358722caf23640dec0024b16e3; pin dddc58079811; scorer reproduces outcome.txt

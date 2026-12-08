@@ -8,10 +8,10 @@ name: frontier
 on:
   pull_request:
     types: [opened, reopened, synchronize, edited, ready_for_review, converted_to_draft]
-  # Only the base branch's trusted code runs on these events, never the PR head.
-  pull_request_target:
-    branches: [master]
-    types: [opened, reopened, synchronize, edited, closed, ready_for_review, converted_to_draft]
+  # No pull_request_target: GitHub blocks it on public repositories by default, and since
+  # 2 December 2026 every such run ended in startup_failure, a failed suite on each PR head that
+  # bench/run_requests.py rightly refuses (claim prt-startup-failure). The mirror refreshes on
+  # pushes to master, on the schedule and on dispatch.
   push:
     branches: [master]
     paths: ["frontier/**"]

@@ -1,0 +1,5 @@
+=== Stage 0: Rule 0 Exactness Verification ===
+  Exhaustive finite binary BWT checks (n=1..=6): 14084/14084 PASS
+  Canonical Wikidata 233/233 Open blocks x all regimes & arms: 6990/6990 PASS
+  Guard corpora (runs/random/text, 24 blocks): 168/168 PASS
+=== Rule 0 Exactness: ALL PASS (0 failures) ===

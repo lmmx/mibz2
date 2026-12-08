@@ -1,0 +1,19 @@
+blocks = 116
+sum n = 104398845 (expected 104398845)
+sum r(L) = 7508693
+sum |C| = 15667773 (expected 15667773)
+sum r(L_C) = 925000 (expected 925000)
+sum sigma_C = 375160
+E0 REC exact on every block: true
+E0 = PASS
+R(C) = 5.560 MB, Dict(C) = 13.794 MB, depth-one core = 19.355 MB
+D2: contexts 7653, S_table = 6230.338 MB (route 28.719, dict 6201.619); S_depth1 = 19.389 MB; ratio 0.0031
+D3: contexts 47702, S_table = 42167.047 MB (route 34.149, dict 42132.898); S_depth1 = 19.568 MB; ratio 0.0005  [gate B <= 0.75]
+D2 u D3: S_table = 48397.385 MB; S_depth1 = 19.602 MB; ratio 0.0004
+Top1: S_table = 27.724 MB; S_depth1 = 19.355 MB; ratio 0.6981
+Top2: S_table = 59.729 MB; S_depth1 = 19.356 MB; ratio 0.3241
+Top4: S_table = 159.392 MB; S_depth1 = 19.357 MB; ratio 0.1214
+Top8: S_table = 388.542 MB; S_depth1 = 19.359 MB; ratio 0.0498
+Top16: S_table = 1027.521 MB; S_depth1 = 19.363 MB; ratio 0.0188
+reference: L = 104.399 MB; run-coded L = 26.280 MB
+reference: all-letter depth-one family = 6802.066 MB; every trigram section as tables (1598614 contexts) = 1434144.424 MB; ratio 0.0047

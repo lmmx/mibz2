@@ -144,6 +144,11 @@ batch. A fresh recipe's first turn is admission and a pending attempt's turn is 
 arrivals cannot starve pending work; between batches the shortest declared estimate goes first, with a
 pass-over bound, and pending attempts are rebuilt from their markers on restart (LIFECYCLE.md §6). Missing publication is
 recovery, never retry authority. No running copied runner is updated by a repository merge.
+Idle output reports changes, not polls: each entry's state (completed with evidence, failed
+with its exit, ended without an evidence receipt, unended, attempted here without a published
+receipt, held, not ready, runnable) is logged when first seen terminal and when it changes; an
+unreadable origin once per reason and on recovery; and an `idle, nothing runnable:` count line
+when the picture changes or every `RUN_QUEUE_HEARTBEAT` seconds (default 1800).
 Legacy experiments and release qualification retain their complete atomic execution.
 
 **Workstation receipts: how a run is observed.** Nothing is posted to an issue and nothing is

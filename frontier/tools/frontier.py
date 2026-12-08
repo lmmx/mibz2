@@ -10,7 +10,7 @@
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
     frontier.py release ID --session S              end your hold (after your PR has merged)
-    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover]   transfer submitted reservation (or recover orphaned undeclared PR)
+    frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
     frontier.py finish-review ID --pr N --head SHA [--session S]   recover/release verified merged reservation
     frontier.py cancel-review ID --pr N --head SHA   release a verified closed-unmerged reservation
@@ -242,6 +242,27 @@ def swarm_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     mod.REPO, mod.ROOT = REPO, ROOT
+    return mod
+
+
+def ledger_module():
+    """frontier/tools/ledger.py (the shipped-changes ledger's validator), or None without it."""
+    import importlib.util
+
+    path = ROOT / "tools" / "ledger.py"
+    if not path.exists():
+        return None
+    name = "frontier_ledger"
+    if name in sys.modules:
+        return sys.modules[name]
+    spec = importlib.util.spec_from_file_location(name, path)
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[name] = mod  # ledger.py's dataclass resolves its module through sys.modules
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(name, None)
+        raise
     return mod
 
 
@@ -686,7 +707,7 @@ def holds(fetch=True, strict=True, status=None):
         if status is not None:
             status["ok"] = False
         return {}
-    found = {}
+    entries = []
     prefix = "refs/remotes/origin/hold/"
     for line in out.splitlines():
         parts = line.split()
@@ -696,9 +717,64 @@ def holds(fetch=True, strict=True, status=None):
             if status is not None:
                 status["ok"] = False
             continue
-        sha, ref = parts
-        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, _read_lease(sha, ref))
+        entries.append(tuple(parts))
+    # One batched object read for every lease blob instead of one `git show` per ref
+    # (claim admission-read-window); anything the batch cannot vouch for is read as before.
+    blobs = _lease_blobs(
+        [sha for sha, ref in entries if "/" not in ref.removeprefix(prefix)]
+    )
+    found = {}
+    for sha, ref in entries:
+        raw = blobs.get(sha)
+        lease = _read_lease(sha, ref) if raw is None else _read_lease(sha, ref, raw=raw)
+        found[ref[len(prefix):] if ref.startswith(prefix) else ref] = (sha, lease)
     return found
+
+
+def _cat_file_batch(specs):
+    """(returncode, raw stdout) of one `git cat-file --batch` over `specs`, never decoding."""
+    r = subprocess.run(
+        ["git", "-C", str(REPO), "cat-file", "--batch"],
+        input=b"".join(s.encode() + b"\n" for s in specs),
+        capture_output=True,
+    )
+    return r.returncode, r.stdout
+
+
+def _lease_blobs(shas):
+    """{sha: bytes} for each commit whose `lease.toml` is a blob, read in one batch.
+
+    Exactly the bytes `git show <sha>:lease.toml` prints for a blob. A missing, ambiguous or
+    non-blob entry is left out, and so is everything when the batch fails or its output does
+    not parse exactly; the caller then reads those refs one by one, as before.
+    """
+    order = list(dict.fromkeys(s for s in shas if re.fullmatch(r"[0-9a-f]{40,64}", s)))
+    if not order:
+        return {}
+    rc, out = _cat_file_batch([f"{sha}:lease.toml" for sha in order])
+    if rc:
+        return {}
+    got, pos = {}, 0
+    for sha in order:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            return {}
+        head = out[pos:nl].split(b" ")
+        pos = nl + 1
+        if len(head) == 2:
+            # No body follows: `<spec> missing`, `<spec> ambiguous`, or (newer git) a
+            # gitlink's `<oid> submodule`. That ref takes the per-ref read.
+            continue
+        if len(head) != 3 or not head[2].isdigit():
+            return {}
+        size = int(head[2])
+        end = pos + size
+        if out[end:end + 1] != b"\n":
+            return {}
+        if head[1] == b"blob":
+            got[sha] = out[pos:end]
+        pos = end + 1
+    return got if pos == len(out) else {}
 
 
 def _parse_aware(value):
@@ -733,7 +809,7 @@ def _lease_defect(data):
     return None
 
 
-def _read_lease(sha, ref):
+def _read_lease(sha, ref, raw=None):
     """One hold ref's lease; a damaged one is marked `_malformed`, never raised or dropped.
 
     One bad ref (an unparseable lease, no lease.toml, a nested name) used to crash every
@@ -741,6 +817,7 @@ def _read_lease(sha, ref):
     lock (claim frontier-damage-hardening). Marked leases fail closed: `live()` keeps them
     in force, `conflicts()` falls back to the trunk claim's scope, and `budgeted()` leaves
     them out of the live-hold budget, so a stray ref cannot hold a slot for ever.
+    `raw`, when given, is the lease blob's bytes already read by `_lease_blobs`.
     """
     def bad(reason, data=None):
         data = dict(data or {})
@@ -752,9 +829,10 @@ def _read_lease(sha, ref):
 
     if "/" in ref.removeprefix("refs/remotes/origin/hold/"):
         return bad(f"nested hold ref {ref}")
-    rc, raw = git_bytes("show", f"{sha}:lease.toml")
-    if rc:
-        return bad("no readable lease.toml")
+    if raw is None:
+        rc, raw = git_bytes("show", f"{sha}:lease.toml")
+        if rc:
+            return bad("no readable lease.toml")
     try:
         data = tomllib.loads(raw.decode("utf-8"))
     except UnicodeDecodeError:
@@ -878,6 +956,65 @@ INVESTIGATION_SEP = "--"
 _SLUG_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?!-)){0,39}")
 _MECHANISM_RE = re.compile(r"[a-z0-9][a-z0-9:._-]{0,95}")
 INVESTIGATION_ATTEMPTS = 6  # admission-epoch races between distinct investigations are retried
+
+
+# Advisory question overlap at investigation acquisition (programme-entry-question-overlap).
+# Distinct slugs and mechanism ids do not make two questions distinct: a replay of all 162
+# investigation leases on origin (7 December 2026) found 12 clusters of near-identical
+# questions acquired while the earlier lease was live. A refusing similarity threshold
+# separated them from distinct work only in a 0.01-wide post-hoc band, so acquisition is not
+# refused; it lists the similar live investigations so the acquirer reads them and releases
+# a duplicate. The tokeniser and thresholds below are the replayed ones; change them only
+# with a new replay (frontier/deltas/2026-12-07-programme-entry-question-overlap.md).
+_OVERLAP_STOP = frozenset(
+    "a an the of to in on for and or by with from at as is are be it its this that which what "
+    "whether how does do can into than then per one two under over not no only same each any "
+    "all more less without within against vs".split())
+OVERLAP_QUESTION_JACCARD = 0.25
+OVERLAP_NAME_JACCARD = 0.5
+OVERLAP_LIST = 5
+
+
+def _overlap_tokens(text):
+    out = set()
+    for t in re.split(r"[^a-z0-9]+", (text or "").lower()):
+        if not t or t in _OVERLAP_STOP or t.isdigit():
+            continue
+        for suf in ("ing", "ed", "es", "s"):
+            if len(t) > len(suf) + 3 and t.endswith(suf):
+                t = t[: -len(suf)]
+                break
+        out.add(t)
+    return out
+
+
+def _jaccard(a, b):
+    return len(a & b) / len(a | b) if a | b else 0.0
+
+
+def question_overlaps(cid, mechanisms, question, all_holds, limit=OVERLAP_LIST):
+    """[(score, id, lease)] of live investigations, in any programme, resembling this one.
+
+    Advisory only: listed when the questions' token Jaccard is at least
+    OVERLAP_QUESTION_JACCARD or the slug-plus-mechanism tokens' Jaccard is at least
+    OVERLAP_NAME_JACCARD; ranked by the larger score. Refuses nothing.
+    """
+    inv = split_investigation(cid)
+    slug = inv[1] if inv else cid
+    q = _overlap_tokens(question)
+    name = _overlap_tokens(" ".join([slug, *mechanisms]))
+    found = []
+    for k, (_, v) in all_holds.items():
+        other = split_investigation(k)
+        if k == cid or not other or not live(v) or v.get("_malformed"):
+            continue
+        held = v.get("mechanisms") if isinstance(v.get("mechanisms"), list) else []
+        qj = _jaccard(q, _overlap_tokens(v.get("question") or ""))
+        nj = _jaccard(name, _overlap_tokens(" ".join([other[1], *map(str, held)])))
+        if qj >= OVERLAP_QUESTION_JACCARD or nj >= OVERLAP_NAME_JACCARD:
+            found.append((round(max(qj, nj), 2), k, v))
+    found.sort(key=lambda x: (-x[0], x[1]))
+    return found[:limit]
 
 
 def is_programme(c):
@@ -1645,6 +1782,31 @@ def _card_other_pr(c, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _terminal_other_pr(lease, number, c):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    card `c` names `number` itself; else None (frontier/tools/pressure_relief.py mirrors it)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr, terminal = lease.get("pr"), lease.get("terminal")
+    if type(pr) is not int or pr < 1 or pr == number:
+        return None
+    if not isinstance(terminal, str) or not re.fullmatch(r"[0-9a-f]{40}", terminal):
+        return None  # "closed-unmerged" or malformed: not a verified merge
+    if not isinstance(c, dict) or c.get("pr") != number or type(c.get("pr")) is not int:
+        return None
+    return pr
+
+
+def _pr_verified_merged(number):
+    """True only when PR `number` reads as closed and merged; unreadable fails closed."""
+    try:
+        pr = read_pr(number)
+    except (Exception, SystemExit):
+        return False
+    return (isinstance(pr, dict) and pr.get("number") == number
+            and pr.get("state") == "closed" and pr.get("merged") is True)
+
+
 def _inherited_open_pr(c, trunk, other_pr):
     """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
     return (
@@ -1782,13 +1944,18 @@ def consolidation_shaped(cid, paths, card=_ANY_CARD):
     return all(path.startswith(ADMISSION_RECORD_PREFIXES) for path in paths)
 
 
-def take_review(cid, number, head, by, hours, *, recover=False):
+def take_review(cid, number, head, by, hours, *, recover=False, post_merge_owner_step=False):
     """Transfer a live claim reservation, or resume a released/expired PR claim into integration.
 
     With ``recover=True``, an admitted claim's PR whose exact-head card has not declared a
     handoff (and does not name a different PR) may be acquired into integration once any
     producer hold is released, expired or absent. Live producer holds still refuse, and the
     acquired integration lease records ``provenance = "unattested"``.
+
+    A ``needs_louis`` on master's card always refuses: that is the owner's channel. One that
+    only the exact-head card sets has never reached the owner; merging is what publishes it.
+    It refuses unless ``post_merge_owner_step=True``, by which the integrator asserts having
+    read it as a step for after the merge; the lease records ``post_merge_owner_step = true``.
     """
     hours = lifetime(hours)
     if not re.fullmatch(r"[A-Za-z0-9_-]+", cid):
@@ -1844,8 +2011,17 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         not admission and trunk.get("status") not in ("open", "review")
     ):
         sys.exit(f"{cid} is not an admitted, unreserved integration candidate")
-    if not orphan_recovery and c.get("needs_louis"):
-        sys.exit(f"{cid} requires an owner decision")
+    head_owner_step = "" if orphan_recovery else str(c.get("needs_louis") or "")
+    if head_owner_step and not post_merge_owner_step:
+        sys.exit(
+            f"{cid} requires an owner decision: PR #{number}'s exact-head card sets needs_louis "
+            f"({head_owner_step!r}), which master's card does not carry. Master is the owner's only "
+            "channel, so merging is what publishes it. If it is a step for after the merge, re-run "
+            "with --post-merge-owner-step; if the merge itself waits on the owner, record it on "
+            "master's card instead."
+        )
+    if not head_owner_step:
+        post_merge_owner_step = False
     rest, quiet_at, words = rest_state()
     if rest == "quiet":  # drain still integrates finished work: that is finishing what is held
         sys.exit(f"not transferred: {words}")
@@ -1858,6 +2034,13 @@ def take_review(cid, number, head, by, hours, *, recover=False):
     # is recovered like never-reserved work below; the hold's tip is kept for the CAS.
     if (lease is not None and not admission and lease.get("purpose") == "consolidation"
             and not live(lease)):
+        lease = None
+    # A released reservation whose terminal records the verified merge of a different PR
+    # finished with that PR: a follow-up PR whose exact head names itself (`pr = number`)
+    # is no part of it, so it is recovered like never-reserved work below. The previous
+    # PR must read as merged now; anything else keeps the refusal below.
+    if (lease is not None and not admission and _terminal_other_pr(lease, number, c) is not None
+            and _pr_verified_merged(lease["pr"])):
         lease = None
     # Recovery of exact-pin work that never had (or no longer has) a reservation:
     # the lease records unattested provenance, never a fabricated producer lease.
@@ -1956,6 +2139,10 @@ def take_review(cid, number, head, by, hours, *, recover=False):
     }
     if orphan_recovery or recovered:
         updated["provenance"] = "unattested"
+    if post_merge_owner_step:
+        updated["post_merge_owner_step"] = True
+    else:
+        updated.pop("post_merge_owner_step", None)
     if producer_instance:
         updated["producer_instance"] = producer_instance
     else:
@@ -1981,6 +2168,9 @@ def take_review(cid, number, head, by, hours, *, recover=False):
         print("Existing reservation transferred; verify exact head and all normal merge gates.")
     else:
         print("Fresh integration reservation acquired; verify exact head and all normal merge gates.")
+    if post_merge_owner_step:
+        print("Post-merge owner step acknowledged: merging publishes the head card's needs_louis "
+              "to the owner's channel. If it turns out to gate the merge itself, yield instead.")
 
 
 def yield_review(cid, session):
@@ -2405,16 +2595,50 @@ def _last_release_tag():
     return tag if rc == 0 and tag else None
 
 
-def _ready_since_release(shas):
-    """Return the subset of `shas` committed no earlier than the last release tag's commit.
+MAX_READY_OBJECT_FETCH = 8
+
+
+def _queue_lines_at(tag):
+    """Stripped non-comment lines of `<tag>:bench/workstation-queue.txt`, or None if unreadable."""
+    rc, body = git("show", f"{tag}:bench/workstation-queue.txt")
+    if rc != 0:
+        return None
+    return {ln.strip() for ln in body.splitlines() if ln.strip() and not ln.strip().startswith("#")}
+
+
+def _commit_times(shas):
+    """{sha: committer epoch} for the locally present commits among `shas`; None if git fails."""
+    if not shas:
+        return {}
+    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
+    if rc != 0:
+        return None
+    return {
+        p[0]: int(p[1])
+        for p in (line.split() for line in out.splitlines())
+        if len(p) == 2 and p[1].isdigit()
+    }
+
+
+def _post_release_ready(cands, fetch=False, needs_fetch=None):
+    """Positions among `cands` [(pos, sha, queue_line)] that count as queued since the last release.
 
     The last-three tail alone drops an entry inserted ahead of one already run
     (incident 2026-11-29T132750Z-423eee); scanning every ready entry instead counts
     19 November entries whose bundles never recorded their tagged commit. The last
-    release tag separates the two. One `git log` call; a SHA missing locally, or no
-    tag at all, is left out, so the bound only ever adds to the tail.
+    release tag separates the two: a locally present ready commit counts when it is
+    dated no earlier than the tag's commit. With no tag nothing is kept, so the bound
+    only ever adds to the tail.
+
+    A ready commit on an unmerged recipe branch is absent from a master-only clone
+    (incident 2026-11-30T175145Z-aedfd9). Such an entry counts when its queue line
+    is not in `<tag>:bench/workstation-queue.txt` (master's own history; no object
+    or network needed). Otherwise, with `fetch`, at most MAX_READY_OBJECT_FETCH
+    absent commits are fetched by exact SHA, never a ref glob, and dated; one still
+    missing, or beyond the bound, is left out. `needs_fetch(pos)` narrows the fetch to
+    entries that could still be runnable (no archived evidence).
     """
-    if not shas:
+    if not cands:
         return set()
     tag = _last_release_tag()
     if not tag:
@@ -2423,14 +2647,28 @@ def _ready_since_release(shas):
     if rc != 0 or not floor.strip().isdigit():
         return set()
     floor = int(floor.strip())
-    rc, out = git("log", "--no-walk=unsorted", "--ignore-missing", "--format=%H %ct", *shas)
-    if rc != 0:
+    times = _commit_times([sha for _, sha, _ in cands])
+    if times is None:
         return set()
     keep = set()
-    for line in out.splitlines():
-        parts = line.split()
-        if len(parts) == 2 and parts[1].isdigit() and int(parts[1]) >= floor:
-            keep.add(parts[0])
+    absent = [(pos, sha, line) for pos, sha, line in cands if sha not in times]
+    if absent:
+        release_lines = _queue_lines_at(tag)
+        if release_lines is not None:
+            keep |= {pos for pos, _, line in absent if line not in release_lines}
+        unresolved = list(
+            dict.fromkeys(
+                sha
+                for pos, sha, _ in absent
+                if pos not in keep and (needs_fetch is None or needs_fetch(pos))
+            )
+        )
+        unresolved = unresolved[:MAX_READY_OBJECT_FETCH]
+        if fetch and unresolved:
+            rc_f, _ = git("fetch", "-q", "--no-tags", "--no-write-fetch-head", "origin", *unresolved)
+            if rc_f == 0:
+                times.update(_commit_times(unresolved) or {})
+    keep |= {pos for pos, sha, _ in cands if times.get(sha, -1) >= floor}
     return keep
 
 
@@ -2541,11 +2779,12 @@ def read_workstation_queue_state(fetch=True):
             "held_tags": [],
         }
     held_tags = [recipe for recipe, _ in entries if recipe in ready_tags and recipe in hold_tags]
-    ready_list = [
-        (recipe, branch, ready_tags[recipe])
-        for recipe, branch in entries
+    ready_lines = [
+        (recipe, branch, ready_tags[recipe], line)
+        for recipe, branch, line in entry_lines
         if recipe in ready_tags and recipe not in hold_tags
     ]
+    ready_list = [(recipe, branch, sha) for recipe, branch, sha, _ in ready_lines]
     extra = {
         "entries": entry_lines,
         "ready_tags": ready_tags,
@@ -2578,12 +2817,17 @@ def read_workstation_queue_state(fetch=True):
                 break
         runnable = []
         tail_start = max(0, len(ready_list) - RECENT_QUEUE_TAIL)
-        since_release = _ready_since_release(
-            [sha for _, _, sha in ready_list[: max(0, min(tail_start, watermark))]]
+        post_release = _post_release_ready(
+            [
+                (pos, ready_list[pos][2], ready_lines[pos][3])
+                for pos in range(0, max(0, min(tail_start, watermark)))
+            ],
+            fetch=fetch,
+            needs_fetch=lambda pos: not has_evidence(ready_list[pos][0], ready_list[pos][2]),
         )
         for pos in range(0, max(0, watermark)):
             recipe, _, sha = ready_list[pos]
-            if pos < tail_start and sha not in since_release:
+            if pos < tail_start and pos not in post_release:
                 continue
             if not has_evidence(recipe, sha):
                 runnable.append((recipe, sha))
@@ -2859,6 +3103,41 @@ def pin_lifecycle(queue_state, recipe, sha):
     return cache[key]
 
 
+def _recipe_bundles(queue_state, recipe):
+    """Archived bundle paths to read for `recipe` on origin/evidence, newest first per source.
+
+    The historical convention (a top-level directory named after the recipe or its
+    `bench-`-stripped name), then every bundle one of the recipe's own evidence receipts
+    declares (`receipts/<recipe>/<stamp>/evidence.json`, field `bundle`), wherever its run
+    script archived it. Receipts name exact files, so another recipe's directory is never
+    claimed wholesale; a declared path missing from the tree is skipped. Never cooperative/
+    (the retired shared directory). Callers still check each bundle's pin and finality.
+    """
+    by_dir = queue_state.get("bundles_by_dir") or {}
+    tree = queue_state.get("tree_files")
+    out = []
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        if d != "cooperative":
+            out.extend(by_dir.get(d, []))
+    seen = set(out)
+    attempts = queue_state.get("attempts") or {}
+    for attempt in sorted(attempts, reverse=True):
+        if attempt.split("/", 1)[0] != recipe:
+            continue
+        rel = ((attempts.get(attempt) or {}).get("evidence") or {}).get("bundle")
+        if (
+            isinstance(rel, str)
+            and rel.endswith(".tar.gz")
+            and "/" in rel
+            and rel.split("/", 1)[0] != "cooperative"
+            and (tree is None or rel in tree)
+            and rel not in seen
+        ):
+            seen.add(rel)
+            out.append(rel)
+    return out
+
+
 def _archive_has_pin(queue_state, recipe, sha):
     """Whether a final historical bundle under `recipe` records `sha` as its run.
 
@@ -2866,17 +3145,14 @@ def _archive_has_pin(queue_state, recipe, sha):
     or reference label never speaks for the candidate.
     """
     cache = queue_state["bundle_cache"]
-    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        if d == "cooperative":  # the retired shared directory names no recipe
+    for rel in _recipe_bundles(queue_state, recipe):
+        if rel not in cache:
+            cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+        info = cache[rel]
+        if info.get("final") is False:
             continue
-        for rel in queue_state["bundles_by_dir"].get(d, []):
-            if rel not in cache:
-                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
-            info = cache[rel]
-            if info.get("final") is False:
-                continue
-            if sha in info.get("candidates", info["commits"]):
-                return True
+        if sha in info.get("candidates", info["commits"]):
+            return True
     return False
 
 
@@ -3359,46 +3635,43 @@ def _conflicting_successors(succs):
 def _inspect_recipe_evidence(recipe, pin_sha, queue_state):
     """Inspect archived bundles for `recipe` against `pin_sha`; fail closed on corruption."""
     ev_sha = queue_state.get("ev_sha")
-    bundles_by_dir = queue_state.get("bundles_by_dir") or {}
     tree_files = queue_state.get("tree_files")
     cache = queue_state.setdefault("bundle_cache", {})
     if not ev_sha:
         return {"error": "origin/evidence unavailable", "matched": [], "superseded": []}
-    dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
     matched, superseded = [], []
-    for d in dirs:
-        for rel in bundles_by_dir.get(d, []):
-            try:
-                if rel not in cache:
-                    cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                info = cache[rel]
-            except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
-                return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
-            if info.get("final") is False:
-                continue  # a partial cooperative batch bundle is progress, never evidence
-            if pin_sha and pin_sha in info.get("candidates", info["commits"]):
-                if info["sidecar"] == "mismatch":
-                    return {
-                        "error": f"SHA-256 sidecar mismatch for {rel}",
-                        "matched": [],
-                        "superseded": [],
-                    }
-                ev_commit = info.get("ev_commit")
-                if not ev_commit:
-                    ev_commit = _evidence_bundle_commit(ev_sha, rel)
-                    info["ev_commit"] = ev_commit
-                stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
-                matched.append(
-                    {
-                        "rel": rel,
-                        "stamp": stamp,
-                        "ev_commit": ev_commit,
-                        "sha256": info["sha256"],
-                        "sidecar": info["sidecar"],
-                    }
-                )
-            elif info["commits"]:
-                superseded.append(rel)
+    for rel in _recipe_bundles(queue_state, recipe):
+        try:
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
+            info = cache[rel]
+        except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+            return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
+        if info.get("final") is False:
+            continue  # a partial cooperative batch bundle is progress, never evidence
+        if pin_sha and pin_sha in info.get("candidates", info["commits"]):
+            if info["sidecar"] == "mismatch":
+                return {
+                    "error": f"SHA-256 sidecar mismatch for {rel}",
+                    "matched": [],
+                    "superseded": [],
+                }
+            ev_commit = info.get("ev_commit")
+            if not ev_commit:
+                ev_commit = _evidence_bundle_commit(ev_sha, rel)
+                info["ev_commit"] = ev_commit
+            stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
+            matched.append(
+                {
+                    "rel": rel,
+                    "stamp": stamp,
+                    "ev_commit": ev_commit,
+                    "sha256": info["sha256"],
+                    "sidecar": info["sidecar"],
+                }
+            )
+        elif info["commits"]:
+            superseded.append(rel)
     return {"error": None, "matched": matched, "superseded": superseded}
 
 
@@ -4923,6 +5196,41 @@ POST_DATE_RE = re.compile(r"^(\d{4}-\d{2}-\d{2})-")
 PR_SUBJECT_RE = re.compile(r"\(#(\d+)\)")
 
 
+def _ledger_prs_at(ref):
+    """PR numbers in frontier/ledger.tsv at a Git ref, or None if the file is absent there."""
+    rc, text = git("show", f"{ref}:frontier/ledger.tsv")
+    if rc != 0:
+        return None
+    prs = set()
+    for raw in text.splitlines()[1:]:
+        head = raw.split("\t", 1)[0].strip()
+        if re.fullmatch(r"\d+", head):
+            prs.add(int(head))
+    return prs
+
+
+def _ledger_check_errors(base):
+    """Errors in frontier/ledger.tsv: ledger.py's validation plus rows raced in on origin/master."""
+    path = ROOT / "ledger.tsv"
+    mod = ledger_module() if path.is_file() else None
+    if mod is None:
+        return []
+    errs = [f"frontier/ledger.tsv: {e}" for e in mod.validate_ledger(path)]
+    if not base:
+        return errs
+    base_prs, master_prs = _ledger_prs_at(base), _ledger_prs_at("origin/master")
+    if base_prs is None or master_prs is None:
+        return errs
+    rows, _ = mod.load_ledger(path)
+    added = {r.pr for r in rows} - base_prs
+    for pr in sorted(added & (master_prs - base_prs)):
+        errs.append(
+            f"frontier/ledger.tsv: this branch adds a row for PR {pr}, and origin/master has "
+            f"recorded PR {pr} since this branch's base; rebase onto origin/master and keep one row"
+        )
+    return errs
+
+
 def _ledger_rows():
     """Return parsed rows of frontier/ledger.tsv, or None if the file is absent."""
     p = ROOT / "ledger.tsv"
@@ -5385,6 +5693,10 @@ def check(pr_event=None):
         errs.append(readme_err)
     elif brief_section(readme) is None:
         errs.append("README.md: missing the <!-- brief --> ... <!-- /brief --> markers that brief prints")
+    # The shipped-changes ledger: `ledger.py --check`'s schema, prose and duplicate rules, and a
+    # row this branch adds for a PR that origin/master has meanwhile also recorded (concurrent
+    # peers each adding the same row merge cleanly at different lines; #1775 shipped twice).
+    errs += _ledger_check_errors(base)
     # 5. the admission budget and protected files (warnings, using origin/master config)
     # Each snapshot is read on its own, so a broken working-tree config.toml still meets
     # master's protected list, and its error is reported beside everything steps 1-4 found.
@@ -5917,6 +6229,18 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
     if carried:
         print(f"note: open PR(s) {', '.join('#' + str(n) for n in carried)} declare this "
               "investigation; you now carry them")
+    try:
+        similar = question_overlaps(cid, mechanisms, question, holds())
+    except Exception as e:  # advisory: never turn a granted hold into a failure
+        similar = []
+        print(f"similar live investigations: unknown ({e}); read `holds` before working")
+    if similar:
+        print("similar live investigation(s); read their questions now. If yours asks the same "
+              f"bounded question, `release {cid} --session {new['session']}` and choose "
+              "different work (a different slug or mechanism id is not a different question):")
+        for score, k, v in similar:
+            print(f"  - {k} ({_holder_words(v)}, since {str(v.get('claimed_at', '?'))[:19]}, "
+                  f"similarity {score:.2f}): {' '.join(str(v.get('question') or '').split())[:240]}")
     for pid, p in zip(pids, progs):
         failures, _ = _programme_history(pid)
         if failures:
@@ -6579,6 +6903,8 @@ def _build_parser():
     p_tr.add_argument("--by", required=True, type=_nonempty, help="integrating agent kind")
     p_tr.add_argument("--hours", default="8", help="lease duration in hours (0.1..24)")
     p_tr.add_argument("--recover", action="store_true", help="recover an orphaned undeclared PR")
+    p_tr.add_argument("--post-merge-owner-step", action="store_true",
+                      help="acknowledge a head-card-only needs_louis as a step for after the merge")
 
     p_yr = add_cmd("yield-review", "park an unfinished integration")
     p_yr.add_argument("id", help="claim or blog card id")
@@ -6686,7 +7012,8 @@ def main(argv):
         claim(args.id, args.by, args.hours, consolidate=args.consolidate)
         presence_checkpoint("active", args.id)
     elif cmd == "take-review":
-        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover)
+        take_review(args.id, args.pr, args.head, args.by, args.hours, recover=args.recover,
+                    post_merge_owner_step=args.post_merge_owner_step)
         presence_checkpoint("integrating", args.id)
     elif cmd == "yield-review":
         yield_review(args.id, args.session)

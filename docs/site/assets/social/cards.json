@@ -482,6 +482,20 @@
     "section": " · Research blog",
     "title": "From independence to encounter"
   },
+  "assets/social/blog-2026-12-06-derived-bwts-compose.png": {
+    "description": "Cutting a derived text again is cutting the original at a longer string, so a block's derived BWTs grow as one tree that bzip2's quirks cannot break.",
+    "foot": "lmmx.github.io/mibz2 · 6 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "Derived BWTs compose into a tree of contexts"
+  },
+  "assets/social/blog-2026-12-06-the-derived-bwt.png": {
+    "description": "The words between successive occurrences of a string form a shorter text whose BWT sits inside the original, so a return table can store runs instead of edges.",
+    "foot": "lmmx.github.io/mibz2 · 6 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "The derived BWT: a block's return words form a BWT of their own"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",

@@ -1,0 +1,2 @@
+synthetic: 224 texts, lemma_failures=0, partition_failures=0, unvisited_rows=0
+heldout totals: Stats { blocks: 116, n: 104398845, k: 2831933, r_d: 741399, sigma_d: 422571, unvisited_rows: 0, slice_runs_root: 46584, q: 16322911, t: 14945222, b: 174599, q_b: 1552288, max_depth: 1199, chains: 471070, depth_le: [46468, 56127, 56132, 56138, 333751, 553430], boundaries: 741283, lemma_failures: 0, partition_failures: 0 }
