@@ -9,4 +9,4 @@ mechanisms = ["regular-points-reduction"]
 programmes = ["decoder-composition"]
 question = "Adversarial review, exactness verification, CI recovery and integration of PR #2929 (T19 regular points reduction on 233 Wikidata blocks)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
