@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cut-cocycle-decoder"
+holder = "claude-code"
+instance = "9e933ad5e6d3bfa5"
+session = "c85630f22abe"
+claimed_at = "2026-12-08T00:32:12+00:00"
+expires = "2026-12-08T06:32:12+00:00"
+owned_paths = ["research/synthesis/cut-cocycle-decoder/"]
+mechanisms = ["cut-cocycle-rle1-summary"]
+programmes = ["grothendieckian-synthesis"]
+question = "Do Open's kept-set cut (incl. the interval cut) and the RLE1/CRC boundary summary become one construction, a monoid-valued cocycle over first return, and what is the minimal exact composable RLE1 interval summary (finite tag plus how many unbounded counters)? Check the cut-and-glue decoder byte-exactly against serial decode for every kept set on small BWTs, and give a paper estimate against Open."
+draws_on = ["research/synthesis/rle1-boundary-state-pilot@aec91bad03a0eaf2b3d88d672b58932b26a86a91", "research/synthesis/interval-cut-position-census@aec91bad03a0eaf2b3d88d672b58932b26a86a91", "frontier/atlas/products/2026-12-02-rle1-five-case-summary.md@aec91bad03a0eaf2b3d88d672b58932b26a86a91", "research/composition-probes/rle1-crc-transfer-summary@aec91bad03a0eaf2b3d88d672b58932b26a86a91"]
+checkpoint = "claude/project-thread-hg0i8y"
+base = "aec91bad03a0eaf2b3d88d672b58932b26a86a91"
+released = false
