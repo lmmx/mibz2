@@ -11,4 +11,4 @@ question = "Can exact run-end enumeration and bulk heap construction replace the
 draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor/"]
 checkpoint = "research/rauzy-endpoint-bootstrap"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
