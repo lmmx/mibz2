@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-splice-contraction-step/20261208T053258Z-61b96e4dd4b2",
+ "bundle": "splice-contraction-step/run-20261208T053303Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "48dc2793c4e0088cdafa337d0a6ed13d0815bd49",
+ "head": "",
+ "outcome": "frozen rule: STOP",
+ "repo": "lmmx/mibz2",
+ "run": "splice-contraction-step/run-20261208T053303Z",
+ "schema": 1,
+ "sha256": "f0a65d613a3986648b066f2bbbaa6de643e55f7a07ea3cdeb57f7f9bac27b821",
+ "size": 7290
+}
