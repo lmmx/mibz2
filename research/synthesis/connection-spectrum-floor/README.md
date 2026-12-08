@@ -52,7 +52,7 @@ computable in O(r) before the inversion starts.
 | 2 (free at once, Prop. 3) | 1,038,464 | 0.069 | 0.010 |
 | 3–12 | 911,790 | 0.060 | 0.025 |
 | 13–64 | 747,980 | 0.049 | 0.110 |
-| 65–256 | 400,863 | 0.026 | 0.239 |
+| 65–256 | 400,863 | 0.026 | 0.238 |
 | 257–1024 | 231,684 | 0.015 | **0.505** |
 | > 1024 | 5,318 | 0.0004 | 0.055 |
 
@@ -65,11 +65,12 @@ computable in O(r) before the inversion starts.
 - Pooled r_k / r for k = 1…4 is 1, 1.2203, 1.3721 and 1.5067. The increments #{ℓ ≥ k}/r are 0.220, 0.152 and 0.135, so the curve is concave as Theorem 1 requires.
 
 **Reading.**
-- Four connections in five are already corners at the start. Half the gap mass sits in the 1.5% of connections longer than 256.
+- Four connections in five are already corners at the start. Half the gap mass (50.5%) sits in the 1.5% of connections with ℓ in 257–1024 (and 56.0% in the 1.6% longer than 256).
 - Proposition 3 makes a move free iff ℓ(γ_{s(c)}) = 2. Only 0.069 r connections start at that length, so almost all free moves must be manufactured, by deleting atoms that shorten long connections.
 - The paid residue U ≤ 0.059 r is small against the 0.22 r strict connections. So the long tail is mostly shortened for free rather than split.
 - These are observations, not a schedule result. T10–T13 own the schedule questions.
 
 **Caveats.** Untimed: "O(r) before inversion" is a count of operations, not a measured cost. The spectrum is
 of the initial exchange only. Its evolution along a schedule (Proposition 3's 2 → 1 transitions) is not measured
-here. Wikidata only; prose was not run.
+here. `census.rs` assumes aperiodic blocks (no closed gap cycles) and fails closed via `assert_eq!(total, n - 1)`,
+which passed on all 233 Wikidata blocks. Wikidata only; prose was not run.
