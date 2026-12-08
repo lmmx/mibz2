@@ -1,11 +1,11 @@
 id = "continuation-cas-push-diagnostics"
 holder = "claude-code"
-instance = "b7bc1dd726c413c7"
-session = "3a0563d6414f"
-claimed_at = "2026-12-07T21:24:56+00:00"
-expires = "2026-12-08T05:24:56+00:00"
+instance = "c9592b12d7291627"
+session = "bbd9ccb54c44"
+claimed_at = "2026-12-08T00:29:12+00:00"
+expires = "2026-12-08T03:29:12+00:00"
 owned_paths = []
 mechanisms = []
-base = "b76ec2beaa98149bc630c12caa7b7471073e038f"
-released = true
+base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
+released = false
 purpose = "consolidation"
