@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "II-T1: on Wikidata x4, how much scanner + run-builder work (root lookups, symbol stores, rereads) does a broadword RUNA/RUNB streak parse with no table growth remove, per selector group with equal (and off-by-one) RUN code lengths; and does an exact prototype keep that removal when real Huffman scanning replaces the oracle?"
 checkpoint = "claude/project-thread-o8w8zp"
 base = "7fb0487efbf34ded733ee65e2fc1f1c646e90ae1"
-released = false
+released = true
