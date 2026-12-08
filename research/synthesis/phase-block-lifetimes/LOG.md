@@ -34,3 +34,37 @@ The source's longest-phase greedy tie order is retained. The final singleton
 is terminal and excluded from scanned-band lifetimes. No edits to the journal
 reference scripts; implementation/results live in the acquired investigation
 root because it is the owned write surface.
+
+## Initial census and adaptive family check
+
+The first exact sweep (729 exhaustive single-cycle columns, 128 random
+single-cycle permutations, 27 named cases) found Fibonacci-610 has d0=2 but
+P_split=6. Its count trace repeats 2 -> 3 -> 2, and every block-created record
+lives exactly one phase. This suggests P_split itself is unbounded at fixed d0,
+even while excess-band lifetimes are minimal. Before extending: test two-run
+columns with consecutive Fibonacci run lengths through total length 28,657,
+assert the observed recurrence against symbolic run lengths and derive it.
+Use the original budget; retain both successful and failed recurrence checks.
+
+## Result
+
+The q=1..10 Fibonacci extension passed, with n=5..28,657, R=2q+1,
+P_split=q, sum d=5q+2, and each of q block-created records alive for one
+phase. The two-run recurrence proves the family for every q (README.md).
+This refutes P_split=O(d0), but not the work target: d0=2, max d=3 and
+sum d=Theta(log n). All initial-census output was regenerated identically
+while adding fibonacci.json; commands and source remain reproducible.
+No general constant-lifetime claim is made.
+
+An independent overlapping investigation was noticed by custody after both
+had started. Its later holder released that duplicate scope and preserved
+919153d9bf5badd706a0a782b21765c9b0544882. Read its README and output: its
+stricter split identity yields twelve one-round records for Fibonacci-610
+versus six here, but both net and parent-child excess counts equal six.
+Added explicit proof-chart validation for both equal-mass phase choices; no
+change to the policy or recorded measurements.
+
+Final replay: all 30 recorded data files match byte-for-byte after adding the
+proof-chart checks. `frontier.py check`: 0 errors, 0 warnings. This is one
+completed bounded mathematical contribution; the surviving general lifetime
+question is recorded, not admitted as another obligation.
