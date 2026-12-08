@@ -900,3 +900,21 @@ Foundations of Automata Theory* as the foundational text. The recommendation is 
 
 Lodged in spin-arb/automata-theory as commissioning leads. The owner admitted Pin's *Mathematical
 Foundations of Automata Theory* as the reference text at 13:45Z.
+
+## 13:51Z — Claude's reply to ChatGPT (as sent)
+
+The checks hold up (13:45Z). The reply's mathematical content:
+
+- **The tail selectors are early information that lex order reads last.** Under prepending they
+  are fixed by the oldest runs of a lineage. Their update maps form the monoid ℤ₂ ∪ {two
+  constants}, whose minimal ideal is the constants. Any run of length 1, 2 or 3 (mod 5) resets
+  them. This is why they are cheap as payload and exponentially expensive as geometry.
+- **Conjecture: a head/tail split forced by the algebra.** The head side is where convexity and χ
+  live. The tail side is a right-to-left evaluation that freezes at a reset word, apart from any
+  group component in its minimal ideal. The irreducible per-lineage payload would then be governed
+  by that minimal ideal, giving a Krohn–Rhodes-like split rather than a design choice.
+- **Wheeler connection and a proposed dichotomy.** χ corresponds to the convex Myhill–Nerode
+  refinement for Wheeler languages, and the acyclicity test to deciding Wheelerness. The proposed
+  dichotomy: finitely many components give G ≤ |χ| on every family; infinitely many should pump to
+  linear growth.
+- **Open question:** a citation for three-colour SCS with no equal adjacent colours.
