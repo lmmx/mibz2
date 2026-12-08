@@ -1,0 +1,473 @@
+=== chase_batch_stride256_clamped::<8, 18> ===
+0000000000137af0 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 18>>:
+  137af0:	55                   	push   %rbp
+  137af1:	41 57                	push   %r15
+  137af3:	41 56                	push   %r14
+  137af5:	41 55                	push   %r13
+  137af7:	41 54                	push   %r12
+  137af9:	53                   	push   %rbx
+  137afa:	48 83 ec 48          	sub    $0x48,%rsp
+  137afe:	4c 89 44 24 28       	mov    %r8,0x28(%rsp)
+  137b03:	48 89 4c 24 38       	mov    %rcx,0x38(%rsp)
+  137b08:	48 89 7c 24 40       	mov    %rdi,0x40(%rsp)
+  137b0d:	48 ff ce             	dec    %rsi
+  137b10:	48 81 fe 00 00 10 00 	cmp    $0x100000,%rsi
+  137b17:	0f 83 2a 02 00 00    	jae    137d47 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 18>+0x257>
+  137b1d:	8b 02                	mov    (%rdx),%eax
+  137b1f:	89 44 24 18          	mov    %eax,0x18(%rsp)
+  137b23:	8b 42 04             	mov    0x4(%rdx),%eax
+  137b26:	89 44 24 14          	mov    %eax,0x14(%rsp)
+  137b2a:	8b 42 08             	mov    0x8(%rdx),%eax
+  137b2d:	89 44 24 10          	mov    %eax,0x10(%rsp)
+  137b31:	8b 42 0c             	mov    0xc(%rdx),%eax
+  137b34:	89 44 24 0c          	mov    %eax,0xc(%rsp)
+  137b38:	8b 7a 10             	mov    0x10(%rdx),%edi
+  137b3b:	8b 4a 14             	mov    0x14(%rdx),%ecx
+  137b3e:	44 8b 7a 18          	mov    0x18(%rdx),%r15d
+  137b42:	48 89 54 24 30       	mov    %rdx,0x30(%rsp)
+  137b47:	44 8b 52 1c          	mov    0x1c(%rdx),%r10d
+  137b4b:	31 c0                	xor    %eax,%eax
+  137b4d:	0f 1f 00             	nopl   (%rax)
+  137b50:	44 89 7c 24 1c       	mov    %r15d,0x1c(%rsp)
+  137b55:	89 4c 24 20          	mov    %ecx,0x20(%rsp)
+  137b59:	44 8b 44 24 18       	mov    0x18(%rsp),%r8d
+  137b5e:	4c 39 c6             	cmp    %r8,%rsi
+  137b61:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137b65:	41 89 fb             	mov    %edi,%r11d
+  137b68:	48 8b 7c 24 40       	mov    0x40(%rsp),%rdi
+  137b6d:	42 8b 1c 87          	mov    (%rdi,%r8,4),%ebx
+  137b71:	44 8b 44 24 14       	mov    0x14(%rsp),%r8d
+  137b76:	4c 39 c6             	cmp    %r8,%rsi
+  137b79:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137b7d:	46 8b 2c 87          	mov    (%rdi,%r8,4),%r13d
+  137b81:	44 8b 44 24 10       	mov    0x10(%rsp),%r8d
+  137b86:	4c 39 c6             	cmp    %r8,%rsi
+  137b89:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137b8d:	44 8b 4c 24 0c       	mov    0xc(%rsp),%r9d
+  137b92:	4c 39 ce             	cmp    %r9,%rsi
+  137b95:	4c 0f 42 ce          	cmovb  %rsi,%r9
+  137b99:	46 8b 24 87          	mov    (%rdi,%r8,4),%r12d
+  137b9d:	42 8b 14 8f          	mov    (%rdi,%r9,4),%edx
+  137ba1:	44 89 5c 24 24       	mov    %r11d,0x24(%rsp)
+  137ba6:	45 89 d8             	mov    %r11d,%r8d
+  137ba9:	4c 39 c6             	cmp    %r8,%rsi
+  137bac:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137bb0:	46 8b 34 87          	mov    (%rdi,%r8,4),%r14d
+  137bb4:	41 89 c8             	mov    %ecx,%r8d
+  137bb7:	4c 39 c6             	cmp    %r8,%rsi
+  137bba:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137bbe:	42 8b 2c 87          	mov    (%rdi,%r8,4),%ebp
+  137bc2:	45 89 f8             	mov    %r15d,%r8d
+  137bc5:	4c 39 c6             	cmp    %r8,%rsi
+  137bc8:	4c 0f 42 c6          	cmovb  %rsi,%r8
+  137bcc:	44 89 d1             	mov    %r10d,%ecx
+  137bcf:	45 89 d2             	mov    %r10d,%r10d
+  137bd2:	4c 39 d6             	cmp    %r10,%rsi
+  137bd5:	4c 0f 42 d6          	cmovb  %rsi,%r10
+  137bd9:	46 8b 1c 87          	mov    (%rdi,%r8,4),%r11d
+  137bdd:	45 89 e8             	mov    %r13d,%r8d
+  137be0:	41 09 d8             	or     %ebx,%r8d
+  137be3:	41 89 d7             	mov    %edx,%r15d
+  137be6:	45 09 e7             	or     %r12d,%r15d
+  137be9:	45 09 c7             	or     %r8d,%r15d
+  137bec:	41 89 e9             	mov    %ebp,%r9d
+  137bef:	45 09 f1             	or     %r14d,%r9d
+  137bf2:	45 09 d9             	or     %r11d,%r9d
+  137bf5:	45 09 f9             	or     %r15d,%r9d
+  137bf8:	46 8b 04 97          	mov    (%rdi,%r10,4),%r8d
+  137bfc:	45 09 c1             	or     %r8d,%r9d
+  137bff:	0f 88 e8 00 00 00    	js     137ced <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 18>+0x1fd>
+  137c05:	41 89 da             	mov    %ebx,%r10d
+  137c08:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c0c:	48 8b 4c 24 38       	mov    0x38(%rsp),%rcx
+  137c11:	66 44 89 14 41       	mov    %r10w,(%rcx,%rax,2)
+  137c16:	81 e3 ff ff 03 00    	and    $0x3ffff,%ebx
+  137c1c:	45 89 ea             	mov    %r13d,%r10d
+  137c1f:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c23:	66 44 89 94 41 00 02 	mov    %r10w,0x200(%rcx,%rax,2)
+  137c2a:	00 00 
+  137c2c:	41 81 e5 ff ff 03 00 	and    $0x3ffff,%r13d
+  137c33:	45 89 e2             	mov    %r12d,%r10d
+  137c36:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c3a:	66 44 89 94 41 00 04 	mov    %r10w,0x400(%rcx,%rax,2)
+  137c41:	00 00 
+  137c43:	41 81 e4 ff ff 03 00 	and    $0x3ffff,%r12d
+  137c4a:	41 89 d2             	mov    %edx,%r10d
+  137c4d:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c51:	66 44 89 94 41 00 06 	mov    %r10w,0x600(%rcx,%rax,2)
+  137c58:	00 00 
+  137c5a:	81 e2 ff ff 03 00    	and    $0x3ffff,%edx
+  137c60:	45 89 f2             	mov    %r14d,%r10d
+  137c63:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c67:	66 44 89 94 41 00 08 	mov    %r10w,0x800(%rcx,%rax,2)
+  137c6e:	00 00 
+  137c70:	41 81 e6 ff ff 03 00 	and    $0x3ffff,%r14d
+  137c77:	41 89 ea             	mov    %ebp,%r10d
+  137c7a:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c7e:	66 44 89 94 41 00 0a 	mov    %r10w,0xa00(%rcx,%rax,2)
+  137c85:	00 00 
+  137c87:	81 e5 ff ff 03 00    	and    $0x3ffff,%ebp
+  137c8d:	45 89 da             	mov    %r11d,%r10d
+  137c90:	41 c1 ea 12          	shr    $0x12,%r10d
+  137c94:	66 44 89 94 41 00 0c 	mov    %r10w,0xc00(%rcx,%rax,2)
+  137c9b:	00 00 
+  137c9d:	41 81 e3 ff ff 03 00 	and    $0x3ffff,%r11d
+  137ca4:	45 89 c2             	mov    %r8d,%r10d
+  137ca7:	41 c1 ea 12          	shr    $0x12,%r10d
+  137cab:	66 44 89 94 41 00 0e 	mov    %r10w,0xe00(%rcx,%rax,2)
+  137cb2:	00 00 
+  137cb4:	41 81 e0 ff ff 03 00 	and    $0x3ffff,%r8d
+  137cbb:	48 ff c0             	inc    %rax
+  137cbe:	45 89 c2             	mov    %r8d,%r10d
+  137cc1:	45 89 df             	mov    %r11d,%r15d
+  137cc4:	89 e9                	mov    %ebp,%ecx
+  137cc6:	44 89 f7             	mov    %r14d,%edi
+  137cc9:	89 54 24 0c          	mov    %edx,0xc(%rsp)
+  137ccd:	44 89 64 24 10       	mov    %r12d,0x10(%rsp)
+  137cd2:	44 89 6c 24 14       	mov    %r13d,0x14(%rsp)
+  137cd7:	89 5c 24 18          	mov    %ebx,0x18(%rsp)
+  137cdb:	48 39 44 24 28       	cmp    %rax,0x28(%rsp)
+  137ce0:	0f 85 6a fe ff ff    	jne    137b50 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 18>+0x60>
+  137ce6:	48 8b 44 24 28       	mov    0x28(%rsp),%rax
+  137ceb:	eb 23                	jmp    137d10 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_clamped::<8, 18>+0x220>
+  137ced:	41 89 c8             	mov    %ecx,%r8d
+  137cf0:	44 8b 5c 24 1c       	mov    0x1c(%rsp),%r11d
+  137cf5:	44 8b 74 24 24       	mov    0x24(%rsp),%r14d
+  137cfa:	8b 54 24 0c          	mov    0xc(%rsp),%edx
+  137cfe:	44 8b 64 24 10       	mov    0x10(%rsp),%r12d
+  137d03:	44 8b 6c 24 14       	mov    0x14(%rsp),%r13d
+  137d08:	8b 5c 24 18          	mov    0x18(%rsp),%ebx
+  137d0c:	8b 6c 24 20          	mov    0x20(%rsp),%ebp
+  137d10:	48 8b 4c 24 30       	mov    0x30(%rsp),%rcx
+  137d15:	89 19                	mov    %ebx,(%rcx)
+  137d17:	44 89 69 04          	mov    %r13d,0x4(%rcx)
+  137d1b:	44 89 61 08          	mov    %r12d,0x8(%rcx)
+  137d1f:	89 51 0c             	mov    %edx,0xc(%rcx)
+  137d22:	44 89 71 10          	mov    %r14d,0x10(%rcx)
+  137d26:	89 69 14             	mov    %ebp,0x14(%rcx)
+  137d29:	44 89 59 18          	mov    %r11d,0x18(%rcx)
+  137d2d:	44 89 41 1c          	mov    %r8d,0x1c(%rcx)
+  137d31:	41 c1 e9 1f          	shr    $0x1f,%r9d
+  137d35:	44 89 ca             	mov    %r9d,%edx
+  137d38:	48 83 c4 48          	add    $0x48,%rsp
+  137d3c:	5b                   	pop    %rbx
+  137d3d:	41 5c                	pop    %r12
+  137d3f:	41 5d                	pop    %r13
+  137d41:	41 5e                	pop    %r14
+  137d43:	41 5f                	pop    %r15
+  137d45:	5d                   	pop    %rbp
+  137d46:	c3                   	ret
+  137d47:	48 8d 3d 92 7c ee ff 	lea    -0x11836e(%rip),%rdi        # 1f9e0 <core::unicode::unicode_data::white_space::WHITESPACE_MAP+0x510>
+  137d4e:	48 8d 15 db 34 05 00 	lea    0x534db(%rip),%rdx        # 18b230 <__frame_dummy_init_array_entry+0x5830>
+  137d55:	be 44 00 00 00       	mov    $0x44,%esi
+  137d5a:	e8 01 f0 f2 ff       	call   66d60 <core::panicking::panic>
+  137d5f:	cc                   	int3
+
+
+=== chase_batch_stride256_pow2::<8, 18> ===
+0000000000130820 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_pow2::<8, 18>>:
+  130820:	55                   	push   %rbp
+  130821:	41 57                	push   %r15
+  130823:	41 56                	push   %r14
+  130825:	41 55                	push   %r13
+  130827:	41 54                	push   %r12
+  130829:	53                   	push   %rbx
+  13082a:	48 83 ec 28          	sub    $0x28,%rsp
+  13082e:	4c 89 44 24 18       	mov    %r8,0x18(%rsp)
+  130833:	48 81 fe ff ff 03 00 	cmp    $0x3ffff,%rsi
+  13083a:	0f 86 fb 01 00 00    	jbe    130a3b <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_pow2::<8, 18>+0x21b>
+  130840:	48 89 d0             	mov    %rdx,%rax
+  130843:	8b 12                	mov    (%rdx),%edx
+  130845:	89 54 24 14          	mov    %edx,0x14(%rsp)
+  130849:	8b 50 04             	mov    0x4(%rax),%edx
+  13084c:	89 54 24 10          	mov    %edx,0x10(%rsp)
+  130850:	8b 50 08             	mov    0x8(%rax),%edx
+  130853:	89 54 24 0c          	mov    %edx,0xc(%rsp)
+  130857:	8b 50 0c             	mov    0xc(%rax),%edx
+  13085a:	89 54 24 08          	mov    %edx,0x8(%rsp)
+  13085e:	8b 50 10             	mov    0x10(%rax),%edx
+  130861:	89 54 24 04          	mov    %edx,0x4(%rsp)
+  130865:	44 8b 60 14          	mov    0x14(%rax),%r12d
+  130869:	44 8b 48 18          	mov    0x18(%rax),%r9d
+  13086d:	48 89 44 24 20       	mov    %rax,0x20(%rsp)
+  130872:	8b 50 1c             	mov    0x1c(%rax),%edx
+  130875:	31 c0                	xor    %eax,%eax
+  130877:	66 0f 1f 84 00 00 00 	nopw   0x0(%rax,%rax,1)
+  13087e:	00 00 
+  130880:	8b 74 24 14          	mov    0x14(%rsp),%esi
+  130884:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  13088a:	44 8b 14 b7          	mov    (%rdi,%rsi,4),%r10d
+  13088e:	8b 74 24 10          	mov    0x10(%rsp),%esi
+  130892:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  130898:	44 8b 34 b7          	mov    (%rdi,%rsi,4),%r14d
+  13089c:	8b 74 24 0c          	mov    0xc(%rsp),%esi
+  1308a0:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  1308a6:	44 8b 2c b7          	mov    (%rdi,%rsi,4),%r13d
+  1308aa:	8b 74 24 08          	mov    0x8(%rsp),%esi
+  1308ae:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  1308b4:	44 8b 3c b7          	mov    (%rdi,%rsi,4),%r15d
+  1308b8:	8b 74 24 04          	mov    0x4(%rsp),%esi
+  1308bc:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  1308c2:	8b 2c b7             	mov    (%rdi,%rsi,4),%ebp
+  1308c5:	44 89 e6             	mov    %r12d,%esi
+  1308c8:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  1308ce:	8b 1c b7             	mov    (%rdi,%rsi,4),%ebx
+  1308d1:	44 89 ce             	mov    %r9d,%esi
+  1308d4:	81 e6 ff ff 03 00    	and    $0x3ffff,%esi
+  1308da:	44 8b 1c b7          	mov    (%rdi,%rsi,4),%r11d
+  1308de:	44 89 f6             	mov    %r14d,%esi
+  1308e1:	44 09 d6             	or     %r10d,%esi
+  1308e4:	45 89 f8             	mov    %r15d,%r8d
+  1308e7:	45 09 e8             	or     %r13d,%r8d
+  1308ea:	41 09 f0             	or     %esi,%r8d
+  1308ed:	89 de                	mov    %ebx,%esi
+  1308ef:	09 ee                	or     %ebp,%esi
+  1308f1:	44 09 de             	or     %r11d,%esi
+  1308f4:	44 09 c6             	or     %r8d,%esi
+  1308f7:	41 89 d0             	mov    %edx,%r8d
+  1308fa:	41 81 e0 ff ff 03 00 	and    $0x3ffff,%r8d
+  130901:	46 8b 04 87          	mov    (%rdi,%r8,4),%r8d
+  130905:	44 09 c6             	or     %r8d,%esi
+  130908:	0f 88 df 00 00 00    	js     1309ed <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_pow2::<8, 18>+0x1cd>
+  13090e:	44 89 d2             	mov    %r10d,%edx
+  130911:	c1 ea 12             	shr    $0x12,%edx
+  130914:	66 89 14 41          	mov    %dx,(%rcx,%rax,2)
+  130918:	41 81 e2 ff ff 03 00 	and    $0x3ffff,%r10d
+  13091f:	44 89 f2             	mov    %r14d,%edx
+  130922:	c1 ea 12             	shr    $0x12,%edx
+  130925:	66 89 94 41 00 02 00 	mov    %dx,0x200(%rcx,%rax,2)
+  13092c:	00 
+  13092d:	41 81 e6 ff ff 03 00 	and    $0x3ffff,%r14d
+  130934:	44 89 ea             	mov    %r13d,%edx
+  130937:	c1 ea 12             	shr    $0x12,%edx
+  13093a:	66 89 94 41 00 04 00 	mov    %dx,0x400(%rcx,%rax,2)
+  130941:	00 
+  130942:	41 81 e5 ff ff 03 00 	and    $0x3ffff,%r13d
+  130949:	44 89 fa             	mov    %r15d,%edx
+  13094c:	c1 ea 12             	shr    $0x12,%edx
+  13094f:	66 89 94 41 00 06 00 	mov    %dx,0x600(%rcx,%rax,2)
+  130956:	00 
+  130957:	41 81 e7 ff ff 03 00 	and    $0x3ffff,%r15d
+  13095e:	89 ea                	mov    %ebp,%edx
+  130960:	c1 ea 12             	shr    $0x12,%edx
+  130963:	66 89 94 41 00 08 00 	mov    %dx,0x800(%rcx,%rax,2)
+  13096a:	00 
+  13096b:	81 e5 ff ff 03 00    	and    $0x3ffff,%ebp
+  130971:	89 da                	mov    %ebx,%edx
+  130973:	c1 ea 12             	shr    $0x12,%edx
+  130976:	66 89 94 41 00 0a 00 	mov    %dx,0xa00(%rcx,%rax,2)
+  13097d:	00 
+  13097e:	81 e3 ff ff 03 00    	and    $0x3ffff,%ebx
+  130984:	44 89 da             	mov    %r11d,%edx
+  130987:	c1 ea 12             	shr    $0x12,%edx
+  13098a:	66 89 94 41 00 0c 00 	mov    %dx,0xc00(%rcx,%rax,2)
+  130991:	00 
+  130992:	41 81 e3 ff ff 03 00 	and    $0x3ffff,%r11d
+  130999:	44 89 c2             	mov    %r8d,%edx
+  13099c:	c1 ea 12             	shr    $0x12,%edx
+  13099f:	66 89 94 41 00 0e 00 	mov    %dx,0xe00(%rcx,%rax,2)
+  1309a6:	00 
+  1309a7:	41 81 e0 ff ff 03 00 	and    $0x3ffff,%r8d
+  1309ae:	48 ff c0             	inc    %rax
+  1309b1:	44 89 c2             	mov    %r8d,%edx
+  1309b4:	45 89 d9             	mov    %r11d,%r9d
+  1309b7:	41 89 dc             	mov    %ebx,%r12d
+  1309ba:	89 6c 24 04          	mov    %ebp,0x4(%rsp)
+  1309be:	44 89 7c 24 08       	mov    %r15d,0x8(%rsp)
+  1309c3:	44 89 6c 24 0c       	mov    %r13d,0xc(%rsp)
+  1309c8:	44 89 74 24 10       	mov    %r14d,0x10(%rsp)
+  1309cd:	44 89 54 24 14       	mov    %r10d,0x14(%rsp)
+  1309d2:	48 39 44 24 18       	cmp    %rax,0x18(%rsp)
+  1309d7:	0f 85 a3 fe ff ff    	jne    130880 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_pow2::<8, 18>+0x60>
+  1309dd:	44 89 c2             	mov    %r8d,%edx
+  1309e0:	45 89 d9             	mov    %r11d,%r9d
+  1309e3:	41 89 dc             	mov    %ebx,%r12d
+  1309e6:	48 8b 44 24 18       	mov    0x18(%rsp),%rax
+  1309eb:	eb 18                	jmp    130a05 <zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_stride256_pow2::<8, 18>+0x1e5>
+  1309ed:	8b 6c 24 04          	mov    0x4(%rsp),%ebp
+  1309f1:	44 8b 7c 24 08       	mov    0x8(%rsp),%r15d
+  1309f6:	44 8b 6c 24 0c       	mov    0xc(%rsp),%r13d
+  1309fb:	44 8b 74 24 10       	mov    0x10(%rsp),%r14d
+  130a00:	44 8b 54 24 14       	mov    0x14(%rsp),%r10d
+  130a05:	48 8b 4c 24 20       	mov    0x20(%rsp),%rcx
+  130a0a:	44 89 11             	mov    %r10d,(%rcx)
+  130a0d:	44 89 71 04          	mov    %r14d,0x4(%rcx)
+  130a11:	44 89 69 08          	mov    %r13d,0x8(%rcx)
+  130a15:	44 89 79 0c          	mov    %r15d,0xc(%rcx)
+  130a19:	89 69 10             	mov    %ebp,0x10(%rcx)
+  130a1c:	44 89 61 14          	mov    %r12d,0x14(%rcx)
+  130a20:	44 89 49 18          	mov    %r9d,0x18(%rcx)
+  130a24:	89 51 1c             	mov    %edx,0x1c(%rcx)
+  130a27:	c1 ee 1f             	shr    $0x1f,%esi
+  130a2a:	89 f2                	mov    %esi,%edx
+  130a2c:	48 83 c4 28          	add    $0x28,%rsp
+  130a30:	5b                   	pop    %rbx
+  130a31:	41 5c                	pop    %r12
+  130a33:	41 5d                	pop    %r13
+  130a35:	41 5e                	pop    %r14
+  130a37:	41 5f                	pop    %r15
+  130a39:	5d                   	pop    %rbp
+  130a3a:	c3                   	ret
+  130a3b:	48 8d 0d d6 a7 05 00 	lea    0x5a7d6(%rip),%rcx        # 18b218 <__frame_dummy_init_array_entry+0x5818>
+  130a42:	48 89 f2             	mov    %rsi,%rdx
+  130a45:	be ff ff 03 00       	mov    $0x3ffff,%esi
+  130a4a:	31 ff                	xor    %edi,%edi
+  130a4c:	e8 3f 62 f3 ff       	call   66c90 <core::slice::index::slice_index_fail>
+  130a51:	cc                   	int3
+  130a52:	cc                   	int3
+  130a53:	cc                   	int3
+  130a54:	cc                   	int3
+  130a55:	cc                   	int3
+  130a56:	cc                   	int3
+  130a57:	cc                   	int3
+  130a58:	cc                   	int3
+  130a59:	cc                   	int3
+  130a5a:	cc                   	int3
+  130a5b:	cc                   	int3
+  130a5c:	cc                   	int3
+  130a5d:	cc                   	int3
+  130a5e:	cc                   	int3
+  130a5f:	cc                   	int3
+
+
+=== unrle_swar_into_buf ===
+0000000000164fc0 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf>:
+  164fc0:	55                   	push   %rbp
+  164fc1:	41 57                	push   %r15
+  164fc3:	41 56                	push   %r14
+  164fc5:	41 55                	push   %r13
+  164fc7:	41 54                	push   %r12
+  164fc9:	53                   	push   %rbx
+  164fca:	48 83 ec 78          	sub    $0x78,%rsp
+  164fce:	48 85 d2             	test   %rdx,%rdx
+  164fd1:	74 4a                	je     16501d <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x5d>
+  164fd3:	49 89 f7             	mov    %rsi,%r15
+  164fd6:	48 89 7c 24 28       	mov    %rdi,0x28(%rsp)
+  164fdb:	48 8b 69 10          	mov    0x10(%rcx),%rbp
+  164fdf:	48 8b 79 18          	mov    0x18(%rcx),%rdi
+  164fe3:	48 8d 04 17          	lea    (%rdi,%rdx,1),%rax
+  164fe7:	48 83 c0 28          	add    $0x28,%rax
+  164feb:	48 39 e8             	cmp    %rbp,%rax
+  164fee:	48 89 4c 24 08       	mov    %rcx,0x8(%rsp)
+  164ff3:	48 89 54 24 10       	mov    %rdx,0x10(%rsp)
+  164ff8:	77 2f                	ja     165029 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x69>
+  164ffa:	48 83 fa 24          	cmp    $0x24,%rdx
+  164ffe:	4c 89 7c 24 20       	mov    %r15,0x20(%rsp)
+  165003:	73 53                	jae    165058 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x98>
+  165005:	45 31 ed             	xor    %r13d,%r13d
+  165008:	49 c7 c6 ff ff ff ff 	mov    $0xffffffffffffffff,%r14
+  16500f:	49 39 d5             	cmp    %rdx,%r13
+  165012:	0f 82 d5 03 00 00    	jb     1653ed <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x42d>
+  165018:	e9 49 05 00 00       	jmp    165566 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x5a6>
+  16501d:	49 c7 c6 ff ff ff ff 	mov    $0xffffffffffffffff,%r14
+  165024:	e9 46 05 00 00       	jmp    16556f <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x5af>
+  165029:	48 8d 34 17          	lea    (%rdi,%rdx,1),%rsi
+  16502d:	48 83 c6 40          	add    $0x40,%rsi
+  165031:	48 89 fb             	mov    %rdi,%rbx
+  165034:	48 89 cf             	mov    %rcx,%rdi
+  165037:	e8 74 9e ff ff       	call   15eeb0 <<zero_memset_clamped_direct_open::rle_swar::MonotonicOutBuf>::grow_initialized>
+  16503c:	48 8b 4c 24 08       	mov    0x8(%rsp),%rcx
+  165041:	48 89 df             	mov    %rbx,%rdi
+  165044:	48 8b 54 24 10       	mov    0x10(%rsp),%rdx
+  165049:	48 8b 69 10          	mov    0x10(%rcx),%rbp
+  16504d:	48 83 fa 24          	cmp    $0x24,%rdx
+  165051:	4c 89 7c 24 20       	mov    %r15,0x20(%rsp)
+  165056:	72 ad                	jb     165005 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x45>
+  165058:	45 31 ed             	xor    %r13d,%r13d
+  16505b:	49 89 e8             	mov    %rbp,%r8
+  16505e:	66 90                	xchg   %ax,%ax
+  165060:	4d 8d 4d 24          	lea    0x24(%r13),%r9
+  165064:	48 83 ff df          	cmp    $0xffffffffffffffdf,%rdi
+  165068:	0f 87 a2 02 00 00    	ja     165310 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x350>
+  16506e:	48 8d 47 20          	lea    0x20(%rdi),%rax
+  165072:	48 39 e8             	cmp    %rbp,%rax
+  165075:	0f 87 95 02 00 00    	ja     165310 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x350>
+  16507b:	49 83 fd db          	cmp    $0xffffffffffffffdb,%r13
+  16507f:	0f 87 8b 02 00 00    	ja     165310 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x350>
+  165085:	49 39 d1             	cmp    %rdx,%r9
+  165088:	0f 87 82 02 00 00    	ja     165310 <zero_memset_clamped_direct_open::rle_swar::unrle_swar_into_buf+0x350>
+  16508e:	4c 89 44 24 18       	mov    %r8,0x18(%rsp)
+  165093:	4c 8b 61 08          	mov    0x8(%rcx),%r12
+  165097:	4b 8d 0c 2f          	lea    (%r15,%r13,1),%rcx
+  16509b:	48 89 ce             	mov    %rcx,%rsi
+  16509e:	66 90                	xchg   %ax,%ax
+  1650a0:	0f 10 06             	movups (%rsi),%xmm0
+  1650a3:	0f 10 4e 10          	movups 0x10(%rsi),%xmm1
+  1650a7:	41 0f 11 4c 3c 10    	movups %xmm1,0x10(%r12,%rdi,1)
+  1650ad:	41 0f 11 04 3c       	movups %xmm0,(%r12,%rdi,1)
+  1650b2:	44 0f b6 41 21       	movzbl 0x21(%rcx),%r8d
+  1650b7:	44 3a 41 22          	cmp    0x22(%rcx),%r8b
+  1650bb:	41 0f 94 c2          	sete   %r10b
+  1650bf:	f3 0f 6f 46 01       	movdqu 0x1(%rsi),%xmm0
+  1650c4:	f3 0f 6f 11          	movdqu (%rcx),%xmm2
+  1650c8:	f3 0f 6f 59 02       	movdqu 0x2(%rcx),%xmm3
+  1650cd:	f3 0f 6f 49 03       	movdqu 0x3(%rcx),%xmm1
+  1650d2:	66 0f 74 cb          	pcmpeqb %xmm3,%xmm1
+  1650d6:	66 0f 7f 4c 24 40    	movdqa %xmm1,0x40(%rsp)
+  1650dc:	66 0f d7 f1          	pmovmskb %xmm1,%esi
+  1650e0:	f7 d6                	not    %esi
+  1650e2:	f7 c6 00 c0 00 00    	test   $0xc000,%esi
+  1650e8:	40 0f 94 c6          	sete   %sil
+  1650ec:	44 0f b6 49 20       	movzbl 0x20(%rcx),%r9d
+  1650f1:	f2 0f 10 71 13       	movsd  0x13(%rcx),%xmm6
+  1650f6:	f3 0f 10 61 1b       	movss  0x1b(%rcx),%xmm4
+  1650fb:	0f c6 e6 30          	shufps $0x30,%xmm6,%xmm4
+  1650ff:	0f c6 f4 84          	shufps $0x84,%xmm4,%xmm6
+  165103:	f2 0f 10 79 14       	movsd  0x14(%rcx),%xmm7
+  165108:	f3 0f 10 61 1c       	movss  0x1c(%rcx),%xmm4
+  16510d:	0f c6 e7 30          	shufps $0x30,%xmm7,%xmm4
+  165111:	0f c6 fc 84          	shufps $0x84,%xmm4,%xmm7
+  165115:	f2 0f 10 69 15       	movsd  0x15(%rcx),%xmm5
+  16511a:	f3 0f 10 61 1d       	movss  0x1d(%rcx),%xmm4
+  16511f:	0f c6 e5 30          	shufps $0x30,%xmm5,%xmm4
+  165123:	0f c6 ec 84          	shufps $0x84,%xmm4,%xmm5
+  165127:	f2 0f 10 61 12       	movsd  0x12(%rcx),%xmm4
+  16512c:	f3 44 0f 10 41 1a    	movss  0x1a(%rcx),%xmm8
+  165132:	44 0f c6 c4 30       	shufps $0x30,%xmm4,%xmm8
+  165137:	41 0f c6 e0 84       	shufps $0x84,%xmm8,%xmm4
+  16513c:	66 0f 74 e6          	pcmpeqb %xmm6,%xmm4
+  165140:	66 0f 74 f7          	pcmpeqb %xmm7,%xmm6
+  165144:	66 0f 74 ef          	pcmpeqb %xmm7,%xmm5
+  165148:	66 0f 7f 6c 24 50    	movdqa %xmm5,0x50(%rsp)
+  16514e:	66 0f db ee          	pand   %xmm6,%xmm5
+  165152:	66 0f 7f 6c 24 60    	movdqa %xmm5,0x60(%rsp)
+  165158:	45 38 c1             	cmp    %r8b,%r9b
+  16515b:	41 0f 94 c1          	sete   %r9b
+  16515f:	44 0f b6 44 24 6b    	movzbl 0x6b(%rsp),%r8d
+  165165:	45 20 c8             	and    %r9b,%r8b
+  165168:	45 0f b6 c0          	movzbl %r8b,%r8d
+  16516c:	44 22 54 24 5b       	and    0x5b(%rsp),%r10b
+  165171:	41 c1 e0 0e          	shl    $0xe,%r8d
+  165175:	45 20 ca             	and    %r9b,%r10b
+  165178:	41 0f b6 da          	movzbl %r10b,%ebx
+  16517c:	66 0f 7f 64 24 30    	movdqa %xmm4,0x30(%rsp)
+  165182:	44 0f b6 4c 24 30    	movzbl 0x30(%rsp),%r9d
+  165188:	44 20 ce             	and    %r9b,%sil
+  16518b:	44 22 4c 24 31       	and    0x31(%rsp),%r9b
+  165190:	40 0f b6 f6          	movzbl %sil,%esi
+  165194:	44 22 4c 24 4f       	and    0x4f(%rsp),%r9b
+  165199:	45 0f b6 c9          	movzbl %r9b,%r9d
+  16519d:	41 83 e1 01          	and    $0x1,%r9d
+  1651a1:	66 0f db e5          	pand   %xmm5,%xmm4
+  1651a5:	66 0f 6f ec          	movdqa %xmm4,%xmm5
+  1651a9:	66 0f 60 ed          	punpcklbw %xmm5,%xmm5
+  1651ad:	66 0f 69 ed          	punpckhwd %xmm5,%xmm5
+  1651b1:	66 0f 72 f5 1f       	pslld  $0x1f,%xmm5
+  1651b6:	66 0f 72 e5 1f       	psrad  $0x1f,%xmm5
+  1651bb:	66 0f db 2d bd a6 ea 	pand   -0x155943(%rip),%xmm5        # f880 <GCC_except_table1432+0x458>
+  1651c2:	ff 
+  1651c3:	66 0f 6f f4          	movdqa %xmm4,%xmm6
+  1651c7:	66 0f 60 f4          	punpcklbw %xmm4,%xmm6
+  1651cb:	66 0f 61 f6          	punpcklwd %xmm6,%xmm6
+  1651cf:	66 0f db 35 f9 a7 ea 	pand   -0x155807(%rip),%xmm6        # f9d0 <GCC_except_table1432+0x5a8>
+  1651d6:	ff 
+  1651d7:	66 0f 68 e4          	punpckhbw %xmm4,%xmm4
+  1651db:	66 0f 61 e4          	punpcklwd %xmm4,%xmm4
+  1651df:	66 0f 72 f4 1f       	pslld  $0x1f,%xmm4
+  1651e4:	66 0f 72 e4 1f       	psrad  $0x1f,%xmm4
+  1651e9:	66 0f db 25 5f a4 ea 	pand   -0x155ba1(%rip),%xmm4        # f650 <GCC_except_table1432+0x228>
+  1651f0:	ff 
+  1651f1:	66 0f eb e6          	por    %xmm6,%xmm4
+  1651f5:	66 0f eb e5          	por    %xmm5,%xmm4
+  1651f9:	66 0f 74 d0          	pcmpeqb %xmm0,%xmm2
+  1651fd:	66 0f 74 c3          	pcmpeqb %xmm3,%xmm0

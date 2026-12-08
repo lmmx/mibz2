@@ -1,0 +1,17 @@
+{
+  "seed": 20261202,
+  "streams": 5601,
+  "differential_comparisons": 62126,
+  "error_streams": {
+    "RunTooLong": 12,
+    "BlockTooLong": 3535
+  },
+  "associativity_and_concatenation_checks": 400,
+  "equivariance_checks": 726,
+  "invalid_contract_checks": 10,
+  "failures": 0,
+  "source_sha256": {
+    "probe.py": "4dc3d4bd82b10332ab27a328f9fb41ca8854dea1352fdc30b1919079bf42ddb9",
+    "verify.py": "9fe56bb725839d87ecd3bfb3712a459aef58fbdbc55679eea337433644fbb927"
+  }
+}

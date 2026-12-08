@@ -1,0 +1,68 @@
+synthetic exactness: 320/320 PASS; Q3 CSR identity: 80/80 PASS
+HIST	wikidata	ctrl_open	blks=116	open=116	n=104398845	vis=13525480	vis_n=12.9556%	dist=107899	mean=7.72	1B=81.18%	2_16=12.37%	17_32=1.73%	33_64=2.25%	gt64=2.47%	long16=6.45%	gt32=4.72%	u1_vis=0.10%	u1_B=416624	u1_n=0.40%
+HIST	wikidata	ref_f4a	blks=116	open=116	n=104398845	vis=2783499	vis_n=2.6662%	dist=555717	mean=37.51	1B=8.12%	2_16=75.13%	17_32=3.37%	33_64=2.66%	gt64=10.72%	long16=16.75%	gt32=13.38%	u1_vis=3.64%	u1_B=6140449	u1_n=5.88%
+HIST	wikidata	top_2gram	blks=116	open=116	n=104398845	vis=4749592	vis_n=4.5495%	dist=436958	mean=21.98	1B=0.00%	2_16=43.68%	17_32=43.13%	33_64=11.05%	gt64=2.14%	long16=56.32%	gt32=13.19%	u1_vis=7.37%	u1_B=14898235	u1_n=14.27%
+HIST	wikidata	top_3gram	blks=116	open=116	n=104398845	vis=2832044	vis_n=2.7127%	dist=422682	mean=36.86	1B=0.00%	2_16=9.01%	17_32=49.47%	33_64=29.01%	gt64=12.51%	long16=90.99%	gt32=41.51%	u1_vis=12.04%	u1_B=17720928	u1_n=16.97%
+HIST	wikidata	top_4gram	blks=116	open=116	n=104398845	vis=1908684	vis_n=1.8283%	dist=348881	mean=54.70	1B=0.00%	2_16=10.95%	17_32=30.74%	33_64=36.34%	gt64=21.96%	long16=89.05%	gt32=58.31%	u1_vis=14.91%	u1_B=30432719	u1_n=29.15%
+[wikidata] Q3 CSR identity: 348/348 PASS
+[wikidata] exactness: 1508/1508 PASS
+[wikidata] start timing (13 arms, 116 blocks, 104398845 B, 7 repeats), loadavg: 3.17 3.50 2.75 4/82 281476
+[wikidata] repeat 1/7 done, loadavg: 3.32 3.52 2.76 3/81 282014
+[wikidata] repeat 2/7 done, loadavg: 3.32 3.52 2.76 3/83 282465
+[wikidata] repeat 3/7 done, loadavg: 3.37 3.53 2.77 3/83 282993
+[wikidata] repeat 4/7 done, loadavg: 3.37 3.53 2.77 3/82 283508
+[wikidata] repeat 5/7 done, loadavg: 3.37 3.53 2.77 4/82 284016
+[wikidata] repeat 6/7 done, loadavg: 3.50 3.56 2.78 3/82 284521
+[wikidata] repeat 7/7 done, loadavg: 3.50 3.56 2.78 3/85 285110
+[wikidata] validity (ctrl_open_fwd_4lane): warm_spread=1.4181 (95.41..135.30), cold_spread=1.1892 (127.45..151.57), valid=false
+[docs_md] loaded 13 blocks (n>=1024, 11469536 B, open_admitted=0) + 0 runt blocks (<1024 B)
+HIST	docs_md	ctrl_open	blks=13	open=0	n=11469536	vis=7504693	vis_n=65.4315%	dist=28508	mean=1.53	1B=78.54%	2_16=21.06%	17_32=0.29%	33_64=0.10%	gt64=0.02%	long16=0.40%	gt32=0.11%	u1_vis=0.03%	u1_B=12609	u1_n=0.11%
+HIST	docs_md	top_1gram	blks=13	open=0	n=11469536	vis=1590199	vis_n=13.8645%	dist=375504	mean=7.21	1B=2.22%	2_16=93.37%	17_32=3.36%	33_64=0.83%	gt64=0.23%	long16=4.42%	gt32=1.06%	u1_vis=16.45%	u1_B=3225496	u1_n=28.12%
+HIST	docs_md	top_2gram	blks=13	open=0	n=11469536	vis=220873	vis_n=1.9257%	dist=154518	mean=51.93	1B=0.00%	2_16=36.73%	17_32=22.45%	33_64=20.99%	gt64=19.83%	long16=63.27%	gt32=40.82%	u1_vis=65.05%	u1_B=10300591	u1_n=89.81%
+HIST	docs_md	top_3gram	blks=13	open=0	n=11469536	vis=99204	vis_n=0.8649%	dist=90538	mean=115.62	1B=0.00%	2_16=14.28%	17_32=17.72%	33_64=26.79%	gt64=41.21%	long16=85.72%	gt32=68.01%	u1_vis=89.12%	u1_B=11230515	u1_n=97.92%
+HIST	docs_md	top_4gram	blks=13	open=0	n=11469536	vis=78034	vis_n=0.6804%	dist=73111	mean=146.98	1B=0.00%	2_16=7.27%	17_32=15.02%	33_64=26.80%	gt64=50.91%	long16=92.73%	gt32=77.71%	u1_vis=92.02%	u1_B=11268362	u1_n=98.25%
+[docs_md] Q3 CSR identity: 52/52 PASS
+[docs_md] exactness: 104/104 PASS
+[docs_md] start timing (8 arms, 13 blocks, 11469536 B, 7 repeats), loadavg: 3.31 3.51 2.78 2/81 288015
+[docs_md] repeat 1/7 done, loadavg: 3.31 3.51 2.78 3/82 288275
+[docs_md] repeat 2/7 done, loadavg: 3.31 3.51 2.78 3/81 288456
+[docs_md] repeat 3/7 done, loadavg: 3.31 3.51 2.78 2/81 288618
+[docs_md] repeat 4/7 done, loadavg: 3.31 3.51 2.78 2/81 288779
+[docs_md] repeat 5/7 done, loadavg: 3.21 3.49 2.77 2/80 288987
+[docs_md] repeat 6/7 done, loadavg: 3.21 3.49 2.77 2/81 289187
+[docs_md] repeat 7/7 done, loadavg: 3.21 3.49 2.77 2/81 289335
+[docs_md] validity (ctrl_dense_bwt_walk): warm_spread=1.1801 (189.19..223.25), cold_spread=1.1933 (261.56..312.11), valid=true
+[src_rs] loaded 10 blocks (n>=1024, 8174142 B, open_admitted=0) + 0 runt blocks (<1024 B)
+HIST	src_rs	ctrl_open	blks=10	open=0	n=8174142	vis=4673262	vis_n=57.1713%	dist=22988	mean=1.75	1B=72.24%	2_16=27.65%	17_32=0.10%	33_64=0.01%	gt64=0.00%	long16=0.10%	gt32=0.01%	u1_vis=0.03%	u1_B=8682	u1_n=0.11%
+HIST	src_rs	top_1gram	blks=10	open=0	n=8174142	vis=1687820	vis_n=20.6483%	dist=234760	mean=4.84	1B=34.29%	2_16=61.53%	17_32=3.58%	33_64=0.59%	gt64=0.01%	long16=4.18%	gt32=0.60%	u1_vis=9.14%	u1_B=2148243	u1_n=26.28%
+HIST	src_rs	top_2gram	blks=10	open=0	n=8174142	vis=578704	vis_n=7.0797%	dist=129330	mean=14.12	1B=66.61%	2_16=10.45%	17_32=9.27%	33_64=8.69%	gt64=4.98%	long16=22.94%	gt32=13.67%	u1_vis=19.43%	u1_B=6263821	u1_n=76.63%
+HIST	src_rs	top_3gram	blks=10	open=0	n=8174142	vis=385462	vis_n=4.7156%	dist=129312	mean=21.21	1B=49.87%	2_16=14.31%	17_32=14.54%	33_64=13.56%	gt64=7.73%	long16=35.82%	gt32=21.29%	u1_vis=29.17%	u1_B=6376261	u1_n=78.01%
+HIST	src_rs	top_4gram	blks=10	open=0	n=8174142	vis=192238	vis_n=2.3518%	dist=128510	mean=42.52	1B=0.07%	2_16=26.13%	17_32=30.18%	33_64=27.93%	gt64=15.69%	long16=73.79%	gt32=43.62%	u1_vis=58.08%	u1_B=6490297	u1_n=79.40%
+[src_rs] Q3 CSR identity: 40/40 PASS
+[src_rs] exactness: 80/80 PASS
+[src_rs] start timing (8 arms, 10 blocks, 8174142 B, 7 repeats), loadavg: 3.31 3.50 2.79 2/81 290776
+[src_rs] repeat 1/7 done, loadavg: 3.31 3.50 2.79 2/81 290917
+[src_rs] repeat 2/7 done, loadavg: 3.31 3.50 2.79 3/82 291076
+[src_rs] repeat 3/7 done, loadavg: 3.31 3.50 2.79 2/81 291210
+[src_rs] repeat 4/7 done, loadavg: 3.31 3.50 2.79 2/80 291335
+[src_rs] repeat 5/7 done, loadavg: 3.21 3.48 2.78 4/83 291423
+[src_rs] repeat 6/7 done, loadavg: 3.21 3.48 2.78 4/89 291662
+[src_rs] repeat 7/7 done, loadavg: 3.21 3.48 2.78 3/91 291948
+[src_rs] validity (ctrl_dense_bwt_walk): warm_spread=1.2304 (129.66..159.54), cold_spread=1.6413 (180.77..296.70), valid=false
+[repo_json] loaded 11 blocks (n>=1024, 9459265 B, open_admitted=0) + 0 runt blocks (<1024 B)
+HIST	repo_json	ctrl_open	blks=11	open=0	n=9459265	vis=4711662	vis_n=49.8100%	dist=25649	mean=2.01	1B=78.59%	2_16=20.15%	17_32=0.84%	33_64=0.29%	gt64=0.13%	long16=1.26%	gt32=0.42%	u1_vis=0.05%	u1_B=18981	u1_n=0.20%
+HIST	repo_json	top_1gram	blks=11	open=0	n=9459265	vis=1482020	vis_n=15.6674%	dist=246535	mean=6.38	1B=31.89%	2_16=61.47%	17_32=5.37%	33_64=0.85%	gt64=0.43%	long16=6.64%	gt32=1.28%	u1_vis=11.68%	u1_B=2867334	u1_n=30.31%
+HIST	repo_json	top_2gram	blks=11	open=0	n=9459265	vis=472611	vis_n=4.9963%	dist=74621	mean=20.01	1B=60.27%	2_16=19.33%	17_32=13.62%	33_64=3.16%	gt64=3.63%	long16=20.41%	gt32=6.79%	u1_vis=13.39%	u1_B=7335363	u1_n=77.55%
+HIST	repo_json	top_3gram	blks=11	open=0	n=9459265	vis=285119	vis_n=3.0142%	dist=67794	mean=33.18	1B=42.62%	2_16=24.77%	17_32=21.47%	33_64=5.73%	gt64=5.40%	long16=32.60%	gt32=11.13%	u1_vis=20.26%	u1_B=7551298	u1_n=79.83%
+HIST	repo_json	top_4gram	blks=11	open=0	n=9459265	vis=161973	vis_n=1.7123%	dist=67940	mean=58.40	1B=0.00%	2_16=41.29%	17_32=38.68%	33_64=10.62%	gt64=9.41%	long16=58.71%	gt32=20.03%	u1_vis=35.84%	u1_B=7669448	u1_n=81.08%
+[repo_json] Q3 CSR identity: 44/44 PASS
+[repo_json] exactness: 88/88 PASS
+[repo_json] start timing (8 arms, 11 blocks, 9459265 B, 7 repeats), loadavg: 3.32 3.49 2.80 4/83 294133
+[repo_json] repeat 1/7 done, loadavg: 3.32 3.49 2.80 4/82 294404
+[repo_json] repeat 2/7 done, loadavg: 3.32 3.49 2.80 3/81 294655
+[repo_json] repeat 3/7 done, loadavg: 3.32 3.49 2.80 3/83 294931
+[repo_json] repeat 4/7 done, loadavg: 3.30 3.49 2.80 3/84 295203
+[repo_json] repeat 5/7 done, loadavg: 3.30 3.49 2.80 4/82 295493
+[repo_json] repeat 6/7 done, loadavg: 3.30 3.49 2.80 3/81 295710
+[repo_json] repeat 7/7 done, loadavg: 3.30 3.49 2.80 4/83 295981
+[repo_json] validity (ctrl_dense_bwt_walk): warm_spread=1.1363 (169.35..192.43), cold_spread=1.5921 (195.36..311.03), valid=false

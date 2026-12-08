@@ -3,7 +3,9 @@ submits is the one bench/bundle.sh says the recipe made, so a tarball the recipe
 cached under target/ is never counted as a bundle (bench-character-stage2's first attempt on
 25 November made stage1.tar.gz beside its bundle, and `just submit` refused both). A recipe that
 never runs bundle.sh still falls back to the new target/*/*.tar.gz; two bundles are refused; a
-failing recipe's bundle is submitted and its exit kept.
+failing recipe's bundle is submitted and its exit kept. With the repository's queue file
+("# receipts: evidence"), a manual run on a clean checkout publishes its own started, evidence
+and ended receipts under one attempt, and nothing is posted to any issue.
 
     python3 bench/test_submit_recipe.py
 """
@@ -91,6 +93,7 @@ class Submit(unittest.TestCase):
             ".just/submit.just",
             "bench/bundle.sh",
             "bench/submit.sh",
+            "bench/receipt.sh",
             "bench/workstation-queue.txt",
         ):
             dst = self.work / rel
@@ -156,6 +159,39 @@ class Submit(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         [a] = self.archived()
         self.assertTrue(a.startswith("bare/"), a)
+
+    def receipts(self):
+        tree = git(self.remote, "ls-tree", "-r", "--name-only", "evidence").split()
+        return {t.rsplit("/", 1)[1]: json.loads(git(self.remote, "show", f"evidence:{t}"))
+                for t in tree if t.startswith("receipts/")}
+
+    def test_a_manual_run_publishes_its_own_receipts_and_posts_nothing(self):
+        for recipe, rc in (("stray", 0), ("failing", 3)):
+            with self.subTest(recipe=recipe):
+                git(self.remote, "update-ref", "-d", "refs/heads/evidence")
+                subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work)
+                r = self.submit(recipe)
+                self.assertEqual(r.returncode, rc, r.stdout + r.stderr)
+                recs = self.receipts()
+                self.assertEqual(sorted(recs), ["ended.json", "evidence.json", "started.json"])
+                attempt = recs["started.json"]["attempt"]
+                self.assertTrue(attempt.startswith(f"{recipe}/"), attempt)
+                self.assertEqual({v["attempt"] for v in recs.values()}, {attempt})
+                self.assertEqual(recs["started.json"]["pin"], git(self.work, "rev-parse", "HEAD"))
+                self.assertEqual(recs["ended.json"]["exit"], rc)
+                self.assertFalse(Path(self.env["FAKE_COMMENTS"]).exists(), "an issue was posted to")
+
+    def test_receipts_off_switches_reach_a_manual_run(self):
+        for var in ("AWAIT_SUBMIT_NOTICES", "WORKSTATION_NO_RECEIPTS"):
+            with self.subTest(var=var):
+                git(self.remote, "update-ref", "-d", "refs/heads/evidence")
+                subprocess.run(["git", "update-ref", "-d", "refs/remotes/origin/evidence"], cwd=self.work)
+                self.env[var] = "0" if var == "AWAIT_SUBMIT_NOTICES" else "1"
+                r = self.submit("stray")
+                del self.env[var]
+                self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+                self.assertEqual(self.receipts(), {})
+                self.assertEqual(len(self.archived()), 1)
 
 
 if __name__ == "__main__":

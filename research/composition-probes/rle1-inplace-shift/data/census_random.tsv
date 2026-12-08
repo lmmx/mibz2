@@ -1,0 +1,10 @@
+corpus	block	n	len	runs	first	shift	ahead_pos	ship_moved	late_moved	best_moved
+random.bz2	0	899981	899981	0	899981	0	-	0	0	0
+random.bz2	1	899981	899981	0	899981	0	-	0	0	0
+random.bz2	2	899981	899981	0	899981	0	-	0	0	0
+random.bz2	3	899981	899981	0	899981	0	-	0	0	0
+random.bz2	4	899981	899981	0	899981	0	-	0	0	0
+random.bz2	5	899981	899981	0	899981	0	-	0	0	0
+random.bz2	6	899981	899981	0	899981	0	-	0	0	0
+random.bz2	7	899981	899980	1	796173	0	-	0	0	0
+random.bz2	8	800153	800153	0	800153	0	-	0	0	0

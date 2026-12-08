@@ -76,7 +76,9 @@ CHECKS = r"""
   for (const img of article.querySelectorAll('img'))
     if (img.complete && img.naturalWidth === 0) problems.push(`image did not load: ${img.getAttribute('src')}`);
   for (const svg of article.querySelectorAll('svg')) {
-    const box = (svg.closest('figure') || svg).getBoundingClientRect();
+    // A diagram that scrolls sideways inside its figure (on a phone) is checked against its
+    // own drawing area, which is what the reader can scroll to; otherwise against its figure.
+    const box = (scrolls(svg) ? svg : (svg.closest('figure') || svg)).getBoundingClientRect();
     if (box.width === 0) continue;
     for (const t of svg.querySelectorAll('text')) {
       const r = t.getBoundingClientRect();

@@ -1,0 +1,11 @@
+Loaded 431 total blocks (233 Open blocks) from /tmp/soc_corpora/wikidata.bz2
+EXACT PASS: openr_l16_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v1_t2_l16_1l    233/233 Open blocks byte+CRC exact (lanes4=0 wide=0 declined=0)
+EXACT PASS: v1_t2_l16_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t2_l16_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t4_l16_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t8_l16_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t16_l16_4l   233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t8_l32_4l    233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+EXACT PASS: v2_t16_l32_4l   233/233 Open blocks byte+CRC exact (lanes4=233 wide=0 declined=0)
+MALFORMED PASS: bad orig_ptr, empty block, and corrupt CRC rejected cleanly

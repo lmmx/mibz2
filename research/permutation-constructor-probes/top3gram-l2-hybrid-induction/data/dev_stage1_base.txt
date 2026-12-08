@@ -1,0 +1,11 @@
+
+=== wikidata_train [WARM] blocks=117 rows=105298817 repeats=5 loadavg=5.74 4.81 3.75 ===
+validity: ctrl4_cpu_spread=1.1026 (VALID) | ctrl4_wall_spread=2.2874
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane       163.98 [ 147.94.. 177.83]  130.37    289.18   0.2663   true   1.0000  false   252.6   193.2    45.7   59.06   462.0     0.0    0
+v2_back_trie_mlp4         854.28 [ 822.12.. 863.20]   44.98    892.61   1.3872  false   3.0867  false   502.0   146.3  2416.3   35.98   660.1     0.0    0
+v4d_endpoint_direct7      615.85 [ 571.35.. 651.01]   55.89    672.53   1.0000  false   2.3257  false   158.7   293.6  1086.9   35.98  2423.6  9676.0    0
+v5a_soa_l2_direct7        599.92 [ 576.57.. 606.52]   43.46    636.31   0.9741  false   2.2004  false   173.8   376.4  1004.7   35.98  2303.8  9258.8    0
+v5c_open_pre_l16          484.88 [ 465.09.. 499.66]   25.34    518.30   0.7873   true   1.7923  false   135.2   450.6   654.0   35.98   665.0  3122.1    0
+v5c_open_pre_l8           488.08 [ 463.63.. 491.28]   32.02    518.62   0.7925   true   1.7935  false   197.6   719.7   496.4   35.98   602.4  3122.1    0
+v5c_open_pre_l24          478.54 [ 444.04.. 508.07]   31.89    508.31   0.7770   true   1.7578  false   153.8   598.6   643.7   35.98   725.0  3122.1    0

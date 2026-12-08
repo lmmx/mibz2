@@ -1,0 +1,48 @@
+{
+  "exhaustive": {
+    "1": 2,
+    "2": 40,
+    "3": 912,
+    "4": 24960,
+    "5": 25320
+  },
+  "failures": 0,
+  "invalid_rejections": 12,
+  "random_cases": 1000,
+  "rotations": [
+    {
+      "input_bands": 2,
+      "interval_steps": 16,
+      "m": 16,
+      "max_hops": 16,
+      "new_dag_nodes": 15,
+      "output_bands": 1
+    },
+    {
+      "input_bands": 2,
+      "interval_steps": 64,
+      "m": 64,
+      "max_hops": 64,
+      "new_dag_nodes": 63,
+      "output_bands": 1
+    },
+    {
+      "input_bands": 2,
+      "interval_steps": 256,
+      "m": 256,
+      "max_hops": 256,
+      "new_dag_nodes": 255,
+      "output_bands": 1
+    },
+    {
+      "input_bands": 2,
+      "interval_steps": 1024,
+      "m": 1024,
+      "max_hops": 1024,
+      "new_dag_nodes": 1023,
+      "output_bands": 1
+    }
+  ],
+  "seed": 20261202,
+  "tight_bound_cases": 16666
+}

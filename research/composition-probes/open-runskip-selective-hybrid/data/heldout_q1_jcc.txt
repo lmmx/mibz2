@@ -1,0 +1,26 @@
+
+=== Q1 Prebuilt Summary (heldout, WARM, n=7, ctrl_spread=1.2682 VOID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_open16	zero_overlap	wall_med_ms
+ctrl_open16_4lane	168.10	164.01	207.99	1.2682	1.0000x	false	1644.95
+complete_top3_c32_1lane	51.37	47.42	55.44	1.1691	0.3056x	true	480.80
+v1_open16_t2_1lane	243.21	234.40	257.85	1.1001	1.4468x	true	2362.09
+v1_open16_t2_4lane	186.97	181.77	194.96	1.0725	1.1123x	false	1832.10
+v4_compact_t2_1lane	194.18	187.35	205.35	1.0961	1.1551x	false	1961.30
+v4_compact_t2_4lane	155.79	151.74	165.88	1.0932	0.9268x	false	1529.53
+v1_open16_t4_4lane	203.64	187.80	266.30	1.4180	1.2114x	false	2043.46
+v4_compact_t4_4lane	171.19	163.51	213.84	1.3078	1.0184x	false	1637.96
+v1_open16_t8_4lane	203.18	196.40	232.45	1.1836	1.2087x	false	2024.62
+v1_open32_t2_4lane	210.07	205.90	315.13	1.5305	1.2497x	false	2081.03
+
+=== Q1 Prebuilt Summary (heldout, COLD64M, n=7, ctrl_spread=1.1134 VALID) ===
+arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_open16	zero_overlap	wall_med_ms
+ctrl_open16_4lane	168.02	166.00	184.82	1.1134	1.0000x	false	1348.64
+complete_top3_c32_1lane	51.81	47.98	55.85	1.1639	0.3083x	true	414.92
+v1_open16_t2_1lane	251.81	241.19	259.12	1.0743	1.4987x	true	2041.59
+v1_open16_t2_4lane	188.18	177.75	211.32	1.1888	1.1200x	false	1543.17
+v4_compact_t2_1lane	198.71	195.54	216.14	1.1054	1.1826x	true	1607.77
+v4_compact_t2_4lane	157.08	155.39	173.41	1.1160	0.9349x	false	1273.17
+v1_open16_t4_4lane	191.29	186.45	201.14	1.0788	1.1385x	true	1544.38
+v4_compact_t4_4lane	170.47	166.66	178.55	1.0713	1.0146x	false	1371.82
+v1_open16_t8_4lane	207.13	192.20	209.84	1.0918	1.2328x	true	1666.06
+v1_open32_t2_4lane	207.60	200.17	223.79	1.1180	1.2356x	true	1670.76

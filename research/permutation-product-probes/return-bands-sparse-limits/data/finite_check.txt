@@ -1,0 +1,9 @@
+Claim 1a (L-run union monotonicity): all_submasks=40861 contig_submasks=175719 fail=0 (B_increased_via_a_or_e=2556)
+Claim 1b (nested contiguous non-monotonicity): pairs_checked=199716 strict_d_and_B_increases=144
+  minimal witness: binary n=6 s=001001 L=[1, 1, 0, 0, 0, 0] F=[0, 0, 0, 0, 1, 1] FL=[2, 3, 4, 5, 0, 1]
+  A1=(0, 4) -> d_reach=0 (d=[], e=[4]), B=2
+  A2=(0, 3) -> d_reach=1 (d=[4], e=[3]), B=3
+Claim 1c (e_reach <= 2*a): cases=141764 fail=0 max_e_over_a=2.0000
+Claim 2a (k-gram contiguity & a<=2, e<=4): kgrams=18559 fail=0
+Claim 2b (single-cycle return-word conservation): cases=134321 fail=0
+PART A FINITE CHECK: PASS

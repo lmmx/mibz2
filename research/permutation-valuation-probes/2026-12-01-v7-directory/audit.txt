@@ -1,0 +1,15 @@
+Protocol unchanged; protocol precedes implementation; source tree unchanged.
+Protocol SHA256: a7e18bdfa76cd2202307f8f5fd6f5d3f01687552e88c085a4118d915dd79aec9
+baseline SHA256: c50a27a224259171733324889a032057128f03e152bcd058554e1dda20f3a6e2
+baseline EVICT64 v7_B2_compact: phase ratio=1.100348; C+E ratio=1.064060; gates=False/False/True; scratch KiB=1768.2->1749.5
+baseline EVICT64 v7_B4_lit_only: phase ratio=1.047517; C+E ratio=1.029634; gates=False/False/True; scratch KiB=1688.3->1670.1
+baseline WARM v7_B2_compact: phase ratio=1.059951; C+E ratio=1.028928; gates=False/False/True; scratch KiB=1768.2->1749.5
+baseline WARM v7_B4_lit_only: phase ratio=0.935837; C+E ratio=0.979818; gates=True/True/True; scratch KiB=1688.3->1670.1
+native SHA256: 7f118dd8a8ffee1b20e72020870d577037836e60223655cc36dcbb99486bd252
+native EVICT64 v7_B2_compact: phase ratio=1.043282; C+E ratio=0.998597; gates=False/True/True; scratch KiB=1718.4->1699.7
+native EVICT64 v7_B4_lit_only: phase ratio=1.009876; C+E ratio=1.006301; gates=False/True/True; scratch KiB=1639.7->1621.4
+native WARM v7_B2_compact: phase ratio=1.040347; C+E ratio=1.016908; gates=False/True/True; scratch KiB=1718.4->1699.7
+native WARM v7_B4_lit_only: phase ratio=1.053497; C+E ratio=1.009811; gates=False/True/True; scratch KiB=1639.7->1621.4
+Raw rows=580; displayed timing rows=100; primary cells=8
+Phase gate=1/8; full-cost gate=5/8; scratch gate=8/8
+NO ESTABLISHED BENEFIT; scoped STOP preserved. No price or record established.

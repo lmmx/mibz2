@@ -1,0 +1,24 @@
+# environment
+CPU(s):                                  4
+Model name:                              Intel(R) Xeon(R) Processor @ 2.10GHz
+L1d cache:                               192 KiB (4 instances)
+L2 cache:                                8 MiB (4 instances)
+L3 cache:                                260 MiB (1 instance)
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+probe source: origin/master 4447cfa6b40af25eb39ff0640585823289253f5c (crate unchanged since a515fb33)
+corpus sha256: 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
+build: cargo build --release --locked (baseline x86-64), CARGO_TARGET_DIR outside checkout
+run: taskset -c 0 band-bipartite-f1a bench wikidata.bz2 --repeats 7 --min-cut 0.15
+
+# exact
+Exhaustive small permutations (n=1..=6, 873 perms): 5039/5039 EXACT + 5/5 invalid rejected
+Synthetic BWT + non-BWT multicycle (13 cases x 8 arms): 104/104 EXACT
+Guard corpora: runs=64, text=64, random=64 ALL EXACT
+Wikidata: admitted=233 (1864/1864 EXACT, 0 one-use violations), forced_non_admitted=198 (1584/1584 EXACT)
+
+# return-bands checker (python3 research/permutation-product-probes/return-bands/check.py at master; identical to b7cf7392)
+n=1 cases=2 max_bands=1
+n=2 cases=24 max_bands=2
+n=3 cases=336 max_bands=3
+n=4 cases=5760 max_bands=4
+n=5 cases=119040 max_bands=5

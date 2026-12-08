@@ -1,0 +1,84 @@
+{
+  "environment": {
+    "cpu_seconds": 13.836277768,
+    "maxrss_kib_linux": 16484,
+    "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+    "python": "3.12.14 (main, Aug 25 2026, 14:00:49) [Clang 22.1.3 ]"
+  },
+  "exhaustive": {
+    "budget_queries": 113059,
+    "cases": 4129,
+    "cuts": 27218
+  },
+  "failures": 0,
+  "information_loss": [
+    {
+      "first_intermediate_row": 1,
+      "permutation": [
+        1,
+        2,
+        0
+      ],
+      "return_delta": 0,
+      "return_steps": 3,
+      "return_word": "616263"
+    },
+    {
+      "first_intermediate_row": 2,
+      "permutation": [
+        2,
+        0,
+        1
+      ],
+      "return_delta": 0,
+      "return_steps": 3,
+      "return_word": "616263"
+    }
+  ],
+  "invalid_rejections": 16,
+  "seed": 20261202,
+  "sources": {
+    "research/labelled-interval-contracts/first_return.py": "fac5a3168055762718a1250f2a078ed11a2fe17ce96acab3437bb92217cf69dd",
+    "research/permutation-product-probes/sparse-labelled-coordinates/check.py": "3ffdc03833f102fc47991688dfdd8ff125a3b634fb9667671bfd3d8f6af5ac40",
+    "research/permutation-product-probes/step-split-path-dag/INVESTIGATION.md": "2571baf456ce772b3c7c768f7259e7906647602acb7d4028934e57ad5d920415",
+    "research/permutation-product-probes/step-split-path-dag/check.py": "5558ee4d173b0e843f96fde31c203eb1110913ceb1ef18951ca6d12db27b41b2",
+    "research/permutation-product-probes/step-split-path-dag/paths.py": "43af3355000dbae8bf6b5a40bbb121ed3cf041cf7768c85a75ba715b2188f258"
+  },
+  "sparse": {
+    "budget_queries": 282348,
+    "cases": 500,
+    "cuts": 14538
+  },
+  "structural": {
+    "exponential_repeat": {
+      "counts": {
+        "concat_calls": 61,
+        "descended": 62,
+        "new_paths": 61,
+        "new_words": 61,
+        "peak_stack": 61
+      },
+      "cut": 1729382256910270465,
+      "height": 63,
+      "path_nodes_before": 66,
+      "prefix_hex": "61626361626361626361626361626361626361626361626361626361626361",
+      "python_peak_during_split_bytes": 34392,
+      "python_retained_after_bytes": 34336,
+      "python_retained_before_bytes": 17416,
+      "steps": 3458764513820540928,
+      "suffix_hex": "62636162636162636162636162636162636162636162636162636162636162",
+      "word_nodes_before": 66
+    },
+    "skew": {
+      "counts": {
+        "concat_calls": 4998,
+        "descended": 4999,
+        "new_paths": 0,
+        "new_words": 0,
+        "peak_stack": 4998
+      },
+      "height": 5000,
+      "steps": 5000
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "strings": 18030,
+  "cases": 180206,
+  "runs_checked": 331519,
+  "fl_unary_edges": 97795,
+  "lf_unary_edges": 632804,
+  "fl_cycles": 49575,
+  "lf_cycles": 149261,
+  "j2_multi_group_jumps": 1078,
+  "synthetic_cases": 130,
+  "full_coverage_cases": 44346,
+  "elapsed_s": 37.453,
+  "failures": 0
+}

@@ -1,0 +1,348 @@
+PARITY	wikidata	ship	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+PARITY	wikidata	ship_open_1t	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+PARITY	wikidata	da_bar_dual2inl	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+PARITY	wikidata	da_bar_inllong	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+PARITY	wikidata	m1_dual2inl	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+PARITY	wikidata	m1_inllong	1	OK	209700196	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+RUN	wikidata	ship	1	0	0	792533684	774965204	78	1	0	0	0
+RUN	wikidata	ship_open_1t	1	0	1	938122153	922737180	92	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	0	2	567129441	558152998	56	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	0	3	558264447	555257629	56	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	0	4	554192266	553067863	55	0	0	0	2303
+RUN	wikidata	m1_inllong	1	0	5	557923602	558054760	55	0	0	0	2303
+RUN	wikidata	ship_open_1t	1	1	0	887890206	877699944	88	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	1	1	560474323	556323342	56	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	1	2	561401241	556631871	55	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	1	3	576483605	562619578	56	0	0	0	2303
+RUN	wikidata	m1_inllong	1	1	4	557380535	554229349	56	0	0	0	2303
+RUN	wikidata	ship	1	1	5	722886223	704794034	71	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	2	0	561306354	553354988	55	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	2	1	561436348	557963861	56	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	2	2	552998343	550561665	56	0	0	0	2303
+RUN	wikidata	m1_inllong	1	2	3	558317643	553469685	55	0	0	0	2303
+RUN	wikidata	ship	1	2	4	696033845	695584889	70	1	0	0	0
+RUN	wikidata	ship_open_1t	1	2	5	866335454	862036361	87	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	3	0	556175926	554304703	56	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	3	1	553209704	550603676	55	0	0	0	2303
+RUN	wikidata	m1_inllong	1	3	2	572835932	563753627	57	0	0	0	2303
+RUN	wikidata	ship	1	3	3	685744994	682708067	69	1	0	0	0
+RUN	wikidata	ship_open_1t	1	3	4	873513512	866711951	87	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	3	5	665245553	617189013	62	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	4	0	567649522	559826526	56	0	0	0	2303
+RUN	wikidata	m1_inllong	1	4	1	657008584	606086879	61	0	0	0	2303
+RUN	wikidata	ship	1	4	2	712890626	698231967	70	1	0	0	0
+RUN	wikidata	ship_open_1t	1	4	3	887254663	879192294	88	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	4	4	554017756	548936918	55	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	4	5	559028106	558096389	56	1	0	0	0
+RUN	wikidata	m1_inllong	1	5	0	560681654	563378296	56	0	0	0	2303
+RUN	wikidata	ship	1	5	1	710647032	709644551	71	1	0	0	0
+RUN	wikidata	ship_open_1t	1	5	2	863764281	863256531	86	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	5	3	561694738	556859741	55	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	5	4	558589502	559073538	56	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	5	5	555722872	554115461	56	0	0	0	2303
+RUN	wikidata	ship	1	6	0	708975339	707146175	71	1	0	0	0
+RUN	wikidata	ship_open_1t	1	6	1	877361791	873901716	88	1	0	0	0
+RUN	wikidata	da_bar_dual2inl	1	6	2	567687745	560452057	56	1	0	0	0
+RUN	wikidata	da_bar_inllong	1	6	3	896811787	573134629	57	1	0	0	0
+RUN	wikidata	m1_dual2inl	1	6	4	927846221	569732161	57	0	0	0	2303
+RUN	wikidata	m1_inllong	1	6	5	720624823	569731854	56	0	0	0	2303
+PARITY	text	ship	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+PARITY	text	ship_open_1t	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+PARITY	text	da_bar_dual2inl	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+PARITY	text	da_bar_inllong	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+PARITY	text	m1_dual2inl	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+PARITY	text	m1_inllong	1	OK	15875364	d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+RUN	text	ship	1	0	0	172631560	95374474	9	1	0	0	0
+RUN	text	ship_open_1t	1	0	1	122188294	102277368	10	1	0	0	0
+RUN	text	da_bar_dual2inl	1	0	2	258459122	142849619	13	1	0	0	0
+RUN	text	da_bar_inllong	1	0	3	179071890	135493937	14	1	0	0	0
+RUN	text	m1_dual2inl	1	0	4	262303351	169975408	18	0	0	0	2617
+RUN	text	m1_inllong	1	0	5	229862102	135753495	14	0	0	0	2617
+RUN	text	ship_open_1t	1	1	0	98105009	99074517	10	1	0	0	0
+RUN	text	da_bar_dual2inl	1	1	1	226469298	139322074	14	1	0	0	0
+RUN	text	da_bar_inllong	1	1	2	169273757	137447961	13	1	0	0	0
+RUN	text	m1_dual2inl	1	1	3	179973993	130047705	13	0	0	0	2617
+RUN	text	m1_inllong	1	1	4	210359079	134755545	13	0	0	0	2617
+RUN	text	ship	1	1	5	160671278	91788155	9	1	0	0	0
+RUN	text	da_bar_dual2inl	1	2	0	147287438	127723990	13	1	0	0	0
+RUN	text	da_bar_inllong	1	2	1	218715515	134775434	14	1	0	0	0
+RUN	text	m1_dual2inl	1	2	2	135846657	127142737	12	0	0	0	2617
+RUN	text	m1_inllong	1	2	3	225417081	132570761	13	0	0	0	2617
+RUN	text	ship	1	2	4	95163364	91096736	9	1	0	0	0
+RUN	text	ship_open_1t	1	2	5	177458215	103439152	10	1	0	0	0
+RUN	text	da_bar_inllong	1	3	0	160646307	138465530	14	1	0	0	0
+RUN	text	m1_dual2inl	1	3	1	214894283	135733329	13	0	0	0	2617
+RUN	text	m1_inllong	1	3	2	221861651	136734423	13	0	0	0	2617
+RUN	text	ship	1	3	3	201662066	100497292	10	1	0	0	0
+RUN	text	ship_open_1t	1	3	4	298446135	123555467	13	1	0	0	0
+RUN	text	da_bar_dual2inl	1	3	5	149067947	124898373	13	1	0	0	0
+RUN	text	m1_dual2inl	1	4	0	250042807	131002474	13	0	0	0	2617
+RUN	text	m1_inllong	1	4	1	280169303	137185585	13	0	0	0	2617
+RUN	text	ship	1	4	2	103453753	87609985	9	1	0	0	0
+RUN	text	ship_open_1t	1	4	3	114293934	98692633	9	1	0	0	0
+RUN	text	da_bar_dual2inl	1	4	4	280349435	135481713	14	1	0	0	0
+RUN	text	da_bar_inllong	1	4	5	214676901	136964635	14	1	0	0	0
+RUN	text	m1_inllong	1	5	0	192598565	129732027	13	0	0	0	2617
+RUN	text	ship	1	5	1	124865881	87686200	9	1	0	0	0
+RUN	text	ship_open_1t	1	5	2	138022369	98702505	10	1	0	0	0
+RUN	text	da_bar_dual2inl	1	5	3	142876810	129058549	13	1	0	0	0
+RUN	text	da_bar_inllong	1	5	4	180059839	129477120	13	1	0	0	0
+RUN	text	m1_dual2inl	1	5	5	213621335	136728355	14	0	0	0	2617
+RUN	text	ship	1	6	0	143374048	92235138	9	1	0	0	0
+RUN	text	ship_open_1t	1	6	1	157467815	100726488	10	1	0	0	0
+RUN	text	da_bar_dual2inl	1	6	2	194172027	132802949	13	1	0	0	0
+RUN	text	da_bar_inllong	1	6	3	182604918	128163979	13	1	0	0	0
+RUN	text	m1_dual2inl	1	6	4	201849231	124788894	13	0	0	0	2617
+RUN	text	m1_inllong	1	6	5	206788393	132107118	13	0	0	0	2617
+RUN	text	ship_open_1t	1	7	0	160620481	100105302	11	1	0	0	0
+RUN	text	da_bar_dual2inl	1	7	1	213837751	132347562	14	1	0	0	0
+RUN	text	da_bar_inllong	1	7	2	210921197	130139836	13	1	0	0	0
+RUN	text	m1_dual2inl	1	7	3	208115058	134212597	14	0	0	0	2617
+RUN	text	m1_inllong	1	7	4	163122783	139634255	14	0	0	0	2617
+RUN	text	ship	1	7	5	201084085	128123587	13	1	0	0	0
+RUN	text	da_bar_dual2inl	1	8	0	224307988	133971179	14	1	0	0	0
+RUN	text	da_bar_inllong	1	8	1	263418443	130556046	14	1	0	0	0
+RUN	text	m1_dual2inl	1	8	2	265589496	134245634	14	0	0	0	2617
+RUN	text	m1_inllong	1	8	3	272192185	138525268	14	0	0	0	2617
+RUN	text	ship	1	8	4	90201421	87255368	9	1	0	0	0
+RUN	text	ship_open_1t	1	8	5	156355627	116209210	12	1	0	0	0
+PARITY	keyed_r08	ship	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+PARITY	keyed_r08	ship_open_1t	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+PARITY	keyed_r08	da_bar_dual2inl	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+PARITY	keyed_r08	da_bar_inllong	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+PARITY	keyed_r08	m1_dual2inl	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+PARITY	keyed_r08	m1_inllong	1	OK	10800033	85007e921f2fa13ae58df36216d78a504cf0034f28faed2f2c293ef25d9cbeda
+RUN	keyed_r08	ship	1	0	0	49722578	51993352	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	0	1	37362132	35596427	4	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	0	2	29639331	27992361	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	0	3	30057904	31945888	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	0	4	30479005	31998148	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	0	5	30289007	31992069	3	0	0	0	1637
+RUN	keyed_r08	ship_open_1t	1	1	0	38974978	39178362	4	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	1	1	30552897	27993124	4	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	1	2	29953964	31944015	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	1	3	29623885	27957915	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	1	4	31724479	30714846	3	0	0	0	1637
+RUN	keyed_r08	ship	1	1	5	48812426	47971006	5	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	2	0	30097552	31952403	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	2	1	29789281	27994583	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	2	2	29510433	31994600	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	2	3	30038575	27994072	3	0	0	0	1637
+RUN	keyed_r08	ship	1	2	4	48317280	47997705	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	2	5	36688069	39968646	4	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	3	0	30075956	31941748	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	3	1	29265957	27996939	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	3	2	29619638	31918622	3	0	0	0	1637
+RUN	keyed_r08	ship	1	3	3	47992239	47953593	4	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	3	4	36344679	35993269	4	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	3	5	29576039	31993126	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	4	0	29339377	27976976	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	4	1	29829596	27983997	3	0	0	0	1637
+RUN	keyed_r08	ship	1	4	2	49007967	51911159	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	4	3	36415523	35997659	4	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	4	4	33321392	29063958	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	4	5	37831916	31823932	4	1	0	0	0
+RUN	keyed_r08	m1_inllong	1	5	0	29961069	31944890	3	0	0	0	1637
+RUN	keyed_r08	ship	1	5	1	48785464	48002638	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	5	2	36778848	35996130	3	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	5	3	29952125	31952840	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	5	4	29673790	27993028	2	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	5	5	30622064	30788382	3	0	0	0	1637
+RUN	keyed_r08	ship	1	6	0	50159446	47839620	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	6	1	36885785	35942479	4	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	6	2	30700483	31978298	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	6	3	30375979	31951035	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	6	4	30313657	28003592	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	6	5	30721585	31975154	3	0	0	0	1637
+RUN	keyed_r08	ship_open_1t	1	7	0	37861755	35998472	3	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	7	1	30663023	31990247	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	7	2	29962583	27989282	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	7	3	29580380	31922941	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	7	4	29695698	31988814	3	0	0	0	1637
+RUN	keyed_r08	ship	1	7	5	48748451	47382141	5	1	0	0	0
+RUN	keyed_r08	da_bar_dual2inl	1	8	0	34862162	31937191	3	1	0	0	0
+RUN	keyed_r08	da_bar_inllong	1	8	1	36918154	36031496	3	1	0	0	0
+RUN	keyed_r08	m1_dual2inl	1	8	2	29817019	27994238	3	0	0	0	1637
+RUN	keyed_r08	m1_inllong	1	8	3	30765322	31362510	3	0	0	0	1637
+RUN	keyed_r08	ship	1	8	4	52147080	48827685	5	1	0	0	0
+RUN	keyed_r08	ship_open_1t	1	8	5	36369878	36000809	4	1	0	0	0
+PARITY	keyed_r13	ship	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+PARITY	keyed_r13	ship_open_1t	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+PARITY	keyed_r13	da_bar_dual2inl	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+PARITY	keyed_r13	da_bar_inllong	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+PARITY	keyed_r13	m1_dual2inl	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+PARITY	keyed_r13	m1_inllong	1	OK	10800112	9f2e43d0ddd7d6b088c7a5a204b3d87df629fbd626b3cb888ce6b844f90a5ff2
+RUN	keyed_r13	ship	1	0	0	58342674	55973213	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	0	1	61686837	63941047	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	0	2	90781232	87903935	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	0	3	87156708	87995020	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	0	4	88249335	87965258	9	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	0	5	87839099	87960548	9	0	0	0	1897
+RUN	keyed_r13	ship_open_1t	1	1	0	63158553	63215772	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	1	1	90294820	87880960	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	1	2	90023525	91789403	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	1	3	90302619	91961113	10	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	1	4	87352629	87992900	9	0	0	0	1897
+RUN	keyed_r13	ship	1	1	5	58221375	55857399	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	2	0	88032594	87982187	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	2	1	87963252	87795843	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	2	2	90336563	90974808	9	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	2	3	86846042	87964984	8	0	0	0	1897
+RUN	keyed_r13	ship	1	2	4	55987279	55970381	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	2	5	60739593	59954902	7	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	3	0	86801853	87931496	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	3	1	88211255	87995702	9	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	3	2	89200994	87838062	9	0	0	0	1897
+RUN	keyed_r13	ship	1	3	3	56758285	55945421	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	3	4	60467138	59960781	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	3	5	87438815	87995292	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	4	0	87672827	87941584	8	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	4	1	90009206	87909950	9	0	0	0	1897
+RUN	keyed_r13	ship	1	4	2	60375333	59489206	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	4	3	62583899	63916593	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	4	4	87222931	83985635	8	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	4	5	88217534	87886343	9	1	0	0	0
+RUN	keyed_r13	m1_inllong	1	5	0	88081381	87944808	9	0	0	0	1897
+RUN	keyed_r13	ship	1	5	1	57653351	59895494	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	5	2	61723076	63917222	7	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	5	3	91763987	89359171	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	5	4	89286610	86092355	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	5	5	89622819	87839749	8	0	0	0	1897
+RUN	keyed_r13	ship	1	6	0	58523090	59960272	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	6	1	64615858	63816330	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	6	2	91152010	91332528	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	6	3	101926721	92230926	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	6	4	91914623	91578875	9	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	6	5	93518243	90111445	9	0	0	0	1897
+RUN	keyed_r13	ship_open_1t	1	7	0	63144849	62174159	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	7	1	99274864	93919795	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	7	2	93075495	92069589	10	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	7	3	113099381	92078437	10	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	7	4	98046740	91462434	9	0	0	0	1897
+RUN	keyed_r13	ship	1	7	5	60567068	58656147	6	1	0	0	0
+RUN	keyed_r13	da_bar_dual2inl	1	8	0	100341687	90705186	9	1	0	0	0
+RUN	keyed_r13	da_bar_inllong	1	8	1	90719933	85823044	9	1	0	0	0
+RUN	keyed_r13	m1_dual2inl	1	8	2	98870903	90220374	9	0	0	0	1897
+RUN	keyed_r13	m1_inllong	1	8	3	111268494	92345916	9	0	0	0	1897
+RUN	keyed_r13	ship	1	8	4	70693042	58221878	6	1	0	0	0
+RUN	keyed_r13	ship_open_1t	1	8	5	96155211	67360340	6	1	0	0	0
+PARITY	open_low_rn	ship	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+PARITY	open_low_rn	ship_open_1t	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+PARITY	open_low_rn	da_bar_dual2inl	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+PARITY	open_low_rn	da_bar_inllong	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+PARITY	open_low_rn	m1_dual2inl	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+PARITY	open_low_rn	m1_inllong	1	OK	14400420	cb553789b4845629559690cb9e2bb9bc7599988f2dfaa732b1b35097b14dcec4
+RUN	open_low_rn	ship	1	0	0	83584082	84024437	9	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	0	1	34713276	35953319	4	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	0	2	26354056	27996647	2	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	0	3	26989271	23841343	3	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	0	4	26044362	28002787	3	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	0	5	25949787	27997899	2	0	0	0	866
+RUN	open_low_rn	ship_open_1t	1	1	0	34518110	31994714	3	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	1	1	27161259	27754227	3	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	1	2	25859780	24025506	3	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	1	3	26490724	24004311	2	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	1	4	27242093	27974134	3	0	0	0	866
+RUN	open_low_rn	ship	1	1	5	83212799	83866616	9	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	2	0	26047327	27992802	3	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	2	1	25968565	23968755	2	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	2	2	29089151	27564263	3	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	2	3	25791051	23989947	2	0	0	0	866
+RUN	open_low_rn	ship	1	2	4	90722672	90564263	9	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	2	5	37217066	34767270	4	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	3	0	27370440	27320577	2	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	3	1	26853151	27848529	3	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	3	2	25959641	23882329	2	0	0	0	866
+RUN	open_low_rn	ship	1	3	3	90117290	87442176	8	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	3	4	34169604	35930766	3	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	3	5	25510833	23990200	3	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	4	0	27714123	26942894	3	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	4	1	36842841	35932296	3	0	0	0	866
+RUN	open_low_rn	ship	1	4	2	99008901	99944335	10	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	4	3	33701402	35975442	3	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	4	4	25481464	27993177	2	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	4	5	25170652	27990291	3	1	0	0	0
+RUN	open_low_rn	m1_inllong	1	5	0	26031349	27809269	3	0	0	0	866
+RUN	open_low_rn	ship	1	5	1	80698628	79993218	8	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	5	2	34219095	32014784	4	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	5	3	25812661	23965883	3	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	5	4	25568096	27991148	2	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	5	5	26467913	27693477	3	0	0	0	866
+RUN	open_low_rn	ship	1	6	0	84933398	82673275	9	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	6	1	34530723	32002236	4	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	6	2	25943000	23993315	3	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	6	3	25807550	27978237	2	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	6	4	25728070	27903094	2	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	6	5	25572624	23948584	3	0	0	0	866
+RUN	open_low_rn	ship_open_1t	1	7	0	35355621	35858682	4	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	7	1	25782432	24010033	2	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	7	2	25657055	23999215	3	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	7	3	25523349	23990072	3	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	7	4	25899531	27969479	3	0	0	0	866
+RUN	open_low_rn	ship	1	7	5	86065864	87446759	8	1	0	0	0
+RUN	open_low_rn	da_bar_dual2inl	1	8	0	26272086	23804404	3	1	0	0	0
+RUN	open_low_rn	da_bar_inllong	1	8	1	25631667	23990012	3	1	0	0	0
+RUN	open_low_rn	m1_dual2inl	1	8	2	25624531	27971599	2	0	0	0	866
+RUN	open_low_rn	m1_inllong	1	8	3	25559852	27988646	2	0	0	0	866
+RUN	open_low_rn	ship	1	8	4	81804847	83829604	8	1	0	0	0
+RUN	open_low_rn	ship_open_1t	1	8	5	37138147	35288541	4	1	0	0	0
+PARITY	open_mid_rn	ship	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+PARITY	open_mid_rn	ship_open_1t	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+PARITY	open_mid_rn	da_bar_dual2inl	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+PARITY	open_mid_rn	da_bar_inllong	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+PARITY	open_mid_rn	m1_dual2inl	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+PARITY	open_mid_rn	m1_inllong	1	OK	14400821	5e627cc91a77626e352f4c0dd9cf210ecfdd820cf5d131d7f8f7511d493fd28e
+RUN	open_mid_rn	ship	1	0	0	65690935	67534754	7	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	0	1	56793637	55924811	7	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	0	2	43532729	43966829	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	0	3	44454626	44048344	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	0	4	44075022	43995025	5	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	0	5	44554435	43993981	5	0	0	0	1646
+RUN	open_mid_rn	ship_open_1t	1	1	0	79760080	58480424	5	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	1	1	56011068	44430007	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	1	2	44397300	43784081	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	1	3	43223207	39852272	4	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	1	4	49868458	46289700	4	0	0	0	1646
+RUN	open_mid_rn	ship	1	1	5	126453420	93222040	9	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	2	0	46430971	43494492	4	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	2	1	44110885	43764838	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	2	2	56100635	43810704	5	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	2	3	52340530	44141813	5	0	0	0	1646
+RUN	open_mid_rn	ship	1	2	4	81285857	69690062	7	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	2	5	56898070	59994138	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	3	0	44115511	44012833	4	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	3	1	44675081	42935096	5	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	3	2	50279310	48730137	5	0	0	0	1646
+RUN	open_mid_rn	ship	1	3	3	64497964	67999301	6	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	3	4	56687627	55985511	5	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	3	5	44038150	43996990	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	4	0	42372521	43997066	5	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	4	1	44630234	43473014	4	0	0	0	1646
+RUN	open_mid_rn	ship	1	4	2	63163452	63953553	6	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	4	3	56345570	59998300	5	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	4	4	43407147	43952776	4	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	4	5	44233349	43995362	4	1	0	0	0
+RUN	open_mid_rn	m1_inllong	1	5	0	43930402	43997194	4	0	0	0	1646
+RUN	open_mid_rn	ship	1	5	1	63305085	63998183	6	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	5	2	56578388	56000170	6	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	5	3	43346734	43975459	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	5	4	43795319	43993640	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	5	5	42598980	39991403	5	0	0	0	1646
+RUN	open_mid_rn	ship	1	6	0	65632649	63991407	7	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	6	1	56751874	55995135	5	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	6	2	43803790	43994079	4	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	6	3	50560701	45266927	5	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	6	4	57625977	56772612	5	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	6	5	47420577	46222329	4	0	0	0	1646
+RUN	open_mid_rn	ship_open_1t	1	7	0	64083316	58758513	6	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	7	1	45596881	43584291	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	7	2	43898847	43962028	4	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	7	3	44488720	43498240	4	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	7	4	45003234	43965740	4	0	0	0	1646
+RUN	open_mid_rn	ship	1	7	5	68402320	67975179	7	1	0	0	0
+RUN	open_mid_rn	da_bar_dual2inl	1	8	0	43725309	43964105	5	1	0	0	0
+RUN	open_mid_rn	da_bar_inllong	1	8	1	44548212	43922911	4	1	0	0	0
+RUN	open_mid_rn	m1_dual2inl	1	8	2	43554384	43960935	4	0	0	0	1646
+RUN	open_mid_rn	m1_inllong	1	8	3	44045666	43960329	4	0	0	0	1646
+RUN	open_mid_rn	ship	1	8	4	68101893	67527945	7	1	0	0	0
+RUN	open_mid_rn	ship_open_1t	1	8	5	57528559	55958878	6	1	0	0	0

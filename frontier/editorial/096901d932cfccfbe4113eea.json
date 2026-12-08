@@ -1,0 +1,8 @@
+{
+  "topic": "096901d932cfccfbe4113eea",
+  "evidence_fingerprint": "f927ca69bf98d187bba468456096fdf192a737ad462234f16b59213c7ee003a0",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "This synthesis diagnosed two failures in the team's review workflow and tested one proposed explanation for a decoder regression. In the four-worker VM test, fixing the allocator threshold equalised mapping counts at 51 per build. The wall-time ratio was 1.077 with a 95% interval of 0.980–1.184, too wide to locate the cause of the eight-worker i9 regression. The i9 measurements belong to the original input-window experiment, which stopped despite its Wikidata memory savings. The bounded-decoder-memory-and-cache article proposal already names that investigation. The synthesis adds a diagnostic limit to the notebook and supplies no separate finding that warrants publication."
+}

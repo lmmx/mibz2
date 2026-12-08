@@ -1,0 +1,16 @@
+[package]
+name = "rolling-slab-b5-verification"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Independent B5 verification of #2398 (direct-mtf-rolling-slab-open) at cd35284c: mixed-level scratch-reuse differential and malformed-input sweep"
+
+[dependencies]
+direct-mtf-rolling-slab-open = { path = "../direct-mtf-rolling-slab-open" }
+fused-scan-mtf = { path = "../../fused-scan-mtf" }
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = "line-tables-only"
