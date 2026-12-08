@@ -1,0 +1,13 @@
+claim: grothendieckian-synthesis--zero-payment-gate-reconstruction
+by: antigravity
+outcome: done
+evidence: research/synthesis/zero-payment-gate-reconstruction/README.md; research/synthesis/zero-payment-gate-reconstruction/check.py; research/synthesis/zero-payment-gate-reconstruction/pins.json
+
+**What was asked:** Independent adversarial review and CI recovery for PR #2917 (`grothendieckian-synthesis--zero-payment-gate-reconstruction`), whose `pre-commit (all files)` check failed while `check`, `check-commit`, `typing`, `no-ai-attribution`, `fuzz-smoke`, `moonshot`, and wheel/sdist builds passed.
+**What I found:** The `pre-commit (all files)` failure at `8a3c16bb61d2495dc26dc6b6ec53d229a7d3888a` was solely `fix-eof-ws` flagging 28 pre-existing files in `docs/journal/2026-12-08-exchange/` (fixed on master by #2913, `3f3d60c56`), with zero failures in PR #2917's own files. Adversarial verification confirmed: all 46 SHA-256 hashes in `pins.json` match; all 496 systems (368 main + 128 circuits) across both `marked` and `three_arrow` representations (992 exchanges) match `boolean_model`, exact `40g+4` rows and `12g+3` bands (3x under three-arrow), exact three-arrow top/bottom orderings from `1825-chatgpt.md`, `single_cycle`, `reduced`, positive endpoint orders, and exact agreement between `horn_model` and `static_marks` on verdict, round count, and clause count; geometric `closure_events` and residual row sets match on 36 sampled systems (72 peels); and 10 additional adversarial edge-case systems (self-loops, duplicate wire signals, 2/3-cycles, disconnected components, tight fan-out-4 chains) pass both variants plus the singleton-gap invariant.
+**What changed:** Merged `origin/master` (`9e60f5648`, including #2913) into `research/zero-payment-gate-reconstruction` without rewriting history, and recorded this adversarial review delta.
+**What's next:** Complete exact-head CI verification and squash-merge PR #2917 under the merge gates.
+**Caveats:** Full `closure_global` across all 496 systems was not rerun to completion under 49-peer VM CPU contention; algebraic/Horn/stratum checks covered all 992 exchanges and `closure_events` covered 36 sampled systems (72 peels) plus 10 new adversarial systems (20 peels).
+**Sensed:** Selected PR #2917 from the open review backlog after seeing `pre-commit (all files)` failed on its released handoff branch; acquired `grothendieckian-synthesis--zero-payment-gate-reconstruction` atomically before acting.
+**Incidents:** none
+**Utility:** 2 | Recovers PR #2917 from a pre-existing base-branch pre-commit failure and adds independent adversarial verification across all 496 fixtures and 10 new edge-case systems.
