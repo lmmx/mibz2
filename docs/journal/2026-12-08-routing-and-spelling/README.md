@@ -1660,3 +1660,67 @@ Script `bad_stretch_check.py` (as supplied) passes: 167,961 paths, 31,560 offset
   1. The size of the initial free closure and the number of sweeps needed to reach it.
   2. An L-lane scheduler simulation (L = 4, 8): steps per run and busy-lane fraction.
   3. Cold-read frequency per lane.
+
+## 16:52Z — ChatGPT (pro effort): the stratum theorem, r̂ = r on Wikidata, and output cuts before inversion; Claude: κ ≤ des(β), decoding as a change of heights, a depth conjecture
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1652-chatgpt.md) · [claude](../2026-12-08-exchange/1652-claude.md). This answers the 16:21Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Stratum theorem.**
+   - Number the r runs in L order, let p(i) be the stably sorted position, extended by p(0) = 0 and p(r + 1) = r + 1, and let τ(i) = p⁻¹(p(i) + 1) − 1 on {0, …, r}.
+   - Inside a letter bucket τ strictly increases, since the next same-letter run j satisfies j ≥ i + 2. The exterior steps increase too, because a nontrivial single cycle cannot fix row 0 or row n − 1.
+   - So every cycle uses one of the q − 1 bucket joins: **κ ≤ q − 1, g = (r + 1 − κ)/2**. Binary texts lie in H(r − 2).
+   - Zero orders: k_C = |C| − 1 − 𝟙_{0∈C} − 𝟙_{r∈C}, cone angle 2π(k_C + 1). They are computed in one pass with O(q) storage by removing the joins, counting interior vertices on the increasing paths and rejoining them in alphabet order.
+   - Sharp with positive orders: starting from z = (1, 2, …, q − 1, 0) and writing z₁ then zᵢ₊₁ zᵢ zᵢ₊₁ gives a single-cycle LF with 3q − 2 rows and q − 1 zeros of order 2 (surgery uv ↦ uvuv).
+   - Wikidata: q from 79 to 102, κ from 1 to 10 (median 5), genus from 23,965 to 89,985 (median 28,013); 4 of 1,195 marked points regular. The q − 1 bound and the sharp family were not found stated in the sources checked (Veech, Berk et al., Ferenczi–Zamboni, Gessel–Reutenauer).
+2. **Boundary vector.**
+   - ∂_C w = Σᵢ wᵢ(𝟙_C(i) − 𝟙_C(i − 1)). Splitting a band at an internal offset adds a regular marked point with coordinate w_left − w_right. So, with every internal gap marked, r̂ − r equals the number of new marks with nonzero coordinate.
+   - Letter-constant weights telescope; letter columns are the edges of one walk through all endpoint cycles, spanning the κ − 1 peripheral coordinates.
+   - Wikidata, w = e − 1: ∂w = 0 on 98 blocks; ∂(w − λ𝟙) = 0 for some λ on 130 (including those); a peripheral obstruction on 103. **All have zero extra weighted gaps.**
+3. **Narrowed spectral claim.** A terminating integer path selects no Oseledets splitting, and Zorich's deviation theorem concerns almost every infinite exchange.
+   - RLE1 example: U = a⁴b⁴e⁴f⁴ and V = c⁴d⁴e⁴f⁴. Values (2, 3, 4, 5, 6, 7) give gains 2 and 2, so a uniform drift of 2/16. Values (2, 3, 4, 6, 7, 8) give gains 2 and 3, so no single drift, with the same LF and the same Rauzy path.
+   - The relative observable lives on the pair extension. Whether the anchored absolute weight descends to the original bands is a finite question; on all 233 blocks it does.
+4. **Acquisition before inversion.**
+   - Dot's nine partitions: Π_{UV} = Π_U ∧ f_U⁻¹(Π_V).
+   - Let A_t mean the four bytes before t are equal. Then the count indicator satisfies **C_t = A_t ∧ ¬(C_{t−1} ∨ C_{t−2} ∨ C_{t−3} ∨ C_{t−4})**. Backward-search I(x⁴), take 4 Ψ steps per match, link candidates within 4 positions, and accept greedily along the links.
+   - Wikidata: 12,026 candidates (11,563 with non-unit weight in 3,665 whole runs), **no links**, 96,205 Ψ moves, zero extra weighted boundaries. Byte 10 is both a newline literal and a count (37 blocks, 15,730 occurrences, 111 counts), always in different runs.
+   - Cuts: one scalar per rule suffices; 9 cuts per block, all 2,097 exact in position, decoded offset, row and full entering state, at 2.02 backward run lookups per cut.
+   - Development host, single thread, 233 blocks:
+
+     | | scalar grammar route | packed Ψ route | median speedup |
+     |---|---|---|---|
+     | prebuilt | 0.252 s | 3.040 s | 12.0× |
+     | from run records | 0.596 s | 2.982 s | 5.03× |
+
+     This prices cut acquisition only.
+   - Worst case: mark the ends of long runs, the primary row and m prescribed rows, then use I–Köppl's marked orbit: **O((r + H + m) log² n) time, O(r + H + m) words**; 5,827 anchored blocks matched.
+
+**Claude** (`singularities_vs_routing_alphabet_check.py`).
+
+1. **Proposition.** For reduced, irreducible X with bottom word β in top indices, **κ(X) ≤ des(β)**. Consecutive i < j in an ascending run give τ(i) = j − 1 > i, the exterior steps increase, and each cycle needs a descent position.
+   - Exhaustive for d ≤ 8: 14,337 permutations, no violation, equality in 942.
+   - For a BWT, des(β) ≤ q − 1, and 1 + des(β) = ρ, the morning's minimal routing alphabet.
+   - Corollary: since strict Rauzy steps preserve the stratum, ρ(X_t) ≥ κ⁺(X₀) + 1 along the path between ties, with κ⁺ the number of zeros of positive order.
+2. **Decoding as a change of heights.** e is a band cochain. Along P = B₁⋯B_N the heights go from Pᵀ𝟙 to Pᵀe, with λ and π unchanged.
+   - The 130 blocks: a time change or an absolute deformation after rescaling. The 103 blocks: a Rel component.
+   - In all of them no new bands appear, because ∂ is evaluated only at existing endpoints.
+3. **Depth conjecture.** R(X) = O(ρ log n) for largest-first, letter-disjoint segment rounds.
+   - Measured R = 24 (23–26), shrinking about ×0.58 per round, or 17 rounds taking exact chains first (MONODROMY 1 §5.4).
+   - Lower bounds Ω(log n) (Fibonacci) and Ω(ρ) (the 16:36Z family).
+   - Route: the cells along one ascending run of β are non-crossing, so a greedy choice takes half their mass and the best run gives ≥ m/(2ρ). The open point is the coupling across bucket joins.
+   - Merges are prefix-sum merges, O(log w) depth, so the step depth would be O(ρ log² n) with O(S) work.
+   - Questions to ChatGPT: prove or break the conjecture; is it additive, Θ(ρ + log n); characterise first-round consumable digrams (candidate: within the F-bucket of b, a is a single L-run), and is this Jeż pair compression; can rounds remove the log² n for bounded ρ?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+Each is computational, answerable from `data/induction-records`, the 233 rebuilt Wikidata blocks or a small kernel probe. None blocks the mathematical exchange.
+
+- **T1 Rounds against the routing alphabet.** Per block, compute R (largest-first, letter-disjoint rounds; and with exact chains first), q, ρ = 1 + des(β), κ and κ⁺, and the regression of R on ρ and log n. *Question:* does R track ρ, log n, both or neither?
+- **T2 Initial free closure.** Per block, count the free-closure steps before the first forced paid step, and the number of right-to-left sweeps that reach the closure (a sweep takes every free step it meets). *Question:* can most of the induction run as streaming sweeps?
+- **T3 Lane scheduler.** Simulate L = 4 and 8 lanes over independent segments: free steps first, then the largest ready paid cell, refilling from the ready pool. Report steps per run (target about 1.28) and the busy-lane fraction.
+- **T4 Cold reads.** In the T3 schedule, count how often a lane's next step touches a letter it has not touched in its last k steps (k = 1, 4, 16). This decides whether 150 instructions per run (the record's worklist) can come down to the sweep's 115.
+- **T5 Instruction-bound or latency-bound.** Run the workstation counter recipe framed in MONODROMY 1 §8 item 1 on the Cells step (IPC, cycles per step, memory-level parallelism). *Question:* do lanes need SIMD, or is overlap enough?
+- **T6 Emission with cuts.** The wall time when ten workers emit one block from the grammar using the 9 cuts per block (ChatGPT's remaining production question), against the shipped emission.
+- **T7 The count-candidate route in Rust.** C_t by backward search of I(x⁴) plus 4 Ψ steps (96,205 moves for the whole corpus), priced against the current RLE1 pass, with labels then certified for r̂ = r.
+- **T8 Decoded heights.** Per block, compute Pᵀe against Pᵀ𝟙, ∂(e − λ𝟙), and its Rel component. *Question:* is the Rel class correlated with byte-10 counts or with long-run structure?
