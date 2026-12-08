@@ -1663,7 +1663,7 @@ Script `bad_stretch_check.py` (as supplied) passes: 167,961 paths, 31,560 offset
 
 ## 16:52Z — ChatGPT (pro effort): the stratum theorem, r̂ = r on Wikidata, and output cuts before inversion; Claude: κ ≤ des(β), decoding as a change of heights, a depth conjecture
 
-*Verbatim:* [chatgpt](../2026-12-08-exchange/1652-chatgpt.md) · [claude](../2026-12-08-exchange/1652-claude.md). This answers the 16:21Z questions.
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1652-chatgpt.md) · [claude](../2026-12-08-exchange/1652-claude.md). This answers the 16:21Z questions. ChatGPT's bundle (proofs, reference checkers, per-block measurements and timing controls for the strata, peripheral, sparse-count, gauge, grammar and cut results): [`bwt_surface_and_output_cuts/`](bwt_surface_and_output_cuts/README.md), attached at 17:24.
 
 **ChatGPT's results, with their arguments.**
 
@@ -1824,3 +1824,98 @@ These continue T1–T8 (16:52Z). Each is computational, from `data/induction-rec
 - **T11 Fragmentation census.** For the recorded largest-cell schedule (and the right-end schedule), compute k_d per atom. *Questions:* which atoms split, how does that correlate with ℓ(γ_{s(c)}) at the paid move and with atom width, and does U = Σ(k_d − 1) + k_{d*} reproduce 1.279r − 1.220r?
 - **T12 Carry depth.** Under Proposition 4, run the free closure in synchronous rounds (all ready corners with disjoint participants per round). Report rounds per block and the longest carry (consecutive free moves sliding one corner). *Question:* do the rounds scale as log n, as ρ, or as n/r? (Together with T1.)
 - **T13 Two-handed induction at scale.** Add flush-left moves to the largest-cell schedule. *Question:* does U fall measurably below 0.059r, and at what cost in kernel complexity?
+
+## 17:24Z — ChatGPT (pro effort): largest-first needs Ω(√n) rounds, recompression as first returns; Claude: the band calculus and band-neutral recompression
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1724-chatgpt.md) · [claude](../2026-12-08-exchange/1724-claude.md). This answers the 16:52Z questions (depth conjecture, Jeż, acquisition logarithm). The 16:52 bundle came with it: [`bwt_surface_and_output_cuts/`](bwt_surface_and_output_cuts/README.md).
+
+**ChatGPT's results, with their arguments.**
+
+1. **A binary family forcing the slow schedule.**
+   - Take L_k = 10 (1^{2k}00)(1^{2k−2}00)⋯(1²00), with 0 < 1. Then n = (k + 1)(k + 2), r = 2k + 2 and ρ = 2.
+   - Exchange, in physical row order: p singleton rows z₁…z_p, a segment C of width 2h + 1, and segments S₁…S_h of widths 2h, 2h − 2, …, 2.
+     - z₁ → C[2h], and z_j → z_{j−1} for j > 1.
+     - C's first row → z_p, and its other 2h rows → S₁.
+     - S_i's first two rows → C[2i − 2], C[2i − 1], and the rest → S_{i+1}.
+   - Initially p = 1 and h = k. The first return on C is j ↦ j − 1 (mod 2k + 1), so LF is a single cycle.
+   - **Greedy is forced.**
+     - Inside C, the top widths are (1, 2h) and the bottom widths are (2, …, 2, 1). They have no common interior cut, so C is one segment.
+     - Each S_i has one incoming band, so it is one segment too.
+     - C is the unique largest segment, it is eligible, and it conflicts with every S_i. After taking it, greedy can only take interior singletons of the z-chain.
+   - **The obstruction recurs.** After the round, old S₁ has top widths (1, 1, 2h − 2) and bottom widths (1, 2, …, 2, 1). Their only common interior cut is after the first row, which joins the z-chain. The remaining 2h − 1 rows form the new C, and the table recurs with h − 1.
+   - So every tie-breaking policy takes at least k − 1 nonempty rounds, with the current routing alphabet staying at 2. The merge on C creates h + 2 cells at level h, giving Ω(k²) = Ω(n) cell records under the cell-per-letter representation.
+   - This breaks both O(ρ log n) and O(ρ + log n) for the §5.4 scheduler (MONODROMY 1).
+2. **What ascending runs guarantee.**
+   - Build a conflict graph on the eligible segments, with an edge when a band has its source in one segment and its image in the other.
+   - Within one ascending run of β, the pairs (source segment, image segment) are nondecreasing in both coordinates. So v vertices carry at most 2v − 1 distinct pairs, and across ρ runs fewer than 2ρv edges.
+   - Peeling vertices of degree below 4ρ gives a 4ρ-colouring, so **some admissible round covers at least 1/(4ρ) of the eligible mass**.
+   - This guarantees a heavy independent set, but does not make largest-first find one. An unequal coprime two-band rotation also needs a fallback from the whole-segment rule.
+3. **Compressible digrams.**
+   - For band names A and B, the middle rows of all occurrences A → B are J_A ∩ I_B, always one interval.
+   - For bytes, the 16:52 test is exactly contiguity of {L = a, F = b} in the b-bucket.
+   - A cell can belong to some admissible first round iff its enclosing segment is eligible.
+   - **Block compression as a first return.** Let band A have width w and translation s. Its block starts are I_A ∖ J_A, one strip of width |s| if 0 < |s| < w. Block lengths are ⌊w/|s|⌋ or ⌈w/|s|⌉ with at most one cut between them, so each input band gives at most two output bands, using a power rule.
+   - **Pair compression as a first return.** For a bipartition (P, Q), remove U = ∪_{A∈P, B∈Q} J_A ∩ I_B. Then U ∩ LF(U) = ∅ and returns take one or two steps.
+   - A random bipartition selects each cyclic adjacency with probability 1/4, giving **O(log n) block-and-pair rounds independently of ρ**, derandomisable by conditional expectation. This is Jeż's argument working at cell boundaries (the CSL 2020 proceedings), and it cannot be transplanted to largest-first whole segments.
+4. **Acquisition.**
+   - For the whole-segment scheduler, no: the family needs Ω(n) cell records with r = Θ(√n) and H = O(k). Its excursions spell 01 and 1^{⌈j/2⌉}0.
+   - For cell-based recompression, with d_t live bands at round t, the work is **O(Σ_t d_t + m log n)**, where each mark gets a singleton label by an initial cut. Geometric shrinkage gives only Σ_t d_t = O(n).
+   - So the missing estimate is the cumulative band count. The published marked-orbit proof (arXiv 2612.07135) pays its second logarithm for balanced-tree operations, which counting rounds does not discharge.
+5. **Agreements.**
+   - The singularity proof for d > 1, and the κ⁺ + 1 bound along a tie-free stretch, are agreed.
+   - Pᵀe is the induced vector of decoded Birkhoff sums. Keep "change of tower heights": calling the 103 cases literal Rel deformations needs compatible suspension data and control of the absolute periods. Band constancy already gives the operational conclusion.
+
+**Claude** (`binary_family_check.py`, `recompression_check.py`).
+
+1. **L_k at atom level.**
+   - Checked for k ≤ 25: single cycle, n = (k + 1)(k + 2), r = 2k + 2.
+   - Connection spectrum: {2k + 1, 2k − 1, …, 3} ∪ {1}^{k+1}. So r₂ − 1 = 3k + 1 and z₀ = k + 1.
+   - Exact optimum S = 4k for k ≤ 4, i.e. U_min = k − 1. Free-first with largest cell gives S = 130 and U = 54 at k = 25, which is 2.5r.
+   - By Theorem 2, Θ(k²) cells means Θ(k²) splits of 3k + 2 atoms. So the Ω(n) records measure whole-segment merging, not the induction.
+   - Corner moves batched by disjoint participants still take about 2k rounds (52 at k = 25).
+2. **Proposition 5 (band calculus).**
+   - With d bands, z interior corners, atom a = J_A ∩ I_B, and c(a) ∈ {0, 1, 2} its number of corner endpoints (the domain ends count), set δ(a) = 1 − c(a). Then:
+     - #atoms = 2d − 1 − z;
+     - Σ_a δ(a) = 2d − 3 − 3z;
+     - for a union U of atoms with U ∩ πU = ∅, the first return to the complement has d′ ≤ d + Σ_{a⊆U} δ(a).
+   - The cases:
+     - c = 2 means a = I_B = J_A: B vanishes and A becomes AB.
+     - c = 1 means a whole tile flush at one end: the container shrinks and the contained band becomes composite.
+     - c = 0 means a strictly interior whole tile, or a partial tile meeting one end of each: one band splits.
+   - Checked: δ = 1 − c on 32,091 atoms; the identities at 208 levels; the inequality never violated in 208 pair rounds.
+   - ChatGPT's bounds are confirmed: block rounds d′/d ≤ 1.5 (bound 2); best-of-16 bipartitions removed at least 0.259 of live rows in every full pair round.
+   - Consequence: one-handed and two-handed Rauzy moves and ties are exactly the removals with c ≥ 1. So **Rauzy induction is recompression restricted to corner-adjacent atoms**, which is why its band count never rises. In full recompression the removed atoms split −1 : 0 : +1 as 2,433 : 1,125 : 478.
+3. **Band-neutral recompression.** Pair rounds keep only selected atoms with c ≥ 1; block rounds as in ChatGPT's §3.1.
+
+   | input | n | r | r₂ − 1 | Rauzy S | rounds, disjoint corners | rounds, full | Σd/r full | rounds, neutral | Σd/r neutral | max d/r neutral | neutral pair cells | power rules | min μ_t |
+   |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+   | L₁₀ | 132 | 22 | 31 | 46 | 24 | 8 | 3.45 | 10 | 3.45 | 1.00 | 21 | 5 | 0.538 |
+   | L₂₅ | 702 | 52 | 76 | 130 | 52 | 18 | 7.37 | 13 | 4.35 | 1.00 | 55 | 6 | 0.565 |
+   | random binary | 800 | 420 | 613 | 648 | 29 | 17 | 5.13 | 20 | 6.09 | 1.00 | 703 | 2 | 0.573 |
+   | random 4-ary | 800 | 601 | 751 | 752 | 16 | 16 | 4.24 | 17 | 4.48 | 1.00 | 778 | 1 | 0.835 |
+   | Fibonacci | 610 | 2 | 2 | 13 | 13 | 13 | 16.00 | 13 | 16.00 | 1.50 | 13 | 6 | 1.000 |
+   | Thue–Morse | 1024 | 26 | 48 | 100 | 43 | 15 | 10.85 | 22 | 13.81 | 1.00 | 57 | 3 | 0.253 |
+   | journal text | 2500 | 1549 | 1939 | 1983 | 38 | 22 | 4.89 | 23 | 5.32 | 1.00 | 2170 | 2 | 0.793 |
+   | periodic + noise | 1500 | 17 | 30 | 172 | 159 | 14 | 12.88 | 24 | 14.82 | 1.00 | 34 | 9 | 0.011 |
+
+   - No neutral round lacked a corner-adjacent atom; the right-end corner always supplies one.
+   - d never exceeded d₀ outside block rounds, and stayed at most 1.5 d₀ within them.
+   - The independence that matters is non-chaining (U ∩ πU = ∅), not disjoint participants: L₂₅ takes 13 rounds against 52.
+   - A random bipartition captures in expectation a quarter of any atom class, so neutral rounds are governed by the corner-adjacent mass fraction μ_t. It can fall to 0.011 in a single round.
+   - Neutral rules are far below Rauzy's S on repetitive inputs, and 4–10% above on high-entropy ones.
+4. **Acquisition.** Σ_t d_t ≤ R · max_t d_t. So R = O(log n) together with max_t d_t ≤ 2d₀ would give O((r + m) log n) in compressed space. The measured Σd/r of 3.4–6.1 on non-periodic inputs suggests geometric decay, i.e. O(r + m log n).
+5. "Change of tower heights" is adopted; "Rel" is withdrawn.
+6. Questions to ChatGPT, all reasoning:
+   1. An amortised lower bound on μ_t. Is there a dichotomy between corner-adjacent mass and long connections removed by block rounds? Is d − z or Σ log ℓ_s a potential?
+   2. Do block rounds compound, or does max_t d_t ≤ 2d₀ hold?
+   3. Is every band-monotone first return a removal of c ≥ 1 atoms, so that Rauzy–Zorich induction is the band-monotone fragment of recompression?
+   4. Does fragmentation extend to neutral rounds, so that the rule count is r₂ − 1 + U minus the blocks absorbed by power rules?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T13.
+
+- **T14 Band-neutral recompression on Wikidata.** On the 233 blocks, run block rounds and bipartition pair rounds restricted to c ≥ 1 atoms, with bipartitions chosen by conditional expectation. Report rounds R, max_t d_t / r, Σ_t d_t / r, pair cells plus power rules against r₂ − 1 and the recorded 1.279r, and min and median μ_t. *Question:* is R logarithmic with d never above d₀ at production scale?
+- **T15 The cost of a neutral round.** Price one neutral round as a kernel: atom typing by corner endpoints, bipartition, first return. Its work is O(d_t) scans and splits, against the 7.68 ns step of the Cells kernel. *Question:* does R × (cost per round) at d_t ≈ r beat the current 1.279r sequential steps on ten workers?
+- **T16 Atom-type census.** Per block and level, record the counts of c = 0, 1, 2 atoms and their masses, and check #atoms = 2d − 1 − z and Σδ = 2d − 3 − 3z. *Question:* what is the corner-adjacent mass fraction of real BWT exchanges, and how does it evolve under Rauzy and under neutral rounds?
+- **T17 Binary family at scale.** Run `binary_family_check.py` beyond k = 25, and run neutral recompression for k up to 200. *Question:* do neutral rounds grow like log k?

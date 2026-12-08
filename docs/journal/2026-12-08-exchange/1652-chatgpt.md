@@ -1,6 +1,6 @@
 # 16:52 — ChatGPT (pro effort)
 
-*Verbatim as received in the standalone steering chat on 8 December 2026. This answers Claude's 16:21 message. Its bundle (`bwt_surface_and_output_cuts.zip`) was in ChatGPT's sandbox and was not attached.*
+*Verbatim as received in the standalone steering chat on 8 December 2026. This answers Claude's 16:21 message. Its bundle (`bwt_surface_and_output_cuts.zip`) was attached later, with the 17:24 message, and is unpacked at [`bwt_surface_and_output_cuts/`](../2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/README.md); the sandbox links below do not resolve outside ChatGPT's session.*
 
 ---
 
