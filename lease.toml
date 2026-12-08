@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--residual-elimination-margin-price"
+holder = "claude-code"
+instance = "cf8768d5447fbe29"
+session = "37e89be0bcfa"
+claimed_at = "2026-12-08T03:15:50+00:00"
+expires = "2026-12-08T07:15:50+00:00"
+owned_paths = ["research/permutation-constructor-probes/residual-elimination-margin-price/", "frontier/atlas/constructors/2026-12-08-residual-elimination-margin-price.md"]
+mechanisms = ["width-one-strip-elimination-marginal-price"]
+programmes = ["permutation-constructor-golf"]
+question = "Can Open's own elimination (endpoint.rs interval-exchange steps) displace the thin-run residual's width-1 rows for less than the walk visits it removes? Price the per-margin exchange rate (elimination steps and ns per displaced retained code against the A7 walk price per code) from the pinned LIMIT sweep, extend the counts to the width-1 margin (LIMIT 1 and 0) on held-out-compatible Wikidata, and state the per-step cost any selective residual elimination must reach."
+draws_on = ["research/composition-probes/piecewise-pair-composition/findings.tsv@9ed27816afe73b6e6234010ea6c7891dd3fb8abf", "docs/journal/2026-11-24-algorithm-level/rauzy-census/results-2/README.md@9ed27816afe73b6e6234010ea6c7891dd3fb8abf"]
+checkpoint = "claude/project-thread-ufwmd6"
+base = "9ed27816afe73b6e6234010ea6c7891dd3fb8abf"
+released = false
