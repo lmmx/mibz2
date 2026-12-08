@@ -69,3 +69,62 @@ Reported alongside, not part of the rule: train; all Open visits; `G_P`; the dis
 ### 7. Budget
 
 One working session on one cloud host (4 vCPUs), at most three hours of wall time for checker and census together. Wikidata only.
+
+---
+
+## Results (after the freeze; protocol commit `9d5a7060`)
+
+Checker: `checker/` (`#![forbid(unsafe_code)]`; `cargo run --release -- selftest`, then `census WIKIDATA.bz2 data`). Raw tables and environment are in `data/`, checked by `data/SHA256SUMS`. The census took 23.7 s on 4 vCPUs.
+
+### Checks
+
+- **E0 passed with 0 mismatches** over 20,676 synthetic cases: every primitive binary word with `n <= 10` at `tau` 1 to 3 and `D` in {2, 4, 256}, plus 3,000 seeded words (`n` 8 to 64, alphabets 2 to 6, half of them built as mutated repetitions so that copies occur). That is 41,352 `T` checks against the pairwise definition, 165,408 DP optima against exhaustive enumeration of every parse, and 82,704 ring replays (579,468 visits, 6,206 operations) that reproduced text and rows exactly.
+- **E1 parity is exact.** Held-out gives `U_1` = 17,720,930 B, 13,525,480 Open visits and 8,485,986 `U_1` visits. In all 233 blocks the visit words partition the text and `g_fl` is the walk successor at every visit. Every block re-passes Theorems 1, 2A and 2B.
+- **E2: the ring replay is exact on 116 of 116 held-out blocks** (and 117 of 117 train) for both priced parses, with every copy distance at most 256 B.
+- **E3:** the shuffled-`U_1` null is reported beside `G_N` below.
+
+### Frozen verdict: SCOPED (held-out, `U_1`-wholly, `D = 256`)
+
+`f_P = 394,610 / 8,485,986 = 4.650%`. That is above the 2% obstruction bar and below the 10% bridge bar, so the verdict is **SCOPED** and no claim is opened. Train gives 4.967%.
+
+| held-out, `D = 256` | optimum | operations | hops removed | share of visits in scope | `U_1` B/visit after |
+|---|---:|---:|---:|---:|---:|
+| `G_N` byte copies, `U_1`-wholly (ceiling) | 1,790,094 | 964,551 | 1,790,094 | **21.09%** | 2.088 → 2.647 |
+| `G_N` on the shuffled null | 874,228 | 831,248 | 874,228 | 10.30% | 2.328 |
+| `G_P` row-synchronous, gross | 464,687 | 70,077 | 464,687 | 5.48% | 2.209 |
+| **`F_P` row-synchronous, net of one load per operation** | **394,610** | 54,108 | 448,718 | **4.650%** | 2.205 |
+| `F_P` over all Open visits | 474,418 | 75,467 | 549,885 | 3.51% of 13,525,480 | 8.05 B/visit overall (from 7.72) |
+
+The wall withholds most of what the bytes offer. Byte copies within 256 B could remove 21.1% of `U_1` hops (10.8 points above the null), but once each copy must also supply its rows by constant-offset replay, only 5.5% gross and 4.65% net survive. About three quarters of the near-copy headroom is copies whose target rows do not follow their source rows.
+
+By class (held-out, `U_1`-wholly; share of the class's own `U_1` visits; operations attributed to the class of their first byte):
+
+| class | `U_1` visits | `G_N` byte-copy ceiling | `F_P` priced net |
+|---|---:|---:|---:|
+| entity IDs | 327,058 | 65.70% | **22.66%** |
+| JSON punctuation | 840,844 | 53.21% | 27.80% |
+| UTF-8 | 417,510 | 40.06% | 4.35% |
+| ASCII text | 2,028,538 | 21.28% | 3.36% |
+| numeric/time | 679,305 | 14.07% | 0.05% |
+| GUID | 4,192,731 | 10.33% | 0.0006% |
+
+- **JSON punctuation and entity IDs carry the priced lever.** Operations starting on JSON punctuation give 233,751 of the 394,610 net loads, and those starting on entity IDs give 74,127 (22.7% of entity-ID `U_1` visits, as #2783's observation suggested). Together that is 78.0% of `F_P`. The census attributes an operation to the class of its first byte only, so it does not say how much of a punctuation-led copy is the identifier after it.
+- **UTF-8 does not.** Its bytes recur nearby (40.1%), but the rows almost never follow: 4.3% priced.
+- **GUIDs are closed to copies too.** 10.3% byte-copy coverage (chance-level reuse of hex digit pairs, consistent with #2783's i.i.d. certificate) and essentially zero priced. Hex GUIDs are 49.4% of `U_1` visits and 31% of all Open visits, so they stay at the walk's one visit per word.
+
+Shape of the priced operations (held-out, `U_1`-wholly, `data/t_hist.tsv`, `data/distance_delta_hist.tsv`):
+- **Short.** 78.7% have `t` from 3 to 5 visits; the mean is 8.3 hops removed per operation (`t - 1`), from a long tail of runs of up to and beyond 64 visits.
+- **Near.** 53.0% copy from 9 to 16 B back; 99.6% from 9 B or more.
+- **Row-local.** `|delta| = 1` in 77.3% of operations, and `|delta| <= 16` in every one. Source and target are adjacent or nearly adjacent kept rows.
+- **Not an L-run property.** Only 18.1% (9,796 of 54,108) have source and target rows in the same `L`-run of the full column at the start step. So the synchrony is not the trivial consequence of sharing a thin run; it comes from the kept-row coordinates of `S_16`. This line is a post-freeze observation (the counter was added after the frozen census and changes no frozen figure, which reproduced identically).
+
+### Paper estimate against the decoder
+
+The priced figure is a ceiling for this operation model. An optimal oracle parse, each operation charged exactly one random load, ring reads and output copies charged nothing, removes 3.51% of all held-out Open visits (474,418 net loads of 13,525,480). If walk time scaled one-for-one with visits, that is at most about 2.3 ms of the destination cell's 65.66 ms median per-worker walk span (decoder-composition's 6 December ground). It comes before any constructor and before the cost of telling the walk where an operation starts. For scale: `residual-visit-contraction`'s `V3` saved 1.10 to 1.29 M hops on held-out Wikidata and still lost 3.9 to 7.4% of paid CPU to the selection and branch overhead. The 549,885 gross hops here are less than half of that.
+
+### What this changes in the programme's picture
+
+- Near-copies are now priced. Bytes within 256 B cover 21.1% of `U_1` hops, but a copy that must bring its rows with it, at one load per copy, reaches only 4.65%. The structure #2783 found in the residual is mostly copies whose walk positions do not follow.
+- The `U_1` share that is both copyable and row-synchronous starts on JSON punctuation and entity IDs. GUIDs, UTF-8 and numeric fields are closed to copies in this sense.
+- The surviving operations are row-local (`|delta| <= 16`, mostly 1) and short. A constructor that found them in row space, without the walk order, would need to detect kept-row pairs `(a, a + delta)` whose successors stay `delta` apart for three or more steps. The census does not test whether that can be done in `O(bands)`; the 3.5% ceiling says it is not worth a constructor on Wikidata alone.
+- Residual contraction on Open's `U_1` is now bounded from three sides: periodicity at 4.86% (#2783), row-synchronous near-copies at 4.65% net, and the paid 1-hop pre-wire at a 4% loss (`residual-visit-contraction`). What is left is information that the walk alone carries: rows that no recent row predicts.
