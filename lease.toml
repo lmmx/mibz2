@@ -1,9 +1,9 @@
-id = "permutation-atlas-valuation"
+id = "what-taking-a-bwt-apart-forgets"
 holder = "claude-code"
-instance = "05f128c44e66cb0e"
-session = "ce654387485d"
-claimed_at = "2026-12-08T00:29:23+00:00"
-expires = "2026-12-08T02:29:23+00:00"
+instance = "911cb597125fd989"
+session = "c54890c43ff5"
+claimed_at = "2026-12-08T00:29:45+00:00"
+expires = "2026-12-08T06:29:45+00:00"
 owned_paths = []
 mechanisms = []
 base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
