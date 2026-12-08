@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--residual-square-tails"
+holder = "claude-code"
+instance = "de24b7ef2d1eaa56"
+session = "0bbb89789591"
+claimed_at = "2026-12-08T01:02:26+00:00"
+expires = "2026-12-08T09:02:26+00:00"
+owned_paths = ["research/synthesis/residual-square-tails/"]
+mechanisms = ["residual-square-tail-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "Inside Open's once-used residual U_1 on held-out Wikidata (17% of bytes, 62.7% of visits, 2.09 B/visit), what exact share of bytes and of Open's tau=16 visits lie in the copyable tail of a square (a repetition of period p<=Q, exponent>=2), for Q in 1..256; what visit saving does this cap for any periodicity-generating operation (copy x[j]=x[j-p] inside a run), with central local periods (critical factorisation) at visit cuts and the bordered-word rate of residual segments compared with exact i.i.d. correlation-model expectations; result: exact census plus a proved bound, and a bridge paper estimate or an obstruction."
+draws_on = ["research/synthesis/open-residual-run-floor@408fba1c99b93a9da285446a73b35a8ee60dbbb8", "research/composition-probes/residual-visit-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
+checkpoint = "work"
+base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
+released = false
