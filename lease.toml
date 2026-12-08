@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--zorich-step-counts"
+holder = "claude-code"
+instance = "824f0dbd7365e799"
+session = "6e8c5363a12b"
+claimed_at = "2026-12-08T18:27:46+00:00"
+expires = "2026-12-09T02:27:46+00:00"
+owned_paths = ["research/synthesis/zorich-step-counts/"]
+mechanisms = ["zorich-phase-count"]
+programmes = ["grothendieckian-synthesis"]
+question = "T21: for random and real integer exchanges with d reduced bands, is the Zorich step count (Rauzy phases with power rules, plus ties) bounded by a constant times d log2 n, or does the ratio grow?"
+checkpoint = "claude/project-thread-qcnq4f"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
