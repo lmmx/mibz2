@@ -10,4 +10,4 @@ programmes = ["decoder-composition", "grothendieckian-synthesis"]
 question = "Fold the owner's second 8 December journal (local evaluation without constructing the induced system, f88bb8e) into the same direction text: corrected baselines and direction C's concrete question."
 checkpoint = "claude/project-thread-szdoqw"
 base = "86e37c28a2b14f12f9661c000270a62eb31373ab"
-released = false
+released = true
