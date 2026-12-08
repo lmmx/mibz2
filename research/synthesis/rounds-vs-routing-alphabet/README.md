@@ -24,12 +24,19 @@
   96. The fit R ≈ 12.0 + 0.144 ρ has R² = 0.11, and the dependence comes from the tail blocks
   that need fallback steps (below).
 - **Controls that separate the two.** Random i.i.d. texts span q = 2 to 256 (so ρ = q) and
-  n = 2¹⁰ to 2¹⁹. The fit there is **R = 0.73 + 1.19 log₂ n, R² = 0.945**, and the ρ coefficient
-  is −0.002 ± 0.005. At n = 2¹⁹, every q from 2 to 256 gives exactly R = 23. The same holds for
-  Wikidata-derived inputs: prefixes 2¹⁰ to 2¹⁹ of four blocks, with three random byte relabellings
-  each, and the four whole blocks projected to k = 4 to 64 letters. Over 246 such inputs the fit is
-  **R = −1.11 + 1.33 log₂ n, R² = 0.884**, and adding ρ changes nothing (−0.002 ± 0.002).
-  Wikidata at n = 900,000 sits on the random-text line: 24 against 24.2 predicted.
+  n = 2¹⁰ to 2¹⁹ (N = 50). The fit there is **R = 0.73 + 1.19 log₂ n, R² = 0.945**, and the ρ
+  coefficient is −0.002 ± 0.001. At n = 2¹⁹, every q from 2 to 256 gives exactly R = 23. The same
+  holds for Wikidata-derived inputs: prefixes 2¹⁰ to 2¹⁹ of four blocks, with three random byte
+  relabellings each, and the four whole blocks projected to k = 4 to 64 letters (N = 196; fit
+  **R = −1.41 + 1.35 log₂ n, R² = 0.876**, ρ coefficient −0.006 ± 0.006). Pooling those 196
+  Wikidata-derived inputs with the 50 random texts gives the 246-input natural set in
+  `summarise.py`: **R = −1.11 + 1.33 log₂ n, R² = 0.884**, and adding ρ changes nothing
+  (−0.002 ± 0.002). The four binary Wikidata projections (k = 2, ρ = 2, `wiki-proj2:*`) are held
+  out of `summarise.py`'s natural fit because they take R = 27 to 35 (F = 2 to 54), above the
+  unprojected blocks' R = 24; including them in the Wikidata-derived set (N = 200) gives
+  R = −2.04 + 1.40 log₂ n (R² = 0.852) with a negative ρ coefficient (−0.023 ± 0.006), still
+  opposite to positive ρ tracking. Wikidata at n = 900,000 sits on the random-text line: 24
+  against 24.2 predicted.
 - **Worst cases: neither.** These families were run through the same code, beyond the sizes the
   journal checked.
   - **ChatGPT's L_k (17:24Z), ρ = 2:** R = k + 2 = Θ(√n), measured to k = 512 (n = 263,682,

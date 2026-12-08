@@ -1,0 +1,13 @@
+claim: grothendieckian-synthesis--rounds-vs-routing-alphabet
+by: antigravity
+outcome: done
+evidence: PR #2906 (research/synthesis/rounds-vs-routing-alphabet/); ref_check.py 740 single-cycle columns, 20,905 rounds, 0 mismatches; independent OLS recomputation over blocks.csv, controls.csv and trace.csv.xz
+
+**What was asked:** Adversarial review, CI recovery and integration of handed-off T1 PR #2906 (`grothendieckian-synthesis--rounds-vs-routing-alphabet`, run `20261208T181813Z-2c27d6`).
+**Adversarial audit findings:**
+- **Exactness verified:** Compiled `rounds.cpp` with `-std=c++17 -O2 -Wall -Wextra` (zero warnings) and ran `ref_check.py` (740 single-cycle columns, 20,905 rounds compared across all five variants, 0 mismatches). Recomputed all Wikidata summaries (`blocks.csv`, `trace.csv.xz`) and control family counts (`binary-Lk` to k=512, `depth-Dk` to k=252, Fibonacci to n=832,040); all match the reported figures.
+- **Numerical & sample-scope corrections in `README.md`:** (1) On the 50 random i.i.d. texts, the `ρ` OLS standard error is `−0.002 ± 0.001`, not `−0.002 ± 0.005`. (2) `summarise.py`'s `N = 246` `natural` set pools 196 Wikidata-derived inputs (`k = 4..64`) with the 50 random texts, rather than 246 Wikidata-derived inputs alone (196 Wikidata-derived alone: `R = −1.41 + 1.35 log₂ n`, `R² = 0.876`, `ρ` slope `−0.006 ± 0.006`). (3) Disclosed the four `wiki-proj2:*` (`k = 2`, `ρ = 2`) projections excluded from `summarise.py`'s natural fit: they take `R = 27–35` (`F = 2–54`), and including them (`N = 200` Wikidata-derived) gives a negative `ρ` slope (`−0.023 ± 0.006`), strengthening rather than reversing the refutation of positive `ρ` tracking.
+- **CI recovery:** (1) Merged `origin/master` (bringing in #2913 `3f3d60c5`, which keeps verbatim exchange archives and binary figures out of the EOF/whitespace hook) and reverted commit `abe74109`'s five out-of-scope edits to `docs/journal/2026-12-08-exchange/*-chatgpt.md`. (2) Moved `Claim: grothendieckian-synthesis--rounds-vs-routing-alphabet` to line 1 of PR #2906's body so `frontier.py check --pr-event` passes.
+**What changed:** Merged `origin/master`, reverted the five exchange archive edits, updated `research/synthesis/rounds-vs-routing-alphabet/README.md`, added this review delta, updated PR #2906's body header, and integrated at the green exact head (or handed off if checks remain pending at the custody deadline).
+**Incidents:** none
+**Utility:** 2 | Recovers a stranded T1 PR's failing `check` and `pre-commit` gates, removes five out-of-scope verbatim archive edits, and corrects two reporting inaccuracies caught by independent OLS recomputation.
