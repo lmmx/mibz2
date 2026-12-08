@@ -20,6 +20,7 @@ use std::time::Instant;
 
 const TRAIN_SPLIT_BLOCKS: usize = 117;
 const ROUNDS: usize = 9;
+const PAIRED_ROUNDS: usize = 15;
 const SENT: u32 = 0x00FF_FFFF;
 
 fn records_of(l: &[u8]) -> Vec<u16> {
@@ -251,7 +252,10 @@ fn build(l: &[u8], p: u32) -> Block {
         l_max = l_max.max(len);
     }
     let visited_links: usize = nodes - starts.len();
-    assert_eq!(visited_links, links, "a link lies on a cycle or is unreachable");
+    assert_eq!(
+        visited_links, links,
+        "a link lies on a cycle or is unreachable"
+    );
     let in_i_runstarts = zs.iter().filter(|&&z| in_i(z)).count();
     Block {
         n,
@@ -379,7 +383,10 @@ fn run_arm(arm: usize, b: &Block, out: &mut [u8]) -> u128 {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    assert!(args.len() == 4 && args[1] == "time", "usage: time WIKIDATA.bz2 OUT.tsv");
+    assert!(
+        args.len() == 4 && args[1] == "time",
+        "usage: time WIKIDATA.bz2 OUT.tsv"
+    );
     let (total, blocks) = load_admitted(&args[2]);
     let held = &blocks[TRAIN_SPLIT_BLOCKS.min(blocks.len())..];
     let built: Vec<Block> = held.iter().map(|(l, p)| build(l, *p)).collect();
@@ -410,16 +417,29 @@ fn main() {
         blocks.len(),
         built.len()
     );
-    // timing: nine rounds, arms rotated; per-block times kept
-    let mut per = vec![vec![[0u128; ROUNDS]; 6]; built.len()];
-    let mut tot = [[0u128; ROUNDS]; 6];
-    for round in 0..ROUNDS {
-        for s in 0..6 {
-            let arm = (s + round) % 6;
+    // timing: rescue P, block-paired, arms rotated by round and block
+    let paired = std::env::var("PAIRED").is_ok();
+    let rounds = if paired { PAIRED_ROUNDS } else { ROUNDS };
+    let mut per = vec![vec![vec![0u128; rounds]; 6]; built.len()];
+    let mut tot = vec![vec![0u128; rounds]; 6];
+    for round in 0..rounds {
+        if paired {
             for (bi, b) in built.iter().enumerate() {
-                let dt = run_arm(arm, b, &mut out);
-                per[bi][arm][round] = dt;
-                tot[arm][round] += dt;
+                for s in 0..6 {
+                    let arm = (s + round + bi) % 6;
+                    let dt = run_arm(arm, b, &mut out);
+                    per[bi][arm][round] = dt;
+                    tot[arm][round] += dt;
+                }
+            }
+        } else {
+            for s in 0..6 {
+                let arm = (s + round) % 6;
+                for (bi, b) in built.iter().enumerate() {
+                    let dt = run_arm(arm, b, &mut out);
+                    per[bi][arm][round] = dt;
+                    tot[arm][round] += dt;
+                }
             }
         }
     }
@@ -481,6 +501,22 @@ fn main() {
         r as f64 / n as f64
     );
     for k in 0..3 {
+        let rk: Vec<f64> = (0..rounds)
+            .map(|q| (tot[3 + k][q] as f64 / links as f64) / (tot[k][q] as f64 / n as f64))
+            .collect();
+        let mut srt = rk.clone();
+        srt.sort_by(|a, b| a.partial_cmp(b).unwrap());
+        let rmin = *tot[k].iter().min().unwrap() as f64 / n as f64;
+        println!(
+            "k={} round-kappa median {:.4} min {:.4} max {:.4} spread {:.3} kappa(R at min) {:.4} rounds {}",
+            [1, 4, 8][k],
+            srt[srt.len() / 2],
+            srt[0],
+            srt[srt.len() - 1],
+            srt[srt.len() - 1] / srt[0],
+            (mr[3 + k] / links as f64) / rmin,
+            rk.iter().map(|x| format!("{x:.4}")).collect::<Vec<_>>().join(",")
+        );
         let r_step = mr[k] / n as f64;
         let c_link = mr[3 + k] / links as f64;
         let c_node = mr[3 + k] / nodes as f64;

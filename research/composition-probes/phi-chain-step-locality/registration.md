@@ -94,3 +94,30 @@ successor to learn there, and the census's `B_lin` charges compact steps only fo
 literals. Their number is reported (`singletons`). Lane segment starts for `R_k` are taken from
 the single `n`-cycle of `LF` from `orig_ptr`; a block whose `LF` from `orig_ptr` is not one
 `n`-cycle stops the run (assertion), it is not skipped.
+
+## Outcome of the registered protocol: VOID twice (recorded before the rescue below)
+
+Attempt 1: `R_4` spread 2.488 (VOID); attempt 2 (the one retry): 2.207 (VOID). Both kept
+(`data/timing_summary_attempt{1,2}_void.txt`, per-block TSVs beside them). Exactness passed on
+116/116 blocks in both. The registered rule therefore returns **no verdict**. The noise is on
+the `n`-entry reference arm only (the compact arm's spread is 1.05-1.09): whole rounds of the
+reference sweep slow by up to 2.5x, which is interference on this shared VM's memory hierarchy,
+not a property of either walk. Diagnostic only (decides nothing): medians gave `κ_4` = 0.334 and
+0.330.
+
+## Rescue P (distinct protocol, frozen before it runs)
+
+Cause addressed: an arm sweeps all 116 blocks before the next arm runs, so a burst of
+interference lands on one arm. **Change: block-paired timing.** In each round, each block runs all
+six arms back to back (order rotated by round and block), so `R_k` and `C_k` of a block are
+timed within milliseconds of each other.
+
+- 15 rounds. Round value `κ_k(round) = (Σ_blocks C_k / links) / (Σ_blocks R_k / n)`.
+- **Primary:** `κ_4` = median of the 15 round values. Same decision bands as above.
+- **Void:** max/min of the 15 round values of `κ_4` above 1.25 voids the rescue (no retry);
+  the registered protocol's arm spreads are still reported.
+- Also reported, deciding nothing: `κ` with `R` at its per-round minimum over the 15 rounds (the
+  least-interfered reference, the conservative direction for ROOM-ALL).
+
+Standing: a rescue after two voids, so its verdict is weaker than a first-attempt verdict and is
+stated as such.
