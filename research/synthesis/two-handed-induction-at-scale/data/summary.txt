@@ -1,0 +1,13 @@
+blocks 233; control R == recorded policy 1 (steps, floor, tests) on 233/233
+rows 209,697,662; runs r 15,141,602; floor r2-1 18,477,468 = 1.2203r
+
+arm  S/r     U/r     U total    med U/r  U=0  improved/worse vs R  left moves  left paid/paid  tests/step  pushes/step  ns/step  time/R
+R    1.2788  0.0585    886,071  0.0570     0    0/0                 0.0000      0.0000          2.258       2.190        1256.5    1.000
+F2   1.2693  0.0490    741,393  0.0469     0  232/1                 0.0958      0.0000          2.482       1.974        1434.3    1.133
+T2   1.2658  0.0455    689,161  0.0412     0  220/13                0.1277      0.4537          2.463       2.382        1496.6    1.179
+RW   1.2769  0.0566    857,482  0.0556     0  226/7                 0.0000      0.0000          6.306       2.151        1398.2    1.111
+T2W  1.2642  0.0439    664,925  0.0397     0  223/10                0.1294      0.4571          10.594       2.337        1915.5    1.507
+(RW, T2W: post-data attribution arms, participant-end wake added; not part of the frozen rule)
+
+U(R) - U(F2) = 0.0096r; U(R) - U(T2) = 0.0130r; threshold 0.005r
+VERDICT: MEASURABLE (best arm T2, U 0.0455r against 0.0585r, 22.2% of the control's excess removed)
