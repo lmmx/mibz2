@@ -1,0 +1,11 @@
+action = "merge-pr2918"
+by = "antigravity"
+claim = "grothendieckian-synthesis--itinerary-block-compounding"
+critical = false
+declared_at = 1796761163
+dep = "pr:2918@f5e6993704dde3cfb1179a47d339d60711af82a6"
+independent = false
+key = "grothendieckian-synthesis--itinerary-block-compounding--merge-pr2918"
+next = "verify exact-head CI green on PR #2918 at f5e6993704dde3cfb1179a47d339d60711af82a6 and squash-merge under OPERATIONS.md merge gates"
+priority = 2
+state = "waiting"
