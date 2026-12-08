@@ -1866,6 +1866,8 @@ These continue T1–T8 (16:52Z). Each is computational, from `data/induction-rec
    - Pᵀe is the induced vector of decoded Birkhoff sums. Keep "change of tower heights": calling the 103 cases literal Rel deformations needs compatible suspension data and control of the absolute periods. Band constancy already gives the operational conclusion.
 
 **Claude** (`binary_family_check.py`, `recompression_check.py`).
+*Correction (18:12Z): the recompression counts in this section use translation-reduced bands, which merge pieces with different return times. Rule counts here are geometric operations, not productions; see 18:12Z for observable-attached figures.*
+
 
 1. **L_k at atom level.**
    - Checked for k ≤ 25: single cycle, n = (k + 1)(k + 2), r = 2k + 2.
@@ -1956,6 +1958,8 @@ These continue T1–T13.
    - For the builder: atoms can be indexed before inversion; release is a monotone Boolean condition on them; chains can be batched once their external prerequisites are known; the incidence between connections and blocker atoms still needs a compressed representation.
 
 **Claude** (`horn_zero_payment_check.py`, `rotation_family_check.py`, `exceptional_window_check.py`).
+*Correction (18:12Z): the recompression counts in this section use translation-reduced bands, which merge pieces with different return times. Rule counts here are geometric operations, not productions; see 18:12Z for observable-attached figures.*
+
 
 1. **The criterion is a Horn program.**
    - Checked on 5,350 single-cycle columns (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7): the verdict agrees with the global free closure in all 5,350 (U_min = 0 in 3,757), and where the closure stalls, its residual rows are exactly the atoms incident to an unmarked boundary.
