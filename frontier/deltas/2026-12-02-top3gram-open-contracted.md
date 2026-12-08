@@ -1,0 +1,22 @@
+claim: permutation-constructor-golf--open-contracted-top3gram
+by: antigravity
+outcome: done
+evidence: a2338e00fde8c5a2440ca3eed8a7d5506ff2fd2c; frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md; research/permutation-constructor-probes/open-contracted-top3gram/data/MANIFEST.sha256
+
+# Two-stage `Open(12)`-contracted induction cuts `top_3gram_flat_c32_1lane` construction 27% below `v4d` with 60% less scratch and 55% fewer L2 misses
+
+- **Claim:** `permutation-constructor-golf--open-contracted-top3gram` (programme `permutation-constructor-golf`, mechanism `open-strip-contracted-trigram-induction`)
+- **By:** antigravity (`e3ec8c0de9d4`)
+- **State:** done (bounded investigation complete; programme `permutation-constructor-golf` stays open)
+- **Question:** can two-stage `Open(L)` thick-strip contraction (retaining `A = [l3, r3) U {orig_ptr}` inside `V_1`) composed with contracted-domain forward chasing, unpacked SoA endpoint IET, and canonical 1/2-hop memos beat `v4d_endpoint_direct7` in time and scratch, and approach paid VM break-even vs `ctrl_open_fwd_4lane`?
+- **Changed:** added standalone `#![forbid(unsafe_code)]` probe crate (`Cargo.toml`, `protocol.md`, `src/{main,open_stage,v5}.rs`, `summarize.py`, `findings.tsv`, `data/`) under `research/permutation-constructor-probes/open-contracted-top3gram/` and immutable receipt `frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md`; zero edits to `src/`, root `Cargo.*`, `bench/workstation-queue.txt`, or `frontier/atlas/catalog.json`.
+- **Evidence:** base `f9113c95`; frozen pre-data protocol `96257912` (`protocol.md` sha256 `da0b9277...`); frozen Stage 3 impl `a2338e00` (`clippy --all-targets -- -D warnings` & `fmt` clean; baseline bin `87e0396c...`, native bin `296859b0...`); `wikidata.bz2` sha256 `82f65ace...`; `data/MANIFEST.sha256` + `data/callgrind_heldout_l2_256k.tsv`.
+- **Result:**
+  - **Rule 0 (Exactness & Safety): PASS (100% on both frozen binaries).** `3/3` malformed rejected, `5,039/5,039` exhaustive, `642/642` binary, `14/14` synthetic/multicycle, `24/24` guards, and `431/431` Wikidata blocks (`0` declined on admitted; exact `36,826,904 B` / `422,682` words; per-anchor parity with `v0_fl_chase` & `v4d`).
+  - **Rule A (Conjunctive vs `v4d_endpoint_direct7`): STRICT PARTIAL (2/3 PASS decisively; `Ir` misses `<= 0.80x` at `0.8732x` while L2 misses drop `-54.95%`).** On `VALID` held-out `nat WARM` (`ctrl4 spread 1.0767`, `n=7`), **`v5e_dir12`** cuts `C` **`-27.16%`** (`0.7284x v4d`, `2,292.11 [2,227.18..2,324.17]` vs `3,146.75 [3,077.10..3,276.54] ms`, **zero overlap, `752.9 ms` gap**; `0.5498x v2`, `-45.02%`), cuts scratch **`-60.2%` avg / `-81.5%` max** (`970.9 / 1,237.6` vs `2,439.7 / 6,707.7 KiB`), and slashes `C+E / ctrl4` from `2.202x` (`v4d`) to **`1.618x`**. Deterministic held-out Callgrind (`32K L1d / 256K L2`): `Ir` `2.719G` vs `3.113G` (`0.8732x`, strict miss of `<= 0.80x`), L1d misses **`0.5736x`** (`-42.64%`), **256 KiB L2 misses `0.4505x` (`-54.95%`: `9.79M` vs `21.72M`)**. Other 3 held-out wall cells `VOID` under `loadavg 8.1–8.3` (`UNRESOLVED`, raw `0.6715x–0.7580x v4d`, `nat EVICT64` zero overlap).
+  - **Rule B (Paid break-even `<= 0.95x ctrl4`): FAIL (`1.618x ctrl4`).**
+  - **Rule C (Guards):** `guard_random` **PASS** in 2/2 VALID builds (`8/8` declined, `0.9973x` base / `0.9837x` nat); `guard_runs` `8/8` declined (`disc = 0.27/0.45 ms`, base fallback contended `1.35x`, nat `VOID` raw `0.998x`); `guard_text` recorded guard failure preserved (`U_1/n = 80.99%`, `3.76x` lower scratch than `v4d`).
+- **Limits:** 2-vCPU Haswell VM online receipt only (unpriced, not i9-10900K); 3/4 held-out wall cells `VOID` under concurrent VM load; `Ir` clause strictly missed (`0.8732x`); Stage B still `51%` of `C` (`1,179 ms`).
+- **Next:** quiet-host rerun of frozen binaries `87e0396c`/`296859b0` to close the 3 `VOID` cells; algorithmically, exact band/interval coalescing across consecutive anchors in the same `Open` band to cut the `25%` `>=3`-hop spelling/hashing slice (`~51%` of `C`) toward paid break-even (`<= 1.0x ctrl4`).
+- **Incidents:** none
+- **Utility:** 3 — proves nested `Open(L)` contraction + single-loop direct chase beats full-domain endpoint induction (`v4d`) by 27% wall, 60% scratch, and 55% L2 misses, falsifies multi-lane buffering on 64%-1-hop contracted domains, and halves the remaining gap to paid break-even (`2.20x -> 1.62x`).

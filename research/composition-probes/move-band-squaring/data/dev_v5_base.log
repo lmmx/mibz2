@@ -1,0 +1,22 @@
+Loaded wikidata Open blocks: total=233 (train=117, heldout=116)
+
+=== wikidata_train20 [WARM] (20 blks, 18.00 MB, r/n=0.0589) | ctrl spread=1.149 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00    46.40    46.40 [  40.95..  47.04]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00    91.73    91.73 [  90.82..  98.26]   1.977x    SLOW     0.00     0.00
+v4_aos_m4_d4_l8          139.77   140.33   274.75 [ 273.64.. 280.10]   5.921x    SLOW    27.27     8.81
+v4_aos_m8_d8_l8          222.07    84.67   308.00 [ 303.94.. 317.39]   6.638x    SLOW    34.98     9.59
+v5_u64_m8_d4_l8          218.25   101.80   327.19 [ 320.05.. 335.19]   7.051x    SLOW    36.31     9.59
+v5_u64_m8_d8_l8          227.53    93.63   320.41 [ 309.83.. 325.34]   6.905x    SLOW    34.98     9.59
+v5_u64_m8_d8_l4          226.00    72.96   303.18 [ 303.00.. 310.30]   6.534x    SLOW    34.98     9.59
+
+=== wikidata_train20 [COLD_64M] (20 blks, 18.00 MB, r/n=0.0589) | ctrl spread=1.250 (VALID) ===
+arm                        C_ms     E_ms    CE_ms          [min..max]  vs_open      zo  pers_MB   pk_MiB
+ctrl_mibz2_open            0.00    44.00    44.00 [  39.92..  49.90]   1.000x    CTRL     0.00     0.00
+ctrl_mibz2_segmented       0.00    91.95    91.95 [  91.91..  94.69]   2.090x    SLOW     0.00     0.00
+v4_aos_m4_d4_l8          147.55   131.08   274.25 [ 268.96.. 286.84]   6.233x    SLOW    27.27     8.81
+v4_aos_m8_d8_l8          220.24    83.82   302.53 [ 301.62.. 308.13]   6.876x    SLOW    34.98     9.59
+v5_u64_m8_d4_l8          226.85    95.71   322.56 [ 317.50.. 328.10]   7.331x    SLOW    36.31     9.59
+v5_u64_m8_d8_l8          219.41    88.96   311.70 [ 310.23.. 312.34]   7.084x    SLOW    34.98     9.59
+v5_u64_m8_d8_l4          227.20    74.92   299.52 [ 294.95.. 304.24]   6.807x    SLOW    34.98     9.59
+wrote raw TSV to data/dev_v5_base.tsv

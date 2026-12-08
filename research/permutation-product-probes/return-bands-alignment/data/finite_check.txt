@@ -1,0 +1,16 @@
+alphabet=2 n=1: 2 BWT cases PASS
+alphabet=2 n=2: 12 BWT cases PASS
+alphabet=2 n=3: 56 BWT cases PASS
+alphabet=2 n=4: 240 BWT cases PASS
+alphabet=2 n=5: 992 BWT cases PASS
+alphabet=2 n=6: 4032 BWT cases PASS
+alphabet=2 n=7: 16256 BWT cases PASS
+alphabet=2 n=8: 65280 BWT cases PASS
+alphabet=3 n=1: 3 BWT cases PASS
+alphabet=3 n=2: 27 BWT cases PASS
+alphabet=3 n=3: 189 BWT cases PASS
+alphabet=3 n=4: 1215 BWT cases PASS
+alphabet=3 n=5: 7533 BWT cases PASS
+alphabet=3 n=6: 45927 BWT cases PASS
+TOTAL BWT cases verified: 141764 (binary=86870, ternary=54894); 0 failures
+Minimal non-BWT counterexample to equality: {'n': 4, 'p': [1, 0, 3, 2], 'labels': [0, 0, 0, 0], 'mask': [0, 1, 1, 0], 'B': 1, 'a': 1, 'hit_breaks': 1, 'bands': [(1, 2, 0, (0, 0))]}

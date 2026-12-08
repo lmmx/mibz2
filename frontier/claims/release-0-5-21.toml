@@ -1,0 +1,37 @@
+id = "release-0-5-21"
+title = "Release 0.5.21: the scanner keeps its syms buffer across a stream's end (#1594)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "done"
+pr = 0
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.21 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.20` (`6fe898c91b84f5ef05e41cd9a281de460ac26df0`):
+- `#1594` (`48d1dc4b8b`): `Scanner::next` peeks the 48-bit end magic and hands `read_item_with_scratch` an empty `Vec` at a stream's end, so the 1.80 MiB `syms` buffer survives `Item::End` (`src/stream.rs` only, zero unsafe). Paired native run, registration frozen before data: under a fixed 128 KiB mmap threshold (the macOS wheels' allocator regime), multi-stream CPU was −6.2% to −16.9% in five of six cells beyond noise; no default-glibc cell regressed at 99%; peak RSS ratio 1.000; outputs byte-identical. Report it as a multi-stream allocator effect, not an end-to-end decoder gain on single-stream input.
+
+Path classification (`bench/release_preflight.py classify_paths(["src/stream.rs"])`, run 29 November 2026) gives `requires_i9_gate = true` and `requires_recalibration = false`. Pin the stable candidate on `master`, run the §3.1/§3.2 CI checks and the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.20`), publish `v0.5.21` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. Opened 29 November 2026 when `frontier.py check` (unshallowed clone) reported release due: 1 software commit on master since v0.5.20, no live release claim.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.20` against `master` has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.21` candidate against `v0.5.20`, including the §3.5 physical i9 preflight bundle SHA-256 verification; (5) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI and docs.rs; (6) the post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.21` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (7) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections.
+"""
+done_when = """
+0.5.21 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/1594",
+  "frontier/claims/allocator-fixed-threshold-buffers.toml",
+  "frontier/claims/release-0-5-20.toml",
+]

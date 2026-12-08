@@ -1,0 +1,69 @@
+# v5 exactness verification on impl 3f2b47922894ce55c067516dc1d8a3ed964b69fd (protocol-v5.md at 01eba6d7045c6e31256e0a953fa7f339a3045f12)
+# toolchain: rustc 1.99.1 (58cf8f9c3 2026-10-13)
+# corpus SHA-256: 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
+
+=== [1/4] Baseline x86-64: cargo test (debug assertions) ===
+   Compiling mibz2 v0.5.22 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23)
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.03s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/debug/deps/band_bipartite_f1a-2bf6b13efecd2214)
+
+running 3 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 31.43s
+
+
+=== [2/4] Baseline x86-64: cargo test --release & full exact ===
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 17.07s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/release/deps/band_bipartite_f1a-8d5c4fec6553d891)
+
+running 3 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.48s
+
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 10.59s
+Exhaustive small permutations (n=1..=6, 873 perms): 5039/5039 EXACT + 5/5 invalid rejected
+Synthetic BWT + non-BWT multicycle (13 cases x 23 arms): 299/299 EXACT
+Guard corpora: runs=184, text=184, random=184 ALL EXACT
+Wikidata: admitted=233 (5359/5359 EXACT, 0 one-use violations), forced_non_admitted=198 (4554/4554 EXACT)
+
+=== [3/4] -C target-cpu=native: cargo test (debug assertions) ===
+   Compiling mibz2 v0.5.22 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23)
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.08s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/native/debug/deps/band_bipartite_f1a-3a0f159a4a2c69bd)
+
+running 3 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 29.01s
+
+
+=== [4/4] -C target-cpu=native: cargo test --release & full exact ===
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 12.86s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/native/release/deps/band_bipartite_f1a-e8a8c5fe7d95b9df)
+
+running 3 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.26s
+
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261130T193643Z-c93726-23/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 10.75s
+Exhaustive small permutations (n=1..=6, 873 perms): 5039/5039 EXACT + 5/5 invalid rejected
+Synthetic BWT + non-BWT multicycle (13 cases x 23 arms): 299/299 EXACT
+Guard corpora: runs=184, text=184, random=184 ALL EXACT
+Wikidata: admitted=233 (5359/5359 EXACT, 0 one-use violations), forced_non_admitted=198 (4554/4554 EXACT)

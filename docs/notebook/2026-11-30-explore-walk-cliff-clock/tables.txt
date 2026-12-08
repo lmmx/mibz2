@@ -1,0 +1,27 @@
+1. Clock: cycles / task-clock within group 3 (the same process counts both)
+  occ-6-24  8 cores: median 4.876 GHz  range 4.819-4.886
+  occ-6-24 10 cores: median 4.886 GHz  range 4.827-4.893
+  occ-8-32  8 cores: median 4.882 GHz  range 4.854-4.896
+  occ-8-32 10 cores: median 4.882 GHz  range 4.857-4.894
+   cross-group (group 0 cycles / group 3 task-clock), as in synthesis 47:
+  occ-6-24  8 cores: 4.912 GHz
+  occ-6-24 10 cores: 4.908 GHz
+  occ-8-32  8 cores: 4.915 GHz
+  occ-8-32 10 cores: 4.753 GHz
+
+2. Cycles, 10 cores over 8, per event group (medians of each cell)
+  occ-8-32 group 0:   2048M ->   2615M  1.277
+  occ-8-32 group 1:   2083M ->   2604M  1.250
+  occ-8-32 group 2:   2062M ->   2612M  1.266
+  occ-8-32 group 3:   2034M ->   2687M  1.321
+  occ-6-24 group 0:   1685M ->   1692M  1.004
+  occ-6-24 group 1:   1678M ->   1668M  0.994
+  occ-6-24 group 2:   1683M ->   1689M  1.004
+  occ-6-24 group 3:   1669M ->   1674M  1.003
+
+3. The four cells in absolute terms (medians; M = 1e6)
+  cell            wall ms  task-clock ms  cycles M  instr M  L1D-miss M  LLC-miss M  mem-stall M  L3-miss-stall M  non-L3 stall / L1D miss
+  occ-6-24  8 cores     55.4          343.1      1685     1782        68.4        1.57          772              218                      8.1
+  occ-6-24 10 cores     55.9          344.8      1692     1780        68.2        1.54          774              220                      8.1
+  occ-8-32  8 cores     60.0          416.6      2048     1831        69.1        2.22         1065              317                     10.8
+  occ-8-32 10 cores     66.7          550.2      2615     1821        69.3        2.17         1502              370                     16.3

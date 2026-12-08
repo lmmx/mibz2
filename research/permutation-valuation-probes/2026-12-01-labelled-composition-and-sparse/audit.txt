@@ -1,0 +1,70 @@
+{
+  "failures": 0,
+  "full_domain": {
+    "band_only_ops_no_range": [
+      "compose",
+      "validate"
+    ],
+    "check_py_sha256": "766c34b2b39646bfefe5f1a3f83d2f4de6b3f44763705dab3437f85ff8ce23ef",
+    "dag_structural_vs_semantic_distinction_verified": true,
+    "finite_json_sha256": "a272dc26e81bc7b95f1ab67fa54f9b99c45b6f4e3e23780d7a575dce61dd17ef",
+    "independent_exact_cut_identity_pairs": 149828,
+    "independent_squaring_rotation_queries": 2170,
+    "presquash_provenance": "verified-reg-precedes-impl-and-matches-trunk-blobs",
+    "registration_sha256": "1406394421a356262925e6f4d6793f6ae3a15c982fd45a91536793360495fbe2",
+    "reproduced_exact_sha256": true,
+    "trunk_commit": "e65e4e380a4bf117c83b12cee10cd318974b5b4e"
+  },
+  "sparse_coordinates": {
+    "band_only_ops_no_range": [
+      "compose",
+      "compress",
+      "lift",
+      "validate"
+    ],
+    "check_py_sha256": "3ffdc03833f102fc47991688dfdd8ff125a3b634fb9667671bfd3d8f6af5ac40",
+    "finite_json_sha256": "93e90848a0b4c52b0ec02c4ea17189032b6a4fe01c42ed842ef9f17038228351",
+    "independent_general_a_tight_lift_family": [
+      {
+        "B_lift": 4,
+        "B_rank": 2,
+        "a": 2,
+        "m": 4,
+        "n": 5
+      },
+      {
+        "B_lift": 6,
+        "B_rank": 2,
+        "a": 3,
+        "m": 6,
+        "n": 8
+      },
+      {
+        "B_lift": 8,
+        "B_rank": 2,
+        "a": 4,
+        "m": 8,
+        "n": 11
+      },
+      {
+        "B_lift": 10,
+        "B_rank": 2,
+        "a": 5,
+        "m": 10,
+        "n": 14
+      },
+      {
+        "B_lift": 12,
+        "B_rank": 2,
+        "a": 6,
+        "m": 12,
+        "n": 17
+      }
+    ],
+    "independent_multibyte_seeded_cases": 200,
+    "presquash_provenance": "verified-reg-precedes-impl-and-matches-trunk-blobs",
+    "registration_sha256": "f7d2f69229a4ae783b8f553355c77ab9d342bbac54b66a5aac7820d5c4e61ae4",
+    "reproduced_exact_sha256": true,
+    "trunk_commit": "12587e49021bb4550e947aad71bf5a3a915f3125"
+  }
+}

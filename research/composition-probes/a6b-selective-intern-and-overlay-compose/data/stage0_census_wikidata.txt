@@ -1,0 +1,8 @@
+=== STAGE 0 A6b CENSUS: /tmp/mibz2-corpora/wikidata.bz2 ===
+RAW_BYTES	209700196	SHA256	3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf	REAL_BLOCKS	431	OPEN_BLOCKS	233
+NODES	total_ns=755021	total_nodes=1803207	mean_ns=3240.4	mean_nodes=7739.1
+STEPS	total=2668970	eq=986872 (36.98%)	lt=632144 (23.68%)	gt=1049954 (39.34%)	self=0 (0.00%)
+JOINS	total=2668970	empty=1021224 (38.26%)	le7=988409 (37.03%)	8_15=266013 (9.97%)	long=393324 (14.74%)
+BANDS	total=827858	lit=458991 (55.44%)	nonlit=368867 (44.56%)	len2=84072 (22.79%)	len3_7=118669 (32.17%)	len8_15=55929 (15.16%)	long=110197 (29.87%)
+DEDUP	pairs_hits=52959 (14.36%)	contents_hits=181886 (49.31%)	hit_len2=41433 (49.28%)	hit_len3_7=63702 (53.68%)	hit_len8_15=33118 (59.21%)	hit_long=43633 (39.60%)	unique_nonlit=186981 (50.69%)
+SPELLING	raw_bytes=10297822	dedup_bytes=6887194	raw_over_dedup=1.495x	max_nonlit_in_blk=3635	blks_exceed_fast_zerohash=0

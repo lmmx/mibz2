@@ -1,0 +1,376 @@
+{
+ "aa_valid": false,
+ "hash": "a8830caee5c511a6",
+ "rounds": 20,
+ "threads": {
+  "1": {
+   "aa_b_over_a": [
+    1.0057,
+    0.9979,
+    1.0135
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9656,
+     0.9603,
+     0.9709
+    ],
+    "rss": [
+     1.0051,
+     1.0021,
+     1.0081
+    ],
+    "wall": [
+     0.9574,
+     0.9513,
+     0.9635
+    ],
+    "wins": 20
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0049,
+     0.9965,
+     1.0133
+    ],
+    "rss": [
+     1.0038,
+     1.0008,
+     1.0069
+    ],
+    "wall": [
+     1.0055,
+     0.9965,
+     1.0146
+    ],
+    "wins": 7
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.9176,
+     0.9116,
+     0.9236
+    ],
+    "rss": [
+     1.0224,
+     1.0199,
+     1.025
+    ],
+    "wall": [
+     0.8994,
+     0.8927,
+     0.9062
+    ],
+    "wins": 20
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 268.7,
+    "cells-workers-coupled4-copy": 281.1,
+    "cells-workers-cycletape-packed16": 251.85,
+    "cells-workers-shipped-a": 277.9,
+    "cells-workers-shipped-b": 280.5
+   }
+  },
+  "4": {
+   "aa_b_over_a": [
+    0.9622,
+    0.9025,
+    1.0259
+   ],
+   "aa_in_band": false,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9259,
+     0.8917,
+     0.9614
+    ],
+    "rss": [
+     1.0019,
+     0.9969,
+     1.0069
+    ],
+    "wall": [
+     0.9205,
+     0.8863,
+     0.956
+    ],
+    "wins": 17
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.98,
+     0.9367,
+     1.0254
+    ],
+    "rss": [
+     1.0035,
+     0.9991,
+     1.0078
+    ],
+    "wall": [
+     0.9801,
+     0.9368,
+     1.0254
+    ],
+    "wins": 13
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.8946,
+     0.8581,
+     0.9326
+    ],
+    "rss": [
+     1.0505,
+     1.0453,
+     1.0557
+    ],
+    "wall": [
+     0.8827,
+     0.8469,
+     0.9199
+    ],
+    "wins": 19
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 78.05,
+    "cells-workers-coupled4-copy": 81.5,
+    "cells-workers-cycletape-packed16": 73.9,
+    "cells-workers-shipped-a": 81.6,
+    "cells-workers-shipped-b": 81.9
+   }
+  },
+  "8": {
+   "aa_b_over_a": [
+    0.9988,
+    0.9275,
+    1.0756
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.986,
+     0.9349,
+     1.0399
+    ],
+    "rss": [
+     1.003,
+     0.9796,
+     1.027
+    ],
+    "wall": [
+     0.9947,
+     0.9415,
+     1.051
+    ],
+    "wins": 11
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.9986,
+     0.9609,
+     1.0377
+    ],
+    "rss": [
+     1.0055,
+     0.9874,
+     1.0239
+    ],
+    "wall": [
+     1.0066,
+     0.966,
+     1.0489
+    ],
+    "wins": 7
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.934,
+     0.9004,
+     0.9688
+    ],
+    "rss": [
+     1.0726,
+     1.0579,
+     1.0876
+    ],
+    "wall": [
+     0.9524,
+     0.9136,
+     0.9929
+    ],
+    "wins": 16
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 46.75,
+    "cells-workers-coupled4-copy": 47.1,
+    "cells-workers-cycletape-packed16": 44.8,
+    "cells-workers-shipped-a": 46.5,
+    "cells-workers-shipped-b": 46.55
+   }
+  },
+  "10": {
+   "aa_b_over_a": [
+    1.01,
+    0.9878,
+    1.0326
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.9638,
+     0.9456,
+     0.9824
+    ],
+    "rss": [
+     0.9865,
+     0.9692,
+     1.0042
+    ],
+    "wall": [
+     0.9948,
+     0.9626,
+     1.028
+    ],
+    "wins": 14
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.012,
+     0.9973,
+     1.027
+    ],
+    "rss": [
+     1.0104,
+     0.9976,
+     1.0235
+    ],
+    "wall": [
+     1.0168,
+     0.987,
+     1.0475
+    ],
+    "wins": 9
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.9561,
+     0.9404,
+     0.9721
+    ],
+    "rss": [
+     1.0721,
+     1.0512,
+     1.0935
+    ],
+    "wall": [
+     0.9979,
+     0.9702,
+     1.0264
+    ],
+    "wins": 10
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 47.5,
+    "cells-workers-coupled4-copy": 49.55,
+    "cells-workers-cycletape-packed16": 48.55,
+    "cells-workers-shipped-a": 48.25,
+    "cells-workers-shipped-b": 48.65
+   }
+  },
+  "20": {
+   "aa_b_over_a": [
+    1.0035,
+    0.9883,
+    1.0189
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9379,
+     0.9252,
+     0.9509
+    ],
+    "rss": [
+     0.9749,
+     0.9539,
+     0.9964
+    ],
+    "wall": [
+     0.9801,
+     0.9677,
+     0.9926
+    ],
+    "wins": 16
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0154,
+     0.9947,
+     1.0366
+    ],
+    "rss": [
+     1.0038,
+     0.9825,
+     1.0256
+    ],
+    "wall": [
+     1.0073,
+     0.9937,
+     1.0211
+    ],
+    "wins": 7
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "HARM",
+    "cpu": [
+     1.0066,
+     0.9806,
+     1.0332
+    ],
+    "rss": [
+     1.1834,
+     1.1622,
+     1.2049
+    ],
+    "wall": [
+     1.0492,
+     1.0375,
+     1.0611
+    ],
+    "wins": 0
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 54.1,
+    "cells-workers-coupled4-copy": 55.65,
+    "cells-workers-cycletape-packed16": 58.35,
+    "cells-workers-shipped-a": 55.5,
+    "cells-workers-shipped-b": 55.35
+   }
+  }
+ },
+ "verdicts": {
+  "cells-workers-chunk8-split16": "VOID (A/A outside band)",
+  "cells-workers-cycletape-packed16": "VOID (A/A outside band)"
+ }
+}

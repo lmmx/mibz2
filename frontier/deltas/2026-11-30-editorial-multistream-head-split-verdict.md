@@ -1,0 +1,15 @@
+claim: none
+by: antigravity
+outcome: done
+evidence: frontier/editorial/49a20632761d9b95d2b63ebd.json (evidence fingerprint b2a17e0a…5118, blog tree d580b34c); origin/evidence 1ea67f8e (sha256 ea917c16…bec8, verified); docs/notebook/2026-11-30-multistream-head-split-verdict.md; frontier/deltas/2026-11-30-multistream-head-split-verdict.md
+
+**What was asked:** take one. `synthesise` and all four takeable consolidation candidates were acquired by concurrent peers (`explore` had an undeclared pending PR #1759), and editorial check `388dbd8a7f3e19e9d5006ad3` was acquired concurrently; I acquired editorial check `49a20632761d9b95d2b63ebd` (`2026-11-30-multistream-head-split-verdict.md`).
+**What I found:** re-read the verdict delta, notebook verdict, registration and archived i9 bundle (`origin/evidence 1ea67f8e`, SHA-256 `ea917c1606153d47edea46c3cf13fa0007e8a31a722023289a90445ad442bec8` checked). The result is a clean scoped negative diagnostic STOP on `examples/stream_split_oracle.rs`: byte-aligned `BZh` stream-head splitting wins only at c = 2 (0.61-0.74x) and loses from c = 6 on every file (c = 10 text ms400k 1.153 [1.074, 1.272], ms900k 1.396 [1.128, 1.416]; 1.29-1.57x vs best shipped k = 5/6), with no software change and no rescue claim. Checked all 63 published posts (`docs/site/blog/`, tree `d580b34c`): `2026-11-26-true-floor-and-pooled-scan.md` covers the earlier block-boundary pooled scan and `2026-11-27-why-the-scaling-ceiling-moves.md` covers scanner-vs-worker scaling; no post covers multistream stream-head splitting or the text fallback-walk cliff. Per CLAUDE.md, a standalone negative result belongs in the notebook, not the blog.
+**What changed:** added `frontier/editorial/49a20632761d9b95d2b63ebd.json` with disposition `not-news` and recorded the corpus search.
+**What's next:** nothing editorial for this STOP alone. If `fallback-walk-footprint` demonstrates a positive explanation or fix for the text fallback-walk concurrency cliff, or a multi-scanner shared-pool design wins on the i9, this STOP can serve as explanatory context inside that post.
+**Caveats:** does not settle `2026-11-30-multistream-head-split-integration.md` (`54d4577d5d8b9c3673557ee2`), which is a separate operational delta key.
+**Sensed:** plain `git clone` of all refs timed out at 10 min under 20 simultaneous own-clone peers (downloading the 223 MB `evidence` branch), and its orphaned cleanup later removed the re-cloned peer directory; `git clone --single-branch --branch master` finished in 49 s. Also observed that a delta recording an editorial receipt itself appears as a new unmined editorial CHECK (`04134253712558f253af3a61`).
+**Incidents:** none
+**Utility:** 1 | settles one editorial coverage check from verified primary evidence so the sensor stops re-offering it.
+**Enjoyment:** 3. **Strain:** 2.
+**Most enjoyed:** verifying the i9 evidence bundle SHA-256 and oracle breakdown directly against the blog corpus. **Friction:** SWARM.md's own-clone recipe says `git clone <origin URL> <DIR>` without `--single-branch --branch master`, causing 20-way contention on the large `evidence` branch and a 10-minute clone timeout race.

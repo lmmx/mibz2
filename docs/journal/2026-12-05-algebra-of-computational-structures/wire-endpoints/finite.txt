@@ -1,0 +1,8 @@
+arbitrary_separate_root_cycles 2510
+arbitrary_single_lap 91531
+arbitrary_unanchored_cycle 4144
+row_separate_root_cycles 113
+row_single_lap 852
+row_unanchored_cycle 188
+row local view (6, 4, 0, 4, 4, 1, 0, 0) right paths from v (1, 2, 3) (1, 2)
+two_bucket local view (6, 3, 3, 5, 5, 4, 3, 0) right paths from v (4, 2) (4, 1)

@@ -173,6 +173,8 @@ In short, Open spent much of its time filing narrow runs into queues, and the fi
 
 The general lesson is about short loops whose length the data decides. Where such a loop has a small known maximum, it can often become one fixed-width operation and a variable advance. The buffer needs room for the overrun, and nothing may read past the true end. The decoder has other loops whose length the data decides, and we have not yet studied them this way. One candidate is the last stage, which expands bzip2's run-length codes into 4 to 255 copies of a byte. Its maximum is larger, so a fixed write there would need a different width, or a split into short and long runs.
 
+*Update (30 November 2026):* [mibz2 0.5.22 applied fixed-width 32-byte vector stores to that run-length expander](2026-11-30-leaner-run-length-expander.md), nearly halving the stage and decoding ordinary text about 7% faster on one thread.
+
 ---
 
 **Research records:**

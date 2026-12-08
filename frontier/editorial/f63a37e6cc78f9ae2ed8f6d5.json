@@ -1,0 +1,8 @@
+{
+  "topic": "f63a37e6cc78f9ae2ed8f6d5",
+  "evidence_fingerprint": "fdf8138ceddb4ce261059982f3add8d0558247b5661dd27eff093e04c6df3757",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "The first incubation slice builds an unpublished standalone Rust scaffold (research/permutation-compression, excluded from mibz2's dependency graph, releases and decoder benchmarks) comparing array, bit-packed and aligned 64-row block-translation representations on 65,536-row permutations with 524,288 independent point queries over seven interleaved rounds on a shared Xeon 8573C VM. Its 96.85% space saving over bit-packed storage (8,256 vs 262,208 bytes; 524,352 array bytes; paid medians +0.43% and +5.18% vs array on the two held-out aligned-block seeds) applies only to synthetic inputs constructed to preserve aligned 64-row blocks. In the same measurements, development block seed 19 exceeded the 10% paid-time bar at +12.06%, held-out uniform seed 53 missed the 5% fallback overhead target at +6.19% alongside wide shared-VM noise (-13.12% to +6.19% on identical fallback code), real English prose LF fell back to the uncompressed array on every round, and no Wikidata LF input was available. This is neither a software advance in mibz2 nor a theoretical discovery for outside readers; existing published articles on inverse-BWT interval exchanges and Rauzy-Veech induction (64 posts at 31ec86b3337a) are unaffected and need no update."
+}

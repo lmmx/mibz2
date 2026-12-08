@@ -1,0 +1,125 @@
+{
+  "implementation": "a8aa7bd326899ad5b83661fb1f6ec2e419d2a28f",
+  "registration": "62c5a35045e9591239f067a10e41928ec667efaf",
+  "hashes": {
+    "registration.md": "4cb9a016f8732fb8f2b5ef28bb1ee9ea315b54233bf88e2a3b79317a3429ab87",
+    "src/main.rs": "339d114c047b044652541f1ac2641d4eed764a744d5ae50111977b716d12193e",
+    "data/baseline.tsv": "ff0eefd66a830a87f5ee421603e512b15082ee9f8af15dba9298320a3b6728a7",
+    "data/native.tsv": "2736000543604aac3e0c279cb5bfc0d4c6dfaee4a391d012962ace132cede599",
+    "data/baseline_run1_void_contended.tsv": "258556e36b9ac0edfb444e3e0b19813b4b59178f197e164ac68cd7a3305fb641",
+    "data/baseline.log": "f50cbcced8e537bc4d3ed33994bec561541d9bf9d3bff45e6a0a2529235a7348",
+    "data/native.log": "39d51c4cd0d203fe838598dbf872fc3dfc73883b5fdad84ced4648fae13804b1",
+    "data/baseline_run1_void_contended.log": "cb52e4ef868b76d84b61f0c4ca507c01fe692a3013c34440a8f3331e656fbc10"
+  },
+  "cells": {
+    "baseline": {
+      "valid": true,
+      "control_spreads": {
+        "warm": 1.0863403466695738,
+        "cold": 1.03462291133524
+      },
+      "q1": [
+        "top_3gram_edge_4lane"
+      ],
+      "q2": [
+        "top_3gram_band_1lane"
+      ],
+      "rank_extra_bytes": 2676,
+      "targets": {
+        "ctrl_open_fwd_4lane": {
+          "warm_ms": 92.75,
+          "cold_ms": 133.59,
+          "bytes": 59792625,
+          "visits": 13525480,
+          "offline_build_ms": 2395.9
+        },
+        "top_3gram_edge_1lane": {
+          "warm_ms": 33.14,
+          "cold_ms": 52.82,
+          "bytes": 40774702,
+          "visits": 2832044,
+          "offline_build_ms": 2183.4
+        },
+        "top_3gram_edge_4lane": {
+          "warm_ms": 49.03,
+          "cold_ms": 67.11,
+          "bytes": 40787694,
+          "visits": 2832044,
+          "offline_build_ms": 2182.4
+        },
+        "fbucket_top1_band_1lane": {
+          "warm_ms": 198.61,
+          "cold_ms": 210.68,
+          "bytes": 37175276,
+          "visits": 15667867,
+          "offline_build_ms": 3024.9
+        },
+        "top_3gram_band_1lane": {
+          "warm_ms": 58.15,
+          "cold_ms": 73.26,
+          "bytes": 43345022,
+          "visits": 2832044,
+          "offline_build_ms": 2611.7
+        }
+      }
+    },
+    "native": {
+      "valid": true,
+      "control_spreads": {
+        "warm": 1.0356484992956982,
+        "cold": 1.025124878848878
+      },
+      "q1": [
+        "top_3gram_edge_4lane"
+      ],
+      "q2": [
+        "top_3gram_band_1lane"
+      ],
+      "rank_extra_bytes": 2676,
+      "targets": {
+        "ctrl_open_fwd_4lane": {
+          "warm_ms": 93.66,
+          "cold_ms": 136.22,
+          "bytes": 59792625,
+          "visits": 13525480,
+          "offline_build_ms": 2390.6
+        },
+        "top_3gram_edge_1lane": {
+          "warm_ms": 31.92,
+          "cold_ms": 52.03,
+          "bytes": 40774702,
+          "visits": 2832044,
+          "offline_build_ms": 2231.5
+        },
+        "top_3gram_edge_4lane": {
+          "warm_ms": 49.25,
+          "cold_ms": 66.77,
+          "bytes": 40787694,
+          "visits": 2832044,
+          "offline_build_ms": 2187.1
+        },
+        "fbucket_top1_band_1lane": {
+          "warm_ms": 199.19,
+          "cold_ms": 209.22,
+          "bytes": 37175276,
+          "visits": 15667867,
+          "offline_build_ms": 2929.1
+        },
+        "top_3gram_band_1lane": {
+          "warm_ms": 58.41,
+          "cold_ms": 71.83,
+          "bytes": 43345022,
+          "visits": 2832044,
+          "offline_build_ms": 2667.5
+        }
+      }
+    },
+    "baseline_run1_void_contended": {
+      "valid": false,
+      "control_spreads": {
+        "warm": 1.421995969880157,
+        "cold": 1.1764750037531901
+      }
+    }
+  }
+}

@@ -4,7 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust"]
 priority = 2
-status = "idea"
+status = "dropped"
+merged_into = "a6b-overlay-dict-rescue"
 owned_paths = ["src/open/endpoint.rs"]
 mechanisms = ["a6b-per-ch-disjoint-l1d-dict", "a6b-o1-sampled-long-hash", "a6b-zero-bc-chunks-setup"]
 needs_louis = ""
@@ -24,6 +25,8 @@ question = """
      - Whole-decoder E2E (`wikidata`, `forward-anchor-lanes`, `n = 5` paired fresh processes): `8W base` **`-1.34%`** CPU (`1.0105×` HWM), `8W jcc` **`-2.56%`** CPU (`1.0019×` HWM), `1W` `VmHWM` `1.0020×–1.0040×`.
 
 Queued strictly behind `a6b-zero-rss-endpoint-build` (`#1328`): does layering `S1_setup + D2_dict_ctx` on top of `#1328` cut physical i9-10900K `A6b` by `>= 10%` and whole-decoder `wikidata/1` + `wikidata/8` worker CPU by `>= 1.0%` at `<= 1.005×` RSS with zero guard regressions?
+
+Consolidated 30 November 2026 (dropped, `merged_into = "a6b-overlay-dict-rescue"`, delta `2026-11-30-a6b-post1328-fast-build-merge.md`): `#1328` (`a6b-zero-rss-endpoint-build`) concluded `STOP` on 29 November (`origin/evidence e29f3f8d`) and will never land on `master`, leaving this claim's frozen `stop_test` precondition impossible, its `owned_paths` missing `src/open.rs`, and its flat `<= 1.005x` RSS clause uncalibrated (`docs/notebook/2026-11-28-rss-bound-calibration.md`, `docs/notebook/2026-11-30-explore-lanes-rss-mode-timing/`). Frozen `stop_test` preserved untouched (C2); all obligations moved cleanly into open rescue claim `a6b-overlay-dict-rescue`.
 """
 why = """
 After `#1328` (`overlay_aos`) lands, `A6b` still accounts for `18.0–18.6%` of `M5` worker CPU, with `dict_aos` alone taking `40–41%` of `A6b`. Per-`ch` disjoint L1d tables + O(1) sampled long hashing + `DictCtx` outlining cut another `-12%..-15.7%` off residual `A6b` (`-32.5%` off `dict_aos`) inside `src/open/endpoint.rs` alone with `#![forbid(unsafe_code)]` and `0 B` extra heap/RSS (`13 KiB` overlaid inside existing `edges[0..4096]`).

@@ -1,0 +1,23 @@
+total Ir 3931424721 (18.75 per decoded byte of 209,700,196)
+ 18.17%    3.41 Ir/B  src/open/lanes.rs
+ 14.13%    2.65 Ir/B  src/open.rs
+ 14.04%    2.63 Ir/B  src/open/endpoint.rs
+  9.77%    1.83 Ir/B  src/open/outq.rs
+  6.12%    1.15 Ir/B  src/runs.rs
+  5.43%    1.02 Ir/B  (std inlined into) zz_blocksizes::main
+  4.89%    0.92 Ir/B  (std inlined into) mibz2::runs::front_avx2
+  4.71%    0.88 Ir/B  libc memset
+  3.53%    0.66 Ir/B  src/huff.rs
+  2.84%    0.53 Ir/B  libc memcpy
+  2.58%    0.48 Ir/B  (std inlined into) mibz2::crc::clmul_update
+  2.51%    0.47 Ir/B  (std inlined into) <mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint:
+  2.50%    0.47 Ir/B  src/bits.rs
+  2.08%    0.39 Ir/B  src/rle.rs
+  1.49%    0.28 Ir/B  (std inlined into) mibz2::block::decode_runs_bmi2
+  1.45%    0.27 Ir/B  (std inlined into) <mibz2::open::lanes::Walk>::run::<4>
+  0.45%    0.09 Ir/B  src/block.rs
+  0.43%    0.08 Ir/B  'walk
+  0.39%    0.07 Ir/B  (std inlined into) <mibz2::huff::Patches>::flush
+  0.37%    0.07 Ir/B  L
+  0.35%    0.06 Ir/B  (std inlined into) mibz2::rle::unrle_avx2_2load
+  0.30%    0.06 Ir/B  (std inlined into) <mibz2::open::outq::QueuesOf<512, 512>>::push_slow

@@ -1,0 +1,24 @@
+id = "workstation-queue-failed-evidence-state"
+title = "Workstation runner reports a non-zero exit as failed even when evidence was published"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/run-queue.sh", "bench/test_run_queue_multi.py"]
+mechanisms = ["workstation-physical-rd-cadence"]
+needs_louis = ""
+question = """
+`RECEIPT_STATES` in `bench/run-queue.sh` (#2548) classifies an attempt as `evidence` ("completed: evidence published") whenever `evidence.json` exists, before it reads `ended.json`'s exit. On origin/evidence on 6 December all five attempts that ended with exit 1 also carry an evidence receipt (VOID or failed bundles, e.g. bench-column-direct-transfer at 64702ceea98c), so the idle diagnostics report failed work as completed, which defeats the owner's request that failed work be distinguishable. How can the classification report a non-zero exit as failed while saying evidence was published, keep exit 0 (or no end receipt yet) with evidence as completed, and leave selection, exact-pin skipping and every other state unchanged?
+"""
+why = """
+Owner direction, 6 December 2026 (preference swarm on the physical workstation infrastructure): distinguish genuinely idle, blocked, already completed, missing evidence, failed and running work. The defect was found by an independent peer review of #2548 (its comment on the PR) and confirmed against the merged runner; claim workstation-queue-idle-diagnostics is done, so this is its bounded follow-up. Minimal remedy: in `RECEIPT_STATES`, read `ended` first; a non-zero exit is `failed:<exit>` whether or not evidence exists (message notes the published evidence), `evidence` only for exit 0 or no end receipt; an attempt with evidence still settles its pin. A peer's independent reference implementation is preserved, unmerged, at `ops/workstation-idle-diagnostics` (ba6467576d08). Registered at `idea` because open claims exceed `max_open_claims`.
+"""
+stop_test = """
+Freeze a hermetic fixture in `bench/test_run_queue_multi.py` before changing the runner: an attempt with started, evidence and ended exit 1 receipts is reported as failed (exit 1) with its evidence noted, counted under failed (not completed) in the idle summary, and still never rerun; the existing exit-0-with-evidence, failed-without-evidence, ended-0-without-evidence and unended cases keep their messages. Every existing runner fixture passes unchanged. Stop if the fix needs any change to which entries run, a new scheduler, remote state or host configuration.
+"""
+done_when = """
+Runner change with the fixture merged under exact-head checks (Test's `submit` job) and a delta. Deployment is the owner's next ordinary `just workstation-queue` start; no host configuration change.
+"""
+premises = ["bench/run-queue.sh", "bench/test_run_queue_multi.py", "frontier/claims/workstation-queue-idle-diagnostics.toml"]
+links = ["https://github.com/lmmx/mibz2/pull/2548"]

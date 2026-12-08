@@ -1,0 +1,37 @@
+BENCH dir=corpora/gen4 rounds=11 cache=warm pin=None arms=["prod_par_2t", "unfused_par_2t", "v4_par_2t_1k", "v4_par_2t_2k_early"]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_par_2t                2.99 [    2.72..    3.21]      41.83 [   38.39..   50.03]           1.0000 (control)
+unfused_par_2t             3.69 [    3.37..    4.65]      40.98 [   37.04..   55.85]    1.0390 [0.9283, 1.1630]
+v4_par_2t_1k               3.79 [    3.46..    4.01]      51.43 [   46.90..   61.22]    1.2493 [1.1361, 1.3738]
+v4_par_2t_2k_early         3.75 [    3.47..    4.50]      42.22 [   38.40..   55.63]    1.0557 [0.9649, 1.1549]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_par_2t               91.45 [   84.12..   98.14]               2.19           1.0000 (control)
+unfused_par_2t            82.05 [   75.29..  110.18]               2.00    0.9399 [0.8627, 1.0241]
+v4_par_2t_1k              99.40 [   92.94..  121.41]               1.93    1.1167 [1.0352, 1.2046]
+v4_par_2t_2k_early        81.36 [   74.13..   99.05]               1.93    0.9309 [0.8758, 0.9895]
+
+--- corpus=random (in=7097921 B, out=8000000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_par_2t                1.66 [    1.53..    1.87]      64.21 [   54.59..   73.75]           1.0000 (control)
+unfused_par_2t             3.86 [    3.49..    4.46]      73.19 [   68.00..   76.41]    1.1793 [1.1225, 1.2390]
+v4_par_2t_1k               3.67 [    3.39..    4.96]      73.03 [   60.53..   86.71]    1.1507 [1.0706, 1.2367]
+v4_par_2t_2k_early         4.06 [    3.69..    4.95]      73.10 [   61.15..   80.59]    1.1614 [1.0630, 1.2689]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_par_2t              134.83 [  125.76..  151.70]               2.10           1.0000 (control)
+unfused_par_2t           134.42 [  129.74..  150.17]               1.84    0.9855 [0.9446, 1.0280]
+v4_par_2t_1k             131.09 [  117.85..  158.43]               1.80    0.9774 [0.9143, 1.0448]
+v4_par_2t_2k_early       131.34 [  120.08..  152.41]               1.80    0.9679 [0.8987, 1.0425]
+
+--- corpus=records (in=9587840 B, out=9600000 B, rounds=11, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_par_2t                5.97 [    5.54..    6.52]      67.92 [   61.11..   82.92]           1.0000 (control)
+unfused_par_2t             9.16 [    8.29..    9.58]      82.61 [   73.38..  104.43]    1.2254 [1.1376, 1.3200]
+v4_par_2t_1k               8.70 [    8.03..    9.31]      85.74 [   77.25..   91.31]    1.2374 [1.1452, 1.3369]
+v4_par_2t_2k_early         8.79 [    8.58..   25.29]      85.14 [   76.39..  116.00]    1.2648 [1.1426, 1.4002]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_par_2t              157.66 [  145.26..  180.70]               2.32           1.0000 (control)
+unfused_par_2t           154.30 [  143.45..  195.52]               1.87    1.0015 [0.9513, 1.0544]
+v4_par_2t_1k             159.50 [  149.34..  176.99]               1.86    1.0112 [0.9608, 1.0642]
+v4_par_2t_2k_early       161.39 [  150.21..  196.65]               1.90    1.0328 [0.9631, 1.1075]

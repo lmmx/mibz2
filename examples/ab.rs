@@ -3,7 +3,8 @@
 //! joining, RLE1, CRCs), its output hashed so every arm's bytes are compared.
 //!
 //! ```text
-//! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR
+//! ab gen DIR [SCALE]                 the crate's corpora (tests/common), libbzip2 -9, into DIR;
+//!                                     text from the pinned tree (`bench_corpora`), its SHA-256 printed
 //! ab run OUT.jsonl [options] FILE..  time the arms on each file; one JSON line a run
 //!     --arms a,b,c     arms (default mibz2,pbz2,lbzip2); ARM@EXE runs ARM in another
 //!                      build of this harness (a baseline commit's, or bench/alternatives'),
@@ -14,7 +15,11 @@
 //!                      thread count, the arms' order rotated a step each round and
 //!                      reversed every other cycle of rounds (`arm_order`): over 2 × arms
 //!                      rounds, each arm runs in each position equally often
-//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only
+//!     --round-start N  the first round's global id (default 0): rounds N..N+rounds run, with
+//!                      `arm_order` and --cap read at the global id, so a run resumed with
+//!                      --round-start N continues exactly the order of one long run from its
+//!                      round N (a cooperative batch, bench/coop_measure.py)
+//!     --cap ARM=N,..   run ARM (as given in --arms) in the first N rounds only (global ids)
 //!     --pin CPU        the CPU 1-thread runs are pinned to (default 1)
 //!     --spread         pin a run of T threads, where the machine has at least T physical
 //!                      cores, to one CPU on each of T cores (its first SMT sibling), so 2
@@ -885,6 +890,36 @@ impl Drop for Held {
     }
 }
 
+/// An occupancy arm's workers and blocks in flight: `mibz2-occ-N-S`, N and S at least 1
+fn occ_arm(arm: &str) -> Option<(usize, usize)> {
+    let (n, s) = arm.strip_prefix("mibz2-occ-")?.split_once('-')?;
+    let (n, s): (usize, usize) = (n.parse().ok()?, s.parse().ok()?);
+    (n >= 1 && s >= 1).then_some((n, s))
+}
+
+#[cfg(test)]
+mod occ_arm_tests {
+    use super::occ_arm;
+
+    #[test]
+    fn occupancy_arms_parse() {
+        assert_eq!(occ_arm("mibz2-occ-8-32"), Some((8, 32)));
+        assert_eq!(occ_arm("mibz2-occ-6-24"), Some((6, 24)));
+        assert_eq!(occ_arm("mibz2-occ-2-8"), Some((2, 8)));
+        for bad in [
+            "mibz2-occ-9",
+            "mibz2-occ-0-36",
+            "mibz2-occ-9-0",
+            "mibz2-occ-x-36",
+            "mibz2-occ--36",
+            "mibz2-occ-9-36-1",
+            "mibz2",
+        ] {
+            assert_eq!(occ_arm(bad), None, "{bad}");
+        }
+    }
+}
+
 /// A census reading: thread `tid` is now called `name`. The latest name wins: a new thread
 /// carries its parent's name (`ab`) until it names itself, and a reading can fall between
 fn census_saw(seen: &mut BTreeMap<u64, String>, tid: u64, name: &str) {
@@ -1061,6 +1096,108 @@ impl Census {
 
 /// Every byte of `r` through `h`; `last` runs after the last byte, while `r` (and a
 /// decoder's threads) still lives
+// research only (`moonshot`): the vendored #2489 emitters, at this crate's root because their
+// modules name each other as `crate::emitters` and `crate::ship_open` (forbid(unsafe_code))
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/emitters.rs"]
+mod emitters;
+#[cfg(feature = "moonshot")]
+#[forbid(unsafe_code)]
+#[allow(dead_code, unused_imports, clippy::all)]
+#[rustfmt::skip]
+#[path = "../research/composition-probes/cycle-tape-emitter-i9/src/ship_open/mod.rs"]
+mod ship_open;
+
+/// The cycle-tape transfer arms (`cells-workers-*`): one plan, five inverse BWTs
+#[cfg(feature = "moonshot")]
+mod cycle_tape {
+    use super::{drain, Hash};
+    use crate::emitters::{EMIT_CHUNK8, EMIT_COUPLED4, EMIT_TAPE8_V2, MODE_PACKED16, MODE_SPLIT16};
+    use crate::ship_open::FactorCells;
+    use mibz2::bwt::{InverseBwt, OpenCells};
+    use mibz2::{BzReader, Kernels};
+
+    fn run<I: InverseBwt + 'static>(
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        drain(
+            BzReader::parallel_workers_with::<I>(f, t, 4 * t, Kernels::detect()),
+            h,
+            last,
+        )
+    }
+
+    pub(super) fn decode(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        match arm {
+            // the shipped OpenCells, twice: the A/A control
+            "cells-workers-shipped-a" | "cells-workers-shipped-b" => {
+                run::<OpenCells>(f, threads, h, last)
+            }
+            // the probe's own copy of the shipped coupled four-lane emitter (E0_W0): the
+            // vendoring control
+            "cells-workers-coupled4-copy" => {
+                run::<FactorCells<EMIT_COUPLED4, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-workers-chunk8-split16" => {
+                run::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, threads, h, last)
+            }
+            // cycle-tape decoupled direct-to-out emission with packed 16-byte words (E2v2_W1)
+            "cells-workers-cycletape-packed16" => {
+                run::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, threads, h, last)
+            }
+            _ => Err(format!("unknown arm {arm} (cells-workers-*)")),
+        }
+    }
+
+    /// The default-plan arms (`cells-default-*`, claim
+    /// decoder-composition--cycle-tape-i9-l3-crossover): production's own decoder at
+    /// `threads` (`BzReader::parallel_lazy_as`: `Plan::for_threads`, its window and, on the
+    /// measured i9, its trimmed lazy workers), with the lazy kernel replaced by the emitter.
+    /// Where production's decoder is not lazy workers, `parallel_lazy_as` builds production's
+    /// own decoder, so such a cell compares nothing.
+    pub(super) fn decode_default(
+        arm: &str,
+        f: std::fs::File,
+        threads: usize,
+        h: &mut Hash,
+        last: &dyn Fn(),
+    ) -> Result<(), String> {
+        let t = threads.max(1);
+        match arm {
+            // the shipped lazy kernel by this route: production's decoder rebuilt, the
+            // identity control against the `mibz2` arm
+            "cells-default-open" => drain(BzReader::parallel_lazy_as::<OpenCells>(f, t), h, last),
+            // decoupled K=8 chase + slab leaf at zero extra heap (E1_W0)
+            "cells-default-chunk8-split16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_CHUNK8, MODE_SPLIT16>>(f, t),
+                h,
+                last,
+            ),
+            // cycle-tape V2 with packed 16-byte words (E2v2_W1)
+            "cells-default-cycletape-packed16" => drain(
+                BzReader::parallel_lazy_as::<FactorCells<EMIT_TAPE8_V2, MODE_PACKED16>>(f, t),
+                h,
+                last,
+            ),
+            _ => Err(format!("unknown arm {arm} (cells-default-*)")),
+        }
+    }
+}
+
 fn drain(mut r: impl Read, h: &mut Hash, last: &dyn Fn()) -> Result<(), String> {
     // (`AB_READ_BUF=BYTES`, untimed checks only: read-buffer variants of an exact-error
     // check; unset, the 4 MiB every run has always read with)
@@ -1271,6 +1408,38 @@ fn decode(
             h,
             last,
         ),
+        // the equal-core whole-block pool (research, `pooled-division` feature;
+        // pooled-division-equal-cores-i9): the file read whole, then every block read and
+        // decoded from a magic finder's candidates by `threads - 1` workers
+        // (`mibz2-pooled`) or `threads` (`mibz2-pooled-w`) beside this thread, which follows
+        // the chain; the bytes copied through a 4 MiB buffer into `h`, as `drain` does
+        #[cfg(feature = "pooled-division")]
+        "mibz2-pooled" | "mibz2-pooled-w" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let workers = if arm == "mibz2-pooled" {
+                threads.saturating_sub(1).max(1)
+            } else {
+                threads
+            };
+            let mut buf = vec![0u8; 4 << 20];
+            let mut n = 0;
+            mibz2::pooled::decode_pooled_with(&data, threads, workers, |mut b: &[u8]| {
+                while !b.is_empty() {
+                    let k = (buf.len() - n).min(b.len());
+                    buf[n..n + k].copy_from_slice(&b[..k]);
+                    n += k;
+                    b = &b[k..];
+                    if n == buf.len() {
+                        h.update(&buf);
+                        n = 0;
+                    }
+                }
+            })
+            .map_err(|e| e.to_string())?;
+            h.update(&buf[..n]);
+            last();
+            Ok(())
+        }
         // the memory-lever experiment's two arms (research, `memory-lever` feature; #145
         // QUEUED 6901989466): `mibz2-workers-w` with Cells' lazy letters, or with its rules
         // staged and stored past the cache. The plan and the window are `mibz2-workers-w`'s,
@@ -1387,6 +1556,30 @@ fn decode(
                 h,
                 last,
             )
+        }
+        // fixed-worker occupancy arms: production's lazy workers (`mibz2-workers-lazy`'s
+        // route) with N workers and S blocks in flight whatever the thread count asked, so a
+        // pinned 8-core cell and a pinned 10-core cell run the same workers on the same blocks
+        // (`fallback-walk-footprint`; carried from `bench/recalibrate-0520`)
+        a if a.starts_with("mibz2-occ-") => {
+            let (n, s) =
+                occ_arm(a).ok_or_else(|| format!("unknown arm {a} (mibz2-occ-WORKERS-SLOTS)"))?;
+            drain(
+                mibz2::BzReader::parallel_workers(open()?, n, s, mibz2::Kernels::detect(), true),
+                h,
+                last,
+            )
+        }
+        // research only (`moonshot`): the decoupled Open emitters of the emitter-interaction
+        // probe (#2489), vendored unchanged under research/composition-probes/cycle-tape-emitter-i9/
+        // and swapped in as the parallel workers' inverse BWT, every arm with the same plan
+        // (`threads` eager workers, 4 blocks a worker in flight), so that only the Open kernel's
+        // emission differs (claim decoder-composition--cycle-tape-emitter-i9)
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cells-workers-") => cycle_tape::decode(a, open()?, threads, h, last),
+        #[cfg(feature = "moonshot")]
+        a if a.starts_with("cells-default-") => {
+            cycle_tape::decode_default(a, open()?, threads, h, last)
         }
         _ => Err(format!("unknown arm {arm} (in this build of the harness)")),
     }
@@ -1759,7 +1952,7 @@ fn spread_list(cores: &[Vec<usize>], t: usize) -> Option<String> {
 
 /// The cgroup's CPU throttling so far: (periods throttled, time throttled in µs), from
 /// cpu.stat (cgroup v2's `throttled_usec`, or v1's cpu controller's `throttled_time` in
-/// ns); None where neither can be read
+/// ns); None where neither complete counter pair can be read
 fn throttled() -> Option<(u64, u64)> {
     let cg = std::fs::read_to_string("/proc/self/cgroup").ok()?;
     let mut paths = Vec::new();
@@ -1776,16 +1969,22 @@ fn throttled() -> Option<(u64, u64)> {
         let Ok(st) = std::fs::read_to_string(&p) else {
             continue;
         };
-        let get = |k: &str| {
-            st.lines()
-                .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
-        };
-        if let Some(n) = get("nr_throttled ") {
-            let t = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us));
-            return Some((n, t.unwrap_or(0)));
+        if let Some(counters) = parse_throttled_stat(&st, per_us) {
+            return Some(counters);
         }
     }
     None
+}
+
+/// Both fields must be observed: an absent or malformed time is not measured zero.
+fn parse_throttled_stat(st: &str, per_us: u64) -> Option<(u64, u64)> {
+    let get = |k: &str| {
+        st.lines()
+            .find_map(|l| l.strip_prefix(k)?.trim().parse::<u64>().ok())
+    };
+    let count = get("nr_throttled ")?;
+    let time = get("throttled_usec ").or_else(|| get("throttled_time ").map(|ns| ns / per_us))?;
+    Some((count, time))
 }
 
 /// The CPU pressure stall time so far (µs: some task runnable and waiting for a CPU,
@@ -2405,6 +2604,7 @@ fn run(args: &[String]) {
     let mut arms = vec!["mibz2".to_string(), "pbz2".into(), "lbzip2".into()];
     let mut threads = vec![1usize, 4];
     let mut rounds = 5;
+    let mut round_start = 0usize;
     let mut max_busy = 1.5;
     let mut settle = 2.0;
     let mut pin = "1".to_string();
@@ -2431,6 +2631,10 @@ fn run(args: &[String]) {
             }
             "--rounds" => {
                 rounds = args[i + 1].parse().unwrap();
+                i += 1;
+            }
+            "--round-start" => {
+                round_start = args[i + 1].parse().unwrap();
                 i += 1;
             }
             "--pin" => {
@@ -2495,7 +2699,7 @@ fn run(args: &[String]) {
     let cores = cores();
     let online = hold.map(|_| online_cores()).unwrap_or_default();
     let spread_cpus = |t: usize| spread.then(|| spread_list(&cores, t)).flatten();
-    for round in 0..rounds {
+    for round in rounds_of(round_start, rounds) {
         for file in &files {
             for &t in &threads {
                 for arm in arm_order(round, arms.len()).into_iter().map(|i| &arms[i]) {
@@ -2706,6 +2910,13 @@ impl Term {
     }
 }
 
+/// The global ids of a run's rounds: `rounds` of them from `start` (`--round-start`), so
+/// consecutive runs whose starts follow on each other's ends make exactly one long run's
+/// rounds, and every round-dependent choice (`arm_order`, `--cap`) reads the global id
+fn rounds_of(start: usize, rounds: usize) -> std::ops::Range<usize> {
+    start..start + rounds
+}
+
 /// The arms' order in round `round` (indices into the arms): rotated a step each round,
 /// and reversed in every other cycle of `n` rounds, so that over 2n rounds each arm runs
 /// in each position equally often. (Before bench 3.0.0 the order was reversed in every
@@ -2860,7 +3071,21 @@ fn gen(args: &[String]) {
     let dir = std::path::Path::new(&args[0]);
     let scale: usize = args.get(1).and_then(|s| s.parse().ok()).unwrap_or(8);
     std::fs::create_dir_all(dir).unwrap();
-    for (name, data) in common::corpora(scale) {
+    let (corpora, source) = common::bench_corpora(scale);
+    if let Err(why) = &source {
+        eprintln!("ab gen: warning: the pinned bench text is unreadable, so text is this checkout's tree: {why}");
+    }
+    for (name, data) in corpora {
+        if name == "text" {
+            let mut s = Sha256::new();
+            s.update(&data);
+            let source = source.as_ref().unwrap_or_else(|e| e);
+            eprintln!(
+                "text source: {source}, {} bytes, sha256 {}",
+                data.len(),
+                s.hex()
+            );
+        }
         let z = common::compress(&data, 9);
         let p = dir.join(format!("{}.bz2", name.replace(' ', "")));
         // (a new file: never written through a hard link to someone else's)
@@ -2901,7 +3126,7 @@ fn main() {
             machine::sample(&args[1..], &cpus)
         }
         Some("telemetry-check") => std::process::exit(machine::check()),
-        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
+        _ => eprintln!("usage: ab gen DIR [SCALE] | ab run OUT.jsonl [--arms a,b] [--threads 1,4] [--rounds N] [--round-start N] [--settle S] [--machine-state | --sysfs-state] [--hold-cpu N|auto [--hold-max-threads T]] [--prespin-ms MS] FILE.. | ab summary OUT.jsonl [--ref ARM] | ab child ARM T FILE [--hold-cpu N|auto] | ab env | ab settle [--seconds N] [--interval S] | ab sample [--count N] [--interval S] | ab telemetry-check"),
     }
 }
 
@@ -5176,6 +5401,45 @@ mod tests {
     use super::*;
 
     #[test]
+    fn throttling_requires_complete_numeric_counters() {
+        for stat in [
+            "nr_throttled 0\n",
+            "nr_throttled 2\n",
+            "nr_throttled 0\nthrottled_usec invalid\n",
+            "nr_throttled 0\nthrottled_usec 18446744073709551616\n",
+            "nr_throttled 0\nthrottled_time invalid\n",
+            "nr_throttled 0\nthrottled_time 18446744073709551616\n",
+            "throttled_usec 0\n",
+            "nr_throttled invalid\nthrottled_usec 0\n",
+            "nr_throttled 18446744073709551616\nthrottled_usec 0\n",
+            "usage_usec 15\n",
+        ] {
+            assert_eq!(parse_throttled_stat(stat, 1), None, "{stat:?}");
+            assert_eq!(parse_throttled_stat(stat, 1000), None, "{stat:?}");
+        }
+    }
+
+    #[test]
+    fn throttling_keeps_real_zero_and_v1_v2_units() {
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_usec 0\n", 1),
+            Some((0, 0))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_usec 1500\n", 1),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 2\nthrottled_time 1500999\n", 1000),
+            Some((2, 1500))
+        );
+        assert_eq!(
+            parse_throttled_stat("nr_throttled 0\nthrottled_time 0\n", 1000),
+            Some((0, 0))
+        );
+    }
+
+    #[test]
     fn unpinned_names_every_online_cpu_and_refuses_other_placements() {
         let online = vec![vec![0, 10], vec![1, 11], vec![2, 12]];
         assert_eq!(unpinned_list(&online).as_deref(), Some("0,1,2,10,11,12"));
@@ -5191,6 +5455,26 @@ mod tests {
         assert!(unpinned_refusal(true, false, false, true)
             .unwrap()
             .contains("--hold-cpu"));
+    }
+
+    #[test]
+    fn resumed_rounds_continue_one_long_run() {
+        // batches of k rounds from global starts 0, k, 2k.. are one run of 3k rounds:
+        // the same ids, and the same arm order in each (rotation and reversal by global id)
+        for n in 1..=5 {
+            for k in 1..=7 {
+                let long: Vec<(usize, Vec<usize>)> =
+                    rounds_of(0, 3 * k).map(|r| (r, arm_order(r, n))).collect();
+                let resumed: Vec<(usize, Vec<usize>)> = (0..3)
+                    .flat_map(|b| rounds_of(b * k, k))
+                    .map(|r| (r, arm_order(r, n)))
+                    .collect();
+                assert_eq!(long, resumed, "n {n} k {k}");
+            }
+        }
+        // the default start is today's 0..rounds
+        assert_eq!(rounds_of(0, 5), 0..5);
+        assert_eq!(rounds_of(7, 3).collect::<Vec<_>>(), vec![7, 8, 9]);
     }
 
     #[test]
@@ -5835,5 +6119,65 @@ mod tests {
         let not_allowed = (0..1024).find(|c| !mine.contains(c)).unwrap();
         assert!(Held::start(not_allowed, false, false).is_err());
         assert!(soon(|| spinners() == 0), "no thread left behind");
+    }
+}
+
+#[cfg(test)]
+mod bench_text_tests {
+    use super::*;
+
+    fn sha(data: &[u8]) -> String {
+        let mut s = Sha256::new();
+        s.update(data);
+        s.hex()
+    }
+
+    /// `ab gen`'s text is the pinned tree's, the same bytes at every commit: one copy and
+    /// scales 4, 8 and 16 by size and SHA-256, the rest of the set as the tests'. Needs the
+    /// pinned commit's objects (a full clone, as the bench's): elsewhere it says so and
+    /// passes, unless `MIBZ2_BENCH_TEXT_REQUIRED=1`.
+    #[test]
+    fn bench_text_is_the_pinned_tree() {
+        let root = env!("CARGO_MANIFEST_DIR");
+        let one = match common::pinned_text_one(root) {
+            Ok(one) => one,
+            Err(why) => {
+                let required = std::env::var("MIBZ2_BENCH_TEXT_REQUIRED").is_ok_and(|v| v == "1");
+                assert!(!required, "the pinned text is unreadable: {why}");
+                eprintln!("skipped: the pinned text is unreadable here ({why})");
+                return;
+            }
+        };
+        let want = "39317a557a73c7e0975f8bafa2d8d44e06f0449320beba3ac2571519ed40e7a3";
+        assert_eq!((one.len(), sha(&one).as_str()), (7_937_675, want));
+        for (scale, len, want) in [
+            (
+                4,
+                15_875_364,
+                "d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a",
+            ),
+            (
+                8,
+                31_750_742,
+                "9a0864f77bc3111278e464de52c63b469c4892bf5826a8bf4ed2d675fb0a17c4",
+            ),
+            (
+                16,
+                55_563_809,
+                "e2cefd25c70c715423c4f286c83a0a156fd11193c4cf2818688bb12220457d03",
+            ),
+        ] {
+            let text = common::repeated_text(&one, scale);
+            assert_eq!(
+                (text.len(), sha(&text).as_str()),
+                (len, want),
+                "scale {scale}"
+            );
+        }
+        let (bench, source) = common::bench_corpora(1);
+        assert!(source.is_ok(), "{source:?}");
+        let tests = common::corpora(1);
+        assert_eq!(bench[0], ("text", common::repeated_text(&one, 1)));
+        assert_eq!(bench[1..], tests[1..]);
     }
 }

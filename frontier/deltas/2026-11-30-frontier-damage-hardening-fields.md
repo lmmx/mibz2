@@ -1,0 +1,12 @@
+claim: frontier-damage-hardening
+by: claude-code
+outcome: partial
+evidence: branch frontier-damage-hardening-fields; tests/test_frontier.py TestClaimFieldTypes (7 new); `frontier.py check` 0 errors on the unshallowed branch, same as master
+
+**What was asked:** take one. The release and the CODE RED PR (#1704) were held, so I took this claim's next bounded slice: claim field type/range checks (item 2, second bullet).
+**What I found:** `check` step 1 tested only that required keys exist and three enums. A hand edit such as `owned_paths = "src/foo.rs"`, `priority = "1"`, `premises = "docs/x.md"` (iterated character by character into one false "premise does not exist" error per letter) or `status = "review"` with no `pr` passed or misled. Probing all 188 claims and every blog card on master, the only near-miss was `pr = 0` on 16 claims: that is the established "no PR" convention, so the rule is "non-negative integer", positive only at `review`.
+**What changed:** `frontier/tools/frontier.py`: `_claim_field_errors(c)` named errors for a ref-unsafe `id`; `priority` not an exact int in 1-5 (bools and floats refused); `needs`/`owned_paths`/`mechanisms`/`premises`/`links` not `list[str]`; empty or non-string `title`/`question`/`stop_test`; non-string `needs_louis`/`why`/`done_when`; negative, bool or string `pr`; `review` without a positive `pr`. Wired into `check` step 1 for claims and cards; the premise loop skips a non-list instead of iterating a string. `tests/test_frontier.py`: `TestClaimFieldTypes`, one test per rule plus one asserting every claim and card on the checkout passes, so a future rule that would fail live data fails in CI first.
+**What's next:** still open on this claim: loader resilience (`load_checked` for bad TOML/UTF-8 and broken symlinks, empty TSVs, missing `<!-- brief -->`), flag-header bypasses (duplicate keys, comma-separated `flags:`, scope freezing), and `config.toml` validation. `brief`/`claim` themselves still trust field types; with `check` red on such an edit in CI, that is defence in depth, not a gap in the gate.
+**Caveats:** no enforcement meaning changed: these are new validation errors on malformed data, not changes to holds, leases or merge gates, so this merges under ordinary integration. `needs` values are not checked against the capability vocabulary (blog cards use their own).
+**Incidents:** none
+**Utility:** 2 | a one-character edit to a claim can no longer slip past `check` and mislead the overlap test or the brief.

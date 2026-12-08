@@ -1,0 +1,12 @@
+Root source: c70915b1bb9dd27d294d0d3f9f11f757908f8f00
+Dependency parity: no differences from repaired f6922c9379fd072654de87416ab2e99fdfb79f4a in root src/Cargo or packed-word/fused-scan-mtf/parallel-bitstream-scan inputs.
+Host: shared hosted VM; smoke samples are not target performance evidence.
+Build: release, opt-level=3, codegen-units=1, no additional RUSTFLAGS.
+rustc 1.99.1 (58cf8f9c3 2026-10-13)
+binary: rustc
+commit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67
+commit-date: 2026-10-13
+host: x86_64-unknown-linux-gnu
+release: 1.99.1
+LLVM version: 23.1.1
+binary_sha256=59797a684c28a84c2d0b58559f01a988b51863a025ce6b1348ff802b17eb48c5

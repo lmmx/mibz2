@@ -1,0 +1,5 @@
+Digests: 4/4. Rank timer includes elimination, rank tables and remapping.
+Changed directory lookups: two census sites, none in rank/wiring.
+Held-out cells: 40 complete; candidate repeats: 224; summaries: 32.
+Frozen v7 primary gates reproduced: phase 1/8; full cost 5/8.
+All ledger values in milliseconds; subtractions are accounting, not predictions.

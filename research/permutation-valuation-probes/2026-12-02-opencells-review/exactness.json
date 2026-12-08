@@ -1,0 +1,14 @@
+{
+  "bwt_rows": 104398845,
+  "compiler": "rustc 1.90.0",
+  "constructor_admitted": 116,
+  "corpus_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "decoded_bytes": 104396034,
+  "decoded_sha256": "c26fa60ac09172ba6fe4d0a519fdefe50a4295d2784d4a5a5ee1a8bcad2a3129",
+  "exact_blocks": 116,
+  "heldout_bz2_sha256": "c4684e410587cba17e92ac82691295bc3001b8a15e734be1256ace4d3bae7c0f",
+  "libbzip2_equal": true,
+  "timings_collected": false,
+  "walk_fallback": 0,
+  "walk_lanes": 116
+}

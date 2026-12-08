@@ -1,0 +1,112 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 290" width="920" height="290" role="img" aria-labelledby="motif-pt-title motif-pt-desc">
+  <title id="motif-pt-title">Editorial motif: non-escalating plateaus, fixed traces, and short-term Ideas acting at a distance</title>
+  <desc id="motif-pt-desc">Lyrical editorial illustration replacing a box-and-arrow diagram for Part V. Undulating horizontal bands across the upper field evoke non-escalating plateaus of intensity crossed by brief passing participant trajectories separated by soft vertical fissures. Along the lower horizon lies a quiet stratum of fixed traces (commits, receipts, and ledgers). From an early trace on the left, a luminous dashed arc rises back into a distant, non-contiguous line on the right, illustrating putting the tracing back on the map so a short-term Idea acts at a distance, offbeat and untimely.</desc>
+  <defs>
+    <style>
+      .bg { fill: #faf9f5; stroke: #e5e2d8; stroke-width: 1; }
+      .plateau-line { fill: none; stroke: #94a3b8; stroke-width: 1.1; opacity: 0.48; }
+      .plateau-accent { fill: none; stroke: #6366f1; stroke-width: 1.4; opacity: 0.42; }
+      .fissure { stroke: #cbd5e1; stroke-width: 1.2; stroke-dasharray: 3 5; }
+      .traj-short { fill: none; stroke: #0f766e; stroke-width: 2; stroke-linecap: round; opacity: 0.78; }
+      .traj-mid { fill: none; stroke: #64748b; stroke-width: 1.6; stroke-linecap: round; opacity: 0.55; }
+      .deposit-drop { stroke: #6366f1; stroke-width: 1.2; stroke-dasharray: 2 3; opacity: 0.7; }
+      .untimely-arc { fill: none; stroke: #0d9488; stroke-width: 2.2; stroke-dasharray: 6 4; stroke-linecap: round; }
+      .stratum { fill: #f1f0ea; stroke: #d6d3c9; stroke-width: 1; }
+      .trace-tick { stroke: #475569; stroke-width: 1.6; stroke-linecap: round; }
+      .trace-mark { fill: #ffffff; stroke: #4f46e5; stroke-width: 2; }
+      .lbl-caps { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10px; font-weight: 600; fill: #475569; letter-spacing: 0.06em; }
+      .lbl { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10.5px; fill: #475569; }
+      .lbl-em { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10.5px; font-style: italic; fill: #0f766e; font-weight: 600; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
+    </style>
+    <linearGradient id="wash-pt" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#eef2ff" stop-opacity="0.5"/>
+      <stop offset="50%" stop-color="#faf9f5" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#ecfdf5" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="plateau-band-1" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#e0e7ff" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#ccfbf1" stop-opacity="0.28"/>
+      <stop offset="100%" stop-color="#e0e7ff" stop-opacity="0.35"/>
+    </linearGradient>
+    <marker id="m-pt-teal" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#0d9488"/>
+    </marker>
+  </defs>
+
+  <rect x="0.5" y="0.5" width="919" height="289" rx="10" class="bg"/>
+  <rect x="1" y="1" width="918" height="288" rx="10" fill="url(#wash-pt)"/>
+
+  <!-- Header micro-captions -->
+  <text x="24" y="25" class="lbl-caps">NON-ESCALATING PLATEAUS OF INTENSITY</text>
+  <text x="896" y="25" text-anchor="end" class="lbl">writing with short-term memory · reading with long-term concepts</text>
+
+  <!-- Soft undulating plateau contours (steady, bounded, never spiking into climax) -->
+  <path d="M 24 68 C 160 54, 280 82, 460 66 C 640 50, 760 78, 896 64 L 896 146 C 760 160, 640 132, 460 148 C 280 164, 160 136, 24 150 Z" fill="url(#plateau-band-1)"/>
+  <path class="plateau-line" d="M 24 68 C 160 54, 280 82, 460 66 C 640 50, 760 78, 896 64"/>
+  <path class="plateau-accent" d="M 24 108 C 165 94, 300 122, 465 106 C 630 90, 755 118, 896 104"/>
+  <path class="plateau-line" d="M 24 148 C 160 134, 280 162, 460 146 C 640 130, 760 158, 896 144"/>
+
+  <!-- Soft vertical fissures (discontinuity / forgetting between sessions) -->
+  <line x1="296" y1="42" x2="296" y2="184" class="fissure"/>
+  <line x1="578" y1="42" x2="578" y2="184" class="fissure"/>
+  <text x="296" y="54" text-anchor="middle" class="lbl" style="font-size:9.2px; fill:#64748b;">forgetting / fissure</text>
+  <text x="578" y="54" text-anchor="middle" class="lbl" style="font-size:9.2px; fill:#64748b;">distance / time</text>
+
+  <!-- Brief passing short-term trajectories (writing with short-term Ideas, then departing) -->
+  <!-- Trajectory 1 (early session) -->
+  <path class="traj-short" d="M 62 114 C 102 88, 152 90, 196 112 C 216 122, 236 116, 254 106"/>
+  <circle cx="62" cy="114" r="3.5" fill="#0f766e"/>
+  <circle cx="196" cy="112" r="4.5" fill="#ffffff" stroke="#0f766e" stroke-width="2"/>
+  <text x="148" y="83" text-anchor="middle" class="lbl" style="fill:#0f766e; font-weight:600; font-size:10px;">short-term Idea written</text>
+
+  <!-- Trajectory 2 (intervening unrelated session) -->
+  <path class="traj-mid" d="M 342 98 C 392 122, 456 120, 524 94"/>
+  <circle cx="342" cy="98" r="3" fill="#64748b"/>
+  <circle cx="436" cy="116" r="3.5" fill="#ffffff" stroke="#64748b" stroke-width="1.6"/>
+  <text x="436" y="88" text-anchor="middle" class="lbl" style="font-size:9.5px; fill:#64748b;">intervening line (no shared chat)</text>
+
+  <!-- Trajectory 3 (later distant session) -->
+  <path class="traj-short" d="M 628 118 C 686 96, 756 98, 844 82"/>
+  <circle cx="628" cy="118" r="3.5" fill="#0f766e"/>
+  <circle cx="718" cy="102" r="5" fill="#ffffff" stroke="#0d9488" stroke-width="2.2"/>
+  <circle cx="844" cy="82" r="3.5" fill="#0f766e"/>
+  <text x="772" y="74" text-anchor="middle" class="lbl" style="fill:#0f766e; font-weight:600; font-size:10px;">re-entered in a later inquiry</text>
+
+  <!-- Quiet lower stratum: Fixed Traces (long-term memory: imprint, engram, ledger) -->
+  <rect x="24" y="198" width="872" height="58" rx="8" class="stratum"/>
+  <text x="40" y="215" class="lbl-caps" style="fill:#3730a3; font-size:9.5px;">TRACINGS &amp; LEDGERS</text>
+  <text x="880" y="215" text-anchor="end" class="lbl" style="fill:#3730a3; font-size:9.5px; font-weight:600;">long-term memory · fixed records in Git</text>
+  <text x="40" y="246" class="lbl" style="font-size:9.5px;">Committed deltas, structural receipts, and atlas tables persist as traces — inert until reread and put back on the map.</text>
+
+  <!-- Ink ticks along the trace horizon -->
+  <line x1="94" y1="224" x2="94" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="138" y1="224" x2="138" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="274" y1="224" x2="274" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="364" y1="224" x2="364" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="436" y1="222" x2="436" y2="233" class="trace-tick" opacity="0.65"/>
+  <line x1="518" y1="224" x2="518" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="646" y1="224" x2="646" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="782" y1="224" x2="782" y2="232" class="trace-tick" opacity="0.45"/>
+  <line x1="848" y1="224" x2="848" y2="232" class="trace-tick" opacity="0.45"/>
+
+  <!-- Deposit hairlines from sessions into the trace stratum -->
+  <line x1="196" y1="118" x2="196" y2="220" class="deposit-drop"/>
+  <circle cx="196" cy="227" r="5" class="trace-mark"/>
+  <line x1="436" y1="120" x2="436" y2="220" class="deposit-drop" opacity="0.45"/>
+
+  <!-- Luminous untimely arc: putting the tracing back on the map (Idea acting at a distance) -->
+  <path id="untimely-path" class="untimely-arc" d="M 202 226 C 350 202, 540 168, 711 107" marker-end="url(#m-pt-teal)"/>
+  <rect x="265" y="138" width="344" height="22" rx="11" fill="#faf9f5" fill-opacity="0.95" stroke="#99f6e4" stroke-width="1.1"/>
+  <text x="437" y="152.5" text-anchor="middle" class="lbl-em">putting the tracing back on the map · acting untimely</text>
+
+  <!-- Subtle SMIL pulse drifting along the untimely arc -->
+  <circle cx="0" cy="0" r="4" fill="#0d9488" class="anim">
+    <animateMotion dur="5.6s" repeatCount="indefinite" path="M 202 226 C 350 202, 540 168, 711 107"/>
+  </circle>
+
+  <!-- Quiet bottom note -->
+  <text x="24" y="276" class="lbl" style="font-size:9.3px; fill:#64748b;">Visual motif only: not biological memory, and unexpected cross-fertilisation across the atlas remains a live hypothesis.</text>
+</svg>

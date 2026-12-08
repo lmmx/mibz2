@@ -1,0 +1,15 @@
+   Compiling mibz2 v0.5.23 (/workspace/peers/20261202T013004Z-939a52-3)
+   Compiling band-bipartite-f1a v0.1.0 (/workspace/peers/20261202T013004Z-939a52-3/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `release` profile [optimized] target(s) in 38.15s
+     Running unittests src/main.rs (target/v10-native/release/deps/band_bipartite_f1a-5628e0364df64bad)
+
+running 6 tests
+test band_bipartite::directory_tests::direct_literal_map_exhaustive_partitions ... ok
+test band_bipartite::directory_tests::exhaustive_partitions_and_bucket_boundaries ... ok
+test tests::direct_census_synthetic_and_guard_parity ... ok
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test tests::guard_corpora_exactness ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.61s
+

@@ -125,8 +125,15 @@ impl<S: Source> Scanner<S> {
                     let base = at / 8;
                     let (data, eof) = self.src.view(base, self.lookahead).map_err(err)?;
                     let mut br = Bits::at(data, at % 8);
+                    // keep `syms` across a stream's end: `read_item_with_scratch` drops the
+                    // buffer it is given on `Item::End`, so hand it an empty one there
+                    let given = if at_end_magic(data, at % 8) {
+                        Vec::new()
+                    } else {
+                        std::mem::take(&mut syms)
+                    };
                     let item =
-                        block::read_item_with_scratch(&mut br, level, syms, &mut self.scratch);
+                        block::read_item_with_scratch(&mut br, level, given, &mut self.scratch);
                     let used = br.bit_pos() - at % 8;
                     if br.overran() {
                         // an item past the input held: more input, or the input's end
@@ -137,11 +144,11 @@ impl<S: Source> Scanner<S> {
                             return Err(err(ErrorKind::BlockTooLarge));
                         }
                         self.lookahead = (self.lookahead * 2).max(data.len() + 1).min(MAX_ITEM);
-                        syms = match item {
-                            Ok(Item::Block(b)) => b.syms,
-                            Ok(Item::End(_)) => Vec::new(),
-                            Err((_, s)) => s,
-                        };
+                        match item {
+                            Ok(Item::Block(b)) => syms = b.syms,
+                            Ok(Item::End(_)) => {}
+                            Err((_, s)) => syms = s,
+                        }
                         continue;
                     }
                     self.bit += used;
@@ -158,7 +165,6 @@ impl<S: Source> Scanner<S> {
                             self.bit = self.bit.div_ceil(8) * 8;
                             self.state = State::Header { first: false };
                             self.streams += 1;
-                            syms = Vec::new();
                         }
                         Item::Block(symbols) => {
                             // (the stored CRC: each block's computed CRC is checked
@@ -183,4 +189,11 @@ impl<S: Source> Scanner<S> {
             }
         }
     }
+}
+
+/// Whether the item at bit `bit` of `data` is a stream's end (its 48-bit magic), read
+/// with a probe of its own so the caller's reader does not move.
+fn at_end_magic(data: &[u8], bit: u64) -> bool {
+    let mut br = Bits::at(data, bit);
+    ((br.bits(24) as u64) << 24 | br.bits(24) as u64) == block::END_MAGIC
 }

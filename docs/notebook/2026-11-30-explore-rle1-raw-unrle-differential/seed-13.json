@@ -1,0 +1,13 @@
+{
+ "cases": 2800,
+ "pass": 2800,
+ "fail": 0,
+ "bytes": 361179781,
+ "kinds": {
+  "edge": 792,
+  "selfcount": 624,
+  "runs": 680,
+  "mixed": 704
+ },
+ "fails": []
+}

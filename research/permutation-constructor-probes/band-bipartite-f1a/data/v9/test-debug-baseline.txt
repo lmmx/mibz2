@@ -1,0 +1,13 @@
+   Compiling mibz2 v0.5.23 (/home/antigravity/lmmx/peers/20261201T201244Z-d92195-2)
+   Compiling band-bipartite-f1a v0.1.0 (/home/antigravity/lmmx/peers/20261201T201244Z-d92195-2/research/permutation-constructor-probes/band-bipartite-f1a)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 9.25s
+     Running unittests src/main.rs (research/permutation-constructor-probes/band-bipartite-f1a/target/debug/deps/band_bipartite_f1a-a66a7b10c53c70d3)
+
+running 4 tests
+test tests::exhaustive_small_permutations_and_invalid_inputs ... ok
+test band_bipartite::directory_tests::exhaustive_partitions_and_bucket_boundaries ... ok
+test tests::synthetic_bwt_and_multicycle_exactness ... ok
+test tests::guard_corpora_exactness ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 51.50s
+

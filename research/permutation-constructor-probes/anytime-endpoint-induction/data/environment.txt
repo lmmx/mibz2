@@ -1,0 +1,6 @@
+commit=a7edd071a607ce599b00145756953fa3ad877a9b
+rustc=rustc 1.99.1 (58cf8f9c3 2026-10-13)
+uname=Linux devbox 6.18.65 #1-NixOS SMP PREEMPT_DYNAMIC @1795419406 x86_64 x86_64 x86_64 GNU/Linux
+lscpu_model=Intel(R) Xeon(R) CPU @ 2.30GHz
+loadavg=7.49 7.31 6.25 9/106 228039
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  target/corpora/wikidata.bz2

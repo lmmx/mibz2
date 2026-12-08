@@ -1,0 +1,11 @@
+==13113== Callgrind, a call-graph generating cache profiler
+==13113== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==13113== Using Valgrind-3.22.0 and LibVEX; rerun with -h for copyright info
+==13113== Command: ./ab-base child mibz2-workers-lazy 1 wikidata.bz2
+==13113== 
+==13113== For interactive control, run 'callgrind_control -h'.
+==13113== 
+==13113== Events    : Ir
+==13113== Collected : 4215143186
+==13113== 
+==13113== I   refs:      4,215,143,186

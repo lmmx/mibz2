@@ -1,0 +1,108 @@
+dist	train	len_class	codes	codes_f>=2	visits	visits_app	inline_ms_all	inline_ms_app	reuse_ms_app(f>=2)
+dist	train	1-1	223292	203615	10692603	10136179	5.293	5.017	5.008
+dist	train	2-3	59578	44654	648428	647807	0.762	0.761	0.745
+dist	train	4-7	35619	29718	491877	491877	1.288	1.288	1.274
+dist	train	8-15	27454	20654	354345	354345	1.978	1.978	1.940
+dist	train	16-31	15467	12623	244678	244678	2.599	2.599	2.568
+dist	train	32-63	17765	14560	279858	279858	6.572	6.572	6.498
+dist	train	64+	19313	16419	330312	330312	33.628	33.628	33.380
+grid	F*	L*	net_ms_central	codes
+grid	2	2	23.290	138628
+grid	2	3	25.224	110594
+grid	2	4	26.287	93974
+grid	2	6	27.177	76984
+grid	2	8	27.860	64256
+grid	2	12	28.528	51928
+grid	2	16	28.585	43602
+grid	2	24	28.169	35074
+grid	2	32	27.965	30979
+grid	3	2	23.998	122594
+grid	3	3	25.840	98793
+grid	3	4	26.863	84098
+grid	3	6	27.711	69031
+grid	3	8	28.365	57491
+grid	3	12	28.976	47056
+grid	3	16	29.010	39410
+grid	3	24	28.562	31674
+grid	3	32	28.334	28084
+grid	4	2	24.367	112961
+grid	4	3	26.152	91490
+grid	4	4	27.146	78077
+grid	4	6	27.963	64227
+grid	4	8	28.594	53567
+grid	4	12	29.183	43862
+grid	4	16	29.203	36669
+grid	4	24	28.733	29514
+grid	4	32	28.491	26271
+grid	6	2	24.744	98292
+grid	6	3	26.413	80601
+grid	6	4	27.352	69150
+grid	6	6	28.116	57169
+grid	6	8	28.711	47801
+grid	6	12	29.268	39096
+grid	6	16	29.268	32620
+grid	6	24	28.775	26232
+grid	6	32	28.518	23461
+grid	8	2	24.790	88195
+grid	8	3	26.385	72542
+grid	8	4	27.284	62381
+grid	8	6	28.002	51846
+grid	8	8	28.568	43483
+grid	8	12	29.100	35547
+grid	8	16	29.086	29605
+grid	8	24	28.584	23734
+grid	8	32	28.323	21278
+grid	12	2	24.260	70725
+grid	12	3	25.701	58518
+grid	12	4	26.512	50610
+grid	12	6	27.151	42382
+grid	12	8	27.663	35669
+grid	12	12	28.133	29342
+grid	12	16	28.103	24319
+grid	12	24	27.596	19394
+grid	12	32	27.343	17407
+grid	16	2	23.217	53508
+grid	16	3	24.518	44110
+grid	16	4	25.214	38594
+grid	16	6	25.756	32867
+grid	16	8	26.208	27750
+grid	16	12	26.587	23424
+grid	16	16	26.541	19400
+grid	16	24	26.043	15542
+grid	16	32	25.810	13976
+grid	24	2	16.994	24443
+grid	24	3	17.785	20803
+grid	24	4	18.273	18056
+grid	24	6	18.665	15358
+grid	24	8	18.975	13054
+grid	24	12	19.233	10990
+grid	24	16	19.200	9042
+grid	24	24	18.794	7274
+grid	24	32	18.644	6641
+grid	32	2	13.762	12652
+grid	32	3	14.310	10897
+grid	32	4	14.642	9533
+grid	32	6	14.923	8268
+grid	32	8	15.131	7260
+grid	32	12	15.307	6266
+grid	32	16	15.286	5007
+grid	32	24	14.928	4093
+grid	32	32	14.831	3861
+grid	64	2	7.306	3373
+grid	64	3	7.630	2874
+grid	64	4	7.750	2616
+grid	64	6	7.916	2291
+grid	64	8	8.027	2080
+grid	64	12	8.122	1804
+grid	64	16	8.112	1521
+grid	64	24	7.829	1250
+grid	64	32	7.779	1199
+fitted	F*=6	L*=12	net_ms_central_train	29.268
+eval	train	W_bulk_ms	52.120	word_codes	175196
+eval	train	optimistic	rule F*=6 L*=12	net_ms	33.221	pct_W_bulk	63.74	codes	39096	pct_codes	22.32	oracle_net_ms	33.776	oracle_pct	64.80	oracle_codes	61450
+eval	train	central	rule F*=6 L*=12	net_ms	29.268	pct_W_bulk	56.16	codes	39096	pct_codes	22.32	oracle_net_ms	29.295	oracle_pct	56.21	oracle_codes	37530
+eval	train	pessimistic	rule F*=6 L*=12	net_ms	20.195	pct_W_bulk	38.75	codes	39096	pct_codes	22.32	oracle_net_ms	22.634	oracle_pct	43.43	oracle_codes	23857
+eval	train_spelling_keyed	W_bulk_ms	52.120	word_codes	88687
+eval	train_spelling_keyed	optimistic	rule F*=6 L*=12	net_ms	35.940	pct_W_bulk	68.96	codes	26163	pct_codes	29.50	oracle_net_ms	36.813	oracle_pct	70.63	oracle_codes	39488
+eval	train_spelling_keyed	central	rule F*=6 L*=12	net_ms	31.875	pct_W_bulk	61.16	codes	26163	pct_codes	29.50	oracle_net_ms	31.649	oracle_pct	60.72	oracle_codes	25843
+eval	train_spelling_keyed	pessimistic	rule F*=6 L*=12	net_ms	22.545	pct_W_bulk	43.26	codes	26163	pct_codes	29.50	oracle_net_ms	24.663	oracle_pct	47.32	oracle_codes	17127

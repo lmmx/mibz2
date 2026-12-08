@@ -12,10 +12,18 @@
 //! This is an upper-level oracle built only on the public API, not a decoder change:
 //! pieces are decoded into their own `Vec`s and stitched with one copy (timed separately).
 //!
-//! usage: stream_split_oracle [--rounds N] [--threads 1,2,4] [--per-thread P] [--open] FILE..
+//! usage: stream_split_oracle [--rounds N] [--threads 1,2,4] [--per-thread P] [--open]
+//!        [--compute-matched] [--sweep 1,2,..] [--raw PATH] FILE..
 //!
 //! `--open` decodes each piece with the workers' `OpenCells` kernel (`decode_with`) rather
 //! than `decode`'s `Cells`; `--per-thread` sets the pieces a thread (default 4).
+//!
+//! `--compute-matched` pairs the split on `c` threads with `decode_parallel(c - 1)`, which
+//! runs `c - 1` workers *plus* its scanner: the two then use the same number of compute
+//! threads (`c` of 1 is refused). `--sweep` also times `decode_parallel(k)` for each listed
+//! `k`, every round, after the paired cells, so the best shipped count can be read beside the
+//! paired one. `--raw` appends one JSON line per timed sample (`kind` is `split`, `parallel`
+//! or `sweep`; `round` pairs a `split` with its `parallel`), for paired-ratio intervals.
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::Instant;
 
@@ -132,8 +140,29 @@ fn main() {
     let mut per_thread = 4;
     let mut open = false;
     let mut threads = vec![1, 2, 4];
+    let mut matched = false;
+    let mut sweep: Vec<usize> = Vec::new();
+    let mut raw: Option<std::fs::File> = None;
     while let Some(a) = args.first().cloned() {
         match a.as_str() {
+            "--compute-matched" => {
+                matched = true;
+                args.drain(..1);
+            }
+            "--sweep" => {
+                sweep = args[1].split(',').map(|t| t.parse().unwrap()).collect();
+                args.drain(..2);
+            }
+            "--raw" => {
+                raw = Some(
+                    std::fs::OpenOptions::new()
+                        .create(true)
+                        .append(true)
+                        .open(&args[1])
+                        .unwrap(),
+                );
+                args.drain(..2);
+            }
             "--rounds" => {
                 rounds = args[1].parse().unwrap();
                 args.drain(..2);
@@ -153,6 +182,21 @@ fn main() {
             _ => break,
         }
     }
+    assert!(
+        !matched || threads.iter().all(|&k| k >= 2),
+        "--compute-matched needs every thread count >= 2"
+    );
+    let mut record = |name: &str, kind: &str, k: usize, reference: usize, round: usize, s: f64| {
+        if let Some(f) = raw.as_mut() {
+            use std::io::Write as _;
+            writeln!(
+                f,
+                "{{\"file\":\"{name}\",\"kind\":\"{kind}\",\"threads\":{k},\"parallel_threads\":{reference},\"round\":{round},\"ms\":{:.4}}}",
+                s * 1e3
+            )
+            .unwrap();
+        }
+    };
     println!("file\tthreads\tstreams\tsegments\thead_search_ms\tparallel_ms\tsplit_ms\tlast_piece_ms\tcopy_tail_ms\tsplit/parallel");
     for path in &args {
         let data = std::fs::read(path).unwrap();
@@ -167,11 +211,13 @@ fn main() {
             .to_string();
         for &k in &threads {
             let segs = segments(data.len(), &hs, k * per_thread);
+            let pk = if matched { k - 1 } else { k };
             let (mut par, mut spl, mut dec, mut sti) = (vec![], vec![], vec![], vec![]);
-            for _ in 0..rounds {
+            for round in 0..rounds {
                 let t = Instant::now();
-                let p = mibz2::decode_parallel(&data, k).unwrap();
+                let p = mibz2::decode_parallel(&data, pk).unwrap();
                 par.push(t.elapsed().as_secs_f64());
+                record(&name, "parallel", k, pk, round, *par.last().unwrap());
                 assert!(p == reference, "decode_parallel output differs");
                 drop(p);
                 let t = Instant::now();
@@ -180,6 +226,7 @@ fn main() {
                 match split_decode(&data, &segs2, k, open) {
                     Some((out, d, w)) => {
                         spl.push(t.elapsed().as_secs_f64());
+                        record(&name, "split", k, pk, round, *spl.last().unwrap());
                         dec.push(d);
                         // the tail after the last piece decoded: what in-order copying adds
                         sti.push(w - d);
@@ -205,6 +252,22 @@ fn main() {
                 median(&mut sti) * 1e3,
                 s / p
             );
+        }
+        if !sweep.is_empty() {
+            let mut times: Vec<Vec<f64>> = vec![Vec::new(); sweep.len()];
+            for round in 0..rounds {
+                for (i, &k) in sweep.iter().enumerate() {
+                    let t = Instant::now();
+                    let p = mibz2::decode_parallel(&data, k).unwrap();
+                    let s = t.elapsed().as_secs_f64();
+                    assert!(p == reference, "decode_parallel output differs");
+                    times[i].push(s);
+                    record(&name, "sweep", k, k, round, s);
+                }
+            }
+            for (i, &k) in sweep.iter().enumerate() {
+                println!("{name}\tsweep\t{k}\t{:.1}", median(&mut times[i]) * 1e3);
+            }
         }
     }
 }

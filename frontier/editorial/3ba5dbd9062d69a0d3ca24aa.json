@@ -1,0 +1,8 @@
+{
+  "topic": "3ba5dbd9062d69a0d3ca24aa",
+  "evidence_fingerprint": "4d75dfb0b116ba5aea378c336a178e1437b1e26ec455227f9b056b8c9e84021f",
+  "blog_tree": "31ec86b3337a3dd9b64c18c06559d5ba6dfbf802",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "Internal research-harness integration test on synthetic fixtures with no production decoder change, timing, new theoretical discovery, or renewed experimental matrix. Commit d6c40e9ce846 (#1804) added scan_oracle_byte_identical_and_skips_work to tests/ideal_oracles.rs (93 lines) and included scan-oracle in reset_all_modes so CI exercises the research-only scan oracle end to end on ten test corpora at 1, 4 and 8 workers on a 4-vCPU VM (zero real scans, exact SHA-256, and documenting the internal src/scan_oracle.rs OnceLock contract that only the first store in a process uses the lock-free snapshot while subsequent corpora after clear_store use at most one fallback lock per thread). No src/ files were changed and no performance data or Wikidata benchmark was collected. Corpus checked across all 64 published posts at blog tree 31ec86b3337a: 2026-11-26-complementary-bottlenecks.md (section 3), 2026-11-26-from-bottlenecks-to-better-algorithms.md, and 2026-11-26-true-floor-and-pooled-scan.md (section 1) already explain the ideal-parts oracle method and zero-copy stand-ins, and none makes a claim contradicted by this test; the separate update pressure for linking those historical baseline articles to post-lanes progress is already tracked under receipt 388dbd8a7f3e19e9d5006ad3. Internal test coverage for a research harness is not public blog news (frontier/README.md, 'The blog board'; frontier/EDITORIAL.md); any future renewed i9 ideal-parts matrix will be assessed afresh when measured."
+}

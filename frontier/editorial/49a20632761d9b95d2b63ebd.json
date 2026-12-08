@@ -1,0 +1,8 @@
+{
+  "topic": "49a20632761d9b95d2b63ebd",
+  "evidence_fingerprint": "b2a17e0a80fd08872a0bf4002aced7304ef123b37d05e80cb8f3f97e66f85118",
+  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "Standalone negative diagnostic STOP on a non-production oracle (examples/stream_split_oracle.rs, i9-10900K bundle origin/evidence 1ea67f8e, SHA-256 ea917c16...bec8 verified): splitting multistream .bz2 at byte-aligned BZh stream heads loses to shipped decode_parallel(c - 1) from c = 6 onward on every file (c = 10 text ms400k 1.153 [1.074, 1.272], ms900k 1.396 [1.128, 1.416], both r(2) >= 0.95 -> STOP; 1.29-1.57x vs best shipped k = 5/6) and wins only at c = 2 (0.61-0.74x). No software or default-path change and no rescue claim; the ungated attribution links text's 2.4x decode inflation to the concurrent fallback-walk cliff still under investigation in fallback-walk-footprint, while Wikidata's zero-copy head+decode would only tie best shipped (0.96-0.98x), and the multi-scanner shared-pool form remains untested. Negative results alone belong in the lab notebook (CLAUDE.md, 'The blog and the lab notebook'). Corpus checked (63 posts, tree d580b34c): 2026-11-26-true-floor-and-pooled-scan.md covers the earlier block-boundary pooled scan and 2026-11-27-why-the-scaling-ceiling-moves.md covers scanner-vs-worker scaling, while no post covers multistream stream-head splitting or the text fallback-walk cliff; this STOP could serve only as explanatory context inside a future positive post on the text-walk cliff or a winning multi-scanner architecture."
+}

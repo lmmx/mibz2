@@ -4,6 +4,7 @@ The caller, not this module, establishes freshness, exact-head lineage, ownershi
 capability and authority. Signals are evidence, not assignments or permission to
 acquire, dispatch or merge. The same projection can feed selection and admission.
 """
+import datetime as dt
 from dataclasses import dataclass
 import re
 
@@ -150,7 +151,7 @@ def workstation_ledger(queue_state):
     for the workstation, never by itself a removable fault. Unknown stays unknown.
     """
     state = (queue_state or {}).get("state")
-    if state not in ("runnable", "replenished", "starved"):
+    if state not in ("runnable", "replenished", "starved", "cooperative"):
         return {"state": "unknown", "outstanding": []}
     pins = [tuple(r) for r in queue_state.get("runnable") or []]
     return {"state": "outstanding" if pins else "settled", "outstanding": pins}
@@ -159,6 +160,83 @@ def workstation_ledger(queue_state):
 # Exact-head memo of observed PR shapes: {(number, head): admission-shaped?}. A pure
 # function of immutable commits, filled by `observe`, read when `shapes` is not given.
 OBSERVED_SHAPES = {}
+# (number, head) -> the PR's linked claim card as its exact head has it ({} when the head
+# carries none or it is unreadable). Same memo discipline; read when `head_cards` is not given.
+OBSERVED_HEAD_CARDS = {}
+# (producer base, PR head) -> True/False/None. Reset each observation: unknown or
+# uninspected ancestry must never inherit permission from a previous snapshot.
+OBSERVED_ANCESTRY = {}
+# inherited trunk PR number -> True (merged) / False (open or unmerged) / None (unknown).
+# Reset each observation so uninspected PRs never inherit permission across snapshots.
+OBSERVED_MERGED_PRS = {}
+CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
+
+
+def producer_ancestry(f, base, head):
+    """Read the existing take-review ancestry gate without inventing missing history."""
+    if not _pin(base) or not _pin(head):
+        return None
+    rc, _ = f.git("merge-base", "--is-ancestor", base, head)
+    if rc == 0:
+        return True
+    if rc == 1 and f.git("rev-parse", "--is-shallow-repository") == (0, "false"):
+        return False
+    return None
+
+
+def pr_merged(f, number):
+    """Read whether an inherited trunk PR number is verified merged; unknown fails closed."""
+    if type(number) is not int or number < 1 or not hasattr(f, "read_pr"):
+        return None
+    try:
+        pr = f.read_pr(number)
+    except (Exception, SystemExit):
+        return None
+    if not isinstance(pr, dict) or pr.get("number") != number:
+        return None
+    if pr.get("state") == "closed" and pr.get("merged") is True:
+        return True
+    if pr.get("state") in ("open", "closed"):
+        return False
+    return None
+
+
+def head_card(f, head, cid):
+    """`cid`'s card at the exact commit `head`, as `frontier.review_card` reads it.
+
+    Claims first, then blog cards, each only when its `id` matches. {} when the head carries
+    no such card or it does not parse: take-review cannot accept it either way.
+    """
+    import tomllib
+
+    if not cid or not all(ch.isalnum() or ch in "_-" for ch in cid):
+        return {}
+    for dirname in ("claims", "blog"):
+        rc, body = f.git("show", f"{head}:frontier/{dirname}/{cid}.toml")
+        if rc:
+            continue
+        try:
+            card = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            return {}
+        if card.get("id") == cid:
+            return card
+    return {}
+
+
+def head_declares(card, number):
+    """take-review's head-card gate (`review_card(statuses=("open", "review"), closing=True)`).
+
+    The exact head must name this PR: open or review with `pr = number`, or close the claim
+    (done, or dropped) with `pr` of 0, absent, or `number`.
+    """
+    if not isinstance(card, dict):
+        return False
+    pr, status = card.get("pr"), card.get("status")
+    if status in ("open", "review") and type(pr) is int and pr == number:
+        return True
+    pr = 0 if pr is None else pr
+    return status in CLOSING and type(pr) is int and pr in (number, 0)
 
 
 def _lease(cid, all_holds):
@@ -166,8 +244,12 @@ def _lease(cid, all_holds):
     return found[1] if found else None
 
 
-def claim_action(cid, *, claims, all_holds, live, can=None):
-    """Classify `claim:<id>` by the existing atomic acquisition path (`claim`)."""
+def claim_action(cid, *, claims, all_holds, live, can=None, conflicts=None):
+    """Classify `claim:<id>` by the existing atomic acquisition path (`claim`).
+
+    `conflicts` is `frontier.conflicts`, the overlap test `claim` itself refuses on; when it
+    is given, a claim whose paths or mechanisms another live hold covers is held, not eligible.
+    """
     key = f"claim:{cid}"
     c = claims.get(cid)
     if c is None:
@@ -183,6 +265,13 @@ def claim_action(cid, *, claims, all_holds, live, can=None):
     missing = sorted(set(c.get("needs") or []) - set(can)) if can else []
     if missing:
         return Action(key, "external", reason=f"needs {', '.join(missing)}")
+    if conflicts is not None:
+        hit = conflicts(cid, c.get("owned_paths") or [], c.get("mechanisms") or [],
+                        all_holds or {})
+        if hit:
+            other, holder, shared = hit[0][0], hit[0][1], hit[0][2]
+            return Action(key, "held", reason=f"overlaps live hold {other} (held by {holder}) on "
+                          f"{', '.join(map(str, shared))}")
     return Action(key, "eligible", reason=f"`frontier.py claim {cid} --by AGENT`")
 
 
@@ -196,16 +285,93 @@ def consolidation_action(cid, *, all_holds, live):
                   reason=f"`frontier.py claim {cid} --consolidate --by AGENT` (admit, narrow or rest)")
 
 
+def admission_action(cid, *, claims, all_holds, live, open_count=None, max_open=None):
+    """`admit:<id>`: an unadmitted claim with no PR of its own waits on admission.
+
+    Admission is `claim <id> --consolidate` (admit, narrow or rest) within `max_open_claims`.
+    At the cap it is blocked with the exact count: admission waits on a terminal disposition
+    or a consolidation that rests an open claim, never on a raised cap. An unknown count or cap
+    is unknown, not eligible. A live consolidation is held.
+    """
+    key = f"admit:{cid}"
+    c = claims.get(cid)
+    if c is None:
+        return Action(key, "unknown", reason=f"no claim card {cid} on master")
+    if c.get("needs_louis"):
+        return Action(key, "external", reason="owner decision (needs_louis)")
+    if c.get("status") not in ("idea", "blocked"):
+        return Action(key, "unknown", reason=f"claim status {c.get('status')}; not an admission")
+    lease = _lease(cid, all_holds)
+    if lease is not None and live(lease):
+        return Action(key, "held", reason=f"{cid} held by {lease.get('holder')}")
+    if type(open_count) is not int or type(max_open) is not int:
+        return Action(key, "unknown", reason="open-claim count or max_open_claims unknown")
+    if open_count >= max_open:
+        return Action(key, "blocked", reason=(
+            f"open claims {open_count}/{max_open} (max_open_claims); admission waits on a "
+            "terminal disposition or a consolidation that rests an open claim"))
+    return Action(key, "eligible", reason=(
+        f"`frontier.py claim {cid} --consolidate --by AGENT` (admit within "
+        f"{open_count}/{max_open}, narrow or rest)"))
+
+
+def _other_pr(card, number):
+    """Positive PR number named by `card` if it differs from `number`, else None."""
+    if not isinstance(card, dict):
+        return None
+    pr = card.get("pr")
+    return pr if type(pr) is int and pr > 0 and pr != number else None
+
+
+def _terminal_other_pr(lease, number, card):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    `card` names `number` itself; else None (mirrors frontier.py)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr = lease.get("pr")
+    if type(pr) is not int or pr < 1 or pr == number or not _pin(lease.get("terminal")):
+        return None
+    if not isinstance(card, dict) or type(card.get("pr")) is not int or card.get("pr") != number:
+        return None
+    return pr
+
+
+def _inherited_open_pr(card, trunk, other_pr):
+    """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
+    return (
+        isinstance(card, dict)
+        and isinstance(trunk, dict)
+        and card.get("status") == "open"
+        and trunk.get("status") == "open"
+        and type(other_pr) is int
+        and other_pr > 0
+        and trunk.get("pr") == other_pr
+    )
+
+
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None):
+                       shape=None, card=None, ancestry=None, merged_prs=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
-    `shape` is True when the exact diff is admission-shaped (the claim's own card plus
-    records, `frontier.admission_shaped`), False for an implementation, None unobserved.
+    `shape` is True when the exact diff is consolidation-shaped (the claim's own card plus
+    records, or records alone, `frontier.consolidation_shaped`), False for an implementation,
+    None unobserved.
+    `card` is the linked claim's card at the exact head (`head_card`; {} when absent), None
+    unobserved. When observed it is judged as take-review judges it (`head_declares`): a
+    live producer hold with an undeclared head card is held; a released, expired, absent
+    or parked hold with an undeclared head card (not naming a different PR, except when
+    an open head card inherits an open trunk card's verified-merged PR) is recoverable
+    via `take-review --recover`.
     An implementation of an unadmitted claim depends on `consolidate:<id>`; an admitted,
     unreserved PR and an unheld admission PR are recoverable with take-review.
+    A retained producer lease also requires observed ancestry from its exact base to
+    this head. Missing observations fail closed, as does an unreadable Git history.
     """
     key = _pr_action(number, head)
+    if header in (None, "none"):
+        return Action(key, "blocked", reason=(
+            f"PR #{number} declares no claim (registration or owner-directed change): its "
+            "author integrates it under ordinary review and checks; there is no take-review path"))
     c = claims.get(header)
     if c is None:
         return Action(key, "blocked",
@@ -226,35 +392,120 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
         if shape is False:
             return Action(key, "blocked", (f"consolidate:{header}",),
                           reason=f"claim {header} is not admitted; its implementation waits on admission")
-        if lease is not None and live(lease):
-            return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+        if lease is not None:
+            if lease.get("_malformed"):
+                return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
+            phase = lease.get("phase")
+            if live(lease) and phase is None:
+                return Action(key, "held", reason=f"{header} consolidation held by {lease.get('holder')}")
+            if live(lease) and phase == "integration":
+                try:
+                    active = dt.datetime.fromisoformat(lease["expires"]) > dt.datetime.now(dt.timezone.utc)
+                except (KeyError, ValueError, TypeError):
+                    return Action(key, "unknown", reason=f"{header} integration expiry unknown")
+                if active:
+                    return Action(key, "held", reason=f"{header} has an active integration holder")
+            if phase in ("integration", "parked") and lease.get("pr") != number:
+                return Action(key, "blocked", reason="reservation belongs to a different PR")
+            if lease.get("terminal") and lease.get("pr") != number:
+                return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+            base = lease.get("base")
+            known = OBSERVED_ANCESTRY if ancestry is None else ancestry
+            observed = known.get((base, head)) if _pin(base) else None
+            if observed is False:
+                return Action(key, "blocked", reason="PR head does not descend from the reserved work base")
+            if observed is not True:
+                return Action(key, "unknown", reason="producer-base ancestry unknown; cannot advertise take-review")
+        if card is not None and card.get("id") != header:
+            return Action(key, "blocked", reason=f"PR #{number}'s exact head carries no {header} "
+                          "card; take-review cannot integrate the admission")
         return Action(key, "eligible", reason=f"{how} (integrates this admission PR)")
+    # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
+    if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
+        lease = None
+    # A released reservation terminally merged for a different PR does not bind a follow-up
+    # PR whose exact head names itself (mirrors frontier.py `_terminal_other_pr`).
+    finished = _terminal_other_pr(lease, number, card)
+    if finished is not None:
+        known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
+        merged_state = known_merged.get(finished)
+        if merged_state is True:
+            lease = None
+        elif merged_state is None:
+            return Action(key, "unknown", reason=(
+                f"PR #{number} follows terminal PR #{finished}, whose merge state is unknown; "
+                "cannot advertise take-review"))
+    if lease is not None and lease.get("_malformed"):
+        return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
+    # take-review reads a live producer's handoff from the head card, not master's.
+    # A live producer hold with an undeclared head card stays held (--recover refuses it).
+    handoff = (card if card is not None else c).get("status")
+    undeclared = card is not None and not head_declares(card, number)
     if lease is not None and live(lease) and lease.get("phase") != "parked":
-        if lease.get("phase") == "integration" or c.get("status") != "review":
+        if lease.get("phase") == "integration" or handoff != "review" or undeclared:
             return Action(key, "held", reason=f"{header} held by {lease.get('holder')}")
     if status not in ("open", "review"):
         return Action(key, "blocked", reason=f"claim {header} is {status}; reconcile terminal disposition")
+    if lease is not None:
+        if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
+            return Action(key, "blocked",
+                          reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
+        if lease.get("terminal") and lease.get("pr") != number:
+            return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
+        base = lease.get("base")
+        known = OBSERVED_ANCESTRY if ancestry is None else ancestry
+        observed = known.get((base, head)) if _pin(base) else None
+        if observed is False:
+            return Action(key, "blocked", reason=(
+                f"PR #{number} head {head} does not descend from the reserved work base "
+                f"{base}; reconcile producer lineage"))
+        if observed is not True:
+            return Action(key, "unknown", reason=(
+                f"PR #{number} head {head}: producer-base ancestry unknown for "
+                f"{base or 'missing base'}; cannot advertise take-review"))
+    if undeclared:
+        declared = (f"{card.get('status')} with pr = {card.get('pr')}" if card
+                    else "absent or unreadable")
+        other_pr = _other_pr(card, number)
+        inherited_note = ""
+        if other_pr is not None:
+            if not _inherited_open_pr(card, c, other_pr):
+                return Action(key, "blocked", reason=(
+                    f"PR #{number}'s exact-head {header} card is {declared}: "
+                    f"names a different PR (#{other_pr}); reconcile lineage"))
+            known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
+            merged_state = known_merged.get(other_pr)
+            if merged_state is False:
+                return Action(key, "blocked", reason=(
+                    f"PR #{number}'s exact-head {header} card is {declared}: "
+                    f"names a different PR (#{other_pr}); reconcile lineage"))
+            if merged_state is not True:
+                return Action(key, "unknown", reason=(
+                    f"PR #{number}'s exact-head {header} card inherits open pr = {other_pr}, "
+                    "whose merge state is unknown; cannot advertise take-review"))
+            inherited_note = f"; inherited pr = {other_pr} verified merged"
+        recover_how = f"`frontier.py take-review {header} --pr {number} --head {head} --recover --by AGENT`"
+        return Action(key, "eligible", reason=(
+            f"{recover_how} (recovers orphaned undeclared PR; exact-head card is {declared}"
+            f"{inherited_note}; provenance unattested, gates unchanged)"))
     if lease is None:
         return Action(key, "eligible",
                       reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
-    if lease.get("phase") in ("integration", "parked") and lease.get("pr") != number:
-        return Action(key, "blocked",
-                      reason=f"reservation belongs to a different PR (#{lease.get('pr')}); reconcile lineage")
-    if lease.get("terminal") and lease.get("pr") != number:
-        return Action(key, "blocked", reason="reservation belongs to a terminal different PR")
     return Action(key, "eligible", reason=how)
 
 
-def structural_signals(prs, claims, all_holds, live, shapes=None):
+def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None,
+                       ancestry=None, merged_prs=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
     do not become orphan repairs. A red/lineage signal can still explain their state.
-    An unreserved or unadmitted pending PR is a stranded root even when a recovery
-    path exists: the pressure persists until that path is taken and relieves it.
+    An unreserved, unadmitted or undeclared orphaned pending PR is a stranded root
+    even when a recovery path exists: the pressure persists until taken and relieved.
     """
     signals = []
     shapes = shapes or {}
+    head_cards = head_cards or {}
     for p in prs or ():
         n, head = p.get("number"), (p.get("head") or {}).get("sha")
         cid = claim_header(p.get("body"))
@@ -262,13 +513,16 @@ def structural_signals(prs, claims, all_holds, live, shapes=None):
                 or cid in (None, "none") or p.get("state", "open") != "open"
                 or (p.get("base") or {}).get("ref", "master") != "master"):
             continue
+        card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
-                               shape=shapes.get(n))
+                               shape=shapes.get(n), card=card, ancestry=ancestry,
+                               merged_prs=merged_prs)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
+        undeclared = card is not None and not head_declares(card, n)
         stranded = (a.state == "eligible" and (
-            lease is None or c.get("status") in ("idea", "blocked")))
-        if a.state == "blocked" or stranded:
+            lease is None or c.get("status") in ("idea", "blocked") or undeclared))
+        if a.state in ("blocked", "unknown") or stranded:
             signals.append(Signal(f"admission-deadlock:{n}:{head}", a.key, a.reason))
         if p.get("mergeable") is False:
             signals.append(Signal(f"merge-conflict:{n}:{head}", a.key, "verified merge conflict"))
@@ -276,7 +530,9 @@ def structural_signals(prs, claims, all_holds, live, shapes=None):
 
 
 def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
-                    release_ids=(), can=None, fresh=True, shapes=None):
+                    release_ids=(), can=None, fresh=True, shapes=None, head_cards=None,
+                    conflicts=None, ancestry=None, merged_prs=None, open_count=None,
+                    max_open=None):
     """One deduplicated first-priority recovery frontier from fresh shared state.
 
     Adds supply and release obstructions (from frontier's existing derivations)
@@ -295,12 +551,18 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     if shapes is None:
         shapes = {n: OBSERVED_SHAPES[(n, h)] for n, h in heads.items() if (n, h) in OBSERVED_SHAPES}
     shapes = dict(shapes)
+    if head_cards is None:
+        head_cards = {n: OBSERVED_HEAD_CARDS[(n, h)] for n, h in heads.items()
+                      if (n, h) in OBSERVED_HEAD_CARDS}
+    head_cards = dict(head_cards)
     if fresh is True:
-        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes))
+        signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards,
+                                          ancestry, merged_prs))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
-                               live=live, can=can, shape=shapes.get(n))
+                               live=live, can=can, shape=shapes.get(n), card=head_cards.get(n),
+                               ancestry=ancestry, merged_prs=merged_prs)
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -309,7 +571,8 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
         return a.key
 
     def claim_key(cid):
-        a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can)
+        a = claim_action(cid, claims=claims, all_holds=all_holds, live=live, can=can,
+                         conflicts=conflicts)
         actions[a.key] = a
         return a.key
 
@@ -320,6 +583,13 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
             if heads.get(int(n)) != h:
                 continue
             integration_key(int(n), h)
+        elif sig.action.startswith("claim:"):
+            claim_key(sig.action.split(":", 1)[1])
+        elif sig.action.startswith("admit:"):
+            cid = sig.action.split(":", 1)[1]
+            actions[sig.action] = admission_action(cid, claims=claims, all_holds=all_holds,
+                                                   live=live, open_count=open_count,
+                                                   max_open=max_open)
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
@@ -425,6 +695,8 @@ def observe(*, limit=12, queue_state=None, f=None):
 
     signals = []
     issues = []
+    OBSERVED_ANCESTRY.clear()
+    OBSERVED_MERGED_PRS.clear()
     ok, _ = f._fetch_master(strict=False)
     if not ok:
         return [], ["master unavailable"], False
@@ -432,6 +704,7 @@ def observe(*, limit=12, queue_state=None, f=None):
     prs, error = f.read_open_prs()
     if prs is None:
         return [], [error or "PR discovery unavailable"], False
+    all_holds = f.holds(strict=True)
     linked = sorted(
         (p for p in prs if not p.get("draft") and
          f.claim_header(p.get("body")) not in (None, "none")),
@@ -452,6 +725,10 @@ def observe(*, limit=12, queue_state=None, f=None):
         if rc or f.git("rev-parse", "FETCH_HEAD")[1] != head:
             issues.append(f"PR {number}: exact head unavailable")
             continue
+        lease = _lease(f.claim_header(pr.get("body")), all_holds)
+        if lease is not None and _pin(lease.get("base")):
+            work_base = lease["base"]
+            OBSERVED_ANCESTRY[(work_base, head)] = producer_ancestry(f, work_base, head)
         rc, paths = f.git("diff", "--name-only", "--diff-filter=ACMR", base, head, "--",
                           "frontier/claims", "frontier/blog")
         if rc:
@@ -474,12 +751,24 @@ def observe(*, limit=12, queue_state=None, f=None):
         if not valid:
             continue
         observed[number] = (head, base, f.claim_header(pr.get("body")), pr.get("draft"))
-        if hasattr(f, "pr_paths") and hasattr(f, "admission_shaped"):
+        if hasattr(f, "pr_paths") and hasattr(f, "consolidation_shaped"):
             changed = f.pr_paths(number, head)
             if changed is not None:
-                OBSERVED_SHAPES[(number, head)] = f.admission_shaped(
-                    f.claim_header(pr.get("body")), changed)
-        signals.extend(lineage_signals(number, head, f.claim_header(pr.get("body")),
+                OBSERVED_SHAPES[(number, head)] = f.consolidation_shaped(
+                    f.claim_header(pr.get("body")), changed,
+                    f.trunk_card_path(f.claim_header(pr.get("body"))))
+        cid = f.claim_header(pr.get("body"))
+        card = head_card(f, head, cid)
+        OBSERVED_HEAD_CARDS[(number, head)] = card
+        other_pr = _other_pr(card, number) if not head_declares(card, number) else None
+        finished = _terminal_other_pr(lease, number, card)
+        if finished is not None and finished not in OBSERVED_MERGED_PRS:
+            OBSERVED_MERGED_PRS[finished] = pr_merged(f, finished)
+        if other_pr is not None and other_pr not in OBSERVED_MERGED_PRS and hasattr(f, "_trunk_item"):
+            trunk = f._trunk_item(cid)
+            if _inherited_open_pr(card, trunk, other_pr):
+                OBSERVED_MERGED_PRS[other_pr] = pr_merged(f, other_pr)
+        signals.extend(lineage_signals(number, head, cid,
                                        cards, fresh=True))
         if not repo or not shutil.which("gh"):
             issues.append(f"PR {number}: latest check-run metadata unavailable")
@@ -531,48 +820,128 @@ def main():
     return 0
 
 
+def live_projection(f, *, claims=None, all_holds=None, prs=None, pressure=None,
+                    release_ids=(), queue_state=None, can=None):
+    """Authoritative observed recovery projection for selection and admission.
+
+    Resolve PR-linked research claims and blog cards from fetched trunk, never a
+    stale local card. Strict readers and changed snapshots raise; callers must
+    report unknown and grant no admission authority.
+    """
+    signals, issues, fresh = observe(queue_state=queue_state, f=f)
+    if fresh is not True:
+        raise ValueError("snapshot not fresh: " + "; ".join(issues or ["unknown"]))
+    current_prs, error = f.read_open_prs()
+    if current_prs is None:
+        raise ValueError(f"open PRs unknown: {error}")
+    # Never interpret a stale local checkout or a failed hold fetch as an
+    # absent registration/reservation. The structural pass reads all linked
+    # PR headers and their cards on the fetched master.
+    all_holds = f.holds(strict=True)
+    if claims is None:
+        claims = f.load("claims")
+    claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
+    linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
+    for cid in linked:
+        c = f._trunk_item(cid)
+        if c:
+            claims[cid] = c
+        else:
+            claims.pop(cid, None)
+    if prs is not None:
+        def stamps(rows):
+            return {p.get("number"): ((p.get("head") or {}).get("sha"),
+                    (p.get("base") or {}).get("sha"),
+                    claim_header(p.get("body")), p.get("draft")) for p in rows}
+        if stamps(prs) != stamps(current_prs):
+            raise ValueError("PR snapshot changed; refresh before projecting")
+    projected = sensed_frontier(
+        signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
+        pressure=pressure, release_ids=release_ids, can=can, fresh=True,
+        conflicts=getattr(f, "conflicts", None))
+    projected["issues"] = issues
+    return projected, claims, all_holds, current_prs, signals
+
+
+SNAPSHOT_REFRESHES = 2
+_SNAPSHOT_MOVED = ("PR snapshot changed", "PR snapshot moved", "master snapshot moved")
+
+
+def _snapshot_moved(exc):
+    """True iff the projection refused only because shared state moved under it."""
+    return any(marker in str(exc) for marker in _SNAPSHOT_MOVED)
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 release_ids=(), queue_state=None, can=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
 
     Any failure is reported as unknown, never as an empty (healthy) frontier.
+
+    Under concurrent merges the open PRs (whose base SHA follows master) often move
+    between the brief's read and the sensor's, which the projection rightly refuses.
+    For this display-only reader, a moved snapshot gets a bounded number of fresh
+    attempts on the sensor's own consistent snapshot, labelled as such; swarm
+    admission keeps the strict single-snapshot check.
     """
+    refreshed = False
+    for attempt in range(1 + SNAPSHOT_REFRESHES):
+        try:
+            projected, claims, all_holds, current_prs, _ = live_projection(
+                f, claims=claims, all_holds=all_holds,
+                prs=None if refreshed else prs, pressure=pressure,
+                release_ids=release_ids, queue_state=queue_state, can=can)
+            issues = projected["issues"]
+            break
+        except (Exception, SystemExit) as exc:  # the sensor must never break brief
+            if (isinstance(exc, ValueError) and _snapshot_moved(exc)
+                    and attempt < SNAPSHOT_REFRESHES):
+                refreshed = True
+                continue
+            return [f"- unknown: recovery sensor failed ({type(exc).__name__}"
+                    + (f": {exc}" if isinstance(exc, ValueError) and _snapshot_moved(exc)
+                       else "")
+                    + "); this is not an empty frontier"]
+    lines = frontier_lines(projected, issues)
+    if refreshed:
+        lines.append("- note: PRs moved during this brief; this section was re-sensed on a "
+                     "fresher consistent snapshot than the review and release sections")
+    # Research attraction is distinct from recovery admission. It uses the same
+    # fresh shared state and never adds to recovery supply.
     try:
-        signals, issues, fresh = observe(queue_state=queue_state, f=f)
-        if not fresh:
-            return [f"- unknown: {i}" for i in issues] + [
-                "- unknown: snapshot not fresh; nothing projected (not an empty frontier)"]
-        current_prs, error = f.read_open_prs()
-        if current_prs is None:
-            return [f"- unknown: {error}; this is not an empty frontier"]
-        # Never interpret a stale local checkout or a failed hold fetch as an
-        # absent registration/reservation. The structural pass reads all linked
-        # PR headers and their cards on the fetched master.
-        all_holds = f.holds(strict=True)
-        if claims is None:
-            claims = f.load("claims")
-        claims = dict(claims) if isinstance(claims, dict) else {c["id"]: c for c in claims}
-        linked = {claim_header(p.get("body")) for p in current_prs} - {None, "none"}
-        for cid in linked:
-            c = f._trunk_item(cid)
-            if c:
-                claims[cid] = c
-            else:
-                claims.pop(cid, None)
-        if prs is not None:
-            def stamps(rows):
-                return {p.get("number"): ((p.get("head") or {}).get("sha"),
-                        claim_header(p.get("body")), p.get("draft")) for p in rows}
-            if stamps(prs) != stamps(current_prs):
-                issues.append("PR snapshot changed; exact-check signals need refresh")
-                signals = [sig for sig in signals if not sig.action.startswith("integration:")]
-        projected = sensed_frontier(
-            signals, claims=claims, all_holds=all_holds, live=f.live, prs=current_prs,
-            pressure=pressure, release_ids=release_ids, can=can, fresh=True)
-    except (Exception, SystemExit) as exc:  # the sensor must never break brief
-        return [f"- unknown: recovery sensor failed ({type(exc).__name__}); "
-                "this is not an empty frontier"]
-    return frontier_lines(projected, issues)
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_model_pressure", Path(__file__).with_name("model_pressure.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_model(f, claims, all_holds, current_prs, can))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Decoder hybrid model (research direction)",
+                      f"- UNKNOWN: model reader unavailable ({type(exc).__name__})"])
+    try:
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_permutation_atlas", Path(__file__).with_name("permutation_atlas.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_atlas(f))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Permutation atlas",
+                      f"- UNKNOWN: atlas reader unavailable ({type(exc).__name__})"])
+    try:
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_editorial_pressure", Path(__file__).with_name("editorial_pressure.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_editorial(f, all_holds, current_prs))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Editorial coverage pressure",
+                      f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
+    return lines
 
 
 if __name__ == "__main__":

@@ -1,0 +1,18 @@
+
+=== wikidata_train [WARM] blocks=117 rows=105298817 repeats=3 loadavg=0.60 0.41 0.25 1/117 9013 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      81.09 [ 78.94.. 98.78]      53.72  134.81 [131.30..163.42]  0.0000  1.0000 |  31.50  38.88  10.70  0.00 |   59.06   462.0   0.00 13.042    0
+v2_back_trie_mlp4       469.19 [451.66..513.08]      13.68  482.88 [464.67..527.40]  0.0000  3.5819 |  62.09  26.41 380.69  0.01 |   35.98   660.1  16.61  2.867    0
+v3_level_bwt            608.69 [595.14..628.37]      14.55  623.24 [609.57..643.14]  0.0000  4.6231 |  64.19  26.08 518.39  0.03 |   35.98  4340.7  16.61  2.867    0
+  meta v2_back_trie_mlp4 : struct_B=11466672 dict_B=24513662 total_B=35980334 distinct_V=421433 u1_vis=350522 u1_B=17490026 wide=0 sing_steps=11805692 multi_nodes=2472548
+  meta v3_level_bwt      : struct_B=11466672 dict_B=24513662 total_B=35980334 distinct_V=421433 u1_vis=350522 u1_B=17490026 wide=0 width1_pieces=19212892 nodes=14278008 pieces=23332500 levels=41140
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.2446 -> VALID (gate <= 1.25)
+
+=== wikidata_train [EVICT64] blocks=117 rows=105298817 repeats=3 loadavg=0.63 0.42 0.25 1/117 9013 ===
+arm                             C_ms [min..max]       E_ms        C+E_ms [min..max]    C/v0   CE/c4 |   disc tbl/fl   prop   pad |  tot_MB  pk_KiB  U1/n%  vis_M  dec
+ctrl_open_fwd_4lane      80.15 [ 78.89.. 80.46]      53.33  133.76 [131.00..133.78]  0.0000  1.0000 |  31.22  38.10  10.71  0.00 |   59.06   462.0   0.00 13.042    0
+v2_back_trie_mlp4       460.22 [457.43..464.58]      13.43  473.50 [470.85..478.09]  0.0000  3.5400 |  61.42  24.87 374.40  0.01 |   35.98   660.1  16.61  2.867    0
+v3_level_bwt            595.52 [587.62..596.09]      14.24  609.76 [601.86..610.53]  0.0000  4.5587 |  62.72  25.27 507.08  0.02 |   35.98  4340.7  16.61  2.867    0
+  meta v2_back_trie_mlp4 : struct_B=11466672 dict_B=24513662 total_B=35980334 distinct_V=421433 u1_vis=350522 u1_B=17490026 wide=0 sing_steps=11805692 multi_nodes=2472548
+  meta v3_level_bwt      : struct_B=11466672 dict_B=24513662 total_B=35980334 distinct_V=421433 u1_vis=350522 u1_B=17490026 wide=0 width1_pieces=19212892 nodes=14278008 pieces=23332500 levels=41140
+  control_validity: ctrl_open_fwd_4lane C+E spread max/min = 1.0213 -> VALID (gate <= 1.25)

@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "open"
+status = "dropped"
 owned_paths = ["src/read.rs", "src/parallel.rs", "src/stream.rs", "src/trace.rs"]
 mechanisms = ["input-window-rss"]
 needs_louis = ""
@@ -14,6 +14,8 @@ The exact byte-level heap and RSS census (`docs/notebook/2026-11-28-opencells-rs
 Does trimming `CHUNK = 512 KiB`, `COMPACT = 512 KiB`, `LOOKAHEAD = 1 MiB` (still auto-doubling up to `64 MiB` on any oversized block), and adding pre-growth compaction (`drop_n > 0 && buf.len() + chunk.len() > buf.capacity()`) in `ChannelSource::view` / `ReadSource::view` (zero `unsafe`, zero `src/runs.rs` changes) cut `wikidata-x4` peak `VmHWM` by `>= 50%` at `1W` and `>= 25%` at `8W` (`-20 MiB`) while staying neutral or faster on wall and CPU across all 7 corpora on `base`, `JCC-32B`, and physical i9-10900K?
 
 Admitted 29 November 2026 (consolidation, delta 2026-11-29-admit-input-window-rss-trim). Premises re-checked on master `7ee1731b`: `src/read.rs`, `src/parallel.rs`, `src/stream.rs` and `src/trace.rs` are byte-identical to the prototype's base `b4135e21` (#1398), so `CHUNK = COMPACT = 4 MiB`, `LOOKAHEAD = 2 MiB` and `INPUT_QUEUE = 2` still ship and the census's 24-28 MiB input-buffer share stands. The preserved prototype `origin/build/input-window-rss-trim` (`d72a1b96`) applies to master without conflict, and a 3-way `git merge-file` of its `src/parallel.rs` and `src/read.rs` hunks onto PR #1282's head `e0847fa1` (the live `plan-schedule-and-lazy-threshold` hold on `src/parallel.rs`) also reports 0 conflicts. Dependency: `claim` refuses this while that hold's `owned_paths` overlap; take it when #1282 merges or yields, rebase onto the result, rerun gates 1-2, then prepare the gate-3 i9 recipe. Gate 3 is a physical i9 C6 adoption run, so this is a candidate to resupply the starved workstation queue once gates 1-2 pass on the rebased head.
+
+Gate 3 STOP, 29 November 2026 (delta `2026-11-29-input-window-rss-trim-i9-stop`, readback `docs/notebook/2026-11-29-input-window-rss-trim-i9-readback.md`). Bundle `input-window-rss-trim/run-20261129T212504Z` (origin/evidence `17dbd42c`, sha256 `e45a37fc34ce05cb8db9670b6e8c348911d40192d820d0f5557978a1e9f5fb3e`), PR #1660 head `523525ab` vs merge base `8904c6a9`, 16 paired rounds, parity 36/36, 576 timed rows with no error. Clauses 1-3 and 4a pass with margin (wikidata RSS 0.491x 1W, 0.669x 8W, 0.607-0.737x elsewhere; no primary cell slower beyond noise, wikidata 8W 0.982x, text/8 0.897x); clause 4b and 5 fail on one secondary cell, `pattern/8` wall 1.0912x [1.0690, 1.1138]. Not RERUN (4a passed). STOP binds `523525ab`'s parameter set; the advantage moves to `input-window-rss-trim-rescue`.
 """
 why = """
 Under `docs/team/PERFORMANCE-POLICY.md` §2 ("A memory gain is a gain"), a `>= 10%` primary RSS reduction with no slowdown is itself shippable. Local paired verification (`n = 7`, `56/56` `AB_SHA256=1` C `libbzip2` parity) measured `-61%` `1W` (`35.2 -> 13.5 MiB`) and `-27%..-30%` `8W` (`65.2-66.5 -> 45.1-45.4 MiB`) on `wikidata-x4` — `~3x` the policy bar — plus `-11%..-42%` across `text`, `records`, `random`, and `runs`, with zero `unsafe` and ~12 lines of code.

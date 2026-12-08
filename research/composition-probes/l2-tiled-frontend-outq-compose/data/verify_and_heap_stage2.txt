@@ -1,0 +1,53 @@
+    Checking l2-tiled-frontend-outq-compose v0.1.0 (/home/antigravity/lmmx/peers/20261204T095416Z-d3bcbb-1/research/composition-probes/l2-tiled-frontend-outq-compose)
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.46s
+   Compiling l2-tiled-frontend-outq-compose v0.1.0 (/home/antigravity/lmmx/peers/20261204T095416Z-d3bcbb-1/research/composition-probes/l2-tiled-frontend-outq-compose)
+    Finished `release` profile [optimized + debuginfo] target(s) in 7.57s
+   Compiling l2-tiled-frontend-outq-compose v0.1.0 (/home/antigravity/lmmx/peers/20261204T095416Z-d3bcbb-1/research/composition-probes/l2-tiled-frontend-outq-compose)
+    Finished `release` profile [optimized + debuginfo] target(s) in 6.48s
+     Running unittests src/lib.rs (research/composition-probes/l2-tiled-frontend-outq-compose/target/release/deps/l2_tiled_frontend_outq_compose-81e8615b640f84aa)
+
+running 2 tests
+test tests::exact_malformed_errorkind_parity_13_cases ... ok
+test tests::exact_synthetic_and_edge_corpora_seq_and_par ... ok
+
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 32.75s
+
+     Running unittests src/main.rs (research/composition-probes/l2-tiled-frontend-outq-compose/target/release/deps/l2_tiled_frontend_outq_compose-23dca1e829af8326)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests l2_tiled_frontend_outq_compose
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+REF	wikidata	bytes=209700196	fnv64=7e03818a3b10adaa
+REF	text	bytes=15875364	fnv64=3516b3df86e261e2
+REF	records	bytes=9600000	fnv64=51baacd689206bb9
+REF	random	bytes=8000000	fnv64=43c7122b25da249e
+REF	runs	bytes=10000235	fnv64=2b8a208a8b3d5ec4
+REF	pattern	bytes=19600000	fnv64=7dc583e5870dc7a5
+REF	onebyte	bytes=20000000	fnv64=29733b45db8bf425
+VERIFY_PASS	checks=374	files=7	arms=25
+=== STAGE-2 HEAP (wikidata.bz2) ===
+arm	open_stream	open_max	col_init	col_bail	sparse	chim_rep	tiles	chunks	open_core_kib	outq_buf_kib	tile_kib	max_kib	v4_kib	total_kib
+C2_defoutq_col42	215	18	0	0	198	0	0	0	1598.2	0.0	0.0	699.6	0.0	2297.8
+C3_priv_hot	215	18	0	0	198	0	0	0	2532.1	933.9	0.0	699.6	0.0	3231.7
+M1_t32_sub_priv	215	18	0	0	198	0	729	5240	2532.1	933.9	33.0	699.6	0.0	3264.7
+M1_t64_sub_priv	215	18	0	0	198	0	448	5240	2532.1	933.9	66.1	699.6	0.0	3297.8
+M1_t32_sub_nomem	215	18	0	0	198	0	729	5240	1598.2	0.0	33.0	699.6	0.0	2330.8
+M2_v4l2_3ph	0	233	0	0	198	0	431	0	1598.2	0.0	0.0	0.0	1527.5	3125.7
+M2_v4l2_opt_3ph	0	233	0	0	198	0	431	0	1598.2	0.0	0.0	0.0	1527.5	3125.7
+M2_v4l2_opt_priv	0	233	0	0	198	0	431	0	2532.1	933.9	0.0	0.0	1527.5	4059.6
+M2_v4l2_opt_nomem	0	233	0	0	198	0	431	0	1598.2	0.0	0.0	0.0	1527.5	3125.7
+=== STAGE-2 HEAP (text.bz2) ===
+arm	open_stream	open_max	col_init	col_bail	sparse	chim_rep	tiles	chunks	open_core_kib	outq_buf_kib	tile_kib	max_kib	v4_kib	total_kib
+C2_defoutq_col42	0	0	4	10	0	1	0	0	99.1	0.0	0.0	1245.4	0.0	1344.5
+C3_priv_hot	0	0	4	10	0	1	0	0	1033.0	933.9	0.0	1245.4	0.0	2278.4
+M1_t32_sub_priv	0	0	4	10	0	1	9	66	1033.0	933.9	33.0	1245.4	0.0	2311.5
+M2_v4l2_3ph	0	0	0	0	15	0	15	0	25.1	0.0	0.0	0.0	1767.8	1793.0
+M2_v4l2_opt_3ph	0	0	4	0	11	0	15	0	25.1	0.0	0.0	0.0	1373.9	1399.0
+M2_v4l2_opt_priv	0	0	4	0	11	0	15	0	25.1	0.0	0.0	0.0	1373.9	1399.0

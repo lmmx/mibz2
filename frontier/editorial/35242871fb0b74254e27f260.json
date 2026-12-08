@@ -1,0 +1,8 @@
+{
+  "topic": "35242871fb0b74254e27f260",
+  "evidence_fingerprint": "f9d636ff2d33d47cf15cd1f2b250b3acbc879436cd7ad8654bb16ff2720c995d",
+  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "Routine buffer-reuse hygiene (+20/-7 safe lines in src/stream.rs, shipped in v0.5.21 via PR #1594) whose target-platform speedup is proxied rather than directly measured. Peeking the 48-bit end-of-stream magic keeps the scanner's 1.80 MiB syms buffer across Item::End instead of dropping and reallocating it; on a 4-vCPU Linux VM under MALLOC_MMAP_THRESHOLD_=131072, multi-stream bzcat CPU drops 6.2-16.9% beyond noise in 5 of 6 cells (minor faults -41 to -74%, RSS 1.000x), while default Linux glibc, CI and v0.5.21's physical i9 preflight are neutral as expected because glibc's dynamic threshold already absorbs the free after stream 0. Neither macOS libmalloc nor musl was measured (registration.md notes CI has no macOS bench job and the glibc tunable stands in for it), and single-stream decoding is unchanged, so it is neither a standalone algorithmic advance nor directly evidenced for macOS/musl public claims. Corpus checked (63 posts at d580b34c): no post covers cross-stream syms retention or glibc's dynamic threshold masking stream-boundary reallocations (2026-11-28-python-line-delivery-stable-abi.md section 5 discusses M_MMAP_THRESHOLD in the opposite direction for heap-retained 1 MiB Python chunks, and 2026-11-28-stop-zeroing-the-buffer-direct-decode.md covers outer API read_to_end and Python BZ2Decompressor scratch reuse). Native macOS/musl multi-stream evidence or a broader cross-allocator study would be assessed afresh."
+}

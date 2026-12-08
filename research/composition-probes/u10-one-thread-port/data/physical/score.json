@@ -1,0 +1,234 @@
+{
+    "named": [],
+    "panels": [
+        {
+            "corpus": "corpora/wikidata.bz2",
+            "kind": "wiki",
+            "medians": {
+                "mibz2": {
+                    "cpu": 0.33965,
+                    "rss_kb": 27534.0,
+                    "wall": 0.3388
+                },
+                "seq-cells": {
+                    "cpu": 0.33414999999999995,
+                    "rss_kb": 29720.0,
+                    "wall": 0.3332
+                },
+                "seq-cells-aa": {
+                    "cpu": 0.3297,
+                    "rss_kb": 29876.0,
+                    "wall": 0.3288
+                },
+                "seq-open": {
+                    "cpu": 0.31285,
+                    "rss_kb": 18720.0,
+                    "wall": 0.31195
+                },
+                "seq-routed": {
+                    "cpu": 0.3129,
+                    "rss_kb": 18880.0,
+                    "wall": 0.3121
+                }
+            },
+            "mibz2/seq-cells": {
+                "below_one": 3,
+                "cpu_ratio": 1.0164596737991922,
+                "gm": 1.0197729647953269,
+                "hi": 1.0303792003025172,
+                "lo": 1.009275904853405,
+                "rss_ratio": 0.9264468371467025
+            },
+            "primary": "TRANSFERS",
+            "ref_wall_iqr_over_median": 0.028511404561824587,
+            "rounds": 20,
+            "rss_harm": false,
+            "seq-cells-aa/seq-cells": {
+                "below_one": 11,
+                "cpu_ratio": 0.986682627562472,
+                "gm": 1.002693436577365,
+                "hi": 1.0211484590283761,
+                "lo": 0.9845719482473293,
+                "rss_ratio": 1.005248990578735
+            },
+            "seq-open/seq-cells": {
+                "below_one": 19,
+                "cpu_ratio": 0.9362561723776749,
+                "gm": 0.9471830535463761,
+                "hi": 0.9601254932495653,
+                "lo": 0.9344150772301592,
+                "rss_ratio": 0.629878869448183
+            },
+            "seq-routed/seq-cells": {
+                "below_one": 20,
+                "cpu_ratio": 0.9364058057758493,
+                "gm": 0.9433289164311343,
+                "hi": 0.9523791217128323,
+                "lo": 0.9343647128411716,
+                "rss_ratio": 0.6352624495289367
+            },
+            "seq-routed/seq-open": {
+                "below_one": 9,
+                "cpu_ratio": 1.0001598210004794,
+                "gm": 0.9959309479822178,
+                "hi": 1.0070062347910675,
+                "lo": 0.9849774697319058,
+                "rss_ratio": 1.0085470085470085
+            },
+            "valid": true
+        },
+        {
+            "corpus": "research/composition-probes/u10-one-thread-port/corpora/text.bz2",
+            "guard_harm": false,
+            "kind": "text",
+            "medians": {
+                "mibz2": {
+                    "cpu": 0.04535,
+                    "rss_kb": 18080.0,
+                    "wall": 0.04455
+                },
+                "seq-cells": {
+                    "cpu": 0.04455,
+                    "rss_kb": 16800.0,
+                    "wall": 0.0437
+                },
+                "seq-cells-aa": {
+                    "cpu": 0.0444,
+                    "rss_kb": 16800.0,
+                    "wall": 0.0436
+                },
+                "seq-open": {
+                    "cpu": 0.0451,
+                    "rss_kb": 16960.0,
+                    "wall": 0.0443
+                },
+                "seq-routed": {
+                    "cpu": 0.04345,
+                    "rss_kb": 16960.0,
+                    "wall": 0.04265
+                }
+            },
+            "mibz2/seq-cells": {
+                "below_one": 3,
+                "cpu_ratio": 1.0179573512906848,
+                "gm": 1.0188450474076658,
+                "hi": 1.0346510912562528,
+                "lo": 1.0032804675890836,
+                "rss_ratio": 1.0761904761904761
+            },
+            "ref_wall_iqr_over_median": 0.037757437070938184,
+            "rounds": 20,
+            "rss_harm": false,
+            "seq-cells-aa/seq-cells": {
+                "below_one": 12,
+                "cpu_ratio": 0.9966329966329966,
+                "gm": 0.9951926495447492,
+                "hi": 1.0105262612624735,
+                "lo": 0.9800917083248861,
+                "rss_ratio": 1.0
+            },
+            "seq-open/seq-cells": {
+                "below_one": 6,
+                "cpu_ratio": 1.0123456790123457,
+                "gm": 1.022184212719679,
+                "hi": 1.0541695283158807,
+                "lo": 0.9911693865811103,
+                "rss_ratio": 1.0095238095238095
+            },
+            "seq-routed/seq-cells": {
+                "below_one": 12,
+                "cpu_ratio": 0.9753086419753088,
+                "gm": 0.9859954237573362,
+                "hi": 1.0041930588291237,
+                "lo": 0.9681275598578292,
+                "rss_ratio": 1.0095238095238095
+            },
+            "seq-routed/seq-open": {
+                "below_one": 15,
+                "cpu_ratio": 0.9634146341463415,
+                "gm": 0.9645966074294409,
+                "hi": 0.9965126964962651,
+                "lo": 0.9337027198306992,
+                "rss_ratio": 1.0
+            },
+            "valid": true
+        },
+        {
+            "corpus": "research/composition-probes/u10-one-thread-port/corpora/runs.bz2",
+            "guard_harm": false,
+            "kind": "runs",
+            "medians": {
+                "mibz2": {
+                    "cpu": 0.0078,
+                    "rss_kb": 19360.0,
+                    "wall": 0.007
+                },
+                "seq-cells": {
+                    "cpu": 0.00625,
+                    "rss_kb": 15360.0,
+                    "wall": 0.0054
+                },
+                "seq-cells-aa": {
+                    "cpu": 0.00625,
+                    "rss_kb": 15360.0,
+                    "wall": 0.0054
+                },
+                "seq-open": {
+                    "cpu": 0.0063,
+                    "rss_kb": 15360.0,
+                    "wall": 0.00545
+                },
+                "seq-routed": {
+                    "cpu": 0.00625,
+                    "rss_kb": 15360.0,
+                    "wall": 0.0054
+                }
+            },
+            "mibz2/seq-cells": {
+                "below_one": 0,
+                "cpu_ratio": 1.2479999999999998,
+                "gm": 1.279117879137126,
+                "hi": 1.2967403422573338,
+                "lo": 1.2617349020545643,
+                "rss_ratio": 1.2604166666666667
+            },
+            "ref_wall_iqr_over_median": 0.03703703703703697,
+            "rounds": 20,
+            "rss_harm": false,
+            "seq-cells-aa/seq-cells": {
+                "below_one": 9,
+                "cpu_ratio": 1.0,
+                "gm": 0.9962606869793782,
+                "hi": 1.0094715061851038,
+                "lo": 0.9832227560057789,
+                "rss_ratio": 1.0
+            },
+            "seq-open/seq-cells": {
+                "below_one": 9,
+                "cpu_ratio": 1.008,
+                "gm": 0.9994324716553679,
+                "hi": 1.0185668371918308,
+                "lo": 0.9806575562120302,
+                "rss_ratio": 1.0
+            },
+            "seq-routed/seq-cells": {
+                "below_one": 9,
+                "cpu_ratio": 1.0,
+                "gm": 0.9980657675586024,
+                "hi": 1.0129122971336577,
+                "lo": 0.983436847584148,
+                "rss_ratio": 1.0
+            },
+            "seq-routed/seq-open": {
+                "below_one": 9,
+                "cpu_ratio": 0.9920634920634921,
+                "gm": 0.9986325198194714,
+                "hi": 1.025559137457633,
+                "lo": 0.9724128752957312,
+                "rss_ratio": 1.0
+            },
+            "valid": true
+        }
+    ],
+    "verdict": "TRANSFERS"
+}

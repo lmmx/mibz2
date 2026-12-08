@@ -1,0 +1,20 @@
+VERIFY	onebyte.bz2	raw=20000000	blks=1	open_edges=0	stream=0	maxruns=1	col=0	ebail=0	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=451.0	OK
+VERIFY	pattern.bz2	raw=19600000	blks=22	open_edges=0	stream=0	maxruns=22	col=0	ebail=0	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=1603.0	OK
+VERIFY	random.bz2	raw=8000000	blks=9	open_edges=0	stream=0	maxruns=0	col=9	ebail=0	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	records.bz2	raw=9600000	blks=11	open_edges=0	stream=0	maxruns=0	col=10	ebail=1	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	keyed_r08.bz2	raw=10800033	blks=13	open_edges=12	stream=12	maxruns=0	col=0	ebail=0	sparse=1	chim_0rep=0	chim_rep=0	heap_kib=1037.2	OK
+VERIFY	keyed_r13.bz2	raw=10800112	blks=13	open_edges=0	stream=0	maxruns=0	col=0	ebail=0	sparse=0	chim_0rep=13	chim_rep=0	heap_kib=553.1	OK
+VERIFY	open_dense_rn.bz2	raw=10801657	blks=13	open_edges=12	stream=12	maxruns=0	col=0	ebail=0	sparse=1	chim_0rep=0	chim_rep=0	heap_kib=1292.1	OK
+VERIFY	open_low_rn.bz2	raw=14400420	blks=15	open_edges=15	stream=15	maxruns=0	col=0	ebail=0	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=569.1	OK
+VERIFY	open_low_rn_runts.bz2	raw=14400778	blks=32	open_edges=16	stream=16	maxruns=0	col=0	ebail=0	sparse=16	chim_0rep=0	chim_rep=0	heap_kib=541.6	OK
+VERIFY	open_mid_rn.bz2	raw=14400821	blks=17	open_edges=16	stream=16	maxruns=0	col=0	ebail=0	sparse=1	chim_0rep=0	chim_rep=0	heap_kib=1035.9	OK
+VERIFY	random_guard.bz2	raw=3600000	blks=5	open_edges=0	stream=0	maxruns=0	col=4	ebail=0	sparse=1	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	repo_docs_md.bz2	raw=9000000	blks=10	open_edges=0	stream=0	maxruns=0	col=0	ebail=10	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	repo_frontier.bz2	raw=1432106	blks=2	open_edges=0	stream=0	maxruns=0	col=0	ebail=2	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	repo_src_rs.bz2	raw=7200000	blks=7	open_edges=0	stream=0	maxruns=0	col=0	ebail=6	sparse=0	chim_0rep=1	chim_rep=0	heap_kib=601.1	OK
+VERIFY	runs_guard.bz2	raw=5400000	blks=1	open_edges=0	stream=0	maxruns=0	col=0	ebail=1	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	text_guard.bz2	raw=7200062	blks=9	open_edges=0	stream=0	maxruns=0	col=0	ebail=8	sparse=1	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	runs.bz2	raw=10000235	blks=1	open_edges=0	stream=0	maxruns=0	col=0	ebail=1	sparse=0	chim_0rep=0	chim_rep=0	heap_kib=25.1	OK
+VERIFY	text.bz2	raw=15875364	blks=15	open_edges=0	stream=0	maxruns=0	col=0	ebail=14	sparse=0	chim_0rep=1	chim_rep=0	heap_kib=601.1	OK
+VERIFY	wikidata.bz2	raw=209700196	blks=431	open_edges=215	stream=215	maxruns=18	col=0	ebail=0	sparse=198	chim_0rep=0	chim_rep=0	heap_kib=1592.2	OK
+VERIFY_SUMMARY	files=19	checks=323	open_blocks_bit_exact_edges=286	PASS

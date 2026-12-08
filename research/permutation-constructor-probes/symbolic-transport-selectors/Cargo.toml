@@ -1,0 +1,13 @@
+[package]
+name = "symbolic-transport-selectors"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../.." }
+transport-geometry = { path = "../transport-geometry" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1

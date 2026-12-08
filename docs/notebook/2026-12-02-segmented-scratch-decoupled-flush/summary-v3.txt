@@ -1,0 +1,28 @@
+
+### pattern, 1 thread (39 MB out; ratios: arm / mibz2@/home/user/builds/base/release/examples/ab, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.055 | 0.075 | 0.058 | 0.077 | 11 MB | 1.043 [0.913, 1.193] | 1.031 [0.902, 1.177] | 0.05 | yes |
+| mibz2@/home/user/builds/base/release/examples/ab | 12 | 0.055 | 0.075 | 0.057 | 0.076 | 12 MB | 1 | 1 | 0.06 | yes |
+
+### pattern, 4 threads (39 MB out; ratios: arm / mibz2@/home/user/builds/base/release/examples/ab, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.024 | 0.031 | 0.089 | 0.105 | 36 MB | 0.894 [0.798, 1.001] | 0.922 [0.835, 1.018] | 0.12 | yes |
+| mibz2@/home/user/builds/base/release/examples/ab | 12 | 0.030 | 0.033 | 0.100 | 0.116 | 41 MB | 1 | 1 | 0.10 | yes |
+
+### text, 1 thread (32 MB out; ratios: arm / mibz2@/home/user/builds/base/release/examples/ab, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.105 | 0.135 | 0.107 | 0.137 | 21 MB | 0.974 [0.869, 1.091] | 0.976 [0.871, 1.093] | 0.03 | yes |
+| mibz2@/home/user/builds/base/release/examples/ab | 12 | 0.105 | 0.146 | 0.107 | 0.145 | 25 MB | 1 | 1 | 0.04 | yes |
+
+### text, 4 threads (32 MB out; ratios: arm / mibz2@/home/user/builds/base/release/examples/ab, paired by round)
+
+| arm | n | wall best | wall median | CPU best | CPU median | peak RSS | wall ratio [95% CI] | CPU ratio [95% CI] | others busy | same bytes |
+|---|--:|--:|--:|--:|--:|--:|--:|--:|--:|---|
+| mibz2 | 12 | 0.047 | 0.054 | 0.164 | 0.190 | 65 MB | 0.860 [0.803, 0.921] | 0.864 [0.807, 0.925] | 0.09 | yes |
+| mibz2@/home/user/builds/base/release/examples/ab | 12 | 0.056 | 0.066 | 0.199 | 0.225 | 71 MB | 1 | 1 | 0.08 | yes |

@@ -1,0 +1,16 @@
+claim: fallback-walk-footprint
+by: claude
+outcome: done
+evidence: frontier/claims/fallback-walk-footprint.toml; frontier/deltas/2026-11-30-fallback-walk-footprint-narrow.md; frontier/claims/plan-schedule-and-lazy-threshold.toml (needs shell, rust; i9 run queued); origin/bench/recalibrate-0520 examples/ab.rs `occ_arm`; bench/counters.py
+
+**What was asked:** consolidation (brief, ELEVATED): "3 reports of utility <= 1: diminishing value?" (fingerprint 6afd828d1848).
+**What I found:** the low scores belong to three bookkeeping passes (narrow, retain, narrow), not to the lever. The measured text cliff (10/8-core W 1.354 [1.253, 1.369] at k = 8, replicated 1.333/1.260/1.367 in three recalibration bundles, k = 6 control flat) is unexplained and unchanged at the shipped 8/32 plan. The reason nobody built the cell is mechanical: `needs` named `i9`, which no cloud participant declares, so `brief --can ...` never listed the claim to anyone able to write the recipe, and each consolidation pass could only re-describe it. Precedent says the build does not need the machine: `plan-schedule-and-lazy-threshold` declared shell and rust, and its run went through the queue under the standing workstation authorisation. Premises re-checked: `occ_arm` (with tests, `mibz2-occ-8-32` -> (8, 32)) is on `origin/bench/recalibrate-0520` and absent from master's `ab`; `bench/counters.py` already counts `stalls_l3_miss`, `stalls_mem_any`, `stalls_total` and cycles, and `report` prints the L3-miss share of cycles, but pairs arms at one T only.
+**Decision:** admit, and correct `needs`. Status `open` (5 open against `max_open_claims` 12; it also takes one off the over-target idea backlog), `needs = ["shell", "rust"]`, priority 3, stop test unchanged. Not another retain: a fourth description of the same recipe would score 1 again; the obstruction was the capability filter.
+**What changed:** `fallback-walk-footprint.toml`: status, needs, and a dated note scoping the first deliverable to (1) and recording the release interaction (`examples/ab.rs` is in v0.5.22's performance fingerprint, so the recipe runs from its own branch, its `ab` change does not merge to master before publication, and its ready tag queues behind the release's runs).
+**What's next:** the taker of `fallback-walk-footprint`: cherry-pick `occ_arm`/`oce_arm` and their tests onto a recipe branch; add a `task-clock`/`context-switches`/`cycles:u`/`cycles:k` group (or an `os.wait4` wrapper for user/sys and `ru_nvcsw`) and a 10-over-8-core ratio to `counters.py`, with tests; run both cells in one regime per pass 44 (same settle, no spinner or the same spinner placement), add k = 6 at 8 vs 10 cores as the regime control, score L3-miss stalls as a share of cycles; freeze the (1) PASS rule; dry-run on the VM; then ready tag and queue entry once v0.5.22's runs are clear.
+**Caveats:** no new data. I did not dry-run `ab child mibz2-occ-8-32 10` to confirm the worker count ignores T; that is the recipe author's first check.
+**Incidents:** none
+**Utility:** 2 | makes a measured, unexplained text cliff takeable by the participants who can build its one-cell recipe for a starved queue.
+**Enjoyment:** 3. **Strain:** 1.
+**Most enjoyed:** finding that the claim's stall was its capability tag, not its science. **Friction:** none.
+**Addresses:** 2026-11-30-fallback-walk-footprint-narrow.md

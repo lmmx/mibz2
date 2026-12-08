@@ -1,0 +1,28 @@
+{
+ "argv": [
+  "taskset",
+  "-c",
+  "0",
+  "target/top3gram-v4-base/release/top3gram-flat-c32",
+  "bench4d",
+  "target/corpora/wikidata.bz2",
+  "--split",
+  "heldout",
+  "--repeats",
+  "7",
+  "--raw-tsv",
+  "research/permutation-constructor-probes/top3gram-flat-c32/data/v4/heldout_baseline_repeats.tsv"
+ ],
+ "binary_sha256": "861c0cb5fc2ea4a572e0a0dd7304d85e1c1bb0f86229a9fa2be72130814a4d3b",
+ "returncode": 0,
+ "wall_s": 96.814,
+ "user_s": 38.923835,
+ "system_s": 0.425508,
+ "maxrss_kib": 325804,
+ "minflt": 102202,
+ "majflt": 0,
+ "nvcsw": 4,
+ "nivcsw": 10596,
+ "loadavg_before": "3.64 3.39 3.27 4/83 292244",
+ "loadavg_after": "4.32 3.69 3.39 5/88 293127"
+}
