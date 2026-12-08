@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back test B receipt 20261208T131140Z-3daa2cdaf5fc into lead 0 (frozen verdict, ms of the 16 with standing, P2 licence) and carry the byte-admission handoff gated on it"
 checkpoint = "claude/project-thread-02gxju"
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
-released = false
+released = true
