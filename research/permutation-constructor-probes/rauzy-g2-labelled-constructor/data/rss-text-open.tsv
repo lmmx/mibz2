@@ -1,0 +1,16 @@
+round	block	n	arm	construct_ns	emit_ns	total_ns	steps	paid	ticks	period	grammar_capacity_bytes	terminal_capacity_bytes	exact
+0	0	899985	open	0	0	3020180	0	0	0	0	0	0	true
+0	1	899981	open	0	0	1976277	0	0	0	0	0	0	true
+0	2	899981	open	0	0	1691278	0	0	0	0	0	0	true
+0	3	899981	open	0	0	1700993	0	0	0	0	0	0	true
+0	4	899981	open	0	0	1969147	0	0	0	0	0	0	true
+0	5	899981	open	0	0	1870428	0	0	0	0	0	0	true
+0	6	899981	open	0	0	1766031	0	0	0	0	0	0	true
+0	7	899981	open	0	0	1930098	0	0	0	0	0	0	true
+0	8	899981	open	0	0	1890378	0	0	0	0	0	0	true
+0	9	899981	open	0	0	1695104	0	0	0	0	0	0	true
+0	10	899983	open	0	0	1646871	0	0	0	0	0	0	true
+0	11	899981	open	0	0	1669325	0	0	0	0	0	0	true
+0	12	899982	open	0	0	1627732	0	0	0	0	0	0	true
+0	13	899981	open	0	0	1640211	0	0	0	0	0	0	true
+0	14	670807	open	0	0	1354190	0	0	0	0	0	0	true

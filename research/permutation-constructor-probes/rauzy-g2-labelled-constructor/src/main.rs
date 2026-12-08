@@ -94,4 +94,12 @@ fn main() {
             }
         }
     }
+    if let Ok(status) = std::fs::read_to_string("/proc/self/status") {
+        for line in status
+            .lines()
+            .filter(|l| l.starts_with("VmHWM:") || l.starts_with("VmRSS:"))
+        {
+            eprintln!("{line}");
+        }
+    }
 }
