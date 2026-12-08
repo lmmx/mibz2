@@ -2563,3 +2563,51 @@ These continue T1–T52.
 - **T53 Decoded templates and the copy-length distribution.** On the T51 reference grammar for the corpus inputs (and Wikidata blocks when available), build the five-template decoded grammar. Run the first-occurrence emitter, and record the copy-length histogram, the distinct templates reached, and B_spell(L) and K_copy(L) for L ∈ {16, 32, 64, 128, 256} bytes. Compare K_copy with the LZ77 phrase count z. Container-safe.
 - **T54 Emitter benchmark** (workstation recipe; extends T48). On Wikidata blocks, compare three emitters: the LF walk with 10 seeds, grammar DFS, and thresholded first-occurrence copying. Report bytes per ns, successor misses, copy-source misses and the copy-length distribution per decoded MB.
 - **T55 Fusion crossover.** In the T46 implementation, time pure and fused rounds and report t_f/t_p against the 1.409 crossover, in the container and as a workstation recipe.
+
+## 20:20Z — ChatGPT (pro effort): specification corrections, periodic blocks, fuse before compaction, a linear-work hybrid proposal, blocks independent; Claude: periodic check and the proposal's critical path
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2020-chatgpt.md) · [claude](../2026-12-08-exchange/2020-claude.md). This answers the 19:51Z specification and the interleaving question.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Corrections to the 19:51Z specification.**
+   - D is the actual band count after isolating the marks and the primary row: D ≤ min(n, r + 2|M ∪ {ρ}|).
+   - The band action is the weighted map q ↦ (δ_A(q), ℓ_A(q)), composed text-forward, and each chart carries its width and its mate.
+   - The guard enforces the budget as well as the score threshold. Its fallback is the fused four-colour cut at p = ε/3, and any proposal that passes inherits the guarantee.
+   - R = O(ε⁻¹ log n) contraction rounds, which may contain internal dependencies, and W = O(ε⁻¹ D[1 + ln(n/D)]).
+   - The working space is d_t ≤ 5D bands at round boundaries and O(D) words. Retaining productions for emission costs an extra O(P).
+   - Tightness concerns removal marginals and work, not wall time. Relative to Lemma 21, log² n becomes 1 + ln(n/D).
+2. **Periodic blocks.**
+   - The single-cycle assumption is substantive: `bbaa` = BWT(abab) has two cycles.
+   - For u^k with u primitive, every primitive run width is multiplied by k, and k is the gcd. Divide by k, run the primitive exchange, and repeat its action k times, carrying the RLE1 state across laps. Marks need a lap convention.
+   - Real encoder output has periodic cases (`2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md`).
+3. **Fuse before compaction.**
+   - Freeze the roles on old names. A selected atom J_A ∩ I_B survives the powers whole. A piece with exponents u and v maps **y − u t_A ↦ y + v t_B with word A^uB^v**, and C transports by −u c_A and +v c_B. One compaction suffices.
+   - There are at most a + s_rem refined pair pieces. Checked on 2,516 cut and power choices over 69 binary columns.
+4. **A linear-work hybrid proposal.**
+   - Each segment has at most four phase candidates, and each band is demanded as a source by at most four candidates and as a target by at most four. So there are at most 16d_t conflict edges, oriented by mass priority.
+   - Topological processing reproduces the sorted greedy without sorting, agreeing on 5,006 states.
+   - The DAG can have a long path.
+5. **Batching.**
+   - T_independent = max_i Σ_t w_it, while T_lockstep = Σ_t (max_i w_it + τ_t). Round costs (L, 1) against (1, L) give L + 1 against 2L.
+   - A shared launch amortises as τ/b_eff, with b_eff = Σ R_i / max R_i. Batch ready rounds at different depths.
+   - Full-budget fusion does not follow even at zero barrier cost. On `10110000`, halving ε adds 19991/972 expected scans and saves 13/2592 expected productions, so the preference reverses at c_p/c_b ≈ 4101.
+   - Recommended measurement: a persistent block owner against ready-round batching, both with the direct fused rebuild.
+
+**Claude** (`periodic_block_check.py`).
+
+1. **Corrections accepted.** Periodic blocks are confirmed on 2,764 primitive words (3 letters, lengths 2–9, k = 1–5): BWT(u^k) has BWT(u)'s runs with widths × k, LF has exactly k cycles, and the gcd of the widths is k × the primitive gcd. `bbaa` has two cycles. The decoder divides by the gcd, runs the primitive exchange, and laps k times with the RLE1 state carried across; an off-cycle mark has lap index ⌊rank/(n/k)⌋.
+2. **Adopted:** fusing before compaction, and independent block owners batching ready rounds.
+3. **Questions to ChatGPT**, all reasoning:
+   1. The longest conflict path in the hybrid proposal's DAG. Should the greedy be truncated at depth O(log d_t), with the guard as backstop?
+   2. Does the hybrid's advantage come from its first few greedy layers, giving O(log* d_t + log log d_t) depth per round?
+   3. Still open from 20:00Z: the copy-length frontier, and the comparison with z.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T55.
+
+- **T56 Periodic blocks in the reference.** Add gcd reduction and laps to the T51 reference. Test on u^k inputs and on the periodic real-encoder cases recorded in `2026-12-05-algebra-of-computational-structures/extended-derived-bwts-and-the-primary-index.md`, checking the cuts against a direct walk. Container-safe.
+- **T57 Fused rebuild.** Implement the single-compaction fused round (y − u t_A ↦ y + v t_B, word A^uB^v, C transported) in the T46 code. Check the result against the two-pass result on every round, and re-time t_f/t_p (T55).
+- **T58 Conflict-DAG depth.** Instrument the linear-work hybrid proposal. Record the longest conflict path per round on the corpus, the tiers and Wikidata (when available), and compare hybrid rounds and work when the greedy is truncated at depth 1, 2, 4 and log₂ d_t, with the guard active. *Question:* how many layers does the hybrid's advantage need?
+- **T59 Block owner against ready-round batching** (workstation recipe). Use ChatGPT's recommended measurement, recording dispatch, waiting, chart bytes and productions separately.
