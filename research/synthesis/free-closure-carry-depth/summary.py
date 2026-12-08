@@ -1,4 +1,4 @@
-"""Tables for RESULTS.md from data/*.jsonl (standard library only). Run from the repository root:
+"""Tables for README.md from data/*.jsonl (standard library only). Run from the repository root:
 python3 research/synthesis/free-closure-carry-depth/summary.py"""
 import json, math, os, statistics as st
 
@@ -56,7 +56,7 @@ if __name__ == "__main__":
     for o in sorted(R, key=lambda o: -o["carry"])[:3]:
         L = o["longest"]
         print(f"  block {o['block']}: carry {o['carry']}, rounds {o['rounds']}, band width {L[0][3]} -> {L[-1][3]}, "
-              f"partners {len({m[2] for m in L})} distinct, widths {sorted({m[4] for m in L})}, rounds {L[0][5] + 1}..{L[-1][5] + 1}")
+              f"partners {len({m[2] for m in L})} distinct, widths {sorted({m[4] for m in L})}, rounds {L[0][5]}..{L[-1][5]}")
     B = load("wikidata_desc.jsonl")
     print("descending draw order against ascending:")
     for k in ("free_steps", "rounds", "carry", "zdepth", "wdepth"):

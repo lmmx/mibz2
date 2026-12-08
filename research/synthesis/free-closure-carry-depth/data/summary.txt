@@ -21,9 +21,9 @@ correlation with per-block measures:
   round99  {'rho': 0.14, 'log n': -0.07, 'n/r': -0.24, 'log r': 0.23, 'carry': 0.39}
   rho ~ log r 0.65
 longest carry: one slid band in 232/233 blocks; every partner of width <= 3 in 96
-  block 210: carry 221, rounds 230, band width 237 -> 1, partners 221 distinct, widths [1, 2, 3], rounds 10..230
-  block 90: carry 183, rounds 191, band width 189 -> 1, partners 183 distinct, widths [1, 2, 3], rounds 9..191
-  block 86: carry 182, rounds 190, band width 193 -> 1, partners 182 distinct, widths [1, 2], rounds 9..190
+  block 210: carry 221, rounds 230, band width 237 -> 1, partners 221 distinct, widths [1, 2, 3], rounds 9..229
+  block 90: carry 183, rounds 191, band width 189 -> 1, partners 183 distinct, widths [1, 2, 3], rounds 8..190
+  block 86: carry 182, rounds 190, band width 193 -> 1, partners 182 distinct, widths [1, 2], rounds 8..189
 descending draw order against ascending:
   free_steps equal on 233/233, median 50353 / 50353, max 178925 / 178925, max |diff| 0
   rounds     equal on 132/233, median 42 / 43, max 230 / 229, max |diff| 3

@@ -22,13 +22,13 @@ serial tail, and the tail sets the round count.
 - **The tail is one band at a time.** Rounds per block range from 20 to 230 (median 42).
   In 232 of 233 blocks the longest carry slides a single wide band, which is eaten by a
   different narrow band each round: in block 210 a band of width 237 meets 221 distinct
-  partners of width 1 to 3, one per round, from round 10 to round 230. The longest carry runs
+  partners of width 1 to 3, one per round, from round 9 to round 229. The longest carry runs
   from 8 to 221 (median 22) and is the largest single factor (correlation with rounds 0.77).
   Where rounds exceed the carry by a lot (block 143: 146 rounds, carry 16), the critical path
   is the same pattern with the wide band eaten alternately at its top and bottom ends, which
   this carry definition counts as separate carries.
-- **ρ does not drive it.** ρ = 1 + des(β) sits between 78 and 96 on every block and between 76
-  and 85 across the sweep, so it cannot explain a 20 to 230 spread. Its correlation with
+- **ρ does not drive it.** ρ = 1 + des(β) sits between 78 and 96 on every block and its
+  per-level median sits between 76 and 85 across the sweep (54 to 94 per block), so it cannot explain a 20 to 230 spread. Its correlation with
   rounds (0.45) runs through r (ρ against log r: 0.65).
 - **n/r points the wrong way.** Rounds correlate negatively with n/r (−0.58) and positively
   with log r (0.58): blocks with more, shorter runs have more narrow bands to feed a long
@@ -102,7 +102,7 @@ and both grouped depths depend on the draw: maximum carry 221 against 125, maxim
 
 | file | what |
 |---|---|
-| [`data/wikidata.jsonl`](data/wikidata.jsonl) | one line per block (the 233 blocks of at least 65,536 rows): n, r, q, ρ, free steps (strict, ties), rounds, moves per round, longest carry and its moves, `zdepth`, `wdepth` and its critical path, re-tests, deferrals |
+| [`data/wikidata.jsonl`](data/wikidata.jsonl) | one line per block (the 233 blocks of at least 65,536 rows): n, r, q, ρ, free steps (strict, ties), rounds, moves per round, longest carry and its moves, `zdepth` and its critical path (`zpath`), `wdepth`, re-tests, deferrals |
 | [`data/wikidata_desc.jsonl`](data/wikidata_desc.jsonl) | the same census with the descending draw |
 | `data/sweep_level{1,2,3,5,7,9}.jsonl` | the first 36,000,000 decoded bytes of the corpus, recompressed with `bzip2 -1` to `-9` (blocks of 100k to 900k rows from the same text), every block |
 | [`data/summary.txt`](data/summary.txt) | the output of [`summary.py`](summary.py), from which every figure above is taken |
