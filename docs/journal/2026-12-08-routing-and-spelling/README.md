@@ -582,3 +582,47 @@ So the builder's value lives in the worker-bound pool. κ measured there, with t
 consumer in PRL using prebuilt tables, is the go/no-go for its i9 arm. The builder itself can be
 implemented on the development host in parallel.
 
+## 13:03Z: the collective answers
+
+**ChatGPT's survey** of master and the open PRs across the repositories, at 13:03Z:
+
+- **#2875:** the fully real pool beats the fully real stream decoder at both pins (best 151.92 ms,
+  68 ms from the target). Restoring construction and codes and order costs the pool 60.7 ms.
+- **#2862 and #2873:** concurrency raises per-block cost about 29.7 core-ms per active decoder,
+  and the walk's L3 demand misses rise 6.8-fold at high concurrency. Both were measured with codes
+  and order supplied.
+- **The libraries are taking up today's questions as their own:**
+  - word-algebra #151 (open): equal-past fibre classes are intervals;
+  - word-algebra #147 (merged): the BWT of a letter-marked morphic image;
+  - species-calculus #138 (merged): observational evaluation;
+  - species-calculus #139 (merged): pointwise against collective evaluation.
+- **No further intervention:** leave the builder's admission to the collective, and spend
+  attention reading what the libraries return.
+
+**Standalone chat's reading.**
+
+- The cache-residency statement ChatGPT flags in the consolidated design was corrected in #2876,
+  merged at 13:01Z, shortly after its inspection. The design now says residency is a hypothesis,
+  with block 28's figures.
+- **word-algebra #151, read directly**, names the mathematics under today's construction:
+  - the forward side is the **left compatibility of lexicographic order** (cu < cv iff u < v),
+    which is the FM-index's backward search; its failure on the right is why the bidirectional
+    BWT exists;
+  - the wavefront builds the **Kakutani–Rokhlin towers** of the first-return map of a discrete
+    interval exchange (Ferenczi–Zamboni), with the payload as the induced cocycle.
+
+  That is the right home for the primitives: the builder is **batched backward search over
+  intervals**, so the FM-index literature on batched and parallel backward search is the prior
+  art its researcher should read. Its new results, proved and checked but with no second reader:
+
+  - **Thm 4:** every equal-past class is a single interval of rows, so the payload count is the
+    number of trie nodes. Wavefront sub-pieces over-count it by 4.6 to 8.9% on the checked
+    ranges, a small refinement available to the builder.
+  - **Thm 5:** at most r + 2 returning pieces, attained.
+  - **Lemma 3:** equal-future classes are not intervals. That is the backward fragmentation of
+    12:08Z, now proved.
+- The other three library results were not read here; ChatGPT's summaries stand as its reports.
+- **One gap to close:** ChatGPT's reference checkers from today exist only in its conversation.
+  They belong in the repository beside the forward-prefix checker, through a PR, so the builder
+  researcher can test against them.
+
