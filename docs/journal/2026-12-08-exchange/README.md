@@ -72,3 +72,5 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 - [Kanigowski et al. (2016): Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces](kanigowski-et-al-rauzy-veech-chatgpt.md) — ChatGPT's verbatim explanation from a separate literature-research chat on 8 December, with descriptions of the interactive figures.
 
 - [Rauzy–Veech induction and multiple mixing — précis and report](rauzy-veech-precis-and-report.md) — Owner's verbatim prompt and précis, followed by ChatGPT's full four-section report expanding the précis.
+
+- [Handoff: Kanigowski et al., Rauzy–Veech induction and the mibz2 research frontier](rauzy-veech-literature-handoff.md) — Verbatim synthesis relating the two literature notes to the preceding journal, including weighted induction, exceptional schedules, band-neutral recompression, amortised progress, and open research questions.
