@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-delivery-delay/20261208T131140Z-3daa2cdaf5fc",
+ "bundle": "pool-delivery-delay/run-20261208T131145Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "64533b0a46cf5d9b7198a2487be9cf0ebeaaeb79",
+ "head": "3daa2cdaf5fca64a12abf8e06b532e2770366407",
+ "outcome": "VALID: against zero delay (135.33 ms, DRAM 4.254 GB): production pool FASTER/LESS-TRAFFIC 99.24 ms (+36.09 ms moved), 0.7626 [0.6864, 0.8472], less its delay FASTER, DRAM 2.593 GB, -1.465 [-1.960, -0.970]; delay 0.25 ms SLOWER/MORE-TRAFFIC 149.14 ms (-13.81 ms moved), 1.1169 [1.0124, 1.2321], less its delay SLOWER, DRAM 4.750 GB, +0.561 [+0.096, +1.026]; delay 1 ms SLOWER/MORE-TRAFFIC 149.67 ms (-14.34 ms moved), 1.1326 [1.0240, 1.2527], less its delay SLOWER, DRAM 4.782 GB, +0.640 [+0.176, +1.104]; delay 2.5 ms SLOWER/MORE-TRAFFIC 151.14 ms (-15.81 ms moved), 1.1457 [1.0380, 1.2645], less its delay SLOWER, DRAM 4.810 GB, +0.662 [+0.198, +1.127]. TEST B: UNTESTED (no delayed arm held concurrency, realised its delay, raised bytes waiting by 25% and stayed clean of fresh allocation: PD250Ca0nL: concurrency True, realised True, varied False, clean False; PD1000Ca0nL: concurrency True, realised True, varied True, clean False; PD2500Ca0nL: concurrency True, realised True, varied True, clean False). AT THE DEFAULT: UNTESTED (no qualifying arm). Traced, 9 workers: PCa0nLt: active decoders 7.08, busy workers 8.57 (working span), waiting 10.4 blocks / 1.8 MB, decode 713.6 core-ms (-233.6 [-310.0, -157.3]); PD0Ca0nLt: active decoders 7.44, busy workers 8.70 (working span), waiting 179.4 blocks / 84.0 MB, decode 978.1 core-ms; PD250Ca0nLt: active decoders 7.49, busy workers 8.71 (working span), waiting 216.7 blocks / 102.2 MB, decode 1035.7 core-ms (+62.5 [-1.6, +126.7]); PD1000Ca0nLt: active decoders 7.49, busy workers 8.71 (working span), waiting 226.7 blocks / 107.0 MB, decode 1045.9 core-ms (+87.6 [+24.6, +150.7]); PD2500Ca0nLt: active decoders 7.50, busy workers 8.71 (working span), waiting 243.8 blocks / 115.4 MB, decode 1048.0 core-ms (+84.4 [+23.2, +145.6])",
+ "repo": "lmmx/mibz2",
+ "run": "pool-delivery-delay/run-20261208T131145Z",
+ "schema": 1,
+ "sha256": "3a26c3ddddedc16b195a3bad6f1482ba097b7e67fbbcb70940e9a999b5707402",
+ "size": 6604409
+}
