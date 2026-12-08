@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--tier-phase-hybrid-scaling--merge-result"
 next = "Verify and merge PR 2916 at exact head under OPERATIONS gates; then release the investigation reservation and complete this continuation. Record no asymptotic or production claim."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "c72271bfaed9"
+waiter_until = 1796756377
