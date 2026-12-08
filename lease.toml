@@ -11,4 +11,4 @@ question = "T2 (docs/journal/2026-12-08-routing-and-spelling): per Wikidata bloc
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf"]
 checkpoint = "claude/project-thread-p2rpcc"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
