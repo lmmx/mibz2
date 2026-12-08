@@ -1,0 +1,14 @@
+id = "decoder-composition--register-lean-wide-lanes"
+holder = "claude-code"
+instance = "d3909979b2db6a3d"
+session = "c0d80a418aa4"
+claimed_at = "2026-12-08T01:14:39+00:00"
+expires = "2026-12-08T05:14:39+00:00"
+owned_paths = ["research/composition-probes/register-lean-wide-lanes/"]
+mechanisms = ["broadword-packed-lane-state"]
+programmes = ["decoder-composition"]
+question = "On Open's real retained maps, does packing each lane's walk state (row link and slab offset) into one u64 register and addressing lane slabs from one contiguous arena by a constant stride let K = 8 (and 6) forward lanes compile without the 15-GPR spills that stopped K>=6 (w4-v3 probe, forward-lanes-mlp-and-prefetch), and in the L3-resident regime (several blocks' maps interleaved, as on the i9) does the wider lane count cut ns per Open visit against the shipped K = 4 kernel with emission charged? Closest prior: forward-lanes-mlp-and-prefetch (K=8 + edges[next] prefetch won the isolated walk -11..-18% but lost whole-decoder on a 2-vCPU VM whose L2 holds the map); changed: register-lean state, no new loads, and an L3-regime arm."
+draws_on = ["3d7edebbb576c9a0189508f50d58f3b1646bb639:research/composition-probes/iterated-open-contraction"]
+checkpoint = "claude/project-thread-2gbqtv"
+base = "3d7edebbb576c9a0189508f50d58f3b1646bb639"
+released = false
