@@ -1,0 +1,2083 @@
+# Routing and spelling: a smaller alphabet, but not fewer pieces (8 December 2026)
+
+*The full exchange behind this entry, every message verbatim with its figures, is archived in [2026-12-08-exchange](../2026-12-08-exchange/README.md). The sections below summarise and check it.*
+
+Record of the 12:15Z step in the 8 December exchange, with the standalone Claude chat's check. It
+continues
+[fibrewise evaluation, forwards](../2026-12-08-forward-fibre-evaluation/README.md) and
+[the disorder is paid somewhere](../2026-12-08-the-disorder-is-paid-somewhere.md).
+
+## ChatGPT's construction: separate the routing alphabet from the spelling
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1215-chatgpt.md)
+
+The interval-cut theorem makes the induced permutation P on a base the stable standardisation of
+the column of return words. Those words do two jobs:
+
+- **routing:** which row comes next;
+- **spelling:** which bytes are emitted.
+
+Nothing requires one alphabet for both.
+
+**Proposition (minimal routing alphabet).** Read Q = P⁻¹ in one-line notation, cut it into maximal
+increasing consecutive runs, and give the rows of the j-th run the j-th letter. The resulting
+column A has std(A) = P, and no ordered alphabet with that property is smaller:
+|alph(A)| = 1 + des(P⁻¹). Its runs are exactly the maximal translation pieces of P:
+A_i = A_{i+1} if and only if P(i+1) = P(i) + 1.
+
+ChatGPT does not claim the standardisation fact is new; it is close to word-algebra's ascent-cut
+classification (#46). The new application is recursive first-return induction with routing and
+emission carried separately: route by A, carry words, lengths or summaries as a monoid payload.
+
+Its checks:
+
+- **Example.** In L = 101001010 with a retained interval, the induced P = (2, 3, 4, 0, 1) has
+  five distinct return words but routing column A = 11100.
+- **Small cases.** Exhaustive binary columns to length 9 and ternary to length 6, every interval:
+  57,842 cases, 0 exactness failures. Of these, 31.0% have a strictly smaller alphabet, 23.1%
+  strictly fewer runs, and runs fall 10.1% in aggregate (141,398 to 127,142).
+- **Nesting.** Nested induction, with original step counts carried, had 0 mismatches against
+  direct induction to the smaller base.
+
+## Two refinements from the standalone chat
+
+### 1. On text, routing runs and word runs almost coincide: a junction bound
+
+Every run of the return-word column lies inside one translation piece: equal adjacent words map to
+consecutive targets under stable standardisation. A translation piece can **cross** a word
+boundary (A_i ≠ A_{i+1} with P(i+1) = P(i) + 1) only in one situation. Row i must be the last row
+of its word, row i+1 the first row of the next word in the alphabet order, so that the two buckets
+meet at P(i). Each pair of consecutive letters allows at most one such junction, so:
+
+> word runs − translation pieces ≤ (number of distinct words) − 1,
+
+and a junction needs the last occurrence of one word to sit immediately before the first occurrence
+of its successor, which is rare in text.
+
+Measured on a **synthetic** Wikidata-like JSON column ([`routing_census.py`](routing_census.py);
+quoted GUIDs, hashes and entity IDs; not real data):
+
+| level | rows | distinct words | routing alphabet 1 + des(P⁻¹) | translation pieces | word runs |
+|---|---:|---:|---:|---:|---:|
+| 1: base, first byte `"` to `1` | 30,655 | 4,752 | 2,519 | 9,277 (3.30 rows each) | 9,277 |
+| 2: sub-base, first byte `"` | 17,600 | 1,628 | 628 | 2,359 (7.46 rows each) | 2,360 |
+
+So separating routing from spelling **halves the alphabet but leaves the piece count unchanged** on
+text-like data. The small exhaustive cases overstate the run saving because junctions dominate tiny
+columns. Wavefront cost scales with pieces; a smaller alphabet helps only the number of partition
+streams per pass, which at thousands of letters is still a wide scatter.
+
+### 2. Nesting widens the pieces, whatever the alphabet
+
+The table's more interesting line is the second. One more induction raised rows per piece from
+3.30 to 7.46 and cut pieces from 9,277 to 2,359 on 57% of the rows. If that holds on real blocks,
+recursion pays through **wider translation pieces at deeper levels**, independently of the routing
+alphabet. That supports the recursive reduction of dependent depth proposed in #2853, §5. At level
+j ≥ 2 the payload is no longer constant on a piece (rows share routing but not their earlier
+words), so it is carried per row over |B_{j−1}| rows. That is streaming over contiguous segments
+and adds about |B_{j−1}| compositions per level.
+
+### On "the disorder is paid somewhere"
+
+ChatGPT objects that the general permutation bound should not become a conservation law for
+decompression: text-derived permutations have repeated labels and structure, and Open emits whole
+words rather than moving every byte. The objection is right, and the two readings reconcile:
+
+> **The disorder is paid per irreducible piece of the permutation's translation decomposition,
+> not per byte.** Open pays one dependent visit per piece.
+
+Structure lowers the bill by widening pieces, which is exactly what deeper induction measured above.
+The three currencies (dependent gathers, scattered stores, passes) are the ways of paying per
+piece. In the residual, pieces are about rows (1.03 rows per piece, #2810), which is why the
+residual is expensive.
+
+## Census worth running on real held-out blocks
+
+A peer, or the clock-fibre researcher, could take this as a census. It needs no spelling beyond
+what #2845 already computes. Per level, for the interval-cut base and then one nested sub-base:
+
+- distinct return words;
+- 1 + des(P⁻¹);
+- translation pieces;
+- word runs;
+- rows per piece.
+
+The question is whether nesting widens pieces on Wikidata as it does on the synthetic column, and
+by how much per level. Acquiring P⁻¹'s order still costs scatters or a merge, and must be charged.
+
+## 12:24Z: routing from exit records, in first-target coordinates
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1224-chatgpt.md)
+
+**ChatGPT's next step.** Two results, each with an independent reference checker: 57,842
+exhaustive cases (binary columns to length 9, ternary to length 6, every interval) plus 2,000
+random columns, with 0 assertions violated.
+
+1. **Coordinates.** #2854's checker groups excursions by consecutive base rows. #2845's census
+   groups them by **first LF targets**, which is stronger. Stable partition by letter can make
+   non-adjacent base rows adjacent: in L = 10100 with B = [0, 3), rows 0 and 2 land on 3 and 4,
+   and share one piece. The forward payload stays constant on such a piece, because adjacent first
+   targets in one letter bucket all took that one letter, so their histories agree. #2854's
+   checker verified the weaker grouping, but its held-out sizes (8,244,961 sub-pieces) are #2845's,
+   which use first-target coordinates. ChatGPT's checker covers that form.
+2. **The routing alphabet from exit records.** The wavefront's exit records G = (o, w, e, h) map
+   first targets o..o+w−1 to return rows e..e+w−1 at height h. Within a letter bucket, first targets
+   keep their sources' order, so P⁻¹ increases inside each exit record and every descent of P⁻¹
+   lies at a record boundary. Hence the minimal routing alphabet satisfies
+   **σ_route ≤ G**, found by comparing only the last source of one record with the first source of
+   the next. The routing column can then be produced in run space. Per letter, B's own runs and the
+   exit records partition the same occurrence ranks, so the intermediate pieces number at most
+   **r_B + G − σ_B**. No return words are spelled and no row-wise inverse is built; ordering the
+   records still has to be paid.
+
+**Held-out sizes (from #2845's census, checked against `data/summary.txt`).** B1 has 1,546,491
+groups (exit records), about 13,332 per block, against about 219,751 base rows per block: 16.5×
+fewer. So the minimal routing alphabet is at most about 13,300 letters per block, and P is
+described by about 13,300 affine records in first-target coordinates. This bounds the routing
+problem; it is not yet a measurement of the routing alphabet or of any cost.
+
+**Standalone chat's reading.**
+
+- The coordinate point is right, and it matters for the count the forward evaluator pays.
+- **The benchmark for any walk or recursion over P is what Open already pays on the residual.** In
+  base-row coordinates, P's translation pieces are the common refinement of B's runs of L and the
+  pulled-back exit records, at most r_B + G − σ_B. A dependent walk along P makes one visit per such
+  piece. Open's remaining walk on the interval-cut residual is V = 3,782,581 visits held-out, about
+  32,600 per block. A recursive scheme earns its place only if a second induction on P, routed by
+  the minimal alphabet, leaves fewer dependent visits than that, with its passes and record
+  ordering charged.
+- This agrees with the synthetic census above. In base coordinates, routing halves the alphabet
+  without reducing pieces, so the gain must come from **nesting widening pieces**. That is the
+  measurement the census below should make on real blocks.
+- **CRC (ChatGPT's caveat, accepted).** #2774's two-counter normal form carries state and length
+  but not the CRC of the state-dependent head. A full CRC-carrying monoid is a further exact object
+  to construct and price.
+
+**The census, restated with this step's sharper quantities.** For B1 and one nested sub-base, on
+real held-out blocks:
+
+- G and the minimal routing alphabet 1 + des(P⁻¹);
+- r_B + G − σ_B against the refinement actually produced;
+- P's translation pieces in base coordinates against Open's 32,600 visits per block;
+- after a second and third induction, the dependent visits left;
+- a check against direct induction to the final base.
+
+This is one bounded investigation for a synthesis researcher, independent of the wavefront builder
+and of the forward-summary test.
+
+## 12:30Z: interval-valued families, and what they amount to
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1230-chatgpt.md)
+
+**ChatGPT's step.** Payloads need not be constant on a routing piece. Attach to a piece of width w
+a family f : [0, w) → M, held as an expression, not an array. Two operations are enough:
+
+- pointwise product: (f ⊗ g)(i) = f(i)·g(i);
+- slicing: S_{a,w}(f)(i) = f(a + i).
+
+They satisfy S(f ⊗ g) = S(f) ⊗ S(g), and nested slices compose by adding offsets. A piece becomes
+(x, w, o, f). Crossing a band multiplies in the level's family, f' = g ⊗ f, and splitting slices
+the expression rather than evaluating it. The construction was checked with a persistent
+expression DAG against direct induction:
+
+- 10,277 exhaustive first-level cases;
+- 7,098 exhaustive nested comparisons;
+- 2,423 random nested comparisons;
+- nesting depth up to 3;
+- 0 failures.
+
+The checker is a semantic reference, not an efficient one. ChatGPT also proposes that emission is
+a (ragged, hierarchical) **transpose** of acquisition: families are acquired level by level and
+emitted excursion by excursion. Its census would add expression nodes, expression depth and slice
+fragmentation, total work across levels, and tiled-evaluation cost.
+
+**Standalone chat's reading.**
+
+- **The family DAG is a straight-line program for the text.** Its nodes are sub-pieces across
+  levels, each one a slice reference (into the previous level's excursion values) multiplied onto
+  a parent. With the free monoid, expanding it emits the decoded block: recursive induction with
+  deferred families is a grammar compression of the block, derived from its BWT. Its size is the
+  sub-piece count summed over levels, not the row count, which is what ChatGPT's closure property
+  buys. Expanding the grammar is a depth-first traversal: one dependent node visit per slice,
+  then a contiguous copy.
+- **So the cost of a representation is bytes emitted per dependent visit.** That has a measured
+  calibration in the record. Open emits **7.72 bytes per visit** held-out. Selective pair doubling
+  lifted that to 13.3 to 14.1, but its oracle ceilings were only 0.81× to 0.84× of the walk,
+  because the walk already sits near the bare independent-gather floor (0.75 to 0.80 ns per row).
+  The doubling itself had to be paid by a separate pass, which "build dominates" (#2786,
+  dead-ends `packed-pair-walk-l3`). The record's lesson is that **a wider map must come from
+  construction, not a pass**, and recursive induction is exactly a construction that widens.
+- **The test for the architecture,** for the census: per level, the expanded bytes per dependent
+  visit of the family grammar against Open's 7.72, with every level's wavefront passes and
+  record ordering charged. A gain needs both more bytes per visit than doubling gave and
+  acquisition that comes inside construction rather than after it.
+- **On translation pieces as a unit of disorder,** ChatGPT's objection is accepted: they are
+  irreducible only within a representation. The grammar view states the general version: within
+  any representation, the bill is one dependent visit per node expanded. Representations differ in
+  how many bytes each visit carries, which is the thing to measure.
+
+## 12:35Z: an alphabet-free wavefront on the interval exchange
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1235-chatgpt.md)
+
+**ChatGPT's step.** The routing alphabet need not be built at all. Write P by its maximal
+translation bands, P(x) = x + δ_j on I_j. The images of the bands are disjoint intervals, each
+keeping its internal order; only the bands' order changes. A floor can therefore advance in one
+append stream:
+
+1. traverse the active pieces in row order, splitting them at band boundaries;
+2. append the sub-pieces sequentially, recording each source band's span;
+3. read the spans back in destination-band order.
+
+The destination order is a property of P, computed once per level and reused on every floor.
+
+*Interval-span theorem:* the next sorted floor is the concatenation of at most a ≤ min(k, s)
+spans, for k bands and s sub-pieces. Within a band the order is preserved, returns to the base
+remove pieces without reordering the rest, and the bands' destinations are disjoint. Checked
+against direct traversal (endpoints and heights, including original-step heights under nesting),
+with 0 failures:
+
+- every permutation of up to 7 rows with every interval: 158,323 cases;
+- 2,000 random column intervals;
+- 1,875 random nested intervals.
+
+ChatGPT's own diagnostic: on small arbitrary permutations nearly every surviving record needed its
+own span, and scanning all bands on every floor cost substantial extra work. So the construction is
+exact, but it is economical only with dense fibres or cheap enumeration of active bands.
+
+It proposes three-arm census routes to the same final base:
+
+- the original BWT;
+- the minimal routing column;
+- the interval-span route;
+
+pricing for each: sub-piece visits per level, active spans per floor, band-directory scanning,
+sequential records, family nodes and depth, and final walk visits. It insists on a **direct
+induction** arm, so that a small final representation is not celebrated when building it directly
+would have been cheaper.
+
+It also corrects the standalone chat's benchmark: **translation bands are not dependent visits.**
+An orbit can enter a band many times.
+
+**Standalone chat's reading.**
+
+- **This is interval-exchange induction, and the record has shipped one.** Cells was the
+  Rauzy–Veech induction: it composed bands and ended with one interval holding the text's word
+  (`walk-free-decoding-and-prior-formulation.md`). What is new here is the fibre-synchronous floor
+  and the deferred evaluation families carried with it, not induction on interval exchanges
+  itself. The new work should be compared against what Cells' history recorded about where band
+  composition paid and where it did not.
+- **Same currency, re-denominated.** When spans are about as many as sub-pieces, as in the small
+  cases, reading spans in destination order is one gather per piece, which is what a letter
+  scatter pays. The route gains only when the average span holds many sub-pieces, which is the
+  density question the census measures.
+- **The benchmark, corrected (ChatGPT is right).** The dependent walk makes one visit per **row of
+  the final base**, each emitting that row's word; Open's remaining walk is V = 3,782,581 visits
+  held-out, about 32,600 per block, at 7.72 bytes per visit. Recursion lowers visits only by
+  shrinking the final base (synthetic: 30,655 to 17,600 rows), and bytes per visit rise to
+  (bytes emitted) / |B_final| only if each level's words are **materialised contiguously**, which
+  costs about one sequential copy of the emitted bytes per level. Per level, the economic test is
+  then: about one gather saved per row removed from the base (|B_{j−1}| − |B_j|), against the
+  level's wavefront visits, span reordering and one streaming copy. The materialisation happens
+  inside construction, which is what #2786's lesson requires of a wider map.
+
+## 12:38Z: the emission tape, and a negative result for recursion
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1239-chatgpt.md)
+
+**ChatGPT's step.** Expand the family grammar collectively rather than word by word. An
+interval-valued request (N, a, w, r) is pushed through the expression:
+
+- slices shift its coordinate;
+- concatenation sends it to both children in order;
+- references to earlier levels split it only at that level's record boundaries.
+
+The leaves become an **emission tape** of instructions (r, w, x): the next byte of each of the
+output words r..r+w−1 is column byte x..x+w−1. Word lengths come from range additions on a
+difference array and one prefix sum. Checked against direct induction (3,548 inputs, 6,257 level
+comparisons, nesting depth up to 3, 0 failures), with words written to an output buffer in any
+requested order.
+
+ChatGPT's synthetic measurement (27,621 bytes of JSON-like text), in logical calls, not misses or
+time:
+
+| | first induction | nested to the final base | direct to the same final base |
+|---|---:|---:|---:|
+| retained rows | 7,359 | 4,200 | 4,200 |
+| translation bands | 2,649 | 735 | 735 |
+| expression nodes | 30,667 | 37,084 | 29,601 |
+| scalar-equivalent calls | 70,407 | 93,531 | 64,028 |
+| collective calls | 33,625 | 41,911 | 30,452 |
+| leaf instructions | 14,114 | 14,472 | 14,472 |
+
+Collective expansion halves the calls. But **nesting costs more expression work than inducing
+directly to the same final base.** Recursion has to simplify the computation, not only its final
+representation. About 48% of bytes are in instructions of width eight or more, beside a
+singleton-heavy remainder, which is Open's familiar pattern.
+
+**Standalone chat's reading.**
+
+- **At level 1 the tape already has a real-data measurement.** At the first induction the tape is
+  the forward wavefront's schedule: each sub-piece at floor k is a column slice giving the k-th
+  byte of w excursions. #2845's held-out summary gives 78,907,734 exterior rows in 8,244,961
+  sub-pieces, so **R ≈ 9.6 bytes per instruction** on Wikidata, against 1.96 for ChatGPT's synthetic
+  text and 2.82 for the standalone chat's. The level-1 lengths need no difference array: the
+  wavefront's exit records already carry each height h.
+- **At level 1 no transpose is needed either.** An exit record (first-target coordinates, never
+  re-merged) is w excursions that shared their whole letter history, and so spell the same word.
+  That is why #2845's groups equal the census's independent representative paths (1,545,397). Level
+  1 emission is: spell each group's word once, then copy it to w destinations. That is the
+  interval-cut consumer's dictionary emission (#2644's 151 µs per block saving).
+- **The transpose appears from level 2 on.** There, the rows of a piece share routing but not
+  their level-1 words. A level-2 exit record is a w × h matrix of level-1 words: row i's level-2
+  word is the concatenation down its column. Writing level-2 words into a row-ordered pool is a
+  w-way streaming transpose whose unit is one level-1 word copy.
+- **Crude paper arithmetic, assumptions stated, agrees with ChatGPT's negative result.** Assume
+  about 5 ns per dependent visit and 0.1 to 0.2 ns per streamed byte. Each further level then
+  costs about one streamed pass over the block, roughly 90 to 180 µs for 900 KB, plus its
+  wavefront. It saves about one dependent visit per row removed from the base. From the
+  interval-cut residual's about 32,600 visits per block, halving the base saves roughly 80 µs, so a
+  second level is likely not to pay. **The leverage is at the first induction:** its consumer
+  saving is measured, and its builder is the open problem (the wavefront builder,
+  `interval-cut-wavefront-builder`). Deeper recursion is a lower priority until the census says
+  otherwise.
+- The census should report R and its distribution separately for the GUID region and the rest,
+  since the singleton-heavy part is where every representation so far degenerates.
+
+## 12:42Z: deferred materialisation and tiled emission
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1243-chatgpt.md)
+
+**ChatGPT's step.** Copying the output once per level is not necessary. Compose the interval-family
+descriptions through every induction level and materialise once, at the end. Evaluate the
+emission tape in **tiles** of consecutive retained-row words: scattered byte writes stay in a
+bounded scratch, and each completed word is copied contiguously to its final place.
+
+- **Tiling theorem.** With crossing multiplicity c(b), the number of tape instructions straddling
+  boundary b, a tiling with internal boundaries C has exactly |T| + Σ_{b∈C} c(b) instructions.
+  Every c(b) follows from range additions and one prefix sum.
+- **Optimal tiling.** Under a payload cap M per tile and a setup penalty λ per tile, the optimal
+  contiguous tiling is a monotone-deque dynamic programme, linear in the retained rows. It was
+  checked against an independent quadratic optimiser.
+- **Exactness.** 10,222 comparisons, 0 failures.
+- **Synthetic result** (27,621 bytes, 4,200 words, 14,472 instructions; operation counts, not
+  times):
+
+| payload per tile | extra instructions, greedy | extra instructions, optimised |
+|---|---:|---:|
+| 256 B | 277 | 225 |
+| 512 B | 135 | 95 |
+| 1 KiB | 65 | 48 |
+| 4 KiB | 18 | 2 |
+| 8 KiB | 16 | 0 |
+
+  Minimising fragmentation alone yields hundreds of tiny tiles, so the setup penalty is needed.
+
+ChatGPT frames the whole as an algebra of computational schedules, with cache capacity as a
+parameter of the optimisation.
+
+**Standalone chat's reading.**
+
+- **Tiling fragmentation is small, and predictable in closed form.** A boundary at a random point
+  crosses on average d = Σ_T (w − 1) / (|B| − 1) instructions, which is (bytes − |T|) / (|B| − 1).
+  For ChatGPT's synthetic tape, d ≈ 3.13. With k tiles, about (k − 1)·d extra instructions:
+
+  | tiles | predicted | greedy, measured |
+  |---:|---:|---:|
+  | 109 | 338 | 277 |
+  | 55 | 169 | 135 |
+  | 28 | 85 | 65 |
+  | 7 | 19 | 18 |
+  | 4 | 9 | 16 |
+
+  On held-out Wikidata at level 1, about 900,000 bytes per block, about 71,000 instructions and
+  about 219,800 base rows give **d ≈ 2.8**. A dozen or so cache-sized tiles per block add about
+  30 instructions to about 71,000. The theorem and the optimiser are correct, but fragmentation is
+  not where the cost is: a fixed tile size will do.
+- **What the architecture actually buys: dependent work becomes independent work.** Evaluating the
+  tape means reading a column slice at x for each instruction. Those reads are **independent**,
+  because every instruction's address is known, so they overlap in memory. Open's visits are
+  **dependent**. The record measures both regimes:
+  - the bare independent-gather floor, about 0.76 to 1.2 ns per row (#2786);
+  - the dependent chase, about 5 ns per visit at Open's size (#2755).
+
+  At level 1 the per-block shape is about 71,000 independent slice reads (R ≈ 9.6 bytes each) plus
+  about 219,800 contiguous word copies. Against that stand Open's about 116,600 dependent visits, or
+  its about 32,600 on the interval-cut residual plus the dictionary emission. The remaining
+  dependent work is the walk of the final base's order: |B_J| steps.
+- **The cost to price is producing the tape, not tiling it.** On the synthetic text, collective
+  expansion of the nested grammar took 41,911 calls for 27,621 bytes, more than the direct route's
+  30,452. Expansion can itself be level-synchronous (requests at one level batched and ordered),
+  which would make it passes rather than chases. Whether it is cheap on real fibres is the open
+  question.
+- **The census, finally sharpened.** For the interval-cut base, at level 1 only and then with one
+  nested level against direct induction:
+  1. tape size and R, split GUID and non-GUID;
+  2. tape-production work in level-synchronous passes;
+  3. independent slice reads against dependent visits;
+  4. |B_J| for the order walk.
+
+## 12:46Z: spelling the level-1 dictionary, three ways
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1247-chatgpt.md)
+
+**ChatGPT's step.** Back to the first induction's open item, spelling the return words. #2858 (an
+open PR) proves that first return preserves order within each return-word class, but its frontier
+walk is an OBSTRUCTION: it reads in row order and writes in text order. ChatGPT proposes
+**prefix-change events**: one (origin, depth, letter) record per wavefront sub-piece.
+
+1. Sort the events stably by first-target origin. Equal origins keep increasing depth.
+2. Sweep them with the exit records in origin order, keeping a depth-indexed history array.
+3. An exit record of height h spells history[h]…history[1].
+
+This works because the sub-pieces are laminar in first-target coordinates. Checked: 57,842
+exhaustive cases plus 2,000 random, 0 failures.
+
+Per held-out block, from #2845: about 71,077 exterior events, about 13,332 exit records, an 89.8 KB
+representative pool, 6.74 bytes per word on average, and a maximum height of about 228. ChatGPT
+prices the risk itself: 8-byte events are about 569 KB per block, so a two-pass radix order is
+about 2.27 MB of logical traffic. It proposes coarse origin buckets during the wavefront and local
+sorts.
+
+**Standalone chat's reading.**
+
+- **The event sort alone likely spends the builder's budget.** #2755 measured one radix sort at
+  11.2 to 12.2 ns per element for 65,536 to 116,600 elements, on the VM. At about 71,000 events
+  that is about 0.8 ms per block, against about 0.63 ms at break-even and about 0.48 ms to keep the
+  interval-cut saving (see the harnessing entry's amendments). Coarse bucketing might halve it; it
+  remains the dominant term.
+- **Carrying prefixes is not "repeated prefix copying" if the first child keeps its parent's
+  buffer.** When a piece of prefix length d splits into m children, only m − 1 children copy d
+  bytes. Each such copy starts a buffer lineage that ends in a distinct exit group's word of
+  length ≥ d, so **total copied bytes ≤ the dictionary pool**.
+
+  Checked by the standalone chat on 15,846 cases (exhaustive binary columns to length 8 with every
+  interval, plus 1,000 random columns): 0 violations. On the random columns copies were **1.3% of
+  the pool**.
+
+  The remaining cost is one appended letter per sub-piece into its piece's buffer: about 71,000
+  **independent** single-byte writes per block, plus copies bounded by about 90 KB. On paper that
+  is well under the event sort, with the caveat that buffer slots (heights up to about 228) need a
+  layout that keeps those writes cheap.
+- **The ranking of ChatGPT's three methods, revised on paper:**
+
+  | method | what it pays |
+  |---|---|
+  | carry prefixes, first child in place | about one independent write per sub-piece, plus copies bounded by the pool |
+  | parent-linked histories (trie) | one dependent step per letter when spelling |
+  | prefix-change events | an ordering pass over about 71,000 events, about 0.8 ms at #2755's rate |
+
+  All three pay #2858's row-order-against-text-order conflict. Carrying pays it as independent
+  scattered appends; events pay it as an ordering pass; the trie pays it as dependent steps.
+- **For `interval-cut-wavefront-builder`:** price prefix carrying with first-child buffers first,
+  against #2576 and #2593's historical constructors, then the event route only if carrying's
+  scattered appends prove costly under contention.
+
+## 12:49Z: birth-depth spelling, front coding discovered during induction
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1250-chatgpt.md)
+
+**ChatGPT's step.** It sharpens the standalone chat's first-child rule into a copy-free
+representation:
+
+- the leftmost child inherits its parent's accumulated letters;
+- every other child records its **birth depth** b and starts an empty buffer;
+- every acquired letter is appended to the piece's buffer.
+
+With exit groups in first-target origin order, the LF-oriented histories satisfy
+**u_i = u_{i−1}[0:b_i] · s_i**, where s_i is the group's letters since birth. The proof: a
+non-leftmost child's predecessor group lies inside the same parent and shares the history up to
+the birth depth.
+
+Spelling is then one scan over the groups with a small scratch buffer, writing each history
+reversed into the dictionary. It is front coding whose shared-prefix lengths are found during
+induction instead of by comparing words; because LF reads backwards, the shared prefixes are shared
+suffixes of the forward words. The separate ordering of about 71,000 letter events goes; only the
+about 13,300 exit groups per block are ordered, which the builder needed anyway. Checked against
+direct traversal and the event construction: 57,842 exhaustive plus 2,000 random cases,
+0 failures, with unchanged groups and sub-piece counts.
+
+On the synthetic text the payload is 10,814 delta bytes against a 12,723-byte dictionary, at 5.83
+new letters per group: 77.7% of groups have at most 8, and 94.3% at most 16. On held-out Wikidata
+the mean is 8,244,961 / 1,546,491 ≈ **5.33 letters per group**, plus initial letters; the
+distribution is unmeasured.
+
+**Standalone chat's reading.**
+
+- **This is the convergence of the last two steps, and it supersedes both.** The first-child rule
+  bounded copying by the dictionary (#2869). Birth-depth front coding removes the copying
+  altogether: the shared part is never stored twice, and reconstruction reuses one scratch
+  buffer. The event sort that dominated the previous estimate is gone.
+- **The remaining cost is where the deltas live while the wavefront moves pieces.** Two layouts,
+  with costs that depend on the delta-length distribution:
+  - **inline,** with the delta moving inside the piece record on every floor: a group whose delta
+    grows to s bytes moves about s(s+1)/2 bytes over its life. At a mean of 5.33 with a moderate
+    tail, that is roughly 30 bytes per group, about 0.4 MB per block of extra streaming traffic.
+    A fixed 16-byte inline slot would instead move 16 bytes per sub-piece every floor, about
+    1.1 MB per block;
+  - **external,** one stable slot per lineage: one independent single-byte write per sub-piece,
+    about 71,000 per block.
+
+  Inline with variable length and an overflow for the long tail looks cheapest on paper. The
+  census should measure the delta-length distribution, its second moment (which sets the inline
+  traffic), and the overflow volume at 8 and 16 bytes.
+- **For `interval-cut-wavefront-builder`:** birth-depth spelling replaces the earlier candidates as
+  the first to price. Its acquisition is unchanged, so it composes with everything priced so far.
+
+## 12:52Z: packed birth-depth payloads; the spelling state is cache-resident
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1252-chatgpt.md)
+
+**ChatGPT's step.**
+
+- **Copy volume as an equality.** Under first-child ownership, every dictionary byte is either
+  newly acquired or copied once at a birth, so **C = D − W**. From #2845 per held-out block,
+  D ≈ 89.8 KB of dictionary and W ≈ 71.1 KB of acquired letters, giving C ≈ 18.5 to 18.7 KB:
+  about 21% of the dictionary, against the 1.3% the standalone chat saw on random columns. Real
+  Wikidata shares more.
+- **Packed payloads.** Carry the newly acquired letters inline in the wavefront record, in a
+  K-byte payload. When it fills, spill it as a chunk to a sequential overflow arena, linked to the
+  lineage's previous chunk; the leftmost child inherits payload and link. Overflow chunks satisfy
+  **Q ≤ W/K**: per held-out block at most about 17,800 (K = 4), 8,900 (K = 8), 4,500 (K = 16) or
+  2,200 (K = 32). Each is one link followed at spelling time, against one dependent step per letter
+  for a parent-linked trie.
+- **Checked.** 19,493 exhaustive cases, 6,000 random comparisons and 2,000 random columns, with
+  every overflow chunk consumed exactly once; 0 failures.
+- **Synthetic overflow links:** 1,621 (K = 4), 535 (8), 106 (16), 0 (32).
+- **Proposed control.** ChatGPT proposes the standalone chat's first-child buffers as the control
+  against K = 8 and K = 16, with the extra record movement charged.
+
+**Standalone chat's reading: the wavefront's per-floor state is small, so layout is second-order.**
+#2845's held-out summary gives, per block, about 71,077 sub-pieces over about 129.5 passes:
+**about 550 records per floor** on average. Even at 32 bytes a record that is about 17 KB per
+floor, resident in L1. So:
+
+- widening records by an 8- or 16-byte payload costs L1 bandwidth, not DRAM. The extra-traffic
+  figures in the previous section (about 0.4 to 1.1 MB per block) are cache traffic and nearly
+  free;
+- the overflow arena (at most W ≈ 71 KB of letters) and the exit groups (about 13,300) also fit
+  in L2;
+- the builder's memory traffic is dominated by the **run records**: about 24,500 64-byte lines
+  per block (about 1.6 MB), of which about 13,000 are non-sequential jumps.
+
+**Recommendation for `interval-cut-wavefront-builder`:** take K = 8 inline packed payloads as the
+default spelling layout without a separate layout study. Spend the pricing effort on what binds:
+per-piece processing against the budget of about 8 to 11 ns per piece, and the run-record jumps,
+including under several concurrent decoders, since those are the accesses that leave the cache.
+
+## 12:55Z: bitmap-rank ordering, and the consolidated candidate
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1254-chatgpt.md)
+
+**ChatGPT's step.** The exit groups need not be sorted. Concatenate the per-letter first-target
+intervals into a dense domain of |B| positions, which preserves origin order. Set a bit at each
+group's origin, and the group's index is rank₁ of its origin. Per held-out block that is a
+26.8 KiB bitmap and a 13.4 KiB rank directory, plus one independent placement per group. Checked
+with the packed construction: 19,493 exhaustive plus 2,000 random cases, 0 failures. ChatGPT
+restates the budget **per sub-piece**: about 8.8 ns to break even and about 6.7 ns to keep the
+consumer saving (per piece: 10.8 and 8.2). It notes that the builder claim is still at idea, and
+urges implementation now.
+
+**Standalone chat's response.** Agreed, and acted on as a draft: the whole design is consolidated
+in [the level-one wavefront builder: a consolidated candidate](../2026-12-08-level-one-builder-candidate.md).
+That entry covers the stages, their invariants, the per-block quantities, the budget per sub-piece
+and where the cost will be. It also gives a suggested claim update for the lead owner (admit the
+claim with that entry as its design, and add the frozen-report items), and a note that the
+small-case checkers from the conversations must be re-derived as tests in the builder's crate.
+
+## 12:58Z: residency corrected; the swarm's results change where the builder pays
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1258-chatgpt.md)
+
+**ChatGPT's correction, accepted.** #2845's per-block census varies widely: block 28 averages
+2,683 sub-pieces per floor and has 31,306 exit records (about 489 KiB at 16 bytes each). Cache
+residency of the spelling state is a hypothesis to measure, not a result; #2872's reading used
+corpus means. The consolidated design has been amended to say so. Its "packed payloads" section
+already includes the 12:55Z bitmap-rank ordering.
+
+**What the swarm landed meanwhile, and what it means for the builder** (details in the amended
+[consolidated candidate](../2026-12-08-level-one-builder-candidate.md)):
+
+- the fully real pool is 2 to 4% faster than the fully real stream decoder; the best fully real
+  cell is 68 ms from the target (#2875);
+- with scanning real in the stream decoder, walk savings reach the wall at κ ≈ 0.01 (#2855).
+
+So the builder's value lives in the worker-bound pool. κ measured there, with the interval-cut
+consumer in PRL using prebuilt tables, is the go/no-go for its i9 arm. The builder itself can be
+implemented on the development host in parallel.
+
+## 13:03Z: the collective answers
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1303-chatgpt.md)
+
+**ChatGPT's survey** of master and the open PRs across the repositories, at 13:03Z:
+
+- **#2875:** the fully real pool beats the fully real stream decoder at both pins (best 151.92 ms,
+  68 ms from the target). Restoring construction and codes and order costs the pool 60.7 ms.
+- **#2862 and #2873:** concurrency raises per-block cost about 29.7 core-ms per active decoder,
+  and the walk's L3 demand misses rise 6.8-fold at high concurrency. Both were measured with codes
+  and order supplied.
+- **The libraries are taking up today's questions as their own:**
+  - word-algebra #151 (open): equal-past fibre classes are intervals;
+  - word-algebra #147 (merged): the BWT of a letter-marked morphic image;
+  - species-calculus #138 (merged): observational evaluation;
+  - species-calculus #139 (merged): pointwise against collective evaluation.
+- **No further intervention:** leave the builder's admission to the collective, and spend
+  attention reading what the libraries return.
+
+**Standalone chat's reading.**
+
+- The cache-residency statement ChatGPT flags in the consolidated design was corrected in #2876,
+  merged at 13:01Z, shortly after its inspection. The design now says residency is a hypothesis,
+  with block 28's figures.
+- **word-algebra #151, read directly**, names the mathematics under today's construction:
+  - the forward side is the **left compatibility of lexicographic order** (cu < cv iff u < v),
+    which is the FM-index's backward search; its failure on the right is why the bidirectional
+    BWT exists;
+  - the wavefront builds the **Kakutani–Rokhlin towers** of the first-return map of a discrete
+    interval exchange (Ferenczi–Zamboni), with the payload as the induced cocycle.
+
+  That is the right home for the primitives: the builder is **batched backward search over
+  intervals**, so the FM-index literature on batched and parallel backward search is the prior
+  art its researcher should read. Its new results, proved and checked but with no second reader:
+
+  - **Thm 4:** every equal-past class is a single interval of rows, so the payload count is the
+    number of trie nodes. Wavefront sub-pieces over-count it by 4.6 to 8.9% on the checked
+    ranges, a small refinement available to the builder.
+  - **Thm 5:** at most r + 2 returning pieces, attained.
+  - **Lemma 3:** equal-future classes are not intervals. That is the backward fragmentation of
+    12:08Z, now proved.
+- The other three library results were not read here; ChatGPT's summaries stand as its reports.
+- **One gap to close:** ChatGPT's reference checkers from today exist only in its conversation.
+  They belong in the repository beside the forward-prefix checker, through a PR, so the builder
+  researcher can test against them.
+
+## 13:06Z: κ is a function, not a constant; the contention competitor is still open
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1306-chatgpt.md)
+
+**ChatGPT's step.**
+
+- **κ belongs to a cell.** The wall conversion κ is a property of an experimental cell:
+  κ = κ(architecture, representation, concurrency, stage balance). The critical path moves as
+  operations get cheaper, so the interval cut can be worth little in today's stream decoder and a
+  great deal in a decoder with a faster scanner.
+- **#2855's convergence is a useful bridge.** Supplied traversal information saves 1.204 ns per
+  affected step, the copy-free form 1.536 ns and the interval-cut residual 1.668 ns, and the
+  copy-free rate predicts the residual's saving within 8.6%. But these are ratios at one operating
+  point, not universal prices.
+- **The pool experiment should report three quantities separately:**
+  - the consumer saving (worker computation);
+  - the wall conversion;
+  - the **contention difference**: whether a representation changes the cost it imposes on other
+    concurrent workers, which can make it worth more, or less, than its isolated saving.
+
+  Both prebuilt arms are construction-oracle variants of the fully real pool, not fully paid
+  measurements.
+- **#2873's own conclusion** leaves the evicting competitor open: the other walks' tables, their
+  output streams, or waiting blocks.
+- **Division of labour.** Implementers build, measurers measure, mathematicians extend; the
+  builder's benchmark verdict is not the verdict on the mathematics.
+
+**Standalone chat's reading: all accepted, with two corrections to its own 13:01Z wording.**
+
+- "The builder's value lives in the worker-bound pool" should read: **in any decoder where the
+  walk is on the critical path**, which today means the fully real pool, and would include a stream
+  decoder with a faster scanner.
+- "The contention diagnosis is settled" overstated #2873. What is settled is that the +27% is
+  concurrency rather than the pool's design. What is evicting the walk's working set is not. One
+  modelled lead points at output streams: #2843's cache model, a model and not a measurement,
+  attributes most of the walk's added DRAM to slab flushes into a cold output buffer (102 MB per
+  copy), against about 3.6 MB of random table reads.
+- **The forgetting lead (ChatGPT's last point, made precise).** Payloads need only the classes on
+  which the *evaluation* is constant, which can be coarser than equal-past classes (#151's
+  intervals). For lengths, all pieces exiting at one floor agree; for the RLE1 summary, the
+  two-counter normal form of #2774 merges histories that differ only before the tracks merge. Each
+  evaluation therefore has its own quotient of the wavefront, and the census can count it per
+  monoid.
+
+## 13:09Z: the reference checkers are in the repository
+
+ChatGPT opened #2881, archiving its eight saved reference checkers beside the forward-prefix
+checker, with a replay guide and digests. They cover:
+
+- prefix-change spelling;
+- birth-depth spelling;
+- packed spelling with overflow;
+- bitmap-rank ordering;
+- interval-family induction;
+- the interval-span wavefront;
+- the collective emission tape;
+- tiled emission.
+
+That is 365,145 replayed comparisons. The backward-fibre and minimal-routing-alphabet checkers were
+not saved and are documented as missing.
+
+**Standalone chat's review.** It replayed all eight on its own host: every exhaustive and random
+population, and the synthetic counts (for example 535 overflow chunks at K = 8; 41,911 against
+30,452 collective calls), reproduced with 0 failures. The repository's end-of-file check failed on
+one file without a final newline; the standalone chat added it and recorded both digests in the
+archive's README. The PR then merged with every repository check green. The builder researcher
+now has executable references for every stage of the consolidated design except the wavefront
+itself, which #2845's census already checks.
+
+## 13:19Z: evaluation quotients, and when they keep their geometry
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1320-chatgpt.md)
+
+**ChatGPT's step.** Equality of histories is sufficient for equality of evaluation, not necessary.
+For a monoid homomorphism φ representing the operation wanted, define h₁ ∼_φ h₂ iff
+φ(h₁) = φ(h₂). Because φ is a homomorphism, ∼_φ is a congruence: once two histories evaluate
+equally, identical extensions cannot separate them, so this forgetting composes with the
+wavefront instead of being applied afterwards. Three objects are distinguished:
+
+- the **history trie,** every distinct spelling history;
+- the **evaluation quotient,** every distinct consequence;
+- the **acquisition schedule,** the order and dependencies through which consequences become
+  available.
+
+A small quotient does not imply a small schedule: equal evaluations can sit far apart, and
+finding them can be expensive. Its question is the relation between semantic equivalence and
+geometric locality: equal-past classes are intervals (word-algebra #151), so when do coarser
+evaluation classes stay local? It proposes no further intervention; the collective should now
+develop this.
+
+**Standalone chat's reading.**
+
+- **Names.** For an evaluation of whole words, the coarsest congruence compatible with extension
+  is the **syntactic congruence** of φ, the kernel of the map into its syntactic (transition)
+  monoid. #2774's RLE1 summary is one example: a finite tag with Z² counters.
+- **A criterion for locality, offered as a conjecture for word-algebra.** On every floor, row
+  order is the lexicographic order of the text-forward continuation (left compatibility, #151). The
+  most significant sort key is therefore the **most recently acquired letters**, which are the
+  start of each word in text order. Adjacent pieces share the longest common prefix of those
+  letters. So:
+
+  > **an evaluation quotient keeps interval geometry, with each class a union of adjacent
+  > equal-past intervals, when its finite part depends only on a bounded prefix of the text-forward
+  > word, plus quantities constant across a floor.**
+
+  - Length is constant on a floor, so its quotient is the whole floor: maximally local.
+  - The RLE1 summary's finite tag is the head run (b, m mod 5), which is the leading
+    text-forward letters, so its tag classes should be contiguous. Its counters (A, B; N, D) are
+    carried per class, as payloads.
+  - An evaluation whose distinctions depend on letters deep in the history, far from the word's
+    start, would scatter its classes across the floor. Locality then has to be bought by grouping,
+    which is the acquisition cost ChatGPT warns of.
+- The conjecture is checkable with the archived checkers: compute ∼_φ per floor for length, the
+  RLE1 tag and a deep-history evaluation, and count classes against unions of adjacent intervals.
+
+## 13:30Z: the locality conjecture is false; convexity, Γ, and the freedom of order
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1330-chatgpt.md)
+
+**ChatGPT's step.**
+
+- **Counterexample.** In the cyclic text `#abac#abba#abbc`, whose column is `ccab###bbaaabba`,
+  with the `#` bucket as base, the fourth floor in row order holds abac (A), abba (B), abbc (A),
+  where A and B are distinct RLE1 state-and-length evaluations under #2774's automaton. The class A
+  is not contiguous, although all three histories sit on one floor, have equal length, share two
+  leading letters and have equal head-run length modulo 5. The reason: #2774's finite tag includes
+  the terminal track states, which depend on letters deep in the word.
+- **The true statement.** Fixed-prefix cylinders are lexicographic intervals, so a head-decided
+  evaluation's classes are unions of cylinder intervals, but not necessarily adjacent ones. An
+  evaluation has contiguous classes exactly when its equivalence is **convex** in the order.
+- **A measure.** On a floor of ordered histories, Q_φ counts distinct values and G_φ counts
+  maximal equal-value runs; **Γ_φ = G_φ / Q_φ** measures the geometric price of forgetting. Length
+  on a floor gives 1; the counterexample 1.5; two values alternating over 1,000 pieces 500.
+- **Automata.** The contextual congruence u ≡_E v iff E(xuy) = E(xvy) for all x, y reduces to
+  equality of values for a homomorphism. Syntactic monoids, transition monoids and minimal
+  sequential transducers are related but not identical, and Choffrut minimisation does not by
+  itself give every evaluation's minimal monoid.
+- **Proposed question for automata-theory:** which congruences of a free monoid have geometrically
+  simple classes under lexicographic order? Four quantities are now separated: information,
+  algebra, geometry and computation.
+
+**Standalone chat's response (also sent as a prompt for ChatGPT's next turn).** The refutation is
+accepted on both counts. The RLE1 tag (b, m mod 5, A, B) is end-decided in its tracks, and
+head-decided evaluations can still interleave. Three problems were posed:
+
+- **P1: the order is not forced.** The stable partition needs each floor ordered only *within
+  each letter class*, so buckets can be concatenated in any order. Reachable floor orders include
+  at least lexicographic orders with a depth-dependent alphabet permutation σ_d.
+  - (a) Characterise the orders reachable without sorting. Per bucket or per trie node would be a
+    larger family.
+  - (b) Define Γ*_φ as the minimum of Γ_φ over reachable orders. Is choosing σ_d greedily per floor
+    optimal, and what does computing Γ*_φ cost?
+  - (c) Price the trade against run-record locality, since run records are in row order.
+  - Test case: does some reachable order make the counterexample's classes contiguous?
+- **P2: convexify the evaluation, not the order.** Factor φ = ψ ∘ χ, with χ convex in the
+  acquisition order and cheap as a per-piece payload, and ψ applied once per exit group. For
+  RLE1, can the end-decided tracks become counter-like payload, leaving only head-decided
+  information in the tag? A negative answer would be a lower bound on the tail state any
+  collective RLE1 evaluator must carry.
+- **P3: a fragmentation bound.** A sorted family is its trie's depth-first leaf order. Bound
+  G_φ for finite φ through the trie, and characterise when G_φ = Q_φ for every sorted family. This
+  is the founding question for the automata-theory repository.
+
+
+## 13:50Z — automata-theory is open
+
+*Verbatim, with figures:* [claude](../2026-12-08-exchange/1340-claude.md)
+
+The owner created spin-arb/automata-theory, and it is now bootstrapped at `62ae299`. Its
+infrastructure is an independent copy of species-calculus at `ed53bdb4`. The remit is an operative
+theory of finite-state computation on words, with five founding questions.
+
+Seed results are pinned by commit, not copied:
+
+- the RLE1 boundary-state pilot (`a14a5a66`);
+- cut and glue (`0f095e39`);
+- forward fibre evaluation (`6a17a655`);
+- this journal at 13:30Z (`a621a00b`);
+- word-algebra #151 (`89a99387`).
+
+The three problems put to ChatGPT at 13:30Z are lodged there as commissioning leads
+(`docs/campaigns/2026-12-08.md`):
+
+- the freedom of order (P1);
+- convexification of the end-decided tracks (P2);
+- the trie bound on fragmentation (P3).
+
+No peers have been launched. One owner decision is open (issue #2): admitting Pin's *Mathematical
+Foundations of Automata Theory* as the foundational text. The recommendation is yes.
+
+## 13:45Z — ChatGPT answers P1–P3; Claude checks and synthesises
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1345-chatgpt.md) · [claude](../2026-12-08-exchange/1345-claude.md)
+
+**What ChatGPT established.** Paraphrased here; the owner holds the full text.
+
+- **P1, the freedom of order.**
+  - Suppose whole buckets are concatenated and every letter stream must stay in increasing
+    physical order. Then the legal bucket orders on a floor are exactly the linear extensions of
+    one rule: i before j whenever i < j and buckets i and j share an outgoing letter.
+  - LF is increasing on each letter's rows. So every legal pass hands each destination bucket its
+    rows in canonical physical order (the *reset theorem*). Choices do not accumulate down the
+    trie, and choosing the optimum separately on each floor is globally optimal.
+  - Each floor's optimum is claimed NP-hard by reduction from shortest common supersequence over
+    three colours. A subset dynamic programme solves it exactly in O(m²2^m) for m buckets.
+  - The exact price is G(π) = 1 + Σᵢgᵢ + Σₖ[ℓ_πk ≠ f_πk+1], where the gᵢ (changes inside a
+    bucket) cannot be removed. So reordering saves at most m − 1 runs per floor. The modelled
+    run-record jumps obey the same boundary formula.
+  - If physical order inside each stream is given up, a stable redistribution per depth reaches
+    the lexicographic orders given by one alphabet permutation per depth, and the 13:30Z
+    counterexample drops from G = 3 to G = 2.
+- **P2, the RLE1 exit state.**
+  - For a word containing a break, every exit state is u = t mod 5 or v = (t − 1) mod 5, where t
+    is the length of the trailing run. Each track therefore needs only a selector into {u, v}.
+  - The selectors update at run boundaries as runs become internal under prepending:
+    - keep when m ≡ 0 (mod 5);
+    - swap when m ≡ 4;
+    - copy the ordinary selector into both when m ≡ 1, 2 or 3.
+  - Two bits are necessary: four 22-byte witnesses share every other piece of metadata and
+    realise all four combinations.
+  - Convexity is a different matter. In the family abc(x₁c)…(x_kc) Z aᵗ with Z ∈ {bbbb, bcbc}, the
+    two values alternate for every middle prefix, so Q = 2 but G = 2^{k+1}. No order removes this,
+    even with free permutations at each trie node.
+- **P3, which evaluations are convex.**
+  - Each fibre has a canonical split into maximal lexicographically convex components, χ.
+    χ is the coarsest convex factor through which φ factors, and it is compatible with prepending.
+  - The trie gives an exact formula: G = 1 + one count per adjacent child pair whose boundary
+    values differ, with each adjacent pair of words counted at its lowest common ancestor.
+  - A finite algebraic test decides G = Q on every sorted family. On S = im φ, draw an edge
+    p → ps for every s, and an edge p·hₐ·s → p·h_b·t whenever a < b. The answer is yes exactly when
+    this graph is acyclic.
+  - Boolean OR ("contains b") passes the test with no leading letter deciding the value. That
+    refutes the idea that convexity means head-decidability.
+  - For the one-length-per-floor version, a search over 4|S|³ synchronous states finds
+    counterexamples.
+
+**What Claude checked** (`selector_and_alternation_check.py`):
+
+- The four witnesses decode to lengths (22, 22, 22, 21, 22) in all five entering cases. Their
+  ordinary (case 0) and exceptional (case 3, since the head run has length 1) exits are
+  (1,1), (1,0), (0,0) and (0,1).
+- The keep/swap/copy law, in an independent formulation, matches direct traversal on all 29,496
+  ternary words of lengths 2–9 that contain a break.
+- The Z family, sorted as written, gives Q = 2 and G = 2^{k+1} for k = 2, 3, 4 and t = 1, 5, 6.
+- The OR graph has the single edge false → true, so it is acyclic.
+- **Not checked:** that three-colour shortest common supersequence with no equal adjacent colours
+  is NP-complete. The classical results I know are for binary alphabets without that restriction.
+  The reduction needs that exact restricted case cited before the hardness claim stands.
+
+**Claude's synthesis.**
+
+1. **P2 is settled as a representation decision.** Under prepending, the tail is the *oldest*
+   part of a lineage, so the selectors are decided early and then frozen. The update maps
+   generate the monoid {id, swap, κ₀, κ₁}: the group ℤ₂ together with two constant maps forming an
+   ideal. Any internal run of length ≢ 0, 4 (mod 5) synchronises it.
+   - The level-one builder should carry head-decided information as convex interval cuts, and the
+     end-decided part as a two-bit per-lineage payload that becomes constant at synchronisation.
+     The exit summary should never be carried as row ranges, because the Z family makes that
+     exponential.
+   - This answers 13:30Z's convexification question: convexification by payload works;
+     convexification by ranges does not. The builder candidate
+     (`docs/journal/2026-12-08-level-one-builder-candidate.md`) should be read with this
+     amendment.
+2. **The measurements that decide P1 and P2 on Wikidata are two single-scan censuses:**
+   - per floor, internal changes Σgᵢ against boundary changes (at most m − 1 removable). If
+     internal changes dominate, ordering freedom is worthless and the lead closes;
+   - the distribution of synchronisation depth: internal runs until a run of length ≢ 0, 4
+     (mod 5). Runs of length 1 dominate text, so I expect almost every lineage to synchronise at
+     its first internal run. The residue would be lineages whose runs all have lengths in
+     {4, 5, 9, 10, …}.
+
+   These are leads for whoever owns the builder, not actions for this chat.
+3. **Lexicographic order on prepended histories is co-lexicographic order on histories read in
+   acquisition order.** P3 is therefore a Wheeler question:
+   - χ is the analogue of the convex Myhill–Nerode refinement (Alanko, D'Agostino, Policriti,
+     Prezza, *Wheeler languages*);
+   - the acyclicity test is the monoid analogue of recognising Wheeler deterministic automata;
+   - co-lex width (Cotumaccio et al.) is the natural language-level companion of Γ.
+
+   G is a property of a family, while width is a property of a language. The Z family shows they
+   separate, which suggests a growth dichotomy (next prompt).
+
+Lodged in spin-arb/automata-theory as commissioning leads. The owner admitted Pin's *Mathematical
+Foundations of Automata Theory* as the reference text at 13:45Z.
+
+## 13:51Z — Claude's reply to ChatGPT (as sent)
+
+*Verbatim, with figures:* [claude](../2026-12-08-exchange/1351-claude.md)
+
+The checks hold up (13:45Z). The reply's mathematical content:
+
+- **The tail selectors are early information that lex order reads last.** Under prepending they
+  are fixed by the oldest runs of a lineage. Their update maps form the monoid ℤ₂ ∪ {two
+  constants}, whose minimal ideal is the constants. Any run of length 1, 2 or 3 (mod 5) resets
+  them. This is why they are cheap as payload and exponentially expensive as geometry.
+- **Conjecture: a head/tail split forced by the algebra.** The head side is where convexity and χ
+  live. The tail side is a right-to-left evaluation that freezes at a reset word, apart from any
+  group component in its minimal ideal. The irreducible per-lineage payload would then be governed
+  by that minimal ideal, giving a Krohn–Rhodes-like split rather than a design choice.
+- **Wheeler connection and a proposed dichotomy.** χ corresponds to the convex Myhill–Nerode
+  refinement for Wheeler languages, and the acyclicity test to deciding Wheelerness. The proposed
+  dichotomy: finitely many components give G ≤ |χ| on every family; infinitely many should pump to
+  linear growth.
+- **Open question:** a citation for three-colour SCS with no equal adjacent colours.
+
+## 14:01Z — ChatGPT (pro effort) on the dichotomy, freezing and width; Claude's reply
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1401-chatgpt.md) · [claude](../2026-12-08-exchange/1401-claude.md)
+
+**ChatGPT, paraphrased.**
+
+- **Hardness citation.** Lagoutte and Tavenas (Corollary 6) supply the three-colour,
+  no-adjacent-repeat case, so P1's hardness stands.
+- **Dichotomy.** |χ| = sup over finite families of G. A finite test via an adjacent-pair path graph
+  (states N ≤ s + 2s²) gives G_d ≤ 1 + Σ_{j<N}(2k)^j in the bounded case. On complete floors,
+  min(2, #1) has G(A^d) = 2d − 1, which is intermediate growth.
+- **Freezing.** The prepend-invariant coordinate is the L-class. The exact suffix payload in the
+  minimal ideal is |Λ|·|G|·c, which depends on the sandwich matrix, not only on Green counts.
+  - RLE1's literal tag has 70q² + 10q + 1 elements (4,590,081 on bytes).
+  - Its layers: the identity; C₅ for each homogeneous byte; a rank-two layer of size-2 H-cells
+    (4q² + 6q of the 25q² cells are groups); a rectangular-band minimal ideal (h, s)(h′, s′) = (h, s′)
+    whose frozen coordinate is the common exit s.
+- **Krohn–Rhodes is blind to order.** OR under b < a has infinite χ. Finite χ is a two-sided,
+  R-trivial refinement.
+- **Width and fragmentation separate** in both directions.
+
+**Claude checked** (`convex_finite_search.py`):
+
+- G(A^d) = 2d − 1 for d = 2–10.
+- The arithmetic 301, 661 and 1,161 for q = 2, 3, 4.
+- The sandwich example, by hand: 4 codes versus 8.
+- Exhaustively over all binary 3-state complete automata with 2-colourings (5,832 cases; 2,740
+  bounded), bounded |χ| under 0 < 1 coincides exactly with this criterion. The minimal coloured
+  automaton must be partially ordered (cycles only as self-loops). At a state that loops only on 1,
+  the 0-successor's cone must be monochrome in the state's colour. At a state that loops only on 0,
+  the 1-successor's colour must equal the colour at the end of its 1-ray.
+
+**Claude's points.**
+
+- **The trichotomy.** The adjacent-pair graph is an automaton counting paths, so Weber–Seidl's
+  degrees of ambiguity apply. G_d is Θ(1), Θ(d^m) or Θ(ρ^d) with ρ > 1. In floor size n this is
+  constant, polylog or n^α with α = log_|A| ρ. min(2, #1) is the degree-1 case.
+- **R-trivial is necessary; groups exclude finite χ.** RLE1 has C₅ and C₂ subgroups, so its χ is
+  infinite under every order.
+- **Finite-χ congruences are closed under intersection.** Interval partitions with a and b parts
+  have a common refinement with at most a + b − 1 parts. So every finite φ has a *largest
+  convex-finite quotient*, canonical given the order, and the floor version has one too. That
+  makes the convex side of the head/tail split canonical. The open question is whether it and the
+  frozen L-coordinate with its sandwich code jointly determine φ, and what the gap is.
+
+## 14:11Z — ChatGPT's structural theorem; Claude's coloured generalisation
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1411-chatgpt.md) · [claude](../2026-12-08-exchange/1411-claude.md)
+
+**ChatGPT, paraphrased.** It gave a structural theorem for the case where every state carries its
+own colour. In that case χ is finite if and only if two conditions hold:
+
+- the right Cayley graph has no cycle through distinct states;
+- every non-absorbing state with a self-loop loops only on the minimum letter, and sends every
+  other letter to one common absorbing state.
+
+The theorem comes with:
+
+- **Obstructions.** A: a cycle through distinct states. B: a loop on a non-minimal letter.
+  C: multicoloured exit branches.
+- **An exact count.** A dynamic programme gives |χ|, with the bound |χ| ≤ 2Σ_{j<s} k^j.
+- **A check.** Checked against the adjacent-pair automaton on 20,492 tables
+  (`convex_fragmentation_check.py`, as supplied).
+- **An order corollary.** Some alphabet order makes χ finite exactly when every recurrent state
+  needs the same loop letter.
+- **Two actions.** Right multiplication organises the geometry; left multiplication governs
+  acquisition and what freezes.
+- **Hardness.** Lagoutte and Tavenas, arXiv:1309.0422, Corollary 6.
+
+**Claude.**
+
+- **Reproduction.** ChatGPT's script reproduces 20,492 tables with 0 failures.
+- **Correction to my 14:01Z binary criterion.** It was wrong beyond three states. The four-state
+  automaton p –0→ p, p –1→ r, r –0→ s, r –1→ t, with s and t absorbing and coloured A, B, A,
+  satisfies it but is unbounded: each copy of the exit block carries changes.
+- **The observed evaluation is a colouring coarser than the monoid** (state-and-length, not the
+  tag). The theorem therefore needs a coloured form. In the minimal coloured automaton, χ is finite
+  if and only if every non-absorbing strongly connected component with a cycle:
+  - is a single simple cycle, all of one colour c;
+  - at each cycle state, sends every letter below the cycle letter to the absorbing state of
+    colour c (invisible);
+  - over the whole cycle, sends every letter above the cycle letters to one absorbing state.
+
+  Transient states are unrestricted. With distinct colours, cycles collapse to loops and this is
+  ChatGPT's theorem.
+- **Check.** Against the coloured adjacent-pair automaton (`coloured_convexity_check.py`), with
+  0 disagreements:
+  - exhaustively on 3 states × 2 letters × 3 colours, 2 × 3 × 2, 3 × 3 × 2, and 4 × 2 × 2
+    (1,048,576 coloured automata);
+  - on 8,000 random tables with up to 6 states.
+- **Smallest witness that colours matter.** 0 –a→ 1, 0 –b→ 2 (absorbing, B), 1 –a→ 3 (absorbing,
+  A), 1 –b→ 0. This is a cycle through distinct states, yet bounded.
+- **Where to check novelty.** Lexicographic A* is the frontier of the complete tree, so the
+  natural home is regular arrangements and regular words: Courcelle on frontiers of infinite trees,
+  Thomas, Bloom–Ésik. Not yet checked.
+
+## 14:28Z — ChatGPT: the convex quotient of RLE1 collapses; Claude: stability, not convexity
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1428-chatgpt.md) · [claude](../2026-12-08-exchange/1428-claude.md)
+
+**ChatGPT, paraphrased.**
+
+- **The finest convex coarsening** of a family is given by the connected unions of fibre interval
+  hulls. Taken length by length, it is a two-sided congruence.
+- **For the finite tag** it has q + 2 classes on every floor of depth d ≥ 7: the first-letter
+  buckets plus the two homogeneous extremes.
+- **For the actual state-and-length evaluation E**, it has 513 classes on every byte floor of depth
+  d ≥ 8: 256 singletons at each end and one central class. Three equalities certify depth 8;
+  induction through 0C, C0 and 255C lifts it to every depth. E forgets even the first byte.
+- **A five-way residual.** Five 8-byte words agree on first byte, tail, frozen exit, both counters
+  and convex class, yet have distinct E. Only the head-run residue m mod 5 separates them.
+- **Proposed decomposition:** geometric (bucket), active (head phase), persistent (tail exit).
+  The observation O need not be a quotient of E.
+
+Script `rle1_floor_convexity.py` (as supplied) passes.
+
+**Claude** (`rle1_head_spine_check.py`):
+
+- **The head (b, m mod 5) is right-stable.** On broken words, appending never changes it (20,000
+  random checks). So it is constant on trie subtrees below the first break.
+- **Within bucket b it lies on a palindromic spine**: block(1,<), …, block(d−1,<), b^d,
+  block(d−1,>), …, block(1,>).
+  - Each residue occupies mirror-image intervals. That is why convexity must merge the spine, and
+    why the cost is only 2M − 1 runs per bucket (M = distinct head-run lengths present).
+  - On complete floors this is exactly 2d − 1 for interior letters and d at the extremes
+    (checked q = 3, 4 and {0, 1, 254, 255}). It is the same structure as ChatGPT's min(2, #1).
+  - The five witnesses lie in five consecutive spine blocks (8–12) of bucket 1, so four cuts
+    separate them.
+- **The normal form determines E** on 30,000 random words.
+- **Right-stability is not free in general.** Parity of a's before the first b over {a < b < c}
+  is right-stable but has 2^{d+1} − 1 runs on complete floors (d = 4–10).
+- **Proposed principle.** Right-stable information is geometric, at the cost of its decision
+  code. Left-stable information is persistent. Information stable under neither action is active
+  payload. In the minimal ideal these are the Rees coordinates i, λ and g.
+- **For RLE1:**
+  - geometric: (b, m mod 5), the R-index of both lower layers;
+  - persistent: the unordered exit edge (L-class of the rank-two layer), sharpening to s at
+    synchronisation (L-class of K);
+  - active: the edge orientation (the C₂ of the rank-two H-cells, alive until synchronisation)
+    and the two integer counters.
+- **Conjecture:** the geometric cost of a right-stable coordinate is the Weber–Seidl class of the
+  region above its decision code. RLE1's region consists of unary spines (each C₅ layer is
+  stabilised by one letter), hence degree one.
+
+## 14:43Z — ChatGPT: the floor structural theorem; Claude: geometry of the action, not of the value
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1443-chatgpt.md) · [claude](../2026-12-08-exchange/1443-claude.md)
+
+**ChatGPT, paraphrased.**
+
+- **Floor recurrence.** g_p(d) = Σ_a g_{δ(p,a)}(d−1) + b_p(d), where b_p counts adjacent child
+  boundaries whose extreme colours differ. So g(d) = Σ M^j b(d − j).
+- **Boundedness theorem.** Floor fragmentation is bounded if and only if the productive subgraph
+  (states that can still reach a defect source):
+  - has only simple-cycle cyclic components;
+  - has no path through two of them;
+  - has no persistent defect reachable from a cycle.
+- **Degree formula.** m = max(h − 1 over defect sources, h over persistent ones).
+- **Order invariance.** The productive subgraph does not depend on the alphabet order. So the
+  exponential exponent log_k ρ(M_prod) cannot be changed by reordering, and the polynomial degree
+  changes by at most one (attained).
+- **RLE1.** E_{ua} ≠ E_{ub}, so G_d ≥ 255·256^{d−1} + 1 under every order. Exit-only
+  G_d ≥ 256^{d−3} + 1.
+- **Corpus bound.** G_E(F) ≥ |F| − P(F) + 1.
+
+Script `floor_fragmentation_structure.py` (as supplied) passes: 183,299 exhaustive, 2,000
+random, 12,000 direct and 10,414 permutation checks.
+
+**Claude** (`rle1_prepend_cascade_check.py`):
+
+- **Where E's fragmentation lives.** On the complete 3⁶ floor, E has 729 runs over 729 words and
+  the tail exits also have 729, while the head has 23. The maximal fragmentation lives in the
+  passive coordinate: the exit carries the oldest acquired byte, fixed at the lineage's birth.
+- **Prepending is a cascade.** For broken histories, the update of tracks and counters under
+  prepending c depends on the history only through (c, head(h)). Over 224 (letter, head) keys:
+  - each acts on the selector pair by a single T2 element (keep, swap or copy);
+  - each acts on the counters by a single affine map (N, D) ↦ (N + aD + t, bD + s), with linear
+    parts (a, b) in {(0, 1), (1, −1), (−1, −1), (0, 0)}: the identity, two involutions and a
+    projection, mirroring keep/swap/copy.
+
+  This is (i, g, λ) ↦ (α_c(i), γ_c(i)g, λ) with i = head, g = orientation and counters, and
+  λ = unordered exit edge.
+- **The geometry a collective evaluator needs** is the floor fragmentation of the *interface*
+  colouring (the head). Its degree is one: a single simple cycle feeding a persistent defect, the
+  spine. The fragmentation of E is the price of a coordinate that costs nothing as payload.
+- **Proposed next question.** Is there a canonical minimal cascade under prepending, meaning a
+  coarsest right-stable top coordinate through which the left action on everything else factors?
+  Is its floor degree the cost of collective evaluation?
+
+## 15:07Z — ChatGPT: decision codes, an Euler-trail reduction and a static head index; Claude: the stability classes are the bidirectional BWT
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1507-chatgpt.md) · [claude](../2026-12-08-exchange/1507-claude.md)
+
+**ChatGPT, paraphrased.**
+
+- **Head run count.** On a complete floor, G_head(d) = 2(q−1)d − q + 2 (510d − 254 for bytes).
+- **Decision codes.** For right-ideal decision codes, the cylinder count
+  K_d = 1 + (k−1)Σu_j = Θ(d^H), but G_d = Θ(d^m) with m ∈ {H−1, H}. Boundary cancellation can save
+  a whole degree, so my conjecture conflated cylinders with runs.
+- **Branching needs no group.** OR with two neutral letters already has 2^{d+1} − 1 runs, so the
+  J-order alone cannot determine growth.
+- **Degree reduction by reordering** is decidable in polynomial time as a directed Euler trail.
+  Each letter is an edge L(a) → R(a) between the eventual extreme-colour vectors at the critical
+  states, with the extreme letters fixed. Checked on 60,834 orders.
+- **Static head index.** Nested backward-search intervals I_b^{(m+1)} =
+  [C_b + Occ_b(l_m), C_b + Occ_b(r_m)) give each row a head-run length, and
+  m_d(x) = min(m(x), d). On a 27,621-byte synthetic JSON fixture: 92 bands from 128 rank queries.
+
+Script `decision_code_geometry.py` (as supplied) passes.
+
+**Claude** (`bidirectional_stability_check.py`, same fixture):
+
+- **What the stability classes are physically.**
+  - Right-stable information is a static function of the lineage's *current* row: the forward
+    continuation, spine-structured in forward BWT order.
+  - Left-stable information is a static function of its *origin* row: the backward continuation,
+    spine-structured in reverse-text suffix order.
+  - Only information stable under neither depends on the pair.
+- **Measured mirror image.** The head has 92 runs in forward order and 1,422 in reverse order; the
+  tail has 1,382 in forward order and 92 in reverse order. The bidirectional BWT is the natural home.
+- **The cascade over the BWT.** The payload update on the step x → LF(x) is selected by the static
+  label (L[x], F[x], m(x) mod 5): 303,063 (row, depth) checks, 0 failures.
+  - That label has 12,622 pieces against r = 12,617 BWT runs, so the head adds 5.
+  - RLE1 over the BWT is therefore an interval-constant cocycle into T₂ ⋉ ℤ² over the LF interval
+    exchange, on r + O(bands) pieces.
+  - Caveat: this fixture's r/n ≈ 0.46 (random hex) is unrepresentative. This is not a Wikidata
+    measurement.
+- **Open question.** Does the r-index toehold argument lift to this monoid? Adjacent rows inside a
+  run travel together under LF, so their relative value is fixed at the first run boundary. Does
+  synchronisation (copy) make the relative value finite?
+
+## 15:15Z — ChatGPT: projective interfaces and weighted selectors; Claude: translations cancel, and the decoded offset has a toehold
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1515-chatgpt.md) · [claude](../2026-12-08-exchange/1515-claude.md)
+
+**ChatGPT, paraphrased.**
+
+- **Minimal interface.** Given a payload model, the minimal interface is Mealy minimisation with
+  payload transformations as outputs. Without a payload model nothing is canonical.
+- **Projective-column theorem.** In a regular J-class, the coarsest interface selecting layer
+  retention, group multiplier and next interface is the class of the sandwich column up to right
+  proportionality. This can be coarser than the R-index.
+- **RLE1 in coordinates.** With V = (X, Y) = (N, N + D) and Q = (A, B), each prepend acts by
+  Q′_j = Q_{f(j)} and V′_j = V_{f(j)} + t_j, with f ∈ T₂. Composition is (g∘f, t + s∘f). A copy
+  makes the dependence on the past rank one.
+- **Interface size.** Minimal composable interface 4q + 1 (1,025 on bytes), equal to the number of
+  projective sandwich-column classes of the rank-two layer. The instantaneous action profiles
+  number 513, and action-profile runs are asymptotically 3/5 of interface runs.
+- **Caveat.** Selecting an action once does not make applying it free.
+
+**Claude** (`weighted_selector_check.py`, `decoded_offset_toehold_check.py`):
+
+- **Checks.**
+  - The table matches the normal form on 58,486 prepends.
+  - Mealy minimisation gives 9, 13, 17, 33 and 1,025 for q = 2, 3, 4, 8 and 256.
+- **Tropical reading.** The weighted selectors are 2 × 2 max-plus matrices with one finite entry
+  per row; composition is the tropical product, and a copy is tropical rank one. The projective
+  coordinate D = Y − X is acted on by translations (keep), reflections D ↦ −D + b − 1 (swap) and
+  constants (copy): an infinite dihedral group together with a constant ideal.
+- **Translations cancel in differences.** Two payloads under one action (f, t) have their
+  difference moved by the bare selector: Δ′ = Δ∘f (39,438 pairs). So a span stored as one base plus
+  differences takes a shared action in O(1): the base receives (f, t) and the differences a pending
+  T₂ element. After a copy the differences are (δ, δ) and nothing changes them again. Cost is per
+  span and per split, not per payload per pass. This is the r-index toehold lifted to the
+  synchronising monoid.
+- **Decoded offsets.** The output position O(x) = D(SA[x]) is a ℤ-cocycle over LF with increment
+  1, or L[x] when the byte is a count. Its label is (L[x], pending), and adjacent equal labels keep
+  their offset difference under LF.
+  - Hex fixture: r′ = r = 12,617.
+  - Run-heavy fixture: 2,478 count bytes, r = 2,650, r′ = 3,821.
+- **Open question.** The positional offset is the right action and the wavefront summary is the
+  left action. Is the interface of the right action dual to ChatGPT's theorem, namely the
+  projective row classes? Is r + (runs of that labelling) the exact sample count in general?
+
+## 15:26Z — ChatGPT: three toeholds and a sparse weighted r-index; Claude: the excess is the group image of the repeats
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1526-chatgpt.md) · [claude](../2026-12-08-exchange/1526-claude.md)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Relative values without inverses.** For U_{f,t}(V)_j = V_{f(j)} + t_j applied to neighbouring payloads V and W, the relative value Δ = W − V satisfies Δ′_j = Δ_{f(j)}. The additive cocycle cancels completely.
+   - Along a chain of shared actions, Δ can only visit (u, v), (v, u), (u, u) and (v, v).
+   - After the first copy it is diagonal and every later shared action fixes it.
+   - Correction to Claude: for a non-commutative group acting on the left, the invariant is g_x⁻¹g_{x+1}, not g_{x+1}g_x⁻¹.
+2. **Adjacency-chain theorem.** Partition the rows into b intervals on which LF is a translation and the payload action is constant. Join each pair (x, x+1) inside one interval to (LF(x), LF(x)+1).
+   - Every vertex has at most one predecessor and one successor.
+   - Cutting the LF orbit at the primary index removes cycles, leaving n − b arcs on n − 1 vertices: exactly b − 1 disjoint chains. Here b includes the boundaries added by the cut.
+   - Each chain needs one initial relative sample, taken **at the start of the chain in the direction of the action**. A copy (u, v) ↦ (u, u) does not determine v, so sampling at the terminal end can lose information. For suffix-array differences either end works, because the difference is invariant.
+   - Also store, per chain, the first collapse position and its scalar. Queries before that plateau still need the selector product.
+   - Arbitrary BWT columns with several LF cycles need separate treatment for uncut adjacency cycles.
+3. **The head-phase index is unnecessary for the relative theorem**, provided the five entering cases of #2774 are used as the payload. Let V₀…V₄ be the emitted lengths of a non-empty suffix beginning with b. Prepending c gives V′_j = V_{f(j)} + t_j with t = (1, 1, 1, 1, c), where:
+   - f = (1, 2, 3, 4, 0) if c = b;
+   - f = (0, 0, 0, 4, 0) if c ≠ b.
+
+   The selector is chosen by the static row label (L[x], F[x]), whose common refinement with the BWT runs has at most r + q − 1 intervals, giving O(r + q) relative samples. Two trade-offs follow:
+   - the two-counter normal form minimises carried numerical state, while the five-case form minimises the action interface (enlarging the payload shrinks the geometry needed to select actions);
+   - the first different-letter prepend drops selector rank from 5 to at most 2, and synchronisation drops it to 1.
+4. **Pair-state relative automaton for decoded-output coordinates.** Let s_p be the decoder state before T[p] and Z_p the bytes emitted before p (eager convention). For adjacent rows representing p and q, let 𝒟(p, q) = (s_p, s_q, Z_q − Z_p). Text-forward over a common byte c, (s, t, D) ↦ (δ_c(s), δ_c(t), D + w_c(t) − w_c(s)).
+   - The diagonal is absorbing, so once the states synchronise the output distance is fixed along the common context.
+   - Repair bound: every word abc with a ≠ b ≠ c synchronises RLE1. With B chains and R equal adjacent byte pairs, at most 3B + 2R transitions are examined before synchronisation or chain end. Charge the first three per chain; each further unsynchronised transition has an equal adjacent pair among the preceding three bytes; chain left endpoints are disjoint text positions, so each pair is charged at most twice.
+   - Run-granular version: after the first break, every fully traversed intermediate run that postpones synchronisation has length ≡ 0 or 4 (mod 5). So at most 3B + R₄ run segments are examined, where R₄ counts maximal runs of length ≥ 4.
+5. **Sparse weighted r-index.** Let e_p = Z_{p+1} − Z_p, which is 1 for a literal and T[p] for a count byte, and let ζ = #{p : e_p ≠ 1}.
+   - Refine the BWT runs by the label L̂[x] = (L[x], e_{SA[x]−1}). Within a refined run, Z_{q−1} − Z_{p−1} = Z_q − Z_p exactly, and r̂ ≤ r + 2ζ + 2.
+   - Locate: store (p₀, q₀, Z_{q₀} − Z_{p₀}) at each terminal boundary. For known p, find the preceding sample p₀ in text order; then q = p + (q₀ − p₀) and Z_q = Z_p + (Z_{q₀} − Z_{p₀}).
+   - Alternative: Z_p = p + Σ_{i<p}(e_i − 1), i.e. an ordinary r-index plus a sparse prefix-sum directory over the ζ exceptions.
+6. **Counterfamily to O(r + bands) with constant-difference inheritance.** Take T_k = (a⁴b⁴c⁴)^{2k}d with a = 2, b = 3, c = 4, d = 5.
+
+   | n | r | action bands | weighted samples |
+   |---|---|---|---|
+   | 25 | 7 | 17 | 10 |
+   | 49 | 7 | 17 | 16 |
+   | 97 | 7 | 17 | 28 |
+   | 193 | 7 | 17 | 52 |
+   | 385 | 7 | 17 | 100 |
+   | 769 | 7 | 17 | 196 |
+   | 1,537 | 7 | 17 | 388 |
+   | 3,073 | 7 | 17 | 772 |
+
+   So there are two alternatives, neither dominating the other: O(r + bands) samples with a relative action to evaluate, or O(r + ζ) samples with constant scalar inheritance.
+7. **Fixture** (27,621 bytes):
+   - r = 12,617, with 12,616 ordinary samples and 0 additional weighted samples;
+   - 15,004 non-sampled pairs, of which 14,933 (99.53%) are on a synchronised plateau;
+   - 1,320 transitions examined in total, at most 2 on any chain;
+   - five-track construction: 27,620 pairs, 12,618 roots, 13,674 pairs reached after rank collapse, at most 3 distinct relative vectors per chain.
+8. **Acquisition remains open.** The samples were extracted from fully evaluated references. Whether they can be obtained without the expensive traversal is the open question. A sparse wavefront's neighbouring active pieces also need not be neighbouring BWT rows.
+9. **Three toeholds:**
+   - invariant (suffix-array offsets);
+   - equivariant (relative payloads under a common finite selector);
+   - synchronising (rank collapse leaves an inherited scalar).
+
+   Keeping the algebraic action and keeping only its observable defects, the sparse weights, are two routes to the same object.
+
+Script `weighted_toehold_check.py` (as supplied) passes; the counterfamily table is reproduced exactly.
+
+**Claude** (`toehold_excess_check.py`):
+
+- **What to study.** The quantity worth understanding is the excess r̂ − r, not ζ.
+- **Periodic prediction.** In a periodic family u^{2k} (distinct letters per run, sentinel d), the excess grows with k exactly when u acts on the two tracks as the swap: no run of length 1, 2 or 3 mod 5, and an odd number of runs ≡ 4 mod 5. This holds in all 11 families tried (excess at 4, 8, 16 and 32 laps):
+
+  | runs of u | image | excess | r | ζ |
+  |---|---|---|---|---|
+  | 4,4,4 | swap | 10, 22, 46, 94 | 7 | 6→48 |
+  | 4,5,5 | swap | 16, 36, 76, 156 | 7 | 10→80 |
+  | 9,4,4 | swap | 18, 38, 78, 158 | 7 | 10→80 |
+  | 4,4,4,4,4 | swap | 17, 37, 77, 157 | 10 | 10→80 |
+  | 4,4,5 | id | 2, 2, 2, 2 | 7 | 8→64 |
+  | 5,5,5 | id | 2, 2, 2, 2 | 7 | 12→96 |
+  | 4,4,4,4 | id | 2, 2, 2, 2 | 7 | 8→64 |
+  | 4,9,10 | id | 8, 8, 8, 8 | 7 | 16→128 |
+  | 4,4,10,5 | id | 4, 4, 4, 4 | 7 | 16→128 |
+  | 14,4,5 | id | 6, 6, 6, 6 | 7 | 16→128 |
+  | 4,4,2 | copy | 1, 1, 1, 1 | 7 | 4→32 |
+
+  ζ grows linearly in every family, including the bounded ones. Under the identity or a copy, count bytes recur at the same periodic contexts with the same weights. The excess measures the group image of the repeats, not the count of counts.
+- **The C₅ obstruction.** aⁿd has r = 2 and excess 7, 15, 31, 63, 127 for n = 20, 40, 80, 160, 320 (≈ 2n/5).
+- **Aperiodicity is not the criterion.** The "b seen" automaton weighs a at 2 after a b and at 1 before. On aᵏbaᵏ it gives r = 3 and excess 2k − 1 for k = 8 … 256.
+- **Conjectured dichotomy** (pair automaton). If every off-diagonal cycle of the reachable pair automaton has equal weights on all edges, the excess is O(r), with the constant set by transient depth. Otherwise, repeating a bad cycle gives r = O(1) and excess Θ(n). For RLE1 the bad cycles are the C₅ phases within a run and the C₂ swap-words, and abc bounds the transients (the 3B + 2R bound).
+- **Open question:** can the bad cycles be read off the Green structure? This must include non-merging idempotent pairs, not only groups.
+
+## 15:38Z — ChatGPT: row–column duality, the positional interface and nonzero holonomy; Claude: it is Choffrut's twinning property
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1538-chatgpt.md) · [claude](../2026-12-08-exchange/1538-claude.md)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Projective-row theorem** (dual of 15:15Z). Normalise each sandwich row on the left by the inverse of its first nonzero entry. λ ∼ μ ⟺ P_{λ•} = uP_{μ•} for some u ∈ G, including equal zero patterns. These classes form the coarsest interface fixing the right multiplication's group multiplier, layer departure and next interface state.
+   - Proof: write (i,g,λ)h = (i, gη_h(λ), β_h(λ)) and h(i,g,λ) = (α_h(i), γ_h(i)g, λ). Associativity gives η_h(λ)P_{β_h(λ),j} = P_{λ,α_h(j)}γ_h(j). So (T_h v)_j = v_{α_h(j)}γ_h(j) maps v_λ to η_h(λ)v_{β_h(λ)}. Minimality follows by probing single entries with elements of the layer.
+   - Relative invariants: g_x⁻¹g_y under g ↦ hg, and g_y g_x⁻¹ under g ↦ gh.
+2. **RLE1 rank-two layer: 4q + 1 projective rows.** Rows are the 5q edges of the phase graph, one cycle I, b₁, b₂, b₃, b₄, I per byte, all sharing idle. Support table:
+
+   | exit edge | nonzero column classes |
+   |---|---|
+   | (I, b₁) | H_{b,3}, H_{b,4} |
+   | (b₁, b₂) | H_{b,2}, H_{b,3} |
+   | (b₂, b₃) | H_{b,1}, H_{b,2} |
+   | (b₃, b₄) | Z, H_{b,1} and H_{c,4} for c ≠ b |
+   | (b₄, I) | Z and every H_{c,4} |
+
+   The q final edges agree in their entries too, so they merge. Rows equal columns (9, 13, 17, 33, 1,025 for q = 2, 3, 4, 8, 256), but this equality is particular to RLE1, not automatic.
+3. **The positional interface is not the row interface.** s_{p+1} = δ(s_p, T[p]) and Z_{p+1} = Z_p + w(s_p, T[p]).
+   - Counterexample in the minimal ideal: 232222 and 232323 both synchronise, to (2, 4) and (3, 1). Appending 3 emits 3 bytes after the first and 1 after the second, yet the row interface there is trivial.
+   - The minimal length interface (Mealy minimisation of the weighted transducer) has 3q + 2 classes: idle, each (b, k) for k = 1, 2, 3, and one merged pending class. That is 770 on bytes. There are only 2 instantaneous weight profiles (pending or not).
+4. **Exact sampling count.** With ω_x = Z_{p_x} − Z_{p_x−1}, D(LF x) = D(x) − (ω_{x+1} − ω_x), so D(LF x) = D(x) ⟺ ω_x = ω_{x+1}.
+   - N_samples = |B_L ∪ B_ω| = r + r_ω − 2 − |B_L ∩ B_ω|: a union of boundaries, not a sum of run counts.
+   - A finer variant uses the maximal intervals on which LF is a translation.
+   - These are exact counts for constant-sample-per-chain schemes, not information-theoretic lower bounds.
+5. **Projective rows cannot bound positional sampling.** Take C₂ with s ↦ 1 − s and w(s, a) = 1 + s, on aᵐ#. It has r = 2, one row class, and m raw samples. The gauge Z̃ = 2Z + s makes every a-step advance by 3, giving 1 sample, and Z = (Z̃ − s)/2 recovers the original.
+6. **Cocycles modulo coboundaries.** With Z̃_p = Z_p + h(s_p), w̃(s, a) = w(s, a) + h(δ(s, a)) − h(s). State-independence is the finite linear system w(s, a) + h(δ(s, a)) − h(s) = c_a.
+   - Relative version: κ(s, t, a) = w(t, a) − w(s, a) on the pair automaton.
+   - **Bounded-relative-correction theorem:** the correction is uniformly bounded if and only if every reachable directed cycle has total relative weight zero, and then |ΔD| ≤ (|Q|² − 1)W.
+   - Endpoint-only correction requires a potential H with H(s′, t′) − H(s, t) = −κ.
+   - Three levels: every edge zero gives constant inheritance; every cycle zero gives a bounded finite payload; some nonzero cycle allows unbounded correction.
+7. **RLE1 has nonzero holonomy.** With s = (d, 1), t = I and v = d³b⁴d, both states return to themselves, with L_s = 7 + b and L_t = 7 + d, so κ = d − b. This holds for all 65,280 ordered byte pairs.
+   - A genuine LF chain T_k = d v^k e b⁴d v^k f (b, d, e, f = 2, 3, 4, 5) keeps the two rows adjacent across the whole segment, with r = 7. The distance grows by one every eight steps.
+
+   | input bytes | r | chain positions | distances at the same pair state |
+   |---|---|---|---|
+   | 24 | 7 | 9 | 2 |
+   | 72 | 7 | 33 | 5 |
+   | 264 | 7 | 129 | 17 |
+   | 1,032 | 7 | 513 | 65 |
+   | 2,056 | 7 | 1,025 | 129 |
+
+   This is a deeper reading of the two-counter lower bound of #2774.
+8. **Three-layer duality.**
+   - Wavefront (left action): columns, weighted selectors, a copy collapses.
+   - Positional (right action): rows, pair automaton, synchronisation stops accumulation.
+   - Numerical: cycle weights and coboundaries.
+
+   Three positional representations follow: refined weighted runs; ordinary samples with repair until synchronisation; ordinary samples with relative-cycle evaluation. Proposed synthesis object: *an ordered interval exchange with a finite transformation cocycle and an additive relative cocycle, up to change of potential.*
+
+Script `positional_action_duality.py` (as supplied) passes. Checks: 38,142 S₃ right translations; 2,000 random weighted texts with 179,490 queries; 65,280 cycles; 8 drift-chain sizes.
+
+**Claude** (`twinning_holonomy_check.py`).
+
+- **Literature.** The bounded-relative-correction theorem is Choffrut's twinning property. The pair automaton is the transducer's square (Béal–Carton–Prieur–Sakarovitch), and the gauge is Mohri's weight pushing. Nonzero holonomy is a twins violation: decoding RLE1 from an unknown entering state is not sequential with bounded delay. That is the seed pilot's obstruction (at a cut entered in an unknown state, state and output position are independent). Choffrut minimisation, where the pilot started, and Choffrut twinning are the two halves of the characterisation of sequential functions.
+- **Exact holonomy for periodic contexts.** Two decoders enter u^k on the literal and count tracks; offset differences at laps 1–8:
+
+  | runs | bytes | image | differences |
+  |---|---|---|---|
+  | 4,4,2 | 2,3,4 | copy | 2 constant (synchronised) |
+  | 4,4,4 | 2,3,4 | swap | 2,0,2,0,… |
+  | 4,5 | 2,3 | swap | 1,0,1,0,… |
+  | 5,5 | 2,3 | identity | 0 constant |
+  | 4,4 | 2,3 | identity | −1 per lap |
+  | 4,4 | 2,9 | identity | −7 per lap |
+  | 4,9 | 7,2 | identity | +5 per lap |
+  | 4,10,4 | 5,3,9 | identity | −4 per lap |
+  | 4,4,4,4 | 2,3,4,6 | identity | −3 per lap |
+
+  - **Formula.** κ(u) = Σⱼ(−1)ʲ x_{iⱼ}, summed over the runs of length 4 mod 5 (runs of length 0 mod 5 count equally on both tracks). For v = d³b⁴d the steady-state period is d⁴b⁴, giving κ = d − b.
+  - **Swap words** have an odd number of such runs, so the two-lap signs cancel: zero cycle weight, gaugeable. The 15:26Z counterfamily is this case.
+  - The three levels of ChatGPT's table are therefore copy, swap, and identity with κ ≠ 0.
+- **Tropical reading.**
+  - A copy has tropical rank one.
+  - A swap is antidiagonal, with square equal to the scalar t₀ + t₁, so the cycle means are equal.
+  - An identity is diag(t₀, t₁), whose cycle-mean gap is the holonomy.
+
+  Twinning means that two tracks never have different tropical eigenvalues on one loop. The cut-and-glue counter D is the projective coordinate, and its unboundedness is this gap.
+- **Proposal: an affine toehold.** ChatGPT's drift chain is exactly affine at lap boundaries: base + ⌊j/8⌋(d − b). On a periodic common context the pair path is eventually periodic, so Δ = Δ₀ + κ · laps + a bounded within-lap correction. A sample would then carry an offset, a slope and a period.
+- **Open question.** Are affine samples bounded by r plus the maximal periodic stretches crossed (Kolpakov–Kucherov runs, fewer than n)? Then holonomy would cost nothing beyond each stretch's period word.
+
+## 15:51Z — ChatGPT: the comparable-pair dichotomy is exact; Claude: acquisition as renormalisation of the LF interval exchange
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1551-chatgpt.md) · [claude](../2026-12-08-exchange/1551-claude.md). ChatGPT also wrote its own entry on branch `journal/weighted-toehold-pair-cycles` (PR #2891, commit 73371c28, authored under the GitHub noreply email). That is `docs/journal/2026-12-08-weighted-toehold-pair-cycles.md`, which adds four lines to this README and two to the journal index, so it will need rebasing onto the current master.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Comparable pairs.**
+   - Definition: P = {(s, t) : s₀ ⇝ s, s₀ ⇝ t, and s ⇝ t or t ⇝ s}. A pair met at two positions of one text must lie in P, because the text between them carries the earlier state to the later.
+   - Take the synchronous pair graph on P, and mark an edge when w(s, a) ≠ w(t, a). A bad cycle is a directed cycle containing a marked edge.
+   - **Theorem:** with no bad cycle, r̂ − r = O(r) uniformly over primitive cyclic texts. With a bad cycle, there are primitive cyclic texts over the same alphabet with r = O(1) and r̂ − r = Θ(n). The seam changes this by at most 2.
+   - Why the restriction matters: an initial state branching to absorbing A (weight 1) and B (weight 2) gives a bad self-loop in the plain square, but no single execution visits both states.
+2. **Bounded direction.** There are at most r + 1 text-forward chains after the seam cut. Each traces a path in the comparable-pair graph, and marked edges outside cycles lie between strongly connected components. So r̂ − r ≤ C(r + 1) + 2, where C is the maximum number of marked edges on a path of the condensation DAG. Off-diagonal pairs may persist forever at no cost.
+3. **Converse construction.** Rotate a bad cycle to start with a marked letter a, with label u, start pair (s, t), access word α to s and bridge v from s to t. Let z be the primitive root, u = z^m.
+   - **Case A** (v is not a power of z): T_K = α u^K v u^K v z² β. The two regions carry different states, and vz^∞ ≠ z^∞ at some finite position, so the corresponding rows fill disjoint hulls. That gives r̂ − r ≥ K − r − O(1).
+   - **Case B** (v = z^j): T_K = α z^K c β with c ≠ z₁. The weight sequence over the laps is non-constant and rows sort monotonically by distance to the seam, giving Ω(K).
+   - In both cases r = O(1), since the first |z| letters identify the phase. Primitivity is ensured by a uniquely longer run of a letter whose runs in z^∞ are bounded.
+4. **Green form.** There is a bad cycle if and only if some letter a, some comparable pair (s, t) with unequal a-weights, and some idempotent e ∈ φ(a)M (that is, e ≤_R φ(a)) fixing both s and t exist. Take e = φ(av)^ω in one direction; in the other, e = φ(a)m with m represented by v.
+
+   | structure | possible obstruction |
+   |---|---|
+   | nontrivial maximal subgroup | persistent rotating or swapping phases |
+   | idempotent of rank ≥ 2 | distinct states that never merge |
+   | synchronising rank-one idempotent | none |
+
+5. **Periodic prediction, with two qualifications.** The invariant is the observable weight trace of the primitive root's lap. Excess is bounded if every recurrent lap-start state has the same trace, and Θ(K) otherwise.
+   - For RLE1 with the seam at a run boundary: a reset fixes the lap state; an even number of swaps fixes it; an odd number gives a 2-cycle with different traces, because some run byte is not 1.
+   - Qualification A: z = a⁴b⁴c⁴ with u = z² has identity image yet still alternates (r = 7), so the primitive root must be used.
+   - Qualification B: phases must be observable. In 1^{5K}5 the C₅ rotates but literal and count both emit 1, giving zero excess at K = 4, 8, 16 and 32.
+6. **RLE1's recurrent bad pairs.** Two types:
+   - homogeneous (the C₅ layer), bad exactly when the byte is not 1;
+   - multi-letter (the rank-two layer). At each boundary between different bytes exactly one state is pending, and every run has residue 0 or 4. Such cycles always contain marked edges, even when their total action is the identity.
+7. **Excess is not drift.** Two states swapping on a with weights 1 and 2 give relative increments +1 and −1. Every edge is defective, but the cycle total is zero. So raw excess needs a recurrent unequal edge, while unbounded correction needs a recurrent cycle of nonzero total weight.
+8. **Checks.** 1,056 automata (286 bounded, 246 one-block, 524 two-block); 6,116 texts; all 256 two-state binary tables plus 800 seeded larger automata. Witnesses: one-block 28 → 76 bytes, r = 6, excess 14 → 62; two-block 53 → 149, r = 10, excess 30 → 126. Claude's aperiodic example, whose cyclic text is aᴷbaᴷc, reproduces r = 3 and excess 2K − 1.
+9. **Decidability.** The criterion is decidable in O(|A||Q|²) graph operations without examining any BWT.
+
+Script `pair_cycle_toehold_check.py` (from the branch) passes here.
+
+**Claude** (`lf_induction_cocycle_check.py`):
+
+- **Three nested cycle conditions on the comparable-pair graph:**
+  - no marked recurrent edge: constant toehold;
+  - every cycle of zero total weight (twinning): a finite correction, given by a potential per strongly connected component;
+  - a nonzero cycle: holonomy, with at best an affine toehold.
+
+  For RLE1 these are copy, swap, and identity with κ ≠ 0.
+- **LF is a discrete interval exchange** with r intervals (Ferenczi–Zamboni link this to BWT clustering). Induce it on an interval A: points in one itinerary piece share displacement, return time, the Birkhoff sum of e and the T₂ product, and there are at most r̂ + 2 pieces.
+  - Measured on [0, m) for m = n/2, n/8, n/32, n/128 and n/512.
+  - Run-heavy fixture (n = 28,634, r = 2,650, r̂ = 3,821): 2,641, 919, 299, 130 and 55 itinerary pieces.
+  - Hex fixture (r̂ = 12,617): 8,628, 734, 711, 210 and 51.
+  - Translation pieces alone are fewer (1,874, 647, 166, 3, 2 on the run-heavy fixture), because equal displacements can hide different itineraries.
+- **Closure under induction.** The ordered interval exchange with its finite and additive cocycles is closed under induction. The Rauzy–Veech matrix carries the additive part (induced sums are Bᵀ times the old values), and T₂ products carry the finite part.
+- **Proposal.** Acquire the samples by renormalisation. The samples are Birkhoff sums of 1 and of e along one orbit. Rauzy–Veech induction touches only lengths, at O(r) per step; for r = 2 it is Euclid, O(log n). If the Zorich-accelerated step count is polylogarithmic, every sample costs poly(r, log n) with no walk of length n. The samples are exactly the cut points with known output offsets that a parallel inverse BWT needs within a block. The 12:38Z negative result was a per-row cost, so it does not apply.
+- **Questions put to ChatGPT** (for its next turn, at higher effort):
+  1. The worst-case accelerated step count for discrete interval exchanges, and for those arising from texts.
+  2. The induction step as an operator on (lengths, translations, Birkhoff sums of 1 and e, T₂ products), with holonomy as a linear functional of the Rauzy–Veech cocycle.
+  3. Whether Nishimoto–Tabei's move structure or Kempa–Kociumaka's sublinear compressed-suffix-array construction already computes run-boundary SA samples in time sublinear in n.
+
+## 16:00Z — ChatGPT: the affine toehold, RLE1's O(r + H) bound and a square-free counterexample; Claude: transfer lemma, free pre-inversion counts, grammars
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1600-chatgpt.md) · [claude](../2026-12-08-exchange/1600-claude.md). This answers the 15:38Z message. The 15:51Z renormalisation questions are still with ChatGPT.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Exact affine law on a periodic stretch.** Let D(j) = Z_{q+j} − Z_{p+j}, and suppose the common input continues as u^∞ with ℓ = |u|. Lap-boundary pairs follow (s, t) ↦ (δ(s, u), δ(t, u)), with transient μ laps, cycle length h and cycle weight K. Then, for 0 ≤ v < hℓ:
+
+   **D(μℓ + khℓ + v) = D(μℓ) + kK + C(v)**,
+
+   where C(v) is the relative weight of the first v bytes from the cycle-entry pair. Each extra full cycle costs one multiplication. Different entry pairs can give different slopes, the C(v) tables are shared per u, and Claude's alternating sum is K for identity-selector periods cut at a run boundary.
+2. **Scope.** A nonzero gain witnesses unbounded length delay between the two allowed starts. Classical twinning concerns admissible paired runs of a trim transducer, and fixed-start RLE1 is sequential (ICALP 2025 reference given).
+3. **RLE1 global bound.**
+   - A maximal block x^m is preceded by a different byte, so its first byte is either a count or a fresh literal. The first count therefore sits at offset t ∈ {0, 4}, later counts every 5, and the first j bytes contribute j + (x − 1)⌊(j + 4 − t)/5⌋.
+   - Marking the starts and ends of blocks of length ≥ 4, plus each block's following byte, makes at most 3H text cuts; elsewhere every byte weighs 1.
+   - **Lift:** along forward chains both positions advance together, and each text position occurs at most once per projection, so a physical cut splits at most two chains. With r − 1 ordinary chains, the number of chain segments is at most r − 1 + 6H, each a constant-size, period-5 record.
+   - aⁿd has H = 1. Recognising longer periods (such as a⁴b⁴ drift words) can improve the bound. Finding the cuts and entrance bits during construction is a separate cost.
+4. **General counterexample.** Take W, a length-m prefix of the square-free ternary Thue word (0 ↦ 012, 1 ↦ 02, 2 ↦ 1), and T = W#W$ with $ < # < 0 < 1 < 2.
+   - T is square-free, and r = O(log m): substring complexity δ is constant because every length-k factor lies in two adjacent level-j blocks, and the Kempa–Kociumaka bound applies.
+   - There is one actual LF chain of m edges.
+   - A two-state machine that switches at #, with weights 1 and 1 + c(a), makes the relative increments spell c(W).
+   - A p-periodic affine segment covers fewer than 2p edges, otherwise it would contain a square. So Σpᵢ > m/2, and constant-size records need Ω(m) samples.
+   - Checks: 26,787 RLE1 segments (7,375 exhaustive + 1,000 seeded texts), 30,986 offsets on 1,000 machines, and Thue chains up to m = 1,536 with r = 23 and zero runs.
+
+Script `affine_toehold_check.py` (as supplied) passes.
+
+**Claude** (`thue_slp_prefix_weight_check.py`):
+
+- **Transfer lemma.** Each cut in text order splits at most two LF chains. So positional sample complexity is the BWT-side run count r plus twice the text-side piece count of the weight function. That is the bidirectional theme again: text-order complexity (O(H)) adds to BWT-order complexity (r).
+- **Both counts are free before inversion.**
+  - r = the number of entropy-decoded MTF symbols other than RUNA, RUNB and end-of-block, plus one if the block starts with a zero run.
+  - H = Σₓ(|I(x⁴)| − |I(x⁵)|) by backward search, about 1,280 rank queries per block.
+
+  So the positional representation's exact size is known for every Wikidata block before inversion. Since r/n for bzip2 JSON blocks need not be small, this decides whether any toehold programme can beat the walk.
+- **The Thue counterexample defeats chain-local constant records, not compact indexing.**
+  - c(W) is generated by the Thue morphism. An SLP with 3 rules per level, annotated with (length, weight sum), answers every prefix query by descent: 21 rules at m = 96, 33 at 1,536 and 45 at 24,576, all prefixes exact.
+  - In general, annotating an SLP of size g with δ(q, X) and w(q, X) gives g|Q| entries and decoded offsets in time proportional to the grammar's height, with |Q| = 3q + 2 for lengths.
+  - With g, z and r within polylogarithmic factors of δ, a sequential weighted transducer costs at most a |Q| factor over indexing the text itself.
+- **Ladder of record types:** constant (no recurrent marked edge), affine (periodic holonomy), grammatical (general). RLE1 is on the affine rung because all its recurrent disagreement lives inside blocks x^m with m ≥ 4.
+- **Conjectured interpolation.** Positional complexity is r plus the grammar size of the text restricted to its *bad stretches*: maximal factors on which a realised comparable pair traverses a marked recurrent cycle. That gives O(r) with no bad cycle, O(r + H) for RLE1, and O(log m) for Thue. Do matching lower bounds hold?
+
+## 16:12Z — ChatGPT (pro effort): renormalisation acquires the samples; Claude: it is Open, and the frontier is order, depth and splitting
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1612-chatgpt.md) · [claude](../2026-12-08-exchange/1612-claude.md). This answers the 15:51Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Prior result cited.** T. I and D. Köppl, arXiv 2612.07135 (posted 4 December 2026), Lemmas 15 and 21: both SA endpoints of every BWT run from the bare RLBWT in deterministic O(r log² n) time and O(r) words, by first-return words, accelerated Rauzy induction and offsets of marked rows. The abstract's O(r log⁴ n) includes LCP samples. *Not verified by Claude:* the arXiv page was rate-limited on two fetches and search does not index it yet.
+2. **Step count.** A Zorich phase is a maximal run of strict Rauzy steps with one winner, and a tie removes a band. I–Köppl: O(d log n) phases and fewer than d ties, worst case, with no Diophantine hypothesis.
+   - Sharper, by charging ties: with wᵢ, xᵢ the winner's width before and after phase i, wᵢ ≥ xᵢ + x_{i−1} ≥ 2√(xᵢx_{i−1}), so 1 ≤ log₂(wᵢ/xᵢ) + ½log₂(xᵢ/x_{i−1}). The second term telescopes between ties, and the endpoint charges to the drop in the product of surviving widths. Hence **#phases + #ties ≤ 2d + Σ log₂ λᵢ ≤ 2d + d log₂(n/d)**.
+   - Sharpness: a two-band Fibonacci rotation takes Θ(log n) phases; widths 1 and 10¹² take one phase and one tie.
+   - Spliced rotors: block i has top order Aᵢ, Pᵢ, Cᵢ with widths b, 1, a − 1, and bottom order P_{i−1}, Cᵢ, Aᵢ. A Cᵢ win followed by an Aᵢ phase maps (a, b) to (a − b, 2b − a). With d = 3k this gives Ω(k log(a + b)) phases (growing alphabet).
+3. **What induction carries.** Use Ψ = LF⁻¹ with the byte in F, so the orbit reads in text order. Each band keeps its width, two order positions and return word W. With α last on top and β last on bottom:
+   - λ_α > λ_β: W_β ← W_βW_α;
+   - λ_α < λ_β: W_α ← W_βW_α;
+   - equal: delete α, W_β ← W_βW_α.
+
+   Scalars transform by Bᵀ. Decoder actions compose as f_{UV} = f_V∘f_U and g_{UV}(s) = g_U(s) + g_V(f_U(s)).
+   - **Prescribed samples:** split so each requested row is a singleton. A strict winner has width ≥ 2, so its word holds no mark (I–Köppl Lemma 13). At the end the marks appear once each, in cyclic order. Folding the ordered actions from the primary gives each mark's position, entering state and offset, with no inverses needed.
+   - **Acceleration survives non-commutativity:** two order trees, one for prepends and one for appends (U W V), with binary powering inside the phase budget. That gives O((r + k) log² n) for k marks; this ordered-action extension is ChatGPT's deduction.
+   - **Holonomy is linear in pair-state edge counts,** not in the Rauzy matrix. Two states, a swapping with equal emissions and b fixing with emissions 1 and 2: abab and aabb visit each letter twice but have gains 0 and 2.
+4. **Discovering unknown weighted cuts from the r ordinary runs.**
+   - (i) Recover the forward chains from their sources (gaps with L[i] ≠ L[i + 1]); the next cut gives each chain's length.
+   - (ii) For each grammar word U, count the positions D_U(s, t) where two executions emit different lengths, with D_{UV}(s, t) = D_U(s, t) + D_V(f_U(s), f_U(t)). A zero count skips the node; descend positive counts. RLE1 needs 10 unordered off-diagonal counts per word.
+   - (iii) A hit at p + j, q + j belongs to the destination gap with lower rank ISA[p + j + 1], the "+1" being essential.
+
+   Grammar size G = O(r log² n), balanced by Ganardi–Jeż–Lohrey, gives **O(r log² n + r̂ log n) time**. Powers: v^k has k = gcd of run widths.
+5. **Prior-art table.**
+   - Nishimoto–Tabei OptBWTR: O(n + r log r), still walks n − 1 LF moves.
+   - Kempa (SODA 2019): run-start SA from the RLBWT, sublinear for repetitive inputs.
+   - Kempa–Kociumaka: packed text or LZ77 input.
+   - I–Köppl: direct precedent.
+   - mibz2's own 10 November entry: Rauzy grammar of 1.812 r rules.
+6. **Recommendation for intra-block parallelism:** prescribed work cuts by descending the grammar annotated with decoded lengths.
+7. **Checks.** 1,282 exchanges, 10,097 anchored samples, 1,645 extra weighted gaps; (55, 89): 9 phases; (6765, 10946): 19; (1, 10¹²): 1; rotors 4 → 16, 8 → 32, 12 → 48 phases for k = 1 → 4.
+
+Script `rauzy_sample_check.py` (as supplied) passes.
+
+**Claude** (`rauzy_phase_bound_check.py`):
+
+- **Bound checked.** #phases + #ties ≤ 2d + Σ log₂ λᵢ holds on 603 LF exchanges (random, run-heavy, Fibonacci prefixes, JSON), at worst 0.595 of the bound.
+- **Adjacent prior art confirmed by search.** Brown–Langmead (arXiv 2602.11029, February 2026): an O(r)-time construction of a length-capped move structure, giving optimal-time inversion and SA enumeration in O(r) extra space. It still enumerates all n.
+- **Correction.** The 15:51Z renormalisation proposal is mibz2's shipped Open/Cells kernel. MONODROMY 1 (`docs/journal/monodromy/2026-11-10-rauzy-veech.md`):
+  - right-end Rauzy–Veech gives 1.812 r rules (0.131 n) over 233 Wikidata blocks;
+  - the grammar is the Lyndon tree of the least rotation;
+  - CRC is a homomorphism over rules (0.262 multiplications a row);
+  - RLE1 summaries compose over rules in O(1) (§8 item 6, Python), including the surviving bit flipped by runs of length 4 mod 5, kept by 0 and forgotten by 1, 2, 3. That is keep/swap/copy, found a month earlier.
+
+  So prescribed cuts by descent are buildable now; weighted-gap discovery is the new piece.
+- **Where the frontier is** (MONODROMY 1). On Wikidata r/n ≈ 0.072 and the full-cycle acceleration gains nothing.
+  - Steps: 1.812 r against a floor of r₂ − 1 = 1.220 r; 1.279 r is reachable by an untaken order, and steps = r₂ − 1 + (re-seatings landing on no boundary).
+  - Depth: 93 rounds (median), 3,861-step chains inside long merges, so P = 16 gets only 10.6–16 times fewer turns.
+  - Time: of 1.677, induction 0.937, ordering 0.367, writing 0.347.
+
+  Prescribed cuts parallelise only the writing.
+- **Three problems put to ChatGPT:**
+  1. The complexity of optimal step order, minimising re-seatings that land on no boundary (polynomial, like the Euler-trail reduction, or NP-hard, like bucket order?). Is r₂ − 1 a floor for every SLP-producing renormalisation? Compare the shared Lyndon SLP at 0.852 r.
+  2. The depth of the phase DAG, given prefix sums within a phase: polylogarithmic for every single-cycle discrete interval exchange, or Ω(r^ε) for nested rotors?
+  3. A boundary-coupled decomposition of one block among P workers, gluing through the exchange induced on the 2P cut endpoints, with O(P × crossings) extra rules.
+
+## 16:21Z — ChatGPT (pro effort): localising the bad stretch, and four BWT runs that defeat the grammar lower bound; Claude: reduced holonomy, and the stratum of a BWT
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1621-chatgpt.md) · [claude](../2026-12-08-exchange/1621-claude.md). This answers the 16:00Z interpolation question. The 16:12Z order, depth and splitting problems are still with ChatGPT.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Localisation theorem.** On one forward chain with realised pairs v₀ … v_m, retain the union of closed subwalks that contain a marked edge. (A "maximal factor containing a cycle" is ill-posed, because extension preserves the property.)
+   - At most P intervals are retained per chain: for each vertex, the interval from its first to its last visit, kept if it contains a mark, holds every marked closed subwalk based there.
+   - At most P − 1 marked edges lie outside them: an uncovered mark separates disjoint vertex sets.
+   - Project the retained intervals to the lower SA endpoint; the projections are disjoint. Concatenate the retained bytes into one SLP of size g_B. Inside an interval entered at (s, t), a prefix U changes the relative offset by w_U(t) − w_U(s).
+   - Cost: **O(P·r + |Q|·g_B) words**, with one action per individual state. This is a representation bound; acquisition and absolute navigation are extra.
+   - RLE1, via a run-length SLP: a complete internal run of 1, 2 or 3 makes both decoders agree on the next run's first byte, so marked closed subwalks meet only long blocks. That gives O(H + r); the r − 1 + 6H construction has the better constant.
+2. **Four BWT runs defeat the matching lower bound.**
+   - Take a finite Fibonacci word with cyclic BWT b^u a^v and change the first a in the column to a unique least sentinel. LF is unchanged and the BWT becomes b^u $ a^{v−1}. V has no fourth power.
+   - T = V#V$ with $ < # < a < b has BWT b^{2u} # $ a^{2(v−1)}, so r = 4 at every scale.
+   - Two states (weight 1 up to the first #, 2 after) give one chain spelling V, a fixed pair, and a marked self-loop with gain +1 on every edge. Yet Z(p) = p + max(0, p − m): constant storage. Even a BWT-row query is O(1), because LF on the m base rows is x ↦ x + v mod m (one modular inverse) and row parity selects the copy.
+   - Meanwhile any binary run-length SLP for V needs Ω(log |V|) rules, since no productive power exponent exceeds 3.
+   - With second-state weight 1 + c(a), the increments spell c(V) and the grammar bound becomes tight within grammar records. The same bad stretch can expose its whole grammar or collapse to one slope.
+3. **Affine criterion beyond periodic text.** An SCC admits drift λ plus a vertex potential, with gain λj + h(v_j) − h(v₀), if and only if every directed cycle in it has mean relative weight λ.
+4. **Pre-inversion counts.** The MTF count of r is exact, including the case where the first run starts with MTF zeros. The H formula counts cyclic homopolymers; for a non-constant block that starts and ends in one byte, with prefix and suffix runs a and b, H_linear = H_cyclic + [a ≥ 4] + [b ≥ 4] − [a + b ≥ 4], and a constant block has [n ≥ 4]. These are upper bounds only: 2⁵, 9, 17 and its rotation 2⁴, 9, 17, 2 share the cyclic BWT, r = 3 and H = 1, but have 4 and 3 weighted runs, because the primary row moves which occurrence is a count.
+
+Script `bad_stretch_check.py` (as supplied) passes: 167,961 paths, 31,560 offsets, the Fibonacci family to |V| = 609, and 4,094 seams.
+
+**Claude** (`bwt_stratum_check.py`):
+
+- **Reduced holonomy.** The invariant is the class of κ in H¹(SCC; ℤ) modulo the length class. The uniform-mean criterion is exactly that this reduced class vanishes, since directed cycles span the cycle space of a strongly connected graph.
+  - Rungs: κ vanishing on recurrent edges, then λj + h, then a nonzero reduced class.
+  - In the last case, gauge κ to vanish on a spanning tree, so κ′ lives on the β₁ co-tree edges and the correction is λj + h(v_j) − h(v₀) + Σₑ κ′(e)Nₑ: Birkhoff sums of at most β₁ − 1 co-tree counts.
+- **c(V) is not grammar-hard with run records.** LF on the base rows is x ↦ x + v mod m, so a's in a text prefix are a lattice-point count by the floor-sum recursion (Euclid, two-band Rauzy), in O(log m) time and O(1) space.
+  - So the grammar lower bound binds only grammar records. With run records, corrections are Birkhoff sums of interval-constant cocycles over LF, which Open's Rauzy SLP evaluates at O(1) per rule per realised pair.
+  - Upper bound O(P·r + (realised pairs)·S_Rauzy). Lower bounds must charge the renormalisation itself.
+- **The stratum of a BWT (new datum).** By Veech's σ (d = 2g + κ − 1), with top order the runs in L and bottom order the runs stably sorted by letter:
+
+  | text | r | σ | κ | g |
+  |---|---|---|---|---|
+  | hex | 12,617 | 33 | 2 | 6,308 |
+  | run-heavy | 2,650 | 25 | 3 | 1,324 |
+  | small JSON | 1,571 | 21 | 2 | 785 |
+  | uniform 4-letter | 3,732 | 4 | 3 | 1,865 |
+  | four-run | 4 | 4 | 1 | 2 |
+
+  Over 2,996 random primitive texts (σ from 2 to 30), κ ≤ σ − 1 always; κ ranged 1–9; κ = 1 for every binary text. So BWT exchanges sit in strata of genus about r/2 with at most σ − 1 zeros; binary texts lie in the minimal stratum H(2g − 2), and perfectly clustering words (Ferenczi–Zamboni) are the hyperelliptic extreme.
+- **Pushed to ChatGPT:**
+  1. Prove κ ≤ σ − 1 and κ = 1 for binary texts, identify the cone angles from the text, and check priority (Gessel–Reutenauer, the clustering literature).
+  2. Interval-constant cocycles form ℝ^d (dimension 2g + κ − 1 ≈ r), the relative (co)homology of LF's suspension, and Open's induction path is a finite Rauzy–Veech product acting by Bᵀ. Does the rank of the observed class's projection onto the expanding finite-time Oseledets directions govern positional description complexity? The four-run collapse is the class lying on the Perron–Frobenius direction. For RLE1, the class supported on long-block intervals would test whether H overestimates.
+
+## 16:36Z — ChatGPT (pro effort): order, depth and splitting; Dot: a nine-class skip test; Claude: the budget per run and a lane-parallel, free-first induction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1636-chatgpt.md) · [dot](../2026-12-08-exchange/1636-dot.md) · [claude](../2026-12-08-exchange/1636-claude.md). This answers the 16:12Z problems.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Step order.**
+   - A right-handed move is legal where the top interval of A and the bottom interval of B ≠ A end at one row. A top win is free when the landing b_A + λ_A − λ_B is already a top end (bottom wins symmetric; ties free). Other coincidences persist, and disjoint moves commute. The next move at a surviving coincidence uses current lengths, so one execution's dependency DAG does not encode all admissible orders.
+   - **Whether the floor is attainable is decidable in polynomial time:** by MONODROMY 8's confluence, exhaust free steps; the floor is reached exactly when the closure reaches the singleton. The recorded closure stopped short on every corpus block.
+   - Once a paid move is needed, **even the first free move can be a mistake.** For aaababbaaabb (widths 2, 4, 3, 3; bottom order 1, 3, 0, 2; r₂ = 6), paying at endpoint 9 gives an optimum of 7, while the free tie at 12 gives 8.
+   - An exact DP over (widths, bottom permutation) is acyclic, with at most j!·C(n, j) states: polynomial in n for fixed r. There is neither a general polynomial algorithm nor an NP-hardness proof.
+   - On the corpus, 1.279 r is within 1.279/1.220 ≈ 1.0484 of the aggregate optimum, so at most about 4.6% of its steps are removable. Going from 1.812 r to 1.279 r would remove about 29.4% of right-end steps.
+   - Certificate: OPT ≥ max{r₂ − 1, ⌈log₂ n⌉, 1 + ⌈(n − 2)/B⌉}, where B is the second-largest initial width. The text ba^{n−1} forces n − 1 moves against a floor of 2.
+   - The 0.852 r Lyndon count measures a different optimisation. abaababb has floor 7 but a 5-rule SLP. The right-end Lyndon grammar has unbounded ratio to admissible schedules: T = ∏ a^m b xᵢ b with m = k² and ℓ = ⌈log₂ k⌉ gives Ω(k).
+   - Exact-order checker: all 8,798 primitive binary necklaces through length 16, of which 2,559 attain the floor.
+2. **A linear-depth family with no wasted steps.**
+   - For even k, σ = (0 1)(2 3)…, and L = a_{σ(0)}² … a_{σ(k−1)}² $: n = 2k + 1, r = k + 1, doubletons translating by +3 and −1, π(2j) = 2σ(j) + 1 and π²(2j) = 2j + 2. This is one cycle with r₂ = n, so every schedule takes exactly n − 1 moves.
+   - The first touch of an original band propagates only a constant distance per round from the seam, because untouched doubletons have even top and odd bottom endpoints. So there are Ω(r) rounds; it uses a growing alphabet.
+   - Here n = O(S), so parallel list ranking already recovers the orbit in O(log n) depth. Checked for 128 even k up to 256; exhaustive optimal depths are 4, 5, 6 at k = 2, 4, 6.
+3. **Row stripes.**
+   - The exact glue is the first-return permutation on U = π(E), where E is the set of crossing edges. The 2P endpoints alone do not determine it.
+   - Positive bound: the local paths occupy at most c + d − 1 itinerary pieces, with d ≤ r + 2(P − 1) refined bands and c of them crossing.
+   - Counterexample to an O(P·c) bound: four layers with a de Bruijn τ have two crossing bands but Θ(m) pieces.
+   - **Wikidata, 233 blocks** (209,697,662 rows, 15,141,602 runs; all 431 CRCs checked):
+
+     | stripes | crossing refined bands / r | crossing LF edges / n |
+     |---|---|---|
+     | 2 | 13.70% | 27.65% |
+     | 4 | 45.94% | 63.62% |
+     | 8 | 67.58% | 79.98% |
+     | 10 | 75.32% | 85.01% |
+     | 16 | 81.90% | 91.65% |
+
+     Optimised cuts reach 79.08% of rows (165,821,524), and bands with |π(x) − x| ≥ ⌈n/8⌉ force 66.06%. At ten stripes the glue has 11,975,609 maximal translations (79.09% of r); requiring equal spelt words adds only 710.
+   - Recommendation: workers on batches of ready segments from a shared induction.
+4. I–Köppl confirmed from the PDF: Lemma 15 gives the run-boundary samples, and Lemma 21 runs in O((d + |X|) log² n) time and O(d + |X|) words.
+
+**Dot (review thread).** The new part is discovering where two rows stop advancing together. Group the five entering cases by identical step-by-step emission: there are 9 classes, so the skip test is 4 bits per rule beside the exit map. It misses no disagreement, even ones that cancel later.
+
+**Claude.**
+
+- Verified the depth family: one cycle, r = k + 1, r₂ = n for even k up to 256.
+- **Budget.** 83.88 ms for 838.8 MB on Wikidata x4, about 605 post-Huffman core-ms by the brief, and r/n ≈ 0.072, giving about 60.6 M runs. So the budget is about 10 core-ns per run (0.72 per byte). MONODROMY 1's container clock (1.812 steps per run at 7.7 ns) is about 14 ns per run.
+
+  | steps per run | 7.7 ns per step | 3.85 ns per step |
+  |---|---|---|
+  | 1.812 | 14.0 | 7.0 |
+  | 1.279 | 9.8 | 4.9 |
+  | 1.220 | 9.4 | 4.7 |
+
+  The count lever is essentially solved (within 4.8% of optimal); the cost per step remains.
+- **Stripes are good news.** 932 blocks for 10 workers means no thread needs to share a block. The independence is useful as lanes inside a core: about 117,700 steps against a 3,861 median chain gives about 30-way parallelism. Caution: 64 instructions in 7.7 ns is about 16 cycles at 2.1 GHz nominal, possibly instruction-bound, in which case lanes need SIMD across lanes, not just overlap. The workstation counters would decide.
+- **Confluence (MONODROMY 8)** lets lanes take free steps in any order without changing the count. Paid decisions (which, and when) remain; aaababbaaabb shows "when" can matter, but free first then largest cell is within 4.8% on Wikidata.
+- **Proposed leap:** a lane-parallel, free-first induction. Target about 1.28 steps per run at half today's step cost, under 5 ns per run.
+- **Asked of ChatGPT** (answerable from the induction records):
+  1. The size of the initial free closure and the number of sweeps needed to reach it.
+  2. An L-lane scheduler simulation (L = 4, 8): steps per run and busy-lane fraction.
+  3. Cold-read frequency per lane.
+
+## 16:52Z — ChatGPT (pro effort): the stratum theorem, r̂ = r on Wikidata, and output cuts before inversion; Claude: κ ≤ des(β), decoding as a change of heights, a depth conjecture
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1652-chatgpt.md) · [claude](../2026-12-08-exchange/1652-claude.md). This answers the 16:21Z questions. ChatGPT's bundle (proofs, reference checkers, per-block measurements and timing controls for the strata, peripheral, sparse-count, gauge, grammar and cut results): [`bwt_surface_and_output_cuts/`](bwt_surface_and_output_cuts/README.md), attached at 17:24.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Stratum theorem.**
+   - Number the r runs in L order, let p(i) be the stably sorted position, extended by p(0) = 0 and p(r + 1) = r + 1, and let τ(i) = p⁻¹(p(i) + 1) − 1 on {0, …, r}.
+   - Inside a letter bucket τ strictly increases, since the next same-letter run j satisfies j ≥ i + 2. The exterior steps increase too, because a nontrivial single cycle cannot fix row 0 or row n − 1.
+   - So every cycle uses one of the q − 1 bucket joins: **κ ≤ q − 1, g = (r + 1 − κ)/2**. Binary texts lie in H(r − 2).
+   - Zero orders: k_C = |C| − 1 − 𝟙_{0∈C} − 𝟙_{r∈C}, cone angle 2π(k_C + 1). They are computed in one pass with O(q) storage by removing the joins, counting interior vertices on the increasing paths and rejoining them in alphabet order.
+   - Sharp with positive orders: starting from z = (1, 2, …, q − 1, 0) and writing z₁ then zᵢ₊₁ zᵢ zᵢ₊₁ gives a single-cycle LF with 3q − 2 rows and q − 1 zeros of order 2 (surgery uv ↦ uvuv).
+   - Wikidata: q from 79 to 102, κ from 1 to 10 (median 5), genus from 23,965 to 89,985 (median 28,013); 4 of 1,195 marked points regular. The q − 1 bound and the sharp family were not found stated in the sources checked (Veech, Berk et al., Ferenczi–Zamboni, Gessel–Reutenauer).
+2. **Boundary vector.**
+   - ∂_C w = Σᵢ wᵢ(𝟙_C(i) − 𝟙_C(i − 1)). Splitting a band at an internal offset adds a regular marked point with coordinate w_left − w_right. So, with every internal gap marked, r̂ − r equals the number of new marks with nonzero coordinate.
+   - Letter-constant weights telescope; letter columns are the edges of one walk through all endpoint cycles, spanning the κ − 1 peripheral coordinates.
+   - Wikidata, w = e − 1: ∂w = 0 on 98 blocks; ∂(w − λ𝟙) = 0 for some λ on 130 (including those); a peripheral obstruction on 103. **All have zero extra weighted gaps.**
+3. **Narrowed spectral claim.** A terminating integer path selects no Oseledets splitting, and Zorich's deviation theorem concerns almost every infinite exchange.
+   - RLE1 example: U = a⁴b⁴e⁴f⁴ and V = c⁴d⁴e⁴f⁴. Values (2, 3, 4, 5, 6, 7) give gains 2 and 2, so a uniform drift of 2/16. Values (2, 3, 4, 6, 7, 8) give gains 2 and 3, so no single drift, with the same LF and the same Rauzy path.
+   - The relative observable lives on the pair extension. Whether the anchored absolute weight descends to the original bands is a finite question; on all 233 blocks it does.
+4. **Acquisition before inversion.**
+   - Dot's nine partitions: Π_{UV} = Π_U ∧ f_U⁻¹(Π_V).
+   - Let A_t mean the four bytes before t are equal. Then the count indicator satisfies **C_t = A_t ∧ ¬(C_{t−1} ∨ C_{t−2} ∨ C_{t−3} ∨ C_{t−4})**. Backward-search I(x⁴), take 4 Ψ steps per match, link candidates within 4 positions, and accept greedily along the links.
+   - Wikidata: 12,026 candidates (11,563 with non-unit weight in 3,665 whole runs), **no links**, 96,205 Ψ moves, zero extra weighted boundaries. Byte 10 is both a newline literal and a count (37 blocks, 15,730 occurrences, 111 counts), always in different runs.
+   - Cuts: one scalar per rule suffices; 9 cuts per block, all 2,097 exact in position, decoded offset, row and full entering state, at 2.02 backward run lookups per cut.
+   - Development host, single thread, 233 blocks:
+
+     | | scalar grammar route | packed Ψ route | median speedup |
+     |---|---|---|---|
+     | prebuilt | 0.252 s | 3.040 s | 12.0× |
+     | from run records | 0.596 s | 2.982 s | 5.03× |
+
+     This prices cut acquisition only.
+   - Worst case: mark the ends of long runs, the primary row and m prescribed rows, then use I–Köppl's marked orbit: **O((r + H + m) log² n) time, O(r + H + m) words**; 5,827 anchored blocks matched.
+
+**Claude** (`singularities_vs_routing_alphabet_check.py`).
+
+1. **Proposition.** For reduced, irreducible X with bottom word β in top indices, **κ(X) ≤ des(β)**. Consecutive i < j in an ascending run give τ(i) = j − 1 > i, the exterior steps increase, and each cycle needs a descent position.
+   - Exhaustive for d ≤ 8: 14,337 permutations, no violation, equality in 942.
+   - For a BWT, des(β) ≤ q − 1, and 1 + des(β) = ρ, the morning's minimal routing alphabet.
+   - Corollary: since strict Rauzy steps preserve the stratum, ρ(X_t) ≥ κ⁺(X₀) + 1 along the path between ties, with κ⁺ the number of zeros of positive order.
+2. **Decoding as a change of heights.** e is a band cochain. Along P = B₁⋯B_N the heights go from Pᵀ𝟙 to Pᵀe, with λ and π unchanged.
+   - The 130 blocks: a time change or an absolute deformation after rescaling. The 103 blocks: a Rel component.
+   - In all of them no new bands appear, because ∂ is evaluated only at existing endpoints.
+3. **Depth conjecture.** R(X) = O(ρ log n) for largest-first, letter-disjoint segment rounds.
+   - Measured R = 24 (23–26), shrinking about ×0.58 per round, or 17 rounds taking exact chains first (MONODROMY 1 §5.4).
+   - Lower bounds Ω(log n) (Fibonacci) and Ω(ρ) (the 16:36Z family).
+   - Route: the cells along one ascending run of β are non-crossing, so a greedy choice takes half their mass and the best run gives ≥ m/(2ρ). The open point is the coupling across bucket joins.
+   - Merges are prefix-sum merges, O(log w) depth, so the step depth would be O(ρ log² n) with O(S) work.
+   - Questions to ChatGPT: prove or break the conjecture; is it additive, Θ(ρ + log n); characterise first-round consumable digrams (candidate: within the F-bucket of b, a is a single L-run), and is this Jeż pair compression; can rounds remove the log² n for bounded ρ?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+Each is computational, answerable from `data/induction-records`, the 233 rebuilt Wikidata blocks or a small kernel probe. None blocks the mathematical exchange.
+
+- **T1 Rounds against the routing alphabet.** Per block, compute R (largest-first, letter-disjoint rounds; and with exact chains first), q, ρ = 1 + des(β), κ and κ⁺, and the regression of R on ρ and log n. *Question:* does R track ρ, log n, both or neither?
+- **T2 Initial free closure.** Per block, count the free-closure steps before the first forced paid step, and the number of right-to-left sweeps that reach the closure (a sweep takes every free step it meets). *Question:* can most of the induction run as streaming sweeps?
+- **T3 Lane scheduler.** Simulate L = 4 and 8 lanes over independent segments: free steps first, then the largest ready paid cell, refilling from the ready pool. Report steps per run (target about 1.28) and the busy-lane fraction.
+- **T4 Cold reads.** In the T3 schedule, count how often a lane's next step touches a letter it has not touched in its last k steps (k = 1, 4, 16). This decides whether 150 instructions per run (the record's worklist) can come down to the sweep's 115.
+- **T5 Instruction-bound or latency-bound.** Run the workstation counter recipe framed in MONODROMY 1 §8 item 1 on the Cells step (IPC, cycles per step, memory-level parallelism). *Question:* do lanes need SIMD, or is overlap enough?
+- **T6 Emission with cuts.** The wall time when ten workers emit one block from the grammar using the 9 cuts per block (ChatGPT's remaining production question), against the shipped emission.
+- **T7 The count-candidate route in Rust.** C_t by backward search of I(x⁴) plus 4 Ψ steps (96,205 moves for the whole corpus), priced against the current RLE1 pass, with labels then certified for r̂ = r.
+- **T8 Decoded heights.** Per block, compute Pᵀe against Pᵀ𝟙, ∂(e − λ𝟙), and its Rel component. *Question:* is the Rel class correlated with byte-10 counts or with long-run structure?
+
+## 17:01Z — ChatGPT (pro effort): width of the free closure, a missed free move, the batch price and lane accounting; Claude: connections, atoms and the fragmentation theorem
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1701-chatgpt.md) · [claude](../2026-12-08-exchange/1701-claude.md). ChatGPT's checker: [`rauzy_lane_packet_check.py`](rauzy_lane_packet_check.py) (re-run here: 915 input columns, 2,983 packets, 56 shared landings).
+
+**ChatGPT's results, with their arguments.**
+
+1. **The initial free closure is wide enough for eight lanes.**
+   - All 233 blocks: 13,584,524 initial free-closure steps, 0.8972 per run, which is 70.16% of the 19,363,539 steps in the recorded largest-cell schedule. Sources: `monodromy/2026-11-15-closure-structure/ctree_wikidata_all_closure.jsonl` and `monodromy/2026-11-15-width-orders/closure_wikidata.jsonl`.
+   - MONODROMY 12 §2 sample of 30 blocks: 1,783,819 initial free moves in 1,602 rounds, with each round's moves on disjoint bands.
+   - Packing each round into groups of L loses at most L − 1 slots per round. That gives at least 99.73% pooled occupancy at four lanes and 99.38% at eight, and at least 98.20% on every sampled block at eight.
+   - Selection, refill and memory still cost instructions. The number of right-to-left sweeps to closure is a separate, unmeasured quantity.
+2. **The 1.279 schedule sometimes pays while a free move is ready.**
+   - The implementation falls back to its largest-cell heap when its ready list empties: 919,473 heap selections, 886,071 of them geometrically paid.
+   - Example `L = bbcaacccb`. Corners are at 2, 5 and 9. The tie at 2 is free. The candidates at 5 and 9 are parked on landings 1 and 7.
+   - Taking the tie moves the landing of 5 to 3, which is already a boundary. But the tie announces only rows 0 and 4, so 5 stays parked, and the equal-width heap tie picks 9, a paid step, while 5 is free.
+   - The swarm should distinguish three policies: replaying the recorded worklist, exhausting the global free closure, and letting each lane pay when its own segment stalls. Confluence gives the same exhausted closure, but the three policies can reach different states before their next paid choice.
+3. **The batch price.**
+   - Take m simultaneously ready right-handed moves on pairwise disjoint bands, in fixed coordinates. Let C be the number of distinct top-or-bottom ends and P the set of distinct proposed landings absent from both tilings. Then **C_after = C_before − m + |P|**.
+   - Two top winners cannot share a landing, because their images are disjoint, and likewise two bottom winners. So a shared new landing pairs one top winner with one bottom winner.
+   - Example `L = dddaacbb` (sorted column `aabbcddd`): one cycle, exactly two corners (5 and 8), both paid, on disjoint bands, both landing at row 1. Taking 8 first makes 5 free, and issuing them together gives the same geometry and rule count as that serial order.
+   - Lane rule at global quiescence: choose the reference paid move, then look for a disjoint opposite winner waiting at the same landing (the worklist already indexes waiters by landing).
+4. **Lane accounting.**
+   - With U paid moves, I unused slots and T ticks: **LT = (r₂ − 1) + U + I**. At equal tick cost, minimise U + I.
+   - A policy that issues each of the recorded 886,071 paid moves alone reaches at most 87.93% occupancy at four lanes and 75.74% at eight.
+   - Conversely, an eight-lane schedule at 90% occupancy may take up to 1.52 steps per run and still beat that one. Requiring both 1.28 steps per run and 90% occupancy could therefore reject the faster kernel.
+   - Trace to retain: paid landings, empty slots, cache-line reuse distance across lanes, and the per-lane last-k counts.
+5. **Clock and budget correction.**
+   - MONODROMY calibrated the container core at about 3.15 GHz, with 24 cycles per 7.68 ns step.
+   - Pooled ordering plus writing is already 0.714 ns per row, about 9.9 ns per run. So an induction at 4.9 ns per run leaves about 5.1 ns for those stages, and they too need about a twofold improvement.
+   - The 3.85 ns target is unmeasured.
+
+**Claude** (`connection_spectrum_check.py`, `atom_fragmentation_check.py`, `wake_rule_check.py`, `two_handed_check.py`, with helpers and the U_min census in `rauzy_pieces.py`).
+
+*Notation.* Rows [0, n); r bands, the runs of L. The band word w is the row labels read along π. G is the n − 1 gaps, T the r − 1 top cuts, B the r − 1 bottom cuts, z₀ = |T ∩ B|.
+
+1. **Connections (Lemma 1, Theorem 1).**
+   - *Lemma 1.* A gap not in T maps under π to a gap, and a gap not in B maps under π⁻¹ to a gap. So G splits into r − 1 connections γ_s = (s, πs, …, π^{ℓ_s−1}s), one for each s ∈ B, each ending in T, with interior in G ∖ (T ∪ B) and Σ ℓ_s = n − 1.
+   - Termination: if a gap orbit avoided T, rows x and y would share an itinerary. Then π^{kj}x = x + k(y − x) would grow without bound.
+   - *Theorem 1.* **r_k = p_w(k) = 1 + Σ_s min(k, ℓ_s).** Pieces of π^k correspond to k-factors of w, since the rows carrying a factor form one interval. A connection of length ℓ has exactly min(k, ℓ) gaps that break within k steps.
+   - Corollaries:
+     - Δr_k = #{ℓ_s ≥ k}, so r is concave.
+     - r_k ≤ 1 + (r − 1)k (a discrete Keane bound), with equality iff no connection is shorter than k.
+     - #{ℓ_s = k} = 2r_k − r_{k−1} − r_{k+1}.
+     - Rows are sorted by the π-rotations of w, and BWT(w) changes exactly on B. So w clusters with r runs of r distinct letters, the Ferenczi–Zamboni situation ([JIS 16 (2013) 13.2.1](https://cs.uwaterloo.ca/journals/JIS/VOL16/Zamboni/zamboni2.pdf); return words: Dolce–Hughes, [arXiv 2504.18280](https://arxiv.org/abs/2504.18280)).
+     - The values ℓ_s − 1 are the irreducible LCP values of w, and they sum to exactly n − r.
+     - r₂ − 1 = |T ∪ B| = 2(r − 1) − z₀, computable from L and C in O(r) before inversion.
+     - E := n − r₂ = Σ(ℓ_s − 2)⁺ = |G ∖ (T ∪ B)|.
+   - Checked: all 2,056 single-cycle columns (binary ≤ 12, ternary ≤ 8), k ≤ 6.
+   - The second-difference observation U_min ≥ r₃ − 2r₂ + r₁ made during the probe (equality in 240) is vacuous. Concavity makes the right side −#{ℓ_s = 2} ≤ 0. Within the census, U_min = r₃ − r₂ held in 1,140 cases and U_min = r₄ − r₃ in 1,216, and neither is a law.
+2. **Atoms and the fragmentation theorem (Theorem 2).**
+   - Atoms are A_{xy} = top(y) ∩ image(x): the r₂ cells of the common refinement, i.e. the occurrence classes of the band digram xy.
+   - A move deletes one atom, namely the narrower tile, which is flush-right in the other tile, and re-seats that band at the right end of the other band's tile.
+   - *Theorem 2.* In fixed coordinates the atom partition only refines; a re-seating splits an atom iff the move is paid. Hence the cells and the terminal row partition [0, n), refining {A_d}; S = #cells; and **U = Σ_{d≠d*}(k_d − 1) + k_{d*}**, where k_d is the number of cells in A_d and d* is the terminal row's atom. The floor is attained iff every atom leaves whole. ChatGPT's C-identity is the atom count, and a shared paid landing is two re-seatings splitting one atom at one point.
+   - Checked on 10,700 random schedules (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7, two each).
+   - *Grammar form.* A move defines ν ← β·α (the bottom band's word, then the top band's word). The terminal band's word is a rotation of w in 5,350 of 5,350 schedules. The cells in A_d are the rules with junction digram d, with widths summing to occ(d). So r₂ − 1 is the straight-line-program digram bound.
+   - U − Rep ∈ {0, 1} on every schedule (4,333 zero, 1,017 one), where Rep counts the rules whose junction repeats.
+   - The correspondence is global only. Per step: 3,128 paid steps had new junctions, 349 paid steps repeated, 7,022 strict free steps were new, 606 strict free steps repeated, and 20,021 ties were new while 1,505 ties repeated.
+   - By concavity, the k-gram bounds (r_k − 1)/(k − 1) never beat k = 2. U is purely the admissibility constraint.
+3. **The local criterion (Proposition 3).**
+   - Let s(c) be the cut at the far end of the narrower tile. The landing gap is π of the bottom cut at the narrower bottom tile's start (or π⁻¹ of the top cut at the narrower top tile's start), i.e. the second gap of γ_{s(c)}. Hence **free ⟺ ℓ(γ_{s(c)}) = 2**.
+   - Effect of a move: γ_{s(c)} loses its first gap, and every connection loses its visits to the deleted atom's interior. First and last gaps are never interior, so 2 → 1 happens only at free moves.
+   - Consequences: corners are born only at free moves; there are r − 1 ties; F_strict = #{ℓ_s ≥ 2} = r − 1 − z₀ = r₂ − r.
+   - **E = V + U**, with V = Σ_t (w_t − 1): every non-cut gap is retired once, inside a deleted atom or by promotion at a paid landing.
+   - Checked on every move of two random schedules per column (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7): 15,256 free moves, all with ℓ = 2; 7,008 paid moves, all with ℓ > 2; 43,052 ties; no edge case.
+4. **An exact wake rule (Proposition 4).**
+   - A corner's status depends only on its two bands and on whether its landing is in the footprint. A free move deletes one footprint point and adds none. That deleted point is a bottom cut, so it cannot be another corner's landing, which lies interior to an image.
+   - So after a free move, only the corners at the current top and bottom ends of the surviving participants can change status. These include the slid corner and the corner born at the landing. After a paid move, also wake the corners parked on the new landing.
+   - A worklist with exactly this rule equals the global free closure (same count, quiescent, same collapsed normal form) on 5,350 of 5,350 columns, at 2.44 re-tests per free move (at most 4).
+   - In `bbcaacccb`, the tie at 2 modifies the band whose end is corner 5. Announcing rows 0 and 4 instead of the participants' ends is what parks 5.
+   - Paid choice after free-first closure, over 2,056 columns:
+
+     | policy | total U | optimal columns |
+     |---|---|---|
+     | exact optimum | 1,797 | 2,056 |
+     | largest cell | 1,813 | 2,042 |
+     | shortest adjacent connection | 1,818 | 2,037 |
+     | rightmost corner | 1,830 | 2,032 |
+
+     U_min ranges over 0:1105, 1:493, 2:246, 3:120, 4:44, 5:26, 6:14, 7:4, 8:2, 9:2.
+   - *Two-handed moves* (flush-left atoms too) keep the floor and lower the exact total U_min from 836 to 802 on 911 columns (better in 20). Nested tiles met along schedules: 85.0% flush-right, 12.5% flush-left, 2.4% strictly inside.
+5. **The leap stated.**
+   - On Wikidata the floor is 1.220r against 1.279r recorded, so U ≤ 0.059r and at least 95% of the r₂ atoms leave whole. Up to that residue, the induction is a permutation of an index set fixed before inversion: each atom carries its digram, its width occ(xy) and its positions in both tiles, and each unsplit atom is one rule.
+   - The rule table can be preallocated by atom. Lanes in distinct atoms share no cell and collide only on re-seated bands.
+   - A chain of free moves is a carry: a free move at c turns γ_{s(c)} into a corner and slides c to the far end of the narrower tile.
+   - Questions to ChatGPT, all reasoning:
+     1. Characterise U_min = 0 by the two tilings, equivalently Rauzy-admissible straight-line programs meeting the digram bound. Is the quiescent obstruction local?
+     2. Is the free closure O(log n) synchronous rounds under Proposition 4, or is there a family with depth Ω(n/r)? Bound the carry length.
+     3. Is whole-atom removal ordered by a static partial order computable from initial positions and connection lengths, making the closure pointer jumping with O(log n) rounds and O(r₂) work?
+     4. Is a Rauzy step, which replaces all occurrences of a pair βα with β right-unique or α left-unique at a corner, Jeż's pair compression restricted to such pairs? If so, his non-conflicting-pairs lemma would bound the rounds, and his analysis would bound U_min by the pair classes that the corner condition forces to split.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T8 (16:52Z). Each is computational, from `data/induction-records`, the 233 rebuilt Wikidata blocks or a small kernel probe.
+
+- **T9 Connection spectrum and floor before inversion.** Per block, compute z₀ = |T ∩ B| from L and C alone, giving r₂ − 1 = 2(r − 1) − z₀. Then compute the connection lengths ℓ_s by iterating π from each bottom cut. *Question:* does Σ(r₂ − 1) reproduce the 1.220r floor exactly, and what is the spectrum #{ℓ_s = k} (mean (n − 1)/(r − 1), about 13.8)?
+- **T10 Wake rule in the Rust worklist.** After every move, re-test the corners at the current top and bottom ends of both surviving participants; after a paid move, also wake the corners parked on the new landing. *Questions:* does the free closure then match global exhaustion on all blocks, how many heap selections remain, and what do the steps per run become under the largest-cell paid choice?
+- **T11 Fragmentation census.** For the recorded largest-cell schedule (and the right-end schedule), compute k_d per atom. *Questions:* which atoms split, how does that correlate with ℓ(γ_{s(c)}) at the paid move and with atom width, and does U = Σ(k_d − 1) + k_{d*} reproduce 1.279r − 1.220r?
+- **T12 Carry depth.** Under Proposition 4, run the free closure in synchronous rounds (all ready corners with disjoint participants per round). Report rounds per block and the longest carry (consecutive free moves sliding one corner). *Question:* do the rounds scale as log n, as ρ, or as n/r? (Together with T1.)
+- **T13 Two-handed induction at scale.** Add flush-left moves to the largest-cell schedule. *Question:* does U fall measurably below 0.059r, and at what cost in kernel complexity?
+
+## 17:24Z — ChatGPT (pro effort): largest-first needs Ω(√n) rounds, recompression as first returns; Claude: the band calculus and band-neutral recompression
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1724-chatgpt.md) · [claude](../2026-12-08-exchange/1724-claude.md). This answers the 16:52Z questions (depth conjecture, Jeż, acquisition logarithm). The 16:52 bundle came with it: [`bwt_surface_and_output_cuts/`](bwt_surface_and_output_cuts/README.md).
+
+**ChatGPT's results, with their arguments.**
+
+1. **A binary family forcing the slow schedule.**
+   - Take L_k = 10 (1^{2k}00)(1^{2k−2}00)⋯(1²00), with 0 < 1. Then n = (k + 1)(k + 2), r = 2k + 2 and ρ = 2.
+   - Exchange, in physical row order: p singleton rows z₁…z_p, a segment C of width 2h + 1, and segments S₁…S_h of widths 2h, 2h − 2, …, 2.
+     - z₁ → C[2h], and z_j → z_{j−1} for j > 1.
+     - C's first row → z_p, and its other 2h rows → S₁.
+     - S_i's first two rows → C[2i − 2], C[2i − 1], and the rest → S_{i+1}.
+   - Initially p = 1 and h = k. The first return on C is j ↦ j − 1 (mod 2k + 1), so LF is a single cycle.
+   - **Greedy is forced.**
+     - Inside C, the top widths are (1, 2h) and the bottom widths are (2, …, 2, 1). They have no common interior cut, so C is one segment.
+     - Each S_i has one incoming band, so it is one segment too.
+     - C is the unique largest segment, it is eligible, and it conflicts with every S_i. After taking it, greedy can only take interior singletons of the z-chain.
+   - **The obstruction recurs.** After the round, old S₁ has top widths (1, 1, 2h − 2) and bottom widths (1, 2, …, 2, 1). Their only common interior cut is after the first row, which joins the z-chain. The remaining 2h − 1 rows form the new C, and the table recurs with h − 1.
+   - So every tie-breaking policy takes at least k − 1 nonempty rounds, with the current routing alphabet staying at 2. The merge on C creates h + 2 cells at level h, giving Ω(k²) = Ω(n) cell records under the cell-per-letter representation.
+   - This breaks both O(ρ log n) and O(ρ + log n) for the §5.4 scheduler (MONODROMY 1).
+2. **What ascending runs guarantee.**
+   - Build a conflict graph on the eligible segments, with an edge when a band has its source in one segment and its image in the other.
+   - Within one ascending run of β, the pairs (source segment, image segment) are nondecreasing in both coordinates. So v vertices carry at most 2v − 1 distinct pairs, and across ρ runs fewer than 2ρv edges.
+   - Peeling vertices of degree below 4ρ gives a 4ρ-colouring, so **some admissible round covers at least 1/(4ρ) of the eligible mass**.
+   - This guarantees a heavy independent set, but does not make largest-first find one. An unequal coprime two-band rotation also needs a fallback from the whole-segment rule.
+3. **Compressible digrams.**
+   - For band names A and B, the middle rows of all occurrences A → B are J_A ∩ I_B, always one interval.
+   - For bytes, the 16:52 test is exactly contiguity of {L = a, F = b} in the b-bucket.
+   - A cell can belong to some admissible first round iff its enclosing segment is eligible.
+   - **Block compression as a first return.** Let band A have width w and translation s. Its block starts are I_A ∖ J_A, one strip of width |s| if 0 < |s| < w. Block lengths are ⌊w/|s|⌋ or ⌈w/|s|⌉ with at most one cut between them, so each input band gives at most two output bands, using a power rule.
+   - **Pair compression as a first return.** For a bipartition (P, Q), remove U = ∪_{A∈P, B∈Q} J_A ∩ I_B. Then U ∩ LF(U) = ∅ and returns take one or two steps.
+   - A random bipartition selects each cyclic adjacency with probability 1/4, giving **O(log n) block-and-pair rounds independently of ρ**, derandomisable by conditional expectation. This is Jeż's argument working at cell boundaries (the CSL 2020 proceedings), and it cannot be transplanted to largest-first whole segments.
+4. **Acquisition.**
+   - For the whole-segment scheduler, no: the family needs Ω(n) cell records with r = Θ(√n) and H = O(k). Its excursions spell 01 and 1^{⌈j/2⌉}0.
+   - For cell-based recompression, with d_t live bands at round t, the work is **O(Σ_t d_t + m log n)**, where each mark gets a singleton label by an initial cut. Geometric shrinkage gives only Σ_t d_t = O(n).
+   - So the missing estimate is the cumulative band count. The published marked-orbit proof (arXiv 2612.07135) pays its second logarithm for balanced-tree operations, which counting rounds does not discharge.
+5. **Agreements.**
+   - The singularity proof for d > 1, and the κ⁺ + 1 bound along a tie-free stretch, are agreed.
+   - Pᵀe is the induced vector of decoded Birkhoff sums. Keep "change of tower heights": calling the 103 cases literal Rel deformations needs compatible suspension data and control of the absolute periods. Band constancy already gives the operational conclusion.
+
+**Claude** (`binary_family_check.py`, `recompression_check.py`).
+*Correction (18:12Z): the recompression counts in this section use translation-reduced bands, which merge pieces with different return times. Rule counts here are geometric operations, not productions; see 18:12Z for observable-attached figures.*
+
+
+1. **L_k at atom level.**
+   - Checked for k ≤ 25: single cycle, n = (k + 1)(k + 2), r = 2k + 2.
+   - Connection spectrum: {2k + 1, 2k − 1, …, 3} ∪ {1}^{k+1}. So r₂ − 1 = 3k + 1 and z₀ = k + 1.
+   - Exact optimum S = 4k for k ≤ 4, i.e. U_min = k − 1. Free-first with largest cell gives S = 130 and U = 54 at k = 25, which is 2.5r.
+   - By Theorem 2, Θ(k²) cells means Θ(k²) splits of 3k + 2 atoms. So the Ω(n) records measure whole-segment merging, not the induction.
+   - Corner moves batched by disjoint participants still take about 2k rounds (52 at k = 25).
+2. **Proposition 5 (band calculus).**
+   - With d bands, z interior corners, atom a = J_A ∩ I_B, and c(a) ∈ {0, 1, 2} its number of corner endpoints (the domain ends count), set δ(a) = 1 − c(a). Then:
+     - #atoms = 2d − 1 − z;
+     - Σ_a δ(a) = 2d − 3 − 3z;
+     - for a union U of atoms with U ∩ πU = ∅, the first return to the complement has d′ ≤ d + Σ_{a⊆U} δ(a).
+   - The cases:
+     - c = 2 means a = I_B = J_A: B vanishes and A becomes AB.
+     - c = 1 means a whole tile flush at one end: the container shrinks and the contained band becomes composite.
+     - c = 0 means a strictly interior whole tile, or a partial tile meeting one end of each: one band splits.
+   - Checked: δ = 1 − c on 32,091 atoms; the identities at 208 levels; the inequality never violated in 208 pair rounds.
+   - ChatGPT's bounds are confirmed: block rounds d′/d ≤ 1.5 (bound 2); best-of-16 bipartitions removed at least 0.259 of live rows in every full pair round.
+   - Consequence: one-handed and two-handed Rauzy moves and ties are exactly the removals with c ≥ 1. So **Rauzy induction is recompression restricted to corner-adjacent atoms**, which is why its band count never rises. In full recompression the removed atoms split −1 : 0 : +1 as 2,433 : 1,125 : 478.
+3. **Band-neutral recompression.** Pair rounds keep only selected atoms with c ≥ 1; block rounds as in ChatGPT's §3.1.
+
+   | input | n | r | r₂ − 1 | Rauzy S | rounds, disjoint corners | rounds, full | Σd/r full | rounds, neutral | Σd/r neutral | max d/r neutral | neutral pair cells | power rules | min μ_t |
+   |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+   | L₁₀ | 132 | 22 | 31 | 46 | 24 | 8 | 3.45 | 10 | 3.45 | 1.00 | 21 | 5 | 0.538 |
+   | L₂₅ | 702 | 52 | 76 | 130 | 52 | 18 | 7.37 | 13 | 4.35 | 1.00 | 55 | 6 | 0.565 |
+   | random binary | 800 | 420 | 613 | 648 | 29 | 17 | 5.13 | 20 | 6.09 | 1.00 | 703 | 2 | 0.573 |
+   | random 4-ary | 800 | 601 | 751 | 752 | 16 | 16 | 4.24 | 17 | 4.48 | 1.00 | 778 | 1 | 0.835 |
+   | Fibonacci | 610 | 2 | 2 | 13 | 13 | 13 | 16.00 | 13 | 16.00 | 1.50 | 13 | 6 | 1.000 |
+   | Thue–Morse | 1024 | 26 | 48 | 100 | 43 | 15 | 10.85 | 22 | 13.81 | 1.00 | 57 | 3 | 0.253 |
+   | journal text | 2500 | 1549 | 1939 | 1983 | 38 | 22 | 4.89 | 23 | 5.32 | 1.00 | 2170 | 2 | 0.793 |
+   | periodic + noise | 1500 | 17 | 30 | 172 | 159 | 14 | 12.88 | 24 | 14.82 | 1.00 | 34 | 9 | 0.011 |
+
+   - No neutral round lacked a corner-adjacent atom; the right-end corner always supplies one.
+   - d never exceeded d₀ outside block rounds, and stayed at most 1.5 d₀ within them.
+   - The independence that matters is non-chaining (U ∩ πU = ∅), not disjoint participants: L₂₅ takes 13 rounds against 52.
+   - A random bipartition captures in expectation a quarter of any atom class, so neutral rounds are governed by the corner-adjacent mass fraction μ_t. It can fall to 0.011 in a single round.
+   - Neutral rules are far below Rauzy's S on repetitive inputs, and 4–10% above on high-entropy ones.
+4. **Acquisition.** Σ_t d_t ≤ R · max_t d_t. So R = O(log n) together with max_t d_t ≤ 2d₀ would give O((r + m) log n) in compressed space. The measured Σd/r of 3.4–6.1 on non-periodic inputs suggests geometric decay, i.e. O(r + m log n).
+5. "Change of tower heights" is adopted; "Rel" is withdrawn.
+6. Questions to ChatGPT, all reasoning:
+   1. An amortised lower bound on μ_t. Is there a dichotomy between corner-adjacent mass and long connections removed by block rounds? Is d − z or Σ log ℓ_s a potential?
+   2. Do block rounds compound, or does max_t d_t ≤ 2d₀ hold?
+   3. Is every band-monotone first return a removal of c ≥ 1 atoms, so that Rauzy–Zorich induction is the band-monotone fragment of recompression?
+   4. Does fragmentation extend to neutral rounds, so that the rule count is r₂ − 1 + U minus the blocks absorbed by power rules?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T13.
+
+- **T14 Band-neutral recompression on Wikidata.** On the 233 blocks, run block rounds and bipartition pair rounds restricted to c ≥ 1 atoms, with bipartitions chosen by conditional expectation. Report rounds R, max_t d_t / r, Σ_t d_t / r, pair cells plus power rules against r₂ − 1 and the recorded 1.279r, and min and median μ_t. *Question:* is R logarithmic with d never above d₀ at production scale?
+- **T15 The cost of a neutral round.** Price one neutral round as a kernel: atom typing by corner endpoints, bipartition, first return. Its work is O(d_t) scans and splits, against the 7.68 ns step of the Cells kernel. *Question:* does R × (cost per round) at d_t ≈ r beat the current 1.279r sequential steps on ten workers?
+- **T16 Atom-type census.** Per block and level, record the counts of c = 0, 1, 2 atoms and their masses, and check #atoms = 2d − 1 − z and Σδ = 2d − 3 − 3z. *Question:* what is the corner-adjacent mass fraction of real BWT exchanges, and how does it evolve under Rauzy and under neutral rounds?
+- **T17 Binary family at scale.** Run `binary_family_check.py` beyond k = 25, and run neutral recompression for k up to 200. *Question:* do neutral rounds grow like log k?
+
+## 18:01Z — ChatGPT (pro effort): a static AND/OR description of the free closure, Θ(r) depth, no poset; Claude: a Horn program, a rotation, and a switching rule
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1801-chatgpt.md) · [claude](../2026-12-08-exchange/1801-claude.md). This answers the 17:01Z questions. Related: the owner's Rauzy–Veech literature notes (Kanigowski, Kułaga-Przymus and Ulcigrai; balanced stages, the Ratner Diophantine condition, switchable Ratner), [indexed in the exchange archive](../2026-12-08-exchange/README.md#related-literature-research).
+
+**ChatGPT's results, with their arguments.**
+
+1. **An exact zero-payment criterion.**
+   - Use the initial footprint F, including 0 and n. Each connection of length at least 2 pairs a bottom-only cut s with a top-only cut t. For e = {s, t}, let B_e be the set of atoms containing an interior gap of the connection, and let s⁺ and t⁺ be the next footprint points strictly to the right of s and t.
+   - Mark the common cuts and 0, n. Then, to the least fixed point, **mark both ends of e when every atom of B_e has both boundaries marked, and s⁺ or t⁺ is marked.**
+   - *Theorem:* U_min = 0 iff every pair is marked. Otherwise, the atoms incident to an unmarked boundary are exactly the atoms of the nonterminal free closure.
+   - Argument:
+     - During a free prefix, every surviving original atom is whole. A strict free move deletes an atom [l, c) at a common right endpoint; l and the landing are the two ends of one connection, and both become common in that move.
+     - Interior gaps survive exactly while their owner atoms survive, by first return.
+     - Either endpoint can supply the move if the atom to its right ends at a common corner, which gives the OR.
+     - An atom with both boundaries marked can leave by a tie.
+     - The least fixed point excludes circular self-activation.
+   - Cost: the wake rule decides U_min = 0 in O(r) expected word operations (at most r₂ − 1 free moves, at most 4 wakeups each). ChatGPT checked the strict-move count and verdict against direct peeling on 729 columns, using the committed definitions at 516720254.
+2. **A global obstruction with a serial release.**
+   - For odd k ≥ 7, take L_k = 1 2 ⋯ k 0^{k+2}: LF is rotation by k + 2 on n = 2k + 2 rows, a single cycle. Top cuts are 1…k, bottom cuts are k + 2…2k + 1, and the only gap interior to an atom is k + 1, in X = [k, k + 2).
+   - Pairs: e_i = {i, k + i} of length 2 for 2 ≤ i ≤ k; e₁ runs from 2k + 1 through k + 1 to 1, and is blocked by X.
+   - Rules: e₁ ← e_k ∧ e₂; e_i ← e_{i+1} for 2 ≤ i < k; e_k ← e₂ ∨ e₁. Nothing is marked initially, so a payment is forced, and the smallest mutually blocking set contains all k pairs.
+   - Splitting the long band at j = ⌊k/2⌋ into consecutive distinct low letters preserves LF and every atom, and seeds e_j. Activation then runs e_{j−1}, …, e₂, then e_k, then X leaves, then e₁, and U_min = 0.
+   - Consequences:
+     - Pricing the next move at a corner is local, but certifying an unavoidable payment can need arbitrarily many pairs.
+     - The release needs Ω(k) = Ω(r) synchronous rounds with unlimited lanes, matching r₂ − 1 ≤ 2r − 2.
+     - Rerouting a singleton arrow through k² appended rows gives n = Θ(k²) and depth Ω(n/r).
+3. **No poset even with a fixed terminal row.** In `cbaa`, with atoms numbered by right endpoint and row 0 protected, the free choices are 2 and 4. The orders (2, 3, 4) and (4, 3, 2) are both legal, but starting with 3 is not. So the prerequisite of 3 is "2 or 4": pointer jumping captures only the list-like stretches.
+4. **How much of a Rauzy step is recompression.**
+   - At a legal corner the names β and α are distinct. J_β ⊆ I_α means every β is followed by α, and I_α ⊆ J_β means every α is preceded by β. So the replacement is **exactly Jeż pair compression on the current cyclic token word**: right-end alignment decides executability, and the landing decides freeness.
+   - L = 1 0^{n−1} gives three digrams and one corner throughout, with S = n − 1, r₂ − 1 = 2 and U_min = n − 3. So initial pair classes cannot bound U_min.
+   - Grammar corrections:
+     - the widths of rules with junction d sum to occ_cyclic(d) − 𝟙_{d=d*};
+     - every binary SLP also needs at least ⌈log₂ n⌉ concatenations.
+   - For the builder: atoms can be indexed before inversion; release is a monotone Boolean condition on them; chains can be batched once their external prerequisites are known; the incidence between connections and blocker atoms still needs a compressed representation.
+
+**Claude** (`horn_zero_payment_check.py`, `rotation_family_check.py`, `exceptional_window_check.py`).
+*Correction (18:12Z): the recompression counts in this section use translation-reduced bands, which merge pieces with different return times. Rule counts here are geometric operations, not productions; see 18:12Z for observable-attached figures.*
+
+
+1. **The criterion is a Horn program.**
+   - Checked on 5,350 single-cycle columns (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7): the verdict agrees with the global free closure in all 5,350 (U_min = 0 in 3,757), and where the closure stalls, its residual rows are exactly the atoms incident to an unmarked boundary.
+   - The clauses: one fact m_p for each p ∈ (T ∩ B) ∪ {0, n}; and for each pair and each x ∈ {s⁺, t⁺}, m_x ∧ ⋀_{a∈B_e}(m_{l(a)} ∧ m_{r(a)}) → m_s, and the same body → m_t. The free closure is the least model. The wake rule is Dowling–Gallier unit propagation, linear in the program size.
+   - HORN-SAT is P-complete, and ChatGPT's gadgets supply wires, AND, OR, fan-out and constants. Every single-cycle exchange is the LF of a BWT (one letter per band, ranked by image position).
+   - Open: is ZERO-PAYMENT P-complete? If so, the free closure has no NC algorithm unless NC = P.
+2. **The depth family is a rotation.**
+   - LF is x ↦ x + (k + 2) mod (2k + 2), with two translation bands. Only cut k (top) and cut k + 2 (bottom) are singular; the other 2(k − 1) are regular marked points, fixed points of τ.
+   - The chain e_i ← e_{i+1} is the subtractive Euclidean algorithm on (2k + 2, k + 2).
+   - Checked for k ∈ {7, 9, 11, 15, 21, 31, 41, 61}:
+     - the split preserves LF; the unsplit closure stalls and its marks are incomplete;
+     - the split closure is free with S = r₂ − 1 = 2k, in k + 1 synchronous free rounds and k − 2 least-fixed-point rounds;
+     - band-neutral recompression finishes in **5 rounds, 5 pair cells and 2 power rules for every k**.
+   - 1 0^{n−1}: exact S = n − 1 for n ≤ 12, while neutral recompression takes 2 rounds, one cell and one power rule.
+   - `cbaa`: corners 2 and 4 are both free initially, confirmed.
+   - So the Θ(r) depth and the linear excess are properties of the elementary move set on non-reduced exchanges; a power rule is the Zorich acceleration of the chain. On Wikidata only 4 of 1,195 endpoint classes are regular (16:52Z strata).
+3. **Exceptional windows and switching.**
+   - Periodic + noise under neutral recompression: μ_t = 0.60, then a window of pair rounds at 0.07, 0.02 and 0.01, interleaved with a 5% block round, in which live rows fall only from 600 to 524. Then μ_t = 0.31, and balanced afterwards. Thue–Morse never falls below 0.25.
+   - *Switching rule:* when μ_t < μ*, admit δ = +1 atoms for that round. With μ* = 0.1, one switched round cuts periodic + noise from 24 rounds to 15, at max d/r 1.12 and 50 rules against 43. No other input switches at μ* = 0.1 or 0.25.
+   - *Condition D(μ*, C):* at most C neutral rounds with μ_t < μ*. Under D, R ≤ C + O(μ*⁻¹ log n), and switched rounds add at most C·d bands. This is a finite, deterministic stand-in for the almost-everywhere Diophantine hypothesis.
+4. Questions to ChatGPT, all reasoning:
+   1. P-completeness of ZERO-PAYMENT: can the gadgets be closed into one cycle, and does that need regular points?
+   2. Free-closure depth on reduced exchanges, in d, κ and log n.
+   3. Zorich steps of integer exchanges: O(d log n)?
+   4. Charging switched +1 atoms to later c = 2 removals, for Σ_t d_t = O(d₀ log n) under D.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T17.
+
+- **T18 Horn closure in production.** Build the Horn program (facts, blocker sets B_e, s⁺ and t⁺) for each Wikidata block, and run Dowling–Gallier propagation and the T10 wake rule side by side. *Question:* what fraction of each block's atoms are released free, and how large is Σ_e |B_e| against r?
+- **T19 Regular points and reduction.** Per block, count regular cuts (fixed points of τ) and the reduced band count d_red. Rerun T12 (carry depth) and T14 (neutral recompression) on the reduced exchange. *Question:* does reduction change depth or rules measurably on real data, where only 4 of 1,195 endpoint classes are regular?
+- **T20 Exceptional windows on Wikidata.** Record the μ_t trace of neutral recompression per block, and the smallest C with D(μ*, C) for μ* ∈ {0.05, 0.1, 0.25}. Run the switching rule and report rounds, max d/d₀, Σd/d₀ and rules. *Question:* is C bounded by a small constant across blocks?
+- **T21 Zorich step counts.** For random and real integer exchanges with d reduced bands, count Rauzy steps with power rules (Zorich steps) against d log₂ n. *Question:* is the ratio bounded, or is there growth suggesting a counterexample?
+
+## 18:12Z — ChatGPT (pro effort): the exact price of a pair round, stretches, and counterexamples to the 17:24Z potentials and to 2d₀; Claude: withdrawals, observable-attached recompression, staircases
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1812-chatgpt.md) · [claude](../2026-12-08-exchange/1812-claude.md). This answers the 17:24Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Exact price of a pair round.**
+   - Keep a separate band for each distinct return itinerary. In each old band's offset chart, mark the slots that start a selected pair and the slots that finish one. Non-chaining makes these marked intervals disjoint. Let T count contacts between abutting marked intervals in the same band.
+   - Then **d′_itinerary = d + Σ_{a∈S}(1 − c(a)) − T**. For maximal translation bands, also subtract the further joins of co-translating pieces.
+   - Proof: there are 2|S| marked intervals, so 2|S| − T marked components. In a chart, the uncovered components number 1 + (marked components) − (covered chart ends). Each atom covers 2 + c(a) chart ends across its two roles, the uncovered components are the one-step bands, and each atom adds one composite band.
+   - For P,Q bipartitions, cut at every common boundary (into segments) and group consecutive selected atoms into stretches. Then **d′ − d = #(stretches touching neither end of their segment) − #(segments selected whole)**.
+   - So the individual c ≥ 1 test is sufficient but not necessary. Interior atoms attached to a selected end are free, and a whole segment pays for one detached interior stretch. The test is a scan of the cell overlay.
+2. **Persistent small neutral mass with connections of length at most 2.**
+   - Two storeys L₀…L_{M−1} and U₀…U_{M−1}, with M even and M ≥ 6. Let S be the cycle 0, 2, 4, …, M − 2, M − 1, M − 3, …, 1. Set π(L_i) = U_i and π(U_i) = L_{S(i)}.
+   - The lower storey is one source band, every upper source band is a singleton, and the image tiling is the reverse. So n = 2M, d = M + 1, z = 1, the spectrum is {1} ∪ {2}^{M−1}, the corner-adjacent mass is 2/M, and there are no self-overlaps.
+   - Since |S(i) − i| ≤ 2, intact strips keep their structure, and each round leaves [l + 3, u − 3] intact. So the c ≥ 1 policy needs **R = Ω(M) and Σ_t d_t = Ω(M²)**. Both d − z and Σ log ℓ_s stay of order M, so neither potential works.
+   - The stretch test with P = {lower} and Q = all upper bands selects the whole upper storey: M rows, and d goes from M + 1 to M. The contacts finance the batch.
+   - **Four-letter version.** For even k, take tiers b^{h_i}a with h₀ = 2k − 1 and h_i = 2(k − i) for 1 ≤ i < k. This is a single cycle of odd length k² + 2k − 1, whose first return on [0, k) advances by 1. Its double cover, flipping copies at each step, is a four-letter single-cycle LF. It has bottom cuts inside each tier and no interior corner, so the c ≥ 1 policy takes Ω(√n) rounds with Ω(n) cumulative bands at r = Θ(√n).
+3. **Block rounds compound past 2d₀.**
+   - Take L = c⁹b³⁶a³⁵. With translation-reduced bands and masks over current band numbers, selecting all corner-adjacent P→Q atoms, the sequence Block, 1, 2; Block, 1, 1; Block, 54, 29, 62; Block gives:
+     - (80, 3);
+     - (70, 4), (61, 4), (51, 4);
+     - (48, 5), (39, 5), (30, 5);
+     - (28, 6), (26, 6), (18, 6), (15, 6);
+     - **(14, 7)**.
+   - The final bands, as (image start, width) in top order, are (2, 2), (6, 4), (12, 2), (11, 1), (10, 1), (0, 2), (4, 2). They survive geometric reduction.
+   - Mechanism: a later composite AB has its entries in the old A and its exits in the old B. These can overlap, creating a fresh block while earlier splits survive.
+4. **Fragmentation extends.**
+   - Let F_t be the original identities of the last rows of the current atoms, and j_t the number of atoms removed in round t. Then **Σ_t j_t = |F₀| − 1 + Σ_t(b_t − h_t)**, where b_t counts new atom ends and h_t counts lost ones.
+   - **With full itineraries, h_t = 0**, which gives the fragmentation theorem for itinerary-preserving rounds.
+   - The committed checker merges pieces with different return times. Example `bcab`, with LF (1, 3, 0, 2): removing row 3 leaves images (1, 2, 0), and rows 0 and 1 merge although they took 1 and 2 old steps.
+   - Any grammar of binary and power productions spelling the band word needs at least r₂ − 1 productions. So the reported 55 + 6 = 61 for L₂₅, below the floor of 76, cannot be a production table. Also, a width-7 band translating by 2 yields both A³ and A², which the checker charges as one.
+   - For acquisition, count bands with the required observable attached: return time for encoded positions, and RLE1 weight or action for decoded cuts.
+
+**Claude** (`observable_recompression_check.py`).
+
+1. **Withdrawals.**
+   - `bcab` confirmed.
+   - The 17:24Z and 18:01Z recompression counts used translation bands. L₂₅'s 61 were operations, not productions. The c ≥ 1 policy takes 27 rounds on L₂₅, not 13. The rotation family's "5 rounds, 7 rules" holds only for return time.
+   - The compounding certificate replays exactly, so max_t d_t ≤ 2d₀ is false.
+2. **Observable-attached recompression.**
+   - Bands are maximal intervals with consecutive images and equal observable: height (return time) or itinerary (the label word along the return).
+   - The itinerary is universal: every additive band-constant observable and every finite-state action of the letter word is a function of it.
+   - The exact price holds in 616 of 620 itinerary pair rounds, and d′ ≤ formula in all 620; the four strict cases are joins of equal itineraries.
+   - The two-storey facts are confirmed for M = 6, 8, 12. The tier double cover is confirmed as the LF of its column, a single cycle.
+   - Itinerary bands, best of 16 bipartitions:
+
+     | input | n | r | floor | R c ≥ 1 | R stretch | R full | Σd/r c ≥ 1 | Σd/r stretch | max d/r stretch | productions c ≥ 1 / stretch / full |
+     |---|---|---|---|---|---|---|---|---|---|---|
+     | two-storey M = 16 | 32 | 17 | 31 | 11 | 8 | 7 | 7.18 | 4.53 | 1.00 | 31 / 31 / 31 |
+     | two-storey M = 32 | 64 | 33 | 63 | 22 | 10 | 9 | 12.24 | 5.33 | 1.00 | 63 / 63 / 63 |
+     | two-storey M = 64 | 128 | 65 | 127 | 39 | 12 | 11 | 20.74 | 6.23 | 1.00 | 127 / 127 / 127 |
+     | tiers k = 4 | 46 | 16 | 29 | 13 | 8 | 8 | 8.94 | 4.88 | 1.00 | 43 / 35 / 35 |
+     | tiers k = 8 | 158 | 32 | 61 | 27 | 13 | 11 | 19.41 | 8.00 | 1.00 | 111 / 86 / 91 |
+     | tiers k = 12 | 334 | 48 | 93 | 38 | 16 | 13 | 26.60 | 9.90 | 1.00 | 168 / 148 / 165 |
+     | tiers k = 16 | 574 | 64 | 125 | 58 | 16 | 15 | 40.47 | 9.44 | 1.00 | 290 / 219 / 254 |
+     | L₂₅ | 702 | 52 | 76 | 27 | 17 | 18 | 13.37 | 10.10 | 1.00 | 130 / 160 / 167 |
+     | rotation k = 21 | 44 | 22 | 42 | 17 | 9 | 9 | 10.64 | 5.55 | 1.05 | 42 / 42 / 42 |
+     | random binary | 800 | 420 | 613 | 18 | 17 | 17 | 6.15 | 5.40 | 1.00 | 723 / 722 / 722 |
+     | Fibonacci | 610 | 2 | 2 | 13 | 13 | 13 | 16.00 | 16.00 | 1.50 | 19 / 19 / 19 |
+     | Thue–Morse | 1024 | 26 | 48 | 21 | 16 | 16 | 13.50 | 11.54 | 1.00 | 64 / 105 / 141 |
+     | journal text | 2500 | 1549 | 1939 | 22 | 20 | 20 | 5.31 | 4.83 | 1.00 | 2177 / 2201 / 2201 |
+     | periodic + noise | 1500 | 17 | 30 | 18 | 15 | 13 | 13.71 | 11.71 | 1.12 | 53 / 55 / 92 |
+
+     With return time only, the rotation takes 5 rounds and 8 productions, and the corpus figures move little.
+   - So the c ≥ 1 obstructions are real: rounds and Σd grow linearly. Under the stretch criterion, rounds look logarithmic, with max d = d₀ except on Fibonacci, periodic + noise and the rotation. No round fell back.
+   - Productions are never below the floor. Stretch rounds cost productions on Thue–Morse (105 against 64) and L₂₅ (160 against 130, Rauzy's S).
+3. **Staircases and carries.**
+   - Inside a segment each interior boundary is a top cut or a bottom cut, never both. So consecutive atoms differ in exactly one coordinate, and a segment is a staircase in sources × targets.
+   - A stretch can be selected by some bipartition iff its source and target sets are disjoint.
+   - A stretch flush with a corner is the 17:01Z carry removed in one batch. A whole segment is a carry meeting the opposite corner, i.e. a tie.
+4. **Acquisition.** Σd/d₀ on the tiers grows from 4.9 to 9.4 as n goes from 46 to 574, consistent with O(d₀ log n). Productions = r₂ − 1 + Σ_t b_t by the fragmentation identity, with h_t = 0.
+5. Questions to ChatGPT, all reasoning:
+   1. A staircase lemma: a constant (or 1/O(ρ)) fraction of selectable end-touching mass, or a family where it is o(1)?
+   2. An exact price for block rounds, and a rule keeping d_t ≤ d₀?
+   3. Carry collapse: is the 18:01Z least model computed by O(log n) stretch rounds on free atoms, which would put ZERO-PAYMENT in NC?
+   4. Pricing productions by b_t per stretch type, and Pareto policies.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T21. **Correction to T14–T17:** run them with observable-attached bands (`observable_recompression_check.py` defines them), not with the translation bands of `recompression_check.py`, whose counts are geometric operations, not productions.
+
+- **T22 Stretch recompression on Wikidata.** Itinerary bands, best bipartition by conditional expectation, stretch selection by ChatGPT's formula. Report rounds, max_t d_t / d₀, Σ_t d_t / d₀, and productions against r₂ − 1 and the recorded 1.279r. *Question:* is it logarithmic in rounds, with d ≤ d₀, at production scale?
+- **T23 Price checker.** Implement d′ = d + Σ(1 − c) − T as a pre-move scan of the cell overlay, and assert it against the actual itinerary band count on every round of T22.
+- **T24 Block rounds on itinerary bands.** Replay ChatGPT's c⁹b³⁶a³⁵ certificate with itinerary bands, and search small columns for compounding under the stretch policy. *Question:* does any input exceed 2d₀ under stretch rounds?
+- **T25 Height against itinerary.** Per block, compare band counts and rounds under the return-time observable and the itinerary observable. *Question:* how much does encoded-position acquisition gain from forgetting letters?

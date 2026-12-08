@@ -1,0 +1,3 @@
+wave: per-process r [6.931, 7.558, 6.818, 6.926, 6.679]; median r 6.926 -> STOP
+  builder per block (median of process medians) 11675.8 us; Open C per block same passes 1657.2 us
+none (context): Open C per block, median of passes 1121.9 us

@@ -86,7 +86,7 @@ fn hit(u: u16) -> u64 {
 }
 
 /// The 48 bits from `bit`, if they are all in `data`
-fn read48(data: &[u8], bit: u64) -> Option<u64> {
+pub(crate) fn read48(data: &[u8], bit: u64) -> Option<u64> {
     if bit.checked_add(48)? > (data.len() as u64).checked_mul(8)? {
         return None;
     }
@@ -190,7 +190,7 @@ pub fn block_magics(data: &[u8], threads: usize) -> Vec<u64> {
 /// The level of the stream header (`BZh1`..`BZh9`) just before a candidate at `bit`, where
 /// there is one: the level the speculation reads that candidate with. The chain checks it
 /// against the true stream's.
-fn header_level(data: &[u8], bit: u64) -> Option<u32> {
+pub(crate) fn header_level(data: &[u8], bit: u64) -> Option<u32> {
     if bit % 8 != 0 || bit < 32 {
         return None;
     }

@@ -1,0 +1,8 @@
+columns	5325
+row_sets	1728697
+word_stability_violations	0
+non_nesting_sets	401303
+non_nesting_descents	0
+nesting_sets	1327394
+nesting_sets_with_descent	928175
+result	PASS

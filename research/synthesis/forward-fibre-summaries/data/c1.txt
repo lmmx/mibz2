@@ -1,0 +1,4 @@
+C1 mulmod: 200000 random products, clmul vs bitwise mismatches 0
+C1 cases 117684 (random 2000) group mismatches 0 lean-variant mismatches 0
+C1 base rows checked 1351057 payload mismatches 0 two-counter identity failures 0
+C1 glues 654039 (primary outside base 285388, ending pending 20759) mismatches 0

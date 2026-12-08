@@ -1,0 +1,80 @@
+# The 8 December exchange, verbatim
+
+Every message received in, and every reply sent from, the standalone steering chat from 10:43 onwards, kept verbatim with their figures. The dated journal entries summarise and check this material; this archive keeps the full text, including the detailed reasoning the summaries leave out.
+
+Not preserved: messages that were pasted inline rather than attached before 13:40 (their substance is in the journal entries), Claude's replies before 13:40 (journalled as they happened), and the quoted third-party text in the 11:44 long-shot.
+
+| time | from | text | figures |
+|---|---|---|---|
+| 10:43 | Relayed message (status from another session) | [1043-relayed.md](1043-relayed.md) |  |
+| 11:34 | ChatGPT | [1134-chatgpt.md](1134-chatgpt.md) |  |
+| 11:44 | Owner (long-shot question) | [1144-owner.md](1144-owner.md) |  |
+| 11:47 | ChatGPT | [1147a-chatgpt.md](1147a-chatgpt.md) | 1 |
+| 11:47 | ChatGPT (second thread) | [1147b-chatgpt.md](1147b-chatgpt.md) |  |
+| 11:59 | ChatGPT | [1159-chatgpt.md](1159-chatgpt.md) |  |
+| 12:04 | ChatGPT | [1204-chatgpt.md](1204-chatgpt.md) |  |
+| 12:09 | ChatGPT | [1209-chatgpt.md](1209-chatgpt.md) |  |
+| 12:15 | ChatGPT | [1215-chatgpt.md](1215-chatgpt.md) |  |
+| 12:24 | ChatGPT | [1224-chatgpt.md](1224-chatgpt.md) | 2 |
+| 12:30 | ChatGPT | [1230-chatgpt.md](1230-chatgpt.md) | 2 |
+| 12:35 | ChatGPT | [1235-chatgpt.md](1235-chatgpt.md) |  |
+| 12:39 | ChatGPT | [1239-chatgpt.md](1239-chatgpt.md) |  |
+| 12:43 | ChatGPT | [1243-chatgpt.md](1243-chatgpt.md) |  |
+| 12:47 | ChatGPT | [1247-chatgpt.md](1247-chatgpt.md) |  |
+| 12:50 | ChatGPT | [1250-chatgpt.md](1250-chatgpt.md) |  |
+| 12:52 | ChatGPT | [1252-chatgpt.md](1252-chatgpt.md) |  |
+| 12:54 | ChatGPT | [1254-chatgpt.md](1254-chatgpt.md) | 1 |
+| 12:58 | ChatGPT | [1258-chatgpt.md](1258-chatgpt.md) |  |
+| 13:03 | ChatGPT | [1303-chatgpt.md](1303-chatgpt.md) |  |
+| 13:06 | ChatGPT | [1306-chatgpt.md](1306-chatgpt.md) |  |
+| 13:20 | ChatGPT (figures only; the message text was pasted inline and is not preserved) | [1320-chatgpt.md](1320-chatgpt.md) | 2 |
+| 13:30 | ChatGPT | [1330-chatgpt.md](1330-chatgpt.md) |  |
+| 13:40 | Claude | [1340-claude.md](1340-claude.md) |  |
+| 13:45 | ChatGPT | [1345-chatgpt.md](1345-chatgpt.md) |  |
+| 13:45 | Claude | [1345-claude.md](1345-claude.md) |  |
+| 13:51 | Claude | [1351-claude.md](1351-claude.md) |  |
+| 14:01 | ChatGPT (pro effort) | [1401-chatgpt.md](1401-chatgpt.md) |  |
+| 14:01 | Claude | [1401-claude.md](1401-claude.md) |  |
+| 14:11 | ChatGPT | [1411-chatgpt.md](1411-chatgpt.md) |  |
+| 14:11 | Claude | [1411-claude.md](1411-claude.md) |  |
+| 14:28 | ChatGPT | [1428-chatgpt.md](1428-chatgpt.md) | 4 |
+| 14:28 | Claude | [1428-claude.md](1428-claude.md) |  |
+| 14:43 | ChatGPT | [1443-chatgpt.md](1443-chatgpt.md) | 2 |
+| 14:43 | Claude | [1443-claude.md](1443-claude.md) |  |
+| 15:07 | ChatGPT | [1507-chatgpt.md](1507-chatgpt.md) |  |
+| 15:07 | Claude | [1507-claude.md](1507-claude.md) |  |
+| 15:15 | ChatGPT | [1515-chatgpt.md](1515-chatgpt.md) | 2 |
+| 15:15 | Claude | [1515-claude.md](1515-claude.md) |  |
+| 15:26 | ChatGPT | [1526-chatgpt.md](1526-chatgpt.md) | 3 |
+| 15:26 | Claude | [1526-claude.md](1526-claude.md) |  |
+| 15:38 | ChatGPT | [1538-chatgpt.md](1538-chatgpt.md) | 3 |
+| 15:38 | Claude | [1538-claude.md](1538-claude.md) |  |
+| 15:51 | ChatGPT | [1551-chatgpt.md](1551-chatgpt.md) | 1 |
+| 15:51 | Claude | [1551-claude.md](1551-claude.md) |  |
+| 16:00 | ChatGPT | [1600-chatgpt.md](1600-chatgpt.md) |  |
+| 16:00 | Claude | [1600-claude.md](1600-claude.md) |  |
+| 16:12 | ChatGPT (pro effort) | [1612-chatgpt.md](1612-chatgpt.md) |  |
+| 16:12 | Claude | [1612-claude.md](1612-claude.md) |  |
+| 16:21 | ChatGPT (pro effort) | [1621-chatgpt.md](1621-chatgpt.md) |  |
+| 16:21 | Claude | [1621-claude.md](1621-claude.md) |  |
+| 16:36 | ChatGPT (pro effort) | [1636-chatgpt.md](1636-chatgpt.md) |  |
+| 16:36 | ChatGPT (Dot) | [1636-dot.md](1636-dot.md) |  |
+| 16:36 | Claude | [1636-claude.md](1636-claude.md) |  |
+| 16:52 | ChatGPT (pro effort) | [1652-chatgpt.md](1652-chatgpt.md) |  |
+| 16:52 | Claude | [1652-claude.md](1652-claude.md) |  |
+| 17:01 | ChatGPT (pro effort) | [1701-chatgpt.md](1701-chatgpt.md) |  |
+| 17:01 | Claude | [1701-claude.md](1701-claude.md) |  |
+| 17:24 | ChatGPT (pro effort) | [1724-chatgpt.md](1724-chatgpt.md) |  |
+| 17:24 | Claude | [1724-claude.md](1724-claude.md) |  |
+| 18:01 | ChatGPT (pro effort) | [1801-chatgpt.md](1801-chatgpt.md) |  |
+| 18:01 | Claude | [1801-claude.md](1801-claude.md) |  |
+| 18:12 | ChatGPT (pro effort) | [1812-chatgpt.md](1812-chatgpt.md) |  |
+| 18:12 | Claude | [1812-claude.md](1812-claude.md) |  |
+
+## Related literature research
+
+- [Kanigowski et al. (2016): Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces](kanigowski-et-al-rauzy-veech-chatgpt.md) — ChatGPT's verbatim explanation from a separate literature-research chat on 8 December, with descriptions of the interactive figures.
+
+- [Rauzy–Veech induction and multiple mixing — précis and report](rauzy-veech-precis-and-report.md) — Owner's verbatim prompt and précis, followed by ChatGPT's full four-section report expanding the précis.
+
+- [Handoff: Kanigowski et al., Rauzy–Veech induction and the mibz2 research frontier](rauzy-veech-literature-handoff.md) — Verbatim synthesis relating the two literature notes to the preceding journal, including weighted induction, exceptional schedules, band-neutral recompression, amortised progress, and open research questions.

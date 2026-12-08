@@ -1,0 +1,1 @@
+selftest words 229523 exit mismatches 0 sync mismatches 0 depth mismatches 0 matching-bound violations 0

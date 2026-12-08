@@ -195,6 +195,59 @@ impl<const CHUNK: usize, const STRIDE: usize> Pass<'_, CHUNK, STRIDE> {
         }
     }
 
+    /// Research only (`fused-interval-cut`): `take` with the kept set restricted to the rows
+    /// `[lo, hi)`. The run is split at `lo` and `hi`; a piece outside is a thick strip whatever
+    /// its width, a piece inside is retained when at most `limit` rows wide, and the marked row
+    /// is a retained singleton inside any thick piece. With `[lo, hi) = [0, n)` this is `take`.
+    #[cfg(feature = "ideal-construction")]
+    #[allow(clippy::too_many_arguments)]
+    fn take_in<const QUEUE: bool>(
+        &mut self,
+        c: u8,
+        pos: u32,
+        width: u32,
+        p: u32,
+        limit: u32,
+        lo: u32,
+        hi: u32,
+    ) {
+        self.f.runs += 1;
+        let end = pos + width;
+        let mut x = pos;
+        for cut in [lo, hi] {
+            if x < cut && cut < end {
+                self.take_piece::<QUEUE>(c, x, cut - x, p, limit, lo <= x && x < hi);
+                x = cut;
+            }
+        }
+        self.take_piece::<QUEUE>(c, x, end - x, p, limit, lo <= x && x < hi);
+    }
+
+    #[cfg(feature = "ideal-construction")]
+    fn take_piece<const QUEUE: bool>(
+        &mut self,
+        c: u8,
+        x: u32,
+        w: u32,
+        p: u32,
+        limit: u32,
+        inside: bool,
+    ) {
+        if inside && w <= limit {
+            self.piece::<QUEUE>(c, x, w, true, p);
+        } else if p.wrapping_sub(x) >= w {
+            self.piece::<QUEUE>(c, x, w, false, p);
+        } else {
+            if x < p {
+                self.piece::<QUEUE>(c, x, p - x, false, p);
+            }
+            self.piece::<QUEUE>(c, p, 1, true, p);
+            if p + 1 < x + w {
+                self.piece::<QUEUE>(c, p + 1, x + w - p - 1, false, p);
+            }
+        }
+    }
+
     /// `take` on the thick run holding the marked row
     #[cold]
     #[inline(never)]
@@ -547,6 +600,10 @@ impl Kernel {
     ) -> Option<(Counts, u32, u32)> {
         // the walk's buffer, `n` bytes and its copies' 16: the queues' until the walk
         out.resize(n as usize + INLINE, 0);
+        #[cfg(feature = "ideal-construction")]
+        if let Some((lo, hi)) = crate::ideal::construction::keep_interval(records, n, p) {
+            return self.construct_in::<INDUCE, QUEUE>(records, n, p, limit, lo, hi, &mut out[..]);
+        }
         let (f, ns, heads, over) = if QUEUE && injective && limit == LIMIT {
             self.construct_first_slot8(records, p, cap, &mut out[..])
         } else {
@@ -568,6 +625,34 @@ impl Kernel {
         #[cfg(feature = "trace")]
         crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
         Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, &out[..], &heads))
+    }
+
+    /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
+    /// kept set restricted to the rows `[lo, hi)` (`Pass::take_in`), on the generic first pass
+    /// and with no cap; everything after the first pass is the shipped construction
+    #[cfg(feature = "ideal-construction")]
+    #[allow(clippy::too_many_arguments)]
+    fn construct_in<const INDUCE: bool, const QUEUE: bool>(
+        &mut self,
+        records: &[u16],
+        n: u32,
+        p: u32,
+        limit: u32,
+        lo: u32,
+        hi: u32,
+        out: &mut [u8],
+    ) -> Option<(Counts, u32, u32)> {
+        let cap = Cap::NONE;
+        let mut pass = self.begin(out, cap.m, cap.strips);
+        maximal(records, |c, pos, width| {
+            pass.take_in::<QUEUE>(c, pos, width, p, limit, lo, hi)
+        });
+        let ns = pass.ns;
+        let (f, heads, over) = (pass.f, pass.queues.heads(), pass.queues.over());
+        if over {
+            return None;
+        }
+        Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, out, &heads))
     }
 
     /// Fast 100% safe first pass for injective `Runs` (`limit == LIMIT`, `QUEUE == true`):

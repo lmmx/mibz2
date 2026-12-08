@@ -1,0 +1,5 @@
+# medians of 3 single-threaded replay reps, us per block (exploratory; host noise about +-15%)
+wave total 5101 runs=294 rank=213 scatter=309 mark=0 level1=1150 spell+order=564 D=401 level2=2144 mark=24
+unsorted wave total 4788 runs=267 rank=209 scatter=41 mark=0 level1=1292 spell+order=514 D=390 level2=2048 mark=25
+fast total 4858 
+wave2 total 4283 runs=252 rank=188 scatter=266 mark=0 level1=1002 spell+order=497 D=358 level2=1672 mark=26
