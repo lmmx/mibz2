@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-thread-counters/20261208T112858Z-5ba9b1e5e431",
+ "bundle": "pool-thread-counters/run-20261208T112903Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "be4033cb7bf929c0a7c47c90405bd7ea86957253",
+ "head": "5ba9b1e5e4313f9ad10749f0871fe62abec3edc3",
+ "outcome": "VALID: contention: DRAM-STALL-DOMINATES, active decoders 7.09 vs 3.70, decode cycles +768.5M [+644.7, +892.2] (dram_stall 65%, l3_hit_stall -1%, core_stall 34%, not_stalled 1%), largest part invert (88%), instructions x1.006 [1.006, 1.007]; matched: NOT-STALLED-DOMINATES, active decoders 3.70 vs 3.73, decode cycles +77.8M [+12.8, +142.8] (dram_stall 0%, l3_hit_stall -10%, core_stall 48%, not_stalled 61%), largest part invert (73%), instructions x1.001 [1.000, 1.001]; context: DRAM-STALL-DOMINATES, active decoders 7.09 vs 3.73, decode cycles +846.2M [+714.4, +978.1] (dram_stall 59%, l3_hit_stall -1%, core_stall 35%, not_stalled 7%), largest part invert (86%), instructions x1.007 [1.006, 1.007]. Traffic: PCa0nL: LLC-miss 2.654 GB (IMC 2.721 GB); PW9Ca0nL: LLC-miss 1.167 GB (IMC 0.954 GB); Ca0nL: LLC-miss 1.215 GB (IMC 1.045 GB). Walls (uncounted): poolw9_vs_pool9 1.4751 [1.4024, 1.5515]; stream_vs_pool9 1.4200 [1.3587, 1.4841]; stream_vs_poolw9 0.9627 [0.9360, 0.9902]. Scheduled: H1 1.0000, H2 1.0000, H3 1.0000. Overhead flagged: ['Ca0nL:H2']",
+ "repo": "lmmx/mibz2",
+ "run": "pool-thread-counters/run-20261208T112903Z",
+ "schema": 1,
+ "sha256": "0504257cfbf80f70e372af51350a6d944abfdb368d9290c04ce63b277003818f",
+ "size": 259392
+}
