@@ -1,0 +1,11 @@
+action = "integrate-pr"
+by = "codex"
+claim = "permutation-constructor-golf--rauzy-packed-waiters"
+critical = false
+declared_at = 1796757067
+dep = "pr:2926@7ce2722b40e5de55b099701c8d6d8da0febd3887"
+independent = false
+key = "permutation-constructor-golf--rauzy-packed-waiters--integrate-pr"
+next = "Acquire the released packed-waiter investigation; verify the exact PR head, run coord.py head-sha and checks, squash-merge #2926 with expected SHA and explicit title/body, run post-merge head-sha, disposition continuation and release. No new timing run."
+priority = 2
+state = "waiting"
