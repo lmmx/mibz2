@@ -47,3 +47,79 @@ Closest prior attempts, and what changes here:
 - Budget: one development-host run of the whole corpus, one repetition of that run if the first
   is disturbed (stated if used). The development host is not the i9; ratios, not absolute times,
   carry the verdict, and no production or i9 claim follows from it.
+
+## Rescue arm, frozen after run 1 and before any timing of it
+
+Run 1 (`data/run1-blocks.csv`, below) put the cost in building the run index, not in the
+search. Following the programme rule *change the lookup before building a faster index*: the
+decoder's column path already builds the Ψ table `tt[j] = Ψ(j) << 8 | L[j]` (`bwt::build`, as
+libbzip2's fast decoder). Within F bucket c the Ψ values ascend, so the backward-search endpoint
+C[c] + rank_c(L, row) is a binary search of that bucket's slice, Ψ is one load, and the
+certification reads L[row ± 1] from the low bytes. **Arm table**: the same acquisition and
+certification over that table, with no index. `TVector`'s contents are crate-private, so the
+probe builds the same table itself (untimed, since the decoder already pays it) and checks per
+block that it walks to the shipped walk's bytes, and that the arm's report equals the run-index
+arm's exactly. R_T = table / unrle, with the same bands. Scope: this applies where a Ψ table
+exists; the run-record path (`src/runs.rs`) builds an LF table instead and walks backward, and
+is not priced here.
+
+## Results
+
+Development host: Intel Xeon @ 2.10 GHz (4 vCPUs, cloud container), rustc 1.99.1, `taskset -c 0`,
+base master `04e37daf33ad`. Raw per-block rows: [`data/run1-blocks.csv`](data/run1-blocks.csv)
+(run-index arms) and [`data/run2-blocks.csv`](data/run2-blocks.csv) (all arms, including table);
+digests in [`data/SHA256SUMS`](data/SHA256SUMS); `python3 summarise.py data/run2-blocks.csv`
+reproduces the sums. No run was repeated for disturbance; run 2 is the run that times the
+rescue arm, and its run-index ratios agree with run 1's to within 5%.
+
+**Exact.** All 431 blocks (209,706,557 encoded rows, 209,700,196 decoded bytes) passed every
+check of the contract, in both runs: block CRC, reference walk equal to the shipped walk, count
+edges equal to the text-order parse, decoded length predicted before inversion, and (run 2) the
+table arm's report identical to the run-index arm's. All 26,927 small cases pass for both arms
+(4,394 of the exhaustive words have links).
+
+**Census.** On the 233 blocks with n > 500,000 the Rust route reproduces the C++ census exactly:
+12,026 cyclic quartets, 12,026 candidates, no links, 96,205 Ψ moves, 12,026 counts, 11,563
+non-unit. Over all 431 blocks: 12,030 cyclic quartets, 12,029 physical candidates (one candidate's context
+crosses the physical start and is discarded), 96,230 Ψ moves, 77,374 rank queries, 12,029 counts summing to
+5,668, 11,566 non-unit.
+
+**r̂ = r, certified.** `extra_gaps` = 0 on every block: no count of weight other than one sits
+inside an L run beside a literal of the same byte, so the weighted column has exactly the r =
+15,148,086 runs of L.
+
+**Priced against the shipped RLE1 pass** (corpus sums, run 2; R = arm / unrle):
+
+| arm | ms | R | band |
+|---|---:|---:|---|
+| shipped `rle::unrle` | 10.32 | 1 | |
+| shipped `bwt::walk` (context) | 4,000.4 | | |
+| runs from column | 149.38 | | |
+| run index | 72.03 | | |
+| search over the index | 5.97 | 0.58 | |
+| **R1** = index + search | 78.00 | **7.56** | not cheaper |
+| **R2** = runs + index + search | 227.38 | **22.03** | not cheaper |
+| **R_T** = search over the decoder's Ψ table | 2.45 | **0.237** | cheaper than the pass |
+
+Per block (n > 500,000), medians: unrle 40.4 µs, table arm 8.6 µs (R_T median 0.21, max
+1.65; the largest ratios are on blocks with many quartets), index 249 µs, runs from the column
+587 µs. A median large block needs 528 Ψ loads and rank probes in all.
+
+## Reading
+
+- The acquisition itself is cheap: about 96 thousand Ψ moves and 77 thousand binary-search
+  rank probes for 210 MB. What made the first route expensive was building a run index for it,
+  seven times the RLE1 pass, because Wikidata's RLE1 pass is nearly a copy (one count per
+  17,000 bytes) and runs at roughly 20 GB/s on this host.
+- Asking the table the decoder already has removes that cost entirely: with the Ψ table, the
+  counts, their rows and the exact decoded length are known before the walk for under a quarter
+  of the RLE1 pass's time, and about 0.06% of the walk's.
+- This prices knowledge, not a replacement. The bytes still need expanding; the route can only
+  replace discovery inside the pass (finding the four-byte runs) or feed consumers that want the
+  length or count rows before inversion (the output-origin and cut work). How much of unrle's
+  10.3 ms is discovery rather than copying is not measured here.
+- Scope. The Ψ table exists on the column path. The run-record path (`src/runs.rs`) builds an
+  LF table and walks backward, so rank there would need a different search; it is not priced.
+  The text-order quantity H (maximum prefix expansion) that the output-origin work needed is not
+  given by row-order counts alone. Development-host ratios only; nothing here is an i9 or
+  production claim.

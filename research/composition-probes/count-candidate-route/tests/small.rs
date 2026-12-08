@@ -3,13 +3,17 @@
 //! plus seeded long-run words, with the symbols drawn from {0, 1, 2} so counts 0, 1 and 2
 //! (unit and non-unit weights) all occur.
 
-use count_candidate_route::{acquire, reference, runs_from_column, Index, Run};
+use count_candidate_route::{
+    acquire, psi_table, reference, runs_from_column, Index, PsiTable, Run,
+};
 
 fn bwt(text: &[u8]) -> Option<(Vec<u8>, u32)> {
     let n = text.len();
     let mut rot: Vec<usize> = (0..n).collect();
     rot.sort_by(|&a, &b| {
-        (0..n).map(|k| text[(a + k) % n]).cmp((0..n).map(|k| text[(b + k) % n]))
+        (0..n)
+            .map(|k| text[(a + k) % n])
+            .cmp((0..n).map(|k| text[(b + k) % n]))
     });
     for w in rot.windows(2) {
         if (0..n).all(|k| text[(w[0] + k) % n] == text[(w[1] + k) % n]) {
@@ -30,6 +34,15 @@ fn check(text: &[u8]) -> Option<bool> {
     assert_eq!(bytes, text, "reference walk");
     let rep = acquire(&ix, &mut Vec::new()).expect("acquire");
     assert_eq!(rep.count_edges, exact, "text {text:?}");
+    let mut tt = Vec::new();
+    let first = psi_table(&ll, &mut tt);
+    let tab = PsiTable {
+        tt: &tt,
+        first,
+        primary,
+    };
+    let rep_t = acquire(&tab, &mut Vec::new()).expect("acquire over the table");
+    assert_eq!(rep_t, rep, "table arm, text {text:?}");
     Some(rep.links > 0)
 }
 

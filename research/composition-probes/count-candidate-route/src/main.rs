@@ -12,7 +12,9 @@
 
 use std::hint::black_box;
 
-use count_candidate_route::{acquire, reference, runs_from_column, Index, Run};
+use count_candidate_route::{
+    acquire, psi_table, reference, runs_from_column, Index, PsiTable, Run,
+};
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{bwt, crc, mtf, rle, Kernels};
 
@@ -26,7 +28,10 @@ fn thread_cpu_ns() -> u64 {
     unsafe extern "C" {
         fn clock_gettime(clk_id: i32, tp: *mut Timespec) -> i32;
     }
-    let mut ts = Timespec { tv_sec: 0, tv_nsec: 0 };
+    let mut ts = Timespec {
+        tv_sec: 0,
+        tv_nsec: 0,
+    };
     // SAFETY: a valid out-pointer to a C timespec
     unsafe { clock_gettime(CLOCK_THREAD_CPUTIME_ID, &mut ts) };
     ts.tv_sec as u64 * 1_000_000_000 + ts.tv_nsec as u64
@@ -44,14 +49,16 @@ fn min_ns(reps: usize, mut f: impl FnMut()) -> u64 {
 
 fn main() {
     let args: Vec<String> = std::env::args().collect();
-    let path = args.get(1).expect("usage: count-candidate-route FILE.bz2 [REPS]");
+    let path = args
+        .get(1)
+        .expect("usage: count-candidate-route FILE.bz2 [REPS]");
     let reps: usize = args.get(2).map(|s| s.parse().unwrap()).unwrap_or(7);
     let data = std::fs::read(path).unwrap();
     let k = Kernels::detect();
 
     println!(
         "block,n,r,q,cyclic_quarts,candidates,links,chains,psi_steps,rank_queries,counts,nonunit,\
-         count_sum,extra_gaps,out_len,unrle_ns,walk_ns,runs_ns,index_ns,search_ns"
+         count_sum,extra_gaps,out_len,unrle_ns,walk_ns,runs_ns,index_ns,search_ns,table_ns"
     );
     let mut sc = Scanner::new(SliceSource(&data));
     let mut syms = Vec::new();
@@ -81,10 +88,34 @@ fn main() {
         let ix = Index::build(&runs, n as u32, symbols.orig_ptr);
         let rep = acquire(&ix, &mut scratch).expect("acquire");
         let (ref_bytes, exact) = reference(&ix).expect("one LF orbit");
-        assert_eq!(ref_bytes, pre, "block {block}: reference walk against shipped walk");
+        assert_eq!(
+            ref_bytes, pre,
+            "block {block}: reference walk against shipped walk"
+        );
         assert_eq!(rep.count_edges, exact, "block {block}: count edges");
         let predicted = n as u64 - rep.counts + rep.count_sum;
         assert_eq!(predicted, out.len() as u64, "block {block}: decoded length");
+        let mut psi = Vec::new();
+        let first = psi_table(col, &mut psi);
+        let tab = PsiTable {
+            tt: &psi,
+            first,
+            primary: symbols.orig_ptr,
+        };
+        {
+            let mut p = Vec::with_capacity(n);
+            let mut row = symbols.orig_ptr as usize;
+            for _ in 0..n {
+                row = (psi[row] >> 8) as usize;
+                p.push(psi[row] as u8);
+            }
+            assert_eq!(
+                p, pre,
+                "block {block}: the probe's Psi table walks as the shipped table"
+            );
+        }
+        let rep_t = acquire(&tab, &mut scratch).expect("acquire over the table");
+        assert_eq!(rep_t, rep, "block {block}: table arm");
         let q = counts.iter().filter(|&&c| c > 0).count();
 
         let out_cap = out.len();
@@ -109,8 +140,11 @@ fn main() {
         let search_ns = min_ns(reps, || {
             black_box(acquire(black_box(&ix), &mut scratch).unwrap());
         });
+        let table_ns = min_ns(reps, || {
+            black_box(acquire(black_box(&tab), &mut scratch).unwrap());
+        });
         println!(
-            "{block},{n},{},{q},{},{},{},{},{},{},{},{},{},{},{},{unrle_ns},{walk_ns},{runs_ns},{index_ns},{search_ns}",
+            "{block},{n},{},{q},{},{},{},{},{},{},{},{},{},{},{},{unrle_ns},{walk_ns},{runs_ns},{index_ns},{search_ns},{table_ns}",
             runs.len(),
             rep.cyclic,
             rep.physical,

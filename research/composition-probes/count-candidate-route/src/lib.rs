@@ -39,12 +39,22 @@ pub fn runs_from_column(ll: &[u8], runs: &mut Vec<Run>) {
     let mut cur = ll[0];
     for (i, &b) in ll.iter().enumerate().skip(1) {
         if b != cur {
-            runs.push(Run { src: start as u32, dest: 0, len: (i - start) as u32, sym: cur });
+            runs.push(Run {
+                src: start as u32,
+                dest: 0,
+                len: (i - start) as u32,
+                sym: cur,
+            });
             start = i;
             cur = b;
         }
     }
-    runs.push(Run { src: start as u32, dest: 0, len: (n - start) as u32, sym: cur });
+    runs.push(Run {
+        src: start as u32,
+        dest: 0,
+        len: (n - start) as u32,
+        sym: cur,
+    });
 }
 
 /// The run index: the runs in F order (byte, then L order), with their F rows assigned.
@@ -83,17 +93,36 @@ impl Index {
         next_row.copy_from_slice(&first[..256]);
         next_run.copy_from_slice(&bucket[..256]);
         let total = l_runs.len();
-        let mut runs = vec![Run { src: 0, dest: 0, len: 0, sym: 0 }; total];
+        let mut runs = vec![
+            Run {
+                src: 0,
+                dest: 0,
+                len: 0,
+                sym: 0
+            };
+            total
+        ];
         for r in l_runs {
             let c = r.sym as usize;
             let k = next_run[c] as usize;
             next_run[c] += 1;
-            runs[k] = Run { dest: next_row[c], ..*r };
+            runs[k] = Run {
+                dest: next_row[c],
+                ..*r
+            };
             next_row[c] += r.len;
         }
         let dests = runs.iter().map(|r| r.dest).collect();
         let srcs = runs.iter().map(|r| r.src).collect();
-        Index { n, primary, runs, dests, srcs, first, bucket }
+        Index {
+            n,
+            primary,
+            runs,
+            dests,
+            srcs,
+            first,
+            bucket,
+        }
     }
 
     /// C[c] + (occurrences of c in L rows < row): the backward-search endpoint
@@ -124,6 +153,115 @@ impl Index {
         let hi = self.bucket[c as usize + 1] as usize;
         let k = self.srcs[lo..hi].partition_point(|&s| s <= row);
         &self.runs[lo + k - 1]
+    }
+}
+
+/// What acquisition reads: backward-search endpoints, Ψ with the byte it reads, and whether
+/// an L row holds a byte (for certification)
+pub trait Column {
+    fn primary(&self) -> u32;
+    fn bucket(&self, c: u8) -> (u32, u32);
+    fn rank_end(&self, c: u8, row: u32) -> u32;
+    fn psi(&self, row: u32) -> (u32, u8);
+    /// L[row] == c (row < n)
+    fn l_is(&self, row: u32, c: u8) -> bool;
+    fn n(&self) -> u32;
+}
+
+impl Column for Index {
+    #[inline]
+    fn primary(&self) -> u32 {
+        self.primary
+    }
+    #[inline]
+    fn bucket(&self, c: u8) -> (u32, u32) {
+        (self.first[c as usize], self.first[c as usize + 1])
+    }
+    #[inline]
+    fn rank_end(&self, c: u8, row: u32) -> u32 {
+        Index::rank_end(self, c, row)
+    }
+    #[inline]
+    fn psi(&self, row: u32) -> (u32, u8) {
+        Index::psi(self, row)
+    }
+    #[inline]
+    fn l_is(&self, row: u32, c: u8) -> bool {
+        let lo = self.bucket[c as usize] as usize;
+        let hi = self.bucket[c as usize + 1] as usize;
+        let k = self.srcs[lo..hi].partition_point(|&s| s <= row);
+        k > 0 && {
+            let r = &self.runs[lo + k - 1];
+            row < r.src + r.len
+        }
+    }
+    #[inline]
+    fn n(&self) -> u32 {
+        self.n
+    }
+}
+
+/// The decoder's own Ψ table, as libbzip2's fast decoder and the shipped `bwt::build` define
+/// it: `tt[j] = Ψ(j) << 8 | L[j]`. Within F bucket c the Ψ values ascend (stability), so
+/// rank is a binary search of the bucket's slice and Ψ is one load: no index is built.
+pub struct PsiTable<'a> {
+    pub tt: &'a [u32],
+    pub first: [u32; 257],
+    pub primary: u32,
+}
+
+/// The table, built here because `TVector`'s contents are crate-private; its construction is
+/// the shipped `bwt::build`'s, which the decoder already pays, and is never charged to the route
+pub fn psi_table(ll: &[u8], tt: &mut Vec<u32>) -> [u32; 257] {
+    let mut first = [0u32; 257];
+    for &b in ll {
+        first[b as usize + 1] += 1;
+    }
+    for c in 0..256 {
+        first[c + 1] += first[c];
+    }
+    let mut next = [0u32; 256];
+    next.copy_from_slice(&first[..256]);
+    tt.clear();
+    tt.resize(ll.len(), 0);
+    for (i, &b) in ll.iter().enumerate() {
+        tt[i] |= b as u32;
+        let d = next[b as usize] as usize;
+        next[b as usize] += 1;
+        tt[d] |= (i as u32) << 8;
+    }
+    first
+}
+
+impl Column for PsiTable<'_> {
+    #[inline]
+    fn primary(&self) -> u32 {
+        self.primary
+    }
+    #[inline]
+    fn bucket(&self, c: u8) -> (u32, u32) {
+        (self.first[c as usize], self.first[c as usize + 1])
+    }
+    #[inline]
+    fn rank_end(&self, c: u8, row: u32) -> u32 {
+        let (lo, hi) = (
+            self.first[c as usize] as usize,
+            self.first[c as usize + 1] as usize,
+        );
+        lo as u32 + self.tt[lo..hi].partition_point(|&e| (e >> 8) < row) as u32
+    }
+    #[inline]
+    fn psi(&self, row: u32) -> (u32, u8) {
+        let to = self.tt[row as usize] >> 8;
+        (to, self.tt[to as usize] as u8)
+    }
+    #[inline]
+    fn l_is(&self, row: u32, c: u8) -> bool {
+        self.tt[row as usize] as u8 == c
+    }
+    #[inline]
+    fn n(&self) -> u32 {
+        self.tt.len() as u32
     }
 }
 
@@ -171,12 +309,12 @@ pub enum Fault {
 }
 
 /// Acquire the count edges. `scratch` is reused across blocks.
-pub fn acquire(ix: &Index, scratch: &mut Vec<u32>) -> Result<Report, Fault> {
+pub fn acquire<X: Column>(ix: &X, scratch: &mut Vec<u32>) -> Result<Report, Fault> {
     let _ = scratch;
     let mut rep = Report::default();
     let mut items: Vec<Candidate> = Vec::new();
     for c in 0..=255u8 {
-        let (mut lo, mut hi) = (ix.first[c as usize], ix.first[c as usize + 1]);
+        let (mut lo, mut hi) = ix.bucket(c);
         if lo == hi {
             continue;
         }
@@ -200,13 +338,20 @@ pub fn acquire(ix: &Index, scratch: &mut Vec<u32>) -> Result<Report, Fault> {
                     return Err(Fault::QuartInterval);
                 }
                 row = to;
-                if row == ix.primary {
+                if row == ix.primary() {
                     continue 'rows;
                 }
             }
             let (after, sym) = ix.psi(row);
             rep.psi_steps += 1;
-            items.push(Candidate { row, after, sym, next: NONE, distance: 0, incoming: false });
+            items.push(Candidate {
+                row,
+                after,
+                sym,
+                next: NONE,
+                distance: 0,
+                incoming: false,
+            });
         }
     }
     rep.physical = items.len() as u64;
@@ -214,7 +359,7 @@ pub fn acquire(ix: &Index, scratch: &mut Vec<u32>) -> Result<Report, Fault> {
     for i in 0..items.len() {
         let mut row = items[i].after;
         let mut distance = 1u32;
-        while distance <= 4 && row != ix.primary {
+        while distance <= 4 && row != ix.primary() {
             if let Ok(j) = items.binary_search_by_key(&row, |c| c.row) {
                 if items[j].incoming {
                     return Err(Fault::TwoPreceding);
@@ -270,21 +415,24 @@ pub fn acquire(ix: &Index, scratch: &mut Vec<u32>) -> Result<Report, Fault> {
 /// r̂ = r certification: label each L row by (byte, output weight) with a literal weighing 1
 /// and a count weighing its value. Count the boundaries the weighted labels add inside the
 /// original L runs; zero means the weighted column has exactly the runs of L.
-fn certify(ix: &Index, rep: &mut Report) -> Result<(), Fault> {
+fn certify<X: Column>(ix: &X, rep: &mut Report) -> Result<(), Fault> {
     let edges = &rep.count_edges;
+    let n = ix.n();
     let mut gaps = 0u64;
     for (i, &(row, byte)) in edges.iter().enumerate() {
         if byte == 1 {
             continue;
         }
-        let run = ix.l_run_of(byte, row);
-        if run.sym != byte || row < run.src || row >= run.src + run.len {
+        if !ix.l_is(row, byte) {
             return Err(Fault::DestinationLabel);
         }
-        if row > run.src && (i == 0 || edges[i - 1].0 != row - 1) {
+        if row > 0 && ix.l_is(row - 1, byte) && (i == 0 || edges[i - 1].0 != row - 1) {
             gaps += 1;
         }
-        if row + 1 < run.src + run.len && (i + 1 == edges.len() || edges[i + 1].0 != row + 1) {
+        if row + 1 < n
+            && ix.l_is(row + 1, byte)
+            && (i + 1 == edges.len() || edges[i + 1].0 != row + 1)
+        {
             gaps += 1;
         }
     }
