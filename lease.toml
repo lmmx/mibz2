@@ -9,4 +9,4 @@ mechanisms = ["rauzy-two-handed-schedule"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review and recovery of PR #2915 (T13 two-handed induction at scale: diagnose 3x check and pre-commit failures, independently audit 0.0585r -> 0.0455r excess claims and kernel complexity, repair/rebase and integrate)"
 base = "f3ac8fd4686b16a892547c3bfb3d233dd409fdd0"
-released = false
+released = true
