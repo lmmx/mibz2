@@ -1,14 +1,12 @@
 id = "grothendieckian-synthesis--fused-four-colour-guarded-hybrid"
 holder = "antigravity"
-instance = "7d6b99e71c4c1c01"
-session = "111b0b2c9d01"
-claimed_at = "2026-12-08T19:49:11+00:00"
-expires = "2026-12-09T03:49:21+00:00"
+instance = "b7c9ae6853b9ec8d"
+session = "a4e44db0495e"
+claimed_at = "2026-12-08T20:25:08+00:00"
+expires = "2026-12-09T04:25:08+00:00"
 owned_paths = ["research/synthesis/fused-four-colour-guarded-hybrid/"]
 mechanisms = ["four-colour-fused-two-threshold-guard"]
 programmes = ["grothendieckian-synthesis"]
 question = "T46 and T49: does the 19:43Z 4-colour fused round (3-degenerate peeling, 6 colour cuts, original-order eligible components with 2K+ell<=2d_t, powers then pair pass) achieve exact per-row removal rate eps/3 within budget ceil(eps*d_t) and pair with the two-threshold deterministic guard (trying the hybrid proposal first, F<=6s vs F>6s) to enforce F<=8s and d_t<=5d_0 on every state while improving or matching hybrid R, W, peak d_t/d_0 and productions across tiers (standard and adversarial all-P), obstructions, corpus, derivation-token vs coalesced bands, and all 1,315 ternary columns through length 8?"
-draws_on = ["e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1943-chatgpt.md", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-exchange/1943-claude.md", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/band_graph_degeneracy_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/hybrid_rounds_check.py", "e4430f837a2a74eb1d6205887c847806998c09f5:docs/journal/2026-12-08-routing-and-spelling/staircase_obstruction_check.py"]
-base = "e4430f837a2a74eb1d6205887c847806998c09f5"
-released = true
-checkpoint = "research/fused-four-colour-guarded-hybrid"
+base = "590969aa173a1a499cf98af97e744691816692d9"
+released = false
