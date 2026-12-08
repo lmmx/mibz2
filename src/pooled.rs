@@ -21,6 +21,7 @@
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
 use std::sync::{Condvar, Mutex};
+use std::time::{Duration, Instant};
 
 use crate::bits::Bits;
 use crate::block::{self, Item, ScanScratch, BLOCK_MAGIC, END_MAGIC};
@@ -258,6 +259,8 @@ struct Done {
     level: u32,
     bytes: Vec<u8>,
     crc: u32,
+    /// when it was ready (the delivery-delay probe only; `None` otherwise)
+    ready: Option<Instant>,
 }
 
 struct State {
@@ -268,6 +271,10 @@ struct State {
     base: usize,
     /// delivered blocks' buffers, for the workers to reuse
     free: Vec<Vec<u8>>,
+    /// the first candidate at or past `base` with no result yet: the delivery-delay probe
+    /// admits workers from here instead of from `base`, so delaying delivery does not throttle
+    /// them (research/composition-probes/pool-delivery-delay/)
+    frontier: usize,
 }
 
 struct Pool<'a> {
@@ -277,6 +284,11 @@ struct Pool<'a> {
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
+    /// buffers kept for reuse at most (the window, or the seeded buffers if more)
+    keep: usize,
+    /// the delivery-delay probe: each finished block is delivered no sooner than this after
+    /// it was ready, and workers are admitted from the frontier; `None`: production
+    delay: Option<Duration>,
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
@@ -295,7 +307,9 @@ impl Pool<'_> {
             pmark!(SlotWait, u64::MAX);
             let mut out = {
                 let mut st = self.state.lock().unwrap();
-                while i >= st.base + self.window && !self.stop.load(Ordering::Acquire) {
+                while i >= self.admitted_from(&st) + self.window
+                    && !self.stop.load(Ordering::Acquire)
+                {
                     st = self.moved.wait(st).unwrap();
                 }
                 pmark!(SlotGot, i);
@@ -381,11 +395,13 @@ impl Pool<'_> {
                         }
                     }
                 }
+                let ready = self.delay.map(|_| Instant::now());
                 bytes.ok().map(|bytes| Done {
                     end,
                     level,
                     bytes,
                     crc,
+                    ready,
                 })
             }));
             let res = res.unwrap_or_else(|_| {
@@ -403,9 +419,12 @@ impl Pool<'_> {
                 }
                 st.results[i] = Some(res);
                 pmark!(Ready, i);
+                if self.delay.is_some() {
+                    Self::advance(&mut st);
+                }
             } else if let Some(d) = res {
                 // (passed while it decoded: its buffer back, never kept)
-                Self::recycle(&mut st, self.window, d.bytes);
+                Self::recycle(&mut st, self.keep, d.bytes);
             }
             drop(st);
             self.moved.notify_all();
@@ -425,14 +444,26 @@ impl Pool<'_> {
                         stats::hold(-1, -(d.bytes.len() as i64));
                         stats::add(8, 1);
                     }
-                    Self::recycle(&mut st, self.window, d.bytes);
+                    Self::recycle(&mut st, self.keep, d.bytes);
                 }
             }
             st.base = i;
+            if self.delay.is_some() {
+                Self::advance(&mut st);
+            }
             self.moved.notify_all();
         }
         pmark!(ReadWait, u64::MAX);
         loop {
+            // (the delivery-delay probe: a ready block is held until its delay has passed)
+            if let (Some(delay), Some(Some(d))) = (self.delay, &st.results[i]) {
+                let due = d.ready.map_or_else(Instant::now, |at| at + delay);
+                let now = Instant::now();
+                if now < due {
+                    st = self.moved.wait_timeout(st, due - now).unwrap().0;
+                    continue;
+                }
+            }
             if let Some(r) = st.results[i].take() {
                 #[cfg(feature = "trace")]
                 if stats::on() {
@@ -449,12 +480,31 @@ impl Pool<'_> {
 
     fn give_back(&self, v: Vec<u8>) {
         let mut st = self.state.lock().unwrap();
-        Self::recycle(&mut st, self.window, v);
+        Self::recycle(&mut st, self.keep, v);
     }
 
-    /// A buffer kept for reuse, up to one a window slot; dropped beyond that
-    fn recycle(st: &mut State, window: usize, v: Vec<u8>) {
-        if st.free.len() < window {
+    /// The candidate the window counts from: the block being delivered, or (the
+    /// delivery-delay probe) the first one at or past it with no result yet
+    fn admitted_from(&self, st: &State) -> usize {
+        if self.delay.is_some() {
+            st.frontier
+        } else {
+            st.base
+        }
+    }
+
+    /// The frontier moved past every candidate at or past `base` that has its result
+    fn advance(st: &mut State) {
+        st.frontier = st.frontier.max(st.base);
+        while st.results.get(st.frontier).is_some_and(|r| r.is_some()) {
+            st.frontier += 1;
+        }
+    }
+
+    /// A buffer kept for reuse, up to `keep` (one a window slot, or the seeded buffers);
+    /// dropped beyond that
+    fn recycle(st: &mut State, keep: usize, v: Vec<u8>) {
+        if st.free.len() < keep {
             #[cfg(feature = "trace")]
             if stats::on() {
                 stats::add(4, 1);
@@ -562,6 +612,8 @@ pub fn decode_pooled_with(
         threads,
         workers,
         WINDOW_PER_WORKER * workers.max(1),
+        None,
+        Vec::new(),
         &[],
         sink,
     )
@@ -578,15 +630,39 @@ pub fn decode_pooled_window(
     window: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
-    pooled(data, threads, workers, window, &[], sink)
+    pooled(data, threads, workers, window, None, Vec::new(), &[], sink)
+}
+
+/// The delivery-delay probe (research/composition-probes/pool-delivery-delay/): the pool with
+/// its window given, each finished block delivered no sooner than `delay` after it was ready,
+/// and workers admitted from the first candidate without a result rather than from the block
+/// being delivered, so the delay lengthens how long finished blocks wait without throttling
+/// the workers. `seed` is the workers' first buffers (the caller allocates and touches them
+/// before its clock); as many buffers as it holds, or the window if more, are kept for reuse.
+/// The output is exactly `decode_pooled_window`'s; with `delay` zero only the admission
+/// differs
+#[doc(hidden)]
+pub fn decode_pooled_delay(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    window: usize,
+    delay: Duration,
+    seed: Vec<Vec<u8>>,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled(data, threads, workers, window, Some(delay), seed, &[], sink)
 }
 
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
+#[allow(clippy::too_many_arguments)]
 fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
     window: usize,
+    delay: Option<Duration>,
+    seed: Vec<Vec<u8>>,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
@@ -614,10 +690,13 @@ fn pooled(
         next: AtomicUsize::new(0),
         stop: AtomicBool::new(false),
         window: window.max(1),
+        keep: window.max(1).max(seed.len()),
+        delay,
         state: Mutex::new(State {
             results: (0..cands.len()).map(|_| None).collect(),
             base: 0,
-            free: Vec::new(),
+            free: seed,
+            frontier: 0,
         }),
         moved: Condvar::new(),
     };
@@ -693,22 +772,40 @@ mod tests {
         let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
         // (every window the admission-window probe uses, scaled: one, one a worker, the
         // default four a worker, eight a worker)
-        for (t, window) in [1usize, 2, 4]
+        // and the delivery-delay probe's modes: production, the frontier admission without a
+        // delay and with seeded buffers, and a delay with seeded buffers
+        let delays = [None, Some(Duration::ZERO), Some(Duration::from_micros(300))];
+        for ((t, window), delay) in [1usize, 2, 4]
             .into_iter()
             .flat_map(|t| [1, t, WINDOW_PER_WORKER * t, 8 * t].map(|w| (t, w)))
+            .flat_map(|tw| delays.map(|d| (tw, d)))
         {
+            let seed = || match delay {
+                Some(_) => (0..3).map(|_| Vec::with_capacity(1 << 10)).collect(),
+                None => Vec::new(),
+            };
             let mut out = Vec::new();
-            pooled(&enc, t + 1, t, window, &extra, |b| out.extend_from_slice(b)).unwrap();
-            assert_eq!(out, text, "threads {t} window {window}");
+            pooled(&enc, t + 1, t, window, delay, seed(), &extra, |b| {
+                out.extend_from_slice(b)
+            })
+            .unwrap();
+            assert_eq!(out, text, "threads {t} window {window} delay {delay:?}");
             let bad = &enc[..enc.len() - 7];
             let mut o = Vec::new();
-            let got = pooled(bad, t + 1, t, window, &extra[..extra.len() / 2], |b| {
-                o.extend_from_slice(b)
-            });
+            let got = pooled(
+                bad,
+                t + 1,
+                t,
+                window,
+                delay,
+                seed(),
+                &extra[..extra.len() / 2],
+                |b| o.extend_from_slice(b),
+            );
             assert_eq!(
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
-                "threads {t} window {window}"
+                "threads {t} window {window} delay {delay:?}"
             );
         }
     }

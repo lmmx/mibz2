@@ -2404,3 +2404,11 @@ bench-derived-wavefront:
 # from finished blocks waiting.
 bench-pool-admission-window:
     bash research/composition-probes/pool-admission-window/physical.sh
+
+# Frozen pool delivery-delay test (decoder-composition--pool-delivery-delay, lead 0's test B):
+# nine workers at the default window throughout; workers admitted from the frontier with seeded
+# buffers and each finished block delivered 0, 0.25, 1 or 2.5 ms after it was ready, against the
+# production pool as anchor; untraced and traced; whole-decode memory-controller bytes beside
+# wall, never assigned to a phase.
+bench-pool-delivery-delay:
+    bash research/composition-probes/pool-delivery-delay/physical.sh
