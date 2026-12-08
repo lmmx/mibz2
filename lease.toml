@@ -1,0 +1,14 @@
+id = "decoder-composition--piecewise-pair-composition"
+holder = "claude-code"
+instance = "e26d1feb8f325821"
+session = "f028003df613"
+claimed_at = "2026-12-08T02:08:55+00:00"
+expires = "2026-12-08T08:08:55+00:00"
+owned_paths = ["research/composition-probes/piecewise-pair-composition/"]
+mechanisms = ["open-wiring-pair-composition"]
+programmes = ["decoder-composition"]
+question = "Open's retained successor map is written band by band from the byte queues, so it is piecewise affine. Are its pieces few enough that the pair-doubled map (J o J with pair codes, packed-pair-walk-l3's Q1) can be composed per piece inside wiring for at most about 0.75 ns per row, where a per-row gather pass cannot pay?"
+draws_on = ["decoder-composition--packed-pair-walk-l3@a32c595ac89f9a4de06f596ccacbb930069f69f5"]
+checkpoint = "claude/project-thread-elg3ap"
+base = "e4c581b9b57bf90217f4eeb67202738a6ba9ebb7"
+released = false
