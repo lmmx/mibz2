@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-concurrency-sweep/20261208T115234Z-9d445f31fbc9",
+ "branch": "claude/project-thread-u1r6w4",
+ "eta": "2026-12-08T12:32:34Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-concurrency-sweep-20261208T115227Z.log",
+ "overdue_at": "2026-12-08T13:12:34Z",
+ "overrun_factor": 2,
+ "pin": "9d445f31fbc98e0f12dddd315ec21eed2b94ed85",
+ "recipe": "bench-pool-concurrency-sweep",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T11:52:34Z"
+}
