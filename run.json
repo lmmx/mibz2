@@ -5,11 +5,11 @@
   "custodian": "53c616b9e8fdda6c",
   "custody_deadline": "2026-12-08T20:58:57Z",
   "mode": "swarm",
-  "reason": "All 3 of 3 independent preference peers started within verified 6-slot Codex headroom. First own-clone isolation and live GitHub read/write permission independently verified; atomic claim tool available. Shared preference: executable byte-exact Rust constructor from #2898 preserved handoffs, not another census; owner leaves review and recovery to active Antigravity batch. Peers choose and acquire their own work. Rust 1.99.1 warmed. Native archives=0; verified terminal retirements=0; outstanding custody=3. Bounded join active; no refill.",
+  "reason": "Peer2 native turn completed; independent depart exit 0, exact PR #2926 pin and released hold verified on origin, no remaining peer processes. Native archives=0; verified terminal retirements=1; outstanding custody=2. Peer1 constructor PR #2927 preserved, peer3 bounded endpoint probe active. Same 3-peer batch, no refill; bounded join continues.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T18:58:57Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-08T19:01:14Z"
+  "updated_at": "2026-12-08T19:15:55Z"
 }
