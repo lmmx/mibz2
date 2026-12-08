@@ -41,25 +41,27 @@ Ideal ticks = (r₂ − 1)/(L·r), the floor any one-handed schedule needs. Busy
 | g1 global free-first | 4 | 1.2769 | 0.0566 | 0.4174 | 0.3051 | 1.368 | 0.7648 | 0.7017 |
 | g1 | 8 | 1.2769 | 0.0566 | 0.2956 | 0.1525 | 1.938 | 0.5400 | 0.4677 |
 | g1 | 16 | 1.2769 | 0.0566 | 0.2383 | 0.0763 | 3.124 | 0.3350 | 0.2761 |
-| g1 | 32 | 1.2769 | 0.0566 | 0.2102 | 0.0381 | 5.517 | 0.1898 | 0.1514 |
+| g1 | 32 | 1.2769 | 0.0566 | 0.2102 | 0.0381 | 5.512 | 0.1898 | 0.1514 |
 | **g2 free-first, fill with largest paid** | 4 | **1.2786** | 0.0583 | **0.3197** | 0.3051 | 1.048 | **0.9998** | 0.9918 |
 | **g2** | 8 | **1.2819** | 0.0616 | **0.1608** | 0.1525 | 1.054 | **0.9968** | 0.8656 |
-| **g2** | 16 | **1.2897** | 0.0694 | **0.0822** | 0.0763 | 1.077 | **0.9802** | 0.7181 |
-| g2 | 32 | 1.3110 | 0.0907 | 0.0462 | 0.0381 | 1.213 | 0.8875 | 0.5317 |
+| **g2** | 16 | **1.2897** | 0.0694 | **0.0822** | 0.0763 | 1.078 | **0.9802** | 0.7181 |
+| g2 | 32 | 1.3110 | 0.0907 | 0.0462 | 0.0381 | 1.211 | 0.8875 | 0.5317 |
 | s stripes, lane-local paying | 4 | 1.3081 | 0.0878 | 0.3590 | 0.3051 | 1.177 | 0.9108 | 0.8530 |
 | s | 8 | 1.3473 | 0.1270 | 0.2039 | 0.1525 | 1.337 | 0.8259 | 0.7522 |
 | s | 16 | 1.3725 | 0.1522 | 0.1197 | 0.0763 | 1.569 | 0.7168 | 0.5966 |
-| s | 32 | 1.3883 | 0.1680 | 0.0709 | 0.0381 | 1.859 | 0.6123 | 0.5032 |
-| rp replay of g1's order | 4 | 1.2769 | 0.0566 | 0.9243 | 0.3051 | 3.029 | 0.3454 | 0.3144 |
-| rp | 8 | 1.2769 | 0.0566 | 0.9193 | 0.1525 | 6.028 | 0.1736 | 0.1575 |
+| s | 32 | 1.3883 | 0.1680 | 0.0709 | 0.0381 | 1.858 | 0.6123 | 0.5032 |
+| rp replay of g1's order | 4 | 1.2769 | 0.0566 | 0.9243 | 0.3051 | 3.030 | 0.3454 | 0.3144 |
+| rp | 8 | 1.2769 | 0.0566 | 0.9193 | 0.1525 | 6.027 | 0.1736 | 0.1575 |
 | rp | 16 | 1.2769 | 0.0566 | 0.9186 | 0.0763 | 12.04 | 0.0869 | 0.0788 |
-| rp | 32 | 1.2769 | 0.0566 | 0.9185 | 0.0381 | 24.08 | 0.0434 | 0.0394 |
+| rp | 32 | 1.2769 | 0.0566 | 0.9185 | 0.0381 | 24.09 | 0.0434 | 0.0394 |
 
 Initial free closure (steps before the first paid step, g1): 13,584,524 pooled, **0.8972 per run**,
 which reproduces ChatGPT's 17:01Z count exactly (13,584,524 steps, 0.8972 per run). The
-sequential g1 count, 1.2769 per run (19,334,950 steps), is within 0.15% of the recorded
-1.279 largest-cell schedule (19,363,539); the difference is tie-breaking among equal cells.
-The floor Σ(r₂ − 1) = 18,477,468 = **1.2203 per run** matches the recorded 1.220 r.
+sequential g1 count, 1.2769 per run (19,334,950 steps), is 0.15% (−28,589 steps) below the
+archived `width_orders.rs` 1.279 largest-cell schedule (19,363,539); `lanes.rs` exhausts the
+true global free closure before every paid step (fixing `width_orders.rs`'s missed-free-move
+defect documented at 17:01Z, e.g. `bbcaacccb`) in addition to tie-breaking differences among
+equal cells. The floor Σ(r₂ − 1) = 18,477,468 = **1.2203 per run** matches the recorded 1.220 r.
 
 ## Readings
 
@@ -75,10 +77,11 @@ The floor Σ(r₂ − 1) = 18,477,468 = **1.2203 per run** matches the recorded 
    free-first order and full lanes conflict, does not bind up to L = 16 on Wikidata. ChatGPT's
    17:01Z warning stands as stated: judged by steps alone, g1 wins; judged by ticks, g2 wins at
    every L ≥ 4.
-3. **Order matters more than count for lanes.** Replaying the sequential schedule in order
-   gains only about 1.39× at any L: consecutive steps in a free-first worklist almost always share a
-   letter (a carry chain). A lane scheduler must draw from the ready pool, not from a recorded
-   order.
+3. **Order matters more than count for lanes.** Replaying the sequential LIFO (`Vec::pop`)
+   worklist schedule in order gains only about 1.39× at any L: consecutive steps popped from a
+   LIFO free stack almost always share a letter (a depth-first carry chain; FIFO sequential
+   replay was not measured). A lane scheduler must draw from the ready pool, not from a recorded
+   LIFO order.
 4. **Row stripes are the wrong partition.** Giving each lane a row stripe and letting it pay
    when its own stripe stalls (ChatGPT's third policy, with free-work stealing) pays 1.5× to 2.2×
    as many cells as g2 and fills fewer slots. A stripe runs dry of free work long before the

@@ -404,6 +404,9 @@ fn run(lam: &[u32], byte: &[u8], n: usize, policy: Policy, lanes: usize, check: 
     if check {
         assert!(!s.g.any_free() && (0..=n as u32).all(|c| s.g.eval(c).is_none()), "stopped with a ready step");
     }
+    if !seen_paid {
+        out.initial_free = s.g.steps;
+    }
     out.steps = s.g.steps;
     out.paid = s.g.paid;
     out.left = s.g.left;
