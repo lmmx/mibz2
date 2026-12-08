@@ -7,6 +7,7 @@ priority = 1
 status = "idea"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "frontier/tools/swarm.py", "frontier/tools/continuation.py", "tests/test_frontier.py", "tests/test_pressure_relief.py", "tests/test_swarm.py", "tests/test_continuation.py", "frontier/README.md", "frontier/SWARM.md", "frontier/CONTINUATIONS.md", "frontier/incidents/README.md", "CLAUDE.md"]
 mechanisms = ["frontier-integration", "lease-liveness", "stranded-hold-recovery"]
+regulates = ["ownership", "preservation", "recovery", "reservation-liveness"]
 needs_louis = ""
 question = """
 Direct owner instruction, 30 November 2026, following the owner-authorised release recorded in #1806: implement the combined recorded stranded-hold release and lease heartbeat proposal, with stale-holder fencing, corrected integration expiry and endogenous first-priority recovery. The owner's words on the proposal were: "Do it, submit the details as a work proposal for the swarm to pick up". The previous one-off release remains a historical decision, not evidence that arbitrary participants may revoke live reservations. Implement the scoped prospective authority below after independent review and integration. Do not require the owner to approve each routine qualified recovery.
