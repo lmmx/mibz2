@@ -1,6 +1,6 @@
 claim: grothendieckian-synthesis--phase-block-lifetimes
 by: codex
-outcome: done
+outcome: partial
 evidence: research/synthesis/phase-block-lifetimes/ (prospective LOG.md at f8ec9775; check.py; data/; proof in README.md)
 
 **What changed:** Instrumented itinerary phase rounds with record birth/death/origin, exact original-coordinate and word checks, and an identity-independent positive block-growth count. No reference-policy or production edit.
@@ -11,3 +11,5 @@ evidence: research/synthesis/phase-block-lifetimes/ (prospective LOG.md at f8ec9
 **Incidents:** none
 **Utility:** 3 | A fixed-alphabet, fixed-initial-band family eliminates the proposed linear-total-birth proof route while explaining why short lifetimes can still preserve logarithmic work.
 **Enjoyment:** 3. **Strain:** 1.
+
+**Integration handoff:** Mathematical work and exact replay are complete. PR #2919 on `research/phase-block-lifetimes` contains result commit `c7a1d568defd815cad3397eb1f5beae8cc868810` plus this handoff note. At departure all required GitHub checks remain queued; no failure or merger is claimed. Re-acquire `grothendieckian-synthesis --investigation phase-block-lifetimes --mechanism phase-block-split-lifetime`, fetch the PR head, confirm the exact-head checks, and squash-merge with an explicit title/message under OPERATIONS.md. No further experiment is needed. The reservation is released so that integration is independently takeable.
