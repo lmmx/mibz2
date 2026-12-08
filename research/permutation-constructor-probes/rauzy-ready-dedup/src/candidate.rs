@@ -209,7 +209,10 @@ impl<const DEDUP: bool> Ready<DEDUP> {
                 for c in [g.ts[xi] + g.lam[xi], g.bs[xi] + g.lam[xi]] {
                     if !DEDUP || !noted[..count].contains(&c) {
                         self.note(g, c);
-                        if DEDUP { noted[count] = c; count += 1; }
+                        if DEDUP {
+                            noted[count] = c;
+                            count += 1;
+                        }
                     }
                 }
             }
@@ -217,7 +220,10 @@ impl<const DEDUP: bool> Ready<DEDUP> {
         for &f in &g.fresh {
             if !DEDUP || !noted[..count].contains(&f) {
                 self.note(g, f);
-                if DEDUP { noted[count] = f; count += 1; }
+                if DEDUP {
+                    noted[count] = f;
+                    count += 1;
+                }
             }
             let w = std::mem::take(&mut self.waiters[f as usize]);
             for c in w {
@@ -227,7 +233,6 @@ impl<const DEDUP: bool> Ready<DEDUP> {
             }
         }
     }
-
 }
 
 #[derive(Clone, Copy, PartialEq)]
@@ -555,7 +560,11 @@ impl<const DEDUP: bool> Sim<'_, DEDUP> {
     }
 }
 
-pub fn construct<const DEDUP: bool>(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'static str> {
+pub fn construct<const DEDUP: bool>(
+    col: &[u8],
+    primary: usize,
+    lanes: usize,
+) -> Result<Product, &'static str> {
     if col.is_empty() {
         return Err("empty column");
     }
@@ -604,7 +613,10 @@ mod tests {
         let base = crate::reference::construct(col, p, lanes).unwrap();
         let eval = construct::<false>(col, p, lanes).unwrap();
         assert_eq!(eval.emit(), want);
-        assert_eq!((eval.steps, eval.paid, eval.ticks), (base.steps, base.paid, base.ticks));
+        assert_eq!(
+            (eval.steps, eval.paid, eval.ticks),
+            (base.steps, base.paid, base.ticks)
+        );
         assert_eq!(base.emit(), want);
         assert_eq!(got.emit(), want, "col={col:?} primary={p} lanes={lanes}");
     }
