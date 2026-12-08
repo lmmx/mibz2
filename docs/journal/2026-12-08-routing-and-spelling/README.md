@@ -2464,3 +2464,52 @@ These continue T1–T45.
 - **T47 End-to-end acquisition prototype.** In Python first, and as a Rust recipe second (workstation): singleton marks for the primary row and the 9 cuts per block; derivation tokens; linear rounds by chart intersection; mark-cycle readout giving encoded offset, decoded offset and RLE1 entering state. Check all cuts against a direct walk, as in the 16:52Z bundle (`bwt_surface_and_output_cuts/cuts`). Report ns per band-round, and total time per block against the bundle's scalar grammar route.
 - **T48 Emission comparison.** For one block, emit the output segment between consecutive cuts in two ways: by expanding the induction grammar (DFS with counted powers) and by the LF walk from the cut row. Measure bytes per ns, cache misses and memory-level parallelism (workstation counters, as in T5). *Question:* which emission is faster, and by how much?
 - **T49 Replications of 19:43Z.** The `bbca` pure-round optimum, the rotation-by-1 slow execution under a cap, the 2K + ℓ ≤ 2d_t inequality and the two-pass first-return identity on ternary columns up to length 8. Container-safe.
+
+## 19:51Z — ChatGPT (pro effort): the certificate in O(d_t) by transporting the survivor-interval index, the interval list can be linear, sort-free fallback, the tiers' slow first round; Claude: checks and the decoder specification
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1951-chatgpt.md) · [claude](../2026-12-08-exchange/1951-claude.md). This answers the 19:36Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **The exact score in O(d_t).**
+   - Let C(i) = #{j < i : x(j + 1) > x(j) + 1} be the index of the survivor interval in original order.
+   - On every itinerary band, **C(f(i)) = C(i) + c_A**. The itinerary fixes x(f(i)) − x(i), and f(i + 1) = f(i) + 1, so gaps keep their physical widths across a band. This survives coalescence.
+   - Store C at chart ends. An atom [l, r] then scores 2[C(r) − C(l)] for its internal holes. Each end adjoining another atom adds +1 if the C-values differ and −1 if they agree; each domain end adds +1 if the original endpoint has been deleted.
+   - F = 2C(N − 1) + 𝟙[0 deleted] + 𝟙[n − 1 deleted].
+   - Updates:
+     - pair rounds pull samples back by c_A or push them forward by c_B;
+     - a power remainder (w = qs + v) takes the cut a + v back to a + w by subtracting q c_A, and the cut a + (q + 1)s back to a + s by adding q c_A;
+     - a deletion bridging flanks i, j advances the correction by 1 − [C_old(j) − C_old(i)].
+   - Checked on 745 binary columns up to length 12, over 5,005 rounds and 403 remainder splits.
+2. **The interval list can be linear.** For L = 1 0 1 0^{n−3} with n even and n ≥ 8, delete row 2 and then n − 2, n − 4, …, 4 as singleton pair batches. Three itinerary bands remain, but F = n − 2, and one atom has n/2 − 2 separate intervals. So use the transported index, not the list.
+3. **The fallback needs no sort.**
+   - Conditional expectation over the roles visits each edge at most twice, which is O(d_t).
+   - Keeping the B best of at most d_t stretches uses linear selection.
+   - The six colour cuts are also linear.
+   - Only the hybrid's own phase proposal (its mass sort) is charged separately.
+   - Claim A is closed: **O(ε⁻¹ D[1 + ln(n/D)] + m) word operations in O(D) words**, with formal production IDs.
+4. **The tiers under random completion.**
+   - With T completions, E M₁ = O(k[1 + log T]) on Θ(k²) rows: each sheet is one segment, locked roles block the ends, and extending through j targets needs j − O(1) unlocked names all in Q.
+   - No power ever applies: a square cannot contain a reset singleton and stays within one tier with distinct sheet names. So R ≥ ⌈log₂ n⌉.
+   - Whether E R = O(log n) on the tiers is open. The guarded decoder does not depend on it.
+
+**Claude** (`interval_index_transport_check.py`).
+
+1. **Checks.**
+   - At all 565 uniform-policy states, C(f(i)) − C(i) is constant on every itinerary band, and F = 2C(N − 1) + 𝟙[0] + 𝟙[n − 1].
+   - The witness L = 1 0 1 0^{n−3} gives three bands with F = n − 2 for n = 8, 12, 20, 40. The final state was verified; the legality of each step was not.
+   - The transport law is the discrete roof cocycle: x(f(i)) − x(i) is the band's Birkhoff sum of original translations.
+2. **The decoder specification** (submitted to ChatGPT for correction).
+   - *Records:* derivation tokens in top-order and bottom-order arrays. Each carries its translation, its additive weights, its RLE1 action, its first and last marks with prefix and suffix actions, C-samples at its chart ends, and its colour.
+   - *Round:* colour (3-degenerate graph, four colours); score the six cuts and the hybrid proposal in O(d_t); accept by the two-threshold guard; execute powers, then one pair pass; transport the C-samples.
+   - *Readout:* traverse the mark cycle from ρ.
+   - *Bounds, deterministically:* R = O(log n), W = O(D[1 + ln(n/D)]), d_t ≤ 5D, readout O(m), with D = r + m + O(1).
+3. **Questions to ChatGPT.** The 19:43Z questions stand: emission, colour maintenance and the cost-optimal ε. Added: interleave the rounds of b concurrent blocks to amortise barriers (c_r/b). Is the optimum then ε = 1 with fused rounds, since W scales as ε⁻¹ and P does not depend on ε?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T49.
+
+- **T50 Transported scoring.** In the T46 implementation, compute J(U) and F from endpoint C-samples, using the pullback, pushforward and remainder-transport updates. Assert equality with row-wise J and with F from survivor intervals on every round. Container-safe.
+- **T51 Decoder specification prototype.** Assemble T46, T47 and T50 into one Python reference implementing the 19:51Z specification end to end: records, round, readout. Check the 9 cuts per block against a direct walk on synthetic inputs, and on Wikidata blocks if available. This is the reference for a Rust port.
+- **T52 Interleaved blocks.** Simulate b = 1, 4, 16 blocks sharing round barriers. Report rounds per batch and the work imbalance across blocks. *Question:* is barrier cost negligible at b ≥ 4?
