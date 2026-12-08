@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--observable-pair-price"
+holder = "codex"
+instance = "3221b5fb0351e4f0"
+session = "917dcf5470d3"
+claimed_at = "2026-12-08T18:42:29+00:00"
+expires = "2026-12-08T22:42:29+00:00"
+owned_paths = ["research/synthesis/observable-pair-price/"]
+mechanisms = ["observable-pair-pre-move-price"]
+programmes = ["grothendieckian-synthesis"]
+question = "T23: can a pre-move overlay scan predict the exact itinerary-band count of non-chaining pair rounds, including the equal-itinerary joins omitted by d+sum(1-c)-T?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
+checkpoint = "research/observable-pair-price"
+base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
+released = false
