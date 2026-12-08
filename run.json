@@ -5,11 +5,11 @@
   "custodian": "53c616b9e8fdda6c",
   "custody_deadline": "2026-12-08T20:58:57Z",
   "mode": "swarm",
-  "reason": "Peer2 native turn completed; independent depart exit 0, exact PR #2926 pin and released hold verified on origin, no remaining peer processes. Native archives=0; verified terminal retirements=1; outstanding custody=2. Peer1 constructor PR #2927 preserved, peer3 bounded endpoint probe active. Same 3-peer batch, no refill; bounded join continues.",
+  "reason": "Peers1/2 native turns completed; independent depart exit 0 for both, exact PR #2927/#2926 handoffs and released origin holds verified, no remaining peer processes. Native archives=0; verified terminal retirements=2; outstanding custody=1 (peer3 bounded endpoint probe). Executable labelled constructor is preserved, exactness passes; no performance win asserted. No refill; bounded join continues.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T18:58:57Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-08T19:15:55Z"
+  "updated_at": "2026-12-08T19:17:42Z"
 }
