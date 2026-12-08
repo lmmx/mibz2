@@ -502,5 +502,532 @@ class ReservationTests(unittest.TestCase):
             b.mine(e.lease_id(keys[1]), other["session"])
 
 
+class TestEditorialReadWindowFixture(unittest.TestCase):
+    """Claim admission-read-window (slice 3): frozen private-remote editorial snapshot fixture.
+
+    Tests exact equivalence, fail-closed safety/freshness invariants, concurrent races, batch
+    fault fallbacks, and bounded immutable-read work inside `acquire`'s CAS window.
+    """
+
+    BULK_DELTAS = 40
+
+    def setUp(self) -> None:
+        import json
+        import tempfile
+        import test_frontier as tf
+
+        self._td = tempfile.TemporaryDirectory(prefix="editorial-read-window-")
+        self.sb = tf.FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.seed
+        fr = seed / "frontier"
+        (seed / "docs" / "site" / "blog").mkdir(parents=True, exist_ok=True)
+        (seed / "docs" / "journal").mkdir(parents=True, exist_ok=True)
+        (fr / "atlas").mkdir(parents=True, exist_ok=True)
+        (fr / "editorial").mkdir(parents=True, exist_ok=True)
+
+        # Include CRLF and leading/trailing whitespace to verify exact `git show` text parity.
+        (seed / "docs" / "site" / "blog" / "2026-11-26-intro.md").write_bytes(
+            b"\r\n# Intro\r\nSee docs/premise.md for background.\r\n\r\n"
+        )
+        (seed / "docs" / "site" / "blog" / "2026-11-27-other.md").write_text(
+            "# Other\nUnrelated post.\n"
+        )
+        (fr / "atlas" / "catalog.json").write_text(json.dumps({
+            "schema": 1,
+            "families": [
+                {"id": "shared-fam", "source": "frontier/deltas/2026-12-01-shared-pos.md"},
+                {"id": "other-fam", "source": "docs/other.md"},
+            ],
+        }, indent=2) + "\n")
+        (seed / "docs" / "journal" / "decisions.md").write_text(
+            "# Decisions\n\n## c1 decision\nNotes for c1.\n\n## unrelated\nOther.\n"
+        )
+        (fr / "dead-ends.tsv").write_text(
+            "id\tclaim\tnote\n1\tc1\tprior row\n2\tother\tnoise\n"
+        )
+        (fr / "claims" / "idea-dormant.toml").write_text(
+            tf._claim_toml("idea-dormant", status="idea",
+                           premises=["frontier/deltas/2026-12-01-idea-pos.md"])
+        )
+        (fr / "claims" / "idea-pf.toml").write_text(
+            tf._claim_toml("idea-pf", status="idea")
+            + '\n[[public_findings]]\n'
+            + 'finding = "Dormant idea finding"\n'
+            + 'kind = "advance"\n'
+            + 'scope = "Only active when held or pending"\n'
+            + 'evidence = ["docs/premise.md"]\n'
+            + 'use = ["docs/premise.md"]\n'
+            + 'activity = ["docs/premise.md"]\n'
+        )
+        (fr / "deltas" / "2026-11-26-baseline-old.md").write_text(
+            "claim: c1\nby: codex\noutcome: done\nevidence: docs/premise.md\n\nOld.\n"
+        )
+        (fr / "blog" / "draft-card.toml").write_text(
+            'id = "draft-card"\ntitle = "Draft"\nstatus = "idea"\nstage = "draft"\n'
+            'editorial_topics = []\n'
+        )
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "editorial baseline fixture")
+        self.baseline = tf._git(seed, "rev-parse", "HEAD").strip()
+
+        # Commit 2: config, 40 unmined deltas, 2 positive-verdict deltas, receipts (legacy + current + malformed).
+        (fr / "editorial" / "config.json").write_text(json.dumps({
+            "schema": 1, "baseline": self.baseline, "routine_mining": True,
+        }, indent=2) + "\n")
+        for i in range(self.BULK_DELTAS):
+            (fr / "deltas" / f"2026-12-02-work-{i:02d}.md").write_text(
+                f"claim: c2\nby: codex\noutcome: done\nevidence: docs/premise.md\n\nWork {i}.\n"
+            )
+        self.idea_pos_path = "frontier/deltas/2026-12-01-idea-pos.md"
+        (seed / "docs" / "idea-only-proof.md").write_text("Dedicated proof for idea-dormant.\n")
+        (seed / self.idea_pos_path).write_text(
+            "claim: idea-dormant\nby: codex\noutcome: done\nverdict: probe-pass\n"
+            "evidence: docs/idea-only-proof.md\n\nIdea positive.\n"
+        )
+        self.shared_pos_path = "frontier/deltas/2026-12-01-shared-pos.md"
+        (seed / self.shared_pos_path).write_text(
+            "claim: c1\nby: codex\noutcome: done\nverdict: probe-pass\n"
+            "evidence: docs/premise.md; frontier/atlas/catalog.json\n\nShared positive.\n"
+        )
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "editorial work items")
+
+        def blob_sha(path: str) -> str:
+            return tf._git(seed, "rev-parse", f"HEAD:{path}").strip()
+
+        # Legacy whole-blob receipt for shared_pos (will require historical migration after commit 3).
+        self.key_shared = e.work_key(self.shared_pos_path)
+        legacy_fp = e.digest({
+            p: blob_sha(p) for p in sorted([self.shared_pos_path, "docs/premise.md", "frontier/atlas/catalog.json"])
+        })
+        (fr / "editorial" / f"{self.key_shared}.json").write_text(json.dumps({
+            "topic": self.key_shared,
+            "evidence_fingerprint": legacy_fp,
+            "disposition": "not-news",
+            "reason": "legacy whole-blob receipt for migration test",
+        }, indent=2) + "\n")
+
+        # Current valid receipt for work-00.
+        self.key_settled = e.work_key("frontier/deltas/2026-12-02-work-00.md")
+        settled_fp = e.digest({
+            p: blob_sha(p) for p in sorted(["frontier/deltas/2026-12-02-work-00.md", "docs/premise.md"])
+        })
+        (fr / "editorial" / f"{self.key_settled}.json").write_text(json.dumps({
+            "topic": self.key_settled,
+            "evidence_fingerprint": settled_fp,
+            "disposition": "not-news",
+            "reason": "settled work-00",
+        }, indent=2) + "\n")
+
+        # Malformed JSON receipt for work-01 (must be skipped without crashing, leaving work-01 checkable).
+        self.key_target = e.work_key("frontier/deltas/2026-12-02-work-01.md")
+        (fr / "editorial" / f"{self.key_target}.json").write_text("{not valid json\n")
+
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "editorial receipts")
+
+        # Commit 3: unrelated append to catalog.json so key_shared triggers historical migrate_receipt.
+        (fr / "atlas" / "catalog.json").write_text(json.dumps({
+            "schema": 1,
+            "families": [
+                {"id": "shared-fam", "source": "frontier/deltas/2026-12-01-shared-pos.md"},
+                {"id": "other-fam", "source": "docs/other.md"},
+                {"id": "unrelated-append", "source": "docs/unrelated.md"},
+            ],
+        }, indent=2) + "\n")
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "unrelated catalog append")
+        tf._git(seed, "push", "origin", "master")
+        self.tip = tf._git(seed, "rev-parse", "HEAD").strip()
+
+        self.a_dir = self.sb.clone("editor-a")
+        self.b_dir = self.sb.clone("editor-b")
+        self.a = tf._load_frontier_module(self.a_dir)
+        self.b = tf._load_frontier_module(self.b_dir)
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _reference_read_snapshot(self, f, all_holds, prs):
+        """Per-file `git show` reference implementation of `read_snapshot` (pre-batching baseline)."""
+        import json
+        import tomllib
+
+        rc, pin = f.git("rev-parse", "origin/master")
+        self.assertEqual(rc, 0)
+
+        def tree_at(ref, *pathspec):
+            rc, tree = f.git("ls-tree", "-r", "--full-tree", ref, "--", *pathspec)
+            self.assertEqual(rc, 0)
+            found = {}
+            for line in tree.splitlines():
+                meta, sep, path = line.partition("\t")
+                parts = meta.split()
+                if sep and len(parts) == 3 and parts[1] == "blob":
+                    found[path] = parts[2]
+            return found
+
+        blobs = tree_at(pin)
+
+        def read(path):
+            rc, body = f.git("show", f"{pin}:{path}")
+            if rc:
+                raise ValueError(f"{path} unavailable")
+            return body
+
+        def grep(pattern, path):
+            rc, names = f.git("grep", "-l", "-E", pattern, pin, "--", path)
+            self.assertIn(rc, (0, 1))
+            return {s.split(":", 1)[1] for s in names.splitlines() if ":" in s}
+
+        cfg = json.loads(read(e.CONFIG))
+        unmined = e.new_work(blobs, tree_at(cfg["baseline"], "frontier/deltas/"))
+        pending = {f.claim_header(p.get("body")) for p in prs
+                   if not p.get("draft") and e.PIN.fullmatch((p.get("head") or {}).get("sha") or "")}
+        held = {cid for cid, (_, lease) in all_holds.items() if f.live(lease)}
+        paths = grep(r'^status[[:space:]]*=[[:space:]]*"(open|review|blocked)"|^\[\[public_findings\]\]',
+                     "frontier/claims/")
+        paths |= {f"frontier/claims/{cid}.toml" for cid in pending | held if cid}
+        claims = [tomllib.loads(read(p)) for p in sorted(paths) if p in blobs and p.endswith(".toml")]
+        delta_paths = grep(r"^verdict:[[:space:]]*(probe-pass|diagnostic-pass|adoption-pass|ci-pass)[[:space:]]*$",
+                           "frontier/deltas/") | set(unmined)
+        deltas = {p: e.parse_delta(read(p)) for p in sorted(delta_paths) if p in blobs}
+        cards = [tomllib.loads(read(p)) for p in sorted(blobs)
+                 if p.startswith("frontier/blog/") and p.endswith(".toml")]
+        posts = {p: sha for p, sha in blobs.items() if e.POST.fullmatch(p)}
+        rc, blog_tree = f.git("rev-parse", f"{pin}:docs/site/blog")
+        self.assertEqual(rc, 0)
+        candidates = e.discover(claims, deltas, blobs, pending=pending, held=held)
+        stats = {}
+        e.mine_work(candidates, unmined, deltas, blobs, cards, stats)
+        e.refine_fingerprints(candidates, blobs, read)
+        receipts = {}
+        for key in candidates:
+            path = e.receipt_path(key)
+            if path in blobs:
+                try:
+                    receipts[key] = e.migrate_receipt(f, pin, candidates[key], json.loads(read(path)))
+                    stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
+                except ValueError:
+                    pass
+        return {"pin": pin, "blog_tree": blog_tree, "posts": posts, "cards": cards,
+                "candidates": candidates, "receipts": receipts, "routine_mining": cfg.get("routine_mining", True),
+                "stats": stats, "read": read}
+
+    def _assert_snapshots_equal(self, got, ref):
+        for field in ("pin", "blog_tree", "posts", "cards", "candidates", "receipts", "routine_mining", "stats"):
+            self.assertEqual(got[field], ref[field], field)
+        for p in ("docs/site/blog/2026-11-26-intro.md", "frontier/atlas/catalog.json", self.shared_pos_path):
+            self.assertEqual(got["read"](p), ref["read"](p), p)
+
+    def test_snapshot_equivalence_and_batched_subprocess_budget(self) -> None:
+        from unittest import mock
+
+        ref_empty = self._reference_read_snapshot(self.a, {}, [])
+        dyn_holds = {"idea-dormant": ("0" * 40, {"holder": "x", "expires": "2999-01-01T00:00:00+00:00", "released": False})}
+        dyn_prs = [{"number": 99, "draft": False, "state": "open", "body": "Claim: idea-pf\n",
+                    "head": {"sha": "a" * 40, "ref": "x"}, "base": {"ref": "master"}}]
+        ref_dyn = self._reference_read_snapshot(self.a, dyn_holds, dyn_prs)
+
+        # Sanity: dynamic pending/held actually changes discovery on this fixture.
+        self.assertEqual(ref_empty["candidates"][e.work_key(self.idea_pos_path)]["kind"], "mining")
+        self.assertEqual(ref_dyn["candidates"][e.work_key(self.idea_pos_path)]["kind"], "review")
+        self.assertGreater(len(ref_dyn["candidates"]), len(ref_empty["candidates"]))
+        self.assertIn("migrated_from", ref_empty["receipts"][self.key_shared])
+        self.assertNotIn(self.key_target, ref_empty["receipts"])
+
+        # Count subprocesses during read_snapshot.
+        calls = []
+        real_run = self.a.subprocess.run
+
+        def counting(cmd, *args, **kwargs):
+            calls.append(tuple(cmd[3:5]))
+            return real_run(cmd, *args, **kwargs)
+
+        with mock.patch.object(self.a.subprocess, "run", counting):
+            got_empty = e.read_snapshot(self.a, {}, [])
+        self._assert_snapshots_equal(got_empty, ref_empty)
+        self.assertLessEqual(
+            len(calls), 20,
+            f"expected batched read_snapshot (<=20 git calls), got {len(calls)}: {calls[:10]}",
+        )
+
+        got_dyn = e.read_snapshot(self.a, dyn_holds, dyn_prs)
+        self._assert_snapshots_equal(got_dyn, ref_dyn)
+
+    def test_acquire_cas_window_prepares_immutable_reads_before_epoch(self) -> None:
+        from unittest import mock
+
+        cas_calls = []
+        in_cas = False
+        real_snap = self.a.admission_snapshot
+        real_write = self.a.write_lease
+        real_holds = self.a.holds
+        real_exact = e.exact_hold
+        real_run = self.a.subprocess.run
+        skip_depth = 0
+
+        def wrapped_snap():
+            nonlocal in_cas
+            out = real_snap()
+            in_cas = True
+            return out
+
+        def wrapped_write(*args, **kwargs):
+            nonlocal in_cas
+            in_cas = False
+            return real_write(*args, **kwargs)
+
+        def wrapped_holds(*args, **kwargs):
+            nonlocal skip_depth
+            skip_depth += 1
+            try:
+                return real_holds(*args, **kwargs)
+            finally:
+                skip_depth -= 1
+
+        def wrapped_exact(*args, **kwargs):
+            nonlocal skip_depth
+            skip_depth += 1
+            try:
+                return real_exact(*args, **kwargs)
+            finally:
+                skip_depth -= 1
+
+        def counting(cmd, *args, **kwargs):
+            if in_cas and skip_depth == 0:
+                cas_calls.append(tuple(cmd[3:5]))
+            return real_run(cmd, *args, **kwargs)
+
+        with (
+            mock.patch.object(self.a, "admission_snapshot", wrapped_snap),
+            mock.patch.object(self.a, "write_lease", wrapped_write),
+            mock.patch.object(self.a, "holds", wrapped_holds),
+            mock.patch.object(e, "exact_hold", wrapped_exact),
+            mock.patch.object(self.a, "read_open_prs", return_value=([], None)),
+            mock.patch.object(self.a.subprocess, "run", counting),
+        ):
+            lease = e.acquire(self.a, self.key_target, "editor-a")
+
+        self.assertEqual(lease["topic"], self.key_target)
+        self.a.mine(e.lease_id(self.key_target), lease["session"])
+        # No per-file git show, ls-tree, grep, log or cat-file reads inside the CAS window.
+        heavy = [c for c in cas_calls if c and c[0] in ("show", "ls-tree", "grep", "log", "cat-file")]
+        self.assertEqual(heavy, [], f"immutable source reads ran inside CAS window: {heavy[:10]}")
+
+    def test_fail_closed_on_moved_pin_epoch_race_and_dynamic_gates(self) -> None:
+        from unittest import mock
+        import test_frontier as tf
+
+        key_a = e.work_key("frontier/deltas/2026-12-02-work-02.md")
+        key_b = e.work_key("frontier/deltas/2026-12-02-work-03.md")
+        key_c = e.work_key("frontier/deltas/2026-12-02-work-04.md")
+
+        # 1. Dynamic pending handoff PR appearing inside CAS window must refuse.
+        handoff_pr = [{
+            "number": 500, "state": "open", "draft": False, "body": "Claim: none\n",
+            "head": {"ref": e.branch_prefix(key_a) + "deadbeef1234", "sha": "b" * 40},
+            "base": {"ref": "master"},
+        }]
+        with mock.patch.object(self.a, "read_open_prs", return_value=(handoff_pr, None)):
+            with self.assertRaisesRegex(ValueError, "handoff:"):
+                e.acquire(self.a, key_a, "editor-a")
+
+        # 2. Epoch movement during CAS window must fail acquisition with no hold written.
+        real_prs = self.a.read_open_prs
+
+        def race_epoch():
+            self.sb.run_frontier(self.b_dir, "claim", "c3", "--by", "editor-b")
+            return [], None
+
+        with mock.patch.object(self.a, "read_open_prs", side_effect=race_epoch):
+            with self.assertRaisesRegex(ValueError, "acquisition lost or refused"):
+                e.acquire(self.a, key_a, "editor-a")
+        self.assertNotIn(e.lease_id(key_a), self.a.holds())
+        _ = real_prs
+
+        # 3. Dynamic held `idea` claim changes discovery inside CAS window; acquire uses fresh fingerprint.
+        dyn_holds_real = self.a.holds
+        idea_pos_key = e.work_key(self.idea_pos_path)
+        live_idea = ("1" * 40, {"holder": "editor-b", "expires": "2999-01-01T00:00:00+00:00",
+                                "released": False, "owned_paths": [], "mechanisms": []})
+
+        def holds_with_idea(*args, **kwargs):
+            h = dyn_holds_real(*args, **kwargs)
+            h["idea-dormant"] = live_idea
+            return h
+
+        ref_dyn = self._reference_read_snapshot(self.a, {"idea-dormant": live_idea}, [])
+        with (mock.patch.object(self.a, "holds", side_effect=holds_with_idea),
+              mock.patch.object(self.a, "reservation_limit", return_value=10),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            lease_dyn = e.acquire(self.a, idea_pos_key, "editor-a")
+        self.assertEqual(lease_dyn["evidence_fingerprint"],
+                         ref_dyn["candidates"][idea_pos_key]["evidence_fingerprint"])
+
+        # 4. Capacity reached and path overlap refuse.
+        with (mock.patch.object(self.a, "reservation_limit", return_value=0),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            with self.assertRaisesRegex(ValueError, "live hold capacity reached"):
+                e.acquire(self.a, key_b, "editor-a")
+
+        overlap_hold = ("2" * 40, {"holder": "other", "expires": "2999-01-01T00:00:00+00:00",
+                                   "released": False, "owned_paths": [e.receipt_path(key_b)], "mechanisms": []})
+
+        def holds_overlap(*args, **kwargs):
+            h = dyn_holds_real(*args, **kwargs)
+            h["other-claim"] = overlap_hold
+            return h
+
+        with (mock.patch.object(self.a, "holds", side_effect=holds_overlap),
+              mock.patch.object(self.a, "reservation_limit", return_value=10),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            with self.assertRaisesRegex(ValueError, "overlaps another live reservation"):
+                e.acquire(self.a, key_b, "editor-a")
+
+        # 5. Open flag on assessment sources and quiet/drain must refuse.
+        with (mock.patch.object(self.a, "open_flags", return_value=[(pathlib.Path("f.md"), {"flags": ["docs/premise.md"]})]),
+              mock.patch.object(self.a, "reservation_limit", return_value=10),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            with self.assertRaisesRegex(ValueError, "open flag on assessment"):
+                e.acquire(self.a, key_b, "editor-a")
+
+        with mock.patch.object(self.a, "rest_state", return_value=("quiet", None, "QUIET: test")):
+            with self.assertRaisesRegex(ValueError, "QUIET: test"):
+                e.acquire(self.a, key_b, "editor-a")
+
+        with mock.patch.object(self.a, "rest_state", return_value=("drain", None, "DRAIN: cap 0")):
+            with self.assertRaisesRegex(ValueError, "DRAIN: cap 0"):
+                e.acquire(self.a, key_b, "editor-a")
+
+        # 6. Changed source pin between pre-epoch preparation and CAS window must fail closed.
+        real_adm = self.a.admission_snapshot
+
+        def advance_master_at_epoch():
+            epoch = real_adm()
+            (self.sb.seed / "docs" / "extra-pin-move.md").write_text("moved\n")
+            tf._git(self.sb.seed, "add", ".")
+            tf._git(self.sb.seed, "commit", "-m", "advance master mid-acquire")
+            tf._git(self.sb.seed, "push", "origin", "master")
+            tf._git(self.a_dir, "fetch", "-q", "origin", "master")
+            return epoch
+
+        with (mock.patch.object(self.a, "admission_snapshot", side_effect=advance_master_at_epoch),
+              mock.patch.object(self.a, "reservation_limit", return_value=10),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            with self.assertRaisesRegex(ValueError, "master unavailable or moved|snapshot moved"):
+                e.acquire(self.a, key_c, "editor-a")
+        self.assertNotIn(e.lease_id(key_c), self.a.holds())
+
+    def test_concurrent_same_and_disjoint_acquisitions_real_snapshot(self) -> None:
+        import threading
+        from unittest import mock
+
+        same_key = e.work_key("frontier/deltas/2026-12-02-work-05.md")
+        disjoint_a = e.work_key("frontier/deltas/2026-12-02-work-06.md")
+        disjoint_b = e.work_key("frontier/deltas/2026-12-02-work-07.md")
+        barrier = threading.Barrier(2)
+        results = []
+
+        def contend(f, who):
+            with mock.patch.object(f, "read_open_prs", return_value=([], None)):
+                barrier.wait()
+                try:
+                    results.append((f, e.acquire(f, same_key, who)))
+                except (ValueError, SystemExit):
+                    pass
+
+        threads = [threading.Thread(target=contend, args=(f, who))
+                   for f, who in ((self.a, "editor-a"), (self.b, "editor-b"))]
+        for t in threads:
+            t.start()
+        for t in threads:
+            t.join()
+        self.assertEqual(len(results), 1)
+        winner, lease = results[0]
+        loser = self.b if winner is self.a else self.a
+        with self.assertRaises(SystemExit):
+            loser.mine(e.lease_id(same_key), lease["session"])
+
+        # Disjoint topics both succeed.
+        with mock.patch.object(self.a, "read_open_prs", return_value=([], None)):
+            la = e.acquire(self.a, disjoint_a, "editor-a")
+        with mock.patch.object(self.b, "read_open_prs", return_value=([], None)):
+            lb = e.acquire(self.b, disjoint_b, "editor-b")
+        self.a.mine(e.lease_id(disjoint_a), la["session"])
+        self.b.mine(e.lease_id(disjoint_b), lb["session"])
+
+    def test_batch_fault_injection_falls_back_cleanly(self) -> None:
+        from unittest import mock
+
+        ref = self._reference_read_snapshot(self.a, {}, [])
+        faults = [
+            (1, b""),
+            (0, b"0" * 40 + b" blob 99\nshort"),
+            (0, b"nonsense header\n"),
+            (0, b"0" * 40 + b" missing\ntrailing"),
+            (0, b"0" * 40 + b" tree 0\n\n"),
+        ]
+        for rc, out in faults:
+            with mock.patch.object(self.a, "_cat_file_batch", return_value=(rc, out)):
+                got = e.read_snapshot(self.a, {}, [])
+            self._assert_snapshots_equal(got, ref)
+
+    def test_acquire_batch_prepares_once_and_stops_on_moved_master(self) -> None:
+        from unittest import mock
+        import test_frontier as tf
+
+        keys = [e.work_key(f"frontier/deltas/2026-12-02-work-{i:02d}.md") for i in (10, 11, 12)]
+        cat_calls = 0
+        real_cat = self.a._cat_file_batch
+
+        def count_cat(specs):
+            nonlocal cat_calls
+            cat_calls += 1
+            return real_cat(specs)
+
+        # Count only editorial batch calls (distinct from holds' `:lease.toml` specs).
+        editorial_batches = 0
+
+        def count_editorial_cat(specs):
+            nonlocal editorial_batches
+            if specs and not any(s.endswith(":lease.toml") for s in specs):
+                editorial_batches += 1
+            return count_cat(specs)
+
+        with (mock.patch.object(self.a, "_cat_file_batch", side_effect=count_editorial_cat),
+              mock.patch.object(self.a, "reservation_limit", return_value=20),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            leases, skipped = e.acquire_batch(self.a, keys, "editor-a")
+        self.assertEqual([l["topic"] for l in leases], keys)
+        self.assertEqual(skipped, [])
+        self.assertEqual(editorial_batches, 1, f"expected 1 editorial batch across 3-item acquire_batch, got {editorial_batches}")
+
+        # Now move master after the first topic of a new batch: topic 1 kept, topic 2 stops cleanly.
+        keys2 = [e.work_key(f"frontier/deltas/2026-12-02-work-{i:02d}.md") for i in (13, 14)]
+        call_n = 0
+        real_write = self.a.write_lease
+
+        def move_after_first(*args, **kwargs):
+            nonlocal call_n
+            res = real_write(*args, **kwargs)
+            call_n += 1
+            if call_n == 1:
+                (self.sb.seed / "docs" / "batch-move.md").write_text("moved\n")
+                tf._git(self.sb.seed, "add", ".")
+                tf._git(self.sb.seed, "commit", "-m", "move master mid-batch")
+                tf._git(self.sb.seed, "push", "origin", "master")
+                tf._git(self.a_dir, "fetch", "-q", "origin", "master")
+            return res
+
+        with (mock.patch.object(self.a, "write_lease", side_effect=move_after_first),
+              mock.patch.object(self.a, "reservation_limit", return_value=20),
+              mock.patch.object(self.a, "read_open_prs", return_value=([], None))):
+            leases2, skipped2 = e.acquire_batch(self.a, keys2, "editor-a")
+        self.assertEqual([l["topic"] for l in leases2], [keys2[0]])
+        self.assertEqual(len(skipped2), 1)
+        self.assertIn("moved", skipped2[0][1])
+
+
 if __name__ == "__main__":
     unittest.main()
