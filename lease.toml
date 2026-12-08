@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-concurrency-sweep"
+holder = "claude-code"
+instance = "1e561fac1c6b6225"
+session = "d440c87ae42c"
+claimed_at = "2026-12-08T11:07:27+00:00"
+expires = "2026-12-08T17:07:27+00:00"
+owned_paths = ["research/composition-probes/pool-concurrency-sweep/"]
+mechanisms = ["pool-active-decoder-cap-byte-admission"]
+programmes = ["decoder-composition"]
+question = "With waiting held small by an admission limit counted in bytes, how does the pool's per-block post-Huffman decode cost (summed core-ms) rise with mean active decoders as a decode-slot cap varies from 4 to 9 at nine workers, and what does it predict at the default's 7.07 active decoders against the default's 737.1 core-ms?"
+draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
+checkpoint = "claude/project-thread-u1r6w4"
+base = "538fa806c2f8fd6d66ad40a60c66b8297278ab36"
+released = false
