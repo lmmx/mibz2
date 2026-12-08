@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T12:14:34Z",
   "mode": "swarm",
-  "reason": "custody of gap swarm a-d (started 09:52Z); b #2822 and d #2823 merged and departed; native archives=0; verified terminal retirements=2; outstanding custody=2",
+  "reason": "custody of gap swarm a-d (started 09:52Z); a #2825, b #2822, d #2823 merged and departed; c #2824 open; native archives=0; verified terminal retirements=3; outstanding custody=1",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-08T10:14:34Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-08T10:26:21Z"
+  "updated_at": "2026-12-08T10:27:30Z"
 }
