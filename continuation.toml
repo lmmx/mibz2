@@ -1,0 +1,11 @@
+action = "merge-pr-2921"
+by = "antigravity"
+claim = "grothendieckian-synthesis--exceptional-windows-wikidata"
+critical = false
+declared_at = 1796762584
+dep = "pr:2921@560ea261907c68bd7d0a91c6d1e66f92b08c0232"
+independent = false
+key = "grothendieckian-synthesis--exceptional-windows-wikidata--merge-pr-2921"
+next = "verify exact head 560ea261907c68bd7d0a91c6d1e66f92b08c0232 and checks, squash-merge PR #2921 with expectedHeadSha and PR title, verify merged head"
+priority = 2
+state = "waiting"
