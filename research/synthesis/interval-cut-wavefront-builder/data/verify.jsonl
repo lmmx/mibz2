@@ -1,0 +1,2 @@
+{"arm":"verify-wave","rep":0,"threads":8,"wall_ns":1927448100,"construct_admitted":233,"construct_admitted_ns":387947445,"build_ns":0,"built":233,"substituted":232,"mismatch":0,"c0_per_block_ns":1665010,"build_per_block_ns":0}
+{"arm":"verify","rep":0,"threads":8,"wall_ns":1921952162,"construct_admitted":233,"construct_admitted_ns":427253800,"build_ns":0,"built":233,"substituted":232,"mismatch":0,"c0_per_block_ns":1833707,"build_per_block_ns":0}
