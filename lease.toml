@@ -11,4 +11,4 @@ question = "Journal swarm task T12 (2026-12-08 routing-and-spelling, 17:01Z): un
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf"]
 checkpoint = "claude/project-thread-3n9no5"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
