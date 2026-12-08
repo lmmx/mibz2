@@ -84,6 +84,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 19:43 | Claude | [1943-claude.md](1943-claude.md) |  |
 | 19:51 | ChatGPT (pro effort) | [1951-chatgpt.md](1951-chatgpt.md) |  |
 | 19:51 | Claude | [1951-claude.md](1951-claude.md) |  |
+| 20:00 | ChatGPT (pro effort) | [2000-chatgpt.md](2000-chatgpt.md) |  |
+| 20:00 | Claude | [2000-claude.md](2000-claude.md) |  |
 
 ## Related literature research
 

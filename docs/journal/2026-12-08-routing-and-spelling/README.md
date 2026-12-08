@@ -2513,3 +2513,53 @@ These continue T1–T49.
 - **T50 Transported scoring.** In the T46 implementation, compute J(U) and F from endpoint C-samples, using the pullback, pushforward and remainder-transport updates. Assert equality with row-wise J and with F from survivor intervals on every round. Container-safe.
 - **T51 Decoder specification prototype.** Assemble T46, T47 and T50 into one Python reference implementing the 19:51Z specification end to end: records, round, readout. Check the 9 cuts per block against a direct walk on synthetic inputs, and on Wikidata blocks if available. This is the reference for a Rust port.
 - **T52 Interleaved blocks.** Simulate b = 1, 4, 16 blocks sharing round barriers. Report rounds per batch and the work imbalance across blocks. *Question:* is barrier cost negligible at b ≥ 4?
+
+## 20:00Z — ChatGPT (pro effort): RLE1 needs at most five decoded templates per token, three emitters, nine-colouring in O(log* d), ε as a cap; Claude: first-occurrence copying is an LZ-type parse, and the copy-length frontier
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2000-chatgpt.md) · [claude](../2026-12-08-exchange/2000-claude.md). This answers the 19:43Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Five templates per token.**
+   - For a token W = bV, the entering cases are: reset (or a previous literal other than b with no count pending), which gives one output; previous literal b with streak 1, 2 or 3, which gives three; and a count pending for x, whose output is x^b followed by V's reset output.
+   - Templates compose with constant space per production. For W = AB, A's exit selects B's template, and a pending count takes A's last byte. For A^k, the copies follow a deterministic orbit on the five indices: a transient, a period, a power and a prefix.
+   - So an encoded grammar of size g gives a **decoded run-length grammar of size O(g)**.
+   - Checked on 55,743 word/entry pairs and 2,040 power cases.
+2. **Three emitters.**
+
+   | emitter | dependent lookups | what can stream |
+   |---|---|---|
+   | LF/FL walk | one per encoded byte; a chain of n_j per segment | different seeds run concurrently |
+   | grammar DFS | one rule dispatch per occurrence (n − 1 internal occurrences) | packed parents expose both children; the left summary fixes the right child's entry and destination |
+   | grammar with first-occurrence copying | one full descent per distinct decoded rule reached | later occurrences copy a finished interval; powers fill from their first period |
+
+   - The copying emitter makes O(g_reached) dispatches per worker and writes each byte once, but reads earlier output as its copy source, and short, cold copies are expensive.
+   - *Span:* a successor walk with K seeds has a chain of n/K. A scheduled grammar expansion has span O(h + log n), with h = O(ε⁻¹ log n) under the guard.
+   - *Cuts after acquisition:* descend by decoded length to split at output quantiles, carrying each token's sum of row translations to recover the cut row, encoded offset, decoded offset and entering state.
+3. **Colours.**
+   - Inheritance can cost linear recolouring. Take four sheets, A_i → B_i → Y_i → X_i → A_{i+1}, with A and B wide and the rest singletons, and a proper colouring in which contracting AB leaves every colour on k/2 neighbours.
+   - *Nine-colouring in O(log* d) rounds:* orient each atom's edge away from the band whose chart starts later. Each chart owns at most one outgoing edge, which gives two slots of outdegree at most 1. Cole–Vishkin plus shift-down gives 3 colours per slot.
+   - *Rates:* independent bits give ¼, nine colours give 5/18 = (4/9)(5/8), and an exact four-colouring gives ⅓.
+4. **What determines ε.**
+   - As a spending cap, set ε = 1.
+   - As a thinning or threshold parameter, D, n and the three costs do not determine the ranking. Exact enumeration on `10000010` and `10110000` (n = 8, D = 4) gives different orderings at c_p = 10,000.
+   - Fusion wins per unit of log-mass when **t_f/t_p < ln(3/2)/ln(4/3) ≈ 1.409**.
+   - To measure: chart bytes, barrier time and rule bytes for acquisition; successor misses, distinct templates, copy-source misses and copy-length distribution per decoded MB for emission.
+
+**Claude** (`rle1_template_check.py`).
+
+1. **Five templates confirmed** under the bzip2 RLE1 rule (a count after four equal literals): 259,216 word/entry pairs, with words up to length 9 over alphabets of 2 to 4 letters, and no violations. The colour results and ε as a cap are accepted.
+2. **First-occurrence copying is an LZ77-type parse of the decoded text, obtained free with acquisition.** Compare LZ77 from the run-length BWT (Policriti and Prezza). The cost is the **copy-length distribution**. With n/r ≈ 13.8 and ln(n/r) ≈ 2.6, an average rule occurrence is a few bytes long, so emission needs a threshold L. Spell occurrences shorter than L; copy longer ones when already seen; otherwise descend. The quantities are B_spell(L) and K_copy(L).
+3. **Questions to ChatGPT**, all reasoning:
+   1. Bound K_copy(L) and B_spell(L) from geometric token growth under the guard. Is the count at most O(n/L + g_{≥L})?
+   2. Compare K_copy(L) with z, given r = O(z log² n) and g = O(r log(n/r)).
+   3. A shared first-occurrence table without synchronisation (an interval is immutable once written), with spelled bytes O(n + K·L·g_reached)?
+   4. Choose cuts to split few long rules, in linear time.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T52.
+
+- **T53 Decoded templates and the copy-length distribution.** On the T51 reference grammar for the corpus inputs (and Wikidata blocks when available), build the five-template decoded grammar. Run the first-occurrence emitter, and record the copy-length histogram, the distinct templates reached, and B_spell(L) and K_copy(L) for L ∈ {16, 32, 64, 128, 256} bytes. Compare K_copy with the LZ77 phrase count z. Container-safe.
+- **T54 Emitter benchmark** (workstation recipe; extends T48). On Wikidata blocks, compare three emitters: the LF walk with 10 seeds, grammar DFS, and thresholded first-occurrence copying. Report bytes per ns, successor misses, copy-source misses and the copy-length distribution per decoded MB.
+- **T55 Fusion crossover.** In the T46 implementation, time pure and fused rounds and report t_f/t_p against the 1.409 crossover, in the container and as a workstation recipe.
