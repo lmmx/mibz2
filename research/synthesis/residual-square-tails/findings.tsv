@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+obstruction	Any periodicity-generating operation (period <= 256, order >= 2, oracle extents) removes at most 412,236 of 8,485,986 held-out U_1 Open visits (4.858%; shuffled null 3.178%), capping U_1 bytes/visit at 2.195 (from 2.088); train 4.985%	research/synthesis/residual-square-tails/README.md; research/synthesis/residual-square-tails/data/tails.tsv	Proposition A; tau=16 kept set; wikidata.bz2 82f65ace
+observation	95.32% of held-out U_1 visit cuts have central local period > 64 (null 96.54%); pi=1 at 4.32%	research/synthesis/residual-square-tails/data/local_period.tsv	cap 64
+observation	Wikidata GUID hex digits are i.i.d. uniform at every lag 1..31 (max |rate-1/16| 0.000705 held-out, 0.001343 train) apart from UUIDv4 version/variant digits: 122 random bits per GUID	research/synthesis/residual-square-tails/data/guid_lag.tsv	106,440 held-out tokens
+observation	U_1 structure is sub-square: order>=1.5 tails within distance 256 hold 17.49% of U_1 visits (null 6.20%); entity_id 68.7%, UTF-8 46.3%	research/synthesis/residual-square-tails/data/tails_by_class.tsv	copy-at-distance, not periodicity
