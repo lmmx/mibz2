@@ -5,11 +5,11 @@
   "custodian": "6b5d600ac99f6ecb",
   "custody_deadline": "2026-12-08T05:53:41Z",
   "mode": "swarm",
-  "reason": "04:38Z: peer a completed (II-T1 STOP, #2805 merged, hold released; no native unpushed_work flag exposed, so left unarchived); peer b II-T2 STOP #2806 open, hold live; peer c staggered-phase-pool queue PR #2809 open awaiting Test/Miri at its pin, then i9. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "Closed 05:26Z, all three peers completed. Results: II-T1 broadword RUNA/RUNB parse STOP at the count (#2805: <=3.27% of Huffman steps, ~0.2-0.7 ms of the 16 ms gap); II-T2 run-record handoff STOP before build (#2806: every streak-collapsing producer raises dispatch steps); line I staggered-phase pool i9 STOP (#2812: gate 7 1.1223x slower, +0.42 GB). III-T1 closed outside this batch (#2810). All PRs merged, holds released on origin. Sessions are project threads with no native unpushed_work flag exposed; left unarchived, peers' own departure checks reported preserved. native archives=0; verified terminal retirements=0; outstanding custody=0 (3 completed, unarchived). No refill.",
   "requested": 49,
   "started": 3,
   "started_at": "2026-12-08T03:53:41Z",
-  "state": "launching",
+  "state": "stopped",
   "unarchived": null,
-  "updated_at": "2026-12-08T04:37:56Z"
+  "updated_at": "2026-12-08T05:25:43Z"
 }
