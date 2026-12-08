@@ -100,8 +100,9 @@ registering one probe at 21:22 to 21:27Z; #2743).
 
 The cross-repository transfers were real constructions with named results, as intended.
 All three aimed at Huffman steps or the walk (II-T1, II-T2, III-T1), because those are
-where the word-algebra and Knuth results apply most directly. The measured gap is in
-memory traffic during the pool's per-block decode. The libraries cannot be blamed for
+where the word-algebra and Knuth results apply most directly. The measured gap sits
+in the pool's per-block decode, which does more post-Huffman work and moves more bytes; which
+extra traffic, if any, sets the wall time is not yet known. The libraries cannot be blamed for
 that; they were asked the wrong question.
 
 ### 6. Pro questions about principle, not about the gap
@@ -134,21 +135,30 @@ of the hard one.
    thread that wants to change its order reads the lead's reasoning first and replaces the
    ordering instead of adding a second one. A hypothesis in a brief stays labelled as such
    and never sets the order of investigations by itself.
-4. **Point everything at the diagnosed stage.** After the attribution run, the next Pro
+4. **The diagnosis is the sole next action, and its result is an operation.** The brief's
+   earlier orderings of lead 0 (I to III, "first i9 question") are spent; they stay as results,
+   not instructions. When the receipt lands it names the specific operation a new algorithm
+   could remove, the evidence for its cost and the paired test that would show the time it
+   buys back, or, if the causes do not separate, the comparison that would separate them.
+5. **Point everything at the diagnosed stage.** After the attribution run, the next Pro
    question, the swarm preference and the library mining question all name that stage
    and its share of the 16 ms. The library question is no longer "what in this book
    touches BWT?" but "what in this book reduces <the diagnosed traffic>?"
-5. **Budget process work.** While a gap lead is open and undiagnosed, frontier process
+6. **Budget process work.** While a gap lead is open and undiagnosed, frontier process
    work that does not unblock it waits, except soundness repairs and integration of
    finished results.
-6. **One launch at a time per repository**, with distinct preferences or none, so peers
+7. **One launch at a time per repository**, with distinct preferences or none, so peers
    do not herd onto the same item (7 December duplication; #2743).
 
 ## Immediate action
 
-The deputy session takes lead 0a now: on the i9, the pool against the stream decoder at
-equal worker counts, per block and per phase (Huffman reading, block table construction,
-walk, output), with LLC misses, IMC DRAM bytes and decode time, then fixed threads with
-2, 4, 6 and 8 blocks resident. The pool8 harness (research/composition-probes/
-oracle-crossing-composition/pool8/) supplies most of it. Its result decides which stage
-lead 0 works on next.
+The deputy session takes lead 0a now (investigation
+decoder-composition--pool-admission-window). Corrected before freezing (Dot, 09:34Z): the
+i9's memory-controller counters see the whole socket, so with workers in different phases
+at once they cannot say how many DRAM bytes came from Huffman reading, Open or output. The
+run therefore measures DRAM reads and writes over the whole decode; uses paired traces at
+nine workers to track active decoders separately from finished blocks waiting for delivery
+(bytes waiting and how long); varies the pool's admission window with the worker count fixed,
+since the 8-against-9 test changed both; compares pool and stream for context; and reports
+wall time beside traffic. If it cannot separate the two explanations it says so rather than
+assigning bytes to a phase the counters cannot distinguish.
