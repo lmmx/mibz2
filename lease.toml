@@ -1,0 +1,11 @@
+id = "workstation-queue-failed-evidence-state"
+holder = "claude-code"
+instance = "c3c3151c30b3711b"
+session = "6991b6ebcb91"
+claimed_at = "2026-12-08T00:30:17+00:00"
+expires = "2026-12-08T08:30:17+00:00"
+owned_paths = []
+mechanisms = []
+base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
+released = false
+purpose = "consolidation"
