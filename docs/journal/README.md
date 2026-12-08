@@ -33,6 +33,7 @@ order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
 ## Process reviews
 
 - [Why the gap work stalled, and what changes (8 December 2026)](2026-12-08-why-the-gap-work-stalled.md): intervention before diagnosis, the swarm's drift to decidable closures, two steering voices on one lead, mining aimed at the wrong stage; the diagnose-first gate and the gap as the score.
+- [Reading the admission-window receipt, and a drafted steering change for lead 0 (8 December 2026)](2026-12-08-admission-window-reading-and-steering.md): UNSEPARATED kept; post-run findings on concurrency and waiting; the decode target of about 605 core-ms with nine workers busy; two discriminating tests and the Open walk's footprint as a candidate; one integrated brief, independent readings.
 
 ## Release regulation
 
