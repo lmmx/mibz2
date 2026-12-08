@@ -1,14 +1,14 @@
-id = "decoder-composition--grammar-cut-emission"
+id = "grothendieckian-synthesis--binary-family-at-scale"
 holder = "claude-code"
-instance = "8b29828943b34774"
-session = "7390d2096a17"
-claimed_at = "2026-12-08T18:24:57+00:00"
-expires = "2026-12-08T22:24:57+00:00"
-owned_paths = ["research/composition-probes/grammar-cut-emission/"]
-mechanisms = ["grammar-cut-parallel-emission"]
-programmes = ["decoder-composition"]
-question = "Journal task T6 (docs/journal/2026-12-08-routing-and-spelling, 16:52Z): given the nine exact output cuts per block (encoded position, decoded offset, row, full RLE1 entering state) that the bare orbit grammar returns, what is the wall time when ten workers emit one block's final bytes (walk, RLE1 and CRC pieces, each into its own output range) against the shipped emission (four-lane Open walk, then RLE1 and CRC on one thread), and against #2789's anchor cut-and-glue on waiting helpers?"
-draws_on = ["research/synthesis/in-block-cut-glue-threaded-open@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts@04e37daf33ad215c42de495557261ee114e4e3cf"]
-checkpoint = "claude/project-thread-q6i6gb"
+instance = "90b6f8b0dcbbcca7"
+session = "3a33faa3be90"
+claimed_at = "2026-12-08T18:25:03+00:00"
+expires = "2026-12-08T22:25:03+00:00"
+owned_paths = ["research/synthesis/binary-family-at-scale/"]
+mechanisms = ["binary-family-neutral-recompression-scaling"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal 2026-12-08 T17 (with the 18:12Z correction to observable-attached bands): run binary_family_check.py on L_k beyond k = 25, and band-neutral recompression on L_k for k up to 200, under both translation-reduced and observable-attached bands. Do neutral rounds grow like log k?"
+draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/binary_family_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/recompression_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py"]
+checkpoint = "claude/project-thread-sw3gs1"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
