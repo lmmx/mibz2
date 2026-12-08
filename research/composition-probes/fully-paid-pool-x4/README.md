@@ -95,3 +95,32 @@ against v0.5.24), `PRL/SH` and `PSHL/SH` (the fully real pool against the shippe
 Workstation: `just submit bench-fully-paid-pool-x4` at the ready pin. Local smoke:
 `python3 research/composition-probes/fully-paid-pool-x4/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/fully-paid-pool-x4/test_physical.py`.
+
+## Result (i9, 8 December 12:06Z)
+
+Bundle `fully-paid-pool-x4/run-20261208T120602Z.tar.gz` on the evidence branch (sha256
+c0bc19e8…2a1e3460; pin d36ed797, Test and Miri green there before the ready tag). The frozen
+scorer, re-run from the bundle, reproduces its outcome: **VALID: pin POOL-FASTER, NO-CROSSING;
+v0.5.24 POOL-FASTER, NO-CROSSING** (`findings.tsv`).
+
+- **The fully real pool is barely faster than the fully real stream decoder.** On the pin,
+  159.82 against 162.65 ms (0.9830 [0.9758, 0.9902], 2.8 ms). On v0.5.24, 151.92 against
+  157.53 ms (0.9645 [0.9616, 0.9675], 5.6 ms). Both pools move about 1.1 GB more DRAM traffic a
+  decode. Neither comes near 83.88 ms in any round. The best fully real cell, v0.5.24's pool, runs
+  at 5.52 GB/s, 68 ms short of the target.
+- **Restoring construction and codes and order costs the pool 60.7 ms** (PCa0nL 98.74 to PRL
+  159.82 ms, 1.6107 [1.5874, 1.6344]). The pool's 51 ms gain over serial scanning in the
+  partially idealised cell (pool run: 99.97 against 150.41 ms) almost disappears once the
+  information it was given is paid for. On the stream decoder, restoring scanning, construction and
+  codes and order together costs 83.5 ms (79.26 to 162.65 ms).
+- **The partially idealised cells replicate:** SCa0nL 79.26 ms (12 of 12 under 83.88 ms), PCa0nL
+  98.74 ms.
+- **The shipped default** (v0.5.24 through `Read`) runs at 160.01 ms, matching the 160.6 ms
+  quoted in the owner's journal. Lending saves 6.1 ms of it (1.0375 [1.0066, 1.0693]); v0.5.24's
+  lent pool is 11.7 ms faster than the shipped default (0.9297 [0.9023, 0.9579]).
+- The pin's decoder is slower than v0.5.24's by 5.3 ms on the stream (RL/SHL 1.0339) and 8.2 ms on
+  the pool (PRL/PSHL 1.0536): v0.5.24's guarded A6a V2 output stage, which the pin predates.
+
+Reading (not part of the verdict): the 16 ms gap of the pool line was measured with about 60 ms of
+work supplied for free. The fully real distance from 10 GB/s is about 68 ms on today's decoder, and
+whole-block pooling of the real work recovers about 6 ms of it.
