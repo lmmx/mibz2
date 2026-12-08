@@ -12,7 +12,7 @@ import contextlib, io, os, random, sys
 from multiprocessing import Pool
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-JOURNAL = os.path.join(HERE, "..", "..", "..", "docs", "journal", "2026-12-08-routing-and-spelling")
+JOURNAL = os.path.join(HERE, "..", "..")
 sys.path.insert(0, HERE); sys.path.insert(0, JOURNAL)
 with contextlib.redirect_stdout(io.StringIO()):
     import observable_recompression_check as orc
