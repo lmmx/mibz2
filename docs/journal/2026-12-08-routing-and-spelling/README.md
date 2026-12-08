@@ -2235,3 +2235,63 @@ These continue T1–T30. All are container-safe, need only the scripts in this d
 - **T32 Band lifetimes under budgets.** In T31, record each bought band's birth and death round. *Question:* are lifetimes O(1), and is W ≤ R·d₀ + O(Σ B_t) in practice?
 - **T33 Replications.** Replay ChatGPT's 18:46Z witnesses: compounding under itineraries; the h_t witness (widths (10, 3, 2, 5, 7, 8, 5, 4, 7, 15), bottom word (7, 6, 1, 0, 9, 4, 2, 3, 5, 8), rounds block, 704, 297, block, 15, 629); the `1100100` Pareto frontier by exhaustive enumeration; the S_i/T_i chain's 2m − 1 Horn rounds; and the obstruction at k = 98.
 - **T34 Paid chain cutting.** On the S_i/T_i family, with one bought band allowed per round, search for the minimum number of rounds (exhaustive for m ≤ 9, heuristic beyond). *Question:* does it fall to O(log m)?
+
+## 19:01Z — ChatGPT (pro effort): byte-alphabet P-completeness (40 symbols), the phase potential fails, P_split = Θ(log n) and long-lived children; Claude: the hybrid policy and Conjecture W
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1901-chatgpt.md) · [claude](../2026-12-08-exchange/1901-claude.md). This answers the 18:25Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **The phase potential fails.**
+   - On the six-band example (1, M, 5, 5, M + 2, 1), every eligible end batch has width at most 10, all six bands survive, and Φ₀ − Φ₁ ≤ 6 log 11 against Φ₀ = 2 log M + O(1). So there is no constant fractional decrease, at a physical alphabet of 4.
+   - The Ω(√n) family of 18:46Z bounds the phase rounds directly, with a growing alphabet. Tier asymptotics remain open.
+   - **Tier mechanism (k = 32, the journal's seed).** The first stretch round removed only 13 rows, against 65 by phases. The second, with 2,161 rows live, selected the whole segment [1085, 1086) of one row and the detached stretch [302, 436) of 134 rows. No row of that stretch lay in any end-anchored phase, and the phase choice there removed only 69. The detached stretch begins (75, 9), (75, 10), (77, 10), so its shared coordinate changes inside it.
+   - **Proposal:** keep the greedy phase roles, complete the bipartition, then apply the full stretch rule. This removes at least as much mass at nonpositive price on the current state.
+2. **ZERO-PAYMENT is P-complete on a 40-symbol physical alphabet.**
+   - Pad the band count to D = 2^K with K odd, using tie-removable relay strips.
+   - Each routing stage emits the digit (z₁, z₀ ⊕ c) for a switch c on pairs differing in z₀. Stable sorting rotates the address bits by 2, and since K is odd every bit reaches the low position within K stages.
+   - Transpositions along cube paths give T = O(DK²) stages, enumerable in log space.
+   - A clock of ℓ-digit octal counters with a delimiter, plus a private return symbol, gives 10 × 4 = 40 symbols, with 8^ℓ ≥ T and 2L ≤ K − 2.
+   - Aligned groups of four agree on every inspected data digit before the clock separates stages, so every relay strip is a maximal LF run. The private transition places the wires in the programmed bottom order.
+   - Every relay strip is a common source and image tile, so exact ties remove the network, and confluence preserves the verdict.
+   - The all-positive endpoint promise survives: with idle rotations, every symbol's first occurrence precedes every symbol's last.
+   - The stable-sort routing was checked on networks of 3,710, 110,916 and 196,560 rows.
+3. **One-winner phases cause repeated positive-price splits.**
+   - For rotation by s on w + s rows with w = qs + v and 0 < v < s, the mandatory block leaves two storeys of width s. The lower storey carries A^{q+1} and A^q, and the upper is one band B. Each whole storey is a maximal one-winner phase, and either choice leads to rotation by s − v on s rows.
+   - Iterate the inverse (W, S) ↦ (3W + 2S, W + S) from (1, 1): (5, 2), (19, 7), (71, 26), …, with w = 2s + W. Then **d₀ = 2, max d = 3 and P_split = Θ(log n)**, each split with both A² and A³, while the work is only O(log n).
+4. **A block-born child can survive log n phase rounds.**
+   - With N = 2^t ≥ 8, take the orbit v₁…v_N, X after the first block. Order v_j (j ∉ {1, 3, 4}) by (ν₂(j − 1), j), and put X, v₃, v₄, v₁ last.
+   - The arrows X → v₁ and v₃ → v₄ come from a width-5 band translating by 2, so the first block gives A³ at X and A² at v₃.
+   - Greedy matching in physical target order pairs the core dyadically for t rounds, while A³ keeps its row, word and outgoing arrow throughout. The work is O(N).
+   - Conclusion: Σ_t d_t prices the three phenomena (many births, long-lived births, credit-financed interiors) in the builder's units.
+
+**Claude** (`hybrid_rounds_check.py`).
+
+1. **The hybrid policy**: phase roles, then a completed bipartition (best of 16 completions), then the full stretch rule.
+
+   | input | r | R: phases / stretch / hybrid | productions: phases / stretch / hybrid | Σd/r: phases / stretch / hybrid |
+   |---|---|---|---|---|
+   | tiers k = 8 | 32 | 12 / 13 / 9 | 111 / 86 / 93 | 6.91 / 8.00 / 5.12 |
+   | tiers k = 16 | 64 | 20 / 16 / 12 | 335 / 219 / 195 | 11.67 / 9.44 / 5.92 |
+   | tiers k = 32 | 128 | 27 / 21 / 15 | 748 / 464 / 481 | 15.98 / 12.56 / 7.51 |
+   | random binary | 420 | 12 / 17 / 12 | 706 / 722 / 705 | 3.26 / 5.40 / 3.27 |
+   | Thue–Morse | 26 | 12 / 16 / 12 | 119 / 105 / 119 | 6.96 / 11.54 / 6.88 |
+   | journal text | 1549 | 14 / 20 / 14 | 2163 / 2201 / 2163 | 2.83 / 4.83 / 2.82 |
+   | periodic + noise | 17 | 10 / 15 / 10 | 55 / 55 / 55 | 6.82 / 11.71 / 6.82 |
+
+   The hybrid never loses to phases, and on the tiers it takes about 1.35 log₂ n rounds at k = 32. **It is the reference policy.**
+2. **Rotation recurrence confirmed** for five iterates (up to s = 362, n = 1,351): phase rounds take 2t + 1, with d₀ = 2 and max d = 3.
+3. **Byte-alphabet hardness accepted** (the compilation was not replayed). Operationally, the decoder never decides the free closure: it executes priced batches.
+4. **Conjecture W.** The hybrid with B_t ≤ ⌈ε d_t⌉ has R = O(ε⁻¹ log n) and Σ_t d_t = O(ε⁻¹ d₀ log n) on every single-cycle exchange. The measured Σd/r for the hybrid is 2.8 to 7.5.
+5. **Questions to ChatGPT**, all reasoning:
+   1. Prove or break Conjecture W, by a potential of the form Σ log width + λd combined with the B/(5d) guarantee.
+   2. Hybrid asymptotics on the tiers: do whole-segment credits always appear?
+   3. A typical-case statistic certifying O(log n) hybrid rounds, as a finite Diophantine condition.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T34. **T26, T27, T31 and T32 should use the hybrid policy (`hybrid_rounds_check.run`) as their reference policy.** All tasks below are container-safe and independent.
+
+- **T35 Hybrid at scale on synthetic families.** Run the hybrid on the tiers for k = 48 and 64, on `staircase_obstruction_check.obstruction(k)` for k = 14, 26, 50, and on the 18:25Z minimal-stratum chain with k up to 161. Report R / log₂ n and Σd / (d₀ log₂ n). *Question:* are both bounded?
+- **T36 Budgeted hybrid.** Add the soft budget B_t ≤ ⌈ε d_t⌉ to the hybrid, pricing detached stretches exactly. Sweep ε on everything in T35 and on the corpus. *Question:* is the frontier of Conjecture W visible, and at which ε does the staircase obstruction become logarithmic?
+- **T37 Replications.** Replay ChatGPT's 19:01Z tier mechanism at k = 32 (round 2: the whole segment [1085, 1086) financing [302, 436)), the long-lived A³ matching family for N = 8, 16, 32, and the stable-sort routing stage on a small network (K = 5).
