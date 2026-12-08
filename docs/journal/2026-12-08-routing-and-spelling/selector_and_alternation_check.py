@@ -43,6 +43,7 @@ for L in range(2,10):
     P2,Q2=(P,Q) if m%5==0 else ((Q,P) if m%5==4 else (P,P))
     if (o,e)!=(P2,Q2): bad+=1
 print("selector checks",n,"mismatch",bad)
+def val(w): return tuple(run(w,j,w[0]) for j in range(5))
 for k in (2,3,4):
   for t in (1,5,6):
     fam=[]
