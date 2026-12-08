@@ -1,13 +1,14 @@
-id = "decoder-composition--staggered-phase-pool"
+id = "decoder-composition--interval-first-elimination-bound"
 holder = "claude-code"
-instance = "ec0362076bf3ab2b"
-session = "de2bceacbe0a"
-claimed_at = "2026-12-08T03:56:45+00:00"
-expires = "2026-12-08T12:07:54+00:00"
-owned_paths = ["research/composition-probes/staggered-phase-pool/"]
-mechanisms = ["pool-decode-phase-gate"]
+instance = "2425aebc8359f47e"
+session = "1f4a13179327"
+claimed_at = "2026-12-08T04:20:17+00:00"
+expires = "2026-12-08T07:20:17+00:00"
+owned_paths = ["research/composition-probes/interval-first-elimination-bound/"]
+mechanisms = ["open-residual-interval-first-elimination"]
 programmes = ["decoder-composition"]
-question = "Owner line I: with the same nine pool workers, blocks and cores, does gating the post-Huffman decode phase to k<9 concurrent workers, with gated workers Huffman-reading their next block ahead (bounded scan-ahead, extra symbol buffers charged), cut Wikidata x4 wall against the current pool (PCa0nL) on the i9?"
-base = "7fb0487efbf34ded733ee65e2fc1f1c646e90ae1"
+question = "Owner line III-T1: can an interval-first elimination order keep the intermediate map on Open's residual at >= 6.1 rows per affine one-code piece? First an exact byte-stretch upper bound over every intermediate retained set that still holds the residual, on the 116 held-out Wikidata blocks; build only if the bound clears 6.1."
+draws_on = ["research/composition-probes/piecewise-pair-composition/README.md@6c750482b9de0f1ceac4a60e42ca91fd195a50e7"]
+checkpoint = "claude/project-thread-w2sfqp"
+base = "6c750482b9de0f1ceac4a60e42ca91fd195a50e7"
 released = false
-checkpoint = "claude/project-thread-edz0tn"
