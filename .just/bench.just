@@ -2396,3 +2396,11 @@ bench-packed32-long-transfer:
 # w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
 bench-derived-wavefront:
     bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen pool admission-window diagnosis (decoder-composition--pool-admission-window, lead 0's
+# sole next action): nine pool workers throughout, the pool's window at 9, 18, 36 (default) and
+# 72, untraced and traced, and the stream decoder for context; whole-decode memory-controller
+# reads and writes beside wall, never assigned to a phase; traced pairs separate active decoders
+# from finished blocks waiting.
+bench-pool-admission-window:
+    bash research/composition-probes/pool-admission-window/physical.sh

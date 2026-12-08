@@ -557,7 +557,28 @@ pub fn decode_pooled_with(
     workers: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
-    pooled(data, threads, workers, &[], sink)
+    pooled(
+        data,
+        threads,
+        workers,
+        WINDOW_PER_WORKER * workers.max(1),
+        &[],
+        sink,
+    )
+}
+
+/// `decode_pooled_with` with the pool's window given: candidates a worker may start past the
+/// block being delivered, in all (at least one; `decode_pooled_with` uses four a worker). For
+/// the admission-window probe (research/composition-probes/pool-admission-window/)
+#[doc(hidden)]
+pub fn decode_pooled_window(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    window: usize,
+    sink: impl FnMut(&[u8]),
+) -> Result<(), Error> {
+    pooled(data, threads, workers, window, &[], sink)
 }
 
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
@@ -565,6 +586,7 @@ fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
+    window: usize,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
@@ -591,7 +613,7 @@ fn pooled(
         levels: &levels,
         next: AtomicUsize::new(0),
         stop: AtomicBool::new(false),
-        window: WINDOW_PER_WORKER * workers,
+        window: window.max(1),
         state: Mutex::new(State {
             results: (0..cands.len()).map(|_| None).collect(),
             base: 0,
@@ -669,19 +691,24 @@ mod tests {
         let enc = c.wait_with_output().unwrap().stdout;
         feed.join().unwrap();
         let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
-        for t in [1, 2, 4] {
+        // (every window the admission-window probe uses, scaled: one, one a worker, the
+        // default four a worker, eight a worker)
+        for (t, window) in [1usize, 2, 4]
+            .into_iter()
+            .flat_map(|t| [1, t, WINDOW_PER_WORKER * t, 8 * t].map(|w| (t, w)))
+        {
             let mut out = Vec::new();
-            pooled(&enc, t + 1, t, &extra, |b| out.extend_from_slice(b)).unwrap();
-            assert_eq!(out, text, "threads {t}");
+            pooled(&enc, t + 1, t, window, &extra, |b| out.extend_from_slice(b)).unwrap();
+            assert_eq!(out, text, "threads {t} window {window}");
             let bad = &enc[..enc.len() - 7];
             let mut o = Vec::new();
-            let got = pooled(bad, t + 1, t, &extra[..extra.len() / 2], |b| {
+            let got = pooled(bad, t + 1, t, window, &extra[..extra.len() / 2], |b| {
                 o.extend_from_slice(b)
             });
             assert_eq!(
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),
-                "threads {t}"
+                "threads {t} window {window}"
             );
         }
     }
