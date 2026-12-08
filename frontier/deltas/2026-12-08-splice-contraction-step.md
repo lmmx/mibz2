@@ -1,6 +1,6 @@
 claim: decoder-composition--splice-contraction-step
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: research/composition-probes/splice-contraction-step/ (registration.md frozen at a7874170 before data; README.md; data/ with MANIFEST.sha256); recipe bench-splice-contraction-step; PR #2811
 
 **What was asked:** swarm run 20261208T045053Z-aa92fc, `take one` preferring owner line III's remaining route: a cheaper per-row step inside Open's elimination (#2810 closed interval-first order by count; #2800's break-even is about 9.1 ns per step on its VM). VM timings are screens; the i9 decides.
