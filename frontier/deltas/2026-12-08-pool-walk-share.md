@@ -1,0 +1,12 @@
+claim: decoder-composition--pool-walk-share
+by: claude-code
+outcome: done
+evidence: research/composition-probes/pool-walk-share/{README.md,findings.tsv,analyse.py}; i9 bundles oracle-crossing-pooltrace run-20261207T094420Z, oracle-crossing-pool8 run-20261207T103622Z, oracle-crossing-timeline run-20261207T090829Z
+gap_ms: 0 moved (analysis); ceilings: walk 15.0, rest 2.7, symbol storage at most 25% of the excess writes
+
+**What was asked:** lead 0, without the workstation and without assuming the admission-window diagnosis: from existing i9 traces, which post-Huffman stage carries the pool's excess over the stream decoder, and what can each candidate recover of the 16 ms at most.
+**What I found:** the Open walk carries 85% of the pool's +157.8 summed core-ms (walk +134.7, rest +23.9, edge copy +1.5); with saturated workers that is a ceiling of 15.0 ms from the walk and 2.7 ms from everything else after Huffman reading. Across rounds the walk tracks DRAM writes (r 0.97 to 0.99) and the wall (0.97 to 0.98). Block identity explains only 33% of the per-block excess, uncorrelated with size: conditions, not content. The pool's extra traffic matches one write-back plus one re-read of the 0.839 GB output, which neither the stream decoder nor the floor pays. Counterexample: the floor holds more finished blocks than the eight-worker pool (9.3 against 8.0) yet pays no output write-back and +19 ms of walk against +69, so the held count alone does not decide the traffic. Symbol storage is already handed back before the walk; its 0.20 GB per decode bounds it at 25% of the excess writes.
+**What changed:** new research/composition-probes/pool-walk-share/ (re-analysis scripts, findings, README with a labelled capacity hypothesis and a prediction frozen before the #2819 receipt). No src/, queue or claim-text edits.
+**What's next:** read the #2819 receipt against the frozen prediction; any lead 0 bet reports its effect on the summed walk. A footprint prototype (chunk-fused Huffman to run records, research/fused-scan-mtf V1) is worth building only if the receipt points to capacity.
+**Caveats:** observational correlations across rounds; socket counters cannot attribute lines; traced arms (timeline overhead within the earlier receipts' bounds).
+**Incidents:** first claim (pool-walk-inflation-attribution) overlapped pooltrace-wait-attribution, acquired 30 s earlier; released and narrowed.
