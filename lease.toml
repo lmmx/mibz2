@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--residual-square-tails"
+id = "decoder-composition--packed-pair-walk-l3"
 holder = "claude-code"
-instance = "de24b7ef2d1eaa56"
-session = "0bbb89789591"
-claimed_at = "2026-12-08T01:02:26+00:00"
-expires = "2026-12-08T09:02:26+00:00"
-owned_paths = ["research/synthesis/residual-square-tails/"]
-mechanisms = ["residual-square-tail-census"]
-programmes = ["grothendieckian-synthesis"]
-question = "Inside Open's once-used residual U_1 on held-out Wikidata (17% of bytes, 62.7% of visits, 2.09 B/visit), what exact share of bytes and of Open's tau=16 visits lie in the copyable tail of a square (a repetition of period p<=Q, exponent>=2), for Q in 1..256; what visit saving does this cap for any periodicity-generating operation (copy x[j]=x[j-p] inside a run), with central local periods (critical factorisation) at visit cuts and the bordered-word rate of residual segments compared with exact i.i.d. correlation-model expectations; result: exact census plus a proved bound, and a bridge paper estimate or an obstruction."
-draws_on = ["research/synthesis/open-residual-run-floor@408fba1c99b93a9da285446a73b35a8ee60dbbb8", "research/composition-probes/residual-visit-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
-checkpoint = "work"
+instance = "4767c90e0518004c"
+session = "6f481c773a78"
+claimed_at = "2026-12-08T01:02:45+00:00"
+expires = "2026-12-08T05:02:45+00:00"
+owned_paths = ["research/composition-probes/packed-pair-walk-l3/"]
+mechanisms = ["selective-broadword-pair-doubling"]
+programmes = ["decoder-composition"]
+question = "On Open's real retained maps, does selective pair doubling with broadword-packed 8-byte self-contained records (link, length and up to 5 word bytes in one u64, concatenated by shift-or; only rows whose word and successor's word fit) raise output bytes per dependent load, and in the L3-resident regime where the four-lane chase is lane-limited (the sort-gather prescreen) does the independent-gather build round cost less than the visits it removes? Closest prior: word-capped labelled doubling O2 (dead-ends.tsv, 4.9-5.8 ns per row on an L2-resident VM, 16-byte records); changed: 8-byte records, selective rounds, and a spliced multi-block L3-regime arm."
+draws_on = ["research/composition-probes/iterated-open-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
+checkpoint = "claude/project-thread-6b4dcf"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
 released = false
