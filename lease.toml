@@ -1,11 +1,10 @@
 id = "what-taking-a-bwt-apart-forgets"
 holder = "claude-code"
 instance = "911cb597125fd989"
-session = "c54890c43ff5"
-claimed_at = "2026-12-08T00:29:45+00:00"
-expires = "2026-12-08T06:29:45+00:00"
+session = "172f9ba5fb52"
+claimed_at = "2026-12-08T00:43:24+00:00"
+expires = "2026-12-08T04:43:24+00:00"
 owned_paths = []
 mechanisms = []
-base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
-released = true
-purpose = "consolidation"
+base = "56dc989019faaffbec87cd0a3b0eae81d7a08329"
+released = false
