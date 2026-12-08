@@ -1,0 +1,43 @@
+exhaustive columns 18025
+[arm C]
+n 163921
+r 101635
+r_d 30991
+c_word 95979
+literals (N_pred) 64428
+F literal LF steps (uncollapsed) 44292 (0.2702 n)
+F_C chain jumps 23935 (0.1460 n)
+F - F_C chain-internal steps 20357 (0.1242 n, 0.460 of F)
+T lookups 1765 (0.0108 n)
+S deadlock walk steps 8274 (0.0505 n)
+O orphan walk steps 4145 (0.0253 n)
+D = F+T+S+O 58476 (0.3567 n)
+D_C = F_C+T+S+O 38119 (0.2325 n)
+W table writes 6958
+C copied positions 8277 (0.0505 n)
+wraps 84
+deadlocks 8274
+chain lengths 1/2/3/4/5-8/9+ 12188 6369 3171 1488 709 10
+L_max 9
+B batch work (uncharged) 251584 (1.5348 n)
+[arm Cn]
+n 163921
+r 101635
+r_d 30991
+c_word 95979
+literals (N_pred) 64428
+F literal LF steps (uncollapsed) 44292 (0.2702 n)
+F_C chain jumps 23935 (0.1460 n)
+F - F_C chain-internal steps 20357 (0.1242 n, 0.460 of F)
+T lookups 772 (0.0047 n)
+S deadlock walk steps 8533 (0.0521 n)
+O orphan walk steps 4242 (0.0259 n)
+D = F+T+S+O 57839 (0.3528 n)
+D_C = F_C+T+S+O 37482 (0.2287 n)
+W table writes 3052
+C copied positions 7921 (0.0483 n)
+wraps 84
+deadlocks 8533
+chain lengths 1/2/3/4/5-8/9+ 12188 6369 3171 1488 709 10
+L_max 9
+B batch work (uncharged) 251584 (1.5348 n)
