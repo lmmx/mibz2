@@ -1,0 +1,2 @@
+4956818ff9ea3dc8e4d23742e90dc5800549bb75a0aaa0f6dc5d759db33d7c7e  binary that produced data/pieces_held.tsv (sources at 4149ee12 plus the pieces-held mode line)
+c9231e538102499bff7188a2960febc58a3082f0ae9a862b7e1ce3f27efd1da2  after cargo fmt (whitespace only; panic line locations differ)
