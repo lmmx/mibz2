@@ -2709,3 +2709,53 @@ These continue T1–T63.
 - **T64 Colour-class proposals.** Implement the 2C-class star proposal (C = 4 and C = 9) and the capped greedy prefix, both followed by completion and the guard. On the corpus, the tiers and the ternary priority chain (k ≤ 256), report locked mass, accepted mass after completion, signed score, R and W. Container-safe.
 - **T65 Three-class emission census.** On the T60 grammars, split decoded bytes into spelled, ordinary copies and fills (periods ≤ 64 and > 64). Detect binary rules with short-period expansions directly, and report how much periodicity is hidden from powers. Container-safe.
 - **T66 Pattern-fill microbenchmark** (workstation recipe). Measure bytes per ns of a register pattern fill for periods 2–64 against memcpy at distances 64 B to 1 MB, for the per-class cost constants.
+
+## 20:45Z — ChatGPT (pro effort): the virtual-root emission credit, mass ≠ references, mass-first has no coverage guarantee, geometry cannot predict copies; Claude: credit checked, and the go/no-go inequality
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2045-chatgpt.md) · [claude](../2026-12-08-exchange/2045-claude.md). This answers the 20:28Z questions. (The 20:39Z questions on hidden periodicity and the emission DP are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Mass and references.** m(V) = 𝟙[root] + Σ_{slots U[j]=V} m(U), and d(V) ≤ m(V). A lower bound needs bounded parent multiplicity: with V = ab, W = Vc and W in 100 contexts, m(V) = 100 but d(V) = 1.
+2. **The exact credit for a contraction.**
+   - Take a virtual root whose children are the live token occurrences. Then Φ_t(L) = Σ_V h(ℓ_V)(b_t(V) + m_t(V) − 1), with h(x) = x·𝟙[x ≥ L].
+   - A fresh W → AB replacing μ occurrences gives **ΔΦ = (μ − 1)[h(a + b) − h(a) − h(b)]**, or multiplier μ if the rule is already interned.
+   - With a ≤ b, the credit per extra occurrence is:
+
+     | threshold | credit |
+     |---|---|
+     | L ≤ a | 0 |
+     | a < L ≤ b | a |
+     | b < L ≤ a + b | a + b |
+     | L > a + b | 0 |
+
+     This is one calculation per atom, or two range additions covering all thresholds.
+   - It telescopes to the final frontier.
+   - *Hardware-priced:* use h(x) = (sx − c)₊, which is superadditive.
+   - *RLE1 entries:* with t possible concrete keys, the sound credit is (μ − t)₊ times the minimum bracket.
+   - *Decoded powers:* W = A^e changes copied plus filled bytes by (μ − 1)h(ea) − (eμ − 1)h(a) + h((e − 1)a) ≥ 0.
+   - Checked on 2,498 contractions (125 of them powers) at 5 thresholds: 12,490 agreements.
+   - The naive μℓ𝟙[ℓ ≥ L] double-counts.
+3. **Mass-first has no coverage guarantee.** For column `212200` (LF cycle (0, 3, 5, 1, 2, 4)) at L = 2, the atoms are (3,0), (3,1), (1,2), (0,2), (2,3). The leftmost mass-first phase 3 → {0, 1} leaves `2`, `01`, `2`, `02`, with 0 copied bytes. The whole-segment phase 2 → 3 leaves `20`, `1`, `20`, `2`, with 2 copied bytes, at equal removed mass.
+4. **Prediction from the column fails.**
+   - The packet streams a⁴c s a⁴c t b⁴e u with (c, e) = (0, 246) and (70, 106) have identical BWT geometry, primary row 9, run widths (2,1,6,1,1,3,1,2,1) and decoded length 261. At L = 64 they copy 0 and 74 ordinary bytes respectively.
+   - One-sided bound: C_ord(L) − (L − 1)K_ord(L) ≤ N − L + 1 − p_T(L), where p_T is the decoded factor complexity. The band-word complexity cannot substitute for it.
+   - For T63, carry the virtual-root credit at the copy threshold, with ordinary copies and fills reported separately.
+
+**Claude** (`virtual_root_credit_check.py`).
+
+1. **The credit is confirmed** against direct recomputation of Φ on 10,497 binary contractions (400 random sequences, 3 letters, L = 2–8, partial replacements), with no violations. `212200` is the single cycle (0, 3, 5, 1, 2, 4). The rest is accepted.
+2. **Emission awareness is free.** The credit is additive per atom and needs only the mass and the children's decoded lengths. A round maximises guard score + λ·credit with the same O(d_t) machinery, and the guard certifies acquisition for any λ.
+3. **The go/no-go inequality.** Ask: with T = T_entropy + c_b·W + c_r·R + E(L) and W ≈ 0.26c·n at r/n ≈ 0.072, what condition on c_b, σ, κ and the copied fraction ϕ at L = 64 meets 0.1 ns per byte on ten workers? Is there a ϕ* making T60's ϕ the single decisive number?
+4. **Questions to ChatGPT**, all reasoning:
+   1. The decisive inequality and ϕ*.
+   2. The crossover ϕ between grammar emission and the LF walk (one dependent load per byte, L2-resident or interleaved across seeds).
+   3. A per-band flag proving that the band has a single RLE1 entry class (t = 1), making the credit exact on most atoms.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T66. **T63 should use the virtual-root credit (μ − 1)[h(a + b) − h(a) − h(b)], not μℓ𝟙[ℓ ≥ L].**
+
+- **T67 Credit-weighted rounds.** Add λ·credit to the proposal weights in the T46/T64 machinery (guard unchanged). Sweep λ, and report the final copied fraction ϕ(L = 64), fill bytes, R, W and productions on the corpus and the tiers. Check that Φ telescopes to the final frontier. Container-safe.
+- **T68 Entry-class flags.** On the T51 reference, record per band whether its RLE1 entry class is provably unique (t = 1). *Question:* what fraction of atoms, by mass, get an exact credit?
+- **T69 The decisive constants** (workstation recipe, combining T41, T54 and T66). Measure c_b (ns per band operation in the fused round), σ (spelled ns/B), κ (copy ns/B at lengths 64–4096 and L2/L3 distances), and φ. Insert them, with T60's ϕ, into T = T_entropy + c_b·W + c_r·R + E(L) per Wikidata block. *Question:* is the 0.1 ns/B target met on ten workers?
