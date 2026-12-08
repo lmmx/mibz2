@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--placement-against-spelling"
+holder = "claude-code"
+instance = "97e8ea852f40961c"
+session = "010b9d67ab3b"
+claimed_at = "2026-12-08T01:24:41+00:00"
+expires = "2026-12-08T07:24:41+00:00"
+owned_paths = ["research/synthesis/placement-against-spelling/"]
+mechanisms = ["guid-field-row-membership"]
+programmes = ["grothendieckian-synthesis"]
+question = "Placement against spelling: decompose a producer of GUID spellings and boundaries into membership (which rows lie in GUID fields, at which phase), spelling given membership, and placement given spelling. Prove and check that spelling and placement need only streaming stable letter-matching once membership and phase are known; then measure exactly what membership costs on held-out Wikidata blocks (certification depth, row-interval structure) and state the obstruction or producer that results."
+draws_on = ["research/synthesis/open-residual-run-floor@ed947ae9bed0c88f30fa677e0bfaa37585420b81", "research/permutation-product-probes/context-clock-numeric-induction@ed947ae9bed0c88f30fa677e0bfaa37585420b81"]
+checkpoint = "claude/project-thread-7wg9jl"
+base = "ed947ae9bed0c88f30fa677e0bfaa37585420b81"
+released = false
