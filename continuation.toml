@@ -9,3 +9,6 @@ key = "release-scaling-tag-selection--merge-selector"
 next = "Review exact-head validation, merge selector repair, then prepare corrected release scaling with py-0.5.24 and v0.5.23"
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "6a0b7d37d8b9"
+waiter_until = 1796757679
