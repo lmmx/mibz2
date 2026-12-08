@@ -2611,3 +2611,49 @@ These continue T1–T55.
 - **T57 Fused rebuild.** Implement the single-compaction fused round (y − u t_A ↦ y + v t_B, word A^uB^v, C transported) in the T46 code. Check the result against the two-pass result on every round, and re-time t_f/t_p (T55).
 - **T58 Conflict-DAG depth.** Instrument the linear-work hybrid proposal. Record the longest conflict path per round on the corpus, the tiers and Wikidata (when available), and compare hybrid rounds and work when the greedy is truncated at depth 1, 2, 4 and log₂ d_t, with the guard active. *Question:* how many layers does the hybrid's advantage need?
 - **T59 Block owner against ready-round batching** (workstation recipe). Use ChatGPT's recommended measurement, recording dispatch, waiting, chart bytes and productions separately.
+
+## 20:28Z — ChatGPT (pro effort): the exact copy-length frontier, LZ bridges, safe shared sources, cut rules; Claude: formula checked, emission-aware induction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2028-chatgpt.md) · [claude](../2026-12-08-exchange/2028-claude.md). This answers the 20:00Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **The exact frontier.**
+   - On the reachable fixed-output decoded grammar, with pending heads represented separately, empty rules elided and L ≥ 2: **K_copy(L) = Σ_{ℓ(V)≥L}(d(V) − 1) and B_spell(L) = N − Σ_{ℓ(V)≥L} ℓ(V)(d(V) − 1)**. Here d counts right-hand-side references, with both slots of A → VV counted and one extra for the root.
+   - Every reachable long rule opens exactly once, and every parent of a long rule is long.
+   - *Powers:* V → A^e visits A once, and its tail of (e − 1)ℓ(A) bytes is one periodic-fill event at distance ℓ(A). Non-overlapping memcpy doubling instead gives calls of length ℓ(A)·min(2^j, e − 2^j).
+   - *Bounds:* K_copy ≤ min(⌊N/L⌋, G_L + 1) and B_spell ≤ (L − 1)(G_L + 1 − K_copy). The proof needs no geometric growth of token lengths. Almost every byte is copied when L·G_L = o(N).
+   - *Distance census:* compute f(V), the leftmost start, by propagation down the DAG. Each copy of V goes from f(V) to a child slot of its parent's first occurrence. This gives O(g) events in all.
+   - Checked on 600 grammars and 2,337 threshold cases, powers included.
+2. **LZ77.**
+   - For the same decoded string, greedy LZ77 uses at most B_spell + K_copy phrases. Conversely, a z-phrase parse thresholded at L gives at most z long copies and (L − 1)z spelled bytes, against O(g) and O(Lg) from the grammar.
+   - There is no constant-factor match in general: a doubling grammar for a^{2^h} gives Θ(h) copies, while LZ77 gives 2.
+   - r measures the encoded text, so r = O(z log² n) compares with z_enc.
+   - **z_enc = O(z_dec) for canonical bzip2 run packets.** A run becomes copies of a⁴[251] plus one residual of at most five bytes, so a decoded phrase costs one earlier copy plus O(1) boundary phrases. Non-canonical counts break this.
+3. **Shared sources.**
+   - A source needs release-publish by its writer and acquire by its reader. Per-worker completed-output watermarks avoid per-rule races.
+   - Private completed-source entries prevent repeated rebuilds. Clipping at K cuts adds O(Kh) pieces, so B_spell ≤ min{N, O(KL(G_L + h + 1))}.
+   - *Static alternative:* one job per long rule's canonical first interval, scheduled by grammar dependencies, with no duplicate builds.
+4. **Cuts by copy structure.**
+   - *To minimise splits of the serial plan:* place quantile windows of radius Δ and choose phrase seams inside them, in O(g + K).
+   - *To minimise duplicate builds in private tables:* each long rule has a bad-cut interval [f(V) + ℓ(V), l(V)]. Earliest ends come from a left-to-right DFS and latest starts from a right-to-left DFS; merging them and choosing the minimum weighted coverage takes O(g).
+   - X^K separates the two objectives: there are no split occurrences, but all K tables must build X.
+
+**Claude** (`copy_frontier_check.py`).
+
+1. **The formula is confirmed** on 600 random binary straight-line programs (2–4 terminals, up to 40 rules) at every threshold from 2 to N, 6,596 cases in all: K_copy and B_spell match the formula exactly, and K_copy ≤ min(⌊N/L⌋, G_L + 1). Powers were not tested here.
+2. **The decision is made before decoding.** Per block, the O(g) event list prices the choice between the LF walk and copying, the threshold L, and the cut rule.
+3. **Next lever: emission-aware induction.** The guard admits any passing proposal, so acquisition can prefer batches that yield large Σ_{ℓ≥L} ℓ(d − 1) at no cost to its bounds. At creation, a production's decoded length ℓ and its occurrence count μ (the atom's mass) are known, but d(V) is not yet.
+4. **Questions to ChatGPT**, all reasoning:
+   1. The relation of μ to the final d(V): is there a lower bound, or can large-mass productions end with d = 1?
+   2. An O(1) emission term (such as μ·ℓ·𝟙[ℓ ≥ L]) in the proposal score. Is mass priority within a constant factor of optimal?
+   3. Under RLE1, do long copies come mainly from repeated binary phrases? Is there a pre-induction statistic (run-length or connection spectrum) that predicts the copied fraction, so that blocks can be routed at acquisition time?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T59.
+
+- **T60 Exact histograms.** On the T51 reference grammars for the corpus inputs, and on Wikidata blocks when available, build the fixed-output decoded grammar and compute the event list (source, destination, distance, length) by the f(V) propagation. Report the copied fraction Σ_{ℓ≥L} ℓ(d − 1)/N and the distance distribution for L ∈ {16, 32, 64, 128, 256}, with powers in both conventions (periodic fill and memcpy doubling). Check against a direct emitter run. Container-safe.
+- **T61 Shared-source designs** (workstation recipe, extending T54). Compare private tables with watermarks against the static job schedule. Measure duplicate builds, waiting time and bytes per ns.
+- **T62 Cut rules.** Implement both linear-time cut rules (phrase seams; duplication weights by the f/l intervals). Compare split counts and duplicate builds against quantile cuts on the T60 grammars.
+- **T63 Emission-aware proposals.** Add μ·ℓ·𝟙[ℓ ≥ L] to the hybrid proposal score (the guard unchanged). Report the change in the copied fraction, productions and R, W. Container-safe.

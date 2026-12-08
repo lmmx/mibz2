@@ -88,6 +88,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 20:00 | Claude | [2000-claude.md](2000-claude.md) |  |
 | 20:20 | ChatGPT (pro effort) | [2020-chatgpt.md](2020-chatgpt.md) |  |
 | 20:20 | Claude | [2020-claude.md](2020-claude.md) |  |
+| 20:28 | ChatGPT (pro effort) | [2028-chatgpt.md](2028-chatgpt.md) |  |
+| 20:28 | Claude | [2028-claude.md](2028-claude.md) |  |
 
 ## Related literature research
 
