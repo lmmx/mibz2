@@ -1,14 +1,14 @@
-id = "decoder-composition--boxed-wide-lanes-i9"
+id = "decoder-composition--splice-contraction-step"
 holder = "claude-code"
-instance = "aa8a5b08d4d0c21d"
-session = "dd318503c37e"
-claimed_at = "2026-12-08T04:53:46+00:00"
-expires = "2026-12-08T10:53:46+00:00"
-owned_paths = ["research/composition-probes/boxed-wide-lanes-i9/"]
-mechanisms = ["open-lanes-width"]
+instance = "4882687ec514f283"
+session = "6cac63f319aa"
+claimed_at = "2026-12-08T04:56:43+00:00"
+expires = "2026-12-08T07:56:43+00:00"
+owned_paths = ["research/composition-probes/splice-contraction-step/"]
+mechanisms = ["single-pass-index-order-splice-contraction"]
 programmes = ["decoder-composition"]
-question = "Does K=8 forward Open lanes (A=16) on the shipped boxed 4 KiB slabs beat the shipped K=4 walk on the i9, where Open maps are L3-resident?"
-draws_on = ["research/composition-probes/register-lean-wide-lanes@86870dd61be5b207a52e0da89c6e8b71c71d949f"]
-checkpoint = "claude/project-thread-ghbm17"
+question = "Owner line III remaining route: is a cheaper per-row elimination step available? Candidate step: one doubly-linked splice per removed row, all rows removed in a single index-order pass (no independent-set rounds), then one reverse pass placing offsets. Does it cost below the 9.1 ns/step break-even of #2800, and below the four-lane chase it would replace, on Open-sized cycles? VM screen, then own i9 run at a CI-green pin."
+draws_on = ["86870dd61be5b207a52e0da89c6e8b71c71d949f:research/permutation-product-probes/sort-gather-vs-chase-prescreen/src/lib.rs"]
+checkpoint = "claude/project-thread-v2ikst"
 base = "86870dd61be5b207a52e0da89c6e8b71c71d949f"
 released = false
