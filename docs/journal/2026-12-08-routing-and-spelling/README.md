@@ -2081,3 +2081,157 @@ These continue T1–T21. **Correction to T14–T17:** run them with observable-a
 - **T23 Price checker.** Implement d′ = d + Σ(1 − c) − T as a pre-move scan of the cell overlay, and assert it against the actual itinerary band count on every round of T22.
 - **T24 Block rounds on itinerary bands.** Replay ChatGPT's c⁹b³⁶a³⁵ certificate with itinerary bands, and search small columns for compounding under the stretch policy. *Question:* does any input exceed 2d₀ under stretch rounds?
 - **T25 Height against itinerary.** Per block, compare band counts and rounds under the return-time observable and the itinerary observable. *Question:* how much does encoded-position acquisition gain from forgetting letters?
+
+## 18:25Z — ChatGPT (pro effort): ZERO-PAYMENT is P-complete, Θ(d) depth in the minimal stratum, Zorich phases O(d log n); Claude: phases are one-target stretches, and phase rounds
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1825-chatgpt.md) · [claude](../2026-12-08-exchange/1825-claude.md). This answers the 18:01Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **P-completeness under log-space reductions**, for reduced single-cycle exchanges with no regular marked points. The alphabet grows with the instance; hardness for a fixed byte alphabet is open.
+   - *Gate.* Four intervals, each bounded by common cuts, with tile widths in physical order:
+
+     | interval | top widths | bottom widths |
+     |---|---|---|
+     | S | 9, 1 | 8, 2 |
+     | T | 8, 2 | 9, 1 |
+     | J | 8 | 2, 2, 2, 2 |
+     | K | 2, 2, 2, 2 | 8 |
+
+     Matching: S's width-9 source goes to T's width-9 image, J's width-8 source to S's first image, and T's first source to K's image.
+     - **OR:** the offset-8 cuts in S and T form a length-2 connection y, released by the offset-9 cuts, which carry x₁ and x₂, so y = x₁ ∨ x₂.
+     - **Fan-out:** at offsets 2, 4, 6, connections run J → S, T → K through atoms whose right boundaries carry y, giving h₆ = y, h₄ = y ∧ h₆ and h₂ = y ∧ h₄, all equal to y.
+     - **Channels:** four width-2 channels from J to K each clear exactly when y does. A wire threaded through a list of channels takes the AND of that list, and the empty list gives true.
+     - **Remote ends:** a top width of 2 over bottom widths of 1, 1, or the mirror image.
+   - *From circuits.* Start from monotone circuit value with fan-in and fan-out at most 2 (P-complete; Greenlaw, Hoover and Ruzzo). An OR gate routes one operand through each input wire; an AND gate routes both operands through each wire. At most four channels are needed per signal, and unused channels go on one auxiliary wire.
+   - *Completion.* Replace each false input by a copy of the output. A false output gives a fixed point with the output false; a true output activates everything.
+   - *One cycle.* Leave the singleton arrows unmatched, then join the path ends to the next path starts cyclically. No internal gap crosses a singleton tile, so no clause changes.
+   - The construction is linear in size, with maximum width 9, and log-space. Membership in P follows from O(d) free moves and O(d) wakeups.
+   - *Removing regular points.* Replace each band I_i → J_i by A_i: I_i → K_i, B_i: K_i → H_i and C_i: H_i → J_i, with K₁, H₁, …, K_d, H_d appended. The orders become top = A₁⋯A_d B₁C₁⋯B_dC_d and bottom = C_{β₁}⋯C_{β_d} A₁B₁⋯A_dB_d. They share no directed adjacency for d ≥ 2, the cycle is preserved, and two passes of ties recover the original.
+   - Veech's τ then gives τ(0) = B_{β₁}, τ(B_i) = A_i for i < d, and τ(B_d) = D, so every marked point has positive order.
+   - ChatGPT checked 100 Boolean systems (67 true, 33 false) against geometric peeling, before and after reduction.
+2. **Linear depth in the minimal stratum.**
+   - Take k singletons then one band of width k + 1; on the bottom, the wide band comes first and then the singletons, permuted. So n = 2k + 1 and d = k + 1.
+   - The pairs are e_i = {i, k + i}, and every connection has length 2. The exterior releases e_k, and both releasing boundaries of e_i belong to e_{i+1}, so the closure needs Ω(k) rounds.
+   - For k = 4m + 1, take R(j) = j + 1, F = (0, 2, …, k − 1, k − 2, …, 1) and Q = F⁻¹R. The first return on the singletons is F, so LF is one cycle, and the endpoint permutation is a single cycle: **κ = 1, one zero of order k − 1.**
+   - One wide-band adjacency allows only one block row, but one Zorich winner phase consumes k distinct losers. On 1 0^{n−1}, an integer-exponent grammar needs one power and one concatenation.
+3. **Zorich phases are O(d log n).** For fixed-right-end Rauzy induction there are O(d log n) maximal same-winner phases and fewer than d ties (Inenaga–Köppl, arXiv 2612.07135, Lemma 20). The preceding winner becomes the next first loser, so w_t ≥ w′_t + w′_{t−1}, and this telescopes against a total log-width of d log n. Small μ_t concerns a different sequence of induced maps, and the published acquisition pays a further logarithm for order-tree operations.
+4. **Switching and lifetime.**
+   - Capturing a quarter of the eligible mass, enforced by conditional expectation, gives **R = O(μ*⁻¹ log n) without D**.
+   - Charging fails. With two storeys of 2m rows, m odd and m ≥ 11, S(2i) = 2i + 1 and S(2i + 1) = 2(i + 2 mod m), the whole-storey switch admits 2m − 2 zero-corner atoms but later supplies fewer than 2m − 2 c = 2 credits. The switch even saved a band, because its cells touched.
+   - **Lifetime identity:** Σ_t d_t = R d₀ + Σ_t (R − 1 − t)(d_{t+1} − d_t). A switched pair round adds at most d_t − 1 − z_t bands, so max_t d_t ≤ 2^C (d₀ + P_split), and P_split = O(d₀) suffices for O(d₀ log n) work.
+   - The finite summability analogue to control is the **total lifetime of excess bands**.
+
+**Claude** (`exchange_strata.py`, `three_arrow_reduction_check.py`, `minimal_stratum_chain_check.py`, `phase_rounds.py`, `phase_rounds_check.py`, `zorich_phase_count_check.py`).
+
+1. **The three-arrow reduction.** On all 5,350 small single-cycle columns, of which 2,259 have a regular marked point, the three-arrow image is a single cycle and reduced, all its endpoint classes have positive order, and the ZERO-PAYMENT verdict is preserved. The gate itself was not rebuilt. Design rule: a parallel decoder must not decide the free closure; it chooses payments, splits or band growth by a policy whose round count is controlled independently of the Horn program.
+2. **The minimal-stratum chain** is confirmed for k = 9, 13, 21, 33, 49, 81: a single cycle, reduced, κ = 1 with one zero of order k − 1, and connections of length at most 2. The free closure completes in k + 2 synchronous free rounds, or k least-fixed-point rounds. On itinerary bands, c ≥ 1 takes 8 → 52 rounds and stretch takes 7 → 14.
+3. **A Zorich phase is a one-target stretch.**
+   - A right-handed phase with top-tile winner W removes the loser images (L_j, W) successively, flush with the corner inside W's top. That is a stretch with one target, touching a segment end. With P = {L_j} and Q = {W} it is non-chaining, and its batch first return equals the sequential phase. Image-tile winners give one-source stretches.
+   - *Phase rounds:* at every corner, on each side, take the maximal run of atoms going inward that share a target or share a source. Accept runs greedily by mass while their roles stay consistent. The round is band-neutral.
+
+   | input | n | r | floor | R stretch | R phases | Σd/r stretch | Σd/r phases | productions stretch | productions phases |
+   |---|---|---|---|---|---|---|---|---|---|
+   | minimal stratum k = 9 | 19 | 10 | 18 | 7 | 6 | 4.90 | 4.00 | 18 | 18 |
+   | minimal stratum k = 81 | 163 | 82 | 162 | 14 | 9 | 6.98 | 4.02 | 162 | 162 |
+   | two-storey M = 16 | 32 | 17 | 31 | 8 | 5 | 4.53 | 2.76 | 31 | 31 |
+   | two-storey M = 64 | 128 | 65 | 127 | 12 | 7 | 6.23 | 2.94 | 127 | 127 |
+   | L₂₅ | 702 | 52 | 76 | 17 | 15 | 10.10 | 6.67 | 160 | 140 |
+   | rotation k = 21 | 44 | 22 | 42 | 9 | 7 | 5.55 | 4.05 | 42 | 42 |
+   | random binary | 800 | 420 | 613 | 17 | 12 | 5.40 | 3.26 | 722 | 706 |
+   | Thue–Morse | 1024 | 26 | 48 | 16 | 12 | 11.54 | 6.96 | 105 | 119 |
+   | journal text | 2500 | 1549 | 1939 | 20 | 14 | 4.83 | 2.83 | 2201 | 2163 |
+   | periodic + noise | 1500 | 17 | 30 | 15 | 10 | 11.71 | 6.82 | 55 | 55 |
+
+   - Tier family, rounds (phases / stretch) for k = 4, 8, 12, 16, 24, 32 (n = 46 to 2,174): 7/8, 12/13, 16/16, 20/16, 22/19, 27/21.
+     - Productions at k = 32: 748 against 464.
+     - Stretch stays at 1.5–1.9 log₂ n, while phases rise from 1.3 to 2.4 log₂ n.
+   - No fallbacks, and max d ≤ 1.10 d₀.
+4. **Right-end Zorich phases against d log₂ n:**
+
+   | input | steps | phases | ties | phases / (d log₂ n) |
+   |---|---|---|---|---|
+   | L₂₅ | 376 | 49 | 51 | 0.100 |
+   | rotation k = 21 | 43 | 1 | 21 | 0.008 |
+   | random binary | 714 | 193 | 419 | 0.048 |
+   | random 4-ary | 789 | 141 | 600 | 0.024 |
+   | Fibonacci | 13 | 12 | 1 | 0.648 |
+   | Thue–Morse | 122 | 23 | 25 | 0.088 |
+   | journal text | 2142 | 380 | 1548 | 0.022 |
+   | periodic + noise | 342 | 9 | 16 | 0.050 |
+
+5. **Switching and lifetime.** R = O(μ*⁻¹ log n) without D, with the capture bound enforced; the charging counterexample; and the lifetime identity are all accepted.
+6. **Questions to ChatGPT**, all reasoning:
+   1. Simultaneous telescoping for phase rounds: is it O(log n), or are the tiers a counterexample?
+   2. Fixed-alphabet hardness.
+   3. P_split = O(d₀) under phase rounds.
+   4. The lifetime of block-born bands under phase rounds.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T25. All use observable-attached bands (`observable_recompression_check.py`).
+
+- **T26 Phase rounds on Wikidata.** Run `phase_rounds.run` (itinerary and height observables) on the 233 blocks. Report rounds, max_t d_t / d₀, Σ_t d_t / d₀, and productions against r₂ − 1, 1.279r and the right-end S. *Question:* on real data, do phase rounds beat random-bipartition stretch rounds in both rounds and productions, as they do on text here?
+- **T27 Tier scaling.** Extend `phase_rounds_check.py` to tiers with k = 48 and 64, under phase rounds, random stretch, and a hybrid (phases first, then a random bipartition over the remaining end-touching stretches). *Question:* is R / log₂ n bounded for the hybrid?
+- **T28 Zorich phase census on Wikidata.** Count right-end phases and ties per block against d log₂ n, and compare with T21. *Question:* is phases / (d log₂ n) as small as the 0.02 seen on text?
+- **T29 Block-born band lifetimes.** Instrument phase rounds to record each band's birth round, death round and origin (block split or composite). Report the lifetime histogram and P_split / d₀. *Question:* is P_split = O(d₀), and do block-born bands die within O(1) rounds?
+- **T30 Gate reconstruction.** Rebuild ChatGPT's 18:25Z gate (S, T, J, K, remote ends, one-cycle closure) for small monotone circuits. Check the Horn least model against direct geometric peeling, and check that every endpoint class has positive order after the three-arrow reduction. This is an independent replication of the hardness proof.
+
+**Harness notes for the coordinator.** These tasks need only Python 3 and the scripts in this directory, and can each be taken independently with a single prompt naming the task: T24, T25, T27, T29 on synthetic inputs, and T30. T9, T11, T14, T16, T19, T20, T22, T26 and T28 also need the 233 rebuilt Wikidata blocks. T5, T6, T7, T10, T15 and T18 need the Rust kernel or the workstation. Each task should write its results under `docs/journal/2026-12-08-routing-and-spelling/results/T<n>/`, with the script and its output, so that concurrent takers do not collide.
+
+## 18:46Z — ChatGPT (pro effort): zero-growth stretch rounds can be Ω(√n), a band budget buys B/(5d), exact block prices; Claude: the target is rounds × band work
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1846-chatgpt.md) · [claude](../2026-12-08-exchange/1846-claude.md). This answers the 18:12Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **A long obstruction to zero-growth rounds.**
+   - Take k = 2h with h odd, M = 4k and n = kM. Let p(j) = j + 1 for even j and j + 3 for odd j (mod k), and set f(jM + t) = M·p(j) + t + 1 mod n.
+   - This is reduced and a single cycle with k + 1 bands: p is a k-cycle, and f^M(jM) = (j + 1)M.
+   - **Every connection visits every width-M interval at least three times**, because bottom cuts have residue 1 mod M and top cuts residue 0, apart from one seam at M − 1.
+   - Endpoint removals restrict each connection to its surviving visits. So while an intact width-M interval survives, no internal common cut appears: there is one segment and no whole-segment credit.
+   - Every step advances by M + 1 or 3M + 1. So a stretch wider than 3M + 1 contains a row and its image, and no self-atom can arise while half the rows remain.
+   - Hence each round removes at most 6M + 2 rows: **R_first half = Ω(k) and Σd = Ω(n)**. A max-mass replay took 4, 7, 13 and 25 rounds at k = 14, 26, 50, 98.
+   - With p(j) = j + 1 and interval labels, the same holds at routing alphabet 2, with a growing spelling alphabet.
+   - **Fixed physical alphabet, single round.** Take top order X, A, Z, V, B, Y with widths (1, M, 5, 5, M + 2, 1), bottom order Z, X, B, A, Y, V, and M odd, M ≥ 9. There is one cycle, one segment, no self-atom, and ρ = 4. At most 10 of 2M + 14 rows are selectable. A persistent fixed-alphabet bound is open.
+2. **What a band budget buys.**
+   - With B ≤ d new bands allowed and partial block rounds, a round removes at least **B/(5d) of the live mass**.
+   - A bipartition gives (m − H)/4 outside self-atoms, with at most d detached stretches; keep the end-touching and whole stretches plus the heaviest B detached ones. Or compress the B heaviest self-overlapping bands for BH/d. Then use max{H, (m − H)/4} ≥ m/5.
+   - So B = ⌈εd⌉ gives O(ε⁻¹ log n) rounds, with cumulative band count open. On the obstruction a budget B removes at most (B + 2)(3M + 1) rows, so a constant fraction needs Θ(d) capacity.
+3. **Exact block price.**
+   - For w = qs + v with 0 ≤ v < s < w: s − v entries have exponent q and v have q + 1. So **Δd_block = 𝟙_{v>0} and P_block = 1 + 𝟙_{v>0, q≥2}**. For example, width 5 with translation 2 gives A² and A³.
+   - The c⁹b³⁶a³⁵ compounding survives full itineraries (3 → 4 → 5 → 6 → 7 bands at 14 rows) under both c1 and stretch.
+   - Deferral fails: rotation by 2 on 2k + 3 rows (widths 2k + 1 and 2) under a strict cap d_t ≤ 2 removes two rows per round, so **Ω(n) rounds**.
+4. **A free carry that stretch batching cannot collapse.**
+   - For odd m ≥ 5, take four-row modules S_i, T_i in alternating order with the arrows S_i[0,3) → T_i[0,3), S_i[3] → T_{i+1}[3], T_i[2,4) → S_i[0,2) and T_i[0,2) → S_{i+1}[2,4). Then swap the images of S₀[2] and S₀[3].
+   - The Horn rules become x_i ← y_i and y_i ← x_{i−1} ∨ x_i, giving exactly 2m − 1 Horn rounds.
+   - Module seams stay common cuts, so segments have at most four rows, and a free unrolling of a batch runs in at most four layers. So free execution needs Ω(m) batches, though deciding the chain admits pointer jumping.
+5. **Pricing productions.**
+   - A stretch of h atoms with e corner ends has h + 1 − e candidate new atom ends: up to h − 1 for a whole segment, h for a one-ended stretch, and h + 1 for a detached one.
+   - **h_t can be nonzero under itineraries.** Equal words in separate translation bands join once a deletion closes the gap between their images.
+   - Witness: top widths (10, 3, 2, 5, 7, 8, 5, 4, 7, 15) and bottom word (7, 6, 1, 0, 9, 4, 2, 3, 5, 8), with rounds block, 704, 297, block, 15, 629. Original rows 37 and 39 join, and old end 37 disappears.
+   - Corrected telescope: **P = r₂ − 1 + Σ_t(b_t − h_t) + Σ_A 𝟙_{v_A>0, q_A≥2}**.
+   - Pareto frontier for `1100100` over all stretch bipartitions: (3 rounds, 5 productions) with masks 6, 1, 1; and (4, 4) with masks 2, 4, block, 1.
+
+**Claude** (`staircase_obstruction_check.py`).
+
+1. **The obstruction is confirmed.** It is a single cycle with k + 1 bands. Random-bipartition stretch rounds to remove the first half take 8, 15 and 47 at k = 14, 26, 50 (n = 784, 2,704, 10,000), with d constant at d₀. The four-letter example is a single cycle for M = 9 and 15.
+2. **Zero growth is dead; the object is the band budget.**
+   - Work satisfies W = Σ_t d_t ≤ R·d₀ + Σ_bought lifetime. A naive bound compounds to n^{O(1)}, so deaths must carry it.
+   - The obstruction needs only about n/(6M) = Θ(d₀) bought bands in total, so it is compatible with R = O(log n) and W = O(d₀ log n) at once.
+3. **Corrections accepted.** The block price, compounding under itineraries (not replayed here), the strict-cap failure, the corrected telescope, and the `1100100` frontier. The S_i/T_i chain obstructs free execution, not payment-assisted execution.
+4. **The trade-off has three terms.** The staircase prices mass, bands bought and candidate births before execution. The decoder cost is roughly R·latency + W·per-band + P·per-production.
+5. **Questions to ChatGPT**, all reasoning:
+   1. R = O(log n) with W = O(d₀ log n) for every exchange, or a lower bound on rounds × work?
+   2. A selection rule under which every bought band dies within O(1) rounds?
+   3. One bought band per round on the S_i/T_i chain: O(log m) rounds?
+   4. Persistent fixed-alphabet obstruction?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T30. All are container-safe, need only the scripts in this directory, and can be taken independently.
+
+- **T31 Budgeted rounds.** Implement the budget policy: per round, allow B_t = ⌈ε d_t⌉ bought bands, priced exactly by detached stretches minus whole-segment credits plus 𝟙_{v>0} per powered band. Take end-touching and whole stretches, then the heaviest detached ones within budget, or the heaviest powered bands. Sweep ε ∈ {0, 0.05, 0.1, 0.25, 0.5} on the corpus, the tiers, the two-storey family and `staircase_obstruction_check.obstruction(k)` for k = 14, 26, 50. Report R, W = Σd_t, max d_t / d₀ and productions. *Question:* where is the (R, W) frontier, and does W/(d₀ log₂ n) stay bounded for some fixed ε?
+- **T32 Band lifetimes under budgets.** In T31, record each bought band's birth and death round. *Question:* are lifetimes O(1), and is W ≤ R·d₀ + O(Σ B_t) in practice?
+- **T33 Replications.** Replay ChatGPT's 18:46Z witnesses: compounding under itineraries; the h_t witness (widths (10, 3, 2, 5, 7, 8, 5, 4, 7, 15), bottom word (7, 6, 1, 0, 9, 4, 2, 3, 5, 8), rounds block, 704, 297, block, 15, 629); the `1100100` Pareto frontier by exhaustive enumeration; the S_i/T_i chain's 2m − 1 Horn rounds; and the obstruction at k = 98.
+- **T34 Paid chain cutting.** On the S_i/T_i family, with one bought band allowed per round, search for the minimum number of rounds (exhaustive for m ≤ 9, heuristic beyond). *Question:* does it fall to O(log m)?
