@@ -11,4 +11,4 @@ question = "Do block rounds under observable-attached winner-phase recompression
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling@c3f6f0b5fb08df07b56e0ce61980139085f91b16"]
 checkpoint = "research/phase-band-lifetimes"
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
-released = false
+released = true
