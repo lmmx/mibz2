@@ -83,6 +83,28 @@ impl Rank {
 
     fn finish(&mut self) {
         let mut acc = 0u32;
+        #[cfg(feature = "swarcum")]
+        {
+            // Per-byte counts by the SWAR reduction, their exclusive prefix by one multiply: byte
+            // `k` of `x * 0x0101..01` is the inclusive count of bytes `0..=k` (at most 64, no carry
+            // across bytes), so shifting it up one byte gives the exclusive prefix and its top byte
+            // the word total.
+            const M1: u64 = 0x5555_5555_5555_5555;
+            const M2: u64 = 0x3333_3333_3333_3333;
+            const M4: u64 = 0x0f0f_0f0f_0f0f_0f0f;
+            const H: u64 = 0x0101_0101_0101_0101;
+            for ((b, c), &w) in self.base.iter_mut().zip(self.cum.iter_mut()).zip(self.bits.iter()) {
+                let mut x = w - ((w >> 1) & M1);
+                x = (x & M2) + ((x >> 2) & M2);
+                x = (x + (x >> 4)) & M4;
+                let incl = x.wrapping_mul(H);
+                *b = acc;
+                *c = incl << 8;
+                acc += (incl >> 56) as u32;
+            }
+            return;
+        }
+        #[allow(unreachable_code)]
         for (b, &w) in self.base.iter_mut().zip(self.bits.iter()) {
             *b = acc;
             acc += w.count_ones();

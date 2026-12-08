@@ -94,3 +94,38 @@ Second amendment, frozen before any further data:
   from `bytecum`. Unit test as before. **R2″:** `Ir(F) ≤ Ir(B) + 0.25 (Ir(A) − Ir(B))`; otherwise
   popcount-free rank is STOP on this route and runtime-dispatched `POPCNT` (B5) is the only
   instruction-level remedy left. One callgrind run each for `C_skl`, `E_skl`, `F_swarcum`; no rerun.
+
+## 6. Attempt 2 completed under the second amendment (8 December, 11:00Z): attribution confirmed, popcount-free rank STOP
+
+`C_skl`, `E_skl` and `F_swarcum` built (`data/ir/binaries-amend2.sha256`), `swarcum` unit test 4/4,
+`exactwf` PASS on all three (15/15, 14/14, guards identical, 233/233). One callgrind run each; every
+run emitted 104,398,845 bytes. Scored by [`ir_score.py`](ir_score.py) (`data/ir/score.txt`):
+
+| binary | collected `Ir` | of A |
+|---|---:|---:|
+| A_base | 4,660,217,170 | 1.0000 |
+| B_popcnt (baseline + `popcnt`) | 3,944,311,246 | 0.8464 |
+| C_skl (`target-cpu=skylake`) | 3,912,106,340 | 0.8395 |
+| D_bytecum | 4,693,113,984 | 1.0071 |
+| E_skl (`bytecum`, skylake) | 4,361,563,363 | 0.9359 |
+| F_swarcum (baseline) | 4,467,971,812 | 0.9587 |
+
+- **R1′: POPCOUNT ACCOUNTS.** One target feature recovers 715.9M of the 748.1M instructions that
+  separate the baseline build from the skylake build: 95.7%. Everything else skylake enables
+  (BMI1/2, AVX2, `tzcnt`, `lzcnt`) is worth 32.2M (0.7% of A). The prior receipt's attribution of
+  the baseline penalty to the rank's software popcount holds in instructions (C_skl stands in for
+  the registered C; §5).
+- **R2′ (D) and R2″ (F): STOP.** The table rank recovers −4.6% of the popcount excess as first
+  built and +26.9% with the SWAR `finish`, against the frozen 75%. Under skylake it adds 11.5%
+  over hardware `popcnt` (`E_skl/C_skl` 1.1149). An `idx` that reads a third array and a 2 KiB table
+  costs about six instructions more per call than one `popcnt`, and `wf1` makes enough rank calls
+  for that to stay large.
+- **What this leaves.** The only instruction-level remedy for the baseline build is to execute
+  `POPCNT` on the CPUs that have it: runtime dispatch (`is_x86_feature_detected!` plus a
+  `#[target_feature(enable = "popcnt")]` copy of `construct_wf`), the stop walk's 16 November
+  pattern. That needs `unsafe`, so it carries B5. It is worth doing only if this route is ever a
+  production candidate. `wf1` is about 2× four-lane Open in construction alone, so it is not one now.
+- **Timing standing.** No valid time cell exists (§3). Instructions are not time on a latency-bound
+  route, so nothing here changes the i9 receipt's `wf1/v4d` cells. On the i9, B_popcnt's build
+  would be expected to land near native, but that is a prediction, not a measurement.
+- **Gap.** 0 ms of decoder-composition lead 0's 16 ms.
