@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pooled-buffer-affinity/20261208T040128Z-762d4c51bd48",
+ "branch": "master",
+ "eta": "2026-12-08T04:11:28Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pooled-buffer-affinity-20261208T040121Z.log",
+ "overdue_at": "2026-12-08T04:21:28Z",
+ "overrun_factor": 2,
+ "pin": "762d4c51bd4880936bf1bdbb99505359406cfd55",
+ "recipe": "bench-pooled-buffer-affinity",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T04:01:28Z"
+}
