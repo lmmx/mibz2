@@ -1,0 +1,58 @@
+# pool-contention-competitor readback; receipt receipts/bench-pool-contention-competitor/20261208T142325Z-199156f1e366, bundle sha256 15b63e2a, pin 199156f1; medians over 12 rounds (paired means with 95% intervals where shown); core-ms = cycles / 4.905 GHz (the counters run's uncounted effective clock)
+arm	metric	value
+PW9Ca0nL	wall_ms_H1	151.66
+PW9Ca0nL	imc_read_GB_H1	0.770
+PW9Ca0nL	imc_write_GB_H1	0.169
+PW9Ca0nL	active_decoders_H1	3.72
+PW9Ca0nL	invert_dram_stall_core_ms	18.8
+PW9Ca0nL+cap	wall_ms_H1	193.47
+PW9Ca0nL+cap	imc_read_GB_H1	2.350
+PW9Ca0nL+cap	imc_write_GB_H1	0.845
+PW9Ca0nL+cap	active_decoders_H1	3.58
+PW9Ca0nL+cap	invert_dram_stall_core_ms	50.8
+PW9Ca0nL+read	wall_ms_H1	187.41
+PW9Ca0nL+read	imc_read_GB_H1	2.686
+PW9Ca0nL+read	imc_write_GB_H1	0.285
+PW9Ca0nL+read	active_decoders_H1	3.56
+PW9Ca0nL+read	invert_dram_stall_core_ms	30.4
+PW9Ca0nL+write	wall_ms_H1	199.86
+PW9Ca0nL+write	imc_read_GB_H1	2.642
+PW9Ca0nL+write	imc_write_GB_H1	2.001
+PW9Ca0nL+write	active_decoders_H1	3.58
+PW9Ca0nL+write	invert_dram_stall_core_ms	52.1
+PCa0nL	wall_ms_H1	100.39
+PCa0nL	imc_read_GB_H1	1.644
+PCa0nL	imc_write_GB_H1	0.995
+PCa0nL	active_decoders_H1	7.08
+PCa0nL	invert_dram_stall_core_ms	101.4
+PCa0nL-vs-PW9Ca0nL	E_invert_dram_stall_core_ms	82.9 [78.9, 86.8]
+PCa0nL	demand_l3_miss_KB_per_block	128.0 vs 18.3
+PCa0nL	l2_pf_miss_ratio	0.788 [0.776, 0.801]
+PW9Ca0nL+cap	outcome	PARTIAL NOT-RESIDENT
+PW9Ca0nL+cap	dram_stall_over_base_core_ms	32.1 [31.3, 32.9]
+PW9Ca0nL+cap	share_of_E	0.387
+PW9Ca0nL+cap	realised_rate_share	1.0000
+PW9Ca0nL+cap	demand_l3_miss_KB_per_block	73.3
+PW9Ca0nL+cap	l2_pf_miss_ratio	0.905 [0.891, 0.918]
+PW9Ca0nL+cap	l2_lines_out_ratio	0.994 [0.989, 0.999]
+PW9Ca0nL+cap	offcore_all_data_rd_ratio	1.046 [1.034, 1.058]
+PW9Ca0nL+cap	aggressor_llc_miss_share	0.464
+PW9Ca0nL+read	outcome	PARTIAL
+PW9Ca0nL+read	dram_stall_over_base_core_ms	11.6 [10.4, 12.7]
+PW9Ca0nL+read	share_of_E	0.140
+PW9Ca0nL+read	realised_rate_share	1.0000
+PW9Ca0nL+read	demand_l3_miss_KB_per_block	27.6
+PW9Ca0nL+read	l2_pf_miss_ratio	0.853 [0.837, 0.870]
+PW9Ca0nL+read	l2_lines_out_ratio	0.993 [0.987, 0.998]
+PW9Ca0nL+read	offcore_all_data_rd_ratio	1.045 [1.031, 1.058]
+PW9Ca0nL+read	aggressor_llc_miss_share	1.104
+PW9Ca0nL+write	outcome	PARTIAL
+PW9Ca0nL+write	dram_stall_over_base_core_ms	34.0 [31.8, 36.2]
+PW9Ca0nL+write	share_of_E	0.410
+PW9Ca0nL+write	realised_rate_share	1.0000
+PW9Ca0nL+write	demand_l3_miss_KB_per_block	29.6
+PW9Ca0nL+write	l2_pf_miss_ratio	0.751 [0.734, 0.769]
+PW9Ca0nL+write	l2_lines_out_ratio	0.991 [0.986, 0.995]
+PW9Ca0nL+write	offcore_all_data_rd_ratio	1.038 [1.025, 1.052]
+PW9Ca0nL+write	aggressor_llc_miss_share	1.921
+all	answer	UNREPRODUCED
