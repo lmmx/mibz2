@@ -1,11 +1,11 @@
 id = "ideal-parts-model-renewal"
 holder = "claude-code"
-instance = "0d6e07c08ca65d2c"
-session = "201a301554f1"
-claimed_at = "2026-12-07T23:11:09+00:00"
-expires = "2026-12-08T02:11:09+00:00"
+instance = "f0fa62edc290d309"
+session = "a3519a6db869"
+claimed_at = "2026-12-08T00:28:41+00:00"
+expires = "2026-12-08T03:28:41+00:00"
 owned_paths = []
 mechanisms = []
-base = "42b7c1b87f6b598394afb8b30cf39019c29fd55d"
-released = true
+base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
+released = false
 purpose = "consolidation"
