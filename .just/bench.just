@@ -2404,3 +2404,10 @@ bench-derived-wavefront:
 # from finished blocks waiting.
 bench-pool-admission-window:
     bash research/composition-probes/pool-admission-window/physical.sh
+
+# Frozen per-thread core-counter attribution (decoder-composition--pool-thread-counters, lead 0
+# P1): the pool at nine and eight workers and the stream decoder, each uncounted and with one
+# per-thread part pass (H1 stall cycles, H2 and H3 traffic), every decoding thread's counts split
+# into read, front, invert, finish and other; memory-controller bytes over the whole decode.
+bench-pool-thread-counters:
+    bash research/composition-probes/pool-thread-counters/physical.sh

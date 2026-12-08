@@ -32,8 +32,8 @@
 use std::cell::RefCell;
 use std::sync::{Mutex, OnceLock};
 
-/// The most events a pass counts
-const MAX: usize = 2;
+/// The most events a pass counts (the phase passes count two; the part passes, below, five)
+const MAX: usize = 5;
 
 /// One event: perf's type, its config, its config1, its name
 pub type Event = (u32, u64, u64, &'static str);
@@ -150,6 +150,12 @@ struct Group {
 
 impl Group {
     fn open(events: &[Event]) -> Result<Group, String> {
+        if events.is_empty() || events.len() > MAX {
+            return Err(format!(
+                "a group counts 1 to {MAX} events, not {}",
+                events.len()
+            ));
+        }
         let mut g = Group { fds: Vec::new() };
         for ev in events {
             let leader = g.fds.first().copied().unwrap_or(-1);
@@ -487,6 +493,329 @@ pub fn report() -> String {
     )
 }
 
+/// **Per-thread parts** (decoder-composition--pool-thread-counters): a partition of each
+/// counting thread's time, from its first mark to its flush, into the parts it was in, counted
+/// by one group of core events that stays enabled throughout. Chosen by `MIBZ2_PART_PASS`
+/// (unset or empty: nothing), independent of `MIBZ2_PHASE_PASS` (the two are never set
+/// together; the child sets only this one). Counting only while `part_set_active(true)`, so the
+/// record and check passes count nothing; a thread's first mark while active opens its group.
+///
+/// Each `part(p)` reads the group once and adds the counts since the thread's previous mark to
+/// the part it was in, then makes `p` the current part; `part_flush` (or the guard's drop)
+/// reads it a last time, adds the open part's counts, and hands the thread's sums to the
+/// process. Every count between a thread's first mark and its flush lands in exactly one part.
+pub mod parts {
+    use super::{Group, Snap, Win, MAX, SOFTWARE};
+    use std::cell::RefCell;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::sync::{Mutex, OnceLock};
+
+    const HARDWARE: u32 = 0;
+    const RAW: u32 = 4;
+
+    /// The parts a thread's time is split into
+    #[derive(Clone, Copy, Debug, PartialEq, Eq)]
+    pub enum Part {
+        /// anything else: waiting, locks, the chain, delivery and consumption
+        Other = 0,
+        /// a block's Huffman reading (the pool worker's `read_item`; the stream scanner's
+        /// `next`)
+        Read = 1,
+        /// `decode_owned` up to the inverse: the move-to-front and RLE2 (`runs::front`), and
+        /// the output buffer's taking
+        Front = 2,
+        /// the inverse (`InvertStart` to `InvertEnd`): construction and the walk
+        Invert = 3,
+        /// after the inverse to `decode_owned`'s return: RLE1, the CRC, the output's bytes
+        Finish = 4,
+    }
+
+    pub const PARTS: [&str; 5] = ["other", "read", "front", "invert", "finish"];
+
+    /// The passes. `H1`, `H2`, `H3`: i9-10900K (Comet Lake) core events, encoded event |
+    /// umask << 8 | cmask << 24 (Intel SDM vol. 3B, the Skylake client tables; the offcore
+    /// and L2 encodings are those the phase attribution registered and ran on this machine,
+    /// LOG 6884975709); cycles and instructions are the generic hardware events. At most three
+    /// general counters each beside cycles and instructions, so a group fits the four general
+    /// counters a logical CPU has even if a watchdog holds the fixed cycle counter. `SW`:
+    /// software events, for machines without a PMU (tests and the VM smoke; never a verdict).
+    pub const PASSES: [(&str, &[super::Event]); 4] = [
+        (
+            "H1",
+            &[
+                (HARDWARE, 0, 0, "cycles"),
+                (HARDWARE, 1, 0, "instructions"),
+                (
+                    RAW,
+                    0x0400_04a3,
+                    0,
+                    "CYCLE_ACTIVITY.STALLS_TOTAL (0xa3/0x04, cmask 4)",
+                ),
+                (
+                    RAW,
+                    0x0500_05a3,
+                    0,
+                    "CYCLE_ACTIVITY.STALLS_L2_MISS (0xa3/0x05, cmask 5)",
+                ),
+                (
+                    RAW,
+                    0x0600_06a3,
+                    0,
+                    "CYCLE_ACTIVITY.STALLS_L3_MISS (0xa3/0x06, cmask 6)",
+                ),
+            ],
+        ),
+        (
+            "H2",
+            &[
+                (HARDWARE, 0, 0, "cycles"),
+                (HARDWARE, 1, 0, "instructions"),
+                (RAW, 0x412e, 0, "LONGEST_LAT_CACHE.MISS (0x2e/0x41)"),
+                (RAW, 0x08b0, 0, "OFFCORE_REQUESTS.ALL_DATA_RD (0xb0/0x08)"),
+                (RAW, 0x04b0, 0, "OFFCORE_REQUESTS.DEMAND_RFO (0xb0/0x04)"),
+            ],
+        ),
+        (
+            "H3",
+            &[
+                (HARDWARE, 0, 0, "cycles"),
+                (HARDWARE, 1, 0, "instructions"),
+                (RAW, 0x02f2, 0, "L2_LINES_OUT.NON_SILENT (0xf2/0x02)"),
+                (RAW, 0x3824, 0, "L2_RQSTS.PF_MISS (0x24/0x38)"),
+                (
+                    RAW,
+                    0x10b0,
+                    0,
+                    "OFFCORE_REQUESTS.L3_MISS_DEMAND_DATA_RD (0xb0/0x10)",
+                ),
+            ],
+        ),
+        (
+            "SW",
+            &[
+                (SOFTWARE, 1, 0, "task-clock (software, smoke only)"),
+                (SOFTWARE, 2, 0, "page-faults (software, smoke only)"),
+            ],
+        ),
+    ];
+
+    /// This process's part pass, from `MIBZ2_PART_PASS` (unset or empty: none)
+    pub fn pass() -> Option<(&'static str, &'static [super::Event])> {
+        static PASS: OnceLock<Option<(&'static str, &'static [super::Event])>> = OnceLock::new();
+        *PASS.get_or_init(|| {
+            let name = std::env::var("MIBZ2_PART_PASS").ok()?;
+            if name.is_empty() {
+                return None;
+            }
+            let p = PASSES.iter().find(|(n, _)| *n == name);
+            assert!(
+                p.is_some(),
+                "MIBZ2_PART_PASS is H1, H2, H3 or SW (or unset)"
+            );
+            p.copied()
+        })
+    }
+
+    static ACTIVE: AtomicBool = AtomicBool::new(false);
+
+    /// Count from here (`true`) or no longer (`false`): threads mark nothing while inactive
+    pub fn set_active(on: bool) {
+        ACTIVE.store(on, Ordering::SeqCst);
+    }
+
+    /// One thread's sums: its name, a window a part, its marks
+    #[derive(Clone, Debug, Default)]
+    pub struct ThreadSums {
+        pub name: String,
+        pub parts: [Win; 5],
+        pub marks: u64,
+        /// the wall time from the thread's first mark to its flush (ns)
+        pub span_ns: u64,
+    }
+
+    struct Counting {
+        group: Group,
+        at: Snap,
+        current: Part,
+        t0: std::time::Instant,
+        sums: ThreadSums,
+    }
+
+    enum State {
+        Idle,
+        Counting(Box<Counting>),
+        Failed,
+    }
+
+    thread_local! {
+        static STATE: RefCell<State> = const { RefCell::new(State::Idle) };
+    }
+
+    struct Totals {
+        threads: Vec<ThreadSums>,
+        errors: Vec<String>,
+    }
+
+    static TOTALS: Mutex<Totals> = Mutex::new(Totals {
+        threads: Vec::new(),
+        errors: Vec::new(),
+    });
+
+    fn fail(e: String) {
+        TOTALS
+            .lock()
+            .unwrap_or_else(|p| p.into_inner())
+            .errors
+            .push(e);
+        STATE.with(|s| *s.borrow_mut() = State::Failed);
+    }
+
+    /// This thread now in part `p`: the counts since its previous mark added to the part it
+    /// was in. The first mark while active opens the thread's group (enabled at once)
+    #[inline]
+    pub fn part(p: Part) {
+        let Some((_, events)) = pass() else { return };
+        if !ACTIVE.load(Ordering::Relaxed) {
+            return;
+        }
+        let r = STATE.with(|s| {
+            let mut s = s.borrow_mut();
+            if matches!(*s, State::Idle) {
+                let g = Group::open(events)?;
+                g.ctl(super::IOC_ENABLE)?;
+                let at = g.read()?;
+                let name = std::thread::current()
+                    .name()
+                    .unwrap_or("unnamed")
+                    .to_owned();
+                *s = State::Counting(Box::new(Counting {
+                    group: g,
+                    at,
+                    current: p,
+                    t0: std::time::Instant::now(),
+                    sums: ThreadSums {
+                        name,
+                        ..Default::default()
+                    },
+                }));
+                return Ok(());
+            }
+            let State::Counting(c) = &mut *s else {
+                return Ok(());
+            };
+            let b = c.group.read()?;
+            c.sums.parts[c.current as usize].add(c.at, b);
+            c.sums.marks += 1;
+            c.at = b;
+            c.current = p;
+            Ok::<_, String>(())
+        });
+        if let Err(e) = r {
+            fail(e);
+        }
+    }
+
+    /// This thread's last reading: the open part's counts added and the thread's sums handed
+    /// to the process; the group closed. Nothing where the thread never counted
+    pub fn flush() {
+        if pass().is_none() {
+            return;
+        }
+        let r = STATE.with(|s| {
+            let mut s = s.borrow_mut();
+            let State::Counting(c) = &mut *s else {
+                return Ok(());
+            };
+            let b = c.group.read()?;
+            c.sums.parts[c.current as usize].add(c.at, b);
+            c.sums.marks += 1;
+            c.sums.span_ns = c.t0.elapsed().as_nanos() as u64;
+            let sums = std::mem::take(&mut c.sums);
+            *s = State::Idle;
+            TOTALS
+                .lock()
+                .unwrap_or_else(|p| p.into_inner())
+                .threads
+                .push(sums);
+            Ok::<_, String>(())
+        });
+        if let Err(e) = r {
+            fail(e);
+        }
+    }
+
+    /// Flushes this thread when dropped (a worker's whole body, so its sums are handed over
+    /// before the thread is joined)
+    pub struct Guard;
+
+    impl Drop for Guard {
+        fn drop(&mut self) {
+            flush();
+        }
+    }
+
+    /// The overhead of one mark, measured on this thread outside the timed decode: `n` marks
+    /// between two readings of a fresh group, all into one window
+    pub fn empty_marks(n: u64) -> Option<(Win, u64)> {
+        let (_, events) = pass()?;
+        let g = Group::open(events).ok()?;
+        g.ctl(super::IOC_ENABLE).ok()?;
+        let t0 = std::time::Instant::now();
+        let a = g.read().ok()?;
+        let mut last = a;
+        for _ in 0..n {
+            last = g.read().ok()?;
+        }
+        let ns = t0.elapsed().as_nanos() as u64;
+        let mut w = Win::default();
+        w.add(a, last);
+        Some((w, ns))
+    }
+
+    /// The threads' sums so far, taken (the process's list emptied), and the errors
+    pub fn take() -> (Vec<ThreadSums>, Vec<String>) {
+        let mut t = TOTALS.lock().unwrap_or_else(|p| p.into_inner());
+        (
+            std::mem::take(&mut t.threads),
+            std::mem::take(&mut t.errors),
+        )
+    }
+
+    /// The pass, its events and the threads' sums as one JSON object
+    pub fn report(threads: &[ThreadSums], errors: &[String]) -> String {
+        let Some((name, events)) = pass() else {
+            return "null".into();
+        };
+        let n = events.len().min(MAX);
+        let names: Vec<String> = events.iter().map(|e| format!("\"{}\"", e.3)).collect();
+        let ts: Vec<String> = threads
+            .iter()
+            .map(|t| {
+                let parts: Vec<String> = t
+                    .parts
+                    .iter()
+                    .zip(PARTS)
+                    .map(|(w, p)| format!("\"{p}\":{}", w.json(n)))
+                    .collect();
+                format!(
+                    "{{\"name\":{:?},\"marks\":{},\"span_ns\":{},\"parts\":{{{}}}}}",
+                    t.name,
+                    t.marks,
+                    t.span_ns,
+                    parts.join(",")
+                )
+            })
+            .collect();
+        let errors: Vec<String> = errors.iter().map(|e| format!("{e:?}")).collect();
+        format!(
+            "{{\"pass\":\"{name}\",\"events\":[{}],\"modes\":\"user+kernel\",\"threads\":[{}],\"errors\":[{}]}}",
+            names.join(","),
+            ts.join(","),
+            errors.join(",")
+        )
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -497,26 +826,34 @@ mod tests {
         let a = Snap {
             enabled: 10,
             running: 10,
-            v: [5, 7],
+            v: [5, 7, 0, 0, 0],
         };
         let b = Snap {
             enabled: 30,
             running: 30,
-            v: [9, 8],
+            v: [9, 8, 0, 0, 0],
         };
         w.add(a, b);
         assert_eq!(
             (w.v, w.enabled, w.running, w.windows, w.mux),
-            ([4, 1], 20, 20, 1, 0)
+            ([4, 1, 0, 0, 0], 20, 20, 1, 0)
         );
         let c = Snap {
             enabled: 50,
             running: 45,
-            v: [10, 8],
+            v: [10, 8, 0, 0, 0],
         };
         w.add(b, c);
-        assert_eq!((w.v, w.windows, w.mux), ([5, 1], 2, 1));
+        assert_eq!((w.v, w.windows, w.mux), ([5, 1, 0, 0, 0], 2, 1));
         assert!(w.json(1).starts_with("{\"values\":[5],"));
+    }
+
+    #[test]
+    fn the_part_passes_fit_a_group() {
+        for (_, evs) in parts::PASSES {
+            assert!(!evs.is_empty() && evs.len() <= MAX);
+        }
+        assert_eq!(parts::PASSES.map(|p| p.0), ["H1", "H2", "H3", "SW"]);
     }
 
     #[test]

@@ -1184,6 +1184,11 @@ impl Source for ChannelSource<'_> {
 }
 
 fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+    // (research only, `phase-counters`: this thread's parts, flushed as it returns)
+    #[cfg(feature = "phase-counters")]
+    let _parts = crate::phase::parts::Guard;
+    #[cfg(feature = "phase-counters")]
+    crate::phase::parts::part(crate::phase::parts::Part::Other);
     #[cfg(feature = "scan-oracle")]
     {
         crate::scan_oracle::place_scanner();
@@ -1237,8 +1242,12 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
             st.free_syms.pop().unwrap_or_default()
         };
         mark!(SlotGot);
+        #[cfg(feature = "phase-counters")]
+        crate::phase::parts::part(crate::phase::parts::Part::Read);
         let next = catch_unwind(AssertUnwindSafe(|| sc.next(syms)))
             .unwrap_or_else(|p| Err(Error::new(ErrorKind::Internal(panic_message(p)))));
+        #[cfg(feature = "phase-counters")]
+        crate::phase::parts::part(crate::phase::parts::Part::Other);
         match next {
             Ok(Event::Block {
                 index,
@@ -1346,6 +1355,11 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
 }
 
 fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
+    // (research only, `phase-counters`: this thread's parts, flushed as it returns)
+    #[cfg(feature = "phase-counters")]
+    let _parts = crate::phase::parts::Guard;
+    #[cfg(feature = "phase-counters")]
+    crate::phase::parts::part(crate::phase::parts::Part::Other);
     let mut scratch = Scratch::<I>::default();
     let slots = shared.slots as usize;
     loop {
@@ -1403,6 +1417,8 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
         }));
         #[cfg(feature = "phase-counters")]
         crate::phase::whole_end();
+        #[cfg(feature = "phase-counters")]
+        crate::phase::parts::part(crate::phase::parts::Part::Other);
         mark!(
             DecodeEnd,
             place,

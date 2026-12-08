@@ -633,6 +633,11 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
     s: &mut Scratch<I>,
     take: impl FnOnce(usize, Vec<u16>) -> Vec<u8>,
 ) -> Result<Vec<u8>, ErrorKind> {
+    // (research only, `phase-counters`: the per-thread parts, decoder-composition--pool-thread-counters)
+    #[cfg(feature = "phase-counters")]
+    {
+        crate::phase::parts::part(crate::phase::parts::Part::Front);
+    }
     #[cfg(feature = "mtf-fold")]
     let take = {
         let mut take = Some(take);
@@ -701,7 +706,15 @@ pub(crate) fn decode_owned<I: bwt::InverseBwt>(
             n as u64,
             trace::UNREAD,
         );
+        #[cfg(feature = "phase-counters")]
+        {
+            crate::phase::parts::part(crate::phase::parts::Part::Invert);
+        }
         let done = s.inverse.invert_runs(&s.runs, n, orig_ptr, &mut out, k);
+        #[cfg(feature = "phase-counters")]
+        {
+            crate::phase::parts::part(crate::phase::parts::Part::Finish);
+        }
         #[cfg(feature = "trace")]
         trace::mark(trace::Kind::InvertEnd, trace::NONE);
         if !done {
@@ -817,6 +830,10 @@ fn column<I: bwt::InverseBwt>(
         n as u64,
         trace::UNREAD,
     );
+    #[cfg(feature = "phase-counters")]
+    {
+        crate::phase::parts::part(crate::phase::parts::Part::Invert);
+    }
     // in place where the kernel can (its output over `ll`), else into `rle`
     let in_place = !cooperative && s.inverse.invert_in_place(&mut s.ll, &s.counts, orig_ptr);
     if cooperative {
@@ -828,6 +845,10 @@ fn column<I: bwt::InverseBwt>(
     }
     #[cfg(feature = "trace")]
     trace::mark(trace::Kind::InvertEnd, trace::NONE);
+    #[cfg(feature = "phase-counters")]
+    {
+        crate::phase::parts::part(crate::phase::parts::Part::Finish);
+    }
     #[cfg(any(test, feature = "trace"))]
     s.record_allocation(
         if in_place {

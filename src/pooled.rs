@@ -284,6 +284,11 @@ struct Pool<'a> {
 
 impl Pool<'_> {
     fn worker(&self, k: Kernels) {
+        // (research only, `phase-counters`: this thread's parts, flushed as it returns)
+        #[cfg(feature = "phase-counters")]
+        let _parts = crate::phase::parts::Guard;
+        #[cfg(feature = "phase-counters")]
+        crate::phase::parts::part(crate::phase::parts::Part::Other);
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
         let mut syms: Vec<u16> = Vec::new();
@@ -313,6 +318,8 @@ impl Pool<'_> {
             #[cfg(feature = "trace")]
             let syms_cap = syms.capacity();
             let (bit, level) = (self.cands[i], self.levels[i]);
+            #[cfg(feature = "phase-counters")]
+            crate::phase::parts::part(crate::phase::parts::Part::Read);
             let res = catch_unwind(AssertUnwindSafe(|| {
                 let mut br = Bits::at(self.data, bit);
                 let item = block::read_item_with_scratch(
@@ -360,6 +367,8 @@ impl Pool<'_> {
                 if syms.capacity() == 0 {
                     syms = std::mem::take(&mut b.syms);
                 }
+                #[cfg(feature = "phase-counters")]
+                crate::phase::parts::part(crate::phase::parts::Part::Other);
                 pmark!(DecodeEnd, i);
                 #[cfg(feature = "trace")]
                 if stats::on() && syms.capacity() > syms_cap {
@@ -388,6 +397,8 @@ impl Pool<'_> {
                     crc,
                 })
             }));
+            #[cfg(feature = "phase-counters")]
+            crate::phase::parts::part(crate::phase::parts::Part::Other);
             let res = res.unwrap_or_else(|_| {
                 scratch = Scratch::default();
                 scan = ScanScratch::default();
