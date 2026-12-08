@@ -11,4 +11,4 @@ question = "II-T2: on Wikidata, how many RUN-digit symbol-buffer bytes and per-d
 draws_on = ["research/composition-probes/mtf-rle2-handoff-split/findings.tsv@762d4c51bd4880936bf1bdbb99505359406cfd55"]
 checkpoint = "claude/project-thread-21n9jp"
 base = "762d4c51bd4880936bf1bdbb99505359406cfd55"
-released = false
+released = true
