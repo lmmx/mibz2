@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--horn-closure-production"
+holder = "claude-code"
+instance = "dbd927ebc0f802d9"
+session = "0639526e40c8"
+claimed_at = "2026-12-08T18:26:48+00:00"
+expires = "2026-12-08T22:26:48+00:00"
+owned_paths = ["research/synthesis/horn-closure-production/"]
+mechanisms = ["rauzy-horn-zero-payment-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "T18 (docs/journal/2026-12-08-routing-and-spelling, 18:01Z): per Wikidata block, build the zero-payment Horn program (facts, blocker sets B_e, s+ and t+), run Dowling-Gallier propagation and the T10 wake rule side by side. What fraction of each block's atoms are released free, and how large is sum_e |B_e| against r?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/horn_zero_payment_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/strata/wikidata_strata.cpp@04e37daf33ad215c42de495557261ee114e4e3cf"]
+checkpoint = "claude/project-thread-6i0qqh"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
