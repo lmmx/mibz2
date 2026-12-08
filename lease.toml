@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--rounds-vs-routing-alphabet"
+holder = "claude-code"
+instance = "f1d8fcb16c3c8f66"
+session = "e1f0145530fb"
+claimed_at = "2026-12-08T18:21:18+00:00"
+expires = "2026-12-08T22:21:18+00:00"
+owned_paths = ["research/synthesis/rounds-vs-routing-alphabet/"]
+mechanisms = ["rauzy-round-depth-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal swarm task T1 (2026-12-08 routing-and-spelling, 16:52Z): per Wikidata block, compute rounds R of largest-first letter-disjoint segment induction (and with exact chains first), q, rho=1+des(beta), kappa and kappa+, and regress R on rho and log n. Does R track rho, log n, both or neither?"
+checkpoint = "claude/project-thread-bxhnac"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
