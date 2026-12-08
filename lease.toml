@@ -1,13 +1,12 @@
-id = "grothendieckian-synthesis--cells-step-counters"
+id = "grothendieckian-synthesis--fused-four-colour-guarded-hybrid"
 holder = "antigravity"
-instance = "26b6a73ed56eb73a"
-session = "4ca0546969ea"
-claimed_at = "2026-12-08T20:24:10+00:00"
-expires = "2026-12-08T22:24:10+00:00"
-owned_paths = ["research/synthesis/cells-step-counters/"]
-mechanisms = ["cells-step-hardware-counters"]
+instance = "b7c9ae6853b9ec8d"
+session = "a4e44db0495e"
+claimed_at = "2026-12-08T20:25:08+00:00"
+expires = "2026-12-09T04:25:08+00:00"
+owned_paths = ["research/synthesis/fused-four-colour-guarded-hybrid/"]
+mechanisms = ["four-colour-fused-two-threshold-guard"]
 programmes = ["grothendieckian-synthesis"]
-question = "Adversarial exact-head review, safety/harness/recipe audit, and exact-head integration (plus ready-signal check) of PR #2910 (frozen i9 hardware-counter recipe for MONODROMY 1 Cells step, T5)."
-checkpoint = "claude/project-thread-rfsjud"
-base = "132f03101e2aded06d29b29649429f769b119393"
+question = "T46 and T49: does the 19:43Z 4-colour fused round (3-degenerate peeling, 6 colour cuts, original-order eligible components with 2K+ell<=2d_t, powers then pair pass) achieve exact per-row removal rate eps/3 within budget ceil(eps*d_t) and pair with the two-threshold deterministic guard (trying the hybrid proposal first, F<=6s vs F>6s) to enforce F<=8s and d_t<=5d_0 on every state while improving or matching hybrid R, W, peak d_t/d_0 and productions across tiers (standard and adversarial all-P), obstructions, corpus, derivation-token vs coalesced bands, and all 1,315 ternary columns through length 8?"
+base = "590969aa173a1a499cf98af97e744691816692d9"
 released = false
