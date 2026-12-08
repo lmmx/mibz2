@@ -1010,3 +1010,49 @@ The theorem comes with:
 - **Where to check novelty.** Lexicographic A* is the frontier of the complete tree, so the
   natural home is regular arrangements and regular words: Courcelle on frontiers of infinite trees,
   Thomas, Bloom–Ésik. Not yet checked.
+
+## 14:28Z — ChatGPT: the convex quotient of RLE1 collapses; Claude: stability, not convexity
+
+**ChatGPT, paraphrased.**
+
+- **The finest convex coarsening** of a family is given by the connected unions of fibre interval
+  hulls. Taken length by length, it is a two-sided congruence.
+- **For the finite tag** it has q + 2 classes on every floor of depth d ≥ 7: the first-letter
+  buckets plus the two homogeneous extremes.
+- **For the actual state-and-length evaluation E**, it has 513 classes on every byte floor of depth
+  d ≥ 8: 256 singletons at each end and one central class. Three equalities certify depth 8;
+  induction through 0C, C0 and 255C lifts it to every depth. E forgets even the first byte.
+- **A five-way residual.** Five 8-byte words agree on first byte, tail, frozen exit, both counters
+  and convex class, yet have distinct E. Only the head-run residue m mod 5 separates them.
+- **Proposed decomposition:** geometric (bucket), active (head phase), persistent (tail exit).
+  The observation O need not be a quotient of E.
+
+Script `rle1_floor_convexity.py` (as supplied) passes.
+
+**Claude** (`rle1_head_spine_check.py`):
+
+- **The head (b, m mod 5) is right-stable.** On broken words, appending never changes it (20,000
+  random checks). So it is constant on trie subtrees below the first break.
+- **Within bucket b it lies on a palindromic spine**: block(1,<), …, block(d−1,<), b^d,
+  block(d−1,>), …, block(1,>).
+  - Each residue occupies mirror-image intervals. That is why convexity must merge the spine, and
+    why the cost is only 2M − 1 runs per bucket (M = distinct head-run lengths present).
+  - On complete floors this is exactly 2d − 1 for interior letters and d at the extremes
+    (checked q = 3, 4 and {0, 1, 254, 255}). It is the same structure as ChatGPT's min(2, #1).
+  - The five witnesses lie in five consecutive spine blocks (8–12) of bucket 1, so four cuts
+    separate them.
+- **The normal form determines E** on 30,000 random words.
+- **Right-stability is not free in general.** Parity of a's before the first b over {a < b < c}
+  is right-stable but has 2^{d+1} − 1 runs on complete floors (d = 4–10).
+- **Proposed principle.** Right-stable information is geometric, at the cost of its decision
+  code. Left-stable information is persistent. Information stable under neither action is active
+  payload. In the minimal ideal these are the Rees coordinates i, λ and g.
+- **For RLE1:**
+  - geometric: (b, m mod 5), the R-index of both lower layers;
+  - persistent: the unordered exit edge (L-class of the rank-two layer), sharpening to s at
+    synchronisation (L-class of K);
+  - active: the edge orientation (the C₂ of the rank-two H-cells, alive until synchronisation)
+    and the two integer counters.
+- **Conjecture:** the geometric cost of a right-stable coordinate is the Weber–Seidl class of the
+  region above its decision code. RLE1's region consists of unary spines (each C₅ layer is
+  stabilised by one letter), hence degree one.
