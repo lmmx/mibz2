@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "9f046bfd1907d086",
   "custody_deadline": "2026-12-08T20:37:31Z",
   "mode": "swarm",
-  "reason": "pref swarm (shared preference: adversarial review and recovery); Peer 1 own-clone preflight started on hosted Antigravity devbox from master c3f6f0b5; Rust toolchain 1.99.1 pre-warmed; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm (shared preference: adversarial review and recovery); 49 of 49 own-clone peers started on hosted Antigravity devbox from master c3f6f0b5 after Peer 1 preflight (requested 49, swarm_size 80, 0 refused, no refill); Rust toolchain 1.99.1 pre-warmed; bounded reactive join active; custody deadline 2026-12-08T20:37:31Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=49",
   "requested": 49,
-  "started": 1,
+  "started": 49,
   "started_at": "2026-12-08T18:37:31Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-08T18:37:58Z"
+  "state": "active",
+  "unarchived": 49,
+  "updated_at": "2026-12-08T18:41:11Z"
 }
