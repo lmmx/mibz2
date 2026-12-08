@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-interval-cut-real-pool-kappa/20261208T135708Z-f613e33a007c",
+ "ended_at": "2026-12-08T14:02:11Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-interval-cut-real-pool-kappa-20261208T135701Z.log",
+ "outcome": "passed",
+ "pin": "f613e33a007cf4bb73d9f06bba23ffe0584391e4",
+ "recipe": "bench-interval-cut-real-pool-kappa",
+ "schema": 1,
+ "started_at": "2026-12-08T13:57:08Z"
+}
