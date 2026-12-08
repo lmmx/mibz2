@@ -1,13 +1,14 @@
-id = "decoder-composition--regular-points-reduction"
+id = "grothendieckian-synthesis--band-neutral-recompression-wikidata"
 holder = "claude-code"
-instance = "43564bc6eef6e081"
-session = "07fb9565b55f"
-claimed_at = "2026-12-08T18:26:15+00:00"
-expires = "2026-12-09T00:26:15+00:00"
-owned_paths = ["research/composition-probes/regular-points-reduction/", "research/synthesis/regular-points-reduction/"]
-mechanisms = ["regular-point-reduction"]
-programmes = ["decoder-composition", "grothendieckian-synthesis"]
-question = "Journal T19 (2026-12-08 routing-and-spelling): per Wikidata block count regular cuts (fixed points of tau) and the reduced band count d_red, then rerun T12 (free-closure synchronous rounds, longest carry) and T14/T22 (neutral and stretch recompression, observable-attached bands) on the reduced exchange; decide whether reduction measurably changes depth or rules on real data."
-checkpoint = "claude/project-thread-paxfbu"
+instance = "d05eee55276c7188"
+session = "35d97a077ab5"
+claimed_at = "2026-12-08T18:26:21+00:00"
+expires = "2026-12-08T22:26:21+00:00"
+owned_paths = ["research/synthesis/band-neutral-recompression-wikidata/"]
+mechanisms = ["wikidata-neutral-recompression-rounds"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal 2026-12-08 T14 (with the 18:12Z correction to observable-attached bands): on the 233 Wikidata blocks, run block rounds and bipartition pair rounds restricted to c>=1 atoms (bipartitions by conditional expectation); report R, max d_t/r, sum d_t/r, productions against r2-1 and 1.279r, min/median mu_t. Is R logarithmic with d never above d0 at production scale?"
+draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/recompression_check.py"]
+checkpoint = "claude/project-thread-xu04kq"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
