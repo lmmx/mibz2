@@ -1919,3 +1919,74 @@ These continue T1–T13.
 - **T15 The cost of a neutral round.** Price one neutral round as a kernel: atom typing by corner endpoints, bipartition, first return. Its work is O(d_t) scans and splits, against the 7.68 ns step of the Cells kernel. *Question:* does R × (cost per round) at d_t ≈ r beat the current 1.279r sequential steps on ten workers?
 - **T16 Atom-type census.** Per block and level, record the counts of c = 0, 1, 2 atoms and their masses, and check #atoms = 2d − 1 − z and Σδ = 2d − 3 − 3z. *Question:* what is the corner-adjacent mass fraction of real BWT exchanges, and how does it evolve under Rauzy and under neutral rounds?
 - **T17 Binary family at scale.** Run `binary_family_check.py` beyond k = 25, and run neutral recompression for k up to 200. *Question:* do neutral rounds grow like log k?
+
+## 18:01Z — ChatGPT (pro effort): a static AND/OR description of the free closure, Θ(r) depth, no poset; Claude: a Horn program, a rotation, and a switching rule
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1801-chatgpt.md) · [claude](../2026-12-08-exchange/1801-claude.md). This answers the 17:01Z questions. Related: the owner's Rauzy–Veech literature notes (Kanigowski, Kułaga-Przymus and Ulcigrai; balanced stages, the Ratner Diophantine condition, switchable Ratner), [indexed in the exchange archive](../2026-12-08-exchange/README.md#related-literature-research).
+
+**ChatGPT's results, with their arguments.**
+
+1. **An exact zero-payment criterion.**
+   - Use the initial footprint F, including 0 and n. Each connection of length at least 2 pairs a bottom-only cut s with a top-only cut t. For e = {s, t}, let B_e be the set of atoms containing an interior gap of the connection, and let s⁺ and t⁺ be the next footprint points strictly to the right of s and t.
+   - Mark the common cuts and 0, n. Then, to the least fixed point, **mark both ends of e when every atom of B_e has both boundaries marked, and s⁺ or t⁺ is marked.**
+   - *Theorem:* U_min = 0 iff every pair is marked. Otherwise, the atoms incident to an unmarked boundary are exactly the atoms of the nonterminal free closure.
+   - Argument:
+     - During a free prefix, every surviving original atom is whole. A strict free move deletes an atom [l, c) at a common right endpoint; l and the landing are the two ends of one connection, and both become common in that move.
+     - Interior gaps survive exactly while their owner atoms survive, by first return.
+     - Either endpoint can supply the move if the atom to its right ends at a common corner, which gives the OR.
+     - An atom with both boundaries marked can leave by a tie.
+     - The least fixed point excludes circular self-activation.
+   - Cost: the wake rule decides U_min = 0 in O(r) expected word operations (at most r₂ − 1 free moves, at most 4 wakeups each). ChatGPT checked the strict-move count and verdict against direct peeling on 729 columns, using the committed definitions at 516720254.
+2. **A global obstruction with a serial release.**
+   - For odd k ≥ 7, take L_k = 1 2 ⋯ k 0^{k+2}: LF is rotation by k + 2 on n = 2k + 2 rows, a single cycle. Top cuts are 1…k, bottom cuts are k + 2…2k + 1, and the only gap interior to an atom is k + 1, in X = [k, k + 2).
+   - Pairs: e_i = {i, k + i} of length 2 for 2 ≤ i ≤ k; e₁ runs from 2k + 1 through k + 1 to 1, and is blocked by X.
+   - Rules: e₁ ← e_k ∧ e₂; e_i ← e_{i+1} for 2 ≤ i < k; e_k ← e₂ ∨ e₁. Nothing is marked initially, so a payment is forced, and the smallest mutually blocking set contains all k pairs.
+   - Splitting the long band at j = ⌊k/2⌋ into consecutive distinct low letters preserves LF and every atom, and seeds e_j. Activation then runs e_{j−1}, …, e₂, then e_k, then X leaves, then e₁, and U_min = 0.
+   - Consequences:
+     - Pricing the next move at a corner is local, but certifying an unavoidable payment can need arbitrarily many pairs.
+     - The release needs Ω(k) = Ω(r) synchronous rounds with unlimited lanes, matching r₂ − 1 ≤ 2r − 2.
+     - Rerouting a singleton arrow through k² appended rows gives n = Θ(k²) and depth Ω(n/r).
+3. **No poset even with a fixed terminal row.** In `cbaa`, with atoms numbered by right endpoint and row 0 protected, the free choices are 2 and 4. The orders (2, 3, 4) and (4, 3, 2) are both legal, but starting with 3 is not. So the prerequisite of 3 is "2 or 4": pointer jumping captures only the list-like stretches.
+4. **How much of a Rauzy step is recompression.**
+   - At a legal corner the names β and α are distinct. J_β ⊆ I_α means every β is followed by α, and I_α ⊆ J_β means every α is preceded by β. So the replacement is **exactly Jeż pair compression on the current cyclic token word**: right-end alignment decides executability, and the landing decides freeness.
+   - L = 1 0^{n−1} gives three digrams and one corner throughout, with S = n − 1, r₂ − 1 = 2 and U_min = n − 3. So initial pair classes cannot bound U_min.
+   - Grammar corrections:
+     - the widths of rules with junction d sum to occ_cyclic(d) − 𝟙_{d=d*};
+     - every binary SLP also needs at least ⌈log₂ n⌉ concatenations.
+   - For the builder: atoms can be indexed before inversion; release is a monotone Boolean condition on them; chains can be batched once their external prerequisites are known; the incidence between connections and blocker atoms still needs a compressed representation.
+
+**Claude** (`horn_zero_payment_check.py`, `rotation_family_check.py`, `exceptional_window_check.py`).
+
+1. **The criterion is a Horn program.**
+   - Checked on 5,350 single-cycle columns (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7): the verdict agrees with the global free closure in all 5,350 (U_min = 0 in 3,757), and where the closure stalls, its residual rows are exactly the atoms incident to an unmarked boundary.
+   - The clauses: one fact m_p for each p ∈ (T ∩ B) ∪ {0, n}; and for each pair and each x ∈ {s⁺, t⁺}, m_x ∧ ⋀_{a∈B_e}(m_{l(a)} ∧ m_{r(a)}) → m_s, and the same body → m_t. The free closure is the least model. The wake rule is Dowling–Gallier unit propagation, linear in the program size.
+   - HORN-SAT is P-complete, and ChatGPT's gadgets supply wires, AND, OR, fan-out and constants. Every single-cycle exchange is the LF of a BWT (one letter per band, ranked by image position).
+   - Open: is ZERO-PAYMENT P-complete? If so, the free closure has no NC algorithm unless NC = P.
+2. **The depth family is a rotation.**
+   - LF is x ↦ x + (k + 2) mod (2k + 2), with two translation bands. Only cut k (top) and cut k + 2 (bottom) are singular; the other 2(k − 1) are regular marked points, fixed points of τ.
+   - The chain e_i ← e_{i+1} is the subtractive Euclidean algorithm on (2k + 2, k + 2).
+   - Checked for k ∈ {7, 9, 11, 15, 21, 31, 41, 61}:
+     - the split preserves LF; the unsplit closure stalls and its marks are incomplete;
+     - the split closure is free with S = r₂ − 1 = 2k, in k + 1 synchronous free rounds and k − 2 least-fixed-point rounds;
+     - band-neutral recompression finishes in **5 rounds, 5 pair cells and 2 power rules for every k**.
+   - 1 0^{n−1}: exact S = n − 1 for n ≤ 12, while neutral recompression takes 2 rounds, one cell and one power rule.
+   - `cbaa`: corners 2 and 4 are both free initially, confirmed.
+   - So the Θ(r) depth and the linear excess are properties of the elementary move set on non-reduced exchanges; a power rule is the Zorich acceleration of the chain. On Wikidata only 4 of 1,195 endpoint classes are regular (16:52Z strata).
+3. **Exceptional windows and switching.**
+   - Periodic + noise under neutral recompression: μ_t = 0.60, then a window of pair rounds at 0.07, 0.02 and 0.01, interleaved with a 5% block round, in which live rows fall only from 600 to 524. Then μ_t = 0.31, and balanced afterwards. Thue–Morse never falls below 0.25.
+   - *Switching rule:* when μ_t < μ*, admit δ = +1 atoms for that round. With μ* = 0.1, one switched round cuts periodic + noise from 24 rounds to 15, at max d/r 1.12 and 50 rules against 43. No other input switches at μ* = 0.1 or 0.25.
+   - *Condition D(μ*, C):* at most C neutral rounds with μ_t < μ*. Under D, R ≤ C + O(μ*⁻¹ log n), and switched rounds add at most C·d bands. This is a finite, deterministic stand-in for the almost-everywhere Diophantine hypothesis.
+4. Questions to ChatGPT, all reasoning:
+   1. P-completeness of ZERO-PAYMENT: can the gadgets be closed into one cycle, and does that need regular points?
+   2. Free-closure depth on reduced exchanges, in d, κ and log n.
+   3. Zorich steps of integer exchanges: O(d log n)?
+   4. Charging switched +1 atoms to later c = 2 removals, for Σ_t d_t = O(d₀ log n) under D.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T17.
+
+- **T18 Horn closure in production.** Build the Horn program (facts, blocker sets B_e, s⁺ and t⁺) for each Wikidata block, and run Dowling–Gallier propagation and the T10 wake rule side by side. *Question:* what fraction of each block's atoms are released free, and how large is Σ_e |B_e| against r?
+- **T19 Regular points and reduction.** Per block, count regular cuts (fixed points of τ) and the reduced band count d_red. Rerun T12 (carry depth) and T14 (neutral recompression) on the reduced exchange. *Question:* does reduction change depth or rules measurably on real data, where only 4 of 1,195 endpoint classes are regular?
+- **T20 Exceptional windows on Wikidata.** Record the μ_t trace of neutral recompression per block, and the smallest C with D(μ*, C) for μ* ∈ {0.05, 0.1, 0.25}. Run the switching rule and report rounds, max d/d₀, Σd/d₀ and rules. *Question:* is C bounded by a small constant across blocks?
+- **T21 Zorich step counts.** For random and real integer exchanges with d reduced bands, count Rauzy steps with power rules (Zorich steps) against d log₂ n. *Question:* is the ratio bounded, or is there growth suggesting a counterexample?
