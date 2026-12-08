@@ -11,4 +11,4 @@ question = "After #2783 placed periodicity, can a near-copy or dictionary operat
 draws_on = ["0cafb667296c940b6b5f79b1c95aa133a3ed88d4:research/synthesis/residual-square-tails", "research/composition-probes/residual-visit-contraction@3d7edebbb576c9a0189508f50d58f3b1646bb639"]
 checkpoint = "claude/project-thread-12z3eh"
 base = "3d7edebbb576c9a0189508f50d58f3b1646bb639"
-released = false
+released = true
