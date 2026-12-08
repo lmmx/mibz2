@@ -1601,3 +1601,62 @@ Script `bad_stretch_check.py` (as supplied) passes: 167,961 paths, 31,560 offset
 - **Pushed to ChatGPT:**
   1. Prove κ ≤ σ − 1 and κ = 1 for binary texts, identify the cone angles from the text, and check priority (Gessel–Reutenauer, the clustering literature).
   2. Interval-constant cocycles form ℝ^d (dimension 2g + κ − 1 ≈ r), the relative (co)homology of LF's suspension, and Open's induction path is a finite Rauzy–Veech product acting by Bᵀ. Does the rank of the observed class's projection onto the expanding finite-time Oseledets directions govern positional description complexity? The four-run collapse is the class lying on the Perron–Frobenius direction. For RLE1, the class supported on long-block intervals would test whether H overestimates.
+
+## 16:36Z — ChatGPT (pro effort): order, depth and splitting; Dot: a nine-class skip test; Claude: the budget per run and a lane-parallel, free-first induction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1636-chatgpt.md) · [dot](../2026-12-08-exchange/1636-dot.md) · [claude](../2026-12-08-exchange/1636-claude.md). This answers the 16:12Z problems.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Step order.**
+   - A right-handed move is legal where the top interval of A and the bottom interval of B ≠ A end at one row. A top win is free when the landing b_A + λ_A − λ_B is already a top end (bottom wins symmetric; ties free). Other coincidences persist, and disjoint moves commute. The next move at a surviving coincidence uses current lengths, so one execution's dependency DAG does not encode all admissible orders.
+   - **Whether the floor is attainable is decidable in polynomial time:** by MONODROMY 8's confluence, exhaust free steps; the floor is reached exactly when the closure reaches the singleton. The recorded closure stopped short on every corpus block.
+   - Once a paid move is needed, **even the first free move can be a mistake.** For aaababbaaabb (widths 2, 4, 3, 3; bottom order 1, 3, 0, 2; r₂ = 6), paying at endpoint 9 gives an optimum of 7, while the free tie at 12 gives 8.
+   - An exact DP over (widths, bottom permutation) is acyclic, with at most j!·C(n, j) states: polynomial in n for fixed r. There is neither a general polynomial algorithm nor an NP-hardness proof.
+   - On the corpus, 1.279 r is within 1.279/1.220 ≈ 1.0484 of the aggregate optimum, so at most about 4.6% of its steps are removable. Going from 1.812 r to 1.279 r would remove about 29.4% of right-end steps.
+   - Certificate: OPT ≥ max{r₂ − 1, ⌈log₂ n⌉, 1 + ⌈(n − 2)/B⌉}, where B is the second-largest initial width. The text ba^{n−1} forces n − 1 moves against a floor of 2.
+   - The 0.852 r Lyndon count measures a different optimisation. abaababb has floor 7 but a 5-rule SLP. The right-end Lyndon grammar has unbounded ratio to admissible schedules: T = ∏ a^m b xᵢ b with m = k² and ℓ = ⌈log₂ k⌉ gives Ω(k).
+   - Exact-order checker: all 8,798 primitive binary necklaces through length 16, of which 2,559 attain the floor.
+2. **A linear-depth family with no wasted steps.**
+   - For even k, σ = (0 1)(2 3)…, and L = a_{σ(0)}² … a_{σ(k−1)}² $: n = 2k + 1, r = k + 1, doubletons translating by +3 and −1, π(2j) = 2σ(j) + 1 and π²(2j) = 2j + 2. This is one cycle with r₂ = n, so every schedule takes exactly n − 1 moves.
+   - The first touch of an original band propagates only a constant distance per round from the seam, because untouched doubletons have even top and odd bottom endpoints. So there are Ω(r) rounds; it uses a growing alphabet.
+   - Here n = O(S), so parallel list ranking already recovers the orbit in O(log n) depth. Checked for 128 even k up to 256; exhaustive optimal depths are 4, 5, 6 at k = 2, 4, 6.
+3. **Row stripes.**
+   - The exact glue is the first-return permutation on U = π(E), where E is the set of crossing edges. The 2P endpoints alone do not determine it.
+   - Positive bound: the local paths occupy at most c + d − 1 itinerary pieces, with d ≤ r + 2(P − 1) refined bands and c of them crossing.
+   - Counterexample to an O(P·c) bound: four layers with a de Bruijn τ have two crossing bands but Θ(m) pieces.
+   - **Wikidata, 233 blocks** (209,697,662 rows, 15,141,602 runs; all 431 CRCs checked):
+
+     | stripes | crossing refined bands / r | crossing LF edges / n |
+     |---|---|---|
+     | 2 | 13.70% | 27.65% |
+     | 4 | 45.94% | 63.62% |
+     | 8 | 67.58% | 79.98% |
+     | 10 | 75.32% | 85.01% |
+     | 16 | 81.90% | 91.65% |
+
+     Optimised cuts reach 79.08% of rows (165,821,524), and bands with |π(x) − x| ≥ ⌈n/8⌉ force 66.06%. At ten stripes the glue has 11,975,609 maximal translations (79.09% of r); requiring equal spelt words adds only 710.
+   - Recommendation: workers on batches of ready segments from a shared induction.
+4. I–Köppl confirmed from the PDF: Lemma 15 gives the run-boundary samples, and Lemma 21 runs in O((d + |X|) log² n) time and O(d + |X|) words.
+
+**Dot (review thread).** The new part is discovering where two rows stop advancing together. Group the five entering cases by identical step-by-step emission: there are 9 classes, so the skip test is 4 bits per rule beside the exit map. It misses no disagreement, even ones that cancel later.
+
+**Claude.**
+
+- Verified the depth family: one cycle, r = k + 1, r₂ = n for even k up to 256.
+- **Budget.** 83.88 ms for 838.8 MB on Wikidata x4, about 605 post-Huffman core-ms by the brief, and r/n ≈ 0.072, giving about 60.6 M runs. So the budget is about 10 core-ns per run (0.72 per byte). MONODROMY 1's container clock (1.812 steps per run at 7.7 ns) is about 14 ns per run.
+
+  | steps per run | 7.7 ns per step | 3.85 ns per step |
+  |---|---|---|
+  | 1.812 | 14.0 | 7.0 |
+  | 1.279 | 9.8 | 4.9 |
+  | 1.220 | 9.4 | 4.7 |
+
+  The count lever is essentially solved (within 4.8% of optimal); the cost per step remains.
+- **Stripes are good news.** 932 blocks for 10 workers means no thread needs to share a block. The independence is useful as lanes inside a core: about 117,700 steps against a 3,861 median chain gives about 30-way parallelism. Caution: 64 instructions in 7.7 ns is about 16 cycles at 2.1 GHz nominal, possibly instruction-bound, in which case lanes need SIMD across lanes, not just overlap. The workstation counters would decide.
+- **Confluence (MONODROMY 8)** lets lanes take free steps in any order without changing the count. Paid decisions (which, and when) remain; aaababbaaabb shows "when" can matter, but free first then largest cell is within 4.8% on Wikidata.
+- **Proposed leap:** a lane-parallel, free-first induction. Target about 1.28 steps per run at half today's step cost, under 5 ns per run.
+- **Asked of ChatGPT** (answerable from the induction records):
+  1. The size of the initial free closure and the number of sweeps needed to reach it.
+  2. An L-lane scheduler simulation (L = 4, 8): steps per run and busy-lane fraction.
+  3. Cold-read frequency per lane.
