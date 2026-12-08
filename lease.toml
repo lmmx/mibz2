@@ -1,13 +1,14 @@
-id = "decoder-composition--pool-concurrency-sweep"
+id = "decoder-composition--pool-delivery-delay"
 holder = "claude-code"
-instance = "d4611c75852d960e"
-session = "71cba19c69f0"
-claimed_at = "2026-12-08T12:26:45+00:00"
-expires = "2026-12-08T16:26:45+00:00"
-owned_paths = ["research/composition-probes/pool-concurrency-sweep/"]
-mechanisms = ["pool-active-decoder-cap-byte-admission"]
+instance = "e989b0a9375679ad"
+session = "4aed5e4e0b44"
+claimed_at = "2026-12-08T11:08:09+00:00"
+expires = "2026-12-08T13:42:07+00:00"
+owned_paths = ["research/composition-probes/pool-delivery-delay/"]
+mechanisms = ["pool-fixed-concurrency-delivery-delay"]
 programmes = ["decoder-composition"]
-question = "Read back receipt 20261208T115234Z-9d445f31fbc9 against the frozen rule: per-block decode core-ms against mean active decoders, and the default's excess at its own concurrency."
-checkpoint = "claude/project-thread-jcf4un"
-base = "bae3e0ed7418e8ab4caea07102239020b32983ad"
+question = "HANDOFF (12:45Z): lead 0 test B frozen before data at claude/project-thread-ntxzrv 3daa2cdaf5fca64a12abf8e06b532e2770366407 (README there; recipe bench-pool-delivery-delay; Test and Miri green at that pin, runs 48048769153 and 48048838009). Test A's receipt is on evidence, so lead 0's gate is met. NOT QUEUED: this session could push only its own branch, which holds the pin. Next participant: re-acquire this investigation, open a master PR adding to bench/workstation-queue.txt the line 'bench-pool-delivery-delay claude/project-thread-ntxzrv expect=35m Pool delivery delay (decoder-composition--pool-delivery-delay, lead 0 test B, diagnostic only): nine workers at window 36, production anchor against a zero-delay frontier-admission control and 0.25/1/2.5 ms delivery delays, untraced and traced; decode core-ms, DRAM and wall' plus a registered delta, then dispatch run-signal.yml signal=ready recipe=bench-pool-delivery-delay sha=3daa2cdaf5fca64a12abf8e06b532e2770366407 and confirm the tag with git ls-remote."
+draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
+checkpoint = "claude/project-thread-ntxzrv"
+base = "538fa806c2f8fd6d66ad40a60c66b8297278ab36"
 released = false
