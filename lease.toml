@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--in-block-cut-glue-species"
+id = "grothendieckian-synthesis--residual-square-tails"
 holder = "claude-code"
-instance = "a33b9cd3d35992cb"
-session = "72f2b405c4ec"
-claimed_at = "2026-12-08T01:02:18+00:00"
-expires = "2026-12-08T05:02:18+00:00"
-owned_paths = ["research/synthesis/in-block-cut-glue-species/"]
-mechanisms = ["in-block-cut-glue-ceiling"]
+instance = "de24b7ef2d1eaa56"
+session = "0bbb89789591"
+claimed_at = "2026-12-08T01:02:26+00:00"
+expires = "2026-12-08T09:02:26+00:00"
+owned_paths = ["research/synthesis/residual-square-tails/"]
+mechanisms = ["residual-square-tail-census"]
 programmes = ["grothendieckian-synthesis"]
-question = "Does composing the cut-cocycle decoder with the species laws C(X+T)=C(X)+C(T.L(X)) (pointing/derivative C'=L, chain rule (E o C)'=E(C).L, cancellation L(1-X)=1) give an exact k-lane in-block split-and-rejoin of a block's cycles, including multi-cycle (periodic) blocks, and what is that construction's ceiling on the destination 10T/8W cell given measured stage shares and the drain?"
-draws_on = ["db9d32c5686e75946a4498b2cf8e6559d6f809ee:research/synthesis/cut-cocycle-decoder/README.md"]
-checkpoint = "claude/project-thread-e8f40f"
+question = "Inside Open's once-used residual U_1 on held-out Wikidata (17% of bytes, 62.7% of visits, 2.09 B/visit), what exact share of bytes and of Open's tau=16 visits lie in the copyable tail of a square (a repetition of period p<=Q, exponent>=2), for Q in 1..256; what visit saving does this cap for any periodicity-generating operation (copy x[j]=x[j-p] inside a run), with central local periods (critical factorisation) at visit cuts and the bordered-word rate of residual segments compared with exact i.i.d. correlation-model expectations; result: exact census plus a proved bound, and a bridge paper estimate or an obstruction."
+draws_on = ["research/synthesis/open-residual-run-floor@408fba1c99b93a9da285446a73b35a8ee60dbbb8", "research/composition-probes/residual-visit-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
+checkpoint = "work"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
 released = false
