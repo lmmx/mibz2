@@ -9,4 +9,4 @@ mechanisms = ["exceptional-windows-wikidata"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, independent reproduction, and CI/integration recovery of PR #2921 (T20 exceptional windows and switching on Wikidata)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
