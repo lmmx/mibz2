@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-fully-paid-pool-x4/20261208T120557Z-d36ed7970c5d",
+ "ended_at": "2026-12-08T12:12:15Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-fully-paid-pool-x4-20261208T120550Z.log",
+ "outcome": "passed",
+ "pin": "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf",
+ "recipe": "bench-fully-paid-pool-x4",
+ "schema": 1,
+ "started_at": "2026-12-08T12:05:57Z"
+}
