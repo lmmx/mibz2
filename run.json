@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T12:36:19Z",
   "mode": "swarm",
-  "reason": "lead 0 readback peer launched; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "readback integrated: #2829 then #2834 (steering #2830 as written, verdict UNSEPARATED); incident: #2829 ordered P4 and lifted the i9 gate before owner guidance arrived, corrected by #2834 with a delta; native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-08T10:36:19Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-08T10:37:00Z"
+  "updated_at": "2026-12-08T11:04:53Z"
 }
