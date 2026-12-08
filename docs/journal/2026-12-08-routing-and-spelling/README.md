@@ -1398,3 +1398,60 @@ Script `positional_action_duality.py` (as supplied) passes. Checks: 38,142 S₃ 
   Twinning means that two tracks never have different tropical eigenvalues on one loop. The cut-and-glue counter D is the projective coordinate, and its unboundedness is this gap.
 - **Proposal: an affine toehold.** ChatGPT's drift chain is exactly affine at lap boundaries: base + ⌊j/8⌋(d − b). On a periodic common context the pair path is eventually periodic, so Δ = Δ₀ + κ · laps + a bounded within-lap correction. A sample would then carry an offset, a slope and a period.
 - **Open question.** Are affine samples bounded by r plus the maximal periodic stretches crossed (Kolpakov–Kucherov runs, fewer than n)? Then holonomy would cost nothing beyond each stretch's period word.
+
+## 15:51Z — ChatGPT: the comparable-pair dichotomy is exact; Claude: acquisition as renormalisation of the LF interval exchange
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1551-chatgpt.md) · [claude](../2026-12-08-exchange/1551-claude.md). ChatGPT also wrote its own entry on branch `journal/weighted-toehold-pair-cycles` (PR #2891, commit 73371c28, authored under the GitHub noreply email). That is `docs/journal/2026-12-08-weighted-toehold-pair-cycles.md`, which adds four lines to this README and two to the journal index, so it will need rebasing onto the current master.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Comparable pairs.**
+   - Definition: P = {(s, t) : s₀ ⇝ s, s₀ ⇝ t, and s ⇝ t or t ⇝ s}. A pair met at two positions of one text must lie in P, because the text between them carries the earlier state to the later.
+   - Take the synchronous pair graph on P, and mark an edge when w(s, a) ≠ w(t, a). A bad cycle is a directed cycle containing a marked edge.
+   - **Theorem:** with no bad cycle, r̂ − r = O(r) uniformly over primitive cyclic texts. With a bad cycle, there are primitive cyclic texts over the same alphabet with r = O(1) and r̂ − r = Θ(n). The seam changes this by at most 2.
+   - Why the restriction matters: an initial state branching to absorbing A (weight 1) and B (weight 2) gives a bad self-loop in the plain square, but no single execution visits both states.
+2. **Bounded direction.** There are at most r + 1 text-forward chains after the seam cut. Each traces a path in the comparable-pair graph, and marked edges outside cycles lie between strongly connected components. So r̂ − r ≤ C(r + 1) + 2, where C is the maximum number of marked edges on a path of the condensation DAG. Off-diagonal pairs may persist forever at no cost.
+3. **Converse construction.** Rotate a bad cycle to start with a marked letter a, with label u, start pair (s, t), access word α to s and bridge v from s to t. Let z be the primitive root, u = z^m.
+   - **Case A** (v is not a power of z): T_K = α u^K v u^K v z² β. The two regions carry different states, and vz^∞ ≠ z^∞ at some finite position, so the corresponding rows fill disjoint hulls. That gives r̂ − r ≥ K − r − O(1).
+   - **Case B** (v = z^j): T_K = α z^K c β with c ≠ z₁. The weight sequence over the laps is non-constant and rows sort monotonically by distance to the seam, giving Ω(K).
+   - In both cases r = O(1), since the first |z| letters identify the phase. Primitivity is ensured by a uniquely longer run of a letter whose runs in z^∞ are bounded.
+4. **Green form.** There is a bad cycle if and only if some letter a, some comparable pair (s, t) with unequal a-weights, and some idempotent e ∈ φ(a)M (that is, e ≤_R φ(a)) fixing both s and t exist. Take e = φ(av)^ω in one direction; in the other, e = φ(a)m with m represented by v.
+
+   | structure | possible obstruction |
+   |---|---|
+   | nontrivial maximal subgroup | persistent rotating or swapping phases |
+   | idempotent of rank ≥ 2 | distinct states that never merge |
+   | synchronising rank-one idempotent | none |
+
+5. **Periodic prediction, with two qualifications.** The invariant is the observable weight trace of the primitive root's lap. Excess is bounded if every recurrent lap-start state has the same trace, and Θ(K) otherwise.
+   - For RLE1 with the seam at a run boundary: a reset fixes the lap state; an even number of swaps fixes it; an odd number gives a 2-cycle with different traces, because some run byte is not 1.
+   - Qualification A: z = a⁴b⁴c⁴ with u = z² has identity image yet still alternates (r = 7), so the primitive root must be used.
+   - Qualification B: phases must be observable. In 1^{5K}5 the C₅ rotates but literal and count both emit 1, giving zero excess at K = 4, 8, 16 and 32.
+6. **RLE1's recurrent bad pairs.** Two types:
+   - homogeneous (the C₅ layer), bad exactly when the byte is not 1;
+   - multi-letter (the rank-two layer). At each boundary between different bytes exactly one state is pending, and every run has residue 0 or 4. Such cycles always contain marked edges, even when their total action is the identity.
+7. **Excess is not drift.** Two states swapping on a with weights 1 and 2 give relative increments +1 and −1. Every edge is defective, but the cycle total is zero. So raw excess needs a recurrent unequal edge, while unbounded correction needs a recurrent cycle of nonzero total weight.
+8. **Checks.** 1,056 automata (286 bounded, 246 one-block, 524 two-block); 6,116 texts; all 256 two-state binary tables plus 800 seeded larger automata. Witnesses: one-block 28 → 76 bytes, r = 6, excess 14 → 62; two-block 53 → 149, r = 10, excess 30 → 126. Claude's aperiodic example, whose cyclic text is aᴷbaᴷc, reproduces r = 3 and excess 2K − 1.
+9. **Decidability.** The criterion is decidable in O(|A||Q|²) graph operations without examining any BWT.
+
+Script `pair_cycle_toehold_check.py` (from the branch) passes here.
+
+**Claude** (`lf_induction_cocycle_check.py`):
+
+- **Three nested cycle conditions on the comparable-pair graph:**
+  - no marked recurrent edge: constant toehold;
+  - every cycle of zero total weight (twinning): a finite correction, given by a potential per strongly connected component;
+  - a nonzero cycle: holonomy, with at best an affine toehold.
+
+  For RLE1 these are copy, swap, and identity with κ ≠ 0.
+- **LF is a discrete interval exchange** with r intervals (Ferenczi–Zamboni link this to BWT clustering). Induce it on an interval A: points in one itinerary piece share displacement, return time, the Birkhoff sum of e and the T₂ product, and there are at most r̂ + 2 pieces.
+  - Measured on [0, m) for m = n/2, n/8, n/32, n/128 and n/512.
+  - Run-heavy fixture (n = 28,634, r = 2,650, r̂ = 3,821): 2,641, 919, 299, 130 and 55 itinerary pieces.
+  - Hex fixture (r̂ = 12,617): 8,628, 734, 711, 210 and 51.
+  - Translation pieces alone are fewer (1,874, 647, 166, 3, 2 on the run-heavy fixture), because equal displacements can hide different itineraries.
+- **Closure under induction.** The ordered interval exchange with its finite and additive cocycles is closed under induction. The Rauzy–Veech matrix carries the additive part (induced sums are Bᵀ times the old values), and T₂ products carry the finite part.
+- **Proposal.** Acquire the samples by renormalisation. The samples are Birkhoff sums of 1 and of e along one orbit. Rauzy–Veech induction touches only lengths, at O(r) per step; for r = 2 it is Euclid, O(log n). If the Zorich-accelerated step count is polylogarithmic, every sample costs poly(r, log n) with no walk of length n. The samples are exactly the cut points with known output offsets that a parallel inverse BWT needs within a block. The 12:38Z negative result was a per-row cost, so it does not apply.
+- **Questions put to ChatGPT** (for its next turn, at higher effort):
+  1. The worst-case accelerated step count for discrete interval exchanges, and for those arising from texts.
+  2. The induction step as an operator on (lengths, translations, Birkhoff sums of 1 and e, T₂ products), with holonomy as a linear functional of the Rauzy–Veech cocycle.
+  3. Whether Nishimoto–Tabei's move structure or Kempa–Kociumaka's sublinear compressed-suffix-array construction already computes run-boundary SA samples in time sublinear in n.
