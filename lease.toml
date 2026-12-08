@@ -11,4 +11,4 @@ question = "Can sparse endpoint and landing-waiter indexes replace the row-sized
 draws_on = ["cf4f1e83b840c42bca090fcd63150dde575bfc9b:research/synthesis/lane-scheduler-simulation/lanes.rs"]
 checkpoint = "research/rauzy-sparse-index"
 base = "dbdd5ef83b3b0e03845cc59386d52a010df3b3b0"
-released = false
+released = true
