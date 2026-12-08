@@ -11,4 +11,4 @@ question = "Inside a research copy of the real walk on held-out Wikidata blocks,
 draws_on = ["b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/phi-literal-chain-units", "b292ca461253da802824bfb52ba09f14f74d55db:research/composition-probes/packed-pair-walk-l3"]
 checkpoint = "claude/project-thread-v70l29"
 base = "2045f755eb604262384786f5bd4f1e5ae65ee683"
-released = false
+released = true
