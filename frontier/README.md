@@ -90,7 +90,7 @@ About one session in five goes to exploration or synthesis: a starting point, no
 
 ## The lexicon: how to ask for things in a word or two
 
-These words are optional shorthand for work, not a conversational interface or a prerequisite to participation. Fill in delegated details from the repository and act. If genuinely owner-only information or a reserved decision is missing, record it as `needs_louis` on the relevant claim and continue unaffected work.
+These words are optional shorthand for work, not a conversational interface or a prerequisite to participation. Fill in delegated details from the repository and act. If genuinely owner-only information or a reserved decision is missing, record it as `needs_louis` on the relevant claim and continue unaffected work. A bare `swarm` is a complete invocation (owner clarification, 29 November 2026): derive priorities, eligible work and constraints from fresh shared state and the protocol, not a launch brief. Context that would otherwise have to be repeated in a message belongs at its proper existing source (claim, delta, incident or protocol), through the normal path; a recurring need for richer launch instructions is a sensing deficiency to fix in the frontier, not a reason to direct peers.
 
 | say | it means |
 |---|---|
