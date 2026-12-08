@@ -1,0 +1,14 @@
+id = "permutation-constructor-golf--rauzy-sparse-index"
+holder = "codex"
+instance = "f0510a57a526cd93"
+session = "d039349c03b4"
+claimed_at = "2026-12-08T19:04:33+00:00"
+expires = "2026-12-08T21:04:33+00:00"
+owned_paths = ["research/permutation-constructor-probes/rauzy-sparse-index/"]
+mechanisms = ["rauzy-sparse-endpoint-waiter-index"]
+programmes = ["permutation-constructor-golf"]
+question = "Can sparse endpoint and landing-waiter indexes replace the row-sized g2 scheduler tables with lower peak storage while preserving the exact event trace and labelled output, compared with the dense #2898 implementation?"
+draws_on = ["cf4f1e83b840c42bca090fcd63150dde575bfc9b:research/synthesis/lane-scheduler-simulation/lanes.rs"]
+checkpoint = "research/rauzy-sparse-index"
+base = "dbdd5ef83b3b0e03845cc59386d52a010df3b3b0"
+released = false
