@@ -11,4 +11,4 @@ question = "QUEUED (13:10Z): bench-pool-delivery-delay row merged in #2871 (fead
 draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
 checkpoint = "claude/project-thread-ntxzrv"
 base = "92fc689e338674120f6191a8c56cfba2132f222e"
-released = false
+released = true
