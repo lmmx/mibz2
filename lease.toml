@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, exactness/proof/CI audit, recovery, and exact-head integration of PR #2916 (tier-phase-hybrid-scaling)."
 checkpoint = "research/tier-phase-hybrid-scaling"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
