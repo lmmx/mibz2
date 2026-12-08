@@ -11,4 +11,4 @@ question = "Does the three-run block-compounding certificate survive exact itine
 draws_on = ["c3f6f0b5fb08df07b56e0ce61980139085f91b16:docs/journal/2026-12-08-routing-and-spelling"]
 checkpoint = "research/itinerary-block-compounding"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
