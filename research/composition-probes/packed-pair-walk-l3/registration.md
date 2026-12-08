@@ -128,3 +128,23 @@ cells, with `C` = median `ctrl4`, `O2` = best oracle walk of `Q1`, `Q2`, `P2` = 
 `Q2`: `PAYS-L3` if `P2 <= 0.95 C`; `BUILD-DOMINATES` if `O2 <= 0.95 C < P2`; `NO-CEILING` if
 `O2 > 0.95 C`. Attempt 1's verdict is judged on the same held-out run by its own rule. Train is used
 for development of `Q` only until the held-out run, which is made once with all arms.
+
+## Amendment 3 (before the held-out run): warm maps and development arms
+
+Train development showed the walk timing depended on which pass last touched the map: a paid arm's
+build pass left its records cached while `ctrl4` walked a map last touched blocks earlier, flattering
+every oracle (e.g. `Q2` walking faster than `Q1` on identical visits). In production the walk
+follows the construction that has just written its edges, so every timed walk is now preceded by an
+untimed sequential read of its records (`warm`), for every arm alike. Development arms kept as
+diagnostics, outside both decision rules: `S1`, `S2` (pair codes through a branch-free per-code
+slot table with at most 8 successor pairs per first code). `Q1`/`Q2` now gather all successor edges
+in a first phase and intern in a second, with non-joinable rows probing a pre-inserted sentinel
+(same output; `cargo test` and `exact` re-run). Train results under this protocol are
+`data/train_l2_v4.txt` and `data/train_l3_v4.txt`; the round-cost floor diagnostic (gather 0.9-1.2
+ns/row, the round's arithmetic without interning 3.0 ns/row, interning 5.2-5.5 ns/row) is
+`data/floor_train.txt`.
+
+Known limit, stated before held-out data: in the spliced L3 units links take 20 bits, leaving
+`(2^31 - 1) >> 20 = 2,047` codes, which the units' own words (1,500-2,000) nearly exhaust, so the
+`Q` arms are code-starved there and the attempt-2 L3 verdict tests a starved variant. Per-block
+code space (17-bit links, 16,383 codes) is what an i9 block would have; the L2 cells report it.

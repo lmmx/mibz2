@@ -6,6 +6,7 @@ mod open1;
 #[allow(dead_code)]
 mod open2;
 mod packed;
+mod pairs;
 
 use corpora::{extract_blocks, load_or_build_wikidata_bz2, sha256_hex, BlockCase};
 use open1::{walk_perm, LanesArena, Open1Kernel};
@@ -203,6 +204,27 @@ fn exact(blocks: &[BlockCase]) {
             assert!(o2 == out, "packed round {r}");
             checks += 1;
         }
+        {
+            let mut sc = pairs::PairScratch::default();
+            let mut q = LabelledPerm::default();
+            pairs::pair_round(&p, &mut q, &mut sc);
+            let mut q2 = LabelledPerm::default();
+            pairs::pair_round(&q, &mut q2, &mut sc);
+            walk_perm(&mut q, *n, &mut arena, &mut o2);
+            assert!(o2 == out, "Q1");
+            walk_perm(&mut q2, *n, &mut arena, &mut o2);
+            assert!(o2 == out, "Q2");
+            let mut ss = pairs::SlotScratch::default();
+            let mut s1 = LabelledPerm::default();
+            pairs::pair_round_slots(&p, &mut s1, &mut ss);
+            let mut s2 = LabelledPerm::default();
+            pairs::pair_round_slots(&s1, &mut s2, &mut ss);
+            walk_perm(&mut s1, *n, &mut arena, &mut o2);
+            assert!(o2 == out, "S1");
+            walk_perm(&mut s2, *n, &mut arena, &mut o2);
+            assert!(o2 == out, "S2");
+            checks += 4;
+        }
         let mut f = PackedPerm::default();
         packed::pack_double(&p, &mut f);
         for r in 1..3 {
@@ -250,6 +272,26 @@ fn exact(blocks: &[BlockCase]) {
                 packed::walk(&pk, want.len(), &mut pa, &mut o2);
                 assert!(o2 == want, "spliced packed {name} {gi} r{r}");
             }
+            {
+                let mut sc = pairs::PairScratch::default();
+                let mut q = LabelledPerm::default();
+                pairs::pair_round(&perm, &mut q, &mut sc);
+                let mut q2 = LabelledPerm::default();
+                pairs::pair_round(&q, &mut q2, &mut sc);
+                walk_perm(&mut q, want.len(), &mut arena, &mut o2);
+                assert!(o2 == want, "spliced Q1 {name} {gi}");
+                walk_perm(&mut q2, want.len(), &mut arena, &mut o2);
+                assert!(o2 == want, "spliced Q2 {name} {gi}");
+                let mut ss = pairs::SlotScratch::default();
+                let mut s1 = LabelledPerm::default();
+                pairs::pair_round_slots(&perm, &mut s1, &mut ss);
+                let mut s2 = LabelledPerm::default();
+                pairs::pair_round_slots(&s1, &mut s2, &mut ss);
+                walk_perm(&mut s1, want.len(), &mut arena, &mut o2);
+                assert!(o2 == want, "spliced S1 {name} {gi}");
+                walk_perm(&mut s2, want.len(), &mut arena, &mut o2);
+                assert!(o2 == want, "spliced S2 {name} {gi}");
+            }
             let mut f = PackedPerm::default();
             packed::pack_double(&perm, &mut f);
             packed::walk(&f, want.len(), &mut pa, &mut o2);
@@ -265,11 +307,21 @@ fn exact(blocks: &[BlockCase]) {
     }
 }
 
-const ARMS: [&str; 6] = ["ctrl4", "P0", "D1", "D2", "F1", "F2"];
+const ARMS: [&str; 10] = ["ctrl4", "P0", "D1", "D2", "F1", "F2", "Q1", "Q2", "S1", "S2"];
 const NA: usize = ARMS.len();
 
 /// One timed pass of `arm` over every unit: (pack ms, round ms, walk ms, visits)
+#[derive(Default)]
+struct QScratch {
+    q: Vec<LabelledPerm>,
+    tmp: LabelledPerm,
+    sc: pairs::PairScratch,
+    ss: pairs::SlotScratch,
+}
+
+#[allow(clippy::too_many_arguments)]
 fn run_arm(
+    qs: &mut QScratch,
     arm: usize,
     us: &mut [Unit],
     pks: &mut [PackedPerm],
@@ -279,8 +331,36 @@ fn run_arm(
     buf: &mut Vec<u64>,
 ) -> (f64, f64, f64) {
     let (mut tp, mut tr, mut tw) = (0f64, 0f64, 0f64);
-    for (u, pk) in us.iter_mut().zip(pks.iter_mut()) {
-        if arm == 0 {
+    if qs.q.len() < us.len() {
+        qs.q.resize_with(us.len(), LabelledPerm::default);
+    }
+    for (k, (u, pk)) in us.iter_mut().zip(pks.iter_mut()).enumerate() {
+        if arm >= 8 {
+            let t = Instant::now();
+            pairs::pair_round_slots(&u.perm, &mut qs.q[k], &mut qs.ss);
+            if arm == 9 {
+                pairs::pair_round_slots(&qs.q[k], &mut qs.tmp, &mut qs.ss);
+                std::mem::swap(&mut qs.q[k], &mut qs.tmp);
+            }
+            tr += t.elapsed().as_secs_f64();
+            warm(&qs.q[k].edges);
+            let t = Instant::now();
+            walk_perm(&mut qs.q[k], u.n, arena, out);
+            tw += t.elapsed().as_secs_f64();
+        } else if arm >= 6 {
+            let t = Instant::now();
+            pairs::pair_round(&u.perm, &mut qs.q[k], &mut qs.sc);
+            if arm == 7 {
+                pairs::pair_round(&qs.q[k], &mut qs.tmp, &mut qs.sc);
+                std::mem::swap(&mut qs.q[k], &mut qs.tmp);
+            }
+            tr += t.elapsed().as_secs_f64();
+            warm(&qs.q[k].edges);
+            let t = Instant::now();
+            walk_perm(&mut qs.q[k], u.n, arena, out);
+            tw += t.elapsed().as_secs_f64();
+        } else if arm == 0 {
+            warm(&u.perm.edges);
             let t = Instant::now();
             walk_perm(&mut u.perm, u.n, arena, out);
             tw += t.elapsed().as_secs_f64();
@@ -294,6 +374,7 @@ fn run_arm(
                 std::mem::swap(&mut pk.rec, buf);
             }
             tr += t.elapsed().as_secs_f64();
+            warm(&pk.rec);
             let t = Instant::now();
             packed::walk(pk, u.n, pa, out);
             tw += t.elapsed().as_secs_f64();
@@ -307,6 +388,7 @@ fn run_arm(
                 std::mem::swap(&mut pk.rec, buf);
             }
             tr += t.elapsed().as_secs_f64();
+            warm(&pk.rec);
             let t = Instant::now();
             packed::walk(pk, u.n, pa, out);
             tw += t.elapsed().as_secs_f64();
@@ -314,6 +396,16 @@ fn run_arm(
         std::hint::black_box(&out);
     }
     (tp * 1e3, tr * 1e3, tw * 1e3)
+}
+
+/// Untimed read of a map's records before its timed walk, so every arm walks a map in the state
+/// production leaves it, just written by its producer (amendment 3)
+fn warm<T: Copy + Into<u64>>(xs: &[T]) {
+    let mut acc = 0u64;
+    for &x in xs {
+        acc = acc.wrapping_add(x.into());
+    }
+    std::hint::black_box(acc);
 }
 
 fn median(v: &mut [f64]) -> f64 {
@@ -335,7 +427,7 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
             let mut pk = PackedPerm::default();
             packed::pack(&u.perm, &mut pk);
             let mut buf = Vec::new();
-            let r = if a >= 4 { a - 3 } else { a - 1 };
+            let r = if a >= 6 { 0 } else if a >= 4 { a - 3 } else { a - 1 };
             for _ in 0..r {
                 packed::double(&pk.rec, &mut buf);
                 std::mem::swap(&mut pk.rec, &mut buf);
@@ -344,19 +436,47 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
         }
     }
     let mut pks: Vec<PackedPerm> = us.iter().map(|_| PackedPerm::default()).collect();
+    let mut qs = QScratch::default();
+    {
+        let mut sc = pairs::PairScratch::default();
+        let mut ss = pairs::SlotScratch::default();
+        for a in 6..10 {
+            visits[a] = 0;
+            for u in &us {
+                let mut q = LabelledPerm::default();
+                if a >= 8 {
+                    pairs::pair_round_slots(&u.perm, &mut q, &mut ss);
+                } else {
+                    pairs::pair_round(&u.perm, &mut q, &mut sc);
+                }
+                if a == 7 || a == 9 {
+                    let mut q2 = LabelledPerm::default();
+                    if a == 9 {
+                        pairs::pair_round_slots(&q, &mut q2, &mut ss);
+                    } else {
+                        pairs::pair_round(&q, &mut q2, &mut sc);
+                    }
+                    q = q2;
+                }
+                let mut pk = PackedPerm::default();
+                packed::pack(&q, &mut pk);
+                visits[a] += packed::visits(&pk, u.n);
+            }
+        }
+    }
     let mut arena = LanesArena::default();
     let mut pa = packed::Arena::default();
     let mut out = Vec::new();
     let mut buf = Vec::new();
     // warm-up
     for a in 0..NA {
-        run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+        run_arm(&mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
     }
     let mut samples: Vec<Vec<(f64, f64, f64)>> = vec![Vec::new(); NA];
     for r in 0..rounds {
         for k in 0..NA {
             let a = (r + k) % NA;
-            let s = run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+            let s = run_arm(&mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
             samples[a].push(s);
         }
     }
@@ -377,7 +497,12 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
         let mut tot: Vec<f64> = samples[a].iter().map(|s| s.0 + s.1 + s.2).collect();
         let (pm, rm, wm) = (median(&mut p), median(&mut rr), median(&mut w));
         let tm = median(&mut tot);
-        let rounds_n = if a >= 4 { a - 4 } else { a.saturating_sub(1) };
+        let rounds_n = match a {
+            6 | 8 => 1,
+            7 | 9 => 2,
+            4 | 5 => a - 4,
+            _ => a.saturating_sub(1),
+        };
         println!(
             "{}\t{}\t{:.3}\t{:.2}\t{:.2}\t{:.2}\t{:.2}\t{:.4}\t{:.4}\t{:.3}\t{}\t{:.2}\t{:.2}",
             ARMS[a],
@@ -406,6 +531,65 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
     let _ = LINK;
 }
 
+/// Development diagnostic: the cost floor of a round's memory pattern on this machine
+fn floor(blocks: &[BlockCase]) {
+    let us = units(construct(blocks), false);
+    let rows: usize = us.iter().map(|u| u.perm.m as usize).sum();
+    let mut dst: Vec<u32> = Vec::new();
+    let mut ss = pairs::SlotScratch::default();
+    let mut sc = pairs::PairScratch::default();
+    let mut q = LabelledPerm::default();
+    let mut res: Vec<Vec<f64>> = vec![Vec::new(); 6];
+    let mut g: Vec<u32> = Vec::new();
+    for _ in 0..7 {
+        for k in 0..6 {
+            let t = Instant::now();
+            for u in &us {
+                let e = &u.perm.edges[..u.perm.m as usize];
+                let mask = (1u32 << u.perm.bits) - 1;
+                match k {
+                    0 => {
+                        dst.clear();
+                        dst.extend_from_slice(e);
+                    }
+                    1 => {
+                        dst.clear();
+                        dst.extend(e.iter().map(|&x| e[(x & mask) as usize]));
+                    }
+                    2 => {
+                        pairs::pair_round(&u.perm, &mut q, &mut sc);
+                    }
+                    4 | 5 => {
+                        // the round's arithmetic without the interning table
+                        let bits = u.perm.bits;
+                        let lens = &u.perm.lens;
+                        g.clear();
+                        g.extend(e.iter().map(|&x| e[(x & mask) as usize]));
+                        dst.clear();
+                        for (&x, &xs) in e.iter().zip(g.iter()) {
+                            let (c1, c2) = (x >> bits, xs >> bits);
+                            let (l1, l2) = (lens[c1 as usize], lens[c2 as usize]);
+                            let ok = (l1 != 255) & (l2 != 255) & (usize::from(l1) + usize::from(l2) <= 16);
+                            let code = if k == 5 { (c1 ^ (c2 << 3)) & 0x3FFF } else { c2 };
+                            let sel = 0u32.wrapping_sub(u32::from(ok));
+                            let paired = (xs & mask) | (code << bits);
+                            dst.push(x ^ ((x ^ paired) & sel));
+                        }
+                    }
+                    _ => {
+                        pairs::pair_round_slots(&u.perm, &mut q, &mut ss);
+                    }
+                }
+                std::hint::black_box(&dst);
+            }
+            res[k].push(t.elapsed().as_secs_f64() * 1e9 / rows as f64);
+        }
+    }
+    for (k, name) in ["copy", "gather", "pair_hash", "pair_slots", "arith_only", "arith_mix"].iter().enumerate() {
+        println!("{name}\t{:.3} ns/row", median(&mut res[k]));
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     let windows = PathBuf::from(&args[2]);
@@ -418,6 +602,7 @@ fn main() {
         "census" => census(&open[TRAIN]),
         "census-held" => census(&open[HELD]),
         "exact" => exact(&open),
+        "floor" => floor(&open[TRAIN]),
         "bench" => {
             let split = args[4].as_str();
             let l3 = args[5] == "l3";
