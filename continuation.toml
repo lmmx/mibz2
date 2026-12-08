@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "grothendieckian-synthesis--zero-payment-gate-reconstruction"
+critical = false
+declared_at = 1796755556
+dep = "pr:2917@8a3c16bb61d2495dc26dc6b6ec53d229a7d3888a"
+independent = false
+key = "grothendieckian-synthesis--zero-payment-gate-reconstruction--merge"
+next = "Verify the investigation hold and exact-head CI, squash PR 2917 under the normal merge gates, verify merged head, release and depart."
+priority = 1
+state = "waiting"
