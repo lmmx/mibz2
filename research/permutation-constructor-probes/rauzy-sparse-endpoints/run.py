@@ -9,13 +9,15 @@ REPO = ROOT.parents[2]
 BINARY = ROOT / "target/release/rauzy-sparse-endpoints"
 FILES = sorted((REPO / "research/composition-probes/forward-slot4-parity-rescue-i9/corpora").glob("*.bz2")) + sorted((REPO / "research/pooled-division/corpora").glob("*.bz2"))
 DEST = Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / "data"
+ARM = "auto" if len(sys.argv) > 2 and sys.argv[2] == "auto" else "sparse"
+MODE = "bench-auto" if ARM == "auto" else "bench"
 DEST.mkdir(parents=True, exist_ok=True)
 for path in FILES:
     timed = DEST / f"{path.stem}-bench.csv"
     if not timed.exists():
         with timed.open("x") as output:
-            subprocess.run(["taskset", "-c", "2", str(BINARY), "bench", str(path), "5"], stdout=output, check=True)
-    for arm in ["dense", "sparse"]:
+            subprocess.run(["taskset", "-c", "2", str(BINARY), MODE, str(path), "5"], stdout=output, check=True)
+    for arm in ["dense", ARM]:
         output = DEST / f"{path.stem}-{arm}-rss.json"
         if output.exists():
             continue

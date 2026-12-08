@@ -37,3 +37,23 @@ This removes an unnecessary full-domain lookup scan from both sides. The pinned
 original source is retained in `src/baseline.rs` as a test-only consumer comparator.
 Endpoint capacity is exact Vec backing storage, not RSS; terminal live capacity
 is explicitly not peak (the initial producer name `peak_capacity` is incorrect).
+
+## Refinement 2: capacity-routed endpoint backend (before its data)
+
+The initial arm is frozen NO GAIN: data/summary.txt, pooled time 1.641601,
+endpoint capacity 1.058090. It must not be rerun to change that outcome.
+It saves endpoint memory only on the low-run-count pattern fixture; hash-table
+slack exceeds dense storage on the other four corpus families. This justifies
+one distinct capacity route within the original one-refinement budget: after the
+already-paid run scan, choose Sparse if and only if
+`8 * next_power_of_two(max(4, 2*r)) <= 3*(n+1)` per endpoint index, otherwise Dense.
+That is exactly a 25% backing-storage reduction threshold; no observed timing,
+corpus identity or decoded future information participates. Dispatch once around
+construction, never per lookup. Dense and sparse generic kernels stay frozen.
+
+Preserve initial results. Check exact grammar/bytes on the same cases, then use
+separate data-v2, five alternating dense/auto pairs on the same 42 blocks and
+separate-process RSS. The original pooled >=25% endpoint reduction and <=10% C+E
+slowdown rule remains. This is a memory-throughput tradeoff on these fixtures,
+not adoption or qualification on Wikidata (unavailable). No more variants in
+this contribution; no target-machine spending.

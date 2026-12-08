@@ -34,6 +34,9 @@ mod tests {
                         let (sparse, st) = traced::<Sparse>(&col, primary, lanes);
                         assert_eq!(dt, st);
                         assert!(dense.same_grammar(&sparse));
+                        let auto = construct_auto(&col, primary, lanes).unwrap();
+                        assert!(dense.same_grammar(&auto));
+                        assert_eq!(auto.emit(), dense.emit());
                         let expected = lf_output(&col, primary);
                         assert_eq!(dense.emit(), expected, "{col:?} marker {primary}");
                         assert_eq!(sparse.emit(), expected);
@@ -73,6 +76,9 @@ mod tests {
                     assert!(dense.same_grammar(&sparse));
                     assert_eq!(dense.emit(), lf_output(&col, p));
                     assert_eq!(sparse.emit(), dense.emit());
+                    let auto = construct_auto(&col, p, 8).unwrap();
+                    assert!(dense.same_grammar(&auto));
+                    assert_eq!(auto.emit(), dense.emit());
                 }
             }
         }
@@ -80,6 +86,9 @@ mod tests {
     #[test]
     fn invalid_arguments() {
         assert!(construct::<Sparse>(&[], 0, 8).is_err());
+        assert!(construct_auto(&[], 0, 8).is_err());
+        assert!(construct_auto(&[1], 1, 8).is_err());
+        assert!(construct_auto(&[1], 0, 0).is_err());
         assert!(construct::<Sparse>(&[1], 1, 8).is_err());
         assert!(construct::<Sparse>(&[1], 0, 0).is_err());
     }

@@ -614,3 +614,54 @@ pub fn traced<I: Endpoint>(col: &[u8], primary: usize, lanes: usize) -> (Product
     );
     (p, trace)
 }
+
+/// Choose once from exact backing capacity; no per-lookup enum dispatch.
+pub fn uses_sparse(n: usize, runs: usize) -> bool {
+    (2 * runs).max(4).next_power_of_two() * 8 <= 3 * (n + 1)
+}
+pub fn construct_auto(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'static str> {
+    if col.is_empty() {
+        return Err("empty column");
+    }
+    if primary >= col.len() {
+        return Err("primary outside column");
+    }
+    if lanes == 0 {
+        return Err("zero lanes");
+    }
+    if col.len() > u32::MAX as usize / 4 {
+        return Err("column too large");
+    }
+    let (mut lam, mut byte) = (Vec::new(), Vec::new());
+    for &b in col {
+        if byte.last() == Some(&b) {
+            *lam.last_mut().unwrap() += 1;
+        } else {
+            byte.push(b);
+            lam.push(1);
+        }
+    }
+    if uses_sparse(col.len(), lam.len()) {
+        Ok(run::<crate::index::Sparse>(
+            &lam,
+            &byte,
+            col.len(),
+            primary as u32,
+            Policy::G2,
+            lanes,
+            false,
+            None,
+        ))
+    } else {
+        Ok(run::<crate::index::Dense>(
+            &lam,
+            &byte,
+            col.len(),
+            primary as u32,
+            Policy::G2,
+            lanes,
+            false,
+            None,
+        ))
+    }
+}

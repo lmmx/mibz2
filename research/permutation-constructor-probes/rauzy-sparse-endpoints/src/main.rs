@@ -1,7 +1,7 @@
 use mibz2::stream::{Event, Scanner, SliceSource};
 use mibz2::{mtf, Kernels};
 use rauzy_sparse_endpoints::{
-    constructor::{construct, traced},
+    constructor::{construct, construct_auto, traced},
     index::{Dense, Endpoint, Sparse},
     lf_output,
 };
@@ -11,6 +11,14 @@ use std::time::Instant;
 fn measured<I: Endpoint>(col: &[u8], primary: usize) -> (u128, usize, usize, Vec<u8>) {
     let start = Instant::now();
     let p = construct::<I>(black_box(col), primary, 8).unwrap();
+    let out = p.emit();
+    let elapsed = start.elapsed().as_nanos();
+    black_box(&out);
+    (elapsed, p.endpoint_bytes, p.terminal_capacity, out)
+}
+fn measured_auto(col: &[u8], primary: usize) -> (u128, usize, usize, Vec<u8>) {
+    let start = Instant::now();
+    let p = construct_auto(black_box(col), primary, 8).unwrap();
     let out = p.emit();
     let elapsed = start.elapsed().as_nanos();
     black_box(&out);
@@ -41,6 +49,9 @@ fn main() {
             let (sparse, st) = traced::<Sparse>(&ll, p, 8);
             assert_eq!(dt, st, "block {index}");
             assert!(dense.same_grammar(&sparse));
+            let auto = construct_auto(&ll, p, 8).unwrap();
+            assert!(dense.same_grammar(&auto));
+            assert_eq!(auto.emit(), expected);
             assert_eq!(dense.emit(), expected, "block {index}");
             assert_eq!(sparse.emit(), expected, "block {index}");
             println!(
@@ -52,11 +63,16 @@ fn main() {
             );
         } else {
             for repeat in 0..repeats {
-                let arms = if mode == "bench" {
+                let alternative = if mode == "bench-auto" {
+                    "auto"
+                } else {
+                    "sparse"
+                };
+                let arms = if mode == "bench" || mode == "bench-auto" {
                     if repeat % 2 == 0 {
-                        vec!["dense", "sparse"]
+                        vec!["dense", alternative]
                     } else {
-                        vec!["sparse", "dense"]
+                        vec![alternative, "dense"]
                     }
                 } else {
                     vec![mode.as_str()]
@@ -65,6 +81,7 @@ fn main() {
                     let (ns, endpoint, terminal, out) = match arm {
                         "dense" => measured::<Dense>(&ll, p),
                         "sparse" => measured::<Sparse>(&ll, p),
+                        "auto" => measured_auto(&ll, p),
                         _ => panic!("unknown mode"),
                     };
                     assert_eq!(out, expected, "block {index}");
