@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back the i9 bundle of bench-splice-contraction-step (ready 61b96e4d) under the frozen rule in research/composition-probes/splice-contraction-step/registration.md; record the verdict and retire the queue row."
 checkpoint = "claude/project-thread-v2ikst"
 base = "d45b7c8d8b83c72c0bcaedf30965cdf1aabf2923"
-released = false
+released = true
