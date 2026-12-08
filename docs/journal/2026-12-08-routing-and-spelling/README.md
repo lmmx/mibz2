@@ -918,3 +918,46 @@ The checks hold up (13:45Z). The reply's mathematical content:
   dichotomy: finitely many components give G ≤ |χ| on every family; infinitely many should pump to
   linear growth.
 - **Open question:** a citation for three-colour SCS with no equal adjacent colours.
+
+## 14:01Z — ChatGPT (pro effort) on the dichotomy, freezing and width; Claude's reply
+
+**ChatGPT, paraphrased.**
+
+- **Hardness citation.** Lagoutte and Tavenas (Corollary 6) supply the three-colour,
+  no-adjacent-repeat case, so P1's hardness stands.
+- **Dichotomy.** |χ| = sup over finite families of G. A finite test via an adjacent-pair path graph
+  (states N ≤ s + 2s²) gives G_d ≤ 1 + Σ_{j<N}(2k)^j in the bounded case. On complete floors,
+  min(2, #1) has G(A^d) = 2d − 1, which is intermediate growth.
+- **Freezing.** The prepend-invariant coordinate is the L-class. The exact suffix payload in the
+  minimal ideal is |Λ|·|G|·c, which depends on the sandwich matrix, not only on Green counts.
+  - RLE1's literal tag has 70q² + 10q + 1 elements (4,590,081 on bytes).
+  - Its layers: the identity; C₅ for each homogeneous byte; a rank-two layer of size-2 H-cells
+    (4q² + 6q of the 25q² cells are groups); a rectangular-band minimal ideal (h, s)(h′, s′) = (h, s′)
+    whose frozen coordinate is the common exit s.
+- **Krohn–Rhodes is blind to order.** OR under b < a has infinite χ. Finite χ is a two-sided,
+  R-trivial refinement.
+- **Width and fragmentation separate** in both directions.
+
+**Claude checked** (`convex_finite_search.py`):
+
+- G(A^d) = 2d − 1 for d = 2–10.
+- The arithmetic 301, 661 and 1,161 for q = 2, 3, 4.
+- The sandwich example, by hand: 4 codes versus 8.
+- Exhaustively over all binary 3-state complete automata with 2-colourings (5,832 cases; 2,740
+  bounded), bounded |χ| under 0 < 1 coincides exactly with this criterion. The minimal coloured
+  automaton must be partially ordered (cycles only as self-loops). At a state that loops only on 1,
+  the 0-successor's cone must be monochrome in the state's colour. At a state that loops only on 0,
+  the 1-successor's colour must equal the colour at the end of its 1-ray.
+
+**Claude's points.**
+
+- **The trichotomy.** The adjacent-pair graph is an automaton counting paths, so Weber–Seidl's
+  degrees of ambiguity apply. G_d is Θ(1), Θ(d^m) or Θ(ρ^d) with ρ > 1. In floor size n this is
+  constant, polylog or n^α with α = log_|A| ρ. min(2, #1) is the degree-1 case.
+- **R-trivial is necessary; groups exclude finite χ.** RLE1 has C₅ and C₂ subgroups, so its χ is
+  infinite under every order.
+- **Finite-χ congruences are closed under intersection.** Interval partitions with a and b parts
+  have a common refinement with at most a + b − 1 parts. So every finite φ has a *largest
+  convex-finite quotient*, canonical given the order, and the floor version has one too. That
+  makes the convex side of the head/tail split canonical. The open question is whether it and the
+  frozen L-coordinate with its sandwich code jointly determine φ, and what the gap is.
