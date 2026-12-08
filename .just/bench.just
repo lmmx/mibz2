@@ -2380,6 +2380,13 @@ bench-oracle-crossing-pooltrace:
 bench-oracle-crossing-pool8:
     bash research/composition-probes/oracle-crossing-composition/pool8/physical.sh
 
+# Frozen physical i9 fully paid pool comparison (decoder-composition--fully-paid-pool-x4,
+# diagnostic only): the fully real whole-block pool against the fully real stream decoder, both
+# lent, on the pin's root crate and on v0.5.24, beside the shipped default and the partially
+# idealised pool and stream cells.
+bench-fully-paid-pool-x4:
+    bash research/composition-probes/fully-paid-pool-x4/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh

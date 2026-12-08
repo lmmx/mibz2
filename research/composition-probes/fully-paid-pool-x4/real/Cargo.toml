@@ -1,0 +1,15 @@
+[package]
+name = "fully-paid-pool-x4-real"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No research oracle: the decoder's own work throughout. The harness also builds this source
+# against v0.5.24 (a62c6de6), with this dependency's path rewritten and Cargo.shipped.lock.
+[dependencies]
+mibz2 = { path = "../../../..", features = ["pooled-division"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
