@@ -1,0 +1,197 @@
+{
+  "binary_columns": 745,
+  "ternary_columns": 1315,
+  "eps_values": [
+    "1",
+    "1/2",
+    "1/4"
+  ],
+  "families": {
+    "binary_n2_12": {
+      "1": {
+        "runs": 745,
+        "total_rounds": 3132,
+        "total_atoms_verified": 15439,
+        "total_fallbacks": 219,
+        "max_bound_ratio": 0.211276,
+        "worst_bound_case": {
+          "col": "111001101110",
+          "n": 12,
+          "d0": 6,
+          "R": 6,
+          "W": 27,
+          "lhs": 10.5,
+          "rhs": 49.698133,
+          "ratio": 0.211276
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "1100000",
+          "n": 7,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.020408,
+        "violations": 0
+      },
+      "1/2": {
+        "runs": 745,
+        "total_rounds": 3218,
+        "total_atoms_verified": 16104,
+        "total_fallbacks": 74,
+        "max_bound_ratio": 0.11729,
+        "worst_bound_case": {
+          "col": "11000011000",
+          "n": 11,
+          "d0": 4,
+          "R": 6,
+          "W": 21,
+          "lhs": 11.25,
+          "rhs": 95.915811,
+          "ratio": 0.11729
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "11000",
+          "n": 5,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.041667,
+        "violations": 0
+      },
+      "1/4": {
+        "runs": 745,
+        "total_rounds": 3263,
+        "total_atoms_verified": 16435,
+        "total_fallbacks": 14,
+        "max_bound_ratio": 0.059948,
+        "worst_bound_case": {
+          "col": "11001100000",
+          "n": 11,
+          "d0": 4,
+          "R": 6,
+          "W": 22,
+          "lhs": 11.5,
+          "rhs": 191.831622,
+          "ratio": 0.059948
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "11000",
+          "n": 5,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.136364,
+        "violations": 0
+      }
+    },
+    "ternary_n2_8": {
+      "1": {
+        "runs": 1315,
+        "total_rounds": 4711,
+        "total_atoms_verified": 19465,
+        "total_fallbacks": 286,
+        "max_bound_ratio": 0.211595,
+        "worst_bound_case": {
+          "col": "21200111",
+          "n": 8,
+          "d0": 5,
+          "R": 5,
+          "W": 19,
+          "lhs": 8.8,
+          "rhs": 41.588831,
+          "ratio": 0.211595
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "1100000",
+          "n": 7,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.011905,
+        "violations": 0
+      },
+      "1/2": {
+        "runs": 1315,
+        "total_rounds": 4738,
+        "total_atoms_verified": 20133,
+        "total_fallbacks": 10,
+        "max_bound_ratio": 0.111208,
+        "worst_bound_case": {
+          "col": "10110000",
+          "n": 8,
+          "d0": 4,
+          "R": 5,
+          "W": 17,
+          "lhs": 9.25,
+          "rhs": 83.177662,
+          "ratio": 0.111208
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "11000",
+          "n": 5,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.190476,
+        "violations": 0
+      },
+      "1/4": {
+        "runs": 1315,
+        "total_rounds": 4738,
+        "total_atoms_verified": 20137,
+        "total_fallbacks": 6,
+        "max_bound_ratio": 0.055604,
+        "worst_bound_case": {
+          "col": "10110000",
+          "n": 8,
+          "d0": 4,
+          "R": 5,
+          "W": 17,
+          "lhs": 9.25,
+          "rhs": 166.355323,
+          "ratio": 0.055604
+        },
+        "max_d_over_d0": 1.5,
+        "worst_peak_case": {
+          "col": "11000",
+          "n": 5,
+          "d0": 2,
+          "max_d": 3,
+          "max_d_over_d0": 1.5
+        },
+        "max_K_over_d": 1.0,
+        "max_holes_in_atom": 0,
+        "worst_holes_case": null,
+        "min_score_over_thr": 1.666667,
+        "violations": 0
+      }
+    }
+  },
+  "reachable_hole_witnesses": [],
+  "elapsed_sec": 5.96
+}
