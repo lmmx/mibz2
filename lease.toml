@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, CI recovery, and integration of PR #2893 (connection-spectrum-floor)"
 checkpoint = "claude/project-thread-w17eok"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
