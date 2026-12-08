@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-08T01:40:13Z",
+ "active_started_at": "2026-12-08T01:28:52Z",
+ "attempt": "bench-pooled-division-i9/20261208T011628Z-8454a44b7337",
+ "batch_seconds": 1100,
+ "bundle": "bench-pooled-division-i9/20261208T011628Z-8454a44b7337-batch-0001.tar.gz",
+ "completeness": "final",
+ "effort_seconds": 680.6943505760282,
+ "event": "batch-0001",
+ "evidence_commit": "6261efa8a13ec5e2fc2c922ff50097d4c20f2e64",
+ "head": "8454a44b73375051196c58e2c541e0561a370475",
+ "index": 1,
+ "occupancy_seconds": 4.187,
+ "outcome": "COMPLETE registered grid; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-08T01:40:17Z",
+ "registration": "ee572436f7caf2fd58b01444bdc74770529dc7488ac6491be104fb5e09884db6",
+ "repo": "lmmx/mibz2",
+ "run": "bench-pooled-division-i9/20261208T011628Z-8454a44b7337-batch-0001",
+ "schema": 1,
+ "sha256": "f6a9704e3e17fb136a4bc23e583ae20486161aebc5cfd2fdb431020182f23b9e",
+ "size": 13363
+}
