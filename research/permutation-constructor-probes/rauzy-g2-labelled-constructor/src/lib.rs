@@ -43,7 +43,9 @@ impl Geo {
         }
         let mut g = Geo {
             roots: byte.iter().map(|&b| b as u32).collect(),
-            rules: Vec::new(), marker, offset: 0,
+            rules: Vec::new(),
+            marker,
+            offset: 0,
             ts: vec![0; r],
             bs: vec![0; r],
             lam: lam.to_vec(),
@@ -78,12 +80,30 @@ impl Geo {
         let (la, lb) = (self.lam[ai], self.lam[bi]);
         Some(if la > lb {
             let p = self.bs[ai] + la - lb;
-            Ev { a, b, free: self.top_end[p as usize] != NONE, cell: lb, landing: p }
+            Ev {
+                a,
+                b,
+                free: self.top_end[p as usize] != NONE,
+                cell: lb,
+                landing: p,
+            }
         } else if la < lb {
             let p = self.ts[bi] + lb - la;
-            Ev { a, b, free: self.bot_end[p as usize] != NONE, cell: la, landing: p }
+            Ev {
+                a,
+                b,
+                free: self.bot_end[p as usize] != NONE,
+                cell: la,
+                landing: p,
+            }
         } else {
-            Ev { a, b, free: true, cell: la, landing: NONE }
+            Ev {
+                a,
+                b,
+                free: true,
+                cell: la,
+                landing: NONE,
+            }
         })
     }
 
@@ -102,7 +122,11 @@ impl Geo {
             self.marker = self.ts[bi] + self.marker - self.bs[bi];
             self.offset += self.len[bi];
         }
-        if la < lb { self.roots[ai] = root; } else { self.roots[bi] = root; }
+        if la < lb {
+            self.roots[ai] = root;
+        } else {
+            self.roots[bi] = root;
+        }
         self.steps += 1;
         self.paid += !e.free as u64;
         self.fresh.clear();
@@ -278,12 +302,34 @@ impl<'a> Sim<'a> {
     }
 }
 
-fn run(lam: &[u32], byte: &[u8], n: usize, marker: u32, policy: Policy, lanes: usize, check: bool, seq: Option<&mut Vec<(u32, u32)>>) -> Product {
+fn run(
+    lam: &[u32],
+    byte: &[u8],
+    n: usize,
+    marker: u32,
+    policy: Policy,
+    lanes: usize,
+    check: bool,
+    seq: Option<&mut Vec<(u32, u32)>>,
+) -> Product {
     let g = Geo::new(lam, byte, n, marker);
     let pools = if policy == Policy::S { lanes } else { 1 };
-    let rd = Ready { pools, n: n as u32, free: vec![Vec::new(); pools], paid: vec![BinaryHeap::new(); pools], waiters: vec![Vec::new(); n + 1] };
+    let rd = Ready {
+        pools,
+        n: n as u32,
+        free: vec![Vec::new(); pools],
+        paid: vec![BinaryHeap::new(); pools],
+        waiters: vec![Vec::new(); n + 1],
+    };
     let r = lam.len();
-    let mut s = Sim { g, rd, used: vec![0; r], tick: 0, check, seq };
+    let mut s = Sim {
+        g,
+        rd,
+        used: vec![0; r],
+        tick: 0,
+        check,
+        seq,
+    };
     for c in 0..=n as u32 {
         if s.g.top_end[c as usize] != NONE {
             s.rd.note(&s.g, c);
@@ -387,45 +433,81 @@ fn run(lam: &[u32], byte: &[u8], n: usize, marker: u32, policy: Policy, lanes: u
         out.idle += lanes as u64 - issued;
     }
     if check {
-        assert!(!s.g.any_free() && (0..=n as u32).all(|c| s.g.eval(c).is_none()), "stopped with a ready step");
+        assert!(
+            !s.g.any_free() && (0..=n as u32).all(|c| s.g.eval(c).is_none()),
+            "stopped with a ready step"
+        );
     }
     out.steps = s.g.steps;
     out.paid = s.g.paid;
     out.left = s.g.left;
-    out.final_len = (0..r).filter(|&i| s.g.alive[i]).map(|i| s.g.len[i]).max().unwrap_or(0);
-    let i = (0..r).find(|&i| s.g.alive[i] && s.g.ts[i] <= s.g.marker
-        && s.g.marker < s.g.ts[i] + s.g.lam[i]).expect("marker in live band");
-    assert_eq!(s.g.ts[i], s.g.bs[i], "terminal marked band must map to itself");
+    out.final_len = (0..r)
+        .filter(|&i| s.g.alive[i])
+        .map(|i| s.g.len[i])
+        .max()
+        .unwrap_or(0);
+    let i = (0..r)
+        .find(|&i| s.g.alive[i] && s.g.ts[i] <= s.g.marker && s.g.marker < s.g.ts[i] + s.g.lam[i])
+        .expect("marker in live band");
+    assert_eq!(
+        s.g.ts[i], s.g.bs[i],
+        "terminal marked band must map to itself"
+    );
     assert!(s.g.offset < s.g.len[i]);
-    let peak_capacity = s.capacity_bytes() + lam.len()*5;
-    Product { rules: s.g.rules, root: s.g.roots[i], offset: s.g.offset as usize,
-        period: s.g.len[i] as usize, n, steps: out.steps, ticks: out.ticks,
-        paid: out.paid, peak_capacity }
+    let terminal_capacity = s.capacity_bytes() + lam.len() * 5;
+    Product {
+        rules: s.g.rules,
+        root: s.g.roots[i],
+        offset: s.g.offset as usize,
+        period: s.g.len[i] as usize,
+        n,
+        steps: out.steps,
+        ticks: out.ticks,
+        paid: out.paid,
+        terminal_capacity,
+    }
 }
-
 
 /// A labelled orbit grammar; construction does not store decoded text.
 pub struct Product {
-    rules: Vec<(u32,u32)>, root: u32, offset: usize, period: usize, n: usize,
-    pub steps: u64, pub ticks: u64, pub paid: u64, pub peak_capacity: usize,
+    rules: Vec<(u32, u32)>,
+    root: u32,
+    offset: usize,
+    period: usize,
+    n: usize,
+    pub steps: u64,
+    pub ticks: u64,
+    pub paid: u64,
+    pub terminal_capacity: usize,
 }
 impl Product {
-    pub fn representation_bytes(&self) -> usize { self.rules.capacity()*8 + std::mem::size_of::<Self>() }
-    pub fn period(&self) -> usize { self.period }
+    pub fn representation_bytes(&self) -> usize {
+        self.rules.capacity() * 8 + std::mem::size_of::<Self>()
+    }
+    pub fn period(&self) -> usize {
+        self.period
+    }
     /// Materialize one orbit, then repeat backwards from the marked offset.
     /// Iterative expansion avoids call-stack depth proportional to the grammar.
     pub fn emit(&self) -> Vec<u8> {
         let mut word = Vec::with_capacity(self.period);
         let mut stack = vec![self.root];
         while let Some(x) = stack.pop() {
-            if x < 256 { word.push(x as u8); }
-            else { let (a,b) = self.rules[(x-256) as usize]; stack.push(b); stack.push(a); }
+            if x < 256 {
+                word.push(x as u8);
+            } else {
+                let (a, b) = self.rules[(x - 256) as usize];
+                stack.push(b);
+                stack.push(a);
+            }
         }
         assert_eq!(word.len(), self.period);
         let mut out = Vec::with_capacity(self.n);
         let mut j = self.offset;
         for _ in 0..self.n {
-            if j == 0 { j = self.period; }
+            if j == 0 {
+                j = self.period;
+            }
             j -= 1;
             out.push(word[j]);
         }
@@ -435,27 +517,133 @@ impl Product {
 impl Sim<'_> {
     fn capacity_bytes(&self) -> usize {
         let g = &self.g;
-        4*(g.ts.capacity()+g.bs.capacity()+g.lam.capacity()+g.len.capacity()
-            +g.roots.capacity()+g.top_end.capacity()+g.bot_end.capacity()+g.fresh.capacity())
-        +g.alive.capacity()+g.rules.capacity()*8+self.used.capacity()*8
-        + self.rd.free.capacity()*std::mem::size_of::<Vec<u32>>()
-        + self.rd.paid.capacity()*std::mem::size_of::<BinaryHeap<(u32,u32)>>()
-        + self.rd.waiters.capacity()*std::mem::size_of::<Vec<u32>>()
-        + self.rd.free.iter().map(|x| x.capacity()*4).sum::<usize>()
-        + self.rd.paid.iter().map(|x| x.capacity()*8).sum::<usize>()
-        + self.rd.waiters.iter().map(|x| x.capacity()*4).sum::<usize>()
+        4 * (g.ts.capacity()
+            + g.bs.capacity()
+            + g.lam.capacity()
+            + g.len.capacity()
+            + g.roots.capacity()
+            + g.top_end.capacity()
+            + g.bot_end.capacity()
+            + g.fresh.capacity())
+            + g.alive.capacity()
+            + g.rules.capacity() * 8
+            + self.used.capacity() * 8
+            + self.rd.free.capacity() * std::mem::size_of::<Vec<u32>>()
+            + self.rd.paid.capacity() * std::mem::size_of::<BinaryHeap<(u32, u32)>>()
+            + self.rd.waiters.capacity() * std::mem::size_of::<Vec<u32>>()
+            + self.rd.free.iter().map(|x| x.capacity() * 4).sum::<usize>()
+            + self.rd.paid.iter().map(|x| x.capacity() * 8).sum::<usize>()
+            + self
+                .rd
+                .waiters
+                .iter()
+                .map(|x| x.capacity() * 4)
+                .sum::<usize>()
     }
 }
 
 pub fn construct(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'static str> {
-    if col.is_empty() { return Err("empty column"); }
-    if primary >= col.len() { return Err("primary outside column"); }
-    if lanes == 0 { return Err("zero lanes"); }
-    if col.len() > u32::MAX as usize / 4 { return Err("column too large"); }
+    if col.is_empty() {
+        return Err("empty column");
+    }
+    if primary >= col.len() {
+        return Err("primary outside column");
+    }
+    if lanes == 0 {
+        return Err("zero lanes");
+    }
+    if col.len() > u32::MAX as usize / 4 {
+        return Err("column too large");
+    }
     let (mut lam, mut byte) = (Vec::new(), Vec::new());
     for &b in col {
-        if byte.last() == Some(&b) { *lam.last_mut().unwrap() += 1; }
-        else { byte.push(b); lam.push(1); }
+        if byte.last() == Some(&b) {
+            *lam.last_mut().unwrap() += 1;
+        } else {
+            byte.push(b);
+            lam.push(1);
+        }
     }
-    Ok(run(&lam, &byte, col.len(), primary as u32, Policy::G2, lanes, false, None))
+    Ok(run(
+        &lam,
+        &byte,
+        col.len(),
+        primary as u32,
+        Policy::G2,
+        lanes,
+        false,
+        None,
+    ))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use mibz2::bwt::{InverseBwt, Plain};
+    fn check(col: &[u8], p: usize, lanes: usize) {
+        let mut counts = [0; 256];
+        for &b in col {
+            counts[b as usize] += 1;
+        }
+        let mut want = Vec::new();
+        Plain::default().invert(col, &counts, p as u32, &mut want);
+        let got = construct(col, p, lanes).unwrap();
+        assert_eq!(got.emit(), want, "col={col:?} primary={p} lanes={lanes}");
+    }
+    #[test]
+    fn exhaustive_all_columns_and_marks() {
+        let mut cases = 0;
+        for (sigma, max) in [(2usize, 10), (3, 7)] {
+            for n in 1..=max {
+                for mut code in 0..sigma.pow(n as u32) {
+                    let col: Vec<u8> = (0..n)
+                        .map(|_| {
+                            let b = (code % sigma) as u8;
+                            code /= sigma;
+                            b
+                        })
+                        .collect();
+                    for p in 0..n {
+                        for lanes in [1, 8] {
+                            check(&col, p, lanes);
+                            cases += 1;
+                        }
+                    }
+                }
+            }
+        }
+        eprintln!("exhaustive checks={cases}");
+    }
+    #[test]
+    fn deterministic_guards() {
+        let mut seed = 0x123456789abcdefu64;
+        for n in [1, 2, 3, 16, 255, 1024, 8192] {
+            for mode in 0..4 {
+                let col: Vec<u8> = (0..n)
+                    .map(|i| {
+                        seed ^= seed << 13;
+                        seed ^= seed >> 7;
+                        seed ^= seed << 17;
+                        match mode {
+                            0 => 0,
+                            1 => (i % 3) as u8,
+                            2 => ((i / 31) % 7) as u8,
+                            _ => seed as u8,
+                        }
+                    })
+                    .collect();
+                for p in [0, n / 2, n - 1] {
+                    for lanes in [1, 8] {
+                        check(&col, p, lanes);
+                    }
+                }
+            }
+        }
+    }
+    #[test]
+    fn rejected_inputs() {
+        assert!(construct(&[], 0, 8).is_err());
+        assert!(construct(&[1], 1, 8).is_err());
+        assert!(construct(&[1], 0, 0).is_err());
+    }
 }
