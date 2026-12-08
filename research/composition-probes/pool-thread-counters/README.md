@@ -7,13 +7,31 @@ admission-window diagnosis (`../pool-admission-window/`), which measures the mem
 the whole decode and never assigns it to a phase; this probe uses counters that belong to one
 thread, so it can.
 
+## Revision before data (8 December, 10:54Z)
+
+First registered at 7ec344f9 with pool8's eight-worker pool (`P8Ca0nL`) as the third arm and the
+verdict pool against stream. Revised before any i9 data, after the admission-window receipt's
+post-run reading (`docs/journal/2026-12-08-admission-window-reading-and-steering.md`, #2830): the
+stream decoder averages only about 3.74 active decoders (its scanner starves its workers), while
+the default pool runs about 7.07, and window 9 about 3.72 at 563.8 core-ms. A pool-against-stream
+comparison of decode cost is therefore confounded by concurrency, and so was the "+15% at equal
+worker counts". The eight-worker arm is replaced by the pool at window 9, and the verdict is
+re-pointed: the **primary** comparison is the default window against window 9 (same pool, same
+nine workers, concurrency changed: what extra concurrent decoders cost, per part and per counted
+cause, which is the cost the 605 core-ms target must remove); the **matched** comparison is
+window 9 against the stream at about the same active decoders (what is specific to the pool);
+the original pool-against-stream comparison stays as context. Active decoders are measured in the
+counted cells themselves.
+
 ## Question
 
 At the same kernel and clock, the whole-block pool's per-block decode after Huffman reading costs
 718.4 summed core-ms against 564.2 in the stream decoder (+27%), and 649.1 with eight pool workers
 (+15%) (`../oracle-crossing-composition/{timeline,pooltrace,pool8}/findings.tsv`). The pool moves
 2.62 GB per decode against 1.01. **Where do the extra decode cycles go, per thread and per part,
-and does the extra traffic come from the decoding threads' own misses in that part?** In
+and does the extra traffic come from the decoding threads' own misses in that part?** Since the
+admission-window reading, the question is asked first of concurrency within the pool: at nine
+busy workers, what do the extra concurrent decoders cost, and in which part? In
 particular: are they stalls on DRAM (L3 misses), stalls on L3 hits (L2 misses, the pool's Huffman
 reading on the same core evicting the decode's working set), other stalls, or more instructions?
 
@@ -31,7 +49,7 @@ none traced:
 | arm | decoder | decoding threads |
 |---|---|---|
 | `PCa0nL` | whole-block pool, window 36 (the default) | 9 pool workers (read and decode); the calling thread verifies the chain and consumes |
-| `P8Ca0nL` | whole-block pool, window 32 (pool8's) | 8 pool workers |
+| `PW9Ca0nL` | whole-block pool, window 9 (about 3.7 active decoders, the stream's concurrency) | 9 pool workers |
 | `Ca0nL` | stream decoder, real scanning | 8 workers; one scanner thread reads (Huffman); the calling thread consumes |
 
 Each arm runs uncounted and with one **part pass** a process (`MIBZ2_PART_PASS`), twelve cells:
@@ -65,7 +83,7 @@ outside the clock (the cost of a mark). The memory controller is measured as bef
 cell's `perf stat` counts only the memory controller, since system-wide core events would take
 the counters the thread's group needs.
 
-Local checks (VM, not evidence of time): library builds with and without the feature; `cargo test
+Local checks (VM, not evidence of time), repeated at the revision: library builds with and without the feature; `cargo test
 --features phase-counters phase` (the part passes fit a group); the child builds `--locked
 --release`; a smoke of the whole recipe with the software pass (`SW`: task clock, page faults) in
 place of the hardware ones, every thread flushed, one invert window a block. The marks change
@@ -92,8 +110,14 @@ that does not decode; or invert windows over the decoding threads not equal to t
 **Scheduling.** A pass whose counted cells' summed running time is under 99.5% of their enabled
 time (multiplexed or unschedulable) is **UNMEASURED**, not VOID; the other passes are scored.
 
-**Verdict (H1), `PCa0nL` against `Ca0nL`, and `P8Ca0nL` against `Ca0nL`, paired by round.** The
-decoding threads' front, invert and finish parts together ("decode"):
+**Mean active decoders** in each H1 cell: the decoding threads' on-CPU time in the decode parts (a
+per-thread group's enabled time advances only while its thread runs) over the wall; medians over
+rounds.
+
+**Verdicts (H1), paired by round:** **contention** (primary), `PCa0nL` against `PW9Ca0nL`;
+**matched**, `PW9Ca0nL` against `Ca0nL`, labelled **CONCURRENCY-UNMATCHED** (with its outcome in
+brackets) unless their mean active decoders are within 10%; **context**, `PCa0nL` against
+`Ca0nL`. In each, the decoding threads' front, invert and finish parts together ("decode"):
 - **GAP-NOT-REPRODUCED** if the paired 95% interval of the decode-cycle difference is not wholly
   above zero.
 - Otherwise the difference is split into four components that sum to it: **DRAM-STALL**
@@ -110,7 +134,7 @@ part, in lines and bytes (x64), beside the arm's whole-decode memory-controller 
 cells; and the per-part paired differences between arms. L2 evictions and prefetches are not
 attributed to the thread that will need the line again; these are each thread's own requests.
 
-Also reported: the uncounted walls (pool8 and stream against pool9), each counted cell's wall
+Also reported: the uncounted walls (window 9 and stream against the default, stream against window 9), each counted cell's wall
 against its uncounted twin (flagged above 1.03), the scheduled share per pass, and the effective
 clock of the uncounted cells.
 

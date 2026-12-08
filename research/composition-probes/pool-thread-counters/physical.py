@@ -3,7 +3,8 @@
 
 Registration: research/composition-probes/pool-thread-counters/README.md (frozen before data).
 Recipe: `just bench-pool-thread-counters` (physical.sh). Lead 0 P1: the whole-block pool at nine
-and eight workers and the stream decoder, each uncounted and with one per-thread part pass
+workers with the default window and with the window at 9 (the stream decoder's concurrency), and
+the stream decoder, each uncounted and with one per-thread part pass
 (src/phase.rs `parts`: every decoding thread's core counts over the timed decode split into
 other, read, front, invert and finish), memory-controller bytes over the whole decode beside
 wall. The run harness is the admission-window probe's (../pool-admission-window/physical.py at
@@ -40,9 +41,9 @@ from mtf_fold import paired_ratio_ci, t_crit_95  # noqa: E402
 
 RECIPE = "bench-pool-thread-counters"
 REGISTRATION = HERE / "README.md"
-POOL9, POOL8, STREAM = "PCa0nL", "P8Ca0nL", "Ca0nL"
-ARMS = (POOL9, POOL8, STREAM)
-POOLED = (POOL9, POOL8)
+POOL9, POOLW9, STREAM = "PCa0nL", "PW9Ca0nL", "Ca0nL"
+ARMS = (POOL9, POOLW9, STREAM)
+POOLED = (POOL9, POOLW9)
 WALKS = {a: "codes" for a in ARMS}
 # the part passes (src/phase.rs parts::PASSES); "" is the uncounted twin
 PASSES = ("", "H1", "H2", "H3")
@@ -81,18 +82,19 @@ def cells(passes: tuple[str, ...]) -> tuple[str, ...]:
 
 
 def workers_of(arm: str, threads: int) -> int:
-    """The pool's workers at `threads` requested threads (pool8's arm one fewer)."""
-    return threads - 1 - (arm == POOL8)
+    """The pool's workers at `threads` requested threads."""
+    return threads - 1
 
 
 def window_of(arm: str, workers: int) -> int:
-    """The pool's window (the default, four a worker)."""
-    return 4 * workers
+    """The pool's window: 9 for PW9Ca0nL, else the default, four a worker."""
+    return 9 if arm == POOLW9 else 4 * workers
 
 
 # frozen thresholds (README, decision rule)
 DOMINATES = 0.5  # a component holding at least half the decode-cycle gap
-MORE_WORK = 0.05  # decode instructions at least 5% above the stream's
+MORE_WORK = 0.05  # decode instructions at least 5% above the comparator's
+CONCURRENCY_MATCH = 0.10  # mean active decoders within 10%: a concurrency-matched comparison
 SCHEDULED = 0.995  # a counted cell's summed running time at least this share of enabled
 OVERHEAD_FLAG = 1.03
 CLOCK_EVENTS = ("cycles", "ref-cycles")
@@ -637,9 +639,9 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         }
     # walls: the uncounted arms against each other (context; the +27% question is about core time)
     walls = {
-        "pool8_vs_pool9": paired_ratio_ci(wall[POOL8], wall[POOL9]),
+        "poolw9_vs_pool9": paired_ratio_ci(wall[POOLW9], wall[POOL9]),
         "stream_vs_pool9": paired_ratio_ci(wall[STREAM], wall[POOL9]),
-        "stream_vs_pool8": paired_ratio_ci(wall[STREAM], wall[POOL8]),
+        "stream_vs_poolw9": paired_ratio_ci(wall[STREAM], wall[POOLW9]),
     }
     overhead = {cell(a, p): paired_ratio_ci(wall[cell(a, p)], wall[a]) for a in ARMS for p in passes if p}
     summary["walls"] = walls
@@ -672,7 +674,10 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
     def part_k(rl: str, part: str, k: str):
         return lambda s: s.get(rl, {}).get(part, {}).get(k, 0)
 
-    pairs = {"pool9_vs_stream": (POOL9, STREAM), "pool8_vs_stream": (POOL8, STREAM), "pool9_vs_pool8": (POOL9, POOL8)}
+    # contention: the default window against window 9, both pools at nine workers (primary);
+    # matched: window 9 against the stream at about the same active decoders; context: the
+    # default against the stream (the +27%, concurrency confounded)
+    pairs = {"contention": (POOL9, POOLW9), "matched": (POOLW9, STREAM), "context": (POOL9, STREAM)}
     comparisons: dict[str, Any] = {}
     medians: dict[str, Any] = {}
     for p in passes:
@@ -707,9 +712,19 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
     # THE VERDICT (README, decision rule): the decode-cycle gap of the pool's nine workers over the
     # stream's workers (H1), split into its four cycle components
     verdicts: dict[str, Any] = {}
-    for name in ("pool9_vs_stream", "pool8_vs_stream"):
+    # mean active decoders per counted cell: the decoding threads' on-CPU time in the decode
+    # parts (a per-thread group's enabled time runs only while its thread runs) over the wall
+    def active(a: str, p: str) -> list[float]:
+        return [worker_decode(s).get("enabled_ns", 0) / (by[cell(a, p)][r]["child"]["wall"] * 1e9)
+                for r, s in enumerate(sums[cell(a, p)])]
+    act = {a: statistics.median(active(a, "H1")) for a in ARMS} if "H1" in passes else {}
+    summary["active_decoders_H1"] = act
+    for name in ("contention", "matched", "context"):
         x, y = pairs[name]
         v: dict[str, Any] = {}
+        if act:
+            v["active_decoders"] = (act[x], act[y])
+            v["concurrency_matched"] = abs(act[x] / act[y] - 1) <= CONCURRENCY_MATCH if act[y] else False
         if not ok_pass.get("H1"):
             v["outcome"] = "UNMEASURED"
             v["why"] = f"H1 scheduled share {sched.get('H1', 0):.4f} below {SCHEDULED}"
@@ -719,7 +734,7 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         v["cycles_diff"] = dc
         if ci_cls(dc) != "ABOVE":
             v["outcome"] = "GAP-NOT-REPRODUCED"
-            v["why"] = "the pool's decode cycles are not resolved above the stream's"
+            v["why"] = f"{x}'s decode cycles are not resolved above {y}'s"
         else:
             comp = {}
             for k, f in COMPONENTS.items():
@@ -742,6 +757,8 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         di = paired_ratio_ci(series(x, "H1", dec("instructions")), series(y, "H1", dec("instructions")))
         v["instructions_ratio"] = di
         v["more_work"] = math.isfinite(di[1]) and di[1] > 1 + MORE_WORK
+        if name == "matched" and v.get("outcome") not in ("UNMEASURED",) and not v.get("concurrency_matched"):
+            v["outcome"] = "CONCURRENCY-UNMATCHED (" + v.get("outcome", "") + ")"
         verdicts[name] = v
     summary["verdicts"] = verdicts
 
@@ -773,6 +790,8 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
         if v["outcome"] in ("UNMEASURED",):
             return f"{name}: UNMEASURED ({v['why']})"
         s = f"{name}: {v['outcome']}"
+        if "active_decoders" in v:
+            s += f", active decoders {v['active_decoders'][0]:.2f} vs {v['active_decoders'][1]:.2f}"
         if "cycles_diff" in v:
             d = v["cycles_diff"]
             s += f", decode cycles {d[0] / 1e6:+.1f}M [{d[1] / 1e6:+.1f}, {d[2] / 1e6:+.1f}]"

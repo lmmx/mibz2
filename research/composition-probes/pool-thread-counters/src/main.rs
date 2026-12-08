@@ -2,8 +2,9 @@
 //! (research/composition-probes/pool-thread-counters, investigation
 //! decoder-composition--pool-thread-counters, lead 0 P1): the admission-window child
 //! (../pool-admission-window/src/main.rs at e2791500) reduced to three arms, all untraced: the
-//! whole-block pool at nine workers (PCa0nL, window 36), the same at eight (P8Ca0nL, pool8's,
-//! window 32), and the stream decoder with real scanning (Ca0nL). Each runs with no counters or
+//! whole-block pool at nine workers (PCa0nL, window 36), the same with the window at 9
+//! (PW9Ca0nL, the admission-window receipt's about 3.7 active decoders, the stream decoder's
+//! concurrency), and the stream decoder with real scanning (Ca0nL). Each runs with no counters or
 //! with one part pass (`MIBZ2_PART_PASS`: H1, H2, H3; SW in the smoke), which partitions every
 //! decoding thread's counts over the timed decode into its parts (src/phase.rs `parts`):
 //! other, read, front, invert, finish. The admission-window child's description follows.
@@ -58,24 +59,25 @@ use std::time::Instant;
 /// (arm, ideal factors, four-lane replay walk)
 const ARMS: [(&str, &str, &str); 3] = [
     ("PCa0nL", "C", "codes"),
-    ("P8Ca0nL", "C", "codes"),
+    ("PW9Ca0nL", "C", "codes"),
     ("Ca0nL", "C", "codes"),
 ];
 
-/// Pool arms with one worker fewer than `threads - 1` (pool8's eight)
-const EIGHT: [&str; 1] = ["P8Ca0nL"];
-
 /// The pool's window for an arm: `PW<n>` arms set it to `n`; the others keep the default,
 /// four a worker
-fn window_of(_arm: &str, workers: usize) -> usize {
-    4 * workers
+fn window_of(arm: &str, workers: usize) -> usize {
+    if arm == "PW9Ca0nL" {
+        9
+    } else {
+        4 * workers
+    }
 }
 
 /// Arms whose timed decode runs on the whole-block pool (src/pooled.rs): `threads - 1`
 /// workers each find, read and decode whole blocks from the stride-4 magic candidates, and the
 /// calling thread follows the exact bit chain and hands each block's bytes to the consumer in
 /// order; candidate discovery, chain verification and the last block are inside the clock
-const POOLED: [&str; 2] = ["PCa0nL", "P8Ca0nL"];
+const POOLED: [&str; 2] = ["PCa0nL", "PW9Ca0nL"];
 
 /// Arms whose timed decode runs with the decoder's own timeline at level 2 (src/trace.rs):
 /// every mark timestamped, and each worker's CPU time and scheduler wait at its blocks' start
@@ -140,15 +142,15 @@ fn timeline_json(traces: &[trace::ThreadTrace]) -> String {
 }
 
 /// Arms that skip the edge scratch copy their walk never reads
-const SKIP_COPY: [&str; 3] = ["PCa0nL", "P8Ca0nL", "Ca0nL"];
+const SKIP_COPY: [&str; 3] = ["PCa0nL", "PW9Ca0nL", "Ca0nL"];
 
 /// Arms whose timed decode borrows each block through `fill_buf` instead of copying it out
-const LEND: [&str; 3] = ["PCa0nL", "P8Ca0nL", "Ca0nL"];
+const LEND: [&str; 3] = ["PCa0nL", "PW9Ca0nL", "Ca0nL"];
 
 /// Arms whose timed and check decodes run without the `ideal-mtf` build's per-byte record count
 /// (`Runs::per`), which production never makes (mtf-rle2-handoff-split/perpass); the record pass
 /// keeps it, because recording MTF/RLE2 reads it
-const NO_PER_PASS: [&str; 3] = ["PCa0nL", "P8Ca0nL", "Ca0nL"];
+const NO_PER_PASS: [&str; 3] = ["PCa0nL", "PW9Ca0nL", "Ca0nL"];
 
 /// The consumer both delivery paths run over every decoded byte: a wrapping sum of 8-byte words
 /// and the tail, so each byte is read once in either path
@@ -375,7 +377,7 @@ fn parse_cli() -> Result<Cli, Box<dyn std::error::Error>> {
     let arm = args[2].clone();
     let expected_hash = args[3].clone();
     if threads == 0 || !ARMS.iter().any(|a| a.0 == arm) {
-        return Err("expected positive requested threads and one of PCa0nL P8Ca0nL Ca0nL".into());
+        return Err("expected positive requested threads and one of PCa0nL PW9Ca0nL Ca0nL".into());
     }
     let mut scanner_cpu = None;
     let mut prespin_ms = 0u64;
@@ -559,7 +561,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let lend = LEND.contains(&cli.arm.as_str());
     let per_pass = !NO_PER_PASS.contains(&cli.arm.as_str());
     let pooled = POOLED.contains(&cli.arm.as_str());
-    let workers = threads.saturating_sub(1).max(1) - usize::from(EIGHT.contains(&cli.arm.as_str()));
+    let workers = threads.saturating_sub(1).max(1);
     let window = window_of(&cli.arm, workers);
     let timed_res = if pooled {
         let sizes = if traced { Some(&mut block_sizes) } else { None };

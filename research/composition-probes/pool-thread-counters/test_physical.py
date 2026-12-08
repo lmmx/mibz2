@@ -50,8 +50,8 @@ def parts_report(arm, p, extra_l3, r):
     jitter = 1 + (r % 3) * 0.001
     for name, k in zip(names, per):
         base_c = int(60e6 / n * k / (BLOCKS / n) * jitter)
-        inv_l3 = int(base_c * 0.2) + (int(extra_l3 / n) if pooled else 0)
-        inv = counts(p, base_c + (int(extra_l3 / n) if pooled else 0), inv_l3, int(base_c * 0.3) + (int(extra_l3 / n) if pooled else 0), int(base_c * 0.5) + (int(extra_l3 / n) if pooled else 0), base_c * 2)
+        inv_l3 = int(base_c * 0.2) + (int(extra_l3 / n) if arm == ph.POOL9 else 0)
+        inv = counts(p, base_c + (int(extra_l3 / n) if arm == ph.POOL9 else 0), inv_l3, int(base_c * 0.3) + (int(extra_l3 / n) if arm == ph.POOL9 else 0), int(base_c * 0.5) + (int(extra_l3 / n) if arm == ph.POOL9 else 0), base_c * 2)
         front = counts(p, base_c // 4, base_c // 40, base_c // 20, base_c // 8, base_c // 2)
         fin = counts(p, base_c // 5, base_c // 50, base_c // 25, base_c // 10, base_c // 3)
         threads.append({
@@ -86,7 +86,7 @@ def child(arm, p, r, wall, extra_l3=20e6):
         "c_timed": {"constructed": 0, "replay_lanes": 9, "replay_fallback": 0, "replay_edge_copy_bytes": 0},
         "copied_bytes": 0, "per_pass": False, "traced": False,
         "timed_path": f"pool({w} workers + delivering thread)" if pooled else "stream",
-        "pool_window": 4 * w if pooled else 0, "candidates": BLOCKS if pooled else 0,
+        "pool_window": ph.window_of(arm, w) if pooled else 0, "candidates": BLOCKS if pooled else 0,
         "parts": parts_report(arm, p, extra_l3, r) if p else None,
         "termination": "success",
     }
@@ -97,7 +97,7 @@ def rows(extra_l3=20e6, mutate=None):
     for r in range(ROUNDS):
         for pos, c in enumerate(CELLS):
             a, p = ph.split(c)
-            wall = {"PCa0nL": 0.100, "P8Ca0nL": 0.1005, "Ca0nL": 0.112}[a] * (1 + 0.001 * ((r * 7 + pos) % 5))
+            wall = {"PCa0nL": 0.100, "PW9Ca0nL": 0.1005, "Ca0nL": 0.112}[a] * (1 + 0.001 * ((r * 7 + pos) % 5))
             if p:
                 wall *= 1.004
             row = {"round": r, "position": pos, "cell": c, "arm": a, "pass": p, "temp_c_before": 50.0,
@@ -108,6 +108,24 @@ def rows(extra_l3=20e6, mutate=None):
                 mutate(row)
             out.append(row)
     return out
+
+
+def test_matched_when_concurrency_agrees():
+    def stretch(row):
+        # the stream's decoding threads on-CPU as long as window 9's, a block for a block
+        if row["arm"] == "Ca0nL" and row["pass"]:
+            for t in row["child"]["parts"]["threads"]:
+                if t["name"].startswith("mibz2-") and t["name"] != "mibz2-scan":
+                    for part in ph.DECODE_PARTS:
+                        t["parts"][part]["enabled"] = t["parts"][part]["running"] = int(1_000_000 * 9 / 8 * 0.112 / 0.1005)
+    res = ph.score(rows(mutate=stretch), PROV, smoke=False)
+    m = res["summary"]["verdicts"]["matched"]
+    assert m["concurrency_matched"], m["active_decoders"]
+    assert m["outcome"] == "GAP-NOT-REPRODUCED", m
+
+
+def test_window_of():
+    assert ph.window_of("PW9Ca0nL", 9) == 9 and ph.window_of("PCa0nL", 9) == 36
 
 
 def test_cells_and_names():
@@ -122,7 +140,10 @@ def test_cells_and_names():
 def test_dram_stall_dominates():
     res = ph.score(rows(), PROV, smoke=False)
     assert res["outcome"].startswith("VALID"), res["outcome"]
-    v = res["summary"]["verdicts"]["pool9_vs_stream"]
+    assert res["summary"]["verdicts"]["context"]["outcome"] == "DRAM-STALL-DOMINATES"
+    m = res["summary"]["verdicts"]["matched"]
+    assert m["outcome"].startswith("CONCURRENCY-UNMATCHED") and "GAP-NOT-REPRODUCED" in m["outcome"], m
+    v = res["summary"]["verdicts"]["contention"]
     assert v["outcome"] == "DRAM-STALL-DOMINATES", v
     assert v["largest_part"] == "invert"
     comps = v["components"]
@@ -134,8 +155,8 @@ def test_dram_stall_dominates():
 
 def test_no_gap():
     res = ph.score(rows(extra_l3=0), PROV, smoke=False)
-    # with no extra cycles the pool's nine workers do the stream's work: no gap
-    v = res["summary"]["verdicts"]["pool9_vs_stream"]
+    # with no extra cycles the default window does window 9's work: no gap
+    v = res["summary"]["verdicts"]["contention"]
     assert v["outcome"] == "GAP-NOT-REPRODUCED", v
 
 
@@ -147,7 +168,7 @@ def test_unscheduled_pass_is_unmeasured_not_void():
                     w["running"] = w["enabled"] // 2
     res = ph.score(rows(mutate=mux), PROV, smoke=False)
     assert res["outcome"].startswith("VALID")
-    assert res["summary"]["verdicts"]["pool9_vs_stream"]["outcome"] == "UNMEASURED"
+    assert res["summary"]["verdicts"]["contention"]["outcome"] == "UNMEASURED"
     assert "H2" in res["summary"]["scheduled_share"]
 
 
@@ -180,7 +201,7 @@ def test_void_without_scanner():
 
 def test_void_on_temperature_spread():
     def hot(row):
-        if row["cell"] == "P8Ca0nL:H3":
+        if row["cell"] == "PW9Ca0nL:H3":
             row["temp_c_before"] = 60.0
     res = ph.score(rows(mutate=hot), PROV, smoke=False)
     assert res["outcome"].startswith("VOID") and "temperature" in res["outcome"]
@@ -194,4 +215,4 @@ def test_more_work_flag():
                 for part in ph.DECODE_PARTS:
                     t["parts"][part]["values"][1] = int(t["parts"][part]["values"][1] * 1.2)
     res = ph.score(rows(mutate=more), PROV, smoke=False)
-    assert res["summary"]["verdicts"]["pool9_vs_stream"]["more_work"]
+    assert res["summary"]["verdicts"]["contention"]["more_work"]
