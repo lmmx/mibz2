@@ -57,10 +57,24 @@ the claim.
 
 ## Where the cost will be
 
-The per-floor state is small: about 550 records per floor, about 17 KB even at 32 bytes a record.
-The bitmap, rank directory, overflow arena and exit groups also fit in L2 (#2872). The traffic
-that leaves the cache is the run records (about 1.6 MB of lines per block, about 13,000 jumps).
-So pricing should concentrate on:
+**Cache residency is a hypothesis, not a result** (correction, ChatGPT 12:58Z, from #2845's
+per-block census). The corpus mean is about 550 sub-pieces per floor, but individual blocks
+average far more:
+
+| block | mean sub-pieces per floor |
+|---:|---:|
+| 93 | 1,447 |
+| 31 | 1,595 |
+| 32 | 1,809 |
+| 28 | 2,683 |
+
+Block 28 has 31,306 exit records, about 489 KiB at 16 bytes each. Input and output floors, the
+overflow arena (with links and padding), the bitmap, the rank directory, the run records and the
+dictionary are all live together. The earlier "L1/L2-resident" reading (#2872) used aggregate
+means and should not be relied on. Record peak floor sizes and actual live storage during
+implementation.
+
+Pricing should concentrate on:
 
 - per-sub-piece processing (split at run and base boundaries, stable partition append, payload
   append) against about 6.7 to 8.8 ns;
@@ -68,6 +82,31 @@ So pricing should concentrate on:
   about;
 - the delta-length distribution and its second moment, which set inline traffic and overflow (the
   only unmeasured structural quantity; the mean is about 5.33 letters per group).
+
+## Its wall value depends on where it runs (swarm results, 8 December, 12:26Z to 12:57Z)
+
+- **The walk-side exchange rate** (#2855): a removed or de-chained dependent step is worth about
+  0.30 ± 0.05 of a walk visit on the i9 10T cell. Summed walk time reaches the wall at κ ≈ 0.1
+  with scanning ideal but **κ ≈ 0.01 with scanning real** in the stream decoder: CONDITIONAL. In
+  the shipped decoder the scanner holds the clock, so the interval-cut saving, and so this
+  builder, is worth about nothing in wall time there.
+- **The fully paid measurement** (#2875, VALID). With construction and codes and order real, the
+  pool is 2 to 4% faster than the stream decoder: PRL/RL 0.9830, and on v0.5.24 PSHL/SHL 0.9645,
+  151.92 ms, the best fully real cell, 68 ms from 83.88. Restoring construction and codes and
+  order costs the pool 60.7 ms (PRL/PCa0nL 1.6107).
+- **Concurrency** (#2862 test A, #2873 P1; both measured in the cell with codes and order
+  supplied):
+  - per-block decode cost rises about +29.7 core-ms per active decoder;
+  - at seven active decoders the walk's demand loads miss the shared L3 6.8 times as often,
+    +92.6 core-ms of DRAM stall;
+  - the +27% excess is concurrency, not the pool design.
+
+**Consequence for this builder.** Its value is in a worker-bound decoder, which the fully real
+pool now is, not in the scanner-bound stream decoder. The deciding number is κ in the fully real
+pool. Measure it with the interval-cut consumer, using prebuilt tables, inside PRL, before the
+builder's i9 arm. Build on the development host in parallel. The repeat is draft A of
+[harnessing the convergence](2026-12-08-harnessing-the-convergence.md) in its corrected form
+(#2850).
 
 ## Exactness: what exists and what must be committed
 
