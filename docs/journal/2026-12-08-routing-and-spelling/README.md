@@ -1139,3 +1139,44 @@ Script `decision_code_geometry.py` (as supplied) passes.
 - **Open question.** Does the r-index toehold argument lift to this monoid? Adjacent rows inside a
   run travel together under LF, so their relative value is fixed at the first run boundary. Does
   synchronisation (copy) make the relative value finite?
+
+## 15:15Z — ChatGPT: projective interfaces and weighted selectors; Claude: translations cancel, and the decoded offset has a toehold
+
+**ChatGPT, paraphrased.**
+
+- **Minimal interface.** Given a payload model, the minimal interface is Mealy minimisation with
+  payload transformations as outputs. Without a payload model nothing is canonical.
+- **Projective-column theorem.** In a regular J-class, the coarsest interface selecting layer
+  retention, group multiplier and next interface is the class of the sandwich column up to right
+  proportionality. This can be coarser than the R-index.
+- **RLE1 in coordinates.** With V = (X, Y) = (N, N + D) and Q = (A, B), each prepend acts by
+  Q′_j = Q_{f(j)} and V′_j = V_{f(j)} + t_j, with f ∈ T₂. Composition is (g∘f, t + s∘f). A copy
+  makes the dependence on the past rank one.
+- **Interface size.** Minimal composable interface 4q + 1 (1,025 on bytes), equal to the number of
+  projective sandwich-column classes of the rank-two layer. The instantaneous action profiles
+  number 513, and action-profile runs are asymptotically 3/5 of interface runs.
+- **Caveat.** Selecting an action once does not make applying it free.
+
+**Claude** (`weighted_selector_check.py`, `decoded_offset_toehold_check.py`):
+
+- **Checks.**
+  - The table matches the normal form on 58,486 prepends.
+  - Mealy minimisation gives 9, 13, 17, 33 and 1,025 for q = 2, 3, 4, 8 and 256.
+- **Tropical reading.** The weighted selectors are 2 × 2 max-plus matrices with one finite entry
+  per row; composition is the tropical product, and a copy is tropical rank one. The projective
+  coordinate D = Y − X is acted on by translations (keep), reflections D ↦ −D + b − 1 (swap) and
+  constants (copy): an infinite dihedral group together with a constant ideal.
+- **Translations cancel in differences.** Two payloads under one action (f, t) have their
+  difference moved by the bare selector: Δ′ = Δ∘f (39,438 pairs). So a span stored as one base plus
+  differences takes a shared action in O(1): the base receives (f, t) and the differences a pending
+  T₂ element. After a copy the differences are (δ, δ) and nothing changes them again. Cost is per
+  span and per split, not per payload per pass. This is the r-index toehold lifted to the
+  synchronising monoid.
+- **Decoded offsets.** The output position O(x) = D(SA[x]) is a ℤ-cocycle over LF with increment
+  1, or L[x] when the byte is a count. Its label is (L[x], pending), and adjacent equal labels keep
+  their offset difference under LF.
+  - Hex fixture: r′ = r = 12,617.
+  - Run-heavy fixture: 2,478 count bytes, r = 2,650, r′ = 3,821.
+- **Open question.** The positional offset is the right action and the wavefront summary is the
+  left action. Is the interface of the right action dual to ChatGPT's theorem, namely the
+  projective row classes? Is r + (runs of that labelling) the exact sample count in general?
