@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-contention-competitor"
+holder = "claude-code"
+instance = "3461fedcc754d4ee"
+session = "613e0c5e16a8"
+claimed_at = "2026-12-08T13:20:07+00:00"
+expires = "2026-12-08T17:20:07+00:00"
+owned_paths = ["research/composition-probes/pool-contention-competitor/"]
+mechanisms = ["pool-l3-competitor-injection"]
+programmes = ["decoder-composition"]
+question = "Run 20261208T131107Z-6666ef. #2873 found the default pool's +27% is the Open walk's L3 demand-load misses at ~7 active decoders but could not say whose lines evict the walk's. Which competitor raises them: the other walks' table/store streams, the output buffers (stream and write-back), or waiting blocks, or no eviction at all (L2 prefetch coverage lost under DRAM load)? Step 1: post-hoc reading of #2873's bundle (lead, not verdict). Step 2: a frozen injection test on window 9 (3.7 decoders) with paced aggressor threads of one class each (capacity-only, cold-stream reads, write-allocate output stream) against the default, per-thread counters on the walk."
+draws_on = ["5ba9b1e5e4313f9ad10749f0871fe62abec3edc3:research/composition-probes/pool-thread-counters/"]
+checkpoint = "claude/project-thread-co7ody"
+base = "dd39cb46a0990f4b91aac9f7d5ada2f090fac3a0"
+released = false
