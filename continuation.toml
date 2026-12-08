@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--itinerary-block-compounding--merge-pr2918"
 next = "verify exact-head CI green on PR #2918 at f5e6993704dde3cfb1179a47d339d60711af82a6 and squash-merge under OPERATIONS.md merge gates"
 priority = 2
 state = "waiting"
+waiter_holder = "antigravity"
+waiter_session = "bea513625507"
+waiter_until = 1796762095
