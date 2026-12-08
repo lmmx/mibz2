@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-splice-contraction-step/20261208T053258Z-61b96e4dd4b2",
+ "ended_at": "2026-12-08T05:34:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-splice-contraction-step-20261208T053251Z.log",
+ "outcome": "passed",
+ "pin": "61b96e4dd4b2bbfc4f511dc3da8ccb51741e4f35",
+ "recipe": "bench-splice-contraction-step",
+ "schema": 1,
+ "started_at": "2026-12-08T05:32:58Z"
+}
