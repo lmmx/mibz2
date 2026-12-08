@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back receipt 20261208T115234Z-9d445f31fbc9 against the frozen rule: per-block decode core-ms against mean active decoders, and the default's excess at its own concurrency."
 checkpoint = "claude/project-thread-jcf4un"
 base = "bae3e0ed7418e8ab4caea07102239020b32983ad"
-released = false
+released = true
