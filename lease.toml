@@ -9,4 +9,4 @@ mechanisms = ["rauzy-packed-waiter-storage"]
 programmes = ["permutation-constructor-golf"]
 question = "Adversarial review, verification, CI recovery, and integration of PR #2926 (packed linked waiter arena for g2 scheduler): verify exact FIFO traces, paid scheduler time, peak storage, and checks"
 base = "f3ac8fd4686b16a892547c3bfb3d233dd409fdd0"
-released = false
+released = true
