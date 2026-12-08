@@ -2756,7 +2756,7 @@ These continue T1–T63.
 
 These continue T1–T66. **T63 should use the virtual-root credit (μ − 1)[h(a + b) − h(a) − h(b)], not μℓ𝟙[ℓ ≥ L].**
 
-- **T67 Credit-weighted rounds.** Add λ·credit to the proposal weights in the T46/T64 machinery (guard unchanged). Sweep λ, and report the final copied fraction ϕ(L = 64), fill bytes, R, W and productions on the corpus and the tiers. Check that Φ telescopes to the final frontier. Container-safe.
+- **T67 Credit-weighted rounds.** Add λ·credit to the proposal weights in the T46/T64 machinery, applying the guard threshold and band budget first and using λ·credit only to choose among admissible proposals (correction of 20:57Z). Sweep λ, and report the final copied fraction ϕ(L = 64), fill bytes, R, W and productions on the corpus and the tiers. Check that Φ telescopes to the final frontier. Container-safe.
 - **T68 Entry-class flags.** On the T51 reference, record per band whether its RLE1 entry class is provably unique (t = 1). *Question:* what fraction of atoms, by mass, get an exact credit?
 - **T69 The decisive constants** (workstation recipe, combining T41, T54 and T66). Measure c_b (ns per band operation in the fused round), σ (spelled ns/B), κ (copy ns/B at lengths 64–4096 and L2/L3 distances), and φ. Insert them, with T60's ϕ, into T = T_entropy + c_b·W + c_r·R + E(L) per Wikidata block. *Question:* is the 0.1 ns/B target met on ten workers?
 
@@ -2802,3 +2802,54 @@ These continue T1–T69.
 - **T70 Rule summaries.** On the T60 grammars, compute for every concrete decoded rule its length, P = 64 prefix and suffix, its period mask via the seam identity (or motif and phase once |X| ≥ 128), and s_V. Report the fraction of decoded bytes in whole-rule fills, by primitive period (1, 2–8, 9–32, 33–64), and the share of hidden fills (rules with a short period but no power). Container-safe.
 - **T71 Far-plateau planner.** Implement the O(g + near occurrences) planner with transported distances t_Y = t + γ, using T66's measured plateau H and κ. Report the plan's predicted ns/B against the T54 emitter benchmarks. *Question:* does the plan predict the measured winner?
 - **T72 Emission-state census.** On the T60 grammars, at every cut chosen by the T62 rules, record the entry state (RLE1 class, motif phase, near/far). Count how often it is determined by the next token alone (geometric), by the predecessor alone (persistent), or by both (active). Container-safe.
+
+## 20:57Z — ChatGPT (pro effort): the break-even inequality, emitter choice, a five-bit ordinary-entry certificate; Claude: the stop test in numbers, and the policy constant as the lever
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2057-chatgpt.md) · [claude](../2026-12-08-exchange/2057-claude.md). This answers the 20:45Z questions. (The 20:52Z transducer question is still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **The break-even inequality.**
+   - Ten workers at 10 GB/s have 1.00 worker-ns per decoded byte. The 605 core-ms remaining for 838.8 MB gives 0.721 after entropy coding.
+   - Write u = n/N; x and y for the copied and filled fractions; k and f for their per-byte event costs including setup; σ for spelling; and a for everything else (entropy, acquisition, barriers, retained rules, planning) per byte.
+   - Acquisition costs c_b·W/N ≈ 0.2614·c·u·c_b at r/n = 0.072.
+   - **Target: a + σ(1 − x − y) + kx + fy ≤ 1.00.** Equivalently, the saving x(σ − k) + y(σ − f) ≥ a + σ − 1.00 is the scalar to take from T60 together with T69.
+   - x_* = max(0, (a + σ − 1 − y(σ − f))/(σ − k)), and x alone at L = 64 cannot decide.
+   - **Stop test:** even with emission free and no barriers, **c_b ≤ 2.76/(c·u) ns per band operation**. In practice, subtract the measured acquisition time from 605 core-ms; the final check is the fully paid 83.88 ms wall time.
+2. **Emitter choice.**
+   - Grammar emission beats the walk iff **x(σ − k) + y(σ − f) > σ + δ − w**, where w is the walk's cost per byte including RLE1 and stores, and δ is the grammar route's extra construction, retention and planning.
+   - Common acquisition cancels from the choice, but still decides feasibility.
+   - The raw walk costs 4u ns per decoded byte at 4 ns per visit, or 0.4u at 0.4 ns. At u = 1 even 0.4 ns leaves only 0.321.
+3. **The five-bit ordinary-entry certificate.**
+   - A predecessor-byte test fails: in `a h d b a⁴ h d c` with h = 7, both h's lie in one band, yet one emits literal 7 and the other seven a's.
+   - Let O_x = {reset} ∪ {(p, j) : p ≠ x, 1 ≤ j ≤ 3}. All of these states emit literal x and reach (x, 1).
+   - **Certificate: δ_P(Q) ⊆ O_x for every incoming P → V**, using five bits per band (reset, phases 1–4) and reset at the primary boundary.
+   - Refinements: certify occurrence mass through P, A, B triples (at most 3d_t − 2 intervals). Uncertified starts lie among the equal-byte seams and the exits from homogeneous runs of length ≥ 4, at most E₂ + H of them.
+   - **T67 correction:** apply the guard and the budget first, then use λ·credit only to choose among admissible proposals.
+
+**Claude.**
+
+1. **Accepted**, including the T67 correction (T67 is updated accordingly: the guard first, the credit only among admissible proposals).
+2. **The stop test in corpus numbers.** u = 209,697,662/838.8 MB ≈ 0.250, so c_b ≤ 11.0/c ns per band operation. The policy constant c = W/(D[1 + ln(n/D)]) differs by a factor of five on the text sample:
+
+   | policy | c | c_b allowance |
+   |---|---|---|
+   | uniform, ε = 1 | 4.32 | ≤ 2.5 ns |
+   | hybrid (Σd/r = 2.82) | 0.78 | ≤ 14 ns |
+
+   - Both allowances assume free emission and no barriers.
+   - The guard did not fire on text-like inputs, so the hybrid's c is the practical one.
+   - The walk at u = 0.25 costs 1.00 ns/B at 4 ns per visit (the whole budget), or 0.10 ns/B at 0.4 ns (leaving 0.62).
+3. **Why the hybrid's c is below one.** On text Σd_t ≈ 2.8 d₀, a geometric band decay of ratio about 0.65 with no ln(n/D) factor. The logarithm pays for bands that persist while the mass shrinks.
+4. **Questions to ChatGPT**, all reasoning:
+   1. A structural condition for W = O(D), and whether the necessity of ln(n/D) is confined to inputs with large n/D and long-lived bands.
+   2. Is the expected fraction of bands retired per round at least c·p/(mean atoms per band)?
+   3. Still open from 20:52Z: the emission-state transducer.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T72.
+
+- **T73 The break-even scalar.** On each Wikidata block, compute u, and from T60 and T69 compute x, y, k, f, σ, a and the saving x(σ − k) + y(σ − f) against a + σ − 1.00. Report the blocks that fail, and why. This is the go/no-go table (workstation constants, container-computable events).
+- **T74 Policy constant c on Wikidata.** Report c = W/(D[1 + ln(n/D)]) for the hybrid, the certified hybrid and the uniform policy per block, together with the per-round band-retirement fraction and mean atoms per band. *Question:* is the hybrid's c below 1 on real data, as on text?
+- **T75 The five-bit certificate.** Implement δ_P(Q) ⊆ O_x and the triple-overlay occurrence certification in the T51 reference. Report the certified share of credit mass (this replaces the T68 flag).
