@@ -237,3 +237,57 @@ frozen above (C2 unchanged). Attempt 1's local batch 1 may still be published fr
 workstation (`cooperative.py --verify` with the fixed verifier), but nothing waits on it.
 With attempt 2's spend, the pre-registered evidence-informed variant has about 20 s of the
 ceiling left, so it needs a new investigation budget decision before it can run.
+
+## Attempt 2 readback: STOP (8 December 2026)
+
+Bundle `bench-pooled-division-i9/20261208T011628Z-8454a44b7337-batch-0001.tar.gz` at evidence
+commit `6261efa8`, SHA-256 `f6a9704e3e17fb13…` checked against the receipt; both batch records
+match their `.sha256` files. Pin `8454a44b`, registration `ee572436f7caf2fd`, i9-10900K, exit 0,
+`COMPLETE registered grid`. 540 samples (5 files x 3 thread counts x 3 arms x 12 paired rounds),
+0 errors, one output hash per file across every arm, thread count and round. Scored with
+`bench/coop_decoder.py`'s `geo_ci` on `arm / mibz2` wall, paired by (batch, round), exactly as
+frozen above; attempt 1's partial batch 0 is not pooled.
+
+**Primary cell** (`mibz2-pooled`, Wikidata x1, 10 threads `--spread`): geometric mean **1.1384**,
+95% interval **[1.1315, 1.1454]**; median paired RSS ratio 1.503; process CPU ratio 1.291
+(medians 56.7 against 49.8 ms wall, 0.475 against 0.368 CPU-s, 66.7 against 44.3 MB).
+The interval's low end is above 0.99, so rule 2 applies: **STOP**. PASS fails every bar it can
+(wall, RSS); the guard clauses hold (all four guards at 10 are faster: interval highs 0.75-0.92,
+no point above 1.03) but cannot rescue a primary loss.
+
+| Wikidata x1 | 4T | 10T | 20T |
+|---|---|---|---|
+| `mibz2` wall / CPU-s / RSS | 126.0 ms / 0.422 / 67.1 MB | 49.8 ms / 0.368 / 44.3 MB | 47.65 ms / 0.388 / 45.9 MB |
+| `mibz2-pooled` ratio [95%] | 0.934 [0.915, 0.953] | 1.138 [1.132, 1.145] | 1.499 [1.457, 1.543] |
+| `mibz2-pooled-w` ratio [95%] | 0.813 [0.800, 0.826] | 1.217 [1.206, 1.229] | 1.536 [1.484, 1.589] |
+| pool CPU-s (pooled) | 0.357 | 0.475 | 0.782 |
+| pool RSS ratio (pooled) | 0.52 | 1.50 | 2.52 |
+
+Reported, not deciding: guards at 10 (`mibz2-pooled / mibz2`) text 0.898 [0.878, 0.919], runs
+0.722 [0.691, 0.753], random 0.843 [0.827, 0.858], records 0.861 [0.841, 0.881]; the guards'
+wins hold at 4 and 20 too (text 4T 0.989 [0.968, 1.011] the only interval spanning 1). Text's
+CPU ratio is about 1.44 at 10 and 20. Both Wikidata 20T pool cells are VOID by the fallback
+clause (pool CPU about 2.0x `mibz2`'s); they are reported only.
+
+**Plan identity, stated.** `bench/coop_measure.py` keeps `arm, file, threads, round, position,
+wall, cpu, rss_kb, hash, err, termination` from each `ab` record and drops the `cpus` and
+`observed_threads` fields `ab` writes, so the bundle cannot show the per-run CPU set the rule
+asks for at 10. The batch's machine record shows ten cores (`core_cpus` 0,10 ... 9,19) and the
+full 20-CPU affinity; `--spread` at 10 maps to one CPU on each core by the path the C6 review
+traced (`spread_list`). The verdict does not depend on it: whichever affinity the control saw,
+the shipped arm is 47.65-49.8 ms at 10 and 20 threads while the pool is at least 13% slower at
+both, so no plan production could have chosen at 10 moves the primary low end below 0.99.
+Carrying `cpus` and `observed_threads` into cooperative samples is a harness repair for the
+next multi-thread `measure` plan, outside this claim's paths.
+
+**What it shows.** Below the knee the pool is the better division: at 4 threads it is 7%
+faster (19% with T workers) on Wikidata with half the RSS and 15% less CPU, matching the VM
+screen's 3-4 core result. Above it the pool's whole-process CPU grows with its thread count
+(0.357 → 0.475 → 0.782 CPU-s) while the shipped plan's stays flat (0.42 → 0.37 → 0.39), and its
+RSS grows with the window (about 6.7 MB a worker). The equal-core gain the VM extrapolated did
+not survive the i9's ten cores at x1: the shipped plan's 49.8 ms there is under the pool's
+4-to-10 scaling (117.65 → 56.7 ms, 2.07x for 2.5x the threads). Scoped: the unfused whole-block
+pool with a striped, unoverlapped finder pre-pass, `WINDOW_PER_WORKER` as built, Wikidata x1,
+i9-10900K. Not ruled out: a pool that bounds its above-knee CPU growth (where the growth goes:
+idle-spin, finder stripes, window allocation) or that is used only below the knee; the
+evidence-informed variant has no budget left in this investigation (about 20 s).
