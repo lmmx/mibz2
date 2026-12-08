@@ -14,7 +14,8 @@
 //!
 //! The faults still happen, on the helper, so total work is unchanged; what changes is that
 //! they no longer serialise behind the reader's copies. Extra peak memory is bounded by the
-//! pieces touched ahead of the reader, `(ahead + 1) x piece`.
+//! pieces touched ahead of the reader, `(ahead + 2) x piece`: the reader's partly written
+//! piece, `ahead` waiting in the channel, and the one the helper is blocked on in `send`.
 //!
 //! Safety: the one `unsafe` operation is the `set_len` in [`assemble`]; its argument is
 //! there, and `b5` below holds the tests (Miri's among them) that check it.
@@ -38,12 +39,15 @@ pub(crate) struct Shape {
 }
 
 impl Shape {
-    /// production's policy (the probe's p8x2 with a smaller floor on the first epoch, so a
-    /// small input does not touch 16 MiB): 8 MiB pieces, at most 2 ahead, 4 KiB pages
+    /// production's policy: 1 MiB pieces, at most 2 ahead, 4 KiB pages, so at most 4 MiB is
+    /// touched ahead of the reader and the zeroed pages are still in the last-level cache when
+    /// the reader overwrites them (the probe's 8 MiB pieces put up to 32 MiB ahead, beyond the
+    /// i9's 20 MiB L3, and cost CPU there: research/decode-parallel-prefault-output, r1); the
+    /// first epoch's floor is 1 MiB, so a small input does not touch more than it uses
     pub(crate) fn for_input(input_len: usize) -> Self {
         Shape {
             first: input_len.saturating_mul(8).max(1 << 20),
-            piece: 8 << 20,
+            piece: 1 << 20,
             ahead: 2,
             page: 4096,
         }
@@ -277,7 +281,7 @@ mod b5 {
     #[test]
     fn production_shape_small_and_across_a_piece() {
         let mut r = Rng(7);
-        for (count, max) in [(0, 0), (1, 0), (3, 1000), (40, 1 << 20), (6, 9 << 20)] {
+        for (count, max) in [(0, 0), (1, 0), (3, 1000), (40, 1 << 20), (6, 9 << 20), (300, 5000)] {
             let bs = blocks(&mut r, count, max);
             let got = run(Shape::for_input(1 << 10), &bs, None).unwrap();
             assert!(got == bs.concat());
