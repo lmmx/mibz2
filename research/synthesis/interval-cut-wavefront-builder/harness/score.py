@@ -5,7 +5,7 @@ import sys
 
 G = 53_000  # ns per block, #2616's development g
 rows = [json.loads(line) for line in open(sys.argv[1])]
-for arm in ("fast", "reference"):
+for arm in sorted({r["arm"] for r in rows} - {"none"}):
     procs = sorted({r["proc"] for r in rows if r["arm"] == arm})
     if not procs:
         continue

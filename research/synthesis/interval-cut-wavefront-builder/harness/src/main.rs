@@ -5,6 +5,8 @@
 
 mod fast;
 mod reference;
+mod wave;
+mod bench;
 
 use mibz2::ideal::{construction, Mode};
 use mibz2::BzReader;
@@ -37,6 +39,41 @@ fn timed_fast(records: &[u16], n: u32, p: u32) -> Option<construction::Substitut
     s
 }
 
+fn timed_wave(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    let t = Instant::now();
+    let s = wave::residual(records, n, p);
+    BUILD_NS.fetch_add(ns(t), Ordering::Relaxed);
+    BUILT.fetch_add(u64::from(s.is_some()), Ordering::Relaxed);
+    s
+}
+
+/// Diagnostic: level 1 and spellings only; counts every call as built and returns None.
+fn timed_wave_l1(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    let t = Instant::now();
+    let s = wave::residual(records, n, p);
+    BUILD_NS.fetch_add(ns(t), Ordering::Relaxed);
+    BUILT.fetch_add(1, Ordering::Relaxed);
+    s
+}
+
+static DUMP: std::sync::Mutex<Vec<(Vec<u16>, u32, u32)>> = std::sync::Mutex::new(Vec::new());
+
+fn dump(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    DUMP.lock().unwrap().push((records.to_vec(), n, p));
+    None
+}
+
+/// Runs the reference and the wavefront builder, counts any difference.
+fn verify_wave(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    let r = reference::residual(records, n, p);
+    let f = wave::residual(records, n, p);
+    BUILT.fetch_add(1, Ordering::Relaxed);
+    if !same(&r, &f) {
+        MISMATCH.fetch_add(1, Ordering::Relaxed);
+    }
+    r
+}
+
 fn none(_: &[u16], _: u32, _: u32) -> Option<construction::Substitute> {
     None
 }
@@ -65,6 +102,18 @@ fn same(a: &Option<construction::Substitute>, b: &Option<construction::Substitut
                 && a.lens == b.lens
         }
         _ => false,
+    }
+}
+
+fn diff(a: &Option<construction::Substitute>, b: &Option<construction::Substitute>) -> String {
+    match (a, b) {
+        (Some(a), Some(b)) => format!(
+            "m {}/{} mark {}/{} bits {}/{} edges {} spelling {} inline16 {} ({}/{}) lens {}",
+            a.m, b.m, a.mark, b.mark, a.bits, b.bits,
+            a.edges == b.edges, a.spelling == b.spelling, a.inline16 == b.inline16,
+            a.inline16.len(), b.inline16.len(), a.lens == b.lens
+        ),
+        (x, y) => format!("some {} / {}", x.is_some(), y.is_some()),
     }
 }
 
@@ -103,6 +152,9 @@ fn hashed(data: &'static [u8], threads: usize) -> io::Result<String> {
 
 fn main() -> Result<(), Box<dyn std::error::Error>> {
     let a: Vec<String> = std::env::args().collect();
+    if a.len() >= 2 && a[1] == "bench" {
+        return bench::run(&a[2..]);
+    }
     if a.len() != 6 {
         eprintln!("usage: interval-cut-residual-builder ARM CORPUS THREADS REPS EXPECTED_SHA256");
         std::process::exit(2);
@@ -119,6 +171,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         "fast" => timed_fast,
         "none" => none,
         "verify" => verify,
+        "wave" => timed_wave,
+        "wave-l1" => {
+            wave::L1_ONLY.store(true, Ordering::SeqCst);
+            timed_wave_l1
+        }
+        "verify-wave" => verify_wave,
+        "dump" => dump,
         _ => return Err("unknown arm".into()),
     };
     construction::set_substitute(Some(f));
@@ -148,6 +207,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             s.construct_admitted_ns / s.construct_admitted.max(1),
             b / built.max(1),
         );
+    }
+    if let Ok(path) = std::env::var("DUMP_TO") {
+        let mut v = DUMP.lock().unwrap();
+        v.sort_by_key(|(r, n, p)| (*n, *p, r.len()));
+        v.dedup();
+        bench::write(&path, &v)?;
+        eprintln!("dumped {} blocks to {path}", v.len());
     }
     if std::env::var_os("BUILDER_STATS").is_some() {
         let v: Vec<u64> = fast::STATS
