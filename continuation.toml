@@ -1,0 +1,11 @@
+action = "merge-pr2291"
+by = "antigravity"
+claim = "bootstrap-recovery-admission"
+critical = true
+declared_at = 1796759872
+dep = "pr:2291@05f1bbc9eaa9c0e4985c6bf3d4127867fb329b93"
+independent = false
+key = "bootstrap-recovery-admission--merge-pr2291"
+next = "verify green checks at 05f1bbc9eaa9c0e4985c6bf3d4127867fb329b93, squash-merge PR #2291 with explicit clean message and expectedHeadSha, confirm merged exact head, and finish-review bootstrap-recovery-admission"
+priority = 1
+state = "waiting"
