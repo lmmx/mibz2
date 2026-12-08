@@ -310,9 +310,23 @@ fn run(
     policy: Policy,
     lanes: usize,
     check: bool,
-    seq: Option<&mut Vec<(u32, u32)>>,
+    mut seq: Option<&mut Vec<(u32, u32)>>,
+    bulk: bool,
+    sweep: bool,
+    measure_memory: bool,
 ) -> Product {
-    let g = Geo::new(lam, byte, n, marker);
+    let mut g = Geo::new(lam, byte, n, marker);
+    // Fixed row sweep shared verbatim by both bootstrap arms.
+    if sweep {
+        for c in (1..=n as u32).rev() {
+            if matches!(g.eval(c), Some(e) if e.free) {
+                let e = g.step(c);
+                if let Some(trace) = seq.as_mut() {
+                    trace.push((e.a, e.b));
+                }
+            }
+        }
+    }
     let pools = if policy == Policy::S { lanes } else { 1 };
     let rd = Ready {
         pools,
@@ -330,10 +344,59 @@ fn run(
         check,
         seq,
     };
-    for c in 0..=n as u32 {
-        if s.g.top_end[c as usize] != NONE {
-            s.rd.note(&s.g, c);
+    let bootstrap_capacity;
+    if bulk {
+        let mut endpoints: Vec<u32> = if sweep {
+            (0..r)
+                .filter(|&i| s.g.alive[i])
+                .map(|i| s.g.ts[i] + s.g.lam[i])
+                .collect()
+        } else {
+            Vec::new()
+        };
+        // Original top run ends are ascending, so enumerate them directly.
+        if sweep {
+            endpoints.sort_unstable();
         }
+        let mut paid = vec![Vec::new(); pools];
+        for i in 0..if sweep { endpoints.len() } else { r } {
+            let c = if sweep {
+                endpoints[i]
+            } else {
+                s.g.ts[i] + s.g.lam[i]
+            };
+            if let Some(e) = s.g.eval(c) {
+                let p = s.rd.pool(c);
+                if e.free {
+                    s.rd.free[p].push(c);
+                } else {
+                    paid[p].push((e.cell, c));
+                    s.rd.waiters[e.landing as usize].push(c);
+                }
+            }
+        }
+        for (p, cells) in paid.iter_mut().enumerate() {
+            s.rd.paid[p] = BinaryHeap::from(std::mem::take(cells));
+        }
+        bootstrap_capacity = if measure_memory {
+            s.capacity_bytes()
+                + endpoints.capacity() * 4
+                + paid.capacity() * std::mem::size_of::<Vec<(u32, u32)>>()
+                + lam.len() * 5
+        } else {
+            0
+        };
+    } else {
+        for c in 0..=n as u32 {
+            if s.g.top_end[c as usize] != NONE {
+                s.rd.note(&s.g, c);
+            }
+        }
+        bootstrap_capacity = if measure_memory {
+            s.capacity_bytes() + lam.len() * 5
+        } else {
+            0
+        };
     }
     let mut out = Out::default();
     let mut seen_paid = false;
@@ -465,6 +528,7 @@ fn run(
         ticks: out.ticks,
         paid: out.paid,
         terminal_capacity,
+        bootstrap_capacity,
     }
 }
 
@@ -479,6 +543,7 @@ pub struct Product {
     pub ticks: u64,
     pub paid: u64,
     pub terminal_capacity: usize,
+    pub bootstrap_capacity: usize,
 }
 impl Product {
     pub fn representation_bytes(&self) -> usize {
@@ -543,6 +608,29 @@ impl Sim<'_> {
 }
 
 pub fn construct(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'static str> {
+    construct_with(col, primary, lanes, false, false, false)
+}
+
+pub fn construct_with(
+    col: &[u8],
+    primary: usize,
+    lanes: usize,
+    bulk: bool,
+    sweep: bool,
+    measure_memory: bool,
+) -> Result<Product, &'static str> {
+    construct_trace(col, primary, lanes, bulk, sweep, measure_memory, None)
+}
+
+fn construct_trace(
+    col: &[u8],
+    primary: usize,
+    lanes: usize,
+    bulk: bool,
+    sweep: bool,
+    measure_memory: bool,
+    seq: Option<&mut Vec<(u32, u32)>>,
+) -> Result<Product, &'static str> {
     if col.is_empty() {
         return Err("empty column");
     }
@@ -572,7 +660,10 @@ pub fn construct(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'
         Policy::G2,
         lanes,
         false,
-        None,
+        seq,
+        bulk,
+        sweep,
+        measure_memory,
     ))
 }
 
@@ -587,8 +678,31 @@ mod tests {
         }
         let mut want = Vec::new();
         Plain::default().invert(col, &counts, p as u32, &mut want);
-        let got = construct(col, p, lanes).unwrap();
-        assert_eq!(got.emit(), want, "col={col:?} primary={p} lanes={lanes}");
+        for sweep in [false, true] {
+            let (mut a, mut b) = (Vec::new(), Vec::new());
+            let reference =
+                construct_trace(col, p, lanes, false, sweep, false, Some(&mut a)).unwrap();
+            let got = construct_trace(col, p, lanes, true, sweep, false, Some(&mut b)).unwrap();
+            assert_eq!(a, b, "issue traces");
+            assert_eq!(got.rules, reference.rules, "grammar");
+            assert_eq!(
+                (got.root, got.offset, got.period, got.steps, got.paid, got.ticks),
+                (
+                    reference.root,
+                    reference.offset,
+                    reference.period,
+                    reference.steps,
+                    reference.paid,
+                    reference.ticks
+                )
+            );
+            assert_eq!(
+                got.emit(),
+                want,
+                "col={col:?} primary={p} lanes={lanes} sweep={sweep}"
+            );
+            assert_eq!(reference.emit(), want);
+        }
     }
     #[test]
     fn exhaustive_all_columns_and_marks() {

@@ -35,3 +35,10 @@ No repeated unchanged screen. Secondary sweep comparison cannot rescue a failed
 zero-sweep verdict; report independently. Capacity must include transient bootstrap
 vector at its peak, plus separate process peak RSS. VM diagnostic only; no i9 or
 production claim, queue work, unsafe, root dependency or default changes.
+
+Pre-data instrumentation clarification: bootstrap capacity traversal is enabled
+only by the separate `memory` CLI argument (fifth argument overall). Paired timing
+leaves it disabled in both arms, retaining the reference's existing terminal
+capacity accounting. The memory run reports initial metadata plus the transient
+endpoint and heap-vector storage together; separate-child VmHWM covers physical
+peak across construction and emission. Its timing is not used for speed verdicts.
