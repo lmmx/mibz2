@@ -10,4 +10,4 @@ programmes = ["decoder-composition", "grothendieckian-synthesis"]
 question = "Absorb the owner's 8 December direction (docs/journal/2026-12-08-recovering-the-broader-research-direction.md) into the decoder-composition and grothendieckian-synthesis programme texts as one brief edit, no new process."
 checkpoint = "claude/project-thread-szdoqw"
 base = "f88bb8eb42f1acbf0f4de4ac2d831a9ba5568101"
-released = false
+released = true
