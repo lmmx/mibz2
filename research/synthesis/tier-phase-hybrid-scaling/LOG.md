@@ -27,3 +27,12 @@ and any equally large compatible batch. Otherwise report no such witness; do
 not infer the phase choice is harmless. This does not alter any measured policy,
 trial, frozen verdict or budget. At most the 197 pair/block rounds already in
 these six trajectories; no parameter expansion or physical timing.
+
+## Diagnostic 1 result
+
+Completed 187 pair states in six frozen trajectories. Exactly one unrestricted
+candidate exceeds the permissive phase-compatible mass bound: k=48, seed 19,
+round 26, eight live rows/bands, fixed-role upper bound 3 versus legal batch mass
+4. Original-coordinate itinerary and band-neutrality checks pass for that
+alternative batch. The preserved certificate proves a local completion barrier,
+not a global growth bound or the sole cause of the observed degradation.
