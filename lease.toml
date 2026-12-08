@@ -1,0 +1,13 @@
+id = "decoder-composition--pool-walk-share"
+holder = "claude-code"
+instance = "cc90273ec39a7725"
+session = "6a692997016e"
+claimed_at = "2026-12-08T10:01:26+00:00"
+expires = "2026-12-08T14:01:26+00:00"
+owned_paths = ["research/composition-probes/pool-walk-share/"]
+mechanisms = ["pool-stage-split-reanalysis"]
+programmes = ["decoder-composition"]
+question = "From existing i9 bundles only (pooltrace ba6faa7d, pool8 7e477d58, timeline fa25974a): which post-Huffman stage carries the pool's excess over the stream decoder (Open walk, edge copy, the rest), how much of the 16 ms each could recover at most, and what ceiling holds for Huffman symbol storage retained into the walk. No per-block held-bytes regression (that is pooltrace-wait-attribution's), no i9 run, no pool intervention."
+checkpoint = "research/pool-walk-inflation-attribution"
+base = "1ac4c60e38aa90d972c0bc2e6caf6c67018c3f48"
+released = false
