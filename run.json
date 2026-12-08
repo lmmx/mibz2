@@ -5,11 +5,11 @@
   "custodian": "53c616b9e8fdda6c",
   "custody_deadline": "2026-12-08T20:58:57Z",
   "mode": "swarm",
-  "reason": "Peers1/2 native turns completed; independent depart exit 0 for both, exact PR #2927/#2926 handoffs and released origin holds verified, no remaining peer processes. Native archives=0; verified terminal retirements=2; outstanding custody=1 (peer3 bounded endpoint probe). Executable labelled constructor is preserved, exactness passes; no performance win asserted. No refill; bounded join continues.",
+  "reason": "Finite preference batch complete: 3 independently chosen contributions preserved as PRs #2926 at 7ce2722b40e5de55b099701c8d6d8da0febd3887, #2927 at 0ca2ebf958c25d2d22cdefc32ad289240b5e8157, #2928 at f3297e60ca1558ba988631703f191ff0ae25cea0, each with exact integration continuation. All 3 native turns terminal; independent depart checks exit 0, origin holds released, no remaining peer processes. Native archives=0; verified terminal retirements=3; outstanding custody=0. Resident conversations and clones retained. Executable byte-exact constructor achieved; logical lane execution sequential, no speedup claim or production change. Review/recovery left to Antigravity as directed. No refill or successor, no wakeup armed.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T18:58:57Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-08T19:17:42Z"
+  "updated_at": "2026-12-08T19:21:48Z"
 }
