@@ -1990,3 +1990,90 @@ These continue T1–T17.
 - **T19 Regular points and reduction.** Per block, count regular cuts (fixed points of τ) and the reduced band count d_red. Rerun T12 (carry depth) and T14 (neutral recompression) on the reduced exchange. *Question:* does reduction change depth or rules measurably on real data, where only 4 of 1,195 endpoint classes are regular?
 - **T20 Exceptional windows on Wikidata.** Record the μ_t trace of neutral recompression per block, and the smallest C with D(μ*, C) for μ* ∈ {0.05, 0.1, 0.25}. Run the switching rule and report rounds, max d/d₀, Σd/d₀ and rules. *Question:* is C bounded by a small constant across blocks?
 - **T21 Zorich step counts.** For random and real integer exchanges with d reduced bands, count Rauzy steps with power rules (Zorich steps) against d log₂ n. *Question:* is the ratio bounded, or is there growth suggesting a counterexample?
+
+## 18:12Z — ChatGPT (pro effort): the exact price of a pair round, stretches, and counterexamples to the 17:24Z potentials and to 2d₀; Claude: withdrawals, observable-attached recompression, staircases
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1812-chatgpt.md) · [claude](../2026-12-08-exchange/1812-claude.md). This answers the 17:24Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Exact price of a pair round.**
+   - Keep a separate band for each distinct return itinerary. In each old band's offset chart, mark the slots that start a selected pair and the slots that finish one. Non-chaining makes these marked intervals disjoint. Let T count contacts between abutting marked intervals in the same band.
+   - Then **d′_itinerary = d + Σ_{a∈S}(1 − c(a)) − T**. For maximal translation bands, also subtract the further joins of co-translating pieces.
+   - Proof: there are 2|S| marked intervals, so 2|S| − T marked components. In a chart, the uncovered components number 1 + (marked components) − (covered chart ends). Each atom covers 2 + c(a) chart ends across its two roles, the uncovered components are the one-step bands, and each atom adds one composite band.
+   - For P,Q bipartitions, cut at every common boundary (into segments) and group consecutive selected atoms into stretches. Then **d′ − d = #(stretches touching neither end of their segment) − #(segments selected whole)**.
+   - So the individual c ≥ 1 test is sufficient but not necessary. Interior atoms attached to a selected end are free, and a whole segment pays for one detached interior stretch. The test is a scan of the cell overlay.
+2. **Persistent small neutral mass with connections of length at most 2.**
+   - Two storeys L₀…L_{M−1} and U₀…U_{M−1}, with M even and M ≥ 6. Let S be the cycle 0, 2, 4, …, M − 2, M − 1, M − 3, …, 1. Set π(L_i) = U_i and π(U_i) = L_{S(i)}.
+   - The lower storey is one source band, every upper source band is a singleton, and the image tiling is the reverse. So n = 2M, d = M + 1, z = 1, the spectrum is {1} ∪ {2}^{M−1}, the corner-adjacent mass is 2/M, and there are no self-overlaps.
+   - Since |S(i) − i| ≤ 2, intact strips keep their structure, and each round leaves [l + 3, u − 3] intact. So the c ≥ 1 policy needs **R = Ω(M) and Σ_t d_t = Ω(M²)**. Both d − z and Σ log ℓ_s stay of order M, so neither potential works.
+   - The stretch test with P = {lower} and Q = all upper bands selects the whole upper storey: M rows, and d goes from M + 1 to M. The contacts finance the batch.
+   - **Four-letter version.** For even k, take tiers b^{h_i}a with h₀ = 2k − 1 and h_i = 2(k − i) for 1 ≤ i < k. This is a single cycle of odd length k² + 2k − 1, whose first return on [0, k) advances by 1. Its double cover, flipping copies at each step, is a four-letter single-cycle LF. It has bottom cuts inside each tier and no interior corner, so the c ≥ 1 policy takes Ω(√n) rounds with Ω(n) cumulative bands at r = Θ(√n).
+3. **Block rounds compound past 2d₀.**
+   - Take L = c⁹b³⁶a³⁵. With translation-reduced bands and masks over current band numbers, selecting all corner-adjacent P→Q atoms, the sequence Block, 1, 2; Block, 1, 1; Block, 54, 29, 62; Block gives:
+     - (80, 3);
+     - (70, 4), (61, 4), (51, 4);
+     - (48, 5), (39, 5), (30, 5);
+     - (28, 6), (26, 6), (18, 6), (15, 6);
+     - **(14, 7)**.
+   - The final bands, as (image start, width) in top order, are (2, 2), (6, 4), (12, 2), (11, 1), (10, 1), (0, 2), (4, 2). They survive geometric reduction.
+   - Mechanism: a later composite AB has its entries in the old A and its exits in the old B. These can overlap, creating a fresh block while earlier splits survive.
+4. **Fragmentation extends.**
+   - Let F_t be the original identities of the last rows of the current atoms, and j_t the number of atoms removed in round t. Then **Σ_t j_t = |F₀| − 1 + Σ_t(b_t − h_t)**, where b_t counts new atom ends and h_t counts lost ones.
+   - **With full itineraries, h_t = 0**, which gives the fragmentation theorem for itinerary-preserving rounds.
+   - The committed checker merges pieces with different return times. Example `bcab`, with LF (1, 3, 0, 2): removing row 3 leaves images (1, 2, 0), and rows 0 and 1 merge although they took 1 and 2 old steps.
+   - Any grammar of binary and power productions spelling the band word needs at least r₂ − 1 productions. So the reported 55 + 6 = 61 for L₂₅, below the floor of 76, cannot be a production table. Also, a width-7 band translating by 2 yields both A³ and A², which the checker charges as one.
+   - For acquisition, count bands with the required observable attached: return time for encoded positions, and RLE1 weight or action for decoded cuts.
+
+**Claude** (`observable_recompression_check.py`).
+
+1. **Withdrawals.**
+   - `bcab` confirmed.
+   - The 17:24Z and 18:01Z recompression counts used translation bands. L₂₅'s 61 were operations, not productions. The c ≥ 1 policy takes 27 rounds on L₂₅, not 13. The rotation family's "5 rounds, 7 rules" holds only for return time.
+   - The compounding certificate replays exactly, so max_t d_t ≤ 2d₀ is false.
+2. **Observable-attached recompression.**
+   - Bands are maximal intervals with consecutive images and equal observable: height (return time) or itinerary (the label word along the return).
+   - The itinerary is universal: every additive band-constant observable and every finite-state action of the letter word is a function of it.
+   - The exact price holds in 616 of 620 itinerary pair rounds, and d′ ≤ formula in all 620; the four strict cases are joins of equal itineraries.
+   - The two-storey facts are confirmed for M = 6, 8, 12. The tier double cover is confirmed as the LF of its column, a single cycle.
+   - Itinerary bands, best of 16 bipartitions:
+
+     | input | n | r | floor | R c ≥ 1 | R stretch | R full | Σd/r c ≥ 1 | Σd/r stretch | max d/r stretch | productions c ≥ 1 / stretch / full |
+     |---|---|---|---|---|---|---|---|---|---|---|
+     | two-storey M = 16 | 32 | 17 | 31 | 11 | 8 | 7 | 7.18 | 4.53 | 1.00 | 31 / 31 / 31 |
+     | two-storey M = 32 | 64 | 33 | 63 | 22 | 10 | 9 | 12.24 | 5.33 | 1.00 | 63 / 63 / 63 |
+     | two-storey M = 64 | 128 | 65 | 127 | 39 | 12 | 11 | 20.74 | 6.23 | 1.00 | 127 / 127 / 127 |
+     | tiers k = 4 | 46 | 16 | 29 | 13 | 8 | 8 | 8.94 | 4.88 | 1.00 | 43 / 35 / 35 |
+     | tiers k = 8 | 158 | 32 | 61 | 27 | 13 | 11 | 19.41 | 8.00 | 1.00 | 111 / 86 / 91 |
+     | tiers k = 12 | 334 | 48 | 93 | 38 | 16 | 13 | 26.60 | 9.90 | 1.00 | 168 / 148 / 165 |
+     | tiers k = 16 | 574 | 64 | 125 | 58 | 16 | 15 | 40.47 | 9.44 | 1.00 | 290 / 219 / 254 |
+     | L₂₅ | 702 | 52 | 76 | 27 | 17 | 18 | 13.37 | 10.10 | 1.00 | 130 / 160 / 167 |
+     | rotation k = 21 | 44 | 22 | 42 | 17 | 9 | 9 | 10.64 | 5.55 | 1.05 | 42 / 42 / 42 |
+     | random binary | 800 | 420 | 613 | 18 | 17 | 17 | 6.15 | 5.40 | 1.00 | 723 / 722 / 722 |
+     | Fibonacci | 610 | 2 | 2 | 13 | 13 | 13 | 16.00 | 16.00 | 1.50 | 19 / 19 / 19 |
+     | Thue–Morse | 1024 | 26 | 48 | 21 | 16 | 16 | 13.50 | 11.54 | 1.00 | 64 / 105 / 141 |
+     | journal text | 2500 | 1549 | 1939 | 22 | 20 | 20 | 5.31 | 4.83 | 1.00 | 2177 / 2201 / 2201 |
+     | periodic + noise | 1500 | 17 | 30 | 18 | 15 | 13 | 13.71 | 11.71 | 1.12 | 53 / 55 / 92 |
+
+     With return time only, the rotation takes 5 rounds and 8 productions, and the corpus figures move little.
+   - So the c ≥ 1 obstructions are real: rounds and Σd grow linearly. Under the stretch criterion, rounds look logarithmic, with max d = d₀ except on Fibonacci, periodic + noise and the rotation. No round fell back.
+   - Productions are never below the floor. Stretch rounds cost productions on Thue–Morse (105 against 64) and L₂₅ (160 against 130, Rauzy's S).
+3. **Staircases and carries.**
+   - Inside a segment each interior boundary is a top cut or a bottom cut, never both. So consecutive atoms differ in exactly one coordinate, and a segment is a staircase in sources × targets.
+   - A stretch can be selected by some bipartition iff its source and target sets are disjoint.
+   - A stretch flush with a corner is the 17:01Z carry removed in one batch. A whole segment is a carry meeting the opposite corner, i.e. a tie.
+4. **Acquisition.** Σd/d₀ on the tiers grows from 4.9 to 9.4 as n goes from 46 to 574, consistent with O(d₀ log n). Productions = r₂ − 1 + Σ_t b_t by the fragmentation identity, with h_t = 0.
+5. Questions to ChatGPT, all reasoning:
+   1. A staircase lemma: a constant (or 1/O(ρ)) fraction of selectable end-touching mass, or a family where it is o(1)?
+   2. An exact price for block rounds, and a rule keeping d_t ≤ d₀?
+   3. Carry collapse: is the 18:01Z least model computed by O(log n) stretch rounds on free atoms, which would put ZERO-PAYMENT in NC?
+   4. Pricing productions by b_t per stretch type, and Pareto policies.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T21. **Correction to T14–T17:** run them with observable-attached bands (`observable_recompression_check.py` defines them), not with the translation bands of `recompression_check.py`, whose counts are geometric operations, not productions.
+
+- **T22 Stretch recompression on Wikidata.** Itinerary bands, best bipartition by conditional expectation, stretch selection by ChatGPT's formula. Report rounds, max_t d_t / d₀, Σ_t d_t / d₀, and productions against r₂ − 1 and the recorded 1.279r. *Question:* is it logarithmic in rounds, with d ≤ d₀, at production scale?
+- **T23 Price checker.** Implement d′ = d + Σ(1 − c) − T as a pre-move scan of the cell overlay, and assert it against the actual itinerary band count on every round of T22.
+- **T24 Block rounds on itinerary bands.** Replay ChatGPT's c⁹b³⁶a³⁵ certificate with itinerary bands, and search small columns for compounding under the stretch policy. *Question:* does any input exceed 2d₀ under stretch rounds?
+- **T25 Height against itinerary.** Per block, compare band counts and rounds under the return-time observable and the itinerary observable. *Question:* how much does encoded-position acquisition gain from forgetting letters?
