@@ -96,3 +96,108 @@ One session; untimed censuses on this host (C++17 and Python's standard library)
 production path, queue or workstation change.
 
 <!-- RESULTS BELOW -->
+
+## Results
+
+Reproduce: `sh checker/run.sh WINDOWS_DIR WORK_DIR` with `WINDOWS_DIR` the `bench-data` branch's
+`windows/wikidata-20261019` (plus `bench/wikidata.json`); it regenerates `data/` byte for byte
+(`data/SHA256SUMS`; 431 CRC-checked blocks, corpus `82f65ace…9915`, 233 admitted).
+
+**Order of work, disclosed.** The registration was pushed at `af1482a645` before any census code.
+The checker was then written, self-tested, and run on the first two held-out blocks. That run
+showed that the registered bound B_can is unattainable for every evaluation that reads the head
+byte (below), so a tighter **value-matching bound** u was added (`matching_bound`, with its own
+brute-force self-test) before the full census. The frozen rules are applied unchanged; u is an
+addition, reported beside them.
+
+### Exactness
+
+- Self-test (`data/selftest.txt`): 229,523 words (all ternary words to length 9 and 200,000
+  random words with runs). Incremental exit phases against direct five-case simulation: 0
+  mismatches. Selector synchronisation against "all five exit phases equal": 0. Depth against the
+  internal runs read directly: 0. Matching bound below the best order (20,000 brute-forced floors
+  of up to six buckets): 0.
+- Real blocks: all 233 valid. The wavefront's groups equal `induce()` on every block (0
+  mismatches). Every one of the 3,153,867 exit groups' incremental tag and synchronisation flag
+  equals direct simulation of its whole return word (0 mismatches). Held-out totals reproduce the
+  clock-fibre census: W = 6,707,182 piece visits.
+
+### C1: whole-bucket reordering cannot help the head-decided part (`data/summary.txt`)
+
+**A structural fact first.** On floor d + 1, the stable partition's bucket c holds exactly the
+pieces whose newest letter is c, so every history in a bucket has head byte c, and distinct buckets
+have distinct head bytes. Any evaluation that determines the head byte (φ_head, φ_full) therefore
+changes value at **every** bucket boundary, in **every** order. Its boundary term is m − 1 whatever
+π is, and reordering saves exactly zero. The census confirms it: the matching bound u is 0 for
+φ_head and φ_full on every floor.
+
+Held-out sums over 15,026 floors (Σ(m − 1) = 241,964; median m = 13, maximum 76):
+
+| evaluation | internal Σgᵢ | canonical boundary changes | registered ρ | value-matching bound | removable at most |
+|---|---:|---:|---:|---:|---:|
+| φ_full (#2774's tag) | 3,121,718 | 241,964 | 0.072 | 0 | **0** |
+| φ_head = (b, m mod 5) | 96,109 | 241,964 | 0.716 | 0 | **0** |
+| φ_tail = (tail byte, exits) | 3,116,918 | 224,888 | 0.067 | 122,330 | 105,254 (3.15% of G − 1) |
+
+Training is the same to two figures (ρ_head 0.721; φ_tail at most 3.12% removable).
+
+- **Frozen rule, applied as written:** ρ_head = 0.716 ≥ 0.25, so **OPEN** an exact per-floor
+  optimisation census as a successor.
+- **That successor is discharged here.** The exact per-floor optimum for φ_head is the canonical
+  order, by the structural fact above, so the licensed census would find zero savings.
+  ρ_head is large only because the head part is nearly convex inside buckets (96k internal
+  changes over 6.7M pieces); its boundary changes are irreducible, not removable.
+- **The tail part** is what fragments: about one change for every two adjacent pieces. Internal
+  changes outnumber boundary changes 14 to 1, and no whole-bucket order can save more than 3.15%.
+  On floors with at least 1,000 pieces, the ratio is 41 to 1. This is the geometric side of 13:45Z's
+  amendment: the tail cannot live in row geometry.
+
+**Reading: the ordering-freedom lead (P1) closes for the level-one builder.** For the information
+the amendment keeps as geometry, the canonical order is already optimal. For the information it
+moves to payload, reordering is worth at most about 3%. Not covered: per-depth alphabet
+permutations that give up physical order inside letter streams (13:45Z's last P1 bullet), which
+reorder within buckets too, and the exact optimum for φ_tail, which is bounded but not computed.
+
+### C2: the selectors synchronise at the first internal run
+
+Held-out, 1,546,491 exit groups (25.5M rows):
+
+| category at exit | groups | rows |
+|---|---:|---:|
+| single run (no break, no selectors) | 1,094 (0.07%) | 6.64M (26.0%) |
+| two runs, no internal run yet (selectors still the identity) | 198,699 (12.85%) | 5.29M (20.8%) |
+| synchronised at depth 1 | 1,346,291 (87.05%) | 13.56M (53.2%) |
+| synchronised at depth 2 | 237 (0.02%) | 478 |
+| synchronised at depth 3 or more | 0 | 0 |
+| unsynchronised with internal runs | 170 (0.01%) | 1,539 |
+
+- **Frozen rule:** among groups with at least one internal run, p₁ = **0.9997 ≥ 0.90: CONFIRMED.**
+  Training gives 0.9997 too.
+- The unsynchronised residue is exactly what 13:45Z predicted: every one of its internal runs has
+  length 4 (170 runs, all of length 4; none of length 5, 9 or 10). No lineage needs more than two
+  internal runs to synchronise.
+- Synchronisation happens after a mean of **3.11** letters (the tail run, one internal run, and the
+  letter that closes it).
+- **Live payload.** Of the wavefront's 6.71M piece visits, 81.2% are already synchronised, 17.5% are
+  broken but not yet synchronised (98.8% of those on floors 1 and 2; from floor 3 on, 13,687 of
+  4.53M visits), and 1.4% are still a
+  single run. The two-bit payload therefore stops changing almost at once: it is a write-once
+  field per lineage, set within about three letters of birth.
+
+### Consequence for the builder's representation (the 13:45Z amendment, folded in)
+
+- **Head-decided information as convex interval cuts.** C1 shows the canonical stable-partition
+  order is already optimal for it. Nothing is gained by reordering buckets, and the builder needs
+  no ordering machinery for P1.
+- **The RLE1 exit state as a two-bit per-lineage selector payload.** C2 shows it is fixed within
+  about three letters of a lineage's start, after its first internal run, for 99.97% of lineages
+  that have one. A builder can set it when the tail run ends and the next run closes, then copy it
+  unchanged. Only 0.01% of lineages carry the swap state to exit.
+- **Never as row ranges.** C1's tail column puts a number on this: as geometry the tail costs
+  about 3.1M value changes held-out, against 0.1M for the head.
+
+None of this changes the builder claim's STOP (`interval-cut-wavefront-builder`, r = 6.93). That
+verdict was bound by instruction work per piece and by the full-spelled level-2 table. The selector
+payload removes no piece visit, and P1 offers no saving to spend.
+
+No decoder, queue, workstation or `src/` change was made.
