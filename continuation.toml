@@ -9,3 +9,6 @@ key = "release-0-5-24-history--integrate-status"
 next = "Review exact #2923 head and passing relevant checks; merge with expected head, verify deployed History missing-data notice, then resume measured reporting after release-scaling-tag-selection and corrected hardware evidence."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "aa0204e6ca28"
+waiter_until = 1796757478
