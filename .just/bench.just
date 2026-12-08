@@ -2319,6 +2319,11 @@ bench-ideal-screen:
 bench-i9-bandwidth-budget:
     bash research/composition-probes/i9-bandwidth-budget/physical.sh
 
+# Frozen physical i9 screen (decoder-composition--splice-contraction-step, diagnostic only): one-pass
+# index-order splice list ranking against the four-lane chase on Open-sized cycles, one pinned core.
+bench-splice-contraction-step:
+    bash research/composition-probes/splice-contraction-step/physical.sh
+
 # Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
 bench-column-direct-transfer:
     bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
