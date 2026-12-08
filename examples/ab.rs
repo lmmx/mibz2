@@ -1445,7 +1445,8 @@ fn decode(
         // finder, chain and consumer, each block undone straight from its worker's scratch
         // into its final offset in an output ring (`placed.rs`; at most 4 blocks pending a
         // worker), the ring 32 MiB (`mibz2-placed-w`) or 1 GiB, every output line distinct
-        // up to that size (`mibz2-placed-w-bulk`, the bulk `decode_into` cell)
+        // up to that size (`mibz2-placed-w-bulk`, the bulk `decode_into` cell). A run that
+        // falls back to production's decoder is refused, so the timed path is the placement
         #[cfg(feature = "pooled-division")]
         "mibz2-placed-w" | "mibz2-placed-w-bulk" => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
@@ -1456,7 +1457,7 @@ fn decode(
             };
             let mut buf = vec![0u8; 4 << 20];
             let mut n = 0;
-            mibz2::placed::decode_placed_with(
+            let stats = mibz2::placed::decode_placed_with(
                 &data,
                 threads,
                 threads,
@@ -1476,6 +1477,10 @@ fn decode(
                 },
             )
             .map_err(|e| e.to_string())?;
+            // (a fallback is production's decoder, not the placed pool: never timed as it)
+            if stats.fallback {
+                return Err("the placed pool fell back to decode_parallel".into());
+            }
             h.update(&buf[..n]);
             last();
             Ok(())
