@@ -1,0 +1,14 @@
+id = "decoder-composition--boxed-wide-lanes-i9"
+holder = "claude-code"
+instance = "aa8a5b08d4d0c21d"
+session = "dd318503c37e"
+claimed_at = "2026-12-08T04:53:46+00:00"
+expires = "2026-12-08T10:53:46+00:00"
+owned_paths = ["research/composition-probes/boxed-wide-lanes-i9/"]
+mechanisms = ["open-lanes-width"]
+programmes = ["decoder-composition"]
+question = "Does K=8 forward Open lanes (A=16) on the shipped boxed 4 KiB slabs beat the shipped K=4 walk on the i9, where Open maps are L3-resident?"
+draws_on = ["research/composition-probes/register-lean-wide-lanes@86870dd61be5b207a52e0da89c6e8b71c71d949f"]
+checkpoint = "claude/project-thread-ghbm17"
+base = "86870dd61be5b207a52e0da89c6e8b71c71d949f"
+released = false
