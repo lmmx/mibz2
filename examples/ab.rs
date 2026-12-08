@@ -147,6 +147,10 @@
 //!   `bz2ngrs` (Softleif's Rust port of bz2-ng: `DecompressReader`), single-threaded;
 //!   `bz2ngrs-oneshot` (`Decoder::decompress_all_to_vec` on the file read whole), beside
 //!   `mibz2-oneshot` (`mibz2::decode` likewise), so the readers' cost shows apart;
+//! - `mibz2-whole` (`mibz2::decode_parallel` on the file read whole: the shipped whole-output
+//!   path, its output first-touched by a helper ahead of the copies) and `mibz2-whole-append`
+//!   (the same decoder with the previous assembly, every block appended on the reader with
+//!   `extend_from_slice` into `Vec::with_capacity(4 x input)`): `decode-parallel-prefault-output`;
 //! - `bz2ng` (bz2-ng's C `bzip2 -dc`, the program AB_BZ2NG names: bench/compete.sh builds
 //!   it), single-threaded.
 //!
@@ -1294,6 +1298,45 @@ fn program(arm: &str, threads: usize, path: &str) -> Option<(Command, bool)> {
     }
 }
 
+/// `decode_parallel`'s assembly before `decode-parallel-prefault-output` (master at
+/// be7f618736), through the public API: each block appended on the reader thread, whole,
+/// its buffer given back for the next (the `mibz2-whole-append` arm)
+fn whole_append(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
+    let dec = mibz2::StreamDecoder::new(
+        threads,
+        mibz2::parallel::SLOTS_PER_THREAD * threads.max(1),
+        mibz2::Kernels::detect(),
+    );
+    let mut out = Vec::with_capacity(data.len().saturating_mul(4));
+    std::thread::scope(|s| {
+        s.spawn(|| {
+            for c in data.chunks(4 << 20) {
+                let mut chunk = dec.spare();
+                chunk.clear();
+                chunk.extend_from_slice(c);
+                if dec.write(chunk).is_err() {
+                    return;
+                }
+            }
+            dec.close();
+        });
+        let mut spent = Vec::new();
+        let res = loop {
+            match dec.read_block(spent) {
+                Ok(None) => break Ok(()),
+                Ok(Some(b)) => {
+                    out.extend_from_slice(&b);
+                    spent = b;
+                }
+                Err(e) => break Err(e),
+            }
+        };
+        dec.cancel();
+        res
+    })?;
+    Ok(out)
+}
+
 /// An in-process arm's decode of the file at `path`, every byte through `h`, `last` run
 /// after its last byte (`drain`)
 fn decode(
@@ -1533,6 +1576,20 @@ fn decode(
             let out = bz2ngrs::Decoder::new()
                 .decompress_all_to_vec(&data, usize::MAX)
                 .map_err(|e| e.to_string())?;
+            h.update(&out);
+            last();
+            Ok(())
+        }
+        "mibz2-whole" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let out = mibz2::decode_parallel(&data, threads).map_err(|e| e.to_string())?;
+            h.update(&out);
+            last();
+            Ok(())
+        }
+        "mibz2-whole-append" => {
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let out = whole_append(&data, threads).map_err(|e| e.to_string())?;
             h.update(&out);
             last();
             Ok(())
