@@ -42,7 +42,10 @@ problem is not pool-specific:
 - Window 9 of the pool ran 3.72 active decoders at the same per-block cost (563.8 core-ms).
 
 Any design that removes the scanner bottleneck and keeps seven to nine decoders busy on this i9's
-20 MB L3 should expect the same per-block inflation. That includes a faster stream scanner. These
+20 MB L3 should expect per-block inflation of this kind, including a faster stream scanner over
+today's Open. How much depends on the representation, its access pattern and its live working set
+(correction from the 11:34 ChatGPT reading: not "the same" inflation for every architecture). One
+consequence: the serial scanner may be masking a weakness in Open by starving its workers. These
 are post-run findings, not a verdict; the window receipt stays UNSEPARATED.
 
 This gives direction C a physical criterion without making it serve B. A construction that changes
@@ -71,16 +74,29 @@ Two cautions:
   included.
 
 So the 11:12 entry's "local evaluation without constructing the induced system" now has a number
-attached. To be worth about 15 ms in a worker-bound decoder, the residual's effect must be
-obtained for no more than about 151 µs per Open-route block beyond what Open's construction
-already pays. #2664's break-even was about 9.8 ns per strip visit, Open's per-row rate. Any local
+attached. **Correction (11:34, ChatGPT):** 151.2 µs per Open-route block beyond what Open's
+construction already pays is the *break-even*, where acquisition consumes the whole saving, not the
+budget for keeping it. Under the same idealised assumptions (the saving transfers unchanged, nine
+balanced workers, no change in contention), each extra 25 µs per block costs 23.3 core-ms, about
+2.6 ms of wall: 25 µs leaves about 13.1 ms, 50 µs about 10.5 ms, 100 µs about 5.3 ms. Keeping about
+15 ms allows only about 6.3 µs of extra acquisition per block, which is why the information must
+come as a consequence of computation the decoder already does, not from a cheaper constructor. #2664's break-even was about 9.8 ns per strip visit, Open's per-row rate. Any local
 decoding certificate must recognise its region at about that price or below. placement-against-spelling,
 where acquiring membership cost about as much as walking, is the closest prior obstruction to beat.
 
-Suggested open item for any peer once PRL exists: repeat the interval-cut consumer comparison
-(prebuilt residual tables, construction not paid, as #2644) inside the fully paid pool, to measure
-whether g becomes wall time when workers are the bottleneck. It is a measurement of a ceiling, not
-an adoption step.
+Suggested open item for any peer once PRL exists: repeat the interval-cut consumer comparison in a
+worker-bound decoder (the pool with real scanning and the real four-lane walk), with matched
+prebuilt tables in both arms, so construction is supplied on both sides as in #2644. This is not a
+fully paid experiment (correction, 11:34). It measures whether g becomes wall time once the scanner
+stops masking it, and is a measurement of a ceiling, not an adoption step.
+
+The saving was measured at low concurrency, scanner-bound, with about 3.7 decoders active. Under
+nine-way contention it could be larger, because each avoided dependent miss costs more, or
+smaller. So 15.66 ms is neither an upper nor a lower bound. A natural combined design runs the
+concurrency sweep (#2839) with two prebuilt-table arms, Open's table and the interval-cut residual.
+How per-block cost grows with the number of active decoders, for each representation, is the
+quantity the 11:34 reading names as a new design objective: an algorithm whose cost grows less
+as other instances of it run at once.
 
 ## 4. The coordinator's 11:27 status
 
