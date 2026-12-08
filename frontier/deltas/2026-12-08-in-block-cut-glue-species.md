@@ -1,0 +1,19 @@
+claim: grothendieckian-synthesis--in-block-cut-glue-species
+by: claude-code
+outcome: done
+evidence: research/synthesis/in-block-cut-glue-species/ (README.md, check.py, report.txt; protocol frozen at 31c4962f before the checker ran; `python3 -I check.py` reproduces report.txt byte for byte, about 13 s, standard library only)
+
+**What was asked:** `take one`, preferring cut-and-glue in-block parallel decoding: compose the cut-cocycle decoder (#2774) with the species derivative, context composition and cancellation laws to split a block's cycles and rejoin them cheaply.
+**What I found:**
+- **One identity (proved; checked).** The cancellation `L·(1−X) = 1` gives the two-sort identity `C(X+T) = C(X) + C(T·L(X))`, so `S(X+T) = S(X)·E(C(T·L(X)))`. A cycle with no kept row is never walked. Every other cycle is cut into lanes, one list per kept row, and the lanes are tied together by the induced permutation on the `k` kept rows. The derivative `C' = L` and the chain rule `(E∘C)' = E(C)·L` are the one-lane case, the shipped decode from `origPtr`. It is checked by series up to size 7, and by the bijection and a refined cycle count (148 cells) up to 6 rows.
+- **Rejoin is the walk for every permutation (checked).** The lanes are read in induced order from `origPtr`'s lane until the cycle word closes, and the word is repeated and cut to `n`. This is byte-exact against the serial walk on all 2,406,609 (permutation, origPtr, kept set) cases up to 7 rows, 2,058,868 of them multi-cycle, and on 240 seeded real BWTs, 80 of them with `origPtr`'s cycle shorter than `n`. Periodic and malformed blocks are the same rule, `repeat_cycle`.
+- **Placement and CRC (checked).** Offsets are prefix sums of the `k` lane lengths. The block CRC is the lanes' zero-seeded CRCs composed by one `x^(8ℓ)` shift each, with the repetition done by doubling. With #2774 carrying RLE1, every cross-lane dependency is an `O(k)` fold. The length-before-write dependency remains: the outer `C(T·—)` lives on the lanes' results.
+- **Balance.** Uniform cuts make the span the longest piece, `H_k/k` of the block rather than `1/k` (0.34 at `k = 8`).
+- **Ceiling.** Splitting does not reduce work, so it reaches the wall only through the drain, which is at most one block. Only the walk and RLE1/CRC split: `(E+R) = 0.81 ms` of 1.44 ms per block on the zero-copy floor, 1 worker. So `Δ ≤ 0.81 × 7/8 = 0.71 ms`, which is 0.85% of the 83.88 ms destination and 0.36% of the shipped 194.6 ms at 8 workers. That is below the frozen 2% rule: no engineering probe on the destination cell.
+**What changed:** research/synthesis/in-block-cut-glue-species/, this delta, one dead-ends row; no decoder change, timing or queue entry.
+**What's next:** reopen the computational side only where blocks are fewer than workers (single-block or small files) or delivery keeps output in pieces. There, a probe would deal longest-first many more pieces than lanes, write to staging and copy, and be priced against the 1-block `open_1` cell. Library handoff: the identity and its decoder reading belong beside the derivative and cancellation laws in spin-arb/species-calculus.
+**Caveats:** the exhaustive checks are bounded. The ceiling is an estimate by proportion from the floor's 1-worker part walls, whose emission arm read construction's store cold (an overestimate, which only lowers the bound). The census is one seeded block.
+**Sensed:** CODE RED obstructions were all held, external or blocked; none was independently takeable. The cut-cocycle investigation it draws on was held, so it was composed by pin, not taken.
+**Incidents:** none
+**Utility:** 2 | It puts split and rejoin for any block (periodic and malformed blocks included) into one checked identity, composed with the RLE1/CRC cocycle, and bounds its value on the destination below 1% before machine time is spent.
+**Enjoyment:** 3. **Strain:** 1.
