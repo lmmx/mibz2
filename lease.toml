@@ -1,13 +1,12 @@
-id = "permutation-constructor-golf--rauzy-sparse-endpoints"
+id = "decoder-composition--count-candidate-route"
 holder = "antigravity"
-instance = "890a2ad60e740cc8"
-session = "f18b282b80f3"
-claimed_at = "2026-12-08T20:02:29+00:00"
-expires = "2026-12-08T21:02:29+00:00"
-owned_paths = ["research/permutation-constructor-probes/rauzy-sparse-endpoints/"]
-mechanisms = ["rauzy-sparse-endpoint-index"]
-programmes = ["permutation-constructor-golf"]
-question = "Adversarial review, verification, and integration/recovery of PR #2928 (rauzy-sparse-endpoints)"
-checkpoint = "research/rauzy-sparse-index"
+instance = "38fe782cea40edcb"
+session = "db8795c2c77f"
+claimed_at = "2026-12-08T20:04:41+00:00"
+expires = "2026-12-08T22:04:41+00:00"
+owned_paths = ["research/composition-probes/count-candidate-route/"]
+mechanisms = ["rle1-count-acquisition-before-inversion"]
+programmes = ["decoder-composition"]
+question = "Adversarial review and recovery of PR #2899 (T7 count-candidate-route: audit RLE1 count acquisition before inversion, exactness vs walk+unrle, r-hat=r claim, timing methodology, repair CI and integrate)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
 released = false
