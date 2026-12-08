@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-thread-counters/20261208T112858Z-5ba9b1e5e431",
+ "branch": "research/pool-thread-counters",
+ "eta": "2026-12-08T12:18:58Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 3000,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-thread-counters-20261208T112850Z.log",
+ "overdue_at": "2026-12-08T13:08:58Z",
+ "overrun_factor": 2,
+ "pin": "5ba9b1e5e4313f9ad10749f0871fe62abec3edc3",
+ "recipe": "bench-pool-thread-counters",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T11:28:58Z"
+}
