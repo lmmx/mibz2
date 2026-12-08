@@ -11,4 +11,4 @@ question = "Can a run-record wavefront builder (tower floors by stable letter pa
 draws_on = ["research/synthesis/clock-fibre-wavefront@40fdff23fd33f1720890438d713ac1b2cb6526a5"]
 checkpoint = "claude/project-thread-2rl0no"
 base = "40fdff23fd33f1720890438d713ac1b2cb6526a5"
-released = false
+released = true
