@@ -3,8 +3,11 @@
 - **Investigation:** `decoder-composition--splice-contraction-step`, mechanism
   `single-pass-index-order-splice-contraction`.
 - **Registration:** [`registration.md`](registration.md), frozen at `a7874170` before any data.
-- **Status: VM screen VOID at the decision cell (noise); the i9 run decides.** Recipe
-  `bench-splice-contraction-step` ([`physical.sh`](physical.sh)), same binary and rule.
+- **Verdict (i9, frozen rule): STOP.** At m = 116,600 `splice1` costs 7.20 ns per row against
+  5.10 ns for the four-lane chase (1.41x), every cell VALID. Line III does not continue through a
+  splice step. Recipe `bench-splice-contraction-step` ([`physical.sh`](physical.sh)) at
+  `61b96e4d`; bundle `splice-contraction-step/run-20261208T053303Z.tar.gz` on `evidence` at
+  `48dc2793`, SHA-256 `f0a65d61…b821`; copies in [`data/i9/`](data/i9/).
 
 ## The question
 
@@ -51,7 +54,32 @@ Observations outside the verdict:
 - Beyond the inner cache (262,144 and 1,048,576 rows) `splice1` is about 0.5x chase-4, but chase-256
   is faster than both, as in the prescreen.
 
-## What the i9 decides
+## i9 result (decides)
+
+i9-10900K, one pinned core (CPU 2), rustc 1.99.1, the binary built at the pin; every one of the
+30 cells VALID in the first run (spreads 1.000–1.107), so the retry was not used.
+
+| m | chase-4-full | chase-256-full | splice1 | splice1-pred | isr | splice1 / chase-4 |
+|---:|---:|---:|---:|---:|---:|---:|
+| 16,384 | 3.76 | 3.81 | 4.77 | 4.05 | 42.14 | 1.27 |
+| 65,536 | 4.71 | 5.13 | 6.62 | 5.48 | 44.88 | 1.41 |
+| **116,600** | **5.10** | 5.52 | **7.20** | 6.06 | 45.70 | **1.41** |
+| 262,144 | 6.62 | 5.90 | 7.87 | 6.68 | 46.79 | 1.19 |
+| 1,048,576 | 11.92 | 7.99 | 11.92 | 9.78 | 55.07 | 1.00 |
+
+**STOP** under the frozen rule: `S = 7.20 >= T4 = 5.10`. (`S` is below 9.1 ns, so it would pass
+#2800's margin bar, but the margin bar was the weaker of the two clauses.) Even with predecessors
+supplied free (`splice1-pred`, 6.06 ns) it stays 1.19x the chase. `splice1` never beats chase-4 at
+any size; it only ties at 2^20 rows, and chase-256 beats it there. The VM's apparent tie was noise:
+on the i9 the chase's latency is hidden well enough that a pass with about four independent
+random accesses per row cannot match one dependent load per row.
+
+What it settles: through any single-row splice, eliminating Open's residual costs more per row
+than walking it, so line III has no remaining per-row-step route on this evidence. Removing
+independent-set rounds is still worth 6.3x (`isr` 45.7 ns), the record for a non-chasing ranker
+in this harness.
+
+## What the i9 decided (as registered)
 
 The VM cannot separate `splice1` from chase-4 at the decision size. The i9 run applies the same
 rule to the same arms: STOP if `S > 9.1` or `S >= T4`; GO to a real-map arm (Open's `LIMIT 16`
