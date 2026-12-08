@@ -1,0 +1,11 @@
+action = "merge-r2"
+by = "antigravity"
+claim = "grothendieckian-synthesis--zero-payment-gate-reconstruction"
+critical = false
+declared_at = 1796760980
+dep = "pr:2917@25ce3fa97c495ddd9b5c84166d9882c3096eaedf"
+independent = false
+key = "grothendieckian-synthesis--zero-payment-gate-reconstruction--merge-r2"
+next = "Resume when green, reacquire grothendieckian-synthesis--zero-payment-gate-reconstruction, verify ownership and exact-head checks at 25ce3fa97c495ddd9b5c84166d9882c3096eaedf, squash-merge PR #2917 with expectedHeadSha and explicit squash message (no AI attribution), verify --merged, release and depart."
+priority = 1
+state = "waiting"
