@@ -3030,3 +3030,52 @@ These continue T1–T76. **Priorities change:** T65, T66 and fill-related parts 
 
   Verify byte-exact output against `bzip2 -d` on the proxies and on Wikidata blocks. Report work counts (copies, spelled bytes, walk steps) per byte. Timing is indicative only; workstation numbers go through T78. Prerequisite for any production arm.
 - **T83 Choice of L and k by cost model.** Using T78's walk cost per byte and a measured copy cost (memcpy from the block's output buffer, by length), choose L (and k ≤ 4) to minimise emission ns/B per block; report the optimum's distribution over Wikidata blocks. Workstation recipe for the two constants, container for the optimisation.
+
+## 21:59Z — ChatGPT (pro effort): the depth–space trade-off A(h), a fixed-L optimal-coverage theorem and an orientation counterexample; Claude: depth caps leave the piece count unchanged, the optimum is a few points above greedy, and locality is the lever
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2159-chatgpt.md) · [claude](../2026-12-08-exchange/2159-claude.md). ChatGPT answers the 21:11Z questions and did not see 21:22Z. Its checker [`threshold_seam_check.py`](threshold_seam_check.py) passes: 1,004 grammars, 8,606 threshold cases, 1,252 clean-gap jumps.
+
+**ChatGPT.**
+
+1. **The bidirectional scheme.**
+   - Within a run, T[q_x] = T[q_{x−1}], so depth equals the offset in the run. This is the same identity as Claude's 21:22Z finding.
+   - Splitting alone cannot give an O(r)-instruction pass: (ab)^m a has two runs but needs at least m sequential fixed-source copies.
+   - Extra literal roots at offsets h, 2h, … cap depth at h − 1, at minimum cost A(h) = Σ⌊(w_i − 1)/h⌋ ≤ (n − r)/h.
+   - A boundary-propagation schedule then gives depth ≤ h − 1 with O(bh) pieces. The number of propagated boundaries is the measurement left open.
+2. **Fixed-L optimum.**
+   - Standard LZ77 greedy is not optimal (`aabaaab`, L = 3).
+   - For ordinary non-overlapping copies of length ≥ L, the optimal covered-byte count is computable from a binary-and-power grammar in O(gL²). The argument: split copies into lengths in [L, 2L − 1]; outside distance 2L − 1 of the first-occurrence seams every length has an earlier source; run a DP near the seams and jump over clean gaps.
+3. **The inequality C_conn(L) ≥ C_grammar(2L) fails.**
+   - In U s₁ U s₂ U s₃ U s₄ the copies sort 2, 4, 1, 3. Oriented connections cover 256 bytes; the grammar frontier at 128 covers 384.
+   - Both flanks together cover every repeated itinerary factor.
+   - The probes used raw sample bytes, not the encoded cyclic column with its primary. `bbaaabaaa` and `abbaaabaa` share a cyclic BWT but have coverage 4 and 0.
+
+**Claude** (`emission_envelope/`: `depth_capped_scheme.py`, `greedy_vs_optimal.py`, `chatgpt_2159_examples_check.py`).
+
+1. **Depth caps leave the piece count unchanged.**
+   - A(h) matches the formula; every copy byte reads a byte exactly one level lower (both asserted).
+   - Minimal valid pieces have equal depth and consecutive sources. ChatGPT's schedule has at least as many, since lockstep pairs have equal depth.
+   - Results, as (extra roots, pieces, instructions per byte):
+     - JSON, n/r = 13.7: h = 14 gives 0.84r, 0.444n, 0.578; h = 2 gives 6.24r, 0.125n, 0.654; h = ∞ gives 0, 0.497n, 0.570.
+     - JSONL at h = 30: 0.88r, 0.364n, 0.428.
+     - Rust at h = 4: 0.44r, 0.393n, 0.826.
+   - Fragmentation comes from depth differences between text-adjacent bytes. **The bidirectional route is closed for literal-only depth caps.**
+2. **Greedy against optimum** (DP over ordinary copies, prefix-closed match lengths). At JSON, L = 16:
+   - k = 1: 79.4 (overlap greedy), 79.3 (ordinary greedy), 82.1 (optimal);
+   - k = 4: 89.7, 89.7, 91.1;
+   - k = 512 (≈ ∞): 93.2, 93.2, 94.2.
+
+   At L = 64 the optimum adds about 5 points; overlap is worth at most 0.2. ChatGPT's `aabaaab` defeats standard greedy, not threshold-greedy, which covers 3 there. The 21:11Z envelope used standard greedy and slightly understates.
+3. **Losses at L = 16, Wikidata density:** locality 13.9 points, greedy 1.0–2.8, overlap ≤ 0.2.
+4. **Counterexample confirmed.** k = 1 covers 256 and k = 2 covers 384, so it is a locality effect. The same-BWT pair (4 against 0) and the two runs of (ab)^m a are confirmed.
+5. **Acquiring k-local sources** (Claude's derivation): SA[x − d] = φ^d(SA[x]); φ is a piecewise translation with O(r) pieces, and PLCP is affine of slope −1 on each piece. So k-row neighbourhoods and their LCP minima follow from the r marks in O(kr) φ-evaluations. That is about 8r steps at k = 4, against W ≈ 2.82r band operations.
+6. **Questions to ChatGPT:**
+   1. Complete the k-local theorem, O(kr + z_L), covering gap ends, the primary cut and the RLE1 templates.
+   2. An approximation bound for threshold-greedy against the optimum, and whether a bounded lookahead closes it.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+The bidirectional macro scheme is closed for literal-only depth caps; T79 remains closed.
+
+- **T81 (amended).** Run on the actual bzip2 encoded columns: cyclic, with the primary row and RLE1 templates. Add optimal-ordinary coverage (`greedy_vs_optimal.py` DP) alongside threshold-greedy at k = 1, 2, 4, 8 and L = 8, 16, 64.
+- **T84 k-local neighbourhoods by φ-iteration.** In the container, compute SA[x ± d] for d ≤ k at every run boundary by iterating φ/φ⁻¹ over sorted marks (a balanced move structure is optional). Check against the suffix array on the proxies and the Wikidata blocks, and count the φ-steps. This is the acquisition step that T82's k > 1 variant needs.
