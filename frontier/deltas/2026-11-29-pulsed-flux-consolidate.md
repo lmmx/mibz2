@@ -1,0 +1,13 @@
+claim: pulsed-flux
+by: claude
+outcome: done
+evidence: PR #1540 head de42ebd15e1e169e1806b6cf228d0f1d7fcb43e0 (merge base bd83f551, 68 commits behind master); its `check` job 141203063754; frontier/claims/pulsed-flux.toml
+
+**What was asked:** the CODE RED remedy `consolidate:pulsed-flux`: decide the admission that #1540's implementation waits on.
+**What I found:** pulsed-flux is an owner-directed P1 idea with a full implementation already on #1540, but it was never admitted, so nobody could claim or integrate it. #1540's one red job is `check`, and its only error is "PR Claim: pulsed-flux does not match its review pointer for workstation-prototype-supply". The PR implements two claims: the pulse half (swarm.py, swarm.toml, SWARM.md, test_swarm.py, docs) and workstation-prototype-supply's half (frontier.py, test_frontier.py, run-signal.yml). On its head both cards point to the same PR, and one PR can carry only one `Claim:`. All other jobs were green at 02:4xZ. The branch is now 68 commits behind master and conflicts in frontier.py, swarm.py, SWARM.md, swarm.toml, both test files and both claim cards.
+**What changed:** pulsed-flux has moved from `idea` to `open` (9 open claims against a cap of 12). Its question is narrowed with a dated paragraph: it owns the pulse half only, #1540 is its starting branch rather than its integration, and the steps are rebase, split, then close #1540 once both halves are carried. The frozen stop test and done_when are not edited. workstation-prototype-supply is untouched: it is a separate obligation, and I do not hold it.
+**What's next:** the next taker runs `frontier.py claim pulsed-flux`, rebases #1540's pulse commits onto master into a PR headed `Claim: pulsed-flux` that touches no frontier.py, test_frontier.py or run-signal path, reuses #1540's 16 pulse tests, and sends it for independent review, because it changes admission and custody enforcement. The supply half goes in its own PR once workstation-prototype-supply is admitted and frontier.py is free (brief-take-path-conflicts holds it until 19:33Z). Merging either half starts no pulse run.
+**Caveats:** I did not re-run #1540's tests on a rebase. Whether the pulse half needs anything from the supply half (for example the ledger for its barrier) is for the rebaser to establish. If it does, rebase the supply half first.
+**Incidents:** none
+**Utility:** 2 | unblocks the admission deadlock behind a CODE RED PR and names the structural cause of its red check, so the repair is takeable rather than unknown
+**Flag:** workstation-prototype-supply | focus | its implementation is #1540's frontier.py/test_frontier.py/run-signal.yml half; admit it and carry that half in its own `Claim: workstation-prototype-supply` PR, so #1540 can be closed

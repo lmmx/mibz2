@@ -1,0 +1,64 @@
+# Independent reproduction of b8d1122b:frontier/atlas/products/2026-11-30-return-band-alignment.md
+
+# Environment
+CPU(s):        2
+Model name:    Intel(R) Xeon(R) CPU @ 2.30GHz (KVM)
+L1d cache:     32 KiB (1 instance)
+L2 cache:      256 KiB (1 instance)
+L3 cache:      45 MiB (1 instance)
+Toolchain:     rustc 1.100.0 (0ef1bc386 2026-11-09) / cargo 1.100.0 (3acc79c0c 2026-11-05)
+Baseline:      origin/master f657bfdeacef9f165391ddcfaf933546ec76c4c6
+Fingerprint:   68d94c6faf1d6dcad1b4741a99aeb4e7db5d09b5dc4756251fef1b314a8a0add
+Probe crate:   research/permutation-product-probes/return-bands-alignment (unchanged since b8d1122b)
+Build:         CARGO_TARGET_DIR=/tmp/peer11-target cargo +stable build --release --locked
+
+# Provenance check (PR #1863)
+commit c781d21c1c0a2a0d8e79d00024657331a431294e (authored 2026-11-30T18:01:22Z):
+  added only research/permutation-product-probes/return-bands-alignment/registration.md
+  blob sha: 361a76c8142ffd01ce39fc63822c43fb206990da
+commit a18da68e43605c29d7e11e38f63583ad50b7cd4b (authored 2026-11-30T18:19:34Z):
+  added probe, finite checker, data, receipt and delta without modifying registration.md
+merged b8d1122b787abfe385fb716fcd9b067404160646 (2026-11-30T18:32:58Z):
+  git rev-parse b8d1122b:research/permutation-product-probes/return-bands-alignment/registration.md
+  -> 361a76c8142ffd01ce39fc63822c43fb206990da (identical)
+
+# Finite exhaustive verification (check_finite.py)
+db7dd0fbc2a64b9638dc94d01a3db1673fabd21693a7caeac09ce9e2e43d9897  /tmp/peer11-finite.txt
+diff -u research/permutation-product-probes/return-bands-alignment/data/finite_check.txt /tmp/peer11-finite.txt -> exit 0 (0 bytes)
+141,764 / 141,764 BWT cases PASS (binary n=1..=8: 86,870; ternary n=1..=6: 54,894); 0 failures
+minimal non-BWT counterexample: n=4, p=[1, 0, 3, 2], labels=[0, 0, 0, 0], A={1, 2}, B=1 < a+hit_breaks=2
+
+# Corpus rebuild from origin/bench-data (a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a)
+431 blocks, 209700196 bytes, 0 windows failed (identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks)
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/peer11-wikidata.bz2 (11854933 bytes)
+
+# Exact byte-for-byte reproduction of probe output
+e3c914a00274de373879241b60bd97792078040574acc380713deeff8318792b  /tmp/peer11-census.tsv
+63c14598388a8a6fee13f8e10af40388df3b72ba6fe54f7759827f75974b0120  /tmp/peer11-summary.txt
+diff -u research/permutation-product-probes/return-bands-alignment/data/census.tsv /tmp/peer11-census.tsv -> exit 0 (0 bytes)
+diff -u research/permutation-product-probes/return-bands-alignment/data/summary.txt /tmp/peer11-summary.txt -> exit 0 (0 bytes)
+
+# Independent TSV invariant, block-parity, #992 train/held-out split, and directory-byte audit
+total rows: 4741 (431 blocks x 11 families); visits != m: 0; B != a+d_reach+e_reach: 0; B < a_f or a_f < r_hit: 0; max e_reach on L-aligned: 0
+block-by-block diffs vs return-bands-census w=16 across 431 blocks x 9 cols: 0
+per-block primary pass (233 blocks):
+  fbucket_top1: ratio=233/233 total=233/233 total+8B/w=233/233 sparse=233/233
+  prefix_12pct: ratio=233/233 total=233/233 total+8B/w=233/233 sparse=233/233
+
+# Exact #992 split (first 117 primary = train, last 116 primary = held-out)
+l_le_16      primary(233): m=26567581  B=14438638 4m+d=113768412 (113.77MB) dw=186981  +8B/w=115264260 (115.26MB) ff/vis=0.213 ff_max=15
+l_le_16      held-out(116): m=13525480 B=7155925  4m+d=57944398  (57.94MB, 487.8 KiB/blk) +8B/w=58728302 (58.73MB, 494.4 KiB/blk)
+fbucket_top1 primary(233): m=31566751  B=1862661  B/m=0.0590 B/r=0.1230 16B=29802576 dict=24379888 (1use=19197641, 78.7%) dw=763727 16B+d=54182464 (227.1 KiB/blk) +4B/w=57237372 (239.9 KiB/blk) +8B/w=60292280 (252.7 KiB/blk) ff/vis=35.184 ff_max=4240
+fbucket_top1 train(117):   m=15898884  B=937561   B/m=0.0590 B/r=0.1228 16B+d=27087548 (226.1 KiB/blk) +8B/w=30195820 (252.0 KiB/blk) ff/vis=37.194 ff_max=4240
+fbucket_top1 held-out(116): m=15667867 B=925100   B/m=0.0590 B/r=0.1232 16B+d=27094916 (228.1 KiB/blk) +8B/w=30096460 (253.4 KiB/blk) ff/vis=33.144 ff_max=3440
+fbucket_top1 non-prim(198): n=8895 m=1623 B=1467 B/m=0.9039 16B+d=30959 > 4m+d=13979
+prefix_12pct primary(233): m=26212391  B=2080164  B/m=0.0794 B/r=0.1374 16B=33282624 dict=22432356 (1use=17615023, 78.5%) dw=925932 16B+d=55714980 (233.5 KiB/blk) +4B/w=59418708 (249.0 KiB/blk) +8B/w=63122436 (264.6 KiB/blk) ff/vis=40.898 ff_max=4231
+prefix_12pct train(117):   m=13162449  B=1035983  B/m=0.0787 B/r=0.1357 16B+d=27877661 (232.7 KiB/blk) +8B/w=31596069 (263.7 KiB/blk) ff/vis=43.494 ff_max=4231
+prefix_12pct held-out(116): m=13049942 B=1044181  B/m=0.0800 B/r=0.1391 16B+d=27837319 (234.4 KiB/blk) +8B/w=31526367 (265.4 KiB/blk) ff/vis=38.280 ff_max=3440
+prefix_12pct non-prim(198): n=8895 m=1208 B=1117 B/m=0.9247 16B+d=25835 > 4m+d=12795
+
+# d-balancing band-growth headroom before crossing l_le_16 control (or B <= m/4)
+primary(233)  fbucket_top1: k_raw=3.00x (B_max=0.369r), k_d8=2.84x (B_max=0.350r), k_ratio=4.24x
+primary(233)  prefix_12pct: k_raw=2.74x (B_max=0.377r), k_d8=2.57x (B_max=0.353r), k_ratio=3.15x
+held-out(116) fbucket_top1: k_raw=3.08x (B_max=0.380r), k_d8=2.93x (B_max=0.362r), k_ratio=4.23x
+held-out(116) prefix_12pct: k_raw=2.80x (B_max=0.390r), k_d8=2.63x (B_max=0.366r), k_ratio=3.12x

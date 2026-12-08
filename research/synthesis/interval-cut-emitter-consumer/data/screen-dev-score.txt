@@ -1,0 +1,4 @@
+open      walk E median   148.74 ms (summed worker)  per block   638.4 us  edge copy  23.44 ms  wall median   99.89 ms  substituted 0
+residual  walk E median   142.48 ms (summed worker)  per block   611.5 us  edge copy   7.04 ms  wall median   91.33 ms  substituted 232
+pairs 9  residual faster in 7/9  g = median(E_A - E_B) = 12.35 ms summed worker (53.0 us per block over 233 blocks)  wall median diff 9.31 ms
+VERDICT BUDGET g

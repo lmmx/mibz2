@@ -1,0 +1,296 @@
+{
+  "Q1_exhaustive": {
+    "strings": 18030,
+    "branching_nodes": 115784,
+    "weiner_links": 97802,
+    "copy_gaps": 17128,
+    "finite_gaps": 128768,
+    "context_cases": 242121,
+    "fw_boundaries": 129344,
+    "lw_boundaries": 162940,
+    "h_jumps": 55014,
+    "h_eq_steps": 42788,
+    "failures": 0,
+    "elapsed_s": 7.53
+  },
+  "Q2_studies": {
+    "parametric": [
+      {
+        "family": "a^9b",
+        "n": 10,
+        "r": 2,
+        "V_branch": 9,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 1,
+        "unary_edges": 8,
+        "unary_jumps": 1,
+        "max_chain_jumps": 1
+      },
+      {
+        "family": "a^49b",
+        "n": 50,
+        "r": 2,
+        "V_branch": 49,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 1,
+        "unary_edges": 48,
+        "unary_jumps": 1,
+        "max_chain_jumps": 1
+      },
+      {
+        "family": "a^199b",
+        "n": 200,
+        "r": 2,
+        "V_branch": 199,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 1,
+        "unary_edges": 198,
+        "unary_jumps": 1,
+        "max_chain_jumps": 1
+      },
+      {
+        "family": "fib_5",
+        "n": 8,
+        "r": 2,
+        "V_branch": 7,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 3,
+        "unary_edges": 6,
+        "unary_jumps": 3,
+        "max_chain_jumps": 3
+      },
+      {
+        "family": "fib_7",
+        "n": 21,
+        "r": 2,
+        "V_branch": 20,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 5,
+        "unary_edges": 19,
+        "unary_jumps": 5,
+        "max_chain_jumps": 5
+      },
+      {
+        "family": "fib_9",
+        "n": 55,
+        "r": 2,
+        "V_branch": 54,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 7,
+        "unary_edges": 53,
+        "unary_jumps": 7,
+        "max_chain_jumps": 7
+      },
+      {
+        "family": "fib_11",
+        "n": 144,
+        "r": 2,
+        "V_branch": 143,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 9,
+        "unary_edges": 142,
+        "unary_jumps": 9,
+        "max_chain_jumps": 9
+      },
+      {
+        "family": "fib_13",
+        "n": 377,
+        "r": 2,
+        "V_branch": 376,
+        "leaves": 1,
+        "weiner_branch": 0,
+        "total_jumps": 11,
+        "unary_edges": 375,
+        "unary_jumps": 11,
+        "max_chain_jumps": 11
+      },
+      {
+        "family": "tm_3",
+        "n": 8,
+        "r": 6,
+        "V_branch": 7,
+        "leaves": 2,
+        "weiner_branch": 1,
+        "total_jumps": 4,
+        "unary_edges": 4,
+        "unary_jumps": 2,
+        "max_chain_jumps": 1
+      },
+      {
+        "family": "tm_4",
+        "n": 16,
+        "r": 8,
+        "V_branch": 15,
+        "leaves": 4,
+        "weiner_branch": 3,
+        "total_jumps": 8,
+        "unary_edges": 8,
+        "unary_jumps": 6,
+        "max_chain_jumps": 2
+      },
+      {
+        "family": "tm_5",
+        "n": 32,
+        "r": 10,
+        "V_branch": 31,
+        "leaves": 6,
+        "weiner_branch": 5,
+        "total_jumps": 16,
+        "unary_edges": 20,
+        "unary_jumps": 12,
+        "max_chain_jumps": 4
+      },
+      {
+        "family": "tm_6",
+        "n": 64,
+        "r": 12,
+        "V_branch": 63,
+        "leaves": 8,
+        "weiner_branch": 7,
+        "total_jumps": 28,
+        "unary_edges": 48,
+        "unary_jumps": 24,
+        "max_chain_jumps": 6
+      },
+      {
+        "family": "tm_7",
+        "n": 128,
+        "r": 14,
+        "V_branch": 127,
+        "leaves": 10,
+        "weiner_branch": 9,
+        "total_jumps": 40,
+        "unary_edges": 108,
+        "unary_jumps": 36,
+        "max_chain_jumps": 6
+      }
+    ],
+    "adversarial_search": {
+      "binary_n13": {
+        "max_jumps_per_run": {
+          "L": "bbaaabbbbaaaa",
+          "n": 13,
+          "r": 4,
+          "V_branch": 12,
+          "leaves": 3,
+          "weiner_branch": 2,
+          "total_jumps": 8,
+          "unary_edges": 7,
+          "unary_jumps": 5,
+          "max_chain_jumps": 4
+        },
+        "max_unary_chain_jumps": {
+          "L": "babaabbbbaaaa",
+          "n": 13,
+          "r": 6,
+          "V_branch": 12,
+          "leaves": 3,
+          "weiner_branch": 2,
+          "total_jumps": 8,
+          "unary_edges": 7,
+          "unary_jumps": 5,
+          "max_chain_jumps": 4
+        },
+        "max_jumps_at_r2": {
+          "L": "bbbbbaaaaaaaa",
+          "n": 13,
+          "r": 2,
+          "V_branch": 12,
+          "leaves": 1,
+          "weiner_branch": 0,
+          "total_jumps": 4,
+          "unary_edges": 11,
+          "unary_jumps": 4,
+          "max_chain_jumps": 4
+        }
+      },
+      "ternary_n8": {
+        "max_jumps_per_run": {
+          "L": "bbbcccaa",
+          "n": 8,
+          "r": 3,
+          "V_branch": 6,
+          "leaves": 2,
+          "weiner_branch": 1,
+          "total_jumps": 5,
+          "unary_edges": 3,
+          "unary_jumps": 3,
+          "max_chain_jumps": 2
+        },
+        "max_unary_chain_jumps": {
+          "L": "babccaa",
+          "n": 7,
+          "r": 5,
+          "V_branch": 5,
+          "leaves": 1,
+          "weiner_branch": 0,
+          "total_jumps": 3,
+          "unary_edges": 4,
+          "unary_jumps": 3,
+          "max_chain_jumps": 3
+        },
+        "max_jumps_at_r2": {
+          "L": "bbbaaaaa",
+          "n": 8,
+          "r": 2,
+          "V_branch": 7,
+          "leaves": 1,
+          "weiner_branch": 0,
+          "total_jumps": 3,
+          "unary_edges": 6,
+          "unary_jumps": 3,
+          "max_chain_jumps": 3
+        }
+      }
+    },
+    "layer_separation_witness_extended": {
+      "L1": "abaa",
+      "L2": "baaa",
+      "lcp": [
+        2,
+        1,
+        0
+      ],
+      "rho_a_1": [
+        0,
+        2,
+        1
+      ],
+      "rho_a_2": [
+        2,
+        0,
+        1
+      ]
+    },
+    "layer_separation_witness_primitive": {
+      "T1": "aababb",
+      "T2": "aabbab",
+      "L1": "babbaa",
+      "L2": "bbaaba",
+      "lcp": [
+        1,
+        2,
+        0,
+        2,
+        1
+      ],
+      "rho_a_1": [
+        2,
+        0,
+        1
+      ],
+      "rho_a_2": [
+        1,
+        2,
+        0
+      ]
+    }
+  }
+}

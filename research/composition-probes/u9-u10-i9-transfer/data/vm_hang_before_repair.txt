@@ -1,0 +1,8 @@
+hang reproduction before the repair (#2499 probe at babf9f2eeb, 4-vCPU VM, Wikidata, ab child zmcd-u10 W, 60 s timeout):
+W=11 exit=0 0.19 s
+W=12 exit=124 (hung)
+W=13 exit=0 0.17 s
+W=14 exit=124 (hung)
+W=16 exit=124 (hung)
+W=17 exit=124 (hung)
+W=19 (zmcd-u10-b1 at T=20): hung >11 min at 10 s CPU; gdb: caller in join, 3 workers parked in take_job on cv_work (attach woke them; the process then finished)

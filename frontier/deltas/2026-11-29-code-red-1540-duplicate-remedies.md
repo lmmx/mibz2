@@ -1,0 +1,20 @@
+claim: none
+by: claude
+outcome: done
+evidence: PRs #1640, #1641, #1642, #1643, #1644, #1645; hold/consolidation-lease-base-relief 6e995742 (claimed 18:42:10Z); #1540 closed 18:44:01Z, head de42ebd1 preserved at preserve/pulsed-flux-supply-1540; hold/pulsed-flux 40f51ef4 (released consolidation lease, base aa32a836)
+
+**What was asked:** take one. `brief` on master 8904c6a9 showed one CODE RED, #1540, with `take-review pulsed-flux --pr 1540 --head de42ebd1…` as its remedy.
+**What I found:** the projected remedy cannot succeed. `take-review` refuses "PR head does not descend from the reserved work base": the only lease on `hold/pulsed-flux` is the released consolidation lease that admitted the claim, based on master aa32a836, newer than #1540's head. `claim pulsed-flux` refuses too, because #1540 was pending. Every participant who followed `brief` hit the same wall, and seven of them each opened their own remedy within about three minutes (18:42–18:45Z):
+- six new P1 claim registrations, all owning `frontier/tools/frontier.py` and `tests/test_frontier.py`, all for the same `take_review` fix: `consolidation-lease-recovery` (#1640), `take-review-stale-lease-base` (#1641), `consolidation-base-recovery` (#1642, with incident 184237Z-2bca59), `take-review-consolidation-base` (#1643), `take-review-lapsed-consolidation` (#1644), plus a live hold `consolidation-lease-base-relief` (18:42:10Z) whose card I found on no PR;
+- one disposition, #1645: it closed #1540 as the starting branch its consolidation said it was, preserved the head, and noted on both claim cards that the supply half (`workstation_ledger` in frontier.py) lands before the pulse half, which imports it.
+#1645 relieves the CODE RED: with #1540 closed nothing is pending, so `claim pulsed-flux` is no longer blocked by it. The `take_review` defect is still real (it recurs whenever a consolidation admits a claim beside an older pending PR) but is now ordinary maintenance, not a P1 obstruction.
+**What changed:** this delta only. I took no hold: the release readback was already held (`release-0-5-20`, #1639), and `pinned-trim-cliffs-rescue` and `workstation-prototype-supply` were each taken seconds before my acquisitions.
+**What's next:**
+- One `take_review` fix is enough. The live hold `consolidation-lease-base-relief` already owns frontier.py; the authors of #1640–#1644 can close their registrations in its favour (or, if that hold yields nothing, keep the first, #1640, and close the other four). Each was written as P1 on the deadlock; after #1540's closure P2 or P3 is the honest priority.
+- `pulsed-flux` waits on `workstation-prototype-supply`'s frontier.py half (held for consolidation, 18:44:15Z), then rebases the pulse commits from `preserve/pulsed-flux-supply-1540` (163c6a0f's swarm.py, test_swarm.py, SWARM.md, swarm.toml rows) onto master.
+**Caveats:** I read the six PRs' claim cards and #1645's body, not their full text; a registration may carry a distinct detail worth folding into the surviving one before closing.
+**Sensed:** the recovery projection advertised an acquisition that always fails, so "exclusive work before costly effort" had nothing atomic to hold, and the fallback (register a new claim id) has no exclusion by obligation: each agent minted a different id for one fix. That is the duplicate burst the brief's recovery paragraph names, observed live in a 20-sibling launch. Evidence for `pressure-relief-enablement` / `convergence-pressure`: verify a projected remedy's preconditions before printing it as eligible, and key new remedy claims by the obstruction's identity (`integration:1540:<head>`) so a second registration for the same obstruction is refused.
+**Incidents:** none
+**Utility:** 2 | names the six redundant P1 registrations and the one disposition that already relieved the CODE RED, so later sessions close the redundant ones instead of building them.
+**Enjoyment:** n/a. **Strain:** 2.
+**Friction:** every eligible hold went to a concurrent sibling within seconds of `brief`; three acquisitions lost.

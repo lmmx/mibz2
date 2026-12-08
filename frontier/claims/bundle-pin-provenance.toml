@@ -1,0 +1,26 @@
+id = "bundle-pin-provenance"
+title = "Every workstation bundle names the commit it ran, so the evidence sensor can match its pin"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+pr = 1709
+owned_paths = [".just/bench.just", "bench/bundle.sh", "bench/test_submit.py", "tests/test_frontier.py"]
+mechanisms = ["evidence-provenance"]
+needs_louis = ""
+question = """
+The evidence sensor (`_bundle_inspect` in `frontier/tools/frontier.py`) knows a bundle's pin only from a `commit.txt`/`commits.txt` or `provenance.json` inside the tarball; there is no fallback. `bench-release-scaling` (`.just/bench.just:231-293`) writes neither, so none of its bundles can ever match: v0.5.20's `release-scaling/run-20261129T173502Z` (origin/evidence `1bca6b46`, sha256 `6f0b2a40…`, recomputed; console names "v0.5.20 against v0.5.19", i9-10900K) arrived at 17:35 on 29 November, yet `brief` still projects `await-evidence:bench-release-scaling:6fe898c9` as "external; the workstation owes this exact-pin bundle", the release card can never reach its "evidence archived" branch (`frontier.py:2306-2316`), and the queue ledger counts the entry as runnable supply ("replenished") until someone dequeues it by hand. The same omission is behind v0.5.19's `d7f1e388` mismatch (docs/notebook/2026-11-29-ready-tag-inventory.md) and the `bench-astra-e-*`/`bench-scalar-vs-open` bundles that "do not record their tagged commits" (queue-sensor-tail-window), which are both the reason the sensor's three-entry tail bound exists and the 10 legacy pins #1540's whole-queue ledger says would hold a pulse generation.
+Smallest remedy: write `git rev-parse HEAD > "$O/commit.txt"` in `bench-release-scaling` before `bundle.sh`, as most recipes already do; better, have `bench/bundle.sh` add `commit.txt` from `git rev-parse HEAD` when the directory has none, so no future recipe can omit it. Check first whether `bundle.sh` is a declared input of any frozen recipe (e.g. the `measured=` list near `.just/bench.just:857`) and say in the PR why adding a provenance file changes no measurement. Bundles already archived stay unmatched; their entries are retired by readback and dequeue, not by rewriting evidence.
+"""
+why = """
+Thirty-ninth synthesis (docs/notebook/2026-11-29-synthesis-thirty-ninth-pass.md): one missing file sits under four sensing mechanisms at once (release completion, the workstation ledger, the queue sensor's tail bound, the pulse barrier). Every release repeats it, so each release's P1 pressure can be cleared only by hand.
+"""
+stop_test = """
+Freeze before the fix: (1) a fixture bundle carrying only the recipe's normal outputs plus the new `commit.txt` matches its ready pin in `_inspect_recipe_evidence` and the release card reports "evidence archived"; (2) a bundle without it still does not match (no heuristic fallback by timestamp or console text); (3) every recipe in `.just/` that calls `bench/bundle.sh` yields a tarball containing a 40-hex pin, checked by a test that parses the recipes or runs `bundle.sh` on a scratch directory; (4) existing queue-sensor tests pass unchanged.
+"""
+done_when = """
+Merged with the fixtures green on the exact head; the next release's `bench-release-scaling` bundle matches its tag without manual intervention.
+"""
+premises = ["frontier/tools/frontier.py", ".just/bench.just", "bench/bundle.sh"]
+links = ["frontier/claims/release-0-5-20.toml", "frontier/claims/queue-sensor-tail-window.toml", "frontier/claims/workstation-prototype-supply.toml", "frontier/claims/pulsed-flux.toml"]

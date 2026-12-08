@@ -21,11 +21,17 @@ ready/<recipe> only when, at that moment, all of these hold:
   - the default branch's bench/workstation-queue.txt lists the recipe on that branch;
   - the default branch's claim C is a queue claim (mechanism workstation-queue, or it owns the
     queue file) whose text names the recipe, with status open or review and nothing needing
-    Louis; hold/C is live, unreleased, with session X;
+    Louis; hold/C is live, unreleased, with session X. Or C is an investigation
+    PROGRAMME--SLUG (bench/cooperative/LIFECYCLE.md section 3): the programme card is open or
+    review without needing Louis, hold/C is live with session X, and the plan
+    bench/cooperative/<recipe>.json at S is an admissible registration of investigation C whose
+    budget fits what the investigation has left (its receipts' spend on origin/evidence);
   - S is on origin's B; PR N is open or merged, its head exactly S on this repository's B;
     review ID is at S and no review at S requests changes;
   - green as CLAUDE.md defines it: every check run on S passed or was skipped, the required
-    checks (check-commit, no-ai-attribution) and pre-commit.ci's status have reported success,
+    checks (check-commit, no-ai-attribution) and pre-commit.ci's status have reported success
+    (or, by frontier/tools/ci_checks.py's exact-head equivalence, the repository's own
+    `pre-commit (all files)` Actions check succeeded at S, and no other status failed),
     and every Actions workflow on S has finished. Not waited for: a macOS job still waiting for
     a runner, and a cancelled run whose same-named twin passed. A macOS job that started,
     timed out or was cancelled holds (fail closed: use manual dispatch);
@@ -50,6 +56,7 @@ import argparse
 import dataclasses
 import datetime as dt
 import json
+import math
 import os
 import pathlib
 import re
@@ -92,6 +99,22 @@ MACOS_WAITING = {"queued", "waiting", "pending", "requested"}
 REQUIRED_CHECKS = {"check-commit", "no-ai-attribution"}
 REQUIRED_STATUSES = {"pre-commit.ci - pr"}
 CLAIM_OK = {"open", "review"}
+
+
+TOOLS = pathlib.Path(__file__).resolve().parent.parent / "frontier" / "tools"
+
+
+def _tool(name):
+    """A frontier/tools module of this checkout (the default branch's, in the reconciler)."""
+    import importlib.util
+
+    mod = sys.modules.get(name)
+    if mod is None:
+        spec = importlib.util.spec_from_file_location(name, TOOLS / f"{name}.py")
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return mod
 
 
 class Unavailable(Exception):
@@ -339,6 +362,35 @@ class World:
     def reviews(self, n):
         return self.api.get(f"repos/{self.repo}/pulls/{n}/reviews?per_page=100")
 
+    def plan(self, sha, recipe):
+        """The cooperative registration bench/cooperative/<recipe>.json at the reviewed head."""
+        local = "refs/reconcile/plan"
+        self._fetch(f"+{sha}:{local}")
+        text = self._show(local, f"bench/cooperative/{recipe}.json", 1 << 16)
+        if text is None:
+            return None
+        try:
+            return json.loads(text)
+        except ValueError:
+            raise Refused(f"bench/cooperative/{recipe}.json at {sha[:12]} is not JSON") from None
+
+    def attempts(self):
+        """{attempt: {event: receipt}} from origin's evidence branch receipts."""
+        p = _git(
+            self.cwd, "fetch", "-q", "--no-tags", self.remote,
+            "+refs/heads/evidence:refs/reconcile/evidence", check=False,
+        )
+        if p.returncode:
+            if "couldn't find remote ref" in p.stderr:
+                return {}  # no evidence branch yet: no attempt has spent anything
+            raise Unavailable(f"evidence: {p.stderr.strip()[:200]}")
+        attempts, error = _tool("workstation_receipts").read(
+            cwd=self.cwd, ref="refs/reconcile/evidence", days=None
+        )
+        if error:
+            raise Unavailable(error)
+        return attempts
+
     def checks(self, sha):
         return self.api.get(f"repos/{self.repo}/commits/{sha}/check-runs?per_page=100")
 
@@ -499,12 +551,21 @@ def check_ci(world, sha):
             continue
         raise Refused(f"a workflow on {sha[:12]} is still {suite.get('status')}")
     st = world.status(sha)
-    contexts = {x.get("context"): x.get("state") for x in st.get("statuses", [])}
+    ci = _tool("ci_checks")
+    # the exact-head equivalence merges use: the repository's own all-files pre-commit check at
+    # this full SHA stands in for the external pre-commit.ci context, never for anything else
+    equivalent = ci.equivalent_precommit(got, sha)
+    try:
+        eff = ci.effective_status(got, st, sha)
+    except ValueError as e:
+        raise Refused(str(e)) from None
+    contexts = {x.get("context"): x.get("state") for x in eff.get("statuses", [])}
     for context in sorted(REQUIRED_STATUSES):
-        if contexts.get(context) != "success":
+        if contexts.get(context) != "success" and not equivalent:
             raise Refused(f"status {context!r} is {contexts.get(context, 'absent')}")
-    if st.get("state") != "success":
-        raise Refused(f"commit status is {st.get('state')}")
+    if eff.get("statuses") or not equivalent:
+        if eff.get("state") != "success":
+            raise Refused(f"commit status is {eff.get('state')}")
 
 
 def _overlaps(a, b):
@@ -540,6 +601,49 @@ def older_than_a_signal(world, recipe, when, holds):
         raise Refused(f"published before the latest signal for {recipe} ({latest.isoformat()})")
 
 
+def evaluate_investigation(world, req, programme):
+    """An investigation lease may request its own registered cooperative experiment only.
+
+    The plan at the reviewed head must be an admissible registration naming this exact
+    investigation, and its budget must fit what the investigation has left after the effort
+    already charged to it by receipts. Every other check (queue, hold, lease, PR, review, CI,
+    tags) is the ordinary one.
+    """
+    inv, recipe, sha = req["claim"], req["recipe"], req["sha"]
+    if programme.get("programme") is not True:
+        raise Refused(f"{inv.partition('--')[0]} is not a programme: no investigation leases")
+    plan = world.plan(sha, recipe)
+    if plan is None:
+        raise Refused(f"no bench/cooperative/{recipe}.json at {sha[:12]}")
+    lc = _tool("experiment_lifecycle")
+    errors = lc.validate_registration(plan)
+    if errors:
+        raise Refused(f"registration refused: {'; '.join(errors)[:200]}")
+    if plan.get("investigation") != inv:
+        raise Refused(f"the plan registers {plan.get('investigation')!r}, not {inv}")
+    limit = plan.get("investigation_budget_seconds")
+    if limit is None:
+        raise Refused("an investigation's request needs its plan's investigation_budget_seconds")
+    attempts = world.attempts()
+    # an unreadable start of this recipe could be this investigation's: its spend is unknown
+    for attempt, events in attempts.items():
+        st = events.get("started") or {}
+        if attempt.split("/", 1)[0] == recipe and (not st or st.get("malformed")):
+            raise Refused(f"receipts of {attempt} are unreadable; {inv}'s spend is unknown")
+    try:
+        ceiling = lc.investigation_ceiling(attempts, inv)
+        spent = lc.investigation_spend(attempts, inv, strict=True)
+    except (lc.LifecycleError, TypeError, ValueError) as e:
+        raise Refused(f"{inv}'s spend cannot be read: {e}"[:300]) from None
+    if ceiling is not None and limit != ceiling:
+        raise Refused(f"{inv}'s ceiling is {ceiling:.0f}s, recorded by its first attempt; not {limit}")
+    if not math.isfinite(spent) or spent < 0 or spent + plan["budget_seconds"] > limit:
+        raise Refused(
+            f"{inv} has spent {spent:.0f}s of {limit:.0f}s; "
+            f"{plan['budget_seconds']:.0f}s more does not fit"
+        )
+
+
 def evaluate_ready(world, req, now, when):
     recipe, sha, tags = req["recipe"], req["sha"], world.tags()
     if f"run-receipt/{recipe}/{sha}" in tags:
@@ -549,18 +653,26 @@ def evaluate_ready(world, req, now, when):
         raise Refused(f"hold/{recipe} is set")
     if world.queue().get(recipe) != req["branch"]:
         raise Refused(f"the queue does not list {recipe} on {req['branch']}")
-    claim = world.claim(req["claim"])
+    programme, sep, slug = req["claim"].partition("--")
+    investigation = bool(sep)
+    claim = world.claim(programme)
     if not claim:
-        raise Refused(f"no claim {req['claim']} on the default branch")
+        raise Refused(f"no claim {programme} on the default branch")
     if claim.get("needs_louis") or claim.get("status") not in CLAIM_OK:
-        raise Refused(f"claim {req['claim']} is {claim.get('status')} or needs Louis")
-    if "workstation-queue" not in claim.get(
-        "mechanisms", []
-    ) and "bench/workstation-queue.txt" not in claim.get("owned_paths", []):
-        raise Refused(f"claim {req['claim']} is not a workstation queue claim")
-    if not names_recipe(claim, recipe):
-        raise Refused(f"claim {req['claim']} does not name {recipe}")
-    open_flag = _matching_open_flag(world, req["claim"], recipe, claim)
+        raise Refused(f"claim {programme} is {claim.get('status')} or needs Louis")
+    if investigation:
+        evaluate_investigation(world, req, claim)
+    else:
+        if "workstation-queue" not in claim.get(
+            "mechanisms", []
+        ) and "bench/workstation-queue.txt" not in claim.get("owned_paths", []):
+            raise Refused(f"claim {req['claim']} is not a workstation queue claim")
+        if not names_recipe(claim, recipe):
+            raise Refused(f"claim {req['claim']} does not name {recipe}")
+    # a flag naming the programme also holds every one of its investigations
+    open_flag = _matching_open_flag(world, req["claim"], recipe, claim) or (
+        _matching_open_flag(world, programme, recipe, claim) if investigation else None
+    )
     if open_flag:
         raise Refused(f"open flag {open_flag} blocks {req['claim']}/{recipe}")
     lease = world.lease(req["claim"])

@@ -1,0 +1,12 @@
+corpus	blocks	min_used	max_used	mean_used	pairs_le6	pairs_le8	pairs_uniform	total_pairs
+keyed_r08	14	6	6	6.00	0	0	0	7
+keyed_r13	15	2	6	5.20	0	0	0	7
+text	10	6	6	6.00	0	0	0	5
+runs	1	6	6	6.00	0	0	0	0
+records	7	6	6	6.00	0	0	0	3
+random	7	6	6	6.00	0	0	2	3
+pattern	10	2	5	4.40	0	1	5	5
+onebyte	1	1	1	1.00	0	0	0	0
+open_low_rn	12	6	6	6.00	0	0	0	6
+open_mid_rn	13	4	6	5.85	0	0	0	6
+open_low_rn_runts	25	1	6	3.76	0	11	0	12

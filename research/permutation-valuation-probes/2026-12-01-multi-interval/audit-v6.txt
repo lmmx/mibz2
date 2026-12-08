@@ -1,0 +1,21 @@
+baseline: source SHA256=2a38f3eec49a9892c4137deff0d27a2ea4a3a314e2bac171cf2a838e98aae3b3
+  B4_lit_only: census saving=69.125%, wire saving=25.355%, scratch saving=682.4KiB; Rule1=True; C=313.41 range=(309.22, 314.52) vs v5 C=378.65 range=(373.43, 404.26); Rule2 cell=True
+    guard_runs: C=8.81 control=8.8 fallback=8; pass=True
+    guard_random: C=17.02 control=13.65 fallback=8; pass=True
+  B2_compact: census saving=72.566%, wire saving=27.678%, scratch saving=987.1KiB; Rule1=True; C=331.72 range=(328.48, 414.16) vs v5 C=462.13 range=(447.77, 515.28); Rule2 cell=True
+    guard_runs: C=8.29 control=8.8 fallback=8; pass=True
+    guard_random: C=16.91 control=13.65 fallback=8; pass=True
+  4-lane control C+E=246.83
+native: source SHA256=4df455deec676cde1e952669638b4bcc5bef99ec24345bc62d1f7c59e5dac465
+  B4_lit_only: census saving=68.723%, wire saving=4.749%, scratch saving=682.4KiB; Rule1=False; C=405.4 range=(303.05, 628.56) vs v5 C=402.42 range=(375.9, 887.75); Rule2 cell=False
+    guard_runs: C=16.78 control=16.94 fallback=8; pass=True
+    guard_random: C=30.5 control=30.91 fallback=8; pass=True
+  B2_compact: census saving=80.102%, wire saving=42.771%, scratch saving=988.3KiB; Rule1=True; C=352.18 range=(323.26, 659.4) vs v5 C=691.18 range=(464.29, 1002.64); Rule2 cell=False
+    guard_runs: C=16.87 control=16.94 fallback=8; pass=True
+    guard_random: C=38.1 control=30.91 fallback=8; pass=True
+  4-lane control C+E=433.92
+
+Rule1 all required cells=False: REFUTED under the frozen otherwise clause
+Rule2 cross-build record=False: NOT ESTABLISHED
+Rule3 guards=True
+Rule5: no unchanged rerun to turn an overlap or miss into a pass

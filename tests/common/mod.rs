@@ -405,11 +405,149 @@ pub fn block_starts(data: &[u8]) -> Vec<u64> {
     v
 }
 
+/// A set of corpora: each one's name and bytes
+pub type Corpora = Vec<(&'static str, Vec<u8>)>;
+
 /// Corpora with nothing of Wikidata, each a few blocks long (`scale` times): a text
-/// corpus (this crate's own sources and README), random bytes, one byte repeated, a
-/// short pattern repeated, runs of random lengths, and binary records
-pub fn corpora(scale: usize) -> Vec<(&'static str, Vec<u8>)> {
+/// corpus (this crate's own sources and README, as they are in this checkout), random
+/// bytes, one byte repeated, a short pattern repeated, runs of random lengths, and binary
+/// records. The tests' set: its text moves with the tree. The bench reads
+/// [`bench_corpora`], whose text does not.
+pub fn corpora(scale: usize) -> Corpora {
+    let one = tree_text_one(env!("CARGO_MANIFEST_DIR"));
+    with_text(repeated_text(&one, scale), scale)
+}
+
+/// The commit whose tree is the bench's text: tag `v0.5.22`, an ancestor of master (so in
+/// every full clone). Its one copy of the text is [`BENCH_TEXT_ONE_BYTES`] bytes, and its
+/// scale-16 text 55,563,809 bytes, the same 7 copies as the bundles of 29-30 November 2026.
+pub const BENCH_TEXT_COMMIT: &str = "88178376434fea67bcdb08db1eecc4f73f2ed1f6";
+pub const BENCH_TEXT_TAG: &str = "v0.5.22";
+/// One copy of the pinned text, and its CRC (this crate's CRC-32, [`crc32`])
+pub const BENCH_TEXT_ONE_BYTES: usize = 7_937_675;
+pub const BENCH_TEXT_ONE_CRC: u32 = 0xf0bc_7cfe;
+
+/// [`corpora`] with a fixed text: the tree of [`BENCH_TEXT_COMMIT`] read from git's
+/// objects, so the bench's input is the same bytes at every commit. Where the objects
+/// can't be read (no git, a shallow clone, a source tarball) or don't match, the text is
+/// this checkout's, as [`corpora`]'s, and the second value says so: it names the text's
+/// source either way, for `ab gen` to print.
+pub fn bench_corpora(scale: usize) -> (Corpora, Result<String, String>) {
     let root = env!("CARGO_MANIFEST_DIR");
+    let (one, source) = match pinned_text_one(root) {
+        Ok(one) => (
+            one,
+            Ok(format!(
+                "pinned {BENCH_TEXT_TAG} ({})",
+                &BENCH_TEXT_COMMIT[..12]
+            )),
+        ),
+        Err(why) => (
+            tree_text_one(root),
+            Err(format!(
+                "working tree (pinned {BENCH_TEXT_TAG} unavailable: {why})"
+            )),
+        ),
+    };
+    (with_text(repeated_text(&one, scale), scale), source)
+}
+
+/// The pinned text's one copy, from git's objects
+pub fn pinned_text_one(root: &str) -> Result<Vec<u8>, String> {
+    let one = commit_text_one(root, BENCH_TEXT_COMMIT)?;
+    let crc = crc32(&one);
+    if one.len() != BENCH_TEXT_ONE_BYTES || crc != BENCH_TEXT_ONE_CRC {
+        return Err(format!(
+            "{} bytes with CRC {crc:08x}, not {BENCH_TEXT_ONE_BYTES} with {BENCH_TEXT_ONE_CRC:08x}",
+            one.len()
+        ));
+    }
+    Ok(one)
+}
+
+/// One copy of the text as [`tree_text_one`] reads it, but from `commit`'s tree: the
+/// regular files directly in `src/`, `tests/` and `examples/`, each directory's sorted by
+/// name, then `README.md`
+pub fn commit_text_one(root: &str, commit: &str) -> Result<Vec<u8>, String> {
+    use std::io::{Read, Write};
+    use std::process::{Command, Stdio};
+    let git = |args: &[&str]| -> Result<Vec<u8>, String> {
+        let out = Command::new("git")
+            .arg("-C")
+            .arg(root)
+            .args(args)
+            .stderr(Stdio::null())
+            .output()
+            .map_err(|e| format!("git: {e}"))?;
+        if !out.status.success() {
+            return Err(format!("git {} failed", args.join(" ")));
+        }
+        Ok(out.stdout)
+    };
+    let mut oids = Vec::new();
+    for dir in ["src", "tests", "examples"] {
+        let list = git(&["ls-tree", "-z", "--full-tree", commit, &format!("{dir}/")])?;
+        let mut files = Vec::new();
+        for entry in list.split(|&b| b == 0).filter(|e| !e.is_empty()) {
+            let entry = std::str::from_utf8(entry).map_err(|_| "a path not UTF-8")?;
+            let (meta, path) = entry.split_once('\t').ok_or("an ls-tree line")?;
+            let meta: Vec<_> = meta.split(' ').collect();
+            // regular files only (`is_file`'s set: this tree has no symbolic links)
+            if meta.len() == 3 && meta[1] == "blob" && meta[0].starts_with("1006") {
+                files.push((path.to_string(), meta[2].to_string()));
+            }
+        }
+        files.sort();
+        oids.extend(files.into_iter().map(|(_, oid)| oid));
+    }
+    let readme = git(&["rev-parse", "--verify", &format!("{commit}:README.md")])?;
+    oids.push(String::from_utf8_lossy(&readme).trim().to_string());
+    let mut child = Command::new("git")
+        .arg("-C")
+        .arg(root)
+        .args(["cat-file", "--batch"])
+        .stdin(Stdio::piped())
+        .stdout(Stdio::piped())
+        .stderr(Stdio::null())
+        .spawn()
+        .map_err(|e| format!("git: {e}"))?;
+    let mut stdin = child.stdin.take().unwrap();
+    let request = oids.join("\n") + "\n";
+    let feeder = std::thread::spawn(move || stdin.write_all(request.as_bytes()));
+    let mut all = Vec::new();
+    child
+        .stdout
+        .take()
+        .unwrap()
+        .read_to_end(&mut all)
+        .map_err(|e| format!("git cat-file: {e}"))?;
+    let _ = feeder.join();
+    if !child.wait().map_err(|e| format!("git: {e}"))?.success() {
+        return Err("git cat-file failed".into());
+    }
+    let mut text = Vec::new();
+    let mut at = 0;
+    for oid in &oids {
+        let nl = all[at..]
+            .iter()
+            .position(|&b| b == b'\n')
+            .ok_or("a short cat-file reply")?;
+        let head = std::str::from_utf8(&all[at..at + nl]).map_err(|_| "a cat-file header")?;
+        let f: Vec<_> = head.split(' ').collect();
+        if f.len() != 3 || f[0] != oid || f[1] != "blob" {
+            return Err(format!("{oid}: {head}"));
+        }
+        let n: usize = f[2].parse().map_err(|_| "a cat-file size")?;
+        at += nl + 1;
+        text.extend_from_slice(all.get(at..at + n).ok_or("a short blob")?);
+        at += n + 1;
+    }
+    Ok(text)
+}
+
+/// One copy of the text: the regular files directly in this checkout's `src/`, `tests/`
+/// and `examples/`, each directory's sorted, then `README.md`
+pub fn tree_text_one(root: &str) -> Vec<u8> {
     let mut text = Vec::new();
     for dir in ["src", "tests", "examples"] {
         let mut files: Vec<_> = std::fs::read_dir(format!("{root}/{dir}"))
@@ -423,13 +561,22 @@ pub fn corpora(scale: usize) -> Vec<(&'static str, Vec<u8>)> {
         }
     }
     text.extend(std::fs::read(format!("{root}/README.md")).unwrap());
-    let one = text.clone();
+    text
+}
+
+/// Copies of `one`, numbered, until at least 3,000,000 x `scale` bytes
+pub fn repeated_text(one: &[u8], scale: usize) -> Vec<u8> {
+    let mut text = one.to_vec();
     let mut i = 0;
     while text.len() < 3_000_000 * scale {
         text.extend(format!("\n-- copy {i} --\n").bytes());
-        text.extend(&one);
+        text.extend(one);
         i += 1;
     }
+    text
+}
+
+fn with_text(text: Vec<u8>, scale: usize) -> Corpora {
     let mut rng = Rng(0xfeed_beef_dead_cafe);
     let records: Vec<u8> = (0..600_000 * scale as u32)
         .flat_map(|i| (i.wrapping_mul(2_654_435_761) >> 12 | i << 20).to_le_bytes())

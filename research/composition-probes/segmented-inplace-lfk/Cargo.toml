@@ -1,0 +1,14 @@
+[workspace]
+
+[package]
+name = "segmented-inplace-lfk"
+version = "0.1.0"
+edition = "2021"
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1

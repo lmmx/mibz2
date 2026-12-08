@@ -5,6 +5,12 @@
 # The title and body are read live from the API, not from the event payload: an integration
 # that appends a footer on creation leaves the `opened` payload stale once the footer is
 # stripped, and a re-run replays the payload (incident 2026-11-29T004500Z-ed714e).
+# Cloud agent sessions can only write PR bodies through a path that appends a footer (30
+# November 2026), so the job first strips that footer from the body itself
+# (.github/strip_ai_footer.py), then checks. It strips in the same job rather than in a bot
+# reacting to a failure: an edit made with GITHUB_TOKEN starts no new run, so a separate bot
+# would leave this check red. Fork PRs get a read-only token: their footer is not stripped and
+# the check fails as before. The title is never edited.
 name: no AI attribution
 
 on:
@@ -15,7 +21,7 @@ on:
 
 permissions:
   contents: read
-  pull-requests: read
+  pull-requests: write
 
 concurrency:
   group: no-ai-attribution-${{ github.event.pull_request.number || github.sha }}
@@ -28,6 +34,28 @@ jobs:
       - uses: actions/checkout@v6
         with:
           fetch-depth: 0
+      - name: Strip an integration footer from the PR body
+        if: github.event_name == 'pull_request'
+        env:
+          PR: ${{ github.event.pull_request.number }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          tmp=$(mktemp -d)
+          gh api "repos/$REPO/pulls/$PR" --jq '.body // ""' > "$tmp/body"
+          python3 .github/strip_ai_footer.py < "$tmp/body" > "$tmp/stripped"
+          if cmp -s "$tmp/body" "$tmp/stripped"; then
+            echo "no footer in the PR body"
+            exit 0
+          fi
+          python3 -c 'import json,sys; print(json.dumps({"body": open(sys.argv[1]).read()}))' \
+            "$tmp/stripped" > "$tmp/patch.json"
+          if gh api -X PATCH "repos/$REPO/pulls/$PR" --input "$tmp/patch.json" > /dev/null; then
+            echo "stripped the footer from the PR body"
+          else
+            echo "::warning::could not edit the PR body (a fork's read-only token?); strip the footer by hand"
+          fi
       - name: Check commit messages, PR title and body
         env:
           EVENT: ${{ github.event_name }}

@@ -1,0 +1,1 @@
+blocks 431: transfer-matrix bits to synchronise, fair i.i.d. bits: mean 26.0, p50 13, p90 64, p99 185, p99.9 322

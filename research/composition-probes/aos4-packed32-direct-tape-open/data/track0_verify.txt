@@ -1,0 +1,133 @@
+=== cargo test --release ===
+    Finished `release` profile [optimized + debuginfo] target(s) in 0.01s
+     Running unittests src/lib.rs (research/composition-probes/aos4-packed32-direct-tape-open/target/release/deps/aos4_packed32_direct_tape_open-e9a50fa4d2f8f26d)
+
+running 6 tests
+test open_core::outq::tests::miri_outq_wire_and_wire_xor ... ok
+test open_core::outq::tests::wire_and_wire_xor_small_and_span_boundaries ... ok
+test open_core::outq::tests::wire_and_wire_xor_overflow_and_epoch_boundaries ... ok
+test tests::malformed_errorkind_parity_13_of_13 ... ok
+test tests::multistream_concatenated_parity ... ok
+test tests::aos4_vs_aos6_bit_exact_and_full_arm_parity ... ok
+
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 22.08s
+
+     Running unittests src/main.rs (research/composition-probes/aos4-packed32-direct-tape-open/target/release/deps/aos4_packed32_direct_tape_open-1739258835486cb7)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests aos4_packed32_direct_tape_open
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+=== verify wikidata.bz2 (--edges, jcc32b) ===
+verify /tmp/aos4-corpora/wikidata.bz2: 11854933 B compressed -> 209700196 B raw, sha256=3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+  Aos4 vs Aos6 & DirectP32 bit-exact verified on 215 Open blocks
+  PASS C1_2391                     blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1595.7KiB (edges=904.7,bands=64.0,spell=96.0,inl16=29.8,w32=0.0,outq=0.0,tape=495.2[t=452.3],spill=6.0,ep=0.1)
+  PASS C2_prior_best               blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1750.1KiB (edges=904.7,bands=64.0,spell=96.0,inl16=29.8,w32=0.0,outq=0.0,tape=649.6[t=452.3],spill=6.0,ep=0.1)
+  PASS V1_aos4_only                blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1750.1KiB (edges=904.7,bands=64.0,spell=96.0,inl16=29.8,w32=0.0,outq=0.0,tape=649.6[t=452.3],spill=6.0,ep=0.1)
+  PASS V2_aos4_directp32           blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1621.9KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=452.3],spill=6.0,ep=0.1)
+  PASS V2b_aos4_directp32_nopairs  blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1621.9KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=452.3],spill=6.0,ep=0.1)
+  PASS V3_direct_tape_only         blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1750.1KiB (edges=904.7,bands=64.0,spell=96.0,inl16=29.8,w32=0.0,outq=0.0,tape=649.6[t=458.4],spill=6.0,ep=0.1)
+  PASS V4_composed_nomemset        blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1622.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=6.0,ep=0.1)
+  PASS V4b_composed_withpairs      blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1622.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=6.0,ep=0.1)
+  PASS V4c_composed_dual2          blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1622.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=6.0,ep=0.1)
+  PASS V5_composed_privoutq        blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=2555.9KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=933.9,tape=495.2[t=458.4],spill=6.0,ep=0.1)
+  PASS V6_aos6_p32_dt              blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1622.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=6.0,ep=0.1)
+  PASS V7_aos6_p32_dt_smartoutq    blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1750.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=134.0,ep=0.1)
+  PASS V8_aos4_p32_dt_smartoutq    blks=431 open=215+18 col=0+0 seg=198 chim=0 | tot=1750.0KiB (edges=904.7,bands=64.0,spell=96.0,inl16=0.0,w32=56.0,outq=0.0,tape=495.2[t=458.4],spill=134.0,ep=0.1)
+=== verify guards (jcc32b) ===
+--- guard: text ---
+verify /tmp/aos4-corpora/text.bz2: 2378190 B compressed -> 15875364 B raw, sha256=d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a
+  PASS C1_2391                     blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS C2_prior_best               blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V1_aos4_only                blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V2_aos4_directp32           blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V2b_aos4_directp32_nopairs  blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V3_direct_tape_only         blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V4_composed_nomemset        blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V4b_composed_withpairs      blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V4c_composed_dual2          blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V5_composed_privoutq        blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=1024.5KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=933.9,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V6_aos6_p32_dt              blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V7_aos6_p32_dt_smartoutq    blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+  PASS V8_aos4_p32_dt_smartoutq    blks=15 open=0+0 col=0+14 seg=0 chim=1 | tot=90.6KiB (edges=64.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=10.0,ep=0.0)
+--- guard: records ---
+verify /tmp/aos4-corpora/records.bz2: 9587840 B compressed -> 9600000 B raw, sha256=ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd
+  PASS C1_2391                     blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS C2_prior_best               blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V1_aos4_only                blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2_aos4_directp32           blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2b_aos4_directp32_nopairs  blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V3_direct_tape_only         blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4_composed_nomemset        blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4b_composed_withpairs      blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4c_composed_dual2          blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V5_composed_privoutq        blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V6_aos6_p32_dt              blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V7_aos6_p32_dt_smartoutq    blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V8_aos4_p32_dt_smartoutq    blks=11 open=0+0 col=10+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+--- guard: random ---
+verify /tmp/aos4-corpora/random.bz2: 7097921 B compressed -> 8000000 B raw, sha256=00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0
+  PASS C1_2391                     blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS C2_prior_best               blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V1_aos4_only                blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2_aos4_directp32           blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2b_aos4_directp32_nopairs  blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V3_direct_tape_only         blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4_composed_nomemset        blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4b_composed_withpairs      blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4c_composed_dual2          blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V5_composed_privoutq        blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V6_aos6_p32_dt              blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V7_aos6_p32_dt_smartoutq    blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V8_aos4_p32_dt_smartoutq    blks=9 open=0+0 col=9+0 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+--- guard: runs ---
+verify /tmp/aos4-corpora/runs.bz2: 37995 B compressed -> 10000235 B raw, sha256=6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2
+  PASS C1_2391                     blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS C2_prior_best               blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V1_aos4_only                blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2_aos4_directp32           blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V2b_aos4_directp32_nopairs  blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V3_direct_tape_only         blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4_composed_nomemset        blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4b_composed_withpairs      blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V4c_composed_dual2          blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V5_composed_privoutq        blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V6_aos6_p32_dt              blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V7_aos6_p32_dt_smartoutq    blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+  PASS V8_aos4_p32_dt_smartoutq    blks=1 open=0+0 col=0+1 seg=0 chim=0 | tot=16.6KiB (edges=0.0,bands=0.0,spell=0.0,inl16=0.0,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.0)
+--- guard: pattern ---
+verify /tmp/aos4-corpora/pattern.bz2: 1116 B compressed -> 19600000 B raw, sha256=b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946
+  PASS C1_2391                     blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1586.5KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS C2_prior_best               blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1586.5KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V1_aos4_only                blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1586.5KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V2_aos4_directp32           blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V2b_aos4_directp32_nopairs  blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V3_direct_tape_only         blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1586.5KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4_composed_nomemset        blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4b_composed_withpairs      blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4c_composed_dual2          blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V5_composed_privoutq        blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=2546.6KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=933.9,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V6_aos6_p32_dt              blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V7_aos6_p32_dt_smartoutq    blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V8_aos4_p32_dt_smartoutq    blks=22 open=0+22 col=0+0 seg=0 chim=0 | tot=1612.8KiB (edges=4.0,bands=0.0,spell=1536.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+--- guard: onebyte ---
+verify /tmp/aos4-corpora/onebyte.bz2: 51 B compressed -> 20000000 B raw, sha256=aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5
+  PASS C1_2391                     blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=434.5KiB (edges=4.0,bands=0.0,spell=384.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS C2_prior_best               blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=434.5KiB (edges=4.0,bands=0.0,spell=384.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V1_aos4_only                blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=434.5KiB (edges=4.0,bands=0.0,spell=384.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V2_aos4_directp32           blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V2b_aos4_directp32_nopairs  blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V3_direct_tape_only         blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=434.5KiB (edges=4.0,bands=0.0,spell=384.0,inl16=29.8,w32=0.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4_composed_nomemset        blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4b_composed_withpairs      blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V4c_composed_dual2          blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V5_composed_privoutq        blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=867.7KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=407.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V6_aos6_p32_dt              blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V7_aos6_p32_dt_smartoutq    blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)
+  PASS V8_aos4_p32_dt_smartoutq    blks=1 open=0+1 col=0+0 seg=0 chim=0 | tot=460.8KiB (edges=4.0,bands=0.0,spell=384.0,inl16=0.0,w32=56.0,outq=0.0,tape=16.6[t=0.0],spill=0.0,ep=0.1)

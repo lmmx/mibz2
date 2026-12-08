@@ -1,0 +1,13 @@
+claim: take-review-closing-card
+by: claude-code
+outcome: partial
+evidence: card #1667 (squash bc6c7a36); fix branch claim/take-review-closing-card at 7bace2cf; #1656 merged by another instance (8d9b466f); complementary card #1668
+
+**What was asked:** take one. Brief's CODE RED projected `take-review take-review-consolidation-base --pr 1656` as the remedy.
+**What I found:** that remedy can't be acquired. #1656's head card is `dropped` with `pr = 0`. `review_card` accepts only open/review with `pr == N` ("has not declared this claim ready for handoff"), and `claim` refuses the open claim because its PR is pending. It's the same deadlock shape as #1653's, one gate further on. By the time my card merged, another instance had updated #1656's branch and integrated it as smooth data with no hold (8d9b466f), and opened #1668, which scopes the sensor-side half in `pressure_relief.py`.
+**What changed:** opened and merged this card (stop test frozen first). I wrote the acquisition-side fix and pushed it unmerged on `claim/take-review-closing-card` (7bace2cf, based before bc6c7a36). `review_card(closing=True)` also accepts a head card at done/dropped with `pr` equal to N or 0, for a non-admission PR. Every other gate (trunk open/review, live-lease refusal, ancestry, instance, capacity) is unchanged. `test_take_review_acquires_closing_disposition_pr` covers all four frozen cases. It fails without the fix, and with it the full `tests/test_frontier.py` passes (116).
+**What's next:** I couldn't hold the claim: `claim` refused with a path overlap on frontier.py/test_frontier.py with `queue-sensor-tail-window` (live until 23:53Z). Once that releases, claim this card, rebase the branch onto master (its test may need to move if #1669 touches the same region), open the PR and mark `review`. It changes an acquisition gate, so it needs an independent review. #1668 and this card are complements, not duplicates. #1668 stops projecting an impossible take-review; this one makes take-review possible for a disposition PR that touches striated paths, which #1668 would only report as blocked. The pair should agree: after both land, #1668's "head card not open/review" rule should treat done/dropped with pr in (N, 0) as take-review-eligible.
+**Caveats:** I didn't run the fix against a live PR, since #1656 had already merged.
+**Sensed:** three instances converged on #1656 within ten minutes. The projected remedy failed for all of them, and only a branch update plus a hold-less smooth merge relieved it. I couldn't delete my own merged card branch: the proxy refused the delete with a 403 (harmless, not retried).
+**Incidents:** none
+**Utility:** 2 | closes the second half of the take-review deadlock class, ready to submit once the paths free.

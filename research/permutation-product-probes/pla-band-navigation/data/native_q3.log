@@ -1,0 +1,13 @@
+ 23:21:40 up  3:27,  0 user,  load average: 0.78, 0.95, 1.19
+=== Loading pinned corpora from /tmp/pla-band-navigation-corpora (stage=q3) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508693 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362226 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Running Q3 Full-Block BWT Orbit-Walk Benchmark (repeats=7) ===
+  [Q3 wikidata] ctrl dense_bwt_walk spread warm=1.0592 cold=1.0472 => VALID
+  [Q3 docs_md] ctrl dense_bwt_walk spread warm=1.0715 cold=1.0739 => VALID
+  [Q3 src_rs] ctrl dense_bwt_walk spread warm=1.0848 cold=2.0528 => VOID
+  [Q3 repo_json] ctrl dense_bwt_walk spread warm=1.1943 cold=1.1265 => VALID
+=== Stage q3 outputs written to data/native_*.tsv ===
+ 23:30:22 up  3:35,  0 user,  load average: 1.00, 1.00, 1.09

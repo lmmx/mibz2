@@ -1,0 +1,47 @@
+text-walk-l3: GHz = cycles / task-clock is not available per rep here; use verdict medians
+  mibz2-occ-8-32 T=8: cycles 2.048e9 instr 1.831e9 IPC 0.894 mem-stall 1.065e9 l3-miss-stall 0.317e9 non-l3 0.748e9
+  mibz2-occ-8-32 T=10: cycles 2.615e9 instr 1.821e9 IPC 0.696 mem-stall 1.502e9 l3-miss-stall 0.370e9 non-l3 1.132e9
+  mibz2-occ-6-24 T=8: cycles 1.685e9 instr 1.782e9 IPC 1.057 mem-stall 0.772e9 l3-miss-stall 0.218e9 non-l3 0.554e9
+  mibz2-occ-6-24 T=10: cycles 1.692e9 instr 1.780e9 IPC 1.052 mem-stall 0.774e9 l3-miss-stall 0.220e9 non-l3 0.554e9
+
+stream-split occupancy (shipped parallel_with, traced): per-block on-CPU ms vs live T-vectors
+  textx4-ms400k (313 blocks)
+    t=1: b.cpu_ms 0.941 (x1.00)  tvec_mean 0.49 (~0.7 MiB of T-vectors)  mean decoding 0.82  span 380.3 ms
+    t=3: b.cpu_ms 1.044 (x1.11)  tvec_mean 1.71 (~2.6 MiB of T-vectors)  mean decoding 2.91  span 112.7 ms
+    t=5: b.cpu_ms 1.109 (x1.18)  tvec_mean 2.65 (~4.0 MiB of T-vectors)  mean decoding 4.36  span 77.6 ms
+    t=7: b.cpu_ms 1.159 (x1.23)  tvec_mean 2.93 (~4.5 MiB of T-vectors)  mean decoding 4.62  span 80.0 ms
+    t=9: b.cpu_ms 1.245 (x1.32)  tvec_mean 3.39 (~5.2 MiB of T-vectors)  mean decoding 5.23  span 79.7 ms
+  textx4-ms900k (140 blocks)
+    t=1: b.cpu_ms 2.132 (x1.00)  tvec_mean 0.52 (~1.8 MiB of T-vectors)  mean decoding 0.84  span 373.7 ms
+    t=3: b.cpu_ms 2.534 (x1.19)  tvec_mean 1.77 (~6.1 MiB of T-vectors)  mean decoding 2.88  span 120.3 ms
+    t=5: b.cpu_ms 3.290 (x1.54)  tvec_mean 3.15 (~10.8 MiB of T-vectors)  mean decoding 4.64  span 99.2 ms
+    t=7: b.cpu_ms 4.928 (x2.31)  tvec_mean 4.71 (~16.2 MiB of T-vectors)  mean decoding 6.45  span 108.0 ms
+    t=9: b.cpu_ms 7.364 (x3.45)  tvec_mean 6.40 (~22.0 MiB of T-vectors)  mean decoding 8.44  span 122.1 ms
+  wikidatax4-ms400k (2098 blocks)
+    t=1: b.cpu_ms 0.572 (x1.00)  tvec_mean 0.70 (~1.1 MiB of T-vectors)  mean decoding 0.84  span 1469.1 ms
+    t=3: b.cpu_ms 0.650 (x1.14)  tvec_mean 2.48 (~3.8 MiB of T-vectors)  mean decoding 2.98  span 444.9 ms
+    t=5: b.cpu_ms 0.671 (x1.17)  tvec_mean 4.13 (~6.3 MiB of T-vectors)  mean decoding 4.91  span 285.8 ms
+    t=7: b.cpu_ms 0.674 (x1.18)  tvec_mean 5.69 (~8.7 MiB of T-vectors)  mean decoding 6.78  span 211.4 ms
+    t=9: b.cpu_ms 0.738 (x1.29)  tvec_mean 6.38 (~9.7 MiB of T-vectors)  mean decoding 7.59  span 208.7 ms
+
+stream-split oracle: c x split wall (thread-time) relative to c = 2
+  textx4-ms400k c=2: c x split 366 ms (x1.00)
+  textx4-ms400k c=4: c x split 434 ms (x1.19)
+  textx4-ms400k c=6: c x split 511 ms (x1.40)
+  textx4-ms400k c=8: c x split 682 ms (x1.86)
+  textx4-ms400k c=10: c x split 1005 ms (x2.75)
+  textx4-ms900k c=2: c x split 375 ms (x1.00)
+  textx4-ms900k c=4: c x split 500 ms (x1.33)
+  textx4-ms900k c=6: c x split 701 ms (x1.87)
+  textx4-ms900k c=8: c x split 1054 ms (x2.81)
+  textx4-ms900k c=10: c x split 1557 ms (x4.15)
+  wikidatax4-native c=2: c x split 1772 ms (x1.00)
+  wikidatax4-native c=4: c x split 1983 ms (x1.12)
+  wikidatax4-native c=6: c x split 2360 ms (x1.33)
+  wikidatax4-native c=8: c x split 2878 ms (x1.62)
+  wikidatax4-native c=10: c x split 3964 ms (x2.24)
+  wikidatax4-ms400k c=2: c x split 1736 ms (x1.00)
+  wikidatax4-ms400k c=4: c x split 1998 ms (x1.15)
+  wikidatax4-ms400k c=6: c x split 2041 ms (x1.18)
+  wikidatax4-ms400k c=8: c x split 2713 ms (x1.56)
+  wikidatax4-ms400k c=10: c x split 3628 ms (x2.09)

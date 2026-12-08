@@ -1,0 +1,13 @@
+[package]
+name = "packed-word-emitter-interaction"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

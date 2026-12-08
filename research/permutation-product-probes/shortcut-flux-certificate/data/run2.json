@@ -1,0 +1,50 @@
+{
+  "cpu_seconds": 3.1993065730000003,
+  "exhaustive": {
+    "bijective": 7312,
+    "cases": 40224,
+    "first_return": 443
+  },
+  "failures": 0,
+  "invalid_rejections": 29,
+  "peak_rss_kib": 9344,
+  "seeded": 2000,
+  "witnesses": {
+    "collision_flux": {
+      "0": [
+        [
+          0,
+          2,
+          2
+        ],
+        [
+          2,
+          6,
+          1
+        ]
+      ]
+    },
+    "equal_flux": {
+      "0": [
+        [
+          0,
+          6,
+          2
+        ]
+      ]
+    },
+    "giant_events": 0,
+    "giant_steps": 7253554917687775048237062,
+    "implicit_anchors": 2,
+    "implicit_cycle_length": 1208925819614629174706176,
+    "implicit_event_positions": 3,
+    "missed_cycle_count": 1,
+    "single_windings": [
+      2
+    ],
+    "split_windings": [
+      1,
+      1
+    ]
+  }
+}

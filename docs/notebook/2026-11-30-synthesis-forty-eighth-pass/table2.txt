@@ -1,0 +1,13 @@
+alt   s=16  median   187.0 ms
+base  s=16  median   164.3 ms
+base  s=32  median   164.1 ms
+lbz   s=16  median   163.3 ms
+lbz   s=32  median   173.9 ms
+lbzcut s=16  median   175.8 ms
+lbz16/lbzcut16  0.934 [0.879, 0.998]
+lbzcut16/base16  1.067 [0.995, 1.134]
+lbz16/base16  0.996 [0.929, 1.061]
+alt16/base16  1.115 [1.047, 1.191]
+lbz32/base32  1.020 [0.963, 1.083]
+lbz32/lbz16  1.006 [0.953, 1.059]
+base32/base16  0.983 [0.915, 1.052]

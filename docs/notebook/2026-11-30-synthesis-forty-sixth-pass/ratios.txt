@@ -1,0 +1,39 @@
+== run-20261127T141422Z aaaee363
+  4T workers  3  wall 0.1321  rss   68.4 MB  workers-w/mibz2 wall 1.028 [0.972, 1.048] rss 1.17
+  5T workers  5  wall 0.1144  rss   97.5 MB  workers-w/mibz2 wall 0.967 [0.943, 0.988] rss 0.97
+  6T workers  5  wall 0.0810  rss   40.2 MB  workers-w/mibz2 wall 1.296 [1.257, 1.336] rss 2.82
+  7T workers  7  wall 0.1033  rss  129.7 MB  workers-w/mibz2 wall 0.993 [0.965, 1.008] rss 0.95
+  8T workers  6  wall 0.0658  rss   41.8 MB  workers-w/mibz2 wall 1.039 [1.011, 1.073] rss 1.19
+  9T workers  9  wall 0.0600  rss   51.5 MB  workers-w/mibz2 wall 0.998 [0.969, 1.034] rss 0.99
+ 10T workers  7  wall 0.0593  rss   43.9 MB  workers-w/mibz2 wall 1.059 [1.031, 1.089] rss 1.25
+ 12T workers  8  wall 0.0597  rss   46.0 MB  workers-w/mibz2 wall 1.013 [0.936, 1.054] rss 1.25
+ 16T workers  8  wall 0.0623  rss   46.6 MB  workers-w/mibz2 wall 1.101 [1.024, 1.120] rss 1.35
+ 20T workers  8  wall 0.0601  rss   46.4 MB  workers-w/mibz2 wall 1.134 [1.081, 1.165] rss 1.49
+  7T/6T: wall 1.275  rss 3.23
+  5T/4T: wall 0.866  rss 1.43
+== run-20261130T002501Z a9616449
+  4T workers  3  wall 0.1321  rss   68.7 MB  workers-w/mibz2 wall 0.984 [0.968, 1.007] rss 1.20
+  5T workers  5  wall 0.1117  rss  101.4 MB  workers-w/mibz2 wall 1.007 [0.969, 1.040] rss 1.00
+  6T workers  5  wall 0.0796  rss   41.0 MB  workers-w/mibz2 wall 1.340 [1.288, 1.357] rss 2.90
+  7T workers  7  wall 0.1019  rss  129.5 MB  workers-w/mibz2 wall 0.977 [0.959, 1.002] rss 0.99
+  8T workers  6  wall 0.0650  rss   41.7 MB  workers-w/mibz2 wall 1.046 [1.020, 1.069] rss 1.21
+  9T workers  9  wall 0.0597  rss   52.8 MB  workers-w/mibz2 wall 0.991 [0.937, 1.039] rss 0.98
+ 10T workers  7  wall 0.0582  rss   45.1 MB  workers-w/mibz2 wall 1.043 [1.010, 1.087] rss 1.22
+ 12T workers  8  wall 0.0599  rss   47.5 MB  workers-w/mibz2 wall 0.998 [0.954, 1.017] rss 1.23
+ 16T workers  8  wall 0.0586  rss   48.0 MB  workers-w/mibz2 wall 1.103 [1.036, 1.132] rss 1.32
+ 20T workers  8  wall 0.0586  rss   47.3 MB  workers-w/mibz2 wall 1.130 [1.092, 1.145] rss 1.51
+  7T/6T: wall 1.281  rss 3.16
+  5T/4T: wall 0.846  rss 1.48
+== run-20261130T054722Z 88178376
+  4T workers  3  wall 0.1321  rss   69.0 MB  workers-w/mibz2 wall 0.981 [0.952, 1.006] rss 1.30
+  5T workers  5  wall 0.1130  rss  103.0 MB  workers-w/mibz2 wall 0.976 [0.943, 1.010] rss 1.01
+  6T workers  5  wall 0.0776  rss   40.9 MB  workers-w/mibz2 wall 1.304 [1.258, 1.361] rss 2.97
+  7T workers  7  wall 0.1015  rss  126.0 MB  workers-w/mibz2 wall 0.996 [0.971, 1.008] rss 1.05
+  8T workers  6  wall 0.0646  rss   41.9 MB  workers-w/mibz2 wall 1.040 [1.009, 1.060] rss 1.22
+  9T workers  9  wall 0.0580  rss   51.9 MB  workers-w/mibz2 wall 1.009 [0.989, 1.033] rss 1.01
+ 10T workers  7  wall 0.0582  rss   44.9 MB  workers-w/mibz2 wall 1.072 [1.036, 1.088] rss 1.25
+ 12T workers  8  wall 0.0611  rss   47.0 MB  workers-w/mibz2 wall 0.992 [0.951, 1.030] rss 1.27
+ 16T workers  8  wall 0.0591  rss   47.7 MB  workers-w/mibz2 wall 1.100 [1.048, 1.131] rss 1.35
+ 20T workers  8  wall 0.0588  rss   48.1 MB  workers-w/mibz2 wall 1.127 [1.029, 1.164] rss 1.46
+  7T/6T: wall 1.309  rss 3.08
+  5T/4T: wall 0.855  rss 1.49

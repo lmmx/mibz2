@@ -1,0 +1,37 @@
+Rows: 5172; invariant failures: 0; continuity controls: 862/862
+One-gram greedy steps across all rows: 1176
+Pure one-gram steps: 1121
+Mixed one-gram steps: 55
+Increase row: block=35 family=t3_mix_l16_k32 U1=1 dict=1
+
+primary: 233 blocks, n=209697662, r=15141602
+frozen_mix_l32_k16: fail=[2] U1/n=16.196% one-use/vis=12.131% tot4=73540625 tot8=76950285 edge8=71820037 median4=274.541KiB
+frozen_mix_l32_k8: fail=[2] U1/n=16.340% one-use/vis=12.133% tot4=73790427 tot8=77191151 edge8=72063951 median4=275.912KiB
+t2_mix_l32_k16: fail=[2] U1/n=13.241% one-use/vis=7.442% tot4=68865658 tot8=72411962 edge8=79875182 median4=256.779KiB
+t3_1g_l16_k16: fail=[2] U1/n=16.439% one-use/vis=12.159% tot4=74257100 tot8=77674716 edge8=72449120 median4=279.087KiB
+t3_1g_l32_k8: fail=[2] U1/n=16.713% one-use/vis=12.148% tot4=74470028 tot8=77854344 edge8=72726604 median4=279.387KiB
+t3_mix_l16_k16: fail=[2, 4] U1/n=14.104% one-use/vis=15.774% tot4=76087454 tot8=80680914 edge8=71985582 median4=283.646KiB
+t3_mix_l16_k32: fail=[2, 4] U1/n=13.794% one-use/vis=15.816% tot4=75910051 tot8=80555927 edge8=71706847 median4=282.261KiB
+t3_mix_l32_k16: fail=[2] U1/n=15.467% one-use/vis=12.163% tot4=72690617 tot8=76142617 edge8=70875521 median4=271.390KiB
+t3_mix_l32_k8: fail=[2] U1/n=15.687% one-use/vis=12.141% tot4=72885114 tot8=76315630 edge8=71113286 median4=272.150KiB
+t3_mix_l64_k8: fail=[2] U1/n=16.434% one-use/vis=12.146% tot4=74023890 tot8=77413810 edge8=72286030 median4=276.938KiB
+
+held_out: 116 blocks, n=104398845, r=7508693
+frozen_mix_l32_k16: fail=[2] U1/n=16.364% one-use/vis=12.030% tot4=37192286 tot8=38900742 edge8=36321014 median4=273.036KiB
+frozen_mix_l32_k8: fail=[2] U1/n=16.494% one-use/vis=12.029% tot4=37320631 tot8=39024111 edge8=36445003 median4=275.100KiB
+t2_mix_l32_k16: fail=[2] U1/n=13.271% one-use/vis=7.387% tot4=34673517 tot8=36446473 edge8=40049701 median4=255.234KiB
+t3_1g_l16_k16: fail=[2] U1/n=16.636% one-use/vis=12.070% tot4=37580482 tot8=39290634 edge8=36660010 median4=277.407KiB
+t3_1g_l32_k8: fail=[2] U1/n=16.888% one-use/vis=12.059% tot4=37676237 tot8=39371737 edge8=36788121 median4=277.739KiB
+t3_mix_l16_k16: fail=[2, 4] U1/n=14.183% one-use/vis=15.510% tot4=38309191 tot8=40585775 edge8=36267939 median4=283.308KiB
+t3_mix_l16_k32: fail=[2, 4] U1/n=13.828% one-use/vis=15.549% tot4=38199100 tot8=40504068 edge8=36103004 median4=282.209KiB
+t3_mix_l32_k16: fail=[2] U1/n=15.588% one-use/vis=12.058% tot4=36741752 tot8=38470080 edge8=35818148 median4=270.940KiB
+t3_mix_l32_k8: fail=[2] U1/n=15.831% one-use/vis=12.034% tot4=36850552 tot8=38567140 edge8=35949696 median4=271.600KiB
+t3_mix_l64_k8: fail=[2] U1/n=16.625% one-use/vis=12.055% tot4=37466781 tot8=39164505 edge8=36582185 median4=276.801KiB
+Frozen k=8 U1-reduction transfer: 42.016542%
+Frozen k=16 U1-reduction transfer: 44.040369%
+
+Source digests:
+f0d0e635cd96bcadc38aaefff56d046209138310361d555e51bb6f89ac4e3942 registration.md
+c91be84c0c93ac2d8178d1424fb96261d94bf22d1f4118c71eb8d3b4d2f02d68 data/census.tsv
+f70a80b94a225ef0b1ea053ae82b8187994b132ba3898ea2ba3ce6f9d6a42718 data/finite_check.txt
+264dd3e0c4f94607aa3b68a54ac45cd9f1882eff439dca1afe7f9685a3c3cc17 data/frozen_vocab.txt

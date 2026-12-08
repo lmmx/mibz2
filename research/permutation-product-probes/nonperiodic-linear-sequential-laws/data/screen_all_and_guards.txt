@@ -1,0 +1,217 @@
+Loaded /home/antigravity/.gemini/jetski/brain/84a4d4caee6ca6891cfca80387279762/scratch/wikidata.bz2: total=431 admitted_open=233 (train=117, heldout=116) nonadmitted=198
+
+================================================================================
+CORPUS: wikidata_train[0..117] | blocks=117 | bytes=105298817 | open_edges=13042101 (8.07 B/edge) | retained_rows=13042101 | elapsed=25.92s
+================================================================================
+A_W64_B16              | win= 759619 edges=  13041271 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win= 495543 edges=  13040461 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win= 354508 edges=  13040150 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win= 293073 edges=  13039377 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win= 169542 edges=  13037098 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=  93210 edges=  13032730 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win= 293073 edges=  13039377 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win= 495543 edges=  13040461 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win= 293073 edges=  13039377 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win= 759619 edges=  13041271 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win= 293073 edges=  13039377 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win= 411248 | periodic_false_pos=0 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=   3490 edges=    551124 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=  40543 edges=   3564423 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win=  91022 edges=   5463468 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win= 158018 edges=   3460362 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 293073 windows): absorbed=13182 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=279891
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=279891 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=69972 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0018 b1=1.0016 b2=1.0018 b3=1.0018 b4=1.0015 b5=1.0024 b6=1.0013 b7=0.0000
+F2 min L_k per bit-plane [0..7]     : [66, 97, 104, 76, 51, 1, 40, 0]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 0, 0, 0, 1, 0, 0]
+F2 max_plane_L/128 quantiles: min=1.0000 (L=128) p01=1.0000 p10=1.0078 p50=1.0078 p90=1.0234 max=1.7969
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 69972]
+GF(2^8) L/64 (len=128) quantiles (n=69972): mean=1.0001 min=0.9844 (L=63) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0156
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---
+
+================================================================================
+CORPUS: wikidata_heldout[117..233] | blocks=116 | bytes=104398845 | open_edges=13525480 (7.72 B/edge) | retained_rows=13525480 | elapsed=26.37s
+================================================================================
+A_W64_B16              | win= 803203 edges=  13524530 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win= 512382 edges=  13523906 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win= 370683 edges=  13523389 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win= 305071 edges=  13522843 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win= 172615 edges=  13520426 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=  93835 edges=  13516639 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win= 305071 edges=  13522843 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win= 512382 edges=  13523906 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win= 305071 edges=  13522843 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win= 803203 edges=  13524530 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win= 305071 edges=  13522843 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win= 407736 | periodic_false_pos=0 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=   3488 edges=    543896 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=  49774 edges=   4380787 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win= 101987 edges=   6014485 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win= 149822 edges=   2583675 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 305071 windows): absorbed=14833 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=290238
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=290238 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=72559 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0018 b1=1.0017 b2=1.0018 b3=1.0019 b4=1.0018 b5=1.0027 b6=1.0014 b7=0.0000
+F2 min L_k per bit-plane [0..7]     : [88, 85, 64, 60, 59, 1, 38, 0]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 1, 1, 0, 3, 2, 0]
+F2 max_plane_L/128 quantiles: min=1.0000 (L=128) p01=1.0000 p10=1.0078 p50=1.0078 p90=1.0234 max=1.9922
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 72559]
+GF(2^8) L/64 (len=128) quantiles (n=72559): mean=1.0001 min=1.0000 (L=64) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0156
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---
+
+================================================================================
+CORPUS: wikidata_nonadmitted | blocks=198 | bytes=8895 | open_edges=8800 (1.01 B/edge) | retained_rows=8800 | elapsed=0.00s
+================================================================================
+A_W64_B16              | win=     68 edges=      4263 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win=     23 edges=      2855 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win=     10 edges=      1830 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win=      6 edges=      1455 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win=      2 edges=       943 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=      1 edges=       943 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win=      6 edges=      1455 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win=     23 edges=      2855 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win=      6 edges=      1455 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win=     68 edges=      4263 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win=      6 edges=      1455 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win=      6 | periodic_false_pos=0 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=      6 edges=      1455 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 6 windows): absorbed=0 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=6
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=6 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=1 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0000 b1=1.0078 b2=0.9922 b3=1.0078 b4=1.0000 b5=1.0000 b6=0.9922 b7=0.0000
+F2 min L_k per bit-plane [0..7]     : [128, 129, 127, 129, 128, 128, 127, 0]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 0, 0, 0, 0, 0, 0]
+F2 max_plane_L/128 quantiles: min=1.0078 (L=129) p01=1.0078 p10=1.0078 p50=1.0078 p90=1.0078 max=1.0078
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+GF(2^8) L/64 (len=128) quantiles (n=1): mean=1.0000 min=1.0000 (L=64) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0000
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---
+
+================================================================================
+CORPUS: guard_runs | blocks=8 | bytes=1600000 | open_edges=184230 (8.68 B/edge) | retained_rows=185571 | elapsed=1.01s
+================================================================================
+A_W64_B16              | win=  22313 edges=    184203 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win=  11800 edges=    184174 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win=   8019 edges=    184138 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win=   6073 edges=    184109 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win=   3074 edges=    183926 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=   1546 edges=    183569 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win=   6073 edges=    184109 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win=  11800 edges=    184174 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win=   6073 edges=    184109 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win=  22313 edges=    184203 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win=   6073 edges=    184109 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win=   6330 | periodic_false_pos=1 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win=   1788 edges=     64884 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win=   4285 edges=    119225 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 6073 windows): absorbed=0 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=6073
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=6073 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=6073 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0016 b1=1.0015 b2=1.0014 b3=1.0016 b4=1.0017 b5=0.0078 b6=0.0078 b7=0.0000
+F2 min L_k per bit-plane [0..7]     : [123, 121, 122, 124, 123, 1, 1, 0]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 0, 0, 0, 0, 0, 0]
+F2 max_plane_L/128 quantiles: min=0.9922 (L=127) p01=1.0000 p10=1.0000 p50=1.0078 p90=1.0156 max=1.0625
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 1, 6072]
+GF(2^8) L/64 (len=128) quantiles (n=6073): mean=1.0001 min=1.0000 (L=64) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0156
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---
+
+================================================================================
+CORPUS: guard_text | blocks=8 | bytes=320000 | open_edges=96973 (3.30 B/edge) | retained_rows=96973 | elapsed=0.22s
+================================================================================
+A_W64_B16              | win=   4056 edges=     96839 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win=   2024 edges=     96642 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win=   1616 edges=     96592 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win=   1216 edges=     96925 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win=    617 edges=     95883 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=    308 edges=     95713 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win=   1216 edges=     96925 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win=   2024 edges=     96642 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win=   1216 edges=     96925 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win=   4056 edges=     96839 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win=   1216 edges=     96925 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win=   1262 | periodic_false_pos=0 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=   1216 edges=     96925 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 1216 windows): absorbed=0 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=1216
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=1216 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=1216 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0017 b1=1.0017 b2=1.0018 b3=1.0020 b4=0.7227 b5=0.7209 b6=0.7162 b7=0.0000
+F2 min L_k per bit-plane [0..7]     : [124, 123, 123, 79, 76, 76, 76, 0]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 0, 0, 0, 0, 0, 0]
+F2 max_plane_L/128 quantiles: min=1.0000 (L=128) p01=1.0000 p10=1.0000 p50=1.0078 p90=1.0234 max=1.2969
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1216]
+GF(2^8) L/64 (len=128) quantiles (n=1216): mean=1.0001 min=1.0000 (L=64) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0156
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---
+
+================================================================================
+CORPUS: guard_random | blocks=8 | bytes=800000 | open_edges=800000 (1.00 B/edge) | retained_rows=800000 | elapsed=0.60s
+================================================================================
+A_W64_B16              | win=  12496 edges=    799744 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W128_B32             | win=   6248 edges=    799744 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W192_B64             | win=   4160 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64             | win=   3120 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W512_B64             | win=   1560 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W1024_B64            | win=    776 edges=    794624 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+A_W256_B64_REV         | win=   3120 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W128           | win=   6248 edges=    799744 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+B_GF256_W256           | win=   3120 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W64          | win=  12496 edges=    799744 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+C1_MOD256_W256         | win=   3120 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+POST_RLE1_W256_B64     | win=   3120 | periodic_false_pos=0 | NONPER_SURV=0
+
+--- W256_B64 Stratified by Open Edge Density (B/Open-edge) ---
+W256_BperE_[1,2)       | win=   3120 edges=    798720 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[2,4)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[4,8)       | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_BperE_[8,inf)     | win=      0 edges=         0 | false_pos(abs/per/evp/mul)=0/0/0/0 (0.0000% E) | NONPER_SURV: win=    0 edges=       0 (0.00000% E) HK_ok=    0 (       0 E)
+W256_B64 periodicity census (all 3120 windows): absorbed=0 periodic_short=0 ev_periodic=0 multi_period=0 nonperiodic=3120
+
+--- Class C2: Sparse-Exception F_2 (64B sub-block seed L_lcm<=16 in 256B nonperiodic window) ---
+tested_nonper_w256=3120 | any_clean_subblock_seed=0 | exc==0: 0 | exc<=1: 0 | exc<=2: 0 | exc<=4: 0 (0 edges, 0.00000% E)
+
+--- Untruncated Linear Complexity Profile (Nonperiodic W256 windows, n=3120 sampled) ---
+F2 mean L_k/128 per bit-plane [0..7]: b0=1.0019 b1=1.0019 b2=1.0019 b3=1.0019 b4=1.0016 b5=1.0016 b6=1.0016 b7=1.0018
+F2 min L_k per bit-plane [0..7]     : [122, 122, 122, 122, 122, 122, 123, 120]
+F2 single-plane nonperiodic L_k<=64 : [0, 0, 0, 0, 0, 0, 0, 0]
+F2 max_plane_L/128 quantiles: min=1.0000 (L=128) p01=1.0000 p10=1.0078 p50=1.0156 p90=1.0234 max=1.0547
+F2 max_plane_L/128 decile histogram [0.0..1.0+]: [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 3120]
+GF(2^8) L/64 (len=128) quantiles (n=3120): mean=1.0000 min=1.0000 (L=64) p01=1.0000 p10=1.0000 p50=1.0000 p90=1.0000 max=1.0156
+
+--- Nonperiodic Survivor Samples: NONE (0 across all frozen classes) ---

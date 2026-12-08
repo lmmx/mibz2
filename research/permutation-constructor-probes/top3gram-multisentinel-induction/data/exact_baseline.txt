@@ -1,0 +1,6 @@
+invalid_inputs: 3/3 rejected across 8 v5 arms (PASS)
+exhaustive_perm_n1_6: 5039/5039 PASS (all 8 v5 arms)
+exhaustive_binary_n1_6: 642/642 PASS (all 8 v5 arms)
+synthetic_multicycle: 14/14 PASS
+guards: 24/24 PASS (enforce_guard true & false)
+wikidata: 431/431 PASS (233 admitted, 198 forced non-admitted, 0 mismatches)

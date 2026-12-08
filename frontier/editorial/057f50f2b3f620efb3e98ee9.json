@@ -1,0 +1,8 @@
+{
+  "topic": "057f50f2b3f620efb3e98ee9",
+  "evidence_fingerprint": "4f33922bb280de316372dbbf44a3cab7433fe32f313f5064ea588c3aaad95b89",
+  "blog_tree": "d580b34c665258d41d18cdbbaa523f4080145e98",
+  "disposition": "not-news",
+  "posts": {},
+  "reason": "A bounding negative result from one 4-vCPU VM with no PMU and two corpora: text's growing TLB-shootdown IPIs come from glibc's mremap path at t = 1 (88 -> 6 under a 256 MiB mmap threshold) and an inferred, untraced arena-side source from t = 2, together a few ms a decode against ~77 ms of extra i9 text worker CPU. It rules a kernel route out of fallback-walk-footprint's question (1) and corrects a stale premise in DECODER.md; it changes no default path, demonstrates no gain and leaves the cliff's actual cause (L3 pressure from concurrent fallback walks) unmeasured. Negative results alone are notebook material (CLAUDE.md, 'The blog and the lab notebook'). Corpus checked: no post discusses shootdowns, mremap or the text worker-CPU cliff (TLB appears only generically in the 2 November memory-level-parallelism post and its notes), so a later positive finding on the cliff's cause, if the PMU cell lands one, would be a gap to assess afresh."
+}

@@ -1,0 +1,34 @@
+{
+  "head": "6b4bcdfa17b7c9f056cdccd9c773a9f2bf77f56c",
+  "driver_sha256": "0f07a938b750aaad222809028bd26bd342f93ff4470f87891b0344bef4d4cfd8",
+  "registration_sha256": "a9b696364fc14f2063661298655f271c77a27ae7b70b773dc441bb4700d403dd",
+  "smoke": true,
+  "tree": "e7fd6a2000739a9c7a8e45dcaab6be6d0557b4e6",
+  "cells": [
+    [
+      "wikidata",
+      1
+    ],
+    [
+      "wikidata",
+      4
+    ],
+    [
+      "text",
+      4
+    ],
+    [
+      "runs",
+      4
+    ]
+  ],
+  "rounds": 2,
+  "source_sha256": {
+    "research/composition-probes/zero-outq-forward-dense-anchor/src/bin/physical.rs": "976bd96977b42d6d3c8d948dd660786cf02e0c6573f0eac6eeb69643101d9c6a",
+    "research/composition-probes/zero-outq-forward-dense-anchor/physical.py": "d6bc2459187ca30e40a7bec41ac0c8e9dfde14810163f7d44060fd25ef68a901",
+    "src/read.rs": "0dc37f81e50c5bef0205bb5a7a3aa5e63616d340076f4cbbda1da0947d48e590",
+    "src/parallel.rs": "f631635016b75df7532729c20417c7a4b73c6372f26e6773176392c50ea75840",
+    "bench/forward_adopt.py": "c6b7dd1eaa23ff058b736f1ca2908f7cb4937932cb31170440642a67d6730c57",
+    "bench/mtf_fold.py": "da417cc0298c6d11a9e7e416d973059688b39bed785dfa25aa6c877c6d1c4f00"
+  }
+}

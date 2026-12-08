@@ -1,0 +1,57 @@
+q=2: automaton = scalar rule on all 8191 inputs up to length 12
+q=3: automaton = scalar rule on all 9841 inputs up to length 8
+
+Minimal boundary states (distinct residuals; prefixes up to L, continuations up to K)
+q=2: the decoder's own states: 9 (S, (c,1..3), P(c))
+  length                   L=6,K=6: 8; L=8,K=6: 8; L=10,K=6: 8
+  bytes                    L=6,K=6: 9; L=8,K=6: 9; L=10,K=6: 9
+  length+streaming error   L=6,K=6: 8; L=8,K=6: 8; L=10,K=6: 8
+  bytes+streaming error    L=6,K=6: 9; L=8,K=6: 9; L=10,K=6: 9
+  bytes+atomic error       L=6,K=6: 127; L=8,K=6: 501; L=10,K=6: 1949
+q=3: the decoder's own states: 13 (S, (c,1..3), P(c))
+  length                   L=5,K=5: 11; L=6,K=5: 11; L=7,K=5: 11
+  bytes                    L=5,K=5: 13; L=6,K=5: 13; L=7,K=5: 13
+  length+streaming error   L=5,K=5: 11; L=6,K=5: 11; L=7,K=5: 11
+  bytes+streaming error    L=5,K=5: 13; L=6,K=5: 13; L=7,K=5: 13
+  bytes+atomic error       L=5,K=5: 364; L=6,K=5: 1093; L=7,K=5: 3268
+
+End-of-input observation per consumer
+  length: the decoded length; valid blocks only (a refused block is outside its contract)
+  bytes: the decoded bytes; valid blocks only
+  length+streaming error: the count unrle_scalar delivered, then OK or RunUnfinished
+  bytes+streaming error: the bytes unrle_scalar wrote (before an unfinished run's first byte), then OK or RunUnfinished
+  bytes+atomic error: the decoded bytes and OK, or RunUnfinished alone (libbzip2 refuses the block)
+
+Minimal transducers built from the classes, checked against the reference rule
+  q=2 length: 8 states; reproduces the reference on all inputs up to length 12: yes; 28 pairs separated, longest separating continuation 3
+  q=2 bytes: 9 states; reproduces the reference on all inputs up to length 12: yes; 36 pairs separated, longest separating continuation 3
+  q=2 length+streaming error: 8 states; reproduces the reference on all inputs up to length 12: yes; 28 pairs separated, longest separating continuation 3
+  q=2 bytes+streaming error: 9 states; reproduces the reference on all inputs up to length 12: yes; 36 pairs separated, longest separating continuation 1
+  q=3 length: 11 states; reproduces the reference on all inputs up to length 8: yes; 55 pairs separated, longest separating continuation 3
+  q=3 bytes: 13 states; reproduces the reference on all inputs up to length 8: yes; 78 pairs separated, longest separating continuation 3
+  q=3 length+streaming error: 11 states; reproduces the reference on all inputs up to length 8: yes; 55 pairs separated, longest separating continuation 3
+  q=3 bytes+streaming error: 13 states; reproduces the reference on all inputs up to length 8: yes; 78 pairs separated, longest separating continuation 1
+  (every separating continuation: separations.tsv)
+bytes+atomic error: prefixes (01)^n, n=1..6, pairwise distinct residuals: True; guaranteed output of each: [0, 0, 0, 0, 0, 0]
+
+Composable interval summaries (all words up to length n)
+q=2, n<=12: distinct state maps 154; distinct state-and-count maps up to a global offset 282
+q=3, n<=8: distinct state maps 215; distinct state-and-count maps up to a global offset 523
+smallest pair with the same state map and different count maps (q=2): u='010', v='0010'
+  from ('S',): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from (0, 1): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from (0, 2): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from (0, 3): -> (0, 1) emitting 3 | -> (0, 1) emitting 3
+  from (1, 1): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from (1, 2): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from (1, 3): -> (0, 1) emitting 3 | -> (0, 1) emitting 4
+  from ('P', 0): -> (0, 1) emitting 2 | -> (0, 1) emitting 3
+  from ('P', 1): -> (0, 1) emitting 2 | -> (0, 1) emitting 3
+constant runs c^n (q=3, c=0): image sizes of the state map for n=1..20: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+  distinct byte counts emitted by c^n across entering states, n=1..20: [2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1]
+constant runs c^n (q=3, c=1): image sizes of the state map for n=1..20: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+  distinct byte counts emitted by c^n across entering states, n=1..20: [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+constant runs c^n (q=3, c=2): image sizes of the state map for n=1..20: [5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5]
+  distinct byte counts emitted by c^n across entering states, n=1..20: [2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1, 2, 2, 2, 2, 1]
+q=2: decoder states sharing one length residual: [["('P', 0)", "('P', 1)"]]
+q=3: decoder states sharing one length residual: [["('P', 0)", "('P', 1)", "('P', 2)"]]

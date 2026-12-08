@@ -1,0 +1,38 @@
+# Independent reproduction of 05f2c6fc:frontier/atlas/products/2026-11-30-return-band-census.md
+
+# Environment
+CPU(s):        2
+Model name:    Intel(R) Xeon(R) CPU @ 2.30GHz (Haswell, Model 63, KVM)
+L1d cache:     32 KiB (1 instance)
+L2 cache:      256 KiB (1 instance)
+L3 cache:      45 MiB (1 instance)
+Toolchain:     rustc 1.100.0 (0ef1bc386 2026-11-09) / cargo 1.100.0 (3acc79c0c 2026-11-05)
+Baseline:      origin/master f00953991126161ec90019a17ccb906b18b3b7f2
+Fingerprint:   68d94c6faf1d6dcad1b4741a99aeb4e7db5d09b5dc4756251fef1b314a8a0add
+Probe crate:   research/permutation-product-probes/return-bands-census (unchanged since 05f2c6fc)
+Build:         CARGO_TARGET_DIR=/tmp/val-target-census cargo +stable build --release --locked
+
+# Provenance check (PR #1824)
+commit ddd0ee3c9ba6d813a2b5c56f0a7dcf041a5e7972 (authored 2026-11-30T15:44:55Z):
+  added research/permutation-product-probes/return-bands-census/registration.md
+  blob sha: 3a4b8cc1865ca7c2010bc83e2040e251e6e5becc
+commit 3518ff1e11ac02ed92ba5522f54c134aac23612e (authored 2026-11-30T15:48:49Z):
+  did not modify registration.md
+merged 05f2c6fc32bb071b5290323907fbca1769fb91aa:
+  git hash-object registration.md = 3a4b8cc1865ca7c2010bc83e2040e251e6e5becc (identical)
+
+# Corpus rebuild from origin/bench-data (a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a)
+431 blocks, 209700196 bytes, 0 windows failed (identical in libbzip2, lbzip2, mibz2 open, mibz2 open forced, mibz2 scalar, mibz2 simd, mibz2 simd 3t, mibz2 decode_blocks)
+82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915  /tmp/val-wikidata.bz2 (11854933 bytes)
+
+# Exact byte-for-byte reproduction of probe output
+c70e5a7d545d389ed1d238807fbe39b8dd2b0c863a6f9b3ce0fd32a36da69ac0  /tmp/val-census.tsv
+3b5c1e3892adc6ff35f3b37d6b391e89a09624badea5484f98156b3e8034baa5  /tmp/val-summary.txt
+diff -u research/permutation-product-probes/return-bands-census/data/census.tsv /tmp/val-census.tsv  -> exit 0 (0 bytes)
+diff -u research/permutation-product-probes/return-bands-census/data/summary.txt /tmp/val-summary.txt -> exit 0 (0 bytes)
+
+# Independent TSV aggregate and split audit (primary=1, width=16)
+total rows: 2586; bound violations (B > min(m, a+d+e)): 0; d != r-1 mismatches: 0
+all 233 primary: n=209697662 r=15141602 d=15141369 m=26567581 B=14438638 B/m=0.543468 (min=0.4359 med=0.5254 max=0.9013) B/r=0.953574 4m=106270324 12B=173263656 16B=231018208 dict=7498088 bmp_n=26212225 bmp_m=3321050
+train 117:       n=105298817 r=7632909  d=7632792  m=13042101 B=7282713  B/m=0.558400 (min=0.4481 med=0.5547 max=0.7655) B/r=0.954120 4m=52168404  12B=87392556  16B=116523408 dict=3655610 bmp_n=13162361 bmp_m=1630310
+heldout 116:     n=104398845 r=7508693  d=7508577  m=13525480 B=7155925  B/m=0.529070 (min=0.4359 med=0.5021 max=0.9013) B/r=0.953019 4m=54101920  12B=85871100  16B=114494800 dict=3842478 bmp_n=13049864 bmp_m=1690740

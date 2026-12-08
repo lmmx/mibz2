@@ -1,0 +1,32 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "1",
+    "/tmp/target-native-peer2-20261201T201244Z-d92195-2/release/band-bipartite-f1a",
+    "v9-bench",
+    "/tmp/wikidata-20261201-peer2.bz2",
+    "--repeats",
+    "7"
+  ],
+  "started_utc": "2026-12-01T20:58:33.876644+00:00",
+  "returncode": 0,
+  "wall_s": 74.12311648800096,
+  "user_s": 73.508963,
+  "system_s": 0.44848499999999997,
+  "maxrss_kib": 366512,
+  "minor_faults": 150356,
+  "major_faults": 0,
+  "voluntary_context_switches": 236,
+  "involuntary_context_switches": 99,
+  "loadavg_before": [
+    1.0458984375,
+    1.25146484375,
+    1.78173828125
+  ],
+  "loadavg_after": [
+    1.0107421875,
+    1.1923828125,
+    1.716796875
+  ]
+}

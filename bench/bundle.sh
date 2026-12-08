@@ -7,7 +7,8 @@
 # It first records the toolchain the checkout selects (the one the recipe's builds used, from
 # rust-toolchain.toml unless the recipe named another) in DIR/toolchain.txt, unless the recipe
 # wrote one: `rustc -vV`, `cargo -V` and how rustup chose it. Best effort: a missing tool is
-# recorded as missing, never a failed bundle.
+# recorded as missing, never a failed bundle. It records the checkout's commit the same way, in
+# DIR/commit.txt, unless the recipe recorded its pin.
 #   bash bench/bundle.sh target/team-size/20261106T100854Z
 set -euo pipefail
 dir=$(realpath "${1:?usage: bench/bundle.sh DIR}")
@@ -16,6 +17,16 @@ if [ ! -e "$dir/toolchain.txt" ]; then
   # (RUSTUP_AUTO_INSTALL=0: recording a toolchain never downloads one)
   { RUSTUP_AUTO_INSTALL=0 rustc -vV; RUSTUP_AUTO_INSTALL=0 cargo -V
     echo "rustup: $(RUSTUP_AUTO_INSTALL=0 rustup show active-toolchain 2>&1)"; } > "$dir/toolchain.txt" 2>&1 || true
+fi
+# The commit the recipe ran at (the checkout's HEAD: under the workstation queue, the ready
+# tag's commit) in DIR/commit.txt, unless the recipe recorded its pin itself (a commit.txt,
+# commits.txt or provenance.json anywhere in DIR). The queue's exact-pin ledger and the pulse
+# barrier read a bundle's pin only from those files (frontier.py `_bundle_inspect`); a bundle
+# without one can never retire its queue line (incident 2026-11-30T012600Z-656beb,
+# bench-release-scaling). Best effort: outside a git checkout nothing is written.
+if [ -z "$(find "$dir" -type f \( -name commit.txt -o -name commits.txt -o -name provenance.json \) -print -quit)" ]; then
+  head_sha=$(git rev-parse HEAD 2>/dev/null || true)
+  [ -z "$head_sha" ] || echo "$head_sha" > "$dir/commit.txt"
 fi
 ( cd "$(dirname "$dir")" && find "$(basename "$dir")" -type f -size -50M -print0 \
   | tar --null -czf "$out.tmp" -T - )
