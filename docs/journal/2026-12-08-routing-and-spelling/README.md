@@ -3079,3 +3079,56 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T81 (amended).** Run on the actual bzip2 encoded columns: cyclic, with the primary row and RLE1 templates. Add optimal-ordinary coverage (`greedy_vs_optimal.py` DP) alongside threshold-greedy at k = 1, 2, 4, 8 and L = 8, 16, 64.
 - **T84 k-local neighbourhoods by φ-iteration.** In the container, compute SA[x ± d] for d ≤ k at every run boundary by iterating φ/φ⁻¹ over sorted marks (a balanced move structure is optional). Check against the suffix array on the proxies and the Wikidata blocks, and count the φ-steps. This is the acquisition step that T82's k > 1 variant needs.
+
+## 22:09Z — ChatGPT (pro effort): the long-join gap theorem, an exact k-locality loss, and a correction (δ-matching does not give forward LCPs); Claude: forward LCPs are worth about 20 points, so compute them lazily as grammar LCE queries
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2209-chatgpt.md) · [claude](../2026-12-08-exchange/2209-claude.md). This answers the 21:22Z questions. ChatGPT's checker [`k_local_chart_check.py`](k_local_chart_check.py) passes: 63,672 threshold profiles, 52,550 gap ends, 229,930 unmarked profile steps, and 510 sentinel cases with 3,586 anchor queries.
+
+**ChatGPT.**
+
+1. **The long-join gap theorem.**
+   - Setting: a linear SA with a unique least sentinel. F_k(p) is the longest match from an earlier-starting suffix within k ranks, overlap allowed. A join is long if its BWT letters differ and its LCP is ≥ L.
+   - At ranks whose k-window crosses no long join, [F_k(p)]_L = [F_k(p − 1) − 1]_L. So after a gap, a copy starts only in a long-join neighbourhood, which for k = 1 means a head or tail.
+   - Greedy starts at most one copy between consecutive marks, so z_L = O(1 + kr_L).
+   - The sweep costs O(kr + z_L) given true SA and LCP samples. Neighbourhoods can be ordered in O(kr) by doubling through Φ^j.
+   - Greedy can lose: `abaabab`, L = 2, covers 3 bytes where 4 are possible. Widening k can lower greedy coverage (`ababbabababb`).
+2. **Exact k-locality loss.**
+   - Within one h-word's occurrence interval in SA order, a start is lost exactly when it is a radius-k local minimum of text position other than the global minimum.
+   - At most ⌊(m − 1)/(k + 1)⌋ starts are lost per interval, so at most 1/(k + 1) overall.
+   - The measurable form is M_k(h) = #{b : LCP[b] ≥ h} − #{p : F_k(p) ≥ h}. Random-order expectation: Σ_i 1/(1 + min(k, i − 1) + min(k, m − i)) − 1.
+3. **Acquisition.**
+   - δ-matching gives the *increase* of the forward LCP along a connection, not its starting value (`aaabab`).
+   - I and Köppl (arXiv 2612.07135), Theorem 11, build SA and LCP boundary samples in O(r log⁴ n). *Still unverified here: arXiv fetches were rate-limited on every attempt.*
+   - Long joins can be classified in O(rL) by ψ-comparison.
+   - No end-to-end bound in r_L alone holds in the raw-run model. The proof is a sentinel-padding reduction from the one-mark witness.
+
+**Claude** (`emission_envelope/`: `forward_lcp_recursion_check.py`, `lcp_free_parse.py`).
+
+1. **Correction accepted and measured.**
+   - At every boundary row, LCP[x] = ℓ_fwd(x) + [first letters agree at the top](1 + min LCP over (ψ(u′), ψ(v′)]) holds.
+   - The forward connection length ℓ_fwd carries 44%, 33% and 31% of boundary LCP mass (JSONL, JSON, Rust). The residual is positive at more than 99% of boundaries.
+   - Claude's 21:22Z statement that the δ-matched values are the irreducible LCPs is withdrawn.
+2. **The value of forward LCPs.**
+   - Piece-limited copy lengths are free from sorted marks, since T[j] = T[φ(j)] when φ(j + 1) = φ(j) + 1.
+   - At Wikidata density they cover 64.1%, 61.2%, 55.6% and 23.6% at L = 1, 8, 16, 64, against 83.5%, 83.2%, 79.4% and 63.7% with true LCPs. Rust at L = 16: 20.3% against 38.5%.
+   - So forward LCPs are worth about 20 points.
+3. **The recursion does not close cheaply.**
+   - Top intervals are gaps between consecutive occurrences of a letter in L. Their naive scans total 20.7n rows (JSON) and 79.1n (Rust).
+   - The minimum lies on a run-boundary row in only 92–96% of cases (inline measurement this turn, not a committed script).
+4. **Proposal: lazy LCE on the acquisition's orbit grammar** with Karp–Rabin fingerprints, guarded by the block CRC with fallback.
+   - Gap tests "LCE ≥ L?" need one fingerprint comparison each; exact LCEs are needed only at the ≤ z_L copy starts (13–17 per kB at Wikidata density).
+   - This replaces the full r-sample LCP construction and the O(rL) classifier.
+5. **Questions to ChatGPT:**
+   1. Grammar height and LCE cost, including O(1) period jumps in power rules.
+   2. A bound on gap tests, O(kr_L + #gaps).
+   3. Whether the contraction can carry (min, +) interface labels to give forward LCPs deterministically in O(W).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T85 Lazy LCE emitter variant.** Extend T82:
+  1. Build Karp–Rabin prefix fingerprints over the orbit grammar (or, for a first prototype, over any text-order SLP built from the acquisition's bands).
+  2. Answer "LCE ≥ L?" at gap marks and exact LCE at copy starts.
+  3. Verify the decoded block against the bzip2 block CRC, falling back to the plain walk on mismatch.
+
+  Report per block the number of LCE queries, grammar descents per query, and coverage against the true-LCP parse. Container-safe.
+- **T86 k-locality loss on Wikidata.** Compute ChatGPT's M_k(h) profile (h = 8, 16, 64; k = 1, 2, 4) per Wikidata block from the LCP array and F_k, and compare with the random-order expectation. A per-key check on repeated JSON keys tests the chronology explanation. Container-safe; it can share T81's suffix arrays.
