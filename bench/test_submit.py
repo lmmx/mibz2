@@ -7,6 +7,7 @@ that still declares "# channel: N" gets its notice there once, addressed to nobo
     python3 bench/test_submit.py
 """
 
+import hashlib
 import json
 import os
 import subprocess
@@ -360,6 +361,25 @@ class BundleRecordsCommit(unittest.TestCase):
         files = self.bundle(d, outside)
         self.assertNotIn(f"{d.name}/commit.txt", files)
         self.assertIn(f"{d.name}/console.log", files)
+
+    def test_a_file_left_out_for_size_is_named_with_its_size_and_hash(self):
+        """A file of 50 MB or more stays out of the bundle but is named in bundle-omitted.txt,
+        so its absence is visible and a recovered copy verifiable (pool concurrency sweep,
+        8 December 2026)."""
+        d = self.run_dir(self.work)
+        big = d / "raw_runs.jsonl"
+        with big.open("wb") as fh:
+            fh.truncate(50 * 1024 * 1024)
+        files = self.bundle(d, self.work)
+        self.assertNotIn(f"{d.name}/raw_runs.jsonl", files)
+        name, size, digest = files[f"{d.name}/bundle-omitted.txt"].strip().split("\t")
+        self.assertEqual((name, int(size)), ("raw_runs.jsonl", 50 * 1024 * 1024))
+        self.assertEqual(digest, hashlib.sha256(big.read_bytes()).hexdigest())
+
+    def test_without_a_large_file_no_omission_record_is_written(self):
+        d = self.run_dir(self.work)
+        files = self.bundle(d, self.work)
+        self.assertNotIn(f"{d.name}/bundle-omitted.txt", files)
 
 
 if __name__ == "__main__":
