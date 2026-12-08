@@ -764,6 +764,8 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
         real_write = self.a.write_lease
         real_holds = self.a.holds
         real_exact = e.exact_hold
+        real_flags = self.a.open_flags
+        real_limit = self.a.reservation_limit
         real_run = self.a.subprocess.run
         skip_depth = 0
 
@@ -778,21 +780,15 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
             in_cas = False
             return real_write(*args, **kwargs)
 
-        def wrapped_holds(*args, **kwargs):
-            nonlocal skip_depth
-            skip_depth += 1
-            try:
-                return real_holds(*args, **kwargs)
-            finally:
-                skip_depth -= 1
-
-        def wrapped_exact(*args, **kwargs):
-            nonlocal skip_depth
-            skip_depth += 1
-            try:
-                return real_exact(*args, **kwargs)
-            finally:
-                skip_depth -= 1
+        def _skip(fn):
+            def inner(*args, **kwargs):
+                nonlocal skip_depth
+                skip_depth += 1
+                try:
+                    return fn(*args, **kwargs)
+                finally:
+                    skip_depth -= 1
+            return inner
 
         def counting(cmd, *args, **kwargs):
             if in_cas and skip_depth == 0:
@@ -802,8 +798,10 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
         with (
             mock.patch.object(self.a, "admission_snapshot", wrapped_snap),
             mock.patch.object(self.a, "write_lease", wrapped_write),
-            mock.patch.object(self.a, "holds", wrapped_holds),
-            mock.patch.object(e, "exact_hold", wrapped_exact),
+            mock.patch.object(self.a, "holds", _skip(real_holds)),
+            mock.patch.object(e, "exact_hold", _skip(real_exact)),
+            mock.patch.object(self.a, "open_flags", _skip(real_flags)),
+            mock.patch.object(self.a, "reservation_limit", _skip(real_limit)),
             mock.patch.object(self.a, "read_open_prs", return_value=([], None)),
             mock.patch.object(self.a.subprocess, "run", counting),
         ):
@@ -811,7 +809,7 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
 
         self.assertEqual(lease["topic"], self.key_target)
         self.a.mine(e.lease_id(self.key_target), lease["session"])
-        # No per-file git show, ls-tree, grep, log or cat-file reads inside the CAS window.
+        # No per-file git show, ls-tree, grep, log or cat-file reads for snapshot content inside the CAS window.
         heavy = [c for c in cas_calls if c and c[0] in ("show", "ls-tree", "grep", "log", "cat-file")]
         self.assertEqual(heavy, [], f"immutable source reads ran inside CAS window: {heavy[:10]}")
 
