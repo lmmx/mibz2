@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-contention-competitor/20261208T142325Z-199156f1e366",
+ "bundle": "pool-contention-competitor/run-20261208T142330Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "d63fd66eace14d4a9860008bae15a3a1d924a2c0",
+ "head": "199156f1e3662b24cdad792d885efd62893df2f1",
+ "outcome": "VALID: UNREPRODUCED. Default excess (invert DRAM stall over window 9) +406.6M cycles [+387.1, +426.0]; default demand L3 misses 128 vs 18 KB/block, prefetches x0.788. CAPACITY PARTIAL +157.3M [+153.4, +161.3] (39% of the default's), rate 1.00, demand L3 misses 73 vs 18 KB/block, prefetches x0.905 [NOT-RESIDENT]; COLD-STREAM PARTIAL +56.7M [+51.2, +62.2] (14% of the default's), rate 1.00, demand L3 misses 28 vs 18 KB/block, prefetches x0.853 PREFETCH-LOST; OUTPUT-STREAM PARTIAL +166.7M [+156.0, +177.5] (41% of the default's), rate 1.00, demand L3 misses 30 vs 18 KB/block, prefetches x0.751 PREFETCH-LOST. Scheduled: H1 1.0000, H2 1.0000, H3 1.0000",
+ "repo": "lmmx/mibz2",
+ "run": "pool-contention-competitor/run-20261208T142330Z",
+ "schema": 1,
+ "sha256": "15b63e2aa840f33b568b0e39aac075e2a4f7e15ac746901e3c97336386a677f8",
+ "size": 391739
+}
