@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-interval-cut-real-pool-kappa/20261208T135708Z-f613e33a007c",
+ "bundle": "interval-cut-real-pool-kappa/run-20261208T135713Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "57e63165f0ca06dde8a3986bb3be266071dcccbd",
+ "head": "f613e33a007cf4bb73d9f06bba23ffe0584391e4",
+ "outcome": "VALID: paid CONVERTS (kappa 0.107 [0.098, 0.110], 0.97 of 1/9; wall saving 10.90 ms of 101.52 ms summed walk+copy); supplied CONVERTS (kappa 0.144 [0.124, 0.149]); PRL 153.69 ms",
+ "repo": "lmmx/mibz2",
+ "run": "interval-cut-real-pool-kappa/run-20261208T135713Z",
+ "schema": 1,
+ "sha256": "d4cf3a335c387bb43cedff55741af4c9c512eaa828d92665c64f7f09a8fa1e86",
+ "size": 15198
+}
