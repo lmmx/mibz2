@@ -1,0 +1,9 @@
+arm	workers	affinity	median_wall_ms	median_dram_gb	other_writer_share	fresh_picks	cpu_s	maxrss_mib	clock_ghz
+L8	8	false	166.65	1.878	0.730	29	4.509	100.7	4.906
+A8	8	true	169.03	2.499	0.150	28.5	4.527	99.2	4.906
+L9	9	false	153.83	2.485	0.771	36	4.683	108.0	4.906
+A9	9	true	157.79	3.202	0.118	36	4.795	109.3	4.906
+
+workers	wall_class	wall_ratio	wall_lo	wall_hi	bytes_class	dram_diff_gb	diff_lo	diff_hi	inert
+8	AFFINITY-SLOWER	1.0159	1.0133	1.0185	MORE-TRAFFIC	+0.607	+0.518	+0.696	false
+9	AFFINITY-SLOWER	1.0309	1.0225	1.0394	MORE-TRAFFIC	+0.734	+0.644	+0.825	false
