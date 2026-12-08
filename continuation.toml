@@ -8,6 +8,8 @@ claim = "ideal-parts-model-renewal"
 critical = false
 declared_at = 1796691769
 dep = "evidence:bench-ideal-screen@ebaec66307e554ae36789f83ec220ef1a539b6d6"
+disposed_at = 1796726243
+disposition = "Read ideal-screen/run-20261208T010309Z (evidence 9a0a31df, sha256 c9cd4556 matches sidecar): score.py --require-i9 VALID, receipt_eligible=true; independent audit 0 failures; receipt published in PR #2828 (validated at ebaec663, carried to bdd9a455)."
 first_acquired_at = 1796725852
 independent = false
 key = "ideal-parts-model-renewal--read-ideal-screen-s6"
@@ -16,4 +18,4 @@ next = "verify bundle SHA-256, score.py --require-i9 under s6/s5 rules, independ
 priority = 2
 ready_authoritative = 1796691784
 ready_observed = 1796725852
-state = "acquired"
+state = "done"
