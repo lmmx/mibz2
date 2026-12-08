@@ -14,7 +14,7 @@ Implements the workstation recipe `bench-ideal-screen` for `ideal-parts-model-re
    archive truthfully instead of falling back to `INCOMPLETE`.
 
 Claim: frontier/claims/ideal-parts-model-renewal-run.toml
-Registration: docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md
+Registration: docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md
 
 Usage:
     python3 bench/ideal_screen.py run OUT_DIR [--smoke] [--perf] [--threads N] [--rounds N]
@@ -44,16 +44,16 @@ if str(BENCH_DIR) not in sys.path:
 import wikidata  # noqa: E402
 
 REGISTRATION = (
-    ROOT / "docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md"
+    ROOT / "docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md"
 )
 RUNNER_SCRIPT = ROOT / "research/ideal-screen/runner.py"
 SCORE_SCRIPT = ROOT / "research/ideal-screen/score.py"
 SCREEN_MANIFEST = ROOT / "research/ideal-screen/Cargo.toml"
 REAL_MANIFEST = ROOT / "research/ideal-screen/real-control/Cargo.toml"
 
-# Frozen parameters from docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md
+# Frozen parameters from docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md
 EXPECTED_PERFORMANCE_FINGERPRINT = (
-    "a3608a9babf26a8bebe07d3f11048afc05b7ae1665c9303965333878dfdeac4e"
+    "98f3f37a4a4259f2d63b1f6b22782b3d7c7c12c0b83575e74d8410d247251424"
 )
 X4_COMPRESSED_SHA256 = "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e"
 X4_COMPRESSED_BYTES = 47_419_732
@@ -585,7 +585,7 @@ def run(
             )
 
         reg_path = (
-            root / "docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md"
+            root / "docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md"
         )
         reg_sha = sha256_file(reg_path) if reg_path.is_file() else None
         provenance = {

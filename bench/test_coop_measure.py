@@ -28,7 +28,7 @@ cm = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(cm)
 
 FAKE_AB = r"""#!/usr/bin/env python3
-import json, os, sys
+import hashlib, json, os, sys
 from pathlib import Path
 a = sys.argv[1:]
 if a[0] == "env":
@@ -72,7 +72,8 @@ with open(out, "a") as f:
                         continue
                     if skip == f"{r}:{arm}":
                         continue
-                    h = "bad" if bad_round == str(r) else "0123456789abcdef"
+                    # each file decodes to its own output, as real corpora do
+                    h = "bad" if bad_round == str(r) else hashlib.sha256(path.encode()).hexdigest()[:16]
                     f.write(json.dumps({"round": r, "corpus": Path(path).stem, "threads": t,
                         "arm": arm, "termination": "success", "wall": 0.5 + t / 100,
                         "cpu": 1.0, "rss_kb": 2048, "out": 100, "hash": h, "err": ""}) + "\n")
@@ -201,6 +202,24 @@ class Measure(Fixture):
         swapped[0], swapped[1] = swapped[1], swapped[0]
         with self.assertRaises(cm.MeasureError):
             cm.verify_grid(self.plan, swapped)
+
+    def test_distinct_files_keep_distinct_hashes(self):
+        # one hash per file, never one across the whole grid: a multi-file plan (the
+        # pooled-division i9 plan registers five corpora) must verify when every run of a file
+        # agrees, and must still fail when a single run of one file departs
+        samples = cm.verify_grid(self.plan, self.batches())
+        per_file = {}
+        for s in samples:
+            per_file.setdefault(s["file"], set()).add(s["hash"])
+        self.assertEqual(len(per_file), 2)
+        self.assertTrue(all(len(h) == 1 for h in per_file.values()))
+        self.assertEqual(len({h for hs in per_file.values() for h in hs}), 2)
+        bad = self.batches()
+        victim = next(s for s in bad[1]["samples"] if s["file"].endswith("small.bz2"))
+        other = next(s for s in bad[1]["samples"] if s["file"].endswith("wiki.xml.bz2"))
+        victim["hash"] = other["hash"]
+        with self.assertRaisesRegex(cm.MeasureError, "hashes differ: 2 distinct on .*small.bz2"):
+            cm.verify_grid(self.plan, bad)
 
     def test_mixed_hash_failed_run_and_budget_rejected(self):
         recs = self.batches()
