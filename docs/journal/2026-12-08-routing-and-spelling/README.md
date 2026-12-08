@@ -332,3 +332,74 @@ singleton-heavy remainder, which is Open's familiar pattern.
 - The census should report R and its distribution separately for the GUID region and the rest,
   since the singleton-heavy part is where every representation so far degenerates.
 
+## 12:42Z: deferred materialisation and tiled emission
+
+**ChatGPT's step.** Copying the output once per level is not necessary. Compose the interval-family
+descriptions through every induction level and materialise once, at the end. Evaluate the
+emission tape in **tiles** of consecutive retained-row words: scattered byte writes stay in a
+bounded scratch, and each completed word is copied contiguously to its final place.
+
+- **Tiling theorem.** With crossing multiplicity c(b), the number of tape instructions straddling
+  boundary b, a tiling with internal boundaries C has exactly |T| + Σ_{b∈C} c(b) instructions.
+  Every c(b) follows from range additions and one prefix sum.
+- **Optimal tiling.** Under a payload cap M per tile and a setup penalty λ per tile, the optimal
+  contiguous tiling is a monotone-deque dynamic programme, linear in the retained rows. It was
+  checked against an independent quadratic optimiser.
+- **Exactness.** 10,222 comparisons, 0 failures.
+- **Synthetic result** (27,621 bytes, 4,200 words, 14,472 instructions; operation counts, not
+  times):
+
+| payload per tile | extra instructions, greedy | extra instructions, optimised |
+|---|---:|---:|
+| 256 B | 277 | 225 |
+| 512 B | 135 | 95 |
+| 1 KiB | 65 | 48 |
+| 4 KiB | 18 | 2 |
+| 8 KiB | 16 | 0 |
+
+  Minimising fragmentation alone yields hundreds of tiny tiles, so the setup penalty is needed.
+
+ChatGPT frames the whole as an algebra of computational schedules, with cache capacity as a
+parameter of the optimisation.
+
+**Standalone chat's reading.**
+
+- **Tiling fragmentation is small, and predictable in closed form.** A boundary at a random point
+  crosses on average d = Σ_T (w − 1) / (|B| − 1) instructions, which is (bytes − |T|) / (|B| − 1).
+  For ChatGPT's synthetic tape, d ≈ 3.13. With k tiles, about (k − 1)·d extra instructions:
+
+  | tiles | predicted | greedy, measured |
+  |---:|---:|---:|
+  | 109 | 338 | 277 |
+  | 55 | 169 | 135 |
+  | 28 | 85 | 65 |
+  | 7 | 19 | 18 |
+  | 4 | 9 | 16 |
+
+  On held-out Wikidata at level 1, about 900,000 bytes per block, about 71,000 instructions and
+  about 219,800 base rows give **d ≈ 2.8**. A dozen or so cache-sized tiles per block add about
+  30 instructions to about 71,000. The theorem and the optimiser are correct, but fragmentation is
+  not where the cost is: a fixed tile size will do.
+- **What the architecture actually buys: dependent work becomes independent work.** Evaluating the
+  tape means reading a column slice at x for each instruction. Those reads are **independent**,
+  because every instruction's address is known, so they overlap in memory. Open's visits are
+  **dependent**. The record measures both regimes:
+  - the bare independent-gather floor, about 0.76 to 1.2 ns per row (#2786);
+  - the dependent chase, about 5 ns per visit at Open's size (#2755).
+
+  At level 1 the per-block shape is about 71,000 independent slice reads (R ≈ 9.6 bytes each) plus
+  about 219,800 contiguous word copies. Against that stand Open's about 116,600 dependent visits, or
+  its about 32,600 on the interval-cut residual plus the dictionary emission. The remaining
+  dependent work is the walk of the final base's order: |B_J| steps.
+- **The cost to price is producing the tape, not tiling it.** On the synthetic text, collective
+  expansion of the nested grammar took 41,911 calls for 27,621 bytes, more than the direct route's
+  30,452. Expansion can itself be level-synchronous (requests at one level batched and ordered),
+  which would make it passes rather than chases. Whether it is cheap on real fibres is the open
+  question.
+- **The census, finally sharpened.** For the interval-cut base, at level 1 only and then with one
+  nested level against direct induction:
+  1. tape size and R, split GUID and non-GUID;
+  2. tape-production work in level-synchronous passes;
+  3. independent slice reads against dependent visits;
+  4. |B_J| for the order walk.
+
