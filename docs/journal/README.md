@@ -30,6 +30,10 @@ order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
   - [Inducing directly onto a sparse trigram interval (1 December 2026)](2026-12-01-trigram-interval-induction.md): run-level trigram selection, direct labelled endpoint induction, exactness, cost bounds, and staged construction alternatives.
 - [Relational permutation atlas (30 November 2026)](2026-11-30-relational-permutation-atlas/README.md): exact transformations between representations, conditional construction costs, composed routes and shared intermediates. Separate [frontier claim](../../frontier/claims/permutation-atlas-relations.toml).
 
+## Process reviews
+
+- [Why the gap work stalled, and what changes (8 December 2026)](2026-12-08-why-the-gap-work-stalled.md): intervention before diagnosis, the swarm's drift to decidable closures, two steering voices on one lead, mining aimed at the wrong stage; the diagnose-first gate and the gap as the score.
+
 ## Release regulation
 
 - [Release significance and hill climbing (30 November 2026)](2026-11-30-release-significance.md): verbatim outside review of release cadence and the structural work task for evidence-based release initiation.
