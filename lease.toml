@@ -10,4 +10,4 @@ programmes = ["decoder-composition", "grothendieckian-synthesis"]
 question = "Journal T19 (2026-12-08 routing-and-spelling): per Wikidata block count regular cuts (fixed points of tau) and the reduced band count d_red, then rerun T12 (free-closure synchronous rounds, longest carry) and T14/T22 (neutral and stretch recompression, observable-attached bands) on the reduced exchange; decide whether reduction measurably changes depth or rules on real data."
 checkpoint = "claude/project-thread-paxfbu"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
