@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial exact-head review, safety/harness/recipe audit, and exact-head integration (plus ready-signal check) of PR #2910 (frozen i9 hardware-counter recipe for MONODROMY 1 Cells step, T5)."
 checkpoint = "claude/project-thread-rfsjud"
 base = "132f03101e2aded06d29b29649429f769b119393"
-released = false
+released = true
