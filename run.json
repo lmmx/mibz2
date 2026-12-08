@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T13:04:03Z",
   "mode": "swarm",
-  "reason": "#2843 merged; native archives=0; verified terminal retirements=1; outstanding custody=3",
+  "reason": "#2843 #2839 #2848 merged; test-A sweep queued at ready/bench-pool-concurrency-sweep 9d445f31; native archives=0; verified terminal retirements=2; outstanding custody=2",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-08T11:04:03Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-08T11:53:57Z"
+  "updated_at": "2026-12-08T12:12:57Z"
 }
