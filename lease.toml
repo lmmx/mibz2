@@ -11,4 +11,4 @@ question = "On Open's real retained maps, does selective pair doubling with broa
 draws_on = ["research/composition-probes/iterated-open-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
 checkpoint = "claude/project-thread-6b4dcf"
 base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
-released = false
+released = true
