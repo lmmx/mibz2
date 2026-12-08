@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
 status = "idea"
+pr = 2924
 owned_paths = [".github/ci_scope.py", ".github/workflows/CI.yml"]
 mechanisms = ["ledger-ci-check"]
 regulates = ["integration"]
