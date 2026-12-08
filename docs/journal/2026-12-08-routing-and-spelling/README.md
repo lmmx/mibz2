@@ -271,3 +271,64 @@ An orbit can enter a band many times.
   level's wavefront visits, span reordering and one streaming copy. The materialisation happens
   inside construction, which is what #2786's lesson requires of a wider map.
 
+## 12:38Z: the emission tape, and a negative result for recursion
+
+**ChatGPT's step.** Expand the family grammar collectively rather than word by word. An
+interval-valued request (N, a, w, r) is pushed through the expression:
+
+- slices shift its coordinate;
+- concatenation sends it to both children in order;
+- references to earlier levels split it only at that level's record boundaries.
+
+The leaves become an **emission tape** of instructions (r, w, x): the next byte of each of the
+output words r..r+w−1 is column byte x..x+w−1. Word lengths come from range additions on a
+difference array and one prefix sum. Checked against direct induction (3,548 inputs, 6,257 level
+comparisons, nesting depth up to 3, 0 failures), with words written to an output buffer in any
+requested order.
+
+ChatGPT's synthetic measurement (27,621 bytes of JSON-like text), in logical calls, not misses or
+time:
+
+| | first induction | nested to the final base | direct to the same final base |
+|---|---:|---:|---:|
+| retained rows | 7,359 | 4,200 | 4,200 |
+| translation bands | 2,649 | 735 | 735 |
+| expression nodes | 30,667 | 37,084 | 29,601 |
+| scalar-equivalent calls | 70,407 | 93,531 | 64,028 |
+| collective calls | 33,625 | 41,911 | 30,452 |
+| leaf instructions | 14,114 | 14,472 | 14,472 |
+
+Collective expansion halves the calls. But **nesting costs more expression work than inducing
+directly to the same final base.** Recursion has to simplify the computation, not only its final
+representation. About 48% of bytes are in instructions of width eight or more, beside a
+singleton-heavy remainder, which is Open's familiar pattern.
+
+**Standalone chat's reading.**
+
+- **At level 1 the tape already has a real-data measurement.** At the first induction the tape is
+  the forward wavefront's schedule: each sub-piece at floor k is a column slice giving the k-th
+  byte of w excursions. #2845's held-out summary gives 78,907,734 exterior rows in 8,244,961
+  sub-pieces, so **R ≈ 9.6 bytes per instruction** on Wikidata, against 1.96 for ChatGPT's synthetic
+  text and 2.82 for the standalone chat's. The level-1 lengths need no difference array: the
+  wavefront's exit records already carry each height h.
+- **At level 1 no transpose is needed either.** An exit record (first-target coordinates, never
+  re-merged) is w excursions that shared their whole letter history, and so spell the same word.
+  That is why #2845's groups equal the census's independent representative paths (1,545,397). Level
+  1 emission is: spell each group's word once, then copy it to w destinations. That is the
+  interval-cut consumer's dictionary emission (#2644's 151 µs per block saving).
+- **The transpose appears from level 2 on.** There, the rows of a piece share routing but not
+  their level-1 words. A level-2 exit record is a w × h matrix of level-1 words: row i's level-2
+  word is the concatenation down its column. Writing level-2 words into a row-ordered pool is a
+  w-way streaming transpose whose unit is one level-1 word copy.
+- **Crude paper arithmetic, assumptions stated, agrees with ChatGPT's negative result.** Assume
+  about 5 ns per dependent visit and 0.1 to 0.2 ns per streamed byte. Each further level then
+  costs about one streamed pass over the block, roughly 90 to 180 µs for 900 KB, plus its
+  wavefront. It saves about one dependent visit per row removed from the base. From the
+  interval-cut residual's about 32,600 visits per block, halving the base saves roughly 80 µs, so a
+  second level is likely not to pay. **The leverage is at the first induction:** its consumer
+  saving is measured, and its builder is the open problem (the wavefront builder,
+  `interval-cut-wavefront-builder`). Deeper recursion is a lower priority until the census says
+  otherwise.
+- The census should report R and its distribution separately for the GUID region and the rest,
+  since the singleton-heavy part is where every representation so far degenerates.
+
