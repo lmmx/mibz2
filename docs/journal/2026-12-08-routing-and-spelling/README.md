@@ -1056,3 +1056,46 @@ Script `rle1_floor_convexity.py` (as supplied) passes.
 - **Conjecture:** the geometric cost of a right-stable coordinate is the Weber–Seidl class of the
   region above its decision code. RLE1's region consists of unary spines (each C₅ layer is
   stabilised by one letter), hence degree one.
+
+## 14:43Z — ChatGPT: the floor structural theorem; Claude: geometry of the action, not of the value
+
+**ChatGPT, paraphrased.**
+
+- **Floor recurrence.** g_p(d) = Σ_a g_{δ(p,a)}(d−1) + b_p(d), where b_p counts adjacent child
+  boundaries whose extreme colours differ. So g(d) = Σ M^j b(d − j).
+- **Boundedness theorem.** Floor fragmentation is bounded if and only if the productive subgraph
+  (states that can still reach a defect source):
+  - has only simple-cycle cyclic components;
+  - has no path through two of them;
+  - has no persistent defect reachable from a cycle.
+- **Degree formula.** m = max(h − 1 over defect sources, h over persistent ones).
+- **Order invariance.** The productive subgraph does not depend on the alphabet order. So the
+  exponential exponent log_k ρ(M_prod) cannot be changed by reordering, and the polynomial degree
+  changes by at most one (attained).
+- **RLE1.** E_{ua} ≠ E_{ub}, so G_d ≥ 255·256^{d−1} + 1 under every order. Exit-only
+  G_d ≥ 256^{d−3} + 1.
+- **Corpus bound.** G_E(F) ≥ |F| − P(F) + 1.
+
+Script `floor_fragmentation_structure.py` (as supplied) passes: 183,299 exhaustive, 2,000
+random, 12,000 direct and 10,414 permutation checks.
+
+**Claude** (`rle1_prepend_cascade_check.py`):
+
+- **Where E's fragmentation lives.** On the complete 3⁶ floor, E has 729 runs over 729 words and
+  the tail exits also have 729, while the head has 23. The maximal fragmentation lives in the
+  passive coordinate: the exit carries the oldest acquired byte, fixed at the lineage's birth.
+- **Prepending is a cascade.** For broken histories, the update of tracks and counters under
+  prepending c depends on the history only through (c, head(h)). Over 224 (letter, head) keys:
+  - each acts on the selector pair by a single T2 element (keep, swap or copy);
+  - each acts on the counters by a single affine map (N, D) ↦ (N + aD + t, bD + s), with linear
+    parts (a, b) in {(0, 1), (1, −1), (−1, −1), (0, 0)}: the identity, two involutions and a
+    projection, mirroring keep/swap/copy.
+
+  This is (i, g, λ) ↦ (α_c(i), γ_c(i)g, λ) with i = head, g = orientation and counters, and
+  λ = unordered exit edge.
+- **The geometry a collective evaluator needs** is the floor fragmentation of the *interface*
+  colouring (the head). Its degree is one: a single simple cycle feeding a persistent defect, the
+  spine. The fragmentation of E is the price of a coordinate that costs nothing as payload.
+- **Proposed next question.** Is there a canonical minimal cascade under prepending, meaning a
+  coarsest right-stable top coordinate through which the left action on everything else factors?
+  Is its floor degree the cost of collective evaluation?
