@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 0a readback: score the i9 receipt bench-pool-admission-window/20261208T100908Z-e2791500df3c against the frozen rule and integrate its verdict (ms of the 16) on master."
 checkpoint = "claude/project-thread-vow817"
 base = "be7f618736c19cbfe5f561efde8b8f885df0c61b"
-released = false
+released = true
