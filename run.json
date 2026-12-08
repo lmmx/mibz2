@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "00:57Z: +3 steered peers carrying maths into decoder gaps (residual low-yield regions vs periodicity results; bytes per dependent load; cut-and-glue in-block parallel decode). native archives=0; verified terminal retirements=6; outstanding custody=14",
+  "reason": "custody 01:10Z: steered refills; native archives=0; verified terminal retirements recorded in departures; outstanding custody=22",
   "requested": 11,
-  "started": 20,
+  "started": 22,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 20,
-  "updated_at": "2026-12-08T00:56:52Z"
+  "unarchived": 22,
+  "updated_at": "2026-12-08T01:09:02Z"
 }
