@@ -121,3 +121,33 @@ timed within milliseconds of each other.
 
 Standing: a rescue after two voids, so its verdict is weaker than a first-attempt verdict and is
 stated as such.
+
+## Outcome of rescue P: VOID (recorded before rescue Q)
+
+Round `κ_4` spread 2.205 (VOID, no retry); exact on 116/116. Pairing did not remove the noise
+because it is not a burst on one arm: only the `n`-entry reference slows (rounds at up to 2.3x),
+while the L2-resident compact arm stays within 1.05 throughout. Least-interfered rounds gave
+round `κ_4` 0.46-0.48 (`κ_4` with `R` at its minimum 0.491); `κ_8` 0.65-0.69. Decides nothing.
+
+## Rescue Q (distinct question and unit, frozen before it runs)
+
+Two things change. (1) **The unit.** The 0.130 `n` threshold is `OpenCells`' retained visits,
+so the comparison that decides whether the route can undercut `OpenCells` prices a compact step
+against an `OpenCells` visit, not against an `n`-entry `LF` step. (2) **Stability.** `OpenCells`'
+per-block retained map is L2-resident on this VM, like the compact array, so the ratio avoids the
+memory-hierarchy interference that voided three runs.
+
+- New arm `O_4`: `OpenCells`' shipped four-lane walk (`walk_perm`) on its retained map, research
+  copy from `decoder-composition--packed-pair-walk-l3` (`open1.rs`, `open2.rs` byte-identical at
+  `b292ca46`, constructed untimed with `Open1Kernel::construct`, limit 16), warm edges, as that
+  probe's `ctrl4`. Its output must equal the block's inverse BWT (gate 0).
+- Block-paired, rotated, 15 rounds, arms `O_4`, `C_1`, `C_4`, `C_8` only.
+- `κ_O(round) = (Σ C_4 / links) / (Σ O_4 / visits)`, `visits = Σ m` (the retained rows walked).
+  **Primary:** median of 15. Void: max/min of the 15 round values above 1.25 (no retry).
+- **Bands (same algebra, in `OpenCells`-visit units):** ROOM-ALL `κ_O < 0.174`; ROOM-WALK
+  `0.174 ≤ κ_O < 0.62`; **CLOSED** `κ_O ≥ 0.62`. Every other term of `D_C` is charged at one
+  `OpenCells` visit, though it is an `n`-entry `LF` step or a table access, which is optimistic
+  for the Φ route: so CLOSED here is decisive and ROOM stays a lower bound.
+
+Prediction: the packed-pair probe measured `ctrl4` at 3.95 ns per visit on a sibling VM; compact
+steps ran 2.4-2.7 ns per link here, so `κ_O ≈ 0.65`: **CLOSED, narrowly**.
