@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "T11 (routing-and-spelling 17:01Z): for the recorded free-first largest-cell schedule and the right-end schedule on all 233 Wikidata blocks, compute k_d per atom; which atoms split, correlation with l(gamma_s(c)) at paid moves and atom width, and does U = sum(k_d-1)+k_d* reproduce 1.279r-1.220r?"
 checkpoint = "claude/project-thread-wu0y55"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
