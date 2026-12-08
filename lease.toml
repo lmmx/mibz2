@@ -1,0 +1,14 @@
+id = "decoder-composition--interval-cut-real-pool-kappa"
+holder = "claude-code"
+instance = "490d1eeb7a937941"
+session = "fef90774150c"
+claimed_at = "2026-12-08T13:11:10+00:00"
+expires = "2026-12-08T19:11:10+00:00"
+owned_paths = ["research/composition-probes/interval-cut-real-pool-kappa/"]
+mechanisms = ["interval-cut-table-in-real-pool"]
+programmes = ["decoder-composition"]
+question = "In the fully real whole-block pool (9 workers, scanning, codes and order real; Wikidata x4, i9), how much of the interval-cut residual table's summed walk saving reaches wall time (kappa), with Open's construction paid in both arms and with it supplied?"
+draws_on = ["research/synthesis/interval-cut-consumer-i9/README.md@6f5d223692df5cd9d715013a459466052fb4b74b", "research/synthesis/interval-cut-emitter-consumer/harness/src/main.rs@6f5d223692df5cd9d715013a459466052fb4b74b", "d36ed7970c5d0d15ac5da9d633d1ca9627621bdf:research/composition-probes/fully-paid-pool-x4/real/src/main.rs"]
+checkpoint = "claude/project-thread-0zstmk"
+base = "6f5d223692df5cd9d715013a459466052fb4b74b"
+released = false
