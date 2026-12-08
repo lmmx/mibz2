@@ -11,4 +11,4 @@ question = "Journal 2026-12-08 T20 (18:01Z, with the 18:12Z correction to observ
 draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/exceptional_window_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py"]
 checkpoint = "claude/project-thread-1bxze1"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
