@@ -26,8 +26,8 @@ use open1::{lanes_fits, walk_perm, LanesArena, Open1Kernel};
 use open2::{long_bounds, LabelledPerm, INLINE, LONG};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering};
-use std::sync::{Barrier, OnceLock};
 use std::sync::Mutex;
+use std::sync::{Barrier, OnceLock};
 use std::time::Instant;
 
 /// Diagnostic phase marks (diag mode only): (thread, start_us, walked_us, copied_us, segments)
@@ -78,7 +78,10 @@ fn cases(bz2: &[u8]) -> Vec<Case> {
         let mut syms = Vec::new();
         loop {
             let mut br = Bits::at(bz2, bit);
-            match read_item(&mut br, level, syms).map_err(|e| e.0).expect("read_item") {
+            match read_item(&mut br, level, syms)
+                .map_err(|e| e.0)
+                .expect("read_item")
+            {
                 Item::Block(b) => {
                     let mut runs = mibz2::runs::Runs::default();
                     let n = mibz2::runs::front(&b, &mut runs, k).expect("front");
@@ -388,8 +391,9 @@ fn walk_threaded(
         return false;
     }
     let mark = perm.mark;
-    let anchors: [u32; S] =
-        std::array::from_fn(|k| ((mark as u64 + (k as u64 * m as u64) / S as u64) % m as u64) as u32);
+    let anchors: [u32; S] = std::array::from_fn(|k| {
+        ((mark as u64 + (k as u64 * m as u64) / S as u64) % m as u64) as u32
+    });
     for &a in &anchors {
         perm.edges[a as usize] |= TAG;
     }
@@ -465,8 +469,9 @@ fn walk_pooled(
     let m = perm.m as usize;
     assert!(w >= 2 && lanes_fits(perm) && m >= 4 * S);
     let mark = perm.mark;
-    let anchors: [u32; S] =
-        std::array::from_fn(|k| ((mark as u64 + (k as u64 * m as u64) / S as u64) % m as u64) as u32);
+    let anchors: [u32; S] = std::array::from_fn(|k| {
+        ((mark as u64 + (k as u64 * m as u64) / S as u64) % m as u64) as u32
+    });
     let tz = Instant::now();
     out.clear();
     out.resize(n, 0);
@@ -643,9 +648,13 @@ fn measure(bz2: &[u8], c: &Case, stages: &mut [Stage], pooled: bool) -> Option<R
                 0 => {
                     let t0 = Instant::now();
                     let mut br = Bits::at(bz2, c.bit);
-                    let it = read_item(&mut br, c.level, Vec::new()).map_err(|e| e.0).expect("scan");
+                    let it = read_item(&mut br, c.level, Vec::new())
+                        .map_err(|e| e.0)
+                        .expect("scan");
                     scan.push(us(t0));
-                    let Item::Block(b) = it else { panic!("not a block") };
+                    let Item::Block(b) = it else {
+                        panic!("not a block")
+                    };
                     let t1 = Instant::now();
                     mibz2::runs::front(&b, &mut runs, k).expect("front");
                     front.push(us(t1));
@@ -819,7 +828,9 @@ fn main() {
                             d.sort_by_key(|x| x.0);
                             println!("block {} W={w} total {total:.1} us", c.index);
                             for (t, a, b, e, k) in d {
-                                println!("  t{t}: start {a:.1} walked {b:.1} copied {e:.1} segs {k}");
+                                println!(
+                                    "  t{t}: start {a:.1} walked {b:.1} copied {e:.1} segs {k}"
+                                );
                             }
                         }
                     }
