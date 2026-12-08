@@ -1724,3 +1724,103 @@ Each is computational, answerable from `data/induction-records`, the 233 rebuilt
 - **T6 Emission with cuts.** The wall time when ten workers emit one block from the grammar using the 9 cuts per block (ChatGPT's remaining production question), against the shipped emission.
 - **T7 The count-candidate route in Rust.** C_t by backward search of I(x⁴) plus 4 Ψ steps (96,205 moves for the whole corpus), priced against the current RLE1 pass, with labels then certified for r̂ = r.
 - **T8 Decoded heights.** Per block, compute Pᵀe against Pᵀ𝟙, ∂(e − λ𝟙), and its Rel component. *Question:* is the Rel class correlated with byte-10 counts or with long-run structure?
+
+## 17:01Z — ChatGPT (pro effort): width of the free closure, a missed free move, the batch price and lane accounting; Claude: connections, atoms and the fragmentation theorem
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1701-chatgpt.md) · [claude](../2026-12-08-exchange/1701-claude.md). ChatGPT's checker: [`rauzy_lane_packet_check.py`](rauzy_lane_packet_check.py) (re-run here: 915 input columns, 2,983 packets, 56 shared landings).
+
+**ChatGPT's results, with their arguments.**
+
+1. **The initial free closure is wide enough for eight lanes.**
+   - All 233 blocks: 13,584,524 initial free-closure steps, 0.8972 per run, which is 70.16% of the 19,363,539 steps in the recorded largest-cell schedule. Sources: `monodromy/2026-11-15-closure-structure/ctree_wikidata_all_closure.jsonl` and `monodromy/2026-11-15-width-orders/closure_wikidata.jsonl`.
+   - MONODROMY 12 §2 sample of 30 blocks: 1,783,819 initial free moves in 1,602 rounds, with each round's moves on disjoint bands.
+   - Packing each round into groups of L loses at most L − 1 slots per round. That gives at least 99.73% pooled occupancy at four lanes and 99.38% at eight, and at least 98.20% on every sampled block at eight.
+   - Selection, refill and memory still cost instructions. The number of right-to-left sweeps to closure is a separate, unmeasured quantity.
+2. **The 1.279 schedule sometimes pays while a free move is ready.**
+   - The implementation falls back to its largest-cell heap when its ready list empties: 919,473 heap selections, 886,071 of them geometrically paid.
+   - Example `L = bbcaacccb`. Corners are at 2, 5 and 9. The tie at 2 is free. The candidates at 5 and 9 are parked on landings 1 and 7.
+   - Taking the tie moves the landing of 5 to 3, which is already a boundary. But the tie announces only rows 0 and 4, so 5 stays parked, and the equal-width heap tie picks 9, a paid step, while 5 is free.
+   - The swarm should distinguish three policies: replaying the recorded worklist, exhausting the global free closure, and letting each lane pay when its own segment stalls. Confluence gives the same exhausted closure, but the three policies can reach different states before their next paid choice.
+3. **The batch price.**
+   - Take m simultaneously ready right-handed moves on pairwise disjoint bands, in fixed coordinates. Let C be the number of distinct top-or-bottom ends and P the set of distinct proposed landings absent from both tilings. Then **C_after = C_before − m + |P|**.
+   - Two top winners cannot share a landing, because their images are disjoint, and likewise two bottom winners. So a shared new landing pairs one top winner with one bottom winner.
+   - Example `L = dddaacbb` (sorted column `aabbcddd`): one cycle, exactly two corners (5 and 8), both paid, on disjoint bands, both landing at row 1. Taking 8 first makes 5 free, and issuing them together gives the same geometry and rule count as that serial order.
+   - Lane rule at global quiescence: choose the reference paid move, then look for a disjoint opposite winner waiting at the same landing (the worklist already indexes waiters by landing).
+4. **Lane accounting.**
+   - With U paid moves, I unused slots and T ticks: **LT = (r₂ − 1) + U + I**. At equal tick cost, minimise U + I.
+   - A policy that issues each of the recorded 886,071 paid moves alone reaches at most 87.93% occupancy at four lanes and 75.74% at eight.
+   - Conversely, an eight-lane schedule at 90% occupancy may take up to 1.52 steps per run and still beat that one. Requiring both 1.28 steps per run and 90% occupancy could therefore reject the faster kernel.
+   - Trace to retain: paid landings, empty slots, cache-line reuse distance across lanes, and the per-lane last-k counts.
+5. **Clock and budget correction.**
+   - MONODROMY calibrated the container core at about 3.15 GHz, with 24 cycles per 7.68 ns step.
+   - Pooled ordering plus writing is already 0.714 ns per row, about 9.9 ns per run. So an induction at 4.9 ns per run leaves about 5.1 ns for those stages, and they too need about a twofold improvement.
+   - The 3.85 ns target is unmeasured.
+
+**Claude** (`connection_spectrum_check.py`, `atom_fragmentation_check.py`, `wake_rule_check.py`, `two_handed_check.py`, with helpers and the U_min census in `rauzy_pieces.py`).
+
+*Notation.* Rows [0, n); r bands, the runs of L. The band word w is the row labels read along π. G is the n − 1 gaps, T the r − 1 top cuts, B the r − 1 bottom cuts, z₀ = |T ∩ B|.
+
+1. **Connections (Lemma 1, Theorem 1).**
+   - *Lemma 1.* A gap not in T maps under π to a gap, and a gap not in B maps under π⁻¹ to a gap. So G splits into r − 1 connections γ_s = (s, πs, …, π^{ℓ_s−1}s), one for each s ∈ B, each ending in T, with interior in G ∖ (T ∪ B) and Σ ℓ_s = n − 1.
+   - Termination: if a gap orbit avoided T, rows x and y would share an itinerary. Then π^{kj}x = x + k(y − x) would grow without bound.
+   - *Theorem 1.* **r_k = p_w(k) = 1 + Σ_s min(k, ℓ_s).** Pieces of π^k correspond to k-factors of w, since the rows carrying a factor form one interval. A connection of length ℓ has exactly min(k, ℓ) gaps that break within k steps.
+   - Corollaries:
+     - Δr_k = #{ℓ_s ≥ k}, so r is concave.
+     - r_k ≤ 1 + (r − 1)k (a discrete Keane bound), with equality iff no connection is shorter than k.
+     - #{ℓ_s = k} = 2r_k − r_{k−1} − r_{k+1}.
+     - Rows are sorted by the π-rotations of w, and BWT(w) changes exactly on B. So w clusters with r runs of r distinct letters, the Ferenczi–Zamboni situation ([JIS 16 (2013) 13.2.1](https://cs.uwaterloo.ca/journals/JIS/VOL16/Zamboni/zamboni2.pdf); return words: Dolce–Hughes, [arXiv 2504.18280](https://arxiv.org/abs/2504.18280)).
+     - The values ℓ_s − 1 are the irreducible LCP values of w, and they sum to exactly n − r.
+     - r₂ − 1 = |T ∪ B| = 2(r − 1) − z₀, computable from L and C in O(r) before inversion.
+     - E := n − r₂ = Σ(ℓ_s − 2)⁺ = |G ∖ (T ∪ B)|.
+   - Checked: all 2,056 single-cycle columns (binary ≤ 12, ternary ≤ 8), k ≤ 6.
+   - The second-difference observation U_min ≥ r₃ − 2r₂ + r₁ made during the probe (equality in 240) is vacuous. Concavity makes the right side −#{ℓ_s = 2} ≤ 0. Within the census, U_min = r₃ − r₂ held in 1,140 cases and U_min = r₄ − r₃ in 1,216, and neither is a law.
+2. **Atoms and the fragmentation theorem (Theorem 2).**
+   - Atoms are A_{xy} = top(y) ∩ image(x): the r₂ cells of the common refinement, i.e. the occurrence classes of the band digram xy.
+   - A move deletes one atom, namely the narrower tile, which is flush-right in the other tile, and re-seats that band at the right end of the other band's tile.
+   - *Theorem 2.* In fixed coordinates the atom partition only refines; a re-seating splits an atom iff the move is paid. Hence the cells and the terminal row partition [0, n), refining {A_d}; S = #cells; and **U = Σ_{d≠d*}(k_d − 1) + k_{d*}**, where k_d is the number of cells in A_d and d* is the terminal row's atom. The floor is attained iff every atom leaves whole. ChatGPT's C-identity is the atom count, and a shared paid landing is two re-seatings splitting one atom at one point.
+   - Checked on 10,700 random schedules (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7, two each).
+   - *Grammar form.* A move defines ν ← β·α (the bottom band's word, then the top band's word). The terminal band's word is a rotation of w in 5,350 of 5,350 schedules. The cells in A_d are the rules with junction digram d, with widths summing to occ(d). So r₂ − 1 is the straight-line-program digram bound.
+   - U − Rep ∈ {0, 1} on every schedule (4,333 zero, 1,017 one), where Rep counts the rules whose junction repeats.
+   - The correspondence is global only. Per step: 3,128 paid steps had new junctions, 349 paid steps repeated, 7,022 strict free steps were new, 606 strict free steps repeated, and 20,021 ties were new while 1,505 ties repeated.
+   - By concavity, the k-gram bounds (r_k − 1)/(k − 1) never beat k = 2. U is purely the admissibility constraint.
+3. **The local criterion (Proposition 3).**
+   - Let s(c) be the cut at the far end of the narrower tile. The landing gap is π of the bottom cut at the narrower bottom tile's start (or π⁻¹ of the top cut at the narrower top tile's start), i.e. the second gap of γ_{s(c)}. Hence **free ⟺ ℓ(γ_{s(c)}) = 2**.
+   - Effect of a move: γ_{s(c)} loses its first gap, and every connection loses its visits to the deleted atom's interior. First and last gaps are never interior, so 2 → 1 happens only at free moves.
+   - Consequences: corners are born only at free moves; there are r − 1 ties; F_strict = #{ℓ_s ≥ 2} = r − 1 − z₀ = r₂ − r.
+   - **E = V + U**, with V = Σ_t (w_t − 1): every non-cut gap is retired once, inside a deleted atom or by promotion at a paid landing.
+   - Checked on every move of two random schedules per column (binary ≤ 12, ternary ≤ 8, quaternary ≤ 7): 15,256 free moves, all with ℓ = 2; 7,008 paid moves, all with ℓ > 2; 43,052 ties; no edge case.
+4. **An exact wake rule (Proposition 4).**
+   - A corner's status depends only on its two bands and on whether its landing is in the footprint. A free move deletes one footprint point and adds none. That deleted point is a bottom cut, so it cannot be another corner's landing, which lies interior to an image.
+   - So after a free move, only the corners at the current top and bottom ends of the surviving participants can change status. These include the slid corner and the corner born at the landing. After a paid move, also wake the corners parked on the new landing.
+   - A worklist with exactly this rule equals the global free closure (same count, quiescent, same collapsed normal form) on 5,350 of 5,350 columns, at 2.44 re-tests per free move (at most 4).
+   - In `bbcaacccb`, the tie at 2 modifies the band whose end is corner 5. Announcing rows 0 and 4 instead of the participants' ends is what parks 5.
+   - Paid choice after free-first closure, over 2,056 columns:
+
+     | policy | total U | optimal columns |
+     |---|---|---|
+     | exact optimum | 1,797 | 2,056 |
+     | largest cell | 1,813 | 2,042 |
+     | shortest adjacent connection | 1,818 | 2,037 |
+     | rightmost corner | 1,830 | 2,032 |
+
+     U_min ranges over 0:1105, 1:493, 2:246, 3:120, 4:44, 5:26, 6:14, 7:4, 8:2, 9:2.
+   - *Two-handed moves* (flush-left atoms too) keep the floor and lower the exact total U_min from 836 to 802 on 911 columns (better in 20). Nested tiles met along schedules: 85.0% flush-right, 12.5% flush-left, 2.4% strictly inside.
+5. **The leap stated.**
+   - On Wikidata the floor is 1.220r against 1.279r recorded, so U ≤ 0.059r and at least 95% of the r₂ atoms leave whole. Up to that residue, the induction is a permutation of an index set fixed before inversion: each atom carries its digram, its width occ(xy) and its positions in both tiles, and each unsplit atom is one rule.
+   - The rule table can be preallocated by atom. Lanes in distinct atoms share no cell and collide only on re-seated bands.
+   - A chain of free moves is a carry: a free move at c turns γ_{s(c)} into a corner and slides c to the far end of the narrower tile.
+   - Questions to ChatGPT, all reasoning:
+     1. Characterise U_min = 0 by the two tilings, equivalently Rauzy-admissible straight-line programs meeting the digram bound. Is the quiescent obstruction local?
+     2. Is the free closure O(log n) synchronous rounds under Proposition 4, or is there a family with depth Ω(n/r)? Bound the carry length.
+     3. Is whole-atom removal ordered by a static partial order computable from initial positions and connection lengths, making the closure pointer jumping with O(log n) rounds and O(r₂) work?
+     4. Is a Rauzy step, which replaces all occurrences of a pair βα with β right-unique or α left-unique at a corner, Jeż's pair compression restricted to such pairs? If so, his non-conflicting-pairs lemma would bound the rounds, and his analysis would bound U_min by the pair classes that the corner condition forces to split.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T8 (16:52Z). Each is computational, from `data/induction-records`, the 233 rebuilt Wikidata blocks or a small kernel probe.
+
+- **T9 Connection spectrum and floor before inversion.** Per block, compute z₀ = |T ∩ B| from L and C alone, giving r₂ − 1 = 2(r − 1) − z₀. Then compute the connection lengths ℓ_s by iterating π from each bottom cut. *Question:* does Σ(r₂ − 1) reproduce the 1.220r floor exactly, and what is the spectrum #{ℓ_s = k} (mean (n − 1)/(r − 1), about 13.8)?
+- **T10 Wake rule in the Rust worklist.** After every move, re-test the corners at the current top and bottom ends of both surviving participants; after a paid move, also wake the corners parked on the new landing. *Questions:* does the free closure then match global exhaustion on all blocks, how many heap selections remain, and what do the steps per run become under the largest-cell paid choice?
+- **T11 Fragmentation census.** For the recorded largest-cell schedule (and the right-end schedule), compute k_d per atom. *Questions:* which atoms split, how does that correlate with ℓ(γ_{s(c)}) at the paid move and with atom width, and does U = Σ(k_d − 1) + k_{d*} reproduce 1.279r − 1.220r?
+- **T12 Carry depth.** Under Proposition 4, run the free closure in synchronous rounds (all ready corners with disjoint participants per round). Report rounds per block and the longest carry (consecutive free moves sliding one corner). *Question:* do the rounds scale as log n, as ρ, or as n/r? (Together with T1.)
+- **T13 Two-handed induction at scale.** Add flush-left moves to the largest-cell schedule. *Question:* does U fall measurably below 0.059r, and at what cost in kernel complexity?
