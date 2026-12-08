@@ -1,4 +1,4 @@
-"""Aggregate the per-block census JSONL written by atom_type_census.py: python3 aggregate.py OUT_DIR > results/summary.txt"""
+"""Aggregate the per-block census JSONL written by atom_type_census.py: python3 aggregate.py OUT_DIR > results/summary.txt."""
 import json, glob, statistics as st, math, sys
 rows=[]
 for p in sorted(glob.glob(sys.argv[1] + '/*.jsonl')):
@@ -22,12 +22,14 @@ minmu=[min(x['mu'] for x in n if x['kind']=='pair' and x['m']>1) for _,n,_ in ro
 medmu=[st.median(x['mu'] for x in n if x['kind']=='pair') for _,n,_ in rows]; print('neutral median mu over rounds: min/med/max', round(min(medmu),4), round(st.median(medmu),4), round(max(medmu),4))
 # rounds to halve, to 1/16
 def first(n, frac, N):
+    """Return the first round index where remaining rows m <= frac * N."""
     for i,x in enumerate(n):
         if x['m']<=frac*N: return i
 for frac in (0.5,0.25,0.1,0.01,0.001):
     v=[first(n,frac,s['n']) for s,n,_ in rows]; print(f'neutral rounds to m<= {frac} n: med', st.median(v), 'max', max(v))
 # mu vs remaining fraction (pooled mass-weighted): bins by log2(n/m)
 def bins(path_idx):
+    """Collect per-block (mu, d/r, z/(d-1)) tuples indexed by quarter-octave k = floor(4 log2(n/m))."""
     acc={}
     for s,n,r in rows:
         seq = n if path_idx==0 else r

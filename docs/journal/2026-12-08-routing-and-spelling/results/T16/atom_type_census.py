@@ -39,6 +39,7 @@ def lf_np(col):
 
 
 def run_labels(col):
+    """Assign consecutive run IDs starting at 0 along column col."""
     col = np.asarray(col)
     return np.concatenate([[0], np.cumsum(col[1:] != col[:-1])]).astype(np.int64)
 
@@ -46,8 +47,11 @@ def run_labels(col):
 # ---------------------------------------------------------------- census of one level from cut sets
 
 def census_from_cuts(m, top, bot):
-    """top, bot: boolean arrays of length m + 1 marking cut positions (index 0 and m are the domain ends).
-    Returns the level's census dict (identities asserted)."""
+    """Compute one level's atom-type census from top and bottom cut arrays.
+
+    top, bot: boolean arrays of length m + 1 marking cut positions (index 0 and m are the domain ends).
+    Returns the level's census dict (identities asserted).
+    """
     top = top.copy(); bot = bot.copy(); top[0] = top[m] = bot[0] = bot[m] = True
     corner = top & bot
     pts = np.flatnonzero(top | bot)
@@ -79,9 +83,12 @@ class Rows:
         self.ln = np.ones(n, dtype=np.int64)
 
     @property
-    def m(self): return len(self.f)
+    def m(self):
+        """Return the number of live rows."""
+        return len(self.f)
 
     def bands(self):
+        """Partition live rows into maximal itinerary bands and return (labels, count)."""
         f = self.f
         brk = (f[1:] != f[:-1] + 1) | (self.h1[1:] != self.h1[:-1]) | (self.h2[1:] != self.h2[:-1]) | (self.ln[1:] != self.ln[:-1])
         lab = np.concatenate([[0], np.cumsum(brk)]).astype(np.int64)
@@ -121,8 +128,11 @@ class Rows:
 
 
 def neutral_run(lf, labels, rng_bits, tries=16, cap=10 ** 6, on_level=None):
-    """Band-neutral recompression ('c1' policy, itinerary bands). rng_bits(d) returns a boolean array: one
-    bipartition draw. on_level(kind, census) is called at every level with at least two live rows."""
+    """Run band-neutral recompression ('c1' policy, itinerary bands).
+
+    rng_bits(d) returns a boolean array: one bipartition draw.
+    on_level(census) is called at every level with at least two live rows.
+    """
     S = Rows(lf, labels); D = []; R = prods = fb = 0; mu = []
     while S.m > 1 and R < cap:
         lab, d = S.bands(); D.append(d); m = S.m
@@ -177,8 +187,11 @@ def neutral_run(lf, labels, rng_bits, tries=16, cap=10 ** 6, on_level=None):
 # ---------------------------------------------------------------- band-level right-end Rauzy-Veech
 
 class IET:
-    """Bands as a doubly linked list in domain (top) order and in image (bottom) order, with lengths and itinerary
-    hashes; bands are kept maximal (consecutive images and equal itinerary merge)."""
+    """Doubly linked band lists in domain (top) and image (bottom) orders.
+
+    Tracks lengths and itinerary hashes while keeping bands maximal
+    (consecutive images and equal itinerary merge).
+    """
 
     def __init__(self, lf, labels):
         lab = np.asarray(labels, dtype=np.int64); lf = np.asarray(lf, dtype=np.int64); n = len(lab)
@@ -202,6 +215,7 @@ class IET:
 
     @staticmethod
     def cat(a, b):
+        """Concatenate two hashed itinerary observables (h1, h2, q1, q2, length)."""
         return ((a[0] * b[2] + b[0]) % P1, (a[1] * b[3] + b[1]) % P2, (a[2] * b[2]) % P1, (a[3] * b[3]) % P2, a[4] + b[4])
 
     def _new(self, lam, obs):
@@ -278,6 +292,7 @@ class IET:
         self._merge_around(touched)
 
     def orders(self):
+        """Return the current top (domain) and bottom (image) band orders."""
         top = []; x = self.t_first
         while x >= 0: top.append(x); x = self.tn[x]
         bot = []; x = self.b_first
@@ -285,6 +300,7 @@ class IET:
         return top, bot
 
     def census(self):
+        """Compute the atom-type census from the current band lengths and orders."""
         top, bot = self.orders(); lam = np.asarray(self.lam, dtype=np.int64)
         assert len(top) == len(bot) == self.d
         ts = np.concatenate([[0], np.cumsum(lam[top])]); bs = np.concatenate([[0], np.cumsum(lam[bot])])
@@ -295,8 +311,11 @@ class IET:
 
 
 def rauzy_run(lf, labels, checkpoints, on_level=None, every_step=False):
-    """Right-end Rauzy-Veech until one row is left. checkpoints: sorted descending row counts; a census is taken the
-    first time m <= each threshold (and at every step when every_step). Returns step count and d trajectory ends."""
+    """Run right-end Rauzy-Veech until one row is left.
+
+    checkpoints: sorted descending row counts; a census is taken the first time
+    m <= each threshold (and at every step when every_step). Returns step count and max d.
+    """
     X = IET(lf, labels); S = 0; k = 0; maxd = X.d
     cps = list(checkpoints)
     while X.m > 1:
@@ -311,6 +330,7 @@ def rauzy_run(lf, labels, checkpoints, on_level=None, every_step=False):
 # ---------------------------------------------------------------- validation against the journal's exact code
 
 def validate():
+    """Validate neutral_run and band-level IET Rauzy against exact journal references."""
     sys.path.insert(0, JOURNAL)
     import contextlib, io
     with contextlib.redirect_stdout(io.StringIO()):
@@ -360,6 +380,7 @@ def validate():
 # ---------------------------------------------------------------- the Wikidata census
 
 def main_census(cols_dir, cols_jsonl, out_dir, blocks, seed):
+    """Run the neutral and Rauzy atom-type census over the selected Wikidata blocks."""
     os.makedirs(out_dir, exist_ok=True)
     meta = [json.loads(l) for l in open(cols_jsonl)]
     for j in meta:
@@ -390,6 +411,7 @@ def main_census(cols_dir, cols_jsonl, out_dir, blocks, seed):
 
 
 def parse_blocks(s):
+    """Parse a comma-separated list of block indices and inclusive a-b ranges."""
     out = set()
     for part in s.split(","):
         a, _, b = part.partition("-"); out |= set(range(int(a), int(b or a) + 1))
