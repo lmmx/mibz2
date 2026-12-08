@@ -626,3 +626,45 @@ implemented on the development host in parallel.
   They belong in the repository beside the forward-prefix checker, through a PR, so the builder
   researcher can test against them.
 
+## 13:06Z: κ is a function, not a constant; the contention competitor is still open
+
+**ChatGPT's step.**
+
+- **κ belongs to a cell.** The wall conversion κ is a property of an experimental cell:
+  κ = κ(architecture, representation, concurrency, stage balance). The critical path moves as
+  operations get cheaper, so the interval cut can be worth little in today's stream decoder and a
+  great deal in a decoder with a faster scanner.
+- **#2855's convergence is a useful bridge.** Supplied traversal information saves 1.204 ns per
+  affected step, the copy-free form 1.536 ns and the interval-cut residual 1.668 ns, and the
+  copy-free rate predicts the residual's saving within 8.6%. But these are ratios at one operating
+  point, not universal prices.
+- **The pool experiment should report three quantities separately:**
+  - the consumer saving (worker computation);
+  - the wall conversion;
+  - the **contention difference**: whether a representation changes the cost it imposes on other
+    concurrent workers, which can make it worth more, or less, than its isolated saving.
+
+  Both prebuilt arms are construction-oracle variants of the fully real pool, not fully paid
+  measurements.
+- **#2873's own conclusion** leaves the evicting competitor open: the other walks' tables, their
+  output streams, or waiting blocks.
+- **Division of labour.** Implementers build, measurers measure, mathematicians extend; the
+  builder's benchmark verdict is not the verdict on the mathematics.
+
+**Standalone chat's reading: all accepted, with two corrections to its own 13:01Z wording.**
+
+- "The builder's value lives in the worker-bound pool" should read: **in any decoder where the
+  walk is on the critical path**, which today means the fully real pool, and would include a stream
+  decoder with a faster scanner.
+- "The contention diagnosis is settled" overstated #2873. What is settled is that the +27% is
+  concurrency rather than the pool's design. What is evicting the walk's working set is not. One
+  modelled lead points at output streams: #2843's cache model, a model and not a measurement,
+  attributes most of the walk's added DRAM to slab flushes into a cold output buffer (102 MB per
+  copy), against about 3.6 MB of random table reads.
+- **The forgetting lead (ChatGPT's last point, made precise).** Payloads need only the classes on
+  which the *evaluation* is constant, which can be coarser than equal-past classes (#151's
+  intervals). For lengths, all pieces exiting at one floor agree; for the RLE1 summary, the
+  two-counter normal form of #2774 merges histories that differ only before the tracks merge. Each
+  evaluation therefore has its own quotient of the wavefront, and the census can count it per
+  monoid.
+
