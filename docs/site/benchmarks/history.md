@@ -93,9 +93,16 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
-These runs inform; they don't decide. Nothing merges or releases on a release-scaling
-figure: pull requests are measured on CI, and pass without any run here. Each run is kept as
-it was recorded, with its machine, its date and its raw records, in
+**0.5.24 scaling is not recorded yet.** Its Python package was published on 7 December
+2026, but crate publication failed. The post-tag job selected the newest `vX.Y.Z` tag,
+which was still 0.5.23, and measured **0.5.23 against 0.5.22**. Its successful exit is not a
+measurement of 0.5.24. The charts therefore stop at 0.5.23 until the intended pair has been
+measured and verified. The [readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)
+records the bundle's identities and the remaining work.
+
+These post-release runs describe what shipped; they do not replace the physical
+pre-release regression gate or any required target-machine validation of a change. Each run
+is kept as it was recorded, with its machine, its date and its raw records, in
 [`bench/release-scaling/`](https://github.com/lmmx/mibz2/tree/master/bench/release-scaling).
 Runs on different machines are never compared or combined.
 

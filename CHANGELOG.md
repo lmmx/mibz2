@@ -7,7 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [0.5.24](https://github.com/lmmx/mibz2/compare/v0.5.23...v0.5.24) - 2026-12-07
+## [0.5.24](https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24) - 2026-12-07
+
+### Summary
+
+The guarded A6a V2 output stage is in the 0.5.24 Python package; crate publication remains
+incomplete after the package upload exceeded crates.io's size limit. The pinned 4-thread
+lazy retune below was reverted before publication by #2709, so it is not part of the shipped
+decoder.
+
+**Post-release scaling remains unmeasured for 0.5.24.** The 7 December job ran from
+`a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0`, but selected the latest `vX.Y.Z` tags:
+0.5.23 against 0.5.22. Only `py-0.5.24` existed. Its 240 error-free rows and successful exit
+therefore do not establish 0.5.24's scaling. The existing 0.5.23 history is retained, and no
+0.5.24 point is inferred from that run. See the
+[identity readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md).
 
 ### <!-- 1 -->Features
 
