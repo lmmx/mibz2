@@ -104,6 +104,8 @@ It also composes exactly, which is what makes that construction question the onl
 
 [Derived BWTs compose into a tree of contexts](<https://lmmx.github.io/mibz2/blog/2026-12-06-derived-bwts-compose/index.md>) works these results through on the same example.
 
+[Taking a BWT apart is reversible on two letters and lossy on three](<https://lmmx.github.io/mibz2/blog/2026-12-08-taking-a-bwt-apart/index.md>) asks what the whole family of derived columns forgets about the block.
+
 ---
 
 **Sources:**
