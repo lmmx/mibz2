@@ -93,19 +93,28 @@ The hypothesis about a globally maximum-mass policy remains distinct.
 Every pair move in this certificate is submaximal (table). Exhaustively
 enumerating all maximum-mass mask choices and all resulting tie branches
 on this same input visits **158 distinct retained sets**, reaches 48
-singleton terminal sets, and never exceeds **4 bands**. This is exhaustive
-for `choose(..., 'stretch')` as archived, including its deterministic
-ordering of equal-mass interior stretches; it does not enumerate alternate
-interior-stretch tie rules or prove a bound for other inputs.
+singleton terminal sets with zero dead ends, and never exceeds **4 bands**.
+Across all 158 states and every bipartition mask, `choose(..., 'stretch')`
+encounters **zero interior-stretch mass ties at the selection cutoff**, so
+this `max d <= 4` result on `c^9 b^36 a^35` is independent of interior-run
+tie ordering; it still does not prove a bound for other inputs.
 
 ## Bounded searches and exactness
 
-- All single-cycle binary columns through length 9 and ternary columns
-  through length 7: **630 columns and 39,808 distinct retained states**,
-  enumerating every mask at each non-block state and deduplicating equal
-  successor retained sets. No state exceeds `2 d0`; the greatest ratio
-  is 1.5, attained by `11000`, where one block round changes `(n,d)` from
-  `(5,2)` to `(4,3)`. The entire planned small-column search completed.
+- All single-cycle binary columns through length 9 (125 columns, 12,715
+  distinct retained states) and genuinely ternary columns through length 7
+  (388 columns, 23,631 distinct retained states): **513 distinct columns
+  and 36,346 retained states**, enumerating every mask at each non-block
+  state and deduplicating equal successor retained sets, with zero dead
+  ends. The initial `99a834b7` run reported 630 columns and 39,808 states
+  because its `(3, 7)` loop also enumerated 117 two-symbol columns
+  (39 verbatim `{0,1}` duplicates plus 78 order-isomorphic `{0,2}`/`{1,2}`
+  relabellings, adding `3 x 1,154 = 3,462` duplicate states); `check.py`
+  now asserts that every skipped two-symbol column has identical
+  `(perm, labels)` to a `{0,1}` column already covered by `(2, 9)`. No
+  state exceeds `2 d0`; the greatest ratio is 1.5, attained by `11000`,
+  where one block round changes `(n,d)` from `(5,2)` to `(4,3)`. The
+  entire planned small-column search completed.
 - Coordinatewise shrinking of `(9,36,35)` under the fixed numeric-mask
   certificate tried **77** smaller positive widths. None retains a
   single-cycle, mandatory-block, positive-progress certificate with
@@ -115,9 +124,13 @@ interior-stretch tie rules or prove a bound for other inputs.
 - At every checked state, an independent walk of the **original** LF
   arrows reconstructs each retained row's target and full original-label
   word. Targets are a permutation of the retained set and total word
-  length equals the original length. There were zero assertion failures.
-  This checks both composition order and coverage; it does not infer
-  exactness from matching band counts.
+  length equals the original length. On every replay pair round, `check.py`
+  also asserts exact partition equality `lab == geometric`, non-chaining
+  (`U & f(U) == empty`), the exact price formula `d' = d + sum(1 - c) - T`
+  (with `T = 0`), and band neutrality `d' <= d` (and asserts `d' <= d` and
+  non-empty stretch choices on every explored pair move). There were zero
+  assertion failures. This checks both composition order and coverage; it
+  does not infer exactness from matching band counts.
 
 ## Consequence and remaining boundary
 

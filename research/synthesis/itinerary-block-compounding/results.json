@@ -133,6 +133,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 35,
           "block_priority_obeyed": true
@@ -157,6 +159,8 @@
           "partition": [
             1
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 26,
           "block_priority_obeyed": true
@@ -195,6 +199,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -218,6 +224,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -251,6 +259,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 14,
           "block_priority_obeyed": true
@@ -276,6 +286,8 @@
             3,
             4
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 12,
           "block_priority_obeyed": true
@@ -297,6 +309,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 7,
           "block_priority_obeyed": true
@@ -365,6 +379,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 35,
           "block_priority_obeyed": true
@@ -389,6 +405,8 @@
           "partition": [
             1
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 26,
           "block_priority_obeyed": true
@@ -427,6 +445,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -450,6 +470,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -483,6 +505,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 14,
           "block_priority_obeyed": true
@@ -508,6 +532,8 @@
             3,
             4
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 12,
           "block_priority_obeyed": true
@@ -529,6 +555,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 7,
           "block_priority_obeyed": true
@@ -597,6 +625,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 35,
           "block_priority_obeyed": true
@@ -621,6 +651,8 @@
           "partition": [
             1
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 26,
           "block_priority_obeyed": true
@@ -659,6 +691,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -682,6 +716,8 @@
           "partition": [
             0
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 16,
           "block_priority_obeyed": true
@@ -715,6 +751,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 14,
           "block_priority_obeyed": true
@@ -740,6 +778,8 @@
             3,
             4
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 12,
           "block_priority_obeyed": true
@@ -761,6 +801,8 @@
             4,
             5
           ],
+          "price_T": 0,
+          "exact_price_matches": true,
           "exact_archived_stretch_selection": true,
           "maximum_pair_mass": 7,
           "block_priority_obeyed": true
@@ -784,6 +826,8 @@
   "maximum_certificate": {
     "states": 158,
     "terminal_states": 48,
+    "dead_ends": 0,
+    "interior_cutoff_ties": 0,
     "max_bands": {
       "d": 4,
       "trace": [
@@ -1643,8 +1687,14 @@
   },
   "small_search": {
     "counts": {
-      "columns": 630,
-      "states": 39808
+      "columns": 513,
+      "binary_columns": 125,
+      "states": 36346,
+      "binary_states": 12715,
+      "skipped_relabelled_binary": 117,
+      "ternary_columns": 388,
+      "ternary_states": 23631,
+      "dead_ends": 0
     },
     "stop": "complete",
     "best": {

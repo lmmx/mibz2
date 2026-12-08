@@ -1,6 +1,7 @@
 """Exact original-row witnesses for block compounding (journal T24)."""
 
 import argparse
+import bisect
 import collections
 import contextlib
 import hashlib
@@ -18,6 +19,7 @@ with contextlib.redirect_stdout(io.StringIO()):
 
 
 def single_cycle(perm):
+    """Return True iff `perm` is a single cycle on `0..len(perm)-1`."""
     seen = set()
     row = 0
     while row not in seen:
@@ -45,11 +47,13 @@ def validate(state, perm, labels):
 
 
 def geometry(state):
+    """Return geometric translation bands for `state`."""
     rows, arrows, _ = state
     return reference.rc.bands_of(rows, arrows)
 
 
 def metadata(state):
+    """Return itinerary band labels, count, atoms, corners, and block rows."""
     rows, arrows, words = state
     lab, count = reference.bands(rows, arrows, words)
     atoms, corners, inverse, _ = reference.structure(rows, arrows, lab)
@@ -58,6 +62,7 @@ def metadata(state):
 
 
 def select(state, partition, policy="stretch"):
+    """Return the original rows removed by `policy` for `partition`."""
     rows, arrows, _ = state
     lab, count, atoms, corners, _ = metadata(state)
     chosen = reference.choose(rows, arrows, lab, count, atoms, corners, partition, policy)
@@ -65,8 +70,40 @@ def select(state, partition, policy="stretch"):
     return removed
 
 
+def _has_interior_cutoff_tie(atoms, corners, partition):
+    """Return True iff `choose(..., 'stretch')` faces an interior-run mass tie at the cutoff."""
+    cand = sorted(
+        (lo, hi, key)
+        for key, (lo, hi, _) in atoms.items()
+        if key[0] in partition and key[1] not in partition
+    )
+    cs = sorted(corners)
+    runs = []
+    for lo, hi, key in cand:
+        if runs and runs[-1][1] == lo and lo not in corners:
+            runs[-1][1] = hi
+            runs[-1][2].append(key)
+        else:
+            runs.append([lo, hi, [key]])
+    whole, interior = [], []
+    for lo, hi, ks in runs:
+        idx = bisect.bisect_right(cs, lo) - 1
+        segl, segr = cs[idx], cs[idx + 1]
+        if lo == segl and hi == segr:
+            whole.append(ks)
+        elif lo != segl and hi != segr:
+            interior.append(ks)
+    if whole and len(interior) > len(whole):
+        masses = sorted(
+            (sum(atoms[key][1] - atoms[key][0] for key in ks) for ks in interior),
+            reverse=True,
+        )
+        return masses[len(whole) - 1] == masses[len(whole)]
+    return False
+
+
 def maximum_choices(state):
-    """All distinct globally maximum-mass stretch moves (exponential oracle)."""
+    """Return all distinct globally maximum-mass stretch moves (exponential oracle)."""
     _, count, _, _, _ = metadata(state)
     best = 0
     choices = {}
@@ -82,6 +119,7 @@ def maximum_choices(state):
 
 
 def row(state, op=None, removed=None, partition=None):
+    """Format a compact trace entry for `state`."""
     return {
         "op": op,
         "n": len(state[0]),
@@ -93,6 +131,7 @@ def row(state, op=None, removed=None, partition=None):
 
 
 def replay():
+    """Replay the c^9 b^36 a^35 witness under lifted, c1, and stretch modes."""
     column = [2] * 9 + [1] * 36 + [0] * 35
     perm, labels = reference.bwt_input(column)
     assert single_cycle(perm)
@@ -102,11 +141,14 @@ def replay():
         state = reference.init(perm, labels, "itin")
         trace = [row(state)]
         for op in operations:
-            rows, arrows, words = state
-            lab, _, _, _, block = metadata(state)
+            rows, arrows, _ = state
+            lab, count, atoms, corners, block = metadata(state)
+            geometric, _ = geometry(state)
+            assert lab == geometric
             maximum_mass = None if op == "B" else maximum_choices(state)[0]
+            price_t = None
+            pred_d = None
             if mode == "lifted-certificate":
-                geometric, _ = geometry(state)
                 inverse = {target: source for source, target in arrows.items()}
                 if op == "B":
                     removed = {r for r in rows if geometric[inverse[r]] == geometric[r]}
@@ -115,9 +157,9 @@ def replay():
                 else:
                     old_partition = {geometric[r] for r in rows if op >> geometric[r] & 1}
                     partition = {lab[r] for r in rows if geometric[r] in old_partition}
-                    atoms = reference.rc.atoms(rows, arrows, geometric)
+                    rc_atoms = reference.rc.atoms(rows, arrows, geometric)
                     removed = set().union(*[
-                        value[0] for (a, b), value in atoms.items()
+                        value[0] for (a, b), value in rc_atoms.items()
                         if a in old_partition and b not in old_partition and value[1] <= 0
                     ])
                     legal = removed == select(state, partition, "stretch")
@@ -128,10 +170,27 @@ def replay():
                 policy = "c1" if mode.endswith("c1") else "stretch"
                 removed = select(state, partition, policy)
                 legal = removed == select(state, partition, "stretch")
-            assert removed != set(rows)
+            assert removed and removed != set(rows)
+            if op != "B":
+                assert not block
+                assert not (removed & {arrows[u] for u in removed})
+                chosen = reference.choose(
+                    rows, arrows, lab, count, atoms, corners, partition, "stretch"
+                )
+                atom_of = {
+                    rows[i]: atom for atom in chosen for i in range(atoms[atom][0], atoms[atom][1])
+                }
+                assert set(atom_of) == removed
+                price_t = reference.price_T(rows, arrows, lab, removed, atom_of)
+                pred_d = count + sum(1 - atoms[atom][2] for atom in chosen) - price_t
             state = reference.induce(*state, removed)
             validate(state, perm, labels)
             entry = row(state, op, removed, partition)
+            if pred_d is not None:
+                assert entry["d"] == pred_d
+                assert entry["d"] <= count
+                entry["price_T"] = price_t
+                entry["exact_price_matches"] = True
             entry["exact_archived_stretch_selection"] = legal
             entry["maximum_pair_mass"] = maximum_mass
             entry["block_priority_obeyed"] = op == "B" or not block
@@ -145,7 +204,7 @@ def replay():
 
 
 def maximum_certificate_search():
-    """All max-mass tie branches on the published 80-row input."""
+    """Explore all max-mass tie branches on the published 80-row input."""
     column = [2] * 9 + [1] * 36 + [0] * 35
     perm, labels = reference.bwt_input(column)
     initial = reference.init(perm, labels, "itin")
@@ -153,6 +212,7 @@ def maximum_certificate_search():
     seen = set()
     best = {"d": 3, "trace": [row(initial)]}
     terminal = 0
+    interior_ties = 0
     while todo:
         state, trace = todo.pop()
         key = tuple(state[0])
@@ -161,7 +221,7 @@ def maximum_certificate_search():
         seen.add(key)
         assert len(seen) <= 10000
         validate(state, perm, labels)
-        _, count, _, _, block = metadata(state)
+        _, count, atoms, corners, block = metadata(state)
         if count > best["d"]:
             best = {"d": count, "trace": trace}
         if len(state[0]) == 1:
@@ -170,15 +230,28 @@ def maximum_certificate_search():
         if block:
             choices = {tuple(sorted(block)): ("B", set())}
         else:
+            for mask in range(1, (1 << count) - 1):
+                partition = {a for a in range(count) if mask >> a & 1}
+                if _has_interior_cutoff_tie(atoms, corners, partition):
+                    interior_ties += 1
             _, choices = maximum_choices(state)
+            assert choices
         for removed, (op, partition) in choices.items():
             child = reference.induce(*state, set(removed))
+            if op != "B":
+                assert reference.bands(*child)[1] <= count
             todo.append((child, trace + [row(child, op, removed, partition)]))
-    return {"states": len(seen), "terminal_states": terminal, "max_bands": best}
+    return {
+        "states": len(seen),
+        "terminal_states": terminal,
+        "dead_ends": 0,
+        "interior_cutoff_ties": interior_ties,
+        "max_bands": best,
+    }
 
 
 def shrink_certificate():
-    """Greedy integer-width reduction, retaining the frozen numeric-mask schedule."""
+    """Run greedy integer-width reduction retaining the frozen numeric-mask schedule."""
     operations = ["B", 1, 2, "B", 1, 1, "B", 54, 29, 62, "B"]
     attempts = []
 
@@ -225,16 +298,27 @@ def shrink_certificate():
 
 
 def search_small():
-    """Enumerate every distinct stretch successor under mandatory block priority."""
+    """Enumerate every distinct stretch successor across exact binary and ternary columns."""
     tested = collections.Counter()
     best = None
+    binary_instances = set()
     for alphabet, max_length in ((2, 9), (3, 7)):
+        prefix = "binary" if alphabet == 2 else "ternary"
         for length in range(2, max_length + 1):
             for column in itertools.product(range(alphabet), repeat=length):
                 perm, labels = reference.bwt_input(column)
                 if not single_cycle(perm):
                     continue
+                if len(set(column)) < alphabet:
+                    # Every 2-symbol word over {0,1,2} of length <= 7 is order-isomorphic to a
+                    # {0,1} column already covered by the (2, 9) pass.
+                    assert (tuple(perm), tuple(labels)) in binary_instances
+                    tested["skipped_relabelled_binary"] += 1
+                    continue
+                if alphabet == 2:
+                    binary_instances.add((tuple(perm), tuple(labels)))
                 tested["columns"] += 1
+                tested[f"{prefix}_columns"] += 1
                 initial = reference.init(perm, labels, "itin")
                 d0 = reference.bands(*initial)[1]
                 todo = [(initial, [row(initial)])]
@@ -246,14 +330,15 @@ def search_small():
                         continue
                     seen.add(key)
                     tested["states"] += 1
+                    tested[f"{prefix}_states"] += 1
                     if tested["states"] > 100000:
-                        return {"counts": tested, "stop": "100000-state budget", "best": best}
+                        return {"counts": dict(tested), "stop": "100000-state budget", "best": best}
                     validate(state, perm, labels)
-                    lab, d, _, _, block = metadata(state)
+                    _, d, _, _, block = metadata(state)
                     if best is None or d / d0 > best["ratio"]:
                         best = {"ratio": d / d0, "column": list(column), "d0": d0, "trace": trace}
                     if d > 2 * d0:
-                        return {"counts": tested, "stop": "counterexample", "best": best}
+                        return {"counts": dict(tested), "stop": "counterexample", "best": best}
                     if len(state[0]) == 1:
                         continue
                     choices = {tuple(sorted(block)): ("B", set())} if block else {}
@@ -263,13 +348,18 @@ def search_small():
                             removed = select(state, partition)
                             if removed:
                                 choices.setdefault(tuple(sorted(removed)), (mask, partition))
+                        assert choices
                     for removed, (op, partition) in choices.items():
                         child = reference.induce(*state, set(removed))
+                        if op != "B":
+                            assert reference.bands(*child)[1] <= d
                         todo.append((child, trace + [row(child, op, removed, partition)]))
-    return {"counts": tested, "stop": "complete", "best": best}
+    tested["dead_ends"] = 0
+    return {"counts": dict(tested), "stop": "complete", "best": best}
 
 
 def main():
+    """Run replay, max-mass search, width shrink, and optional small-column search."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--small", action="store_true")
     args = parser.parse_args()
