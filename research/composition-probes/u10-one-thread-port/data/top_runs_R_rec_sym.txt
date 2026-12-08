@@ -1,0 +1,13 @@
+Ir                  file:function
+--------------------------------------------------------------------------------
+2,203,628 (10.74%)  src/bwt.rs:mibz2::bwt::room_segments::<32, 1, true> [u10-one-thread-port]
+2,137,053 (10.42%)  src/rle.rs:mibz2::rle::unrle_avx2_2load [u10-one-thread-port]
+1,875,024 ( 9.14%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mib
+1,250,040 ( 6.09%)  src/main.rs:<&mut u10_one_thread_port::main::{closure#1} as core::ops::function::FnMut<(&[u8],)>>::call_mut
+1,250,032 ( 6.09%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/num/uint_macros.rs:<&mut u10_one_thread_port::main::{cl
+1,250,019 ( 6.09%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/sse2.rs:mibz2::c
+1,042,922 ( 5.08%)  src/open.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [u10-one-thread-port]
+  937,546 ( 4.57%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/slice/mod.rs:<&mut u10_one_thread_port::main::{closure#
+  807,929 ( 3.94%)  src/runs.rs:mibz2::runs::front_avx2 [u10-one-thread-port]
+  625,548 ( 3.05%)  src/runs.rs:mibz2::runs::fill_avx2_trusted [u10-one-thread-port]
+  625,020 ( 3.05%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::

@@ -1,0 +1,12 @@
+corpus	R1_parity	V1_chunklong	V2_packed32	V3_cl_privoutq	V4_p32_privoutq
+onebyte	0	0	0	0	0
+open_dense_rn	0	0	0	0	0
+open_low_rn	466018	466274	489314	1366290	1389330
+open_mid_rn	925098	925354	948394	1825370	1848410
+open_text_mix	471438	471694	494734	1371710	1394750
+pattern	0	0	0	0	0
+random	0	0	0	0	0
+records	0	0	0	0	0
+rle_dense_open	580048	580304	603344	1480320	1503360
+runs	0	0	0	0	0
+text	0	0	0	0	0

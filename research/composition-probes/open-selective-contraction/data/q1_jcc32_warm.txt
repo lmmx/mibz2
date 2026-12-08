@@ -1,0 +1,15 @@
+BENCH_Q1_HELDOUT: 116 blocks, 104398845 bytes, repeats=7, cache=WARM
+PREBUILT_ctrl_open_4lane: persist_MB=61.53 u1_B=0
+PREBUILT_hyb_open_t2_4lane: persist_MB=74.47 u1_B=0
+PREBUILT_hyb_open_t4_4lane: persist_MB=72.07 u1_B=0
+PREBUILT_hyb_open_t8_4lane: persist_MB=70.91 u1_B=0
+PREBUILT_hyb_open_t16_4lane: persist_MB=69.82 u1_B=0
+
+Q1_SUMMARY	arm	cpu_med_ms	cpu_min	cpu_max	spread	ratio_vs_ctrl	overlap	wall_med_ms	valid=true
+Q1_ROW	ctrl_open_4lane	159.98	155.70	180.11	1.1568	1.0000x	CTRL	1119.57
+Q1_ROW	hyb_open_t2_4lane	230.31	225.42	256.92	1.1398	1.4396x	DISJOINT_SLOWER	1600.32
+Q1_ROW	hyb_open_t4_4lane	245.02	231.89	257.56	1.1107	1.5316x	DISJOINT_SLOWER	1670.46
+Q1_ROW	hyb_open_t8_4lane	251.26	243.94	258.74	1.0606	1.5706x	DISJOINT_SLOWER	1736.50
+Q1_ROW	hyb_open_t16_4lane	274.94	267.76	280.47	1.0475	1.7186x	DISJOINT_SLOWER	1924.10
+Q1_ROW	ctrl_open_flat32	199.19	195.97	218.92	1.1171	1.2451x	DISJOINT_SLOWER	1395.04
+Q1_ROW	hyb_open_t2_flat32	207.72	203.38	229.39	1.1279	1.2984x	DISJOINT_SLOWER	1466.49

@@ -1,0 +1,12 @@
+synthetic exactness: 225/225 PASS (15 fixtures x 15 arms; Inside=8, OutsideMeeting=6, OutsideDisjoint=1)
+[wikidata] structure: Inside=5, OutsideMeeting=111, OutsideDisjoint=0; k=2831933, r_D=741399, B_d1=984452 (1.3278x r_D), B_p64=991409 (1.3372x r_D, constructible=true), unbal_ff_max=838; d1 walk ff 0/1/2 = 1825394/890461/115967 (64.46% / 31.44% / 4.10%)
+[wikidata] full decode exactness: 928/928 PASS (116 blocks x 8 arms)
+[wikidata] start timing (build=native, 8 arms, 116 blocks, 104398845 B, 7 repeats), loadavg: 0.75 0.54 0.34 2/120 18650
+[wikidata] repeat 1/7 done, loadavg: 0.75 0.54 0.34 1/120 18650
+[wikidata] repeat 2/7 done, loadavg: 0.75 0.54 0.34 1/120 18650
+[wikidata] repeat 3/7 done, loadavg: 0.75 0.54 0.34 1/120 18650
+[wikidata] repeat 4/7 done, loadavg: 0.77 0.55 0.35 1/120 18650
+[wikidata] repeat 5/7 done, loadavg: 0.77 0.55 0.35 1/120 18650
+[wikidata] repeat 6/7 done, loadavg: 0.77 0.55 0.35 1/120 18650
+[wikidata] repeat 7/7 done, loadavg: 0.77 0.55 0.35 1/120 18650
+[wikidata] validity (packed_edges): warm_spread=1.1432 (10.888..12.448, valid=true), cold_spread=1.6780 (27.623..46.351, valid=false)

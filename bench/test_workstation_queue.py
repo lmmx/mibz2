@@ -1,8 +1,11 @@
 """bench/run-queue.sh (`just workstation-queue`) and bench/await-submit.sh, its per-entry
 waiter, against a scratch origin and stand-ins for just and gh, with a scratch HOME and XDG
 directories: an entry runs once per recipe and commit; its marker and the logs go to the
-XDG state directory, never the home directory itself; HOLD is respected; and the Started
-and Failed notices go to #145. Nothing is measured and nothing suspends.
+XDG state directory, never the home directory itself; HOLD is respected; a repository that
+declares a notice issue gets its Started and Failed notices there; and a repository that keeps
+receipts (mibz2) gets started, evidence and ended receipts on its evidence branch and no post
+anywhere, even when an older pin's submit.sh tries to post one. Nothing is measured and nothing
+suspends.
 
     python3 bench/test_workstation_queue.py
 """
@@ -19,11 +22,36 @@ HERE = Path(__file__).resolve().parent
 REPO = "mibz2"
 CHANNEL = 145
 
-# just's stand-in: logs its arguments; exits FAKE_JUST_RC (default 0)
+# just's stand-in: logs its arguments and the attempt it ran under; with FAKE_JUST_LEGACY, acts
+# as an older pin's `just submit`: archives a bundle on origin's evidence branch, then posts its
+# notice on #145 through $GH, as submit.sh did before receipts; exits FAKE_JUST_RC (default 0)
 FAKE_JUST = r"""#!/usr/bin/env python3
-import json, os, sys
+import hashlib, json, os, subprocess, sys
 with open(os.environ["FAKE_LOG"], "a") as f:
-    f.write(json.dumps({"call": "just", "args": sys.argv[1:], "cwd": os.getcwd()}) + "\n")
+    f.write(json.dumps({"call": "just", "args": sys.argv[1:], "cwd": os.getcwd(),
+                        "attempt": os.environ.get("WORKSTATION_ATTEMPT")}) + "\n")
+if os.environ.get("FAKE_JUST_LEGACY"):
+    run, data = "bench-a/20261202T000000Z", b"a bundle"
+    digest = hashlib.sha256(data).hexdigest()
+    g = lambda *a, i=None: subprocess.run(["git", *a], input=i, capture_output=True, check=True).stdout.decode().strip()
+    blob = g("hash-object", "-w", "--stdin", i=data)
+    side = g("hash-object", "-w", "--stdin", i=f"{digest}  20261202T000000Z.tar.gz\n".encode())
+    env = {**os.environ, "GIT_INDEX_FILE": os.path.abspath(".git/fake-index")}
+    g("fetch", "-q", "origin", "+refs/heads/evidence:refs/remotes/origin/evidence")
+    parent = g("rev-parse", "refs/remotes/origin/evidence")
+    subprocess.run(["git", "read-tree", parent], env=env, check=True)
+    for path, b in ((run + ".tar.gz", blob), (run + ".tar.gz.sha256", side)):
+        subprocess.run(["git", "update-index", "--add", "--cacheinfo", f"100644,{b},{path}"], env=env, check=True)
+    tree = subprocess.run(["git", "write-tree"], env=env, capture_output=True, check=True).stdout.decode().strip()
+    os.remove(env["GIT_INDEX_FILE"])
+    commit = g("commit-tree", tree, "-p", parent, "-m", f"evidence: {run}")
+    g("push", "-q", "origin", f"{commit}:refs/heads/evidence")
+    body = f"FROM: louis via workstation\nTO: coordinator\n\n<!-- evidence: {run} sha256:{digest} -->\n- **Outcome:** VALID PASS\n"
+    open("notice.md", "w").write(body)
+    gh = os.environ.get("GH", "gh")
+    subprocess.run([gh, "api", "--paginate", "repos/lmmx/mibz2/issues/145/comments?per_page=100", "--jq", "x"], check=True)
+    subprocess.run([gh, "api", "repos/lmmx/mibz2/issues/145/comments", "-F", "body=@notice.md", "--jq", ".html_url"], check=True)
+    os.remove("notice.md")
 sys.exit(int(os.environ.get("FAKE_JUST_RC", "0")))
 """
 
@@ -86,7 +114,7 @@ class Queue(unittest.TestCase):
         self.dev = self.tmp / "dev"
         git(self.tmp, "clone", "-q", str(self.origin), str(self.dev), env=self.env)
         (self.dev / "bench").mkdir()
-        for f in ("run-queue.sh", "await-submit.sh"):
+        for f in ("run-queue.sh", "await-submit.sh", "receipt.sh"):
             shutil.copy(HERE / f, self.dev / "bench" / f)
         self.set_queue("bench-a", "bench-b")
         # the workstation's checkout
@@ -102,10 +130,11 @@ class Queue(unittest.TestCase):
         git(self.dev, "push", "-q", "origin", "HEAD:master", env=self.env)
         return git(self.dev, "rev-parse", "HEAD", env=self.env)
 
-    def set_queue(self, *recipes):
-        lines = ["# the queue", f"# repo: lmmx/{REPO}", f"# channel: {CHANNEL}"]
+    def set_queue(self, *recipes, receipts=False):
+        where = "# receipts: evidence" if receipts else f"# channel: {CHANNEL}"
+        lines = ["# the queue", f"# repo: lmmx/{REPO}", where]
         lines += ["# recipe  branch  what"]
-        lines += [f"{r}  master  measures {r}" for r in recipes]
+        lines += [f"{r}  master  {'expect=10m  ' if receipts else ''}measures {r}" for r in recipes]
         (self.dev / "bench" / "workstation-queue.txt").write_text("\n".join(lines) + "\n")
         return self.commit("queue")
 
@@ -142,10 +171,10 @@ class Queue(unittest.TestCase):
         # the marker and both logs in the XDG state directory; nothing in HOME at all
         self.assertTrue((self.ran_dir() / f"bench-a-{sha}").is_dir())
         logs = sorted(p.name for p in (self.state / REPO / "workstation" / "logs").iterdir())
-        # (bench-b, not ready, was looked at once: its waiter logs that too)
+        # Unready entries are filtered without starting a waiter.
         self.assertEqual(
             [n.rsplit("-", 1)[0] for n in logs],
-            ["await-submit-bench-a", "await-submit-bench-b", "workstation-queue"],
+            ["await-submit-bench-a", "workstation-queue"],
         )
         self.assertEqual(list(self.home.iterdir()), [])
         # the Started notice, on the channel
@@ -159,7 +188,7 @@ class Queue(unittest.TestCase):
         r = self.run_queue()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(len(self.calls("just")), 1)
-        self.assertIn("bench-a: refused: not run", r.stdout)
+        self.assertNotIn("bench-a: refused", r.stdout)
         # the tag moved to a new commit: that commit runs, once
         sha2 = self.commit("a rerun's registration")
         self.tag("ready", "bench-a", sha2)
@@ -241,6 +270,65 @@ class Queue(unittest.TestCase):
         )
         self.assertEqual(r.returncode, 3, r.stdout + r.stderr)
         self.assertEqual(self.calls("just"), [])
+
+
+    # ---- receipts (mibz2's queue: "# receipts: evidence", no notice issue) ----
+
+    def receipts(self):
+        out = subprocess.run(
+            ["git", "ls-tree", "-r", "--name-only", "evidence", "receipts/"],
+            cwd=self.origin, capture_output=True, text=True,
+        ).stdout.split()
+        return {p: json.loads(git(self.origin, "show", f"evidence:{p}")) for p in out}
+
+    def test_receipts_record_start_and_end_and_nothing_is_posted(self):
+        sha = self.set_queue("bench-a", "bench-b", receipts=True)
+        self.tag("ready", "bench-a", sha)
+        r = self.run_queue()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.calls("gh"), [])
+        recs = self.receipts()
+        [started] = [v for k, v in recs.items() if k.endswith("/started.json")]
+        [ended] = [v for k, v in recs.items() if k.endswith("/ended.json")]
+        attempt = started["attempt"]
+        self.assertRegex(attempt, rf"^bench-a/\d{{8}}T\d{{6}}Z-{sha[:12]}$")
+        self.assertEqual((started["pin"], started["branch"], started["expect_seconds"]),
+                         (sha, "master", 600))
+        self.assertTrue(started["eta"] and started["overdue_at"])
+        self.assertIn(str(self.state / REPO / "workstation" / "logs"), started["log"])
+        self.assertEqual((ended["attempt"], ended["exit"], ended["outcome"]), (attempt, 0, "passed"))
+        # `just submit` ran under that attempt, so its submit.sh links the evidence to it
+        self.assertEqual(self.calls("just")[0]["attempt"], attempt)
+
+    def test_a_failed_run_ends_with_its_exit_status(self):
+        sha = self.set_queue("bench-a", receipts=True)
+        self.tag("ready", "bench-a", sha)
+        r = self.run_queue(FAKE_JUST_RC="3")
+        self.assertEqual(r.returncode, 1, r.stdout + r.stderr)
+        self.assertEqual(self.calls("gh"), [])
+        [ended] = [v for k, v in self.receipts().items() if k.endswith("/ended.json")]
+        self.assertEqual((ended["exit"], ended["outcome"]), (3, "failed"))
+
+    def test_an_older_pins_notice_is_captured_and_becomes_the_evidence_receipt(self):
+        sha = self.set_queue("bench-a", receipts=True)
+        self.tag("ready", "bench-a", sha)
+        r = self.run_queue(FAKE_JUST_LEGACY="1")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.calls("gh"), [], "the retired issue was posted to")
+        recs = self.receipts()
+        [ev] = [v for k, v in recs.items() if k.endswith("/evidence.json")]
+        side = git(self.origin, "show", "evidence:bench-a/20261202T000000Z.tar.gz.sha256").split()[0]
+        self.assertEqual((ev["run"], ev["sha256"], ev["head"], ev["linked_from"]),
+                         ("bench-a/20261202T000000Z", side, sha, "captured-notice"))
+        git(self.origin, "cat-file", "-e", f"{ev['evidence_commit']}:bench-a/20261202T000000Z.tar.gz")
+
+    def test_receipts_off_publishes_nothing(self):
+        sha = self.set_queue("bench-a", receipts=True)
+        self.tag("ready", "bench-a", sha)
+        r = self.run_queue(AWAIT_SUBMIT_NOTICES="0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.receipts(), {})
+        self.assertEqual(self.calls("gh"), [])
 
 
 if __name__ == "__main__":

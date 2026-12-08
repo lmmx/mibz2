@@ -1,0 +1,20 @@
+claim: bounded-decoder-memory-and-cache
+by: antigravity
+outcome: done
+evidence: docs/journal/2026-11-29-release-reader-exposition.md; docs/notebook/2026-11-28-scanner-contention-bounded-recheck-verdict.md (origin/evidence 1950f77f); docs/notebook/2026-11-28-opencells-rss-heap-census.md; docs/notebook/2026-11-29-input-window-rss-trim-i9-readback.md (origin/evidence 17dbd42c); tag v0.5.23 (76f3a3ae); origin/evidence 22f2d7d6, 3f8664f9, 395151e9; CHANGELOG.md
+verdict: dispositioned-existing-posts
+
+**What was asked:** audit existing blog coverage against `docs/journal/2026-11-29-release-reader-exposition.md` and `docs/RELEASING.md` §6a for bounded forward-lane storage, shared-L3 contention and the compressed-input memory census; improve existing posts and links, and open a new post only if existing coverage cannot carry a distinct positive finding.
+**What I found:**
+- No separate new post is justified. `2026-11-28-four-lanes-forward.md` and `2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md` already carry pointer-chase latency, sampled anchors, the 80 KiB bounded slab arena (`#1312`), and the i9 PMU shared-L3 contention experiment (`1950f77f`, 99.1% excess removed, 4.96 GB/s pinned-scanner) with dedicated SVG figures.
+- The compressed-input chunk trim (`#1660`, 4 MiB → 512 KiB) recorded a frozen i9 STOP (`origin/evidence 17dbd42c`: Wikidata 1W RSS `0.491x` and 6–12W `0.607–0.669x`, but `pattern/8` `1.0912x` from glibc `M_MMAP_THRESHOLD` shifts); its rescue (`input-window-rss-trim-rescue`) has not shipped, so it does not warrant a standalone post.
+- Four concrete reader-facing gaps existed after `v0.5.23` (`76f3a3ae`, 1 Dec 2026) promoted the bounded 80 KiB walk to default (`#1775`): `four-lanes-forward.md` lacked a forward link to `shrinking-worker-scratch-speeds-the-scanner.md` and did not distinguish single-worker interleaved lanes (~3.15 active lanes) from extra threads; both 28 November posts still described the walk as opt-in experimental; and originating posts (`2026-11-19-open-returns.md`, `2026-11-21-fast-alone-slow-in-a-crowd.md`) lacked dated forward links to the bounded walk and 0.5.23 fruition.
+**What changed:**
+- `docs/site/blog/2026-11-28-four-lanes-forward.md`: clarified single-worker interleaved lanes (~3.15 active lanes from 16 anchors; primary source `w4-v3-mlp-layout-probe.md`) and added a dated 1 Dec 2026 fruition update linking forward to `shrinking-worker-scratch-speeds-the-scanner.md` and `../benchmarks/history.md` with verified `v0.5.23` i9 gate and scaling figures.
+- `docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md`: added a dated 1 Dec 2026 update recording `v0.5.23` default promotion (`#1775`, preserving the original frozen `22f2d7d6` +868 KiB lazy-1W order-associated verdict alongside Option 1 promotion), verified pre-release gate (`3f8664f9`: 12.0% faster at 8T, 10.5% at 10T, 7–9% at 12–20T, −2.7 to +1.6 MB RSS) and post-release scaling (`395151e9`), keeping 4.96 GB/s explicitly pinned-scanner experimental, plus a concise unshipped note on the 1.51 MiB/worker heap census and stopped `#1660` input-window prototype.
+- `docs/site/blog/2026-11-19-open-returns.md` and `docs/site/blog/2026-11-21-fast-alone-slow-in-a-crowd.md`: added dated 1 Dec 2026 forward links to the bounded four-lane posts and `../benchmarks/history.md`.
+- `frontier/blog/bounded-decoder-memory-and-cache.toml`: recorded disposition and marked `status = "done"` (`stage = "idea"`, no redundant post opened).
+**Verification:** `python3 docs/scripts/check_prose.py --changed origin/master` PASS (0 reader/state/dek failures), `zensical build --clean --strict` PASS, `check_site.py` PASS, `check_render.py` PASS, `frontier.py check` 0 errors / 0 warnings.
+**What's next:** if `input-window-rss-trim-rescue` later passes its i9 adoption gate and ships, revisit public coverage under a new blog card grounded in its ledgered merge.
+**Incidents:** none
+**Utility:** 2 | closes the post-0.5.23 editorial gap across four published research posts without duplicating an existing article or overstating unshipped work.

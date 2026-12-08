@@ -1,0 +1,64 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--forward-slot4-parity-rescue-i9",
+  "investigation_budget_seconds": 7200,
+  "note": "Evidence-informed variant V1 (wikidata4) of investigation decoder-composition--forward-slot4-parity-rescue-i9, registered after reading attempt 1's four final bundles and before any V1 data (research/composition-probes/forward-slot4-parity-rescue-i9/REGISTRATION.md section 7). Motivation: attempt 1's frozen verdict was INVALID for both candidates because the wikidata/4 A/A interval [0.9675, 1.0815] failed the width rule (about 5% scheduler outliers), and R1's text/1 and text/4 lower bounds sat just above 1 (1.0012, 1.0005) while R2's contained 1. Same ab build and arms (the vetoed original dropped: its text harm was reproduced), more rounds on exactly those cells; same A/A validity rule and paired statistic. Diagnostic only, no adoption.",
+  "roles": {
+    "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+  },
+  "batches": 3,
+  "rounds_per_batch": 40,
+  "warmups": 1,
+  "batch_seconds": 300,
+  "budget_seconds": 600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab",
+      "--locked"
+    ],
+    "arms": [
+      "fs4-ship",
+      "fs4-ship-aa",
+      "fs4-parity",
+      "fs4-parity-floor"
+    ],
+    "threads": [
+      4
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+    },
+    "args": [
+      "--settle",
+      "0",
+      "--unpinned",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

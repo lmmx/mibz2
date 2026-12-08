@@ -1,0 +1,10 @@
+{
+  "topic": "63b5184c44836102fb7db20d",
+  "evidence_fingerprint": "329ad1e9d655d7dbca10c9ff802a6430e41ca0fad3f7dcf32c28f6c963879090",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-28-four-lanes-forward.md": "0add57ea0d6a289afc1752fc772be3cb06a2929b"
+  },
+  "reason": "Section 5 and Sources of Walking the Burrows-Wheeler cycle forward across four lanes now carry a dated 2 December 2026 update settling the post-0.5.23 Core i9-10900K station-balance correction verified cold via docs/notebook/2026-12-01-synthesis-fifty-ninth-pass/verify.py --check across all four archived origin/evidence bundles (9b1d9dc2d2, 3f8664f91f, 395151e930, 716821bef9; 3,184/3,184 error-free byte-identical runs). It explains why the 28 November scanner-bound forecast (0.5.17 scanner 179.4 ms) did not hold once intermediate default scanner speedups lowered four-copy Wikidata scanning to 140 ms (10 ms procfs ticks, n = 12): every shipped 0.5.23 Wikidata plan remained worker-bound (pinned 8T/6W 194.2 vs 140 ms, +54.2 ms; pinned 10T/7W 170.0 vs 140 ms, +30.0 ms; unpinned 8T-20T/8W 155.6-164.4 vs 140-145 ms, +12.5 to +24.4 ms, +6% to +12% SMT worker CPU over ten pinned cores), corroborated at microsecond process-time precision where 0.5.23's 9% to 11% worker CPU cut converted nearly one-for-one into 7% to 12% faster elapsed time across 8T-20T. It also explains why pinned 10T shipped seven workers rather than eight (eight lazy workers cut four-copy Wikidata 6.8% from 188.2 to 174.9 ms = 4.80 GB/s, but slowed 52 MB ordinary text 14.6% from 63.8 to 75.0 ms with worker CPU +53% via eight-way fallback-walk contention, cross-linked to 2026-11-27-why-the-scaling-ceiling-moves.md), while keeping any fallback-walk concurrency cap explicitly scoped as unbuilt and untested and leaving internal claim reprioritisation, the unfixed pinned-5T eager omission, and the pre-run 4T text risk in the lab notebook."
+}

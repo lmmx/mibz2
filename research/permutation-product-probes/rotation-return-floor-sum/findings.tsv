@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+operation	Floor-sum hit counts construct exact original-coordinate first-return bands in O(K log^2 n) arithmetic operations, K<=3, with one constant literal and repeat counts.	rotation.py; data/finite.json	Modular rotation; one contiguous nonempty anchor interval; same finite word at every source row; arbitrary precision charged.
+observation	The singleton d=1 rotation at n=2^60 constructs one band using 361 Euclidean rounds instead of materialising n stopped rows or propagating n base steps.	data/finite.json huge[2]	Arithmetic construction only; no expanded output, decoder price, or consumer speed claim.
+unknown	Whether real decoder construction contains cheaply certifiable useful rotation regions with compatible labels is unmeasured.	README.md	General interval exchanges and nonconstant labels remain outside this primitive.

@@ -1,0 +1,28 @@
+claim: permutation-constructor-golf--symbolic-transport-selectors
+by: antigravity
+outcome: done
+evidence: cbc952b5b5bc6284b179a150dc3fca6ab2a85b10; frontier/atlas/constructors/2026-12-02-symbolic-transport-selectors.md; research/permutation-constructor-probes/symbolic-transport-selectors/PROOFS.md; research/permutation-constructor-probes/symbolic-transport-selectors/data/MANIFEST.sha256
+
+# Child-specific transport refinement, symbolic selector induction and discriminated cost models
+
+- **Claim:** permutation-constructor-golf--symbolic-transport-selectors
+- **By:** antigravity
+- **State:** done (one bounded contribution; investigation complete)
+- **Question:** does exact child-specific refinement $m(cu) = r_c(I(u)) + h_c(u)$ paired with Bongard selector induction, island-model DSL search and Bayesian symbolic cost-model induction yield non-materialising selectors that beat `#2264` Weiner and explain construction/consumption bottlenecks on held-out real BWTs?
+- **Changed:** added independent proofs (`PROOFS.md`), finite verifier and single-cycle witnesses `E1a`/`E1b`/`E2`/`E3` (`verify_refinement.py`), `#![forbid(unsafe_code)]` Rust pre-score Weiner + DSL engine (`src/`), pure-stdlib Bongard/island/ODE search (`symbolic_search.py`), strict C2 held-out evaluator (`evaluate_stage2.py`), verified Stage 0–2 archives (`data/MANIFEST.sha256`), `findings.tsv`, and immutable receipt `frontier/atlas/constructors/2026-12-02-symbolic-transport-selectors.md`; zero edits to `src/`, root `Cargo.*`, or `frontier/atlas/catalog.json`.
+- **Evidence:** base `4506ffb5`; pre-data registration `3c1399b6` (`registration.md` sha256 `dfe57d7d...`); frozen pre-Stage-2 impl & specs `cbc952b5` (baseline bin `22343dd2...`, native bin `8d5b5c13...`); corpora sha256 `82f65ace...` / `ae6b9f59...` / `dd3329e2...` / `d87064ec...`; manifest `data/MANIFEST.sha256` (`20` files, `0` mismatches).
+- **Result:** Proved and verified $m(cu) = r_c(I(u)) + h_c(u)$ and Corollaries 1–5 (`0` failures across `374,767` finite checks, `510` binary, `363` ternary wrap-around, `300` multicycle/periodic, Rust tests up to $n=4096$, `150/150` real blocks, `24/24` guards). Training census (`2.68M` children) showed $h_c$ causes `40.8%` of Open and `49.9%` of dense fragmentation while `64.8–76.6%` of segments are outgroup waste. Strictly held-out C2 audit (`data/stage2_audit.txt`):
+  - **Rule 0 (Exactness):** **PASS (`0` failures)**.
+  - **Rule A (`>=50%` seg cut + `>=2.0x` `C` vs `v4` + `>=95%` vis_ret on Open + dense):** **PARTIAL / STRICT FAIL on conjunction.** `s1_occ_ratio_k6` (`occ >= n/4096`) cuts `60.5–64.5%` segments at `100.0–102.2%` visit retention on `4/4` held-out corpora (`0.57–0.77x` `C`, `FAST`); `s3_island_gain4_k4` hits `82.6%` seg cut, `96.1%` vis retention, `0.58–0.60x` `C` on Open; `s6_island_gain6_k3` hits `0.45–0.49x` `C` (`>2x`) at `84.1%` vis retention. Induced cost model explains the exact obstruction: Pass-A `prescore_ops` (`20.3 ns/op`) dominates Pass-B `segs_mat` (`~5–6 ns/seg`).
+  - **Rule B (Paid `C+E`):** **PASS vs `ctrl_v4_weiner_k6`** (all valid cells; `s3`/`s6` `FAST` in `28/28` cells: `0.62–0.70x` Open, `0.34–0.42x` dense) and **`<=0.90x ctrl_fl_online_4lane` on `wikidata_heldout`** (`s6` `0.79–0.82x` `FAST` in `3/3` valid cells; `s3` `0.84–0.87x`, `2/3` `FAST`). `s5_adaptive_rep` matches `v6b` (`0.92–1.09x`) on `docs_md`/`src_rs`; all arms remain `1.28–1.72x` slower than `v6b` and `3.2–4.2x` slower than shipped `OpenCells` on `wikidata_heldout`. Small 5–7 block dense cells had `VOID` spreads from `4 ms` `schedstat` tick + VM jitter.
+  - **Rule C (Cost-model discrimination, `798` unseen held-out obs):** **FULL PASS.** Top `C_ms` (`5.696*r_M + 20.327*prescore_M + 1.386*base_writes_M`) achieves `5.51%` held-out MAPE (vs `74.18%` `n`-only; M2 vs M3 diverge `21.4%` on `src_rs[4]`); top 1-param tied `E_ms` (`11.193*(vis_x_logD+vis_x_rn)`) achieves `8.95%` held-out MAPE (vs `64.23%` `n`-only).
+  - **Rule D (Causal ablation & guards):** **FULL PASS.** `24/24` guards exact (`guard_random` bails with `0` segs; `guard_periodic` cuts `2.11M -> 0` segs); `s2` vs `s4_ablation_no_hc` causally isolates $h_c$ (`74.1% -> 77.2%` Open pruning; `31–54%` vs `69–82%` dense visit retention).
+- **Limits:** 2-vCPU Haswell KVM VM online receipt only (not i9-10900K or production adoption); small dense held-out cells `VOID` under `1.25` spread rule; `FlPrescoreWeiner` still trails `v6b` and shipped `OpenCells` on Wikidata `C+E`.
+- **Next:** use the `20.3 ns/op` `prescore_ops` cost model to target parent-expansion elimination (e.g. move-pointer / demand-driven contraction that avoids multi-depth Pass-A scans) rather than Pass-B segment pruning alone.
+- **Sensed:** pairing Case & Danger's Bongard ratios, island retention, and Bayesian cost-model induction with exact transport geometry turned a pruning lead into a 5.5% held-out cost law that immediately diagnosed why Pass-B pruning stalls at 1.7x on Open BWT.
+- **Incidents:** none
+- **Enjoyment:** 3/3
+- **Strain:** 1/3
+- **Most enjoyed:** watching the 3-term induced `C_ms` law generalize at 5.51% MAPE across 798 unseen blocks and pinpoint `prescore_ops` as the exact reason Rule A's 2x Open threshold saturates, alongside `E1a`/`E1b` cleanly isolating $h_c(u)$.
+- **Friction:** `4 ms` Linux `schedstat` quantization on small 5-block dense held-out corpora triggered `VOID` spreads despite tight `~1–2%` wall-clock medians.
+- **Utility:** 3 — contributes an exact non-materialising refinement identity, reusable finite/synthetic oracles, 5.5%/8.9% held-out C/E cost laws, and two sharp quantitative obstructions guiding future constructor work.

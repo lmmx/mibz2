@@ -1,0 +1,12 @@
+Stage 0: Exact Combinatorial Marginal Accounting Verification
+exhaustive_perms (n=1..=7)	5913
+exhaustive_model_a_checks	5913
+exhaustive_model_b_checks	5913
+random_multicycle_checks (n=8..=128)	500
+bound_violations	0
+sweep_mismatches	0
+model_b_mismatches	0
+CE1_bypassed_starts	raw_sum=2	realised=1	bypassed=1
+CE2_non_monotone_model_a	F2_alone=7	F1_union_F2=1
+CE3_barrier_and_multicycle	raw_claim=11	realised=1	off_orbit_starts=4
+CE4_parity_cascade	width=1000	exact_saved=499	band_bound=499	sweep_ops=3

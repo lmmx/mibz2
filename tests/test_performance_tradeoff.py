@@ -1,0 +1,631 @@
+"""Performance trade-off pressure: frozen fixtures for both evidence classes.
+
+The original contract (`tradeoff`, #1819) and the 2 December extension (`escalation`,
+#2274) replay authenticated archived data from tests/fixtures/performance_tradeoff;
+no benchmark is rerun. Negative fixtures vary one material fact at a time.
+"""
+import copy
+import dataclasses
+import json
+import pathlib
+import shutil
+import sys
+import tempfile
+import unittest
+
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parents[1] / "frontier" / "tools"))
+import performance_tradeoff as pt
+
+FIX = pathlib.Path(__file__).resolve().parent / "fixtures" / "performance_tradeoff"
+C1819 = "0e422376d2abf3317c20c05d1ec106402bc8cdf5"
+C2274 = "6ec25f3602074614a29b32860a769dfc2c769333"
+OTHER = "f" * 40
+
+
+_LOADED = []
+
+
+def loaded():
+    """The pinned fixtures, loaded once (the #2313 bootstrap is slow); contexts are fresh copies."""
+    if not _LOADED:
+        _LOADED.append({ev.source: (ev, ctx) for ev, ctx in pt.load_manifest(FIX)})
+    return {k: (ev, copy.deepcopy(ctx)) for k, (ev, ctx) in _LOADED[0].items()}
+
+
+def cell(corpus, threads, metric, p, lo, hi, control=False):
+    return pt.Cell(corpus, threads, metric, p, lo, hi, control)
+
+
+def local(**kw):
+    """A synthetic local diagnostic shaped like #2274 (value, blind control, secondary veto)."""
+    base = dict(
+        source="synthetic", instrument="local", verdict="FAIL", candidate="a" * 40, base="b" * 40,
+        verified=True, parity=(63, 63), errors_ok=True, controls_declared=True,
+        cells=(cell("wikidata", 3, "rss", 0.49, 0.47, 0.50),
+               cell("wikidata", 3, "wall", 0.84, 0.70, 1.01),
+               cell("wikidata", 1, "wall", 1.14, 0.79, 1.64, True),
+               cell("wikidata", 1, "cpu", 1.15, 0.80, 1.64, True),
+               cell("random", 2, "wall", 1.03, 0.73, 1.47),
+               cell("random", 2, "cpu", 1.06, 0.79, 1.43)),
+        failed=(pt.Gate("random", 2, "secondary-timing"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+def target(**kw):
+    """A synthetic target STOP shaped like #1819."""
+    base = dict(
+        source="synthetic", instrument="target", verdict="STOP", candidate=C1819, base="b" * 40,
+        verified=True, parity=(36, 36), errors_ok=True,
+        cells=(cell("text", 1, "rss", 0.84, 0.83, 0.84), cell("text", 1, "wall", 1.01, 0.99, 1.03),
+               cell("pattern", 1, "wall", 1.1225, 1.084, 1.162), cell("records", 1, "wall", 1.0, 0.99, 1.01)),
+        failed=(pt.Gate("pattern", 1, "secondary-timing"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+def ctx_for(ev, **kw):
+    """An observed, current, otherwise empty shared state for a synthetic evidence item."""
+    base = dict(current={"candidate": ev.candidate, "base": ev.base}, queue={}, target_verdicts={})
+    base.update(kw)
+    return pt.Context(**base)
+
+
+def cl(ev, **kw):
+    return pt.classify(ev, ctx_for(ev, **kw))
+
+
+AUTH = [{"candidate": C1819, "max_ratio": 1.1225, "cells": ["pattern/1"], "ref": "§2a"}]
+
+
+class FixtureIntegrity(unittest.TestCase):
+    def test_tampered_identity_differs_and_missing_files_fail_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            (root / "1819" / "outcome.txt").write_text("PASS\n")
+            m = json.loads((root / "manifest.json").read_text())
+            del m["items"][1]["files"]
+            (root / "manifest.json").write_text(json.dumps(m))
+            got = {ev.source: ev for ev, _ in pt.load_manifest(root)}
+        self.assertNotEqual(got["#1819"].identity, loaded()["#1819"][0].identity)
+        self.assertIs(got["#2274"].verified, None)
+
+    def test_unpinned_base_is_unknown(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            m = json.loads((root / "manifest.json").read_text())
+            del m["items"][1]["base_blobs"]
+            (root / "manifest.json").write_text(json.dumps(m))
+            got = {ev.source: pt.classify(ev, c) for ev, c in pt.load_manifest(root)}
+        self.assertEqual(got["#2274"].status, "unknown")
+
+    def test_pins_and_digests_verify(self):
+        items = loaded()
+        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313"})
+        for ev, _ in items.values():
+            if ev.source == "#2313":  # digests verify; no structured commit identity exists
+                self.assertIsNone(ev.verified)
+                continue
+            self.assertTrue(ev.verified, ev.source)
+
+    def test_tampered_file_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            s = root / "2274" / "summary.json"
+            s.write_text(s.read_text().replace('"local_criteria_met": false', '"local_criteria_met": true'))
+            got = {ev.source: pt.classify(ev, ctx) for ev, ctx in pt.load_manifest(root)}
+        self.assertEqual(got["#2274"].status, "unknown")
+        self.assertEqual(got["#1819"].status, "suppressed")  # untouched item unaffected
+
+    def test_mismatched_pin_fails_closed(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            m = json.loads((root / "manifest.json").read_text())
+            m["items"][1]["candidate"] = OTHER
+            (root / "manifest.json").write_text(json.dumps(m))
+            got = {ev.source: pt.classify(ev, ctx) for ev, ctx in pt.load_manifest(root)}
+        self.assertEqual(got["#2274"].status, "unknown")
+        self.assertIn("pins", got["#2274"].reasons[0])
+
+
+class Escalation2274(unittest.TestCase):
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#2274"]
+
+    def test_replayed_measurements(self):
+        ev = self.ev
+        self.assertEqual((ev.verdict, ev.instrument, ev.parity), ("FAIL", "local", (63, 63)))
+        cells = {(c.corpus, c.threads, c.metric): c for c in ev.cells}
+        self.assertEqual(len({(c.corpus, c.threads) for c in ev.cells}), 21)  # 7 corpora x 3
+        w1 = cells[("wikidata", 1, "cpu")]
+        self.assertTrue(w1.control)
+        self.assertEqual((round(w1.point, 4), round(w1.lo, 4), round(w1.hi, 4)), (1.15, 0.8044, 1.6442))
+        self.assertLess(cells[("wikidata", 3, "rss")].point, 0.50)
+        summary = pt.load_json(FIX / "2274" / "summary.json")
+        w3 = [r for r in summary["results"] if (r["corpus"], r["threads"], r["arm"]) == ("wikidata", 3, "candidate")]
+        self.assertEqual(round(w3[0]["rss_median_ratio"], 4), 0.4897)
+        p3 = cells[("pattern", 3, "cpu")]
+        self.assertTrue(p3.harm and not p3.control)
+
+    def test_opportunity_and_real_blocker(self):
+        d = pt.classify(self.ev, self.ctx)
+        self.assertEqual((d.evidence_class, d.route), ("escalation", "target-recipe"))
+        self.assertEqual(d.status, "suppressed")  # existing continuation's paths are held
+        self.assertIn("low-thread-open-unification", d.action)
+        self.assertIn("held by segmented-scratch-decoupled-flush-rescue", d.action)
+        text = " ".join(d.reasons)
+        self.assertIn("wikidata/1 cpu 1.1500 [0.8044, 1.6442]", text)
+        self.assertIn("reuse it, no new claim", text)
+        self.assertIn("draft PR: assessable, not merge- or dispatch-ready", text)
+        self.assertTrue(any("pattern/3 cpu" in r and "not noise" in r for r in d.risks))
+        self.assertTrue(any("machine code" in r for r in d.risks))
+
+    def test_unblocked_continuation_is_attracted_not_duplicated(self):
+        ctx = dataclasses.replace(self.ctx, conflicts={})
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual(d.status, "signal")
+        self.assertEqual(d.action, "`frontier.py claim low-thread-open-unification --by AGENT`")
+
+    def test_full_route_stop_does_not_transfer(self):
+        # The earlier valid target STOP is for d7335292, not this candidate.
+        self.assertNotIn(C2274, self.ctx.target_verdicts)
+        ctx = dataclasses.replace(self.ctx, target_verdicts={C2274: "STOP"})
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual(d.status, "none")
+        self.assertIn("already stands", d.reasons[0])
+
+    def test_queued_or_held_successor_is_not_new_demand(self):
+        for state in ("prepared", "queued", "running"):
+            d = pt.classify(self.ev, dataclasses.replace(self.ctx, queue={C2274: state}))
+            self.assertEqual(d.status, "suppressed")
+            self.assertIn("not another preparation demand", d.reasons[-1])
+        held = [{"claim": "low-thread-open-unification", "status": "open", "holder": "codex"}]
+        d = pt.classify(self.ev, dataclasses.replace(self.ctx, successors=held, conflicts={}))
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("do not duplicate", d.action)
+
+    def test_unavailable_ledger_is_unknown(self):
+        d = pt.classify(self.ev, dataclasses.replace(self.ctx, queue=None))
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("ledger unavailable", d.reasons[-1])
+
+    def test_stale_candidate_is_unknown(self):
+        ctx = dataclasses.replace(self.ctx, current={"candidate": OTHER, "base": self.ev.base})
+        self.assertEqual(pt.classify(self.ev, ctx).status, "unknown")
+
+    def test_disposition_relieves_until_material_change(self):
+        ctx = dataclasses.replace(self.ctx, dispositions={self.ev.identity: "recipe prepared"})
+        self.assertEqual(pt.classify(self.ev, ctx).status, "relieved")
+        moved = dataclasses.replace(self.ev, base="c" * 40)
+        self.assertNotEqual(moved.identity, self.ev.identity)
+        ctx2 = dataclasses.replace(ctx, current={"candidate": C2274, "base": "c" * 40})
+        self.assertNotEqual(pt.classify(moved, ctx2).status, "relieved")
+        policy = dataclasses.replace(self.ev, policy="revised")
+        self.assertNotEqual(pt.classify(policy, ctx).status, "relieved")
+
+
+class EscalationNegatives(unittest.TestCase):
+    def test_synthetic_positive(self):
+        d = cl(local())
+        self.assertEqual((d.status, d.route), ("signal", "target-recipe"))
+
+    def test_reliable_negative_timing_with_stable_controls(self):
+        stable = (cell("wikidata", 3, "rss", 0.49, 0.47, 0.50),
+                  cell("wikidata", 1, "wall", 1.00, 0.99, 1.01, True),
+                  cell("wikidata", 1, "cpu", 1.00, 0.99, 1.01, True),
+                  cell("random", 2, "wall", 1.12, 1.08, 1.16), cell("random", 2, "cpu", 1.12, 1.08, 1.16))
+        d = cl(local(cells=stable))
+        self.assertEqual(d.status, "none")
+        self.assertIn("controls discriminate", d.reasons[0])
+
+    def test_no_material_value(self):
+        cells = tuple(c if c.metric != "rss" else dataclasses.replace(c, point=0.97, lo=0.95, hi=0.99)
+                      for c in local().cells)
+        self.assertEqual(cl(local(cells=cells)).status, "none")
+
+    def test_genuine_primary_loss(self):
+        cells = local().cells + (cell("text", 2, "wall", 1.08, 1.03, 1.13),)
+        d = cl(local(cells=cells))
+        self.assertEqual(d.status, "none")
+        self.assertIn("primary loss", d.reasons[0])
+
+    def test_parity_safety_memory_failures_decide(self):
+        for kw in ({"parity": (62, 63)}, {"errors_ok": False}, {"safety_ok": False},
+                   {"cells": local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)},
+                   {"failed": (pt.Gate("text", 1, "memory"),)}):
+            d = cl(local(**kw))
+            self.assertEqual(d.status, "none", kw)
+            self.assertIn("hard failure", d.reasons[0])
+
+    def test_missing_evidence_is_unknown(self):
+        for kw in ({"candidate": None}, {"parity": None}, {"verified": None}, {"cells": ()},
+                   {"verdict": "INCOMPLETE"}):
+            self.assertEqual(cl(local(**kw)).status, "unknown", kw)
+
+    def test_missing_control_is_unknown_not_noise(self):
+        no_ctl = tuple(dataclasses.replace(c, control=False) for c in local().cells)
+        for ev in (local(controls_declared=False), local(cells=no_ctl)):
+            d = cl(ev)
+            self.assertEqual(d.status, "unknown")
+            self.assertIn("not proof of noise", d.reasons[0])
+
+    def test_matched_metric(self):
+        wall_only = tuple(c for c in local().cells if not (c.control and c.metric == "cpu"))
+        d = cl(local(cells=wall_only))
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("metric(s) cpu", d.reasons[0])
+
+    def test_conflicting_ownership_and_flags(self):
+        succ = [{"claim": "x", "status": "open", "holder": None}]
+        d = cl(local(), successors=succ, conflicts={"x": "y"})
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("paths held by y", d.action)
+        d = cl(local(), successors=succ, flags=frozenset({"x"}))
+        self.assertIn("open flag", d.action)
+
+    def test_repeated_identical_evidence_counts_once(self):
+        ev = local()
+        self.assertEqual(len(pt.project([(ev, ctx_for(ev)), (copy.copy(ev), ctx_for(ev))])), 1)
+        moved = local(base="c" * 40)
+        self.assertEqual(len(pt.project([(ev, ctx_for(ev)), (moved, ctx_for(moved))])), 2)
+        other_cells = local(cells=local().cells[:-1] + (cell("random", 2, "cpu", 1.2, 0.9, 1.5),))
+        self.assertNotEqual(other_cells.identity, ev.identity)
+
+    def test_unobserved_state_fails_closed(self):
+        ev = local()
+        self.assertEqual(pt.classify(ev).status, "unknown")  # no current pins observed
+        for kw in ({"queue": None}, {"target_verdicts": None}):
+            self.assertEqual(cl(ev, **kw).status, "unknown", kw)
+
+    def test_empty_parity_is_unknown_not_failure(self):
+        d = cl(local(parity=(0, 0)))
+        self.assertEqual(d.status, "unknown")
+
+    def test_fail_without_timing_veto_is_unknown(self):
+        self.assertEqual(cl(local(failed=())).status, "unknown")
+        calm = tuple(c for c in local().cells if c.corpus != "random")
+        self.assertEqual(cl(local(cells=calm)).status, "unknown")
+
+    def test_unknown_safety_is_a_risk_not_a_pass(self):
+        d = cl(local())
+        self.assertTrue(any("safety not evidenced" in r for r in d.risks))
+
+    def test_prior_disposition_never_relieves_invalid_evidence(self):
+        ev = local(verified=False)
+        self.assertEqual(cl(ev, dispositions={ev.identity: "x"}).status, "unknown")
+        self.assertEqual(cl(local(verdict="VOID"), dispositions={local(verdict="VOID").identity: "x"}).status,
+                         "none")
+
+    def test_paired_parity_requires_hashes(self):
+        rows = [{"corpus": "text", "threads": 1, "sha256": None, "err_kind": None}] * 2
+        ev = pt.from_paired_summary({"results": [], "local_criteria_met": False}, rows, source="s",
+                                    arm="candidate", candidate="a" * 40, base="b" * 40,
+                                    controls=None, verified=True)
+        self.assertEqual(ev.parity, (0, 2))
+
+    def test_local_pass_or_void_creates_nothing(self):
+        self.assertEqual(cl(local(verdict="PASS")).status, "none")
+        self.assertEqual(cl(local(verdict="VOID")).status, "none")
+
+
+class GateParsing(unittest.TestCase):
+    def test_explicit_kinds(self):
+        k = pt._gate_kind
+        self.assertEqual(k("no primary wall loss"), "primary-timing")
+        self.assertEqual(k("secondary wall <= 1.050"), "secondary-timing")
+        self.assertEqual(k("rss <= 1.100"), "memory")
+        self.assertEqual(k("or text/8 rss interval below 0.900"), "gain")
+        self.assertEqual(k("primary wall gain >= 2x loss"), "other")
+
+    def test_failed_gain_gate_is_not_a_hard_failure(self):
+        ev = target(failed=(pt.Gate("text", 1, "gain"), pt.Gate("pattern", 1, "secondary-timing")))
+        self.assertEqual(cl(ev, authorisations=AUTH).status, "signal")
+
+    def test_secondary_kind_on_primary_corpus_fails_closed(self):
+        # A "secondary" timing gate on a primary corpus is not a secondary veto.
+        summary = {"verdict": "STOP", "gates": {"text/1 secondary wall <= 1.050": False},
+                   "cells": {"text/1": {"wall_ratio_ci": [1.06, 0.99, 1.13], "rss_ratio_ci": [0.8, 0.79, 0.81]}}}
+        ev = pt.from_gate_summary(summary, source="s", candidate=C1819, base="b" * 40,
+                                  parity=(1, 1), verified=True)
+        self.assertEqual([g.kind for g in ev.failed], ["other"])
+        self.assertEqual(cl(ev).status, "unknown")
+
+
+class ReviewFindings(unittest.TestCase):
+    """Independent review of gate semantics (2 December): each case was fail-open before."""
+
+    def test_failed_gain_gate_cells_never_become_the_secondary_veto(self):
+        # text/1 wall 1.09 spans parity (not primary harm); its failed gain gate must not make
+        # it part of the "isolated secondary veto" or raise the worst ratio past 1.10.
+        cells = target().cells[:1] + (cell("text", 1, "wall", 1.09, 0.98, 1.20),
+                                      cell("text", 8, "rss", 0.85, 0.84, 0.86),
+                                      cell("pattern", 1, "wall", 1.08, 1.03, 1.13))
+        ev = target(cells=cells, failed=(pt.Gate("text", 1, "gain"), pt.Gate("pattern", 1, "secondary-timing")))
+        d = cl(ev)
+        self.assertEqual((d.status, d.route), ("signal", "tradeoff-assessment"))
+        veto = [r for r in d.reasons if r.startswith("isolated secondary veto")]
+        self.assertEqual(veto, ["isolated secondary veto: pattern/1 wall 1.0800 [1.0300, 1.1300]"])
+
+    def test_primary_control_with_established_harm_is_not_excluded(self):
+        # Declaring a primary cell an unchanged-route control does not make its established
+        # slowdown noise: it is either instrument bias or genuine primary harm.
+        cells = local().cells + (cell("text", 1, "wall", 1.12, 1.04, 1.21, True),)
+        d = cl(local(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("text/1 wall" in r for r in d.reasons))
+        # A spanning primary control remains the non-discriminating instrument evidence.
+        self.assertEqual(cl(local()).status, "signal")
+
+    def test_local_secondary_loss_on_primary_corpus_is_unknown(self):
+        ev = local(failed=(pt.Gate("random", 2, "secondary-timing"), pt.Gate("text", 2, "other")))
+        self.assertEqual(cl(ev).status, "unknown")
+        summary = {"local_criteria_met": False, "results": [],
+                   "secondary_losses": [{"arm": "c", "corpus": "text", "threads": 2}]}
+        ev = pt.from_paired_summary(summary, [], source="s", arm="c", candidate="a" * 40,
+                                    base="b" * 40, controls=None, verified=True)
+        self.assertEqual([g.kind for g in ev.failed], ["other"])
+
+
+class Tradeoff1819(unittest.TestCase):
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#1819"]
+
+    def test_replayed_stop(self):
+        ev = self.ev
+        self.assertEqual((ev.verdict, ev.parity), ("STOP", (36, 36)))
+        self.assertEqual([(g.corpus, g.threads, g.kind) for g in ev.failed], [("pattern", 1, "secondary-timing")])
+        p1 = [c for c in ev.cells if (c.corpus, c.threads, c.metric) == ("pattern", 1, "wall")][0]
+        self.assertEqual(round(p1.point, 4), 1.1225)
+
+    def test_projection_exposes_successor_blocker(self):
+        d = pt.classify(self.ev, self.ctx)
+        self.assertEqual((d.evidence_class, d.route, d.status), ("tradeoff", "production-admission", "suppressed"))
+        self.assertIn("segmented-scratch-rss-trim-rescue paths held by segmented-scratch-decoupled-flush-rescue",
+                      d.action)
+        self.assertTrue(any("text/1 rss 0.8375" in r for r in d.reasons))
+
+    def test_free_successor_is_the_remedy(self):
+        d = pt.classify(self.ev, dataclasses.replace(self.ctx, conflicts={}))
+        self.assertEqual(d.action, "`frontier.py claim segmented-scratch-rss-trim-rescue --by AGENT`")
+
+    def test_authorisation_does_not_transfer(self):
+        other = dataclasses.replace(self.ev, candidate=OTHER)
+        ctx = dataclasses.replace(self.ctx, current={"candidate": OTHER, "base": self.ev.base})
+        d = pt.classify(other, ctx)
+        self.assertEqual((d.route, d.status), ("needs_louis", "signal"))
+        self.assertIn("needs_louis", d.action)  # exposed once, not replaced by the successor claim
+        self.assertIn("segmented-scratch-rss-trim-rescue", " ".join(d.reasons))
+
+    def test_verdict_is_not_mutated(self):
+        before = json.dumps(dataclasses.asdict(self.ev), sort_keys=True)
+        pt.classify(self.ev, self.ctx)
+        self.assertEqual(before, json.dumps(dataclasses.asdict(self.ev), sort_keys=True))
+        self.assertEqual((FIX / "1819" / "outcome.txt").read_text().strip(), "STOP")
+
+
+class TradeoffNegatives(unittest.TestCase):
+    def test_owner_reserved_without_authorisation(self):
+        self.assertEqual(cl(target()).route, "needs_louis")
+        self.assertEqual(cl(target(), authorisations=AUTH).route, "production-admission")
+
+    def test_within_delegated_limit_is_assessment(self):
+        cells = tuple(dataclasses.replace(c, point=1.07, lo=1.04, hi=1.10) if c.corpus == "pattern" else c
+                      for c in target().cells)
+        self.assertEqual(cl(target(cells=cells)).route, "tradeoff-assessment")
+
+    def test_hard_failure_with_many_passes(self):
+        passes = tuple(cell(c, t, m, 1.0, 0.99, 1.01) for c in ("records", "random", "runs", "onebyte")
+                       for t in (1, 4, 8, 10) for m in ("wall", "rss"))
+        d = cl(target(parity=(35, 36), cells=target().cells + passes))
+        self.assertEqual(d.status, "none")
+        self.assertIn("parity 35/36", d.reasons[0])
+
+    def test_primary_harm_no_gain_widespread_void_unknown_stale(self):
+        harm = target(failed=(pt.Gate("text", 4, "primary-timing"),))
+        self.assertEqual(cl(harm).status, "none")
+        nogain = target(cells=tuple(c for c in target().cells if c.metric != "rss"))
+        self.assertIn("no material", cl(nogain).reasons[0])
+        wide = target(failed=(pt.Gate("pattern", 1, "secondary-timing"), pt.Gate("runs", 1, "secondary-timing")))
+        self.assertIn("widespread", cl(wide).reasons[0])
+        self.assertEqual(cl(target(verdict="VOID")).status, "none")
+        self.assertEqual(cl(target(verdict="INCOMPLETE")).status, "unknown")
+        self.assertEqual(cl(target(verified=False)).status, "unknown")
+        self.assertEqual(cl(target(failed=(pt.Gate("?", 0, "other"),))).status, "unknown")
+
+    def test_pass_count_never_signals(self):
+        many = target(verdict="PASS", failed=())
+        self.assertEqual(cl(many).status, "none")
+
+    def test_prospective_policy_change_reopens(self):
+        ev = target()
+        ctx = ctx_for(ev, dispositions={ev.identity: "deferred"})
+        self.assertEqual(pt.classify(ev, ctx).status, "relieved")
+        self.assertEqual(pt.classify(dataclasses.replace(ev, policy="v2"), ctx).status, "signal")
+
+    def test_brief_lines(self):
+        lines = pt.format_lines(pt.project(list(loaded().values())))
+        self.assertTrue(lines[1].startswith("## Performance trade-off pressure"))
+        self.assertTrue(any(line.startswith("- SUPPRESSED escalation #2274") for line in lines))
+        self.assertEqual(pt.format_lines([cl(target(verdict="PASS", failed=()))])[-1],
+                         "- nothing sensed")
+
+
+C1795 = "2a9ba07bcb5a749719975983b3902b9df9e4f082"
+V1 = "ff332dbbf84c702e2f2142f19c551ff7c306e566"
+V2 = "6908d990ae94ec0648a7902d3aacd31633771e2e"
+
+
+def aux(**kw):
+    """A synthetic auxiliary-only STOP shaped like #1795 without its unchanged-route flag."""
+    base = dict(
+        source="synthetic", instrument="target", verdict="STOP", candidate=C1795, base="b" * 40,
+        verified=True, parity=(38, 38), errors_ok=True,
+        cells=(cell("wikidata", 1, "wall", 0.9609, 0.9486, 0.9734),
+               cell("wikidata", 1, "rss", 0.988, 0.955, 1.022),
+               cell("runs", 8, "wall", 1.0102, 0.9887, 1.0321)),
+        failed=(pt.Gate("runs", 8, "auxiliary"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+def find(cells, corpus, threads, metric, scope_part=""):
+    return [c for c in cells if (c.corpus, c.threads, c.metric) == (corpus, threads, metric)
+            and scope_part in c.scope]
+
+
+class AuxiliaryClass(unittest.TestCase):
+    """PERFORMANCE-POLICY §2b: established gain vetoed only by a target stricter than §1–2."""
+
+    def test_2313_pooled_adapter_reproduces_the_frozen_decision(self):
+        ev, ctx = loaded()["#2313"]
+        want = {("default", 1): (0.9161, 0.8869, 0.9440), ("default", 4): (0.9177, 0.8965, 0.9398),
+                ("jcc", 1): (0.9388, 0.8997, 0.9934), ("jcc", 4): (0.9415, 0.9058, 0.9840)}
+        for (build, t), (p, lo, hi) in want.items():
+            (c,) = find(ev.cells, "wikidata", t, "cpu", f"mibz2-workers-lazy {build}")
+            self.assertEqual((round(c.point, 4), round(c.lo, 4), round(c.hi, 4)), (p, lo, hi))
+        (g,) = find(ev.cells, "text", 1, "wall", "mibz2-workers-lazy default")
+        self.assertEqual((round(g.point, 4), round(g.lo, 4)), (1.0509, 1.0005))
+        self.assertEqual(ev.verdict, "STOP")
+        self.assertEqual(sorted((g.corpus, g.threads, g.kind) for g in ev.failed),
+                         [("wikidata", 1, "auxiliary"), ("wikidata", 4, "auxiliary")])
+        self.assertEqual(ev.parity, (42, 42))
+        self.assertTrue(ev.controls_declared)
+        self.assertTrue(all(c.control for c in ev.cells if c.scope.startswith("mibz2 ")))
+
+    def test_2313_replay_is_unknown_with_the_real_blocker(self):
+        ev, ctx = loaded()["#2313"]
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "unknown"))
+        self.assertIn("identity verification", d.reasons[0])
+        self.assertTrue(any("PR #2405" in r and "lineage" in r for r in d.reasons))
+        # Identity supplied: the measured V1 is not the authorised current V2.
+        d = pt.classify(dataclasses.replace(ev, verified=True), ctx)
+        self.assertIn("stale", d.reasons[0])
+        # Were V1 current, its local text/1 primary flag still decides nothing but is not ignored.
+        d = pt.classify(dataclasses.replace(ev, verified=True),
+                        dataclasses.replace(ctx, current={"candidate": V1, "base": ev.base}))
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("local primary flag", d.reasons[0])
+        self.assertIn("text/1", d.reasons[0])
+
+    def test_2313_without_the_flag_signals_ordinary_validation_not_admission(self):
+        ev, ctx = loaded()["#2313"]
+        cells = tuple(c for c in ev.cells if not (c.corpus == "text" and c.lo > 1.0))
+        ev = dataclasses.replace(ev, verified=True, cells=cells)
+        ctx = dataclasses.replace(ctx, current={"candidate": V1, "base": ev.base}, successors=[])
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.status, d.route), ("signal", "production-validation"))
+        self.assertTrue(any("local diagnostic" in r for r in d.risks))
+        cpu_only = dataclasses.replace(ev, cells=tuple(c for c in cells if c.metric != "wall"))
+        d = pt.classify(cpu_only, ctx)
+        self.assertEqual(d.route, "production-validation")
+        self.assertTrue(any("wall-time gain unknown" in r for r in d.risks))
+        # The successor's recorded blocker suppresses; it is never a second demand.
+        _, live = loaded()["#2313"]
+        blocked = dataclasses.replace(live, current={"candidate": V1, "base": ev.base})
+        d = pt.classify(ev, blocked)
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("lineage", d.action)
+
+    def test_1795_findings_adapter_and_unchanged_route_flag(self):
+        ev, ctx = loaded()["#1795"]
+        self.assertTrue(ev.verified)
+        self.assertEqual(ev.parity, (38, 38))
+        self.assertEqual(sorted((g.corpus, g.threads, g.kind) for g in ev.failed),
+                         [("onebyte", 8, "auxiliary"), ("pattern", 1, "auxiliary"), ("runs", 8, "auxiliary")])
+        d = pt.classify(ev, ctx)
+        self.assertEqual((d.evidence_class, d.status), ("auxiliary", "unknown"))
+        self.assertIn("declared primary control shows established harm", d.reasons[0])
+        self.assertIn("wikidata/1 mibz2 wall 1.0090", d.reasons[0])
+        self.assertTrue(any("a6b-overlay-dict-route-scoped-rescue" in r for r in d.reasons))
+        # Undeclared, the same cell is a genuine primary loss on the target instrument.
+        bare = dataclasses.replace(ev, cells=tuple(dataclasses.replace(c, control=False) for c in ev.cells))
+        self.assertEqual(pt.classify(bare, ctx).status, "none")
+        # Without that cell the established target wall gain exposes the admission route.
+        clean = dataclasses.replace(ev, cells=tuple(c for c in ev.cells if not c.harm))
+        d = pt.classify(clean, ctx)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertIn("a6b-overlay-dict-route-scoped-rescue", d.action)
+        self.assertTrue(any("primary wall gain beyond noise: wikidata/1 mibz2-workers-lazy" in r
+                            for r in d.reasons))
+
+    def test_1795_tamper_and_stale_fail_closed(self):
+        ev, ctx = loaded()["#1795"]
+        moved = dataclasses.replace(ctx, current={"candidate": OTHER, "base": ev.base})
+        self.assertIn("stale", pt.classify(ev, moved).reasons[0])
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp) / "fx"
+            shutil.copytree(FIX, root)
+            prov = root / "1795" / "provenance.json"
+            data = json.loads(prov.read_text())
+            data["head"] = OTHER
+            prov.write_text(json.dumps(data))
+            m = json.loads((root / "manifest.json").read_text())
+            item = next(i for i in m["items"] if i["source"] == "#1795")
+            item["files"]["provenance"][1] = pt.sha256_bytes(prov.read_bytes())
+            (root / "manifest.json").write_text(json.dumps(m))
+            tampered = {e.source: e for e, _ in pt.load_manifest(root)}["#1795"]
+            self.assertIs(tampered.verified, False)
+            self.assertNotEqual(tampered.identity, ev.identity)
+
+    def test_gate_bounds_decide_auxiliary_from_structure_only(self):
+        summary = {"verdict": "STOP", "gates": {"pattern/1 secondary wall <= 1.010": False,
+                                                "text/1 no primary wall loss": True},
+                   "cells": {"pattern/1": {"wall_ratio_ci": [1.012, 0.97, 1.05]},
+                             "text/1": {"wall_ratio_ci": [0.95, 0.93, 0.97]}}}
+        kw = dict(source="s", candidate=C1795, base="b" * 40, parity=(1, 1), verified=True)
+        ev = pt.from_gate_summary(summary, **kw)
+        self.assertEqual(ev.failed, (pt.Gate("pattern", 1, "auxiliary"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        summary["cells"]["pattern/1"]["wall_ratio_ci"] = [1.06, 1.02, 1.10]
+        self.assertEqual(pt.from_gate_summary(summary, **kw).failed[0].kind, "secondary-timing")
+        summary["gates"] = {"pattern/1 secondary wall <= 1.050": False}
+        summary["cells"]["pattern/1"]["wall_ratio_ci"] = [1.04, 1.02, 1.06]
+        self.assertEqual(pt.from_gate_summary(summary, **kw).failed[0].kind, "secondary-timing")
+        self.assertEqual(pt._finding_gate("rule 3: mibz2/runs/8 wall 1.0102 > 1.01").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 3: mibz2/runs/8 wall 1.0602 > 1.01").kind,
+                         "secondary-timing")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.01").kind, "other")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.0").kind, "primary-timing")
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.03 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "memory")
+        self.assertEqual(pt._finding_gate("guard exceeded somewhere").kind, "other")
+        no_findings = pt.from_findings_summary({"verdict": "STOP", "cells": {}}, [], {}, **{
+            k: v for k, v in kw.items() if k != "parity"})
+        self.assertEqual(no_findings.failed[0].kind, "other")
+
+    def test_negative_and_mixed(self):
+        self.assertEqual((cl(aux()).status, cl(aux()).route), ("signal", "production-admission"))
+        mixed = aux(failed=(pt.Gate("runs", 8, "auxiliary"), pt.Gate("text", 1, "primary-timing")))
+        self.assertNotEqual(pt.evidence_class(mixed), "auxiliary")
+        self.assertEqual(cl(aux(parity=(37, 38))).status, "none")
+        flat = aux(cells=(cell("wikidata", 1, "wall", 0.99, 0.97, 1.01), cell("runs", 8, "wall", 1.0102, 0.98, 1.03)))
+        self.assertEqual(cl(flat).status, "none")
+        heavy = aux(cells=aux().cells + (cell("pattern", 1, "wall", 1.07, 1.01, 1.12),))
+        d = cl(heavy)
+        self.assertEqual(d.status, "unknown")
+        self.assertIn("rule 3", d.reasons[-1])
+        self.assertEqual(cl(aux(verdict="PASS", failed=())).status, "none")
+        self.assertEqual(pt.classify(aux(), ctx_for(aux(), target_verdicts=None)).status, "unknown")
+        held = [{"claim": "x", "status": "open", "holder": "peer"}]
+        self.assertEqual(cl(aux(), successors=held).status, "suppressed")
+        ev = aux()
+        self.assertEqual(pt.classify(ev, ctx_for(ev, dispositions={ev.identity: "deferred"})).status,
+                         "relieved")
+        # A local auxiliary STOP whose exact target verdict already stands is answered.
+        loc = aux(instrument="local")
+        self.assertEqual(cl(loc, target_verdicts={C1795: "STOP"}).status, "none")
+        self.assertEqual(cl(loc).route, "production-validation")
+
+    def test_original_classes_unchanged_by_the_third(self):
+        got = {ev.source: pt.classify(ev, ctx) for ev, ctx in loaded().values()}
+        self.assertEqual((got["#1819"].evidence_class, got["#1819"].status), ("tradeoff", "suppressed"))
+        self.assertEqual((got["#2274"].evidence_class, got["#2274"].status), ("escalation", "suppressed"))
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,10 @@
+{
+  "topic": "3c010ac1d9ddb0b55167dff6",
+  "evidence_fingerprint": "78705cca6efcaaf4d928e44be361111e59fa47d53f66f204e92eaa4f6f097f31",
+  "blog_tree": "5e3a4d79ac48d522d05550012fb1c211c2342ea7",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-30-leaner-run-length-expander.md": "ad5747d0a23e02e6f1fee9ed9f6a22934dda9bdc"
+  },
+  "reason": "The 30 November publication delta's demonstrated finding is already the subject of the published article, not a residual gap. Section 1 works the neighbour-equality identity on an eight-byte example; section 2 explains the 62-byte stride, direct vector stores and reserved output headroom, and explicitly says the test/store split was not measured. Section 3 reports the 45.1% stage reduction separately from the 6.6–7.4% one-thread text gains on two EPYC machines and the physical i9, defining text as the repository's pinned code-and-prose corpus and retaining the multi-thread/noise and memory limits. Section 4 separates kernel and code placement with the same-binary switch; section 5 identifies AVX2 as the shipped default in 0.5.22 and the unchanged scalar path. These statements match the adoption registration, runtime-switch result and release readback cited in Sources; the independent two-load find_runs null result is retained rather than attributing the whole gain to halved loads. The earlier fixed-width-writes post already links forward to this publication, which links back. The delta's remaining simulated-reader and sentence-editing suggestions are editorial maintenance, not an additional demonstrated finding needing another article. This assessment checks coverage and source consistency; it does not rerun the archived benchmarks or infer a new decoder gain."
+}

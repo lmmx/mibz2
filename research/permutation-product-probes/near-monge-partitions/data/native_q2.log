@@ -1,0 +1,27 @@
+ 02:24:31 up  2:57,  0 user,  load average: 2.27, 2.00, 1.90
+=== Loading pinned corpora from /tmp/near-monge-corpora (stage=q2) ===
+  [wikidata] blocks=116, total_n=104398845, total_r=7508691 (r/n=0.0719), open_admitted=116/116
+  [docs_md] blocks=13, total_n=11469536, total_r=4261900 (r/n=0.3716), open_admitted=0/13
+  [src_rs] blocks=10, total_n=8174142, total_r=2362224 (r/n=0.2890), open_admitted=0/10
+  [repo_json] blocks=11, total_n=9459265, total_r=2654426 (r/n=0.2806), open_admitted=0/11
+=== Stage q2: KineticMongeSweep Exactness, Scaling & Full-Block Benchmark ===
+  [Q2 wikidata N=512] rects=1 naive=0.59ms kinetic=0.10ms (5.76x) spread=1.396 [VOID]
+  [Q2 wikidata N=1024] rects=3 naive=2.64ms kinetic=0.23ms (11.45x) spread=1.593 [VOID]
+  [Q2 wikidata N=2048] rects=3 naive=9.60ms kinetic=0.52ms (18.34x) spread=1.291 [VOID]
+  [Q2 wikidata N=4096] rects=911 naive=38.52ms kinetic=1.39ms (27.62x) spread=1.123 [VALID]
+  [Q2 docs_md N=512] rects=0 naive=0.57ms kinetic=0.10ms (5.67x) spread=1.135 [VALID]
+  [Q2 docs_md N=1024] rects=0 naive=2.26ms kinetic=0.23ms (9.74x) spread=1.075 [VALID]
+  [Q2 docs_md N=2048] rects=90 naive=10.14ms kinetic=0.57ms (17.72x) spread=1.449 [VOID]
+  [Q2 docs_md N=4096] rects=1514 naive=40.68ms kinetic=1.56ms (26.13x) spread=1.074 [VALID]
+  [Q2 src_rs N=512] rects=0 naive=0.65ms kinetic=0.11ms (5.76x) spread=1.716 [VOID]
+  [Q2 src_rs N=1024] rects=0 naive=2.35ms kinetic=0.24ms (9.67x) spread=1.142 [VALID]
+  [Q2 src_rs N=2048] rects=0 naive=9.42ms kinetic=0.54ms (17.48x) spread=1.180 [VALID]
+  [Q2 src_rs N=4096] rects=0 naive=37.92ms kinetic=1.28ms (29.57x) spread=1.137 [VALID]
+  [Q2 repo_json N=512] rects=0 naive=0.58ms kinetic=0.10ms (5.75x) spread=1.618 [VOID]
+  [Q2 repo_json N=1024] rects=0 naive=2.37ms kinetic=0.24ms (10.01x) spread=1.231 [VALID]
+  [Q2 repo_json N=2048] rects=0 naive=9.23ms kinetic=0.55ms (16.69x) spread=1.110 [VALID]
+  [Q2 repo_json N=4096] rects=3458 naive=44.63ms kinetic=2.37ms (18.85x) spread=1.100 [VALID]
+  [Q2 FULL wikidata] n=900000 B=66401 edges=81086 rects=81081 solve=161.6ms melts=235075 bsearches=596659 tree=15.23MB (229.3B/B) K=7666
+  [Q2 FULL docs_md] n=899981 B=374940 edges=547616 rects=547610 solve=1035.9ms melts=2158992 bsearches=1967998 tree=88.13MB (235.1B/B) K=125574
+  [Q2 FULL src_rs] n=899981 B=256388 edges=384371 rects=384366 solve=663.8ms melts=1266170 bsearches=1454481 tree=60.50MB (236.0B/B) K=84238
+  [Q2 FULL repo_json] n=899981 B=259059 edges=360966 rects=360960 solve=759.2ms melts=1290831 bsearches=1951575 tree=60.48MB (233.4B/B) K=50316

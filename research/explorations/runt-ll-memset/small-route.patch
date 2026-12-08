@@ -1,0 +1,37 @@
+diff --git a/src/lib.rs b/src/lib.rs
+index d2e92df2e0..f7bc6e69a3 100644
+--- a/src/lib.rs
++++ b/src/lib.rs
+@@ -369,6 +369,8 @@ pub struct Scratch<I: bwt::InverseBwt = bwt::Segmented> {
+     /// the MTF stage's output, the BWT's last column; for a kernel that inverts in place
+     /// (`InverseBwt::invert_in_place`), then the inverse BWT's output too
+     ll: Vec<u8>,
++    /// PROBE: a small block's run-route output, so a runt doesn't shrink `ll`
++    small: Vec<u8>,
+     counts: [u32; 256],
+     /// the MTF stage's count checkpoints, for a kernel that reads them
+     checkpoints: Vec<[u32; 256]>,
+@@ -457,6 +459,7 @@ impl<I: bwt::InverseBwt> Default for Scratch<I> {
+     fn default() -> Self {
+         Scratch {
+             ll: Vec::new(),
++            small: Vec::new(),
+             counts: [0; 256],
+             checkpoints: Vec::new(),
+             inverse: I::default(),
+@@ -492,9 +495,14 @@ pub fn decode_block<I: bwt::InverseBwt>(
+             n as u64,
+             trace::UNREAD,
+         );
+-        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, &mut s.ll, k);
++        let small = n < (64 << 10);
++        let buf = if small { &mut s.small } else { &mut s.ll };
++        let done = s.inverse.invert_runs(&s.runs, n, b.orig_ptr, buf, k);
+         #[cfg(feature = "trace")]
+         trace::mark(trace::Kind::InvertEnd, trace::NONE);
++        if done && small {
++            return finish(&s.small, b.crc, k, out);
++        }
+         if done {
+             #[cfg(any(test, feature = "trace"))]
+             s.record_allocation(

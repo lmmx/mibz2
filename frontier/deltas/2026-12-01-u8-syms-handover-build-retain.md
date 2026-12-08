@@ -1,0 +1,20 @@
+claim: u8-syms-handover-build
+by: antigravity
+outcome: done
+evidence: master ff537d45 (12/12 open claims); d025effb (#1775 default 4-lane walk); c74d4915 (#1783 pinned 7T/9T trim); b4135e21 (#1398 Seq::read_to_end); 48d1dc4b (#1594 keep syms across End); c51dade9 (#1343 Patches::flush); 28ef7ac6 (#2019 scanner-post-a3-direct-u8-avx2); frontier/deltas/2026-12-01-release-0-5-23-complete.md; origin/build/u8-syms-handover ffac2b97433ee264301b5fb4b92f7b41a9a9bde7; frontier/claims/u8-syms-handover-build.toml
+
+**What was asked:** consolidate `u8-syms-handover-build` (`idea`, P2) against post-`v0.5.23` `master`.
+**What I found:**
+- *Technical gates cleared, held only by open-claim cap:* `#1775` (`d025effb`) promoted the bounded-slab 4-lane forward walk to default `OpenCells`, `v0.5.23` published and completed with no release candidate in validation, and `scanner-post-a3-direct-u8-avx2` (`28ef7ac6`, #2019) names this claim as its representation prerequisite. While checks ran on this branch, concurrent admissions of `mtf-fold-streaming-admission` and `scanner-adaptive-seam-composed` filled `12 / 12` open claims on `ff537d45`, so admitting here would exceed `max_open_claims = 12`.
+- *Post-`v0.5.23` rebase audit (`ffac2b97` vs `12587e49`/`ff537d45`):* dry-run `git apply --check` passes cleanly on 18/20 files; only `src/block.rs` (`#1343`) and `Justfile` (1-line import) conflict. Master's `Patches::flush` (`src/huff.rs:101-108`) still stages `chunk: &[u8]` + `Patches::pos` and widens into `Vec<u16>`, remaining the direct scanner-side port point.
+- *New semantic interaction (`#1398`, `b4135e21`):* although `ffac2b97`'s `src/read.rs` diff applies cleanly, `#1398` added `Seq::read_to_end` (`src/read.rs:467-495`) calling `self.scanner.next` and `decode_block` on `Vec<u16>`, which must also switch to `next_compact` / `CompactEvent` / `decode_block_compact` to compile. `#1594` (`48d1dc4b`, `src/stream.rs`) aligns with `ffac2b97`'s `next_compact` returning `SymBuf` across `CompactItem::End`.
+- *Recipe pin & scope:* `bench/u8_syms_i9.py` and `registration.md` on `ffac2b97` still pin pre-promotion `BASE = 60db3337`; re-pin to post-`v0.5.23` master with independent C6 review before queueing.
+**Decision:** retain at `idea`, P2, because open claims are at `12 / 12`; pre-extended `owned_paths` per the 29 November note to all 15 `src/` files and 4 bench/recipe/registration files from `ffac2b97` (leaving `Justfile` unowned) and narrowed `question` with the post-`v0.5.23` rebase map and `#1398` compile catch (`stop_test` untouched).
+**What changed:** `frontier/claims/u8-syms-handover-build.toml` (pre-extended `owned_paths`, dated 1 December consolidation note); `frontier/deltas/2026-12-01-u8-syms-handover-build-retain.md`.
+**What's next:** admit `u8-syms-handover-build` (`idea` -> `open`) immediately once any open slot frees below `max_open_claims = 12` (and no release candidate is in validation), then port `Patches::flush` + `Seq::read_to_end` + worker side from `ffac2b97`, verify frozen Gate 1, re-pin `BASE` with independent C6 review, and queue `bench-u8-syms-i9`.
+**Caveats:** dry-run `git apply --check` and primary-source inspection only; nothing was compiled or timed.
+**Incidents:** none
+**Retain obligations:** 24f81c77a01e | lanes and release-validation gates cleared; held at idea only by max_open_claims 12/12; owned_paths extended and post-v0.5.23 rebase map + #1398 Seq::read_to_end catch recorded
+**Utility:** 2 | clears the outdated lanes/release-validation assumptions, pre-extends `owned_paths`, prevents a 13/12 open-claim cap violation, and catches `#1398`'s `Seq::read_to_end` compile break ahead of implementation.
+**Enjoyment:** 4. **Strain:** 1.
+**Most enjoyed:** catching both `#1398`'s `Seq::read_to_end` interaction in `src/read.rs` and the concurrent `12/12` open-claim cap before merging. **Friction:** several initial claim/review attempts hit existing obstructions (`#1903` stale `pr = 1743`, `#1864` base ancestry, `#2003` parked consolidation refusal) and one `frontier-admission` CAS race before acquisition succeeded.

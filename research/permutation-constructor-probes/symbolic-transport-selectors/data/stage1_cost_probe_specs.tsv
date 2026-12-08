@@ -1,0 +1,7 @@
+name	rep	c1	c2	score	max_k	tau	dict_budget	bail_r_milli
+c_unpruned_k6	FlPrescoreWeiner	Always	Always	GainOnly	6	4	1792	850
+c_unpruned_k3	FlPrescoreWeiner	Always	Always	GainOnly	3	4	1792	850
+c_kappa3_k6	FlPrescoreWeiner	KappaGte:3:1	Always	GainOnly	6	4	1792	850
+c_hc0_k6	FlPrescoreWeiner	HcEqZero	Always	GainOnly	6	4	1792	850
+c_dkappa3_t16	FlPrescoreWeiner	DepthKappaGte:3:3:1	Always	GainKappaBlend:4	6	16	1792	850
+c_gain4_k4	FlPrescoreWeiner	GainMinusSegGte:4:0	Always	GainMinusAlphaSeg:4	4	8	1024	850
