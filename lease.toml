@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Lead 0 P1 readback: score bench-pool-thread-counters receipt 20261208T112858Z-5ba9b1e5e431 against the frozen rule at 5ba9b1e5 and write the verdict into lead 0"
 checkpoint = "research/pool-thread-counters"
 base = "92fc689e338674120f6191a8c56cfba2132f222e"
-released = false
+released = true
