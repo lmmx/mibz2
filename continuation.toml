@@ -1,0 +1,11 @@
+action = "integrate-2915"
+by = "antigravity"
+claim = "grothendieckian-synthesis--two-handed-induction-at-scale"
+critical = false
+declared_at = 1796761510
+dep = "pr:2915@f9767af3103dc7040783a0f250fa401e70bb693b"
+independent = false
+key = "grothendieckian-synthesis--two-handed-induction-at-scale--integrate-2915"
+next = "Adversarial review complete and pre-commit.ci - pr green at f9767af3103dc7040783a0f250fa401e70bb693b (merged origin/master 9e60f564 picking up #2913). Once queued Actions checks (no-ai-attribution, scope, pre-commit (all files), check-commit, check) go green at f9767af3103dc7040783a0f250fa401e70bb693b, run coord.py head-sha and checks, squash-merge PR #2915 with expectedHeadSha=f9767af3103dc7040783a0f250fa401e70bb693b and explicit title/message (no AI attribution), verify coord.py head-sha --merged, and dispose this continuation."
+priority = 2
+state = "waiting"
