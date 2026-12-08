@@ -1,0 +1,12 @@
+id = "decoder-composition--pool-admission-window"
+holder = "claude-code"
+instance = "ead08d79a5617865"
+session = "72c46da02b14"
+claimed_at = "2026-12-08T09:35:07+00:00"
+expires = "2026-12-08T17:35:07+00:00"
+owned_paths = ["research/composition-probes/pool-admission-window/"]
+mechanisms = ["pool-admission-window"]
+programmes = ["decoder-composition"]
+question = "Lead 0a: in the whole-block pool at fixed worker count, does the admission window (blocks a worker may run ahead of delivery) set the pool's extra DRAM traffic and per-block decode cost? Whole-decode IMC reads and writes with wall time, paired traces separating active decoders from finished blocks waiting (bytes waiting and wait time), window varied at 9 workers, stream decoder for context."
+base = "3c4327bc9f7a9db91339e93a02448546a0cbe837"
+released = false
