@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--band-neutral-recompression-wikidata"
+id = "grothendieckian-synthesis--horn-closure-production"
 holder = "claude-code"
-instance = "d05eee55276c7188"
-session = "35d97a077ab5"
-claimed_at = "2026-12-08T18:26:21+00:00"
-expires = "2026-12-08T22:26:21+00:00"
-owned_paths = ["research/synthesis/band-neutral-recompression-wikidata/"]
-mechanisms = ["wikidata-neutral-recompression-rounds"]
+instance = "dbd927ebc0f802d9"
+session = "0639526e40c8"
+claimed_at = "2026-12-08T18:26:48+00:00"
+expires = "2026-12-08T22:26:48+00:00"
+owned_paths = ["research/synthesis/horn-closure-production/"]
+mechanisms = ["rauzy-horn-zero-payment-census"]
 programmes = ["grothendieckian-synthesis"]
-question = "Journal 2026-12-08 T14 (with the 18:12Z correction to observable-attached bands): on the 233 Wikidata blocks, run block rounds and bipartition pair rounds restricted to c>=1 atoms (bipartitions by conditional expectation); report R, max d_t/r, sum d_t/r, productions against r2-1 and 1.279r, min/median mu_t. Is R logarithmic with d never above d0 at production scale?"
-draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/recompression_check.py"]
-checkpoint = "claude/project-thread-xu04kq"
+question = "T18 (docs/journal/2026-12-08-routing-and-spelling, 18:01Z): per Wikidata block, build the zero-payment Horn program (facts, blocker sets B_e, s+ and t+), run Dowling-Gallier propagation and the T10 wake rule side by side. What fraction of each block's atoms are released free, and how large is sum_e |B_e| against r?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/horn_zero_payment_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/strata/wikidata_strata.cpp@04e37daf33ad215c42de495557261ee114e4e3cf"]
+checkpoint = "claude/project-thread-6i0qqh"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
