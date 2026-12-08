@@ -69,4 +69,8 @@ This session, about two active hours. Checker in C++17 and Python's standard lib
 
 ---
 
+### Amendment 1 (before any held-out block was read)
+
+Recorded at 13:05Z, after the checker's first output on training blocks 0 and 1 and before any held-out read. The write-miss definition of section 3 charged every first touch of an output line, including a lane's next line in sequence. That charges the frontier walk for output that Open also writes (Open writes its lanes sequentially and the clock-fibre convention prices a line one past the previous one at zero). Amended: a write touching a line not in the cache is a **miss** unless that line is exactly one past the line of the same lane's previous write, in which case it is **streamed** and free (it still enters the cache). Both counts are reported; `W_c` is the misses. This favours the frontier walk (no hardware tracks thousands of write streams), consistent with the optimistic pricing of section 5. Nothing else changes.
+
 <!-- RESULTS APPENDED BELOW THE FROZEN PROTOCOL -->
