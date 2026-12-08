@@ -121,5 +121,8 @@ Per block (n > 500,000), medians: unrle 40.4 µs, table arm 8.6 µs (R_T median 
 - Scope. The Ψ table exists on the column path. The run-record path (`src/runs.rs`) builds an
   LF table and walks backward, so rank there would need a different search; it is not priced.
   The text-order quantity H (maximum prefix expansion) that the output-origin work needed is not
-  given by row-order counts alone. Development-host ratios only; nothing here is an i9 or
-  production claim.
+  given by row-order counts alone. Row-coordinate acquisition also assumes a single LF orbit
+  (primitive pre-RLE1 block): periodic valid bzip2 blocks such as four zero bytes (`0x00^5` in
+  RLE1) split into multiple LF orbits and reject with `CandidateCycle` or expose off-orbit
+  candidates, so any production consumer needs an explicit fallback for periodic blocks.
+  Development-host ratios only; nothing here is an i9 or production claim.

@@ -25,6 +25,21 @@ fn bwt(text: &[u8]) -> Option<(Vec<u8>, u32)> {
     Some((ll, primary))
 }
 
+fn brute_extra_gaps(ll: &[u8], edges: &[(u32, u8)]) -> u64 {
+    if ll.is_empty() {
+        return 0;
+    }
+    let edge_set: std::collections::HashSet<u32> = edges.iter().map(|&(r, _)| r).collect();
+    let r = 1 + ll.windows(2).filter(|w| w[0] != w[1]).count();
+    let weighted: Vec<(u8, u8)> = ll
+        .iter()
+        .enumerate()
+        .map(|(i, &b)| (b, if edge_set.contains(&(i as u32)) { b } else { 1 }))
+        .collect();
+    let r_hat = 1 + weighted.windows(2).filter(|w| w[0] != w[1]).count();
+    (r_hat - r) as u64
+}
+
 fn check(text: &[u8]) -> Option<bool> {
     let (ll, primary) = bwt(text)?;
     let mut runs: Vec<Run> = Vec::new();
@@ -34,6 +49,11 @@ fn check(text: &[u8]) -> Option<bool> {
     assert_eq!(bytes, text, "reference walk");
     let rep = acquire(&ix, &mut Vec::new()).expect("acquire");
     assert_eq!(rep.count_edges, exact, "text {text:?}");
+    assert_eq!(
+        rep.extra_gaps,
+        brute_extra_gaps(&ll, &exact),
+        "extra_gaps, text {text:?}"
+    );
     let mut tt = Vec::new();
     let first = psi_table(&ll, &mut tt);
     let tab = PsiTable {
@@ -110,4 +130,45 @@ fn seeded_long_runs() {
             done += 1;
         }
     }
+}
+
+#[test]
+fn adversarial_edge_cases() {
+    // Chained cross-byte runs where a count byte matches the following literals, count == sym,
+    // 0/255 counts, and cyclic wraparounds around the primary boundary.
+    let cases: &[&[u8]] = &[
+        &[0, 0, 0, 0, 1, 1, 1, 1, 2],
+        &[0, 0, 0, 0, 1, 1, 1, 1, 1, 2],
+        &[0, 0, 0, 0, 0, 1],
+        &[1, 1, 1, 1, 1, 2],
+        &[2, 2, 2, 2, 255, 2, 2, 2, 2, 0, 3],
+        &[5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 5, 0],
+        &[0, 0, 9, 0, 0],
+        &[1, 0, 0, 0, 0],
+        &[0, 0, 0, 0, 1],
+        &[0],
+    ];
+    for text in cases {
+        assert!(check(text).is_some(), "expected primitive word {text:?}");
+    }
+
+    // Empty block
+    let mut runs0 = Vec::new();
+    runs_from_column(&[], &mut runs0);
+    let ix0 = Index::build(&runs0, 0, 0);
+    let rep0 = acquire(&ix0, &mut Vec::new()).expect("empty block");
+    assert_eq!(rep0.counts, 0);
+    assert_eq!(rep0.extra_gaps, 0);
+
+    // Non-primitive valid bzip2 RLE1 block (four zero bytes encode as five zeros, 5 LF orbits):
+    // row-coordinate acquisition assumes a single LF orbit and rejects this self-linked cycle.
+    let ll = vec![0u8; 5];
+    let mut runs = Vec::new();
+    runs_from_column(&ll, &mut runs);
+    let ix = Index::build(&runs, 5, 0);
+    assert!(reference(&ix).is_none());
+    assert!(matches!(
+        acquire(&ix, &mut Vec::new()),
+        Err(count_candidate_route::Fault::CandidateCycle)
+    ));
 }
