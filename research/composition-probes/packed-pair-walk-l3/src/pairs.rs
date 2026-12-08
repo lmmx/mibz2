@@ -56,7 +56,8 @@ pub fn pair_round(src: &LabelledPerm, dst: &mut LabelledPerm, sc: &mut PairScrat
     let mut doubled = 0usize;
     // phase 1: the independent gather alone, so many loads are in flight
     sc.gathered.clear();
-    sc.gathered.extend(edges.iter().map(|&e| edges[(e & mask) as usize]));
+    sc.gathered
+        .extend(edges.iter().map(|&e| edges[(e & mask) as usize]));
     // phase 2: every row probes (a non-joinable row probes the sentinel key, pre-inserted with
     // code 0 = keep J), so the only data-dependent branches are the rare insertion and probe miss
     let sentinel = u32::MAX - 1;
@@ -71,7 +72,8 @@ pub fn pair_round(src: &LabelledPerm, dst: &mut LabelledPerm, sc: &mut PairScrat
         let (c1, c2) = (e >> bits, es >> bits);
         let (l1, l2) = (lens[c1 as usize], lens[c2 as usize]);
         let anchored = (sc.anchor[s as usize / 64] >> (s % 64)) & 1 != 0;
-        let ok = (l1 != LONG) & (l2 != LONG) & (usize::from(l1) + usize::from(l2) <= INLINE) & !anchored;
+        let ok =
+            (l1 != LONG) & (l2 != LONG) & (usize::from(l1) + usize::from(l2) <= INLINE) & !anchored;
         let key = if ok { (c1 << 16) | c2 } else { sentinel };
         let mut h = (key.wrapping_mul(0x9E37_79B1) >> (32 - 15)) as usize;
         let code = loop {
@@ -111,7 +113,9 @@ mod tests {
     use crate::open1::{walk_perm, LanesArena};
 
     fn lcg(s: &mut u64) -> u64 {
-        *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *s = s
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         *s >> 33
     }
 
@@ -272,7 +276,8 @@ pub fn pair_round_slots(src: &LabelledPerm, dst: &mut LabelledPerm, sc: &mut Slo
         let (c1, c2) = ((e >> bits) as usize, es >> bits);
         let (l1, l2) = (lens[c1], lens[c2 as usize]);
         let anchored = (sc.anchor[s as usize / 64] >> (s % 64)) & 1 != 0;
-        let ok = (l1 != LONG) & (l2 != LONG) & (usize::from(l1) + usize::from(l2) <= INLINE) & !anchored;
+        let ok =
+            (l1 != LONG) & (l2 != LONG) & (usize::from(l1) + usize::from(l2) <= INLINE) & !anchored;
         let row = &sc.slots[c1];
         let mut code = 0u32;
         for &x in row {

@@ -682,11 +682,7 @@ pub fn splice(parts: &[&LabelledPerm]) -> LabelledPerm {
         };
         for u in 0..p.m as usize {
             let (nx, code) = p.next_and_code(u);
-            let to = if nx == p.mark {
-                next_mark
-            } else {
-                row0 + nx
-            };
+            let to = if nx == p.mark { next_mark } else { row0 + nx };
             out.edges.push(to);
             out.extra.push(remap[code as usize]);
         }
@@ -729,7 +725,9 @@ mod tests {
     use crate::open2::long_slot;
 
     fn lcg(s: &mut u64) -> u64 {
-        *s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        *s = s
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         *s >> 33
     }
 
@@ -813,7 +811,11 @@ mod tests {
             plain.rec.clear();
         }
         if !p.wide || narrow(p).is_some() {
-            let q = if p.wide { narrow(p).unwrap() } else { p.clone() };
+            let q = if p.wide {
+                narrow(p).unwrap()
+            } else {
+                p.clone()
+            };
             let mut f = PackedPerm::default();
             pack_double(&q, &mut f);
             let mut d = PackedPerm::default();

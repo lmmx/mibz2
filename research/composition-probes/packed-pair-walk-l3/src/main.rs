@@ -94,7 +94,12 @@ fn units(perms: Vec<(LabelledPerm, usize, String)>, l3: bool) -> Vec<Unit> {
         let refs: Vec<&LabelledPerm> = g.iter().map(|(p, _, _)| p).collect();
         let wide = packed::splice(&refs);
         let n: usize = g.iter().map(|(_, n, _)| *n).sum();
-        eprintln!("unit: {} blocks, m {}, words {}", g.len(), wide.m, wide.lens.len());
+        eprintln!(
+            "unit: {} blocks, m {}, words {}",
+            g.len(),
+            wide.m,
+            wide.lens.len()
+        );
         let perm = packed::narrow(&wide).unwrap_or(wide);
         out.push(Unit {
             perm,
@@ -112,7 +117,11 @@ fn census(blocks: &[BlockCase]) {
     for (i, (p, n, _)) in perms.iter().enumerate() {
         let mut pk = PackedPerm::default();
         packed::pack(p, &mut pk);
-        let inl5 = pk.rec.iter().filter(|r| (*r >> LEN_SHIFT) & 7 != packed::IND).count();
+        let inl5 = pk
+            .rec
+            .iter()
+            .filter(|r| (*r >> LEN_SHIFT) & 7 != packed::IND)
+            .count();
         let mut v = [0usize; 4];
         let mut d = [0usize; 4];
         let mut buf = Vec::new();
@@ -130,11 +139,19 @@ fn census(blocks: &[BlockCase]) {
             for u in 0..p.m as usize {
                 let (s1, c1) = p.next_and_code(u);
                 let (_, c2) = p.next_and_code(s1 as usize);
-                if !anchors.contains(&s1) && p.lens[c1 as usize] != open2::LONG && p.lens[c2 as usize] != open2::LONG {
+                if !anchors.contains(&s1)
+                    && p.lens[c1 as usize] != open2::LONG
+                    && p.lens[c2 as usize] != open2::LONG
+                {
                     pairs.insert((c1, c2));
                 }
             }
-            eprintln!("pairs\t{}\t{}\t{}", blocks[i].index, p.lens.len(), pairs.len());
+            eprintln!(
+                "pairs\t{}\t{}\t{}",
+                blocks[i].index,
+                p.lens.len(),
+                pairs.len()
+            );
         }
         tot[0] += n;
         for r in 0..4 {
@@ -307,7 +324,9 @@ fn exact(blocks: &[BlockCase]) {
     }
 }
 
-const ARMS: [&str; 10] = ["ctrl4", "P0", "D1", "D2", "F1", "F2", "Q1", "Q2", "S1", "S2"];
+const ARMS: [&str; 10] = [
+    "ctrl4", "P0", "D1", "D2", "F1", "F2", "Q1", "Q2", "S1", "S2",
+];
 const NA: usize = ARMS.len();
 
 /// One timed pass of `arm` over every unit: (pack ms, round ms, walk ms, visits)
@@ -427,7 +446,13 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
             let mut pk = PackedPerm::default();
             packed::pack(&u.perm, &mut pk);
             let mut buf = Vec::new();
-            let r = if a >= 6 { 0 } else if a >= 4 { a - 3 } else { a - 1 };
+            let r = if a >= 6 {
+                0
+            } else if a >= 4 {
+                a - 3
+            } else {
+                a - 1
+            };
             for _ in 0..r {
                 packed::double(&pk.rec, &mut buf);
                 std::mem::swap(&mut pk.rec, &mut buf);
@@ -470,18 +495,23 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
     let mut buf = Vec::new();
     // warm-up
     for a in 0..NA {
-        run_arm(&mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+        run_arm(
+            &mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf,
+        );
     }
     let mut samples: Vec<Vec<(f64, f64, f64)>> = vec![Vec::new(); NA];
     for r in 0..rounds {
         for k in 0..NA {
             let a = (r + k) % NA;
-            let s = run_arm(&mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+            let s = run_arm(
+                &mut qs, a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf,
+            );
             samples[a].push(s);
         }
     }
     let mut ctrl: Vec<f64> = samples[0].iter().map(|s| s.2).collect();
-    let spread = ctrl.iter().cloned().fold(0f64, f64::max) / ctrl.iter().cloned().fold(f64::MAX, f64::min);
+    let spread =
+        ctrl.iter().cloned().fold(0f64, f64::max) / ctrl.iter().cloned().fold(f64::MAX, f64::min);
     let c = median(&mut ctrl);
     println!(
         "# split={split} regime={} units={} narrow={narrow} rows={rows} bytes={bytes} rounds={rounds} ctrl_spread={spread:.4} {}",
@@ -525,7 +555,10 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
         );
     }
     for (a, s) in samples.iter().enumerate() {
-        let row: Vec<String> = s.iter().map(|x| format!("{:.3}", x.0 + x.1 + x.2)).collect();
+        let row: Vec<String> = s
+            .iter()
+            .map(|x| format!("{:.3}", x.0 + x.1 + x.2))
+            .collect();
         println!("raw\t{}\t{}", ARMS[a], row.join(","));
     }
     let _ = LINK;
@@ -569,8 +602,14 @@ fn floor(blocks: &[BlockCase]) {
                         for (&x, &xs) in e.iter().zip(g.iter()) {
                             let (c1, c2) = (x >> bits, xs >> bits);
                             let (l1, l2) = (lens[c1 as usize], lens[c2 as usize]);
-                            let ok = (l1 != 255) & (l2 != 255) & (usize::from(l1) + usize::from(l2) <= 16);
-                            let code = if k == 5 { (c1 ^ (c2 << 3)) & 0x3FFF } else { c2 };
+                            let ok = (l1 != 255)
+                                & (l2 != 255)
+                                & (usize::from(l1) + usize::from(l2) <= 16);
+                            let code = if k == 5 {
+                                (c1 ^ (c2 << 3)) & 0x3FFF
+                            } else {
+                                c2
+                            };
                             let sel = 0u32.wrapping_sub(u32::from(ok));
                             let paired = (xs & mask) | (code << bits);
                             dst.push(x ^ ((x ^ paired) & sel));
@@ -585,7 +624,17 @@ fn floor(blocks: &[BlockCase]) {
             res[k].push(t.elapsed().as_secs_f64() * 1e9 / rows as f64);
         }
     }
-    for (k, name) in ["copy", "gather", "pair_hash", "pair_slots", "arith_only", "arith_mix"].iter().enumerate() {
+    for (k, name) in [
+        "copy",
+        "gather",
+        "pair_hash",
+        "pair_slots",
+        "arith_only",
+        "arith_mix",
+    ]
+    .iter()
+    .enumerate()
+    {
         println!("{name}\t{:.3} ns/row", median(&mut res[k]));
     }
 }
