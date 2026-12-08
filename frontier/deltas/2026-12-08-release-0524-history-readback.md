@@ -33,6 +33,12 @@ notice with the measured summary and verify fresh/returning History views after 
 No publication exception and no gate waiver follow from this readback.
 
 **Validation:** `test_bench_release_scaling.py` (3 tests) and `test_release_notes.py`
-(12 tests) pass; both generators run successfully. Live deployment remains to verify after integration.
+(12 tests) pass; both generators run successfully. The 11 prose tests pass and
+`frontier.py check` reports 0 errors, 0 warnings. A strict site build passes with no issues
+(the Python documentation inventory fetch is blocked by this environment, nonfatal).
+Independent read-only checks confirmed the bundle identities and caught the release-note
+parser truncating a qualifier placed after a PR link; the qualifier now precedes the links,
+and an assertion on generated JSON confirms it is retained. Live deployment remains to
+verify after integration.
 **Utility:** 2 | prevents an older pair from becoming fabricated 0.5.24 history; makes the
 remaining reporting dependency explicit.
