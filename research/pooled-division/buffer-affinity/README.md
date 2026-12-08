@@ -105,3 +105,29 @@ route; neither at both counts closes the lever with a scoped dead-ends row.
 Workstation: `just submit bench-pooled-buffer-affinity` at the ready pin. Local smoke:
 `python3 research/pooled-division/buffer-affinity/physical.py run DIR --smoke`. Tests:
 `python3 -m pytest research/pooled-division/buffer-affinity/test_physical.py`.
+
+## Result (i9, 8 December 2026, 04:01Z)
+
+Bundle `pooled-buffer-affinity/run-20261208T040133Z.tar.gz` on the evidence branch (sha256
+a7ccb013…bec69ea, evidence commit 2b19a283; receipts
+`receipts/bench-pooled-buffer-affinity/20261208T040128Z-762d4c51bd48/`). The pin is 762d4c51, the
+#2802 merge; checks were green at c0f847fc, whose tree differs only in a frontier card. The frozen
+scorer, re-run from the bundle, reproduces the outcome (`findings.tsv`):
+**VALID: AFFINITY-SLOWER, MORE-TRAFFIC at both worker counts.** Neither count is INERT.
+
+| Workers | Other-writer reuse, LIFO → affinity | Wall, affinity / LIFO | DRAM per decode, LIFO → affinity |
+| --- | --- | --- | --- |
+| 8 | 73.0% → 15.0% | 1.0159 [1.0133, 1.0185] (166.65 → 169.03 ms) | 1.878 → 2.499 GB, +0.607 [+0.518, +0.696] |
+| 9 | 77.1% → 11.8% | 1.0309 [1.0225, 1.0394] (153.83 → 157.79 ms) | 2.485 → 3.202 GB, +0.734 [+0.644, +0.825] |
+
+On the i9 the mechanism engages fully: writer affinity cuts foreign-writer reuse by 58 and 65
+points. It then costs about 0.6–0.7 GB more DRAM traffic per decode and 1.6–3.1% wall. Fresh
+picks, clock (4.91 GHz) and peak RSS are unchanged between paired arms; package temperature 33 C
+throughout.
+
+Explanation only, not tested here: the shared LIFO hands a worker the buffer the consumer released
+most recently, whose lines the consumer has just read and which are likely still in the shared L3.
+Writer affinity reaches past it to the newest buffer this worker wrote, which is usually older, so
+its lines have more often been evicted and the new block's stores miss to DRAM. On this machine,
+recency of the buffer matters more than which core last wrote it. The lever is closed: no
+production follow-up. A pool that wants fewer bytes should keep LIFO recency.
