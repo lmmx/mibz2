@@ -4,6 +4,7 @@
 //! - M (`ideal-mtf`, target T3)
 //! - R (`ideal-rle1`, target T6)
 //! - D (`ideal-delivery`, reader mode)
+//! - S (`scan-oracle`, the scanner recorded then replayed zero-copy)
 //!
 //! Tested at 1, 4 and 8 workers on the `ab gen corpora` set (`common::corpora(1)`, level 9)
 //! and multi-stream repeated inputs; plus an env-driven (`MIBZ2_WIKIDATA`) test on
@@ -13,6 +14,7 @@
     feature = "ideal-mtf",
     feature = "ideal-rle1",
     feature = "ideal-delivery",
+    feature = "scan-oracle",
 ))]
 
 mod common;
@@ -173,6 +175,97 @@ fn reset_all_modes() {
     mibz2::ideal::rle1::set_mode(mibz2::ideal::Mode::Real);
     #[cfg(feature = "ideal-delivery")]
     mibz2::ideal::delivery::set_mode(mibz2::ideal::delivery::Mode::Real);
+    #[cfg(feature = "scan-oracle")]
+    mibz2::scan_oracle::set_mode(mibz2::scan_oracle::Mode::Scan);
+}
+
+/// S on the default route: the scanner recorded at 4 workers, then replayed zero-copy at 1, 4
+/// and 8 workers through whatever routes the shipped planner picks (lazy, open, segmented). Every
+/// worker kernel that reads `Symbols::syms` must borrow through `scan_oracle::with_syms`, since a
+/// replayed header carries an empty `syms`; a kernel that reads `b.syms` directly fails the byte
+/// identity here. The real scanner must not run, every block must replay, and the frozen
+/// `OnceLock` path must serve them without the fallback lock.
+#[cfg(feature = "scan-oracle")]
+#[test]
+fn scan_oracle_byte_identical_and_skips_work() {
+    use mibz2::scan_oracle as so;
+    let _g = LOCK.lock().unwrap_or_else(|e| e.into_inner());
+    reset_all_modes();
+    so::set_scanner_cpu(None);
+    // Only a process's first published store can take the `OnceLock`: another test in this
+    // binary may already have taken it, so judge the fast path only when it is still empty.
+    let mut first = !so::is_frozen_lock_free() && so::store_size().0 == 0;
+
+    for CorpusInput {
+        name,
+        z,
+        len: want_len,
+        sha: want_sha,
+        blocks: total_blocks,
+    } in ab_corpora_inputs()
+    {
+        so::clear_store();
+        let _ = so::take_scanned();
+        let _ = so::take_replayed();
+        let _ = so::take_lock_acquires();
+
+        so::set_mode(so::Mode::Record);
+        let (rec_len, rec_sha) = decode_workers_sha256(z, 4);
+        assert_eq!((rec_len, rec_sha), (want_len, want_sha), "{name} record");
+        assert_eq!(so::take_scanned(), total_blocks, "{name} record scanned");
+        assert_eq!(so::take_replayed(), 0, "{name} record replayed");
+        let (blocks, distinct, bytes, conflicts, missing) = so::store_size();
+        assert_eq!((blocks, conflicts, missing), (total_blocks, 0, 0), "{name}");
+        assert!(distinct >= 1 && distinct <= blocks && bytes > 0, "{name}");
+        if name == "keyed x3" {
+            assert_eq!(blocks, 3 * distinct, "{name} deduplicates repeated streams");
+        }
+
+        for w in WORKERS {
+            so::set_mode(so::Mode::Replay);
+            let _ = so::take_scanned();
+            let _ = so::take_replayed();
+            let _ = so::take_lock_acquires();
+            let (got_len, got_sha) = decode_workers_sha256(z, w);
+            assert_eq!(
+                (got_len, got_sha),
+                (want_len, want_sha),
+                "{name} S replay w={w}: got {} want {}",
+                hex(got_sha),
+                hex(want_sha)
+            );
+            assert_eq!(
+                so::take_scanned(),
+                0,
+                "{name} S replay w={w}: the real scanner must not run"
+            );
+            assert_eq!(
+                so::take_replayed(),
+                total_blocks,
+                "{name} S replay w={w}: every block must replay"
+            );
+            // The `OnceLock` holds the first store published in the process; a later corpus
+            // (after `clear_store`) is served by the generation-tagged fallback, which takes the
+            // lock at most once per thread (the scanner and each worker), never per block.
+            let locks = so::take_lock_acquires();
+            if first {
+                assert!(
+                    so::is_frozen_lock_free(),
+                    "{name} S replay w={w}: not on the lock-free path"
+                );
+                assert_eq!(locks, 0, "{name} S replay w={w}: fallback lock acquired");
+            } else {
+                assert!(
+                    locks <= w as u64 + 1,
+                    "{name} S replay w={w}: {locks} fallback locks for {} threads",
+                    w + 1
+                );
+            }
+        }
+        so::set_mode(so::Mode::Scan);
+        first = false;
+    }
+    so::clear_store();
 }
 
 #[cfg(feature = "ideal-construction")]

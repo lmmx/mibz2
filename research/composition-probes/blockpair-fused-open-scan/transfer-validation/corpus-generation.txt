@@ -1,0 +1,7 @@
+text source: pinned v0.5.22 (88178376434f), 31750742 bytes, sha256 9a0864f77bc3111278e464de52c63b469c4892bf5826a8bf4ed2d675fb0a17c4
+target/column-direct-smoke-pinned/corpora/text.bz2: 31750742 -> 4765105 bytes
+target/column-direct-smoke-pinned/corpora/random.bz2: 16000000 -> 14185980 bytes
+target/column-direct-smoke-pinned/corpora/onebyte.bz2: 40000000 -> 51 bytes
+target/column-direct-smoke-pinned/corpora/pattern.bz2: 39200000 -> 2216 bytes
+target/column-direct-smoke-pinned/corpora/runs.bz2: 20000375 -> 75119 bytes
+target/column-direct-smoke-pinned/corpora/records.bz2: 19200000 -> 19175457 bytes

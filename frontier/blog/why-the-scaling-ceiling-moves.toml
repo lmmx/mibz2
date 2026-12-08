@@ -7,13 +7,13 @@ priority = 2
 status = "done"
 owned_paths = []
 needs_louis = ""
-stage = "review"
+stage = "published"
 news = "On a ten-core processor, parallel bzip2 decoding scales to nine threads on tightly compressed Wikidata dumps yet peaks at four or five on ordinary source code and JSON, alongside three default-path speed-ups shipped in 0.5.15 and 0.5.16."
 news_kind = "advance"
 changes = [1034, 1175, 1176]
 post = "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md"
 drafted_by = "antigravity"
-reviewed_by = ""
+reviewed_by = "claude-code"
 question = """
 Explain for an outside reader why compression ratio shifts a parallel bzip2 decoder's scaling knee on ten-core hardware (Wikidata scaling to nine workers vs ordinary Rust source, JSON and Markdown peaking at four or five because symbol density moves the serial Huffman scanner vs parallel worker balance), and report the three default-path software advances shipped in 0.5.15 and 0.5.16 (#1034, #1175, #1176).
 """

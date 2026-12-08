@@ -173,12 +173,14 @@ def lines(rows, families):
             out.append(f"  New evidenced lever {l['id']}: {l['note']}; inspect existing ownership/admission.")
         if not r["novel_levers"] and not r["cells"]:
             out.append("  No current priced cell or registered untried lever; retain witness and scoped failures. Independent discovery/first-baseline research may still be takeable.")
-    for f in families:
-        out.append(f"- {f['id']} prior scope: {f['note']}")
-    out.append("- Research programme: docs/journal/2026-11-30-permutation-research-programme.md; "
-               "ordinary claims permutation-product-discovery, permutation-constructor-golf, "
-               "permutation-compression-incubation, permutation-atlas-valuation. "
-               "Inspect fresh claim/hold state; no extra admission or launch authority.")
+    if families:
+        out.append(f"- {len(families)} family prior scopes (scoped verdicts and available exact "
+                   "operations) are met under Research conditions; `frontier.py conditions --all` "
+                   "lists each with its source pin.")
+    out.append("- Research programmes (non-exclusive entry points; frontier/CAPABILITIES.md): "
+               "permutation-product-discovery, permutation-constructor-golf, "
+               "permutation-atlas-valuation. Inspect fresh claim/hold state; no extra admission "
+               "or launch authority.")
     out.append("- Unpriced receipts: frontier/atlas/products/ and frontier/atlas/constructors/; "
                "valuation owns catalogue import. No inferred record or price from an empty ledger.")
     return out
@@ -195,10 +197,42 @@ def format_atlas(f):
         if rc:
             raise ValueError("catalog unavailable")
         catalog = json.loads(raw)
+        shallow = None
+        seen_commits = {}
+
+        def ensure_commit(ref):
+            nonlocal shallow
+            if not isinstance(ref, str) or not SHA.fullmatch(ref):
+                return False
+            if ref in seen_commits:
+                return seen_commits[ref]
+            if f.git("cat-file", "-e", f"{ref}^{{commit}}")[0] == 0:
+                seen_commits[ref] = True
+                return True
+            if shallow is None:
+                rc_s, out_s = f.git("rev-parse", "--is-shallow-repository")
+                shallow = rc_s == 0 and out_s.strip() == "true"
+            if not shallow:
+                seen_commits[ref] = False
+                return False
+            rc_f, _ = f.git(
+                "fetch", "-q", "--depth", "1", "--no-tags", "--no-write-fetch-head",
+                "origin", ref,
+            )
+            ok = rc_f == 0 and f.git("cat-file", "-e", f"{ref}^{{commit}}")[0] == 0
+            seen_commits[ref] = ok
+            return ok
+
         def fingerprint(ref):
+            if not ensure_commit(ref):
+                return None
             return f.performance_input_fingerprint(ref).get("full_sha256")
+
         def read_source(ref, path):
+            if not ensure_commit(ref):
+                return False
             return f.git("cat-file", "-e", f"{ref}:{path}")[0] == 0
+
         result = evaluate(catalog, fingerprint(pin), fingerprint, read_source)
         if f.git("rev-parse", "origin/master")[1] != pin:
             raise ValueError("master moved")

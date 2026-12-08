@@ -1,0 +1,62 @@
+BENCH dir=corpora/gen4 rounds=31 cache=warm pin=None arms=["prod_open_w3", "unfused_pool_t4", "fused_pool_t4"]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w3               2.79 [    2.53..    3.13]      29.10 [   26.03..   46.59]           1.0000 (control)
+unfused_pool_t4            3.60 [    3.28..    4.26]      23.24 [   21.24..   29.99]    0.7935 [0.7521, 0.8372]
+fused_pool_t4              3.77 [    3.20..    4.39]      24.73 [   21.43..   36.21]    0.8502 [0.8129, 0.8892]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w3              88.39 [   82.59..  106.42]               3.04           1.0000 (control)
+unfused_pool_t4           82.60 [   77.55..  106.07]               3.55    0.9418 [0.9085, 0.9762]
+fused_pool_t4             86.46 [   78.29..  106.89]               3.50    0.9768 [0.9507, 1.0036]
+
+--- corpus=random (in=7097921 B, out=8000000 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w3               1.56 [    1.41..    1.66]      44.80 [   39.69..   54.99]           1.0000 (control)
+unfused_pool_t4            3.54 [    3.21..    4.30]      40.64 [   38.29..   66.50]    0.9417 [0.9120, 0.9723]
+fused_pool_t4              3.79 [    3.43..    4.38]      40.02 [   35.45..   45.13]    0.8976 [0.8662, 0.9302]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w3             130.70 [  121.98..  152.41]               2.92           1.0000 (control)
+unfused_pool_t4          132.51 [  123.45..  156.74]               3.26    1.0231 [1.0033, 1.0432]
+fused_pool_t4            126.52 [  114.58..  151.29]               3.16    0.9706 [0.9434, 0.9987]
+
+--- corpus=records (in=9587840 B, out=9600000 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w3               5.54 [    5.06..    6.85]      48.84 [   44.07..   60.10]           1.0000 (control)
+unfused_pool_t4            8.66 [    7.85..   10.02]      47.07 [   41.49..   66.22]    0.9633 [0.9298, 0.9981]
+fused_pool_t4              8.61 [    7.88..    9.73]      47.48 [   41.17..   62.29]    0.9601 [0.9286, 0.9928]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w3             151.90 [  142.11..  179.37]               3.11           1.0000 (control)
+unfused_pool_t4          158.60 [  145.62..  200.48]               3.37    1.0437 [1.0215, 1.0664]
+fused_pool_t4            155.61 [  142.91..  212.10]               3.28    1.0339 [1.0094, 1.0591]
+BENCH dir=corpora/gen4 rounds=31 cache=warm pin=None arms=["prod_open_w2", "unfused_pool_t3", "fused_pool_t3"]
+
+--- corpus=text (in=2378190 B, out=15875364 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w2               2.87 [    2.59..    3.35]      38.68 [   33.58..   48.47]           1.0000 (control)
+unfused_pool_t3            3.44 [    3.17..    3.86]      27.52 [   25.23..   32.34]    0.7190 [0.6933, 0.7456]
+fused_pool_t3              3.52 [    3.13..    3.99]      29.38 [   26.04..   37.65]    0.7618 [0.7306, 0.7943]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w2              86.05 [   76.86..  106.22]               2.22           1.0000 (control)
+unfused_pool_t3           79.07 [   74.77..   95.39]               2.87    0.9363 [0.9105, 0.9628]
+fused_pool_t3             82.10 [   75.75..  102.08]               2.79    0.9727 [0.9424, 1.0041]
+
+--- corpus=random (in=7097921 B, out=8000000 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w2               1.56 [    1.42..    1.73]      62.07 [   53.06..   74.87]           1.0000 (control)
+unfused_pool_t3            3.56 [    3.32..    4.34]      51.68 [   46.46..   60.85]    0.8349 [0.8044, 0.8665]
+fused_pool_t3              3.73 [    3.47..    5.29]      48.81 [   41.91..   59.77]    0.7918 [0.7592, 0.8259]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w2             133.32 [  124.27..  162.29]               2.15           1.0000 (control)
+unfused_pool_t3          137.84 [  127.98..  156.41]               2.67    1.0317 [1.0078, 1.0561]
+fused_pool_t3            130.48 [  119.59..  151.17]               2.67    0.9779 [0.9518, 1.0046]
+
+--- corpus=records (in=9587840 B, out=9600000 B, rounds=31, warm) ---
+arm                  cpu_med_ms        cpu_[min..max]   wall_med       wall_[min..max]      ratio_vs_arm0 [95%CI]
+prod_open_w2               5.60 [    5.24..    6.30]      64.88 [   56.04..   77.96]           1.0000 (control)
+unfused_pool_t3            8.45 [    7.61..    9.65]      56.60 [   50.60..   61.08]    0.8639 [0.8418, 0.8866]
+fused_pool_t3              8.45 [    7.97..    9.70]      58.11 [   53.07..   73.52]    0.9058 [0.8787, 0.9339]
+arm                  proc_cpu_ms   proc_cpu_[min..max]      busy=cpu/wall   proc_cpu_vs_arm0 [95%CI]
+prod_open_w2             153.05 [  136.92..  174.01]               2.36           1.0000 (control)
+unfused_pool_t3          155.41 [  139.23..  166.58]               2.75    0.9961 [0.9797, 1.0128]
+fused_pool_t3            160.07 [  143.24..  182.12]               2.75    1.0482 [1.0226, 1.0744]

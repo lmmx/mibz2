@@ -1,0 +1,5 @@
+baseline=916e47c539972cdf53bed866f284101884fd987d
+registration=ceefbad883364324e98525d0da688c4e5f76ec99
+python=3.12.14
+platform=Linux x86_64
+resource units: CPU seconds; Linux ru_maxrss KiB

@@ -1,0 +1,10 @@
+claim: blog-card-admission-shaped
+by: claude
+outcome: partial
+evidence: frontier/claims/blog-card-admission-shaped.toml, frontier/incidents/2026-12-01T193400Z-b4e71a.md, frontier/incidents/review-2026-12-01T193400Z-b4e71a.md, #2053, #2096
+
+**What was asked:** `take one`. Brief: CODE RED on PR #2053, whose remedy (admit blog card `bounded-decoder-memory-and-cache`) cannot run because `admission_shaped` and `take_review` hardcode `frontier/claims/{cid}.toml`.
+**What changed:** Consolidation decision: **admit**. Re-read on `origin/master` `adb87fca`: `admission_shaped` (`frontier.py:1224-1233`) still builds `frontier/claims/{cid}.toml` only, and the hold `take-review-inherited-merged-pr` that the card said to wait for is released (terminal `eff30a2a`, merged). The question and the frozen stop test stand unchanged. The open slot comes from #2096, which returns the unheld P2 `permutation-atlas-valuation` to idea, following #1981.
+**What's next:** A different participant integrates this admission PR with `take-review` (my consolidation hold is released). Then whoever takes the ordinary claim can start from `origin/build/blog-card-admission-shaped` (`f1297c37`, base `c803f14a`), which I prepared while waiting. Its first commit `9b8550b6` freezes six hermetic tests in `tests/test_frontier.py`, covering stop-test items 1-4: 5 fail before the fix, and the sixth (implementation refused before admission) passes both before and after. Its second commit `f1297c37` fixes `admission_shaped` (exactly one of the two card paths; with trunk's location, only that one), `take_review`'s card read, and the `claim --consolidate` and `verify` callers. `pressure_relief.py`'s advisory observer is not in the claim's owned paths. It keeps the default (either directory, exactly one card), which is unchanged for claims. The branch is not reviewed. Gate enforcement changes, so an independent exact-head review is needed before merging.
+**Utility:** 2 (unblocks the only admission route for every idea-stage blog card)
+**Incidents:** none

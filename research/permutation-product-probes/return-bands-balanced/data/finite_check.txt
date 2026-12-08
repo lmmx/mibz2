@@ -1,0 +1,13 @@
+binary_bwt: cases=86870 PASS (d=1: split_cases=0, max_splits=0, cascades=0; d=2: split_cases=0, max_splits=0, cascades=0)
+ternary_bwt: cases=54894 PASS (d=1: split_cases=0, max_splits=0, cascades=0; d=2: split_cases=0, max_splits=0, cascades=0)
+general_n1_5_d1: cases=125162 PASS (split_cases=0, cascades=0, order_diffs=0)
+seeded_400: instances=400 (x4 d x3 orders = 4800 runs) PASS
+  d=1: split_cases=227/400 max_Bbal/B0=1.5000 (bound <= 2.0000) cascades=105 order_diffs=26
+  d=2: split_cases=124/400 max_Bbal/B0=1.1739 (bound <= 1.5000) cascades=10 order_diffs=1
+  d=4: split_cases=11/400 max_Bbal/B0=1.0556 (bound <= 1.2500) cascades=0 order_diffs=0
+  d=8: split_cases=0/400 max_Bbal/B0=0.0000 (bound <= 1.1250) cascades=0 order_diffs=0
+minimal_small_cascade: none for n<=5 at d=1
+seeded_cascade_witness: idx=13 n=50 kind=block_perm d=1 fifo=(B0=10, Bbal=13, splits=3)
+split_order_diff_witness: idx=166 n=200 kind=block_perm d=1 Bbal_by_order={'fifo': 28, 'lifo': 30, 'heaviest': 28}
+explicit_cascade_witness: n=16 d=1 B0=8 Bbal=10 S0=5 splits=2 ff_max=1 cascaded=True PASS
+ALL PART A FINITE CHECKS PASSED (0 FAILURES)

@@ -1,0 +1,10 @@
+{
+  "topic": "8cec81c2e1a533339c5cf4df",
+  "evidence_fingerprint": "872f5f357c53aade07856db0fd403c33cedfb15f98abc0f88d7898df7998aed7",
+  "blog_tree": "bda231cbbf148f95e2968d8703add0450451fdc8",
+  "disposition": "covered",
+  "posts": {
+    "docs/site/blog/2026-11-28-clock-modes-and-memory-noise.md": "f0154c9991d29067e21fadc8e9812c531609e36b"
+  },
+  "reason": "Covered by the 30 November 2026 update to docs/site/blog/2026-11-28-clock-modes-and-memory-noise.md (Takeaways bullet 5, Section 4 opening and subsection 'Update (30 November 2026): one-worker pipelines are still pipelines', Section 5 'Two-regime memory gates', and Sources). Distinguishes single-threaded sequential decodes from one-worker parallel pipelines sharing recycled output buffers, reports the reproduced 24-round VM drain-timing intervention table (+916 KiB fast drain; +5,738 KiB baseline shift and -2,946 KiB candidate-minus-baseline flip under slow reader checksum drain), preserves all three caveats (VM mechanism test only; unexplained +232/+92 KiB VM floor gap above both the i9 +20 KiB floor and <=80 KiB scratch cap; physical i9 bundle 22f2d7d6 first-position confounding 7/16 vs 0/16 Fisher p = 0.007 while the frozen rejection verdict stands unchanged), and advises floor, within-mode or sequential checks for one-worker pipelines."
+}

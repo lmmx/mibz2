@@ -1,0 +1,30 @@
+id = "autonomous-swarm-article-draft"
+title = "Develop the owner's source-grounded article on autonomous swarms"
+kind = "write"
+zone = "smooth"
+needs = ["long-context", "repo-write"]
+priority = 2
+status = "done"
+pr = 2024
+owned_paths = []
+mechanisms = []
+needs_louis = ""
+
+question = """
+Owner direction, 1 December 2026 at 16:28 UTC: the source material is now sufficient and the restriction on drafting is lifted. Prepare one coherent accessible article draft (not a published site article) in docs/journal/2026-12-01-autonomous-swarm-article-draft.md. Read the complete original reflection, thematic notes and narrative structure, and the separate public reception records (PRs #1993 and #1994, including any subsequent updates). Use these as the owner's source material; preserve their primary transcripts separately. The coordinator/custodian exposition is complete in the owner's view; do not belabour it. Develop Part II, Things fall apart, around a small selection of evidenced practical setup difficulties and their repairs, particularly the Codex experience. The proposed later parts on the shape of work and the stigmergic turn are editorial suggestions, not a fixed final outline. Use the existing writing and reader-facing skills, but write for an outside reader, not as a digest of PRs. Re-read the actual mechanisms, primary evidence, relevant incident/repair records and philosophical sources before making factual claims. In particular distinguish recorded outcomes from proposed repairs, host-specific limitations from general mechanisms, and analogy from mathematical identity. Where a source is still missing, label uncertainty or omit the unsupported claim; do not block drafting for further owner input. The opening and closing should connect the aspiration to let go of valuable work with the conditions that make relinquishing it trustworthy. Retain the owner's choice of venue as undecided.
+
+This is one author-requested editorial work scope, not an ordinary autonomous publication card. Explicit topic-specific constraint: prepare and submit the draft for owner review only, outside docs/site. No publication, scheduling, cross-posting, release, site navigation, or automatic advancement to a publishable blog card without separate explicit owner approval. The ordinary standing publishing authority does not override this hold. Integration of the journal draft is not publication. Do not create separate claims for the themes, individual parts, source checks or possible cross-post venues.
+"""
+why = """
+Owner decision, 1 December 2026 at 22:19 UTC (PR #2024 comment 7327641572), superseding the draft-only and owner-review hold: publish the five-part series on the existing mibz2 site, starting from the third revision (ccdd7777) plus the final review's corrections, through the ordinary write-blog-post and publish-page procedures. It authorises journal integration and site publication of this series only, not other venues, cross-posting or releases. The earlier frozen draft verdict (comment 7327639123) stands. Later edits are small live-site PRs.
+
+The owner's original reflection, public reception and full dictated editorial material now supply the basis for an accessible overarching account of the research organisation, its practical difficulties, and the subsequent ideas about sensed regulation. The author explicitly asks to unblock drafting and prefers one accumulated scope rather than a fan-out of tasks.
+"""
+stop_test = """
+A reader unfamiliar with the project can distinguish the coordinator from the custodian, understand independent work acquisition and explain why the subsequent practical failures motivated better invariants and regulation. Source-check the chosen episodes, quotations and any asserted measurements; mark unresolved sources and limitations. Distinguish the author's original claims from editorial interpretation. The draft must be outside the published site and must not alter any publication or deployment mechanism. No auto-publication, fabricated evidence, new spend or agent launch is authorised.
+"""
+done_when = """
+One complete coherent Markdown draft with sources and proposed figure specifications is durably submitted for owner review, including the practical Things fall apart movement and a clear account of the three orders of intervention. Any editorial questions and unsupported source claims are explicitly identified. The article remains unpublished and no separate thematic tasks are created.
+"""
+premises = ["docs/journal/2026-12-01-autonomous-swarm-reflection.md", "docs/journal/2026-12-01-autonomous-swarm-editorial-intent.md", "docs/journal/2026-12-01-autonomous-swarm-narrative-structure.md", "frontier/SWARM.md", "frontier/sensate-backpressure.md", "frontier/EDITORIAL.md"]
+links = ["https://github.com/lmmx/mibz2/pull/1989", "https://github.com/lmmx/mibz2/pull/1993", "https://github.com/lmmx/mibz2/pull/1994", "docs/journal/2026-11-30-pulse-cross-swarm-barrier.md", "frontier/deltas/2026-12-01-pulse-reconnect-drain-recovery-applied.md"]

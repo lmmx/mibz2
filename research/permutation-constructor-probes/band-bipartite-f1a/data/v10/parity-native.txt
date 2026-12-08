@@ -1,0 +1,4 @@
+v9/v10 parity: 4310 exact output, edge-table, and complete product-metric comparisons
+v9/v10 parity: 80 exact output, edge-table, and complete product-metric comparisons
+v9/v10 parity: 80 exact output, edge-table, and complete product-metric comparisons
+v9/v10 parity: 80 exact output, edge-table, and complete product-metric comparisons

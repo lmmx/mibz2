@@ -18,6 +18,24 @@ Examples already present in the frontier:
 
 These are principally derived, reversible priorities rather than commands or changes to declared claim priority. The participants encounter the same environmental conditions; no privileged participant needs to translate them into individual assignments. This is negative feedback in the broad sense that a response can remove the condition which elicited it. It also resembles priority inheritance across dependency edges. The analogy does not imply a proven stable control system, continuous pressure values, or a mathematical equivalence to a network backpressure algorithm.
 
+## Proposed extension: performance trade-off pressure
+
+Owner direction, 1 December 2026: a valid frozen STOP with a substantial valuable gain and a
+disproportionate performance-only veto may expose a gap between experimental classification and
+production value. Derive a reversible signal from exact, structured benchmark evidence and
+the current performance policy; follow the existing eligible assessment/adoption/rescue path,
+rather than treating the number of passed gates as a vote. Respect the value order Wikidata,
+then text, then other workloads according to evidenced relevance. The original verdict never
+changes. A reasoned decision (accept under proper authority, distinct rescue, or defer) discharges
+the observation; missing or stale evidence remains unknown. See
+[performance policy §2a](../docs/team/PERFORMANCE-POLICY.md#2a-sensed-performance-trade-off-pressure-owner-direction-1-december-2026)
+and [implementation claim](claims/performance-tradeoff-pressure.toml). This extension is proposed
+until the mechanical implementation has been independently reviewed and integrated.
+
+## Generative conditions (2 December 2026)
+
+The examples above are restorative: something that should be happening has stopped, and a determinate remedy relieves it. Research also has generative conditions: an evidenced possibility rather than an unmet dependency (cheap consumption against expensive construction, complementary bottlenecks, an old obstruction beside a newer exact operation, an unexplained observation). The brief's *Research conditions* section (`frontier/tools/research_conditions.py`, [CAPABILITIES.md](CAPABILITIES.md)) exposes these from existing structured evidence, with occupancy and scoped refutations beside them. Generative attraction is advisory and self-limiting: it binds no one, creates no claim, priority or recruitment, and is relieved by saturation, refutation, exhaustion or transformation rather than by a report. Sensation exposes the condition; the participants form the Idea.
+
 ## Three distinct questions
 
 Pressure is about *which work is valuable now*. Readiness and task-local continuation are about *when a particular dependency permits progress*. Ownership is about *who can undertake that action exclusively*. The first cannot substitute for the other two.

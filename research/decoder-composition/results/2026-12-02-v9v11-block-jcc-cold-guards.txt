@@ -1,0 +1,28 @@
+# mode=BLOCK_LEVEL (invBWT+RLE1+CRC) cache=L3_COLD_64M rounds=9
+
+## corpus=text decoded_bytes=15875364
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open           59.99     60.84   1.0000 [1.0000, 1.0000]   1.0736 [0.9676, 1.1913]          OVERLAP
+ctrl_seg            58.79     58.54   0.9314 [0.8394, 1.0335]   1.0000 [1.0000, 1.0000]          OVERLAP
+v10_lazy_t2         83.85     82.36   1.3024 [1.1452, 1.4811]   1.3982 [1.3375, 1.4617]          OVERLAP
+v11_nopatch_4l     337.48    339.23   5.2682 [4.4811, 6.1936]   5.6561 [5.2815, 6.0573]  DISJOINT_SLOWER
+v11b_4l_s3         339.64    340.65   5.2975 [4.6488, 6.0367]   5.6875 [5.4400, 5.9461]  DISJOINT_SLOWER
+v11b_4l_s7         357.94    382.73   5.5522 [4.7976, 6.4255]   5.9609 [5.5587, 6.3923]  DISJOINT_SLOWER
+
+## corpus=random decoded_bytes=8000000
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open           36.00     36.63   1.0000 [1.0000, 1.0000]   1.0343 [0.9909, 1.0796]          OVERLAP
+ctrl_seg            35.98     35.80   0.9668 [0.9262, 1.0092]   1.0000 [1.0000, 1.0000]          OVERLAP
+v10_lazy_t2         36.00     35.69   0.9679 [0.9266, 1.0111]   1.0011 [0.9271, 1.0810]          OVERLAP
+v11_nopatch_4l     151.76    152.36   4.1180 [3.9166, 4.3299]   4.2593 [4.0490, 4.4805]  DISJOINT_SLOWER
+v11b_4l_s3         206.24    207.96   5.5496 [5.2937, 5.8178]   5.7400 [5.3621, 6.1445]  DISJOINT_SLOWER
+v11b_4l_s7         201.75    204.31   5.4604 [5.3061, 5.6192]   5.6478 [5.3497, 5.9624]  DISJOINT_SLOWER
+
+## corpus=records decoded_bytes=9600000
+arm               cpu_med  wall_med     vs_ctrl_open [95% CI]      vs_ctrl_seg [95% CI]  overlap_vs_open
+ctrl_open           43.88     43.38   1.0000 [1.0000, 1.0000]   0.9919 [0.9385, 1.0483]          OVERLAP
+ctrl_seg            43.92     43.61   1.0082 [0.9539, 1.0656]   1.0000 [1.0000, 1.0000]          OVERLAP
+v10_lazy_t2         43.96     43.56   0.9839 [0.9285, 1.0427]   0.9759 [0.9214, 1.0337]          OVERLAP
+v11_nopatch_4l     198.95    201.61   4.5539 [4.3064, 4.8157]   4.5169 [4.3409, 4.7000]  DISJOINT_SLOWER
+v11b_4l_s3         247.67    248.87   5.7850 [5.4277, 6.1657]   5.7379 [5.4907, 5.9963]  DISJOINT_SLOWER
+v11b_4l_s7         239.86    240.02   5.6730 [5.2997, 6.0724]   5.6268 [5.3723, 5.8934]  DISJOINT_SLOWER

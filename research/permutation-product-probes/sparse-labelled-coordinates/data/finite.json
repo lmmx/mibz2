@@ -1,0 +1,41 @@
+{
+  "adapter_cases_by_n": {
+    "1": 2,
+    "2": 12,
+    "3": 78,
+    "4": 632,
+    "5": 6330
+  },
+  "composition_cases_by_n": {
+    "1": 4,
+    "2": 72,
+    "3": 2508,
+    "4": 157072
+  },
+  "failures": 0,
+  "invalid_cases_rejected": 15,
+  "seeded_cases": 1000,
+  "tight_witness": {
+    "coordinates": [
+      0,
+      1,
+      2,
+      4
+    ],
+    "labels_hex": [
+      "30",
+      "30",
+      "30",
+      "30"
+    ],
+    "n": 5,
+    "original_bands": 4,
+    "rank_bands": 2,
+    "rank_permutation": [
+      2,
+      3,
+      0,
+      1
+    ]
+  }
+}

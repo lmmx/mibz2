@@ -1,0 +1,12 @@
+3,683,970,229 (100.0%)  PROGRAM TOTALS
+406,730,434 (11.04%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/cycle_tape.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::spell_p32_single_leaf::<16384>
+295,593,933 ( 8.02%)  research/fused-scan-mtf/src/fused_mtf.rs:<fused_scan_mtf::fused_mtf::V2MaximalSink>::flush_chunk_avx2
+258,541,466 ( 7.02%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/endpoint.rs:<zero_memset_clamped_direct_open::open_core::endpoint::aos6_overlay::AosElim>::eliminate::<false>
+236,331,984 ( 6.42%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/cycle_tape.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::chase_batch_plain::<12>
+206,383,850 ( 5.60%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+204,880,417 ( 5.56%)  research/fused-scan-mtf/src/fused_huff.rs:fused_scan_mtf::fused_huff::decode_runs_bmi2::<zero_memset_clamped_direct_open::stream_open::StreamOpenSink>
+133,355,780 ( 3.62%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/outq.rs:<zero_memset_clamped_direct_open::open_core::StreamPassBytes<1008, 1024>>::push_slot8_inner::<true, true>
+130,856,821 ( 3.55%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/endpoint.rs:<zero_memset_clamped_direct_open::open_core::Kernel>::induced_aos6_overlay
+124,832,371 ( 3.39%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/mod.rs:<zero_memset_clamped_direct_open::open_core::StreamPassBytes<1008, 1024>>::push_slot8_inner::<true, true>
+123,349,576 ( 3.35%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ptr/mod.rs:zero_memset_clamped_direct_open::open_core::cycle_tape::spell_p32_single_leaf::<16384>
+104,378,382 ( 2.83%)  research/composition-probes/zero-memset-clamped-direct-open/src/open_core/outq.rs:<zero_memset_clamped_direct_open::open_core::outq::QueuesOf<1008, 1024>>::push_slow_lazy

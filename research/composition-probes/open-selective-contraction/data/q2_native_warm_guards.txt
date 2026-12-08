@@ -1,0 +1,28 @@
+
+Q2_SUMMARY	suite=wikidata_ho	cache=WARM	repeats=7	prod_spread=1.1006	valid=true
+Q2_ROW	wikidata_ho	prod_mibz2_open	312.79	307.27	338.20	1.1006	1.0000x_prod(CTRL)	0.9229x_oc(OVERLAP)	wall=2525.08
+Q2_ROW	wikidata_ho	open_core_L16	338.92	330.85	353.75	1.0692	1.0835x_prod(OVERLAP)	1.0000x_oc(OC_CTRL)	wall=2914.75
+Q2_ROW	wikidata_ho	hyb_open_t4	686.35	679.33	709.28	1.0441	2.1943x_prod(DISJOINT_SLOWER)	2.0251x_oc(DISJOINT_SLOWER)	wall=6171.24
+Q2_ROW	wikidata_ho	hyb_open_t8	654.07	646.48	691.58	1.0698	2.0911x_prod(DISJOINT_SLOWER)	1.9299x_oc(DISJOINT_SLOWER)	wall=5297.20
+Q2_ROW	wikidata_ho	hyb_open_t16	633.25	625.36	649.73	1.0390	2.0245x_prod(DISJOINT_SLOWER)	1.8684x_oc(DISJOINT_SLOWER)	wall=5219.25
+
+Q2_SUMMARY	suite=guard_runs	cache=WARM	repeats=7	prod_spread=1.9965	valid=false
+Q2_ROW	guard_runs	prod_mibz2_open	4.00	3.99	7.97	1.9965	1.0000x_prod(CTRL)	0.3614x_oc(DISJOINT_FASTER)	wall=37.66
+Q2_ROW	guard_runs	open_core_L16	11.08	8.00	12.01	1.5014	2.7668x_prod(DISJOINT_SLOWER)	1.0000x_oc(OC_CTRL)	wall=105.64
+Q2_ROW	guard_runs	hyb_open_t4	11.85	8.00	12.07	1.5093	2.9588x_prod(DISJOINT_SLOWER)	1.0694x_oc(OVERLAP)	wall=106.51
+Q2_ROW	guard_runs	hyb_open_t8	8.01	7.98	11.95	1.4975	1.9996x_prod(DISJOINT_SLOWER)	0.7227x_oc(OVERLAP)	wall=74.59
+Q2_ROW	guard_runs	hyb_open_t16	12.01	8.00	12.05	1.5061	2.9983x_prod(DISJOINT_SLOWER)	1.0837x_oc(OVERLAP)	wall=106.30
+
+Q2_SUMMARY	suite=guard_text	cache=WARM	repeats=7	prod_spread=inf	valid=false
+Q2_ROW	guard_text	prod_mibz2_open	3.17	0.00	4.01	inf	1.0000x_prod(CTRL)	infx_oc(OVERLAP)	wall=30.20
+Q2_ROW	guard_text	open_core_L16	0.00	0.00	4.00	inf	0.0000x_prod(OVERLAP)	NaNx_oc(OC_CTRL)	wall=1.09
+Q2_ROW	guard_text	hyb_open_t4	3.99	0.00	4.05	inf	1.2571x_prod(OVERLAP)	infx_oc(OVERLAP)	wall=35.62
+Q2_ROW	guard_text	hyb_open_t8	4.00	3.95	5.78	1.4639	1.2612x_prod(OVERLAP)	infx_oc(OVERLAP)	wall=35.07
+Q2_ROW	guard_text	hyb_open_t16	0.46	0.00	4.01	inf	0.1466x_prod(OVERLAP)	infx_oc(OVERLAP)	wall=2.63
+
+Q2_SUMMARY	suite=guard_random	cache=WARM	repeats=7	prod_spread=2.1250	valid=false
+Q2_ROW	guard_random	prod_mibz2_open	4.02	3.73	7.92	2.1250	1.0000x_prod(CTRL)	0.1689x_oc(DISJOINT_FASTER)	wall=35.58
+Q2_ROW	guard_random	open_core_L16	23.79	19.27	45.66	2.3693	5.9210x_prod(DISJOINT_SLOWER)	1.0000x_oc(OC_CTRL)	wall=221.74
+Q2_ROW	guard_random	hyb_open_t4	27.95	27.32	35.43	1.2966	6.9566x_prod(DISJOINT_SLOWER)	1.1749x_oc(OVERLAP)	wall=251.75
+Q2_ROW	guard_random	hyb_open_t8	28.03	24.00	45.58	1.8993	6.9771x_prod(DISJOINT_SLOWER)	1.1784x_oc(OVERLAP)	wall=262.75
+Q2_ROW	guard_random	hyb_open_t16	27.97	26.77	31.87	1.1905	6.9630x_prod(DISJOINT_SLOWER)	1.1760x_oc(OVERLAP)	wall=267.98

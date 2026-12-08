@@ -1,0 +1,98 @@
+=== PART 1A: Exact Bongard-Style Non-Materialising Selector Induction (Train Split Only) ===
+[census:open_train] children=772,291 (ingroup=43,441, outgroup=728,850) | m_total=5,264,731 = r_c(3,118,828, 59.2%) + h_c(2,145,903, 40.8%) | outgroup_wasted_segs=4,030,474 (76.6%) | unique_masks=(125,3591)
+[census:dense_train] children=1,914,490 (ingroup=35,399, outgroup=1,879,091) | m_total=36,837,578 = r_c(18,466,857, 50.1%) + h_c(18,370,721, 49.9%) | outgroup_wasted_segs=23,874,986 (64.8%) | unique_masks=(957,5627)
+[census:joint_train] children=2,686,781 (ingroup=78,840, outgroup=2,607,941) | m_total=42,102,309 = r_c(21,585,685, 51.3%) + h_c(20,516,624, 48.7%) | outgroup_wasted_segs=27,905,460 (66.3%) | unique_masks=(970,5918)
+
+--- Top Bongard Gates (open_train) ---
+  #1 [KappaGte:4:1 & OccPerNRatio:1:4096] score=1.5109 | gain_recall=99.76% | wasted_segs_pruned=95.55% | inv=True uses_hc=True
+  #2 [GainMinusSegGte:8:0 & OccPerNRatio:1:4096] score=1.5103 | gain_recall=99.17% | wasted_segs_pruned=96.43% | inv=True uses_hc=True
+  #3 [GainMinusSegGte:6:0 & OccPerNRatio:1:4096] score=1.5101 | gain_recall=99.61% | wasted_segs_pruned=95.66% | inv=True uses_hc=True
+  #4 [GainMinusSegGte:4:0 & OccPerNRatio:1:4096] score=1.5052 | gain_recall=99.92% | wasted_segs_pruned=94.32% | inv=True uses_hc=True
+  #5 [KappaGte:3:1 & OccPerNRatio:1:4096] score=1.5021 | gain_recall=99.95% | wasted_segs_pruned=93.77% | inv=True uses_hc=True
+  #6 [GainMinusSegGte:3:0 & OccPerNRatio:1:4096] score=1.4959 | gain_recall=99.99% | wasted_segs_pruned=92.66% | inv=True uses_hc=True
+  #7 [OccPerNRatio:1:4096 & Always] score=1.4859 | gain_recall=100.00% | wasted_segs_pruned=85.99% | inv=True uses_hc=False
+  #8 [KappaGte:4:1 & OccPerNRatio:1:8192] score=1.4811 | gain_recall=99.76% | wasted_segs_pruned=90.59% | inv=True uses_hc=True
+  [Causal Ablation r_c-only (open_train)]:
+    [RcKappaGte:4:1] score=1.2404 | gain_recall=99.95% | wasted_segs_pruned=45.15%
+    [RcKappaGte:3:1] score=1.2100 | gain_recall=99.99% | wasted_segs_pruned=40.01%
+    [RcKappaGte:2:1] score=1.1585 | gain_recall=100.00% | wasted_segs_pruned=31.42%
+    [DepthRcKappaGte:3:3:1] score=1.1270 | gain_recall=100.00% | wasted_segs_pruned=26.17%
+
+--- Top Bongard Gates (dense_train) ---
+  #1 [OccPerNRatio:1:4096 & Always] score=1.4814 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=True uses_hc=False
+  #2 [OccPerNRatio:1:4096 & OccPerNRatio:1:8192] score=1.4514 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=True uses_hc=False
+  #3 [OccPerNRatio:1:4096 & OccPerNRatio:1:16384] score=1.4514 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=True uses_hc=False
+  #4 [OccPerNRatio:1:8192 & Always] score=1.4388 | gain_recall=100.00% | wasted_segs_pruned=78.13% | inv=True uses_hc=False
+  #5 [OccGte:128 & Always] score=1.4210 | gain_recall=100.00% | wasted_segs_pruned=81.83% | inv=False uses_hc=False
+  #6 [OccGte:16 & OccPerNRatio:1:4096] score=1.4114 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=False uses_hc=False
+  #7 [OccGte:32 & OccPerNRatio:1:4096] score=1.4114 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=False uses_hc=False
+  #8 [OccGte:64 & OccPerNRatio:1:4096] score=1.4114 | gain_recall=95.89% | wasted_segs_pruned=92.08% | inv=False uses_hc=False
+  [Causal Ablation r_c-only (dense_train)]:
+    [DepthRcKappaGte:3:3:1] score=1.1378 | gain_recall=89.28% | wasted_segs_pruned=45.84%
+    [RcKappaGte:2:1] score=1.0850 | gain_recall=87.95% | wasted_segs_pruned=39.25%
+    [RcKappaGte:3:1] score=1.0698 | gain_recall=78.78% | wasted_segs_pruned=52.01%
+    [RcKappaGte:4:1] score=1.0431 | gain_recall=72.12% | wasted_segs_pruned=58.65%
+
+--- Top Bongard Gates (joint_train) ---
+  #1 [OccPerNRatio:1:4096 & Always] score=1.5091 | gain_recall=99.19% | wasted_segs_pruned=91.20% | inv=True uses_hc=False
+  #2 [OccPerNRatio:1:4096 & OccPerNRatio:1:8192] score=1.4791 | gain_recall=99.19% | wasted_segs_pruned=91.20% | inv=True uses_hc=False
+  #3 [OccPerNRatio:1:4096 & OccPerNRatio:1:16384] score=1.4791 | gain_recall=99.19% | wasted_segs_pruned=91.20% | inv=True uses_hc=False
+  #4 [DepthGainMinusSegGte:3:4 & OccPerNRatio:1:4096] score=1.4619 | gain_recall=95.89% | wasted_segs_pruned=93.82% | inv=True uses_hc=True
+  #5 [GainMinusSegGte:3:0 & OccPerNRatio:1:4096] score=1.4614 | gain_recall=93.81% | wasted_segs_pruned=97.22% | inv=True uses_hc=True
+  #6 [KappaGte:3:2 & OccPerNRatio:1:4096] score=1.4572 | gain_recall=94.40% | wasted_segs_pruned=95.55% | inv=True uses_hc=True
+  #7 [OccShareGte:1:16 & OccPerNRatio:1:4096] score=1.4524 | gain_recall=93.70% | wasted_segs_pruned=95.91% | inv=True uses_hc=False
+  #8 [GainMinusSegGte:4:0 & OccPerNRatio:1:4096] score=1.4431 | gain_recall=91.27% | wasted_segs_pruned=98.39% | inv=True uses_hc=True
+  [Causal Ablation r_c-only (joint_train)]:
+    [RcKappaGte:4:1] score=1.2549 | gain_recall=94.47% | wasted_segs_pruned=56.70%
+    [RcKappaGte:3:1] score=1.2298 | gain_recall=95.81% | wasted_segs_pruned=50.28%
+    [DepthRcKappaGte:3:3:1] score=1.2069 | gain_recall=97.89% | wasted_segs_pruned=43.00%
+    [RcKappaGte:2:1] score=1.1750 | gain_recall=97.63% | wasted_segs_pruned=38.11%
+
+=== PART 1B: Execution-Guided 5-Island Evolutionary DSL Search (Train Split Only) ===
+[gen 1] eval=14 total=23 | best_joint=seed_lf_hot2(0.280x) | best_weiner_open=g1_10_depth_tau(0.585x, segs=1,107,525, vis/n=0.3844) | best_pareto=g1_10_depth_tau(0.655)
+[gen 2] eval=14 total=37 | best_joint=g2_12_coincidence_inv(0.260x) | best_weiner_open=g2_5_rep_switch(0.583x, segs=1,290,990, vis/n=0.5002) | best_pareto=g2_6_coincidence_inv(0.648)
+[gen 3] eval=14 total=51 | best_joint=g3_0_depth_tau(0.277x) | best_weiner_open=g2_5_rep_switch(0.583x, segs=1,290,990, vis/n=0.5002) | best_pareto=g2_6_coincidence_inv(0.648)
+[gen 4] eval=14 total=65 | best_joint=g3_0_depth_tau(0.277x) | best_weiner_open=g4_8_bongard_gate(0.548x, segs=587,164, vis/n=0.4128) | best_pareto=g4_10_depth_tau(0.625)
+[gen 5] eval=14 total=79 | best_joint=g3_0_depth_tau(0.277x) | best_weiner_open=g4_8_bongard_gate(0.548x, segs=587,164, vis/n=0.4128) | best_pareto=g4_10_depth_tau(0.625)
+
+--- Approximate Bayesian Posterior (out-of-model Dirichlet mass = 1.00%) ---
+  #1 P=4.21% g3_0_depth_tau (depth_tau): rep=LfHot2 gate=(Always&Always) score=GainOnly k=2 tau=4 D=512 | joint=0.277x open=0.426x dense=0.129x | wiki_C=62.5ms wiki_E=95.7ms segs=0 vis/n=0.5260
+  #2 P=4.14% g2_12_coincidence_inv (coincidence_inv): rep=LfHot2 gate=(GainMinusSegGte:6:0&HcLteMcRatio:2:3) score=GainOnly k=2 tau=4 D=1792 | joint=0.260x open=0.387x dense=0.132x | wiki_C=60.0ms wiki_E=84.0ms segs=0 vis/n=0.5260
+  #3 P=4.08% seed_lf_hot2 (seed): rep=LfHot2 gate=(Always&Always) score=GainOnly k=2 tau=4 D=1792 | joint=0.280x open=0.419x dense=0.141x | wiki_C=60.0ms wiki_E=95.9ms segs=0 vis/n=0.5260
+  #4 P=4.02% g1_3_coincidence_inv (coincidence_inv): rep=LfHot2 gate=(HcEqZero&Always) score=GainOnly k=2 tau=4 D=1792 | joint=0.274x open=0.419x dense=0.128x | wiki_C=56.1ms wiki_E=99.8ms segs=0 vis/n=0.5260
+  #5 P=3.91% g3_4_coincidence_inv (coincidence_inv): rep=LfHot2 gate=(OccPerNRatio:1:4096&Always) score=GainOnly k=6 tau=4 D=1792 | joint=0.274x open=0.409x dense=0.139x | wiki_C=59.9ms wiki_E=91.9ms segs=0 vis/n=0.5260
+  #6 P=3.80% g5_9_depth_tau (depth_tau): rep=LfHot2 gate=(Always&Always) score=GainOnly k=2 tau=4 D=1024 | joint=0.286x open=0.441x dense=0.131x | wiki_C=68.0ms wiki_E=95.9ms segs=0 vis/n=0.5260
+  #7 P=3.71% g2_10_depth_tau (depth_tau): rep=LfHot2 gate=(Always&Always) score=GainOnly k=6 tau=4 D=1792 | joint=0.288x open=0.451x dense=0.125x | wiki_C=67.9ms wiki_E=99.9ms segs=0 vis/n=0.5260
+  #8 P=3.44% g2_11_coincidence_inv (coincidence_inv): rep=LfHot2 gate=(GainMinusSegGte:6:0&Always) score=GainOnly k=2 tau=4 D=1792 | joint=0.285x open=0.439x dense=0.130x | wiki_C=67.6ms wiki_E=95.7ms segs=0 vis/n=0.5260
+
+--- Top Pure FlPrescoreWeiner Candidates (ranked on wikidata_train paid CE) ---
+  W#1 g4_8_bongard_gate: gate=(GainMinusSegGte:6:0&OccPerNRatio:1:4096) score=GainOnly k=3 tau=64 D=1792 | wiki_C=112.0ms wiki_E=91.6ms wiki_CE=203.6ms segs=587,164 (11.2%) vis/n=0.4128 dense_C=222.2ms
+  W#2 g2_5_rep_switch: gate=(Always&Always) score=GainOnly k=2 tau=4 D=1792 | wiki_C=98.7ms wiki_E=117.9ms wiki_CE=216.6ms segs=1,290,990 (24.5%) vis/n=0.5002 dense_C=322.6ms
+  W#3 g2_7_coincidence_inv: gate=(DepthKappaGte:3:4:1&OccPerNRatio:1:4096) score=GainOnly k=3 tau=4 D=1792 | wiki_C=135.4ms wiki_E=79.5ms wiki_CE=214.8ms segs=1,076,110 (20.4%) vis/n=0.3852 dense_C=398.0ms
+  W#4 g2_13_depth_tau: gate=(OccPerNRatio:1:4096&OccPerNRatio:1:8192) score=GainOnly k=3 tau=32 D=1792 | wiki_C=132.0ms wiki_E=83.9ms wiki_CE=215.9ms segs=1,107,525 (21.0%) vis/n=0.3844 dense_C=489.4ms
+  W#5 g2_1_rep_switch: gate=(HcLteMcRatio:2:3&Always) score=GainOnly k=2 tau=4 D=1792 | wiki_C=96.0ms wiki_E=123.7ms wiki_CE=219.8ms segs=1,221,274 (23.2%) vis/n=0.5544 dense_C=314.6ms
+  W#6 g1_10_depth_tau: gate=(OccPerNRatio:1:4096&OccPerNRatio:1:8192) score=GainOnly k=3 tau=4 D=1792 | wiki_C=137.7ms wiki_E=79.8ms wiki_CE=217.6ms segs=1,107,525 (21.0%) vis/n=0.3844 dense_C=479.3ms
+  W#7 g3_6_rep_switch: gate=(GainMinusSegGte:6:0&HcLteMcRatio:2:3) score=GainOnly k=2 tau=4 D=1792 | wiki_C=91.2ms wiki_E=126.9ms wiki_CE=218.1ms segs=351,602 (6.7%) vis/n=0.5957 dense_C=231.8ms
+  W#8 g3_1_coincidence_inv: gate=(HcLteMcRatio:1:2&OccPerNRatio:1:8192) score=GainOnly k=3 tau=64 D=1792 | wiki_C=119.7ms wiki_E=100.0ms wiki_CE=219.7ms segs=992,531 (18.9%) vis/n=0.4696 dense_C=403.7ms
+  W#9 g4_0_depth_tau: gate=(OccPerNRatio:1:4096&OccPerNRatio:1:8192) score=GainOnly k=3 tau=64 D=512 | wiki_C=126.9ms wiki_E=96.5ms wiki_CE=223.5ms segs=1,107,525 (21.0%) vis/n=0.4344 dense_C=476.8ms
+  W#10 g2_4_coincidence_inv: gate=(OccPerNRatio:1:16384&OccPerNRatio:1:4096) score=GainOnly k=3 tau=4 D=1792 | wiki_C=143.6ms wiki_E=82.2ms wiki_CE=225.8ms segs=1,107,525 (21.0%) vis/n=0.3844 dense_C=481.0ms
+
+=== PART 1C: AlexNot-ODE Symbolic Cost-Model Induction & Bayesian Posterior (Train Split Only) ===
+
+--- Induced Symbolic Cost Models for C_ms (n_obs=216, out-of-model=7.8%) ---
+  [n_MB baseline] 22.498*n_MB | train_MAPE=65.56% | score=-9.32
+  #1 P=57.3% (add_term, k=3): 5.696*r_M + 20.327*prescore_M + 1.386*base_writes_M | train_MAPE=4.86% | score=-70.02
+  #2 P=10.4% (add_term, k=4): 4.488*r_M + 20.359*prescore_M + 1.221*base_writes_M + 0.376*dict_K | train_MAPE=5.09% | score=-67.89
+  #3 P=9.4% (tie_params, k=3): 15.462*(r_M+prescore_M) + 6.173*segs_mat_M + 1.383*base_writes_M | train_MAPE=5.28% | score=-67.75
+  #4 P=4.9% (add_term, k=4): 13.107*r_M + 16.468*prescore_M + 4.975*segs_mat_M + 1.388*base_writes_M | train_MAPE=5.31% | score=-66.94
+  #5 P=2.9% (tie_params, k=3): 1.126*(n_MB+base_writes_M) + 3.169*r_M + 20.460*prescore_M | train_MAPE=5.64% | score=-66.26
+  [Max Posterior Divergence among top-4]: 9.5% -> {'m1': '4.488*r_M + 20.359*prescore_M + 1.221*base_writes_M + 0.376*dict_K', 'm2': '13.107*r_M + 16.468*prescore_M + 4.975*segs_mat_M + 1.388*base_writes_M', 'arm': 'c_hc0_k6', 'corpus': 'wikidata', 'blk_idx': 9, 'actual': 4.797, 'pred_m1': 4.8669, 'pred_m2': 4.4256, 'rel_div': 0.095}
+
+--- Induced Symbolic Cost Models for E_ms (n_obs=216, out-of-model=6.7%) ---
+  [n_MB baseline] 7.219*n_MB | train_MAPE=46.98% | score=-17.57
+  #1 P=49.1% (tie_params, k=1): 11.193*(vis_x_logD+vis_x_rn) | train_MAPE=7.63% | score=-61.35
+  #2 P=22.7% (tie_params, k=1): 11.676*(visits_M+vis_x_rn) | train_MAPE=7.95% | score=-60.38
+  #3 P=6.7% (add_term, k=2): 11.565*vis_x_logD + 9.686*vis_x_rn | train_MAPE=8.23% | score=-58.86
+  #4 P=6.1% (add_term, k=2): 12.609*visits_M + 8.129*vis_x_rn | train_MAPE=8.27% | score=-58.74
+  #5 P=3.7% (tie_params, k=2): 8.876*(visits_M+vis_x_rn) + 3.357*vis_x_logD | train_MAPE=8.37% | score=-58.10
+  [Max Posterior Divergence among top-4]: 14.9% -> {'m1': '11.676*(visits_M+vis_x_rn)', 'm2': '11.565*vis_x_logD + 9.686*vis_x_rn', 'arm': 'c_gain4_k4', 'corpus': 'docs_md', 'blk_idx': 2, 'actual': 13.745, 'pred_m1': 14.2689, 'pred_m2': 12.2845, 'rel_div': 0.1495}

@@ -1,0 +1,16 @@
+variant: 4 batches, 784 runs, effort 432.2 s, hash a8830caee5c511a6
+
+## Variant (bench-a6b-aos6fp-ship-i9-v1)
+
+T=1 opt-aos6fp: /ship 0.9588 [0.9533, 0.9642] 54/56<1  /narrow 0.9716 [0.9660, 0.9773] 52/56<1  /aos6fp 1.0000 [1.0000, 1.0000] 0/56<1  rss/ship 1.0067
+T=1 opt-aos6fp-lpair: /ship 0.9583 [0.9532, 0.9635] 56/56<1  /narrow 0.9712 [0.9662, 0.9762] 52/56<1  /aos6fp 0.9996 [0.9936, 1.0055] 28/56<1  rss/ship 1.0067
+T=1 opt-aos6fp-allpair: /ship 0.9641 [0.9589, 0.9694] 55/56<1  /narrow 0.9771 [0.9722, 0.9820] 50/56<1  /aos6fp 1.0056 [1.0005, 1.0107] 21/56<1  rss/ship 1.0067
+T=1 A/A 0.9918 [0.9864, 0.9973] 37/56<1; narrow/ship 0.9868 [0.9817, 0.9918] 46/56<1; mibz2/ship 1.1748 [1.1676, 1.1821] 0/56<1
+T=10 opt-aos6fp: /ship 0.9841 [0.9679, 1.0006] 36/56<1  /narrow 0.9897 [0.9741, 1.0055] 34/56<1  /aos6fp 1.0000 [1.0000, 1.0000] 0/56<1  rss/ship 1.0052
+T=10 opt-aos6fp-lpair: /ship 0.9770 [0.9604, 0.9938] 41/56<1  /narrow 0.9825 [0.9660, 0.9994] 41/56<1  /aos6fp 0.9928 [0.9751, 1.0108] 33/56<1  rss/ship 1.0060
+T=10 opt-aos6fp-allpair: /ship 0.9880 [0.9690, 1.0074] 36/56<1  /narrow 0.9937 [0.9755, 1.0122] 34/56<1  /aos6fp 1.0040 [0.9871, 1.0212] 28/56<1  rss/ship 1.0087
+T=10 A/A 1.0001 [0.9832, 1.0173] 29/56<1; narrow/ship 0.9943 [0.9784, 1.0106] 31/56<1; mibz2/ship 1.0199 [1.0044, 1.0358] 16/56<1
+
+VARIANT 10-thread reading (frozen rule): NO SHIPPED-SHAPE GAIN RESOLVED (bound 0.9841 [0.9679, 1.0006] 36/56<1)
+1-thread opt-aos6fp-lpair beats opt-aos6fp: False (0.9996 [0.9936, 1.0055] 28/56<1)
+1-thread opt-aos6fp-allpair beats opt-aos6fp: False (1.0056 [1.0005, 1.0107] 21/56<1)

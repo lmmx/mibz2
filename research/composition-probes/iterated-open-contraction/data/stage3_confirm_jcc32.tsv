@@ -1,0 +1,63 @@
+# TIMING corpus=wikidata_heldout116 blocks=116 repeats=11 inner=1 cache=WARM c0_spread=1.1005 (VALID) vm_hwm_kib=87596
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	215.98	215.59	237.26	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	279.92	275.21	307.32	1.2985	1.2734	1.3241	true	223.36	0.00	83.96
+C2_local_open32	275.26	270.72	322.74	1.2724	1.2463	1.2990	true	151.98	0.00	135.87
+V2_open2_32_16	591.73	579.60	636.27	2.7137	2.6467	2.7823	true	167.69	331.76	92.05
+V2_open2_16_4	715.51	684.52	764.06	3.2716	3.1580	3.3893	true	211.22	449.86	98.97
+V3_onehop_16_1	645.08	628.47	674.02	2.9420	2.8535	3.0332	true	214.58	336.46	104.17
+# SCRATCH_BYTES k1=2954560 k2=4411520 arena=71772 walk_fast=6496 walk_fallback=0
+# TIMING corpus=wikidata_heldout116 blocks=116 repeats=11 inner=1 cache=COLD64M c0_spread=1.1695 (VALID) vm_hwm_kib=154624
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	226.13	215.55	252.09	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	301.06	279.77	314.59	1.3082	1.2646	1.3533	true	198.64	0.00	91.97
+C2_local_open32	294.51	271.87	309.23	1.2665	1.2272	1.3071	true	151.89	0.00	119.86
+V2_open2_32_16	652.42	571.55	705.75	2.8077	2.7186	2.8997	true	169.38	280.96	150.41
+V2_open2_16_4	780.98	687.30	822.12	3.3422	3.2702	3.4159	true	218.31	441.65	92.16
+V3_onehop_16_1	679.65	623.52	780.10	2.9551	2.8202	3.0965	true	257.08	405.84	117.18
+# SCRATCH_BYTES k1=2954560 k2=4411520 arena=71772 walk_fast=6496 walk_fallback=0
+# TIMING corpus=text blocks=7 repeats=7 inner=4 cache=WARM c0_spread=1.1925 (VALID) vm_hwm_kib=154576
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	21.00	20.94	24.98	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	77.75	74.89	81.71	3.6089	3.3810	3.8522	true	0.00	0.00	0.00
+C2_local_open32	65.81	61.74	69.54	3.0373	2.8680	3.2165	true	0.00	0.00	0.00
+V2_open2_32_16	204.58	191.29	213.38	9.4408	8.8870	10.0292	true	0.00	0.00	0.00
+V2_open2_16_4	244.66	241.48	255.99	11.3865	10.6157	12.2133	true	0.00	0.00	0.00
+V3_onehop_16_1	241.19	230.87	267.68	11.2317	10.4431	12.0798	true	0.00	0.00	0.00
+# SCRATCH_BYTES k1=4875624 k2=16485344 arena=55343 walk_fast=421 walk_fallback=566
+# TIMING corpus=runs blocks=1 repeats=7 inner=16 cache=WARM c0_spread=1.4017 (NOISY) vm_hwm_kib=154576
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	0.50	0.48	0.67	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	1.08	0.98	1.35	2.0356	1.6670	2.4858	true	0.00	0.00	0.00
+C2_local_open32	1.06	0.97	1.32	2.0508	1.7936	2.3448	true	0.00	0.00	0.00
+V2_open2_32_16	2.35	2.15	2.60	4.4077	3.9071	4.9726	true	0.00	0.00	0.00
+V2_open2_16_4	2.74	2.49	3.05	5.0321	4.4435	5.6986	true	0.00	0.00	0.00
+V3_onehop_16_1	3.22	3.08	3.62	6.0422	5.4798	6.6623	true	0.00	0.00	0.00
+# SCRATCH_BYTES k1=516936 k2=914056 arena=52786 walk_fast=561 walk_fallback=0
+# TIMING corpus=records blocks=4 repeats=7 inner=4 cache=WARM c0_spread=1.1516 (VALID) vm_hwm_kib=154576
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	10.00	9.99	11.51	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	12.98	12.79	13.22	1.2513	1.1743	1.3332	true	0.00	0.00	0.00
+C2_local_open32	13.70	12.82	18.05	1.3450	1.2479	1.4497	true	0.00	0.00	0.00
+V2_open2_32_16	16.87	15.99	17.36	1.5998	1.5039	1.7019	true	0.00	0.00	0.00
+V2_open2_16_4	28.98	27.96	30.52	2.8063	2.6772	2.9416	true	0.00	0.00	0.00
+V3_onehop_16_1	33.98	33.09	35.92	3.3151	3.1079	3.5361	true	0.00	0.00	0.00
+# SCRATCH_BYTES k1=1750476 k2=5049992 arena=83448 walk_fast=564 walk_fallback=0
+# TIMING corpus=random blocks=3 repeats=7 inner=4 cache=WARM c0_spread=1.0917 (VALID) vm_hwm_kib=154576
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	11.00	10.98	11.99	1.0000	1.0000	1.0000	false	0.00	0.00	0.00
+C1_local_open16	48.15	45.90	49.49	4.2503	4.0798	4.4279	true	0.00	0.00	0.00
+C2_local_open32	48.76	45.96	53.78	4.3164	4.0536	4.5964	true	0.00	0.00	0.00
+V2_open2_32_16	58.57	54.84	62.43	5.1087	4.7998	5.4374	true	0.00	0.00	0.00
+V2_open2_16_4	54.94	54.74	60.37	5.0109	4.8044	5.2262	true	0.00	0.00	0.00
+V3_onehop_16_1	185.48	164.85	207.04	16.4542	14.8561	18.2241	true	0.00	0.00	0.00
+# SCRATCH_BYTES k1=4238448 k2=7347304 arena=83436 walk_fast=367 walk_fallback=56
+# TIMING corpus=onebyte blocks=1 repeats=7 inner=16 cache=WARM c0_spread=250057562.5000 (NOISY) vm_hwm_kib=154576
+arm	med_ms	min_ms	max_ms	gm_vs_c0	ci95_lo	ci95_hi	zo	c1_ms	c2_ms	e_ms
+C0_shipped_open16	0.25	0.00	0.25	NaN	NaN	NaN	false	0.00	0.00	0.00
+C1_local_open16	0.00	0.00	0.00	NaN	NaN	NaN	false	0.00	0.00	0.00
+C2_local_open32	0.00	0.00	0.25	NaN	NaN	NaN	false	0.00	0.00	0.00
+V2_open2_32_16	0.00	0.00	0.25	NaN	NaN	NaN	false	0.00	0.00	0.00
+V2_open2_16_4	0.00	0.00	0.25	NaN	NaN	NaN	false	0.00	0.00	0.00
+V3_onehop_16_1	0.00	0.00	0.25	NaN	NaN	NaN	false	0.00	0.00	0.00
+# SCRATCH_BYTES k1=41936 k2=82024 arena=0 walk_fast=0 walk_fallback=561

@@ -1,0 +1,6 @@
+PARITY OK: text.bz2 (52 blocks checked, u32/u24/u24d/u21 100% bit-exact)
+  1W thread-CPU (8x900k blks, med of 7): u32 build=12.54ms walk=33.47ms tot=46.01ms | u24 build=13.21ms (1.053x) walk=41.97ms (1.254x) tot=55.18ms (1.199x) | u24d walk=42.03ms (1.256x) tot=55.24ms (1.201x) | u21 build=12.00ms (0.957x) walk=52.46ms (1.567x) tot=64.46ms (1.401x)
+PARITY OK: random.bz2 (16 blocks checked, u32/u24/u24d/u21 100% bit-exact)
+  1W thread-CPU (8x900k blks, med of 7): u32 build=9.63ms walk=34.59ms tot=44.22ms | u24 build=9.06ms (0.941x) walk=49.80ms (1.440x) tot=58.86ms (1.331x) | u24d walk=50.53ms (1.461x) tot=59.59ms (1.348x) | u21 build=6.83ms (0.709x) walk=63.37ms (1.832x) tot=70.20ms (1.587x)
+PARITY OK: records.bz2 (16 blocks checked, u32/u24/u24d/u21 100% bit-exact)
+  1W thread-CPU (8x900k blks, med of 7): u32 build=9.77ms walk=33.82ms tot=43.59ms | u24 build=8.92ms (0.913x) walk=48.28ms (1.428x) tot=57.20ms (1.312x) | u24d walk=48.33ms (1.429x) tot=57.25ms (1.313x) | u21 build=6.71ms (0.686x) walk=61.41ms (1.816x) tot=68.11ms (1.562x)

@@ -1,0 +1,159 @@
+E0 blocks 116
+E0 sum n 104398845 (expect 104398845)
+E0 sum r(L) 7508693 (expect 7508693)
+E0 sum k(u3) 2831933 (expect 2831933)
+E0 sum r_D(u3) 741399 (expect 741399)
+
+depth strategy policy method  steps  /n  ratio_vs_direct_best  first_level_share
+-- depth 3: k = 2831933; direct Sub 13,335,868 Hop 24,287,113 Best 13,335,868
+   bigram  Raw   Hop    21,044,337  0.2016n   1.5780x   0.982
+   bigram  Raw   Sub    13,120,594  0.1257n   0.9839x   0.967
+   bigram  Route Best   13,026,588  0.1248n   0.9768x   0.974
+   bigram  Route Hop    20,999,778  0.2011n   1.5747x   0.984
+   bigram  Route Sub    13,072,814  0.1252n   0.9803x   0.971
+   bigram  Word  Best   13,071,147  0.1252n   0.9801x   0.971
+   bigram  Word  Hop    21,044,337  0.2016n   1.5780x   0.982
+   bigram  Word  Sub    13,120,594  0.1257n   0.9839x   0.967
+   chain   Raw   Hop    19,935,530  0.1910n   1.4949x   0.897
+   chain   Raw   Sub    12,818,044  0.1228n   0.9612x   0.815
+   chain   Route Best   12,382,210  0.1186n   0.9285x   0.843
+   chain   Route Hop    19,816,644  0.1898n   1.4860x   0.902
+   chain   Route Sub    12,690,912  0.1216n   0.9516x   0.823
+   chain   Word  Best   12,501,096  0.1197n   0.9374x   0.835
+   chain   Word  Hop    19,935,530  0.1910n   1.4949x   0.897
+   chain   Word  Sub    12,818,044  0.1228n   0.9612x   0.815
+   direct  Raw   Best   13,335,868  0.1277n   1.0000x   1.000
+   direct  Raw   Hop    24,287,113  0.2326n   1.8212x   1.000
+   direct  Raw   Sub    13,335,868  0.1277n   1.0000x   1.000
+   letter  Raw   Hop    20,193,811  0.1934n   1.5142x   0.885
+   letter  Raw   Sub    12,791,713  0.1225n   0.9592x   0.816
+   letter  Route Best   12,528,977  0.1200n   0.9395x   0.834
+   letter  Route Hop    19,975,403  0.1913n   1.4979x   0.895
+   letter  Route Sub    12,625,710  0.1209n   0.9467x   0.827
+   letter  Word  Best   12,735,355  0.1220n   0.9550x   0.820
+   letter  Word  Hop    20,193,811  0.1934n   1.5142x   0.885
+   letter  Word  Sub    12,791,713  0.1225n   0.9592x   0.816
+-- depth 4: k = 1908569; direct Sub 14,365,016 Hop 28,957,322 Best 14,365,016
+   bigram  Raw   Hop    27,766,623  0.2660n   1.9329x   0.993
+   bigram  Raw   Sub    14,438,531  0.1383n   1.0051x   0.987
+   bigram  Route Best   14,435,099  0.1383n   1.0049x   0.987
+   bigram  Route Hop    27,762,772  0.2659n   1.9327x   0.993
+   bigram  Route Sub    14,435,108  0.1383n   1.0049x   0.987
+   bigram  Word  Best   14,438,522  0.1383n   1.0051x   0.987
+   bigram  Word  Hop    27,766,623  0.2660n   1.9329x   0.993
+   bigram  Word  Sub    14,438,531  0.1383n   1.0051x   0.987
+   chain   Raw   Hop    19,702,092  0.1887n   1.3715x   0.922
+   chain   Raw   Sub    14,359,853  0.1375n   0.9996x   0.913
+   chain   Route Best   14,322,001  0.1372n   0.9970x   0.915
+   chain   Route Hop    19,663,106  0.1883n   1.3688x   0.924
+   chain   Route Sub    14,322,011  0.1372n   0.9970x   0.915
+   chain   Word  Best   14,359,850  0.1375n   0.9996x   0.913
+   chain   Word  Hop    19,702,092  0.1887n   1.3715x   0.922
+   chain   Word  Sub    14,359,853  0.1375n   0.9996x   0.913
+   direct  Raw   Best   14,365,016  0.1376n   1.0000x   1.000
+   direct  Raw   Hop    28,957,322  0.2774n   2.0158x   1.000
+   direct  Raw   Sub    14,365,016  0.1376n   1.0000x   1.000
+   letter  Raw   Hop    19,707,874  0.1888n   1.3719x   0.922
+   letter  Raw   Sub    14,283,117  0.1368n   0.9943x   0.917
+   letter  Route Best   14,246,944  0.1365n   0.9918x   0.920
+   letter  Route Hop    19,670,698  0.1884n   1.3693x   0.924
+   letter  Route Sub    14,246,944  0.1365n   0.9918x   0.920
+   letter  Word  Best   14,283,117  0.1368n   0.9943x   0.917
+   letter  Word  Hop    19,707,874  0.1888n   1.3719x   0.922
+   letter  Word  Sub    14,283,117  0.1368n   0.9943x   0.917
+-- depth 6: k = 1352540; direct Sub 15,103,292 Hop 42,506,919 Best 15,103,292
+   bigram  Raw   Hop    38,996,865  0.3735n   2.5820x   0.995
+   bigram  Raw   Sub    15,204,109  0.1456n   1.0067x   0.988
+   bigram  Route Best   15,200,762  0.1456n   1.0065x   0.988
+   bigram  Route Hop    38,993,968  0.3735n   2.5818x   0.995
+   bigram  Route Sub    15,200,766  0.1456n   1.0065x   0.988
+   bigram  Word  Best   15,204,104  0.1456n   1.0067x   0.988
+   bigram  Word  Hop    38,996,865  0.3735n   2.5820x   0.995
+   bigram  Word  Sub    15,204,109  0.1456n   1.0067x   0.988
+   chain   Raw   Hop    28,842,043  0.2763n   1.9097x   0.964
+   chain   Raw   Sub    15,105,535  0.1447n   1.0001x   0.941
+   chain   Route Best   15,077,708  0.1444n   0.9983x   0.942
+   chain   Route Hop    28,819,419  0.2761n   1.9082x   0.965
+   chain   Route Sub    15,078,055  0.1444n   0.9983x   0.942
+   chain   Word  Best   15,105,199  0.1447n   1.0001x   0.941
+   chain   Word  Hop    28,842,043  0.2763n   1.9097x   0.964
+   chain   Word  Sub    15,105,535  0.1447n   1.0001x   0.941
+   direct  Raw   Best   15,103,292  0.1447n   1.0000x   1.000
+   direct  Raw   Hop    42,506,919  0.4072n   2.8144x   1.000
+   direct  Raw   Sub    15,103,292  0.1447n   1.0000x   1.000
+   letter  Raw   Hop    28,836,529  0.2762n   1.9093x   0.964
+   letter  Raw   Sub    15,105,560  0.1447n   1.0002x   0.941
+   letter  Route Best   15,078,429  0.1444n   0.9984x   0.942
+   letter  Route Hop    28,817,211  0.2760n   1.9080x   0.965
+   letter  Route Sub    15,079,391  0.1444n   0.9984x   0.942
+   letter  Word  Best   15,104,609  0.1447n   1.0001x   0.941
+   letter  Word  Hop    28,836,529  0.2762n   1.9093x   0.964
+   letter  Word  Sub    15,105,560  0.1447n   1.0002x   0.941
+-- depth 8: k = 621237; direct Sub 15,574,339 Hop 50,786,172 Best 15,574,339
+   bigram  Raw   Hop    39,600,385  0.3793n   2.5427x   0.988
+   bigram  Raw   Sub    15,529,840  0.1488n   0.9971x   0.965
+   bigram  Route Best   15,457,293  0.1481n   0.9925x   0.970
+   bigram  Route Hop    39,591,713  0.3792n   2.5421x   0.988
+   bigram  Route Sub    15,516,628  0.1486n   0.9963x   0.966
+   bigram  Word  Best   15,465,782  0.1481n   0.9930x   0.969
+   bigram  Word  Hop    39,600,385  0.3793n   2.5427x   0.988
+   bigram  Word  Sub    15,529,840  0.1488n   0.9971x   0.965
+   chain   Raw   Hop    24,548,508  0.2351n   1.5762x   0.865
+   chain   Raw   Sub    15,290,168  0.1465n   0.9818x   0.832
+   chain   Route Best   15,192,671  0.1455n   0.9755x   0.838
+   chain   Route Hop    24,492,031  0.2346n   1.5726x   0.867
+   chain   Route Sub    15,223,891  0.1458n   0.9775x   0.836
+   chain   Word  Best   15,257,773  0.1461n   0.9797x   0.834
+   chain   Word  Hop    24,548,508  0.2351n   1.5762x   0.865
+   chain   Word  Sub    15,290,168  0.1465n   0.9818x   0.832
+   direct  Raw   Best   15,574,339  0.1492n   1.0000x   1.000
+   direct  Raw   Hop    50,786,172  0.4865n   3.2609x   1.000
+   direct  Raw   Sub    15,574,339  0.1492n   1.0000x   1.000
+   letter  Raw   Hop    24,808,424  0.2376n   1.5929x   0.856
+   letter  Raw   Sub    15,385,537  0.1474n   0.9879x   0.827
+   letter  Route Best   15,294,633  0.1465n   0.9820x   0.832
+   letter  Route Hop    24,777,689  0.2373n   1.5909x   0.857
+   letter  Route Sub    15,325,399  0.1468n   0.9840x   0.831
+   letter  Word  Best   15,347,530  0.1470n   0.9854x   0.829
+   letter  Word  Hop    24,808,424  0.2376n   1.5929x   0.856
+   letter  Word  Sub    15,385,537  0.1474n   0.9879x   0.827
+
+D1/D3: best valid (Raw|Word) chain vs direct Best, and first-level bound
+  d=3: best ('chain', 'Word', 'Best') 12,501,096 = 0.9374x direct (116/116 blocks below); first-level floor via u[0] 0.7831x, via u[..2] 0.9516x; verdict STOP
+  d=4: best ('letter', 'Raw', 'Sub') 14,283,117 = 0.9943x direct (112/116 blocks below); first-level floor via u[0] 0.9122x, via u[..2] 0.9923x; verdict no opportunity
+  d=6: best ('letter', 'Word', 'Best') 15,104,609 = 1.0001x direct (38/116 blocks below); first-level floor via u[0] 0.9408x, via u[..2] 0.9948x; verdict no opportunity
+  d=8: best ('chain', 'Word', 'Best') 15,257,773 = 0.9797x direct (31/116 blocks below); first-level floor via u[0] 0.8173x, via u[..2] 0.9623x; verdict no opportunity
+
+D2: chain/Word/Best per-level steps strictly decreasing from level 1
+  d=3: 116/116 decreasing (100.0%); level counts {3: 116}; level totals [10443926, 1677083, 380087]
+  d=4: 44/116 decreasing (37.9%); level counts {4: 116}; level totals [13104027, 1071718, 87593, 96512]
+  d=6: 106/116 decreasing (91.4%); level counts {4: 95, 3: 9, 5: 11, 6: 1}; level totals [14209730, 716859, 162076, 15787, 744, 3]
+  d=8: 11/116 decreasing (9.5%); level counts {5: 59, 6: 30, 4: 20, 3: 3, 7: 4}; level totals [12728156, 1987082, 175545, 138201, 162034, 59894, 6861]
+
+Word merging between levels: bands entering level 2, Raw vs Word vs Route (Sub)
+  d=3 letter: raw 925,000 word 925,000 route 863,606
+  d=3 bigram: raw 799,271 word 799,271 route 733,601
+  d=3 chain : raw 925,000 word 925,000 route 863,606
+  d=4 letter: raw 856,639 word 856,639 route 827,810
+  d=4 bigram: raw 611,070 word 611,070 route 587,597
+  d=4 chain : raw 856,639 word 856,639 route 827,810
+  d=6 letter: raw 555,126 word 555,126 route 529,127
+  d=6 bigram: raw 429,335 word 429,335 route 408,934
+  d=6 chain : raw 555,126 word 555,126 route 529,127
+  d=8 letter: raw 839,035 word 839,035 route 811,566
+  d=8 bigram: raw 417,667 word 417,667 route 392,035
+  d=8 chain : raw 839,035 word 839,035 route 811,566
+
+Eliminated-band floor (E_sub, each elimination >= 1 step)
+  d=3 direct: elims 9,967,129 (0.0955n), steps 13,335,868, steps/elim 1.338
+  d=3 letter: elims 9,154,485 (0.0877n), steps 12,791,713, steps/elim 1.397
+  d=3 chain : elims 9,305,448 (0.0891n), steps 12,818,044, steps/elim 1.377
+  d=8 direct: elims 10,666,665 (0.1022n), steps 15,574,339, steps/elim 1.460
+  d=8 letter: elims 10,923,712 (0.1046n), steps 15,385,537, steps/elim 1.408
+  d=8 chain : elims 10,839,216 (0.1038n), steps 15,290,168, steps/elim 1.411
+
+Universal floor F(T) = L-run pieces outside the target (any word-valid chain, any order, E_sub)
+  d=3: F = 7,462,224 (0.0715n, 0.9938 r(L)) = 0.5596x direct E_sub; best valid chain 1.675x F; direct 1.787x F; v4d (11,996,922) = 1.608x F
+  d=4: F = 7,497,637 (0.0718n) = 0.5219x direct E_sub; best valid chain 1.905x F
+  d=6: F = 7,507,307 (0.0719n) = 0.4971x direct E_sub; best valid chain 2.012x F
+  d=8: F = 7,505,007 (0.0719n) = 0.4819x direct E_sub; best valid chain 2.033x F

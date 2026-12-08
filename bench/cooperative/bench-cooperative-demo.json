@@ -1,0 +1,28 @@
+{
+  "purpose": "protocol-demo",
+  "order": [
+    "a",
+    "b",
+    "b",
+    "a"
+  ],
+  "batches": 3,
+  "rounds_per_batch": 2,
+  "warmups": 1,
+  "settle_seconds": 0.1,
+  "budget_seconds": 120,
+  "commands": {
+    "a": [
+      "python3",
+      "bench/cooperative_probe.py"
+    ],
+    "b": [
+      "python3",
+      "bench/cooperative_probe.py"
+    ]
+  },
+  "files": {
+    "bench/cooperative_probe.py": "26c50802888daa81ba9bfb869f446c742300c32b3eb97eb3026342b7a23e4b7a"
+  },
+  "stdout_sha256": "b40fea1876e802657d37586c29e30dc565aaf32cc02d17662742a3f86190c117"
+}

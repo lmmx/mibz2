@@ -1,0 +1,3 @@
+date	investigation	finding	evidence
+2026-12-04	decoder-composition--zero-memset-u9u10-i9	#2499 pool (zero-memset-clamped-direct-open/src/pool.rs take_job) has a lost wakeup when threads > cap (2t).min(8): a parked worker is never woken after the queue drains and the decode never joins; 3/240 ten-thread text decodes hung on the VM, 0/480 with notify_all on drained exit	REGISTRATION.md section 2; gdb stacks main in join, one worker in take_job wait
+2026-12-04	decoder-composition--zero-memset-u9u10-i9	#2499 composed arms (C3, C4, U9, U10) report BadCodeLength where shipped mibz2 reports Truncated for a truncation inside the first block tables (ab gen scale-4 text cut at byte 2378), at 1/3/10 threads; error-kind parity gap outside #2499s 13/13 suite	smoke/malformed.tsv
