@@ -1,0 +1,112 @@
+{
+ "anytime_endpoint_induction": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 27
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": true,
+   "sha256": "799cd73dc8d4ca631f99b0f91c8ccd9109714ac16c495e6c3a2736ef5507bf91",
+   "stated": "799cd73dc8d4ca631f99b0f91c8ccd9109714ac16c495e6c3a2736ef5507bf91"
+  }
+ },
+ "derived_column_rle_constructor": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 27
+  },
+  "pass": true,
+  "registration": {
+   "match": true,
+   "sha256": "4d7fa8ea3defbe416d1c911a62ad938356b06b7992c19c1a49ca26d61e2aec23",
+   "stated": "4d7fa8ea"
+  }
+ },
+ "derived_column_wavefront_constructor": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 51
+  },
+  "pass": true,
+  "registration": {
+   "match": true,
+   "sha256": "664d0cc3b959cf027186e7565ad191d7362ebb33f8cbcb0da004d60b949cf5f3",
+   "stated": "664d0cc3"
+  }
+ },
+ "v3_level_bwt": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 15
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": null,
+   "sha256": "f16dbd874c32009647269f31a41d289efe3366c9da6105f161ac79d55e016396",
+   "stated": null
+  }
+ },
+ "v4_endpoint_induction": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 37
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": true,
+   "sha256": "943a6c5a6d883be7f14efb7b36c005c4849839399693608a8c22e519d0cecbd5",
+   "stated": "943a6c5a6d883be7f14efb7b36c005c4849839399693608a8c22e519d0cecbd5"
+  }
+ },
+ "v5_l2_hybrid_induction": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 25
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": true,
+   "sha256": "6c5299412eec35493dc098592fbcba3eedd832c202f32c9c59ed28c6671cfad9",
+   "stated": "6c5299412eec35493dc098592fbcba3eedd832c202f32c9c59ed28c6671cfad9"
+  }
+ },
+ "v5_multisentinel_induction": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 20
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": true,
+   "sha256": "c791569cc894efeb736a9c2ddde64cc278cd37ad72a1f7b7a689571237ec21d6",
+   "stated": "c791569cc894efeb736a9c2ddde64cc278cd37ad72a1f7b7a689571237ec21d6"
+  }
+ },
+ "v5_open_contracted": {
+  "manifest": {
+   "mismatch": [],
+   "missing": [],
+   "ok": 15
+  },
+  "pass": true,
+  "registered_before_impl": true,
+  "registration": {
+   "match": true,
+   "sha256": "da0b927727fdb10eda54af99492b4620a7bf99e9df36faf0464c94c049c7c572",
+   "stated": "da0b927727fdb10eda54af99492b4620a7bf99e9df36faf0464c94c049c7c572"
+  }
+ }
+}

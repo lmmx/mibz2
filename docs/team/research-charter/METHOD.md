@@ -5,6 +5,11 @@ mathematical research on mibz2's inverse kernels. A session's opening prompt
 ([MASTER-PROMPT.md](MASTER-PROMPT.md)) sets the mission and points here, and this document governs
 the method.*
 
+> **Since 26 November 2026** there is no coordinator or role routing. Where this document gives the
+> Coordinator (or a named role) a duty, the acting participant who takes the work through the
+> frontier holds it ([frontier/README.md](../../../frontier/README.md)); audits that must be
+> independent go to a different agent (RULES O2), and hand-backs are claims, deltas and PRs.
+
 ## 1. The mandate: foundational change
 
 The project's breakthroughs changed the **computational primitive**, not its implementation:

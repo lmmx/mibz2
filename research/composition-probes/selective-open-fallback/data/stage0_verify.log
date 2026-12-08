@@ -1,0 +1,4 @@
+=== Stage 0 Theorem & Malformed-Stream Verification ===
+exhaustive_bijections=5913 exhaustive_checks=80638 random_bijections=1000 random_checks=2000 invalid_rejections=5/5 malformed_streams=10/10 failures=0
+Stage0 train: 117 blks, m=13042101, V2c_chained exact=PASS
+Stage0 heldout: 116 blks, m=13525480, V2c_chained exact=PASS

@@ -1,0 +1,63 @@
+{
+  "pin": "dd8d56c05b15498b3d8839e17af4b8cec16df496",
+  "bundle_sha256": "9bb6f913c6476e50713f5912bd57cbf04da06498141c5f228569d7cf11c01eb6",
+  "source_pins_verified": 17,
+  "source_hashes_verified": 6,
+  "parity_receipts": 72,
+  "corpora": {
+    "wikidata": {
+      "compressed_sha256": "0b820d14299af637bf7f644d172f5efe91ad59e169cf2a50bd0962f5c89ce08e",
+      "sha256": "02949df2160357245d83e635cb155950ad0d31d2b4b8703d8e2d1be0bd3577bf",
+      "out": 838800784
+    },
+    "text": {
+      "compressed_sha256": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c",
+      "sha256": "d28ec6335b295c0d30ce119b3a12d5979c6f14f61e2ee1cdb8fedf399b20d21a",
+      "out": 15875364
+    },
+    "records": {
+      "compressed_sha256": "ff8b5f6ed3dd44459908a01a588f6979b2544c6a444c9520741a2aa96c391f8c",
+      "sha256": "ff2de2d9a8112fa22c0c74691d1f99cd59bd35b3094d940507373499cab886bd",
+      "out": 9600000
+    },
+    "random": {
+      "compressed_sha256": "10d444e6204289af739688e54a348940d7915957172ea65035b08b72dfdc3f18",
+      "sha256": "00e14e00981a39705bb0f8c6150bde65df1185d68632e9d5e1ddd66d8204f4b0",
+      "out": 8000000
+    },
+    "runs": {
+      "compressed_sha256": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+      "sha256": "6969ab7dedc57f7965fc4745e7ae0ec062f02b2eeb35510fa52ae75226fad6a2",
+      "out": 10000235
+    },
+    "pattern": {
+      "compressed_sha256": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+      "sha256": "b23397674d9cede1cca8b4654870946900a1a364b9f1779d6f64df4a88d61946",
+      "out": 19600000
+    },
+    "onebyte": {
+      "compressed_sha256": "22924f5b3187645f97653ae4923df14d2597816c2e57f2c7228bc844119c4a9e",
+      "sha256": "aded0ea9b4d06589b13d00bab483faf479d61ed5de21f1760aa7018a28e330e5",
+      "out": 20000000
+    }
+  },
+  "frozen_verdict": "VOID",
+  "timed_rows": 648,
+  "aa_failures": {
+    "text/12": [
+      0.9677939046890558,
+      0.9197173352814835,
+      1.0183835902871516
+    ],
+    "runs/8": [
+      1.1003086950743002,
+      0.8092907872965881,
+      1.4959755423638854
+    ],
+    "onebyte/8": [
+      0.8777999397211326,
+      0.6817453714516062,
+      1.1302353729718286
+    ]
+  }
+}

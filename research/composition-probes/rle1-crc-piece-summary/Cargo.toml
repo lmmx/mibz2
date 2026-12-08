@@ -1,0 +1,11 @@
+[package]
+name = "rle1-crc-piece-summary"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["ideal-rle1"] }
+
+[profile.release]
+debug = true

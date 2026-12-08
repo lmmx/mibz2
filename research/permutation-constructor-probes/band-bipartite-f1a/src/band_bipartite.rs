@@ -400,6 +400,8 @@ pub struct BandBipScratch {
     // v9: 1-bit B×A bitset and pre-shifted A×B u32 table (reuses rank_tbl64/rank_tbl32 identically to v8)
     ab_bits: Vec<u64>,
     ab_pack32: Vec<u32>,
+    // v10: direct literal code by destination row; 256 marks nonliteral.
+    literal_dst: Vec<u16>,
 }
 
 impl Default for BandBipScratch {
@@ -456,6 +458,7 @@ impl Default for BandBipScratch {
             elim_fc16: Vec::new(),
             ab_bits: Vec::new(),
             ab_pack32: Vec::new(),
+            literal_dst: Vec::new(),
         }
     }
 }
@@ -6838,12 +6841,7 @@ fn grow_elim_fc16(buf: &mut Vec<u16>, need: usize) {
 }
 
 #[inline(always)]
-fn push_elim_span_v8(
-    elim_spans32: &mut Vec<u32>,
-    es_len: &mut usize,
-    span: u32,
-    fused: u32,
-) {
+fn push_elim_span_v8(elim_spans32: &mut Vec<u32>, es_len: &mut usize, span: u32, fused: u32) {
     if *es_len == elim_spans32.len() {
         grow_elim_spans32(elim_spans32);
     }
@@ -8533,6 +8531,75 @@ pub fn run_band_bipartite_v9(
     collect_metrics: bool,
     out: &mut Vec<u8>,
 ) -> (BuildTimings, Option<BlockMetrics>) {
+    run_band_bipartite_census::<false>(
+        core,
+        scratch,
+        records,
+        n,
+        p,
+        limit,
+        cfg,
+        min_mean_reuse,
+        sample_stride,
+        collect_metrics,
+        out,
+    )
+}
+
+#[allow(clippy::too_many_arguments)]
+pub fn run_band_bipartite_v10(
+    core: &mut OpenCore,
+    scratch: &mut BandBipScratch,
+    records: &[u16],
+    n: usize,
+    p: u32,
+    limit: u32,
+    cfg: BandBipConfig,
+    min_mean_reuse: u32,
+    sample_stride: u32,
+    collect_metrics: bool,
+    out: &mut Vec<u8>,
+) -> (BuildTimings, Option<BlockMetrics>) {
+    let (tm, mut met) = run_band_bipartite_census::<true>(
+        core,
+        scratch,
+        records,
+        n,
+        p,
+        limit,
+        cfg,
+        min_mean_reuse,
+        sample_stride,
+        collect_metrics,
+        out,
+    );
+    if let Some(bm) = met.as_mut() {
+        // Include retained capacity even after an early fallback on a later block.
+        bm.peak_scratch_bytes += (scratch.literal_dst.capacity() * 2) as u64;
+    }
+    (tm, met)
+}
+
+fn fill_literal_dst(bands: &[DstBand], dst: &mut [u16]) {
+    for b in bands {
+        dst[b.dst as usize..b.end_dst as usize].fill(b.code.min(256) as u16);
+    }
+}
+
+#[allow(clippy::too_many_arguments)]
+fn run_band_bipartite_census<const DIRECT: bool>(
+    core: &mut OpenCore,
+    scratch: &mut BandBipScratch,
+    records: &[u16],
+    n: usize,
+    p: u32,
+    limit: u32,
+    cfg: BandBipConfig,
+    min_mean_reuse: u32,
+    sample_stride: u32,
+    collect_metrics: bool,
+    out: &mut Vec<u8>,
+) -> (BuildTimings, Option<BlockMetrics>) {
     let mut tm = BuildTimings::default();
     let (a6a_ns, a6b_ns, f, heads, cursors) =
         core.run_a6a_a6b_outq_thin(&mut scratch.thin_runs, records, n as u32, p, limit, out);
@@ -8627,6 +8694,10 @@ pub fn run_band_bipartite_v9(
     let tc0 = Instant::now();
     core.decode_outq_to_flat_q(m as usize, &heads, &f.thin, out);
     tm.qdec_ns = tc0.elapsed().as_nanos() as u64;
+    if DIRECT && !full_short {
+        scratch.literal_dst.resize(m as usize, 256);
+        fill_literal_dst(&scratch.bands_by_dst, &mut scratch.literal_dst);
+    }
 
     let s_step = if m <= 8192 || sample_stride <= 1 {
         1u32
@@ -8660,7 +8731,9 @@ pub fn run_band_bipartite_v9(
                     while z < z_end {
                         let j = q_ranks[z as usize];
                         if j != mark {
-                            let c2 = if j >= prev_dst && j < prev_end {
+                            let c2 = if DIRECT {
+                                u32::from(scratch.literal_dst[j as usize])
+                            } else if j >= prev_dst && j < prev_end {
                                 prev_code
                             } else {
                                 let di = find_dst_band::<5>(bands_by_dst, dst_dir, j);
@@ -8903,8 +8976,7 @@ pub fn run_band_bipartite_v9(
 
     let bits_max = (u32::BITS - (m.saturating_sub(1)).leading_zeros()).max(1);
     let flat_ab = (num_a + 1).saturating_mul(num_b) <= 16_384;
-    let use_v9_bitmask =
-        flat_ab && num_a > 0 && num_b > 0 && num_b < (1usize << (32 - bits_max));
+    let use_v9_bitmask = flat_ab && num_a > 0 && num_b > 0 && num_b < (1usize << (32 - bits_max));
     let row_words = if num_a <= 63 {
         1
     } else if num_a <= 127 {
@@ -10051,6 +10123,38 @@ mod directory_tests {
                 expected += 1;
             }
             assert_eq!(find_dst_band::<SHIFT>(bands, &directory, row), expected);
+        }
+    }
+
+    #[test]
+    fn direct_literal_map_exhaustive_partitions() {
+        fill_literal_dst(&[], &mut []);
+        for n in 1u32..=12 {
+            for cuts in 0u32..1 << (n - 1) {
+                let mut bands = Vec::new();
+                let mut lo = 0;
+                for end in 1..=n {
+                    if end == n || cuts & (1 << (end - 1)) != 0 {
+                        let code = [0, 255, 256, u32::MAX][bands.len() % 4];
+                        bands.push(DstBand {
+                            dst: lo,
+                            end_dst: end,
+                            code,
+                            ..DstBand::default()
+                        });
+                        lo = end;
+                    }
+                }
+                let mut direct = vec![999; n as usize];
+                fill_literal_dst(&bands, &mut direct);
+                for row in 0..n {
+                    let band = bands
+                        .iter()
+                        .find(|b| b.dst <= row && row < b.end_dst)
+                        .unwrap();
+                    assert_eq!(u32::from(direct[row as usize]), band.code.min(256));
+                }
+            }
         }
     }
 

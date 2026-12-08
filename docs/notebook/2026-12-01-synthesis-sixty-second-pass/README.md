@@ -1,5 +1,14 @@
 # Synthesis sixty-two: cold audits of #2109/#2102/#2106, the `BandBipartite` break-even chasm, and the shared `r/n < 0.21` regime boundary
 
+**Scope correction, 2 December 2026:** the later
+[independent guard reconstruction and source audit](../2026-12-02-open-admission-and-return-cost/README.md)
+shows that `r/n < 0.21` plus frequent three-gram anchors does not imply return-word
+reuse: eight guards pass those count predicates with 80.99% singleton bytes.
+The two-regime discussion below is a four-corpus observation, not a universal
+product-feasibility law. Production also checks a structural cap; count admission
+alone does not establish that a block actually takes the Open path. Historical
+measurements and frozen verdicts below are unchanged.
+
 1 December 2026. This pass cold-audits three newly merged primary contributions from their immutable artefacts — `kgram-flat-frontier` (#2109, `da562928`), `BandBipartite v9` (#2102, `6bfab702`), and the five-factor `S/C/M/R/D` `ideal-screen` upgrade (#2106, `a74ecf52`) — and connects them with syntheses 59–61, the `#1943` `performance_input_fingerprint` shift, and the active `12/12` open-claim queue. No `src/`, `catalog.json`, `surface.tsv`, claim-status, or frozen-verdict edits are made.
 
 ## 1. Cold audit of PR #2109 (`da562928`, `kgram-flat-frontier`)

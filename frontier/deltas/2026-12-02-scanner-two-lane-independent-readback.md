@@ -1,0 +1,24 @@
+claim: scanner-two-lane-interleave
+by: codex
+outcome: done
+evidence: 43340e7d:docs/notebook/2026-12-02-scanner-u16-two-lane/{registration.md,README.md,bench*.tsv,census.tsv,verify*.txt,probe/src/main.rs}
+
+**Decision:** Retain deferred at idea/P5. Frozen stop_test and all prior STOP verdicts remain unchanged. The latest measured levers do not justify production implementation or an unchanged rerun.
+**Retain obligations:** 77d9ff4dc7d9 | The named compact-root and identical-table arms have been tested; adaptive table-count selection remains an unmeasured narrower question, with the full text and guard contract still binding.
+**Independent readback:** Parsed all four archived TSVs after their summary banner with Python csv.DictReader: 84/28 rows per build, 224 unique corpus/arm cells, seven corpora per file, every wins denominator 17, and every row satisfying min <= interval-low <= median <= interval-high <= max. Summed census.tsv: 490 blocks and 0/1,845 identical used tables. No benchmark rerun or Rust exactness execution.
+**Gate recomputation from summaries:** Minimum text median over every listed arm is 0.9896 base / 0.9806 jcc32 for u16 output and 1.0221 / 1.0065 for u8, all above frozen 0.940. No listed arm can satisfy the full gate; no positive adoption claim is made.
+**Important u8 qualification:** C2L_u32_u8_hlp has onebyte 1.0385/1.0895 and runs jcc32 1.0332, exceeding 1.020. The preceding claim's all-guards-pass sentence is scoped to the u16-output control, not the matched u8 control.
+**Evidence limit:** bench_base_n17.tsv and bench_jcc32_n17.tsv contain 84 summaries each; the u8 files contain 28 each. run_bench/run_bench_u8 retain cpu_ns/wall_ns in memory and print summaries only. Despite the notebook's raw-data wording, per-repeat samples are absent, so median, interval and wins cannot be independently reconstructed.
+**Cost limit:** Both benchmark functions call find_candidates before the clocks and pass Some(&cands) to helper-labelled arms. This models a supplied finder result; it does not execute or charge a concurrent feeder, handoff or whole-decoder CPU. Inline arms remain distinct. The frozen STOP is unaffected.
+**Exactness limit:** run_verify compares ten arms plus four hybrid/u8 arms on seven corpora, recording crc, orig_ptr, eob, end bit and symbols. The adversarial path injects two Candidate objects into a candidate list for U2/U3/hybrid and truncates one text stream for a subset of arms. It does not plant magic bits into payload bytes, compare seq_to_unseq, or execute the full registered bad-selector/bad-Huffman/alpha-258/concatenation matrix. Those are unfulfilled gates, not established failures; no libbzip2-parity certification follows.
+**Population limit:** registration.md specifies ab gen scale 2 while README.md reproduction specifies scale 4. The recorded SHA-256 hashes identify the reported corpus; neither command discrepancy nor the 32 KiB VM result establishes transfer to another population or the i9.
+**What changed:** Appended these qualifications and the explicit narrower-reopening condition to question; preserved status, priority, stop_test, done_when and source artefacts. This record supplies the retained-obligation fingerprint so the same settled question need not be recruited again unchanged.
+**Reproduction:** Read the named immutable blobs at 43340e7d; parse each bench TSV from line 2 with tab delimiter, check unique (corpus, arm), sorted summary bounds and wins suffix /17, take minimum cpu_ratio for text, and sum census ident_tbls numerator/denominator. Source inspection covers run_bench, run_bench_u8 and run_verify; it is not an independent timing replication.
+**SHA-256 bench_base_n17.tsv:** cfc6c47c752e660b71afc30b896fd5f410607427c61a944464c26835b47143b1
+**SHA-256 bench_jcc32_n17.tsv:** 9ab7d86a9a165c7702f61e0e08284b3590030c49a15e6ad7bce36717d22b75aa
+**SHA-256 bench_base_u8_n17.tsv:** b384ef274472f6dc6e2dec7fc04c895db4b685577555ab5f7888e53aa328f36e
+**SHA-256 bench_jcc32_u8_n17.tsv:** 002a2d6bd5f7fee3f8e0f5498b9174cf6309a7066a84904e0471c5c2afc6a182
+**What's next:** No immediate action. A distinct measured lever needs a prospective rule, preserved repeats, finder/handoff accounting and complete applicable malformed-input checks; a <=4-table selector cannot silently replace the frozen text requirement.
+**Sensed:** Initial own-clone command accidentally fetched every ref; safely interrupted before work, then used a fresh --single-branch clone. No unique work lost. Consolidation verification correctly refused implementation before integration; this contribution only changes the card and its disposition record.
+**Incidents:** none
+**Utility:** 2 | Preserves a justified STOP while preventing summary-only timing and incomplete malformed-input checks from being promoted to stronger evidence.

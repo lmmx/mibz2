@@ -1,10 +1,10 @@
 {
   "topic": "184e04f5926435025b176ba6",
   "evidence_fingerprint": "b47f454f1e139d2d50f3d674425472af57d538f336af9eced816163bfe564033",
-  "blog_tree": "5e3a4d79ac48d522d05550012fb1c211c2342ea7",
-  "disposition": "update",
+  "blog_tree": "bbc7efc1aba8e9f7b250bfcc6a23f8ecc1cd5ad6",
+  "disposition": "covered",
   "posts": {
-    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "365c1313721e8cc1980a5837fedef3407767eb1f"
+    "docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md": "861e23d1beb51198b3b2b415882a30841e6b3ad8"
   },
-  "reason": "Section 2 of the scaling article (unchanged at blob 365c1313) shows ordinary text slowing beyond six workers on the i9-10900K and describes a separate Markdown turbo-ramp effect. Add this pinned-core measurement alongside the follow-up fill-rate assessment (13358d75f06acdef2082a871) to separate extra cycles from core-clock shifts. Reproducing origin/evidence 93df8c47 (text-walk-l3/run-20261130T065145Z.tar.gz, SHA-256 9bdebca0...) confirms tables.txt byte-for-byte: on one generated text corpus, eight workers took 60.0 ms on eight cores and 66.7 ms on ten (vs 55.4 and 55.9 ms at six workers), while same-process group-3 core clock stayed at median 4.882 GHz on both eight and ten cores (4.876 and 4.886 GHz at six workers). Across the four event groups, ten-core eight-worker runs consumed 25-32% more cycles than eight-core runs (1.250-1.321x; six-worker runs stayed 0.994-1.004x), and eight workers on eight cores already cost 1.215x six workers' cycles for +2.7% instructions; non-L3 stall per L1D miss rose from 8.1 cycles at six workers to 10.8 at eight workers on eight cores and 16.3 on ten. None of the five blog edits between trees 31ec86b3 and 5e3a4d79 (sixteen-at-a-stroke, complementary-bottlenecks, from-bottlenecks-to-better-algorithms, clock-modes-and-memory-noise's one-worker pipeline RSS update, or leaner-run-length-expander) covers multi-worker text-walk counters. Keep scope limits explicit: one generated corpus, whole-process counters, +40% LLC misses from six to eight workers, uncore clock unmeasured, and walk-count cap benefit derived rather than measured."
+  "reason": "Covered in the dated 2 December 2026 update at the end of Section 2 ('where the extra processor time goes', PR #2173) of docs/site/blog/2026-11-27-why-the-scaling-ceiling-moves.md: conveys the steady same-process core-clock finding from docs/notebook/2026-11-30-explore-walk-cliff-clock/tables.txt (origin/evidence 93df8c47), stating that the core clock held at about 4.88 GHz in every cell so extra processor cycles and memory stalls rather than a turbo-frequency drop caused the 60.0 to 66.7 ms slowdown at eight workers while six workers stayed flat at about 55.5 ms on both eight and ten cores, with corpus scope and the unbuilt walk-concurrency cap kept explicit."
 }

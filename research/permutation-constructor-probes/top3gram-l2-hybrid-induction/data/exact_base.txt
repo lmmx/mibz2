@@ -1,0 +1,6 @@
+PASS invalid_inputs (3/3 per mechanism)
+PASS exhaustive_permutations (5039 cases)
+PASS binary_exhaustive (642 cases)
+PASS synthetic_cases (15 cases)
+PASS guard_corpora (24/24 blocks)
+PASS wikidata (431/431 blocks, 233 Open-admitted)

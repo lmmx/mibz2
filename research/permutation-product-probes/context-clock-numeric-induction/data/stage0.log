@@ -1,0 +1,6 @@
+=== Stage 0: Positive Synthetic Witnesses & Exactness Verification ===
+[WITNESS 1: synthetic_iso_ts] n=4400 E_Open=3539 E_Open_nonrep=3539 occs=200 field_B=4200 net_open_nonrep=3338 split_adj=2939 F4_cert_rows=3862 (92.0%) F4_cert_open_nonrep=3200 (90.4%)
+[WITNESS 2: debruijn_B10_2] n=100 present=100/100 intervening=0 eps_domain=0.0000 eps_grid=0.0000 fl_exit=0 ind_exact=true ind_hitB=1 ind_exit=0
+[WITNESS 3: pisano_affine_mod10] n=60 present=60/100 fl_stay=60 fl_exit=0 lin2_acc=60/60 (100.0%) ind_exact=true ind_hitB=1 ind_exit=0
+[EXHAUSTIVE BINARY n=2..=8] 3584/3584 columns exact PASS
+STAGE0: ALL PASS

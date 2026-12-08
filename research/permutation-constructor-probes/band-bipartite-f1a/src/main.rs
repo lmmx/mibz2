@@ -11,10 +11,10 @@ mod band_bipartite;
 mod open_core;
 
 use band_bipartite::{
-    contract_generic_bijection, run_band_bipartite, run_band_bipartite_v2, run_band_bipartite_v3,
-    run_band_bipartite_v4, run_band_bipartite_v5, run_band_bipartite_v6, run_band_bipartite_v7,
-    run_band_bipartite_v8, run_band_bipartite_v9, BandBipConfig, BandBipScratch, BlockMetrics,
-    BuildTimings, DigramMode,
+    contract_generic_bijection, run_band_bipartite, run_band_bipartite_v10, run_band_bipartite_v2,
+    run_band_bipartite_v3, run_band_bipartite_v4, run_band_bipartite_v5, run_band_bipartite_v6,
+    run_band_bipartite_v7, run_band_bipartite_v8, run_band_bipartite_v9, BandBipConfig,
+    BandBipScratch, BlockMetrics, BuildTimings, DigramMode,
 };
 use mibz2::bwt::{build, walk, TVector};
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -386,6 +386,7 @@ enum ArmKind {
     BandBipV7(BandBipConfig, u32, u32),
     BandBipV8(BandBipConfig, u32, u32),
     BandBipV9(BandBipConfig, u32, u32),
+    BandBipV10(BandBipConfig, u32, u32),
 }
 
 struct ArmSpec {
@@ -601,6 +602,19 @@ fn run_one_arm(
             out,
         ),
         ArmKind::BandBipV9(cfg, min_reuse, sample_stride) => run_band_bipartite_v9(
+            core,
+            scratch,
+            &blk.records,
+            blk.n,
+            blk.p,
+            PROD_LIMIT,
+            cfg,
+            min_reuse,
+            sample_stride,
+            collect_metrics,
+            out,
+        ),
+        ArmKind::BandBipV10(cfg, min_reuse, sample_stride) => run_band_bipartite_v10(
             core,
             scratch,
             &blk.records,
@@ -1807,7 +1821,9 @@ fn cmd_dev_rank_profile(path: &str, repeats: usize) {
             + med(|t| t.rank_tbl_ns)
             + med(|t| t.elim_pack_ns);
         let wire_sum = med(|t| t.wire_r0_ns) + med(|t| t.wire_r1_ns) + med(|t| t.wire_r2_ns);
-        println!("\n=== DEV-SPLIT RANK PROFILE: {name} (wikidata[0..117], {repeats} warm reps) ===");
+        println!(
+            "\n=== DEV-SPLIT RANK PROFILE: {name} (wikidata[0..117], {repeats} warm reps) ==="
+        );
         println!(
             "rank_sub (ms): kept_init={:.2}  elim_walk={:.2}  rank_tbl={:.2}  elim_pack={:.2}  (sum={:.2})",
             med(|t| t.kept_init_ns),
@@ -1903,7 +1919,9 @@ fn verify_v8_parity(blocks: &[BlockData]) {
             }
         }
     }
-    println!("v6/v8 parity: {checks} exact output, edge-table, and complete product-metric comparisons");
+    println!(
+        "v6/v8 parity: {checks} exact output, edge-table, and complete product-metric comparisons"
+    );
 }
 
 fn cmd_v8_exact(path: &str) {
@@ -2039,7 +2057,9 @@ fn verify_v9_parity(blocks: &[BlockData]) {
             }
         }
     }
-    println!("v8/v9 parity: {checks} exact output, edge-table, and complete product-metric comparisons");
+    println!(
+        "v8/v9 parity: {checks} exact output, edge-table, and complete product-metric comparisons"
+    );
 }
 
 fn cmd_v9_exact(path: &str) {
@@ -2122,6 +2142,144 @@ fn cmd_v9_bench(path: &str, repeats: usize) {
     }
 }
 
+fn v10_name(name: &str) -> &'static str {
+    match name {
+        "v6_B1_uncompact" => "v10_B1_uncompact",
+        "v6_B2_compact" => "v10_B2_compact",
+        "v6_B3_compact_4l" => "v10_B3_compact_4l",
+        "v6_B4_lit_only" => "v10_B4_lit_only",
+        "v6_B4_lit_only_4l" => "v10_B4_lit_only_4l",
+        _ => unreachable!(),
+    }
+}
+
+fn verify_v10_parity(blocks: &[BlockData]) {
+    let mut left = (OpenCore::default(), BandBipScratch::default(), Vec::new());
+    let mut right = (OpenCore::default(), BandBipScratch::default(), Vec::new());
+    let arms = all_exact_arms();
+    let mut checks = 0;
+    for block in blocks {
+        for arm in &arms {
+            if let ArmKind::BandBipV6(mut cfg, _, stride) = arm.kind {
+                for (cut, reuse) in [(0.0, 0), (0.15, 8)] {
+                    cfg.min_cut_frac = cut;
+                    let a = ArmSpec {
+                        name: v9_name(arm.name),
+                        kind: ArmKind::BandBipV9(cfg, reuse, stride),
+                    };
+                    let b = ArmSpec {
+                        name: v10_name(arm.name),
+                        kind: ArmKind::BandBipV10(cfg, reuse, stride),
+                    };
+                    let (_, ma) =
+                        run_one_arm(&a, &mut left.0, &mut left.1, block, true, &mut left.2);
+                    let (_, mb) =
+                        run_one_arm(&b, &mut right.0, &mut right.1, block, true, &mut right.2);
+                    assert_eq!(left.2, block.walked);
+                    assert_eq!(left.2, right.2);
+                    let (mut ma, mut mb) = (ma.unwrap(), mb.unwrap());
+                    let mf = ma.m_final as usize;
+                    assert_eq!(
+                        left.0.edges[..mf],
+                        right.0.edges[..mf],
+                        "edge table mismatch {}",
+                        arm.name
+                    );
+                    assert_eq!(left.0.extra, right.0.extra, "extra mismatch {}", arm.name);
+                    assert_eq!(left.0.lens, right.0.lens, "lens mismatch {}", arm.name);
+                    ma.peak_scratch_bytes = 0;
+                    mb.peak_scratch_bytes = 0;
+                    assert_eq!(ma, mb, "product mismatch {}", arm.name);
+                    checks += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "v9/v10 parity: {checks} exact output, edge-table, and complete product-metric comparisons"
+    );
+}
+
+fn cmd_v10_exact(path: &str) {
+    let blocks = load_bz2_blocks(path, true);
+    verify_v10_parity(&blocks);
+    let (runs, text, random) = make_guard_corpora();
+    verify_v10_parity(&runs);
+    verify_v10_parity(&text);
+    verify_v10_parity(&random);
+}
+
+fn cmd_v10_train(path: &str, repeats: usize) {
+    let blocks = load_bz2_blocks(path, false);
+    let admitted: Vec<_> = blocks.iter().filter(|b| b.admitted).collect();
+    assert_eq!(admitted.len(), 233, "canonical admitted corpus count");
+    let arms = v10_comparison_arms();
+    bench_suite_with_state(
+        "V10 DEV-SPLIT wikidata[0..117]",
+        &admitted[..TRAIN_SPLIT_BLOCKS],
+        &arms,
+        repeats,
+        false,
+        true,
+    );
+}
+
+fn v10_comparison_arms() -> Vec<ArmSpec> {
+    let mut arms = vec![
+        ArmSpec {
+            name: "ctrl_fwd",
+            kind: ArmKind::CtrlFwd,
+        },
+        ArmSpec {
+            name: "ctrl_fwd_4lane",
+            kind: ArmKind::CtrlFwd4Lane,
+        },
+    ];
+    for arm in all_exact_arms() {
+        if let ArmKind::BandBipV6(mut cfg, _, stride) = arm.kind {
+            if !cfg.compact {
+                continue;
+            }
+            cfg.min_cut_frac = 0.15;
+            arms.push(ArmSpec {
+                name: v9_name(arm.name),
+                kind: ArmKind::BandBipV9(cfg, 8, stride),
+            });
+            arms.push(ArmSpec {
+                name: v10_name(arm.name),
+                kind: ArmKind::BandBipV10(cfg, 8, stride),
+            });
+        }
+    }
+    arms
+}
+
+fn cmd_v10_bench(path: &str, repeats: usize) {
+    let blocks = load_bz2_blocks(path, false);
+    let admitted: Vec<_> = blocks.iter().filter(|b| b.admitted).collect();
+    assert_eq!(admitted.len(), 233, "canonical admitted corpus count");
+    let arms = v10_comparison_arms();
+    for cold in [false, true] {
+        bench_suite_with_state(
+            "V10 HELDOUT wikidata[117..233]",
+            &admitted[TRAIN_SPLIT_BLOCKS..],
+            &arms,
+            repeats,
+            cold,
+            true,
+        );
+    }
+    let (runs, text, random) = make_guard_corpora();
+    for (label, blocks) in [
+        ("GUARD runs", runs),
+        ("GUARD text", text),
+        ("GUARD random", random),
+    ] {
+        let refs: Vec<_> = blocks.iter().collect();
+        bench_suite_with_state(label, &refs, &arms, 5, false, true);
+    }
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 2 {
@@ -2155,13 +2313,17 @@ fn main() {
         "directory-bench" => {
             cmd_directory_bench(path.expect("directory-bench requires corpus"), repeats)
         }
-        "dev-rank-profile" => {
-            cmd_dev_rank_profile(path.expect("dev-rank-profile requires corpus"), repeats.min(3))
-        }
+        "dev-rank-profile" => cmd_dev_rank_profile(
+            path.expect("dev-rank-profile requires corpus"),
+            repeats.min(3),
+        ),
         "v8-exact" => cmd_v8_exact(path.expect("v8-exact requires corpus")),
         "v8-train" => cmd_v8_train(path.expect("v8-train requires corpus"), repeats.min(3)),
         "v8-bench" => cmd_v8_bench(path.expect("v8-bench requires corpus"), repeats),
         "v9-exact" => cmd_v9_exact(path.expect("v9-exact requires corpus")),
+        "v10-exact" => cmd_v10_exact(path.expect("v10-exact requires corpus")),
+        "v10-train" => cmd_v10_train(path.expect("v10-train requires corpus"), repeats.min(3)),
+        "v10-bench" => cmd_v10_bench(path.expect("v10-bench requires corpus"), repeats),
         "v9-train" => cmd_v9_train(path.expect("v9-train requires corpus"), repeats.min(3)),
         "v9-bench" => cmd_v9_bench(path.expect("v9-bench requires corpus"), repeats),
         "train" => cmd_train(path.expect("train needs wikidata.bz2"), repeats.min(3)),
@@ -2176,6 +2338,16 @@ fn main() {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn direct_census_synthetic_and_guard_parity() {
+        let synth: Vec<_> = make_synthetic_suite().into_iter().map(|(_, b)| b).collect();
+        verify_v10_parity(&synth);
+        let (runs, text, random) = make_guard_corpora();
+        verify_v10_parity(&runs);
+        verify_v10_parity(&text);
+        verify_v10_parity(&random);
+    }
 
     #[test]
     fn exhaustive_small_permutations_and_invalid_inputs() {

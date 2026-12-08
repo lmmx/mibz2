@@ -2,6 +2,14 @@
 
 Start here before choosing or pricing a performance investigation. The [recurrent ideal-parts model protocol](MODEL.md) governs research direction: read the fresh model status and its measured direct and complementary room before taking discretionary performance work; a stale matrix is a renewal obligation, not a current ranking. This is a short living read-back of the established architecture, not a new mathematical model, acceptance rule, experiment or review process. The original [hybrid-system analysis, 25 November](../docs/journal/2026-11-24-algorithm-level/reading/hybrid-dynamical-systems/relevance/decoder-as-hybrid-system.md) is the conceptual source; [surface.tsv](surface.tsv) maps local opportunities. Update this page when evidence materially changes the system picture, not for every probe.
 
+## Current target and reference
+
+**Owner direction, 1 December 2026: aim for 10 GB/s**, replacing 6 GB/s as the research destination ([verbatim instruction](../docs/journal/2026-12-01-ten-gigabytes-capability-direction.md)). This is decoded-output throughput on the primary Wikidata workload, not compressed input throughput. Preserve the pinned i9-10900K/input/output/core-budget/build/placement/memory contract for comparisons, plus text and existing acceptance guards. The indexed-gzip figure was the owner's motivating reference, not a newly verified cross-codec benchmark.
+
+The latest cited reference in this page is **v0.5.23, Wikidata x4, about 839 MB decoded, pinned 10T/8W: 174.9 ms, 4.80 GB/s**, from the 1 December station-balance readback below. Its scanner service is approximately 140 ms and worker service divided by eight is 146.9 ms. Older dated bullets below retain their historical scope; do not use them as the current plan or splice their cells together.
+
+At this output size, 10 GB/s means approximately **83.9 ms**, about **2.08 times** the reference throughput and **52% less wall time**. With unchanged station definitions and resource allocation, the reference scanner and worker-service terms would need roughly **40%** and **43%** reductions respectively before residual coupling overhead. These are conditional arithmetic comparisons, not feasibility bounds or a prediction. Changing the computation, its representation, construction, fusion or parallel factorisation changes those demands. Explore such changes through [bounded capability investigations](CAPABILITIES.md), alongside useful incremental releases. A local kernel gain or idealised oracle is not the target achieved.
+
 ## One coupled computation
 
 ```text
@@ -30,7 +38,7 @@ i9-10900K, Wikidata x4, about 839 MB output; reference runs are distinct and sho
 | [Pooled-scan results](../docs/journal/2026-11-24-algorithm-level/pooled-scan/results/README.md), c71c4a56 | ~185 ms with scan ideal; ~135 ms with scan and construction ideal | Worker side also binds near the knee; joint relief has much larger room |
 | [Warm paired-oracle protocol](../docs/journal/2026-11-24-algorithm-level/ideal-parts/warm-paired-oracle-protocol.md), same primary evidence | 184.9 ms S; 135.3 ms SC | Refines the measurement method: cold C store makes SC a biased reference, not a true warm ceiling |
 
-The 6 GB/s research milestone corresponds to about 140 ms on this output size. Neither an isolated local gain nor an all-free oracle establishes that throughput. The eight-worker co-limitation is established prior knowledge, not a discovery to make again. A later synthesis may refine its numbers using a pinned trace.
+The former 6 GB/s milestone corresponds to about 140 ms on this output size; the current destination above is 10 GB/s. Neither an isolated local gain nor an all-free oracle establishes that throughput. The eight-worker co-limitation is established prior knowledge, not a discovery to make again. A later synthesis may refine its numbers using a pinned trace.
 
 ## What this implies for research choices
 

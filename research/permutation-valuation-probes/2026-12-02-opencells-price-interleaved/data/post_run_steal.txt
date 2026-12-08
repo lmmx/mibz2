@@ -1,0 +1,7 @@
+2026-12-02T10:57:46Z
+post-run /proc/stat per-vCPU steal ticks (USER_HZ=100), cpu2 was the pinned timing vCPU:
+cpu steal 676
+cpu0 steal 104
+cpu1 steal 107
+cpu2 steal 364
+cpu3 steal 100

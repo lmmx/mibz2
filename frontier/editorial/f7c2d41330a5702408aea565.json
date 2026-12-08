@@ -1,0 +1,11 @@
+{
+  "topic": "f7c2d41330a5702408aea565",
+  "evidence_fingerprint": "cb0ba8559e9149f23324ad310338545ebea6e8f37699b27f536e2ac17344b814",
+  "blog_tree": "9fb4b54582419b84e0dae062796a2f627b144081",
+  "disposition": "not-news",
+  "posts": {
+    "docs/site/blog/2026-11-28-four-lanes-forward.md": "0add57ea0d6a289afc1752fc772be3cb06a2929b",
+    "docs/site/blog/2026-11-28-shrinking-worker-scratch-speeds-the-scanner.md": "4d5a9eef933bae0922ae9d67692b9237b76b96d2"
+  },
+  "reason": "The 30 November release-0-5-23-handoff delta records exact-pin queueing and an unfinished release gate, plus a CI open-route diagnostic and a text slowdown requiring later hardware validation. Queueing and handoff are process, and the reported regression is not a standalone positive discovery. This assessment does not independently revalidate the historical CI ratios or adopt its layout-noise interpretation. The positive underlying bounded four-lane mechanism and its eventual shipped release are already explained in the 1 December updates of Four lanes forward and How shrinking one thread’s scratch memory sped up a different thread; Four lanes forward also corrects the shipped station balance in its 2 December update. The bounded-decoder-memory-and-cache card is done and records those updates. No separate article or renewed release obligation follows from this superseded partial handoff."
+}
