@@ -11,4 +11,4 @@ question = "Copy-route location cost left by #2749: can the Φ-copy scheme locat
 draws_on = ["research/permutation-product-probes/phi-copy-spelling/INVESTIGATION.md@aec91bad03a0eaf2b3d88d672b58932b26a86a91"]
 checkpoint = "claude/project-thread-3sdbnl"
 base = "aec91bad03a0eaf2b3d88d672b58932b26a86a91"
-released = false
+released = true
