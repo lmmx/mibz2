@@ -1,6 +1,6 @@
 claim: decoder-composition--pool-direct-placement
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: research/composition-probes/pool-direct-placement/ (README, smoke/); src/placed.rs; bench/cooperative/bench-pool-direct-placement-i9.json (registered, not queued)
 
 **What was asked:** lead 0 P2: a research probe in which a pool worker writes its finished block straight into its place in the output, with no hold for in-order delivery, earning the final offsets without a second decode and keeping the lending contract; exact, CI-green, VM-smoked, registered but not queued.
