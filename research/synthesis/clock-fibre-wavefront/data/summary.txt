@@ -1,0 +1,102 @@
+== fibres-heldout.tsv
+-- B1:GF:1:4: blocks 116, invalid 0, mismatching blocks-or-rows 0
+   V0               13,525,480
+   V                 3,782,581
+   Delta             9,742,899
+   S                 8,870,593
+   groups            1,546,491
+   W                 6,707,182
+   W_guid            2,720,783
+   rows             78,907,734
+   subpieces         8,244,961
+   passes               15,026
+   lines8            2,847,069
+   streamed8         1,338,599
+   jumps8            1,508,470
+   guid_jumps8         479,347
+   lines4            3,601,831
+   streamed4         1,508,934
+   jumps4            2,092,897
+   guid_jumps4         773,922
+   max passes in a block 227
+   W/S 0.756  W/Delta 0.688  rows/W 11.76  subpieces/W 1.229
+   R=8: jumps/W 0.225  streamed/lines 0.470  E/Delta 0.155  (per block 0.109..0.224)
+   R=4: jumps/W 0.312  streamed/lines 0.419  E/Delta 0.215
+   GUID: W 2,720,783  jumps8 479,347 (0.176 per GUID piece)
+   frozen rule (R=8, E vs Delta): STREAMS
+-- B2:quote: blocks 116, invalid 0, mismatching blocks-or-rows 0
+   V0               13,525,480
+   V                 1,769,220
+   Delta            11,756,260
+   S                16,572,046
+   groups              624,321
+   W                14,391,094
+   W_guid            4,814,632
+   rows             88,731,072
+   subpieces        15,008,612
+   passes               36,182
+   lines8            5,702,450
+   streamed8         1,695,038
+   jumps8            4,007,412
+   guid_jumps8       1,512,207
+   lines4            6,494,655
+   streamed4         1,584,972
+   jumps4            4,909,683
+   guid_jumps4       1,973,208
+   max passes in a block 1179
+   W/S 0.868  W/Delta 1.224  rows/W 6.17  subpieces/W 1.043
+   R=8: jumps/W 0.278  streamed/lines 0.297  E/Delta 0.341  (per block 0.276..0.490)
+   R=4: jumps/W 0.341  streamed/lines 0.244  E/Delta 0.418
+   GUID: W 4,814,632  jumps8 1,512,207 (0.314 per GUID piece)
+   frozen rule (R=8, E vs Delta): MARGINAL
+== fibres-train.tsv
+-- B1:GF:1:4: blocks 117, invalid 0, mismatching blocks-or-rows 0
+   V0               13,042,101
+   V                 3,736,026
+   Delta             9,306,075
+   S                 8,641,318
+   groups            1,607,376
+   W                 6,477,007
+   W_guid            2,862,922
+   rows             79,573,302
+   subpieces         8,075,657
+   passes               14,770
+   lines8            2,714,995
+   streamed8         1,332,838
+   jumps8            1,382,157
+   guid_jumps8         487,004
+   lines4            3,479,619
+   streamed4         1,529,163
+   jumps4            1,950,456
+   guid_jumps4         794,112
+   max passes in a block 209
+   W/S 0.750  W/Delta 0.696  rows/W 12.29  subpieces/W 1.247
+   R=8: jumps/W 0.213  streamed/lines 0.491  E/Delta 0.149  (per block 0.103..0.200)
+   R=4: jumps/W 0.301  streamed/lines 0.439  E/Delta 0.210
+   GUID: W 2,862,922  jumps8 487,004 (0.170 per GUID piece)
+   frozen rule (R=8, E vs Delta): STREAMS
+-- B2:quote: blocks 117, invalid 0, mismatching blocks-or-rows 0
+   V0               13,042,101
+   V                 1,688,349
+   Delta            11,353,752
+   S                15,524,738
+   groups              630,980
+   W                13,846,213
+   W_guid            5,183,383
+   rows             89,400,034
+   subpieces        14,470,348
+   passes               36,046
+   lines8            5,510,059
+   streamed8         1,719,585
+   jumps8            3,790,474
+   guid_jumps8       1,616,976
+   lines4            6,326,654
+   streamed4         1,633,125
+   jumps4            4,693,529
+   guid_jumps4       2,116,626
+   max passes in a block 1506
+   W/S 0.892  W/Delta 1.220  rows/W 6.46  subpieces/W 1.045
+   R=8: jumps/W 0.274  streamed/lines 0.312  E/Delta 0.334  (per block 0.227..0.403)
+   R=4: jumps/W 0.339  streamed/lines 0.258  E/Delta 0.413
+   GUID: W 5,183,383  jumps8 1,616,976 (0.312 per GUID piece)
+   frozen rule (R=8, E vs Delta): MARGINAL
