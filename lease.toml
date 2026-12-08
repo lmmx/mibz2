@@ -1,12 +1,13 @@
-id = "decoder-composition--count-candidate-route"
+id = "grothendieckian-synthesis--connection-spectrum-floor"
 holder = "antigravity"
-instance = "38fe782cea40edcb"
-session = "db8795c2c77f"
-claimed_at = "2026-12-08T20:04:41+00:00"
-expires = "2026-12-08T22:04:41+00:00"
-owned_paths = ["research/composition-probes/count-candidate-route/"]
-mechanisms = ["rle1-count-acquisition-before-inversion"]
-programmes = ["decoder-composition"]
-question = "Adversarial review and recovery of PR #2899 (T7 count-candidate-route: audit RLE1 count acquisition before inversion, exactness vs walk+unrle, r-hat=r claim, timing methodology, repair CI and integrate)"
+instance = "7f878957de5b5614"
+session = "60b42bbb3581"
+claimed_at = "2026-12-08T20:06:16+00:00"
+expires = "2026-12-08T22:06:16+00:00"
+owned_paths = ["research/synthesis/connection-spectrum-floor/"]
+mechanisms = ["connection-spectrum-wikidata-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "Adversarial review, CI recovery, and integration of PR #2893 (connection-spectrum-floor)"
+checkpoint = "claude/project-thread-w17eok"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
 released = false
