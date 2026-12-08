@@ -5,11 +5,11 @@
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "Six permitted peers launched with identical release-history preference in independent clones, first clone and live API push permission verified. Native archives=0; verified terminal retirements=0; outstanding custody=6. Finite bounded join; no refill. No shared Rust installation exists.",
+  "reason": "Six resident peers active, independent clones verified or completing. Several initial broad clones were stopped by their owners and retried at new master-only paths; no paths removed. Native archives=0; verified terminal retirements=0; outstanding custody=6. Preference remains release history update; no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-08T18:52:18Z"
+  "updated_at": "2026-12-08T18:53:57Z"
 }
