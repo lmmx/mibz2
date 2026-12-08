@@ -315,6 +315,8 @@ alphabets. The first derived column is the one that has to come from the whole b
 
 [Taking a BWT apart is reversible on two letters and lossy on three](2026-12-08-taking-a-bwt-apart.md) asks what the whole family of derived columns forgets about the block.
 
+[The return boundary](2026-12-08-the-return-boundary.md) gives the exact rule that decides each derived column, from where neighbouring rows stop sharing a return word.
+
 ---
 
 **Sources:**
