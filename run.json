@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "00:47Z: retired 63Ku (constructor golf #2765, line exhausted), 8suC (atlas #2770; 54-receipt import pinned at 07791f63, landing waits for a claim slot). native archives=0; verified terminal retirements=5; outstanding custody=10",
+  "reason": "00:54Z: retired 8Q5e (stalled-PR integration: #2761, #2526 merged); refilled integration and atlas (pinned 54-receipt import 07791f63 can land as a slot freed). native archives=0; verified terminal retirements=6; outstanding custody=11",
   "requested": 11,
-  "started": 15,
+  "started": 17,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 15,
-  "updated_at": "2026-12-08T00:47:12Z"
+  "unarchived": 17,
+  "updated_at": "2026-12-08T00:53:46Z"
 }
