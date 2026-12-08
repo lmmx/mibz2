@@ -116,3 +116,25 @@ Workstation: `just submit bench-staggered-phase-pool` at the ready pin. Local sm
 `python3 research/composition-probes/staggered-phase-pool/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/staggered-phase-pool/test_physical.py`
 and `cargo test --release --features pooled-division --lib pooled`.
+
+## Result (i9, 8 December 04:48Z)
+
+Bundle `staggered-phase-pool/run-20261208T044811Z.tar.gz` on the evidence branch (sha256
+050abd0a…dd1147d, evidence 8d7049e0; pin 63e6b219, Test and Miri green there before the ready
+tag). The frozen scorer, re-run from the bundle, reproduces its outcome:
+**VALID: primary PG7Ca0nL SLOWER, MORE-TRAFFIC** (`findings.tsv`).
+
+- Gate 7, one block ahead: 115.31 ms against 99.29 ms, paired ratio 1.1223 [1.0638, 1.1840];
+  memory-controller bytes up 0.421 GB per decode [0.184, 0.658] (3.209 against 2.619 GB).
+- Gate 6, two ahead (secondary): 125.40 ms, 1.2183 [1.1597, 1.2798]; up 0.323 GB [0.094, 0.551].
+- No round of any arm at or below 83.88 ms. Clock 4.905 GHz and package 32 C in every arm.
+- Price of the extra symbol buffers: peak RSS 650.5 MiB ungated, 661.9 at gate 7, 666.0 at gate 6
+  (median `maxrss_kib`). Whole-process user CPU is flat (7.86, 7.83, 7.78 s, every pass
+  included), so the gate removed no work: the wall rose because workers waited at the gate.
+
+**Reading.** Limiting how many workers decode at once does not make each decode cheap enough to
+repay the waiting, and it adds traffic rather than removing it: symbols read ahead are written,
+evicted and read back before their decode. Together with `pool8` (one worker fewer: less traffic,
+flat wall), schedule changes at the pool's phase boundary have not touched the +27% per-block
+decode inflation. The next question is lead 0's diagnose (a): per-block counters, pool against
+stream at equal workers, before another schedule.

@@ -1,0 +1,11 @@
+quantity	value (medians over 12 complete paired rounds unless noted)
+verdict (frozen rule; primary PG7Ca0nL)	VALID: SLOWER, MORE-TRAFFIC
+PG7Ca0nL (gate 7, 1 ahead) against PCa0nL, paired wall ratio	1.1223 [1.0638, 1.1840]
+PG6Ca0nL (gate 6, 2 ahead) against PCa0nL, paired wall ratio (secondary)	1.2183 [1.1597, 1.2798]
+wall ms: PCa0nL / PG7Ca0nL / PG6Ca0nL	99.29 / 115.31 / 125.40
+DRAM GB per decode: PCa0nL / PG7Ca0nL / PG6Ca0nL	2.619 / 3.209 / 3.129
+gated minus ungated DRAM, paired GB: PG7 / PG6	+0.421 [+0.184, +0.658] / +0.323 [+0.094, +0.551]
+rounds at or below 83.88 ms	0 of 12 in every arm
+peak RSS MiB: PCa0nL / PG7Ca0nL / PG6Ca0nL	650.5 / 661.9 / 666.0
+whole-process user CPU s: PCa0nL / PG7Ca0nL / PG6Ca0nL	7.86 / 7.83 / 7.78
+bundle	staggered-phase-pool/run-20261208T044811Z.tar.gz sha256 050abd0a187d924c85cc0ec608b23a3f0c977e432f807933f687f3917dd1147d, evidence 8d7049e0, pin 63e6b219
