@@ -1,11 +1,11 @@
-id = "draft-pr-acquisition-deadlock"
+id = "ideal-parts-model-renewal"
 holder = "claude-code"
-instance = "e563c1543ef87433"
-session = "75e93fa83c3d"
-claimed_at = "2026-12-08T00:28:30+00:00"
-expires = "2026-12-08T02:28:30+00:00"
+instance = "f0fa62edc290d309"
+session = "a3519a6db869"
+claimed_at = "2026-12-08T00:28:41+00:00"
+expires = "2026-12-08T03:28:41+00:00"
 owned_paths = []
 mechanisms = []
-base = "b00efa0a793fa67036178ebd24b12de961fdc1fd"
+base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
 released = false
 purpose = "consolidation"
