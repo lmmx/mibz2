@@ -1,6 +1,6 @@
 claim: decoder-composition--pool-concurrency-sweep
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: ready/bench-pool-concurrency-sweep at 9d445f31fbc98e0f12dddd315ec21eed2b94ed85 (run-signal.yml run 48053170502, 8 December 11:47Z; confirmed by ls-remote); Test (run 48048984204) and Miri (run 48048988628) passed at that pin; queue row merged in #2839 (c2aaaa6f)
 
 **What was asked:** lead 0's test A, frozen before data, then queued.
