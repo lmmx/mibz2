@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-delivery-delay"
+holder = "claude-code"
+instance = "e989b0a9375679ad"
+session = "4aed5e4e0b44"
+claimed_at = "2026-12-08T11:08:09+00:00"
+expires = "2026-12-08T19:08:09+00:00"
+owned_paths = ["research/composition-probes/pool-delivery-delay/"]
+mechanisms = ["pool-fixed-concurrency-delivery-delay"]
+programmes = ["decoder-composition"]
+question = "Lead 0 test B: with nine workers at the default admission window (concurrency held: traced mean active decoders within 5% of the zero-delay arm), does delaying only when finished blocks are handed to the consumer, so that bytes waiting rise by at least 25%, raise the pool's per-block post-Huffman decode cost (summed core-ms), DRAM traffic and wall? Rules frozen before data."
+draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
+checkpoint = "claude/project-thread-ntxzrv"
+base = "538fa806c2f8fd6d66ad40a60c66b8297278ab36"
+released = false
