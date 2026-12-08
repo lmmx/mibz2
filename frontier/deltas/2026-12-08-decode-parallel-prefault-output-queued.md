@@ -1,6 +1,6 @@
 claim: decode-parallel-prefault-output
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: ready/bench-whole-output-prefault-i9 at 200ea4b8f3183043b625e98aacdcefc54fd583b8; #2859 (queue row, 0367cb7f); #2856 (admission, B5 and recipe review)
 
 **What was asked:** carry #2837 through its next steps after its independent B5 and recipe review (#2856).
