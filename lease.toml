@@ -9,4 +9,4 @@ mechanisms = ["rauzy-wake-rule-worklist"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review and recovery of PR #2914 (T10 wake-rule worklist: independently audit Rust implementation of Proposition 4 wake rule, verify equivalence to global exhaustion on all 233 Wikidata blocks and adversarial corner cases, repair/rebase CI failures, and integrate cleanly)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
