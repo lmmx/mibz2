@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-delivery-delay/20261208T131140Z-3daa2cdaf5fc",
+ "branch": "claude/project-thread-ntxzrv",
+ "eta": "2026-12-08T13:46:40Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2100,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-delivery-delay-20261208T131132Z.log",
+ "overdue_at": "2026-12-08T14:21:40Z",
+ "overrun_factor": 2,
+ "pin": "3daa2cdaf5fca64a12abf8e06b532e2770366407",
+ "recipe": "bench-pool-delivery-delay",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T13:11:40Z"
+}
