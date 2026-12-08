@@ -1,0 +1,11 @@
+action = "read-ideal-screen-s6"
+by = "claude-code"
+claim = "ideal-parts-model-renewal"
+critical = false
+declared_at = 1796691769
+dep = "evidence:bench-ideal-screen@ebaec66307e554ae36789f83ec220ef1a539b6d6"
+independent = false
+key = "ideal-parts-model-renewal--read-ideal-screen-s6"
+next = "verify bundle SHA-256, score.py --require-i9 under s6/s5 rules, independent raw-control review, then receipt"
+priority = 2
+state = "waiting"
