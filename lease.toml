@@ -11,4 +11,4 @@ question = "With waiting held small by an admission limit counted in bytes, how 
 draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
 checkpoint = "claude/project-thread-u1r6w4"
 base = "538fa806c2f8fd6d66ad40a60c66b8297278ab36"
-released = false
+released = true
