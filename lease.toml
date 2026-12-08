@@ -1,10 +1,10 @@
 id = "admission-read-window"
-holder = "claude-code"
-instance = "577b4d64b6ac98c2"
-session = "3cf5cf8715c8"
-claimed_at = "2026-12-07T00:38:03+00:00"
-expires = "2026-12-07T08:38:03+00:00"
+holder = "antigravity"
+instance = "e2ee43146957656c"
+session = "0c2721ab2019"
+claimed_at = "2026-12-08T19:50:10+00:00"
+expires = "2026-12-09T03:50:10+00:00"
 owned_paths = ["frontier/tools/frontier.py", "frontier/tools/editorial_pressure.py", "tests/test_frontier.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["admission-read-latency"]
-base = "f842fa96a5f02583b28dd500013cac532378ccfd"
-released = true
+base = "e4430f837a2a74eb1d6205887c847806998c09f5"
+released = false
