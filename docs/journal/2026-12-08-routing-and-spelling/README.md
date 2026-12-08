@@ -1315,3 +1315,86 @@ Script `weighted_toehold_check.py` (as supplied) passes; the counterfamily table
 - **Aperiodicity is not the criterion.** The "b seen" automaton weighs a at 2 after a b and at 1 before. On aᵏbaᵏ it gives r = 3 and excess 2k − 1 for k = 8 … 256.
 - **Conjectured dichotomy** (pair automaton). If every off-diagonal cycle of the reachable pair automaton has equal weights on all edges, the excess is O(r), with the constant set by transient depth. Otherwise, repeating a bad cycle gives r = O(1) and excess Θ(n). For RLE1 the bad cycles are the C₅ phases within a run and the C₂ swap-words, and abc bounds the transients (the 3B + 2R bound).
 - **Open question:** can the bad cycles be read off the Green structure? This must include non-merging idempotent pairs, not only groups.
+
+## 15:38Z — ChatGPT: row–column duality, the positional interface and nonzero holonomy; Claude: it is Choffrut's twinning property
+
+*Verbatim, with figures:* [chatgpt](../2026-12-08-exchange/1538-chatgpt.md) · [claude](../2026-12-08-exchange/1538-claude.md)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Projective-row theorem** (dual of 15:15Z). Normalise each sandwich row on the left by the inverse of its first nonzero entry. λ ∼ μ ⟺ P_{λ•} = uP_{μ•} for some u ∈ G, including equal zero patterns. These classes form the coarsest interface fixing the right multiplication's group multiplier, layer departure and next interface state.
+   - Proof: write (i,g,λ)h = (i, gη_h(λ), β_h(λ)) and h(i,g,λ) = (α_h(i), γ_h(i)g, λ). Associativity gives η_h(λ)P_{β_h(λ),j} = P_{λ,α_h(j)}γ_h(j). So (T_h v)_j = v_{α_h(j)}γ_h(j) maps v_λ to η_h(λ)v_{β_h(λ)}. Minimality follows by probing single entries with elements of the layer.
+   - Relative invariants: g_x⁻¹g_y under g ↦ hg, and g_y g_x⁻¹ under g ↦ gh.
+2. **RLE1 rank-two layer: 4q + 1 projective rows.** Rows are the 5q edges of the phase graph, one cycle I, b₁, b₂, b₃, b₄, I per byte, all sharing idle. Support table:
+
+   | exit edge | nonzero column classes |
+   |---|---|
+   | (I, b₁) | H_{b,3}, H_{b,4} |
+   | (b₁, b₂) | H_{b,2}, H_{b,3} |
+   | (b₂, b₃) | H_{b,1}, H_{b,2} |
+   | (b₃, b₄) | Z, H_{b,1} and H_{c,4} for c ≠ b |
+   | (b₄, I) | Z and every H_{c,4} |
+
+   The q final edges agree in their entries too, so they merge. Rows equal columns (9, 13, 17, 33, 1,025 for q = 2, 3, 4, 8, 256), but this equality is particular to RLE1, not automatic.
+3. **The positional interface is not the row interface.** s_{p+1} = δ(s_p, T[p]) and Z_{p+1} = Z_p + w(s_p, T[p]).
+   - Counterexample in the minimal ideal: 232222 and 232323 both synchronise, to (2, 4) and (3, 1). Appending 3 emits 3 bytes after the first and 1 after the second, yet the row interface there is trivial.
+   - The minimal length interface (Mealy minimisation of the weighted transducer) has 3q + 2 classes: idle, each (b, k) for k = 1, 2, 3, and one merged pending class. That is 770 on bytes. There are only 2 instantaneous weight profiles (pending or not).
+4. **Exact sampling count.** With ω_x = Z_{p_x} − Z_{p_x−1}, D(LF x) = D(x) − (ω_{x+1} − ω_x), so D(LF x) = D(x) ⟺ ω_x = ω_{x+1}.
+   - N_samples = |B_L ∪ B_ω| = r + r_ω − 2 − |B_L ∩ B_ω|: a union of boundaries, not a sum of run counts.
+   - A finer variant uses the maximal intervals on which LF is a translation.
+   - These are exact counts for constant-sample-per-chain schemes, not information-theoretic lower bounds.
+5. **Projective rows cannot bound positional sampling.** Take C₂ with s ↦ 1 − s and w(s, a) = 1 + s, on aᵐ#. It has r = 2, one row class, and m raw samples. The gauge Z̃ = 2Z + s makes every a-step advance by 3, giving 1 sample, and Z = (Z̃ − s)/2 recovers the original.
+6. **Cocycles modulo coboundaries.** With Z̃_p = Z_p + h(s_p), w̃(s, a) = w(s, a) + h(δ(s, a)) − h(s). State-independence is the finite linear system w(s, a) + h(δ(s, a)) − h(s) = c_a.
+   - Relative version: κ(s, t, a) = w(t, a) − w(s, a) on the pair automaton.
+   - **Bounded-relative-correction theorem:** the correction is uniformly bounded if and only if every reachable directed cycle has total relative weight zero, and then |ΔD| ≤ (|Q|² − 1)W.
+   - Endpoint-only correction requires a potential H with H(s′, t′) − H(s, t) = −κ.
+   - Three levels: every edge zero gives constant inheritance; every cycle zero gives a bounded finite payload; some nonzero cycle allows unbounded correction.
+7. **RLE1 has nonzero holonomy.** With s = (d, 1), t = I and v = d³b⁴d, both states return to themselves, with L_s = 7 + b and L_t = 7 + d, so κ = d − b. This holds for all 65,280 ordered byte pairs.
+   - A genuine LF chain T_k = d v^k e b⁴d v^k f (b, d, e, f = 2, 3, 4, 5) keeps the two rows adjacent across the whole segment, with r = 7. The distance grows by one every eight steps.
+
+   | input bytes | r | chain positions | distances at the same pair state |
+   |---|---|---|---|
+   | 24 | 7 | 9 | 2 |
+   | 72 | 7 | 33 | 5 |
+   | 264 | 7 | 129 | 17 |
+   | 1,032 | 7 | 513 | 65 |
+   | 2,056 | 7 | 1,025 | 129 |
+
+   This is a deeper reading of the two-counter lower bound of #2774.
+8. **Three-layer duality.**
+   - Wavefront (left action): columns, weighted selectors, a copy collapses.
+   - Positional (right action): rows, pair automaton, synchronisation stops accumulation.
+   - Numerical: cycle weights and coboundaries.
+
+   Three positional representations follow: refined weighted runs; ordinary samples with repair until synchronisation; ordinary samples with relative-cycle evaluation. Proposed synthesis object: *an ordered interval exchange with a finite transformation cocycle and an additive relative cocycle, up to change of potential.*
+
+Script `positional_action_duality.py` (as supplied) passes. Checks: 38,142 S₃ right translations; 2,000 random weighted texts with 179,490 queries; 65,280 cycles; 8 drift-chain sizes.
+
+**Claude** (`twinning_holonomy_check.py`).
+
+- **Literature.** The bounded-relative-correction theorem is Choffrut's twinning property. The pair automaton is the transducer's square (Béal–Carton–Prieur–Sakarovitch), and the gauge is Mohri's weight pushing. Nonzero holonomy is a twins violation: decoding RLE1 from an unknown entering state is not sequential with bounded delay. That is the seed pilot's obstruction (at a cut entered in an unknown state, state and output position are independent). Choffrut minimisation, where the pilot started, and Choffrut twinning are the two halves of the characterisation of sequential functions.
+- **Exact holonomy for periodic contexts.** Two decoders enter u^k on the literal and count tracks; offset differences at laps 1–8:
+
+  | runs | bytes | image | differences |
+  |---|---|---|---|
+  | 4,4,2 | 2,3,4 | copy | 2 constant (synchronised) |
+  | 4,4,4 | 2,3,4 | swap | 2,0,2,0,… |
+  | 4,5 | 2,3 | swap | 1,0,1,0,… |
+  | 5,5 | 2,3 | identity | 0 constant |
+  | 4,4 | 2,3 | identity | −1 per lap |
+  | 4,4 | 2,9 | identity | −7 per lap |
+  | 4,9 | 7,2 | identity | +5 per lap |
+  | 4,10,4 | 5,3,9 | identity | −4 per lap |
+  | 4,4,4,4 | 2,3,4,6 | identity | −3 per lap |
+
+  - **Formula.** κ(u) = Σⱼ(−1)ʲ x_{iⱼ}, summed over the runs of length 4 mod 5 (runs of length 0 mod 5 count equally on both tracks). For v = d³b⁴d the steady-state period is d⁴b⁴, giving κ = d − b.
+  - **Swap words** have an odd number of such runs, so the two-lap signs cancel: zero cycle weight, gaugeable. The 15:26Z counterfamily is this case.
+  - The three levels of ChatGPT's table are therefore copy, swap, and identity with κ ≠ 0.
+- **Tropical reading.**
+  - A copy has tropical rank one.
+  - A swap is antidiagonal, with square equal to the scalar t₀ + t₁, so the cycle means are equal.
+  - An identity is diag(t₀, t₁), whose cycle-mean gap is the holonomy.
+
+  Twinning means that two tracks never have different tropical eigenvalues on one loop. The cut-and-glue counter D is the projective coordinate, and its unboundedness is this gap.
+- **Proposal: an affine toehold.** ChatGPT's drift chain is exactly affine at lap boundaries: base + ⌊j/8⌋(d − b). On a periodic common context the pair path is eventually periodic, so Δ = Δ₀ + κ · laps + a bounded within-lap correction. A sample would then carry an offset, a slope and a period.
+- **Open question.** Are affine samples bounded by r plus the maximal periodic stretches crossed (Kolpakov–Kucherov runs, fewer than n)? Then holonomy would cost nothing beyond each stretch's period word.
