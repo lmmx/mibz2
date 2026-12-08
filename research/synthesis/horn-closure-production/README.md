@@ -37,9 +37,9 @@ For each Wikidata block, build ChatGPT's 18:01Z zero-payment program as a Horn p
    - So the explicit Horn program is **Θ(n), not O(r)**. It is about 11 times the 13.6 million free moves it certifies.
 6. **Depth.** Synchronous least-fixed-point rounds per block: min 17, quartiles 30, 40 and 59, p95 111, max 223. The Pearson correlation with r is 0.57 and with log r is 0.58, so this sample does not separate the two. The deepest block (w10, block 13, r = 128,732) takes 223 rounds.
 7. **Cost (single thread, development host, indicative only):**
-   - building the program: 8.4 s for all blocks, dominated by walking every connection, which is O(n);
-   - Dowling–Gallier on the built program: 0.43 s;
-   - the wake rule from the bare exchange: 1.36 s.
+   - building the program: 8.60 s for all blocks, dominated by walking every connection, which is O(n);
+   - Dowling–Gallier on the built program: 0.44 s;
+   - the wake rule from the bare exchange: 1.38 s.
 
 ## Reading
 
