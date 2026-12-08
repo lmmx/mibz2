@@ -5,11 +5,11 @@
   "custodian": "9f242fd6f1a0e9ed",
   "custody_deadline": "2026-12-08T21:32:39Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 1. PR 2931 exact 6da2b3d32b47d7db7644af71e3dd883d15365887 and PR 2930 exact 6e5d8f0a97294f75050a35565d05ef8faf73d6c1 durably handed off pending CI. Both holds freshly verified released; independent departure audits work preserved, clean trees, no peer processes. Clones retained. Sweep/composition peer active.",
+  "reason": "Finite owner work-sized preference batch complete: three starts, no refill/refusal. Native archives 0; verified terminal retirements 3; outstanding custody 0. PRs 2930/2931/2932 have exact-head integration continuations pending CI. All own holds including untouched duplicate released on origin; all three independent departure audits say work preserved, clean trees/no stashes/no active peer processes. Clones retained. Byte-exact executable candidates; no overall timing qualification or i9 claim. Transport incidents persisted by peers; launcher preflight incident 2026-12-08T193239Z-781cd7.md.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T19:32:39Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-08T19:59:05Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-08T20:00:19Z"
 }
