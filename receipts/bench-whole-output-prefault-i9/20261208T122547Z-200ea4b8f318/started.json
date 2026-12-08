@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-whole-output-prefault-i9/20261208T122547Z-200ea4b8f318",
+ "batch_seconds": 600,
+ "batches": 2,
+ "branch": "claude/project-thread-44m0wz",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-08T12:45:47Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decode-parallel-prefault-output",
+ "investigation_budget_seconds": 2400,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-output-prefault-i9-20261208T122539Z.log",
+ "overdue_at": "2026-12-08T13:05:47Z",
+ "overrun_factor": 2,
+ "pin": "200ea4b8f3183043b625e98aacdcefc54fd583b8",
+ "purpose": "comparative-development",
+ "recipe": "bench-whole-output-prefault-i9",
+ "registration": "ea76eb413fe49c8e8211956bbc1e7f54df7f63d5ff0c3ee8ddca2bf01a3c8ba6",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "9320eb2c9bedfee16f50b061e5f3b9455d101e2c"
+ },
+ "schema": 1,
+ "started_at": "2026-12-08T12:25:47Z"
+}
