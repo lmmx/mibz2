@@ -3103,6 +3103,41 @@ def pin_lifecycle(queue_state, recipe, sha):
     return cache[key]
 
 
+def _recipe_bundles(queue_state, recipe):
+    """Archived bundle paths to read for `recipe` on origin/evidence, newest first per source.
+
+    The historical convention (a top-level directory named after the recipe or its
+    `bench-`-stripped name), then every bundle one of the recipe's own evidence receipts
+    declares (`receipts/<recipe>/<stamp>/evidence.json`, field `bundle`), wherever its run
+    script archived it. Receipts name exact files, so another recipe's directory is never
+    claimed wholesale; a declared path missing from the tree is skipped. Never cooperative/
+    (the retired shared directory). Callers still check each bundle's pin and finality.
+    """
+    by_dir = queue_state.get("bundles_by_dir") or {}
+    tree = queue_state.get("tree_files")
+    out = []
+    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
+        if d != "cooperative":
+            out.extend(by_dir.get(d, []))
+    seen = set(out)
+    attempts = queue_state.get("attempts") or {}
+    for attempt in sorted(attempts, reverse=True):
+        if attempt.split("/", 1)[0] != recipe:
+            continue
+        rel = ((attempts.get(attempt) or {}).get("evidence") or {}).get("bundle")
+        if (
+            isinstance(rel, str)
+            and rel.endswith(".tar.gz")
+            and "/" in rel
+            and rel.split("/", 1)[0] != "cooperative"
+            and (tree is None or rel in tree)
+            and rel not in seen
+        ):
+            seen.add(rel)
+            out.append(rel)
+    return out
+
+
 def _archive_has_pin(queue_state, recipe, sha):
     """Whether a final historical bundle under `recipe` records `sha` as its run.
 
@@ -3110,17 +3145,14 @@ def _archive_has_pin(queue_state, recipe, sha):
     or reference label never speaks for the candidate.
     """
     cache = queue_state["bundle_cache"]
-    for d in dict.fromkeys([recipe, recipe.removeprefix("bench-")]):
-        if d == "cooperative":  # the retired shared directory names no recipe
+    for rel in _recipe_bundles(queue_state, recipe):
+        if rel not in cache:
+            cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+        info = cache[rel]
+        if info.get("final") is False:
             continue
-        for rel in queue_state["bundles_by_dir"].get(d, []):
-            if rel not in cache:
-                cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
-            info = cache[rel]
-            if info.get("final") is False:
-                continue
-            if sha in info.get("candidates", info["commits"]):
-                return True
+        if sha in info.get("candidates", info["commits"]):
+            return True
     return False
 
 
@@ -3603,46 +3635,43 @@ def _conflicting_successors(succs):
 def _inspect_recipe_evidence(recipe, pin_sha, queue_state):
     """Inspect archived bundles for `recipe` against `pin_sha`; fail closed on corruption."""
     ev_sha = queue_state.get("ev_sha")
-    bundles_by_dir = queue_state.get("bundles_by_dir") or {}
     tree_files = queue_state.get("tree_files")
     cache = queue_state.setdefault("bundle_cache", {})
     if not ev_sha:
         return {"error": "origin/evidence unavailable", "matched": [], "superseded": []}
-    dirs = list(dict.fromkeys([recipe, recipe.removeprefix("bench-")]))
     matched, superseded = [], []
-    for d in dirs:
-        for rel in bundles_by_dir.get(d, []):
-            try:
-                if rel not in cache:
-                    cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
-                info = cache[rel]
-            except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
-                return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
-            if info.get("final") is False:
-                continue  # a partial cooperative batch bundle is progress, never evidence
-            if pin_sha and pin_sha in info.get("candidates", info["commits"]):
-                if info["sidecar"] == "mismatch":
-                    return {
-                        "error": f"SHA-256 sidecar mismatch for {rel}",
-                        "matched": [],
-                        "superseded": [],
-                    }
-                ev_commit = info.get("ev_commit")
-                if not ev_commit:
-                    ev_commit = _evidence_bundle_commit(ev_sha, rel)
-                    info["ev_commit"] = ev_commit
-                stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
-                matched.append(
-                    {
-                        "rel": rel,
-                        "stamp": stamp,
-                        "ev_commit": ev_commit,
-                        "sha256": info["sha256"],
-                        "sidecar": info["sidecar"],
-                    }
-                )
-            elif info["commits"]:
-                superseded.append(rel)
+    for rel in _recipe_bundles(queue_state, recipe):
+        try:
+            if rel not in cache:
+                cache[rel] = _bundle_inspect(ev_sha, rel, tree_files)
+            info = cache[rel]
+        except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+            return {"error": f"corrupt/unreadable evidence {rel}: {exc}", "matched": [], "superseded": []}
+        if info.get("final") is False:
+            continue  # a partial cooperative batch bundle is progress, never evidence
+        if pin_sha and pin_sha in info.get("candidates", info["commits"]):
+            if info["sidecar"] == "mismatch":
+                return {
+                    "error": f"SHA-256 sidecar mismatch for {rel}",
+                    "matched": [],
+                    "superseded": [],
+                }
+            ev_commit = info.get("ev_commit")
+            if not ev_commit:
+                ev_commit = _evidence_bundle_commit(ev_sha, rel)
+                info["ev_commit"] = ev_commit
+            stamp = pathlib.PurePosixPath(rel).name.removesuffix(".tar.gz")
+            matched.append(
+                {
+                    "rel": rel,
+                    "stamp": stamp,
+                    "ev_commit": ev_commit,
+                    "sha256": info["sha256"],
+                    "sidecar": info["sidecar"],
+                }
+            )
+        elif info["commits"]:
+            superseded.append(rel)
     return {"error": None, "matched": matched, "superseded": superseded}
 
 
