@@ -1,13 +1,13 @@
 id = "grothendieckian-synthesis--rounds-vs-routing-alphabet"
-holder = "claude-code"
-instance = "f1d8fcb16c3c8f66"
-session = "e1f0145530fb"
-claimed_at = "2026-12-08T18:21:18+00:00"
-expires = "2026-12-08T22:21:18+00:00"
+holder = "antigravity"
+instance = "bee0b377c8944525"
+session = "54115776efbf"
+claimed_at = "2026-12-08T20:10:30+00:00"
+expires = "2026-12-09T04:10:30+00:00"
 owned_paths = ["research/synthesis/rounds-vs-routing-alphabet/"]
 mechanisms = ["rauzy-round-depth-census"]
 programmes = ["grothendieckian-synthesis"]
-question = "Journal swarm task T1 (2026-12-08 routing-and-spelling, 16:52Z): per Wikidata block, compute rounds R of largest-first letter-disjoint segment induction (and with exact chains first), q, rho=1+des(beta), kappa and kappa+, and regress R on rho and log n. Does R track rho, log n, both or neither?"
+question = "Adversarial review, CI check recovery, and integration of PR #2906 (T1 rounds-vs-routing-alphabet: audit R vs rho and log n regressions, verify Theta(sqrt(n)) at rho=2 claim, fix check/pre-commit failures, and integrate)"
 checkpoint = "claude/project-thread-bxhnac"
-base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = true
+base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
+released = false
