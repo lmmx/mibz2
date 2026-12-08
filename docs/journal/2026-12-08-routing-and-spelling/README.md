@@ -159,3 +159,52 @@ real held-out blocks:
 This is one bounded investigation for a synthesis researcher, independent of the wavefront builder
 and of the forward-summary test.
 
+## 12:30Z: interval-valued families, and what they amount to
+
+**ChatGPT's step.** Payloads need not be constant on a routing piece. Attach to a piece of width w
+a family f : [0, w) → M, held as an expression, not an array. Two operations are enough:
+
+- pointwise product: (f ⊗ g)(i) = f(i)·g(i);
+- slicing: S_{a,w}(f)(i) = f(a + i).
+
+They satisfy S(f ⊗ g) = S(f) ⊗ S(g), and nested slices compose by adding offsets. A piece becomes
+(x, w, o, f). Crossing a band multiplies in the level's family, f' = g ⊗ f, and splitting slices
+the expression rather than evaluating it. The construction was checked with a persistent
+expression DAG against direct induction:
+
+- 10,277 exhaustive first-level cases;
+- 7,098 exhaustive nested comparisons;
+- 2,423 random nested comparisons;
+- nesting depth up to 3;
+- 0 failures.
+
+The checker is a semantic reference, not an efficient one. ChatGPT also proposes that emission is
+a (ragged, hierarchical) **transpose** of acquisition: families are acquired level by level and
+emitted excursion by excursion. Its census would add expression nodes, expression depth and slice
+fragmentation, total work across levels, and tiled-evaluation cost.
+
+**Standalone chat's reading.**
+
+- **The family DAG is a straight-line program for the text.** Its nodes are sub-pieces across
+  levels, each one a slice reference (into the previous level's excursion values) multiplied onto
+  a parent. With the free monoid, expanding it emits the decoded block: recursive induction with
+  deferred families is a grammar compression of the block, derived from its BWT. Its size is the
+  sub-piece count summed over levels, not the row count, which is what ChatGPT's closure property
+  buys. Expanding the grammar is a depth-first traversal: one dependent node visit per slice,
+  then a contiguous copy.
+- **So the cost of a representation is bytes emitted per dependent visit.** That has a measured
+  calibration in the record. Open emits **7.72 bytes per visit** held-out. Selective pair doubling
+  lifted that to 13.3 to 14.1, but its oracle ceilings were only 0.81× to 0.84× of the walk,
+  because the walk already sits near the bare independent-gather floor (0.75 to 0.80 ns per row).
+  The doubling itself had to be paid by a separate pass, which "build dominates" (#2786,
+  dead-ends `packed-pair-walk-l3`). The record's lesson is that **a wider map must come from
+  construction, not a pass**, and recursive induction is exactly a construction that widens.
+- **The test for the architecture,** for the census: per level, the expanded bytes per dependent
+  visit of the family grammar against Open's 7.72, with every level's wavefront passes and
+  record ordering charged. A gain needs both more bytes per visit than doubling gave and
+  acquisition that comes inside construction rather than after it.
+- **On translation pieces as a unit of disorder,** ChatGPT's objection is accepted: they are
+  irreducible only within a representation. The grammar view states the general version: within
+  any representation, the bill is one dependent visit per node expanded. Representations differ in
+  how many bytes each visit carries, which is the thing to measure.
+
