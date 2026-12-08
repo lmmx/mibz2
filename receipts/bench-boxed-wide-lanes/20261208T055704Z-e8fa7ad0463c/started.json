@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-boxed-wide-lanes/20261208T055704Z-e8fa7ad0463c",
+ "branch": "claude/project-thread-ghbm17",
+ "eta": "2026-12-08T06:22:04Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-boxed-wide-lanes-20261208T055657Z.log",
+ "overdue_at": "2026-12-08T06:47:04Z",
+ "overrun_factor": 2,
+ "pin": "e8fa7ad0463c3f2a5948492293f1bb96c6abd9fa",
+ "recipe": "bench-boxed-wide-lanes",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-08T05:57:04Z"
+}
