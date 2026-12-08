@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-ideal-screen/20261208T010304Z-ebaec66307e5",
+ "bundle": "ideal-screen/run-20261208T010309Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "9a0a31dfef5f98310e8928e2c5625ac8bb4c6e57",
+ "head": "ebaec66307e554ae36789f83ec220ef1a539b6d6",
+ "outcome": "VALID (receipt_eligible=true; oracle=pass, paired=pass, cache=pass)",
+ "repo": "lmmx/mibz2",
+ "run": "ideal-screen/run-20261208T010309Z",
+ "schema": 1,
+ "sha256": "c9cd45560c2f0faccb95b7779106d41042c5a481d6be3db843f7d3771988921a",
+ "size": 29892
+}
