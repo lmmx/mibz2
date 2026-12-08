@@ -206,6 +206,15 @@ struct Done {
     level: u32,
     bytes: Vec<u8>,
     crc: u32,
+    worker: usize,
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct ReuseStats {
+    pub same_worker: u64,
+    pub other_worker: u64,
+    pub no_buffer: u64,
+    pub fallback: bool,
 }
 
 struct State {
@@ -215,7 +224,8 @@ struct State {
     /// the candidate the chain waits for (no worker starts past it plus the window)
     base: usize,
     /// delivered blocks' buffers, for the workers to reuse
-    free: Vec<Vec<u8>>,
+    free: Vec<(usize, Vec<u8>)>,
+    reuse: ReuseStats,
 }
 
 struct Pool<'a> {
@@ -225,13 +235,14 @@ struct Pool<'a> {
     next: AtomicUsize,
     stop: AtomicBool,
     window: usize,
+    affinity: bool,
     state: Mutex<State>,
     /// a result arrived, or the base moved
     moved: Condvar,
 }
 
 impl Pool<'_> {
-    fn worker(&self, k: Kernels) {
+    fn worker(&self, k: Kernels, worker: usize) {
         let mut scratch = Scratch::<bwt::OpenCells>::default();
         let mut scan = ScanScratch::default();
         let mut syms: Vec<u16> = Vec::new();
@@ -251,7 +262,7 @@ impl Pool<'_> {
                 if i < st.base {
                     continue; // (the chain has passed it: a magic inside a block's payload)
                 }
-                st.free.pop()
+                Self::take_buffer(&mut st, self.affinity, worker)
             };
             let (bit, level) = (self.cands[i], self.levels[i]);
             let res = catch_unwind(AssertUnwindSafe(|| {
@@ -295,6 +306,7 @@ impl Pool<'_> {
                     level,
                     bytes,
                     crc,
+                    worker,
                 })
             }));
             let res = res.unwrap_or_else(|_| {
@@ -307,7 +319,7 @@ impl Pool<'_> {
                 st.results[i] = Some(res);
             } else if let Some(d) = res {
                 // (passed while it decoded: its buffer back, never kept)
-                Self::recycle(&mut st, self.window, d.bytes);
+                Self::recycle(&mut st, self.window, d.worker, d.bytes);
             }
             drop(st);
             self.moved.notify_all();
@@ -322,7 +334,7 @@ impl Pool<'_> {
             // dropped, so skipped work never holds memory past the window
             for j in st.base..i {
                 if let Some(Some(d)) = st.results[j].take() {
-                    Self::recycle(&mut st, self.window, d.bytes);
+                    Self::recycle(&mut st, self.window, d.worker, d.bytes);
                 }
             }
             st.base = i;
@@ -336,15 +348,43 @@ impl Pool<'_> {
         }
     }
 
-    fn give_back(&self, v: Vec<u8>) {
+    fn give_back(&self, worker: usize, v: Vec<u8>) {
         let mut st = self.state.lock().unwrap();
-        Self::recycle(&mut st, self.window, v);
+        Self::recycle(&mut st, self.window, worker, v);
     }
 
     /// A buffer kept for reuse, up to one a window slot; dropped beyond that
-    fn recycle(st: &mut State, window: usize, v: Vec<u8>) {
+    fn recycle(st: &mut State, window: usize, worker: usize, v: Vec<u8>) {
         if st.free.len() < window {
-            st.free.push(v);
+            st.free.push((worker, v));
+        }
+    }
+
+    // Prefer the newest buffer owned by this worker. On a miss use the shared
+    // LIFO, so affinity never withholds a free buffer or increases the cap.
+    fn take_buffer(st: &mut State, affinity: bool, worker: usize) -> Option<Vec<u8>> {
+        let candidate = if affinity {
+            st.free.iter().rposition(|&(owner, _)| owner == worker)
+        } else {
+            None
+        };
+        let item = match candidate {
+            Some(i) => Some(st.free.remove(i)),
+            None => st.free.pop(),
+        };
+        match item {
+            Some((owner, bytes)) => {
+                if owner == worker {
+                    st.reuse.same_worker += 1;
+                } else {
+                    st.reuse.other_worker += 1;
+                }
+                Some(bytes)
+            }
+            None => {
+                st.reuse.no_buffer += 1;
+                None
+            }
         }
     }
 
@@ -406,7 +446,7 @@ fn chain(data: &[u8], pool: &Pool, mut sink: impl FnMut(&[u8])) -> Result<(), Fa
                     combined = combined.rotate_left(1) ^ done.crc;
                     sink(&done.bytes);
                     bit = done.end;
-                    pool.give_back(done.bytes);
+                    pool.give_back(done.worker, done.bytes);
                 }
                 _ => return Err(Fallback),
             }
@@ -437,7 +477,19 @@ pub fn decode_pooled_with(
     workers: usize,
     sink: impl FnMut(&[u8]),
 ) -> Result<(), Error> {
-    pooled(data, threads, workers, &[], sink)
+    decode_pooled_with_reuse(data, threads, workers, false, sink).map(|_| ())
+}
+
+/// Research arm: prefer buffers recently written by the current decoding worker.
+#[doc(hidden)]
+pub fn decode_pooled_with_reuse(
+    data: &[u8],
+    threads: usize,
+    workers: usize,
+    affinity: bool,
+    sink: impl FnMut(&[u8]),
+) -> Result<ReuseStats, Error> {
+    pooled(data, threads, workers, affinity, &[], sink)
 }
 
 /// The pool, with `extra` candidate bits beside the finder's (the tests' false magics)
@@ -445,9 +497,10 @@ fn pooled(
     data: &[u8],
     threads: usize,
     workers: usize,
+    affinity: bool,
     extra: &[u64],
     mut sink: impl FnMut(&[u8]),
-) -> Result<(), Error> {
+) -> Result<ReuseStats, Error> {
     let workers = workers.max(1);
     let mut cands = block_magics(data, workers);
     if !extra.is_empty() {
@@ -472,18 +525,21 @@ fn pooled(
         next: AtomicUsize::new(0),
         stop: AtomicBool::new(false),
         window: WINDOW_PER_WORKER * workers,
+        affinity,
         state: Mutex::new(State {
             results: (0..cands.len()).map(|_| None).collect(),
             base: 0,
             free: Vec::new(),
+            reuse: ReuseStats::default(),
         }),
         moved: Condvar::new(),
     };
     let k = Kernels::detect();
     let mut delivered = 0usize;
+    let pool_ref = &pool;
     let res = std::thread::scope(|s| {
-        for _ in 0..workers {
-            s.spawn(|| pool.worker(k));
+        for worker in 0..workers {
+            s.spawn(move || pool_ref.worker(k, worker));
         }
         // (the workers stopped however the chain ends, a panic in it or the sink included)
         struct Halt<'p, 'a>(&'p Pool<'a>);
@@ -498,12 +554,14 @@ fn pooled(
             sink(b)
         })
     });
+    let mut reuse = pool.state.lock().unwrap().reuse;
     match res {
-        Ok(()) => Ok(()),
+        Ok(()) => Ok(reuse),
         Err(Fallback) => {
+            reuse.fallback = true;
             let out = crate::decode_parallel(data, threads)?;
             sink(out.get(delivered..).unwrap_or(&[]));
-            Ok(())
+            Ok(reuse)
         }
     }
 }
@@ -546,15 +604,19 @@ mod tests {
         let enc = c.wait_with_output().unwrap().stdout;
         feed.join().unwrap();
         let extra: Vec<u64> = (0..enc.len() as u64 * 8).step_by(97).collect();
-        for t in [1, 2, 4] {
+        for (t, affinity) in [1, 2, 4].into_iter().flat_map(|t| [(t, false), (t, true)]) {
             let mut out = Vec::new();
-            pooled(&enc, t + 1, t, &extra, |b| out.extend_from_slice(b)).unwrap();
+            pooled(&enc, t + 1, t, affinity, &extra, |b| {
+                out.extend_from_slice(b)
+            })
+            .unwrap();
             assert_eq!(out, text, "threads {t}");
             let bad = &enc[..enc.len() - 7];
             let mut o = Vec::new();
-            let got = pooled(bad, t + 1, t, &extra[..extra.len() / 2], |b| {
+            let got = pooled(bad, t + 1, t, affinity, &extra[..extra.len() / 2], |b| {
                 o.extend_from_slice(b)
-            });
+            })
+            .map(|_| ());
             assert_eq!(
                 got,
                 crate::decode_parallel(bad, t + 1).map(|_| ()),

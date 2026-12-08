@@ -2346,3 +2346,9 @@ bench-interval-cut-i9:
 # research/synthesis/interval-cut-consumer-i9/README.md.
 bench-interval-cut-consumer-i9:
     bash research/synthesis/interval-cut-consumer-i9/physical.sh
+
+# Frozen writer-affine output recycling in the whole-block pool (pooled-buffer-affinity-i9): the
+# owner's affinity arm against the current shared-LIFO pool at 8 and 9 workers, wall and
+# memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.
+bench-pooled-buffer-affinity:
+    bash research/pooled-division/buffer-affinity/physical.sh
