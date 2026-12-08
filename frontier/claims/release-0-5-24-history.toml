@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "blocked"
+pr = 2923
 owned_paths = ["bench/release-scaling/", "CHANGELOG.md", "docs/site/benchmarks/history.md"]
 mechanisms = ["release-0524-history-reporting"]
 needs_louis = ""

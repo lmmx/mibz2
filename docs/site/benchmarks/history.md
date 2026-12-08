@@ -96,7 +96,7 @@ the **Release scaling** view.
 **0.5.24 scaling is not recorded yet.** Its Python package was published on 7 December
 2026, but crate publication failed. The post-tag job selected the newest `vX.Y.Z` tag,
 which was still 0.5.23, and measured **0.5.23 against 0.5.22**. Its successful exit is not a
-measurement of 0.5.24. The charts therefore stop at 0.5.23 until the intended pair has been
+measurement of 0.5.24. The release-scaling curves therefore stop at 0.5.23 until the intended pair has been
 measured and verified. The [readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)
 records the bundle's identities and the remaining work.
 
