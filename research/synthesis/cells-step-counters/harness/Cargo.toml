@@ -1,0 +1,17 @@
+[package]
+name = "cells-step-counters"
+version = "0.1.0"
+edition = "2021"
+publish = false
+build = "build.rs"
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+# the root's release profile, so the kernel is compiled as examples/rauzy is
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"
+
+[workspace]
