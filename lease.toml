@@ -1,14 +1,12 @@
-id = "grothendieckian-synthesis--itinerary-block-compounding"
+id = "grothendieckian-synthesis--lane-scheduler-simulation"
 holder = "antigravity"
-instance = "c94f258b402ade24"
-session = "673d276f6286"
-claimed_at = "2026-12-08T19:42:04+00:00"
-expires = "2026-12-08T21:42:04+00:00"
-owned_paths = ["research/synthesis/itinerary-block-compounding/"]
-mechanisms = ["itinerary-stretch-block-compounding"]
+instance = "ae47decc947da6b6"
+session = "6f1dd48d37a0"
+claimed_at = "2026-12-08T19:43:09+00:00"
+expires = "2026-12-09T03:43:09+00:00"
+owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
+mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
-question = "Does the three-run block-compounding certificate survive exact itinerary bands and legal stretch selection, and what finite witnesses or limits emerge under a bounded small-column search?"
-draws_on = ["c3f6f0b5fb08df07b56e0ce61980139085f91b16:docs/journal/2026-12-08-routing-and-spelling"]
-checkpoint = "research/itinerary-block-compounding"
+question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
 released = false
