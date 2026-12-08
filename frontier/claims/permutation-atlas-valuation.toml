@@ -4,7 +4,7 @@ kind = "probe"
 zone = "striated"
 needs = ["shell","rust","long-context"]
 priority = 2
-status = "open"
+status = "idea"
 pr = 0
 programme = true
 owned_paths = []
@@ -34,6 +34,7 @@ Consolidated 7 December 2026, 23:20Z (delta `2026-12-07-permutation-atlas-valuat
 
 Retained 8 December 2026 (consolidation, delta `2026-12-08-permutation-atlas-valuation-import-pinned.md`, master `f1b469e8`): admission PR #2762 was closed unmerged because #2760 took the last open slot first (15 open of `max_open_claims` 15). The import itself is done and pinned, unmerged: branch `atlas/receipt-family-import-dec8` at `07791f632dd3435f2c7f0b93dbd383f7100050df` (base `f1b469e8`) adds 54 `families` rows (49 products, 5 constructors; six landed after the 7 December count) with each receipt's adding commit as `commit:path` and a note from its own disposition, and no price, record or lever. `research/permutation-valuation-probes/atlas-receipt-family-import-dec8/apply.py --check` regenerates the unimported set and refuses on any mismatch; the atlas evaluator verifies all 82 family pins; atlas tests 13 passed; `frontier.py check` clean. Next taker at a free open slot: admit, acquire an investigation (for example `--investigation atlas-receipt-family-import-dec8 --mechanism atlas-unimported-receipt-family-import --path frontier/atlas/catalog.json`), rebase the branch (rerun `apply.py` on the fresh master if receipts landed or the catalogue moved), open its PR, integrate, and return this card to `idea`.
 Admitted 8 December 2026, 01:00Z (master `8ff940c6`, 14 open claims against `max_open_claims` 15): status `open` as a programme entry point so one investigation can land the pinned family import (`07791f63`), rebased and extended to the 55 receipts now unimported (the 54 pinned plus constructor `2026-12-08-phi-certificate-run-budget`). Return to `idea` when that import lands and no unaudited receipt remains.
+Imported 8 December 2026 (investigation `atlas-receipt-family-import-dec8`, master `408fba1c` after #2778): all 55 receipts that no catalogue row or valuation record referenced (49 products, 6 constructors: the 54 pinned at `07791f63` plus `2026-12-08-phi-certificate-run-budget`, #2765) are `families` rows with each receipt's adding commit as `commit:path` and a note from its own disposition; no price, record or lever. The atlas evaluator verifies all 83 family sources; atlas tests 13 passed; `apply.py --check` refuses any later drift. Returned to `idea`: no unaudited receipt remains. Next trigger: a new receipt, or a matched price cell at the current performance fingerprint after the ideal-parts renewal (the 2 December OpenCells cell is stale and pending).
 """
 why = """
 Separate product and constructor merit from current application economics; a record can improve without a price and a new price can revive an old record. One writer avoids catalogue conflicts while the three other activities proceed in parallel.
