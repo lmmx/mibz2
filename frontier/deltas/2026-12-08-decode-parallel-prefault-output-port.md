@@ -1,0 +1,12 @@
+claim: decode-parallel-prefault-output
+by: claude-code
+outcome: partial
+evidence: src/whole.rs (whole::b5 tests); research/decode-parallel-prefault-output/README.md (B5 record, frozen i9 registration); bench/cooperative/bench-whole-output-prefault-i9.json
+
+**What was asked:** port #2796's whole-output-prefault assembly (VM ROOM, 0.931 of shipped `decode_parallel` wall at 4 threads) into the shipped path under B5, then compare it on the i9.
+**What I found:** the port is small and safe but for one line. `src/whole.rs` reserves the output in doubling epochs, a scoped helper first-touches each epoch's spare capacity in 8 MiB pieces at most 2 ahead, and the reader copies blocks into the pieces it receives, in order; one `set_len` per epoch, then `shrink_to_fit`. The copy is a safe loop that compiles to `memcpy` (`write_copy_of_slice` is above the MSRV). On this VM, text x4 at 4 threads is 1.016 [0.967, 1.066] of the old assembly over 8 paired `ab` rounds (+25 MB RSS), in line with the probe's 1.008 guard; Wikidata is not on the VM.
+**What changed:** `decode_parallel` now calls `whole::assemble`; claim admitted idea -> open (13 of 15 open) under a consolidation hold. B5 implementer's part: written safety argument, 4000-case boundary sweep on tiny shapes, real-decoder differential at four shapes, Miri test selected in miri.yml (passes; negative control caught), 7/7 non-equivalent hand mutants killed, 2 min pipeline fuzz and 1 min classic fuzz clean. `ab` gains `mibz2-whole` and `mibz2-whole-append`. Frozen i9 registration: 2 batches x 8 rounds, Wikidata x1 + text + random, 4 and 10 threads `--spread`, STOP above 0.98 paired median at 10 threads.
+**What's next:** (1) an independent B5 adversarial review of `src/whole.rs` (RULES B5); (2) a review of the recipe at the PR's exact head, then `ready/bench-whole-output-prefault-i9` and the queue row under the standing queue authorisation; (3) read back the bundle and merge (PASS), write the dead-ends row (STOP) or register one rescue (REPAIR). The non-temporal-copy arm follows only if the i9 shows the copy, not the faults, is what remains.
+**Caveats:** Wikidata x1, not the claim's x4 (the x4 file is not a pinned corpus). The first-epoch floor is 1 MiB rather than the probe's 16 MiB, so small inputs touch less. VM evidence only so far.
+**Incidents:** none.
+**Utility:** 3 | the shipped whole-output path's critical-path append gets its production port, B5 evidence and a frozen 12-minute i9 screen, ready for review.
