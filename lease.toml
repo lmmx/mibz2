@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--two-handed-induction-at-scale"
+holder = "claude-code"
+instance = "13bdce6a9ca85637"
+session = "dacb0a0a8313"
+claimed_at = "2026-12-08T18:27:15+00:00"
+expires = "2026-12-08T22:27:15+00:00"
+owned_paths = ["research/synthesis/two-handed-induction-at-scale/"]
+mechanisms = ["rauzy-two-handed-schedule"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal task T13 (2026-12-08 routing-and-spelling, 17:01Z): adding flush-left (two-handed) moves to the free-first largest-cell Rauzy schedule on the 233 Wikidata Open blocks, does U = steps - (r2 - 1) fall measurably below the recorded 0.059r, and at what cost in kernel complexity?"
+checkpoint = "claude/project-thread-21zooy"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
