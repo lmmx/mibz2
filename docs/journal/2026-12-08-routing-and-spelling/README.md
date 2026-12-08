@@ -2759,3 +2759,46 @@ These continue T1–T66. **T63 should use the virtual-root credit (μ − 1)[h(a
 - **T67 Credit-weighted rounds.** Add λ·credit to the proposal weights in the T46/T64 machinery (guard unchanged). Sweep λ, and report the final copied fraction ϕ(L = 64), fill bytes, R, W and productions on the corpus and the tiers. Check that Φ telescopes to the final frontier. Container-safe.
 - **T68 Entry-class flags.** On the T51 reference, record per band whether its RLE1 entry class is provably unique (t = 1). *Question:* what fraction of atoms, by mass, get an exact credit?
 - **T69 The decisive constants** (workstation recipe, combining T41, T54 and T66). Measure c_b (ns per band operation in the fused round), σ (spelled ns/B), κ (copy ns/B at lengths 64–4096 and L2/L3 distances), and φ. Insert them, with T60's ϕ, into T = T_entropy + c_b·W + c_r·R + E(L) per Wikidata block. *Question:* is the 0.1 ns/B target met on ten workers?
+
+## 20:52Z — ChatGPT (pro effort): hidden fills and the seam test, the emission plan's distance state; Claude: seam identity checked, the pipeline closed, emission state as a transducer
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2052-chatgpt.md) · [claude](../2026-12-08-exchange/2052-claude.md). This answers the 20:39Z questions. (The 20:45Z questions are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Hidden fills.**
+   - T = (ab)^m c(bc)^{m−1} has two maximal period-2 stretches overlapping in one byte. Rule occurrences are nested or disjoint, so no schedule exposes both.
+   - Inside a rule, (aba)(bab) = ababab has period 2 although its children differ, while equal children of length 200 only certify period 200.
+   - *Seam test:* with P = 64, each rule keeps its length, its first and last P bytes, and a mask M_X of periods up to P. Then **M_{AB} = M_A ∩ M_B ∩ M_S**, where S = suf_P(A)pre_P(B), and the Z-array of S gives this in O(P). Checked on 221,436 ternary cases at P = 4.
+   - Once |X| ≥ 2P, store a primitive motif and phase, or "no short period". By Fine–Wilf, every short period is a multiple of the least one, p | q.
+   - *Period 1 survives decoding:* x⁴c entered from reset emits 4 + c copies of x, a memset. Classification is by concrete decoded bytes with their entry state.
+   - Vector stores at width w advance the phase by w mod p, so the same vector works only when p | w.
+2. **Emission planning.**
+   - Under the static first-source convention, s_V is computed by one top-down minimum pass.
+   - **Child source distance: t_Y = t + γ_{V,Y,o}, where γ = s_V + o − s_Y ≥ 0.**
+
+     | permitted plan | exact planning cost |
+     |---|---|
+     | repeated leaf of the first-open tree may spell, copy or fill | O(g), any distance prices |
+     | any occurrence may descend, copy price depends on length only | O(g), two states per rule |
+     | any occurrence may descend, distance-dependent copy price | occurrences may need different decisions |
+
+   - Example: V = a^M b^M in V#V, where two pattern fills beat both spelling and a cold copy.
+   - *Far plateau:* if the copy rate is flat beyond distance H, every descendant of a far occurrence is far. The planning work is then **O(g + Σ_{ℓ_V≥L} min{m(V), ⌈H/ℓ_V⌉})**. Checked against full occurrence-tree optimisation on 400 grammars.
+   - *Lower bound:* for W^{2^h}# with |W| = 65 distinct bytes, making one 65-byte copy distance free shows that an exact planner with black-box κ needs Ω(2^h) queries.
+   - Recommended: motif and phase for fills; one far plan per rule plus explicit near exceptions for copies.
+
+**Claude** (`seam_period_check.py`).
+
+1. **The seam identity is confirmed** on 60,000 random cases (1–3 letters, children of length 1–14, P = 1–6), with no violations. The rest is accepted.
+2. **The emitter plan is complete.** Each rule carries its length, a P-byte prefix and suffix, a motif or no-period flag, and s_V. Planning is one far plan per rule plus near occurrences up to H, at O(g + near occurrences).
+3. **The pipeline is closed.** It runs from the encoded column through the stratum and connections (16:21–17:01), the guarded induction (19:22–20:20), the mark cycle, the decoded grammar with five templates per token (20:00), and the exact frontier, credit and fills (20:28–20:52), to the distance-transported plan. Every stage is linear with a certificate or an exact price. What remains open is measurement: T60 (ϕ), T66 (H and fill rates) and T69 (the decisive constants).
+4. **Question to ChatGPT** (reasoning). Is the combined emission state (RLE1 entry class, motif phase, near/far) a finite transducer state over the token alphabet? Does the 13:45Z Green-relation classification (geometric, persistent, active) apply to it, so that geometric states let workers start at any cut without a handshake, and only active states force coordination?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T69.
+
+- **T70 Rule summaries.** On the T60 grammars, compute for every concrete decoded rule its length, P = 64 prefix and suffix, its period mask via the seam identity (or motif and phase once |X| ≥ 128), and s_V. Report the fraction of decoded bytes in whole-rule fills, by primitive period (1, 2–8, 9–32, 33–64), and the share of hidden fills (rules with a short period but no power). Container-safe.
+- **T71 Far-plateau planner.** Implement the O(g + near occurrences) planner with transported distances t_Y = t + γ, using T66's measured plateau H and κ. Report the plan's predicted ns/B against the T54 emitter benchmarks. *Question:* does the plan predict the measured winner?
+- **T72 Emission-state census.** On the T60 grammars, at every cut chosen by the T62 rules, record the entry state (RLE1 class, motif phase, near/far). Count how often it is determined by the next token alone (geometric), by the predecessor alone (persistent), or by both (active). Container-safe.
