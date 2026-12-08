@@ -64,3 +64,86 @@ Let `f = S(256, 2) / V_U1` and `f0` be the same figure under the shuffled null.
 ### 7. Budget
 
 One working session on one cloud host, at most three hours of wall time for checker and census together. The corpus is the Wikidata corpus only. Dense corpora are out of scope, and the run-floor record already covers them.
+
+---
+
+## Results (after the freeze; protocol commit `75258c9891`)
+
+Checker: `checker/` (`#![forbid(unsafe_code)]`, `cargo run --release -- selftest`, then `census corpora/wikidata.bz2 data`). Raw tables and environment are in `data/` and checked by `data/SHA256SUMS`. The census took 41.9 s on 4 vCPUs.
+
+### E0 and E1
+
+- **E0 passed with 0 mismatches.** It covered 20,030 words: all binary words with `n <= 12`, all ternary words with `n <= 8`, and 2,000 seeded random words.
+  - The tail arrays match the brute-force repetition definition for all four orders.
+  - At 209,149 cuts, `pi(x, k)` from the window criterion equals the explicitly constructed least central square.
+  - On all 19,990 words with `n >= 2`, `max_k pi(x, k) = p(x)` (critical factorisation theorem).
+  - The unbordered recurrence matches enumeration in 23 cells.
+  - Proposition B is within 4 SE of a 2^24-symbol simulation in 24 cells (`q in {2, 4, 16}`, `p <= 8`).
+- **E1 parity is exact.** Held-out gives `U_1` = 17,720,930 B, 13,525,480 Open visits and 8,485,986 `U_1` visits. In all 233 blocks, the `len_fl` words of `S_16` partition the text contiguously from `orig_ptr`. Every block also re-passes the run-floor record's Theorems 1, 2A and 2B.
+
+### Proofs
+
+**Lemma (tails are match runs).** Fix `p` and let `m_p[j] = [x[j] = x[j - p]]` for `j >= p`. A factor `x[k..e)` has period `p` exactly when `m_p` is 1 on `[k + p, e)`. Every factor with period `p` therefore lies in a maximal one, `x[a - p..b)`, where `[a, b)` is a maximal run of ones of `m_p`. Its tail `[k + p, e)` is contained in `[a, b)`, and the maximal factor has the largest order. So `j` is in `T_p(rho)` exactly when `j` lies in a maximal run `[a, b)` with `(b - a) + p >= rho p`, that is `b - a >= (rho - 1) p`. This computes `T(Q, rho)` in `O(nQ)`; E0 checks it.
+
+**Proposition A (the cap).** Open's visits partition the text into the words `x[k_i..k_{i+1})` (checked in E1). Suppose a visit is removed while some byte `x[j]` of its word lies outside `T(Q, rho)`. Then `x[j]` is produced neither by the walk, since its visit is gone, nor by the generator, which by definition emits only bytes in `T(Q, rho)`. Granting the generator free knowledge of every repetition's start, period and end only enlarges what it can emit. So the visits removed form a subset of the `S(Q, rho)` visits whose whole word lies in `T(Q, rho)`. The bound needs no assumption about how the generator learns `p`, so it also covers any kept set that re-cuts the walk around generated stretches: re-cutting cannot make a byte outside `T` free.
+
+**Proposition B (i.i.d. density).** For i.i.d. uniform letters, `m_p[j]` depends on `x[j]` and `x[j - p]`. Given all earlier letters, `x[j]` is fresh and uniform, so `m_p[j]` is Bernoulli(`1/q`) independently of `m_p[j']` for `j' < j`. The run of ones through `j` has left and right extents `A` and `B`, each geometric with `P(A >= a) = theta^a`. Then `j` is in `T_p(2)` iff `m_p[j] = 1` and `A + B + 1 >= p`, and `P(A + B = s) = (s + 1)(1 - theta)^2 theta^s`. E0 checks the formula. Proposition B applies to GUID digits because the correlation test below finds them i.i.d.
+
+### Frozen verdict: OBSTRUCTION (held-out `U_1`, `rho = 2`, `Q = 256`)
+
+| | real | shuffled null |
+|---|---:|---:|
+| `U_1` bytes in square tails `T(256, 2)` | 4.12% | 3.58% |
+| `U_1` visits wholly in square tails, `S(256, 2)` | **412,236 / 8,485,986 = 4.858%** | 269,673 = 3.178% |
+| Cap on `U_1` bytes per visit (Prop. A) | 2.088 → **≤ 2.195** | 2.157 |
+| All Open visits wholly in square tails | 641,302 / 13,525,480 = 4.74% | 3.69% |
+
+`f = 4.858% < 5%`, so **OBSTRUCTION**. Train gives 4.985% (null 3.237%). Both splits sit just under the 5% bar, and the verdict is close to the knife edge.
+
+The obstruction: no periodicity-generating operation, with any period up to 256 and free oracle knowledge of every repetition's extent, can remove more than 4.86% of Open's `U_1` visits. Equivalently, it cannot raise `U_1` bytes per visit by more than 5.1%. Of that share, only 1.68 percentage points exceed what the residual's own letter frequencies produce by chance. Across the whole held-out decode the cap is 641,302 visits, and bytes per visit could move at most from 7.72 to 8.10 before any cost is paid.
+
+Where the squares are:
+- The cap is almost entirely period 1. `S(1, 2)` = 361,245 visits, and periods 2 to 256 add only 50,991.
+- Cubes (`rho = 3`) give only 41,029 visits, 0.48%.
+- By class at `Q = 256`, the share of each class's `U_1` visits wholly in square tails is:
+
+| class | real | null |
+|---|---:|---:|
+| GUID | 5.25% | 3.57% |
+| entity IDs | 9.35% | 3.57% |
+| numeric/time | 8.31% | 3.44% |
+| UTF-8 | 6.23% | 2.16% |
+| ASCII text | 3.79% | 3.35% |
+| JSON punctuation | 0.28% | 0.94% |
+
+The structural reason, from the critical factorisation theorem: a removable visit needs its whole word inside a square tail. The local-period census at the 8,485,986 `U_1` visit cuts shows that **95.32% have no central square of period ≤ 64** (null 96.54%). `pi = 1` holds at 4.32% (null 3.36%), `pi = 2` at 0.27%, and every `pi >= 3` together at 0.09%. By `MLP_w(i) <= p(w)` and the theorem's window form, a cut with `pi > 64` lies in a stretch whose least period exceeds 64. Such a stretch cannot be generated from any shorter period. 88.5% of `U_1` visits emit exactly one byte (`data/u1_visit_lengths.tsv`), so the walk already pays one visit per byte almost exactly where periodicity is absent.
+
+### Correlation: GUID digits are i.i.d. uniform (`AT_IID`)
+
+Across 106,440 held-out GUID tokens (106,425 wholly in `U_1`), the lag-`p` match rate of the 32 hex digits stays within **0.000705** of 1/16 at every lag `1..31` (train: 0.001343). The frozen tolerance was 0.004. The only departures from uniform are UUIDv4's fixed fields:
+- the version digit (index 12) is `4` in 100,481 tokens, and the rest are spread evenly;
+- the variant digit (index 16) is in `8..b` in 101,669 tokens.
+
+So a GUID carries 122 random bits. Fixed bits are the only structure there, and no generating operation of any kind (periodic, arithmetic or algebraic) can produce the remaining digits. That turns the run-floor record's observation "GUIDs sit at an entropy floor" into a checked statement about the digits themselves, not about Open's runs.
+
+### Bordered segments (correlation of the residual as words)
+
+Of the 272,595 maximal `U_1` segments (mean length 65.0 B), 31 are bordered (0.011%; null 3.57%). The mean `p(w)/|w|` is 1.0000. The residual's segments are therefore almost all unbordered: they have no self-overlap and form single clumps. The cause is mainly how the segments are built: each one starts with the anchor 3-gram and ends just before the next anchor. This result says nothing further about periodicity, and it is recorded as such.
+
+### Observation outside the frozen rule (no claim opened)
+
+The residual's sequential structure is real, but it is sub-square.
+- **Order `rho >= 1.5`, `Q = 256`:** 17.49% of `U_1` visits lie wholly in such tails, against 6.20% in the null. By class:
+  - entity IDs: 68.7% (the same digits recur within 256 B);
+  - UTF-8: 46.3%;
+  - ASCII text: 20.2%;
+  - GUIDs: 10.5%, against 7.0% in the null.
+- **Order `rho > 1`, `Q <= 6`:** 27.7% of visits, against 15.8% in the null.
+
+These are near-copies at a distance, short of a full period. They are the k-gram reuse that `residual-visit-contraction`'s `F1_lit_k2` dictionary already exploits (37.6% of visits in an oracle, and a scoped paid obstruction). They are not periodicity, and the frozen rule does not admit them.
+
+### What this changes in the programme's picture
+
+- Periodicity in the sense of squares, local periods and critical factorisation is now placed. It cannot touch Open's residual on Wikidata: the bound is 4.86% of `U_1` visits with an oracle, and 1.7 points above chance.
+- GUID digits are certified i.i.d. at every lag, which closes generation for 31% of all Open visits.
+- What is left of the residual's structure is order below 2, that is copies at a distance. Any future generating operation on `U_1` should be stated as a copy or dictionary operation priced against `residual-visit-contraction`'s load-conservation wall, not as a periodic one.
