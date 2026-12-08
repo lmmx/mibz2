@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--exceptional-windows-wikidata"
+holder = "claude-code"
+instance = "182b299dbac3dfae"
+session = "eebdf089a6ec"
+claimed_at = "2026-12-08T18:27:54+00:00"
+expires = "2026-12-08T22:27:54+00:00"
+owned_paths = ["research/synthesis/exceptional-windows-wikidata/"]
+mechanisms = ["wikidata-neutral-recompression-exceptional-windows"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal 2026-12-08 T20 (18:01Z, with the 18:12Z correction to observable-attached bands): on the 233 Wikidata blocks, record the mu_t trace of neutral (c>=1) recompression per block and the smallest C with D(mu*, C) for mu* in {0.05, 0.1, 0.25}; run the switching rule (admit delta=+1 atoms when mu_t < mu*) and report rounds, max d/d0, sum d/d0 and productions. Is C bounded by a small constant across blocks?"
+draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/exceptional_window_check.py", "04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/2026-12-08-routing-and-spelling/observable_recompression_check.py"]
+checkpoint = "claude/project-thread-1bxze1"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
