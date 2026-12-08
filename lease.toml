@@ -1,14 +1,14 @@
-id = "decoder-composition--packed-pair-walk-l3"
+id = "decoder-composition--register-lean-wide-lanes"
 holder = "claude-code"
-instance = "4767c90e0518004c"
-session = "6f481c773a78"
-claimed_at = "2026-12-08T01:02:45+00:00"
-expires = "2026-12-08T05:02:45+00:00"
-owned_paths = ["research/composition-probes/packed-pair-walk-l3/"]
-mechanisms = ["selective-broadword-pair-doubling"]
+instance = "d3909979b2db6a3d"
+session = "c0d80a418aa4"
+claimed_at = "2026-12-08T01:14:39+00:00"
+expires = "2026-12-08T05:14:39+00:00"
+owned_paths = ["research/composition-probes/register-lean-wide-lanes/"]
+mechanisms = ["broadword-packed-lane-state"]
 programmes = ["decoder-composition"]
-question = "On Open's real retained maps, does selective pair doubling with broadword-packed 8-byte self-contained records (link, length and up to 5 word bytes in one u64, concatenated by shift-or; only rows whose word and successor's word fit) raise output bytes per dependent load, and in the L3-resident regime where the four-lane chase is lane-limited (the sort-gather prescreen) does the independent-gather build round cost less than the visits it removes? Closest prior: word-capped labelled doubling O2 (dead-ends.tsv, 4.9-5.8 ns per row on an L2-resident VM, 16-byte records); changed: 8-byte records, selective rounds, and a spliced multi-block L3-regime arm."
-draws_on = ["research/composition-probes/iterated-open-contraction@408fba1c99b93a9da285446a73b35a8ee60dbbb8"]
-checkpoint = "claude/project-thread-6b4dcf"
-base = "408fba1c99b93a9da285446a73b35a8ee60dbbb8"
+question = "On Open's real retained maps, does packing each lane's walk state (row link and slab offset) into one u64 register and addressing lane slabs from one contiguous arena by a constant stride let K = 8 (and 6) forward lanes compile without the 15-GPR spills that stopped K>=6 (w4-v3 probe, forward-lanes-mlp-and-prefetch), and in the L3-resident regime (several blocks' maps interleaved, as on the i9) does the wider lane count cut ns per Open visit against the shipped K = 4 kernel with emission charged? Closest prior: forward-lanes-mlp-and-prefetch (K=8 + edges[next] prefetch won the isolated walk -11..-18% but lost whole-decoder on a 2-vCPU VM whose L2 holds the map); changed: register-lean state, no new loads, and an L3-regime arm."
+draws_on = ["3d7edebbb576c9a0189508f50d58f3b1646bb639:research/composition-probes/iterated-open-contraction"]
+checkpoint = "claude/project-thread-2gbqtv"
+base = "3d7edebbb576c9a0189508f50d58f3b1646bb639"
 released = false
