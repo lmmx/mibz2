@@ -9,4 +9,4 @@ mechanisms = ["atom-type-census"]
 programmes = ["explore"]
 question = "Adversarially review, independently verify, repair verbatim-transcript contamination and CI, and integrate PR #2911 (T16 atom-type census on 233 Wikidata blocks)."
 base = "590969aa173a1a499cf98af97e744691816692d9"
-released = false
+released = true
