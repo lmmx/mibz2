@@ -11,4 +11,4 @@ question = "Adversarial review and integration of PR #2931 (idempotent readiness
 draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor/", "250c7cd1b0d4b8f44775dade16eeb067ca171a82:research/synthesis/wake-rule-worklist/"]
 checkpoint = "research/rauzy-ready-dedup"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
