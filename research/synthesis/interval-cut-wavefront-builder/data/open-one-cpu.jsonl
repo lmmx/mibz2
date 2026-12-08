@@ -1,0 +1,6 @@
+# Open construction per admitted block, 8 requested threads pinned to one CPU (taskset -c 0), 5 passes
+{"arm":"none","rep":0,"threads":8,"wall_ns":915722845,"construct_admitted":233,"construct_admitted_ns":389130300,"build_ns":0,"built":0,"substituted":0,"mismatch":0,"c0_per_block_ns":1670087,"build_per_block_ns":0}
+{"arm":"none","rep":1,"threads":8,"wall_ns":844019003,"construct_admitted":233,"construct_admitted_ns":194505742,"build_ns":0,"built":0,"substituted":0,"mismatch":0,"c0_per_block_ns":834788,"build_per_block_ns":0}
+{"arm":"none","rep":2,"threads":8,"wall_ns":835115809,"construct_admitted":233,"construct_admitted_ns":220475850,"build_ns":0,"built":0,"substituted":0,"mismatch":0,"c0_per_block_ns":946248,"build_per_block_ns":0}
+{"arm":"none","rep":3,"threads":8,"wall_ns":847517461,"construct_admitted":233,"construct_admitted_ns":169865851,"build_ns":0,"built":0,"substituted":0,"mismatch":0,"c0_per_block_ns":729037,"build_per_block_ns":0}
+{"arm":"none","rep":4,"threads":8,"wall_ns":829336647,"construct_admitted":233,"construct_admitted_ns":179626045,"build_ns":0,"built":0,"substituted":0,"mismatch":0,"c0_per_block_ns":770927,"build_per_block_ns":0}
