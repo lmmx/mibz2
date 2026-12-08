@@ -1,14 +1,13 @@
-id = "grothendieckian-synthesis--lane-scheduler-simulation"
+id = "explore--atom-type-census"
 holder = "claude-code"
-instance = "b63a715690e9faa8"
-session = "9fa43b44dff6"
-claimed_at = "2026-12-08T18:23:18+00:00"
-expires = "2026-12-08T22:23:18+00:00"
-owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
-mechanisms = ["rauzy-lane-scheduler-sim"]
-programmes = ["grothendieckian-synthesis"]
-question = "T3 (docs/journal/2026-12-08-routing-and-spelling): simulate L = 4 and 8 lanes executing one-cell right-handed Rauzy steps on the Wikidata blocks, free steps first then the largest ready paid cell, under the three policies ChatGPT distinguished at 17:01Z (global free-first with global quiescence before paying; lane-local paying when a lane's own work stalls; replay order). Report steps per run (target about 1.28), busy-lane fraction, and LT = (r2-1)+U+I accounting. Do free-first ordering and full lanes coexist?"
-draws_on = ["04e37daf33ad215c42de495557261ee114e4e3cf:docs/journal/monodromy/2026-11-15-width-orders/free_closure.rs.txt"]
-checkpoint = "claude/project-thread-k104tv"
+instance = "c3778069a82c244f"
+session = "7f3c4a6a95aa"
+claimed_at = "2026-12-08T18:23:32+00:00"
+expires = "2026-12-08T22:23:32+00:00"
+owned_paths = ["research/explorations/atom-type-census/"]
+mechanisms = ["journal-t16-atom-type-census"]
+programmes = ["explore"]
+question = "T16: per Wikidata block and level, counts and masses of c=0,1,2 atoms (observable-attached bands); check #atoms=2d-1-z and sum delta=2d-3-3z; corner-adjacent mass fraction mu under Rauzy and neutral rounds"
+checkpoint = "claude/project-thread-cqciun"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
