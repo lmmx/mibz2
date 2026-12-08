@@ -1,14 +1,13 @@
-id = "decoder-composition--pool-contention-competitor"
+id = "grothendieckian-synthesis--rounds-vs-routing-alphabet"
 holder = "claude-code"
-instance = "3461fedcc754d4ee"
-session = "613e0c5e16a8"
-claimed_at = "2026-12-08T13:20:07+00:00"
-expires = "2026-12-08T15:23:17+00:00"
-owned_paths = ["research/composition-probes/pool-contention-competitor/"]
-mechanisms = ["pool-l3-competitor-injection"]
-programmes = ["decoder-composition"]
-question = "QUEUED (14:23Z): #2888 merged (0472fbbe); ready/bench-pool-contention-competitor set at claude/project-thread-co7ody 199156f1e3662b24cdad792d885efd62893df2f1 (run-signal.yml run 48080299651, confirmed by ls-remote); queue row on master. Next participant: when receipts/bench-pool-contention-competitor/<ts>-199156f1e366 lands on origin/evidence, re-acquire this investigation, rescore the bundle with the frozen physical.py score at 199156f1, and read it back into lead 0: which aggressor class (CAPACITY, COLD-STREAM, OUTPUT-STREAM) reproduces the default's invert DRAM stall, its flags, PREFETCH-LOST, ms of the 16 moved (0, diagnostic), and the paired test the README names. Post-hoc leads in research/composition-probes/pool-contention-competitor/README.md. Never rerun on a receipt alone."
-draws_on = ["5ba9b1e5e4313f9ad10749f0871fe62abec3edc3:research/composition-probes/pool-thread-counters/"]
-checkpoint = "claude/project-thread-co7ody"
-base = "dd39cb46a0990f4b91aac9f7d5ada2f090fac3a0"
+instance = "f1d8fcb16c3c8f66"
+session = "e1f0145530fb"
+claimed_at = "2026-12-08T18:21:18+00:00"
+expires = "2026-12-08T22:21:18+00:00"
+owned_paths = ["research/synthesis/rounds-vs-routing-alphabet/"]
+mechanisms = ["rauzy-round-depth-census"]
+programmes = ["grothendieckian-synthesis"]
+question = "Journal swarm task T1 (2026-12-08 routing-and-spelling, 16:52Z): per Wikidata block, compute rounds R of largest-first letter-disjoint segment induction (and with exact chains first), q, rho=1+des(beta), kappa and kappa+, and regress R on rho and log n. Does R track rho, log n, both or neither?"
+checkpoint = "claude/project-thread-bxhnac"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
 released = false
