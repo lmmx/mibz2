@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "Five peers verified terminal. Workspace temporarily disconnected during final peer own-hold release; exec recovered. Peer2 checking release and departure. Native archives=0; verified terminal retirements=5; outstanding custody=1. All implementation pushed with CI handoffs; no refill.",
+  "reason": "All six native turns completed. Independent own-clone departure checks exit 0; no active processes; all acquired holds released on origin. Native archives=0; verified terminal retirements=6; outstanding custody=0. PR2923 98931555, PR2925 be1a45ba and PR2924 f7517cf3 have exact-pin CI handoffs; not merged. Corrected hardware comparison and History measurement import remain pending. Workspace outage recovered; incidents preserved. No refill or wakeup.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-08T19:13:37Z"
+  "updated_at": "2026-12-08T19:17:02Z"
 }
