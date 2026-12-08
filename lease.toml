@@ -9,4 +9,4 @@ mechanisms = ["decoded-heights-peripheral-class"]
 programmes = ["explore"]
 question = "Adversarial review, CI recovery, and integration of PR #2892 (decoded-heights-peripheral-class)"
 base = "132f03101e2aded06d29b29649429f769b119393"
-released = false
+released = true
