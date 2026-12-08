@@ -1,0 +1,41 @@
+blocks 233; peripheral obstruction (dw not in span dt) 103; dt==0 (l0==lr) 119
+count values: rows / blocks / blocks where letter also literal
+    0 rows= 10749 blocks=233 mixed_blocks=0
+    1 rows=   463 blocks= 98 mixed_blocks=0
+    2 rows=    81 blocks= 20 mixed_blocks=0
+    3 rows=    78 blocks= 35 mixed_blocks=0
+    4 rows=   183 blocks= 35 mixed_blocks=0
+    5 rows=    46 blocks= 22 mixed_blocks=0
+    6 rows=    63 blocks= 22 mixed_blocks=0
+    7 rows=    32 blocks= 18 mixed_blocks=0
+    8 rows=    31 blocks= 21 mixed_blocks=0
+    9 rows=   153 blocks= 31 mixed_blocks=0
+   10 rows=   111 blocks= 37 mixed_blocks=37
+   11 rows=     8 blocks=  6 mixed_blocks=0
+   12 rows=     7 blocks=  3 mixed_blocks=0
+   13 rows=     3 blocks=  1 mixed_blocks=0
+   15 rows=     1 blocks=  1 mixed_blocks=0
+   16 rows=     5 blocks=  3 mixed_blocks=0
+   17 rows=    12 blocks=  2 mixed_blocks=0
+has byte-10 count x obstructed: {(False, True): 80, (True, False): 14, (False, False): 116, (True, True): 23}
+byte-10 count runs with nonzero boundary x obstructed: {(False, True): 89, (False, False): 128, (True, True): 14, (True, False): 2}
+(obstructed, obstructed without byte-10 counts, byte-10 part alone obstructed): {(True, True, False): 91, (False, False, False): 130, (True, True, True): 11, (True, False, True): 1}
+obstructed blocks whose pure-count-letter part alone is obstructed: 102 / 103
+obstructed blocks whose mixed-letter part alone is obstructed: 12 / 103
+unobstructed blocks with obstructed pure part (cancellation): 0
+feature: median obstructed | median unobstructed | P(obstructed > unobstructed)
+  r                   5.797e+04    5.456e+04  0.600
+  kappa                       6            5  0.622
+  n_over_r                15.53         16.5  0.400
+  max_run             2.591e+04    2.619e+04  0.433
+  ge4                    0.9346        0.939  0.399
+  count_rows                 32           25  0.546
+  count_letters               2            2  0.656
+  weighted_runs              14           11  0.638
+  straddling                  8            4  0.734
+  w_sum                     -12          -18  0.580
+  steps_per_run           1.823        1.848  0.410
+count letters present -> blocks, obstructed: {1: (87, 27), 2: (74, 31), 3: (27, 12), 4: (16, 11), 5: (4, 1), 6: (8, 7), 7: (6, 6), 8: (3, 3), 9: (6, 4), 10: (2, 1)}
+induction end: P^T w vs mu P^T 1
+  obstructed: steps/r median 1.823; ties/r median 1.000; final total median 1
+  in span: steps/r median 1.848; ties/r median 1.000; final total median 1.0

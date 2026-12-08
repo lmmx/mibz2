@@ -1,0 +1,15 @@
+byte-10 counts: obstructed 23/37; without: 80/196; Fisher two-sided p=0.019
+obstructed 103
+  checkpoint d<=r/2^0: n=103 mean|dev|/row median 0.00009  max|dev| median 3.00  towers with P^T w=0 median frac 0.9998
+  checkpoint d<=r/2^3: n=103 mean|dev|/row median 0.00140  max|dev| median 3.00  towers with P^T w=0 median frac 0.9976
+  checkpoint d<=r/2^6: n=103 mean|dev|/row median 0.04045  max|dev| median 4.23  towers with P^T w=0 median frac 0.9748
+  checkpoint d<=r/2^9: n=103 mean|dev|/row median 0.45828  max|dev| median 6.62  towers with P^T w=0 median frac 0.7905
+  checkpoint d<=r/2^12: n=103 mean|dev|/row median 2.22974  max|dev| median 11.46  towers with P^T w=0 median frac 0.0000
+  steps/run median 1.823
+in span 130
+  checkpoint d<=r/2^0: n=130 mean|dev|/row median 0.00006  max|dev| median 1.00  towers with P^T w=0 median frac 0.9998
+  checkpoint d<=r/2^3: n=130 mean|dev|/row median 0.00112  max|dev| median 1.00  towers with P^T w=0 median frac 0.9977
+  checkpoint d<=r/2^6: n=130 mean|dev|/row median 0.03678  max|dev| median 2.07  towers with P^T w=0 median frac 0.9753
+  checkpoint d<=r/2^9: n=130 mean|dev|/row median 0.40709  max|dev| median 2.78  towers with P^T w=0 median frac 0.8010
+  checkpoint d<=r/2^12: n=130 mean|dev|/row median 2.09157  max|dev| median 10.90  towers with P^T w=0 median frac 0.0000
+  steps/run median 1.8484
