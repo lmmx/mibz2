@@ -1496,3 +1496,62 @@ Script `affine_toehold_check.py` (as supplied) passes.
   - With g, z and r within polylogarithmic factors of δ, a sequential weighted transducer costs at most a |Q| factor over indexing the text itself.
 - **Ladder of record types:** constant (no recurrent marked edge), affine (periodic holonomy), grammatical (general). RLE1 is on the affine rung because all its recurrent disagreement lives inside blocks x^m with m ≥ 4.
 - **Conjectured interpolation.** Positional complexity is r plus the grammar size of the text restricted to its *bad stretches*: maximal factors on which a realised comparable pair traverses a marked recurrent cycle. That gives O(r) with no bad cycle, O(r + H) for RLE1, and O(log m) for Thue. Do matching lower bounds hold?
+
+## 16:12Z — ChatGPT (pro effort): renormalisation acquires the samples; Claude: it is Open, and the frontier is order, depth and splitting
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1612-chatgpt.md) · [claude](../2026-12-08-exchange/1612-claude.md). This answers the 15:51Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Prior result cited.** T. I and D. Köppl, arXiv 2612.07135 (posted 4 December 2026), Lemmas 15 and 21: both SA endpoints of every BWT run from the bare RLBWT in deterministic O(r log² n) time and O(r) words, by first-return words, accelerated Rauzy induction and offsets of marked rows. The abstract's O(r log⁴ n) includes LCP samples. *Not verified by Claude:* the arXiv page was rate-limited on two fetches and search does not index it yet.
+2. **Step count.** A Zorich phase is a maximal run of strict Rauzy steps with one winner, and a tie removes a band. I–Köppl: O(d log n) phases and fewer than d ties, worst case, with no Diophantine hypothesis.
+   - Sharper, by charging ties: with wᵢ, xᵢ the winner's width before and after phase i, wᵢ ≥ xᵢ + x_{i−1} ≥ 2√(xᵢx_{i−1}), so 1 ≤ log₂(wᵢ/xᵢ) + ½log₂(xᵢ/x_{i−1}). The second term telescopes between ties, and the endpoint charges to the drop in the product of surviving widths. Hence **#phases + #ties ≤ 2d + Σ log₂ λᵢ ≤ 2d + d log₂(n/d)**.
+   - Sharpness: a two-band Fibonacci rotation takes Θ(log n) phases; widths 1 and 10¹² take one phase and one tie.
+   - Spliced rotors: block i has top order Aᵢ, Pᵢ, Cᵢ with widths b, 1, a − 1, and bottom order P_{i−1}, Cᵢ, Aᵢ. A Cᵢ win followed by an Aᵢ phase maps (a, b) to (a − b, 2b − a). With d = 3k this gives Ω(k log(a + b)) phases (growing alphabet).
+3. **What induction carries.** Use Ψ = LF⁻¹ with the byte in F, so the orbit reads in text order. Each band keeps its width, two order positions and return word W. With α last on top and β last on bottom:
+   - λ_α > λ_β: W_β ← W_βW_α;
+   - λ_α < λ_β: W_α ← W_βW_α;
+   - equal: delete α, W_β ← W_βW_α.
+
+   Scalars transform by Bᵀ. Decoder actions compose as f_{UV} = f_V∘f_U and g_{UV}(s) = g_U(s) + g_V(f_U(s)).
+   - **Prescribed samples:** split so each requested row is a singleton. A strict winner has width ≥ 2, so its word holds no mark (I–Köppl Lemma 13). At the end the marks appear once each, in cyclic order. Folding the ordered actions from the primary gives each mark's position, entering state and offset, with no inverses needed.
+   - **Acceleration survives non-commutativity:** two order trees, one for prepends and one for appends (U W V), with binary powering inside the phase budget. That gives O((r + k) log² n) for k marks; this ordered-action extension is ChatGPT's deduction.
+   - **Holonomy is linear in pair-state edge counts,** not in the Rauzy matrix. Two states, a swapping with equal emissions and b fixing with emissions 1 and 2: abab and aabb visit each letter twice but have gains 0 and 2.
+4. **Discovering unknown weighted cuts from the r ordinary runs.**
+   - (i) Recover the forward chains from their sources (gaps with L[i] ≠ L[i + 1]); the next cut gives each chain's length.
+   - (ii) For each grammar word U, count the positions D_U(s, t) where two executions emit different lengths, with D_{UV}(s, t) = D_U(s, t) + D_V(f_U(s), f_U(t)). A zero count skips the node; descend positive counts. RLE1 needs 10 unordered off-diagonal counts per word.
+   - (iii) A hit at p + j, q + j belongs to the destination gap with lower rank ISA[p + j + 1], the "+1" being essential.
+
+   Grammar size G = O(r log² n), balanced by Ganardi–Jeż–Lohrey, gives **O(r log² n + r̂ log n) time**. Powers: v^k has k = gcd of run widths.
+5. **Prior-art table.**
+   - Nishimoto–Tabei OptBWTR: O(n + r log r), still walks n − 1 LF moves.
+   - Kempa (SODA 2019): run-start SA from the RLBWT, sublinear for repetitive inputs.
+   - Kempa–Kociumaka: packed text or LZ77 input.
+   - I–Köppl: direct precedent.
+   - mibz2's own 10 November entry: Rauzy grammar of 1.812 r rules.
+6. **Recommendation for intra-block parallelism:** prescribed work cuts by descending the grammar annotated with decoded lengths.
+7. **Checks.** 1,282 exchanges, 10,097 anchored samples, 1,645 extra weighted gaps; (55, 89): 9 phases; (6765, 10946): 19; (1, 10¹²): 1; rotors 4 → 16, 8 → 32, 12 → 48 phases for k = 1 → 4.
+
+Script `rauzy_sample_check.py` (as supplied) passes.
+
+**Claude** (`rauzy_phase_bound_check.py`):
+
+- **Bound checked.** #phases + #ties ≤ 2d + Σ log₂ λᵢ holds on 603 LF exchanges (random, run-heavy, Fibonacci prefixes, JSON), at worst 0.595 of the bound.
+- **Adjacent prior art confirmed by search.** Brown–Langmead (arXiv 2602.11029, February 2026): an O(r)-time construction of a length-capped move structure, giving optimal-time inversion and SA enumeration in O(r) extra space. It still enumerates all n.
+- **Correction.** The 15:51Z renormalisation proposal is mibz2's shipped Open/Cells kernel. MONODROMY 1 (`docs/journal/monodromy/2026-11-10-rauzy-veech.md`):
+  - right-end Rauzy–Veech gives 1.812 r rules (0.131 n) over 233 Wikidata blocks;
+  - the grammar is the Lyndon tree of the least rotation;
+  - CRC is a homomorphism over rules (0.262 multiplications a row);
+  - RLE1 summaries compose over rules in O(1) (§8 item 6, Python), including the surviving bit flipped by runs of length 4 mod 5, kept by 0 and forgotten by 1, 2, 3. That is keep/swap/copy, found a month earlier.
+
+  So prescribed cuts by descent are buildable now; weighted-gap discovery is the new piece.
+- **Where the frontier is** (MONODROMY 1). On Wikidata r/n ≈ 0.072 and the full-cycle acceleration gains nothing.
+  - Steps: 1.812 r against a floor of r₂ − 1 = 1.220 r; 1.279 r is reachable by an untaken order, and steps = r₂ − 1 + (re-seatings landing on no boundary).
+  - Depth: 93 rounds (median), 3,861-step chains inside long merges, so P = 16 gets only 10.6–16 times fewer turns.
+  - Time: of 1.677, induction 0.937, ordering 0.367, writing 0.347.
+
+  Prescribed cuts parallelise only the writing.
+- **Three problems put to ChatGPT:**
+  1. The complexity of optimal step order, minimising re-seatings that land on no boundary (polynomial, like the Euler-trail reduction, or NP-hard, like bucket order?). Is r₂ − 1 a floor for every SLP-producing renormalisation? Compare the shared Lyndon SLP at 0.852 r.
+  2. The depth of the phase DAG, given prefix sums within a phase: polylogarithmic for every single-cycle discrete interval exchange, or Ω(r^ε) for nested rotors?
+  3. A boundary-coupled decomposition of one block among P workers, gluing through the exchange induced on the 2P cut endpoints, with O(P × crossings) extra rules.
