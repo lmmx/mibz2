@@ -84,3 +84,16 @@ price.
 
 3 hours of session time including build, census and both regimes; no workstation queue use; no
 `src/`, root `Cargo.toml` or `frontier/atlas/catalog.json` edits.
+
+## Amendment 1 (before any timing; after the train census and exactness run)
+
+The frozen `k = 8` grouping cannot hold: eight Open maps reach 1.41M rows, past the 20-bit link,
+and the spliced dictionaries (2,100-3,400 words) do not fit beside 20-bit links in shipped narrow
+edges, so `ctrl4` would fall back to its reference walk. The L3-regime unit is now a greedy run of
+consecutive single-cycle blocks whose spliced map stays below 2^20 rows with codes that still fit
+narrow edges (identical words across blocks share one code), kept when it has at least 2^19 rows.
+Train gives 8 units (542k-718k rows; shipped edges 2.2-2.9 MB against this VM's 2 MiB L2), held-out
+3 units. Everything else, including the decision rule, is unchanged. Exactness passed before any
+timing: 233/233 blocks x 4 packed arms equal `ctrl4` and the recorded SHA-256, and every spliced
+unit (8 train, 3 held-out) equals the concatenation of its blocks for `ctrl4`, `P0`, `D1`, `D2`
+(`data/exact.txt`).

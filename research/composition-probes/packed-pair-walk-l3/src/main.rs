@@ -1,0 +1,385 @@
+#![forbid(unsafe_code)]
+
+mod corpora;
+#[allow(dead_code)]
+mod open1;
+#[allow(dead_code)]
+mod open2;
+mod packed;
+
+use corpora::{extract_blocks, load_or_build_wikidata_bz2, sha256_hex, BlockCase};
+use open1::{walk_perm, LanesArena, Open1Kernel};
+use open2::LabelledPerm;
+use packed::{PackedPerm, LEN_SHIFT, LINK};
+use std::path::PathBuf;
+use std::time::Instant;
+
+const LIMIT: u32 = 16;
+const TRAIN: std::ops::Range<usize> = 0..117;
+const HELD: std::ops::Range<usize> = 117..233;
+/// Spliced L3-regime maps: consecutive single-cycle blocks, at most this many rows each
+const MAX_ROWS: u32 = 1 << 20;
+
+/// Greedy consecutive groups whose spliced map stays below `MAX_ROWS` rows with codes that still
+/// fit beside 20-bit links in shipped narrow edges; a group needs at least `MAX_ROWS / 2` rows
+fn groups<T: std::borrow::Borrow<(LabelledPerm, usize, String)>>(ok: &[T]) -> Vec<&[T]> {
+    let mut out = Vec::new();
+    let mut s = 0;
+    while s < ok.len() {
+        let mut e = s + 1;
+        let mut rows = ok[s].borrow().0.m;
+        while e < ok.len() && rows + ok[e].borrow().0.m < MAX_ROWS {
+            let refs: Vec<&LabelledPerm> = ok[s..=e].iter().map(|t| &t.borrow().0).collect();
+            if packed::narrow(&packed::splice(&refs)).is_none() {
+                break;
+            }
+            rows += ok[e].borrow().0.m;
+            e += 1;
+        }
+        if rows >= MAX_ROWS / 2 {
+            out.push(&ok[s..e]);
+        }
+        s = e;
+    }
+    out
+}
+
+struct Unit {
+    perm: LabelledPerm,
+    n: usize,
+    want: String,
+}
+
+fn construct(blocks: &[BlockCase]) -> Vec<(LabelledPerm, usize, String)> {
+    let mut k1 = Open1Kernel::default();
+    blocks
+        .iter()
+        .map(|b| {
+            let mut p = LabelledPerm::default();
+            k1.construct(b.runs.records(), b.n as u32, b.orig_ptr, LIMIT, &mut p);
+            (p, b.n, b.expected_ibwt_sha256.clone())
+        })
+        .collect()
+}
+
+/// Whether the map's walk from `mark` returns to `mark` after exactly `m` steps with `n` bytes
+fn single_cycle(p: &LabelledPerm, n: usize) -> bool {
+    let mut u = p.mark as usize;
+    let mut bytes = 0usize;
+    for step in 0..p.m as usize {
+        let (nx, c) = p.next_and_code(u);
+        bytes += open2::word_slice(c as usize, &p.inline16, &p.lens, &p.spelling).len();
+        u = nx as usize;
+        if u == p.mark as usize {
+            return step + 1 == p.m as usize && bytes == n;
+        }
+    }
+    false
+}
+
+fn units(perms: Vec<(LabelledPerm, usize, String)>, l3: bool) -> Vec<Unit> {
+    if !l3 {
+        return perms
+            .into_iter()
+            .map(|(perm, n, want)| Unit { perm, n, want })
+            .collect();
+    }
+    let ok: Vec<_> = perms
+        .into_iter()
+        .filter(|(p, n, _)| !p.wide && p.m >= 256 && single_cycle(p, *n))
+        .collect();
+    let mut out = Vec::new();
+    for g in groups(&ok) {
+        let refs: Vec<&LabelledPerm> = g.iter().map(|(p, _, _)| p).collect();
+        let wide = packed::splice(&refs);
+        let n: usize = g.iter().map(|(_, n, _)| *n).sum();
+        eprintln!("unit: {} blocks, m {}, words {}", g.len(), wide.m, wide.lens.len());
+        let perm = packed::narrow(&wide).unwrap_or(wide);
+        out.push(Unit {
+            perm,
+            n,
+            want: String::new(),
+        });
+    }
+    out
+}
+
+fn census(blocks: &[BlockCase]) {
+    let perms = construct(blocks);
+    println!("block\tn\tm\twords\tbits\tsingle\tv0\tv1\tv2\tv3\td1\td2\td3\tinl5_rows");
+    let mut tot = [0usize; 5];
+    for (i, (p, n, _)) in perms.iter().enumerate() {
+        let mut pk = PackedPerm::default();
+        packed::pack(p, &mut pk);
+        let inl5 = pk.rec.iter().filter(|r| (*r >> LEN_SHIFT) & 7 != packed::IND).count();
+        let mut v = [0usize; 4];
+        let mut d = [0usize; 4];
+        let mut buf = Vec::new();
+        v[0] = packed::visits(&pk, *n);
+        for r in 1..4 {
+            d[r] = packed::double(&pk.rec, &mut buf);
+            std::mem::swap(&mut pk.rec, &mut buf);
+            v[r] = packed::visits(&pk, *n);
+        }
+        tot[0] += n;
+        for r in 0..4 {
+            tot[r + 1] += v[r];
+        }
+        println!(
+            "{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}\t{}",
+            blocks[i].index,
+            n,
+            p.m,
+            p.lens.len(),
+            p.bits,
+            single_cycle(p, *n),
+            v[0],
+            v[1],
+            v[2],
+            v[3],
+            d[1],
+            d[2],
+            d[3],
+            inl5
+        );
+    }
+    eprintln!(
+        "TOTAL n={} visits r0..r3={:?} bytes/visit r0..r3={:?}",
+        tot[0],
+        &tot[1..],
+        tot[1..]
+            .iter()
+            .map(|&v| format!("{:.3}", tot[0] as f64 / v as f64))
+            .collect::<Vec<_>>()
+    );
+    for l3 in [false, true] {
+        let us = units(construct(blocks), l3);
+        let narrow = us.iter().filter(|u| !u.perm.wide).count();
+        let m: Vec<u32> = us.iter().map(|u| u.perm.m).collect();
+        eprintln!(
+            "units l3={l3}: {} units, {} narrow, m min {} max {}",
+            us.len(),
+            narrow,
+            m.iter().min().unwrap(),
+            m.iter().max().unwrap()
+        );
+    }
+}
+
+fn exact(blocks: &[BlockCase]) {
+    let perms = construct(blocks);
+    let mut arena = LanesArena::default();
+    let mut pa = packed::Arena::default();
+    let (mut out, mut o2) = (Vec::new(), Vec::new());
+    let mut checks = 0;
+    let mut lane_ok = [0usize; 4];
+    for (p, n, want) in perms.iter() {
+        let mut p = p.clone();
+        walk_perm(&mut p, *n, &mut arena, &mut out);
+        assert_eq!(&sha256_hex(&out), want, "ctrl4");
+        let mut pk = PackedPerm::default();
+        packed::pack(&p, &mut pk);
+        let mut buf = Vec::new();
+        for r in 0..4 {
+            if r > 0 {
+                packed::double(&pk.rec, &mut buf);
+                std::mem::swap(&mut pk.rec, &mut buf);
+            }
+            lane_ok[r] += usize::from(packed::walk(&pk, *n, &mut pa, &mut o2));
+            assert!(o2 == out, "packed round {r}");
+            checks += 1;
+        }
+    }
+    eprintln!(
+        "EXACT per-block: {} blocks, {checks} packed checks, lane walks taken r0..r3 {lane_ok:?}",
+        perms.len()
+    );
+    for (name, range) in [("train", TRAIN), ("held", HELD)] {
+        let sub = &blocks[range];
+        let ps = construct(sub);
+        let ok: Vec<_> = ps
+            .iter()
+            .filter(|(p, n, _)| !p.wide && p.m >= 256 && single_cycle(p, *n))
+            .collect();
+        let mut gi = 0;
+        for g in groups(&ok) {
+            let mut want = Vec::new();
+            for (p, n, _) in g {
+                let mut p = (*p).clone();
+                walk_perm(&mut p, *n, &mut arena, &mut out);
+                want.extend_from_slice(&out);
+            }
+            let refs: Vec<&LabelledPerm> = g.iter().map(|(p, _, _)| p).collect();
+            let wide = packed::splice(&refs);
+            let mut perm = packed::narrow(&wide).unwrap_or(wide);
+            walk_perm(&mut perm, want.len(), &mut arena, &mut out);
+            assert!(out == want, "spliced ctrl {name} {gi}");
+            let mut pk = PackedPerm::default();
+            packed::pack(&perm, &mut pk);
+            let mut buf = Vec::new();
+            for r in 0..3 {
+                if r > 0 {
+                    packed::double(&pk.rec, &mut buf);
+                    std::mem::swap(&mut pk.rec, &mut buf);
+                }
+                packed::walk(&pk, want.len(), &mut pa, &mut o2);
+                assert!(o2 == want, "spliced packed {name} {gi} r{r}");
+            }
+            gi += 1;
+        }
+        eprintln!(
+            "EXACT spliced {name}: {gi} groups below {MAX_ROWS} rows (from {} single-cycle blocks), ctrl fast {} fallback {}",
+            ok.len(),
+            open1::WALK_FAST.load(std::sync::atomic::Ordering::Relaxed),
+            open1::WALK_FALLBACK.load(std::sync::atomic::Ordering::Relaxed)
+        );
+    }
+}
+
+const ARMS: [&str; 4] = ["ctrl4", "P0", "D1", "D2"];
+
+/// One timed pass of `arm` over every unit: (pack ms, round ms, walk ms, visits)
+fn run_arm(
+    arm: usize,
+    us: &mut [Unit],
+    pks: &mut [PackedPerm],
+    arena: &mut LanesArena,
+    pa: &mut packed::Arena,
+    out: &mut Vec<u8>,
+    buf: &mut Vec<u64>,
+) -> (f64, f64, f64) {
+    let (mut tp, mut tr, mut tw) = (0f64, 0f64, 0f64);
+    for (u, pk) in us.iter_mut().zip(pks.iter_mut()) {
+        if arm == 0 {
+            let t = Instant::now();
+            walk_perm(&mut u.perm, u.n, arena, out);
+            tw += t.elapsed().as_secs_f64();
+        } else {
+            let t = Instant::now();
+            packed::pack(&u.perm, pk);
+            tp += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            for _ in 1..arm {
+                packed::double(&pk.rec, buf);
+                std::mem::swap(&mut pk.rec, buf);
+            }
+            tr += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            packed::walk(pk, u.n, pa, out);
+            tw += t.elapsed().as_secs_f64();
+        }
+        std::hint::black_box(&out);
+    }
+    (tp * 1e3, tr * 1e3, tw * 1e3)
+}
+
+fn median(v: &mut [f64]) -> f64 {
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    v[v.len() / 2]
+}
+
+fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
+    let range = if split == "train" { TRAIN } else { HELD };
+    let mut us = units(construct(&blocks[range]), l3);
+    let rows: usize = us.iter().map(|u| u.perm.m as usize).sum();
+    let bytes: usize = us.iter().map(|u| u.n).sum();
+    let narrow = us.iter().filter(|u| !u.perm.wide).count();
+    // visits per arm (untimed)
+    let mut visits = [rows; 4];
+    for (a, v) in visits.iter_mut().enumerate().skip(1) {
+        *v = 0;
+        for u in &us {
+            let mut pk = PackedPerm::default();
+            packed::pack(&u.perm, &mut pk);
+            let mut buf = Vec::new();
+            for _ in 1..a {
+                packed::double(&pk.rec, &mut buf);
+                std::mem::swap(&mut pk.rec, &mut buf);
+            }
+            *v += packed::visits(&pk, u.n);
+        }
+    }
+    let mut pks: Vec<PackedPerm> = us.iter().map(|_| PackedPerm::default()).collect();
+    let mut arena = LanesArena::default();
+    let mut pa = packed::Arena::default();
+    let mut out = Vec::new();
+    let mut buf = Vec::new();
+    // warm-up
+    for a in 0..4 {
+        run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+    }
+    let mut samples: Vec<Vec<(f64, f64, f64)>> = vec![Vec::new(); 4];
+    for r in 0..rounds {
+        for k in 0..4 {
+            let a = (r + k) % 4;
+            let s = run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
+            samples[a].push(s);
+        }
+    }
+    let mut ctrl: Vec<f64> = samples[0].iter().map(|s| s.2).collect();
+    let spread = ctrl.iter().cloned().fold(0f64, f64::max) / ctrl.iter().cloned().fold(f64::MAX, f64::min);
+    let c = median(&mut ctrl);
+    println!(
+        "# split={split} regime={} units={} narrow={narrow} rows={rows} bytes={bytes} rounds={rounds} ctrl_spread={spread:.4} {}",
+        if l3 { "L3" } else { "L2" },
+        us.len(),
+        if spread <= 1.25 { "VALID" } else { "VOID" }
+    );
+    println!("arm\tvisits\tB/visit\tpack_ms\tround_ms\twalk_ms\tpaid_ms\toracle/ctrl\tpaid/ctrl\twalk_ns/visit\tround_ns/row\tpaid_min\tpaid_max");
+    for a in 0..4 {
+        let mut p: Vec<f64> = samples[a].iter().map(|s| s.0).collect();
+        let mut rr: Vec<f64> = samples[a].iter().map(|s| s.1).collect();
+        let mut w: Vec<f64> = samples[a].iter().map(|s| s.2).collect();
+        let mut tot: Vec<f64> = samples[a].iter().map(|s| s.0 + s.1 + s.2).collect();
+        let (pm, rm, wm) = (median(&mut p), median(&mut rr), median(&mut w));
+        let tm = median(&mut tot);
+        let rounds_n = a.saturating_sub(1).max(0);
+        println!(
+            "{}\t{}\t{:.3}\t{:.2}\t{:.2}\t{:.2}\t{:.2}\t{:.4}\t{:.4}\t{:.3}\t{}\t{:.2}\t{:.2}",
+            ARMS[a],
+            visits[a],
+            bytes as f64 / visits[a] as f64,
+            pm,
+            rm,
+            wm,
+            tm,
+            wm / c,
+            tm / c,
+            wm * 1e6 / visits[a] as f64,
+            if rounds_n > 0 {
+                format!("{:.3}", rm * 1e6 / (rows * rounds_n) as f64)
+            } else {
+                "-".into()
+            },
+            tot[0],
+            tot[tot.len() - 1]
+        );
+    }
+    for (a, s) in samples.iter().enumerate() {
+        let row: Vec<String> = s.iter().map(|x| format!("{:.3}", x.0 + x.1 + x.2)).collect();
+        println!("raw\t{}\t{}", ARMS[a], row.join(","));
+    }
+    let _ = LINK;
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    let windows = PathBuf::from(&args[2]);
+    let cache = PathBuf::from(&args[3]);
+    let bz2 = load_or_build_wikidata_bz2(&windows, &cache);
+    let all = extract_blocks(&bz2);
+    let open: Vec<BlockCase> = all.into_iter().filter(|b| b.open_admitted).collect();
+    assert_eq!(open.len(), 233, "Open-admitted blocks");
+    match args[1].as_str() {
+        "census" => census(&open[TRAIN]),
+        "census-held" => census(&open[HELD]),
+        "exact" => exact(&open),
+        "bench" => {
+            let split = args[4].as_str();
+            let l3 = args[5] == "l3";
+            let rounds: usize = args.get(6).map(|s| s.parse().unwrap()).unwrap_or(9);
+            bench(&open, split, l3, rounds)
+        }
+        m => panic!("unknown mode {m}"),
+    }
+}
