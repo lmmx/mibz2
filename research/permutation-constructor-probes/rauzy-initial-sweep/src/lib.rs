@@ -2,6 +2,8 @@
 // Geometry/scheduler adapted from #2898 at cf4f1e83; see PROTOCOL.md.
 use std::collections::BinaryHeap;
 
+pub mod reference;
+
 const NONE: u32 = u32::MAX;
 
 #[derive(Clone, Copy)]
@@ -311,8 +313,27 @@ fn run(
     lanes: usize,
     check: bool,
     seq: Option<&mut Vec<(u32, u32)>>,
+    sweeps: usize,
 ) -> Product {
-    let g = Geo::new(lam, byte, n, marker);
+    let mut g = Geo::new(lam, byte, n, marker);
+    // Coordinate order is stable even though the band identities and widths change.
+    // Every sweep visits each coordinate once; a new corner to the right waits for
+    // the next sweep or for the unchanged remaining scheduler. No readiness data
+    // exists yet, so these moves replace all initial per-move scheduler maintenance.
+    let mut sweep_scans = 0;
+    for _ in 0..sweeps {
+        let before = g.steps;
+        for c in (1..=n as u32).rev() {
+            if matches!(g.eval(c), Some(e) if e.free) {
+                g.step(c);
+            }
+        }
+        sweep_scans += 1;
+        if before == g.steps {
+            break;
+        }
+    }
+    let sweep_steps = g.steps;
     let pools = if policy == Policy::S { lanes } else { 1 };
     let rd = Ready {
         pools,
@@ -465,6 +486,8 @@ fn run(
         ticks: out.ticks,
         paid: out.paid,
         terminal_capacity,
+        sweep_steps,
+        sweep_scans,
     }
 }
 
@@ -479,6 +502,8 @@ pub struct Product {
     pub ticks: u64,
     pub paid: u64,
     pub terminal_capacity: usize,
+    pub sweep_steps: u64,
+    pub sweep_scans: usize,
 }
 impl Product {
     pub fn representation_bytes(&self) -> usize {
@@ -543,6 +568,15 @@ impl Sim<'_> {
 }
 
 pub fn construct(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'static str> {
+    construct_sweeps(col, primary, lanes, 1)
+}
+
+pub fn construct_sweeps(
+    col: &[u8],
+    primary: usize,
+    lanes: usize,
+    sweeps: usize,
+) -> Result<Product, &'static str> {
     if col.is_empty() {
         return Err("empty column");
     }
@@ -573,6 +607,7 @@ pub fn construct(col: &[u8], primary: usize, lanes: usize) -> Result<Product, &'
         lanes,
         false,
         None,
+        sweeps,
     ))
 }
 
@@ -587,8 +622,14 @@ mod tests {
         }
         let mut want = Vec::new();
         Plain::default().invert(col, &counts, p as u32, &mut want);
-        let got = construct(col, p, lanes).unwrap();
-        assert_eq!(got.emit(), want, "col={col:?} primary={p} lanes={lanes}");
+        for sweeps in [1, 2] {
+            let got = construct_sweeps(col, p, lanes, sweeps).unwrap();
+            assert_eq!(
+                got.emit(),
+                want,
+                "col={col:?} primary={p} lanes={lanes} sweeps={sweeps}"
+            );
+        }
     }
     #[test]
     fn exhaustive_all_columns_and_marks() {
