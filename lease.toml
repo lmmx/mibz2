@@ -11,4 +11,4 @@ question = "What is the minimal exact composable summary of a piece entered in a
 draws_on = ["research/synthesis/cut-cocycle-decoder@88040705ffe5988b02cecb5aae1a6cbd68663a41", "research/composition-probes/rle1-crc-transfer-summary@88040705ffe5988b02cecb5aae1a6cbd68663a41"]
 checkpoint = "claude/project-thread-u34147"
 base = "88040705ffe5988b02cecb5aae1a6cbd68663a41"
-released = false
+released = true
