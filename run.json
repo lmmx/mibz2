@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T14:47:41Z",
   "mode": "swarm",
-  "reason": "#2871 #2873 #2877 #2878 #2882 #2883 merged; native archives=0; verified terminal retirements=5; outstanding custody=1 (wavefront builder)",
+  "reason": "#2871 #2873 #2877 #2878 #2882 #2883 #2885 merged; wavefront builder frozen STOP; native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-08T12:47:41Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-08T13:33:18Z"
+  "updated_at": "2026-12-08T13:46:09Z"
 }
