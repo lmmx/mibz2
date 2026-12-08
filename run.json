@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T20:18:13Z",
   "mode": "swarm",
-  "reason": "25 launched 18:18-18:25Z: journal swarm tasks T1-T21, readbacks of pool-delivery-delay, pool-contention-competitor and prefault #2837, code-red #2253; native archives=0; verified terminal retirements=0; outstanding custody=25",
+  "reason": "owner usage cut 18:42Z: keep 2 (T5 counter recipe #2910, delivery-delay readback #2904); 23 told to push, hand off, release and depart; native archives=0; verified terminal retirements=0; outstanding custody=25",
   "requested": 25,
   "started": 25,
   "started_at": "2026-12-08T18:18:13Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 25,
-  "updated_at": "2026-12-08T18:25:41Z"
+  "updated_at": "2026-12-08T18:43:52Z"
 }
