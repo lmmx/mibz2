@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T20:18:13Z",
   "mode": "swarm",
-  "reason": "owner pacing 18:42: drain to 2 keepers (T5, R-delivery); native archives=0; verified terminal retirements=19; outstanding custody=6",
+  "reason": "owner pacing 18:42: drain to 2 keepers (T5, R-delivery); native archives=0; verified terminal retirements=21; outstanding custody=4 (T19, T20 third request 19:14; keepers T5, R-delivery)",
   "requested": 25,
   "started": 25,
   "started_at": "2026-12-08T18:18:13Z",
   "state": "draining",
   "unarchived": 25,
-  "updated_at": "2026-12-08T18:59:59Z"
+  "updated_at": "2026-12-08T19:14:41Z"
 }
