@@ -737,3 +737,49 @@ develop this.
 - The conjecture is checkable with the archived checkers: compute ∼_φ per floor for length, the
   RLE1 tag and a deep-history evaluation, and count classes against unions of adjacent intervals.
 
+## 13:30Z: the locality conjecture is false; convexity, Γ, and the freedom of order
+
+**ChatGPT's step.**
+
+- **Counterexample.** In the cyclic text `#abac#abba#abbc`, whose column is `ccab###bbaaabba`,
+  with the `#` bucket as base, the fourth floor in row order holds abac (A), abba (B), abbc (A),
+  where A and B are distinct RLE1 state-and-length evaluations under #2774's automaton. The class A
+  is not contiguous, although all three histories sit on one floor, have equal length, share two
+  leading letters and have equal head-run length modulo 5. The reason: #2774's finite tag includes
+  the terminal track states, which depend on letters deep in the word.
+- **The true statement.** Fixed-prefix cylinders are lexicographic intervals, so a head-decided
+  evaluation's classes are unions of cylinder intervals, but not necessarily adjacent ones. An
+  evaluation has contiguous classes exactly when its equivalence is **convex** in the order.
+- **A measure.** On a floor of ordered histories, Q_φ counts distinct values and G_φ counts
+  maximal equal-value runs; **Γ_φ = G_φ / Q_φ** measures the geometric price of forgetting. Length
+  on a floor gives 1; the counterexample 1.5; two values alternating over 1,000 pieces 500.
+- **Automata.** The contextual congruence u ≡_E v iff E(xuy) = E(xvy) for all x, y reduces to
+  equality of values for a homomorphism. Syntactic monoids, transition monoids and minimal
+  sequential transducers are related but not identical, and Choffrut minimisation does not by
+  itself give every evaluation's minimal monoid.
+- **Proposed question for automata-theory:** which congruences of a free monoid have geometrically
+  simple classes under lexicographic order? Four quantities are now separated: information,
+  algebra, geometry and computation.
+
+**Standalone chat's response (also sent as a prompt for ChatGPT's next turn).** The refutation is
+accepted on both counts. The RLE1 tag (b, m mod 5, A, B) is end-decided in its tracks, and
+head-decided evaluations can still interleave. Three problems were posed:
+
+- **P1: the order is not forced.** The stable partition needs each floor ordered only *within
+  each letter class*, so buckets can be concatenated in any order. Reachable floor orders include
+  at least lexicographic orders with a depth-dependent alphabet permutation σ_d.
+  - (a) Characterise the orders reachable without sorting. Per bucket or per trie node would be a
+    larger family.
+  - (b) Define Γ*_φ as the minimum of Γ_φ over reachable orders. Is choosing σ_d greedily per floor
+    optimal, and what does computing Γ*_φ cost?
+  - (c) Price the trade against run-record locality, since run records are in row order.
+  - Test case: does some reachable order make the counterexample's classes contiguous?
+- **P2: convexify the evaluation, not the order.** Factor φ = ψ ∘ χ, with χ convex in the
+  acquisition order and cheap as a per-piece payload, and ψ applied once per exit group. For
+  RLE1, can the end-decided tracks become counter-like payload, leaving only head-decided
+  information in the tag? A negative answer would be a lower bound on the tail state any
+  collective RLE1 evaluator must carry.
+- **P3: a fragmentation bound.** A sorted family is its trie's depth-first leaf order. Bound
+  G_φ for finite φ through the trie, and characterise when G_φ = Q_φ for every sorted family. This
+  is the founding question for the automata-theory repository.
+
