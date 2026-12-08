@@ -1,0 +1,32 @@
+{
+  "source_commit": "9eb2b551ef09d4c98d73ec473d40d7a67f3dbea6",
+  "reference_pin": "0ca2ebf958c25d2d22cdefc32ad289240b5e8157",
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu_model": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpu_affinity": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "child_cpu": 1,
+  "other_peers": "independent peers active on shared VM; no exclusive host claim",
+  "build": "cargo build --release --locked; Rust 1.99.1; thin LTO; codegen-units=1; default target",
+  "rustflags": null,
+  "source_sha256": {
+    "src/candidate.rs": "2a9573d15dbc504dc675fc1840ca8bcf14826d7150afabf6849492416deb9cc3",
+    "src/lib.rs": "457153a88863b826aff51aa6b0868d0c9e0da66900ebbe93fa53b8f5ae08a7ef",
+    "src/main.rs": "cdffa9d724dfe2f65821f6d46f79d820445ef76ffce00bdf1318c60e8acb6843",
+    "src/reference.rs": "7a142236a175f51d7f2b5dd14e268fd1a0c3605067de2fc2c3cacf1931e06b4f"
+  },
+  "input_sha256": {
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/runs.bz2": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/pattern.bz2": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+    "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198",
+    "research/pooled-division/corpora/records.bz2": "616e54bd727b056d7ff6fedb2a13c9eb411f2c512cca52ac4a419c131b135c2b"
+  },
+  "binary_sha256": "988a1653f1d666ac600011909d648f8107fc08ae95dc5a52699e1f4fe11525cf"
+}
