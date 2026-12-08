@@ -1,0 +1,121 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 475" width="960" height="475" role="img" aria-labelledby="fig3-title fig3-desc">
+  <title id="fig3-title">Figure 3: Narrowing the Pulse Barrier and Separating Three Distinct Capacities</title>
+  <desc id="fig3-desc">Two-tier diagram. Top tier pairs the historical 30 November global barrier (where an unrelated reswarm with 40 started, 5 retired, and 35 unarchived peers held up a ready pulse until the owner stopped it early at 19:12 UTC, nearly two hours before its 21:07 UTC cutoff) beside a counterfactual replay of the repaired local-custody predicate (not a resumed historical run). Bottom strip separates harness launch capacity, physical compute capacity, and frontier absorption capacity exposed by the 1 December 40-peer shared-devbox run.</desc>
+  <defs>
+    <style>
+      .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
+      .p-red { fill: #fef2f2; stroke: #fecaca; stroke-width: 1.2; }
+      .p-grn { fill: #f0fdf4; stroke: #bbf7d0; stroke-width: 1.2; }
+      .p-cap { fill: #f8fafc; stroke: #cbd5e1; stroke-width: 1.2; }
+      .h1 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 13px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 11px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 9.8px; fill: #475569; }
+      .box { fill: #ffffff; stroke: #475569; stroke-width: 1.4; }
+      .gate-red { fill: #fee2e2; stroke: #dc2626; stroke-width: 1.8; }
+      .gate-grn { fill: #dcfce7; stroke: #16a34a; stroke-width: 1.8; }
+      .arr-dark { fill: none; stroke: #334155; stroke-width: 1.6; }
+      .arr-red { fill: none; stroke: #dc2626; stroke-width: 1.7; }
+      .arr-grn { fill: none; stroke: #16a34a; stroke-width: 1.7; }
+      .arr-dash { fill: none; stroke: #64748b; stroke-width: 1.4; stroke-dasharray: 4 3; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
+    </style>
+    <marker id="m3-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#334155"/>
+    </marker>
+    <marker id="m3-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="m3-grn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#16a34a"/>
+    </marker>
+    <marker id="m3-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#64748b"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="473" rx="12" class="frame"/>
+
+  <!-- TOP LEFT: Before (Historical 30 Nov) -->
+  <rect x="20" y="18" width="450" height="304" rx="10" class="p-red"/>
+  <text x="36" y="42" class="h1" style="fill:#991b1b;">Before: Global Barrier (30 November)</text>
+  <text x="36" y="58" class="sub">One repo-wide check coupled unrelated custodians</text>
+
+  <rect x="36" y="74" width="206" height="48" rx="8" class="box"/>
+  <text x="139" y="94" text-anchor="middle" class="h2">Ready Pulse A</text>
+  <text x="139" y="110" text-anchor="middle" class="sub">32/32 archived · desktop results in</text>
+
+  <rect x="256" y="74" width="198" height="48" rx="8" class="box" style="stroke:#d97706;"/>
+  <text x="355" y="94" text-anchor="middle" class="h2" style="fill:#92400e;">Unrelated Reswarm B</text>
+  <text x="355" y="110" text-anchor="middle" class="sub">40 started, 5 retired, 35 unarchived</text>
+
+  <line x1="139" y1="122" x2="210" y2="152" class="arr-dark" marker-end="url(#m3-dark)"/>
+  <line x1="355" y1="122" x2="280" y2="152" class="arr-red" marker-end="url(#m3-red)"/>
+
+  <rect x="108" y="156" width="274" height="54" rx="9" class="gate-red"/>
+  <text x="245" y="178" text-anchor="middle" class="h2" style="fill:#991b1b;">Global Gate</text>
+  <text x="245" y="196" text-anchor="middle" class="sub" style="fill:#7f1d1d;">Is every other run in the repository stopped?</text>
+
+  <line x1="245" y1="210" x2="245" y2="242" class="arr-red" marker-end="url(#m3-red)"/>
+  <rect x="255" y="216" width="66" height="18" rx="9" fill="#fee2e2" stroke="#dc2626" stroke-width="1"/>
+  <text x="288" y="228.5" text-anchor="middle" class="sub" style="fill:#991b1b; font-weight:700; font-size:9px;">STALLED</text>
+
+  <rect x="64" y="246" width="362" height="60" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.6"/>
+  <text x="245" y="268" text-anchor="middle" class="h2" style="fill:#991b1b;">Owner stepped in to stop pulse at 19:12 UTC</text>
+  <text x="245" y="284" text-anchor="middle" class="sub">Nearly 2 h before 21:07 UTC cutoff · waiting on Reswarm B</text>
+  <text x="245" y="298" text-anchor="middle" class="sub" style="fill:#b91c1c; font-style:italic;">Funnel of responsibility quietly pulled the human back in</text>
+
+  <!-- TOP RIGHT: After (Repaired Rule — Counterfactual Replay) -->
+  <rect x="490" y="18" width="450" height="304" rx="10" class="p-grn"/>
+  <text x="506" y="42" class="h1" style="fill:#065f46;">Repaired Rule: Scoped Barrier (Counterfactual Replay)</text>
+  <text x="506" y="58" class="sub">Paired regression replay — not a resumed historical fifth generation</text>
+
+  <rect x="506" y="74" width="206" height="48" rx="8" class="box" style="stroke:#059669;"/>
+  <text x="609" y="94" text-anchor="middle" class="h2" style="fill:#065f46;">Pulse A (replay)</text>
+  <text x="609" y="110" text-anchor="middle" class="sub">Own custody = 0 unarchived</text>
+
+  <rect x="726" y="74" width="198" height="48" rx="8" class="box"/>
+  <text x="825" y="94" text-anchor="middle" class="h2">Independent Swarm B</text>
+  <text x="825" y="110" text-anchor="middle" class="sub">Separate custodian checkout</text>
+
+  <line x1="609" y1="122" x2="680" y2="150" class="arr-grn" marker-end="url(#m3-grn)"/>
+  <line x1="825" y1="122" x2="754" y2="150" class="arr-dash" marker-end="url(#m3-slate)"/>
+  <text x="832" y="141" text-anchor="middle" class="sub" style="font-size:8.8px;">counts only shared</text>
+  <text x="832" y="151" text-anchor="middle" class="sub" style="font-size:8.8px;">holds &amp; arrivals</text>
+
+  <rect x="526" y="154" width="378" height="68" rx="9" class="gate-grn"/>
+  <text x="715" y="173" text-anchor="middle" class="h2" style="fill:#065f46;">Local Custody + Material Constraints</text>
+  <text x="715" y="189" text-anchor="middle" class="sub" style="fill:#064e3b;">1. Own prior peers accounted for · 2. Queued benchmark results in</text>
+  <text x="715" y="204" text-anchor="middle" class="sub" style="fill:#064e3b;">3. Live holds, arrivals &amp; spare work leave headroom</text>
+
+  <line x1="715" y1="222" x2="715" y2="246" class="arr-grn" marker-end="url(#m3-grn)"/>
+  <rect x="725" y="224" width="54" height="17" rx="8" fill="#dcfce7" stroke="#16a34a" stroke-width="1"/>
+  <text x="752" y="236" text-anchor="middle" class="sub" style="fill:#15803d; font-weight:700; font-size:9px;">CLEAR</text>
+
+  <rect x="534" y="250" width="362" height="56" rx="8" fill="#ffffff" stroke="#16a34a" stroke-width="1.6"/>
+  <text x="715" y="272" text-anchor="middle" class="h2" style="fill:#065f46;">Predicate clears in paired regression replay</text>
+  <text x="715" y="290" text-anchor="middle" class="sub">Admits bounded peer while shared ceilings &amp; holds remain binding</text>
+  <circle cx="715" cy="233" r="3.4" fill="#16a34a" class="anim">
+    <animate attributeName="cy" values="224;245" dur="2.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- BOTTOM STRIP: Three Distinct Capacities (1 December) -->
+  <rect x="20" y="338" width="920" height="118" rx="10" class="p-cap"/>
+  <text x="36" y="361" class="h1">Three Distinct Capacities Exposed by the 40-Peer Shared-Devbox Run (1 December)</text>
+
+  <rect x="36" y="374" width="282" height="68" rx="8" fill="#ffffff" stroke="#0284c7" stroke-width="1.5"/>
+  <text x="50" y="394" class="h2" style="fill:#0369a1;">1. Harness Launch Capacity</text>
+  <text x="50" y="411" class="sub">How many peers the runtime starts</text>
+  <text x="50" y="427" class="sub" style="fill:#0369a1; font-weight:600;">40 of 40 own-clone peers started</text>
+
+  <rect x="339" y="374" width="282" height="68" rx="8" fill="#ffffff" stroke="#dc2626" stroke-width="1.5"/>
+  <text x="353" y="394" class="h2" style="fill:#b91c1c;">2. Physical Compute Capacity</text>
+  <text x="353" y="411" class="sub">Shared host vCPU &amp; I/O contention</text>
+  <text x="353" y="427" class="sub" style="fill:#b91c1c; font-weight:600;">Reported ~4× vCPU load → owner hard stop</text>
+
+  <rect x="642" y="374" width="282" height="68" rx="8" fill="#ffffff" stroke="#059669" stroke-width="1.5"/>
+  <text x="656" y="394" class="h2" style="fill:#065f46;">3. Frontier Absorption Capacity</text>
+  <text x="656" y="411" class="sub">Distinct uncontested claims &amp; reviews</text>
+  <text x="656" y="427" class="sub" style="fill:#065f46; font-weight:600;">Bounded by holds (≤80) &amp; integration</text>
+</svg>

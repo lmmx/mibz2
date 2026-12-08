@@ -1,0 +1,4 @@
+arm	mode	Ir	D1mr	DLmr_256k	D1mw	DLmw_256k	info
+ctrl4	heldout_C_L2_256K	855884164	5675057	2860438	0	0	arm=ctrl_open_fwd_4lane split=heldout c_only=true blocks=116 C_ms=51977.94 E_ms=0.00 disc_ms=26170.22 tbl_ms=21975.64 prop_ms=3832.08 tot_B=61528061 pk_avg_KiB=750.7 pk_max_KiB=844.7
+v4d	heldout_C_L2_256K	3113392029	32207332	21723545	0	0	arm=v4d_endpoint_direct7 split=heldout c_only=true blocks=116 C_ms=100251.14 E_ms=0.00 disc_ms=14651.45 tbl_ms=28552.67 prop_ms=57042.23 tot_B=36826904 pk_avg_KiB=2439.7 pk_max_KiB=6707.7
+v5e_dir12	heldout_C_L2_256K	2718516223	18472731	9785673	0	0	arm=v5e_dir12 split=heldout c_only=true blocks=116 C_ms=96351.26 E_ms=0.00 disc_ms=14631.07 tbl_ms=37252.42 prop_ms=44466.39 tot_B=36826904 pk_avg_KiB=970.9 pk_max_KiB=1237.6

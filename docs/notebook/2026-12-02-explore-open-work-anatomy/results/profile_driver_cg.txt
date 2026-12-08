@@ -1,0 +1,136 @@
+
+=== 1t_full: synth_wikidata (1T) | TOTAL=373,723,586 Ir ===
+  memset=2,552,078 (0.68%)  memcpy/memmove=6,339,289 (1.70%)  lanes=76,414,788 (20.45%)  endpoint=12,416,486 (3.32%)
+     105,293,214 (28.17%)  src/open.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      55,195,141 (14.77%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      40,073,627 (10.72%)  src/open/outq.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      32,711,865 ( 8.75%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      13,929,522 ( 3.73%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      10,693,482 ( 2.86%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,950,965 ( 2.66%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       9,202,474 ( 2.46%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       8,116,936 ( 2.17%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       6,339,289 ( 1.70%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,586,199 ( 1.23%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+       4,490,435 ( 1.20%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       4,384,366 ( 1.17%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       4,318,225 ( 1.16%)  src/open/outq.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+
+=== 1t_runts: synth_wikidata_runts (1T) | TOTAL=384,432,650 Ir ===
+  memset=12,426,777 (3.23%)  memcpy/memmove=6,456,971 (1.68%)  lanes=76,556,753 (19.91%)  endpoint=12,417,162 (3.23%)
+     105,300,356 (27.39%)  src/open.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      55,415,356 (14.41%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      40,075,755 (10.42%)  src/open/outq.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      32,750,675 ( 8.52%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      13,929,689 ( 3.62%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      12,426,777 ( 3.23%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      10,694,285 ( 2.78%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,990,326 ( 2.60%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       9,232,199 ( 2.40%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       8,123,472 ( 2.11%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       6,456,971 ( 1.68%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       5,429,663 ( 1.41%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       4,603,822 ( 1.20%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+       4,325,531 ( 1.13%)  src/open/outq.rs:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+
+=== paropen_full: synth_wikidata (par-open 2W) | TOTAL=404,274,760 Ir ===
+  memset=7,000,121 (1.73%)  memcpy/memmove=16,662,054 (4.12%)  lanes=76,414,797 (18.90%)  endpoint=12,416,564 (3.07%)
+     117,666,365 (29.11%)  src/open.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      55,195,141 (13.65%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      39,711,803 ( 9.82%)  src/open/outq.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      32,711,873 ( 8.09%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      16,662,054 ( 4.12%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      16,022,385 ( 3.96%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      10,693,482 ( 2.65%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,950,965 ( 2.46%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       9,202,474 ( 2.28%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       8,116,936 ( 2.01%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       7,000,121 ( 1.73%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       5,987,012 ( 1.48%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+       4,586,199 ( 1.13%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+       4,490,435 ( 1.11%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+
+=== paropen_runts: synth_wikidata_runts (par-open 2W) | TOTAL=403,274,311 Ir ===
+  memset=5,162,131 (1.28%)  memcpy/memmove=16,768,231 (4.16%)  lanes=76,556,762 (18.98%)  endpoint=12,417,240 (3.08%)
+     117,673,307 (29.18%)  src/open.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      55,415,356 (13.74%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      39,713,253 ( 9.85%)  src/open/outq.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      32,750,687 ( 8.12%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      16,768,231 ( 4.16%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      16,022,656 ( 3.97%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      10,694,285 ( 2.65%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,990,326 ( 2.48%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       9,232,199 ( 2.29%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       8,123,472 ( 2.01%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       5,987,203 ( 1.48%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+       5,429,663 ( 1.35%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       5,162,131 ( 1.28%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,603,822 ( 1.14%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+
+=== low_1t: open_low_rn (1T) | TOTAL=130,352,268 Ir ===
+  memset=2,001,219 (1.54%)  memcpy/memmove=6,269,524 (4.81%)  lanes=28,720,264 (22.03%)  endpoint=14,974,029 (11.49%)
+      18,795,383 (14.42%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      16,744,859 (12.85%)  src/open.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      12,361,844 ( 9.48%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      11,657,159 ( 8.94%)  src/open/outq.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      10,099,777 ( 7.75%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       6,269,524 ( 4.81%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,826,911 ( 3.70%)  src/rle.rs:mibz2::rle::unrle_avx2_2load [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       4,162,242 ( 3.19%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+       2,919,704 ( 2.24%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       2,732,662 ( 2.10%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       2,401,524 ( 1.84%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       2,054,286 ( 1.58%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       2,025,048 ( 1.55%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+       2,001,219 ( 1.54%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+=== low_1t_runts: open_low_rn_runts (1T) | TOTAL=138,699,176 Ir ===
+  memset=11,200,236 (8.08%)  memcpy/memmove=6,288,353 (4.53%)  lanes=28,751,500 (20.73%)  endpoint=13,552,532 (9.77%)
+      20,822,917 (15.01%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      16,754,800 (12.08%)  src/open.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      11,666,467 ( 8.41%)  src/open/outq.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+      11,256,941 ( 8.12%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      11,200,236 ( 8.08%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+      10,144,472 ( 7.31%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       6,288,353 ( 4.53%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,829,187 ( 3.48%)  src/rle.rs:mibz2::rle::unrle_avx2_2load [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       4,166,125 ( 3.00%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+       2,952,838 ( 2.13%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       2,745,010 ( 1.98%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       2,409,272 ( 1.74%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       2,025,612 ( 1.46%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+       2,015,746 ( 1.45%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>
+
+=== low_par: open_low_rn (par-open 2W) | TOTAL=143,226,237 Ir ===
+  memset=5,969,242 (4.17%)  memcpy/memmove=9,192,456 (6.42%)  lanes=28,720,279 (20.05%)  endpoint=14,974,113 (10.45%)
+      20,495,000 (14.31%)  src/open.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      18,795,383 (13.12%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      12,361,844 ( 8.63%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      11,559,107 ( 8.07%)  src/open/outq.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      10,099,785 ( 7.05%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,192,456 ( 6.42%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       5,969,242 ( 4.17%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,828,704 ( 3.37%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+       2,919,704 ( 2.04%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       2,732,662 ( 1.91%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       2,401,524 ( 1.68%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       2,262,035 ( 1.58%)  src/rle.rs:mibz2::rle::find_runs_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       2,054,286 ( 1.43%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       2,023,164 ( 1.41%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+
+=== low_par_runts: open_low_rn_runts (par-open 2W) | TOTAL=142,191,037 Ir ===
+  memset=5,722,003 (4.02%)  memcpy/memmove=9,262,219 (6.51%)  lanes=28,751,513 (20.22%)  endpoint=13,552,616 (9.53%)
+      20,822,917 (14.64%)  src/open/lanes.rs:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      20,506,751 (14.42%)  src/open.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      11,569,057 ( 8.14%)  src/open/outq.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+      11,256,941 ( 7.92%)  src/open/endpoint.rs:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+      10,144,484 ( 7.13%)  src/runs.rs:mibz2::runs::front_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       9,262,219 ( 6.51%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       5,722,003 ( 4.02%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+       4,833,088 ( 3.40%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/num/uint_macros.rs:std::sys::backtrace::__rust_begin_short_backtrace::<<mibz2::parallel::StreamDecoder>::launch<<mibz2::parallel::StreamDecoder>::with_inverse_capped<mibz2::open::OpenCellsOf<false>>::{closure#0}>::{closure#0}, ()>
+       2,952,838 ( 2.08%)  src/huff.rs:mibz2::block::decode_runs_bmi2
+       2,745,010 ( 1.93%)  src/bits.rs:mibz2::block::decode_runs_bmi2
+       2,409,272 ( 1.69%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/ssse3.rs:mibz2::runs::front_avx2
+       2,263,192 ( 1.59%)  src/rle.rs:mibz2::rle::find_runs_avx2 [/home/antigravity/lmmx/peers/20261202T025415Z-60d5c7-6/target/profile_driver]
+       2,023,740 ( 1.42%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/../../stdarch/crates/core_arch/src/x86/pclmulqdq.rs:mibz2::crc::clmul_update
+       2,015,746 ( 1.42%)  /rustc/0ef1bc386059596dada8fb65b50425aab2ea637a/library/core/src/ptr/mod.rs:<mibz2::open::lanes::Walk>::run::<4>

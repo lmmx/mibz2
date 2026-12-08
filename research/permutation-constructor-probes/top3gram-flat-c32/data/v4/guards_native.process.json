@@ -1,0 +1,25 @@
+{
+ "argv": [
+  "taskset",
+  "-c",
+  "0",
+  "target/top3gram-v4-native/release/top3gram-flat-c32",
+  "guards4d",
+  "--repeats",
+  "5",
+  "--raw-tsv",
+  "research/permutation-constructor-probes/top3gram-flat-c32/data/v4/guards_native_repeats.tsv"
+ ],
+ "binary_sha256": "95c4a8594152eb4b78bb13936be632b912f11ed2a5817a9e5e85d09d96d2b525",
+ "returncode": 0,
+ "wall_s": 3.23,
+ "user_s": 1.595672,
+ "system_s": 0.011987,
+ "maxrss_kib": 13184,
+ "minflt": 3805,
+ "majflt": 0,
+ "nvcsw": 2,
+ "nivcsw": 403,
+ "loadavg_before": "2.91 3.07 3.17 3/83 300517",
+ "loadavg_after": "2.92 3.07 3.17 3/83 300518"
+}

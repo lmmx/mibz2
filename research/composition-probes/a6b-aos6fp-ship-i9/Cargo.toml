@@ -1,0 +1,19 @@
+[package]
+name = "a6b-aos6fp-ship-i9"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The physical i9 screen's child (ab run ARM@EXE): shipped OpenCells, the matched
+# reimplementation and #2484's Aos6FastPerCh(u128) endpoint, all inside shipped scheduling.
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+a6b-selective-intern-and-overlay-compose = { path = "../a6b-selective-intern-and-overlay-compose" }
+# getrusage without FFI of our own: CPU and peak RSS exactly as `ab child` reads them
+nix = { version = "0.29", default-features = false, features = ["resource"] }
+
+# root's release profile exactly (fat LTO), so the cross-executable A/A compares like builds
+[profile.release]
+codegen-units = 1
+debug = "line-tables-only"
+lto = "fat"

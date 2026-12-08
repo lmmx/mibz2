@@ -1,0 +1,32 @@
+{
+  "command": [
+    "taskset",
+    "-c",
+    "0",
+    "/tmp/mibz2-peer7-native-target/release/band-bipartite-f1a",
+    "v8-bench",
+    "/tmp/mibz2-peer7-wikidata.bz2",
+    "--repeats",
+    "7"
+  ],
+  "started_utc": "2026-12-01T19:42:04.069621+00:00",
+  "returncode": 0,
+  "wall_s": 74.79540402500061,
+  "user_s": 73.880555,
+  "system_s": 0.49119799999999997,
+  "maxrss_kib": 367576,
+  "minor_faults": 150538,
+  "major_faults": 0,
+  "voluntary_context_switches": 239,
+  "involuntary_context_switches": 153,
+  "loadavg_before": [
+    1.00048828125,
+    1.0947265625,
+    1.5068359375
+  ],
+  "loadavg_after": [
+    1.0,
+    1.07080078125,
+    1.462890625
+  ]
+}

@@ -29,18 +29,27 @@ The rules come from three sources, cited by tag:
 `frontier/ledger.tsv` merged since the newest published post and not yet named by any card.
 An `advance` card past `idea` must list `changes = [<PR numbers>]` (verified by `frontier.py check`
 against `frontier/ledger.tsv` and `origin/master`); a `discovery` card must list existing paths in
-`evidence = [...]`.
+`evidence = [...]`. A `methodology` card must list existing `evidence` and `use` paths.
 
 **The blog is for something worth telling the world** (Louis, 27 November 2026: "process
 narration is extremely uninteresting, theoretical discovery and advancement of the software
 itself is interesting, and positive findings far outweigh negative results"). Before writing,
 state the post's news in one plain sentence that a researcher outside the project would care
-about. That sentence is the blog card's `news`, and its kind is `discovery` or `advance`.
+about. That sentence is the blog card's `news`, and its kind is `discovery`, `advance` or `methodology`.
 - **Not a post:** an account of how the work was organised, reviewed, queued or merged; a digest
   of recent PRs or deltas; a negative result on its own (a candidate the hardware rejected, a
   design that missed its gate). These go in the lab notebook, `docs/notebook/`.
-- **A negative result** reaches the blog only inside a positive finding it explains.
-- **One finding per post,** named in the title. A title that lists three events is a digest.
+- **A negative result** reaches the blog only inside a positive finding it explains or a material
+  methodological refinement it evidences.
+- **Methodological development (owner direction, 1 December 2026):** a materially new research
+  approach actually in use is news even before its intended outcome is established. Explain the
+  previous approach, the new intellectual framing or search strategy, concrete use and remaining
+  uncertainties. An explicitly owner-committed redefinition grounded in actual changes may be
+  explained now, clearly distinguishing the commitment from implementation and observed effects. Do not confuse this with a speculative plan, routine work organisation or an
+  experiment diary. Check coverage and update the original introduction when new evidence
+  materially changes its conceptual account. The introduction is also durable shared context
+  for later research participants, but must still be written for an outside reader.
+- **One finding or methodological development per post,** named in the title. A title that lists three events is a digest.
 
 **No internal shorthand, anywhere in the body** (Louis, 27 November 2026: "the use of shorthand
 is particularly egregious"). The swarm's own notes are written for agents who know the project,

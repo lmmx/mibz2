@@ -10,7 +10,7 @@ This registration specifies the smallest valid hardware cell that renews direct 
 
 - **`S`** — serial Huffman scan (`scan-oracle`, zero-copy frozen `OnceLock` store);
 - **`M`** — MTF/RLE2 (`ideal-mtf`, zero-copy frozen `OnceLock` store);
-- **`R`** — RLE1 + CRC (`ideal-rle1`, zero-copy store);
+- **`R`** — RLE1 + CRC (`ideal-rle1`, copy-handover store backed by `RwLock` in `src/ideal/rle1.rs`: copies each block's recorded final bytes into `out` so upstream emission stays observable);
 - **`D`** — reader copy-out delivery (`ideal-delivery`, `Discard` during timing, `Check` SHA-256 verification).
 
 **Explicit exclusions (reported, not substituted):**
@@ -31,7 +31,7 @@ This registration specifies the smallest valid hardware cell that renews direct 
 - **Pairing & randomisation:** 12 complete paired rounds (exceeding `MODEL.md`'s 8-round minimum). Within each round `r ∈ 0..12`, shuffle the 12 arms deterministically with `random.Random(seed * 1000 + r)` (`seed = 20261130`), running each arm in a fresh child process via `research/ideal-screen/runner.py`.
 - **Clock & cache controls:**
   - `--settle 0.0` (back-to-back; values in `(0, 1.0)` are rejected by both `runner.py` and `score.py` to prevent the i9-10900K `0.2 s` HWP clock-mode ramp-up hysteresis documented in `i9-clock-modes`).
-  - Wrap each child with `perf stat -x, -e cycles,ref-cycles,instructions,LLC-load-misses` (`--perf`, whole-process scope) to monitor effective clock ratio (`cycles / ref-cycles`) across arms and detect any bimodal clock shift.
+  - Wrap each child with `perf stat -D -1 --control=fifo:<ctl>,<ack> -x, -e cycles,ref-cycles,instructions,LLC-load-misses` (`--perf --perf-scope timed`, default) so the child enables counters strictly before its timed pass and disables them immediately after (zero Record/Check/`sha256sum` dilution; `enabled_pct >= 99.9%` checked in `score.py`).
   - Record per-child `os.wait4` `user_s`, `sys_s`, and `maxrss_kib`, plus exact `store_bytes_smr` and `store_distinct_smr`.
 
 ## 3. Analysis and contrast definitions
@@ -44,25 +44,27 @@ Analysis is computed strictly by `frontier/tools/model_pressure.contrasts(normal
   - **Four-corner interaction**: `I(P, Q) = 4q_PQ = y_none - y_P - y_Q + y_PQ` (negative interval = supermultiplicative / complementary time saving).
   - **Conditional savings**: `P|Q = y_Q - y_PQ` and `Q|P = y_P - y_PQ`.
 - A factor has **direct room** iff its direct saving 95% lower bound is `> 0`. A pair is **complementary** iff `I(P, Q)` upper bound `< 0` and all three of joint, `P|Q`, and `Q|P` lower bounds are `> 0`.
-- Remember: `R`'s zero-copy store streams ~200 MiB (10× L3) into `D`, so `R`'s measured room includes cold-store read cost in `D` (`warm-paired-oracle-protocol.md` §2.1); report `RD` alongside `R` and `D` and never interpret oracle room as an additive wall forecast or production adoption certificate.
+- Remember: `R`'s copy-handover store streams ~200 MiB (10× L3) into `out` and `D`, so `R`'s measured room includes both the `RwLock` handover copy and cold-store read cost in `D` (`warm-paired-oracle-protocol.md` §2.1); report `RD` alongside `R` and `D` and never interpret oracle room as an additive wall forecast or production adoption certificate.
 
 ## 4. Frozen VOID and control rules
 
 The cell is **VOID** (ineligible for `frontier/model/receipt.json`; retained as raw diagnostic evidence only) if any of the following fail:
 
 1. **Output parity:** any arm's decompressed SHA-256 or byte count differs from the independent reference digest or from any other arm.
-2. **Completeness:** any invocation exits non-zero, times out (`--timeout 180`), emits malformed JSON, or leaves fewer than 12 complete paired rounds across all 11 screen arms and `real-default`.
+2. **Completeness:** any invocation exits non-zero, times out (`--timeout 180`), emits malformed JSON, or leaves fewer than 12 complete paired rounds across all 11 screen arms and `real-default` (under `--require-i9`, missing `real-default` or `< 12` rounds is VOID).
 3. **Plan invariance:** actual `(threads, window, lazy, service, pipelined)` from `BzReader::parallel` differs across any screen arm, `real-default`, or round.
 4. **Exact removed work:** on every screen arm, every ideal factor in `S/M/R` must record `(real=0, replay=blocks)` and every real factor `(real=blocks, replay=0)`; every `D` arm must record `(copied_bytes=0, discarded_bytes=out)` and every non-`D` arm `(copied_bytes=out, discarded_bytes=0)`.
-5. **Lock-free fast path:** every `S` or `M` replay arm must execute on the frozen `OnceLock` path (`frozen_lock_free=true`, `lock_acquires=0`).
-6. **Hardware & settle:** host CPU model is not `i9-10900K` (under `--require-i9`), working tree is dirty, or `settle_s ∈ (0, 1.0)`.
+5. **Lock-free fast path:** every screen row must report well-formed `lock_acquires_sm` and `frozen_lock_free_sm` (missing/malformed fields fail closed), and every `S` or `M` replay arm must execute on the frozen `OnceLock` path (`frozen_lock_free=true`, `lock_acquires=0`).
+6. **Hardware, git cleanliness & settle:** under `--require-i9`, host CPU model is not `i9-10900K`, `git.dirty` is not explicitly `false`, or `head`/`performance_fingerprint` is missing/invalid; on any host, `settle_s < 0` or `settle_s ∈ (0, 1.0)`.
 7. **Scanner pin (when `scanner-pinned` placement is used in a companion cell):** `scanner_pin_ok != true` in `> 10%` of screen rows.
 
-**Reported control diagnostics (flagged as warnings requiring review before attesting `paired_controls = "pass"` / `cache_controls = "pass"` in `frontier/model/receipt.json`):**
+**Reported control diagnostics (set `paired_controls` / `cache_controls` to `review-required` and block `receipt_eligible` until independently reviewed):**
 
 - `none / real-default` paired geometric mean outside `[0.95, 1.05]` (> 5% oracle-store / feature-flag perturbation);
-- Per-arm median `cycles / ref-cycles` spread `> 5%` across arms (bimodal clock shift).
+- Per-arm median `cycles / ref-cycles` spread `> 5%` across arms (bimodal clock shift);
+- Perf event multiplexing (`enabled_pct < 99.9%`) or `whole-process` perf scope (Record/Check dilution);
+- `store_bytes_smr` varying across screen rows.
 
 ## 5. Receipt publication gate
 
-Only after a clean, reviewed i9 bundle is archived on `origin/evidence` with verified SHA-256, `score.py --dir <bundle> --require-i9` returns `VALID` (`receipt_eligible=true`), and an independent review checks the raw control diagnostics may `frontier/model/receipt.json` be updated to `state = "validated"` referencing the normalized rows under `frontier/model/`. Until then, `frontier/model/receipt.json` remains `historical`.
+Only after a clean, reviewed i9 bundle is archived on `origin/evidence` with verified SHA-256, `score.py --dir <bundle> --require-i9` returns `VALID` (`receipt_eligible=true`, all three of `oracle_checks`, `paired_controls`, and `cache_controls` equal to `pass`), and an independent review checks the raw control diagnostics may `frontier/model/receipt.json` be updated (e.g. via `score.py --emit-receipt`) to `state = "validated"` referencing the normalized rows under `frontier/model/`. Until then, `frontier/model/receipt.json` remains `historical`.

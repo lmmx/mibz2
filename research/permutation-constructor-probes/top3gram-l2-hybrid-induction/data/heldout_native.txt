@@ -1,0 +1,18 @@
+
+=== wikidata_heldout [WARM] blocks=116 rows=104398845 repeats=7 loadavg=8.48 8.49 8.33 ===
+validity: ctrl4_cpu_spread=1.0846 (VALID) | ctrl4_wall_spread=1.1464
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane       169.62 [ 145.68.. 198.36]  138.69    308.31   0.2635   true   1.0000  false   366.4   392.7    83.6   61.53   484.4     0.0    0
+v2_back_trie_mlp4         852.84 [ 818.93.. 866.00]   47.87    887.68   1.3248  false   2.8792  false   641.0   233.4  3386.9   36.83   653.0     0.0    0
+v4d_endpoint_direct7      643.73 [ 601.35.. 829.71]   55.95    699.69   1.0000  false   2.2694  false   437.0   637.1  2189.3   36.83  2439.7 10570.0    0
+v5a_soa_l2_direct7        629.61 [ 605.37.. 683.77]   45.00    669.58   0.9781  false   2.1718  false   356.0   763.9  2064.2   36.83  2330.6 10442.6    0
+v5c_open_pre_l24          534.43 [ 500.37.. 564.41]   35.75    568.48   0.8302   true   1.8439  false   395.4  1085.3  1344.3   36.83   742.3  2116.7    0
+
+=== wikidata_heldout [EVICT64] blocks=116 rows=104398845 repeats=7 loadavg=8.26 8.39 8.31 ===
+validity: ctrl4_cpu_spread=1.0824 (VALID) | ctrl4_wall_spread=1.0761
+arm                        C_cpu        [min..max]   E_cpu    CE_cpu    C/v4d  zo_v4    CE/c4  zo_c4    disc   tbl/A  prop/B   totMB   pkKiB  capKiB decl
+ctrl_open_fwd_4lane       159.84 [ 135.75.. 187.64]  137.31    303.49   0.2458   true   1.0000  false   385.6   301.4    82.8   61.53   484.4     0.0    0
+v2_back_trie_mlp4         831.14 [ 815.05.. 856.94]   52.73    874.92   1.2782  false   2.8829  false   580.5   228.3  3427.1   36.83   653.0     0.0    0
+v4d_endpoint_direct7      650.24 [ 633.28.. 675.64]   30.57    680.95   1.0000  false   2.2437  false   558.5   589.2  2033.4   36.83  2439.7 10570.0    0
+v5a_soa_l2_direct7        632.82 [ 620.81.. 649.73]   36.93    668.75   0.9732  false   2.2036  false   392.9   800.1  1911.2   36.83  2330.6 10442.6    0
+v5c_open_pre_l24          535.39 [ 517.14.. 570.13]   27.96    573.60   0.8234   true   1.8900  false   360.6  1107.0  1176.0   36.83   742.3  2116.7    0

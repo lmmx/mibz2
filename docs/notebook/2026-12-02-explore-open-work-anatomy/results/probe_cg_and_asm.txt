@@ -1,0 +1,56 @@
+=== OBJDUMP base ===
+  <open_work_probe::WalkCtx>::run_w0::<4>              insns= 534  rsp=126  jcc_u= 33  calls=16 (memcpy=4, memset=0)
+  <open_work_probe::WalkCtx>::run_w1::<4>              insns= 308  rsp= 62  jcc_u= 18  calls=13 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w2_4                 insns= 715  rsp=119  jcc_u= 49  calls=31 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w3_4                 insns= 702  rsp=111  jcc_u= 40  calls=29 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w4_4                 insns= 714  rsp=233  jcc_u= 30  calls=36 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w5::<4>              insns= 285  rsp= 66  jcc_u=  8  calls= 9 (memcpy=1, memset=0)
+  open_work_probe::copy_long_cold                      insns=  60  rsp=  0  jcc_u=  4  calls= 3 (memcpy=1, memset=0)
+  open_work_probe::run_endpoint_e01::<false>           insns=1289  rsp=240  jcc_u= 74  calls=65 (memcpy=2, memset=4)
+  open_work_probe::run_endpoint_e01::<true>            insns=1441  rsp=273  jcc_u= 78  calls=69 (memcpy=2, memset=4)
+  open_work_probe::run_endpoint_e23::<false>           insns=2190  rsp=380  jcc_u=115  calls=62 (memcpy=0, memset=7)
+  open_work_probe::run_endpoint_e23::<true>            insns=2323  rsp=411  jcc_u=126  calls=73 (memcpy=0, memset=8)
+  open_work_probe::run_endpoint_e23::append_r          insns= 169  rsp= 10  jcc_u=  6  calls= 9 (memcpy=2, memset=0)
+  open_work_probe::run_endpoint_e23::power_r           insns= 329  rsp= 12  jcc_u= 23  calls= 6 (memcpy=0, memset=0)
+=== OBJDUMP jcc32 ===
+  <open_work_probe::WalkCtx>::run_w0::<4>              insns= 562  rsp=126  jcc_u= 33  calls=16 (memcpy=4, memset=0)
+  <open_work_probe::WalkCtx>::run_w1::<4>              insns= 342  rsp= 62  jcc_u= 18  calls=13 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w2_4                 insns= 762  rsp=119  jcc_u= 49  calls=31 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w3_4                 insns= 747  rsp=111  jcc_u= 40  calls=29 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w4_4                 insns= 749  rsp=233  jcc_u= 30  calls=36 (memcpy=0, memset=0)
+  <open_work_probe::WalkCtx>::run_w5::<4>              insns= 304  rsp= 66  jcc_u=  8  calls= 9 (memcpy=1, memset=0)
+  open_work_probe::copy_long_cold                      insns=  54  rsp=  0  jcc_u=  4  calls= 3 (memcpy=1, memset=0)
+  open_work_probe::run_endpoint_e01::<false>           insns=1341  rsp=240  jcc_u= 74  calls=65 (memcpy=2, memset=4)
+  open_work_probe::run_endpoint_e01::<true>            insns=1481  rsp=273  jcc_u= 78  calls=69 (memcpy=2, memset=4)
+  open_work_probe::run_endpoint_e23::<false>           insns=2247  rsp=380  jcc_u=115  calls=62 (memcpy=0, memset=7)
+  open_work_probe::run_endpoint_e23::<true>            insns=2398  rsp=411  jcc_u=126  calls=73 (memcpy=0, memset=8)
+  open_work_probe::run_endpoint_e23::append_r          insns= 166  rsp= 10  jcc_u=  6  calls= 9 (memcpy=2, memset=0)
+  open_work_probe::run_endpoint_e23::power_r           insns= 336  rsp= 12  jcc_u= 23  calls= 6 (memcpy=0, memset=0)
+
+=== SINGLE-PASS WALK CALLGRIND: low (n=10,104,602 B, m=828,627 steps) ===
+  W0 (run_w0::<4> ): incl= 24,869,692 (1.0000x, 30.01 Ir/step, 2.461 Ir/B) | self= 21,591,092
+  W1 (run_w1::<4> ): incl= 28,319,574 (1.1387x, 34.18 Ir/step, 2.803 Ir/B) | self= 27,167,534
+  W2 (run_w2_4    ): incl= 28,461,836 (1.1444x, 34.35 Ir/step, 2.817 Ir/B) | self= 27,309,796
+  W3 (run_w3_4    ): incl= 33,008,101 (1.3272x, 39.83 Ir/step, 3.267 Ir/B) | self= 31,855,965
+  W4 (run_w4_4    ): incl= 31,474,012 (1.2656x, 37.98 Ir/step, 3.115 Ir/B) | self= 23,972,959
+  W5 (run_w5::<4> ): incl= 27,975,002 (1.1249x, 33.76 Ir/step, 2.769 Ir/B) | self= 24,708,703
+
+=== SINGLE-PASS WALK CALLGRIND: mid (n=10,799,772 B, m=1,830,870 steps) ===
+  W0 (run_w0::<4> ): incl= 48,966,095 (1.0000x, 26.74 Ir/step, 4.534 Ir/B) | self= 45,492,204
+  W1 (run_w1::<4> ): incl= 57,179,335 (1.1677x, 31.23 Ir/step, 5.294 Ir/B) | self= 55,754,654
+  W2 (run_w2_4    ): incl= 56,873,781 (1.1615x, 31.06 Ir/step, 5.266 Ir/B) | self= 55,449,100
+  W3 (run_w3_4    ): incl= 69,145,836 (1.4121x, 37.77 Ir/step, 6.403 Ir/B) | self= 67,721,065
+  W4 (run_w4_4    ): incl= 58,796,592 (1.2008x, 32.11 Ir/step, 5.444 Ir/B) | self= 51,323,111
+  W5 (run_w5::<4> ): incl= 56,564,009 (1.1552x, 30.89 Ir/step, 5.238 Ir/B) | self= 53,101,903
+
+=== SINGLE-PASS ENDPOINT CALLGRIND: low (n=10,104,602 B, ns=15,770) ===
+  E0 (run_endpoint_e01::<true>  ): incl= 15,108,571 (1.0000x, 1.495 Ir/B) | self=  4,145,245
+  E1 (run_endpoint_e01::<false> ): incl= 14,904,463 (0.9865x, 1.475 Ir/B) | self=  3,862,812
+  E2 (run_endpoint_e23::<false> ): incl= 12,046,556 (0.7973x, 1.192 Ir/B) | self= 10,412,990
+  E3 (run_endpoint_e23::<true>  ): incl= 12,355,092 (0.8178x, 1.223 Ir/B) | self= 11,016,642
+
+=== SINGLE-PASS ENDPOINT CALLGRIND: mid (n=10,799,772 B, ns=14,918) ===
+  E0 (run_endpoint_e01::<true>  ): incl= 13,710,742 (1.0000x, 1.270 Ir/B) | self=  3,856,009
+  E1 (run_endpoint_e01::<false> ): incl= 13,530,143 (0.9868x, 1.253 Ir/B) | self=  3,598,087
+  E2 (run_endpoint_e23::<false> ): incl= 11,171,706 (0.8148x, 1.034 Ir/B) | self=  9,669,508
+  E3 (run_endpoint_e23::<true>  ): incl= 11,484,361 (0.8376x, 1.063 Ir/B) | self= 10,277,279

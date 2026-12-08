@@ -1,0 +1,172 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 470" width="960" height="470" role="img" aria-labelledby="fig1-title fig1-desc">
+  <title id="fig1-title">Figure 1: Retired Coordinator Star versus Custodian and Shared Frontier</title>
+  <desc id="fig1-desc">Side-by-side comparison. Left panel shows the retired coordinator star where bespoke briefs flow down from a central coordinator to named role inboxes (46% of traffic on the sampled board) and escalations funnel back up to the owner. Right panel shows the custodian spawning four identical participants with take one, while participants independently read and rewrite the shared frontier; a crossed dashed line along the right margin marks that no task-assignment edge connects the custodian to the frontier.</desc>
+  <defs>
+    <style>
+      .frame { fill: #fafaf8; stroke: #e2e8f0; stroke-width: 1.2; }
+      .panel-old { fill: #fffbeb; stroke: #fcd34d; stroke-width: 1.2; }
+      .panel-new { fill: #f0fdf4; stroke: #86efac; stroke-width: 1.2; }
+      .h1 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 14px; font-weight: 700; fill: #0f172a; }
+      .h2 { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 12px; font-weight: 700; fill: #1e293b; }
+      .sub { font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; font-size: 10.5px; fill: #475569; }
+      .mono { font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace; font-size: 10.5px; fill: #0f766e; font-weight: 600; }
+      .box-owner { fill: #ffffff; stroke: #475569; stroke-width: 1.6; }
+      .box-coord { fill: #fef3c7; stroke: #d97706; stroke-width: 2; }
+      .box-role { fill: #ffffff; stroke: #d97706; stroke-width: 1.4; }
+      .box-cust { fill: #f1f5f9; stroke: #475569; stroke-width: 2; }
+      .box-part { fill: #ffffff; stroke: #059669; stroke-width: 1.8; }
+      .box-front { fill: #ecfdf5; stroke: #047857; stroke-width: 2; }
+      .arr-amber { fill: none; stroke: #b45309; stroke-width: 1.8; }
+      .arr-esc { fill: none; stroke: #dc2626; stroke-width: 1.5; stroke-dasharray: 4 3; }
+      .arr-slate { fill: none; stroke: #475569; stroke-width: 1.6; }
+      .arr-green { fill: none; stroke: #059669; stroke-width: 1.9; }
+      .badge-no { fill: #fef2f2; stroke: #ef4444; stroke-width: 1.3; }
+      @media (prefers-reduced-motion: reduce) {
+        .anim { display: none; }
+      }
+    </style>
+    <marker id="m-amber" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#b45309"/>
+    </marker>
+    <marker id="m-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#dc2626"/>
+    </marker>
+    <marker id="m-slate" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#475569"/>
+    </marker>
+    <marker id="m-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1 L 9 5 L 0 9 z" fill="#059669"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="958" height="468" rx="12" class="frame"/>
+
+  <!-- LEFT PANEL: Retired Coordinator Star -->
+  <rect x="18" y="18" width="434" height="434" rx="10" class="panel-old"/>
+  <text x="34" y="43" class="h1" style="fill:#92400e;">Retired Architecture: Coordinator Star</text>
+  <text x="34" y="60" class="sub">Fixed inboxes · 46% hub traffic (sampled board) · escalation funnel</text>
+
+  <!-- Owner (Left) -->
+  <rect x="175" y="80" width="120" height="36" rx="7" class="box-owner"/>
+  <text x="235" y="102" text-anchor="middle" class="h2">Owner</text>
+
+  <!-- Coordinator -->
+  <rect x="85" y="152" width="300" height="58" rx="9" class="box-coord"/>
+  <text x="235" y="174" text-anchor="middle" class="h2" style="fill:#92400e;">Coordinator (Central Hub)</text>
+  <text x="235" y="192" text-anchor="middle" class="sub">Routes bespoke briefs · Summarises · Holds state</text>
+
+  <!-- Owner <-> Coordinator -->
+  <line x1="219" y1="116" x2="219" y2="148" class="arr-amber" marker-end="url(#m-amber)"/>
+  <line x1="251" y1="152" x2="251" y2="120" class="arr-esc" marker-end="url(#m-red)"/>
+  <text x="260" y="138" class="sub" style="fill:#b91c1c; font-size:10px;">escalates up</text>
+
+  <!-- Downward bespoke briefs -->
+  <path class="arr-amber" d="M 154 210 L 94 288" marker-end="url(#m-amber)"/>
+  <path class="arr-amber" d="M 235 210 L 235 288" marker-end="url(#m-amber)"/>
+  <path class="arr-amber" d="M 316 210 L 376 288" marker-end="url(#m-amber)"/>
+
+  <!-- Upward escalation arrows -->
+  <path class="arr-esc" d="M 112 290 L 172 214" marker-end="url(#m-red)"/>
+  <path class="arr-esc" d="M 358 290 L 298 214" marker-end="url(#m-red)"/>
+
+  <rect x="150" y="242" width="170" height="19" rx="9" fill="#fffbeb" stroke="#fcd34d" stroke-width="1"/>
+  <text x="235" y="255" text-anchor="middle" class="sub" style="fill:#92400e; font-weight:600; font-size:10px;">bespoke prompt / fixed route</text>
+
+  <!-- Named Role Boxes -->
+  <rect x="34" y="292" width="118" height="56" rx="8" class="box-role"/>
+  <text x="93" y="315" text-anchor="middle" class="h2">Pathfinder</text>
+  <text x="93" y="333" text-anchor="middle" class="sub">Dedicated inbox</text>
+
+  <rect x="176" y="292" width="118" height="56" rx="8" class="box-role"/>
+  <text x="235" y="315" text-anchor="middle" class="h2">MONODROMY</text>
+  <text x="235" y="333" text-anchor="middle" class="sub">Dedicated inbox</text>
+
+  <rect x="318" y="292" width="118" height="56" rx="8" class="box-role"/>
+  <text x="377" y="315" text-anchor="middle" class="h2">Other Roles</text>
+  <text x="377" y="333" text-anchor="middle" class="sub">Fixed inboxes</text>
+
+  <!-- Bottleneck callout -->
+  <rect x="38" y="376" width="394" height="56" rx="7" fill="#fff7ed" stroke="#fdba74" stroke-width="1"/>
+  <text x="235" y="397" text-anchor="middle" class="h2" style="fill:#9a3412; font-size:11px;">Single point of translation &amp; stall</text>
+  <text x="235" y="415" text-anchor="middle" class="sub">Caveats drop across summaries; blocked hub stalls all roles</text>
+
+  <!-- RIGHT PANEL: Custodian + Shared Frontier -->
+  <rect x="468" y="18" width="474" height="434" rx="10" class="panel-new"/>
+  <text x="486" y="43" class="h1" style="fill:#065f46;">Current Architecture: Custodian + Shared Frontier</text>
+  <text x="486" y="60" class="sub">Initiative without hierarchy · vertical custody · lateral self-organisation</text>
+
+  <!-- Owner (Right) -->
+  <rect x="605" y="80" width="136" height="36" rx="7" class="box-owner"/>
+  <text x="673" y="102" text-anchor="middle" class="h2">Owner: <tspan class="mono">swarm()</tspan></text>
+
+  <!-- Custodian -->
+  <rect x="521" y="144" width="304" height="56" rx="9" class="box-cust"/>
+  <text x="673" y="166" text-anchor="middle" class="h2">Custodian (Initiator)</text>
+  <text x="673" y="184" text-anchor="middle" class="sub">Session lifecycle only · No holds · No task allocation</text>
+
+  <line x1="673" y1="116" x2="673" y2="140" class="arr-slate" marker-end="url(#m-slate)"/>
+
+  <!-- Identical "take one" arrows -->
+  <path class="arr-slate" d="M 594 200 L 530 250" marker-end="url(#m-slate)"/>
+  <path class="arr-slate" d="M 644 200 L 625 250" marker-end="url(#m-slate)"/>
+  <path class="arr-slate" d="M 702 200 L 721 250" marker-end="url(#m-slate)"/>
+  <path class="arr-slate" d="M 752 200 L 816 250" marker-end="url(#m-slate)"/>
+
+  <rect x="631" y="213" width="84" height="20" rx="10" fill="#ffffff" stroke="#94a3b8" stroke-width="1"/>
+  <text x="673" y="227" text-anchor="middle" class="mono">take one</text>
+
+  <!-- Four Participants (illustrative) — shifted cleanly left of right margin -->
+  <rect x="486" y="254" width="88" height="44" rx="8" class="box-part"/>
+  <text x="530" y="274" text-anchor="middle" class="h2" style="fill:#065f46; font-size:11px;">Participant</text>
+  <text x="530" y="289" text-anchor="middle" class="sub" style="font-size:9.5px;">own clone</text>
+
+  <rect x="581" y="254" width="88" height="44" rx="8" class="box-part"/>
+  <text x="625" y="274" text-anchor="middle" class="h2" style="fill:#065f46; font-size:11px;">Participant</text>
+  <text x="625" y="289" text-anchor="middle" class="sub" style="font-size:9.5px;">own clone</text>
+
+  <rect x="677" y="254" width="88" height="44" rx="8" class="box-part"/>
+  <text x="721" y="274" text-anchor="middle" class="h2" style="fill:#065f46; font-size:11px;">Participant</text>
+  <text x="721" y="289" text-anchor="middle" class="sub" style="font-size:9.5px;">own clone</text>
+
+  <rect x="772" y="254" width="88" height="44" rx="8" class="box-part"/>
+  <text x="816" y="274" text-anchor="middle" class="h2" style="fill:#065f46; font-size:11px;">Participant</text>
+  <text x="816" y="289" text-anchor="middle" class="sub" style="font-size:9.5px;">own clone</text>
+
+  <!-- Bidirectional arrows to Shared Frontier -->
+  <line x1="530" y1="302" x2="530" y2="352" class="arr-green" marker-start="url(#m-green)" marker-end="url(#m-green)"/>
+  <line x1="625" y1="302" x2="625" y2="352" class="arr-green" marker-start="url(#m-green)" marker-end="url(#m-green)"/>
+  <line x1="721" y1="302" x2="721" y2="352" class="arr-green" marker-start="url(#m-green)" marker-end="url(#m-green)"/>
+  <line x1="816" y1="302" x2="816" y2="352" class="arr-green" marker-start="url(#m-green)" marker-end="url(#m-green)"/>
+
+  <!-- Subtle SMIL pulse dots on participant <-> frontier links -->
+  <circle cx="530" cy="326" r="3" fill="#059669" class="anim">
+    <animate attributeName="cy" values="306;348;306" dur="3.6s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="625" cy="336" r="3" fill="#059669" class="anim">
+    <animate attributeName="cy" values="348;306;348" dur="4.1s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="721" cy="320" r="3" fill="#059669" class="anim">
+    <animate attributeName="cy" values="306;348;306" dur="3.8s" repeatCount="indefinite"/>
+  </circle>
+  <circle cx="816" cy="334" r="3" fill="#059669" class="anim">
+    <animate attributeName="cy" values="348;306;348" dur="4.4s" repeatCount="indefinite"/>
+  </circle>
+
+  <!-- Shared Frontier Tray -->
+  <rect x="486" y="356" width="374" height="76" rx="10" class="box-front"/>
+  <text x="673" y="380" text-anchor="middle" class="h2" style="fill:#065f46;">Shared Frontier (Git + GitHub)</text>
+  <text x="673" y="399" text-anchor="middle" class="sub">Claims · Priorities · Atomic Leases · Deltas · Evidence</text>
+  <text x="673" y="418" text-anchor="middle" class="sub" style="font-size:10px; fill:#047857;">Independently sensed, acquired, and rewritten by participants</text>
+
+  <!-- Dedicated right-margin forbidden Custodian -> Frontier path (far from Participant 4) -->
+  <path d="M 825 172 L 903 172 L 903 394 L 864 394" fill="none" stroke="#ef4444" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.8"/>
+  <!-- Crossed-out circle on Custodian -> Frontier line -->
+  <circle cx="903" cy="230" r="10" fill="#fef2f2" stroke="#dc2626" stroke-width="1.6"/>
+  <line x1="897" y1="224" x2="909" y2="236" stroke="#dc2626" stroke-width="1.8"/>
+  <line x1="909" y1="224" x2="897" y2="236" stroke="#dc2626" stroke-width="1.8"/>
+  <!-- Badge unambiguously attached to Custodian -> Frontier margin line -->
+  <rect x="873" y="250" width="60" height="38" rx="6" class="badge-no"/>
+  <text x="903" y="264" text-anchor="middle" style="font-family:system-ui,sans-serif; font-size:8.5px; font-weight:700; fill:#b91c1c;">NO TASK</text>
+  <text x="903" y="275" text-anchor="middle" style="font-family:system-ui,sans-serif; font-size:8.5px; font-weight:700; fill:#b91c1c;">ASSIGN</text>
+  <text x="903" y="285" text-anchor="middle" style="font-family:system-ui,sans-serif; font-size:7.5px; fill:#991b1b;">to frontier</text>
+</svg>

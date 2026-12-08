@@ -4,10 +4,10 @@ kind = "ops"
 zone = "smooth"
 needs = ["shell", "repo-write"]
 priority = 4
-status = "idea"
+status = "done"
 owned_paths = []
 mechanisms = ["pr-hygiene"]
-needs_louis = "Approve (or run) the bulk closure of 49 legacy PRs decided `close with pointer (keep branch)` in docs/journal/2026-11-26-open-prs-triage/README.md (#957, independently reviewed). A cloud session's batch was refused by the harness permission classifier (incident 2026-11-29T133128Z-0f494f), so only the owner can authorise it. Recommended: approve; each closure posts that README's pointer note, keeps branch and ready/* tags, and is reversible by reopening."
+needs_louis = ""
 question = """
 `open-prs-triage` (done, #957) decided 56 closures on 26 November; they were never executed (synthesise-2). On 29 November 50 were still open, every head unchanged since the audit and none referenced by a live claim; #654 was closed with its pointer note before the remaining batch was refused. Remaining: #313, #497, #553, #562, #590, #604, #607, #609, #612, #635, #640, #652, #653 (after #656, #659), #656, #657, #659, #664, #666, #707, #720, #722, #725, #734, #735, #740, #741, #742, #746, #749, #765, #770, #771, #778, #781, #782, #783, #784, #787, #821, #835, #838, #841, #843, #846, #849, #850, #862, #889, #932. Keep #145 (evidence noticeboard), #909 and #917 (evidence branches) open. The other triage dispositions (#137, #586 merge; #690, #762, #790, #806, #861, #879 salvage) are outside this claim.
 """

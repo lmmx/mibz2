@@ -1,0 +1,376 @@
+{
+ "aa_valid": true,
+ "hash": "a8830caee5c511a6",
+ "rounds": 40,
+ "threads": {
+  "1": {
+   "aa_b_over_a": [
+    1.0009,
+    0.9927,
+    1.0092
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9621,
+     0.9567,
+     0.9675
+    ],
+    "rss": [
+     1.0027,
+     1.0004,
+     1.0051
+    ],
+    "wall": [
+     0.9546,
+     0.9485,
+     0.9608
+    ],
+    "wins": 40
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0032,
+     0.9976,
+     1.0088
+    ],
+    "rss": [
+     1.0042,
+     1.0019,
+     1.0064
+    ],
+    "wall": [
+     1.0031,
+     0.9968,
+     1.0094
+    ],
+    "wins": 15
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.9125,
+     0.9074,
+     0.9177
+    ],
+    "rss": [
+     1.024,
+     1.0213,
+     1.0268
+    ],
+    "wall": [
+     0.8919,
+     0.8863,
+     0.8976
+    ],
+    "wins": 40
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 267.6,
+    "cells-workers-coupled4-copy": 282.05,
+    "cells-workers-cycletape-packed16": 250.15,
+    "cells-workers-shipped-a": 281.65,
+    "cells-workers-shipped-b": 280.55
+   }
+  },
+  "4": {
+   "aa_b_over_a": [
+    0.9764,
+    0.9501,
+    1.0034
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.955,
+     0.9333,
+     0.9773
+    ],
+    "rss": [
+     1.0032,
+     0.9989,
+     1.0076
+    ],
+    "wall": [
+     0.9477,
+     0.9266,
+     0.9693
+    ],
+    "wins": 37
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.006,
+     0.975,
+     1.038
+    ],
+    "rss": [
+     0.9989,
+     0.9953,
+     1.0025
+    ],
+    "wall": [
+     1.0052,
+     0.9749,
+     1.0365
+    ],
+    "wins": 22
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.9444,
+     0.9058,
+     0.9846
+    ],
+    "rss": [
+     1.0525,
+     1.0486,
+     1.0564
+    ],
+    "wall": [
+     0.9316,
+     0.894,
+     0.9708
+    ],
+    "wins": 35
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 77.2,
+    "cells-workers-coupled4-copy": 80.2,
+    "cells-workers-cycletape-packed16": 73.6,
+    "cells-workers-shipped-a": 81.45,
+    "cells-workers-shipped-b": 81.2
+   }
+  },
+  "8": {
+   "aa_b_over_a": [
+    1.0104,
+    0.9933,
+    1.0277
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9687,
+     0.9514,
+     0.9863
+    ],
+    "rss": [
+     0.9989,
+     0.9837,
+     1.0143
+    ],
+    "wall": [
+     0.9773,
+     0.9559,
+     0.9992
+    ],
+    "wins": 28
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0187,
+     1.0023,
+     1.0354
+    ],
+    "rss": [
+     1.0145,
+     1.0006,
+     1.0286
+    ],
+    "wall": [
+     1.0122,
+     0.9934,
+     1.0314
+    ],
+    "wins": 17
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "WIN",
+    "cpu": [
+     0.9395,
+     0.9266,
+     0.9526
+    ],
+    "rss": [
+     1.0697,
+     1.0591,
+     1.0803
+    ],
+    "wall": [
+     0.9665,
+     0.9492,
+     0.984
+    ],
+    "wins": 30
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 45.1,
+    "cells-workers-coupled4-copy": 46.8,
+    "cells-workers-cycletape-packed16": 44.7,
+    "cells-workers-shipped-a": 46.35,
+    "cells-workers-shipped-b": 46.55
+   }
+  },
+  "10": {
+   "aa_b_over_a": [
+    0.9912,
+    0.9657,
+    1.0174
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.969,
+     0.9549,
+     0.9833
+    ],
+    "rss": [
+     0.9826,
+     0.9692,
+     0.9961
+    ],
+    "wall": [
+     0.9825,
+     0.9607,
+     1.0048
+    ],
+    "wins": 25
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0047,
+     0.9933,
+     1.0162
+    ],
+    "rss": [
+     1.0028,
+     0.9946,
+     1.011
+    ],
+    "wall": [
+     1.0143,
+     0.9945,
+     1.0345
+    ],
+    "wins": 19
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "NEUTRAL",
+    "cpu": [
+     0.9603,
+     0.9441,
+     0.9768
+    ],
+    "rss": [
+     1.0725,
+     1.0617,
+     1.0833
+    ],
+    "wall": [
+     0.9934,
+     0.9758,
+     1.0112
+    ],
+    "wins": 25
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 48.05,
+    "cells-workers-coupled4-copy": 49.5,
+    "cells-workers-cycletape-packed16": 48.6,
+    "cells-workers-shipped-a": 48.6,
+    "cells-workers-shipped-b": 48.75
+   }
+  },
+  "20": {
+   "aa_b_over_a": [
+    1.0062,
+    0.9948,
+    1.0178
+   ],
+   "aa_in_band": true,
+   "cells-workers-chunk8-split16": {
+    "class": "WIN",
+    "cpu": [
+     0.9377,
+     0.9248,
+     0.9508
+    ],
+    "rss": [
+     0.9714,
+     0.9554,
+     0.9877
+    ],
+    "wall": [
+     0.9725,
+     0.9625,
+     0.9826
+    ],
+    "wins": 34
+   },
+   "cells-workers-coupled4-copy": {
+    "class": "NEUTRAL",
+    "cpu": [
+     1.0207,
+     1.0093,
+     1.0322
+    ],
+    "rss": [
+     1.0014,
+     0.9866,
+     1.0164
+    ],
+    "wall": [
+     1.0033,
+     0.9945,
+     1.0121
+    ],
+    "wins": 21
+   },
+   "cells-workers-cycletape-packed16": {
+    "class": "HARM",
+    "cpu": [
+     0.9997,
+     0.986,
+     1.0135
+    ],
+    "rss": [
+     1.1626,
+     1.1475,
+     1.1778
+    ],
+    "wall": [
+     1.0256,
+     1.0183,
+     1.0328
+    ],
+    "wins": 4
+   },
+   "copy_in_band": true,
+   "median_wall_ms": {
+    "cells-workers-chunk8-split16": 54.1,
+    "cells-workers-coupled4-copy": 56.05,
+    "cells-workers-cycletape-packed16": 57.3,
+    "cells-workers-shipped-a": 55.8,
+    "cells-workers-shipped-b": 56.2
+   }
+  }
+ },
+ "verdicts": {
+  "cells-workers-chunk8-split16": "TRANSFERS",
+  "cells-workers-cycletape-packed16": "L3-CROSSOVER at 20 threads"
+ }
+}

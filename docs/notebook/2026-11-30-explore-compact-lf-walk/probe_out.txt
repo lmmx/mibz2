@@ -1,0 +1,53 @@
+=== PART 1: EXACT BLOCK & OUT-READ CENSUS ===
+text.bz2     blocks=52 n_bwt= 46446953 n_out= 55563809 bwt/out=0.8359 takes_runs=52/52 rle_runs=1358567 shift>0=52/52 | find_runs_rd=4.71 B/B total_out_rd=8.25 B/B
+  text full blocks (>=800k): 51/52, mean n_bwt=899982 (u32=3.43 MiB, u24=2.57 MiB, u21=2.29 MiB, u20=2.15 MiB)
+random.bz2   blocks=16 n_bwt= 14399696 n_out= 14399692 bwt/out=1.0000 takes_runs= 0/16 rle_runs=      4 shift>0= 0/16 | find_runs_rd=4.00 B/B total_out_rd=6.15 B/B
+records.bz2  blocks=16 n_bwt= 14399696 n_out= 14399694 bwt/out=1.0000 takes_runs= 0/16 rle_runs=      2 shift>0= 0/16 | find_runs_rd=4.00 B/B total_out_rd=6.07 B/B
+
+=== PART 2: BYTE-FREE COMPACT LF (u24 & u21) EXACTNESS & F[row] COARSE-TABLE CENSUS ===
+  text   S=  64 (table=28.47 KiB): pure_hit= 99.27%  boundary_hit= 0.73%  mean_scan_on_bdy=0.93
+  text   S= 128 (table=14.73 KiB): pure_hit= 98.57%  boundary_hit= 1.43%  mean_scan_on_bdy=0.91
+  text   S= 256 (table= 7.87 KiB): pure_hit= 97.23%  boundary_hit= 2.77%  mean_scan_on_bdy=0.83  [u24 & u21 8/8 BIT-EXACT]
+  text   S= 512 (table= 4.43 KiB): pure_hit= 94.67%  boundary_hit= 5.33%  mean_scan_on_bdy=0.82
+  text   S=1024 (table= 2.72 KiB): pure_hit= 90.04%  boundary_hit= 9.96%  mean_scan_on_bdy=0.81
+  random S=  64 (table=28.47 KiB): pure_hit= 98.22%  boundary_hit= 1.78%  mean_scan_on_bdy=0.51
+  random S= 128 (table=14.73 KiB): pure_hit= 96.40%  boundary_hit= 3.60%  mean_scan_on_bdy=0.50
+  random S= 256 (table= 7.87 KiB): pure_hit= 92.77%  boundary_hit= 7.23%  mean_scan_on_bdy=0.50  [u24 & u21 8/8 BIT-EXACT]
+  random S= 512 (table= 4.43 KiB): pure_hit= 85.51%  boundary_hit=14.49%  mean_scan_on_bdy=0.49
+  random S=1024 (table= 2.72 KiB): pure_hit= 70.99%  boundary_hit=29.01%  mean_scan_on_bdy=0.50
+
+=== PART 3A: SINGLE-WORKER L1/L2 + 128B SPATIAL PREFETCHER CHECK (u32, text vs random) ===
+  text   spatial=false | L1m/step=1.0012 | L2_dem/step=0.8837 L2_sp/step=0.0000 L2_tot/step=0.8837 | sp_wasted=  0.0%
+  text   spatial=true  | L1m/step=1.0012 | L2_dem/step=0.8970 L2_sp/step=0.8768 L2_tot/step=1.7738 | sp_wasted= 95.2%
+  random spatial=false | L1m/step=1.0066 | L2_dem/step=0.9478 L2_sp/step=0.0000 L2_tot/step=0.9478 | sp_wasted=  0.0%
+  random spatial=true  | L1m/step=1.0066 | L2_dem/step=0.9450 L2_sp/step=0.9282 L2_tot/step=1.8732 | sp_wasted= 96.2%
+
+=== PART 3B: COMET LAKE 20 MiB 16-WAY L3 MULTI-WALKER CLIFF (text, spatial=ON, with s.bufs=3.26 MiB/w) ===
+  W  |   u32(4.00B) L3m/st (L3%/L2) |   u24(3.00B) L3m/st (L3%/L2) |   u21(2.67B) L3m/st (L3%/L2) |   u20(2.50B) L3m/st (L3%/L2)
+   1 | 0.0176 (  1.0%)              | 0.0152 (  0.9%)              | 0.0148 (  0.9%)              | 0.0146 (  0.8%)             
+   2 | 0.0180 (  1.0%)              | 0.0152 (  0.9%)              | 0.0148 (  0.9%)              | 0.0146 (  0.8%)             
+   4 | 0.0377 (  2.2%)              | 0.0163 (  0.9%)              | 0.0155 (  0.9%)              | 0.0153 (  0.9%)             
+   5 | 0.0912 (  5.3%)              | 0.0265 (  1.5%)              | 0.0191 (  1.1%)              | 0.0174 (  1.0%)             
+   6 | 0.1912 ( 11.0%)              | 0.0557 (  3.2%)              | 0.0360 (  2.2%)              | 0.0312 (  1.9%)             
+   7 | 0.3117 ( 18.0%)              | 0.1097 (  6.4%)              | 0.0648 (  3.9%)              | 0.0513 (  3.1%)             
+   8 | 0.4406 ( 25.4%)              | 0.1961 ( 11.4%)              | 0.1246 (  7.5%)              | 0.0958 (  5.7%)             
+   9 | 0.5554 ( 32.0%)              | 0.2928 ( 16.9%)              | 0.1959 ( 11.7%)              | 0.1562 (  9.3%)             
+  10 | 0.6489 ( 37.4%)              | 0.3823 ( 22.1%)              | 0.2742 ( 16.4%)              | 0.2273 ( 13.5%)             
+
+=== PART 3C: ABLATION AT W=6,7,8 (text): SPATIAL=OFF vs ON, BUFS=3.26M vs FLAT 1.0M vs OFF ===
+  -- tt only, spatial=OFF --
+    W=6: u32(4.00B) L2=0.844 L3=0.096 (11%)  u24(3.00B) L2=0.851 L3=0.026 (3%)  u21(2.67B) L2=0.809 L3=0.015 (2%)  
+    W=7: u32(4.00B) L2=0.843 L3=0.155 (18%)  u24(3.00B) L2=0.850 L3=0.050 (6%)  u21(2.67B) L2=0.808 L3=0.027 (3%)  
+    W=8: u32(4.00B) L2=0.844 L3=0.220 (26%)  u24(3.00B) L2=0.851 L3=0.092 (11%)  u21(2.67B) L2=0.809 L3=0.055 (7%)  
+  -- tt only, spatial=ON  --
+    W=6: u32(4.00B) L2=1.715 L3=0.161 (9%)  u24(3.00B) L2=1.709 L3=0.036 (2%)  u21(2.67B) L2=1.650 L3=0.019 (1%)  
+    W=7: u32(4.00B) L2=1.714 L3=0.278 (16%)  u24(3.00B) L2=1.707 L3=0.082 (5%)  u21(2.67B) L2=1.648 L3=0.043 (3%)  
+    W=8: u32(4.00B) L2=1.715 L3=0.408 (24%)  u24(3.00B) L2=1.708 L3=0.165 (10%)  u21(2.67B) L2=1.650 L3=0.097 (6%)  
+  -- tt+flat1M, spatial=ON --
+    W=6: u32(4.00B) L2=1.732 L3=0.184 (11%)  u24(3.00B) L2=1.727 L3=0.049 (3%)  u21(2.67B) L2=1.668 L3=0.030 (2%)  
+    W=7: u32(4.00B) L2=1.731 L3=0.305 (18%)  u24(3.00B) L2=1.724 L3=0.102 (6%)  u21(2.67B) L2=1.666 L3=0.058 (3%)  
+    W=8: u32(4.00B) L2=1.732 L3=0.436 (25%)  u24(3.00B) L2=1.726 L3=0.189 (11%)  u21(2.67B) L2=1.669 L3=0.117 (7%)  
+  -- tt+bufs3.3M, spatial=ON --
+    W=6: u32(4.00B) L2=1.732 L3=0.191 (11%)  u24(3.00B) L2=1.727 L3=0.056 (3%)  u21(2.67B) L2=1.668 L3=0.036 (2%)  
+    W=7: u32(4.00B) L2=1.731 L3=0.312 (18%)  u24(3.00B) L2=1.725 L3=0.110 (6%)  u21(2.67B) L2=1.666 L3=0.065 (4%)  
+    W=8: u32(4.00B) L2=1.732 L3=0.441 (25%)  u24(3.00B) L2=1.726 L3=0.196 (11%)  u21(2.67B) L2=1.668 L3=0.125 (7%)  

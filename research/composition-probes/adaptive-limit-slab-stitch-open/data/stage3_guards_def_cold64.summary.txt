@@ -1,0 +1,42 @@
+
+=== SUMMARY text (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	310.194	0.1002	VOID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	299.068	0.0959	VOID	0.9999	0.9894	1.0325	4/7
+M12_u14_fused	306.967	0.1165	VOID	1.0083	0.9828	1.0183	3/7
+M12_u12_fused	322.507	0.0791	VALID	1.0268	1.0237	1.0455	1/7
+
+=== SUMMARY runs (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	12.007	0.0414	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	11.996	0.1366	VOID	0.9724	0.9293	1.0976	5/7
+M12_u14_fused	11.997	0.0156	VALID	0.9987	0.9624	1.0282	5/7
+M12_u12_fused	11.992	0.0866	VOID	0.9968	0.9803	1.2606	5/7
+
+=== SUMMARY records (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	442.179	0.0163	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	440.273	0.0194	VALID	1.0013	0.9898	1.0180	3/7
+M12_u14_fused	442.780	0.0191	VALID	1.0020	0.9880	1.0185	3/7
+M12_u12_fused	438.645	0.0135	VALID	0.9943	0.9929	1.0058	5/7
+
+=== SUMMARY random (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	387.358	0.0216	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	390.106	0.0513	VALID	1.0048	0.9894	1.0293	3/7
+M12_u14_fused	389.192	0.0213	VALID	0.9995	0.9865	1.0124	4/7
+M12_u12_fused	389.745	0.0316	VALID	1.0049	0.9988	1.0136	2/7
+
+=== SUMMARY pattern (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	16.644	0.0454	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	15.914	0.0592	VALID	0.9845	0.9023	0.9968	6/7
+M12_u14_fused	15.920	0.0092	VALID	0.9923	0.9549	1.0393	4/7
+M12_u12_fused	16.695	0.1470	VOID	1.0030	0.9650	1.0850	3/7
+
+=== SUMMARY onebyte (cold64, n=7, base=C1_v2b) ===
+arm	med_ms	iqr_med	valid	ratio_vs_base	ci95_lo	ci95_hi	wins
+C1_v2b	42.763	0.0363	VALID	1.0000	1.0000	1.0000	0/7
+M2_u16_fused	40.848	0.0482	VALID	0.9502	0.9252	0.9856	6/7
+M12_u14_fused	42.239	0.1074	VOID	0.9939	0.9226	1.0376	4/7
+M12_u12_fused	40.088	0.0798	VALID	0.9233	0.9054	0.9837	6/7

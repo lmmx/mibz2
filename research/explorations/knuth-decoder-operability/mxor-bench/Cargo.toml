@@ -1,0 +1,13 @@
+[package]
+name = "mxor-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../../.." }
+
+[profile.release]
+debug = 1
+
+[workspace]

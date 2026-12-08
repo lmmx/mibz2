@@ -1,0 +1,78 @@
+id = "research-intent-pressure"
+title = "Sense evidence-backed research reframing and unsupported objective drift"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "long-context"]
+priority = 1
+status = "idea"
+owned_paths = ["frontier/tools/research_intent.py", "frontier/tools/editorial_pressure.py", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_research_intent.py", "tests/test_editorial_pressure.py", "tests/test_frontier.py", "tests/test_pressure_relief.py"]
+mechanisms = ["research-intent-pressure"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Implement the bidirectional methodology/exposition feedback in the owner decision
+docs/journal/2026-12-01-research-intent-feedback.md. Reuse editorial coverage and the
+shared evidence/model/recovery projections; inspect #2042 and #2048 and sequence
+overlapping tool changes under ordinary ownership. Choose a minimal evidence-linked
+programme record and stable assessment identity, not a permanent reviewer or queue.
+Bind authoritative purpose/scope, target/proxy, actual activity, relevant evidence
+and assessed exposition to current immutable identities. Detect material changes or
+missing required relationships, and attract one independent semantic assessment;
+do not try to infer intent or methodological truth from words, counts or negative
+verdicts. Separate frozen product/constructor/valuation results from the revisable
+programme account. Assessment may distinguish aligned, scoped route obstruction,
+evidenced reframing, unsupported replacement, missing characterisation, legitimate
+dormancy/owner decision or unknown. Persist why and exact source relationships.
+Use the existing canonical editorial assessment exclusion or ordinary atomic claim
+ownership; deduplicate across both directions. Project the smallest legitimate existing
+remedy including product discovery/valuation/model renewal or article revision; respect
+all live ownership and real blockers. A mere article edit cannot resolve substantive
+research drift; a justified scientific change does not wait for publication. Avoid a
+feedback loop from the assessment's own writes or cosmetic edits; unknown is not
+absence. Only material relevant changes reopen the assessment. No obligatory assessment
+for each routine miss, new role, scheduler, launch, spend or hard adoption gate.
+First application is permutation atlas/constructor golf: preserve alternative exact
+permutation research and lower wall-time purpose; distinguish a constructor obstruction
+from a product-value obstruction, and test the useful property against current matched
+consumer/ideal-parts evidence. Missing current price is not disproof or a ban on
+independent bounded discovery. Reuse the existing four programme claims and model
+renewal, not a new competing research assignment. Evidence may legitimately change the
+proxy, property or target family within authorised scope; a purpose/scope change needs
+appropriate authority. Neither historical prebuilt value nor a generic library result
+is an actual decoder wall-time gain.
+Retained at `idea` and sequenced 2 December 2026 (consolidation, delta `2026-12-02-research-intent-pressure-retain.md`, master `c752718c`). Open claims are 12/12, so no admission is possible now; priority 1 means it is never rested or dropped. Two dependencies govern the order of work once a slot frees. First, #2042 (`news_kind = "methodology"` in `editorial_pressure.py`, `frontier.py` and their tests), the editorial half this claim must reuse, is still open with `Claim: none` and conflicts with master (last updated 1 December). Implement against #2042's merged schema, or carry its rebase in the same ordinary sequence, never against the pre-#2042 editorial schema. Second, the live hold `regulatory-demand-projection` owns `frontier/tools/frontier.py`, `frontier/tools/pressure_relief.py`, `tests/test_frontier.py` and `tests/test_pressure_relief.py`, four of this claim's eight owned paths. Admit when a slot frees and that hold has released. Purpose, frozen stop test and done-when are unchanged.
+"""
+why = """
+The public introduction can be a durable conceptual reference and reveal a discrepancy
+between the research's purpose, proxy and observed direction. A flexible swarm should
+be responsive to evidence without rewarding easier unrelated work or endless retries.
+Make that discrepancy a sensed bounded assessment rather than a static admonition.
+"""
+stop_test = """
+Freeze hermetic programme/evidence/exposition fixtures before implementation. Cover an
+actual methodology lacking exposition, a material editorial discovery of unsupported
+proxy shift, a changed claim without an article change, a valid scoped constructor STOP
+with surviving product value, evidence-backed target/property reframing, a product-level
+obstruction with a justified defer, an unrelated easier improvement, missing/stale
+model and evidence, invalid pins, cosmetic text edits, routine negative results and
+duplicate assessments. Confirm assessment attraction is deterministic on current
+identities, not semantic truth asserted by automation; a genuine change of purpose
+cannot be self-authorised through a blog. Confirm an article-only rewrite cannot
+discharge a substantive mismatch, independently justified disposition extinguishes
+pressure, and material changes reopen without self-triggering on receipt writes.
+Respect held/blocked/unknown state, ordinary exact ownership and gates; no duplicate
+task, acceptance override or admission supply from mere potential. Test integration
+with the existing editorial coverage/brief/pressure paths and independent authority
+review. Read back the actual permutation programme/atlas/model evidence without
+rerunning experiments; expose the actual existing remedy or its blocker. No new
+workstation run or launch for fixtures.
+"""
+done_when = """
+Reviewed, tested shared-state projection with evidence-bound dispositions and an
+actual permutation-programme assessment or truthful blocker, using ordinary
+editorial and research acquisition paths. No frozen verdict or purpose change
+by automation. If the necessary inputs cannot be obtained, record exact scoped
+obstruction rather than invent a diagnosis.
+"""
+premises = ["docs/journal/2026-12-01-research-intent-feedback.md", "docs/journal/2026-11-30-permutation-research-programme.md", "frontier/atlas/README.md", "frontier/MODEL.md", "frontier/EDITORIAL.md"]
+links = ["https://github.com/lmmx/mibz2/pull/2042", "https://github.com/lmmx/mibz2/pull/2048", "frontier/claims/permutation-constructor-golf.toml", "frontier/claims/permutation-product-discovery.toml", "frontier/claims/permutation-atlas-valuation.toml", "frontier/claims/ideal-parts-model-renewal.toml", "frontier/deltas/2026-12-02-research-intent-pressure-retain.md"]

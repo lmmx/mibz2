@@ -1,0 +1,4 @@
+B then B: exact overlaps at shifts [45]; closest: 0 bits differ at shift 45
+B then E: exact overlaps at shifts none; closest: 1 bits differ at shift 44
+E then B: exact overlaps at shifts [46, 47]; closest: 0 bits differ at shift 46
+E then E: exact overlaps at shifts [45, 46, 47]; closest: 0 bits differ at shift 45

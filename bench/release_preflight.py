@@ -1646,6 +1646,61 @@ def materialize_sources(
     return dirs
 
 
+def prepare_text_pin(candidate: Path, checkout: Path, *, remote: str = "origin") -> bool:
+    """Supply the generator's own corpus pin at its compiled-in manifest directory.
+
+    Fetching objects never checks out the pin or changes either arm's HEAD. Failure
+    preserves ab's existing fallback, whose actual provenance is captured below.
+    """
+    try:
+        source = (candidate / "tests/common/mod.rs").read_text(encoding="utf-8")
+    except OSError:
+        source = ""
+    pins = re.findall(r'^pub const BENCH_TEXT_COMMIT: &str = "([0-9a-f]{40})";', source, re.M)
+    if len(pins) != 1:
+        print("preflight: warning: cannot resolve candidate's BENCH_TEXT_COMMIT", file=sys.stderr)
+        return False
+    pin = pins[0]
+    if _git(candidate, "cat-file", "-e", f"{pin}^{{tree}}")[0] == 0:
+        return True
+    sources = []
+    if _git(checkout, "cat-file", "-e", f"{pin}^{{tree}}")[0] == 0:
+        sources.append(str(checkout.resolve()))
+    rc, url = _git(checkout, "remote", "get-url", remote)
+    if rc == 0 and url:
+        sources.append(url)
+    for location in sources:
+        # One exact shallow commit, never the parent's full history or moving tag.
+        _git(candidate, "fetch", "-q", "--depth=1", "--no-tags", location, pin)
+        if _git(candidate, "cat-file", "-e", f"{pin}^{{tree}}")[0] == 0:
+            return True
+    print(
+        f"preflight: warning: cannot supply text pin {pin}; generator may fall back",
+        file=sys.stderr,
+    )
+    return False
+
+
+def generate_corpora(binary: Path, corpora: Path, out: Path) -> str:
+    """Retain and echo actual generator provenance, even when generation fails."""
+    result = subprocess.run(
+        [str(binary), "gen", str(corpora), "4"], stderr=subprocess.PIPE, text=True
+    )
+    (out / "generator-stderr.txt").write_text(result.stderr, encoding="utf-8")
+    print(result.stderr, end="", file=sys.stderr)
+    result.check_returncode()
+    reports = [
+        line.removeprefix("text source: ")
+        for line in result.stderr.splitlines()
+        if line.startswith("text source: ")
+    ]
+    return (
+        reports[0]
+        if len(reports) == 1 and reports[0]
+        else "unknown (missing or ambiguous generator report)"
+    )
+
+
 def _disallowed_build_env(env: dict[str, str] | None = None) -> list[str]:
     env = os.environ if env is None else env
     bad = []
@@ -1660,7 +1715,7 @@ def _default_thread_grid() -> list[int]:
     return sorted(t for t in {1, 2, 4, 8, 10, 12, 16, n // 2, n} if 1 <= t <= n)
 
 
-def _format_markdown(verdict: dict, commits: dict[str, str]) -> str:
+def _format_markdown(verdict: dict, commits: dict[str, str], text_source: str | None = None) -> str:
     lines = [
         "# Pre-release i9 regression gate report",
         "",
@@ -1671,6 +1726,8 @@ def _format_markdown(verdict: dict, commits: dict[str, str]) -> str:
         lines.append(f"- **Recovery base:** `{commits['recovery_base']}`")
     status = "VALID PASS" if verdict["pass"] else ("VALID FAIL" if verdict["valid"] else "INVALID")
     lines.append(f"- **Verdict:** **{status}**")
+    if text_source is not None:
+        lines.append(f"- **Text corpus source (generator report):** {text_source}")
     lines.append("")
     lines.append(
         "| corpus | threads | wall ratio (95% CI) | CPU ratio | RSS ratio | RSS delta MB |"
@@ -1765,6 +1822,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     with tempfile.TemporaryDirectory(prefix="mibz2-preflight-build-") as td:
         tmp = Path(td)
         dirs = materialize_sources(tmp, repo, commits, remote=args.remote)
+        prepare_text_pin(dirs["candidate"], repo, remote=args.remote)
 
         def toolchain(d: Path) -> str:
             r = subprocess.check_output(["rustc", "-vV"], cwd=d, text=True).splitlines()[0].strip()
@@ -1797,7 +1855,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
         # Generate corpora: wikidata (verified by wikidata.json) + ab gen (text & secondary corpora)
         corpora_dir = tmp / "corpora"
         corpora_dir.mkdir()
-        subprocess.run([str(built["candidate"]), "gen", str(corpora_dir), "4"], check=True)
+        text_source = generate_corpora(built["candidate"], corpora_dir, out)
 
         wiki_spec = json.loads((repo / "bench/wikidata.json").read_text(encoding="utf-8"))
         win_dir = repo / wiki_spec["windows_dir"]
@@ -1855,6 +1913,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
             "disallowed_env=",
             f"candidate_toolchain={cand_tc}",
             f"base_toolchain={base_tc}",
+            f"corpus_text_source={text_source}",
         ]
         for label, path in sorted(built.items()):
             inputs_lines.append(
@@ -1942,7 +2001,9 @@ def _cmd_run(args: argparse.Namespace) -> int:
         min_rounds=args.rounds,
     )
     (out / "preflight.json").write_text(json.dumps(verdict, indent=2) + "\n", encoding="utf-8")
-    (out / "preflight.md").write_text(_format_markdown(verdict, commits), encoding="utf-8")
+    (out / "preflight.md").write_text(
+        _format_markdown(verdict, commits, text_source), encoding="utf-8"
+    )
     if verdict["pass"]:
         outcome = "VALID PASS"
     elif verdict["valid"]:

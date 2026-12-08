@@ -1,0 +1,17 @@
+[package]
+name = "avx2-rle2-collapsed-huff-mtf-open"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+[dependencies]
+mibz2 = { path = "../../..", features = ["moonshot"] }
+fused-scan-mtf = { path = "../../fused-scan-mtf" }
+parallel-bitstream-scan = { path = "../../parallel-bitstream-scan" }
+denser-anchor-quadspell-cycle-pool = { path = "../denser-anchor-quadspell-cycle-pool" }
+zero-outq-forward-dense-anchor = { path = "../zero-outq-forward-dense-anchor" }
+
+[profile.release]
+opt-level = 3
+codegen-units = 1
+debug = "line-tables-only"

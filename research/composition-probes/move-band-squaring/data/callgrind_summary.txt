@@ -1,0 +1,241 @@
+=== ANNOTATE: ctrl_mibz2_open ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_ctrl_mibz2_open.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 29909022
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm ctrl_mibz2_open --blocks 8 (PID 329250, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                  Dr                  D1mr               DLmr            Dw                  D1mw             DLmw            
+--------------------------------------------------------------------------------
+88,326,711 (100.0%) 23,270,890 (100.0%) 1,418,363 (100.0%) 14,875 (100.0%) 12,685,956 (100.0%) 462,402 (100.0%) 48,454 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  Dr                 D1mr             DLmr            Dw                 D1mw             DLmw             file:function
+--------------------------------------------------------------------------------
+26,742,308 (30.28%) 6,155,712 (26.45%)  20,755 ( 1.46%) 14,640 (98.42%) 2,685,849 (21.17%)  35,400 ( 7.66%)    588 ( 1.21%)  ???:move_band_squaring::run_arm_once [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+25,261,651 (28.60%) 4,883,594 (20.99%) 167,087 (11.78%)      7 ( 0.05%) 2,967,366 (23.39%)  66,134 (14.30%)  4,705 ( 9.71%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+20,610,674 (23.33%) 7,788,969 (33.47%) 665,964 (46.95%)     26 ( 0.17%) 2,183,567 (17.21%)  18,198 ( 3.94%)     41 ( 0.08%)  ???:<mibz2::open::lanes::Walk>::run::<4> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 4,869,855 ( 5.51%) 2,286,522 ( 9.83%) 404,085 (28.49%)     55 ( 0.37%) 2,162,552 (17.05%) 245,439 (53.08%) 21,000 (43.34%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 2,270,917 ( 2.57%)   334,193 ( 1.44%)  23,000 ( 1.62%)      2 ( 0.01%)   195,038 ( 1.54%)  43,737 ( 9.46%)    942 ( 1.94%)  ???:mibz2::open::wire_fwd_edges::<512, 512> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 1,863,735 ( 2.11%)       131 ( 0.00%)      26 ( 0.00%)      0          1,861,870 (14.68%)  29,613 ( 6.40%) 20,921 (43.18%)  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S:__memset_avx2_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 1,622,465 ( 1.84%)   306,091 ( 1.32%)  41,579 ( 2.93%)      .             61,669 ( 0.49%)     527 ( 0.11%)      .           ???:<mibz2::open::lanes::Walk>::run::<1> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 1,301,470 ( 1.47%)   477,065 ( 2.05%)  38,658 ( 2.73%)      .             68,851 ( 0.54%)     956 ( 0.21%)      .           ???:<mibz2::open::lanes::Walk>::run::<2> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 1,232,162 ( 1.40%)   256,436 ( 1.10%)     221 ( 0.02%)      1 ( 0.01%)   187,020 ( 1.47%)   2,497 ( 0.54%)     26 ( 0.05%)  ???:<mibz2::open::outq::QueuesOf<512, 512>>::push_slow [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 1,202,209 ( 1.36%)   446,009 ( 1.92%)  38,298 ( 2.70%)      .             94,342 ( 0.74%)   1,022 ( 0.22%)      .           ???:<mibz2::open::lanes::Walk>::run::<3> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+   514,520 ( 0.58%)   121,697 ( 0.52%)   8,412 ( 0.59%)      2 ( 0.01%)   102,991 ( 0.81%)  14,230 ( 3.08%)    118 ( 0.24%)  ???:mibz2::open::outq::wire_fwd_slow::<512, 512> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+  ./string/../sysdeps/x86_64/multiarch/memset-vec-unaligned-erms.S
+
+=== ANNOTATE: ctrl_mibz2_segmented ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_ctrl_mibz2_segmented.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 26076731
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm ctrl_mibz2_segmented --blocks 8 (PID 329281, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                  Dr                  D1mr               DLmr               Dw                  D1mw             DLmw             
+--------------------------------------------------------------------------------
+97,287,652 (100.0%) 20,459,005 (100.0%) 7,511,552 (100.0%) 3,169,428 (100.0%) 19,940,333 (100.0%) 876,492 (100.0%) 754,442 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                  Dr                  D1mr               DLmr               Dw                  D1mw             DLmw              file:function
+--------------------------------------------------------------------------------
+71,551,304 (73.55%) 16,691,011 (81.58%) 7,196,801 (95.81%) 2,957,394 (93.31%) 15,422,133 (77.34%) 115,795 (13.21%)  17,221 ( 2.28%)  ???:mibz2::bwt::room_segments::<32, 1, true> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+13,639,344 (14.02%)    934,082 ( 4.57%)    15,613 ( 0.21%)    14,629 ( 0.46%)  1,700,477 ( 8.53%) 450,001 (51.34%) 447,843 (59.36%)  ???:mibz2::runs::fill_avx2_trusted [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 9,181,449 ( 9.44%)  2,087,074 (10.20%)   115,232 ( 1.53%)   110,657 ( 3.49%)  2,120,023 (10.63%) 112,499 (12.84%) 112,493 (14.91%)  ???:mibz2::bwt::reverse_copy_avx2 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 1,543,043 ( 1.59%)    490,960 ( 2.40%)   167,878 ( 2.23%)    81,942 ( 2.59%)    424,996 ( 2.13%) 193,355 (22.06%) 173,452 (22.99%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   332,241 ( 0.34%)     44,198 ( 0.22%)     2,872 ( 0.04%)       749 ( 0.02%)     33,340 ( 0.17%)   1,819 ( 0.21%)   1,287 ( 0.17%)  ./malloc/./malloc/malloc.c:_int_malloc [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   249,432 ( 0.26%)     44,234 ( 0.22%)         8 ( 0.00%)         8 ( 0.00%)     40,424 ( 0.20%)     121 ( 0.01%)     121 ( 0.02%)  ???:core::slice::sort::unstable::quicksort::quicksort::<u32, <u32 as core::cmp::PartialOrd>::lt>'2 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./malloc/./malloc/malloc.c
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+=== ANNOTATE: v4_aos_m4_d4_l8 ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_v4_aos_m4_d4_l8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 98370980
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm v4_aos_m4_d4_l8 --blocks 8 (PID 329300, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   D1mr               DLmr             Dw                  D1mw               DLmw               
+--------------------------------------------------------------------------------
+496,424,436 (100.0%) 110,448,919 (100.0%) 6,299,240 (100.0%) 661,181 (100.0%) 55,923,970 (100.0%) 1,308,407 (100.0%) 1,156,905 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  D1mr               DLmr             Dw                  D1mw             DLmw              file:function
+--------------------------------------------------------------------------------
+207,252,070 (41.75%) 35,698,130 (32.32%) 2,375,560 (37.71%)  14,614 ( 2.21%) 12,727,263 (22.76%) 149,794 (11.45%)  99,005 ( 8.56%)  ???:move_band_squaring::fast_aos::emit_fast_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+152,252,453 (30.67%) 33,258,724 (30.11%) 2,095,809 (33.27%) 216,963 (32.81%) 17,295,723 (30.93%) 487,316 (37.24%) 419,680 (36.28%)  ???:move_band_squaring::fast_aos::square_aos_64 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 73,853,238 (14.88%) 17,585,054 (15.92%) 1,329,124 (21.10%) 287,676 (43.51%)  9,108,027 (16.29%) 257,182 (19.66%) 240,838 (20.82%)  ???:move_band_squaring::fast_aos::balance_aos_1pass [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 24,947,048 ( 5.03%)  7,286,940 ( 6.60%)    93,362 ( 1.48%)      14 ( 0.00%)  2,140,263 ( 3.83%) 106,822 ( 8.16%) 106,726 ( 9.23%)  ???:move_band_squaring::fast_aos::finish_m1_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 17,098,933 ( 3.44%)  6,295,300 ( 5.70%)    14,676 ( 0.23%)  14,610 ( 2.21%)  3,066,822 ( 5.48%)  60,053 ( 4.59%)  58,943 ( 5.09%)  ???:move_band_squaring::fast_aos::build_m1_aos_from_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+  9,935,831 ( 2.00%)  9,584,744 ( 8.68%)   215,222 ( 3.42%) 122,368 (18.51%)  9,581,764 (17.13%) 213,928 (16.35%) 199,592 (17.25%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  8,855,184 ( 1.78%)    683,288 ( 0.62%)   170,305 ( 2.70%)   3,303 ( 0.50%)      2,696 ( 0.00%)     297 ( 0.02%)     196 ( 0.02%)  ???:move_band_squaring::fast_aos::locate_sorted_aos8 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+=== ANNOTATE: v4_aos_m8_d8_l8 ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_v4_aos_m8_d8_l8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 95389280
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm v4_aos_m8_d8_l8 --blocks 8 (PID 330610, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   D1mr               DLmr               Dw                  D1mw               DLmw               
+--------------------------------------------------------------------------------
+518,734,672 (100.0%) 121,292,474 (100.0%) 7,281,860 (100.0%) 1,629,425 (100.0%) 65,294,122 (100.0%) 1,723,834 (100.0%) 1,544,040 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  D1mr               DLmr             Dw                  D1mw             DLmw              file:function
+--------------------------------------------------------------------------------
+266,906,084 (51.45%) 57,698,518 (47.57%) 3,905,529 (53.63%) 679,866 (41.72%) 29,618,351 (45.36%) 839,001 (48.67%) 727,146 (47.09%)  ???:move_band_squaring::fast_aos::square_aos_64 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 95,626,346 (18.43%) 22,680,239 (18.70%) 1,698,304 (23.32%) 666,045 (40.88%) 11,742,072 (17.98%) 332,604 (19.29%) 315,075 (20.41%)  ???:move_band_squaring::fast_aos::balance_aos_1pass [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 89,871,639 (17.33%) 16,451,616 (13.56%) 1,121,499 (15.40%)  31,520 ( 1.93%)  6,827,292 (10.46%) 133,075 ( 7.72%)  99,378 ( 6.44%)  ???:move_band_squaring::fast_aos::emit_fast_aos8::<8, 8> [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 25,154,951 ( 4.85%)  7,319,296 ( 6.03%)    95,365 ( 1.31%)      14 ( 0.00%)  2,143,943 ( 3.28%) 106,887 ( 6.20%) 106,804 ( 6.92%)  ???:move_band_squaring::fast_aos::finish_m1_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 17,098,933 ( 3.30%)  6,295,300 ( 5.19%)    14,676 ( 0.20%)  14,610 ( 0.90%)  3,066,822 ( 4.70%)  60,057 ( 3.48%)  58,947 ( 3.82%)  ???:move_band_squaring::fast_aos::build_m1_aos_from_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 11,528,270 ( 2.22%)    890,958 ( 0.73%)   221,390 ( 3.04%) 105,151 ( 6.45%)      5,256 ( 0.01%)     488 ( 0.03%)     384 ( 0.02%)  ???:move_band_squaring::fast_aos::locate_sorted_aos8 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 10,248,202 ( 1.98%)  9,884,465 ( 8.15%)   219,814 ( 3.02%) 130,474 ( 8.01%)  9,880,563 (15.13%) 218,568 (12.68%) 204,207 (13.23%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+=== ANNOTATE: v4_aos_m16_d4_l8 ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_v4_aos_m16_d4_l8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 117712895
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm v4_aos_m16_d4_l8 --blocks 8 (PID 331646, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   D1mr                DLmr               Dw                  D1mw               DLmw               
+--------------------------------------------------------------------------------
+717,581,738 (100.0%) 167,278,524 (100.0%) 13,072,618 (100.0%) 6,105,251 (100.0%) 95,865,860 (100.0%) 3,135,595 (100.0%) 2,968,407 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  D1mr               DLmr               Dw                  D1mw             DLmw              file:function
+--------------------------------------------------------------------------------
+266,906,092 (37.20%) 57,698,521 (34.49%) 3,904,444 (29.87%)   701,322 (11.49%) 29,618,352 (30.90%) 838,926 (26.75%) 729,809 (24.59%)  ???:move_band_squaring::fast_aos::square_aos_64 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+156,573,903 (21.82%) 29,033,364 (17.36%) 3,066,610 (23.46%) 1,712,936 (28.06%) 17,597,104 (18.36%) 779,185 (24.85%) 769,205 (25.91%)  ???:move_band_squaring::fast_aos::square_aos_8_to_16 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+155,532,237 (21.67%) 38,428,204 (22.97%) 3,426,360 (26.21%) 2,491,619 (40.81%) 21,989,606 (22.94%) 799,949 (25.51%) 797,259 (26.86%)  ???:move_band_squaring::fast_aos::balance_aos16_1pass [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 64,677,647 ( 9.01%) 16,298,327 ( 9.74%) 1,525,238 (11.67%)   224,231 ( 3.67%)  8,683,049 ( 9.06%) 129,753 ( 4.14%) 101,458 ( 3.42%)  ???:move_band_squaring::fast_aos::emit_fast_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 25,653,309 ( 3.57%)  7,395,498 ( 4.42%)    99,035 ( 0.76%)         7 ( 0.00%)  2,151,523 ( 2.24%) 107,029 ( 3.41%) 106,917 ( 3.60%)  ???:move_band_squaring::fast_aos::finish_m1_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 17,098,933 ( 2.38%)  6,295,300 ( 3.76%)    14,665 ( 0.11%)    14,603 ( 0.24%)  3,066,822 ( 3.20%)  60,131 ( 1.92%)  58,957 ( 1.99%)  ???:move_band_squaring::fast_aos::build_m1_aos_from_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 16,765,242 ( 2.34%)  1,297,898 ( 0.78%)   643,407 ( 4.92%)   641,601 (10.51%)     10,376 ( 0.01%)   1,145 ( 0.04%)     775 ( 0.03%)  ???:move_band_squaring::fast_aos::locate_sorted_aos16 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 11,937,659 ( 1.66%) 10,727,972 ( 6.41%)   387,091 ( 2.96%)   316,812 ( 5.19%) 10,722,169 (11.18%) 386,151 (12.32%) 371,751 (12.52%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+
+=== ANNOTATE: v5_u64_m8_d8_l8 ===
+--------------------------------------------------------------------------------
+Profile data file 'data/cg_v5_u64_m8_d8_l8.out' (creator: callgrind-3.22.0)
+--------------------------------------------------------------------------------
+I1 cache: 32768 B, 64 B, 8-way associative
+D1 cache: 32768 B, 64 B, 8-way associative
+LL cache: 2097152 B, 64 B, 16-way associative
+Timerange: Basic block 0 - 86735660
+Trigger: Program termination
+Profiled target:  ./target/release/move-band-squaring --stage callgrind --arm v5_u64_m8_d8_l8 --blocks 8 (PID 341756, part 1)
+Events recorded:  Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Events shown:     Ir Dr D1mr DLmr Dw D1mw DLmw
+Event sort order: Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+Thresholds:       99 0 0 0 0 0 0 0 0
+Include dirs:     
+User annotated:   
+Auto-annotation:  on
+
+--------------------------------------------------------------------------------
+Ir                   Dr                   D1mr               DLmr               Dw                  D1mw               DLmw               
+--------------------------------------------------------------------------------
+516,150,402 (100.0%) 113,864,118 (100.0%) 7,376,878 (100.0%) 1,640,416 (100.0%) 59,103,911 (100.0%) 1,729,664 (100.0%) 1,550,420 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                   Dr                  D1mr               DLmr             Dw                  D1mw             DLmw              file:function
+--------------------------------------------------------------------------------
+266,906,084 (51.71%) 57,698,518 (50.67%) 3,905,772 (52.95%) 676,840 (41.26%) 29,618,351 (50.11%) 838,990 (48.51%) 725,738 (46.81%)  ???:move_band_squaring::fast_aos::square_aos_64 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 95,626,346 (18.53%) 22,680,239 (19.92%) 1,697,996 (23.02%) 660,416 (40.26%) 11,742,072 (19.87%) 332,832 (19.24%) 315,492 (20.35%)  ???:move_band_squaring::fast_aos::balance_aos_1pass [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 72,214,868 (13.99%) 12,863,620 (11.30%) 1,145,682 (15.53%)  39,716 ( 2.42%)  6,634,572 (11.23%) 130,496 ( 7.54%) 100,474 ( 6.48%)  ???:move_band_squaring::run_arm_once [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 26,086,374 ( 5.05%)  7,463,948 ( 6.56%)   103,859 ( 1.41%)       7 ( 0.00%)  2,160,084 ( 3.65%) 107,162 ( 6.20%) 106,733 ( 6.88%)  ???:move_band_squaring::fast_aos::finish_m1_aos [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 18,405,456 ( 3.57%)  2,310,758 ( 2.03%)    55,049 ( 0.75%)      79 ( 0.00%)          0                0                .           ???:move_band_squaring::fast_aos::lookup_sentinel_cold [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 17,098,933 ( 3.31%)  6,295,300 ( 5.53%)    14,657 ( 0.20%)  14,603 ( 0.89%)  3,066,822 ( 5.19%)  60,103 ( 3.47%)  58,951 ( 3.80%)  ???:move_band_squaring::fast_aos::build_m1_aos_from_records [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+ 11,663,600 ( 2.26%)    909,560 ( 0.80%)   222,881 ( 3.02%) 109,522 ( 6.68%)     15,496 ( 0.03%)   1,194 ( 0.07%)   1,146 ( 0.07%)  ???:move_band_squaring::fast_aos::locate_sorted_aos8 [/home/antigravity/lmmx/peers/20261202T151816Z-dd16d2-3/research/composition-probes/move-band-squaring/target/release/move-band-squaring]
+  3,449,044 ( 0.67%)  3,014,113 ( 2.65%)   105,235 ( 1.43%)  79,811 ( 4.87%)  3,007,979 ( 5.09%) 106,522 ( 6.16%) 105,924 ( 6.83%)  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S:__memcpy_avx_unaligned_erms [/usr/lib/x86_64-linux-gnu/libc.so.6]
+
+--------------------------------------------------------------------------------
+The following files chosen for auto-annotation could not be found:
+--------------------------------------------------------------------------------
+  ./string/../sysdeps/x86_64/multiarch/memmove-vec-unaligned-erms.S
+

@@ -1,0 +1,46 @@
+id = "release-0-5-24"
+title = "Release 0.5.24: the Segmented scratch arena with decoupled flush (#2341)"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "dropped"
+merged_into = "revert-segmented-scratch-arena"
+pr = 0
+owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml"]
+mechanisms = ["release"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.24 by `docs/RELEASING.md`, step by step. One default-path software commit has merged to `master` since `v0.5.23` (`76f3a3ae8208501a0b73db6a90f485efc3deaea6`):
+- `#2341` (`ff7a43d2d0`): the Segmented fallback walk's scratch moves from per-segment growing `Vec`s to one flat arena of 512-byte chunks linked per segment, sized to an exact bound, and the single-core room walk runs full 256-step tiles with a flush split across at most one chunk boundary; `src/runs.rs` reserves T-vectors through `bwt::reserve_tt`. Admitted under PERFORMANCE-POLICY §2 ("A memory gain is a gain") on CI paired bench at `c9271d29` (run 46938755037): text/1 peak RSS -16.8%, wall -4.3%; Wikidata/1 RSS -11.7%; no primary loss; largest secondary +1.1%. Net `unsafe` -26 occurrences, Miri 6/6, B5 adversarial review by a non-implementing session on the PR. No i9 evidence for this change.
+- `cc2dfab6` (`src/ideal/construction.rs`, `src/open.rs`) changes only feature-gated research replay and counters; not default-path.
+
+Path classification (`bench/release_preflight.py classify_paths` over `v0.5.23..4806dd53`, run 2 December 2026) gives `requires_i9_gate = true` and `requires_recalibration = true` (`src/bwt.rs`, `src/coop.rs`, `src/open.rs`, `src/parallel.rs`, `src/runs.rs` are worker-cost). The candidate is master `4806dd53761e9683208bef209b1a1e68aacb5310` (`src/`, `Cargo.toml`, `Cargo.lock`, `.github/ci_scope.py` byte-identical to `ff7a43d2`). Run the §3.1/§3.2 CI checks, the §5c worker-count recalibration (`bench-recalibrate-0524`, registration `docs/journal/2026-12-02-recalibration-0524-registration.md`, frozen before data), the §3.5 physical i9 pre-release regression gate (`bench-release-preflight` against `v0.5.23`), publish `v0.5.24` only on PASS, then queue the post-tag §5 release scaling and §5a crossover runs.
+
+**Blocked (2 December 2026, 22:30Z):** §5c recalibration verdict recorded, no adoption (#2387). §3.5 preflight `release-preflight/20261202T220240Z` (evidence 4550a447, sha256 43dbdf76…817c) is a **VALID FAIL**: text wall 4T 1.0235 [1.0044, 1.0430], 8T 1.0635 [1.0458, 1.0814], 12T 1.0437 [1.0136, 1.0747] against v0.5.23. The 4806dd53 pin is superseded. Next unmet gate: `segmented-arena-text-regression-repair` (P1) repairs or reverts #2341, then §5c and §3.5 on the new pin. Defer unrelated performance-input merges until then.
+
+**Dropped by owner direction (Louis, 2 December 2026, after the §3.5 VALID FAIL):** #2341 is reverted rather than repaired, and the path to 0.5.24 is abandoned. After the revert, `src/` differs from v0.5.23 only by `cc2dfab6`, which is feature-gated research replay with no default-path behaviour change, so nothing is releasable. Evidence (§5c verdict #2387, preflight FAIL #2389, the bundles on origin/evidence) is retained and immutable. Earlier physical validation now follows PERFORMANCE-POLICY §2c (#2390). The next release opens normally from `frontier.py check` when releasable default-path software merges.
+"""
+why = """
+P1 by rule (`docs/RELEASING.md` §1 & §2a): accepted, unreleased default-path software creates persistent P1 completion pressure until published and reported. #2341 is a memory gain accepted under PERFORMANCE-POLICY §2, which RELEASING §1 lists as worth releasing. Opened 2 December 2026 when `frontier.py check` reported release due: 1 software commit on master since v0.5.23, no live release claim.
+"""
+stop_test = """
+Frozen before data: done when (1) `master` is green (`Test`, `Fingerprint`, `Documentation site`); (2) the §3.2 paired CI `Benchmark` of `v0.5.23` against the candidate has run and its CPU is named; (3) the §3.3 research-feature retention notes in `Cargo.toml` are reviewed and listed; (4) the §5c recalibration has a recorded verdict on the pinned candidate; (5) `python3 bench/release_preflight.py verify` passes on the pinned `v0.5.24` candidate against `v0.5.23`, including the §3.5 physical i9 preflight bundle SHA-256 verification; (6) `Deploy Release` (`bump = patch`) has published the crate and Python package, both verified on crates.io, PyPI and docs.rs; (7) the post-tag §5 `bench-release-scaling` and §5a `bench-crossover` runs of `v0.5.24` are queued on the i9 and recorded in `CHANGELOG.md` when they return; (8) a completion delta is committed. The release is described strictly by measured numbers, never targets or projections. A §3.5 FAIL blocks publication and opens a repair; it is never re-run to chase a pass.
+"""
+done_when = """
+0.5.24 published, verified on crates.io/PyPI/docs.rs, `CHANGELOG.md` updated from measured benches, post-tag i9 runs queued (and recorded when returned), and completion delta committed.
+"""
+premises = [
+  "docs/RELEASING.md",
+  "CHANGELOG.md",
+  "docs/team/PERFORMANCE-POLICY.md",
+  "bench/release_preflight.py",
+]
+links = [
+  "https://github.com/lmmx/mibz2/pull/2341",
+  "frontier/claims/segmented-scratch-rss-trim-rescue.toml",
+  "frontier/claims/release-0-5-23.toml",
+  "docs/journal/2026-12-02-recalibration-0524-registration.md",
+  "frontier/claims/segmented-arena-text-regression-repair.toml",
+  "frontier/deltas/2026-12-02-release-0-5-24-preflight-fail.md",
+]
