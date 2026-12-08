@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T12:25:36Z",
   "mode": "swarm",
-  "reason": "#2826 #2828 #2482 #2827 #2833 merged; #2837 handed off open; native archives=0; verified terminal retirements=4; outstanding custody=2",
+  "reason": "#2826 #2828 #2482 #2827 #2833 #2835 merged; #2837 handed off open (B5 review in 0fadce); pool-thread-counters readback handed off at research/pool-thread-counters a0f12201 HANDOFF.md; native archives=0; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-08T10:25:36Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-08T11:53:54Z"
+  "updated_at": "2026-12-08T12:13:49Z"
 }
