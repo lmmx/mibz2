@@ -97,3 +97,34 @@ Train gives 8 units (542k-718k rows; shipped edges 2.2-2.9 MB against this VM's 
 timing: 233/233 blocks x 4 packed arms equal `ctrl4` and the recorded SHA-256, and every spliced
 unit (8 train, 3 held-out) equals the concatenation of its blocks for `ctrl4`, `P0`, `D1`, `D2`
 (`data/exact.txt`).
+
+## Amendment 2: fused arms (development, train only)
+
+Added before any held-out data: `F1` (one fused pass from shipped narrow edges: gather the
+successor's edge, pack and join) and `F2` (`F1` plus one doubling round), and branch-free `pack`
+(per-code table) and `double`. `P` in the decision rule ranges over `P0, D1, D2, F1, F2`. Exactness
+re-run: 1,398 packed and fused checks on 233 blocks, all spliced units (`data/exact.txt`).
+
+## Attempt 2 (registered before any timing of it): pair codes in shipped 4-byte edges
+
+Train timing of attempt 1 (`data/train_l2_v2.txt`, `data/train_l3_v2.txt`) shows the 8-byte
+record itself is the obstruction: `P0`, the same visits in the packed format, walks 1.14x (L2) and
+1.63x (L3) slower than `ctrl4`, so even `D2`'s free 2.6x bytes per load buys only 0.62-0.66x. The
+train census (`data/pairs_train.tsv`) finds 3,273 distinct joinable (code, successor code) pairs per
+block on average, at most 6,025, beside ~1,014 words: every block's pair dictionary fits the 14
+code bits that shipped narrow edges leave beside 17-bit links.
+
+**Q arms.** One round writes new shipped narrow edges (`link | code << bits`, 4 bytes) in which a
+row whose word and successor's word are both inline, whose joined length is at most 16, and whose
+successor is not an anchor, links to `J(J(j))` with a **pair code**: a new dictionary entry holding
+the joined word, interned by a small open-addressing table keyed on the two codes. A pair that
+would overflow the code field keeps `J`. The consumer is the unchanged shipped-speed walk
+(`open1::walk_perm`). `Q1` = one round, `Q2` = two rounds (pairs of pairs within 16 bytes).
+Paid = round(s) + walk; oracle = walk only.
+
+Exactness gate as before (233 blocks, all spliced units, exhaustive small maps in unit tests).
+Timing protocol, regimes and split unchanged. Decision rule for attempt 2, on the held-out L3
+cells, with `C` = median `ctrl4`, `O2` = best oracle walk of `Q1`, `Q2`, `P2` = best paid of `Q1`,
+`Q2`: `PAYS-L3` if `P2 <= 0.95 C`; `BUILD-DOMINATES` if `O2 <= 0.95 C < P2`; `NO-CEILING` if
+`O2 > 0.95 C`. Attempt 1's verdict is judged on the same held-out run by its own rule. Train is used
+for development of `Q` only until the held-out run, which is made once with all arms.

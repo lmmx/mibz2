@@ -39,6 +39,7 @@ pub struct PackedPerm {
     pub lens: Vec<u8>,
     pub spelling: Vec<u8>,
     pub anchors: [u32; ANCHORS],
+    pub tab: Vec<u64>,
 }
 
 #[inline(always)]
@@ -58,31 +59,84 @@ pub fn anchors_of(mark: u32, m: u32) -> [u32; ANCHORS] {
     })
 }
 
-/// Pack a labelled map into tagged 8-byte records (pass `pack`; one sequential pass, the word
-/// table read by code).
-pub fn pack(perm: &LabelledPerm, out: &mut PackedPerm) {
-    let m = perm.m as usize;
+/// Per-code record bits (length and inline payload, or the indirect code): built once per map
+/// from the small word table, so packing a row is one OR.
+fn code_table(perm: &LabelledPerm, tab: &mut Vec<u64>) {
+    tab.clear();
+    tab.extend(perm.lens.iter().enumerate().map(|(code, &len)| {
+        if len != LONG && u64::from(len) <= CAP {
+            let w = &perm.inline16[code];
+            let p = u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]);
+            let p = p & ((1u64 << (8 * u32::from(len))) - 1);
+            (u64::from(len) << LEN_SHIFT) | (p << PAY)
+        } else {
+            (IND << LEN_SHIFT) | ((code as u64) << PAY)
+        }
+    }));
+}
+
+fn header(perm: &LabelledPerm, out: &mut PackedPerm) {
     out.m = perm.m;
     out.mark = perm.mark;
-    out.rec.clear();
-    out.rec.reserve(m);
     out.inline16.clone_from(&perm.inline16);
     out.lens.clone_from(&perm.lens);
     out.spelling.clone_from(&perm.spelling);
+    out.anchors = anchors_of(perm.mark, perm.m);
+}
+
+/// Pack a labelled map into tagged 8-byte records (pass `pack`; one sequential pass and one
+/// lookup in the per-code table).
+pub fn pack(perm: &LabelledPerm, out: &mut PackedPerm) {
+    let m = perm.m as usize;
+    header(perm, out);
+    let mut tab = std::mem::take(&mut out.tab);
+    code_table(perm, &mut tab);
+    out.rec.clear();
+    out.rec.reserve(m);
     for u in 0..m {
         let (next, code) = perm.next_and_code(u);
-        let len = perm.lens[code as usize];
-        let r = if len != LONG && u64::from(len) <= CAP {
-            let w = &perm.inline16[code as usize];
-            let p = u64::from_le_bytes([w[0], w[1], w[2], w[3], w[4], w[5], w[6], w[7]]);
-            let p = p & ((1u64 << (8 * u32::from(len))) - 1);
-            u64::from(next) | (u64::from(len) << LEN_SHIFT) | (p << PAY)
-        } else {
-            u64::from(next) | (IND << LEN_SHIFT) | (u64::from(code) << PAY)
-        };
-        out.rec.push(r);
+        out.rec.push(u64::from(next) | tab[code as usize]);
     }
-    out.anchors = anchors_of(perm.mark, perm.m);
+    out.tab = tab;
+    for &a in &out.anchors {
+        out.rec[a as usize] |= TAG;
+    }
+}
+
+#[inline(always)]
+fn join(r: u64, rs: u64) -> u64 {
+    let (l, ls) = (len_of(r), len_of(rs));
+    let ok = ((rs & TAG) == 0) & (l != IND) & (ls != IND) & (l + ls <= CAP);
+    let joined = (rs & LINK)
+        | ((l + ls) << LEN_SHIFT)
+        | (r & TAG)
+        | (((r >> PAY) | ((rs >> PAY) << ((8 * l) & 63))) << PAY);
+    let mask = 0u64.wrapping_sub(u64::from(ok));
+    r ^ ((joined ^ r) & mask)
+}
+
+/// Fused `pack` and the first doubling round, straight from shipped narrow edges: one sequential
+/// read, one independent gather of the successor's edge and two table lookups per row.
+pub fn pack_double(perm: &LabelledPerm, out: &mut PackedPerm) {
+    assert!(!perm.wide);
+    let m = perm.m as usize;
+    header(perm, out);
+    let mut tab = std::mem::take(&mut out.tab);
+    code_table(perm, &mut tab);
+    let marks = out.anchors;
+    let edges = &perm.edges[..m];
+    let (bits, mask) = (perm.bits, (1u32 << perm.bits) - 1);
+    out.rec.clear();
+    out.rec.reserve(m);
+    for &e in edges {
+        let s = e & mask;
+        let es = edges[s as usize];
+        let r = u64::from(s) | tab[(e >> bits) as usize];
+        let s_tag = marks.iter().fold(false, |a, &x| a | (x == s));
+        let rs = u64::from(es & mask) | tab[(es >> bits) as usize] | (u64::from(s_tag) << 23);
+        out.rec.push(join(r, rs));
+    }
+    out.tab = tab;
     for &a in &out.anchors {
         out.rec[a as usize] |= TAG;
     }
@@ -96,16 +150,10 @@ pub fn double(src: &[u64], dst: &mut Vec<u64>) -> usize {
     dst.reserve(src.len());
     let mut doubled = 0usize;
     for &r in src {
-        let s = (r & LINK) as usize;
-        let rs = src[s];
-        let (l, ls) = (len_of(r), len_of(rs));
-        let ok = (rs & TAG) == 0 && l != IND && ls != IND && l + ls <= CAP;
-        let joined = (rs & LINK)
-            | ((l + ls) << LEN_SHIFT)
-            | (r & TAG)
-            | (((r >> PAY) | ((rs >> PAY) << (8 * l))) << PAY);
-        dst.push(if ok { joined } else { r });
-        doubled += usize::from(ok);
+        let rs = src[(r & LINK) as usize];
+        let d = join(r, rs);
+        doubled += usize::from(d != r);
+        dst.push(d);
     }
     doubled
 }
@@ -756,12 +804,24 @@ mod tests {
                 lens: pk.lens.clone(),
                 spelling: pk.spelling.clone(),
                 anchors: pk.anchors,
+                tab: Vec::new(),
             };
             emit_reference(&plain, want.len(), &mut out);
             assert_eq!(out, want, "reference after {r} rounds");
             walk(&pk, want.len(), &mut arena, &mut out);
             assert_eq!(out, want, "walk after {r} rounds");
             plain.rec.clear();
+        }
+        if !p.wide || narrow(p).is_some() {
+            let q = if p.wide { narrow(p).unwrap() } else { p.clone() };
+            let mut f = PackedPerm::default();
+            pack_double(&q, &mut f);
+            let mut d = PackedPerm::default();
+            pack(&q, &mut d);
+            double(&d.rec.clone(), &mut d.rec);
+            assert_eq!(f.rec, d.rec, "fused equals pack+double");
+            walk(&f, want.len(), &mut arena, &mut out);
+            assert_eq!(out, want, "fused walk");
         }
     }
 

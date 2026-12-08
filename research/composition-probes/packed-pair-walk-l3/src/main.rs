@@ -121,6 +121,20 @@ fn census(blocks: &[BlockCase]) {
             std::mem::swap(&mut pk.rec, &mut buf);
             v[r] = packed::visits(&pk, *n);
         }
+        // distinct (code, successor code) pairs where both words are inline and the pair is
+        // not split at an anchor: the dictionary a 4-byte pair-code format would need
+        {
+            let mut pairs = std::collections::HashSet::new();
+            let anchors = packed::anchors_of(p.mark, p.m);
+            for u in 0..p.m as usize {
+                let (s1, c1) = p.next_and_code(u);
+                let (_, c2) = p.next_and_code(s1 as usize);
+                if !anchors.contains(&s1) && p.lens[c1 as usize] != open2::LONG && p.lens[c2 as usize] != open2::LONG {
+                    pairs.insert((c1, c2));
+                }
+            }
+            eprintln!("pairs\t{}\t{}\t{}", blocks[i].index, p.lens.len(), pairs.len());
+        }
         tot[0] += n;
         for r in 0..4 {
             tot[r + 1] += v[r];
@@ -189,6 +203,17 @@ fn exact(blocks: &[BlockCase]) {
             assert!(o2 == out, "packed round {r}");
             checks += 1;
         }
+        let mut f = PackedPerm::default();
+        packed::pack_double(&p, &mut f);
+        for r in 1..3 {
+            if r > 1 {
+                packed::double(&f.rec, &mut buf);
+                std::mem::swap(&mut f.rec, &mut buf);
+            }
+            packed::walk(&f, *n, &mut pa, &mut o2);
+            assert!(o2 == out, "fused round {r}");
+            checks += 1;
+        }
     }
     eprintln!(
         "EXACT per-block: {} blocks, {checks} packed checks, lane walks taken r0..r3 {lane_ok:?}",
@@ -225,6 +250,10 @@ fn exact(blocks: &[BlockCase]) {
                 packed::walk(&pk, want.len(), &mut pa, &mut o2);
                 assert!(o2 == want, "spliced packed {name} {gi} r{r}");
             }
+            let mut f = PackedPerm::default();
+            packed::pack_double(&perm, &mut f);
+            packed::walk(&f, want.len(), &mut pa, &mut o2);
+            assert!(o2 == want, "spliced fused {name} {gi}");
             gi += 1;
         }
         eprintln!(
@@ -236,7 +265,8 @@ fn exact(blocks: &[BlockCase]) {
     }
 }
 
-const ARMS: [&str; 4] = ["ctrl4", "P0", "D1", "D2"];
+const ARMS: [&str; 6] = ["ctrl4", "P0", "D1", "D2", "F1", "F2"];
+const NA: usize = ARMS.len();
 
 /// One timed pass of `arm` over every unit: (pack ms, round ms, walk ms, visits)
 fn run_arm(
@@ -253,6 +283,19 @@ fn run_arm(
         if arm == 0 {
             let t = Instant::now();
             walk_perm(&mut u.perm, u.n, arena, out);
+            tw += t.elapsed().as_secs_f64();
+        } else if arm >= 4 {
+            let t = Instant::now();
+            packed::pack_double(&u.perm, pk);
+            tp += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            for _ in 4..arm {
+                packed::double(&pk.rec, buf);
+                std::mem::swap(&mut pk.rec, buf);
+            }
+            tr += t.elapsed().as_secs_f64();
+            let t = Instant::now();
+            packed::walk(pk, u.n, pa, out);
             tw += t.elapsed().as_secs_f64();
         } else {
             let t = Instant::now();
@@ -285,14 +328,15 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
     let bytes: usize = us.iter().map(|u| u.n).sum();
     let narrow = us.iter().filter(|u| !u.perm.wide).count();
     // visits per arm (untimed)
-    let mut visits = [rows; 4];
+    let mut visits = [rows; NA];
     for (a, v) in visits.iter_mut().enumerate().skip(1) {
         *v = 0;
         for u in &us {
             let mut pk = PackedPerm::default();
             packed::pack(&u.perm, &mut pk);
             let mut buf = Vec::new();
-            for _ in 1..a {
+            let r = if a >= 4 { a - 3 } else { a - 1 };
+            for _ in 0..r {
                 packed::double(&pk.rec, &mut buf);
                 std::mem::swap(&mut pk.rec, &mut buf);
             }
@@ -305,13 +349,13 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
     let mut out = Vec::new();
     let mut buf = Vec::new();
     // warm-up
-    for a in 0..4 {
+    for a in 0..NA {
         run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
     }
-    let mut samples: Vec<Vec<(f64, f64, f64)>> = vec![Vec::new(); 4];
+    let mut samples: Vec<Vec<(f64, f64, f64)>> = vec![Vec::new(); NA];
     for r in 0..rounds {
-        for k in 0..4 {
-            let a = (r + k) % 4;
+        for k in 0..NA {
+            let a = (r + k) % NA;
             let s = run_arm(a, &mut us, &mut pks, &mut arena, &mut pa, &mut out, &mut buf);
             samples[a].push(s);
         }
@@ -326,14 +370,14 @@ fn bench(blocks: &[BlockCase], split: &str, l3: bool, rounds: usize) {
         if spread <= 1.25 { "VALID" } else { "VOID" }
     );
     println!("arm\tvisits\tB/visit\tpack_ms\tround_ms\twalk_ms\tpaid_ms\toracle/ctrl\tpaid/ctrl\twalk_ns/visit\tround_ns/row\tpaid_min\tpaid_max");
-    for a in 0..4 {
+    for a in 0..NA {
         let mut p: Vec<f64> = samples[a].iter().map(|s| s.0).collect();
         let mut rr: Vec<f64> = samples[a].iter().map(|s| s.1).collect();
         let mut w: Vec<f64> = samples[a].iter().map(|s| s.2).collect();
         let mut tot: Vec<f64> = samples[a].iter().map(|s| s.0 + s.1 + s.2).collect();
         let (pm, rm, wm) = (median(&mut p), median(&mut rr), median(&mut w));
         let tm = median(&mut tot);
-        let rounds_n = a.saturating_sub(1).max(0);
+        let rounds_n = if a >= 4 { a - 4 } else { a.saturating_sub(1) };
         println!(
             "{}\t{}\t{:.3}\t{:.2}\t{:.2}\t{:.2}\t{:.2}\t{:.4}\t{:.4}\t{:.3}\t{}\t{:.2}\t{:.2}",
             ARMS[a],
