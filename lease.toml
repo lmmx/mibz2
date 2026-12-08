@@ -11,4 +11,4 @@ question = "Owner line III remaining route: is a cheaper per-row elimination ste
 draws_on = ["86870dd61be5b207a52e0da89c6e8b71c71d949f:research/permutation-product-probes/sort-gather-vs-chase-prescreen/src/lib.rs"]
 checkpoint = "claude/project-thread-v2ikst"
 base = "86870dd61be5b207a52e0da89c6e8b71c71d949f"
-released = false
+released = true
