@@ -1,0 +1,86 @@
+# Registration: selective broadword pair doubling of Open's retained map
+
+**Investigation:** `decoder-composition--packed-pair-walk-l3` (mechanism
+`selective-broadword-pair-doubling`), acquired 2026-12-08 01:02Z. Base `origin/master` `ba1c8b6`.
+Draws on `research/composition-probes/iterated-open-contraction` at `408fba1c` (its `corpora.rs`,
+`open1.rs` and `open2.rs` are copied unmodified, SHA-256 `7c976c05…`, `b120aa05…`, `288910be…`).
+Frozen before any timing or census data was read.
+
+## Question
+
+The inverse-BWT chase must deliver about 9.5 output bytes per dependent load at half the worker
+budget for 10 GB/s, against Open's ~7.7 (`docs/journal/2026-12-05-algebra-of-computational-structures/residual-open-work-and-the-speed-budget.md` §5).
+About 63% of Open's visits on held-out Wikidata are thin-run visits at ~2.09 B/visit
+(`research/composition-probes/open-selective-contraction/RESULTS.md`). Pair doubling,
+`J'(j) = J(J(j))` with the two words joined, raises bytes per dependent load directly.
+
+Closest prior attempt: **word-capped labelled doubling O2** (frontier/dead-ends.tsv;
+`docs/journal/2026-11-24-algorithm-level/computational-permutation-structure/results.md`): every row
+doubled with 12-byte joined words in 16-byte records, measured on an L2-resident VM. A round cost
+4.9-5.8 ns/row, about one 4-lane visit, and the 16-byte format alone (J_0) made the walk 1.9x slower.
+Its stated break-even is about 0.6 ns per row per round.
+
+What changes here:
+
+1. **Format.** 8-byte self-contained records (`u64`): link (20 bits), word length (3 bits), anchor
+   tag (1 bit) and up to 5 word bytes inline in the upper 40 bits; longer words keep an indirect
+   code into the existing dictionary. Joining is broadword (`p_j | p_s << 8 len_j`), no byte copies.
+2. **Selectivity.** Only rows whose joined word still fits in 5 bytes, and whose successor is not an
+   anchor, are doubled; all other rows keep `J`. This is aimed at the thin-run residual.
+3. **Regime.** The sort-gather prescreen (`frontier/atlas/products/2026-12-07-sort-gather-vs-chase-prescreen.md`)
+   found the 4-lane chase lane-limited once the map leaves the inner cache (K=4 to K=256 gains
+   2.75x at 262,144 rows), while an independent gather keeps its memory-level parallelism. O2 was
+   measured only where the whole map was L2-resident and the chase was not lane-limited. On the i9
+   (256 KiB L2) Open's maps are L3-resident. This VM has 2 MiB L2 per core, so an **L3-regime arm**
+   splices `k = 8` consecutive blocks' retained single cycles into one cycle (exact: the walk emits
+   the concatenation of the blocks' outputs), giving maps of roughly 0.9M rows (7 MiB of 8-byte
+   records, 3.7 MiB of shipped 4-byte edges), beyond L2.
+
+## Arms (all exact, `#![forbid(unsafe_code)]`)
+
+- `ctrl4`: the copied shipped-speed 4-lane bounded-slab walk (`open1::walk_perm`) on `LabelledPerm`.
+- `P0`: the same walk architecture on packed 8-byte records, no doubling (format cost).
+- `D1`, `D2`: packed records after one or two selective doubling rounds.
+- Build stages are timed separately: `pack` (LabelledPerm → u64 records, with anchor tags) and
+  each doubling round. **Paid** arm time = pack + rounds + walk. **Oracle** arm time = walk only.
+
+Construction of `LabelledPerm` (Open itself) is common to all arms and excluded.
+
+## Exactness (gate 0)
+
+Every arm's output equals `ctrl4`'s and the block's recorded `OpenCells` SHA-256 on every
+Open-admitted Wikidata block (233), and the spliced maps equal the concatenation of their blocks.
+Unit tests: exhaustive small single-cycle labelled maps (m <= 7, all heads, random word lengths 1..8
+including indirect words) for one and two rounds. Any mismatch voids every timing.
+
+## Data and split
+
+Canonical `wikidata.bz2` (SHA-256 `82f65ace…`), 233 Open blocks: development on train
+`[0..117)`, verdict once on held-out `[117..233)`. L2 regime: per-block maps. L3 regime: held-out
+blocks in consecutive groups of 8 single-cycle, `lanes_fits` blocks (14 groups; remainder dropped).
+
+## Timing
+
+Wall clock (`Instant`) on one thread pinned with `taskset -c 1`; each cell `R = 9` rounds, arms
+rotated within a round; a cell is VALID when `ctrl4` max/min <= 1.25, otherwise retried once, VOID
+if still above. Report medians, per-row and per-visit ns, and bytes per visit.
+
+## Decision rule (L3 regime, held-out, frozen)
+
+Let `C` = median `ctrl4`, `O` = best oracle walk among `D1`, `D2`, `P` = best paid among `P0`,
+`D1`, `D2`.
+
+- `PAYS-L3` if `P <= 0.95 C` (paid doubling beats the shipped format by 5%).
+- `BUILD-DOMINATES` if `O <= 0.95 C` but `P > 0.95 C` (a ceiling exists but the separate pass eats
+  it; report the break-even ns/row the build must reach and the measured one).
+- `NO-CEILING` if `O > 0.95 C` (bytes per dependent load raised this way does not speed the chase
+  even for free).
+
+The L2 regime is reported as a diagnostic (direct comparison with O2), not a verdict. This VM is not
+the i9: a `PAYS-L3` or `BUILD-DOMINATES` result is a reason to register an i9 recipe, not a decoder
+price.
+
+## Budget
+
+3 hours of session time including build, census and both regimes; no workstation queue use; no
+`src/`, root `Cargo.toml` or `frontier/atlas/catalog.json` edits.
