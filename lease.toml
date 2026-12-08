@@ -11,4 +11,4 @@ question = "Can Open's own elimination (endpoint.rs interval-exchange steps) dis
 draws_on = ["research/composition-probes/piecewise-pair-composition/findings.tsv@9ed27816afe73b6e6234010ea6c7891dd3fb8abf", "docs/journal/2026-11-24-algorithm-level/rauzy-census/results-2/README.md@9ed27816afe73b6e6234010ea6c7891dd3fb8abf"]
 checkpoint = "claude/project-thread-ufwmd6"
 base = "9ed27816afe73b6e6234010ea6c7891dd3fb8abf"
-released = false
+released = true
