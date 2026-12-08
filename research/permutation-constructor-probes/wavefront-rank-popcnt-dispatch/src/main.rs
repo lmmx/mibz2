@@ -1531,6 +1531,10 @@ fn main() {
             let tsv = args.get(3).expect("missing out TSV path");
             cmd_factoredwf(path, tsv);
         }
+        "irwf" => {
+            let path = args.get(2).expect("missing WIKIDATA.bz2 path");
+            cmd_irwf(path);
+        }
         "exactwf" => {
             let path = args.get(2).expect("missing WIKIDATA.bz2 path");
             cmd_exactwf(path);
@@ -2476,6 +2480,36 @@ fn cmd_censuswf(path: &str, tsv: &str) {
 }
 
 /// Diagnostic phase split for `wf0`/`wf1` (timed builds, held-out blocks, `--repeats`).
+/// Amendment §4: `wf1` construction plus `consume_rle_u8` over the held-out blocks, once, in one
+/// non-inlined function so callgrind can collect exactly this pass (`--toggle-collect`).
+#[inline(never)]
+fn wf1_heldout_pass(
+    blocks: &[&BlockData],
+    scratch: &mut ConstructScratch,
+    m: &mut FlatSpanMap,
+    out: &mut Vec<u8>,
+) -> usize {
+    let mut bytes = 0;
+    for b in blocks {
+        wavefront::construct_wf::<true, false, false>(&b.records, b.n, b.p, false, scratch, m)
+            .expect("wf");
+        consume_rle_u8(&scratch.rle, m, out);
+        bytes += black_box(out.as_slice()).len();
+    }
+    bytes
+}
+
+fn cmd_irwf(path: &str) {
+    let mut scratch = ConstructScratch::default();
+    let mut m = FlatSpanMap::default();
+    let mut out = Vec::new();
+    let blocks = load_bz2_blocks(path, false, false);
+    let admitted: Vec<&BlockData> = blocks.iter().filter(|b| b.admitted).collect();
+    let held = &admitted[TRAIN_SPLIT_BLOCKS..];
+    let bytes = wf1_heldout_pass(held, &mut scratch, &mut m, &mut out);
+    println!("irwf: blocks={} bytes={bytes}", held.len());
+}
+
 fn cmd_phasewf(path: &str, repeats: usize) {
     let mut scratch = ConstructScratch::default();
     let mut m = FlatSpanMap::default();
