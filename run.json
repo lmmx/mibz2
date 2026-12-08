@@ -5,11 +5,11 @@
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "Preference: complete latest partial release history benchmark update. Runtime headroom six peers; first own-clone preflight underway. Native archives=0; verified terminal retirements=0; outstanding custody=1. No shared rustup executable installed; shell/repo/web capabilities available.",
+  "reason": "Six permitted peers launched with identical release-history preference in independent clones, first clone and live API push permission verified. Native archives=0; verified terminal retirements=0; outstanding custody=6. Finite bounded join; no refill. No shared Rust installation exists.",
   "requested": 49,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-08T18:51:28Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-08T18:52:18Z"
 }
