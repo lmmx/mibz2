@@ -127,3 +127,77 @@ replace §1-2 acceptance.
 Wikidata x1, not x4 (the claim's stop test names x4): cooperative `measure` plans pin
 in-repository-addressable corpora by SHA-256 and the x4 file is not one. x1's output is 210 MB,
 so the append is still 51 k fresh pages on the reader; the verdict is about x1.
+
+## Results: bench-whole-output-prefault-i9 at 200ea4b8 (8 December 2026) — REPAIR
+
+Attempt `bench-whole-output-prefault-i9/20261208T122547Z-200ea4b8f318` on the i9, exit 0, 2/2
+batches, final bundle `...-batch-0001.tar.gz` (sha256 `ddbfb6df2622...`, matches its receipt;
+batch 0's bundle `b20c85091d2d...` likewise, and its `batch-0000.json` is byte-identical to the
+copy in the final bundle). Candidate role 9320eb2c, head 200ea4b8. `coop_measure.verify_grid`
+against the plan at 200ea4b8 passes: 192 runs, every cell in registered order, all `success`,
+one output hash per file (`a8830caee5c511a6` Wikidata, `fc777964fd9417b8` text,
+`bb2c86aa2b3fdab2` random), effort 479 s within the 1200 s budget.
+
+Paired by (batch, global round), 16 pairs per cell; ratio `mibz2-whole / mibz2-whole-append`;
+geometric mean with `coop_decoder.geo_ci`'s 95% interval; CPU is process utime+stime; RSS is
+the median VmHWM.
+
+| file | threads | wall ratio (median) | geo mean [95%] | wins | wall ms (append, whole) | CPU ratio geo [95%] | VmHWM delta (median, max) |
+|---|---|---|---|---|---|---|---|
+| Wikidata x1 | 10 | **0.8891** | 0.8931 [0.8826, 0.9037] | 16/16 | 96.5, 85.4 | **1.0948** [1.0883, 1.1014] | +10.0, +10.8 MiB |
+| Wikidata x1 | 4 | 1.0654 | **1.0641 [1.0381, 1.0907]** | 0/16 | 159.9, 168.9 | **1.0250** [1.0168, 1.0333] | +25.0, +39.4 MiB |
+| text | 10 | 0.9940 | 0.9910 [0.9816, 1.0003] | 9/16 | 16.8, 16.6 | 1.0002 | +7.3, +9.5 MiB |
+| text | 4 | 0.9940 | 1.0020 [0.9803, 1.0242] | 8/16 | 16.6, 16.4 | 1.0105 | +4.2, +5.3 MiB |
+| random | 10 | 1.0270 | 1.0242 [1.0132, 1.0354] | 2/16 | 18.8, 19.3 | 1.0986 | +13.3, +14.1 MiB |
+| random | 4 | 1.0247 | 1.0275 [1.0159, 1.0392] | 1/16 | 18.1, 18.6 | 1.0958 | +13.6, +15.5 MiB |
+
+**Verdict under the frozen rule: REPAIR.** Not STOP: Wikidata at 10 threads is 0.889, its
+interval wholly below 0.98. Not PASS: Wikidata at 4 threads loses (interval's lower end 1.038
+> 1), and CPU exceeds 1.02 on Wikidata at both thread counts (1.095 at 10, 1.025 at 4). Memory
+(at most +39.4 MiB against +48) and the guards' wall (at most 1.027 against 1.05) pass. So the
+primary gain holds and a CPU bound (and the 4-thread no-loss condition) fails: one distinct,
+justified rescue, registered before its data, not a rerun of this grid. #2837 is not merged.
+
+**Reading.** The CPU is new work, not moved work: Wikidata at 10 threads spends 445.0 ms of CPU
+appending and 484.8 ms with the helper (+40 ms for 51 k pages, about 0.8 us a page), where the
+VM probe saw 0.984. The VM had 260 MiB of L3; the i9-10900K has 20 MiB, shared by ten decoders.
+With 8 MiB pieces and 2 ahead the helper zeroes up to `(2 + 2) x 8` = 32 MiB in front of the
+reader, so on the i9 the zeroed lines are evicted before the reader overwrites them: each
+output line is written back as zeros, read again for ownership, and written back again, where
+the append's fault zeroes a page and overwrites it while it is still cached. The pool
+counters on the same machine (bench-pool-thread-counters, 8 December) show the 10-thread
+decoders are already DRAM-stall dominated, so extra output traffic is paid in decoder cycles.
+The random guard (output about the size of its input) adds CPU the same way and touches up to
+32 MiB past the end of its output before `shrink_to_fit` returns it (+13.6 MiB VmHWM). At 4
+threads the extra CPU, on 4 CPUs shared with the helper, is wall.
+
+## Rescue r1 registration (frozen before any data, 8 December 2026)
+
+**One rescue: a cache-resident lookahead.** `Shape::for_input` takes 1 MiB pieces (was 8 MiB),
+still at most 2 ahead, so at most `(2 + 2) x 1` = 4 MiB is touched ahead of the reader, a fifth
+of the i9's L3, and at most 4 MiB past the end of a small output. Nothing else changes: the
+same `assemble`, the same one `unsafe` line, the same first epoch (`max(8 x input, 1 MiB)`).
+The B5 argument is shape-independent (points 1-5 hold for every `piece >= 1`, `ahead >= 0`)
+and `whole::b5` already sweeps pieces 0..17 bytes, ahead 0..3; the production-shape test adds
+300 blocks of up to 5000 bytes so that the 1 MiB pieces are crossed many times. No new or
+changed `unsafe`. The touched-ahead bound in the module doc is corrected to `(ahead + 2) x piece`
+(B5 review note (a)).
+
+Recipe `bench/cooperative/bench-whole-output-prefault-r1-i9.json`, schema 2, purpose
+`comparative-development`, investigation `decode-parallel-prefault-output`: the registration
+above, unchanged in arms (`mibz2-whole-append` reference, `mibz2-whole` with r1), threads (4
+and 10, `--spread`), files and hashes, grid (2 batches x 8 rounds, 1 warmup, 60 s settle) and
+budgets (`batch_seconds` 600, `budget_seconds` 1200). The investigation's 2400 s budget had
+479 s spent; r1 spends at most 1200 s more. The candidate role is this branch's code commit,
+which includes master 04e37daf's decoder (merged in), so both arms decode with current master's
+decoder and differ only in assembly.
+
+**Decision rule (the original rule, unchanged, applied to r1):** STOP if Wikidata at 10 threads
+has paired median wall ratio above 0.98. PASS if Wikidata at 10 threads is at most 0.98 with
+the 95% upper end below 1; Wikidata at 4 threads interval's lower end at most 1; CPU ratio
+(geometric mean, as reported above) at most 1.02 on Wikidata at both thread counts; VmHWM
+at most +48 MiB on every cell; guards' wall point estimate at most 1.05. **Otherwise the
+rescue is spent:** no further rescue of this grid; record a dead-ends row scoped to whole-output
+first-touch on the i9 at these shapes, with the measured CPU and 4-thread costs, and close the PR.
+A PASS merges this PR under the gates (the B5 review of 200ea4b8 stands: r1 changes no unsafe
+code; CI's Miri, fuzz-smoke and the full suite at the exact head).
