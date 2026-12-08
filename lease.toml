@@ -7,4 +7,4 @@ expires = "2026-12-08T04:30:00+00:00"
 owned_paths = ["src/pooled.rs", "src/lib.rs", "Cargo.toml", "tests/pooled.rs", "examples/pooled_division.rs", "examples/ab.rs", "research/pooled-division/", "bench/cooperative/bench-pooled-division-i9.json", ".just/pooled-division-i9.just"]
 mechanisms = ["pooled-division-equal-cores"]
 base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
-released = false
+released = true
