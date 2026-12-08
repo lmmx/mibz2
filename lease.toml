@@ -11,4 +11,4 @@ question = "At nine workers, does a pool admission rule bounded by bytes (finish
 draws_on = ["e2791500df3ccbd7db9b471cf75c56810c50f9b2:src/pooled.rs"]
 checkpoint = "research/pool-byte-admission"
 base = "c3f6f0b5fb08df07b56e0ce61980139085f91b16"
-released = false
+released = true
