@@ -6,6 +6,7 @@
 mod fast;
 mod reference;
 mod wave;
+mod wave2;
 mod bench;
 
 use mibz2::ideal::{construction, Mode};
@@ -54,6 +55,25 @@ fn timed_wave_l1(records: &[u16], n: u32, p: u32) -> Option<construction::Substi
     BUILD_NS.fetch_add(ns(t), Ordering::Relaxed);
     BUILT.fetch_add(1, Ordering::Relaxed);
     s
+}
+
+fn timed_wave2(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    let t = Instant::now();
+    let s = wave2::residual(records, n, p);
+    BUILD_NS.fetch_add(ns(t), Ordering::Relaxed);
+    BUILT.fetch_add(u64::from(s.is_some()), Ordering::Relaxed);
+    s
+}
+
+/// Runs the reference and W2, counts any difference.
+fn verify_wave2(records: &[u16], n: u32, p: u32) -> Option<construction::Substitute> {
+    let r = reference::residual(records, n, p);
+    let f = wave2::residual(records, n, p);
+    BUILT.fetch_add(1, Ordering::Relaxed);
+    if !same(&r, &f) {
+        MISMATCH.fetch_add(1, Ordering::Relaxed);
+    }
+    r
 }
 
 static DUMP: std::sync::Mutex<Vec<(Vec<u16>, u32, u32)>> = std::sync::Mutex::new(Vec::new());
@@ -177,6 +197,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
             timed_wave_l1
         }
         "verify-wave" => verify_wave,
+        "wave2" => timed_wave2,
+        "verify-wave2" => verify_wave2,
         "dump" => dump,
         _ => return Err("unknown arm".into()),
     };

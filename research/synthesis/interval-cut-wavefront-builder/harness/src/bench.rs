@@ -45,11 +45,20 @@ pub fn run(a: &[String]) -> Result<(), Box<dyn std::error::Error>> {
     );
     let reps: usize = a[2].parse()?;
     let arm = a[1].as_str();
-    if arm == "check" {
+    crate::wave2::PHASES_ON.store(true, std::sync::atomic::Ordering::SeqCst);
+    crate::wave2::UNSORTED.store(
+        std::env::var_os("WAVE_UNSORTED").is_some(),
+        std::sync::atomic::Ordering::SeqCst,
+    );
+    if arm == "check" || arm == "check2" {
         let mut bad = 0;
         for (i, (r, n, p)) in blocks.iter().enumerate() {
             let x = crate::reference::residual(r, *n, *p);
-            let y = crate::wave::residual(r, *n, *p);
+            let y = if arm == "check" {
+                crate::wave::residual(r, *n, *p)
+            } else {
+                crate::wave2::residual(r, *n, *p)
+            };
             if !crate::same(&x, &y) {
                 bad += 1;
                 if bad < 5 {
@@ -57,17 +66,19 @@ pub fn run(a: &[String]) -> Result<(), Box<dyn std::error::Error>> {
                 }
             }
         }
-        println!("check: {} blocks, {bad} mismatches", blocks.len());
+        println!("{arm}: {} blocks, {bad} mismatches", blocks.len());
         return Ok(());
     }
     let f: fn(&[u16], u32, u32) -> Option<mibz2::ideal::construction::Substitute> = match arm {
         "fast" => crate::fast::residual,
         "wave" => crate::wave::residual,
+        "wave2" => crate::wave2::residual,
         "reference" => crate::reference::residual,
         _ => return Err("unknown bench arm".into()),
     };
     for rep in 0..reps {
         crate::wave::phases_reset();
+        crate::wave2::phases_reset();
         let t = Instant::now();
         let mut built = 0;
         for (r, n, p) in &blocks {
@@ -78,7 +89,11 @@ pub fn run(a: &[String]) -> Result<(), Box<dyn std::error::Error>> {
             "{arm} rep {rep}: {} blocks, built {built}, {:.1} us/block; {}",
             blocks.len(),
             e / 1e3,
-            crate::wave::phases_report(blocks.len())
+            if arm == "wave2" {
+                crate::wave2::phases_report(blocks.len())
+            } else {
+                crate::wave::phases_report(blocks.len())
+            }
         );
     }
     Ok(())
