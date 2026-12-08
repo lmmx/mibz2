@@ -1,0 +1,14 @@
+id = "explore--decoded-heights-peripheral-class"
+holder = "claude-code"
+instance = "30acd325a005e78b"
+session = "513ad9a2aa50"
+claimed_at = "2026-12-08T18:21:52+00:00"
+expires = "2026-12-08T22:21:52+00:00"
+owned_paths = ["research/explorations/decoded-heights-peripheral-class/"]
+mechanisms = ["decoded-heights-peripheral-class"]
+programmes = ["explore"]
+question = "Journal 2026-12-08 T8: per Wikidata block, compute the decoded heights P^T e against P^T 1, the boundary d(e - lambda 1), and its peripheral (formerly 'Rel') component; is the peripheral-obstruction class (103 of 233 blocks) correlated with byte-10 counts or with long-run structure?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/peripheral@04e37daf33ad215c42de495557261ee114e4e3cf"]
+checkpoint = "claude/project-thread-0rehvh"
+base = "04e37daf33ad215c42de495557261ee114e4e3cf"
+released = false
