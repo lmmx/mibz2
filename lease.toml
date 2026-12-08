@@ -1,0 +1,13 @@
+id = "decoder-composition--pool-walk-inflation-attribution"
+holder = "claude-code"
+instance = "cc90273ec39a7725"
+session = "b4a81fbb0b7d"
+claimed_at = "2026-12-08T09:57:15+00:00"
+expires = "2026-12-08T13:57:15+00:00"
+owned_paths = ["research/composition-probes/pool-walk-inflation-attribution/"]
+mechanisms = ["pool-trace-reanalysis"]
+programmes = ["decoder-composition"]
+question = "From existing i9 traces only (pooltrace ba6faa7d, timeline fa25974a), how many of the 16 ms does the pool's Open walk inflation account for, and can finished-block hold-before-delivery, concurrent decoders or concurrent Huffman reading account for it? Per-block paired against the stream decoder, block fixed effects; no i9 run, no pool intervention."
+checkpoint = "research/pool-walk-inflation-attribution"
+base = "de8e0e033c23a6b6fbefed184594eb093ff4625e"
+released = false
