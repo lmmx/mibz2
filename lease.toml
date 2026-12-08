@@ -11,4 +11,4 @@ question = "T18 (docs/journal/2026-12-08-routing-and-spelling, 18:01Z): per Wiki
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/horn_zero_payment_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/wake_rule_check.py@04e37daf33ad215c42de495557261ee114e4e3cf", "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/strata/wikidata_strata.cpp@04e37daf33ad215c42de495557261ee114e4e3cf"]
 checkpoint = "claude/project-thread-6i0qqh"
 base = "04e37daf33ad215c42de495557261ee114e4e3cf"
-released = false
+released = true
