@@ -9,4 +9,4 @@ mechanisms = ["rauzy-initial-streaming-sweep"]
 programmes = ["permutation-constructor-golf"]
 question = "Adversarial review, independent exactness/timing verification, CI recovery, and exact-head integration of PR #2932 (rauzy-initial-sweep)"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
