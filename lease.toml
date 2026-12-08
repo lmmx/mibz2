@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, CI check recovery, and integration of PR #2906 (T1 rounds-vs-routing-alphabet: audit R vs rho and log n regressions, verify Theta(sqrt(n)) at rho=2 claim, fix check/pre-commit failures, and integrate)"
 checkpoint = "claude/project-thread-bxhnac"
 base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = false
+released = true
