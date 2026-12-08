@@ -5,11 +5,11 @@
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "All six peers remain active; own-clone isolation established. Shared holds independently separate history reporting and tag-selection repair. Native archives=0; verified terminal retirements=0; outstanding custody=6. No refill; bounded join continues.",
+  "reason": "Peer5 terminal and independently preservation-audited: exit 0, no changes/stashes/extra worktrees or processes; no hold acquired. Clone retained. Native archives=0; verified terminal retirements=1; outstanding custody=5. Other peers active; no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-08T18:56:59Z"
+  "updated_at": "2026-12-08T18:58:42Z"
 }
