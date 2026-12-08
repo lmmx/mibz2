@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "custody 01:13Z: departures confirmed and refilled; native archives=0; verified terminal retirements in custodian ledger; outstanding custody=23",
+  "reason": "custody 01:14Z: steered launches from bridge results #2782/#2783; native archives=0; outstanding custody=25",
   "requested": 11,
-  "started": 23,
+  "started": 25,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 23,
-  "updated_at": "2026-12-08T01:10:11Z"
+  "unarchived": 25,
+  "updated_at": "2026-12-08T01:11:54Z"
 }
