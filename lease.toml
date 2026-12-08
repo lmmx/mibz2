@@ -11,4 +11,4 @@ question = "Does wf1_wavefront_fused's baseline-build penalty (1.143 vs v4d on i
 draws_on = ["research/permutation-constructor-probes/wavefront-factored-column-constructor@bdd9a45592972a8ab0465342adc2519ba5fc3b86"]
 checkpoint = "claude/project-thread-17em1u"
 base = "bdd9a45592972a8ab0465342adc2519ba5fc3b86"
-released = false
+released = true
