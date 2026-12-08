@@ -2352,10 +2352,3 @@ bench-interval-cut-consumer-i9:
 # memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.
 bench-pooled-buffer-affinity:
     bash research/pooled-division/buffer-affinity/physical.sh
-
-# Frozen i9 screen of eight forward Open lanes on the shipped boxed slabs
-# (decoder-composition--boxed-wide-lanes-i9): default four lanes against `--features open-lanes8`
-# at one pin, Wikidata x4 at 1 and 10 workers and text at 1; diagnostic, rule in
-# research/composition-probes/boxed-wide-lanes-i9/README.md.
-bench-boxed-wide-lanes:
-    bash research/composition-probes/boxed-wide-lanes-i9/physical.sh

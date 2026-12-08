@@ -149,15 +149,6 @@ a6b-endpoint-redesign = []
 # caveat). Retained as an empty feature so existing CI commands, bench recipes and callers passing
 # `--features forward-anchor-lanes` continue to build unchanged
 forward-anchor-lanes = []
-# Research: eight forward Open lanes over the same 16 anchors on the shipped boxed 4 KiB slabs
-# (src/open/lanes.rs `LANES`), the candidate arm of decoder-composition--boxed-wide-lanes-i9
-# (research/composition-probes/boxed-wide-lanes-i9/). Never a default; remove with that
-# investigation's verdict, or promote under its own adoption claim
-open-lanes8 = []
-# Research: the forward Open walk's per-lane step written out once per lane (src/open/lanes.rs
-# `run`), so eight lanes compile straight-line; the second candidate arm of
-# decoder-composition--boxed-wide-lanes-i9. Never a default; remove with that verdict
-open-lanes-unrolled = []
 # Research only: zero-copy lock-free scan oracle (S, src/scan_oracle.rs, hooks in
 # src/parallel.rs, src/runs.rs, src/runs/fold.rs, src/mtf.rs): records each block's symbols
 # outside the clock and replays lightweight headers while workers borrow `&[u16]` directly from

@@ -39,9 +39,8 @@ const ANCHORS: usize = 16;
 const TAG: u32 = 1 << 31;
 /// One lane's slab (compile-time constant for bounds-check elimination; 4 * 4 KiB = 16 KiB fits L1d)
 const SLAB: usize = 4 * 1024;
-/// Lanes walking at once (eight under the research feature `open-lanes8`,
-/// decoder-composition--boxed-wide-lanes-i9: the same 16 anchors and boxed slabs, 32 KiB of slabs)
-const LANES: usize = if cfg!(feature = "open-lanes8") { 8 } else { 4 };
+/// Lanes walking at once
+const LANES: usize = 4;
 /// Maximum retained `tails` capacity (`ANCHORS * SLAB = 64 KiB`)
 const MAX_TAILS: usize = ANCHORS * SLAB;
 /// The fewest retained rows the walk takes: 16 distinct anchors need `m >= 16`, and below a few
@@ -267,7 +266,6 @@ impl Walk<'_> {
                 break;
             }
             done += 1;
-            #[cfg(not(feature = "open-lanes-unrolled"))]
             for i in 0..K {
                 let code = (e[i] >> bits) as usize;
                 j[i] = e[i] & mask;
@@ -299,47 +297,6 @@ impl Walk<'_> {
                     if self.bad {
                         break 'walk;
                     }
-                }
-            }
-            // Research (`open-lanes-unrolled`, decoder-composition--boxed-wide-lanes-i9): the same
-            // per-lane step written out once per lane, so `K = 8` compiles straight-line as
-            // `K = 4` does, rather than as a rolled loop over stack-resident `j`/`off` arrays.
-            #[cfg(feature = "open-lanes-unrolled")]
-            {
-                macro_rules! lane {
-                    ($i:expr) => {
-                        $i < K && {
-                            let i = $i;
-                            let code = (e[i] >> bits) as usize;
-                            j[i] = e[i] & mask;
-                            let len = lens[code];
-                            let o = off[i];
-                            if len != LONG && o <= SLAB - INLINE {
-                                lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
-                                off[i] = o + usize::from(len);
-                                false
-                            } else if len == LONG
-                                && long_word(&inline[code], spelling).len() <= SLAB - o
-                            {
-                                let word = long_word(&inline[code], spelling);
-                                lanes[i].slab[o..o + word.len()].copy_from_slice(word);
-                                off[i] = o + word.len();
-                                false
-                            } else {
-                                lanes[i].j = j[i];
-                                lanes[i].off = o as u16;
-                                self.spill_word(&mut lanes[i], code, len);
-                                off[i] = usize::from(lanes[i].off);
-                                self.bad
-                            }
-                        }
-                    };
-                }
-                if lane!(0) || lane!(1) || lane!(2) || lane!(3) {
-                    break 'walk;
-                }
-                if lane!(4) || lane!(5) || lane!(6) || lane!(7) {
-                    break 'walk;
                 }
             }
         }
@@ -420,14 +377,6 @@ pub(super) fn walk(
     }
     while !lanes.is_empty() && !w.bad {
         let ok = match lanes.len() {
-            #[cfg(feature = "open-lanes8")]
-            8 => w.run::<8>(&mut lanes),
-            #[cfg(feature = "open-lanes8")]
-            7 => w.run::<7>(&mut lanes),
-            #[cfg(feature = "open-lanes8")]
-            6 => w.run::<6>(&mut lanes),
-            #[cfg(feature = "open-lanes8")]
-            5 => w.run::<5>(&mut lanes),
             4 => w.run::<4>(&mut lanes),
             3 => w.run::<3>(&mut lanes),
             2 => w.run::<2>(&mut lanes),

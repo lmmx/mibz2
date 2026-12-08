@@ -1,7 +1,10 @@
 # boxed-wide-lanes-i9: eight forward Open lanes on the shipped boxed slabs, screened on the i9
 
 Investigation `decoder-composition--boxed-wide-lanes-i9` (mechanism `open-lanes-width`), drawing
-on `decoder-composition--register-lean-wide-lanes` (#2787, merged 86870dd6). Diagnostic only: no
+on `decoder-composition--register-lean-wide-lanes` (#2787, merged 86870dd6). The run's pin is
+`e8fa7ad0463c3f2a5948492293f1bb96c6abd9fa` on `claude/project-thread-ghbm17`: the features, the
+`bench-boxed-wide-lanes` recipe and this harness exist together only there; master keeps the
+registration, harness and screens. Diagnostic only: no
 production default, adoption or release gate changes. The candidates are the research features
 `open-lanes8` and `open-lanes-unrolled` (Cargo.toml, never defaults), on the research branch only.
 
