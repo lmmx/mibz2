@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pooled-buffer-affinity/20261208T040128Z-762d4c51bd48",
+ "bundle": "pooled-buffer-affinity/run-20261208T040133Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "2b19a283268cedc0199baf960554428596b8491d",
+ "head": "762d4c51bd4880936bf1bdbb99505359406cfd55",
+ "outcome": "VALID: 8 workers: AFFINITY-SLOWER, MORE-TRAFFIC; affinity/LIFO 1.0159 [1.0133, 1.0185], A8 169.03 ms, L8 166.65 ms; DRAM 2.499 against 1.878 GB, difference +0.607 [+0.518, +0.696] GB; other-writer reuse 73.0% -> 15.0% | 9 workers: AFFINITY-SLOWER, MORE-TRAFFIC; affinity/LIFO 1.0309 [1.0225, 1.0394], A9 157.79 ms, L9 153.83 ms; DRAM 3.202 against 2.485 GB, difference +0.734 [+0.644, +0.825] GB; other-writer reuse 77.1% -> 11.8%",
+ "repo": "lmmx/mibz2",
+ "run": "pooled-buffer-affinity/run-20261208T040133Z",
+ "schema": 1,
+ "sha256": "a7ccb013d65630d7a7c4e364e37dfb3c2d7dbceb4a9bcd8da160b1db9bec69ea",
+ "size": 10618
+}
