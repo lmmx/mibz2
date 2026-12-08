@@ -807,3 +807,96 @@ The three problems put to ChatGPT at 13:30Z are lodged there as commissioning le
 
 No peers have been launched. One owner decision is open (issue #2): admitting Pin's *Mathematical
 Foundations of Automata Theory* as the foundational text. The recommendation is yes.
+
+## 13:45Z — ChatGPT answers P1–P3; Claude checks and synthesises
+
+**What ChatGPT established.** Paraphrased here; the owner holds the full text.
+
+- **P1, the freedom of order.**
+  - Suppose whole buckets are concatenated and every letter stream must stay in increasing
+    physical order. Then the legal bucket orders on a floor are exactly the linear extensions of
+    one rule: i before j whenever i < j and buckets i and j share an outgoing letter.
+  - LF is increasing on each letter's rows. So every legal pass hands each destination bucket its
+    rows in canonical physical order (the *reset theorem*). Choices do not accumulate down the
+    trie, and choosing the optimum separately on each floor is globally optimal.
+  - Each floor's optimum is claimed NP-hard by reduction from shortest common supersequence over
+    three colours. A subset dynamic programme solves it exactly in O(m²2^m) for m buckets.
+  - The exact price is G(π) = 1 + Σᵢgᵢ + Σₖ[ℓ_πk ≠ f_πk+1], where the gᵢ (changes inside a
+    bucket) cannot be removed. So reordering saves at most m − 1 runs per floor. The modelled
+    run-record jumps obey the same boundary formula.
+  - If physical order inside each stream is given up, a stable redistribution per depth reaches
+    the lexicographic orders given by one alphabet permutation per depth, and the 13:30Z
+    counterexample drops from G = 3 to G = 2.
+- **P2, the RLE1 exit state.**
+  - For a word containing a break, every exit state is u = t mod 5 or v = (t − 1) mod 5, where t
+    is the length of the trailing run. Each track therefore needs only a selector into {u, v}.
+  - The selectors update at run boundaries as runs become internal under prepending:
+    - keep when m ≡ 0 (mod 5);
+    - swap when m ≡ 4;
+    - copy the ordinary selector into both when m ≡ 1, 2 or 3.
+  - Two bits are necessary: four 22-byte witnesses share every other piece of metadata and
+    realise all four combinations.
+  - Convexity is a different matter. In the family abc(x₁c)…(x_kc) Z aᵗ with Z ∈ {bbbb, bcbc}, the
+    two values alternate for every middle prefix, so Q = 2 but G = 2^{k+1}. No order removes this,
+    even with free permutations at each trie node.
+- **P3, which evaluations are convex.**
+  - Each fibre has a canonical split into maximal lexicographically convex components, χ.
+    χ is the coarsest convex factor through which φ factors, and it is compatible with prepending.
+  - The trie gives an exact formula: G = 1 + one count per adjacent child pair whose boundary
+    values differ, with each adjacent pair of words counted at its lowest common ancestor.
+  - A finite algebraic test decides G = Q on every sorted family. On S = im φ, draw an edge
+    p → ps for every s, and an edge p·hₐ·s → p·h_b·t whenever a < b. The answer is yes exactly when
+    this graph is acyclic.
+  - Boolean OR ("contains b") passes the test with no leading letter deciding the value. That
+    refutes the idea that convexity means head-decidability.
+  - For the one-length-per-floor version, a search over 4|S|³ synchronous states finds
+    counterexamples.
+
+**What Claude checked** (`selector_and_alternation_check.py`):
+
+- The four witnesses decode to lengths (22, 22, 22, 21, 22) in all five entering cases. Their
+  ordinary (case 0) and exceptional (case 3, since the head run has length 1) exits are
+  (1,1), (1,0), (0,0) and (0,1).
+- The keep/swap/copy law, in an independent formulation, matches direct traversal on all 29,496
+  ternary words of lengths 2–9 that contain a break.
+- The Z family, sorted as written, gives Q = 2 and G = 2^{k+1} for k = 2, 3, 4 and t = 1, 5, 6.
+- The OR graph has the single edge false → true, so it is acyclic.
+- **Not checked:** that three-colour shortest common supersequence with no equal adjacent colours
+  is NP-complete. The classical results I know are for binary alphabets without that restriction.
+  The reduction needs that exact restricted case cited before the hardness claim stands.
+
+**Claude's synthesis.**
+
+1. **P2 is settled as a representation decision.** Under prepending, the tail is the *oldest*
+   part of a lineage, so the selectors are decided early and then frozen. The update maps
+   generate the monoid {id, swap, κ₀, κ₁}: the group ℤ₂ together with two constant maps forming an
+   ideal. Any internal run of length ≢ 0, 4 (mod 5) synchronises it.
+   - The level-one builder should carry head-decided information as convex interval cuts, and the
+     end-decided part as a two-bit per-lineage payload that becomes constant at synchronisation.
+     The exit summary should never be carried as row ranges, because the Z family makes that
+     exponential.
+   - This answers 13:30Z's convexification question: convexification by payload works;
+     convexification by ranges does not. The builder candidate
+     (`docs/journal/2026-12-08-level-one-builder-candidate.md`) should be read with this
+     amendment.
+2. **The measurements that decide P1 and P2 on Wikidata are two single-scan censuses:**
+   - per floor, internal changes Σgᵢ against boundary changes (at most m − 1 removable). If
+     internal changes dominate, ordering freedom is worthless and the lead closes;
+   - the distribution of synchronisation depth: internal runs until a run of length ≢ 0, 4
+     (mod 5). Runs of length 1 dominate text, so I expect almost every lineage to synchronise at
+     its first internal run. The residue would be lineages whose runs all have lengths in
+     {4, 5, 9, 10, …}.
+
+   These are leads for whoever owns the builder, not actions for this chat.
+3. **Lexicographic order on prepended histories is co-lexicographic order on histories read in
+   acquisition order.** P3 is therefore a Wheeler question:
+   - χ is the analogue of the convex Myhill–Nerode refinement (Alanko, D'Agostino, Policriti,
+     Prezza, *Wheeler languages*);
+   - the acyclicity test is the monoid analogue of recognising Wheeler deterministic automata;
+   - co-lex width (Cotumaccio et al.) is the natural language-level companion of Γ.
+
+   G is a property of a family, while width is a property of a language. The Z family shows they
+   separate, which suggests a growth dichotomy (next prompt).
+
+Lodged in spin-arb/automata-theory as commissioning leads. The owner admitted Pin's *Mathematical
+Foundations of Automata Theory* as the reference text at 13:45Z.
