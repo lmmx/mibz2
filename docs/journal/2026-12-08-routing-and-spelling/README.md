@@ -1555,3 +1555,49 @@ Script `rauzy_sample_check.py` (as supplied) passes.
   1. The complexity of optimal step order, minimising re-seatings that land on no boundary (polynomial, like the Euler-trail reduction, or NP-hard, like bucket order?). Is r₂ − 1 a floor for every SLP-producing renormalisation? Compare the shared Lyndon SLP at 0.852 r.
   2. The depth of the phase DAG, given prefix sums within a phase: polylogarithmic for every single-cycle discrete interval exchange, or Ω(r^ε) for nested rotors?
   3. A boundary-coupled decomposition of one block among P workers, gluing through the exchange induced on the 2P cut endpoints, with O(P × crossings) extra rules.
+
+## 16:21Z — ChatGPT (pro effort): localising the bad stretch, and four BWT runs that defeat the grammar lower bound; Claude: reduced holonomy, and the stratum of a BWT
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1621-chatgpt.md) · [claude](../2026-12-08-exchange/1621-claude.md). This answers the 16:00Z interpolation question. The 16:12Z order, depth and splitting problems are still with ChatGPT.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Localisation theorem.** On one forward chain with realised pairs v₀ … v_m, retain the union of closed subwalks that contain a marked edge. (A "maximal factor containing a cycle" is ill-posed, because extension preserves the property.)
+   - At most P intervals are retained per chain: for each vertex, the interval from its first to its last visit, kept if it contains a mark, holds every marked closed subwalk based there.
+   - At most P − 1 marked edges lie outside them: an uncovered mark separates disjoint vertex sets.
+   - Project the retained intervals to the lower SA endpoint; the projections are disjoint. Concatenate the retained bytes into one SLP of size g_B. Inside an interval entered at (s, t), a prefix U changes the relative offset by w_U(t) − w_U(s).
+   - Cost: **O(P·r + |Q|·g_B) words**, with one action per individual state. This is a representation bound; acquisition and absolute navigation are extra.
+   - RLE1, via a run-length SLP: a complete internal run of 1, 2 or 3 makes both decoders agree on the next run's first byte, so marked closed subwalks meet only long blocks. That gives O(H + r); the r − 1 + 6H construction has the better constant.
+2. **Four BWT runs defeat the matching lower bound.**
+   - Take a finite Fibonacci word with cyclic BWT b^u a^v and change the first a in the column to a unique least sentinel. LF is unchanged and the BWT becomes b^u $ a^{v−1}. V has no fourth power.
+   - T = V#V$ with $ < # < a < b has BWT b^{2u} # $ a^{2(v−1)}, so r = 4 at every scale.
+   - Two states (weight 1 up to the first #, 2 after) give one chain spelling V, a fixed pair, and a marked self-loop with gain +1 on every edge. Yet Z(p) = p + max(0, p − m): constant storage. Even a BWT-row query is O(1), because LF on the m base rows is x ↦ x + v mod m (one modular inverse) and row parity selects the copy.
+   - Meanwhile any binary run-length SLP for V needs Ω(log |V|) rules, since no productive power exponent exceeds 3.
+   - With second-state weight 1 + c(a), the increments spell c(V) and the grammar bound becomes tight within grammar records. The same bad stretch can expose its whole grammar or collapse to one slope.
+3. **Affine criterion beyond periodic text.** An SCC admits drift λ plus a vertex potential, with gain λj + h(v_j) − h(v₀), if and only if every directed cycle in it has mean relative weight λ.
+4. **Pre-inversion counts.** The MTF count of r is exact, including the case where the first run starts with MTF zeros. The H formula counts cyclic homopolymers; for a non-constant block that starts and ends in one byte, with prefix and suffix runs a and b, H_linear = H_cyclic + [a ≥ 4] + [b ≥ 4] − [a + b ≥ 4], and a constant block has [n ≥ 4]. These are upper bounds only: 2⁵, 9, 17 and its rotation 2⁴, 9, 17, 2 share the cyclic BWT, r = 3 and H = 1, but have 4 and 3 weighted runs, because the primary row moves which occurrence is a count.
+
+Script `bad_stretch_check.py` (as supplied) passes: 167,961 paths, 31,560 offsets, the Fibonacci family to |V| = 609, and 4,094 seams.
+
+**Claude** (`bwt_stratum_check.py`):
+
+- **Reduced holonomy.** The invariant is the class of κ in H¹(SCC; ℤ) modulo the length class. The uniform-mean criterion is exactly that this reduced class vanishes, since directed cycles span the cycle space of a strongly connected graph.
+  - Rungs: κ vanishing on recurrent edges, then λj + h, then a nonzero reduced class.
+  - In the last case, gauge κ to vanish on a spanning tree, so κ′ lives on the β₁ co-tree edges and the correction is λj + h(v_j) − h(v₀) + Σₑ κ′(e)Nₑ: Birkhoff sums of at most β₁ − 1 co-tree counts.
+- **c(V) is not grammar-hard with run records.** LF on the base rows is x ↦ x + v mod m, so a's in a text prefix are a lattice-point count by the floor-sum recursion (Euclid, two-band Rauzy), in O(log m) time and O(1) space.
+  - So the grammar lower bound binds only grammar records. With run records, corrections are Birkhoff sums of interval-constant cocycles over LF, which Open's Rauzy SLP evaluates at O(1) per rule per realised pair.
+  - Upper bound O(P·r + (realised pairs)·S_Rauzy). Lower bounds must charge the renormalisation itself.
+- **The stratum of a BWT (new datum).** By Veech's σ (d = 2g + κ − 1), with top order the runs in L and bottom order the runs stably sorted by letter:
+
+  | text | r | σ | κ | g |
+  |---|---|---|---|---|
+  | hex | 12,617 | 33 | 2 | 6,308 |
+  | run-heavy | 2,650 | 25 | 3 | 1,324 |
+  | small JSON | 1,571 | 21 | 2 | 785 |
+  | uniform 4-letter | 3,732 | 4 | 3 | 1,865 |
+  | four-run | 4 | 4 | 1 | 2 |
+
+  Over 2,996 random primitive texts (σ from 2 to 30), κ ≤ σ − 1 always; κ ranged 1–9; κ = 1 for every binary text. So BWT exchanges sit in strata of genus about r/2 with at most σ − 1 zeros; binary texts lie in the minimal stratum H(2g − 2), and perfectly clustering words (Ferenczi–Zamboni) are the hyperelliptic extreme.
+- **Pushed to ChatGPT:**
+  1. Prove κ ≤ σ − 1 and κ = 1 for binary texts, identify the cone angles from the text, and check priority (Gessel–Reutenauer, the clustering literature).
+  2. Interval-constant cocycles form ℝ^d (dimension 2g + κ − 1 ≈ r), the relative (co)homology of LF's suspension, and Open's induction path is a finite Rauzy–Veech product acting by Bᵀ. Does the rank of the observed class's projection onto the expanding finite-time Oseledets directions govern positional description complexity? The four-run collapse is the class lying on the Perron–Frobenius direction. For RLE1, the class supported on long-block intervals would test whether H overestimates.
