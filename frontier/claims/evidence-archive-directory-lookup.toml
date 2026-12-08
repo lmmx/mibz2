@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 2
 status = "review"
+pr = 2759
 owned_paths = ["frontier/tools/continuation.py", "frontier/tools/frontier.py", "tests/test_continuation.py", "tests/test_frontier.py"]
 mechanisms = ["evidence-bundle-directory-resolution"]
 regulates = ["pressure-sensing"]
