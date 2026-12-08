@@ -1,0 +1,11 @@
+action = "merge-pr"
+by = "antigravity"
+claim = "grothendieckian-synthesis--hybrid-completion-five-letter-bounds"
+critical = false
+declared_at = 1796760502
+dep = "pr:2934@4283fcc4814064fdbdec6f44ab6c42fc0cf3cbcf"
+independent = false
+key = "grothendieckian-synthesis--hybrid-completion-five-letter-bounds--merge-pr"
+next = "verify exact head 4283fcc4814064fdbdec6f44ab6c42fc0cf3cbcf and green Actions checks (check, check-commit, no-ai-attribution, pre-commit (all files), scope; pre-commit.ci - pr already green), then squash-merge PR #2934 with expectedHeadSha and verify head-sha --merged"
+priority = 1
+state = "waiting"
