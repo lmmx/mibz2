@@ -59,3 +59,109 @@ Checks (`checker/composition_law.py`, Python 3 standard library):
 ### 5. Budget
 
 One session. Checker under 15 minutes. At most one repair of the checker per claim. A claim that fails its check is reported as refuted with the witness, not re-stated.
+
+---
+
+## Results
+
+Checker: [`checker/composition_law.py`](checker/composition_law.py) (Python 3.13, standard library, 22 s). Output: [`data/k1k2.txt`](data/k1k2.txt). **177,398 cases (K1 175,398 exhaustive, K2 2,000 random), 0 failures on all 23 checks**, including 236,518 nested sub-bases for D. One amendment to the frozen checks, made before the full run and after the smoke run: the real held-out counts turned out to be in **first-target coordinates** (#2845's bundled floor 0, flagged in [routing-and-spelling](../../../docs/journal/2026-12-08-routing-and-spelling/README.md) at 12:24Z), not base-row coordinates. Seven checks were added: six (`Bb …`) so that claim B is also checked in that form, which is the one the quoted real figures use, and `C |C| - N<- identity` for the dual identity stated in claim C. No frozen check was removed or weakened.
+
+Throughout, **departure** means the LF direction (the clock-fibre floors, text read backwards), **arrival** the Ψ direction (text read forwards). The words "forward" and "backward" in the journal entry mean departure-floor order and its reverse.
+
+### Two facts used everywhere
+
+- **(F1)** If `x, x+1` lie in one run of `L`, then `LF(x+1) = LF(x) + 1` (stability).
+- **(F1′)** If `z, z+1` lie in one interval `LF(R)`, `R` a run of `L`, then `Ψ(z+1) = Ψ(z) + 1` (F1 read backwards).
+
+### Theorem A (the departure law). Proved; checked.
+
+*Statement.* Every node of the departure wavefront is a pair `(t, I)`: a level `t` and an interval `I ⊆ B` of base rows such that, for every `s ≤ t`, `LF^s(I)` is an interval inside one run of `L`, and `LF^s(I) ∩ B = ∅` for `0 < s ≤ t`. The rows of `I` therefore have the same departure history `L[LF^t x] ⋯ L[x]`. For any monoid `M` and `h: Σ → M`, the law `P_t = h(L[LF^t x]) · P_{t−1}`, `P_{−1} = 1`, gives `P_t = ĥ(history)` for all of `I` at once, and at a node's exit `P = V(x) = ĥ(w(x))` with return rows `g(x) = LF^{t+1}(x)`. Evaluation costs exactly `N→` compositions, one per node.
+
+*Proof.* Induction on `t`. A floor piece is `LF^t` of an interval of base rows (true at `t = 0`). Splitting at letter changes leaves sub-intervals inside one run each; by F1 their images are intervals; cutting at `lo, hi` keeps intervals. Rows of one sub-interval read one letter at each level by construction, so their histories agree, and the payload is the image of the common history under the homomorphism `ĥ`. ∎
+
+*Remarks.* (i) Nothing but the history is used, so **every** function of the departure history is node-constant, not only homomorphic images. The monoid buys incremental evaluation, one composition per node with bounded payload. (ii) Because the excursion's entry state is unknown when a departure node is formed, a text-forward finite-state quantity (RLE1, CRC) must ride as an element of its transition monoid (a summary), not as a state. That is why #2774's two-counter normal form is the right payload. (iii) The fibre-order lemma of #2845 is the access-order half: the next floor is row-ordered after a stable distribution by letter, because LF is increasing on the `c`-rows onto bucket `c` and buckets are ordered by `c`.
+
+### Lemma B (the asymmetry is shared past against shared future). Proved; checked.
+
+Let the **columns** be the maximal intervals `J ⊆ B` with constant return word, and the **cells** the pairs `(J, t)`, `0 ≤ t < |w_J|`.
+
+*Statement.* (1) Every column lies inside one node at every level of its excursion; each cell lies in exactly one node. (2) On a node `(t, I)` the remaining word (the letters after level `t`) is constant iff `I` lies inside one column. (3) `I` splits into exactly `m(I)` maximal sub-intervals of constant remaining word, `m(I)` the number of columns meeting it. Hence any evaluation of suffix values on the departure floors (ChatGPT's backward sweep, however its queues are arranged) carries
+`N↔ = Σ_nodes m = |C| = Σ_J |w_J|` payloads, and
+
+    |C| − N→ = Σ_nodes (m(I) − 1).
+
+*Proof.* (1) Rows of a column share the whole return word, so they never meet a letter change and return together; the wavefront splits only at letter changes and at `lo, hi`. (2) The return word is (remaining) · (history), and the history is constant on `I`, so the remaining word is constant iff `w` is, iff the interval `I` lies in one maximal interval of constant `w`. (3) Adjacent columns in `I` have different `w`, so different remaining words. Summing (3) over nodes counts each cell once by (1). ∎
+
+The excess is exactly the **prefix sharing between adjacent columns**: a node shared by `m` columns is one composition for the departure law and `m` for any suffix evaluation organised by departure floors. For the free monoid, the nodes form an interval-labelled **suffix trie of the return words** (leaves are the columns, in base order), and the cells are the same words written out one per column. The trie of distinct return words is a quotient of it (checked: suffix-trie nodes ≤ `N→` in every case).
+
+**Held-out Wikidata, `fixed:GF:1:4` (quoted, not re-run).** #2845's counts are in first-target coordinates: floor 0 bundles each letter's targets `J_c`. The `Bb` checks prove nothing new mathematically. They confirm, on every small case, that A and B hold in those coordinates, that the census groups are that form's columns, that `S + groups` is its `|C_b|`, and that its nodes are #2845's exterior sub-pieces plus `σ_B` (one level-0 node per letter of `B`). So, from [clock-fibre-wavefront/data/summary.txt](../clock-fibre-wavefront/data/summary.txt):
+
+| held-out, 116 blocks | B1 `fixed:GF:1:4` | B2 `"` bucket |
+|---|---|---|
+| departure law `N→_b` = sub-pieces + `Σσ_B` | 8,244,961 + `Σσ_B` | 15,008,612 + `Σσ_B` |
+| suffix evaluation on departure floors `|C_b|` = `S + groups` | 10,417,084 | 17,196,367 |
+| excess `Σ (m − 1)` | 2,172,123 − `Σσ_B` | 2,187,755 − `Σσ_B` |
+| ratio `|C_b| / N→_b` | 1.259–1.263 | 1.144–1.146 |
+
+`Σσ_B ≤ 116 · 256 = 29,696`; its exact value is not in the record (`unknown`). So on the real cut, organising a suffix evaluation by departure floors costs about 26% more compositions than the departure law, and that excess is the whole of the fragmentation. It does not compound beyond `|C|`, and `|C|` is the floor for that organisation.
+
+### Theorem C (duality, and where the real asymmetry lies). Proved; checked.
+
+*Statement.* The arrival wavefront has the mirror properties. Its nodes are pairs `(t, K)`, `K ⊆ B` an interval of **return rows**, with `Ψ^s(K)` an interval inside one `LF(R)` for each `s ≤ t`. Their rows share the text-forward prefix of their excursions. The law `Q_t = Q_{t−1} · h(L[Ψ^{t+1} y])` gives `Q = V(x)` at each departure row `x` in `N←` compositions, and `N← ≤ |C|` with `|C| − N← = Σ (m′ − 1)` over arrival nodes, `m′` counting the images `g(J)` of columns met (checked), by the proof of B with F1′ for F1.
+
+So **the algebra is symmetric between the two filtrations**. A payload is node-constant when it is a prefix in the filtration's own direction: text-suffixes (prepend) on departure floors, text-prefixes (append) on arrival floors. Each direction has its own tree; the cells are their common refinement. The journal's "shared past, unshared future" is the departure half of this statement.
+
+**The access order is not symmetric.** Departure floors come out row-ordered from a stable **distribution** by letter (#2845's lemma). Arrival floors do not: Ψ is increasing on each bucket onto the `c`-rows of `L`, and those interleave across letters, so the next arrival floor is a σ-way **merge** of increasing lists. Smallest witness found: `L = baba`, `B = [1, 3)`. The images `{3}` (letter `a`) and `{0}` (letter `b`) concatenate out of order. A merge was needed in 26,103 of the 177,398 cases.
+
+Neither tree is smaller in general (`N→ < N←` in 29,553 cases, `N→ > N←` in 29,822; totals 1,160,483 and 1,158,483), and both are bounded by `|C|`.
+
+*Proof of the merge claim.* F1′ and stability give monotonicity per bucket only; the witness shows the union need not be sorted. ∎
+
+**Consequence: two-sided quantities cost cells (a bimachine on the tower).** Per row quantities in an excursion, such as the RLE1 state at that byte given the excursion's entry state, or the byte's offset inside its excursion, are functions of the row's **prefix**. A per row quantity is constant on arrival nodes and, by Lemma B, on departure nodes only where those are single columns. A quantity that depends on both sides, prefix and suffix, is constant exactly on the cells. The cheapest exact schedule is therefore the one the journal's step 3 sketches, with the directions assigned:
+
+- whole-excursion summaries on **departure** floors (`N→`, distribution, transition-monoid payload);
+- the `|B|`-step walk for offsets and entry states;
+- any per-row state on **arrival** floors (`N←`, merge), carrying prefix transformations to apply to each row's entry state.
+
+Doing the second pass on departure floors instead costs `|C|`. Placement of the bytes is still per row, as [the disorder is paid somewhere](../../../docs/journal/2026-12-08-the-disorder-is-paid-somewhere.md) requires. This is an exact cost accounting, not a speed claim. `N←` has not been measured on real blocks.
+
+### Theorem D (composition in stages). Proved; checked.
+
+*Statement.* Let `B′ ⊆ B` be intervals, `g` the first return to `B`, and `D[x] = w_B(x)` the derived column on `B`, whose stable LF under `uv < vu` is `g` (the interval theorem). Then for `x ∈ B′`, `w_{B′}(x) = w_B(g^{k−1}x) ⋯ w_B(g x) w_B(x)`, `k` the first return of `g` to `B′`. The departure wavefront of `(D, g)` over `B′`, with law `P ← w_B(·) · P` (more generally `P ← V_B(·) · P`), returns exactly the excursion values and return rows of `B′` in `L`, and its floors are row-ordered (the fibre-order lemma holds in the derived system).
+
+*Proof.* A `B′`-excursion leaves `B′` and passes through `B` at `g(x), …, g^{k−1}(x) ∈ B ∖ B′` before `g^k(x) ∈ B′`, and between consecutive visits it spells `w_B`. Hence `V_{B′}` is the cocycle `V_B` induced over `g` on `B′` (transitivity of inducing). The rest is Theorem A applied to `(D, g)`, whose stability (with letters ordered by `uv < vu`) is the interval theorem. ∎
+
+This is the cocycle form of the derived-BWT composition law `D_v ∘ D_w ≅ D_{η_w(v) w}` ([derivation-composition-and-branching](../../../docs/journal/2026-12-05-algebra-of-computational-structures/derivation-composition-and-branching.md) §2), for any nested intervals rather than contexts and for any monoid rather than spelled words. The free monoid with `η` as the homomorphism is the original case. **Staging buys reuse, not fewer compositions.** `N→(L, B) + N→(D, B′) < N→(L, B′)` in 206 sub-bases (witness `L = bbaaaaa`, `B = [0,2)`, `B′ = [0,1)`), and `N→(D, B′) > N→(L, B′)` in 2,338. Neither inequality is a law. The first stage's summaries serve every sub-base of `B`.
+
+### Proposition E (columns). Proved; checked, tight.
+
+*Statement.* The number of columns is at most `(r − 1) + [lo > 0] + [hi < n] + 1 ≤ r + 2`, with `r` the number of runs of `L`. The bound is attained (6,893 cases). On every column `g` is a translation.
+
+*Proof.* A column boundary is an adjacent base pair `(x−1, x)` with `w(x−1) ≠ w(x)`. By F1 the pair stays adjacent until the first level `t` at which it separates. There, `(LF^t(x−1), LF^t(x))` is either a letter change of `L` (`r − 1` pairs) or, for `t ≥ 1`, a pair straddling `lo` or `hi` with exactly one row returning (`[lo > 0] + [hi < n]` pairs). Two base pairs cannot first separate at the same boundary pair. If `LF^t(x) = LF^{t′}(x′)` with `t < t′`, then `x` lies at level `t′ − t ≥ 1` on the excursion of `x′`. That is impossible before the return, and at the return the pair `(x′−1, x′)` returned together, so it had one word. Translation: rows of a column share their whole path through runs, so F1 applies at every step. ∎
+
+This is the finite form of the cylinder statement in [deep-research-common-structure](../../../docs/journal/2026-11-18-deep-research-common-structure.md): itineraries are constant on intervals cut by boundary orbits, with no Keane hypothesis. It is the analogue of the classical count for an exchange of `d` intervals induced on a subinterval. That count is cited from the literature, not re-checked here, and its exact form in the discrete setting is this proposition. With `r` runs, the departure tree has at most `r + 2` leaves and at most `r + 1` branchings. `N→` is otherwise height: unary chains.
+
+### The framework, in one statement
+
+Over a base interval `B`, LF is the Kakutani–Rokhlin tower of its first-return map `g`. Its columns are at most `r + 2` intervals (E), each with a return word, and its cells are `|C| = Σ_J |w_J|`. The tower carries two filtrations, by departure index and by arrival index. A monoid cocycle `h` induces `V = ĥ ∘ w` on `B`, and inducing composes over nested bases (D). Each filtration evaluates exactly the prefixes in its own direction, one composition per node of its tree (A, C). Anything that needs the other side is constant only on cells, and the excess over the tree is the adjacent-column sharing `Σ (m − 1)` (B). The access orders differ: departure floors distribute, arrival floors merge (C). The forward-fibre law, #2845's fibre-order lemma, the interval theorem's stability and the derived-BWT composition theorem are instances. #2858's Theorem A is the column statement in exit coordinates (that PR is unmerged and blocked, so this cites it as the nearest prior attempt).
+
+**Standing of the names** (proposed correspondences; not checked against sources in this record):
+
+- tower, columns and cells: the Kakutani–Rokhlin tower (ergodic theory);
+- `V_B`: the induced cocycle;
+- D: transitivity of inducing; for words, Durand's derived sequences of derived sequences;
+- the two trees: the suffix and prefix tries of the return-word set;
+- the two-sided cost: the shape of a bimachine (a left and a right sequential function combined).
+
+Whether Lothaire and Bergeron–Labelle–Leroux name the asymmetry is the cross-repository question below.
+
+### What changed in the programme's picture
+
+- ChatGPT's open problem (lifting the backward sweep from rows to intervals) is answered exactly. Organised by departure floors, a suffix evaluation needs `|C|` payloads, about 1.26 `N→` held-out on B1. Organised by arrival floors, it needs `N←`, at the price of a merge per floor.
+- The "forward/backward asymmetry" is reformulated. It is not an asymmetry of algebra: payloads ride in the direction of their filtration. It is an asymmetry of access order: distribution against merge.
+- For the journal's step 3 (summaries-first emission), the second pass belongs on arrival floors.
+
+### Next steps (exact handoff; nothing opened in mibz2)
+
+1. **`N←` and the merge cost on real blocks.** Run the arrival wavefront for B1 in #2845's harness: count nodes, merge fan-in and merge inversions per floor, against `N→_b` and `|C_b|`. This is a natural extension of `forward-fibre-summaries` (held by a peer), or a separate take after it integrates.
+2. **Library questions,** opened as idea claims in word-algebra and species-calculus (see the delta for the claim ids): does the departure/arrival asymmetry over a first-return tower, with the cost identity `|C| − N = Σ (m − 1)`, have a name and a theorem in their sources?
