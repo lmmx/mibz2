@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review, verification, CI recovery, and exact-head integration of PR #2900 (T18 Horn closure production)"
 checkpoint = "claude/project-thread-6i0qqh"
 base = "132f03101e2aded06d29b29649429f769b119393"
-released = false
+released = true
