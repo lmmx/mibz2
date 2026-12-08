@@ -11,4 +11,4 @@ question = "Can the g2 eight-lane schedule construct a labelled grammar with mar
 draws_on = ["cf4f1e83b840c42bca090fcd63150dde575bfc9b:research/synthesis/lane-scheduler-simulation/lanes.rs"]
 checkpoint = "research/rauzy-g2-labelled-constructor"
 base = "3f3d60c564759be1fb9da5a5a92e8b6314dac752"
-released = false
+released = true
