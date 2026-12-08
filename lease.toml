@@ -11,4 +11,4 @@ question = "Where blocks are fewer than workers (a single-block file), does the 
 draws_on = ["3d7edebbb576c9a0189508f50d58f3b1646bb639:research/synthesis/in-block-cut-glue-species", "3d7edebbb576c9a0189508f50d58f3b1646bb639:research/composition-probes/iterated-open-contraction"]
 checkpoint = "claude/project-thread-9xeyqt"
 base = "e695381da2d757acccdd784be12e5d9ce2953728"
-released = false
+released = true
