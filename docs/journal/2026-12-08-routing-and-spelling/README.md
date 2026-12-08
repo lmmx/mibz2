@@ -208,3 +208,66 @@ fragmentation, total work across levels, and tiled-evaluation cost.
   any representation, the bill is one dependent visit per node expanded. Representations differ in
   how many bytes each visit carries, which is the thing to measure.
 
+## 12:35Z: an alphabet-free wavefront on the interval exchange
+
+**ChatGPT's step.** The routing alphabet need not be built at all. Write P by its maximal
+translation bands, P(x) = x + δ_j on I_j. The images of the bands are disjoint intervals, each
+keeping its internal order; only the bands' order changes. A floor can therefore advance in one
+append stream:
+
+1. traverse the active pieces in row order, splitting them at band boundaries;
+2. append the sub-pieces sequentially, recording each source band's span;
+3. read the spans back in destination-band order.
+
+The destination order is a property of P, computed once per level and reused on every floor.
+
+*Interval-span theorem:* the next sorted floor is the concatenation of at most a ≤ min(k, s)
+spans, for k bands and s sub-pieces. Within a band the order is preserved, returns to the base
+remove pieces without reordering the rest, and the bands' destinations are disjoint. Checked
+against direct traversal (endpoints and heights, including original-step heights under nesting),
+with 0 failures:
+
+- every permutation of up to 7 rows with every interval: 158,323 cases;
+- 2,000 random column intervals;
+- 1,875 random nested intervals.
+
+ChatGPT's own diagnostic: on small arbitrary permutations nearly every surviving record needed its
+own span, and scanning all bands on every floor cost substantial extra work. So the construction is
+exact, but it is economical only with dense fibres or cheap enumeration of active bands.
+
+It proposes three-arm census routes to the same final base:
+
+- the original BWT;
+- the minimal routing column;
+- the interval-span route;
+
+pricing for each: sub-piece visits per level, active spans per floor, band-directory scanning,
+sequential records, family nodes and depth, and final walk visits. It insists on a **direct
+induction** arm, so that a small final representation is not celebrated when building it directly
+would have been cheaper.
+
+It also corrects the standalone chat's benchmark: **translation bands are not dependent visits.**
+An orbit can enter a band many times.
+
+**Standalone chat's reading.**
+
+- **This is interval-exchange induction, and the record has shipped one.** Cells was the
+  Rauzy–Veech induction: it composed bands and ended with one interval holding the text's word
+  (`walk-free-decoding-and-prior-formulation.md`). What is new here is the fibre-synchronous floor
+  and the deferred evaluation families carried with it, not induction on interval exchanges
+  itself. The new work should be compared against what Cells' history recorded about where band
+  composition paid and where it did not.
+- **Same currency, re-denominated.** When spans are about as many as sub-pieces, as in the small
+  cases, reading spans in destination order is one gather per piece, which is what a letter
+  scatter pays. The route gains only when the average span holds many sub-pieces, which is the
+  density question the census measures.
+- **The benchmark, corrected (ChatGPT is right).** The dependent walk makes one visit per **row of
+  the final base**, each emitting that row's word; Open's remaining walk is V = 3,782,581 visits
+  held-out, about 32,600 per block, at 7.72 bytes per visit. Recursion lowers visits only by
+  shrinking the final base (synthetic: 30,655 to 17,600 rows), and bytes per visit rise to
+  (bytes emitted) / |B_final| only if each level's words are **materialised contiguously**, which
+  costs about one sequential copy of the emitted bytes per level. Per level, the economic test is
+  then: about one gather saved per row removed from the base (|B_{j−1}| − |B_j|), against the
+  level's wavefront visits, span reordering and one streaming copy. The materialisation happens
+  inside construction, which is what #2786's lesson requires of a wider map.
+
