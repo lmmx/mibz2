@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "00:39Z: +2 peers for owner-directed unclaimed PR integration (triage #2766: #2327/#2411/#2418 clean; the rest need update). native archives=0; verified terminal retirements=0; outstanding custody=13",
+  "reason": "00:42Z: retired 99JQ (triage #2766, line exhausted), 4nH1 (consolidation #2763); refilled consolidation. native archives=0; verified terminal retirements=2; outstanding custody=12",
   "requested": 11,
-  "started": 13,
+  "started": 14,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 13,
-  "updated_at": "2026-12-08T00:38:51Z"
+  "unarchived": 14,
+  "updated_at": "2026-12-08T00:41:52Z"
 }
