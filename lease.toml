@@ -11,4 +11,4 @@ question = "Can idempotent readiness notification and passing the already-evalua
 draws_on = ["0ca2ebf958c25d2d22cdefc32ad289240b5e8157:research/permutation-constructor-probes/rauzy-g2-labelled-constructor/", "250c7cd1b0d4b8f44775dade16eeb067ca171a82:research/synthesis/wake-rule-worklist/"]
 checkpoint = "research/rauzy-ready-dedup"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = false
+released = true
