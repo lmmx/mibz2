@@ -1,0 +1,14 @@
+id = "decoder-composition--phi-literal-chain-units"
+holder = "claude-code"
+instance = "f21811dabf77dd2b"
+session = "ed06d202d0bb"
+claimed_at = "2026-12-08T01:40:10+00:00"
+expires = "2026-12-08T07:40:10+00:00"
+owned_paths = ["research/composition-probes/phi-literal-chain-units/", "research/permutation-product-probes/phi-literal-chain-units/"]
+mechanisms = ["phi-literal-chain-collapse"]
+programmes = ["decoder-composition", "permutation-product-discovery"]
+question = "Does collapsing consecutive Φ-copy literals into batch-built chain units (LF at run starts from a prefix scan of run records, chain ends by pointer doubling) bring the corrected table self-location count under OpenCells' 0.130 n on held-out Wikidata?"
+draws_on = ["research/composition-probes/phi-copy-route-location/@ee7c56da13c15a129a37148419b6b52a446dffc3"]
+checkpoint = "claude/project-thread-9c12mj"
+base = "ee7c56da13c15a129a37148419b6b52a446dffc3"
+released = false
