@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "custody 02:06Z: bytes-per-load refill; editorial/atlas/integration/unclaimed lines exhausted; native archives=0; outstanding custody=30",
+  "reason": "custodian refill 02:36; native archives=0; outstanding custody=31",
   "requested": 11,
-  "started": 30,
+  "started": 31,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 30,
-  "updated_at": "2026-12-08T02:05:47Z"
+  "unarchived": 31,
+  "updated_at": "2026-12-08T02:33:15Z"
 }
