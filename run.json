@@ -5,11 +5,11 @@
   "custodian": "4eaceaec734717d4",
   "custody_deadline": "2026-12-08T20:50:23Z",
   "mode": "swarm",
-  "reason": "Peers3/4/5/6 verified terminal: independent preservation checks exit 0, no remaining processes. Peer6 PR2924 exact head f7517cf3 and released ledger-ci-check lease verified. Native archives=0; verified terminal retirements=4; outstanding custody=2. Peers1/2 at CI boundary; no refill.",
+  "reason": "Peers1/3/4/5/6 terminal and independently preservation-audited, no processes or active holds. PR2923 exact head 98931555, release-history hold released; PR2924 exact handoff preserved. Native archives=0; verified terminal retirements=5; outstanding custody=1. Selector peer2 mechanical CI watch active; no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-08T18:50:23Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-08T19:03:28Z"
+  "updated_at": "2026-12-08T19:10:09Z"
 }
