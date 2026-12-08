@@ -1,10 +1,10 @@
 id = "pooled-division-equal-cores-i9"
 holder = "claude-code"
-instance = "b4f5d5a7b375de79"
-session = "18e02d829725"
-claimed_at = "2026-12-08T00:30:00+00:00"
-expires = "2026-12-08T04:30:00+00:00"
+instance = "d5e0adb92e335dc6"
+session = "9c103c8097be"
+claimed_at = "2026-12-08T01:26:38+00:00"
+expires = "2026-12-08T09:26:38+00:00"
 owned_paths = ["src/pooled.rs", "src/lib.rs", "Cargo.toml", "tests/pooled.rs", "examples/pooled_division.rs", "examples/ab.rs", "research/pooled-division/", "bench/cooperative/bench-pooled-division-i9.json", ".just/pooled-division-i9.just"]
 mechanisms = ["pooled-division-equal-cores"]
-base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
-released = true
+base = "ed947ae9bed0c88f30fa677e0bfaa37585420b81"
+released = false
