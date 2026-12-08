@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 46,
   "custodian": "9f046bfd1907d086",
   "custody_deadline": "2026-12-08T20:37:31Z",
   "mode": "swarm",
-  "reason": "pref swarm (shared preference: adversarial review and recovery); 49 of 49 own-clone peers started on hosted Antigravity devbox from master c3f6f0b5 after Peer 1 preflight (requested 49, swarm_size 80, 0 refused, no refill); Rust toolchain 1.99.1 pre-warmed; bounded reactive join active; custody deadline 2026-12-08T20:37:31Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=49",
+  "reason": "custody deadline 2026-12-08T20:37:31Z reached: pref swarm (shared preference: adversarial review and recovery; master c3f6f0b5; requested 49, started 49 after Peer 1 own-clone preflight, 0 refused, no refill). Heavy 2-vCPU devbox contention (load ~50, depart --repo ~8-9m each) delayed completions and custodian audits. 3/49 independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, origin hold released/parked) and individually physically retired via kill (clones retained intact): Peer 1 (PR #2291 bootstrap-recovery-admission flag resolved & exact-head handoff 05f1bbc9 + wait ref, hold parked), Peer 19 (PR #2896 pool-contention-competitor merged fdb775de, hold released), Peer 33 (PR #2926 rauzy-packed-waiters merged 132f0310, hold released). 46/49 left unkilled with clones intact on disk: 9 idle at final sweep whose custodian depart --repo audits had not completed by deadline (Peers 2 #2915/#2924+inc, 4 16 incident reviews, 5 #2898, 6 #2894, 11 #2902+inc, 23 #2925, 30 #2927, 37 #2923, 42 #2917) and 37 still running/waiting_for_dependents (Peers 3,7-10,12-18,20-22,24-29,31-32,34-36,38-41,43-49). native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=46; bounded reactive join closed, 0 wakeups armed.",
   "requested": 49,
   "started": 49,
   "started_at": "2026-12-08T18:37:31Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 49,
-  "updated_at": "2026-12-08T18:41:11Z"
+  "updated_at": "2026-12-08T20:39:57Z"
 }
