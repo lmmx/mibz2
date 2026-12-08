@@ -5,11 +5,11 @@
   "custodian": "0d0ecf37c03a914e",
   "custody_deadline": "2026-12-08T21:34:05Z",
   "mode": "swarm",
-  "reason": "pref swarm (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples); Peers 1, 2, 3, 5 retired after independent depart audit exit 0, origin holds released, no remaining peer processes, clones intact: Peer 1 PR #2935 at 62e4212aaa066d84753cf78985b6a3b34caa6f99, Peer 2 PR #2933 at c8c247bf158d69f1a43e7f755a3b924f88db46b2, Peer 3 PR #2934 at 4283fcc4814064fdbdec6f44ab6c42fc0cf3cbcf, Peer 5 PR #2936 at 2db9dc3b7f01d9eb84f8a3862e749e120b7fbd78; native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Finite preference swarm complete (shared preference: 19:01 journal tasks T35-T37 on hybrid induction beyond #2916, soft band budget, 19:01 witness replays, rounds/cumulative bands/peak bands/productions, counterexamples). All 5/5 own-clone peers completed, passed independent swarm.py depart --repo exit 0 with no unpreserved work, verified released origin holds, no remaining peer processes, clones left intact, and physically retired individually (native inventory empty): Peer 1 PR #2935 at 62e4212aaa066d84753cf78985b6a3b34caa6f99 (grothendieckian-synthesis--hybrid-budget-induction-bounds), Peer 2 PR #2933 at c8c247bf158d69f1a43e7f755a3b924f88db46b2 (grothendieckian-synthesis--certified-hybrid-boundary-scoring), Peer 3 PR #2934 at 4283fcc4814064fdbdec6f44ab6c42fc0cf3cbcf (grothendieckian-synthesis--hybrid-completion-five-letter-bounds), Peer 4 PR #2937 at 8663318a382c4207a1a0fa298d5d6618d6504069 (grothendieckian-synthesis--hybrid-uniform-union), Peer 5 PR #2936 at 2db9dc3b7f01d9eb84f8a3862e749e120b7fbd78 (grothendieckian-synthesis--fused-four-colour-guarded-hybrid). Zero duplicates, zero incidents, no refill, successor or wakeup. native archives=0; physical retirements=5; verified terminal retirements=0; outstanding custody=0",
   "requested": 5,
   "started": 5,
   "started_at": "2026-12-08T19:34:05Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 5,
-  "updated_at": "2026-12-08T20:11:04Z"
+  "updated_at": "2026-12-08T20:14:32Z"
 }
