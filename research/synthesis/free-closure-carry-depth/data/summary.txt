@@ -1,0 +1,43 @@
+Wikidata: 233 blocks, n 209,697,662, r 15,141,602, free steps 13,584,524 (12,373,393 ties, 1,211,131 strict), re-tests per free step 2.54
+quantiles (min, p10, median, p90, max) per block:
+  n        [899809, 899971, 900000, 900000, 900000]
+  r        [47936, 51100, 56032, 98989, 179972]
+  q        [79, 86, 87, 92, 102]
+  rho      [78, 83, 84, 88, 96]
+  rounds   [20, 25, 42, 74, 230]
+  carry    [8, 12, 22, 61, 221]
+  zdepth   [10, 13, 19, 31, 65]
+  wdepth   [11, 13, 16, 22, 35]
+  round50  [2, 2, 2, 2, 2]
+  round90  [4, 5, 5, 5, 5]
+  round99  [7, 7, 8, 10, 32]
+  n/r      [5.0, 9.0, 16.1, 17.6, 18.8]
+  rounds - carry [1, 6, 14, 44, 130]
+pooled share of free steps done by round 1..12: [0.397, 0.6471, 0.7965, 0.8847, 0.9387, 0.9683, 0.9877, 0.9913, 0.9929, 0.994, 0.9947, 0.9953]
+correlation with per-block measures:
+  rounds   {'rho': 0.45, 'log n': -0.26, 'n/r': -0.58, 'log r': 0.58, 'carry': 0.77}
+  carry    {'rho': 0.18, 'log n': -0.02, 'n/r': -0.28, 'log r': 0.28, 'carry': 1.0}
+  wdepth   {'rho': 0.29, 'log n': -0.23, 'n/r': -0.38, 'log r': 0.36, 'carry': 0.09}
+  round99  {'rho': 0.14, 'log n': -0.07, 'n/r': -0.24, 'log r': 0.23, 'carry': 0.39}
+  rho ~ log r 0.65
+longest carry: one slid band in 232/233 blocks; every partner of width <= 3 in 96
+  block 210: carry 221, rounds 230, band width 237 -> 1, partners 221 distinct, widths [1, 2, 3], rounds 10..230
+  block 90: carry 183, rounds 191, band width 189 -> 1, partners 183 distinct, widths [1, 2, 3], rounds 9..191
+  block 86: carry 182, rounds 190, band width 193 -> 1, partners 182 distinct, widths [1, 2], rounds 9..190
+descending draw order against ascending:
+  free_steps equal on 233/233, median 50353 / 50353, max 178925 / 178925, max |diff| 0
+  rounds     equal on 132/233, median 42 / 43, max 230 / 229, max |diff| 3
+  carry      equal on 20/233, median 22 / 22, max 221 / 125, max |diff| 166
+  zdepth     equal on 21/233, median 19 / 18, max 65 / 45, max |diff| 41
+  wdepth     equal on 50/233, median 16 / 16, max 35 / 46, max |diff| 11
+block-size sweep (the first 36,000,000 decoded bytes, bzip2 -1 .. -9; last, short block dropped):
+  -1: 360 blocks, n   99981, r   9008, n/r 11.1, rho 76.0, log2 n 16.6 | rounds  23.0 (max 96) | carry  11.0 (max 30) | zdepth 15.0 | wdepth 14.0 (max 33) | round99 10.0
+  -2: 180 blocks, n  199981, r  15182, n/r 13.2, rho 80.0, log2 n 17.6 | rounds  28.0 (max 102) | carry  12.0 (max 45) | zdepth 16.0 | wdepth 14.0 (max 31) | round99 9.0
+  -3: 120 blocks, n  299981, r  20994, n/r 14.3, rho 82.0, log2 n 18.2 | rounds  31.0 (max 129) | carry  14.0 (max 36) | zdepth 17.0 | wdepth 15.0 (max 40) | round99 8.0
+  -5:  72 blocks, n  499981, r  32554, n/r 15.4, rho 83.0, log2 n 18.9 | rounds  36.5 (max 110) | carry  16.5 (max 103) | zdepth 17.5 | wdepth 15.0 (max 32) | round99 8.0
+  -7:  51 blocks, n  699981, r  43406, n/r 16.1, rho 84.0, log2 n 19.4 | rounds  47.0 (max 151) | carry  18.0 (max 113) | zdepth 19.0 | wdepth 15.0 (max 53) | round99 8
+  -9:  40 blocks, n  899981, r  54492, n/r 16.5, rho 85.0, log2 n 19.8 | rounds  42.0 (max 168) | carry  16.0 (max 161) | zdepth 19.0 | wdepth 16.0 (max 35) | round99 8.0
+  median rounds: exponent in n 0.31, per doubling of n 7.13
+  median carry: exponent in n 0.22, per doubling of n 2.12
+  median zdepth: exponent in n 0.11, per doubling of n 1.33
+  median wdepth: exponent in n 0.05, per doubling of n 0.56
