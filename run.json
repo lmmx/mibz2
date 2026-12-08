@@ -5,11 +5,11 @@
   "custodian": "9f242fd6f1a0e9ed",
   "custody_deadline": "2026-12-08T21:32:39Z",
   "mode": "swarm",
-  "reason": "All three independently acquired distinct constructor investigations in own clones. Pushed protocol/reference checkpoints exist. Shell transport interruption reconciled by peers; work continues without duplicate commands. Native archives 0, verified terminal retirements 0, outstanding custody 3. No timing verdict or i9 claim.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 2. Peer endpoint-bootstrap completed: PR 2930 exact 6e5d8f0a97294f75050a35565d05ef8faf73d6c1, merge continuation, origin lease released, independent depart audit work preserved, clean tree/no stashes/no active peer processes. Clone retained. Other two peers active.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-08T19:32:39Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-08T19:45:44Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-08T19:52:51Z"
 }
