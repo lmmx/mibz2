@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pooled-division-i9/20261208T011628Z-8454a44b7337",
+ "ended_at": "2026-12-08T01:40:29Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pooled-division-i9-20261208T012843Z.log",
+ "outcome": "passed",
+ "pin": "8454a44b73375051196c58e2c541e0561a370475",
+ "recipe": "bench-pooled-division-i9",
+ "schema": 1,
+ "started_at": "2026-12-08T01:16:28Z"
+}
