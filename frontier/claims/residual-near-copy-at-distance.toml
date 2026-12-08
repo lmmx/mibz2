@@ -4,7 +4,7 @@ kind = "explore"
 zone = "smooth"
 needs = ["shell"]
 priority = 3
-status = "idea"
+status = "done"   # answered by decoder-composition--row-synchronous-near-copy (#2788): frozen SCOPED, 4.650% net of held-out U_1 visits; dead-ends row; no constructor opened (paper ceiling <= ~2.3 ms)
 expected_utility = 1
 owned_paths = []
 mechanisms = []
@@ -24,4 +24,4 @@ done_when = """
 A paper-screen delta with the oracle displacement and acquisition-inclusive net, and either an open probe claim or a dead-ends row.
 """
 premises = []
-links = ["https://github.com/lmmx/mibz2/pull/2783", "research/synthesis/residual-square-tails/README.md (on #2783)"]
+links = ["https://github.com/lmmx/mibz2/pull/2783", "research/synthesis/residual-square-tails/README.md (on #2783)", "https://github.com/lmmx/mibz2/pull/2788", "research/composition-probes/row-synchronous-near-copy/README.md"]
