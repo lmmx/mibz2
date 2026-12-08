@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T15:04:30Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "1 launched 13:04Z per journal #2874/#2876 (kappa in fully real pool); native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-08T13:04:30Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-08T13:04:30Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-08T13:04:48Z"
 }
