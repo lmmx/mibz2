@@ -3,10 +3,11 @@ holder = "antigravity"
 instance = "ae47decc947da6b6"
 session = "6f1dd48d37a0"
 claimed_at = "2026-12-08T19:43:09+00:00"
-expires = "2026-12-09T03:43:09+00:00"
+expires = "2026-12-09T04:18:27+00:00"
 owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
 mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
 question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
 base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
 released = false
+checkpoint = "claude/project-thread-k104tv"
