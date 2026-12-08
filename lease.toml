@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Can the interval cut's consequence (a first-return table on far fewer kept rows) be obtained by Open's own streaming elimination with its kept set restricted to the cut, with no derived column, token dictionary or level-2 construction, and does the paid construction plus walk then beat Open's?"
 checkpoint = "claude/project-thread-6aenhl"
 base = "67c25d51abb25ac614361e5fe1787d0cf526928e"
-released = false
+released = true
