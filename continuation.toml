@@ -1,0 +1,11 @@
+action = "integrate"
+by = "antigravity"
+claim = "grothendieckian-synthesis--fused-four-colour-guarded-hybrid"
+critical = false
+declared_at = 1796763029
+dep = "pr:2936@985a6f55a5f4229638236e0e5cff4cd4eec6ca0c"
+independent = false
+key = "grothendieckian-synthesis--fused-four-colour-guarded-hybrid--integrate"
+next = "reacquire grothendieckian-synthesis--fused-four-colour-guarded-hybrid (mechanism four-colour-fused-two-threshold-guard), verify exact-head gates at 985a6f55a5f4229638236e0e5cff4cd4eec6ca0c, squash-merge with explicit commit_title/commit_message and expectedHeadSha, run coord.py head-sha --merged, dispose continuation, and release"
+priority = 2
+state = "waiting"
