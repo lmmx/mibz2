@@ -5,11 +5,11 @@
   "custodian": "656860771940d7de",
   "custody_deadline": "2026-12-08T02:24:24Z",
   "mode": "swarm",
-  "reason": "00:42Z: retired 99JQ (triage #2766, line exhausted), 4nH1 (consolidation #2763); refilled consolidation. native archives=0; verified terminal retirements=2; outstanding custody=12",
+  "reason": "00:42Z: retired 7kWB (consolidation, #2764); refilled consolidation (open claims back at 15/15). native archives=0; verified terminal retirements=3; outstanding custody=12",
   "requested": 11,
-  "started": 14,
+  "started": 15,
   "started_at": "2026-12-08T00:24:24Z",
   "state": "active",
-  "unarchived": 14,
-  "updated_at": "2026-12-08T00:41:52Z"
+  "unarchived": 15,
+  "updated_at": "2026-12-08T00:42:13Z"
 }
