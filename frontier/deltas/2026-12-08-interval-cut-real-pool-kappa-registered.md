@@ -1,0 +1,11 @@
+claim: decoder-composition--interval-cut-real-pool-kappa
+by: claude-code
+outcome: partial
+evidence: research/composition-probes/interval-cut-real-pool-kappa/README.md on research/interval-cut-real-pool-kappa at 697b90c4 (frozen before any i9 timing); 6 scorer tests; development-host smoke of the whole recipe (8 threads on 4 vCPUs, one round, never evidence: SMOKE VALID, all five arms libbzip2-identical, every pool candidate a block, 932 Open blocks replayed in every replayed arm, 928 substituted in the residual arms, paid construction on exactly the replayed blocks)
+
+**What was asked:** the level-one builder candidate journal (docs/journal/2026-12-08-level-one-builder-candidate.md): the deciding number for interval-cut-wavefront-builder is κ in the fully real pool, measured with the interval-cut consumer, prebuilt tables, inside PRL, before the builder's i9 arm; draft A of harnessing the convergence in its corrected form (#2850).
+**What I found:** nothing timed yet.
+**What changed:** research branch research/interval-cut-real-pool-kappa: the pool binds the candidate's rank as the oracle block index under the ideal features (as the pool8 pin did), and a research-only paid replay (construction::set_paid) runs Open's real construction on each block before walking the recorded table; a harness with five pool arms (PRL fully real; POc and PRc, Open's and the residual's prebuilt tables with construction paid; PO and PR, the same with construction supplied), the emitter consumer's residual builder copied verbatim, scorer, tests and recipe bench-interval-cut-real-pool-kappa; this queue row. Frozen classes on κ = median wall saving / median summed walk+copy saving: CONVERTS (κ ≥ 0.75/9), PARTIAL, MASKED, REVERSES, NO-WALK-SAVING; primary the paid cell.
+**What's next:** ready-tag at 697b90c4 once Test and Miri pass there; read the bundle back against the frozen rule; carry κ to interval-cut-wavefront-builder's claim (its wall value) and to the oracle-specification lead.
+**Caveats:** one concurrency (nine workers), so draft A's 4-to-9-worker sweep is not covered. Paid replay charges Open's construction, not a builder's (C0, not C0 + g, and not Open's construction on the residual's D).
+**Incidents:** none
