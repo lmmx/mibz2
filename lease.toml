@@ -11,4 +11,4 @@ question = "Independent verification and paid evaluation of exact tie-streak <->
 draws_on = ["181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/src/lib.rs", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/README.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-claude.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-chatgpt.md"]
 checkpoint = "research/cells-tie-phase-direct-transfer"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
-released = false
+released = true
