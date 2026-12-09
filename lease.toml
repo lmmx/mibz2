@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-chunked-btree-phase-jump"
+id = "grothendieckian-synthesis--cells-right-finger-phase-locator"
 holder = "antigravity"
-instance = "d7f46aefea1d7656"
-session = "40ffa93a9c6c"
-claimed_at = "2026-12-09T02:46:36+00:00"
-expires = "2026-12-09T06:46:36+00:00"
-owned_paths = ["research/synthesis/cells-chunked-btree-phase-jump/"]
-mechanisms = ["cells-chunked-btree-power-phase-jump"]
+instance = "b9ba08ba0f944648"
+session = "7741e30e0627"
+claimed_at = "2026-12-09T02:49:04+00:00"
+expires = "2026-12-09T06:49:04+00:00"
+owned_paths = ["research/synthesis/cells-right-finger-phase-locator/"]
+mechanisms = ["cells-right-finger-boundary-locator-and-w16-tag-writer"]
 programmes = ["grothendieckian-synthesis"]
-question = "Transferring I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21; mus-staircase/#post-10) phase jumps to Cells via a flat fanout-B chunked B-tree ordered-boundary index with two-sided non-commutative power-word tags (left/right Repeat(W,k)) and mark-transparent Lemma 13 offset tracking vs mark-stopping boundary: prove exact equivalence to elementary Cells replay (final band order, widths, marked offset, byte-exact decoded output) across multi-rotation (k>=1), mark-in-loser-range, tie, winner-change, and multi-cycle |Z|=0 closures; compare flat chunked B-tree (fanout B in {4,8,16,32,64}) against binary treap/splay and elementary slot-list with boundary build/maintenance, loser width reads, materialised vs tag slot writes, and writer expansion accounted separately on exhaustive small columns, adversarial high-k families, and real Wikidata blocks."
-draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/monodromy/2026-11-16-loops.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-11-12-rauzy-companion/source/rauzy-technical-report-source.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells_owned.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc"]
-checkpoint = "research/cells-chunked-btree-phase-jump"
-base = "08cc8d821e161d7d70af8f5d75ad443c85e98ffc"
+question = "In W16 Cells right-end induction, can a one-turn winner-phase prototype using a right-finger O(log k) boundary locator (tail-finger climb over subtree width sums and 1-bit mark flags, plus winner-handle climb computing right_mass for self-exclusion, skipping full rotations and stopping before marks, ties and self) with order-preserving suffix splice and single-write shared winner-word range tags (comparing pure binary-tag DAG vs W16-folded <=16 B tag composition under a sharing-aware reverse one-scan writer) eliminate both per-loser reads and per-loser writes in the hot loop? Verify exact geometry and emitted bytes against scalar Cells replay on exhaustive small columns, adversarial cases, and real Wikidata blocks, and price locator maintenance, tag pushdown/composition, writer expansion, and end-to-end constructor cost separately against unmodified Cells."
+draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
+checkpoint = "research/cells-right-finger-phase-locator"
+base = "03a69071a9440d050f9581a24d04fd5da4921f14"
 released = false
