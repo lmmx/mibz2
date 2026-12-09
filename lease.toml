@@ -11,4 +11,4 @@ question = "Frozen combined-dose follow-up to pool-contention-competitor (#2888,
 draws_on = ["research/composition-probes/pool-contention-competitor/readback.md@01f755059330939e6123cd03e259dd2d09336798", "research/composition-probes/pool-contention-competitor/README.md@01f755059330939e6123cd03e259dd2d09336798"]
 checkpoint = "research/pool-contention-combined"
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
