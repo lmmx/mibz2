@@ -11,4 +11,4 @@ question = "In production W16 Cells (with primary-row split and MARK), can maint
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0126-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-15-equal-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
 checkpoint = "research/cells-image-successor-interning"
 base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
-released = false
+released = true
