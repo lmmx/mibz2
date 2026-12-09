@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "f033a98ed4f5bbc0",
   "custody_deadline": "2026-12-09T04:10:39Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference: completed Claude Projects wind-down handoffs; prioritize 2899 and 2911, excluding editorial and CODE RED. Runtime headroom six peers; first-peer preflight active. Native archives 0, verified terminal retirements 0; bounded native join for custody.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T02:10:39Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:10:39Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T02:12:01Z"
 }
