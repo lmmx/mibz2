@@ -1,0 +1,11 @@
+action = "integrate-t14"
+by = "codex"
+claim = "grothendieckian-synthesis--band-neutral-recompression-wikidata"
+critical = false
+declared_at = 1796782773
+dep = "pr:2912@800f7a775ce4e69ff015bd7fc41c5c8541fcfe02"
+independent = false
+key = "grothendieckian-synthesis--band-neutral-recompression-wikidata--integrate-t14"
+next = "Reacquire original investigation band-neutral-recompression-wikidata under grothendieckian-synthesis if unheld; verify, check #2912 exact head and applicable CI, squash merge with explicit title/message and expected head, verify merged head, release. Research tree identical to completed 30e84e93 handoff; all six digests and 60-case reference replay pass. No further census spending."
+priority = 2
+state = "waiting"
