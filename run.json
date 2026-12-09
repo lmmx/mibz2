@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "8891c537afd21dcd",
   "custody_deadline": "2026-12-09T04:07:27Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, work-sized batch 4 on 2-vCPU/7.8GiB devbox (master 97040e01, Rust 1.99.1 pre-warmed); shared preference: latest journal direction 2026-12-08-routing-and-spelling (01:26Z/01:52Z) leading with T91 canonical rule names at birth in W16 Cells vs unchanged one-scan writer + paired i9 queue prep, and parallel equal-word join construction-avoidance claims, without reopening T88-T90 context/chart overlay work. Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T02:07:27Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:07:27Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T02:07:46Z"
 }
