@@ -10,5 +10,5 @@ programmes = ["decoder-composition", "grothendieckian-synthesis"]
 question = "T97 full shipped parallel-decoder phase table on Wikidata at shipped 10-thread i9 configuration: separate serial Huffman scanning from worker run formation, slot/strip preparation, induction, emission and RLE1/CRC, record per-block inverse routes and fallback/failed-attempt costs, cycles/time per decoded byte beside uninstrumented wall and wait data, plus diagnostic forced-kernel comparisons of #2946/#2953 only on routes they change."
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@01f755059330939e6123cd03e259dd2d09336798"]
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
 checkpoint = "research/shipped-parallel-phase-table"
