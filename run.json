@@ -5,11 +5,11 @@
   "custodian": "2b7d927da6bca8d9",
   "custody_deadline": "2026-12-09T04:11:43Z",
   "mode": "swarm",
-  "reason": "Distinct exactness receipts being preserved: selective word materialisation passes exhaustive/guards but source audit finds already implemented in current src/cells.rs, so no novel optimisation or queue. Next-slot readiness certifies guarded early reads and records alias counterexample, no timing claim. Original physical pin f2c24636 unchanged; no Cells receipt at evidence 0b382e9d. Workstation-local queue status still unavailable. Native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Peer one terminal, independently audited clean preserved clone; PR 2942 head 6e3c6c41c15bc2918ad5f9d31c67a5cfe2fbb3a0 durable CI handoff, origin hold released, no active work. Existing-operation confirmation only. Peer two preserving next-slot certificate receipt. Native archives=0; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-09T02:11:43Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-09T02:21:41Z"
+  "updated_at": "2026-12-09T02:23:48Z"
 }
