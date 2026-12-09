@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-cells-step-counters/20261209T094712Z-f2c246363c7e",
+ "branch": "master",
+ "eta": "2026-12-09T10:22:12Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2100,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cells-step-counters-20261209T094705Z.log",
+ "overdue_at": "2026-12-09T10:57:12Z",
+ "overrun_factor": 2,
+ "pin": "f2c246363c7ee15721312fba2dd6f6b1df73642a",
+ "recipe": "bench-cells-step-counters",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-09T09:47:12Z"
+}
