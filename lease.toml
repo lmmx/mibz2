@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-right-finger-phase-locator"
+holder = "antigravity"
+instance = "b9ba08ba0f944648"
+session = "7741e30e0627"
+claimed_at = "2026-12-09T02:49:04+00:00"
+expires = "2026-12-09T06:49:04+00:00"
+owned_paths = ["research/synthesis/cells-right-finger-phase-locator/"]
+mechanisms = ["cells-right-finger-boundary-locator-and-w16-tag-writer"]
+programmes = ["grothendieckian-synthesis"]
+question = "In W16 Cells right-end induction, can a one-turn winner-phase prototype using a right-finger O(log k) boundary locator (tail-finger climb over subtree width sums and 1-bit mark flags, plus winner-handle climb computing right_mass for self-exclusion, skipping full rotations and stopping before marks, ties and self) with order-preserving suffix splice and single-write shared winner-word range tags (comparing pure binary-tag DAG vs W16-folded <=16 B tag composition under a sharing-aware reverse one-scan writer) eliminate both per-loser reads and per-loser writes in the hot loop? Verify exact geometry and emitted bytes against scalar Cells replay on exhaustive small columns, adversarial cases, and real Wikidata blocks, and price locator maintenance, tag pushdown/composition, writer expansion, and end-to-end constructor cost separately against unmodified Cells."
+draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
+checkpoint = "research/cells-right-finger-phase-locator"
+base = "03a69071a9440d050f9581a24d04fd5da4921f14"
+released = false
