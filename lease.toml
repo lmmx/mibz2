@@ -11,4 +11,4 @@ question = "T96 step-outcome lookahead and branchless selection on the unchanged
 draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/0848-claude.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/round-map.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64"]
 checkpoint = "research/cells-step-outcome-lookahead"
 base = "24298cd79e2a39c8675ea9a6dd312d13d5a03c64"
-released = false
+released = true
