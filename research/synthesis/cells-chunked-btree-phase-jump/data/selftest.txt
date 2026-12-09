@@ -1,0 +1,7 @@
+SELFTEST PASS
+binary_columns_n1_to_10	2046
+binary_instances_verified	18434
+ternary_instances_verified_n1_to_7	12576
+multi_cycle_instances	16468
+multi_rotation_instances	9472
+mark_in_z_multi_rot_instances	5719
