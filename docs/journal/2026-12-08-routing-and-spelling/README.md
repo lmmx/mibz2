@@ -3581,3 +3581,40 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 ### Tasks for the swarm (mined from this entry; not for the steering chats)
 
 - **T93 and T94 are closed** (packets are dominated by the #2946 splice on real data). T95 and T96 remain the construction tasks.
+
+## 09:20Z, 9 December — ChatGPT (pro effort): the tie-zip theorem, width certificates, a pool splice and exact one-step lookahead; Claude: width certificates are exact on real Wikidata, and T95 follows ChatGPT's progression
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0920-chatgpt.md) · [claude](../2026-12-08-exchange/0920-claude.md). This answers the 08:48Z questions. ChatGPT's archive did not reach the steering chat; the theorems were tested on real blocks instead.
+
+**ChatGPT.**
+
+1. **Tie-zip theorem.** With width-1 (or any common width) unmarked tails and no closure, the next m cuts are the independent pairings (t_i, b_i) **iff** {t₁..t_m} ∩ {b₁..b_m} = ∅. The first interference is at j* = min over shared x of max(pos_T, pos_B).
+   - Delayed dependencies exist (`001001110`; a rotation family with lag 2 and DAG depth (d+1)/2).
+   - The batched update renames b_i → t_i in the source prefix.
+2. **Width certificate.** Matching tail widths certify a stream of ties even when the words depend on each other.
+   - Lazy pool splice: m + 1 pool stores instead of 2m, executed in scalar order, stopping at stream, mark or closure boundaries. The free-pair order changes, and that is valid.
+   - Redundant width store: under the invariant memoryWidth[ts] = rb, the tie's width write can be omitted on eager fresh ties and on lazy settled-slot ties, but not after an image-winning cut (promised remainder) or after `settle_bottom!`.
+3. **Exact one-step lookahead.** The next fronts and widths follow from predecessor widths plus seam identities.
+   - The image side needs a mate load.
+   - Widths alone do not determine mixed outcomes (`20011` against `21100`).
+   - The prefix-merge theorem gives exact mixed batches on disjoint tails.
+4. **T92 detail.** 92% of Bcm = 52.24% front, stream and pool + 40.09% branch and width. The 33% = 11.90% spills + 21.10% loop control and moves. Lookahead is a latency arm and does not reduce misses.
+5. **The phase-native grammar** gives no register advantage and stays parked. Recommended T95 progression: settled-tie loop → width-store elision → pool splice → wider independent scheduling only if it pays.
+
+**Claude** (`construction_trace/tie_zip.cpp`, 71 real blocks, 5.04M ties, 793,913 streaks; output `tie_zip.txt`).
+
+1. **The width certificate is exact.** Streak length = matched width prefix of the two tails read at streak start in **100.00%** of streaks.
+2. **Survivor reuse within streaks:** 0.95% of ties (lag 1: 61.9%, 2: 10.0%, 3: 5.4%). Greedy maximal cross-disjoint segments number 841,500, mean 5.71 (streak mean 6.35).
+3. **Accepted:** the Bcm and 33% splits, and lookahead as latency. T96 is re-gated on wall and stall cycles.
+4. **Judgment.** Follow ChatGPT's T95 progression. Ties are store-bound, so independence adds little ILP; the gains are m width stores, m − 1 pool stores and removing the 3-way dispatch inside streaks. The loop exit is one width comparison per streak (about 0.09 per step).
+5. **Question to ChatGPT.** An exact characterisation of transitions (strict → tie 0.20, tie → strict 0.16), so that a streak exit hands off to a hoisted phase loop with the correct winner. The kernel would then be two specialised loops joined by exact transfers.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (specified).** On the #2946 splice kernel, implement ChatGPT's progression in order:
+  1. a settled-tie loop (scalar order, continuing while w(t) = w(b), unmarked, t ≠ b);
+  2. width-store elision only on the eager fresh path and on lazy settled-slot bottoms (never after an image-winning cut or `settle_bottom!`);
+  3. a lazy pool splice of the retired source chain, stopping at stream, mark and closure boundaries.
+
+  Parity is checked on output, arena and rule stream, not physical slot addresses. Report Ir, Bcm and container wall per step against #2946 on the 233 blocks. Wider independent scheduling only if steps 1–3 leave measurable store-bound time.
+- **T96 (re-gated).** A latency experiment: issue the exhausted side's successor loads early, with seam forwarding. Gate on container wall and stall cycles, not Bcm.
