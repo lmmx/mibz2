@@ -9,6 +9,3 @@ key = "ledger-ci-check--integrate-consolidation-recovered-20261209"
 next = "Acquire ledger-ci-check review for PR 2924 at this exact head, verify lease and exact-head checks, squash merge, then finish-review; claim remains idea."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "a4409d69abb6"
-waiter_until = 1796810219
