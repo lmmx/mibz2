@@ -11,4 +11,4 @@ question = "Attack the #1 untouched Bcm bottleneck in #2946 induce_lazy_splice (
 draws_on = ["0d0ad34c352498d903fad4e027836d6c0c1a04be:docs/journal/2026-11-16-lazy-overhead.md", "0d0ad34c352498d903fad4e027836d6c0c1a04be:research/synthesis/cells-phase-cut-attribution/README.md", "0d0ad34c352498d903fad4e027836d6c0c1a04be:research/synthesis/cells-phase-chain-splice/src/lib.rs", "0d0ad34c352498d903fad4e027836d6c0c1a04be:docs/journal/2026-12-08-exchange/0920-chatgpt.md"]
 checkpoint = "research/cells-lazy-branchless-tag-stream"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
-released = false
+released = true
