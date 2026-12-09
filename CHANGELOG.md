@@ -16,12 +16,36 @@ incomplete after the package upload exceeded crates.io's size limit. The pinned 
 lazy retune below was reverted before publication by #2709, so it is not part of the shipped
 decoder.
 
-**Post-release scaling remains unmeasured for 0.5.24.** The 7 December job ran from
-`a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0`, but selected the latest `vX.Y.Z` tags:
-0.5.23 against 0.5.22. Only `py-0.5.24` existed. Its 240 error-free rows and successful exit
-therefore do not establish 0.5.24's scaling. The existing 0.5.23 history is retained, and no
-0.5.24 point is inferred from that run. See the
-[identity readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md).
+**Release scaling (RELEASING §5):** 0.5.24 (`py-0.5.24`, `a62c6de6`) against 0.5.23
+(`v0.5.23`, `76f3a3ae`) on the i9-10900K (`release-scaling/run-20261209T093633Z`, evidence
+`0d6dd48b`, sha256 `380918af…e1d29`, harness pin `a165d1b8`;
+`bench/release-scaling/2026-12-09-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.24/`, 10 rounds,
+Wikidata 210 MB, 240/240 byte-identical). The ratio is 0.5.23/0.5.24 wall, so a value above 1
+means 0.5.24 is faster. This supersedes the invalid 7 December attempt
+(`20261207T094641Z-a62c6de6e99e`, which measured 0.5.23 against 0.5.22; see the
+[identity readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)).
+- **8 and 10 threads:** 0.5.24 is faster, at 1.077 [1.066, 1.088] and 1.057 [1.034, 1.081],
+  with CPU 1.080 [1.073, 1.086] and 1.063 [1.046, 1.081].
+- **16 and 20 threads:** 0.5.24 is faster, at 1.078 [1.043, 1.114] and 1.035 [1.005, 1.066],
+  with CPU 1.104 [1.070, 1.138] and 1.063 [1.034, 1.092].
+- **1, 2, 4 and 12 threads:** flat in wall time, at 0.997, 0.987, 0.996 and 1.037, every
+  interval spanning 1 (12-thread CPU is 1.063 [1.026, 1.101]).
+
+Within-mode reading (§5.4):
+- **10 and 16 threads:** all 10 rounds of both builds ran in fast mode; the within-fast and
+  same-mode paired ratios confirm 1.057 [1.034, 1.081] and 1.078 [1.043, 1.114].
+- **20 threads:** all 10 rounds of both builds ran in fast mode; same-mode paired is
+  1.035 [1.005, 1.066], while unpaired within-fast spans 1 at 1.035 [0.990, 1.082].
+- **12 threads:** two 0.5.23 rounds landed in slow mode (8 fast, 2 slow against 10 fast for
+  0.5.24); same-mode paired is 1.021 [0.984, 1.060] (n=8) and within-fast is
+  1.016 [0.987, 1.047], spanning 1.
+- **8 threads:** the wall-only mode classifier placed every 0.5.23 run in its slow mode and
+  every 0.5.24 run in its fast mode, so it cannot separate mode from decoder there. CPU time
+  moves by the same amount (1.080 [1.073, 1.086]), and the pre-release gate's independent
+  pairing (`fad4dc5a` against v0.5.23, evidence `49bee7f0`) measured 0.922 [0.911, 0.933]
+  (candidate/0.5.23) at 8 threads.
+
+lbzip2 2.5 takes 7.15× mibz2's wall time at 1 thread, 9.57× at 8 and 10.33× at 10.
 
 ### <!-- 1 -->Features
 

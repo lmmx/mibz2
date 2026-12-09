@@ -93,12 +93,12 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
-**0.5.24 scaling is not recorded yet.** Its Python package was published on 7 December
-2026, but crate publication failed. The post-tag job selected the newest `vX.Y.Z` tag,
-which was still 0.5.23, and measured **0.5.23 against 0.5.22**. Its successful exit is not a
-measurement of 0.5.24. The release-scaling curves therefore stop at 0.5.23 until the intended pair has been
-measured and verified. The [readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)
-records the bundle's identities and the remaining work.
+**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate
+publication remains incomplete after the upload exceeded crates.io's size limit. The 7
+December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not
+imported ([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)).
+The 9 December run verified both release commits explicitly before timing and is recorded
+below.
 
 These post-release runs describe what shipped; they do not replace the physical
 pre-release regression gate or any required target-machine validation of a change. Each run
