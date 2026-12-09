@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-lazy-tie-conservation-spills"
+id = "grothendieckian-synthesis--cells-lazy-tie-settle-and-spill"
 holder = "antigravity"
-instance = "6e5ee18b18e84993"
-session = "bf89c069c725"
-claimed_at = "2026-12-09T09:24:22+00:00"
-expires = "2026-12-09T13:24:22+00:00"
-owned_paths = ["research/synthesis/cells-lazy-tie-conservation-spills/"]
-mechanisms = ["cells-lazy-tie-slot-conservation-and-spill-elimination"]
+instance = "d9c358dc1da40f3c"
+session = "947b439ece29"
+claimed_at = "2026-12-09T09:24:33+00:00"
+expires = "2026-12-09T12:24:33+00:00"
+owned_paths = ["research/synthesis/cells-lazy-tie-settle-and-spill/"]
+mechanisms = ["cells-lazy-tie-settle-and-spill"]
 programmes = ["grothendieckian-synthesis"]
-question = "With T95 (width-1 tie-streak batching) and T96 (step-outcome lookahead) held by sibling peers, attack the third round-48 construction-constant lever on the unchanged #2946 lazy_splice baseline: why does induce_lazy_splice still cost 95.21 Ir/cell vs eager splice_geo 54.58 Ir/cell (+74%)? Prove exact lazy tie-slot conservation (deferred settlement and dead-slot reuse on stream-born/mixed ra==rb ties, with minimal counterexample to phase-exit stale-width elision), perform PC-level Callgrind+objdump spill attribution of lazy_splice, and compare exact ablated arms (lazy_control, lazy_splice, lazy_tie_conserve, lazy_cold_split, lazy_tie_cold) on exhaustive small columns, 5 guard corpora, and all 233 Wikidata blocks (leaving T95, T96, packets, and write_owned untouched)."
-draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-cut-attribution/README.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:src/cells_lazy_induce.rs"]
-checkpoint = "research/cells-lazy-tie-conservation-spills"
+question = "On unchanged #2946 induce_lazy_splice, test two orthogonal unheld levers for mandatory ties and the 33% register-spill bottleneck: (1) cold-state compaction + outlining (LazyState behind 1 pointer + non-inlined stream/alloc/long-rule slow paths) to escape the 2026-11-16 spill obstruction, and (2) zero-churn pre-settle tie slot reuse across all 3 unsettled tie classes (U,U)/(S,U)/(U,S) plus fresh-tie redundant width-store elision; prove exact slot-graph equivalence and lz.peak <= baseline, give constructive counterexamples to weaker tie-reuse invariants, verify exhaustive small columns + 233 Wikidata blocks bit-exact, and price guards, stores, Callgrind Ir/Dr/Dw/D1m/Bcm + (%rsp) spills, and paired container wall."
+draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-11-16-lazy-overhead.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-cut-attribution/README.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md"]
+checkpoint = "research/cells-lazy-tie-settle-and-spill"
 base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
 released = false
