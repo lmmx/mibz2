@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Independently review pushed T12 evidence, reconcile current frontier, and integrate PR #2908 at an exact verified head; counts only, no study reruns or workstation jobs"
 checkpoint = "claude/project-thread-3n9no5"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
-released = false
+released = true
