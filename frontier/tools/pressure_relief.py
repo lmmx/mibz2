@@ -7,6 +7,7 @@ acquire, dispatch or merge. The same projection can feed selection and admission
 import datetime as dt
 from dataclasses import dataclass
 import re
+import tarfile
 
 
 @dataclass(frozen=True)
@@ -144,21 +145,25 @@ def queue_signals(ledger, remedies):
     ]
 
 
-def duration_signals(rows):
+UNRESOLVED_DURATION_STATES = {"overdue", "unended", "ended without evidence", "failed",
+                              "recovery-required", "stalled", "superseded"}
+
+
+def duration_signals(rows, settled_pins=()):
     """Exact receipt observations; inspection is external, never new execution supply.
 
     A later start or a nonzero wrapper exit does not settle missing publication. Only the
     existing receipt interpreter's final evidence removes these roots. Cooperative yields
     and suspensions are not execution overruns.
     """
-    unresolved = {"overdue", "unended", "ended without evidence", "failed",
-                  "recovery-required", "stalled", "superseded"}
     out = []
     for row in rows:
         recipe, pin, attempt = (row.get(k) for k in ("recipe", "pin", "attempt"))
-        if row.get("state") not in unresolved or not _pin(pin) or not all(
+        if row.get("state") not in UNRESOLVED_DURATION_STATES or not _pin(pin) or not all(
             isinstance(v, str) and v for v in (recipe, attempt)
         ):
+            continue
+        if (recipe, pin) in settled_pins:
             continue
         key = f"workstation-duration:{recipe}:{pin}:{attempt}"
         out.append(Signal(key, f"inspect-workstation:{recipe}:{pin}:{attempt}",
@@ -812,6 +817,7 @@ def observe(*, limit=12, queue_state=None, f=None):
             signals.extend(check_signals(number, head, checks, fresh=True))
         except (OSError, ValueError, KeyError, TypeError, subprocess.TimeoutExpired):
             issues.append(f"PR {number}: latest check-run metadata unavailable")
+    state = {"state": "unknown", "reason": "queue read failed"}
     try:
         state = queue_state if queue_state is not None else f.read_workstation_queue_state(fetch=True)
         ledger = workstation_ledger(state)
@@ -826,7 +832,19 @@ def observe(*, limit=12, queue_state=None, f=None):
         if receipt_error:
             issues.append(f"workstation duration unknown ({receipt_error})")
         else:
-            signals.extend(duration_signals(rows))
+            settled = set()
+            for row in rows:
+                if row.get("state") not in UNRESOLVED_DURATION_STATES:
+                    continue
+                recipe, pin = row.get("recipe"), row.get("pin")
+                if not isinstance(recipe, str) or not _pin(pin):
+                    continue
+                try:
+                    if f.pin_has_evidence(state, recipe, pin):
+                        settled.add((recipe, pin))
+                except (OSError, ValueError, KeyError, TypeError, tarfile.TarError, EOFError):
+                    issues.append(f"exact duration evidence unknown for {recipe}@{pin[:12]}")
+            signals.extend(duration_signals(rows, settled))
     latest, error = f.read_open_prs()
     if latest is None:
         return [], issues + [error or "PR refresh failed"], False

@@ -3368,19 +3368,33 @@ def retirement_plan(ledger):
 
 def retirement_check(pair):
     """Read-only precondition for one requested exact bare-tag retirement."""
-    recipe, separator, pin = pair.partition("@")
-    if not separator or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", recipe) or not re.fullmatch(r"[0-9a-f]{40}", pin):
-        print("retirement refused: expected recipe@full-sha")
+    return retirement_checks([pair])
+
+
+def retirement_checks(pairs):
+    """Read one shared ledger for a bounded requested batch; print its allowed exact pairs."""
+    if not pairs or len(pairs) > 256:
+        print("refused: retirement batch must contain 1..256 exact pairs")
         return 1
+    parsed = []
+    for pair in pairs:
+        recipe, separator, pin = pair.partition("@")
+        if not separator or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", recipe) or not re.fullmatch(r"[0-9a-f]{40}", pin):
+            print("refused: malformed retirement pair (expected recipe@full-sha)")
+            return 1
+        parsed.append((recipe, pin))
     queue = read_workstation_queue_state(fetch=True)
     ledger = workstation_ledger(queue)
-    allowed = any(action == "retire" and r == recipe and sha == pin
-                  for action, r, sha, _ in retirement_plan(ledger))
-    if recipe in queue.get("hold_tags", set()):
-        allowed = False
-    print(f"{pair}: " + ("exact evidence and recorded readback; bare tag" if allowed
-                         else "retirement refused: queued, held, changed, unread, or unknown"))
-    return 0 if allowed else 1
+    allowed = {(r, sha) for action, r, sha, _ in retirement_plan(ledger) if action == "retire"}
+    refused = False
+    for recipe, pin in dict.fromkeys(parsed):
+        pair = f"{recipe}@{pin}"
+        if (recipe, pin) in allowed and recipe not in queue.get("hold_tags", set()):
+            print(f"allowed {pair}")
+        else:
+            refused = True
+            print(f"refused {pair}: queued, held, changed, unread, or unknown")
+    return 1 if refused else 0
 
 
 def _supply_pin(c, prs_by_claim, preserved):
@@ -6975,7 +6989,8 @@ def _build_parser():
 
     add_cmd("news", "list unposted default/experimental ledger changes")
     p_ws = add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
-    p_ws.add_argument("--retire-check", metavar="RECIPE@SHA", help="read-only exact retirement prerequisite")
+    p_ws.add_argument("--retire-check", metavar="RECIPE@SHA", nargs="+",
+                      help="read-only exact retirement prerequisites for one batch")
     add_cmd("holds", "list the holds on origin")
 
     p_claim = add_cmd("claim", "acquire a hold, atomically, on origin")
@@ -7093,7 +7108,7 @@ def main(argv):
     elif cmd == "news":
         return news()
     elif cmd == "workstation":
-        return retirement_check(args.retire_check) if args.retire_check else workstation_report()
+        return retirement_checks(args.retire_check) if args.retire_check else workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
             state = (f"malformed ({v['_malformed']})" if v.get("_malformed")

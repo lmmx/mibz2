@@ -170,7 +170,9 @@ threshold under the workstation's state directory and tries the existing guarded
 identity is required by that route. Failed publication stays explicitly unknown with the
 local report retained; there is no fallback to the retired issue channel. The report names
 recipe, full pin, start, expected and elapsed seconds; absent an exact stage observation,
-execution versus finalisation remains unresolved. Receipt-based overdue and missing-evidence
+execution versus finalisation remains unresolved. A marker written only when this exact
+invocation returns distinguishes wrapper completion from pending receipt publication; its
+exit code is not a scientific verdict. Receipt-based overdue and missing-evidence
 roots point to owner-only inspection/publication recovery and create no recruitment supply.
 
 **Terminal queue reconciliation.** `frontier.py workstation` keeps evidence presence separate

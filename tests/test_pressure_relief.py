@@ -182,9 +182,28 @@ class LiveAdapterTests(unittest.TestCase):
             self.assertEqual(out["eligible"], {})
             self.assertEqual(len(out["blocked"]), 1)
             self.assertIn("owner-only", out["blocked"][0][1])
+        self.assertEqual(p.duration_signals([{**row, "state": "overdue"}], {("bench-x", self.H)}), [])
+        self.assertEqual(len(p.duration_signals([{**row, "state": "overdue"}], {("bench-x", "b" * 40)})), 1)
         for state in ("evidenced", "running", "yielded", "suspended"):
             self.assertEqual(p.duration_signals([{**row, "state": state}]), [])
         self.assertEqual(p.duration_signals([{**row, "state": "overdue", "pin": "short"}]), [])
+
+    def test_recorded_fifty_minute_threshold_and_exact_evidence_relief(self):
+        import datetime as dt
+        import workstation_receipts as receipts
+        attempt = "bench-x/20261201T191440Z-" + self.H[:12]
+        events = {attempt: {"started": {"pin": self.H, "eta": "2026-12-01T19:39:40Z",
+                                       "overdue_at": "2026-12-01T20:04:40Z"}}}
+        before = dt.datetime.fromisoformat("2026-12-01T20:04:39+00:00")
+        threshold = before + dt.timedelta(seconds=1)
+        self.assertEqual(p.duration_signals(receipts.classify(events, before)), [])
+        crossed = p.duration_signals(receipts.classify(events, threshold))
+        self.assertEqual(len(crossed), 1)
+        self.assertEqual(crossed, p.duration_signals(receipts.classify(events, threshold)))
+        events[attempt]["ended"] = {"exit": 1, "pin": self.H}
+        self.assertEqual(len(p.duration_signals(receipts.classify(events, threshold))), 1)
+        events[attempt]["evidence"] = {"run": "x/run-20261201T191440Z", "outcome": "STOP"}
+        self.assertEqual(p.duration_signals(receipts.classify(events, threshold)), [])
 
     def test_release_claim_and_stale_snapshot(self):
         out = p.sensed_frontier([], claims=self.claims, all_holds={}, live=_live,

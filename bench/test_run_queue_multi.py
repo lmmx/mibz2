@@ -854,6 +854,23 @@ class OverrunObserver(ScratchRepos):
         self.assertIn("remote visibility unknown", "\n".join(p.read_text() for p in logs))
         self.assertEqual(self.calls("gh"), [])
 
+    def test_observed_wrapper_return_separates_publication_from_execution(self):
+        self.prepare()
+        (self.a.dev / "bench/receipt.sh").write_text(
+            '#!/bin/bash\nif [[ $1 == start ]]; then\n'
+            ' echo "$2/20261201T191440Z-${3:0:12} 2026-12-01T19:14:40Z"\n'
+            'elif [[ $1 == end ]]; then sleep 5; fi\n'
+        )
+        queue = self.a.dev / "bench/workstation-queue.txt"
+        queue.write_text("# receipts: evidence\n" + queue.read_text())
+        self.a.head = self.a.commit("delayed receipt fixture")
+        self.a.ready("a1")
+        r = self.observe("0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        body = next(iter(self.remote_reports().values()))
+        self.assertIn("wrapper returned exit 0; receipt publication or finalisation pending", body)
+        self.assertIn("not a scientific verdict", body)
+
     def test_completion_joins_long_sleep_and_releases_machine_lock(self):
         self.prepare(estimate="1h")
         r = self.observe("0")

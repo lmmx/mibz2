@@ -351,6 +351,7 @@ class RetireSignal(unittest.TestCase):
             "import subprocess, sys\n"
             + (f"subprocess.run(['git', 'push', '-f', 'origin', '{move_to}:refs/tags/ready/bench-a'], check=True)\n"
                if move_to else "")
+            + ("" if reject else "[print('allowed ' + p) for p in sys.argv[3:]]\n")
             + f"sys.exit({1 if reject else 0})\n"
         )
         workflow = (HERE.parent / ".github/workflows/run-signal.yml").read_text()

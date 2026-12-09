@@ -412,6 +412,8 @@ link_legacy_evidence() {
   done
 }
 end_receipt() {  # <exit status>
+  # An exact local boundary, not a guessed outcome file from another recipe.
+  printf '%s %s\n' "${started:-}" "$1" > "$mark/observer-stage"
   [[ -n $attempt ]] || return 0
   link_legacy_evidence
   timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
@@ -430,8 +432,12 @@ overrun_text() {  # <limit seconds> <stage>
   printf '**Uncertain:** whether the run is stalled or only slow; the estimate is a declaration, not a measurement. Clears on exact-pin evidence for %s at %s or a recorded disposition.\n' "$recipe" "$ready"
 }
 overrun_report() {  # <limit seconds>
-  local stage incident hex crossing tools rc retry elapsed
+  local stage incident hex crossing tools rc retry elapsed observed_start observed_status
   stage="execution or finalisation unresolved; no exact stage receipt observed"
+  if [[ -f $mark/observer-stage ]] && read -r observed_start observed_status < "$mark/observer-stage" \
+     && [[ $observed_start == "$started" && $observed_status =~ ^-?[0-9]+$ ]]; then
+    stage="benchmark wrapper returned exit $observed_status; receipt publication or finalisation pending (not a scientific verdict)"
+  fi
   say "OVERDUE: $recipe at $ready has run $(( $1 / 60 )) min, $factor x its upper estimate; $stage. Observation only: nothing is stopped."
   crossing=$(date -u -d "@$(( start_epoch + $1 ))" +%Y-%m-%dT%H%M%SZ)
   hex=$(printf 'workstation-overrun|%s|%s|%s|%s|%s' "${repo:-$name}" "$recipe" "$ready" "$started" "$factor:$expect_secs" \
@@ -441,7 +447,9 @@ overrun_report() {  # <limit seconds>
   mkdir -p "$state/incidents" && overrun_text "$elapsed" "$stage" > "$state/incidents/$incident" \
     || { say "OVERDUE report could not be written locally"; return 0; }
   # the guarded incident record, from origin's default branch (never the checked-out pin's copy)
+  say "OVERDUE incident pending; remote visibility unknown until publication succeeds"
   tools=$(mktemp -d)
+  trap '[[ -z ${tools:-} ]] || rm -rf "$tools"' EXIT
   local def; def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
   if mkdir -p "$tools/frontier/tools" \
      && git show "$def:frontier/tools/swarm.py" > "$tools/frontier/tools/swarm.py" 2>/dev/null; then
@@ -561,7 +569,7 @@ if [[ $housing == podman ]]; then
 fi
 
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
-started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+started=${started:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
 if just submit "$recipe" "${args[@]}"; then
   end_receipt 0

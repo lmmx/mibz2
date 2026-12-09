@@ -113,7 +113,13 @@ jobs:
           set -uo pipefail
           queued=$(grep -v '^[[:space:]]*#' bench/workstation-queue.txt | awk 'NF >= 2 {print $1}')
           refused=0; n=0
-          for pair in $PAIRS; do
+          read -r -a pairs <<< "${PAIRS//$'\n'/ }"
+          checked=$(mktemp)
+          trap 'rm -f "$checked"' EXIT
+          # One receipt/bundle read for the batch, not a full archive scan per tag.
+          python3 frontier/tools/frontier.py workstation --retire-check "${pairs[@]}" > "$checked" || refused=1
+          cat "$checked"
+          for pair in "${pairs[@]}"; do
             recipe=${pair%@*}; sha=${pair#*@}
             if [[ ! $recipe =~ ^[a-z0-9][a-z0-9-]*$ || ! $sha =~ ^[0-9a-f]{40}$ ]]; then
               echo "::warning::$pair: not recipe@full-sha; skipped"; refused=1; continue
@@ -129,7 +135,7 @@ jobs:
             if [[ -z $(git for-each-ref --contains "$sha" --count=1 refs/remotes/origin 2>/dev/null) ]]; then
               echo "::warning::$recipe: no branch keeps $sha reachable; the tag stays for provenance"; refused=1; continue
             fi
-            python3 frontier/tools/frontier.py workstation --retire-check "$pair" \
+            grep -Fxq -- "allowed $pair" "$checked" \
               || { echo "::warning::$recipe: evidence/readback prerequisites failed"; refused=1; continue; }
             if git push --force-with-lease="refs/tags/ready/$recipe:$sha" origin ":refs/tags/ready/$recipe"; then
               echo "retired ready/$recipe at $sha"; n=$((n + 1))

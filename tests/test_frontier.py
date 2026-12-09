@@ -7004,7 +7004,7 @@ class TestPrototypeSupply(unittest.TestCase):
         self.assertEqual([a for a, *_ in plan], ["retire"])
         self.assertIn("guarded `retire`", plan[0][3])
         wf = (REPO_ROOT / ".github/workflows/run-signal.yml").read_text()
-        self.assertIn('--retire-check "$pair"', wf)
+        self.assertIn('--retire-check "${pairs[@]}"', wf)
         self.assertIn('--force-with-lease="refs/tags/ready/$recipe:$sha"', wf)
 
     def test_retirement_check_rejects_queued_held_changed_unread_and_unknown(self):
@@ -7028,6 +7028,16 @@ class TestPrototypeSupply(unittest.TestCase):
                      contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(self.mod.retirement_check(f"bench-old@{FAKE_PIN}"),
                                      0 if kind == "good" else 1)
+
+    def test_retirement_batch_reads_the_common_ledger_once(self):
+        qs = _qs(ready={"bench-old": FAKE_PIN, "bench-second": FAKE_PIN},
+                 evidence={"old": [FAKE_PIN], "second": [FAKE_PIN]})
+        with mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs) as read, \
+             mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0", "second/run-1"}), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.retirement_checks([f"bench-old@{FAKE_PIN}", f"bench-second@{FAKE_PIN}"]), 0)
+        read.assert_called_once_with(fetch=True)
+        self.assertEqual(len(out.getvalue().splitlines()), 2)
 
     def test_readback_is_delta_evidence_not_an_arbitrary_mention(self):
         run = "old/run-20261202T000000Z"
