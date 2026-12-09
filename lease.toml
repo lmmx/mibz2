@@ -11,4 +11,4 @@ question = "T91 (01:26Z/01:52Z): In the actual W16 Cells path, does interning jo
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671", "src/cells.rs@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671", "src/cells_owned.rs@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"]
 checkpoint = "research/cells-birth-interning"
 base = "a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"
-released = false
+released = true
