@@ -9,4 +9,4 @@ mechanisms = ["rle1-count-acquisition-before-inversion"]
 programmes = ["decoder-composition"]
 question = "Complete exact-head integration of reviewed PR #2899 using existing validation and continuation evidence"
 base = "e1ddf5e45e2821d3bdddd0810bca894460e9c610"
-released = false
+released = true
