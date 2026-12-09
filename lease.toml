@@ -11,4 +11,4 @@ question = "In W16 Cells right-end induction, what is the exact structural origi
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "docs/journal/2026-12-08-exchange/0126-claude.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "src/cells.rs@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "src/cells_owned.rs@3dd30bf6cbc01769aedbeb2078431d3e58de52e7"]
 checkpoint = "research/cells-equal-word-join-avoidance"
 base = "3dd30bf6cbc01769aedbeb2078431d3e58de52e7"
-released = false
+released = true
