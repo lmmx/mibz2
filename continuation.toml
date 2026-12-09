@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--two-handed-induction-at-scale--integrate-2915-
 next = "Review the integration receipt and exact-head checks; preserve the existing independent research validation at f9767af3103dc7040783a0f250fa401e70bb693b. Run coord.py head-sha/checks, squash-merge PR #2915 with expected head 5c6ae200aff438a083f5d11fd05f5752fe7b39a8 and explicit title/message, verify head-sha --merged, release the hold and dispose this continuation."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "26738b77f242"
+waiter_until = 1796783685
