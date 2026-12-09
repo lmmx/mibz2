@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-cells-birth-interning/20261209T103345Z-f1d89f210947",
+ "branch": "master",
+ "eta": "2026-12-09T10:53:45Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cells-birth-interning-20261209T103338Z.log",
+ "overdue_at": "2026-12-09T11:13:45Z",
+ "overrun_factor": 2,
+ "pin": "f1d89f2109474a153c8728b1292f6ccd1fdbbb2e",
+ "recipe": "bench-cells-birth-interning",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-09T10:33:45Z"
+}
