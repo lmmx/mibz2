@@ -1,0 +1,4 @@
+/target
+/target_jcc32
+/data/*.bz2
+/data/*.out

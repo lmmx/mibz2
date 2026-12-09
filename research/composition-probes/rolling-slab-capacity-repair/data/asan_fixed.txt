@@ -1,0 +1,24 @@
+# ASan, FIXED code: RUSTFLAGS=-Zsanitizer=address ASAN_OPTIONS=detect_leaks=0 cargo +nightly test --release --target x86_64-unknown-linux-gnu
+## rolling-slab-capacity-repair (all tests)
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test ensure_capacity_preserves_contents_across_generated_states ... ok
+test ensure_capacity_is_a_no_op_when_already_large ... ok
+test ensure_capacity_gives_absolute_floor_on_cleared_scratch ... ok
+test reused_scratch_level1_then_level2_long_run_is_exact ... ok
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.85s
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+## direct-mtf-rolling-slab-open --lib
+test open_core::outq::tests::miri_outq_wire_and_wire_xor ... ok
+test open_core::outq::tests::wire_and_wire_xor_overflow_and_epoch_boundaries ... ok
+test open_core::cycle_tape::tests::exhaustive_binary_stateless_cut_proof ... ok
+test tests::anchor_idx_exact_exhaustive ... ok
+test open_core::outq::tests::wire_and_wire_xor_small_and_span_boundaries ... ok
+test open_core::cycle_tape::tests::exhaustive_ternary_stateless_cut_proof ... ok
+test open_core::cycle_tape::tests::adversarial_homogeneous_and_count_equals_byte_streams ... ok
+test tests::exact_malformed_errorkind_parity ... ok
+test tests::exact_homogeneous_rle1_and_periodic_stress ... ok
+test tests::seeded_fuzz_b5_avx2_vs_scalar_differential ... ok
+test tests::track_a_all_walk_arms_exact ... ok
+test tests::exact_adversarial_chimeric_alpha258_multistream_false_magic ... ok
+test tests::exact_corpora_and_differential_scalar_vs_avx2 ... ok
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 58.62s

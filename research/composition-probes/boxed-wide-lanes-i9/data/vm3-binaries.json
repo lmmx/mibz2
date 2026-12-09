@@ -1,0 +1,13 @@
+{
+  "base": {
+    "a6b_endpoint_run": "555b6eacbe87281a3e2afc4fe5845580f09e1cbd77eb4f0a3f19f398517b96d4",
+    "ab": "547b9c575a21879990c6316b28e2aa9d6dbac1b5d40f6702ccd642b695533516",
+    "windows": "a081fcf8a1f6ff01f6ab2271a54ea37add4fb5c6efbf65032d157935e6b2c011"
+  },
+  "cand": {
+    "a6b_endpoint_run": "6407f2624fda3ed364f1222d05dbd3a85efc8e578ef32663c57fd0c3b139ab2c"
+  },
+  "candu": {
+    "a6b_endpoint_run": "7b92c46671dcd1e91499f7c0a67e3f5d6b8f9bf7f46a07a094ed42e51fd7f60f"
+  }
+}

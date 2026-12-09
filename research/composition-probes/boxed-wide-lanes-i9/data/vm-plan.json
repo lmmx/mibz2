@@ -1,0 +1,271 @@
+{
+  "vm": true,
+  "rounds": 15,
+  "cells": [
+    [
+      "wikidata",
+      1
+    ],
+    [
+      "text",
+      1
+    ]
+  ],
+  "schedule": [
+    {
+      "round": 0,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 1,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 2,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 3,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 4,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 5,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 6,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 7,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 8,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 9,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 10,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 11,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 12,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 13,
+      "order": [
+        "cand",
+        "base"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    },
+    {
+      "round": 14,
+      "order": [
+        "base",
+        "cand"
+      ],
+      "cells": [
+        [
+          "wikidata",
+          1
+        ],
+        [
+          "text",
+          1
+        ]
+      ]
+    }
+  ]
+}

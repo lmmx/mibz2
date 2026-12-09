@@ -4,6 +4,8 @@
 |---|---|---|---|
 | 26 Nov 2026 | ChatGPT, relayed by Louis | `2026-11-26-chatgpt.md` (verbatim) | the corrections below |
 | 26 Nov 2026 | ChatGPT, relayed by Louis | `2026-11-26-chatgpt-on-the-post.md` (verbatim, with its figures described for remaking) | the brief for the post's restructure |
+| 2 Dec 2026 | independent agent (not the harness author, queuer or admitter) | `2026-12-02-renewal-s5-raw-control-review.md` + `2026-12-02-renewal-s5-audit.py` | attests the renewed five-factor i9 cell's raw controls; `frontier/model/receipt.json` becomes `validated` |
+| 8 Dec 2026 | agent not the harness author, re-pinner, queuer or runner (it admitted the readback) | `2026-12-08-renewal-s6-raw-control-review.md` (2 December audit script, unmodified) | attests the s6 cell on the 0.5.24 default; the receipt moves to it |
 
 ## Corrections made from the ChatGPT review (26 November)
 

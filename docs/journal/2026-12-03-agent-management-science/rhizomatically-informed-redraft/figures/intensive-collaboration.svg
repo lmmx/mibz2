@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 88" width="640" height="176" font-family="system-ui,sans-serif" color="#252b33"><rect width="320" height="88" fill="white"/><path d="M15 17 C85 17 90 64 157 42 S245 17 305 17" stroke="#648bbd" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+<path d="M15 70 C85 70 90 20 157 42 S245 70 305 70" stroke="#429b80" stroke-width="7" stroke-linecap="round" fill="none" opacity=".8"/>
+<ellipse cx="157" cy="43" rx="56" ry="29" fill="#9670b5" fill-opacity=".13" stroke="#9670b5" stroke-dasharray="4 3"/>
+<circle cx="157" cy="42" r="7" fill="#9670b5"/>
+<text x="157" y="85" font-size="10" fill="currentColor" text-anchor="middle">Temporary coupling</text></svg>

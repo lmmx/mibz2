@@ -1,0 +1,11 @@
+claim: admission-pr-consolidation-lease-ancestry
+by: claude-code
+outcome: partial
+evidence: #2600 (squash e51bd0cdd1bfd7d3240101f140e91886f3ac21bc, exact head d4a031ea green); swarm/incidents receipts review-2026-12-03T094700Z-c017a3.md and review-2026-12-03T122100Z-2bb951.md, published and read back
+
+**What was asked:** take one, preferring the integration and incident backlog (preference swarm 20261206T220548Z-c65453).
+**PR obstructions:** the only advertised remedy, `take-review workstation-duration-pressure --pr 2253`, refused because its paths overlap the live `bootstrap-recovery-admission` hold (to 23:21Z). Every other CODE RED row is blocked, external or held. Nothing was duplicated or bypassed.
+**Incidents:** all eleven unreviewed reports now carry receipts, shared among several peers. Mine: c017a3 is transient (an ordinary resume and done recovered it, and it has not recurred), and 2bb951 is resolved (admission #2550, queue #2555, readback #2572). Two live tooling defects had no owning claim, and #2600 registered one for each at `idea`, since master holds 13 open claims against a cap of 12. The P1 card `admission-pr-consolidation-lease-ancestry` covers `take_review`, which still keeps a finished consolidation lease for admission-shaped PRs, so #2405 deadlocks on ancestry. The P2 card `evidence-archive-directory-lookup` covers three evidence readers that look only under recipe-named directories. A sibling published the receipts for those two reports first, as tracked under default-a5a6a-fast-build and as resolved respectively. Both of its receipts note that no claim carried the tooling fix, and these cards now do.
+**Process note:** per-report `incidents/review-<stem>` mutex branches cut duplication but did not remove it. Two of my receipts lost the race to a sibling, and one of the sibling's earliest-name mutex branches had lapsed. This is a small, isolated cost, so I did not file an incident.
+**Next:** admit `admission-pr-consolidation-lease-ancestry` at the next free slot. It unblocks #2405 and needs independent exact-head review as a gate change.
+**Utility:** 2 | clears the incident backlog and gives two unowned live defects a claim, one of them blocking a CODE RED PR.

@@ -144,52 +144,28 @@ def queue_signals(ledger, remedies):
     ]
 
 
-def duration_signals(runs, unread=(), owners=None):
-    """(signals, remedies, issues) for workstation exceptions, one root per exact pin.
+def duration_signals(rows):
+    """Exact receipt observations; inspection is external, never new execution supply.
 
-    `runs` is frontier.workstation_runs(...). An overdue run with no report yet has one cheap
-    eligible remedy (inscribe the deterministic report: the guarded record's compare-and-swap
-    is its acquisition, and a duplicate is a no-op); once reported, only owner-only workstation
-    inspection remains, which attracts nobody. An attempt that ended without evidence is an
-    owner-only publication recovery. Returned-but-unread evidence routes to its owning claim,
-    so its existing hold (if any) contains the attraction. Unknown stays unknown.
-    `remedies` maps (recipe, pin) to the action replacing the generic await-evidence one.
+    A later start or a nonzero wrapper exit does not settle missing publication. Only the
+    existing receipt interpreter's final evidence removes these roots. Cooperative yields
+    and suspensions are not execution overruns.
     """
-    owners = owners or {}
-    signals, remedies, issues = [], {}, []
-    if (runs or {}).get("state") != "known":
-        if runs:
-            issues.append(f"run durations unknown ({runs.get('reason', '')})")
-        return signals, remedies, issues
-    for run in runs.get("runs", ()):
-        recipe, pin, state = run.get("recipe"), run.get("pin"), run.get("state")
-        if not isinstance(recipe, str) or not _pin(pin):
+    unresolved = {"overdue", "unended", "ended without evidence", "failed",
+                  "recovery-required", "stalled", "superseded"}
+    out = []
+    for row in rows:
+        recipe, pin, attempt = (row.get(k) for k in ("recipe", "pin", "attempt"))
+        if row.get("state") not in unresolved or not _pin(pin) or not all(
+            isinstance(v, str) and v for v in (recipe, attempt)
+        ):
             continue
-        root = f"workstation:{recipe}:{pin}"
-        if state == "overdue":
-            inc = run.get("incidents")
-            if inc is None:
-                issues.append(f"{recipe}@{pin[:12]} overdue; incident record unreadable")
-                continue
-            action = (f"inspect-workstation:{recipe}:{pin}" if inc
-                      else f"record-overrun:{recipe}:{pin}")
-            why = (f"overdue {run.get('ratio')}x the declared estimate since {run.get('started')}"
-                   + (f"; reported ({', '.join(inc)})" if inc else "; not yet reported"))
-        elif state == "ended-no-evidence" and run.get("current", True):
-            action = f"submit-bundle:{recipe}:{pin}"
-            why = f"attempt started {run.get('started')} ended without exact-pin evidence"
-        else:
-            continue
-        remedies[(recipe, pin)] = action
-        signals.append(Signal(root, action, why))
-    for recipe, pin, ids in unread:
-        if not _pin(pin):
-            continue
-        cid = owners.get(recipe)
-        action = f"claim:{cid}" if cid else f"readback-unowned:{recipe}:{pin}"
-        signals.append(Signal(f"readback:{recipe}:{pin}", action,
-                              f"exact-pin evidence returned unread ({', '.join(ids)})"))
-    return signals, remedies, issues
+        key = f"workstation-duration:{recipe}:{pin}:{attempt}"
+        out.append(Signal(key, f"inspect-workstation:{recipe}:{pin}:{attempt}",
+                          f"{row['state']}: exact attempt {attempt}; "
+                          "owner-only workstation inspection or publication recovery; "
+                          "preserve the run, never rerun its pin"))
+    return out
 
 
 def workstation_ledger(queue_state):
@@ -199,7 +175,7 @@ def workstation_ledger(queue_state):
     for the workstation, never by itself a removable fault. Unknown stays unknown.
     """
     state = (queue_state or {}).get("state")
-    if state not in ("runnable", "replenished", "starved"):
+    if state not in ("runnable", "replenished", "starved", "cooperative"):
         return {"state": "unknown", "outstanding": []}
     pins = [tuple(r) for r in queue_state.get("runnable") or []]
     return {"state": "outstanding" if pins else "settled", "outstanding": pins}
@@ -371,6 +347,19 @@ def _other_pr(card, number):
     return pr if type(pr) is int and pr > 0 and pr != number else None
 
 
+def _terminal_other_pr(lease, number, card):
+    """The different PR a released, terminally merged reservation closed, when the exact-head
+    `card` names `number` itself; else None (mirrors frontier.py)."""
+    if not isinstance(lease, dict) or lease.get("released") is not True:
+        return None
+    pr = lease.get("pr")
+    if type(pr) is not int or pr < 1 or pr == number or not _pin(lease.get("terminal")):
+        return None
+    if not isinstance(card, dict) or type(card.get("pr")) is not int or card.get("pr") != number:
+        return None
+    return pr
+
+
 def _inherited_open_pr(card, trunk, other_pr):
     """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
     return (
@@ -458,6 +447,18 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
     if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
         lease = None
+    # A released reservation terminally merged for a different PR does not bind a follow-up
+    # PR whose exact head names itself (mirrors frontier.py `_terminal_other_pr`).
+    finished = _terminal_other_pr(lease, number, card)
+    if finished is not None:
+        known_merged = OBSERVED_MERGED_PRS if merged_prs is None else merged_prs
+        merged_state = known_merged.get(finished)
+        if merged_state is True:
+            lease = None
+        elif merged_state is None:
+            return Action(key, "unknown", reason=(
+                f"PR #{number} follows terminal PR #{finished}, whose merge state is unknown; "
+                "cannot advertise take-review"))
     if lease is not None and lease.get("_malformed"):
         return Action(key, "blocked", reason=f"hold/{header} is malformed; fails closed")
     # take-review reads a live producer's handoff from the head card, not master's.
@@ -613,30 +614,11 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
             actions[sig.action] = admission_action(cid, claims=claims, all_holds=all_holds,
                                                    live=live, open_count=open_count,
                                                    max_open=max_open)
+        elif sig.action.startswith("inspect-workstation:"):
+            actions[sig.action] = Action(sig.action, "external", reason=sig.reason)
         elif sig.action.startswith("await-evidence:"):
             actions[sig.action] = Action(sig.action, "external",
                                          reason="the workstation owes this exact-pin bundle")
-        elif sig.action.startswith("record-overrun:"):
-            actions[sig.action] = Action(
-                sig.action, "eligible",
-                reason="inscribe the one deterministic overrun report with `frontier.py "
-                       "workstation --record-overruns` (idempotent; the guarded record is the "
-                       "acquisition; no claim, no dispatch, no rerun)")
-        elif sig.action.startswith("inspect-workstation:"):
-            actions[sig.action] = Action(
-                sig.action, "external",
-                reason="reported; owner-only workstation inspection remains; dependent work "
-                       "waits, independent research is unaffected")
-        elif sig.action.startswith("submit-bundle:"):
-            actions[sig.action] = Action(
-                sig.action, "external",
-                reason="owner-only publication recovery on the workstation (`just "
-                       "submit-bundle` from the kept bundle); never a rerun")
-        elif sig.action.startswith("readback-unowned:"):
-            actions[sig.action] = Action(
-                sig.action, "unknown",
-                reason="returned evidence with no single owning claim; read back under the "
-                       "claim that registered the run")
         current_signals.append(sig)
     signals = current_signals
     if pressure and pressure.get("active"):
@@ -805,6 +787,9 @@ def observe(*, limit=12, queue_state=None, f=None):
         card = head_card(f, head, cid)
         OBSERVED_HEAD_CARDS[(number, head)] = card
         other_pr = _other_pr(card, number) if not head_declares(card, number) else None
+        finished = _terminal_other_pr(lease, number, card)
+        if finished is not None and finished not in OBSERVED_MERGED_PRS:
+            OBSERVED_MERGED_PRS[finished] = pr_merged(f, finished)
         if other_pr is not None and other_pr not in OBSERVED_MERGED_PRS and hasattr(f, "_trunk_item"):
             trunk = f._trunk_item(cid)
             if _inherited_open_pr(card, trunk, other_pr):
@@ -830,33 +815,18 @@ def observe(*, limit=12, queue_state=None, f=None):
     try:
         state = queue_state if queue_state is not None else f.read_workstation_queue_state(fetch=True)
         ledger = workstation_ledger(state)
-        remedies = {}
-        if hasattr(f, "workstation_runs"):
-            owners = {}
-            try:
-                entries = state.get("entries", [])
-                for c in f.load("claims"):
-                    if c.get("status") not in CLOSING:
-                        recipe, _ = f._claim_recipe(c, entries)
-                        if recipe:  # two claims naming one recipe: no single owner
-                            owners[recipe] = None if recipe in owners else c["id"]
-                owners = {r: cid for r, cid in owners.items() if cid}
-                unread = f.queued_unread(state)
-            except (OSError, ValueError, KeyError, TypeError):
-                unread = []
-                issues.append("returned-evidence readback unavailable")
-            extra, remedies, more = duration_signals(f.workstation_runs(state), unread, owners)
-            issues.extend(more)
-            outstanding = set(ledger.get("outstanding") or ())
-            signals.extend(sig for sig in extra
-                           if not (sig.key.startswith("workstation:")
-                                   and tuple(sig.key.split(":", 2)[1:]) in outstanding))
         if ledger.get("state") == "unknown":
             issues.append(f"whole-queue evidence unavailable ({state.get('reason', 'unknown')})")
         else:
-            signals.extend(queue_signals(ledger, remedies))
+            signals.extend(queue_signals(ledger, {}))
     except (OSError, ValueError, KeyError, TypeError):
         issues.append("whole-queue evidence unavailable")
+    if hasattr(f, "workstation_receipt_rows"):
+        rows, receipt_error, _ = f.workstation_receipt_rows()
+        if receipt_error:
+            issues.append(f"workstation duration unknown ({receipt_error})")
+        else:
+            signals.extend(duration_signals(rows))
     latest, error = f.read_open_prs()
     if latest is None:
         return [], issues + [error or "PR refresh failed"], False

@@ -1,0 +1,2 @@
+{"arm":"count","rep":0,"threads":8,"sha_ok":true,"wall_ns":4142162505,"admitted":233,"refused":0,"construct_ns":31950954301,"walk_ns":254462827,"walk_lanes":233,"walk_fallback":0,"p_ns":32205417128}
+{"blocks":233,"runs":15141602,"open_kept":26567581,"open_strips":755021,"k_kept":6374371,"k_strips":11477316,"k_long":1843987,"k_long_bytes":185184715,"open_long":1708133,"open_long_bytes":170461048,"s_prime":7518527,"k_not_in_s_prime":0,"residual_m":7451759,"bytes":209697662,"blocks_k_above_residual":0}

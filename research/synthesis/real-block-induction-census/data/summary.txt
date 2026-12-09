@@ -1,0 +1,79 @@
+== induction-heldout.tsv (heldout)
+identity failures or invalid rows: 0
+blocks 116, bytes n 104,398,845, Open V0 13,525,480
+guard direct B1 V0: 13,525,480 expected 13,525,480 OK
+guard direct B1 V: 3,782,581 expected 3,782,581 OK
+guard direct B1 S: 8,870,593 expected 8,870,593 OK
+guard direct B1 groups: 1,546,491 expected 1,546,491 OK
+guard direct B1 W: 6,707,182 expected 6,707,182 OK
+guard direct B1 subpieces: 8,244,961 expected 8,244,961 OK
+guard direct B1 jumps8: 1,508,470 expected 1,508,470 OK
+guard direct B2 V: 1,769,220 expected 1,769,220 OK
+guard direct B2 S: 16,572,046 expected 16,572,046 OK
+guard direct B2 W: 14,391,094 expected 14,391,094 OK
+guard direct B2 jumps8: 4,007,412 expected 4,007,412 OK
+arm/base	|B|	G	distinct	route	pieces	rows/pc	word runs	V	W	instr	R	jumps8	passes
+direct B1	25,491,111	1,546,491	926,423	493,595	2,189,663	11.64	2,206,572	3,782,581	6,707,182	10,108,889	10.33	1,508,470	15,026
+direct B2	15,667,773	624,321	375,160	181,275	863,606	18.14	925,000	1,769,220	14,391,094	15,688,712	6.65	4,007,412	36,182
+direct B3	4,749,485	772,958	436,850	185,816	733,601	6.47	799,271	1,321,211	19,552,753	20,391,888	5.12	4,868,537	38,170
+nested B2	15,667,773	624,321	375,160	181,275	863,606	18.14	925,000	1,769,220	2,209,088	3,194,395	32.68	360,252	7,501
+nested B3	4,749,485	772,958	436,850	185,816	733,601	6.47	799,271	1,321,211	910,691	1,725,893	60.49	4,909	1,248
+per level detail:
+  direct B1: route/|B| 0.019, route/G 0.319, route/distinct 0.533, pieces/word runs 0.9923, pieces vs bound r_B+G-sigma_B 2,189,663 / 3,401,707, distinct in own alphabet 926,423, S 8,870,593, sub-pieces 8,244,961, exterior rows 78,907,734, lines8 2,847,069
+    tape: instr 10,108,889, bytes 104,398,845, R 10.33, bytes in width>=8 0.881; GUID R 1.11 (4,241,395 instr, 0.045 of bytes, width>=8 0.048); non-GUID R 16.99 (5,867,494 instr, width>=8 0.920)
+    per block: |B| 219,751, route 4,255, pieces 18,876, V 32,608, instr 87,146, jumps8 13,004
+  direct B2: route/|B| 0.012, route/G 0.290, route/distinct 0.483, pieces/word runs 0.9336, pieces vs bound r_B+G-sigma_B 863,606 / 1,297,618, distinct in own alphabet 375,160, S 16,572,046, sub-pieces 15,008,612, exterior rows 88,731,072, lines8 5,702,450
+    tape: instr 15,688,712, bytes 104,398,845, R 6.65, bytes in width>=8 0.820; GUID R 1.00 (4,920,387 instr, 0.047 of bytes, width>=8 0.000); non-GUID R 9.24 (10,768,325 instr, width>=8 0.861)
+    per block: |B| 135,067, route 1,563, pieces 7,445, V 15,252, instr 135,248, jumps8 34,547
+  direct B3: route/|B| 0.039, route/G 0.240, route/distinct 0.425, pieces/word runs 0.9178, pieces vs bound r_B+G-sigma_B 733,601 / 839,135, distinct in own alphabet 436,850, S 26,724,683, sub-pieces 20,322,108, exterior rows 99,649,360, lines8 6,857,033
+    tape: instr 20,391,888, bytes 104,398,845, R 5.12, bytes in width>=8 0.761; GUID R 1.00 (4,926,802 instr, 0.047 of bytes, width>=8 0.000); non-GUID R 6.43 (15,465,086 instr, width>=8 0.799)
+    per block: |B| 40,944, route 1,602, pieces 6,324, V 11,390, instr 175,792, jumps8 41,970
+  nested B2: route/|B| 0.012, route/G 0.290, route/distinct 0.483, pieces/word runs 0.9336, pieces vs bound r_B+G-sigma_B 863,606 / 985,307, distinct in own alphabet 569,368, S 2,667,332, sub-pieces 2,426,084, exterior rows 9,823,338, lines8 847,805
+    tape: instr 3,194,395, bytes 104,398,845, R 32.68, bytes in width>=8 0.800; GUID R 4.60 (904,846 instr, 0.040 of bytes, width>=8 0.000); non-GUID R 43.78 (2,289,549 instr, width>=8 0.833)
+    per block: |B| 135,067, route 1,563, pieces 7,445, V 15,252, instr 27,538, jumps8 3,106
+  nested B3: route/|B| 0.039, route/G 0.240, route/distinct 0.425, pieces/word runs 0.9178, pieces vs bound r_B+G-sigma_B 733,601 / 815,202, distinct in own alphabet 606,654, S 2,237,831, sub-pieces 1,636,026, exterior rows 10,918,288, lines8 116,718
+    tape: instr 1,725,893, bytes 104,398,845, R 60.49, bytes in width>=8 0.741; GUID R 0.00 (0 instr, 0.000 of bytes, width>=8 0.000); non-GUID R 60.49 (1,725,893 instr, width>=8 0.741)
+    per block: |B| 40,944, route 1,602, pieces 6,324, V 11,390, instr 14,878, jumps8 42
+Q1 widening: rows/piece B2/B1 = 1.558 -> WIDENS; B3/B2 = 0.357 -> NARROWS
+Q2 level 2: dV = 2,013,361, C_opt = jumps8 360,252, C_mat = 2,448,228 (dV/C_opt 5.589, dV/C_mat 0.822) -> PAYS ONLY DEFERRED
+   unpriced: nested sub-pieces (appends) 2,426,084, passes 7,501, nested W 2,209,088
+Q2 level 3: dV = 448,009, C_opt = jumps8 4,909, C_mat = 2,092,885 (dV/C_opt 91.263, dV/C_mat 0.214) -> PAYS ONLY DEFERRED
+   unpriced: nested sub-pieces (appends) 1,636,026, passes 1,248, nested W 910,691
+Q3 to B2: nested instr 13,303,284 vs direct 15,688,712 (0.848); nested jumps8 1,868,722 vs direct 4,007,412 (0.466); nested W 8,916,270 vs direct 14,391,094 -> NESTING SIMPLIFIES
+Q3 to B3: nested instr 15,029,177 vs direct 20,391,888 (0.737); nested jumps8 1,873,631 vs direct 4,868,537 (0.385); nested W 9,826,961 vs direct 19,552,753 -> NESTING SIMPLIFIES
+   level 2 per-block dV/C_mat range 0.485..1.318, blocks paying 23 of 116
+   level 3 per-block dV/C_mat range 0.011..0.769, blocks paying 0 of 116
+== induction-train.tsv (train)
+identity failures or invalid rows: 0
+blocks 117, bytes n 105,298,817, Open V0 13,042,101
+arm/base	|B|	G	distinct	route	pieces	rows/pc	word runs	V	W	instr	R	jumps8	passes
+direct B1	25,725,515	1,607,376	942,749	502,374	2,308,147	11.15	2,325,641	3,736,026	6,477,007	10,071,873	10.45	1,382,157	14,770
+direct B2	15,898,783	630,980	388,505	183,095	871,651	18.24	937,456	1,688,349	13,846,213	15,168,805	6.94	3,790,474	36,046
+direct B3	4,835,619	778,490	437,448	187,713	738,536	6.55	808,544	1,276,107	19,013,377	19,864,209	5.30	4,580,877	37,421
+nested B2	15,898,783	630,980	388,505	183,095	871,651	18.24	937,456	1,688,349	2,355,253	3,354,526	31.39	370,212	6,822
+nested B3	4,835,619	778,490	437,448	187,713	738,536	6.55	808,544	1,276,107	915,218	1,741,139	60.48	4,640	1,159
+per level detail:
+  direct B1: route/|B| 0.020, route/G 0.313, route/distinct 0.533, pieces/word runs 0.9925, pieces vs bound r_B+G-sigma_B 2,308,147 / 3,594,866, distinct in own alphabet 942,749, S 8,641,318, sub-pieces 8,075,657, exterior rows 79,573,302, lines8 2,714,995
+    tape: instr 10,071,873, bytes 105,298,817, R 10.45, bytes in width>=8 0.884; GUID R 1.10 (4,553,166 instr, 0.048 of bytes, width>=8 0.040); non-GUID R 18.17 (5,518,707 instr, width>=8 0.926)
+    per block: |B| 219,876, route 4,294, pieces 19,728, V 31,932, instr 86,084, jumps8 11,813
+  direct B2: route/|B| 0.012, route/G 0.290, route/distinct 0.471, pieces/word runs 0.9298, pieces vs bound r_B+G-sigma_B 871,651 / 1,322,592, distinct in own alphabet 388,505, S 15,524,738, sub-pieces 14,470,348, exterior rows 89,400,034, lines8 5,510,059
+    tape: instr 15,168,805, bytes 105,298,817, R 6.94, bytes in width>=8 0.833; GUID R 1.00 (5,297,278 instr, 0.050 of bytes, width>=8 0.000); non-GUID R 10.13 (9,871,527 instr, width>=8 0.877)
+    per block: |B| 135,887, route 1,565, pieces 7,450, V 14,430, instr 129,648, jumps8 32,397
+  direct B3: route/|B| 0.039, route/G 0.241, route/distinct 0.429, pieces/word runs 0.9134, pieces vs bound r_B+G-sigma_B 738,536 / 850,832, distinct in own alphabet 437,448, S 25,687,018, sub-pieces 19,788,350, exterior rows 100,463,198, lines8 6,578,183
+    tape: instr 19,864,209, bytes 105,298,817, R 5.30, bytes in width>=8 0.773; GUID R 1.00 (5,304,351 instr, 0.050 of bytes, width>=8 0.000); non-GUID R 6.87 (14,559,858 instr, width>=8 0.814)
+    per block: |B| 41,330, route 1,604, pieces 6,312, V 10,907, instr 169,780, jumps8 39,153
+  nested B2: route/|B| 0.012, route/G 0.290, route/distinct 0.471, pieces/word runs 0.9298, pieces vs bound r_B+G-sigma_B 871,651 / 999,273, distinct in own alphabet 573,270, S 2,722,888, sub-pieces 2,562,389, exterior rows 9,826,732, lines8 888,649
+    tape: instr 3,354,526, bytes 105,298,817, R 31.39, bytes in width>=8 0.811; GUID R 4.46 (1,014,440 instr, 0.043 of bytes, width>=8 0.000); non-GUID R 43.07 (2,340,086 instr, width>=8 0.848)
+    per block: |B| 135,887, route 1,565, pieces 7,450, V 14,430, instr 28,671, jumps8 3,164
+  nested B3: route/|B| 0.039, route/G 0.241, route/distinct 0.429, pieces/word runs 0.9134, pieces vs bound r_B+G-sigma_B 738,536 / 825,921, distinct in own alphabet 610,849, S 2,234,738, sub-pieces 1,641,772, exterior rows 11,063,164, lines8 116,294
+    tape: instr 1,741,139, bytes 105,298,817, R 60.48, bytes in width>=8 0.757; GUID R 0.00 (0 instr, 0.000 of bytes, width>=8 0.000); non-GUID R 60.48 (1,741,139 instr, width>=8 0.757)
+    per block: |B| 41,330, route 1,604, pieces 6,312, V 10,907, instr 14,882, jumps8 40
+Q1 widening: rows/piece B2/B1 = 1.637 -> WIDENS; B3/B2 = 0.359 -> NARROWS
+Q2 level 2: dV = 2,047,677, C_opt = jumps8 370,212, C_mat = 2,476,188 (dV/C_opt 5.531, dV/C_mat 0.827) -> PAYS ONLY DEFERRED
+   unpriced: nested sub-pieces (appends) 2,562,389, passes 6,822, nested W 2,355,253
+Q2 level 3: dV = 412,242, C_opt = jumps8 4,640, C_mat = 2,110,616 (dV/C_opt 88.845, dV/C_mat 0.195) -> PAYS ONLY DEFERRED
+   unpriced: nested sub-pieces (appends) 1,641,772, passes 1,159, nested W 915,218
+Q3 to B2: nested instr 13,426,399 vs direct 15,168,805 (0.885); nested jumps8 1,752,369 vs direct 3,790,474 (0.462); nested W 8,832,260 vs direct 13,846,213 -> NESTING SIMPLIFIES
+Q3 to B3: nested instr 15,167,538 vs direct 19,864,209 (0.764); nested jumps8 1,757,009 vs direct 4,580,877 (0.384); nested W 9,747,478 vs direct 19,013,377 -> NESTING SIMPLIFIES
+   level 2 per-block dV/C_mat range 0.456..1.423, blocks paying 26 of 117
+   level 3 per-block dV/C_mat range 0.062..0.628, blocks paying 0 of 117

@@ -216,7 +216,7 @@ bench-pmu-probe *args:
 # 1 thread to every CPU, in paired rounds on the bench's Wikidata sample (and any FILES).
 # Builds both releases in target/release-scaling/, then records the run in
 # bench/release-scaling/<date>-<machine>-<release>/ for a pull request. Needs lbzip2.
-# With no NEW, it is the current release (the newest vX.Y.Z tag); with no OLD, the release
+# With no NEW, it is the current release (newest stable vX.Y.Z or py-X.Y.Z tag); with no OLD, the release
 # before NEW. The release runbook (docs/RELEASING.md) runs it bare after every release.
 #   just bench-release-scaling
 #   just bench-release-scaling v0.2.4 v0.2.1 10 "1,4,10,20" /path/to/big.bz2
@@ -233,19 +233,20 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     set -euo pipefail
     # Release tags only: a fetch of every tag fails ("would clobber existing tag") once a
     # ready/<recipe> tag has moved on origin, as ready tags do (bench/workstation-queue.txt).
-    git fetch -q origin '+refs/tags/v*:refs/tags/v*'
-    # (release tags only, newest first: vX.Y.Z, no pre-releases)
-    releases=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV)
-    NEW="{{NEW}}"; OLD="{{OLD}}"
-    [ -n "$NEW" ] || NEW=$(echo "$releases" | head -1)
-    [ -n "$OLD" ] || OLD=$(echo "$releases" | awk -v n="$NEW" 'found {print; exit} $0 == n {found = 1}')
-    [ -n "$NEW" ] && [ -n "$OLD" ] || { echo "bench-release-scaling: no release before ${NEW:-the newest tag} to compare against"; exit 1; }
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    # A Python release can publish before its crate tag exists. Never silently select
+    # the preceding crate release; matching v/py aliases count as one version.
+    selection=$(python3 bench/release_scaling.py select --new "{{NEW}}" --old "{{OLD}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
     W=$PWD/target/release-scaling
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
     echo "bench-release-scaling: $NEW against $OLD"
+    NEW_COMMIT=$(git rev-parse --verify "$NEW^{commit}")
+    OLD_COMMIT=$(git rev-parse --verify "$OLD^{commit}")
+    echo "release commits: $NEW_COMMIT $OLD_COMMIT"
     for v in "$NEW" "$OLD"; do
       [ -d "$W/build-$v" ] || git worktree add -q --detach "$W/build-$v" "$v"
       (cd "$W/build-$v" && cargo build -q --release --example ab --example windows)
@@ -286,7 +287,7 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$W/runs.jsonl" \
       --env "$W/env.json" --lscpu "$W/lscpu.txt" --ref mibz2 \
-      --arm "mibz2=${NEW#v}" --arm "mibz2@$OLDAB=${OLD#v}" \
+      --arm "mibz2=$NEW_LABEL" --arm "mibz2@$OLDAB=$OLD_LABEL" \
       --arm "lbzip2=lbzip2 $lb" "${files[@]}"
     cp "$W/runs.jsonl" "$W/env.json" "$W/lscpu.txt" "$W/summary.txt" "$O/"
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
@@ -1561,7 +1562,7 @@ bench-cells-imc REPS="10" THREADS="1,2,3,4,6,8,10" LOOPS="auto" PAIR="3":
 # `Plan::Workers`, Cells inverting, with the default's window of 4 blocks a thread), on this machine, at master. Set on 28 October from the
 # workstation scaling (Workers at its peak at 4); the Workers path has since gained Cells and
 # two slot layouts. Decision rule: #145 LOG on the queue entry, posted before the data.
-bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
+bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20" ARCHITECTURES="dense-anchor":
     #!/usr/bin/env bash
     set -euo pipefail
     W=$PWD/target/crossover
@@ -1569,6 +1570,19 @@ bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
+    case "{{ARCHITECTURES}}" in
+      dense-anchor|only-dense-anchor|off) ;;
+      *) echo "unknown architecture panel: {{ARCHITECTURES}}"; exit 2 ;;
+    esac
+    # The same architecture panel is revisited after decoder changes. No dispatch
+    # threshold is inferred here; exact-head production adoption remains separate.
+    if [ "{{ARCHITECTURES}}" = only-dense-anchor ]; then
+      mkdir "$O/architecture"
+      rc=0
+      python3 bench/composition-transfer/screen.py "$O/architecture" --crossover || rc=$?
+      bash bench/bundle.sh "$O"
+      exit "$rc"
+    fi
     echo "bench-crossover (the team threshold, RELEASING.md 5a): mibz2 (shipped plan) against mibz2-workers-w (one block a thread), mibz2-team2 and mibz2-team3 (teams), each with the default window, at $(git rev-parse HEAD)"
     cargo build -q --release --example ab --example windows
     AB=$PWD/target/release/examples/ab
@@ -1587,7 +1601,34 @@ bench-crossover ROUNDS="10" THREADS="4,5,6,7,8,9,10,12,16,20":
       --threads "{{THREADS}}" --rounds {{ROUNDS}} --spread "${hold[@]}" "$W/wikidata.bz2"
     "$AB" summary "$O/runs.jsonl" --ref mibz2 | tee "$O/summary.txt"
     git rev-parse HEAD > "$O/commit.txt"
+    if [ "{{ARCHITECTURES}}" = dense-anchor ]; then
+      # Reported beside the plan panel, never gating it: a noisy or incomplete research cell
+      # is recorded in architecture/outcome.txt and does not fail the release recalibration.
+      mkdir "$O/architecture"
+      python3 bench/composition-transfer/screen.py "$O/architecture" --crossover \
+        || echo "architecture panel exit $? (reported only; the plan panel stands)"
+    fi
     bash bench/bundle.sh "$O"
+
+# The dense-anchor architecture panel alone, as one argument-free queueable recipe
+# (docs/journal/2026-12-03-dense-anchor-crossover.md; claim dense-anchor-crossover). The queue's
+# args= column splits on commas, so it cannot pass bench-crossover's THREADS list; this recipe
+# runs exactly the registered grid. Diagnostic only: it decides no production default.
+bench-dense-anchor-crossover:
+    #!/usr/bin/env bash
+    set -euo pipefail
+    W=$PWD/target/dense-anchor-crossover
+    mkdir -p "$W"
+    O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
+    mkdir "$O"
+    exec > >(tee -a "$O/console.log") 2>&1
+    git rev-parse HEAD > "$O/commit.txt"
+    rc=0
+    python3 bench/composition-transfer/screen.py "$O/architecture" --crossover || rc=$?
+    cp "$O/architecture/outcome.txt" "$O/outcome.txt" 2>/dev/null \
+      || echo "INCOMPLETE (screen exit $rc before an outcome)" > "$O/outcome.txt"
+    bash bench/bundle.sh "$O"
+    exit "$rc"
 
 # The lazy crossover (#145 QUEUED 6903395401, whose adoption rule is frozen there before the
 # data; the memory dose is 6903426694's): from how many threads should a worker invert with
@@ -2250,7 +2291,7 @@ bench-runs-front-i9:
 
 # Frozen C1a physical i9 five-factor (S, C, M, R, D) ideal-parts paired screen on the shipped
 # 10T unpinned plan (ideal-parts-model-renewal-run;
-# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s5-registration.md).
+# docs/journal/2026-11-24-algorithm-level/ideal-parts/renewal-s6-registration.md).
 bench-ideal-screen:
     #!/usr/bin/env bash
     set -euo pipefail
@@ -2272,3 +2313,72 @@ bench-ideal-screen:
     }
     trap finish EXIT
     python3 bench/ideal_screen.py run "$out"
+
+# Frozen i9 sustainable-bandwidth calibration (decoder-composition--i9-bandwidth-budget): streaming,
+# write-allocate and non-temporal stores, copies and random-line chases at 1-20 threads; a machine
+# calibration, decides nothing in production; rule in its README.md.
+bench-i9-bandwidth-budget:
+    bash research/composition-probes/i9-bandwidth-budget/physical.sh
+
+# Frozen physical i9 screen (decoder-composition--splice-contraction-step, diagnostic only): one-pass
+# index-order splice list ranking against the four-lane chase on Open-sized cycles, one pinned core.
+bench-splice-contraction-step:
+    bash research/composition-probes/splice-contraction-step/physical.sh
+
+# Frozen ColumnDirect C1a physical transfer screen; no production acceptance.
+bench-column-direct-transfer:
+    bash research/composition-probes/blockpair-fused-open-scan/transfer.sh
+
+# Frozen C1a deferred-OutQ physical comparison; source pins and shipped control included.
+bench-outq-init-transfer:
+    bash research/composition-probes/zero-outq-forward-dense-anchor/physical.sh
+
+# Frozen C1a paid inline LONG and PackedWord32 physical transfer screen.
+bench-packed32-long-transfer:
+    bash research/composition-probes/packed32-long-physical-screen/physical.sh
+
+# Frozen derived-column wavefront constructor timing (permutation-constructor-golf--derived-column-wavefront-constructor):
+# w5_wavefront_rle_u8 against v4d_endpoint_direct7 and four-lane Open; rule in its registration.md.
+bench-derived-wavefront:
+    bash research/permutation-constructor-probes/derived-column-wavefront-constructor/physical.sh
+
+# Frozen i9 replication of the interval-cut emitter consumer screen (#2616), diagnostic only;
+# rule in research/synthesis/interval-cut-i9-consumer-replication/README.md.
+bench-interval-cut-i9:
+    bash research/synthesis/interval-cut-i9-consumer-replication/physical.sh
+# Frozen i9 replication of the interval-cut emitter consumer screen
+# (grothendieckian-synthesis--interval-cut-consumer-i9): does the census-chosen residual table save
+# worker walk time over Open's own table at 10T unpinned on Wikidata x4; mechanism only, rule in
+# research/synthesis/interval-cut-consumer-i9/README.md.
+bench-interval-cut-consumer-i9:
+    bash research/synthesis/interval-cut-consumer-i9/physical.sh
+
+# Frozen writer-affine output recycling in the whole-block pool (pooled-buffer-affinity-i9): the
+# owner's affinity arm against the current shared-LIFO pool at 8 and 9 workers, wall and
+# memory-controller bytes on Wikidata x4; diagnostic, rule in research/pooled-division/buffer-affinity/README.md.
+bench-pooled-buffer-affinity:
+    bash research/pooled-division/buffer-affinity/physical.sh
+
+# Frozen contention-competitor injection test (decoder-composition--pool-contention-competitor,
+# lead 0): the whole-block pool at window 9 alone and with three paced aggressor threads of one
+# class (capacity, cold-stream reads, write-allocate output stream) against the default window,
+# per-thread part passes H1-H3 on the decoder library at 5ba9b1e5; which competitor raises the
+# walk's DRAM stall; diagnostic, rule in research/composition-probes/pool-contention-competitor/README.md.
+bench-pool-contention-competitor:
+    bash research/composition-probes/pool-contention-competitor/physical.sh
+
+# Frozen i9 hardware counters of MONODROMY 1's Cells step (grothendieckian-synthesis--cells-step-counters,
+# swarm task T5 of docs/journal/2026-12-08-routing-and-spelling): is the step instruction-bound or
+# latency-bound (IPC, cycles and uops a step, top-down level 1, L1D-miss MLP) at 1 and 10 pinned
+# copies, so do Rauzy lanes need SIMD or is overlap enough; diagnostic, rule in
+# research/synthesis/cells-step-counters/README.md.
+bench-cells-step-counters:
+    bash research/synthesis/cells-step-counters/physical.sh
+
+# Frozen i9 paired comparison for T91 canonical rule names at birth in W16 Cells
+# (grothendieckian-synthesis--cells-birth-interning, docs/journal/2026-12-08-routing-and-spelling
+# 01:26Z & 01:52Z): base vs intern_bw_local, intern_full and bigram_greedy on Wikidata x1 eager
+# (196 blocks) at 1 and 10 pinned copies; diagnostic only, rule in
+# research/synthesis/cells-birth-interning/README.md.
+bench-cells-birth-interning:
+    bash research/synthesis/cells-birth-interning/physical.sh

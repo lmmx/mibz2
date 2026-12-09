@@ -1,0 +1,64 @@
+blocks 116  sum n 104,398,845  sum r(L) 7,508,693
+  u_1: width 8,271,420 (0.0792 n)  r_D 839,035  chain bands 839,035  merged 811,566
+  u_2: width 1,404,946 (0.0135 n)  r_D 417,667  chain bands 417,667  merged 392,035
+  u_3: width 1,171,778 (0.0112 n)  r_D 364,576  chain bands 364,576  merged 340,661
+  u_4: width 1,171,643 (0.0112 n)  r_D 364,498  chain bands 364,498  merged 340,581
+  u_5: width 1,171,613 (0.0112 n)  r_D 364,480  chain bands 364,480  merged 340,563
+  u_6: width 895,815 (0.0086 n)  r_D 346,041  chain bands 346,041  merged 322,397
+  u_7: width 692,421 (0.0066 n)  r_D 289,014  chain bands 289,014  merged 270,380
+  u_8: width 621,237 (0.0060 n)  r_D 274,335  chain bands 274,335  merged 255,884
+
+=== metric E_sub ===
+D=4: direct 15,296,581 (0.1465 n)  chain 14,923,285 (0.1429 n)  ratio 0.9756  per-block [0.883, 1.023]  blocks<0.90: 26
+   via(1,4) 14,941,828  ratio 0.9768
+   via(2,4) 15,162,957  ratio 0.9913
+   via(3,4) 15,296,606  ratio 1.0000
+D=8: direct 15,574,339 (0.1492 n)  chain 15,290,168 (0.1465 n)  ratio 0.9818  per-block [0.886, 1.030]  blocks<0.90: 22
+   via(1,8) 15,385,537  ratio 0.9879
+   via(2,8) 15,529,840  ratio 0.9971
+   via(3,8) 15,663,487  ratio 1.0057
+   via(4,8) 15,663,464  ratio 1.0057
+   via(5,8) 15,663,465  ratio 1.0057
+   via(6,8) 15,551,934  ratio 0.9986
+   via(7,8) 15,587,113  ratio 1.0008
+doubling(8) 15,290,167 ratio 0.9818
+direct by depth: d1 0.1219n, d2 0.1436n, d3 0.1465n, d4 0.1465n, d5 0.1465n, d6 0.1471n, d7 0.1488n, d8 0.1492n
+levels: 12,728,156, 2,019,291, 175,717, 121, 30, 169,952, 143,384, 53,517
+level ratios l_d/l_(d-1): 0.159, 0.087, 0.001, 0.248, 5665.067, 0.844, 0.373
+D2 geometric (all <= 0.5): False; first-level share 0.8324
+tree(16) 191,078,504 (1.830 n)  direct_sum 244,192,262 (2.339 n)  first_letter 191,734,439  tree/direct 0.7825  tree/first 0.9966  D3 (<=0.50): False
+context: level1 0.1219 n; v4d direct trigram 0.1149 n
+
+=== metric E_hop ===
+D=4: direct 42,930,578 (0.4112 n)  chain 24,165,095 (0.2315 n)  ratio 0.5629  per-block [0.414, 0.765]  blocks<0.90: 116
+   via(1,4) 24,187,233  ratio 0.5634
+   via(2,4) 39,297,911  ratio 0.9154
+   via(3,4) 42,927,364  ratio 0.9999
+D=8: direct 50,786,172 (0.4865 n)  chain 24,548,508 (0.2351 n)  ratio 0.4834  per-block [0.402, 0.589]  blocks<0.90: 116
+   via(1,8) 24,808,424  ratio 0.4885
+   via(2,8) 39,600,385  ratio 0.7797
+   via(3,8) 43,310,777  ratio 0.8528
+   via(4,8) 43,313,991  ratio 0.8529
+   via(5,8) 43,314,797  ratio 0.8529
+   via(6,8) 45,574,139  ratio 0.8974
+   via(7,8) 49,862,639  ratio 0.9818
+doubling(8) 24,548,527 ratio 0.4834
+direct by depth: d1 0.2035n, d2 0.3747n, d3 0.4112n, d4 0.4112n, d5 0.4112n, d6 0.4345n, d7 0.4771n, d8 0.4865n
+levels: 21,240,663, 2,746,539, 177,772, 121, 30, 169,948, 159,922, 53,513
+level ratios l_d/l_(d-1): 0.129, 0.065, 0.001, 0.248, 5664.933, 0.941, 0.335
+D2 geometric (all <= 0.5): False; first-level share 0.8653
+tree(16) 381,394,002 (3.653 n)  direct_sum 712,878,283 (6.828 n)  first_letter 386,575,556  tree/direct 0.5350  tree/first 0.9866  D3 (<=0.50): False
+context: level1 0.2035 n; v4d direct trigram 0.1149 n
+
+tree nodes 6764, targets 1856
+
+steps per parent chain band (E_sub):
+  L -> u_1: 1.695 per r(L) band
+  u_1 -> u_2: 2.407 per parent band; over 116 blocks with a proper step: 2.407
+  u_2 -> u_3: 0.421 per parent band; over 116 blocks with a proper step: 0.421
+  u_3 -> u_4: 0.000 per parent band; over 37 blocks with a proper step: 0.001
+  u_4 -> u_5: 0.000 per parent band; over 8 blocks with a proper step: 0.001
+  u_5 -> u_6: 0.466 per parent band; over 87 blocks with a proper step: 0.661
+  u_6 -> u_7: 0.414 per parent band; over 85 blocks with a proper step: 0.630
+  u_7 -> u_8: 0.185 per parent band; over 27 blocks with a proper step: 0.528
+  direct L -> u_8: 2.074 per r(L) band

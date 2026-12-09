@@ -763,6 +763,110 @@ class TestGitRefStore(unittest.TestCase):
             self.assertTrue(ref.startswith("refs/heads/wait/"), ref)
 
 
+class TestPushDiagnostics(unittest.TestCase):
+    """Frozen before the fix (claim continuation-cas-push-diagnostics).
+
+    A lease rejection on the target ref is a compare-and-swap loss and keeps its existing paths;
+    any other push failure is an explicit, credential-safe error, never "already exists".
+    """
+
+    def setUp(self):
+        self.tmp = pathlib.Path(tempfile.mkdtemp())
+        self.remote = self.tmp / "remote.git"
+        _git(self.tmp, "init", "-q", "--bare", "-b", "master", str(self.remote))
+        self.clones = []
+        for name in ("a", "b"):
+            d = self.tmp / name
+            _git(self.tmp, "init", "-q", "-b", "master", str(d))
+            _git(d, "remote", "add", "origin", str(self.remote))
+            _git(d, "config", "user.name", "T")
+            _git(d, "config", "user.email", "t@example.invalid")
+            self.clones.append(d)
+
+    def _refs(self):
+        out = _git(self.tmp, "--git-dir", str(self.remote), "for-each-ref", "--format=%(refname)")
+        return set(out.splitlines())
+
+    def _reject_all_pushes(self):
+        hook = self.remote / "hooks" / "pre-receive"
+        hook.write_text("#!/bin/sh\necho 'policy says no' >&2\nexit 1\n")
+        hook.chmod(0o755)
+
+    # (1) a genuine duplicate declaration keeps the existing refusal
+    def test_declare_duplicate_still_refused(self):
+        a = cont.GitRefStore(self.clones[0])
+        b = cont.GitRefStore(self.clones[1])
+        cont.declare(a, "c", "gate", "manual:x", by="x", clock=FakeClock())
+        with self.assertRaisesRegex(cont.ContinuationError, "already exists"):
+            cont.declare(b, "c", "gate", "manual:x", by="y", clock=FakeClock())
+
+    # (2) a genuine lease conflict on a transition stays a CAS loss
+    def test_transition_lease_conflict_is_cas_loss(self):
+        a = cont.GitRefStore(self.clones[0])
+        b = cont.GitRefStore(self.clones[1])
+        clock = FakeClock()
+        cont.declare(a, "c", "gate", "manual:x", by="x", clock=clock)
+        r = cont.resume(a, "c--gate", session="s", by="p", clock=clock, manual=True)
+        self.assertEqual(r.outcome, "acquired")
+        stale_tok, rec = a.get("c--gate")
+        ok, _ = b.cas("c--gate", stale_tok, dict(rec, last_detail="moved"))
+        self.assertTrue(ok)
+        self.assertEqual(a.cas("c--gate", stale_tok, rec), (False, None))
+
+        class Stale(cont.GitRefStore):
+            def get(self, key):
+                return stale_tok, dict(rec)
+
+        with self.assertRaisesRegex(cont.ContinuationError, "changed underneath"):
+            cont.done(Stale(self.clones[0]), "c--gate", session="s", disposition="read it")
+
+    # (3a) a rejecting hook with the target ref absent is not "already exists"
+    def test_hook_rejection_on_declare_reports_push_error(self):
+        self._reject_all_pushes()
+        a = cont.GitRefStore(self.clones[0])
+        with self.assertRaises(cont.ContinuationError) as cm:
+            cont.declare(a, "c", "gate", "manual:x", by="x", clock=FakeClock())
+        msg = str(cm.exception)
+        self.assertNotIn("already exists", msg)
+        self.assertIn("pre-receive hook declined", msg)
+        self.assertIn("policy says no", msg)
+        self.assertEqual(self._refs(), set())
+
+    # (3b) the same failure on a transition raises instead of masquerading as a lost race
+    def test_hook_rejection_on_transition_raises(self):
+        a = cont.GitRefStore(self.clones[0])
+        cont.declare(a, "c", "gate", "manual:x", by="x", clock=FakeClock())
+        tok, rec = a.get("c--gate")
+        self._reject_all_pushes()
+        with self.assertRaisesRegex(cont.ContinuationError, "pre-receive hook declined"):
+            a.cas("c--gate", tok, rec)
+        self.assertEqual(a.get("c--gate")[0], tok)
+
+    # (3c) an unreachable remote reports its transport error
+    def test_unreachable_remote_reports_push_error(self):
+        _git(self.clones[0], "remote", "set-url", "origin", str(self.tmp / "missing.git"))
+        a = cont.GitRefStore(self.clones[0])
+        with self.assertRaises(cont.ContinuationError) as cm:
+            cont.declare(a, "c", "gate", "manual:x", by="x", clock=FakeClock())
+        msg = str(cm.exception)
+        self.assertNotIn("already exists", msg)
+        self.assertIn("does not appear to be a git repository", msg)
+
+    # (3d) diagnostics are bounded and never carry URL credentials
+    def test_push_diagnostic_is_sanitised_and_bounded(self):
+        raw = (
+            "fatal: unable to access 'https://user:s3cr3t-token@example.invalid/r.git/': refused\n"
+            "To https://x-access-token:ghs_abc123@example.invalid/r.git\n"
+            "remote: \x1b[31mred\x1b[0m        \n" + "z" * 5000
+        )
+        out = cont.sanitise_push_diagnostic(raw)
+        self.assertNotIn("s3cr3t", out)
+        self.assertNotIn("ghs_abc123", out)
+        self.assertNotIn("\x1b", out)
+        self.assertIn("https://example.invalid/r.git", out)
+        self.assertLessEqual(len(out), cont.PUSH_DIAGNOSTIC_LIMIT)
+
+
 # (8) no spend, no dispatch, no merge/publish, no presence requirement
 class TestAuthorityBounds(unittest.TestCase):
     def test_source_has_no_consequential_calls(self):
@@ -1053,6 +1157,95 @@ class TestContinuationHardening(unittest.TestCase):
             self.assertEqual(rc_show, 0)
             self.assertIn("# declared_at: ", out_show)
             self.assertIn("Z (", out_show)
+
+
+class CooperativeLifecycle(unittest.TestCase):
+    """bench/cooperative/LIFECYCLE.md section 1 and 5: investigation keys, receipts-first evidence."""
+
+    ATT = "bench-x/20261203T170000Z-aaaaaaaaaaaa"
+    NOW = __import__("datetime").datetime(2026, 12, 3, 18, 0, tzinfo=__import__("datetime").timezone.utc)
+
+    def started(self, **kw):
+        rec = {"recipe": "bench-x", "pin": SHA_A, "started_at": "2026-12-03T17:00:00Z",
+               "cooperative": True, "registration": "c" * 64, "batches": 2, "batch_seconds": 300,
+               "roles": {"candidate": SHA_A, "baseline": SHA_B}}
+        rec.update(kw)
+        return rec
+
+    def batch(self, i, completeness="partial"):
+        return {"index": i, "registration": "c" * 64, "completeness": completeness,
+                "effort_seconds": 100, "active_started_at": "2026-12-03T17:00:00Z",
+                "active_ended_at": "2026-12-03T17:50:00Z"}
+
+    def probe(self, attempts, bundles=()):
+        return cont.evidence_probe_from(lambda r: list(bundles), lambda: attempts, now=self.NOW)
+
+    def test_investigation_keys_round_trip_and_old_keys_unchanged(self):
+        key = cont.make_key("decoder-composition--pool", "readback")
+        self.assertEqual(key, "decoder-composition--pool--readback")
+        self.assertEqual(cont.split_key(key), ("decoder-composition--pool", "readback"))
+        self.assertEqual(cont.split_key("synthesise--merge-55"), ("synthesise", "merge-55"))
+        self.assertEqual(cont.card_id("decoder-composition--pool"), "decoder-composition")
+        for claim, action in (("a--b--c", "x"), ("a", "b--c"), ("a---b", "x"), ("a", "")):
+            with self.assertRaises(cont.ContinuationError):
+                cont.make_key(claim, action)
+        store = cont.MemoryStore()
+        clock = FakeClock()
+        k = cont.declare(store, "decoder-composition--pool", "readback", "hold-free:decoder-composition--pool",
+                         by="a", clock=clock)
+        self.assertEqual(store.get(k)[1]["claim"], "decoder-composition--pool")
+        self.assertEqual(cont.parse_dep("hold-free:decoder-composition--pool")[1]["claim"],
+                         "decoder-composition--pool")
+        r = cont.resume(store, k, session="s", by="b", probe=lambda d: cont.Observation("ready"),
+                        clock=clock)
+        self.assertIn("claim decoder-composition --investigation pool", r.detail)
+        rows = cont.view(store, clock=clock, claims={"decoder-composition": {"needs_louis": "x"}})
+        self.assertEqual(rows[0]["class"], "owner-blocked")  # the programme card is consulted
+        self.assertEqual(cont.view(cont.MemoryStore(), clock=clock), [])
+
+    def test_partial_progress_waits_never_ready(self):
+        o = self.probe({self.ATT: {"started": self.started(), "batch-0000": self.batch(0)}})(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "waiting")
+        self.assertIn("yielded", o.detail)
+
+    def test_partial_archive_never_ready_by_fallback(self):
+        bundles = [{"pin": SHA_A, "rel": "x/p.tar.gz", "commit": "e" * 40, "at": T0, "partial": True}]
+        o = self.probe({}, bundles)(("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "waiting")
+
+    def test_final_ready_from_receipts_without_archives(self):
+        ev = {"started": self.started(), "batch-0000": self.batch(0), "batch-0001": self.batch(1, "final"),
+              "evidence": {"completeness": "final", "run": "bench-x/s-batch-0001", "evidence_commit": "f" * 40,
+                           "roles": {"candidate": SHA_A, "baseline": SHA_B},
+                           "published_at": "2026-12-03T17:55:00Z"}}
+
+        def no_archives(recipe):
+            raise AssertionError("archive discovery must not run for a receipted pin")
+
+        o = cont.evidence_probe_from(no_archives, lambda: {self.ATT: ev}, now=self.NOW)(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual((o.state, o.value), ("ready", "f" * 40))
+        self.assertIn("unread", o.detail)
+        # the baseline SHA is not candidate evidence; with no receipt or bundle of its own it waits
+        o = cont.evidence_probe_from(lambda r: [], lambda: {self.ATT: ev}, now=self.NOW)(
+            ("evidence", {"recipe": "bench-x", "sha": SHA_B}))
+        self.assertEqual(o.state, "waiting")
+
+    def test_failed_attempt_terminates_the_wait(self):
+        ev = {"started": self.started(cooperative=False, roles=None), "ended": {"exit": 1}}
+        o = self.probe({self.ATT: ev})(("evidence", {"recipe": "bench-x", "sha": SHA_A}))
+        self.assertEqual(o.state, "failed")
+        self.assertIn("never rerun", o.detail)
+
+    def test_unreadable_receipts_fall_back_then_unknown(self):
+        def boom():
+            raise OSError("no evidence ref")
+
+        dep = ("evidence", {"recipe": "bench-x", "sha": SHA_A})
+        self.assertEqual(cont.evidence_probe_from(lambda r: [], boom)(dep).state, "unknown")
+        hit = [{"pin": SHA_A, "rel": "x/a.tar.gz", "commit": "e" * 40, "at": T0}]
+        self.assertEqual(cont.evidence_probe_from(lambda r: hit, boom)(dep).state, "ready")
 
 
 if __name__ == "__main__":

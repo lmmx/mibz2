@@ -40,6 +40,10 @@ jobs:
     if: >-
       github.event_name == 'workflow_dispatch' && inputs.signal != 'reconcile'
       && inputs.signal != 'retire'
+    # All authorised tag writers share this group, so a hold cannot race a retirement.
+    concurrency:
+      group: run-requests
+      cancel-in-progress: false
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -125,6 +129,8 @@ jobs:
             if [[ -z $(git for-each-ref --contains "$sha" --count=1 refs/remotes/origin 2>/dev/null) ]]; then
               echo "::warning::$recipe: no branch keeps $sha reachable; the tag stays for provenance"; refused=1; continue
             fi
+            python3 frontier/tools/frontier.py workstation --retire-check "$pair" \
+              || { echo "::warning::$recipe: evidence/readback prerequisites failed"; refused=1; continue; }
             if git push --force-with-lease="refs/tags/ready/$recipe:$sha" origin ":refs/tags/ready/$recipe"; then
               echo "retired ready/$recipe at $sha"; n=$((n + 1))
             else

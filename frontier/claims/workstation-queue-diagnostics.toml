@@ -1,0 +1,28 @@
+id = "workstation-queue-diagnostics"
+title = "Workstation queue runner logs classified state changes instead of one line per entry per idle check"
+kind = "build"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "dropped"   # duplicate of workstation-queue-idle-diagnostics (#2540, held, impl #2548); lost the draw
+pr = 0
+owned_paths = ["bench/run-queue.sh", "bench/test_run_queue_multi.py"]
+mechanisms = ["workstation-queue-diagnostics"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Owner direction, 6 December 2026: identify the runner or poller responsible for the excessive repetitive "queue is doing nothing" output and improve its diagnostics so it distinguishes genuinely idle, blocked, already completed, missing evidence, failed and running work while preserving useful error reporting. The source is `bench/run-queue.sh` under `--wait`: every one-minute check, `new_entries` writes one stderr line for each queue entry whose exact ready pin was already attempted ("attempted remotely; inspect receipts/publication, never retry" or "attempted; preserve missing publication for recovery, never retry"), and `gather_new` repeats "could not fetch"/"left out of this pass" every check while an origin is unreadable. On master 47e459ff, 57 of 62 queue lines have an attempted ready pin (4 with receipts on the evidence branch, 53 from before receipts, whose local markers make the runner say their publication is missing although most have archived evidence), so an idle workstation writes about 57 lines a minute and the actionable cases are indistinguishable from history.
+
+This is the diagnostics slice of `workstation-duration-pressure` ("distinguish queued/not started, running, ... terminal exact evidence, failed submission, and unknown/stale/missing state"; "one grouped incident ... and no incident per normal skip"), carved out because that claim's #2253 cannot be taken for review until the live parked hold `bootstrap-recovery-admission` releases `frontier/tools/pressure_relief.py` (exact-head card at f8de537e still owns it; expiry 2026-12-06T23:21:55Z). #2466 superseded #2253's runner mechanics (bulk tags once per pass; first-pass skip of attempted exact pins) but not its grouped skip logging; this claim supplies that on master's mechanism. Duration sensing, overrun incidents, retire signals, queue reconciliation and pressure-relief roots stay with `workstation-duration-pressure`.
+"""
+why = """
+A log that repeats the whole history every minute hides the one entry that needs attention (an unended attempt, an ended run without evidence, an unreadable origin) and makes a healthy idle runner look stuck. The evidence branch's started/ended/evidence receipts already carry the outcome; the runner reads only started.json.
+"""
+stop_test = """
+Freeze hermetic fixtures in `bench/test_run_queue_multi.py`: (1) receipts on a scratch evidence branch classify exact attempted pins as completed (ended 0 + evidence), failed (ended non-zero), missing evidence (ended 0, no evidence receipt) and unended (started only), beside runnable, held and not-ready entries, and none of them is retried; (2) an idle `--wait` with a fake clock logs one summary at the start, each state change once when seen (with its new summary), and one heartbeat per configurable interval of no change, never one line per entry per check; (3) an unreadable origin is logged when it starts failing and when it recovers (with the count of failed checks), and named by the heartbeat while it lasts; (4) existing queue, cooperative, multi-repository, hold, lock and once-per-pin tests pass with only their message assertions updated. Machine-wide lock, exact-pin skipping, cooperative boundaries, refresh cadence, Podman selection and memory settings unchanged; a malformed started receipt still fails closed; no new scheduler, network call or retry.
+"""
+done_when = """
+Integrated on master under the ordinary gates, with the live classification of master's queue against the evidence branch recorded. Owner-only deployment: a running runner executes a copied script, so the change takes effect only when the owner restarts `just workstation-queue` from an updated checkout.
+"""
+premises = ["bench/run-queue.sh", "frontier/claims/workstation-duration-pressure.toml", "frontier/claims/workstation-rd-cadence.toml", "bench/receipt.sh"]
+links = ["https://github.com/lmmx/mibz2/pull/2253", "https://github.com/lmmx/mibz2/pull/2466"]

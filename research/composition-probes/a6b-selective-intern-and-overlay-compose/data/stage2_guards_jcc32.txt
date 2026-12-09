@@ -1,0 +1,90 @@
+=== GUARD text ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=1033.0	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=933.9	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=1033.0	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=933.9	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=99.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=99.1	edges=64.0	bands=0.0	spell=0.0	inl=0.0	spill=10.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	text	1t	true	C1_zh_aos6_priv	136.854	0.0499	110.6	135.762	0.0465	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	text	1t	true	M5c_aos6fp_u128	136.618	0.0654	110.8	133.816	0.0341	0.9977	[0.9751,1.0143]	4/7	1.0002	[0.9919,1.0143]
+ROW	text	1t	true	C1_zh_aos6_noclear	130.882	0.0493	115.7	130.392	0.0406	0.9438	[0.9374,1.0007]	5/7	0.9503	[0.9138,1.0039]
+ROW	text	1t	true	V6c_aos6fp_u128	138.183	0.1213	109.6	136.181	0.0616	0.9915	[0.9284,1.0173]	4/7	1.0170	[0.9348,1.0477]
+=== GUARD text SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	text	1t	true	C1_ship_open	102.942	0.1200	147.1	107.616	0.0494	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	text	1t	true	S1_ship_aos6	104.744	0.0704	144.5	106.881	0.0407	0.9863	[0.9649,1.0210]	5/7	0.9682	[0.9098,1.0442]
+ROW	text	1t	true	S1_ship_aos6fp_u128	102.217	0.1760	148.1	109.558	0.0481	1.0180	[0.9953,1.0389]	2/7	0.9895	[0.8936,1.0458]
+=== GUARD records ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	records	1t	true	C1_zh_aos6_priv	209.933	0.0536	43.6	207.128	0.0521	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	records	1t	true	M5c_aos6fp_u128	208.975	0.0531	43.8	206.736	0.0396	0.9781	[0.9604,1.0076]	4/7	0.9761	[0.9488,1.0135]
+ROW	records	1t	true	C1_zh_aos6_noclear	212.539	0.0239	43.1	205.789	0.0310	0.9913	[0.9821,1.0051]	4/7	0.9974	[0.9834,1.0331]
+ROW	records	1t	true	V6c_aos6fp_u128	206.182	0.0156	44.4	202.828	0.0233	0.9855	[0.9388,1.0079]	5/7	0.9767	[0.9561,1.0137]
+=== GUARD records SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	records	1t	true	C1_ship_open	215.231	0.0319	42.5	216.075	0.0782	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	records	1t	true	S1_ship_aos6	221.982	0.1759	41.2	221.168	0.1324	1.0195	[0.9954,1.0723]	3/7	1.0300	[1.0152,1.1317]
+ROW	records	1t	true	S1_ship_aos6fp_u128	215.369	0.1202	42.5	217.115	0.0308	1.0049	[0.9674,1.0197]	3/7	0.9992	[0.9117,1.0205]
+=== GUARD random ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	random	1t	true	C1_zh_aos6_priv	173.719	0.0325	43.9	172.698	0.0237	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	random	1t	true	M5c_aos6fp_u128	172.601	0.0830	44.2	172.203	0.0646	0.9903	[0.9834,0.9999]	6/7	0.9918	[0.9865,1.0014]
+ROW	random	1t	true	C1_zh_aos6_noclear	183.164	0.0620	41.7	175.506	0.0541	0.9989	[0.9960,1.0291]	4/7	1.0058	[0.9973,1.0566]
+ROW	random	1t	true	V6c_aos6fp_u128	174.087	0.0207	43.8	173.474	0.0154	0.9946	[0.9845,1.0072]	4/7	0.9969	[0.9804,1.0098]
+=== GUARD random SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	random	1t	true	C1_ship_open	185.299	0.0332	41.2	184.286	0.0260	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	random	1t	true	S1_ship_aos6	182.472	0.0484	41.8	180.535	0.0319	0.9868	[0.9711,1.0035]	5/7	0.9982	[0.9680,1.0022]
+ROW	random	1t	true	S1_ship_aos6fp_u128	185.034	0.0338	41.2	183.032	0.0173	0.9927	[0.9853,1.0031]	4/7	1.0025	[0.9907,1.0168]
+=== GUARD runs ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=25.1	edges=0.0	bands=0.0	spell=0.0	inl=0.0	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.0	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	runs	1t	true	C1_zh_aos6_priv	6.868	0.1001	1388.6	6.860	0.1002	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	runs	1t	true	M5c_aos6fp_u128	6.741	0.0572	1414.8	6.732	0.0572	1.0022	[0.9446,1.0259]	3/7	1.0021	[0.9448,1.0262]
+ROW	runs	1t	true	C1_zh_aos6_noclear	6.699	0.0631	1423.7	6.689	0.0630	1.0033	[0.9657,1.0131]	3/7	1.0033	[0.9659,1.0133]
+ROW	runs	1t	true	V6c_aos6fp_u128	6.503	0.0561	1466.5	6.494	0.0560	0.9787	[0.9409,0.9988]	6/7	0.9787	[0.9409,0.9988]
+=== GUARD runs SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	runs	1t	true	C1_ship_open	9.038	0.0564	1055.3	9.317	0.0829	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	runs	1t	true	S1_ship_aos6	9.405	0.0934	1014.0	9.359	0.0580	0.9984	[0.9299,1.0215]	4/7	1.0093	[0.9740,1.0487]
+ROW	runs	1t	true	S1_ship_aos6fp_u128	9.011	0.0522	1058.4	9.012	0.0465	0.9954	[0.9151,1.0001]	5/7	0.9953	[0.9487,1.0129]
+=== GUARD pattern ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=2528.9	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=2524.6	edges=4.0	bands=0.0	spell=1536.0	inl=25.5	spill=0.0	outq_buf=933.9	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=1595.0	edges=4.0	bands=0.0	spell=1536.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=1590.8	edges=4.0	bands=0.0	spell=1536.0	inl=25.5	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	pattern	1t	true	C1_zh_aos6_priv	10.611	0.0109	1761.6	10.602	0.0111	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	pattern	1t	true	M5c_aos6fp_u128	10.518	0.0097	1777.1	10.508	0.0099	0.9892	[0.9846,0.9990]	6/7	0.9894	[0.9845,0.9990]
+ROW	pattern	1t	true	C1_zh_aos6_noclear	10.469	0.0570	1785.5	10.460	0.0567	0.9873	[0.9831,1.0174]	5/7	0.9873	[0.9829,1.0179]
+ROW	pattern	1t	true	V6c_aos6fp_u128	10.470	0.0271	1785.3	10.460	0.0272	0.9861	[0.9737,1.0118]	5/7	0.9860	[0.9738,1.0118]
+=== GUARD pattern SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	pattern	1t	true	C1_ship_open	55.226	0.0829	338.5	56.052	0.0586	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	pattern	1t	true	S1_ship_aos6	53.083	0.0601	352.1	54.211	0.0780	0.9854	[0.9159,1.0080]	5/7	0.9860	[0.8905,1.0139]
+ROW	pattern	1t	true	S1_ship_aos6fp_u128	56.267	0.2278	332.2	57.208	0.2911	0.9974	[0.9615,1.2199]	4/7	0.9926	[0.9767,1.1349]
+=== GUARD onebyte ZH JCC32 ===
+HEAP	C1_zh_aos6_priv	total_kib=850.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=407.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	M5c_aos6fp_u128	total_kib=845.7	edges=4.0	bands=0.0	spell=384.0	inl=25.5	spill=0.0	outq_buf=407.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	C1_zh_aos6_noclear	total_kib=443.0	edges=4.0	bands=0.0	spell=384.0	inl=29.8	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+HEAP	V6c_aos6fp_u128	total_kib=438.8	edges=4.0	bands=0.0	spell=384.0	inl=25.5	spill=0.0	outq_buf=0.0	radix=0.0	endpt=0.1	tape_arena=25.1	tape_only=0.0
+SUMMARY	corpus	mode	cold64m	base=C1_zh_aos6_priv	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	onebyte	1t	true	C1_zh_aos6_priv	10.725	0.0787	1778.3	10.660	0.0749	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	onebyte	1t	true	M5c_aos6fp_u128	11.196	0.0596	1703.6	11.046	0.0455	1.0295	[0.9993,1.0539]	2/7	1.0297	[0.9859,1.0608]
+ROW	onebyte	1t	true	C1_zh_aos6_noclear	10.675	0.2624	1786.7	10.663	0.0700	1.0014	[0.9805,1.0812]	3/7	1.0015	[0.9807,1.0930]
+ROW	onebyte	1t	true	V6c_aos6fp_u128	10.950	0.0330	1741.9	10.899	0.0230	1.0299	[1.0042,1.0426]	1/7	1.0338	[1.0116,1.0424]
+=== GUARD onebyte SHIP-OPEN1W JCC32 ===
+SUMMARY	corpus	mode	cold64m	base=C1_ship_open	arm	wall_med_ms	wall_iqr	wall_mb_s	cpu_med_ms	cpu_iqr	cpu_vs_base	cpu_ci95	cpu_wins	wall_vs_base	wall_ci95
+ROW	onebyte	1t	true	C1_ship_open	14.369	0.0372	1327.4	14.774	0.0364	1.0000	[1.0000,1.0000]	0/7	1.0000	[1.0000,1.0000]
+ROW	onebyte	1t	true	S1_ship_aos6	14.355	0.0468	1328.7	14.518	0.0677	0.9617	[0.9146,1.0210]	5/7	0.9966	[0.9453,1.0311]
+ROW	onebyte	1t	true	S1_ship_aos6fp_u128	14.753	0.0499	1292.8	14.677	0.0156	0.9943	[0.9507,1.0042]	4/7	1.0278	[0.9427,1.0414]

@@ -1,0 +1,31 @@
+exhaustive columns 18025
+[arm A]
+n 163921
+r 101635
+r_d 30991
+c_word 95979
+literals (N_pred) 64428
+F literal LF steps 44292 (0.2702 n)
+T lookups 772 (0.0047 n)
+S deadlock walk steps 11395 (0.0695 n)
+O orphan walk steps 5038 (0.0307 n)
+D = F+T+S+O 61497 (0.3752 n)
+W table writes 1960
+C copied positions 4263 (0.0260 n)
+wraps 3
+deadlocks 11395
+[arm B]
+n 163921
+r 101635
+r_d 30991
+c_word 95979
+literals (N_pred) 64428
+F literal LF steps 44292 (0.2702 n)
+T lookups 781 (0.0048 n)
+S deadlock walk steps 11557 (0.0705 n)
+O orphan walk steps 5038 (0.0307 n)
+D = F+T+S+O 61668 (0.3762 n)
+W table writes 1969
+C copied positions 4101 (0.0250 n)
+wraps 2
+deadlocks 11557

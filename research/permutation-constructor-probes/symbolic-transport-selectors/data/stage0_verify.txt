@@ -1,0 +1,10 @@
+=== Stage 0: Exhaustive Verification of Theorem 1: m(cu) = r_c(I(u)) + h_c(u) ===
+[PASS] Exhaustive binary (n=1..8): 510 arrays, 15278 parents, 30484 child checks, 0 failures
+[PASS] Exhaustive ternary wrap-around (n=1..5, k<=n+2): 363 arrays, 7857 parents, 20487 child checks, 0 failures
+[PASS] Seeded multicycle/periodic/run-heavy stress: 300 arrays (n=8..128), 45313 parents, 323796 child checks, 0 failures
+[PASS] Negative assumption tests: 2/2 expected violations confirmed
+[PASS] Synthetic family E1a_run_fragmented: {'description': 'Valid single-cycle BWT: |I(20,10)|=64, m=8 with r_c=8, h_c=0', 'n': 769, 'r': 275, 'orig_ptr': 0, 'u': [10], 'c': 20, 'occ_u': 128, 'm_u': 1, 'occ_cu': 64, 'r_c': 8, 'h_c': 0, 'm_cu': 8}
+[PASS] Synthetic family E1b_boundary_shredded: {'description': 'Valid single-cycle BWT: |I(20,10)|=64, m=8 with r_c=1, h_c=7', 'n': 413, 'r': 154, 'orig_ptr': 0, 'u': [10], 'c': 20, 'occ_u': 64, 'm_u': 8, 'occ_cu': 64, 'r_c': 1, 'h_c': 7, 'm_cu': 8}
+[PASS] Synthetic family E2_nonmonotone_kappa: {'description': 'Valid single-cycle BWT: parent kappa(u)<2.0 yet child kappa(cu)=32.0 (h_c=0)', 'n': 641, 'r': 281, 'orig_ptr': 0, 'u': [10], 'c': 20, 'occ_u': 80, 'm_u': 48, 'kappa_u': 1.6667, 'occ_cu': 32, 'r_c': 1, 'h_c': 0, 'm_cu': 1, 'kappa_cu': 32.0}
+[PASS] Synthetic family E3_single_defect_rotation: {'description': 'Single-defect rotation L=[1,0,...,0] (n=32, r=2): exact m(0^k)=r_0+h_0', 'n': 32, 'r': 2, 'orig_ptr': 0, 'trace_sample': [{'k_child': 2, 'occ': 30, 'r_c': 1, 'h_c': 0, 'm': 1}, {'k_child': 3, 'occ': 29, 'r_c': 1, 'h_c': 0, 'm': 1}, {'k_child': 4, 'occ': 28, 'r_c': 1, 'h_c': 0, 'm': 1}, {'k_child': 5, 'occ': 27, 'r_c': 1, 'h_c': 0, 'm': 1}, {'k_child': 6, 'occ': 26, 'r_c': 1, 'h_c': 0, 'm': 1}, {'k_child': 7, 'occ': 25, 'r_c': 1, 'h_c': 0, 'm': 1}]}
+Wrote synthetic separation fixtures to /home/antigravity/lmmx/mibz2/research/permutation-constructor-probes/symbolic-transport-selectors/data/synthetic_families.json

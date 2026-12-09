@@ -1,0 +1,7 @@
+EXACT_OK	wikidata_all_431	blocks=431	checks=3879	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:236", "P4_a16:236", "S6_a24:236", "P6_a24:236", "S8_a32:236", "P8_a32:236", "S8_a16:236", "P8_a16:236"]
+EXACT_OK	text	blocks=7	checks=63	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:4", "P4_a16:4", "S6_a24:4", "P6_a24:4", "S8_a32:4", "P8_a32:4", "S8_a16:4", "P8_a16:4"]
+EXACT_OK	runs	blocks=1	checks=9	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:1", "P4_a16:1", "S6_a24:1", "P6_a24:1", "S8_a32:1", "P8_a32:1", "S8_a16:1", "P8_a16:1"]
+EXACT_OK	records	blocks=4	checks=36	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:4", "P4_a16:4", "S6_a24:4", "P6_a24:4", "S8_a32:4", "P8_a32:4", "S8_a16:4", "P8_a16:4"]
+EXACT_OK	random	blocks=3	checks=27	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:3", "P4_a16:3", "S6_a24:3", "P6_a24:3", "S8_a32:3", "P8_a32:3", "S8_a16:3", "P8_a16:3"]
+EXACT_OK	onebyte	blocks=1	checks=9	fast_by_arm=["C0_shipped_k4a16:0", "S4_a16:0", "P4_a16:0", "S6_a24:0", "P6_a24:0", "S8_a32:0", "P8_a32:0", "S8_a16:0", "P8_a16:0"]
+EXACT_TOTAL	checks=4023

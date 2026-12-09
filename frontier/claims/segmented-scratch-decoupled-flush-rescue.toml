@@ -4,7 +4,7 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "rust", "repo-write"]
 priority = 2
-status = "idea"
+status = "done"
 expected_utility = 3
 owned_paths = ["src/bwt.rs", "src/runs.rs", "src/coop.rs", "src/trace.rs", "src/parallel.rs"]
 mechanisms = ["segmented-scratch-arena"]
@@ -33,6 +33,10 @@ Before coding the decoupled flush, preserve this exact boundary contract from `0
 
 The concrete correctness checks before timing must include zero-length flushes at offsets 0 and 512, positive flushes at offset 512, exact fills, one-byte spills, a segment finishing exactly at a chunk boundary, a segment handoff within a tile, and the transition from full lanes to scalar drain. Assert concatenated segment bytes/order and arena/link bounds, not only output hashes or the number of flush calls. This is a source-derived implementation contract, not a Rust implementation, measured speedup, or proof of the whole decoder; the existing frozen gates and ownership remain unchanged. No new measurement or workstation run is needed to repeat this disposition while its premise is unchanged.
 
+
+Admitted 2 December 2026 (consolidation, delta `2026-12-02-segmented-scratch-reopen.md`): `idea` -> `open`. The live ownership that held this at idea (`hold/low-thread-open-unification`) is released and PR #1940 is closed; no live hold owns any `owned_paths`. Open claims 11 of 12. The boundary contract and correctness checks above bind the implementation; `stop_test` unchanged.
+
+Result, 2 December 2026 (delta `2026-12-02-segmented-scratch-decoupled-flush.md`, record `docs/notebook/2026-12-02-segmented-scratch-decoupled-flush/`): **STOP at stop_test clause 1** under the taker's frozen VM rule, scoped to three variants (closure flush, inline flush, inline flush with `SEG_CHUNK = 1024`) on branch `build/segmented-scratch-decoupled-flush` (`08c1c9d3`, `5244d384`). No hardware PMU on the VM, so retired instructions were exact callgrind Ir: `pattern/1` 1.0484 / 1.0488 / 1.0395 vs master (bar 1.03), against #1819's 1.2135 (i9: 1.2193). Wall clause passed (variant 1 `pattern/1` 0.940 [0.853, 1.035]); all 528 timed runs byte-exact; `text/1` RSS 0.841 (512) / 0.856 (1024). No i9 run was registered or queued. The residual is chunk-boundary work (one spill plus `alloc_chunk` per crossing, chunk-granular reversed assembly, bounds checks), not pass control.
 """
 why = """
 Optimise and rescue (CLAUDE.md, 27 November 2026): #1819 already demonstrated -16.25% primary text/1 RSS, -11.2% wikidata/1 RSS, -9.9..-10.6% text/8..10 RSS, and -6.6..-10.9% multi-thread wall speedup (text/8, text/10, pattern/8) on the physical i9 with 0 UB and -26 unsafe lines. Only a mechanical 32-lane pass-truncation bug (`SEG_CHUNK = 512` capping `room` below `TILE = 256`) caused +21.93% instructions on `pattern/1`. Eliminating that truncation should turn a single-cell STOP into a decisive default-path memory and multi-thread speed win.

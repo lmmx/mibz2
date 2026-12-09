@@ -1,0 +1,2 @@
+family abab b^m a / abab b^(m+1), w=aa, t=0: hit / no-hit for m=1..200
+same-counts family abb a^m ba / bab a^m ba, w=a, t=n-3: hit / no-hit for m=1..200

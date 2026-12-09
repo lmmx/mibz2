@@ -1,0 +1,71 @@
+{
+  "arms": {
+    "cand": {
+      "wikidata/1": {
+        "pairs": 18,
+        "base_median_s": 0.995769487,
+        "cand_median_s": 1.0164331675,
+        "ratio": 1.0179576563839456,
+        "lo": 1.0094629814303564,
+        "hi": 1.0265238143972355,
+        "median_rss_delta_kib": 0.0
+      },
+      "wikidata/10": {
+        "pairs": 18,
+        "base_median_s": 0.167957032,
+        "cand_median_s": 0.168383784,
+        "ratio": 1.01145599415048,
+        "lo": 0.9924306946114162,
+        "hi": 1.0308460164097464,
+        "median_rss_delta_kib": 80.0
+      },
+      "text/1": {
+        "pairs": 18,
+        "base_median_s": 0.1413879375,
+        "cand_median_s": 0.1416650405,
+        "ratio": 1.0022213465328678,
+        "lo": 0.9924111143808816,
+        "hi": 1.0121285552840489,
+        "median_rss_delta_kib": 0.0
+      }
+    },
+    "candu": {
+      "wikidata/1": {
+        "pairs": 18,
+        "base_median_s": 0.995769487,
+        "cand_median_s": 1.009005626,
+        "ratio": 1.0104599291897116,
+        "lo": 1.004141176111122,
+        "hi": 1.0168184442474113,
+        "median_rss_delta_kib": 0.0
+      },
+      "wikidata/10": {
+        "pairs": 18,
+        "base_median_s": 0.167957032,
+        "cand_median_s": 0.1681285145,
+        "ratio": 1.0109004849472967,
+        "lo": 0.9905492727058767,
+        "hi": 1.0316698205987354,
+        "median_rss_delta_kib": 800.0
+      },
+      "text/1": {
+        "pairs": 18,
+        "base_median_s": 0.1413879375,
+        "cand_median_s": 0.14164879,
+        "ratio": 1.0002599190268564,
+        "lo": 0.9900727503805946,
+        "hi": 1.0105519066422168,
+        "median_rss_delta_kib": 0.0
+      }
+    }
+  },
+  "per_arm": {
+    "cand": "STOP",
+    "candu": "STOP"
+  },
+  "verdict": "STOP",
+  "thermal": {
+    "start_c": 56.0,
+    "end_c": 44.0
+  }
+}

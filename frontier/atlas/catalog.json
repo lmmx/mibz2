@@ -238,7 +238,7 @@
         "representation_kib_per_block": 310.03253,
         "offline_build_ms": 1968.85
       },
-      "scope_note": "Strict C2 Q1a literal FAIL (+1,856 B pad delta vs flat_c16 and 0.095 ms native warm repeat overlap despite 7/7 paired wins), yet breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native; 0.703-0.825x F4a at 36.83 MB). First exact online baseline v2_back_trie_mlp4 (bab8ae27) is audited (749.7-766.9 ms C, 653 KiB/blk scratch, guard_runs FAIL). Unreviewed matched production OpenCells C0/E0/E/g pricing receipt collected in valuations/2026-12-02-batch-audit-and-opencells-price.md (C0=144.2-146.2 ms, E0=94.3-96.2 ms, Cmax=189.5-208.3 ms at g=2% T_total); awaits independent review before price/record import.",
+      "scope_note": "Strict C2 Q1a literal FAIL (+1,856 B pad delta vs flat_c16 and 0.095 ms native warm repeat overlap despite 7/7 paired wins), yet breaks < 38 ms cold on both builds (21.10/35.24 ms base, 21.85/36.39 ms native; 0.703-0.825x F4a at 36.83 MB). First exact online baseline v2_back_trie_mlp4 (bab8ae27) is audited (749.7-766.9 ms C, 653 KiB/blk scratch, guard_runs FAIL). Unreviewed matched production OpenCells C0/E0/E/g pricing receipt collected in valuations/2026-12-02-batch-audit-and-opencells-price.md (C0=144.2-146.2 ms, E0=94.3-96.2 ms, Cmax=189.5-208.3 ms at g=2% T_total); awaits independent review before price/record import. Audit 2026-12-07 (frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md): current best online constructor is v5h_fused_surgical, C 392.9-443.0 ms, C+E 1.56-1.65x four-lane Open on the #2132 Haswell VM cell; no matched price, no record.",
       "prices": [],
       "records": [],
       "levers": [
@@ -248,8 +248,8 @@
             "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
             "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
           },
-          "state": "untried",
-          "note": "prop (593-621 ms, 79-81% of v2_back_trie_mlp4 C) is dominated by 2.92M multi-row trie nodes (~160 ns/node); inline width <= 4..8 nodes without byte_head/seg_pool or route directly into batched MLP"
+          "state": "attempted",
+          "note": "Superseded by labelled endpoint induction, which removes the multi-row DFS trie this lever targeted: v4b/v4d inline 7-byte word handles (arena rules -63.2%), v4c NarrowNode16 rejected on dev; v5h fused surgical induction C 392.9-443.0 ms = 0.50-0.53x v2 (held-out, 2-vCPU Haswell VM, recomputed from raw TSVs). See frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md."
         },
         {
           "id": "fused-bnb-discover-and-pack",
@@ -257,8 +257,8 @@
             "commit": "bab8ae27d5f3988e7f11f523fa7ff1030377e5b9",
             "path": "frontier/atlas/constructors/2026-12-01-top3gram-flat-c32-online-baseline.md"
           },
-          "state": "untried",
-          "note": "discover (106-108 ms) + table (40-50 ms) run four passes; fuse maximal+Pass1b, branch-and-bound prune buckets with counts[c1] <= best_len (also addressing guard_runs +6.5..+8.9% FAIL), and fuse runs+bucket_run packing"
+          "state": "attempted",
+          "note": "Done in v4b/v4d (branch-and-bound discovery; guard_runs +2.8% <= +5% PASS) and v5h (fused Pass-1a, Phase-2 tbl 115.9 -> 3.3 ms). Residual disc ~107 ms in v5h; reusing Open's own first-pass counts is the receipt's named follow-up. See frontier/atlas/valuations/2026-12-07-top3gram-constructor-audit.md."
         },
         {
           "id": "level-bwt-bfs-trie",
@@ -405,7 +405,7 @@
         "commit": "98be9c4809c1a2c5aa85bd4bf70f366837c6141f",
         "path": "frontier/atlas/products/2026-12-01-pla-band-navigation.md"
       },
-      "note": "PROVED PLA STRUCTURAL COMPRESSION, RECURSIVE-PLA OBSTRUCTION, UNIFORM-DIR WITNESS & MOVE-D2 CROSSOVER: Theorems 1-3 verified (0 quant splits across 90 Q1 rows); Q1 structural PASS on 4/4 corpora (153x-323x, 6-20 KiB/blk at eps=16). Q2 FAIL for recursive PLA on 0/4 real corpora (0.994-1.42x bsearch_std — audit notes native warm src_rs 0.9936x tie — and 2.0-2.95x slower than smaller uniform_dir_matched); positive 2.0-3.1x prebuilt witness for O(1) shift directories (uniform_dir_matched/s6). Q3 FAIL for pla_eps16_fl; move_d2_fl wins 2.14-2.16x at 0.296x 4n on wikidata (r/n=0.072) but loses space and speed on all 3 dense corpora (1.17-1.56x 4n, r/n >= 0.281), pinning r/n < ~0.238 crossover. Native Q3 src_rs cold VOID confirmed. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
+      "note": "PROVED PLA STRUCTURAL COMPRESSION, RECURSIVE-PLA OBSTRUCTION, UNIFORM-DIR WITNESS & MOVE-D2 CROSSOVER: Theorems 1-3 verified (0 quant splits across 90 Q1 rows); Q1 structural PASS on 4/4 corpora (153x-323x, 6-20 KiB/blk at eps=16). Q2 FAIL for recursive PLA on 0/4 real corpora (0.994-1.42x bsearch_std \u2014 audit notes native warm src_rs 0.9936x tie \u2014 and 2.0-2.95x slower than smaller uniform_dir_matched); positive 2.0-3.1x prebuilt witness for O(1) shift directories (uniform_dir_matched/s6). Q3 FAIL for pla_eps16_fl; move_d2_fl wins 2.14-2.16x at 0.296x 4n on wikidata (r/n=0.072) but loses space and speed on all 3 dense corpora (1.17-1.56x 4n, r/n >= 0.281), pinning r/n < ~0.238 crossover. Native Q3 src_rs cold VOID confirmed. See valuations/2026-12-02-batch-audit-and-opencells-price.md."
     },
     {
       "id": "labelled-band-reversal",
@@ -462,6 +462,502 @@
         "path": "frontier/atlas/products/2026-12-02-near-monge-permutation-partitions.md"
       },
       "note": "PROVED NEAR-MONGE DICHOTOMY, EXACT KINETIC SOLVER WITNESS & SCOPED F-SPACE LOCALITY WITNESS (no decoder price): lin_dir/sq_span/var_const exact Monge; band_locality sparse O(B) (Thm 4, s <= r <= 2B-1) and bsearch_ceil Theta(N log N); bsearch_log (27-69% on real fl_runs) and pla_l2 (29-45%) densely non-Monge; distinct_dest/img_components exact anti-Monge. KineticMongeSweep exact (17,739 + 500 seeded, 0 mismatches) and 18.9-37.1x faster than O(N^2) DP at N=4096 in control-VALID cells (native 4/4; baseline docs_md/src_rs run 2, wikidata/docs_md run 1), full 900 KiB blocks 0.16-1.19 s at 229-236 B/band on a 2-vCPU Haswell VM. Q3 literal PASS on 3/4 corpora (opt_in 0.51-0.74 at max slab 403-468 KiB) but core-and-dust: ties matched-core K=2 halves on wikidata (0.718 vs 0.721); sharpest real lift 3.6-5.4x over random mixing at 85-147 KiB slabs. Independent digest/registration-identity check, Q2 control-spread and Q3 gate recomputation, and --stage verify (3/3 PASS) reproduced. See valuations/2026-12-02-opencells-price-interleaved.md."
+    },
+    {
+      "id": "top3gram-v4-endpoint-induction",
+      "source": {
+        "commit": "5c76f5ccd86b43d34f704e4122c9546ffe34fc1f",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v4-endpoint-induction.md"
+      },
+      "note": "ONLINE RECORD (superseded by v5h): v4d_endpoint_direct7 labelled interval-exchange endpoint induction, 0.66-0.68x v2 C on 3/3 VALID held-out cells (baseline EVICT64 VOID x2), C+E 2.07-2.12x four-lane Open; branch-and-bound discovery fixes guard_runs. Manifest 37/37 and frozen registration digest audited (squash-merged branch commits fetched by SHA)."
+    },
+    {
+      "id": "top3gram-v5-l2-hybrid-induction",
+      "source": {
+        "commit": "a11a51dbbea50aa0ff04c1cbf1e7f9e0d6ece1aa",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-l2-hybrid-induction.md"
+      },
+      "note": "v5c_open_pre_l24 (Open-precontracted 4-lane first return) 0.74-0.83x v4d C in 6/6 VALID cells, strict <=0.80x gate 3/6; C+E 1.74-1.89x four-lane Open; 3.29x lower scratch than v4d. Manifest 25/25 and registration audited."
+    },
+    {
+      "id": "top3gram-v5h-fused-surgical-induction",
+      "source": {
+        "commit": "ddc4efa5bf8d387736f8e446b5dd83cb6921fcac",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-multisentinel-induction.md"
+      },
+      "note": "CURRENT BEST ONLINE CONSTRUCTOR on the #2132 Haswell VM cell: v5h_fused_surgical C 392.9/399.3/431.7/443.0 ms (base WARM/EVICT64, native WARM/EVICT64), 0.67-0.74x v4d and 0.50-0.53x v2, zero overlap; C+E 1.56-1.65x four-lane Open (Rule B break-even FAIL); avg peak scratch 2,261.7 KiB/blk (3.5x v2). Recomputed exactly from raw TSVs. Multi-sentinel ILP (v5b-d) and wider handles (v5f) falsified. Remaining: elim ~184 ms, mat ~122 ms, disc ~107 ms."
+    },
+    {
+      "id": "top3gram-v5e-open-strip-contracted",
+      "source": {
+        "commit": "6a73ae9697d801135c444e661de3f4f6cc1530ec",
+        "path": "frontier/atlas/constructors/2026-12-02-top3gram-v5-open-contracted.md"
+      },
+      "note": "v5e_dir12 open-strip contracted trigram induction 0.73x v4d C on its 1/1 VALID held-out cell (3 cells VOID), C+E 1.62x four-lane Open; separate slower host cell, not comparable in absolute ms. Manifest 15/15 and registration audited."
+    },
+    {
+      "id": "anytime-endpoint-induction",
+      "source": {
+        "commit": "3d161497ab2f391f8536cc722e1b841e6644c05c",
+        "path": "frontier/atlas/constructors/2026-12-02-anytime-endpoint-induction.md"
+      },
+      "note": "Anytime/selective bucket-width induction: exact at every stop on exhaustive small inputs; cheap Pass-1 stopping rule regret +15.5% vs <=5% bar (FAIL); hybrid L16 cuts visits -22.1% below Open yet runs 1.57-1.68x slower. Manifest 27/27 and registration audited."
+    },
+    {
+      "id": "derived-column-rle-constructor-stop",
+      "source": {
+        "commit": "2c6e22304109676de13231a186702eb2cc798a1d",
+        "path": "frontier/atlas/constructors/2026-12-06-derived-column-rle-constructor.md"
+      },
+      "note": "STOP: v4d's bands are the derived-column runs; a direct derived_select_rle_u8 constructor does not beat v4d. Manifest 27/27 and registration audited."
+    },
+    {
+      "id": "derived-column-wavefront-constructor-stop",
+      "source": {
+        "commit": "b786e265468bc2252730f1bef71c31e23f7d18bb",
+        "path": "frontier/atlas/constructors/2026-12-06-derived-column-wavefront-constructor.md"
+      },
+      "note": "i9 STOP: run-space wavefront constructor (no n-entry table, no elimination) for derived_select_rle_u8 plus dictionary is 2.46-3.00x four-lane Open on the i9. Manifest 51/51 and registration audited."
+    },
+    {
+      "id": "absorbing-first-hit-compose",
+      "source": {
+        "commit": "acdf23ee42dbccd7f5f626c9af017accefdb1778",
+        "path": "frontier/atlas/products/2026-12-02-absorbing-first-hit-bands.md"
+      },
+      "note": "Proved structural operation with an executable finite falsifier: first-hit composition needs injectivity only on unfinished walks (early-stop part of return-aware composition). Not a corpus constructor, measured consumer witness or decoder speed claim."
+    },
+    {
+      "id": "affine-repeat-absorbing-composition",
+      "source": {
+        "commit": "62868fbdd3979a641ba1fa8f9e5b4dad03b62470",
+        "path": "frontier/atlas/products/2026-12-02-affine-repeat-absorption.md"
+      },
+      "note": "Exact reference algebra, compact symbolic witness and scoped linear obstruction for constant image bands with affine repeated words; refines the stopped-return unit-rotation example. No decoder speedup, price or adoption."
+    },
+    {
+      "id": "certify-anchor-coverage",
+      "source": {
+        "commit": "f2a18cea7c70122623b1b328ce0db22a4a7f2bdc",
+        "path": "frontier/atlas/products/2026-12-02-anchor-coverage-query-bound.md"
+      },
+      "note": "Proved tight point-query bound for cycle coverage plus an exact compressed band certificate reference, with finite falsifiers. No timing, price, corpus result or adoption."
+    },
+    {
+      "id": "dyadic-word-identity",
+      "source": {
+        "commit": "2b12abcef739e2b1cc78c72fe44b4129060f4f52",
+        "path": "frontier/atlas/products/2026-12-02-canonical-word-concat.md"
+      },
+      "note": "Exact word-equality reference (dyadic-word-identity, demand-dag-equality) and a proved representation-specific dyadic alignment obstruction. No prebuilt consumer price or online constructor record."
+    },
+    {
+      "id": "coarse-near-monge-consumer",
+      "source": {
+        "commit": "4529163964d3a5d63902f1f6473106d4ba45fa5d",
+        "path": "frontier/atlas/products/2026-12-02-coarse-near-monge-consumer.md"
+      },
+      "note": "Per-slab penalty suppresses core-and-dust near-Monge fragmentation (Theorem 5/Q1 PASS 4/4 corpora, exact on exhaustive n<=7); selective BWT consumers and a shortcut utilization law under strict C2 frozen rules. Standalone VM receipt; unpriced, no catalogue price or record."
+    },
+    {
+      "id": "cyclic-bwt-image-certificate",
+      "source": {
+        "commit": "8d14cbeff25ce8fbe747ce5dedeb4713c15079fe",
+        "path": "frontier/atlas/products/2026-12-02-cyclic-bwt-image-certificate.md"
+      },
+      "note": "Exact reference certificate, proof and finite falsifier for which byte columns are cyclic BWT images; a run-space validator needs one reduced cycle (links run-gcd quotient). Does not change accepted inputs or claim decoder speedup."
+    },
+    {
+      "id": "arithmetic-homogeneous-band-excursion",
+      "source": {
+        "commit": "21496e52fa320609d90c5327464b862a3d8d0941",
+        "path": "frontier/atlas/products/2026-12-02-homogeneous-return-skip.md"
+      },
+      "note": "Exact first-arrival point-query reference skipping homogeneous translation excursions, sparse original coordinates, compact positive certificate and a tight implementation-specific linear-work family. No timing or general fast return-map constructor."
+    },
+    {
+      "id": "minimum-translation-orbit-rank",
+      "source": {
+        "commit": "1f90989d89d154f736820a5afa2e518ae10b8c9b",
+        "path": "frontier/atlas/products/2026-12-02-interval-conjugacy-certificate.md"
+      },
+      "note": "Exact reference constructor, certificate, power query and label adapter for minimum translation-band conjugacy to a unit rotation, with a sharp scoped compactness obstruction. No speedup, BWT-validity claim, price or packed-memory result."
+    },
+    {
+      "id": "labelled-word-range-view",
+      "source": {
+        "commit": "bedd226927d226f72a11e72ee682587fc01ef352",
+        "path": "frontier/atlas/products/2026-12-02-labelled-word-range-views.md"
+      },
+      "note": "Exact structural operation and executable consumer reading a byte range of a composed word without expanding its prefix; bounded finite checks. No timing, corpus witness or online price."
+    },
+    {
+      "id": "nested-return-induction",
+      "source": {
+        "commit": "81cacf092cec1c64c617d4024327f64ccbb64c86",
+        "path": "frontier/atlas/products/2026-12-02-nested-return-induction.md"
+      },
+      "note": "Exact interval reference and proof for nested first-return maps without revisiting base rows (sparse-band, word-DAG and step-count contract) plus a reproducible construction-cost obstruction. Induction itself is classical; no speedup claim."
+    },
+    {
+      "id": "weighted-overlap-return-union",
+      "source": {
+        "commit": "2b68ec63ae112ea51f9e65daaf8c4204ffde2dcb",
+        "path": "frontier/atlas/products/2026-12-02-overlapping-return-union.md"
+      },
+      "note": "Exact sparse-edge operation merging overlapping return maps with two independent prefix coordinates; proof and finite falsifier. Complements nested induction; not a compressed-band constructor or benchmark."
+    },
+    {
+      "id": "periodic-min-plus-shortcut-dispatch",
+      "source": {
+        "commit": "a5a7661167e9a84767795c1a8d4f1a06df743b87",
+        "path": "frontier/atlas/products/2026-12-02-periodic-shortcut-dispatch.md"
+      },
+      "note": "Exact min-plus shortcut dispatch beyond an unrolled horizon (applies standard min-plus powering to the dispatch oracle) and a constructive finite-boundary counterexample. No speed, product, price or adoption."
+    },
+    {
+      "id": "absorbing-anchor-band-doubling",
+      "source": {
+        "commit": "f72bed0c250588ec0d82320d581c8a59e5b4f05b",
+        "path": "frontier/atlas/products/2026-12-02-return-aware-band-doubling.md"
+      },
+      "note": "Proved: first-anchor stopping preserves returns, with finite falsifier, but a tight all-row fragmentation obstruction shows it can destroy interval compression. No benchmark, record, price or adoption."
+    },
+    {
+      "id": "two-edge-swap-return-repair",
+      "source": {
+        "commit": "2d1c5107f744c56073466b109eee323f87fba1b4",
+        "path": "frontier/atlas/products/2026-12-02-return-edge-swap.md"
+      },
+      "note": "Conditional exact reference and local-edit theorem (two successor edits change at most two anchored return records) with two information-loss counterexamples. No price, BWT-validity preservation or compact constructor."
+    },
+    {
+      "id": "stateful-rle1-dag-output-select",
+      "source": {
+        "commit": "f11fd025823e2ac64fdc71e3d709d2abee54d2f4",
+        "path": "frontier/atlas/products/2026-12-02-rle1-dag-output-select.md"
+      },
+      "note": "Exact reference index for decoded-byte selection from a shared RLE1 word DAG, with a context-free-length counterexample. No performance or adoption claim."
+    },
+    {
+      "id": "rle1-five-case-summary",
+      "source": {
+        "commit": "b151185a7494a935f59d5e22703fdc827b0db120",
+        "path": "frontier/atlas/products/2026-12-02-rle1-five-case-summary.md"
+      },
+      "note": "Exact state-and-length operation: five-case RLE1 actions compose without decoded payloads (a finite-state transducer specialisation), with executable falsifiers. No speedup, price, corpus result or adoption."
+    },
+    {
+      "id": "unit-rotation-anchor-component-minimax",
+      "source": {
+        "commit": "b4fc08d7a6603d5e8460677fab09c598011b63fa",
+        "path": "frontier/atlas/products/2026-12-02-rotation-anchor-minimax.md"
+      },
+      "note": "Exact selector and return-navigation reference: anchor components determine the best return horizon on a unit rotation; scoped structural counterexample. Elementary finite-cycle result; no product, speedup or price."
+    },
+    {
+      "id": "rotation-return-floor-sum",
+      "source": {
+        "commit": "0fa90fef2b0aeeb46910b1d77632b99898c25d14",
+        "path": "frontier/atlas/products/2026-12-02-rotation-return-floor-sum.md"
+      },
+      "note": "Exact arithmetic first-return reference (modular floor sums) escaping the nested-induction/stopped-doubling linear obstruction on rotations, with an original-coordinate labelled contract. Classical arithmetic; no decoder claim."
+    },
+    {
+      "id": "rotation-union-return",
+      "source": {
+        "commit": "5dd57c87f7e84f748ebbafc795103130a06bdfcd",
+        "path": "frontier/atlas/products/2026-12-02-rotation-union-return.md"
+      },
+      "note": "Exact arithmetic returns to disconnected rotation anchors, with proof, finite falsifiers and counterexamples to connected-anchor band bounds. No corpus result, timing or speed claim."
+    },
+    {
+      "id": "run-gcd-quotient",
+      "source": {
+        "commit": "e663c0609295ba56903a456aa56b2a7dcee7cd9e",
+        "path": "frontier/atlas/products/2026-12-02-run-gcd-quotient.md"
+      },
+      "note": "Exact reference operation and proof of a certified uniform quotient of any byte column by the gcd q of its run lengths (LF commutes with the quotient), bounded differential verification. Prevalence later STOPped: q = 1 on all real blocks (2026-12-07-run-gcd-prevalence)."
+    },
+    {
+      "id": "selective-partial-contraction",
+      "source": {
+        "commit": "6c57d1b7ba73f4ed1278003c17de86f0833e4b34",
+        "path": "frontier/atlas/products/2026-12-02-selective-partial-contraction.md"
+      },
+      "note": "Certified hybrid labelled products across Open and dense regimes: Stage 0 theorems PASS (exhaustive n<=7 and seeded stress, 0 failures); unified 4n base plus small literal/shortcut table consumers ran 1.8-2.4x faster than ctrl_fl_4lane on dense src_rs/repo_json held-out blocks (standalone VM, strict C2). Unpriced; no online record."
+    },
+    {
+      "id": "shared-word-certification",
+      "source": {
+        "commit": "21061bd4b28ee0f57b494cbb06c6e9b7b68a8cfd",
+        "path": "frontier/atlas/products/2026-12-02-shared-word-certification.md"
+      },
+      "note": "Exact reference verifier for shared-word shortcuts with corrected bound O(nH+D+d+qH) operations and O(n+D+d+q) live storage (no per-query expanded word, no n-by-H table). Conditional work bound; not an adoption candidate."
+    },
+    {
+      "id": "shortcut-dispatch-oracle",
+      "source": {
+        "commit": "4ef096571e998356d6ee9735fb255acd03eeea42",
+        "path": "frontier/atlas/products/2026-12-02-shortcut-dispatch-oracle.md"
+      },
+      "note": "Exact finite-horizon oracle minimising dispatch visits over overlapping labelled shortcuts (locally longest can be globally inferior), scoped counterexamples and a sufficient greedy-optimality (suffix-closure) certificate. Offline oracle, not a compressed product; no price."
+    },
+    {
+      "id": "shortcut-flux-certificate",
+      "source": {
+        "commit": "d10db544a6259b5f221dc9bca150f7464924a967",
+        "path": "frontier/atlas/products/2026-12-02-shortcut-flux-certificate.md"
+      },
+      "note": "Proved exact operation, sparse event reference and constructive counterexamples: shortcut flux distinguishes a permutation from a first-return map. No timing, compact cycle-index claim or price."
+    },
+    {
+      "id": "signed-isometry-labelled-composition",
+      "source": {
+        "commit": "2e33fd466acdf49441cb43787f3db5b48d418065",
+        "path": "frontier/atlas/products/2026-12-02-signed-band-composition.md"
+      },
+      "note": "Reflected labelled bands compose exactly (reference operation, generic witness), but a proved scoped obstruction shows they cannot compress equal-word BWT forward powers or first returns. No consumer timing or gain."
+    },
+    {
+      "id": "labelled-path-dag-step-split",
+      "source": {
+        "commit": "1fdf0e56c96dca1643b03a47176e533d1ebc89f7",
+        "path": "frontier/atlas/products/2026-12-02-step-split-path-dag.md"
+      },
+      "note": "Exact reference splitting a step-counted labelled path DAG to recover interior coordinates, with a scoped information-loss counterexample. No speed, record, packed-space claim or valuation."
+    },
+    {
+      "id": "absorbing-labelled-return-compose",
+      "source": {
+        "commit": "460bed2c5f6de1b773fa58e0aeee76ccff84b551",
+        "path": "frontier/atlas/products/2026-12-02-stopped-return-composition.md"
+      },
+      "note": "Exact reference and proved scoped refinement bound: first-return stopping preserves an additive band bound under an anchor condition, with a finite cost witness. No timing, price or adoption."
+    },
+    {
+      "id": "equal-transition-euler-cache-gap",
+      "source": {
+        "commit": "dd9180eb955249a07e390fba86c4bd79dc508e09",
+        "path": "frontier/atlas/products/2026-12-02-temporal-locality-counterexample.md"
+      },
+      "note": "Constructive obstruction and exact reference oracle in an explicit block-cache model: equal transition matrices can hide an arbitrarily large temporal-locality gap. Not a measured speedup or BWT-realizability result."
+    },
+    {
+      "id": "weighted-orbit-slicing",
+      "source": {
+        "commit": "9f2821b815e3ea0dd02f5662caa65eda79386d11",
+        "path": "frontier/atlas/products/2026-12-02-weighted-orbit-slicing.md"
+      },
+      "note": "Exact reference and structural witness: output-boundary queries need lengths, not composed words (weighted binary lifting on the labelled interval contract). No consumer speed, price or adoption."
+    },
+    {
+      "id": "bwt-direct-return-boundaries",
+      "source": {
+        "commit": "fd2b5b9a68b2af726302c400916804c9ac1fb0ce",
+        "path": "frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md"
+      },
+      "note": "Exact algorithm, structural theorems and held-out operation census for BWT-direct return-boundary links and Weiner-link compaction: 86.33% of non-hitting L-run boundaries vanish at step 0, but 1.62M seeds still need 13.56M pair translations and derived codes/23.59M residual word bytes stay unsolved. No timing."
+    },
+    {
+      "id": "context-clock-numeric-induction-stop",
+      "source": {
+        "commit": "7620a4da7a6439d752ad64c1bb5c77ee784039db",
+        "path": "frontier/atlas/products/2026-12-06-context-clock-numeric-induction.md"
+      },
+      "note": "Decisive scoped obstruction (frozen protocol 3526d7af): context-readable equivariant clocks pass 0/6 grammars on held-out Wikidata (replace 0.003-0.33% of Open edges) and numeric rank-chart induction is also rejected; stopped before prebuilt timing or paid construction."
+    },
+    {
+      "id": "dense-corpora-composition-tree-stop",
+      "source": {
+        "commit": "6d89466a76599714d741e5b49e0d5d98581d8d42",
+        "path": "frontier/atlas/products/2026-12-06-dense-corpora-composition-tree-census.md"
+      },
+      "note": "STOP: scoped composition-tree boundary-invariance obstruction on all three dense corpora (0/34 pass even for exhaustive in-tree oracles and multi-context antichains), with an upward depth reversal inside Open (r/n 0.10-0.20). Census only."
+    },
+    {
+      "id": "depth-one-interval-tree-storage",
+      "source": {
+        "commit": "1c402fe9e9bf83e3b3a973d517e785d8784d3e20",
+        "path": "frontier/atlas/products/2026-12-06-depth-one-interval-tree-storage.md"
+      },
+      "note": "Exact byte accounting and reconstruction for depth-one columns plus the interval tree as stored routing: narrow PASS (K* = 16; D3 via labelled band elimination 0.033 n per context), but one letter's routing is 3.7x one trigram table and pays only for 16 contexts together; no current consumer needs more than one. No timings."
+    },
+    {
+      "id": "depth-one-routing-acquisition-stop",
+      "source": {
+        "commit": "f3f57f67e288e9609a5a939172cdb98eee5e3efc",
+        "path": "frontier/atlas/products/2026-12-06-depth-one-routing-acquisition.md"
+      },
+      "note": "Theorems, finite obstructions and held-out pricing: STOP for all-sigma band-elimination / Schur-complement alphabet halving acquisition of first-letter return permutations (chain-alphabet blowup). Open: a single-letter factored multi-context constructor. No timings."
+    },
+    {
+      "id": "derived-acquisition-by-composition",
+      "source": {
+        "commit": "815e4c7ebd4ff2fa81895a63815eb90ab3aed776",
+        "path": "frontier/atlas/products/2026-12-06-derived-acquisition-by-composition.md"
+      },
+      "note": "Held-out exact band-elimination counts: chain L->u1..u8 vs direct L->u8 is 0.9818 (D1 <= 0.90 FAIL) and tree(16)/direct_sum(16) 0.7825 (D3 <= 0.50 FAIL); the first level carries 83% of the chain. Row-exact; no timings."
+    },
+    {
+      "id": "derived-column-move-structure",
+      "source": {
+        "commit": "f9d31900f3844b944fba1717e6099b784cf1a3ea",
+        "path": "frontier/atlas/products/2026-12-06-derived-column-move-structure.md"
+      },
+      "note": "FAIL under the frozen rule: move-structure layouts of the derived run-coded column (top_3gram_flat_c32_1lane return map) do not close the warm gap; the IMPROVE criterion holds in the one valid build but the baseline warm cell was VOID in the run and its retry."
+    },
+    {
+      "id": "derived-column-routing",
+      "source": {
+        "commit": "3fca787273d16b9165b547284ad7e90f4378165d",
+        "path": "frontier/atlas/products/2026-12-06-derived-column-routing.md"
+      },
+      "note": "PASS (frozen gate, 4/4 valid cells) for derived_select_rle_u8 routing on top_3gram_flat_c32_1lane: routing 5,847,585 B = 0.516x packed_edges; baseline warm 1.211x (<= 1.25x), cold 0.960x of packed_edges. Prebuilt standalone VM consumer; no current price or online record."
+    },
+    {
+      "id": "derived-move-branchless",
+      "source": {
+        "commit": "c40f43caff5bd10cc618afdbbf15792382da26eb",
+        "path": "frontier/atlas/products/2026-12-06-derived-move-branchless.md"
+      },
+      "note": "Branchless balanced move structure on the derived column: G2 PASS (move_d1_p64, 0.701x packed-edge bytes, warm 0.910x/0.854x and cold 0.955x/0.930x of derived_select_rle_u8) but G1 FAIL (gap to packed edges narrowed to 1.365x/1.215x warm, not closed). 4-vCPU container, same-run ratios only."
+    },
+    {
+      "id": "derived-move-warm-gap",
+      "source": {
+        "commit": "7e67f6b437a22245ca1130f461426da458f6537d",
+        "path": "frontier/atlas/products/2026-12-06-derived-move-warm-gap.md"
+      },
+      "note": "Coarser ff<=1 move structure (move_ff1_struct_src, 8 B/band): prebuilt A-BYTE, A-G1 and A-G2 PASS on all 3 valid cells; every 1-step local greedy ff<=1 policy blows up to Theta(k) bands adversarially. Part B prices paid d=1/ff1 balancing inside v4e. Native warm margin still to confirm; unpriced."
+    },
+    {
+      "id": "derived-text-composition-acquisition-stop",
+      "source": {
+        "commit": "fc5b66d565a859d16e33b9aef7a18acc8f138230",
+        "path": "frontier/atlas/products/2026-12-06-derived-text-composition-acquisition.md"
+      },
+      "note": "STOP for composition-order band elimination of a single derived column from L, with a proved r(L) floor for every word-valid chain asserted on every run. Escapes named: first-level bands spanning L-runs, or runs from MTF/RLE2/Huffman structure. Census only."
+    },
+    {
+      "id": "induction-band-correspondence",
+      "source": {
+        "commit": "8dd92ee198c9dc5afeed95615974478098166fc9",
+        "path": "frontier/atlas/products/2026-12-06-induction-band-correspondence.md"
+      },
+      "note": "Proof and obstruction in a stated model relating endpoint-induction bands to derived-column runs and what upstream can supply; the charging proof computes derived run boundaries from L-run gaps by lockstep backward walks. Not a lower bound for every algorithm, not a priced product."
+    },
+    {
+      "id": "irreducible-chain-derived-runs",
+      "source": {
+        "commit": "8b92d63aa5f0a34e06c866b4abdf9f1526fada17",
+        "path": "frontier/atlas/products/2026-12-06-irreducible-chain-derived-runs.md"
+      },
+      "note": "Chain first-hit theorem: r_D(I) - 1 equals the number of L-run boundaries whose Lambda chain enters I's interior, r_D <= r (exhaustive check, held-out census). Row-level chain seeding STOP; open whether an RLE2 global certificate finds the ~10% long chains."
+    },
+    {
+      "id": "long-chain-global-certificate",
+      "source": {
+        "commit": "247ba2bbababe22de9266abd40bb7b8ecd42e3df",
+        "path": "frontier/atlas/products/2026-12-06-long-chain-global-certificate.md"
+      },
+      "note": "Theorem: derived-column runs count Phi-phrases (r-index sampling rule), exhaustive and held-out. Certificate route FAIL (free certificate 0.246 n even at the spelling floor); scoped STOP clause not triggered. Counts only."
+    },
+    {
+      "id": "nonperiodic-linear-sequential-laws-stop",
+      "source": {
+        "commit": "f3807707523aab046e8c80acbd1b19303c313956",
+        "path": "frontier/atlas/products/2026-12-06-nonperiodic-linear-sequential-laws.md"
+      },
+      "note": "Scoped structural obstruction (STOP): fixed-budget linear sequential generators (F2, GF(256), Z/256, sparse exceptions) explain 0/13,525,480 residual Open edges on held-out Wikidata; positive-control LFSR kernel on its native domain 10.97-12.00x prebuilt vs bwt::walk. No src/ change."
+    },
+    {
+      "id": "cross-block-return-word-reuse-stop",
+      "source": {
+        "commit": "402d78e67a6a42b7e32faaf18a0b0b9682104238",
+        "path": "frontier/atlas/products/2026-12-07-cross-block-return-word-reuse.md"
+      },
+      "note": "STOP, scoped to whole-word exact reuse of derived-column return words at the widest 3-gram over a four-block window on Wikidata; cross-block structure fails for word identity as for coordinates. Census only, no timings."
+    },
+    {
+      "id": "phi-copy-spelling",
+      "source": {
+        "commit": "54e9e082d0ca583c184ca622177aacd0b6eb994d",
+        "path": "frontier/atlas/products/2026-12-07-phi-copy-spelling.md"
+      },
+      "note": "Structural identity: copying derived run-head return words along Phi from the SA predecessor, the literals needed are exactly the L-run starts on cycles meeting I (r for a primitive block); exhaustive on 18,025 small columns, N_pred = r on 116/116 held-out blocks. Counts only."
+    },
+    {
+      "id": "run-gcd-prevalence-stop",
+      "source": {
+        "commit": "20fb0d941d2f6af65d5e910b800b3ccf59ef8a4c",
+        "path": "frontier/atlas/products/2026-12-07-run-gcd-prevalence.md"
+      },
+      "note": "STOP for the whole-block uniform run-gcd quotient on real workloads: q = 1 on 453/453 blocks of every corpus, each certified by a length-1 run. The 2 December quotient proof stands; nothing to reduce."
+    },
+    {
+      "id": "sort-gather-vs-chase-prescreen",
+      "source": {
+        "commit": "01e18549d2ef7dec5062499e00472e06b9a17832",
+        "path": "frontier/atlas/products/2026-12-07-sort-gather-vs-chase-prescreen.md"
+      },
+      "note": "Formally VOID at the decision cell (chase-4-full thread-CPU spread 2.256 after retry on a shared VM; rule not relaxed). Outside the verdict every chase sample beat every single-sort sample at m = 116,600. Cloud-VM diagnostic, not i9 evidence or a price."
+    },
+    {
+      "id": "union-root-acquisition",
+      "source": {
+        "commit": "e9bd21761a4316668efe599dc1033ca9af316ef2",
+        "path": "frontier/atlas/products/2026-12-07-union-root-acquisition.md"
+      },
+      "note": "Exact band-elimination counts: one union root with row-balanced halving costs 0.3145 n vs 1.597 n for 12 separate roots (U1 PASS 0.197) and 16 widest 4-gram columns 0.554 n (U2 PASS), still 4.27x Open's edges. Row-exact; no timings."
+    },
+    {
+      "id": "symbolic-transport-selectors",
+      "source": {
+        "commit": "7dc318225700c8f3d4c984a8b8b6343cb8180ff7",
+        "path": "frontier/atlas/constructors/2026-12-02-symbolic-transport-selectors.md"
+      },
+      "note": "Child-specific transport refinement and symbolic selector induction: Rule 0 exactness PASS (150/150 real blocks, guards); Rule A PARTIAL / STRICT FAIL on its simultaneous conjunction (segment cut PASS 6/6 challengers on 4/4 held-out corpora), explained by a scoped obstruction. Standalone VM; unpriced."
+    },
+    {
+      "id": "transport-geometry-word-intervals",
+      "source": {
+        "commit": "845b6890a66cf3550763cf24126476e1d601e5b5",
+        "path": "frontier/atlas/constructors/2026-12-02-transport-geometry-word-intervals.md"
+      },
+      "note": "Online UnifiedTagFl16 constructors v1-v7 from latent inverse-BWT transport geometry: exactness PASS (150/150 real, 24/24 guards); Rules A and B PARTIAL / STRICT FAIL on their conjunctive gates; tiny guard timing cells VOID (4 ms tick). 2-vCPU Haswell VM, unpriced, not i9."
+    },
+    {
+      "id": "monochromatic-composed-jumps-stop",
+      "source": {
+        "commit": "0bbb7a8746b31fbbaad9783d94624c29f1d05bff",
+        "path": "frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md"
+      },
+      "note": "STOP at Stage 2 (frozen go/no-go FAIL): monochromatic composed jumps for derived_select_rle_u8 plus FlatSpanMap show a sharp mechanism split and a scoped boundary-seeded acquisition floor. Exact theorems, small oracle and held-out counts; unpriced, no timing."
+    },
+    {
+      "id": "rle2-fusion-marginal-price",
+      "source": {
+        "commit": "245d06ede5500bc149046b20792300d33e5aae5c",
+        "path": "frontier/atlas/constructors/2026-12-07-rle2-fusion-marginal-price.md"
+      },
+      "note": "Input-stage pricing pre-screen: fusion with the RLE2 pass is cheap and already shipped; no fused derived constructor is admissible on input cost. No constructor built."
+    },
+    {
+      "id": "wavefront-factored-column-constructor-stop",
+      "source": {
+        "commit": "0343992acb59dc9b466b4c0e4f15d83be4b73e3a",
+        "path": "frontier/atlas/constructors/2026-12-07-wavefront-factored-column-constructor.md"
+      },
+      "note": "STOP: wf1_wavefront_fused (F-band wavefront with fused spelling) for derived_select_rle_u8 is the closest wavefront constructor so far (fused prefix copying worth 23-36 ms) but fails G1 in some valid cell vs v4d_endpoint_direct7 and loses without POPCNT. Online, unpriced."
+    },
+    {
+      "id": "phi-certificate-run-budget-prescreen",
+      "source": {
+        "commit": "5d524825cbed01b3942e31ef0eddfb0560d14e45",
+        "path": "frontier/atlas/constructors/2026-12-08-phi-certificate-run-budget.md"
+      },
+      "note": "Paper pre-screen over pinned counts (nothing timed): a phi-certificate run-start sample source undercuts OpenCells only below c* = 0.424 operations per sample (per-block -0.058 to 0.759; 0/116 held-out blocks admit c = 1) against 1.68-1.87 for every known exact source. Scoped dead end; reusable per-L-run pre-screen (OpenCells 1.71-1.98 visits per L-run). Unpriced."
     }
   ]
 }

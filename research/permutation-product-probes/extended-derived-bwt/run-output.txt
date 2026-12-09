@@ -1,0 +1,12 @@
+derived/composition/branching: {'multisets': 7373, 'with_copies': 3138, 'derived': 91315, 'derived_rows': 186858, 'vanishing_necklaces': 147622, 'single_occurrence_necklaces': 112884, 'composition': 293618, 'branching': 256236, 'branching_single': 245606, 'branching_union': 10630}
+return boundary: {'rb_texts': 18030, 'rb_columns': 267316, 'gap_tests': 268682, 'rb_copy_gaps': 17128}
+families: 14385 with more than one necklace count: 972 containing a single necklace and a multi-necklace multiset: 78
+abcd, {ab, cd}, {a, b, c, d}: one nonempty-section family
+primary: {'primary_blocks': 11469, 'periodic_blocks': 212, 'primary': 146066} determined inside the first-letter section: 112760
+same family and primary row, different transported primary (pairs, example): (1910, ('abbc', 'abcb', (1, 2), (1, 0)))
+arbitrary columns and origPtr: {'arb_inside': 28418, 'arb_meeting': 37292, 'arb_disjoint': 22704, 'arb_partial_lap': 35076}
+real bzip2 periodic copies (index in tie class, class size): {(1, 2): 120, (2, 3): 18, (0, 2): 22, (3, 4): 8, (4, 5): 2, (0, 3): 2, (1, 3): 2, (5, 6): 2, (6, 7): 2} blocks: 13742 transports: 172364
+
+real	0m34.480s
+user	0m34.079s
+sys	0m0.256s

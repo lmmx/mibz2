@@ -1,0 +1,15 @@
+func	insns	rsp_spills	calls	vzeroupper
+<fused_scan_mtf::fused_mtf::V2MaximalSink as fused_scan_mtf::fused_huff::ChunkSink>::begin_block	108	0	2	0
+<fused_scan_mtf::fused_mtf::V2MaximalSink as fused_scan_mtf::fused_huff::ChunkSink>::flush_chunk	263	55	13	0
+<fused_scan_mtf::fused_mtf::V2MaximalSink>::flush_chunk_avx2	1504	128	23	22
+<fused_scan_mtf::fused_mtf::V2MaximalSink>::new	65	16	3	0
+<rle2_collapsed_huff_mtf_compose::rle2_huff::Rle2Huff>::decode_run_multi::<rle2_collapsed_huff_mtf_compose::u128_mtf::Rle2OpenSink>	695	166	18	0
+<rle2_collapsed_huff_mtf_compose::rle2_huff::Rle2Huff>::decode_run_single::<rle2_collapsed_huff_mtf_compose::u128_mtf::Rle2OpenSink>	511	109	11	0
+<rle2_collapsed_huff_mtf_compose::u128_mtf::Rle2OpenSink>::flush_direct_open_pass1	1441	190	59	0
+<rle2_collapsed_huff_mtf_compose::u128_mtf::Rle2OpenSink>::flush_to_maximal_vec	456	76	13	0
+<rle2_collapsed_huff_mtf_compose::u128_mtf::WordMtf>::mtf_ge8	97	0	0	0
+core::ptr::drop_glue::<fused_scan_mtf::fused_mtf::V2MaximalSink>	27	0	1	0
+fused_scan_mtf::fused_huff::decode_runs::<fused_scan_mtf::fused_mtf::V2MaximalSink>	3208	1211	50	0
+fused_scan_mtf::fused_huff::decode_runs_bmi2::<fused_scan_mtf::fused_mtf::V2MaximalSink>	3064	1150	49	0
+fused_scan_mtf::fused_huff::read_item_fused::<denser_anchor_quadspell_cycle_pool::stream_open::StreamOpenSink>	1428	452	31	0
+rle2_collapsed_huff_mtf_compose::rle2_huff::read_item_rle2::<rle2_collapsed_huff_mtf_compose::u128_mtf::Rle2OpenSink>	1683	424	34	0

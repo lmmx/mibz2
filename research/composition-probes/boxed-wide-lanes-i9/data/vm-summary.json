@@ -1,0 +1,27 @@
+{
+  "cells": {
+    "wikidata/1": {
+      "pairs": 15,
+      "base_median_s": 1.204978735,
+      "cand_median_s": 1.315075282,
+      "ratio": 1.056978757302757,
+      "lo": 1.0129088112350635,
+      "hi": 1.1029661120501528,
+      "median_rss_delta_kib": 4
+    },
+    "text/1": {
+      "pairs": 15,
+      "base_median_s": 0.182779606,
+      "cand_median_s": 0.202271242,
+      "ratio": 0.9979917246993273,
+      "lo": 0.9358350255473027,
+      "hi": 1.0642767746225958,
+      "median_rss_delta_kib": -4
+    }
+  },
+  "verdict": "SCREEN (VM: no verdict)",
+  "thermal": {
+    "start_c": null,
+    "end_c": null
+  }
+}

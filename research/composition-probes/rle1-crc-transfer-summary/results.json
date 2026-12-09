@@ -1,0 +1,33 @@
+{
+  "counts": {
+    "crc_oracle": 65,
+    "partitions": 10923,
+    "associations": 7423,
+    "arbitrary_states": 41000,
+    "count_bytes": 65536,
+    "seeded": 500,
+    "closed_form_runs": 5120
+  },
+  "naive_lift_counterexample": {
+    "chunk": "007a",
+    "pending_byte": 65,
+    "pending_count": 4,
+    "emitted": "41414141",
+    "length": 4,
+    "naive_crc0": "00000000",
+    "correct_crc0": "d99547f5"
+  },
+  "uniform_large": {
+    "encoded_length": 1000000000000,
+    "action_length": 51800000000000,
+    "final_crc": "3c73426f"
+  },
+  "python": "3.12.14",
+  "seed": 20261202,
+  "sources": {
+    "research/composition-probes/rle1-crc-transfer-summary/probe.py": "90fc82cada5599ea52013a0e2d1a169d46e16d92d925ec612a8c94eaa3308f29",
+    "research/composition-probes/rle1-boundary-summary/probe.py": "6c219cd42995da1c7a164ace9a8a8d2d7d48f285d6c21bc78e1d915018e9e160",
+    "src/crc.rs": "3817ad3b68aa12ef3f01d327e3023a2c32ef94f630c526393d396b482b2a5421"
+  },
+  "scope": "Exact reference checks and structural costs; no native speed measurement"
+}

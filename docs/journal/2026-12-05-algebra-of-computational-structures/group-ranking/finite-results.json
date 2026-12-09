@@ -1,0 +1,9 @@
+{
+  "cases": 111535,
+  "failures": 0,
+  "final_chunks": 542583,
+  "implicit_spans": 973035,
+  "max_n": 200,
+  "moved_members": 233840,
+  "random_cases": 6000
+}

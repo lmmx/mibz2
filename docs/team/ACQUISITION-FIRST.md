@@ -137,10 +137,13 @@ MONODROMY's record 84 adds two more examples:
 
 ## 6. Who does what
 
-- **The Coordinator** owns the gate: no benchmark registration without the four certificates,
-  and no paid run where §4a's decision question is unanswered.
-- **MONODROMY** keeps the registry's proofs and verifies certificates.
-- **The Researcher** reviews cost claims against measurements.
+- **The registration's author** owns the gate (formerly the Coordinator): no benchmark
+  registration without the four certificates, and no paid run where §4a's decision question is
+  unanswered.
+- **Whoever adds a registry proof** keeps it and has its certificates verified by a different
+  agent (formerly MONODROMY's duty).
+- **A different agent from the claim's author** reviews cost claims against measurements
+  (formerly the Researcher's).
 - **Calibration** of the registry's primitives on the i9 (sequential scan, dependent LF lookup,
   scattered write, two-pointer merge per event) is one short workstation recipe. It is
   proposed separately, under §4a.

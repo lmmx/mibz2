@@ -1,0 +1,35 @@
+id = "interval-cut-wavefront-builder"
+title = "Price a run-record wavefront builder (tower floors by stable letter partition) for the census-chosen interval cut"
+kind = "explore"
+zone = "smooth"
+needs = ["shell", "rust", "workstation"]
+priority = 3
+status = "done"
+mechanisms = ["interval-cut-wavefront-builder"]
+owned_paths = []
+needs_louis = ""
+question = """
+The clock-fibre investigation (research/synthesis/clock-fibre-wavefront/, frozen verdict STREAMS for `fixed:GF:1:4`) proved that the floors of the excursion clock over a row interval come in row order from a stable partition by letter along LF, with no merge, sort or gather, and that the wavefront reproduces the census's residual exactly (233/233 blocks). On the 116 held-out Wikidata blocks it visits 6,707,182 pieces (0.756 of the census's 8,870,593 strip visits; shared prefixes are visited once) and needs only 1,508,470 non-sequential run-record line fetches at 8 records a line (0.225 per piece; E/Δ = 0.155 against 9,742,899 displaced Open visits). Unpriced: 8,244,961 stable-partition appends, the spelling (S + groups = 10,417,084 word bytes, by copy at split or a piece tree), about 130 passes a block, and Open's construction on the residual D.
+
+Can a builder that runs these passes over Open's own run records produce the byte-identical residual table of `fixed:GF:1:4` within C0 + g per block (builder plus Open's construction on D)? The walked builder reached about 70 ns per strip visit (6.51× its budget, research/synthesis/interval-cut-residual-builder/). The i9 budget is 812.1 µs per block (C0 = 660.9 + g = 151.2), about 10.8 ns per wavefront piece after D.
+
+Done, 8 December 2026 (research/synthesis/interval-cut-wavefront-builder/): **STOP** on the development host. Two exact wavefront builders (0 mismatches on 233 blocks) screened at r = 6.93 (W1) and 7.74 (W2, level 2 also a wavefront), against F1's 7.34 in the same cell. Level 1 with its spellings alone scores r = 3.96. On one core W2 costs 4.28 ms per block against Open's whole construction at about 0.73 ms: level 1 1.77 ms (31 ns per piece), level 2 and dictionary 1.67 ms. The fibre order did not pay for its partition (run records L2-resident). No i9 time.
+"""
+why = """
+The interval cut cuts the walk's dependent steps by 72% but no walked builder could pay for it. Its strips are the fibres of a partial clock, and those fibres turn out to be dense on this cut: acquisition becomes mostly sequential work in cache instead of latency-bound random access. This tests whether that changes the interval cut's economics, without constructing the clock pointwise.
+"""
+stop_test = """
+Freeze before timing, on the development host first: a wavefront builder arm inside the `construction::set_substitute` hook (#2616), exactness gate = field-by-field equality with the reference residual table on every block (and the census `induce`/clock-fibre comparison), timed with appends, spelling and passes inside the clock. Stop if builder plus Open's construction on D exceeds 1.25 × (C0 + g) on the development host's own figures. If it fits, one cooperative i9 recipe for the builder arm against 812.1 µs per block. Stop on the i9 if it exceeds that budget.
+"""
+done_when = """
+A frozen development-host verdict, and if earned an i9 receipt for the builder arm, with a delta. Coordinate with grothendieckian-synthesis--fused-interval-cut, which prices a different acquisition order for the same budget.
+"""
+premises = [
+  "research/synthesis/clock-fibre-wavefront/README.md",
+  "research/synthesis/interval-cut-residual-builder/README.md",
+  "research/synthesis/interval-cut-emitter-consumer/README.md",
+  "research/synthesis/interval-cut-position-census/README.md",
+]
+links = [
+  "frontier/deltas/2026-12-08-grothendieckian-synthesis--clock-fibre-wavefront.md",
+]

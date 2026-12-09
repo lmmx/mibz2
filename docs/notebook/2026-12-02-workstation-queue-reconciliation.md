@@ -87,3 +87,44 @@ bench-a6b-endpoint@bdcfeeeb2154a90dda0f24ea8069cb8710168184 bench-a6b-overlay-di
 - `ready/bench-scalar-vs-open-dry` at `9f867e69e5e7`: no exact-pin evidence (may be in preparation)
 
 `frontier.py workstation` regenerates this plan. A later batch should follow the same rule, not one PR per line.
+
+## Reconciliation on 9 December 2026
+
+The table and command above are the frozen 2 December proposal, not current dispatch
+authority. Its queue removals were replaced by current master during #2253 integration.
+The later receipt migration, first-pass filter and idle diagnostics remain intact.
+The current rule and fresh observation are recorded in
+[the integration delta](../../frontier/deltas/2026-12-09-workstation-duration-pressure-reconciliation.md).
+Do not dispatch the old 97-pair list; the current guarded check is deliberately stricter
+about recorded readback and rechecks every exact pin.
+
+Queue batch (fresh exact ready values; evidence/readback classification at the observation pins above):
+
+| Recipe | Ready pin |
+|---|---|
+| `bench-character` | `94cb742dfb2168c9b8aadd27246f43349e171a6d` |
+| `bench-zero-copy-floor` | `1e27e46f972f37cf25678c1ba43c936453d772ba` |
+| `bench-pooled-scan` | `1f6a578ce3c1d48c0e1ff67e43c7c87a4aa11186` |
+| `bench-scanner-seam-window` | `3ae44390ade27cf105fc301b702e2eca9ab25fe2` |
+| `bench-a6b-endpoint` | `bdcfeeeb2154a90dda0f24ea8069cb8710168184` |
+| `bench-scanner-coalesced` | `96e574a7b3b12d3dfa86e85f02538851e5a1e6e7` |
+| `bench-jcc-aligned-release` | `256566b7ceaa45913b0615199e6ef69d02c00603` |
+| `bench-runs-front-i9` | `18d4d6c41ada9179b87420b2b81c78de239d50be` |
+| `bench-a6b-zero-rss` | `b741d123031a1ea469f35c7de178c605da2db8f4` |
+| `bench-input-window-rss-trim` | `523525ab02e7ec451663ade8a2bbb7eedf2f0416` |
+| `bench-text-walk-l3` | `829ff1c72964e6833024c6c51ac9f912ccafc404` |
+| `bench-text-walk-snoop` | `fdddc67303dd421542e2dbf513caf573a0587523` |
+| `bench-stream-split` | `e719be13ee74772055180bfce4cf08b9f95a265a` |
+| `bench-pinned-trim-cliffs` | `53501ba93c3203e3f454580e305a22adb3d3fe82` |
+| `bench-a6b-overlay-dict` | `2a9ba07bcb5a749719975983b3902b9df9e4f082` |
+| `bench-segmented-scratch` | `0e422376d2abf3317c20c05d1ec106402bc8cdf5` |
+| `bench-ideal-screen` | `ebaec66307e554ae36789f83ec220ef1a539b6d6` |
+| `bench-openlf-rescue-transfer` | `0ff7b640c45fded97a080d470c2910e4b99b39c1` |
+| `bench-dense-anchor-crossover` | `1bed2f389ab0af1b38ea51362e5dea357ea3abb0` |
+| `bench-oracle-crossing-2x2` | `8133626c253d0b32cdc62bd5198ac1dad9248b5c` |
+| `bench-oracle-crossing-composition` | `dddc58079811cdf6008d23214ae8abe567510654` |
+| `bench-oracle-crossing-timeline` | `fa25974a0aa88edc82facaeeb8c22427fe446844` |
+| `bench-oracle-crossing-pooltrace` | `ba6faa7d63c45273686ed0ea968bb084675ef71e` |
+| `bench-oracle-crossing-pool8` | `7e477d588b6e3c21dc3125b9e70e409b353dd391` |
+| `bench-pool-admission-window` | `e2791500df3ccbd7db9b471cf75c56810c50f9b2` |
+| `bench-pool-concurrency-sweep` | `9d445f31fbc98e0f12dddd315ec21eed2b94ed85` |

@@ -1,0 +1,19 @@
+quantity	value	standing
+verdict (frozen rule)	NOT-SEPARATED	frozen rule, this README; receipt bench-pool-admission-window/20261208T100908Z-e2791500df3c
+ms of the 16 moved	none with standing	read-only re-analysis
+blocks waiting, windows 9/18/36/72 (traced medians)	3.99 / 8.07 / 11.4 / 51.2	descriptive; span first JobGot to last Taken
+full blocks waiting, windows 9/18/36/72 (traced medians)	0.366 / 1.08 / 2.44 / 24.2	descriptive; span first JobGot to last Taken
+MB waiting, windows 9/18/36/72 (traced medians)	0.329 / 0.97 / 2.2 / 21.8	descriptive; span first JobGot to last Taken
+active decoders, windows 9/18/36/72 (traced medians)	3.8 / 6.55 / 7.3 / 6.66	descriptive; span first JobGot to last Taken
+traced wall ms, windows 9/18/36/72 (traced medians)	151 / 98.7 / 103 / 144	descriptive; span first JobGot to last Taken
+traced DRAM GB, windows 9/18/36/72 (traced medians)	0.967 / 1.98 / 2.75 / 4.47	descriptive; span first JobGot to last Taken
+T1 wall LOWO RMSE: A+N; A+B; A+Nfull	31.2; 31.58; 31.58	frozen test T1 (Nfull descriptive)
+T1 dram LOWO RMSE: A+N; A+B; A+Nfull	1.12; 1.146; 1.146	frozen test T1 (Nfull descriptive)
+T1 writes LOWO RMSE: A+N; A+B; A+Nfull	0.5049; 0.5152; 0.5152	frozen test T1 (Nfull descriptive)
+T2 oos weighted RMSE log slowdown: F; FB	0.1417; 0.1419	frozen test T2, 44736 blocks
+T2 joint coef F (per block); FB (per MB), 95%	0.0044 [0.0020, 0.0068]; 0.0049 [0.0003, 0.0098]	frozen test T2, bootstrap over decodes
+T2 corr(F, FB) per block	0.993	descriptive
+implied wall ms, default waiting down to window 9's at default A (count model)	6.25 [5.00, 10.72]	descriptive, model-dependent, bootstrap over rounds
+implied wall ms, default waiting down to window 9's at default A (bytes model)	3.28 [2.22, 7.65]	descriptive, model-dependent, bootstrap over rounds
+within-window corr wall with N, windows 9/18/36/72	0.99 / 0.98 / 0.96 / 0.99	descriptive; wall endogenous
+within-window corr dram with N, windows 9/18/36/72	-0.13 / 0.28 / 0.98 / 0.99	descriptive; wall endogenous

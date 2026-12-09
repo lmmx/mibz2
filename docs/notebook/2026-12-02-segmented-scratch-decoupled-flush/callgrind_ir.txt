@@ -1,0 +1,12 @@
+base pattern 539370228
+base text 811180064
+base records 2343689102
+base random 1750821852
+coupled pattern 654547961
+coupled text 890053012
+coupled records 2400250099
+coupled random 1798630971
+dec pattern 565470047
+dec text 827946192
+dec records 2355758984
+dec random 1761443092

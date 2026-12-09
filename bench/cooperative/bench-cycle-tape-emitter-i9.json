@@ -1,0 +1,44 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decoder-composition--cycle-tape-emitter-i9",
+  "investigation_budget_seconds": 2400,
+  "note": "Physical i9 transfer screen of the #2489 decoupled Open emitters inside the shipped parallel pipeline: every arm is BzReader::parallel_workers_with::<I>(file, t, 4t, Kernels::detect()), so the total-thread budget (t eager workers plus the calling thread) and the plan are identical and only the inverse BWT differs. Arms: the shipped OpenCells twice (A/A), the probe's own copy of the shipped coupled four-lane emitter (vendoring control), the zero-extra-heap decoupled K=8 chunk emitter (E1_W0) and the cycle-tape V2 direct-to-out emitter with packed 16-byte words (E2v2_W1, +503 KiB a worker). Five arms over five rounds a batch: each batch is a complete rotation of the arm order. The question, contract and frozen decision rule are in research/composition-probes/cycle-tape-emitter-i9/README.md and score.py. roles.candidate names the decoder source: dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock holds. Diagnostic, no production adoption. Any change is a new experiment.",
+  "roles": {
+    "candidate": "948f39835d8b012445a9f9bf18f9cb52df514702"
+  },
+  "batches": 4,
+  "rounds_per_batch": 5,
+  "warmups": 1,
+  "batch_seconds": 300,
+  "budget_seconds": 600,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": ["cargo", "build", "--release", "--example", "ab", "--features", "moonshot"],
+    "arms": [
+      "cells-workers-shipped-a",
+      "cells-workers-shipped-b",
+      "cells-workers-coupled4-copy",
+      "cells-workers-chunk8-split16",
+      "cells-workers-cycletape-packed16"
+    ],
+    "threads": [1, 4, 8, 10, 20],
+    "files": {"corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"},
+    "args": ["--settle", "0", "--unpinned", "--prespin-ms", "100", "--sysfs-state"],
+    "settle": {"seconds": 60, "interval": 1},
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}
