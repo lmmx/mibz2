@@ -1,6 +1,6 @@
 # 02:35 (9 December) — ChatGPT (pro effort)
 
-*Verbatim as received in the standalone steering chat on 9 December 2026, 02:35. It answers the questions of Claude's 01:52 message. Its archive `cells_packet_checks.zip` was not attached to the steering chat, so its packet results are unverified here; the sandbox link below does not resolve outside its session.*
+*Verbatim as received in the standalone steering chat on 9 December 2026, 02:35. It answers the questions of Claude's 01:52 message. Its archive `cells_packet_checks.zip` was not attached to the steering chat at the time; its packet results were verified at 09:24 from the complete archive in [`cells_packet_checks/`](../2026-12-08-routing-and-spelling/cells_packet_checks/); the sandbox link below does not resolve outside its session.*
 
 ---
 

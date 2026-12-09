@@ -1,0 +1,24 @@
+ctx_tmp/json 200123
+ cap 4 min 2 {'batches': 3314, 'eliminated': 8498, 'max packet': 4, 'elementary': 49483}
+ cap 8 min 2 {'batches': 1855, 'eliminated': 8865, 'eliminated in packets >=8': 6622, 'max packet': 8, 'elementary': 49483}
+ cap 8 min 8 {'batches': 979, 'eliminated': 6853, 'eliminated in packets >=8': 6853, 'max packet': 8, 'elementary': 49483}
+ cap 16 min 2 {'batches': 1116, 'eliminated': 8143, 'eliminated in packets >=8': 6731, 'max packet': 16, 'elementary': 49483}
+ cap 16 min 8 {'batches': 496, 'eliminated': 6768, 'eliminated in packets >=8': 6768, 'max packet': 16, 'elementary': 49483}
+ cap 32 min 8 {'batches': 264, 'eliminated': 5878, 'eliminated in packets >=8': 5878, 'max packet': 32, 'elementary': 49483}
+ cap 64 min 8 {'batches': 156, 'eliminated': 4857, 'eliminated in packets >=8': 4857, 'max packet': 64, 'elementary': 49483}
+ctx_tmp/jsonl 200171
+ cap 4 min 2 {'batches': 854, 'eliminated': 2167, 'max packet': 4, 'elementary': 18990}
+ cap 8 min 2 {'batches': 477, 'eliminated': 2212, 'max packet': 8, 'eliminated in packets >=8': 1701, 'elementary': 18990}
+ cap 8 min 8 {'batches': 245, 'eliminated': 1715, 'eliminated in packets >=8': 1715, 'max packet': 8, 'elementary': 18990}
+ cap 16 min 2 {'batches': 275, 'eliminated': 1929, 'max packet': 16, 'eliminated in packets >=8': 1637, 'elementary': 18990}
+ cap 16 min 8 {'batches': 125, 'eliminated': 1700, 'eliminated in packets >=8': 1700, 'max packet': 16, 'elementary': 18990}
+ cap 32 min 8 {'batches': 57, 'eliminated': 1310, 'eliminated in packets >=8': 1310, 'max packet': 32, 'elementary': 18990}
+ cap 64 min 8 {'batches': 22, 'eliminated': 558, 'eliminated in packets >=8': 558, 'max packet': 64, 'elementary': 18990}
+ctx_tmp/Rust 177636
+ cap 4 min 2 {'batches': 4791, 'eliminated': 10990, 'max packet': 4, 'elementary': 102264}
+ cap 8 min 2 {'batches': 2541, 'eliminated': 9531, 'max packet': 8, 'eliminated in packets >=8': 5271, 'elementary': 102264}
+ cap 8 min 8 {'batches': 783, 'eliminated': 5481, 'eliminated in packets >=8': 5481, 'max packet': 8, 'elementary': 102264}
+ cap 16 min 2 {'batches': 1391, 'eliminated': 7069, 'max packet': 16, 'eliminated in packets >=8': 4749, 'elementary': 102264}
+ cap 16 min 8 {'batches': 400, 'eliminated': 4885, 'eliminated in packets >=8': 4885, 'max packet': 16, 'elementary': 102264}
+ cap 32 min 8 {'batches': 198, 'eliminated': 3327, 'eliminated in packets >=8': 3327, 'max packet': 32, 'elementary': 102264}
+ cap 64 min 8 {'batches': 105, 'eliminated': 1999, 'eliminated in packets >=8': 1999, 'max packet': 64, 'elementary': 102264}

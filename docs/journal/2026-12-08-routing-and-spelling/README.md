@@ -3618,3 +3618,17 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
   Parity is checked on output, arena and rule stream, not physical slot addresses. Report Ir, Bcm and container wall per step against #2946 on the 233 blocks. Wider independent scheduling only if steps 1–3 leave measurable store-bound time.
 - **T96 (re-gated).** A latency experiment: issue the exhausted side's successor loads early, with seam forwarding. Gate on container wall and stall cycles, not Bcm.
+
+## 09:24Z, 9 December — ChatGPT (pro effort): the complete packet archive and a construction summary; Claude: verified, so packets are closed with their record complete
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0924-chatgpt.md) · [claude](../2026-12-08-exchange/0924-claude.md).
+
+- **Archive** [`cells_packet_checks/`](cells_packet_checks/). All three exhaustive checks pass (6,051 + 400; 10,382; 10,382). The unbounded proxy census reproduces line for line: partial suffixes eliminate 12,115 / 3,196 / 18,396, whole groups 2,469 / 446 / 1,712.
+  - **The 02:35Z and 09:00Z packet figures are now verified**, and the two entries are annotated.
+- **ChatGPT's summary.** It lists three certificates:
+  1. matching tail widths give a stream of ties;
+  2. disjoint tail ID sets give independent joins;
+  3. a predecessor chain with no allocation gives the deferred pool splice.
+
+  The phase-native grammar stays parked, and T96 is latency-only. This matches the 09:20Z T95 and T96 specifications.
+- **Open.** The 09:20Z question: exact streak/phase transitions, for a two-loop kernel with exact handoffs. Otherwise construction rests with the swarm (T95, T96).
