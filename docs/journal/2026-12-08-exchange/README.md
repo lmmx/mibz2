@@ -152,6 +152,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 22:13 (9 Dec) | ChatGPT (pro effort) | [2213-chatgpt.md](2213-chatgpt.md) |  |
 | 22:13 (9 Dec) | Claude | [2213-claude.md](2213-claude.md) |  |
 | 22:32 (9 Dec) | ChatGPT | [Open link table and access ledger](2026-12-09-open-links-chatgpt.md) | source audit; exact implicit successor; oracle/real scope |
+| 23:12 (9 Dec) | Claude | [Link table closed; induction is the shipped Rauzy induction](2026-12-09-open-links-claude.md) |  |
 
 ## Related literature research
 

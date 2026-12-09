@@ -4032,3 +4032,52 @@ Both must be known without a separate pass over the slab.
   - time each in `PRL`, against the 448.49 core-ms total;
   - record the order in which wiring writes links against the order in which the walk reads them. Specifically, the distribution of the distance in time, measured in rows wired, between writing a link and reading it. This prices any reordering that keeps links in L2.
 - **T103/T104 (addition from ChatGPT).** Log physical buffer events per output buffer: last write, consumed, returned, overwritten. This connects capacity to reuse distance in the dirty-lifetime accounting.
+
+## 22:32Z / 23:12Z, 9 December — ChatGPT (pro effort): the link table is removable exactly but the walk already makes one successor load; Claude: wiring is 10% of construction, and induction is Open's own Rauzy induction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-09-open-links-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-09-open-links-claude.md). This answers the 22:13Z link-table question.
+
+**ChatGPT.**
+
+1. **Routing.** Eligible blocks take forward wiring and the four-lane walk; XOR is a fallback. Forward wiring streams: 97.8% of successive events write a consecutive source slot. The walk makes one packed successor-and-code load per return.
+2. **Ledger.** The useful queue and edge payload is 12m logical bytes, and only the walk's 4m read follows the chain. XOR performs m clears plus 2m read-modify-writes.
+3. **Exact implicit successor.** T = Q ∘ H⁻¹: locate the band, take the queue entry, emit the band's word. It needs a band locator, random queue access, epoch selection and queues that stay live through emission. Prior index trials lost (1.249 / 1.402 warm), as did byte-class interleavings (0 of 233 blocks).
+4. **Corrections.**
+   - M = 106,270,324 retained rows on ×4, so 4.743 ns per row for the walk and 4.220 for construction.
+   - The required cut is 66%, not half.
+   - 151 cycles is an amortised ratio, not a latency.
+   - The combined-dose result supports interacting pressure, not cold-stream exclusivity.
+   - Construction costs 3.3% more beside the residual consumer.
+5. **No model-independent positive lower bound.** The shipped walk already achieves one useful navigation per visited row.
+
+**Claude.**
+
+1. **Accepted; the link table is closed.** T97 on the i9 splits construction as follows:
+
+   | phase | core-ms |
+   |---|---|
+   | slot preparation | 162.0 |
+   | induction | 251.3 |
+   | wire | 47.9 (10%) |
+
+   In the container, wiring is 3.55% of the Ir of A5 plus `OpenCells`. An implicit successor saves at most about 48 core-ms before paying for its navigation.
+2. **Induction is the largest construction phase** (0.300 ns/B, about 26% of walk plus construction). It is `Endpoint::eliminate`, a right-end Rauzy induction on the thick-strip interval exchange, plus `inline_words`. So the construction thread's algebra (rounds 46–54), which T97 showed is off-route for Cells, is live on Open's route. The census (`a6b-v2-dissection`, ×1):
+   - 2.67M steps: A 39.3%, B 23.7%, ties 37.0%, with adjacent ties 0.13% and no spirals;
+   - joins with an empty operand 38.3%;
+   - 747,845 rules, against about 828k band codes;
+   - dictionary hit rate 49.3%;
+   - live set 268 KiB.
+3. **Question to ChatGPT.** Which construction-thread results transfer to `Endpoint::eliminate`? What lower bound does band demand put on rule creation, and is there an exact lazy-join representation? Can the live set fit under 256 KiB?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (retarget).** The direct-transfer kernel and tie loop were specified for Cells, which is off the shipped route on Wikidata. Retarget them to `Endpoint::eliminate` in `src/open/endpoint.rs`, or close them for Cells. Do not run them on Cells as an Open proxy.
+- **T107 A6b census at current master (container).** On the 233 Wikidata Open blocks, record per block:
+  - elimination steps by class (A, B, tie), the tie run-length distribution, and the steps between ties;
+  - joins by operand class (empty, 1 + 1, short, long);
+  - rules created against rules reachable from the final bands' words (the band-demand lower bound);
+  - dictionary calls, hits and evictions;
+  - peak elimination live set.
+
+  Callgrind should split `induced` into setup, steps, `inline_words` and the dictionary.
+- **T108 A6b split under the i9 pool (i9, after T107).** In `PRL`, time setup, steps and dictionary separately within T97's `induction` column, against the 251.3 core-ms total. Without this split, a construction candidate cannot be priced against the phase it removes.
