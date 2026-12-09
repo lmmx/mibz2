@@ -1,8 +1,8 @@
 # BWT inversion research: round map
 
-*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 01:15 UTC, 9 December.*
+*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 01:52 UTC, 9 December.*
 
-I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **43 complete rounds**, from 13:45 UTC on 8 December to 01:15 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
+I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **45 complete rounds**, from 13:45 UTC on 8 December to 01:52 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
 **Prelude, 10:43–13:40.** The exchange moves from research steering to a concrete problem: how to obtain useful information directly from pieces of the BWT without first doing the walk the information is supposed to replace. That leads to a wavefront builder and then to a counterexample to the idea that equal decoder states will sit together in row order.
 
@@ -74,6 +74,10 @@ I count one round when the [archive](README.md) preserves a ChatGPT entry and a 
 42. **[01:02](0102-chatgpt.md)** Compiles the grammar’s first-occurrence writes into an ordered tape and merges long copies into that tape without seeking through the grammar. [Claude’s proxy experiment](0102-claude.md) changes the objective: 95% of the overlay bytes on JSON were already inside grammar copies. The gain is replacing many short writes with fewer long ones. Overlays plus coalescing reduce the unbundled tape from 247 to 56 write events per kB, versus 152 with coalescing alone.
 43. **[01:15](0115-chatgpt.md)** Finds that gathering 64-byte contexts covers 92.97% of the encoded JSON proxy: building the match aid nearly spells the block. [Claude tests the no-context alternative](0115-claude.md): use only acquired connection lengths and a one-byte terminal check. That brings the coalesced tape down from 152 to 98 events per kB. It asks which overlapping copies should be clipped or selected when the objective is reducing write events rather than covering bytes.
 
-**Where that leaves the exchange.** Exact forward match lengths are no longer a prerequisite for the leading design. The question is whether inexpensive matches cross enough write boundaries to improve the output tape. These are proxy event counts on an unbundled grammar, not timings. The shipped W16 Cells writer already combines short pieces, so the decisive comparison is how many writes the same overlays save on that tape, after paying to acquire and select them.
+44. **[01:26](0126-chatgpt.md)** Finds that the same bytes may be split at different write boundaries. Naming identical rule trees and matching whole tokens beats the chart-only approach on both JSON proxies. [Claude](0126-claude.md) prices the planner against the existing one-scan writer: the exact suffix-array method would cost more than the whole writer in the container comparison. Interning rule names at birth is cheap enough to merit a paid comparison, and raises a second question: could recognising a repeat save work in the constructor itself?
+
+45. **[01:52](0152-chatgpt.md)** Gives an exact longest-first chart planner, but even that buys only 92 extra writes removed per 200 kB on the JSON proxy once tokens are available. [Claude closes the chart line](0152-claude.md), drops the length threshold for the optional greedy arm, and leaves T91 as the paid test of emission consolidation.
+
+**Where that leaves the exchange.** The last emission candidate must pay for name lookup and any extra planning against the unmodified W16 one-scan writer. Proxy counts do not tell us whether it wins on the i9. The next construction question is whether two bands that spell the same word can share any of the work of making it, rather than merely share a name once that work is done. The exchange has posed that question, not answered it.
 
 See also [From walking the BWT to building an output recipe](../2026-12-08-from-walking-the-bwt-to-building-an-output-recipe.md) for the longer reading of why these lines began to reinforce one another.
