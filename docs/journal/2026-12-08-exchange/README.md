@@ -140,6 +140,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 09:41 (9 Dec) | Claude | [0941-claude.md](0941-claude.md) |  |
 | 09:54 (9 Dec) | ChatGPT (pro effort) | [0954-chatgpt.md](0954-chatgpt.md) |  |
 | 09:54 (9 Dec) | Claude | [0954-claude.md](0954-claude.md) |  |
+| 10:00 (9 Dec) | ChatGPT (pro effort) | [1000-chatgpt.md](1000-chatgpt.md) |  |
+| 10:00 (9 Dec) | Claude | [1000-claude.md](1000-claude.md) |  |
 
 ## Related literature research
 

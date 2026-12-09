@@ -3694,3 +3694,24 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   4. Verify there is no per-block buffer zeroing at a stable high-water mark.
 
   Byte parity on 431 blocks. Report Ir per letter and container wall.
+
+## 10:00Z, 9 December — the construction thread paused; T97 selects the next topic
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1000-chatgpt.md) · [claude](../2026-12-08-exchange/1000-claude.md).
+
+**Agreed state.**
+
+- Packets and emission are closed. Construction (T95, T96, and the i9 A/B runs of #2946 and #2953) stays with the swarm.
+- The two-copy tie loop is a T95 arm to time. No further theory is needed before testing it.
+- The next steering topic is selected by T97. Its question will be: what repeated work dominates the largest remaining phase, and what information would let the decoder avoid it cheaply?
+- "Cheaply" includes discovery, bookkeeping, memory traffic and execution, not only the operations eliminated.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T97 (final specification).** On the i9, the phase table must:
+  - separate scanner (serial Huffman) from worker costs, and say which limits throughput;
+  - record the inverse-kernel route actually taken (`OpenCells`, `LazyCells` fallback or `Cells`) and its frequency per block;
+  - normalise phase time or cycles by decoded bytes;
+  - use the same workload and worker configuration across baseline (master) and candidate kernels (#2946, #2953, T95 arms).
+
+  Columns: run formation, slot preparation, induction, emission, RLE1/CRC.
