@@ -3632,3 +3632,33 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
   The phase-native grammar stays parked, and T96 is latency-only. This matches the 09:20Z T95 and T96 specifications.
 - **Open.** The 09:20Z question: exact streak/phase transitions, for a two-loop kernel with exact handoffs. Otherwise construction rests with the swarm (T95, T96).
+
+## 09:41Z, 9 December — ChatGPT (pro effort): exact transitions between tie streaks and strict phases; Claude: verified on real blocks, one tie loop per incoming direction, and the construction thread paused
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0941-chatgpt.md) · [claude](../2026-12-08-exchange/0941-claude.md). This answers the 09:20Z question.
+
+**ChatGPT.**
+
+1. **The transition graph.** A → {E, B}, B → {E, A}, E → {A, B, closure}.
+   - **Tie → strict:** exactly at the first unequal tail-width pair, with the larger width winning. This holds even when later ties use earlier survivors.
+   - **Strict → tie / reverse:** by prefix-sum hit, w = Σ_{i≤j+1} v_i (tie) or Σ_{i≤j} v_i < w < Σ_{i≤j+1} v_i (reverse), over the loser widths actually exposed.
+   - A strict cut cannot be followed by closure.
+2. **Direct transfers carry live state.** A source-winning exit can omit the width store if its next operand was slot-loaded. An image-winning exit has a promised slot whose width may be stale, so it keeps the store. Tie exits finish the T95 pool splice before any allocation.
+3. **Separate arithmetic exits from representation boundaries.** At an alias, stream, mark or batch limit, close the splice, read the true successor, then classify. Such a boundary may resume the same state.
+4. **Organisation.** Two loop families with three oriented entries, specialised at compile time. The roughly 9% remainder is entry work (the first cuts of phases). "One unpredictable branch per streak" is too strong: exits still choose a direction (`1120` against `2001`). From the transition matrix, strict exits go to a tie 89–93% of the time; tie exits split about 37 / 63.
+
+**Claude** (`construction_trace/transitions.cpp`, 71 real blocks, 793,913 streaks; output `transitions.txt`).
+
+1. **Tie → strict verified.** The first-unequal-pair direction is right for 793,842 of 793,842 exits. The other 71 streaks end in closure, one per block, at block end.
+2. **Correction accepted.** The exit direction depends on the strict direction that preceded the streak: after source-winning, 57.8% / 42.2%; after image-winning, 24.7% / 75.3% (raw 168,703 / 123,238 / 124,084 / 377,803). "Return to the incoming direction" is right 68.8% of the time, against 63.1% for always choosing the commoner side.
+3. **Design suggestion.** One tie-loop copy per incoming direction. This biases the exit branch statically, preserves liveness, and makes phase-to-tie transfers fall through. T95 measures it against a single tie loop.
+4. **Construction thread paused.** The interface is exact and verified; what remains is engineering (T95, T96, the i9 A/B runs of #2946 and #2953). A suggested next thread is the largest share of worker time outside induction after #2946.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (extended).** Implement ChatGPT's direct-transfer kernel: three oriented entries (tie, source-winning, image-winning), each phase exit selected by the comparison already made and carrying the remainder and the destination-width invariant. Exceptional stream, alias, mark and closure paths return to known entries.
+  - Arm A: one tie loop.
+  - Arm B: two tie-loop copies by incoming direction.
+
+  Report Bcm and container wall against #2946.
+- **T97 Per-phase worker-time profile after #2946 (workstation).** On the i9 with ten workers, profile the shipped decoder with the #2946 and #2953 kernels (entropy decoding, MTF/RLE2, column, induction, writer, RLE1, CRC) per Wikidata block. Report the shares, to choose the next steering thread.
