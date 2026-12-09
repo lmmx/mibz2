@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "Complete exact-head integration of PR #2911 using the completed independent validation and repaired head after #2913."
 checkpoint = "claude/project-thread-cqciun"
 base = "3af18b7d39cbf378e9af5ef855bafaa15507b588"
-released = false
+released = true
