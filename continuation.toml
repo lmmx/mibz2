@@ -1,0 +1,11 @@
+action = "readback"
+by = "antigravity"
+claim = "decoder-composition--shipped-parallel-phase-table"
+critical = false
+declared_at = 1796816804
+dep = "evidence:bench-shipped-parallel-phase-table@0264cd3770be89cc127e846781239d7a1106a0df"
+independent = true
+key = "decoder-composition--shipped-parallel-phase-table--readback"
+next = "Read back bench-shipped-parallel-phase-table bundle on origin/evidence for pin 0264cd3770be89cc127e846781239d7a1106a0df, verify SHA-256, rescore with research/composition-probes/shipped-parallel-phase-table/physical.py score, record full i9 phase table (ns/B, cyc/B, uninstrumented wall, route/fallback table, waiting data, diagnostic #2946/#2953 verdicts, LIMITING_STAGE and single most promising operation) in research/composition-probes/shipped-parallel-phase-table/findings.tsv, README.md, and docs/journal/2026-12-08-routing-and-spelling/README.md, and retire the bench-shipped-parallel-phase-table queue row."
+priority = 1
+state = "waiting"
