@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-contention-combined/20261209T113637Z-298f8ee8c664",
+ "bundle": "pool-contention-combined/run-20261209T113641Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "f146a9fd0b5adcf5ce347ed920ac7b57f668ef7e",
+ "head": "298f8ee8c664c2653cb5a77dcd30815408debff1",
+ "outcome": "VALID: COMBINED-COMPETITOR: READ+WRITE (largest; also CAP6+WRITE). Default excess (invert DRAM stall over window 9) +435.8M cycles [+410.0, +461.5]; default demand L3 misses 128 vs 19 KB/block, prefetches x0.793. CAP6 PARTIAL +66.6M [+62.2, +71.0] (15% of E), rate 1.00, cap_llc 0.069, demand L3 misses 43 vs 19 KB/block, prefetches x0.978 (NEITHER); READ+WRITE REPRODUCES +452.9M [+440.8, +464.9] (104% of E), rate 1.00, demand L3 misses 51 vs 19 KB/block, prefetches x0.571 (PREFETCH-ONLY); CAP6+WRITE REPRODUCES +394.9M [+375.2, +414.6] (91% of E), rate 1.00, cap_llc 0.084, demand L3 misses 89 vs 19 KB/block, prefetches x0.691 (BOTH-SIGNATURES). Scheduled: H1 1.0000, H2 1.0000, H3 1.0000",
+ "repo": "lmmx/mibz2",
+ "run": "pool-contention-combined/run-20261209T113641Z",
+ "schema": 1,
+ "sha256": "16585355776c2f44840d3fd977e6366475f5be2ac92cfefa823974200a247d66",
+ "size": 399129
+}
