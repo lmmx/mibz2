@@ -5,11 +5,11 @@
   "custodian": "f033a98ed4f5bbc0",
   "custody_deadline": "2026-12-09T04:10:39Z",
   "mode": "swarm",
-  "reason": "Six independent peers admitted at verified runtime headroom after first own-clone and GitHub preflight. Shared pinned Rust warmed. Preference: completed wind-down handoffs, 2899/2911 first; editorial and CODE RED separate. Native archives 0, verified terminal retirements 0, outstanding custody 6; bounded native join, no refill.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 5. First peer terminal, own-clone depart passed, PR 2899 exact-head merge and released hold independently verified. Continuation closure rejection durably recorded; no active process. Remaining peers executing independent handoffs. Bounded join, no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-09T02:10:39Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-09T02:14:31Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-09T02:18:38Z"
 }
