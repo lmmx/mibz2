@@ -11,4 +11,4 @@ question = "T95 width-1 tie-streak batching on unchanged #2946 lazy_splice basel
 draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-routing-and-spelling/construction_trace/tie_anatomy.cpp", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs"]
 checkpoint = "research/cells-width1-tie-batching"
 base = "24298cd79e2a39c8675ea9a6dd312d13d5a03c64"
-released = false
+released = true
