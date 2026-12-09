@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "346a77cc56a03635",
   "custody_deadline": "2026-12-09T04:38:09Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, devbox headroom bound 4 on 2-vCPU/7.8GiB host (master b10b2a8b, Rust 1.99.1 pre-warmed); shared preference: finish measured 0.5.24 benchmark History entry (1st: release-scaling-tag-selection #2925 claim/handoff reconciliation, test_driver_is_frozen investigation vs master, exact-head integration, corrected i9 scaling run pinned py-0.5.24 vs v0.5.23; 2nd: release-0-5-24-history once receipt lands; no crate pub or duplicate run). Peer 1 launched for own-clone preflight; custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T02:38:09Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:38:09Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T02:38:32Z"
 }
