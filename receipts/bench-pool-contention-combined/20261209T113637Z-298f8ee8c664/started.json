@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pool-contention-combined/20261209T113637Z-298f8ee8c664",
+ "branch": "master",
+ "eta": "2026-12-09T12:06:37Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1800,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-contention-combined-20261209T113629Z.log",
+ "overdue_at": "2026-12-09T12:36:37Z",
+ "overrun_factor": 2,
+ "pin": "298f8ee8c664c2653cb5a77dcd30815408debff1",
+ "recipe": "bench-pool-contention-combined",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-09T11:36:37Z"
+}
