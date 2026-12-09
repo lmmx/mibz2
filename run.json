@@ -5,11 +5,11 @@
   "custodian": "b22cfe4041eadf53",
   "custody_deadline": "2026-12-09T04:35:26Z",
   "mode": "swarm",
-  "reason": "pref swarm, devbox headroom bound 4 on 2-vCPU/7.8GiB host (master 5a0146ee, Rust 1.99.1 pre-warmed); shared preference: one-turn winner-phase prototype (docs/journal/monodromy/2026-11-16-loops.md + 02:12 exchange; stopping-band boundary lookup, suffix splice, single shared winner word, scalar comparator, geometry+bytes & end-to-end cost accounting of locator maintenance, writer expansion and constructor; skip full rotations, phase census, T91, T92; i9 queue only after byte-exact candidate). Peer 1 launched for own-clone preflight; custody deadline 2026-12-09T04:35:26Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "pref swarm active: 4 of 4 own-clone peers started on 2-vCPU/7.8GiB devbox (0 refused, no refill) after Peer 1 preflight verified (isolated clone at 20f20e63, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-one-turn-phase-lazy-tag acquired, Rust 1.99.1 pre-warmed). Shared preference: one-turn winner-phase prototype (docs/journal/monodromy/2026-11-16-loops.md + 02:12 exchange; stopping-band boundary lookup, suffix splice, single shared winner word, scalar comparator, geometry+bytes & end-to-end cost accounting of locator maintenance, writer expansion and constructor; skip full rotations, phase census, T91, T92; i9 queue only after byte-exact candidate). Custody deadline 2026-12-09T04:35:26Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active.",
   "requested": 4,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-09T02:35:26Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T02:35:50Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-09T02:42:10Z"
 }
