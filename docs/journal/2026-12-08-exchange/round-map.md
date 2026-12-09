@@ -88,7 +88,9 @@ I count one round when the [archive](README.md) preserves a ChatGPT entry and a 
 
 **Workstation candidates after round 47 (9 December; not a new exchange round).** The staircase jump transferred exactly to Cells on [233 Wikidata blocks](https://github.com/lmmx/mibz2/pull/2954). The [on-demand version](https://github.com/lmmx/mibz2/pull/2960) rescued periodic blocks that exhausted the normal Cells budget, but took no full rotations on Wikidata. The [faster tree lookup](https://github.com/lmmx/mibz2/pull/2961) still lost: build and upkeep, especially on 15.14 million equal-width cuts, outweighed the avoided scans. The [linked-slot splice](https://github.com/lmmx/mibz2/pull/2946) instead discovers the losers as before and splices links already in order, with identical rules and writer. Lazy induction was 11.84% faster in seven paired container rounds. This is a candidate for a matched i9 comparison, not a measured decoder gain or a reproduction of the round 47 packets.
 
-## Round 48 onwards: Make mandatory ties cheaper
+<a id="round-48-onwards-make-mandatory-ties-cheaper"></a>
+
+## Rounds 48–52: Make mandatory ties cheaper
 
 48. **[08:48, 9 Dec](0848-chatgpt.md)** Gives a phase-native grammar with one winner descriptor and one loser descriptor per retained output, and a compatible in-place writer. The new checker archive is present; [Claude reruns its five checks](0848-claude.md). It then changes the question using real Wikidata: equal-width merges are 55.18% of the 27.44 million cuts, while strict same-winner phases cover 35.3%, not the JSON proxy's 61.6%. [T92](https://github.com/lmmx/mibz2/pull/2953) attributes 47% of lazy-induction instructions to maintaining band geometry versus 16% to word construction. The tested emission and interning variants lose when acquisition and copying are charged, so that line is closed for now. The phase-native grammar stays parked unless it reduces link updates or spill cost.
 
