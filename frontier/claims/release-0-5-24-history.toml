@@ -4,13 +4,12 @@ kind = "write"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "blocked"
-pr = 2923
+status = "open"
 owned_paths = ["bench/release-scaling/", "CHANGELOG.md", "docs/site/benchmarks/history.md"]
 mechanisms = ["release-0524-history-reporting"]
 needs_louis = ""
 question = """
-Complete the independent reporting dependency of release-0-5-24-a6a: verify the returned post-tag release-scaling bundle, preserve its recorded data, document the paired result with its clock-mode limitations, and verify the deployed History page selects the new run. Readback found that the returned bundle measured 0.5.23 against 0.5.22, because only the Python 0.5.24 tag exists. The independent selector repair is release-scaling-tag-selection; after it merges, queue a verified 0.5.24/0.5.23 pair and resume reporting. The crate publication decision in the parent claim remains untouched. No new measurement, release dispatch, gate exception, or crate publication is in scope.
+Complete the independent reporting dependency of release-0-5-24-a6a: verify the returned post-tag release-scaling bundle, preserve its recorded data, document the paired result with its clock-mode limitations, and verify the deployed History page selects the new run. Readback found that the returned bundle measured 0.5.23 against 0.5.22, because only the Python 0.5.24 tag exists. The independent selector repair is release-scaling-tag-selection; after it merges, queue a verified 0.5.24/0.5.23 pair and resume reporting. Admitted 9 December 2026: release-scaling-tag-selection merged (#2925, #2948) and the corrected py-0.5.24 vs v0.5.23 bundle returned in attempt bench-release-scaling/20261209T093628Z-a165d1b87045 (evidence commit 0d6dd48b4b4f0f7a5c19ef0bc8ba91ba1b71b5f2, release-scaling/run-20261209T093633Z.tar.gz, sha256 380918af63ac678dadbd4e6c8e06160d2cb2fb41fd8943c1c5a15a82941e1d29). The crate publication decision in the parent claim remains untouched. No new measurement, release dispatch, gate exception, or crate publication is in scope.
 """
 why = """
 The 7 December 0.5.24 release-scaling run completed at a62c6de6, but bench/release-scaling still ends at 0.5.23. The parent release claim's owner-only crate publication blocker prevents acquiring it; RELEASING 2a requires independently actionable reporting to continue. This bounded successor owns only reporting paths, within the current open-claim cap.
