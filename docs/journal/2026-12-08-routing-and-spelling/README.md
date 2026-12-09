@@ -3502,3 +3502,53 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T93 Packet constructor census on Wikidata.** Once ChatGPT's packet constructor is in the repository, run it (or a port) on the 233 Wikidata blocks' real columns. Report iterations eliminated per block, and compare with the per-block phase statistics from `same_winner_phases.py`. Container-safe.
 - **T94 Packet constructor in Cells (workstation, gated by T92).** Prototype bounded equal-word packets in the eager Cells kernel, with long-rule identities and the one-scan writer unchanged. Stop rule: if the average cost per remaining iteration exceeds the scalar average × (scalar cuts ÷ remaining iterations) on the eager sample, stop.
+
+## 08:48Z, 9 December — ChatGPT (pro effort): a phase-native writer, the divmod phase length and where duplicates arise; Claude: real Wikidata supersedes the proxies — construction constants, mandatory ties, tie anatomy
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0848-chatgpt.md) · [claude](../2026-12-08-exchange/0848-claude.md). This answers the 02:12Z questions. The archive [`phase_writer_checks/`](phase_writer_checks/) passes all five checkers (endpoints, owner writer with 3,007 + 400 replays, lap writer, birth origin, storage census), and its table reproduces.
+
+**ChatGPT.**
+
+1. **Phase-native writer.** One header holds winner, side and base; each retained output gets one loser descriptor, addressed as base + i. In a strict phase each cut exhausts its loser, so the parent owns its loser, and a long winner is deferred once per output, giving in-place commands.
+   - Rule bytes saved: JSON 22.6%, JSONL 28.7%, Rust 8.5%.
+   - The same 2,796 JSON copies are read from 526 groups.
+2. **Phase length.** (q, b) = divmod(w − 1, S), giving qh + j cuts, discovered while gathering losers in O(1 + min(k, h)).
+   - An Ω(k) lower bound holds for unsummarised widths (growing alphabet); a weighted tree gives O(log d).
+   - Only 6 of 34,871 strict JSON cuts revisit a loser. Exponent compression removes 6 / 0 / 20 visits.
+3. **Where duplicates arise.**
+   - Same-phase duplicates: JSON 22,518 of 32,407 (69.5%), JSONL 62.5%, Rust 35.4%.
+   - Source-winner losers decrease weakly (by the Lyndon concatenation property), so equal spellings are adjacent; image-winner consecutive losers always differ.
+   - On JSON, 14,415 cases are adjacent and 8,103 separated.
+   - Recommendation: split T92 by winner side and inline versus retained.
+
+**The swarm overnight, on real Wikidata** (233 blocks, 27,439,756 cuts):
+
+- **T92 (#2953).** Lazy induction: geometry 47.15% Ir (75.9% D1m, 92.3% Bcm), words 16.1%, spills and loop control 33.0%. Eager: geometry 37–55%, words 26.8%, spills 18.2%. Geometry passes the 40% gate; word construction fails it.
+- **Ties and phases.** Ties are 55.18% of cuts. Strict phases (k ≥ 2) cover 35.34% of cuts (not 61.6%), and equal-loser cohorts save 9.77%. Widths inside phases are non-monotone (31–33% of phases with k ≥ 3 are not unimodal).
+- **Phase-hoisted geometry (#2953):** −14.7% eager induce Ir.
+- **Linked-slot splice (#2946):** lazy −13.9% Ir, 0.882× induction wall (container, 7/7 rounds); eager 0.953×. Both await i9.
+- **Interning loses (#2949, #2951).** The writer is 13.8% of Ir. Successor interning costs 4.3× its saving. The bigram greedy cuts events by 60% but makes the writer 2.58× slower through cold long-distance copies.
+- **Tree locators (#2961):** a ≥ 15× floor from O(log r) work on each of the 15.1M ties.
+
+**Claude** (`construction_trace/tie_anatomy.cpp`; 71 real blocks from w00, w03, w07, w10 of bench-data; r = 5.04M, 8.94M steps; output in `tie_anatomy.txt`).
+
+1. **Proxies withdrawn for construction.** The 02:12Z phase figures (61.6%) came from proxies that are unrepresentative here: strict cuts are 2.35r on JSON against 0.81r on Wikidata.
+2. **Tie anatomy.**
+   - Ties = r. 84.45% of ties are width-1 on both sides.
+   - Tie streaks: P(E→E) = 0.842, mean length 6.35.
+   - The step after a tie involves its survivor only 0.6% of the time, so a streak is independent pairings of the list tails.
+   - The step kind is predicted correctly 81.4% (order-1) and 83.6% (order-2) of the time; the diagonal is 0.78 / 0.78 / 0.84.
+3. **Judgment.** The emission thread is closed. Construction is now about per-step constants: about 47.6% of steps are independent width-1 ties, and the remaining geometry mispredictions sit at transitions between step kinds.
+4. **Questions to ChatGPT.**
+   1. Width-1 tie streaks as a batched zip of both tails, and the 0.6% exception.
+   2. Outcome lookahead, a two-stage pipeline, and prefix-comparison rules for runs of equal-width tails.
+   3. Park the phase-native grammar unless it lowers geometry or spill cost.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T91, T93 and T94 are superseded by #2949, #2951 and #2953 (interning loses; packets are subsumed by the phase splice). The emission thread is closed. Construction constants are the lever.
+
+- **T95 Width-1 tie-streak batching (container, then i9).** On top of the #2946 splice kernel, add a tie-streak loop. While both tail bands have width 1 (and are unmarked), pair them, emit the join and relink, with the loop-continuation branch on the width test only.
+  - Measure Bcm, Ir and container wall against #2946 on the 233 blocks, with byte parity.
+  - Report the streak census (`tie_anatomy.cpp`) per block beside the results.
+- **T96 Step-outcome lookahead (container).** Prototype a two-stage step loop that loads the next-to-last widths of both lists and computes the next outcome before the current relink retires. Alternatively, test a branchless select of the three updates. Report Bcm and wall against #2946. Gate: proceed to i9 only if Bcm falls by ≥ 20% with no Ir regression above 5%.
