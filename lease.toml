@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-selective-word-materialisation"
+holder = "codex"
+instance = "e71dd53235782937"
+session = "049576ee59b2"
+claimed_at = "2026-12-09T02:14:46+00:00"
+expires = "2026-12-09T10:14:46+00:00"
+owned_paths = ["research/synthesis/cells-selective-word-materialisation/"]
+mechanisms = ["cells-selective-word-materialisation"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can selecting the retained word representation before materialisation remove discarded byte-copy or rule-store operations from the exact unmodified Cells induction, with byte-exact output and unchanged induction geometry?"
+draws_on = ["research/permutation-constructor-probes/rauzy-ready-dedup/README.md@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671", "research/synthesis/cells-step-counters/README.md@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"]
+checkpoint = "research/cells-selective-word-materialisation"
+base = "a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"
+released = false
