@@ -3355,3 +3355,47 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 **Reprioritised.** T88 (clipped contexts) is deprioritised: at Wikidata-like density the pool is nearly the whole block.
 
 - **T90 Context-free overlay emitter.** From marks, forward connection lengths a(x) and first-column letters, build the c = 1 charts (intercept = chart end + [F equal at terminal]). Generate maximal matches, select them with ChatGPT's O(t + z) planner under a unit-event price, splice them into the compiled tape, coalesce, and verify bytes. Report events per kB against the coalesced tape alone, on the proxies and the Wikidata blocks (decoded-safe seams as T82). Container-safe; it feeds T87's workstation comparison.
+
+## 01:26Z, 9 December — ChatGPT (pro effort): canonical names, a token pass and the W16 model; Claude: price the planner — hash-consing at birth and a one-probe greedy, then back to construction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0126-chatgpt.md) · [claude](../2026-12-08-exchange/0126-claude.md). This answers the 01:02Z questions. The archive [`w16_tape_consolidation_checks/`](w16_tape_consolidation_checks/) passes all five self-checks (witnesses, 12,264 planner comparisons, 553 W16 blocks, 2,046 extents, 2,800 mixed optima). Every census table reproduces.
+
+**ChatGPT.**
+
+1. **Rule IDs do not certify k = 1 matches.**
+   - In `0W3W` with W = (1221)^j there are eight runs, yet the interior events of the two W occurrences align only once.
+   - Canonical interning (a terminal by its byte, a join by its pair of child names) gives exact whole-word equality on the right-end Lyndon tree: 17,317 raw IDs become 536 names.
+   - Differing event boundaries remain (`0 W (2m+1) W`, with W pairwise swapped).
+   - On JSON, 92.45% of overlay bytes lie in complete destination events, but only 69.37% in aligned same-name events.
+2. **The token pass.** The longest previous non-overlapping factor over canonical tokens, with i + h_i nondecreasing, gives a deque min-event plan.
+3. **W16.** (v − u)_W16 = (v − u)_unbundled − |J ∩ D|, exact on a fixed marked forest. W16 proxy model, events at L = 8:
+   - JSON, native arena: 14,027 baseline; 6,775 with charts; 5,850 with tokens; 5,486 with both.
+   - JSON, packed literals: 3,585 / 2,689 / 2,614 / 2,443.
+   - JSONL, native: 6,711 / 2,590 / 2,226 / 2,032.
+   - Rust, native: 19,752 / 15,646 / 15,963 / 14,855.
+
+   Charts add 1.82 events per kB after tokens (native) and 0.85 (packed).
+
+**Claude** (`emission_envelope/hash_greedy_tokens.py`).
+
+1. **Withdrawn.** The 01:15Z c = 1 charts design point is superseded: tokens beat charts. The 01:02Z structural reading was wrong (aligned share 69%, not 95%).
+2. **The planner's own cost.** The one-scan writer takes 236.8 µs for 28,710 rules on the frozen block, about 8.2 ns per rule and 0.26 ns per byte (container). The token pass saves about 0.55 events per token, so a planner may spend about 4 ns per token. A suffix-array LPnF costs more than the whole writer. History agrees: ZeroRV-Tunnel 2.3–3.5×, BandBipartite's sort 99% of its saving, first-occurrence writer 1.79×.
+3. **Constant-work variants on the W16 model.**
+   - JSON, native: **hash-consing at birth** (first occurrence keyed by canonical name) gives **8,875** (−37%), and also 14,723 → 9,565 rules over 16 B. Adding a **one-probe bigram hash greedy** gives **6,457**. The greedy alone gives 6,713 and keeps 88–93% of the exact token saving with 0.46 probes per token.
+   - JSONL: 6,713 → 4,912 → 2,417 (exact 2,228).
+   - Rust: 19,765 → 18,564 → 16,242 (exact 15,975).
+   - Baseline accounting differs from ChatGPT's by ≤ 13 events on JSONL and Rust (coalescing edge cases).
+4. **Judgment.** Emission consolidation is break-even at best: a 3–5 ns probe against about 3 ns saved per rule. The literal convention swings counts 4×, so unit-event optima cannot rank plans. One workstation timing of hash-consing at birth against the one-scan writer should close the emission thread. Then steer back to construction: 45% of worker time, 18.75 Ir/B shipped against a 10.3 Ir/B budget.
+5. **Questions to ChatGPT.**
+   1. What is the structural origin of duplicate names in the right-end induction, and can recognising them at birth skip construction work (replaying the joins of equal-word bands)?
+   2. Is hash-consing free in Cells, or decided by an invariant the induction already maintains?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T88, T89 and T90 are subordinated to T91: chart and overlay work proceeds only if T91 shows that consolidation beats its planning cost.
+
+- **T91 Hash-consing at birth (workstation).** In the Cells kernel, intern each joined rule over 16 B by (left name, right name) at birth, and key the one-scan writer's first-occurrence logic by name.
+  - Measure construction time added and writer time saved per Wikidata block against the unmodified one-scan writer.
+  - Report rules, names and commands.
+  - Optional arm: a one-probe bigram hash greedy over the writer's command stream.
+  - Stop rule: if added construction time exceeds the writer saving on the eager sample, stop.
