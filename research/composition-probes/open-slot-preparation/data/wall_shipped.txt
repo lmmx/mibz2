@@ -1,0 +1,2 @@
+wall-shipped mode=recycled blocks=233 rounds=7: front_med=67.81 ms invert_med=419.55 ms total_med=487.45 ms
+wall-shipped mode=cleared blocks=233 rounds=7: front_med=67.42 ms invert_med=434.03 ms total_med=501.58 ms
