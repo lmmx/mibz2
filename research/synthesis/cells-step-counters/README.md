@@ -101,4 +101,76 @@ One attempt. The build takes about 2 minutes. The measurement is 120 cells, each
 
 ## Result
 
-Pending the i9 run (`receipts/bench-cells-step-counters/`).
+### 1. Evidence verification (readback of `cells-step-counters/run-20261209T094717Z`)
+
+| Check | Expected / frozen | Observed | Status |
+|---|---|---|---|
+| Receipt (`origin/evidence`) | `receipts/bench-cells-step-counters/20261209T094712Z-f2c246363c7e/` | `started.json` (`7a34631f`), `evidence.json` (`92ba576e`), `ended.json` (`98703bb6`, `exit=0`, `09:47:12Z`–`10:33:25Z`) | PASS |
+| Evidence bundle & SHA-256 | `cells-step-counters/run-20261209T094717Z.tar.gz` (`79cf79011f0f`) | `b006c6bffebdb0fc669c3ee69786d6bbd332129b45282cb3345e5e41d79e0e37` (`57,883` B; matches `.sha256`, `evidence.json`, and `sha256sum`) | PASS |
+| Pin commit | PR `#2910` merge commit | `f2c246363c7ee15721312fba2dd6f6b1df73642a` (`commit.txt` matches receipts; zero diff to `master` `01f75505` in `research/synthesis/cells-step-counters/`) | PASS |
+| Kernel source pin | `examples/rauzy.rs` unchanged | `eff14da07eef398780c7d95fe1b0cb0612715b0136b77dc98c8ed3f12fdf8545` (matches `meta.json`, `build.rs`, and `master`; binary `4d8d8197f9be…`) | PASS |
+| Corpus pin | Wikidata x1 (`bench/wikidata.json`) | `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915` (`233` blocks, `209,697,662` rows, `16,320,934` records, `27,439,756` steps × `40` reps) | PASS |
+| Host & execution conditions | i9-10900K, baseline codegen, core-pinned | `i9-10900K` (10C/20T, 32 KiB L1d, 256 KiB L2, 20 MiB L3), Linux `6.8.0-57-generic`, `rustc 1.99.1` / LLVM `23.1.1`, `governor=powersave`, `no_turbo=0`, `aslr=2`, `perf_event_paranoid=0`, `cpu_quota=unlimited`; 1 copy on CPU `2`, 10 copies on CPUs `0–9` | PASS |
+| Grid, multiplexing & exactness | 120 cells, ≥ 99.9% enabled, single fold | `120/120` cells, `660/660` copy runs `rc=0`, min enabled `100.0%` (zero multiplexing), single fold `7757694247299049472` after load-time `assert!(out == walked)` on all 233 blocks | PASS |
+| Thermals & frequency stability | Stable clocks across repeats & groups | 1-copy temp `36.0–77.0 °C` (median `42.0 °C`), `5.295–5.296 GHz`; 10-copy temp `38.0–66.0 °C` (median `50.0 °C`), `4.899–4.901 GHz` | PASS |
+| Frozen scorer rescore | `physical.py score` unchanged | Byte-identical reproduction of `score.json` and `outcome.txt`; `test_physical.py` `11/11` OK | PASS |
+
+### 2. Frozen verdict
+
+- **Primary (1 copy, pinned to core 2):** **`VALID MIXED`** — *"partly: overlap has 1.67× to 2.5× of issue headroom; SIMD is not required for a first lane gain, nor excluded beyond it."*
+- **Secondary (10 copies, pinned to cores 0–9):** **`LATENCY-BOUND-MEMORY`** — `179.2` differential cycles/step (`5.93×` of 1 copy; `163.2` clock cycles/step, `33.32 ns/step` = `5.84×` of 1 copy). Does not change the primary verdict (§5).
+
+### 3. Per-step hardware counters (medians across 5 alternating repeats)
+
+Every figure is the `step − slots` differential over `40 × 27,439,756 = 1,097,590,240` Cells steps per copy (`7.6421` decoded bytes/step).
+
+| Metric | 1 copy (primary) | 10 copies (secondary) | 10 / 1 ratio |
+|---|---:|---:|---:|
+| Frozen class | `MIXED` | `LATENCY-BOUND-MEMORY` | — |
+| Cycles / step (G0 differential) | `30.20` | `179.20` | `5.93×` |
+| Clock cycles / step (`induce_ns × GHz`) | `30.21` | `163.24` | `5.40×` |
+| Clock disagreement (`≤ 15%` gate) | `0.05%` | `9.44%` | — |
+| `induce_ns` / step (`ns`) | `5.704` | `33.318` | `5.84×` |
+| `slots_ns` / step (`slots` → `step` mode, `ns`) | `2.120` → `2.121` (`+0.001`) | `6.941` → `9.995` (`+3.054`) | — |
+| Core frequency (`GHz`) | `5.295` | `4.900` | `0.925×` |
+| Repeat cycles spread (`≤ 1.10×` gate) | `1.007×` | `1.013×` | — |
+| Group cycles spread (`≤ 1.10×` gate) | `1.005×` | `1.011×` | — |
+| Instructions / step | `63.79` | `63.98` | `1.003×` |
+| Uops retired / step | `62.81` | `63.16` | `1.005×` |
+| IPC (`instructions / cycles`) | `2.11` | `0.36` | `0.17×` |
+| Branch misses / step (`MPKI`) | `0.193` (`3.03`) | `0.194` (`3.04`) | `1.006×` |
+| Top-down: **retiring** | `0.520` | `0.088` | `0.17×` |
+| Top-down: **frontend** | `0.009` | `0.005` | `0.55×` |
+| Top-down: **bad speculation** | `0.092` | `0.016` | `0.17×` |
+| Top-down: **backend** | `0.379` | `0.891` | `2.35×` |
+| Overlap ceiling (`1 / retiring`) | `1.92×` | `11.35×` | — |
+| `STALLS_TOTAL` / cycles (`cyc/step`) | `0.228` (`6.90`) | `0.862` (`154.69`) | `3.78×` (`22.4×`) |
+| `STALLS_MEM_ANY` / cycles (`cyc/step`) | `0.139` (`4.20`) | `0.412` (`74.13`) | `2.97×` (`17.6×`) |
+| `STALLS_L1D_MISS` / cycles (`cyc/step`) | `0.058` (`1.74`) | `0.384` (`69.08`) | `6.66×` (`39.6×`) |
+| `STALLS_L2_MISS` / cycles (`cyc/step`) | `0.044` (`1.32`) | `0.280` (`50.36`) | `6.45×` (`38.2×`) |
+| `load_l1_miss` / step | `0.387` | `0.398` | `1.03×` |
+| `load_l2_miss` / step | `0.123` | `0.180` | `1.46×` |
+| `load_l3_miss` / step | `0.000003` | `0.03234` | `~10⁴×` |
+| `offcore_ddr` reads / step | `0.142` | `0.209` | `1.47×` |
+| `MLP(L1D)` (`PENDING / PENDING_CYCLES`) | `1.39` | `1.47` | `1.06×` |
+| `MLP(offcore)` | `1.35` | `1.26` | `0.93×` |
+| `l1d_pending_cycles` / cycles | `0.226` | `0.428` | `1.90×` |
+| Implied `induce_cells` rate (per core / agg.) | `1.340 GB/s` / `1.340 GB/s` | `0.229 GB/s` / `2.294 GB/s` | `1.71×` agg. |
+
+**Accounting for the 10-copy clock check (`9.44%`, within the `15%` bound):** At 1 copy, `slots_ns/step` is virtually identical in `slots` and `step` modes (`2.120` vs `2.121 ns/step`, `+0.01%` of `induce_ns`), so counter and clock cycles agree to `0.05%`. At 10 copies, `slots_ns/step` rises from `6.941 ns/step` (`slots` mode) to `9.995 ns/step` (`step` mode): `+3.054 ns/step` (`+9.14%` of `induce_ns`, or `+14.96 cycles/step` at `4.900 GHz`), which accounts for `94%` of the `+15.96 cycles/step` gap between differential counter cycles (`179.20`) and direct `induce_ns` clock cycles (`163.24`). This matches the co-runner and cache-state differential caveat registered in §5; even on pure direct-clock `induce_ns` alone, 10-copy `induce_cells` slows `5.84×` (`5.40×` in clock cycles).
+
+### 4. What this rules in and rules out (eager `examples/rauzy.rs::Kernel::induce_cells` only)
+
+- **Ruled IN (1 copy):** Eager `induce_cells` is **`MIXED`** (`retiring = 0.520`, `IPC = 2.11`, `backend = 0.379`, `stalls_mem_any = 0.139`, `bad_spec = 0.092`, `MLP(L1D) = 1.39`). One copy's touched working set (~7–8 MB across `tops`, `bots`, `arena`, `rules`) fits completely inside the i9-10900K's 20 MiB L3 (`l3_miss_loads ≈ 0`), and `induce_cells` already issues `ahead!` software prefetches. Scalar lane interleaving has `1.92×` issue headroom before 4-wide retire binds (no SIMD required for a first lane gain), while gains beyond `~1.9×` at 1 copy require fewer uops/step (leaner step or SIMD).
+- **Ruled IN (10 copies):** Under 10 pinned copies, `10 × ~7–8 MB` overflows the shared 20 MiB L3 (`l3_miss_loads` jumps from `~0` to `0.03234/step`, `stalls_l2_miss` from `4.4%` to `28.0%`, `stalls_mem_any` from `13.9%` to `41.2%`, `stalls_total` from `22.8%` to `86.2%`, `backend` to `89.1%`), shifting the step completely to **`LATENCY-BOUND-MEMORY`** with `MLP(L1D)` still only `1.47` and aggregate 10-core `induce_cells` scaling crushed to `1.71×` (`2.29 GB/s`). Note also that `stalls_total − stalls_mem_any` rises from `0.089` (`2.69 cyc/step`) at 1 copy to `0.449` (`80.6 cyc/step`) at 10 copies; `RESOURCE_STALLS.SB` was not in G0–G5 so this non-demand-load backend stall is unattributed (partly `slots` spillover, and consistent with store/RFO pressure from eager Cells' scattered 24-byte slot writes under L3 eviction). Any multi-worker lane design that multiplies per-core working set (e.g., multiple whole blocks per core) would worsen this L3 cliff; reducing active footprint per core or overlapping within a single block targets the actual 10-copy bottleneck.
+- **Ruled OUT (for eager `Kernel::induce_cells`):**
+  - **Frontend-bound:** ruled out at both 1 copy (`0.9%`) and 10 copies (`0.5%`).
+  - **Branch-bound (`bad_spec ≥ 0.20`):** ruled out at both 1 copy (`9.2%`, `0.193` branch misses/step, `3.03` MPKI) and 10 copies (`1.6%`); bad speculation is a real secondary cost at 1 copy, not the primary bottleneck.
+  - **Pure instruction-bound (`retiring ≥ 0.60`):** ruled out at 1 copy (`0.520`) and at 10 copies (`0.088`).
+  - **The pre-data 1-copy `LATENCY-BOUND-MEMORY` prediction (§6):** falsified at 1 copy because one copy stays L3-resident (`l3_miss_loads ≈ 0`, `stalls_mem_any = 0.139 < 0.30`).
+  - **Claiming `> 1.92×` solo speedup from pure overlap without cutting uops/step:** ruled out by `retiring = 0.520` (`62.8` uops/step).
+
+### 5. Scope boundary: distinct from full-decoder T97 and steering
+
+- **Eager induction counters (T5) ≠ full-decoder T97.** This run measures MONODROMY 1's unchanged eager `examples/rauzy.rs::Kernel::induce_cells` (`eff14da0…`) in an isolated loop (`step − slots` over pre-loaded run records, 40 warm reps), with no Huffman scanner, no MTF/RLE2 run formation, no writer/emission, no RLE1/CRC, no parallel worker pool, no `OpenCells` with `LazyCells` fallback (the shipped 8–10-worker i9 route), and none of the `#2946`/`#2953` splice or lazy kernels. By contrast, **T97** (`docs/journal/2026-12-08-routing-and-spelling/README.md`, 10:00Z–10:01Z) is the full 10-thread shipped parallel decoder phase table on i9 (scanner separated from workers, actual inverse-kernel route frequency per block, all worker phases normalised by decoded bytes).
+- **Diagnostic only; does not change the steering direction.** Per §1 and RULES C1a, no production change, adoption, new i9 run, or packet revival follows. The steering exchange (`docs/journal/2026-12-08-routing-and-spelling/README.md`, 10:01Z) remains paused pending **T97**; the 10-copy L3 collapse observed here reinforces why full-decoder 10-thread T97 cannot be inferred from single-core or isolated eager `Cells` counters.
