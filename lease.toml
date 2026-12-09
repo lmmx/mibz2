@@ -11,4 +11,4 @@ question = "T98 slot preparation (container first, separate from T97): on real W
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@01f755059330939e6123cd03e259dd2d09336798", "docs/journal/2026-12-08-exchange/1001-chatgpt.md@01f755059330939e6123cd03e259dd2d09336798", "research/synthesis/cells-phase-cut-attribution/README.md@01f755059330939e6123cd03e259dd2d09336798", "src/cells.rs@01f755059330939e6123cd03e259dd2d09336798", "src/cells_lazy.rs@01f755059330939e6123cd03e259dd2d09336798", "src/runs.rs@01f755059330939e6123cd03e259dd2d09336798"]
 checkpoint = "research/cells-slot-preparation"
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
