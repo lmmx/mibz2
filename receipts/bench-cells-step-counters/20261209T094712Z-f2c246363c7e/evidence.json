@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-cells-step-counters/20261209T094712Z-f2c246363c7e",
+ "bundle": "cells-step-counters/run-20261209T094717Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "79cf79011f0f405c16cb6a462c27162f1174f52f",
+ "head": "",
+ "outcome": "VALID MIXED (1 copy): partly: overlap has 1.67x to 2.5x of issue headroom; SIMD is not required for a first lane gain, nor excluded beyond it. Per Cells step: 30.2 cycles, 63.8 instructions, 62.8 uops, IPC 2.11; top-down retiring 0.52, frontend 0.01, bad speculation 0.09, backend 0.38; memory stalls 0.14 of cycles, MLP(L1D) 1.39. 10 copies (secondary): LATENCY-BOUND-MEMORY, 179.2 cycles a step.",
+ "repo": "lmmx/mibz2",
+ "run": "cells-step-counters/run-20261209T094717Z",
+ "schema": 1,
+ "sha256": "b006c6bffebdb0fc669c3ee69786d6bbd332129b45282cb3345e5e41d79e0e37",
+ "size": 57883
+}
