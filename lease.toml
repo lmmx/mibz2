@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-step-outcome-lookahead"
+id = "grothendieckian-synthesis--cells-splice-transition-audit"
 holder = "antigravity"
-instance = "cb922ad5ab4f662e"
-session = "8dcffe2ff5b2"
-claimed_at = "2026-12-09T09:18:38+00:00"
-expires = "2026-12-09T11:18:38+00:00"
-owned_paths = ["research/synthesis/cells-step-outcome-lookahead/"]
-mechanisms = ["cells-step-outcome-lookahead"]
+instance = "d3c3b60e7b4e6021"
+session = "8ce5c9146c07"
+claimed_at = "2026-12-09T09:23:21+00:00"
+expires = "2026-12-09T11:23:21+00:00"
+owned_paths = ["research/synthesis/cells-splice-transition-audit/"]
+mechanisms = ["cells-splice-transition-audit"]
 programmes = ["grothendieckian-synthesis"]
-question = "T96 step-outcome lookahead and branchless selection on the unchanged W16 Cells splice baseline (#2946): exact slot read/write model across all three step kinds (ties with aliases, marks, terminal), exact boundary and smallest missing-load witness for next-outcome lookahead, concrete per-test branch misprediction attribution, and paid Callgrind + paired wall evaluation against the >=20% Bcm reduction / <=5% Ir gate."
-draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/0848-claude.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/round-map.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64"]
-checkpoint = "research/cells-step-outcome-lookahead"
-base = "24298cd79e2a39c8675ea9a6dd312d13d5a03c64"
+question = "Independent exact splice transition audit of #2946 (induce_cells_splice_geo and induce_lazy_splice): complete transition automaton and slot read/write verification across all step kinds (ties with 0/1/2-sided and lazy TAG aliases, marks, terminal, strict k=1 and k>=2 exits), exact next-outcome determinability rule with minimal missing-load and tie-prefix obstruction witnesses, 233-block Wikidata transition census, and concrete per-test Callgrind Bcm attribution on the unchanged #2946 splice baseline."
+draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "research/synthesis/cells-phase-chain-splice/src/lib.rs@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/0848-claude.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/round-map.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9"]
+checkpoint = "research/cells-splice-transition-audit"
+base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
 released = false
