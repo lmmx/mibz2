@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "1ef0443efdbbdb67",
   "custody_deadline": "2026-12-09T04:11:41Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference: active CODE RED workstation and release-benchmark reliability within existing authority. Runtime ceiling six peers; first peer independent-clone preflight. Finite bounded join; no native archives; terminal retirement after independent preservation audit.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T02:11:41Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:11:41Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T02:12:06Z"
 }
