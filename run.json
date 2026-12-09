@@ -5,11 +5,11 @@
   "custodian": "346a77cc56a03635",
   "custody_deadline": "2026-12-09T04:38:09Z",
   "mode": "swarm",
-  "reason": "pref swarm, devbox headroom bound 4 on 2-vCPU/7.8GiB host (master b10b2a8b, Rust 1.99.1 pre-warmed); shared preference: finish measured 0.5.24 benchmark History entry (1st: release-scaling-tag-selection #2925 claim/handoff reconciliation, test_driver_is_frozen investigation vs master, exact-head integration, corrected i9 scaling run pinned py-0.5.24 vs v0.5.23; 2nd: release-0-5-24-history once receipt lands; no crate pub or duplicate run). Peer 1 launched for own-clone preflight; custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "pref swarm active: 4 of 4 own-clone peers started (0 refused, no refill; devbox headroom bound 4 on 2-vCPU/7.8GiB host, master b10b2a8b, Rust 1.99.1 pre-warmed) after Peer 1 preflight verified (isolated single-worktree clone, live GitHub push/PR #2948 at 3b1e51f2). Shared preference: finish measured 0.5.24 benchmark History entry (1st: release-scaling-tag-selection #2925 claim/handoff reconciliation, test_driver_is_frozen investigation vs master, exact-head integration, corrected i9 scaling run pinned py-0.5.24 vs v0.5.23; 2nd: release-0-5-24-history once receipt lands; no crate pub or duplicate run). Custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active.",
   "requested": 4,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-09T02:38:09Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T02:38:32Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-09T02:51:30Z"
 }
