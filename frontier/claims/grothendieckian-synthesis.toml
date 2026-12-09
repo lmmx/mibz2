@@ -99,6 +99,8 @@ LEADS (starting points, not a task list):
   Enumerating contexts from the runs is already priced in assembly.md section 4: 30.3M interval intersections at order 3 and 77.2M at order 8, against Open's 13.53M edges.
 - **Synthesis of syntheses.** Read the investigations already integrated in this programme and write the framework that unites them, or the precise reason they do not unite.
 
+- **Outcome (lane-scheduler-simulation, 8 December; research/synthesis/lane-scheduler-simulation/).** Saved 233-block one-handed schedule counts satisfy the frozen coexistence rule at 4, 8 and 16 lanes (g2), but not 32. At 8 lanes g2 uses 1.2819 steps/run, 0.1608 simulated ticks/run and 99.68% busy slots. These are counts and equal-cost simulated ticks, not measured speed; instruction, memory, selection and synchronisation costs are unpriced.
+
 Prior-attempt rule (owner-endorsed, 6 December 2026): before calling a construction, representation or benchmark new, search the repository for the operation it performs, not only for its name. Use `frontier.py evidence TERM`, the journals, the atlas and frontier/dead-ends.tsv. Cite the closest prior attempt and say what has changed since it and why that matters. On 6 December three November results were re-derived under new names: a Rauzy–Veech step, retrodiction with a held-out receipt, and the 24 November problem formulation.
 """
 why = """
