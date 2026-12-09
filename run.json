@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "4bf58e9fd62d3d02",
   "custody_deadline": "2026-12-09T11:14:15Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm launching (requested 3, 2-vCPU/7.8GiB devbox headroom bound 3, master 24298cd7, Rust 1.99.1 pre-warmed); shared preference: T96 step-outcome lookahead from #2946, separate research path from T95, slot reads/writes + smallest missing-load witness + one-step lookahead/branchless vs unchanged splice baseline + frozen 3-way check & journal gate (>=20% fewer Bcm, <=5% extra Ir, wall time) + concrete branch attribution + unheld independent check if T96 held. Peer 1 own-clone preflight in progress. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T09:14:15Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T09:14:15Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T09:14:50Z"
 }
