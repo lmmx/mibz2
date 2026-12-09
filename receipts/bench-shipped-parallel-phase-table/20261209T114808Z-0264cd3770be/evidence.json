@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-shipped-parallel-phase-table/20261209T114808Z-0264cd3770be",
+ "bundle": "shipped-parallel-phase-table/run-20261209T114813Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "4538dcaec94191d2a70c1d2638df945a9ac186bf",
+ "head": "",
+ "outcome": "VALID MIXED shipped_open=170.34ms (4.924GB/s) scan_busy=93.2% active_w=7.47/8 largest_worker=worker_emission",
+ "repo": "lmmx/mibz2",
+ "run": "shipped-parallel-phase-table/run-20261209T114813Z",
+ "schema": 1,
+ "sha256": "06aa0e7dc0b340aabd6b00f0e413d76c4a96a56e56d288491cfb45a1468895cc",
+ "size": 44637
+}
