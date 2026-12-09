@@ -5,11 +5,11 @@
   "custodian": "ade65a2e0ea4ee8e",
   "custody_deadline": "2026-12-09T13:01:20Z",
   "mode": "swarm",
-  "reason": "pref swarm active (requested 2, started 2, refused 0, no refill; master 01f75505). Peer 1 independently audited (idle, depart --repo exit 0, 0 procs, 1 clean worktree, 0 stashes, PR #2971 merged 47760f30780a9cc97fd2763adbcc833ed669dcf2, hold grothendieckian-synthesis--cells-step-counters released=true) and individually physically retired (clone retained). Peer 2 still running (PR #2973 CI). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "Finite pref swarm complete (requested 2, started 2, refused 0, no refill; 2-vCPU/7.8GiB devbox headroom=2, master 01f75505; Rust 1.99.1 prewarmed; Peer 1 own-clone preflight passed before Peer 2 admission; completed ahead of 2026-12-09T13:01:20Z custody deadline). Both own-clone peers independently audited (idle, swarm.py depart --repo exit 0, 1 clean worktree, 0 stashes, 0 active clone processes, origin holds released=true, clones retained intact on disk) and individually physically retired (native inventory empty): Peer 1 PR #2971 merged 47760f30780a9cc97fd2763adbcc833ed669dcf2 (grothendieckian-synthesis--cells-step-counters, T5 i9 readback: 1c VALID MIXED, 10c LATENCY-BOUND-MEMORY; eager induction distinct from T97); Peer 2 PR #2973 merged 38ba1feecd2080d1e79af5b1468be470b7a37a2d (grothendieckian-synthesis--cells-birth-interning, T91 i9 readback: 1c VALID STOP all 3 arms; 10c intern_full STOP distinguishing writer gain from total loss, bigram_greedy STOP, intern_bw_local GO 0.8715x scoped to standalone eager W16 Cells). Shared preference: i9 evidence readbacks for T5 cells-step-counters/run-20261209T094717Z and T91 cells-birth-interning/run-20261209T103350Z; no new run, no packet revival, no steering change. Incidents: none. No refill, successor or wakeup armed. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-09T11:01:20Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-09T11:16:58Z"
+  "updated_at": "2026-12-09T11:24:37Z"
 }
