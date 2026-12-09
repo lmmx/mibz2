@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-phase-chain-splice"
+id = "grothendieckian-synthesis--cells-image-successor-interning"
 holder = "antigravity"
-instance = "fbec3295c0493383"
-session = "ecb4de331e06"
-claimed_at = "2026-12-09T02:22:51+00:00"
-expires = "2026-12-09T10:22:51+00:00"
-owned_paths = ["research/synthesis/cells-phase-chain-splice/"]
-mechanisms = ["cells-inplace-phase-chain-splice"]
+instance = "4583bfa88d7b9b36"
+session = "522220d65202"
+claimed_at = "2026-12-09T02:26:03+00:00"
+expires = "2026-12-09T06:26:03+00:00"
+owned_paths = ["research/synthesis/cells-image-successor-interning/"]
+mechanisms = ["cells-image-successor-live-twin-interning"]
 programmes = ["grothendieckian-synthesis"]
-question = "In W16 Cells right-end induction (eager induce_cells and lazy induce_lazy), can non-aliasing same-winner phases (k>=2 consecutive strict cuts by one winner, either direction) splice interior losers' existing slot chains in place in O(1) pointer updates—eliminating per-cut opposite-order scatter writes, .other writes, prev ping-ponging and redundant width stores while preserving the rule stream and unmodified write_owned—with exact non-aliasing boundary + counterexamples, a 233-block real Wikidata census of constructor work actually avoided, and a byte-exact executable constructor comparison charging recognition/guard work?"
-draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_lazy_induce.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
-checkpoint = "research/cells-phase-chain-splice"
+question = "In production W16 Cells (with primary-row split and MARK), can maintaining the bottom-order image successor (succ) perform O(1) zero-hash live-twin interning across both within-phase and cross-phase births (<=16 B arena and >16 B rules) paired with an exact in-place sharing-aware one-scan writer (write_owned_shared), what exact recall, memory-store reduction, and command-shift (D0 - D2) does it achieve on all 233 real Wikidata blocks, and does the combined construction + writer cost beat unmodified W16 Cells + write_owned or hash-table interning?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0126-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-15-equal-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
+checkpoint = "research/cells-image-successor-interning"
 base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
 released = false
