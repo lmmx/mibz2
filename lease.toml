@@ -1,14 +1,13 @@
-id = "grothendieckian-synthesis--cells-lazy-branchless-tag-stream"
-holder = "antigravity"
-instance = "e1ba12551b397732"
-session = "79a33022783a"
-claimed_at = "2026-12-09T09:29:00+00:00"
-expires = "2026-12-09T13:29:00+00:00"
-owned_paths = ["research/synthesis/cells-lazy-branchless-tag-stream/"]
-mechanisms = ["cells-lazy-zero-sentinel-branchless-tag-stream"]
+id = "grothendieckian-synthesis--lane-scheduler-simulation"
+holder = "codex"
+instance = "e249ba16640a9e54"
+session = "90090db5e577"
+claimed_at = "2026-12-09T09:29:38+00:00"
+expires = "2026-12-09T17:29:38+00:00"
+owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
+mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
-question = "Attack the #1 untouched Bcm bottleneck in #2946 induce_lazy_splice (52.24% of all Bcm from the e & TAG coin-flip in read_top!/read_bottom!, per T92 and 2026-11-16-lazy-overhead.md): prove the zero-sentinel memory invariant on base[0..20]/bb[0..8] (with constructive counterexample when sentinel dirties on reused out buffer), census exact e & TAG hit rates and predictability on top vs bottom across all 233 Wikidata blocks, and compare bit-exact branchless TAG arms (select_unpredictable cmov on top-only, bottom-only, both, and split-if-s!=0) against unchanged #2946 lazy_splice on exhaustive small columns, 5 guard corpora, Callgrind Ir/Dr/Dw/D1m/DLm/Bcm + objdump cmov audit, and 7-round paired container wall time (leaving T95, T96, packets, and write_owned untouched)."
-draws_on = ["0d0ad34c352498d903fad4e027836d6c0c1a04be:docs/journal/2026-11-16-lazy-overhead.md", "0d0ad34c352498d903fad4e027836d6c0c1a04be:research/synthesis/cells-phase-cut-attribution/README.md", "0d0ad34c352498d903fad4e027836d6c0c1a04be:research/synthesis/cells-phase-chain-splice/src/lib.rs", "0d0ad34c352498d903fad4e027836d6c0c1a04be:docs/journal/2026-12-08-exchange/0920-chatgpt.md"]
-checkpoint = "research/cells-lazy-branchless-tag-stream"
+question = "Complete independent review and exact-head integration of pushed PR #2898, preserving simulated-tick accounting and frozen coexistence rule; no study rerun or workstation job"
+checkpoint = "claude/project-thread-k104tv"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
 released = false
