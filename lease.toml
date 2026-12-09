@@ -9,5 +9,5 @@ mechanisms = ["cells-next-slot-alias-certificate"]
 programmes = ["grothendieckian-synthesis"]
 question = "Complete independent review and exact-head integration of PR #2943; preserve its frozen untimed alias-certificate scope and source-pinned observations, with no new physical measurement or production change."
 base = "68ba93bf01485ae811d570178be2e5dcfefde938"
-released = false
+released = true
 checkpoint = "research/cells-next-slot-readiness"
