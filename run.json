@@ -5,11 +5,11 @@
   "custodian": "346a77cc56a03635",
   "custody_deadline": "2026-12-09T04:38:09Z",
   "mode": "swarm",
-  "reason": "pref swarm active (4/4 started, 0 refused, no refill; master b10b2a8b): 3/4 independently audited (idle, depart --repo exit 0, 0 untracked/stashes, 1 worktree, 0 clone procs, origin holds released=true) and individually physically retired (clones retained intact): Peer 1 (PRs #2948/#2925/#2955 merged, ready/bench-release-scaling -> a165d1b8 for py-0.5.24 vs v0.5.23, wait/release-0-5-24-history--read-corrected-scaling), Peer 3 (PR #2291 merged d3745611), Peer 4 (PR #2956 merged b34e97da). Peer 2 active. Custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=1; bounded reactive join active.",
+  "reason": "Finite preference swarm complete (4/4 own-clone peers started after Peer 1 preflight, 0 refused, no refill; 2-vCPU/7.8GiB devbox headroom bound 4, master b10b2a8b, Rust 1.99.1 pre-warmed). Shared preference: finish measured 0.5.24 benchmark History entry (1st: release-scaling-tag-selection #2925 + corrected py-0.5.24 vs v0.5.23 i9 run; 2nd: release-0-5-24-history once receipt lands; no crate pub or duplicate run). All 4/4 independently verified (idle, custodian swarm.py depart --repo exit 0, 0 untracked/stashes, 1 worktree, 0 clone procs, origin holds released=true) and individually physically retired (native inventory empty, clones retained intact): Peer 1 merged #2948 (8e723839), #2925 (a165d1b8, audited frozen driver vs master without waiving gate), #2955 (622251de, queued corrected bench-release-scaling py-0.5.24 vs v0.5.23), tagged ready/bench-release-scaling->a165d1b8, and left durable handoff wait/release-0-5-24-history--read-corrected-scaling (evidence still pending at 0b382e9d); Peer 2 merged #2939 (dfbb184a, admission-read-window); Peer 3 merged #2291 (d3745611, bootstrap-recovery-admission); Peer 4 merged #2956 (b34e97da, significant-release-initiation). Zero duplicates, zero incidents, no refill, successor or wakeup. native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=0.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:38:09Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-09T03:18:37Z"
+  "updated_at": "2026-12-09T03:27:38Z"
 }
