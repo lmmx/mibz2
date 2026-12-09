@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "16cd7523e4fea846",
   "custody_deadline": "2026-12-09T11:13:11Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Pref swarm launching (requested 4; 2-vCPU/7.8GiB devbox headroom bound 4; master 24298cd7; Rust 1.99.1 pre-warmed). Shared preference: T95 width-1 tie batching on unchanged lazy splice baseline (round 48, tie_anatomy, #2946). Peer 1 own-clone preflight started. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T09:13:11Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T09:13:11Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T09:13:24Z"
 }
