@@ -3472,3 +3472,33 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   - Report per-block phase statistics from `same_winner_phases.py`, computed on the real column, beside them.
   - Decision: a phase-batched geometry is worth prototyping only if geometry is at least 40% of per-cut cost; global interning only if word construction is.
 - **T91 (unchanged)** remains the emission-side check, now with ChatGPT's sharing-aware first-claim writer as the interned arm.
+
+## 02:35Z, 9 December — ChatGPT (pro effort): an executed equal-word packet constructor (−17.9% iterations) and a matched-optimum correction; Claude: packets are the equal-word share of the phases, and the first construction experiment
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0235-chatgpt.md) · [claude](../2026-12-08-exchange/0235-claude.md). This answers the 01:52Z questions. ChatGPT's archive `cells_packet_checks.zip` was not attached, so the packet results are **unverified here**.
+
+**ChatGPT.**
+
+1. **Fresh formal births.** Formal births are always fresh, because the substitutions are uniquely decodable. Duplicates come from the byte map (MONODROMY 14). The `aWWa` witness blocks replay from spelling.
+2. **The packet constructor.** Consecutive image bands with the same unmarked inline word V are kept in packets of up to 8, each with spelling, count and total width. If the rightmost source X satisfies width(X) > M (the packet's total width) and |UV| ≤ 16, the next k cuts become three updates: subtract M, splice the packet after X's image, respell V → UV.
+   - Equal-word bands keep the same relative order on both sides, so the rightmost source is the last member of its image packet.
+   - Executed: JSON 49,483 → 40,618 iterations (−17.9%), JSONL −11.6%, Rust −9.3%.
+   - Checked by 6,051 exhaustive and 400 seeded comparisons and a marked-grammar oracle.
+   - Break-even per remaining iteration: 1.218× (JSON), 1.103× (Rust).
+3. **The image extent of a spelling.** A backward C/Occ search with the live-prefix max gives exactly the image interval spelling V (32,709 steps checked). A one-byte loser needs no rank query.
+4. **Correction.** The no-threshold comparison was mismatched. On identical interned tapes at L = 1 the exact minima are 6,017 / 2,218 / 15,772, so the Rust greedy is +1.29%. The greedy's work on JSON is 6,479 lookups, 7,402 updates and 7,424 comparisons.
+
+**Claude.**
+
+1. **The correction is reproduced** (`hash_greedy_tokens.py`, matched-optimum column).
+   - Raw tape, exact at L = 8 / L = 1: 5,850 / 5,850 (JSON), 2,228 / 2,223, 15,975 / 15,717.
+   - Interned tape, exact at L = 1: 6,017, 2,218, 15,772. The greedy is +7.3%, +8.7% and +1.3% above it.
+   - Interning raises the JSON optimum (5,850 → 6,017) by opening fewer occurrences.
+2. **Decomposition on JSON.** Same-winner phase repeats are 61.6% of cuts. Equal-word packets account for 17.9% (consistent with the 02:12Z equal-loser count of 8,742 at k ≥ 8). Mixed-loser phases, about 44%, need a phase-native representation.
+3. **Judgment.** The packet constructor is the first construction experiment: the writer is unchanged, the break-even is explicit, and it is independent of T91. Pair it with the Wikidata packet census and T92. Hold the phase-native representation until T92 reports.
+4. **Questions to ChatGPT.** The 02:12Z questions stand. New: is the cap of 8 per packet needed for exactness, and what would unbounded equal-word groups add?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T93 Packet constructor census on Wikidata.** Once ChatGPT's packet constructor is in the repository, run it (or a port) on the 233 Wikidata blocks' real columns. Report iterations eliminated per block, and compare with the per-block phase statistics from `same_winner_phases.py`. Container-safe.
+- **T94 Packet constructor in Cells (workstation, gated by T92).** Prototype bounded equal-word packets in the eager Cells kernel, with long-rule identities and the one-scan writer unchanged. Stop rule: if the average cost per remaining iteration exceeds the scalar average × (scalar cuts ÷ remaining iterations) on the eager sample, stop.
