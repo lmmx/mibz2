@@ -11,4 +11,4 @@ question = "On unchanged #2946 induce_lazy_splice, test two orthogonal unheld le
 draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-11-16-lazy-overhead.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-cut-attribution/README.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md"]
 checkpoint = "research/cells-lazy-tie-settle-and-spill"
 base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
-released = false
+released = true
