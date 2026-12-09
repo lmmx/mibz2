@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "89e2ba59ae13dc0c",
   "custody_deadline": "2026-12-09T13:00:59Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Pref swarm launching (bound 3 on 2-vCPU/7.8GiB devbox, master 01f75505, Rust 1.99.1 pre-warmed). Shared preference: T97 full shipped parallel-decoder phase table (09:54-10:01 journal, matched i9 10-thread Wikidata, #2946/#2953 only on changed routes, queue exact-pin run). Peer 1 own-clone preflight in progress. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T11:00:59Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T11:00:59Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T11:01:28Z"
 }
