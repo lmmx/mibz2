@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-shipped-parallel-phase-table/20261209T114808Z-0264cd3770be",
+ "branch": "master",
+ "eta": "2026-12-09T12:03:08Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-shipped-parallel-phase-table-20261209T114801Z.log",
+ "overdue_at": "2026-12-09T12:18:08Z",
+ "overrun_factor": 2,
+ "pin": "0264cd3770be89cc127e846781239d7a1106a0df",
+ "recipe": "bench-shipped-parallel-phase-table",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-09T11:48:08Z"
+}
