@@ -11,4 +11,4 @@ question = "Transferring I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21; mus-st
 draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/monodromy/2026-11-16-loops.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-11-12-rauzy-companion/source/rauzy-technical-report-source.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells_owned.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc"]
 checkpoint = "research/cells-chunked-btree-phase-jump"
 base = "08cc8d821e161d7d70af8f5d75ad443c85e98ffc"
-released = false
+released = true
