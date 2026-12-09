@@ -1,0 +1,11 @@
+action = "merge-wake-rule-integration-delta-2941"
+by = "codex"
+claim = "none"
+critical = false
+declared_at = 1796782828
+dep = "pr:2941@3b94a5e204d13c44dc01cf9a8d9c290bf571fbd8"
+independent = false
+key = "none--merge-wake-rule-integration-delta-2941"
+next = "Delta-only PR #2941 records verified completion of #2914. Check applicable lightweight Actions and legacy status at 3b94a5e204d13c44dc01cf9a8d9c290bf571fbd8, run coord.py head-sha and checks, squash merge with expected head and explicit metadata, verify head-sha --merged, then disposition this continuation. No claim or hold required."
+priority = 3
+state = "waiting"
