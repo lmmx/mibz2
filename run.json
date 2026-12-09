@@ -5,11 +5,11 @@
   "custodian": "de7a19e2ea34ba9a",
   "custody_deadline": "2026-12-09T11:26:44Z",
   "mode": "swarm",
-  "reason": "Recruitment complete, no refill. Peer1 terminal; independent depart audit passed (clean, no stash, one worktree, preserved), exact 2908 merge verified; origin hold release rechecked. Native archives 0; verified terminal retirements 1; outstanding custody 1. Peer2 reconciling and integrating 2898. Bounded join active.",
+  "reason": "Completed user-scoped handoffs: 2908 merged c2bc54341be3982a0dad207dd173493f04fa4fce at dd250e8dfb495fdbd0946383931829f98ea3c494; 2898 merged e5c378ad53f30e54abd50b76f36e51c465ff30b1 at d61a92139e013fdc3347bcc3af6eae7d523318ec. Both native turns terminal, origin releases and merges independently verified, own-clone depart audits exit 0, no active peer processes. Native archives 0; verified terminal retirements 2; outstanding custody 0. Resident conversations and clones retained; no reactivation, refill or wakeup. Both frontier outcomes retained as counts/simulated ticks; no study reruns or i9 jobs. Setup incident published as 2026-12-09T092644Z-1e9166.md.",
   "requested": 49,
   "started": 2,
   "started_at": "2026-12-09T09:26:44Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-09T09:34:49Z"
+  "updated_at": "2026-12-09T09:38:15Z"
 }
