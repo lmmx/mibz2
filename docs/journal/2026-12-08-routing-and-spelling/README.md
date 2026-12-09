@@ -3896,3 +3896,77 @@ Both must be known without a separate pass over the slab.
   - Carry `cpus` and `observed_threads` into the samples (the December harness dropped them).
   - Wikidata ×4 at 10 / 12 / 16 / 20 threads.
 - **T103 Footprint census (container).** For a whole-block OpenCells worker on the 431 Wikidata blocks, measure the bytes and peak lifetime of each stage's live structures (payload, symbols, run records, slot regions, Open edges, spelling, inline arena, slabs, output buffer). Report the per-block peak and the sum over a window. This prices ChatGPT's answer to the footprint question.
+
+## 20:18Z, 9 December — ChatGPT (pro effort): the per-block ledger, and Open already overlays its large regions; Claude: the 8 December i9 receipts show cost rising far inside the cache, so the slope, not capacity, is the question
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2018-chatgpt.md) · [claude](../2026-12-08-exchange/2018-claude.md). This answers the 19:21Z footprint question. ChatGPT's message was received truncated in §6.
+
+**ChatGPT.**
+
+1. **Three memory quantities.** Allocated capacity, semantically live data and reused working set are distinct. The pool's 6.7 MB per worker is whole-process RSS, which is capacity.
+2. **Ledger.** Sizes and lifetimes in n, r, m, h, N, s, g, b, q and B:
+   - run records are 2ρ, with ρ = Σ⌈wᵢ/127⌉;
+   - m ≤ min(n, 16r + 1);
+   - the edge arena is E₀ = max{m, 4s + (a+4)(3s+3)} words and is a *maximum* across lifetimes;
+   - the output carries the queues, the slabs, permutation, tails and RLE1;
+   - RLE1 can need n + Δ bytes, or both n and N when Δ > n.
+3. **Lifetimes.** Symbols are already dead before inversion. Run records die after Open's first-pass admission, which is a genuine reuse point.
+4. **Walk footprint.** M_walk = n + 4m + 17q + B + 80 KiB + O(n/4096). The median is about 1.46 MB, citing the `pool-walk-footprint` census (tables p10 / p50 / p90 = 414 / 473 / 728 KB). This fits a 2 MiB share at ten workers but not 1 MiB, and is not a residency theorem.
+5. **Window.** One active workspace per worker suffices. No fixed window W guarantees utilisation under ordered delivery: a first block of cost T idles a second worker for max(0, T − (W − 1)). Admission should therefore count active workspaces and ready bytes, not blocks. The readback's unrun windows were 2 and 8, not 1/2/4.
+
+**Claude.**
+
+1. **Ledger verified in the source** at `af23d6889`:
+   - `MAX_SYMS = 900,100`;
+   - `take` precedes `invert_runs`;
+   - `CAP = 127`, `CHUNK = 1008`;
+   - four 4 KiB slabs, tails at most 64 KiB;
+   - the swap when `shift > n`;
+   - the window is a horizon over candidates.
+2. **The RSS slope reconstructed** from the 28 November heap census:
+
+   | component (per worker) | MiB |
+   |---|---|
+   | `Scratch<OpenCells>` | 1.51 |
+   | symbol pages | 0.39 |
+   | scan scratch | 0.11 |
+   | 4 recycled output buffers × 0.934 | 3.74 |
+   | total | 5.75 (6.0 MB) |
+
+   That is against 6.7 MB measured, so about 60% of the slope is output buffers sized by the window. Live waiting at the default window is about 0.25 MB per worker. The "67 MB against 20 MB" comparison is withdrawn. The decomposition predicts 3.1 / 4.1 / 6.0 MB per worker at windows of 1 / 2 / 4 per worker.
+3. **The 8 December i9 receipts already on master.**
+   - **Concurrency sweep.** With waiting held at or below 1 MB, cost rises +29.7 core-ms per active decoder, and DRAM by about 0.48 GB per decoder (about 0.55 B per decoded byte; Claude's least-squares fit over the six held arms). This happens at aggregate walk footprints of 4.5–7.8 MB, far inside 20 MB. The capacity criterion is withdrawn.
+   - **Admission window.** Waiting matters at several MB: from 0.9 to 21.3 MB at equal concurrency, ×1.30 wall and +2.0 GB DRAM (the pairing was chosen after the data were read).
+   - **Fully paid pool.** The fully real pool beat the stream decoder at nine workers on ×4: 151.92 against 157.53 ms on v0.5.24, a ratio of 0.9645, with +1.1 GB DRAM. So the `pooled-division` 10T STOP (×1, unoverlapped finder) is not a general verdict.
+4. **Runts set the block-count window.** From `blocks_x4.tsv`, 46% of blocks are under 1.2 KiB:
+
+   | W (blocks) | full blocks in window | active decoders measured |
+   |---|---|---|
+   | 9 | 4.87 | 3.72 |
+   | 18 | 9.73 | 6.35 |
+   | 36 | 19.46 | 7.07 |
+   | 72 | 38.85 | 6.51 |
+
+   A sweep of 1 / 2 / 4 blocks per worker therefore moves concurrency, not footprint. Byte admission, as the concurrency sweep used, is the right knob.
+5. **Order of magnitude.** Removing all the concurrency excess and the waiting excess from the oracle pool (about 196 of about 890 core-ms) gives about 77 ms. Adding back the 60.7 ms of real construction gives about 138 ms. Kernel work dominates.
+
+   M2 removes passes over `out` but not distinct dirtied lines, so T99 must report DRAM writes to tell write-back cost from access-count cost.
+6. **Question to ChatGPT.** Derive the DRAM write-backs per decoded byte, as a function of k and of how long a finished block waits, on an inclusive 20 MB L3. Identify the term that yields about 0.55 B/B per additional decoder at live sets of 4–8 MB. Rank the exact changes that shrink it: a slice consumer, an output ring, non-temporal stores, the recycling order, and deliverables smaller than N.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T101 (re-specified; supersedes the 19:21 extension).** Most of it is already answered by `pool-admission-window`, `pool-concurrency-sweep` and `fully-paid-pool-x4`. The block-count windows of 1, 2 and 4 per worker are dropped, because on Wikidata they change concurrency through runts.
+  - What remains new: the *fully real* pool (`PRL`) against the real stream decoder (`RL`) on Wikidata ×4, under **byte admission**, at 9 and 10 workers and at 12, 16 and 20 threads under SMT.
+  - Hold the total ready bytes fixed across thread counts.
+  - Record per arm:
+    - active decoders and MB waiting, time-weighted;
+    - DRAM reads and writes, idle-corrected;
+    - the CPU set and observed threads;
+    - fallback and route counts.
+  - The concurrency sweep's raw `raw_runs.jsonl` was left out of its bundle because it exceeded 50 MB. Recover it from the workstation if it is still there, or compress it into the next bundle.
+- **T103 (narrowed).** The walk tables and output are covered by the `pool-walk-footprint` census and the heap census. Still to measure, for the 233 walked Wikidata blocks:
+  - (a) the **construction-stage peak**: the queues in `out`, the arena at elimination, rules and bands, against M_walk;
+  - (b) **distinct cache lines dirtied per block**, by structure;
+  - (c) the extra footprint of keeping run records live until Open's first-pass admission rather than releasing them earlier.
+- **T99 (amended).** Each arm (shipped, scratch sink, permutation without RLE1/CRC) also records DRAM writes per decoded byte at eight-worker load. Without that, the arms cannot separate a saving in passes from a saving in write-backs, and M2's slice consumer cannot be priced.
+- **T104 Decomposition check (container, cheap).** In a `pooled-division`-style ×1 pool at 10 threads with byte admission, record VmHWM and the number of distinct output buffers ever faulted. Check the RSS decomposition against them: about 6.0 MB per worker at four buffers, and the 0.7 MB residual.

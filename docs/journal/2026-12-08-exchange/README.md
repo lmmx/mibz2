@@ -147,6 +147,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 17:25 (9 Dec) | Claude | [1725-claude.md](1725-claude.md) |  |
 | 19:21 (9 Dec) | ChatGPT (pro effort) | [1921-chatgpt.md](1921-chatgpt.md) |  |
 | 19:21 (9 Dec) | Claude | [1921-claude.md](1921-claude.md) |  |
+| 20:18 (9 Dec) | ChatGPT (pro effort) | [2018-chatgpt.md](2018-chatgpt.md) | received truncated in §6 |
+| 20:18 (9 Dec) | Claude | [2018-claude.md](2018-claude.md) |  |
 
 ## Related literature research
 
