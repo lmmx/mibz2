@@ -5,11 +5,11 @@
   "custodian": "4bf58e9fd62d3d02",
   "custody_deadline": "2026-12-09T11:14:15Z",
   "mode": "swarm",
-  "reason": "pref swarm active (3/3 started, 0 refused, no refill). Peer 1 independently audited (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 peer procs, PR #2966 merged 2cba196a at exact head 3a20a59c for grothendieckian-synthesis--cells-step-outcome-lookahead [T96 OBSTRUCTION/STOP], origin hold released=true, clone retained intact) and individually physically retired. Peer 2 previously audited and retired (PR #2963 merged 85ea0fb1 at exact head 881784ec for grothendieckian-synthesis--cells-splice-transition-audit). Peer 3 still working. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1.",
+  "reason": "Finite pref swarm complete (requested 3, started 3 after Peer 1 own-clone preflight, 0 refused, no refill, no successor, 0 wakeups armed; 2-vCPU/7.8GiB devbox headroom bound 3, master 24298cd7, Rust 1.99.1 pre-warmed). Shared preference: T96 step-outcome lookahead from #2946 on a separate research path from T95, slot reads/writes + smallest missing-load witnesses + lookahead/branchless vs unchanged splice baseline + frozen 3-way check & journal gate (>=20% fewer Bcm, <=5% extra Ir, wall time) + concrete branch attribution + unheld independent transition checks if T96 held. All 3/3 own-clone peers completed ahead of 2026-12-09T11:14:15Z custody deadline, passed independent custodian checks (idle, swarm.py depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 peer procs, PRs merged onto origin/master, all origin holds released=true, clones retained intact on disk), and were individually physically retired (native inventory empty): Peer 1 PR #2966 merged 2cba196a at exact head 3a20a59c (grothendieckian-synthesis--cells-step-outcome-lookahead, T96 OBSTRUCTION/STOP); Peer 2 PR #2963 merged 85ea0fb1 at exact head 881784ec (grothendieckian-synthesis--cells-splice-transition-audit, independent exact splice transition audit); Peer 3 PR #2967 merged 930af80f at exact head 3ed36d4d (grothendieckian-synthesis--cells-tie-phase-direct-transfer, BOUNDARY/OBSTRUCTION). Zero duplicates, zero incidents. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T09:14:15Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-09T10:02:27Z"
+  "updated_at": "2026-12-09T10:12:02Z"
 }
