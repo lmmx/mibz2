@@ -1,0 +1,12 @@
+id = "grothendieckian-synthesis--cells-next-slot-readiness"
+holder = "codex"
+instance = "8d311b10094bfa3b"
+session = "8e2bfb1b1431"
+claimed_at = "2026-12-09T02:15:48+00:00"
+expires = "2026-12-09T04:15:48+00:00"
+owned_paths = ["research/synthesis/cells-next-slot-readiness/"]
+mechanisms = ["cells-next-slot-alias-certificate"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can the next-letter slot read in the unchanged Cells induction be certified independent of the current cell writes before they execute, and how often does the exact alias guard permit overlap? Preserve unmodified Cells bytes and count both guard work and dependent cases; no scheduler, joins, or physical timing."
+base = "e1ddf5e45e2821d3bdddd0810bca894460e9c610"
+released = false
