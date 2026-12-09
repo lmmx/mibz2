@@ -1026,6 +1026,83 @@ class TestEditorialReadWindowFixture(unittest.TestCase):
         self.assertEqual(len(skipped2), 1)
         self.assertIn("moved", skipped2[0][1])
 
+    def test_migration_cache_key_respects_dynamic_users_and_isolates_mutations(self) -> None:
+        import json
+        import test_frontier as tf
+
+        seed = self.sb.seed
+        fr = seed / "frontier"
+        delta_rel = "frontier/deltas/2026-12-03-scoped-dyn-user.md"
+        (fr / "claims" / "idea-scoped-user.toml").write_text(
+            tf._claim_toml("idea-scoped-user", status="idea", premises=[delta_rel])
+        )
+        (seed / delta_rel).write_text(
+            "claim: c1\nby: codex\noutcome: done\nverdict: probe-pass\n"
+            "evidence: docs/premise.md; docs/journal/decisions.md\n\nScoped dynamic user test.\n"
+        )
+        (seed / "docs" / "journal" / "decisions.md").write_text(
+            "# Decisions\n\n## c1 decision\nNotes for c1.\n\n"
+            "## idea-scoped-user\nHistorical note for idea-scoped-user.\n\n"
+            "## unrelated\nOther.\n"
+        )
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "add scoped dynamic user delta")
+
+        def blob_sha(path: str) -> str:
+            return tf._git(seed, "rev-parse", f"HEAD:{path}").strip()
+
+        key_dyn = e.work_key(delta_rel)
+        legacy_fp = e.digest({
+            p: blob_sha(p) for p in sorted([delta_rel, "docs/premise.md", "docs/journal/decisions.md"])
+        })
+        (fr / "editorial" / f"{key_dyn}.json").write_text(json.dumps({
+            "topic": key_dyn,
+            "evidence_fingerprint": legacy_fp,
+            "disposition": "covered",
+            "reason": "legacy receipt with posts dict",
+            "posts": {"docs/site/blog/2026-11-26-intro.md": blob_sha("docs/site/blog/2026-11-26-intro.md")},
+        }, indent=2) + "\n")
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "add legacy receipt for scoped dynamic user")
+
+        # Remove the section mentioning idea-scoped-user while leaving c1's section intact.
+        # At the new pin, evidence_fingerprint is identical with or without idea-scoped-user in users,
+        # but at the receipt commit the historical relevant evidence differed when idea-scoped-user is active.
+        (seed / "docs" / "journal" / "decisions.md").write_text(
+            "# Decisions\n\n## c1 decision\nNotes for c1.\n\n## unrelated\nOther.\n"
+        )
+        tf._git(seed, "add", ".")
+        tf._git(seed, "commit", "-m", "remove idea-scoped-user section from decisions")
+        tf._git(seed, "push", "origin", "master")
+        tf._git(self.a_dir, "fetch", "-q", "origin", "master")
+
+        prepared = e.prepare_snapshot(self.a)
+        static_ref = self._reference_read_snapshot(self.a, {}, [])
+        static_got = e.read_snapshot(self.a, {}, [], prepared)
+        self._assert_snapshots_equal(static_got, static_ref)
+        self.assertIn("migrated_from", static_got["receipts"][key_dyn])
+
+        live_scoped = {"idea-scoped-user": ("3" * 40, {
+            "holder": "editor-b", "expires": "2999-01-01T00:00:00+00:00", "released": False,
+        })}
+        dyn_ref = self._reference_read_snapshot(self.a, live_scoped, [])
+        dyn_got = e.read_snapshot(self.a, live_scoped, [], prepared)
+        self._assert_snapshots_equal(dyn_got, dyn_ref)
+        self.assertEqual(
+            dyn_got["candidates"][key_dyn]["evidence_fingerprint"],
+            static_got["candidates"][key_dyn]["evidence_fingerprint"],
+        )
+        self.assertNotIn("migrated_from", dyn_got["receipts"][key_dyn])
+
+        # Mutating a nested dict on a returned receipt must not leak across dynamic read_snapshot calls.
+        other_live = {"idea-dormant": ("4" * 40, {
+            "holder": "editor-b", "expires": "2999-01-01T00:00:00+00:00", "released": False,
+        })}
+        first = e.read_snapshot(self.a, other_live, [], prepared)
+        first["receipts"][key_dyn]["posts"]["injected"] = "0" * 40
+        second = e.read_snapshot(self.a, other_live, [], prepared)
+        self.assertNotIn("injected", second["receipts"][key_dyn]["posts"])
+
 
 if __name__ == "__main__":
     unittest.main()

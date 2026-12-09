@@ -545,7 +545,8 @@ def prepare_snapshot(f, *, pin=None):
                 base_receipts[key] = res
                 base_stats["migrated"] = base_stats.get("migrated", 0) + ("migrated_from" in res)
                 if isinstance(raw_r, dict):
-                    mk = (key, tuple(cand["sources"]), cand["evidence_fingerprint"],
+                    mk = (key, cand.get("kind"), tuple(cand.get("users", ())),
+                          tuple(cand["sources"]), cand["evidence_fingerprint"],
                           cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
                     migrated[mk] = res
             except ValueError:
@@ -614,13 +615,13 @@ def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
                     raw_r = json.loads(read(path))
                     cand = candidates[key]
                     mk = (
-                        (key, tuple(cand["sources"]), cand["evidence_fingerprint"],
+                        (key, cand.get("kind"), tuple(cand.get("users", ())),
+                         tuple(cand["sources"]), cand["evidence_fingerprint"],
                          cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
                         if isinstance(raw_r, dict) else None
                     )
                     if mk is not None and mk in migrated:
-                        cached = migrated[mk]
-                        receipts[key] = dict(cached) if isinstance(cached, dict) else cached
+                        receipts[key] = copy.deepcopy(migrated[mk])
                     else:
                         receipts[key] = migrate_receipt(f, pin, cand, raw_r)
                     stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
