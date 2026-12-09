@@ -139,3 +139,18 @@ RUSTUP_TOOLCHAIN=1.90.0 python3 research/synthesis/cells-selective-word-material
 The output directory must not exist. `run.py` builds the locked standalone crate,
 checks all registered cases and writes a fresh receipt; it does not overwrite
 published evidence. The crate adds no root dependency or build configuration.
+
+The environment receipt's `head` is the pre-data registration commit; its explicit
+source hashes identify the checked source, subsequently committed at `eb5e9d5c1`.
+The implementation and raw results are unchanged by this integration note.
+
+## Integration handoff
+
+PR #2942 contains the complete bounded result. Its lightweight exact-head
+validation is pending; production/packaging inputs are unchanged from
+`a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671`. No merge is claimed. An eligible
+participant can re-acquire this investigation, read the PR's exact head, run
+`coord.py head-sha` and `coord.py checks`, apply ordinary job-input scope rules,
+then merge with the expected head and explicit squash message and check the
+merged head. Do not rerun the frozen census to seek a performance pass or add a
+hardware recipe for an operation already present.
