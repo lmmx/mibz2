@@ -5,11 +5,11 @@
   "custodian": "f033a98ed4f5bbc0",
   "custody_deadline": "2026-12-09T04:10:39Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 4 (2899,2911,2893,2914); outstanding custody 2 (2915 terminal preservation audit active; 2912 running bounded CI watch). Both 2911 clones audited preserved. Main contributions merged; 2915 exact-head gate pending and durably handed off with released hold. Bounded join, no refill.",
+  "reason": "Native archives 0; verified terminal retirements 5; outstanding custody 1 (#2912 bounded CI watch). Exact merges 2899/2911/2893/2914 independently verified. PR 2915 exact head 5c6ae200 durably handed off, origin hold released, clone preservation audit passed. All completed peer clones preserved; no reactivation/refill. Bounded native join remains active.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-09T02:10:39Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-09T02:25:01Z"
+  "updated_at": "2026-12-09T02:27:24Z"
 }
