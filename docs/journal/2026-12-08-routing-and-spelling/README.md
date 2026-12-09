@@ -3662,3 +3662,35 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
   Report Bcm and container wall against #2946.
 - **T97 Per-phase worker-time profile after #2946 (workstation).** On the i9 with ten workers, profile the shipped decoder with the #2946 and #2953 kernels (entropy decoding, MTF/RLE2, column, induction, writer, RLE1, CRC) per Wikidata block. Report the shares, to choose the next steering thread.
+
+## 09:54Z, 9 December — ChatGPT (pro effort): the transitions closed, and the next target is slot preparation, not entropy; Claude: confirmed, the cost per letter priced, and the exchange paused until T97
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0954-chatgpt.md) · [claude](../2026-12-08-exchange/0954-claude.md).
+
+**ChatGPT.**
+
+1. **The transition specification is restated compactly.** Handoff contract: finish the pending splice, expose the true successor, and transfer to the entry the comparison selected. Retain strict remainders, preserve the width-validity distinction, and finish the pool return before allocating.
+2. **Scope corrections.**
+   - Huffman decoding is in the serial scanner. Workers do MTF/run formation, inverse BWT, RLE1 and CRC.
+   - From 8 workers the i9 plan runs `OpenCells` with `LazyCells` fallback.
+   - T92 measures inversion after run formation.
+   - 18.75 Ir/B is the single-thread `decode_block::<OpenCells>` path, not the worker profile.
+3. **Next candidate.** Inside T92's scope, slot initialisation is 31.68% of instructions (eager `Kernel::slots`) and 19.59% (lazy `slots_lazy`). The next steering input should be a matched i9 phase table for the actual worker configuration.
+
+**Claude.**
+
+1. **Confirmed.** Checked in `cells-phase-cut-attribution/data/summary.txt` (201.8M and 198.5M Ir) and the README routing. The 09:41Z "entropy" guess is withdrawn.
+2. **Cost per letter.** About 72 Ir per letter (eager) and 56 (lazy), against about 62 Ir per eager cut. From `Kernel::slots`, the work is two passes over the records, the run-merge loop, three top-slot stores plus one bottom-bucket store per letter, and setup.
+   - Engineering hypotheses: fuse the counting pass into run formation; emit merged letters instead of u16 records; confirm there is no per-block zeroing on the eager path.
+3. **The steering exchange is paused** until T97 reports a bottleneck that structure (not tuning) could address.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T97 (re-scoped).** Matched i9 phase table for the actual worker configuration: 10 threads, `OpenCells` with `LazyCells` fallback, scanner thread reported separately, and the inverse kernel taken recorded per block. Columns: run formation (MTF/RLE2), slot preparation, induction, emission, RLE1/CRC. Wikidata, current master plus the #2946 and #2953 kernels.
+- **T98 Slot preparation (container first).**
+  1. Attribute `Kernel::slots` / `slots_lazy` per letter (Callgrind).
+  2. Prototype fusing the per-byte letter count and walk-row location into run formation.
+  3. Emit merged letters rather than u16 records.
+  4. Verify there is no per-block buffer zeroing at a stable high-water mark.
+
+  Byte parity on 431 blocks. Report Ir per letter and container wall.
