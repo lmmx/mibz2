@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-cells-birth-interning/20261209T103345Z-f1d89f210947",
+ "ended_at": "2026-12-09T10:42:01Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cells-birth-interning-20261209T103338Z.log",
+ "outcome": "passed",
+ "pin": "f1d89f2109474a153c8728b1292f6ccd1fdbbb2e",
+ "recipe": "bench-cells-birth-interning",
+ "schema": 1,
+ "started_at": "2026-12-09T10:33:45Z"
+}
