@@ -11,4 +11,4 @@ question = "For one-turn winner phases in W16 Cells (skipping full rotations per
 draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
 checkpoint = "research/cells-phase-tag-chain-writer"
 base = "03a69071a9440d050f9581a24d04fd5da4921f14"
-released = false
+released = true
