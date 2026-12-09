@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-lazy-tie-settle-and-spill"
+id = "grothendieckian-synthesis--cells-tie-phase-direct-transfer"
 holder = "antigravity"
-instance = "d9c358dc1da40f3c"
-session = "947b439ece29"
-claimed_at = "2026-12-09T09:24:33+00:00"
-expires = "2026-12-09T12:24:33+00:00"
-owned_paths = ["research/synthesis/cells-lazy-tie-settle-and-spill/"]
-mechanisms = ["cells-lazy-tie-settle-and-spill"]
+instance = "6eb05cf3436fb554"
+session = "7e198e8b27ce"
+claimed_at = "2026-12-09T09:25:38+00:00"
+expires = "2026-12-09T11:25:38+00:00"
+owned_paths = ["research/synthesis/cells-tie-phase-direct-transfer/"]
+mechanisms = ["cells-tie-phase-direct-transfer"]
 programmes = ["grothendieckian-synthesis"]
-question = "On unchanged #2946 induce_lazy_splice, test two orthogonal unheld levers for mandatory ties and the 33% register-spill bottleneck: (1) cold-state compaction + outlining (LazyState behind 1 pointer + non-inlined stream/alloc/long-rule slow paths) to escape the 2026-11-16 spill obstruction, and (2) zero-churn pre-settle tie slot reuse across all 3 unsettled tie classes (U,U)/(S,U)/(U,S) plus fresh-tie redundant width-store elision; prove exact slot-graph equivalence and lz.peak <= baseline, give constructive counterexamples to weaker tie-reuse invariants, verify exhaustive small columns + 233 Wikidata blocks bit-exact, and price guards, stores, Callgrind Ir/Dr/Dw/D1m/Bcm + (%rsp) spills, and paired container wall."
-draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-11-16-lazy-overhead.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-cut-attribution/README.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md"]
-checkpoint = "research/cells-lazy-tie-settle-and-spill"
-base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
+question = "Independent verification and paid evaluation of exact tie-streak <-> hoisted-phase direct transfers, loaded-width invariant V (mem[ts+4]==rb), and lazy free-pool chain splicing on unchanged #2946 splice baselines (induce_cells_splice_geo and induce_lazy_splice): exact transfer predicates with minimal constructive counterexamples, 233-block Wikidata transition/V-validity census, concrete per-test Callgrind Bcm/Ir attribution, and 7-round paired container wall timing against the frozen >=20% Bcm / <=5% Ir gate."
+draws_on = ["181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/src/lib.rs", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/README.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-claude.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-chatgpt.md"]
+checkpoint = "research/cells-tie-phase-direct-transfer"
+base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
 released = false
