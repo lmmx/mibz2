@@ -1,0 +1,15 @@
+{
+  "source_pin": "ff0cad08e62d921706ebfc05ddd0e55504ef0917",
+  "baseline_pin": "cf4f1e83b840c42bca090fcd63150dde575bfc9b",
+  "kernel": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "allowed_cpus": "0-4",
+  "pinned_cpu": 2,
+  "build": "cargo 1.99.1 --release --locked; default target cpu; no RUSTFLAGS",
+  "binary_sha256": "805bd718698c957d8cca4f911a2f73950bee4d88f694338c6b0c120aff198844",
+  "fixture_sha256": {
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/pattern.bz2": "0f07e2a274b9189677c0f22fd3fc8d15f17324b1f49e651a321239321d4e1407",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/runs.bz2": "af3be4d130faf312fe087baee037ca0d802dcf9cd6aefeefe9d9373b25a92fb8",
+    "research/composition-probes/forward-slot4-parity-rescue-i9/corpora/text.bz2": "dfdb0c7c4c1fc17ec6f317c4be87aba1cfbc9aa3fc25a6ef81779f56e13b034c"
+  }
+}
