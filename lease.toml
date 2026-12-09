@@ -11,4 +11,4 @@ question = "OpenCells slot/queue preparation (container first, separate from T97
 draws_on = ["src/open.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "src/open/outq.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "src/runs.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "docs/journal/2026-12-08-routing-and-spelling/README.md@47760f30780a9cc97fd2763adbcc833ed669dcf2", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@47760f30780a9cc97fd2763adbcc833ed669dcf2"]
 checkpoint = "research/open-slot-preparation"
 base = "47760f30780a9cc97fd2763adbcc833ed669dcf2"
-released = false
+released = true
