@@ -5,11 +5,11 @@
   "custodian": "8891c537afd21dcd",
   "custody_deadline": "2026-12-09T04:07:27Z",
   "mode": "swarm",
-  "reason": "Peer 4 individually physically retired after custodian audit (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 procs, PR #2951 merged at 65fc105d, hold grothendieckian-synthesis--cells-image-successor-interning released=true; clone retained). Peers 1 (PR #2949 + ready/bench-cells-birth-interning) and 3 (PR #2945) previously retired. Peer 2 still active. native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=1; bounded reactive join active.",
+  "reason": "pref swarm complete: 4 of 4 own-clone peers started (0 refused, no refill) on 2-vCPU/7.8GiB devbox after Peer 1 own-clone preflight; all 4 independently audited (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 active clone processes, holds released=true on origin, PRs merged onto origin/master) and individually physically retired via kill (all 4 clones retained intact on disk). Merged PRs: Peer 1 PR #2949 (grothendieckian-synthesis--cells-birth-interning, T91, merge f1d89f21, ready/bench-cells-birth-interning confirmed at f1d89f21); Peer 2 PR #2953 (grothendieckian-synthesis--cells-phase-cut-attribution, T92 + phase-hoisted geometry, merge 04e7e781); Peer 3 PR #2945 (grothendieckian-synthesis--cells-equal-word-join-avoidance, merge c6f5959e); Peer 4 PR #2951 (grothendieckian-synthesis--cells-image-successor-interning, merge 65fc105d). Shared preference: 2026-12-08-routing-and-spelling (01:26Z/01:52Z) leading with T91 and parallel equal-word join construction-avoidance claims without reopening T88-T90 context/chart overlays. Incidents: none. native archives=0; physical retirements=4; verified terminal retirements=0; outstanding custody=0; bounded reactive join closed, 0 wakeups armed.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:07:27Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-09T03:13:14Z"
+  "updated_at": "2026-12-09T03:15:10Z"
 }
