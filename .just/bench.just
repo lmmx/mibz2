@@ -2382,3 +2382,12 @@ bench-cells-step-counters:
 # research/synthesis/cells-birth-interning/README.md.
 bench-cells-birth-interning:
     bash research/synthesis/cells-birth-interning/physical.sh
+
+# Frozen combined-dose contention-competitor test (decoder-composition--pool-contention-combined,
+# lead 0, follow-up to #2888 UNREPRODUCED): the whole-block pool at window 9 alone, with resident
+# capacity (+cap6: 2x3 MiB @ 6.0 GB/s), with the frozen combined stream dose (+read+write: 9.3 +
+# 8.7 GB/s), and with capacity + output stream (+cap6+write) against default window 36, per-thread
+# part passes H1-H3 on library pin 5ba9b1e5; diagnostic only, rule in
+# research/composition-probes/pool-contention-combined/README.md.
+bench-pool-contention-combined:
+    bash research/composition-probes/pool-contention-combined/physical.sh
