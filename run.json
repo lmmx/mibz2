@@ -5,11 +5,11 @@
   "custodian": "9452ec808645fd15",
   "custody_deadline": "2026-12-09T04:27:25Z",
   "mode": "swarm",
-  "reason": "pref swarm, work-sized batch 4 on 2-vCPU/7.8GiB devbox (master 5a0146ee, Rust 1.99.1 pre-warmed); shared preference: transfer phase jump (mus-staircase post-10, I-Koppl arXiv:2612.07135v1) to Cells in 02:12 journal (quotient/remainder complete rotations + ordered band-boundary partial rotation, mark/tie/winner-change stop, elementary replay comparison, boundary cost & width-read/slot-write accounting, exact jump or scan witness; no redoing phase census or T92 attribution). Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "pref swarm active: 4 of 4 own-clone peers started (0 refused, no refill) after Peer 1 preflight verified (isolated clone at 5a0146ee, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-phase-jump-boundaries acquired). Shared preference: transfer phase jump (mus-staircase post-10, I-Koppl arXiv:2612.07135v1) to Cells in 02:12 journal (quotient/remainder complete rotations + ordered band-boundary partial rotation, mark/tie/winner-change stop, elementary replay comparison, boundary cost & width-read/slot-write accounting, exact jump or scan witness; no redoing phase census or T92 attribution). Custody deadline 2026-12-09T04:27:25Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active.",
   "requested": 4,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-09T02:27:25Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T02:27:50Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-09T02:37:38Z"
 }
