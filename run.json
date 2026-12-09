@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2b7d927da6bca8d9",
   "custody_deadline": "2026-12-09T04:11:43Z",
   "mode": "swarm",
-  "reason": "Peer one terminal, independently audited clean preserved clone; PR 2942 head 6e3c6c41c15bc2918ad5f9d31c67a5cfe2fbb3a0 durable CI handoff, origin hold released, no active work. Existing-operation confirmation only. Peer two preserving next-slot certificate receipt. Native archives=0; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "Finite owner-sized batch complete. Both native turns terminal; independent departure audits clean/preserved, no active processes, origin holds released. PR 2942 head 6e3c6c41c15bc2918ad5f9d31c67a5cfe2fbb3a0 and PR 2943 head 42c7a52cfe9d660444712b631ba06cdd4ac84a71 retain exact CI handoffs. Existing-operation confirmation and guarded next-slot independence only; no speedup, queue change or physical verdict. Evidence 0b382e9d has no Cells receipt; ready f2c24636 and queue retained. Workstation-local blocker unobservable from Cloud; actual queue status requested. Incidents c2a101/c2a102 persisted, corrected. Native archives=0; verified terminal retirements=2; outstanding custody=0. No refill or successor.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-09T02:11:43Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-09T02:23:48Z"
+  "updated_at": "2026-12-09T02:26:06Z"
 }
