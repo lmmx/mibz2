@@ -5,11 +5,11 @@
   "custodian": "8a1c0605dcd2ca97",
   "custody_deadline": "2026-12-09T11:30:08Z",
   "mode": "swarm",
-  "reason": "Five terminal peers independently verified: PR 2942 merged; PRs 2924, 2943, 2964, 2965 durably handed off at exact heads. Clean preservation audits, origin ownership disposition and no active clone processes verified. Native archives=0; verified terminal retirements=5; outstanding custody=1 (2253 active). No refill; bounded join.",
+  "reason": "Finite preference swarm complete: six terminal peers independently verified, all own-clone departure audits pass, no active clone processes, origin ownership released or parked. PR 2942 merged; PRs 2253, 2924, 2943, 2964, 2965 exact-head handoffs preserved. Native archives=0; verified terminal retirements=6; outstanding custody=0. No refill. Requested significant-release-initiation remains blocked by parked 2253 tooling reservation.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-09T09:30:08Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-09T09:56:08Z"
+  "updated_at": "2026-12-09T10:02:51Z"
 }
