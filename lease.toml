@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-w7-immediate-canonical"
+holder = "antigravity"
+instance = "494560bb185de778"
+session = "81540076bce9"
+claimed_at = "2026-12-09T02:32:02+00:00"
+expires = "2026-12-09T06:32:02+00:00"
+owned_paths = ["research/synthesis/cells-w7-immediate-canonical/"]
+mechanisms = ["cells-w7-immediate-value-packing", "cells-w7-short-step-before-reuse"]
+programmes = ["grothendieckian-synthesis"]
+question = "In W16 Cells (eager induce_cells and lazy induce_lazy with unmodified write_owned), what is the exact safe reuse boundary separating unmarked short-word construction from long-rule ownership and per-occurrence slot routing (with minimal verified counterexamples to long-rule reuse under write_owned and to skipping routing updates); how much actual constructor work (arena copies, arena loads/stores, bytes written, writer arena reads, and canonical operand matches) is eliminated on all 233 real Wikidata blocks by W7 immediate value-packed short descriptors (<=7 B packed in cw: u64 with bit-63 tag) alone and with zero-table step-before 8..=16 B arena reuse; and does a byte-exact Rust implementation beat unmodified Cells on Cachegrind Ir/Dr/Dw/misses and paired container timing when charging packing/recognition work?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0126-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-15-equal-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-16-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-11-16-lazy-ring.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_lazy_induce.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
+checkpoint = "research/cells-w7-immediate-canonical"
+base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
+released = false
