@@ -510,6 +510,13 @@
     "section": " · Research blog",
     "title": "The return boundary: where neighbouring BWT rows stop sharing a word"
   },
+  "assets/social/blog-2026-12-09-bounded-bands-and-progress.png": {
+    "description": "A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts.",
+    "foot": "lmmx.github.io/mibz2 · 9 December 2026",
+    "kind": "result",
+    "section": " · Research blog",
+    "title": "A band cap cannot guarantee recompression progress"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
