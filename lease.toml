@@ -11,4 +11,4 @@ question = "In W16 Cells right-end induction, can a one-turn winner-phase protot
 draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-12-08-exchange/0212-claude.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells_lazy.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells_owned.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc"]
 checkpoint = "research/cells-one-turn-phase-lazy-tag"
 base = "08cc8d821e161d7d70af8f5d75ad443c85e98ffc"
-released = false
+released = true
