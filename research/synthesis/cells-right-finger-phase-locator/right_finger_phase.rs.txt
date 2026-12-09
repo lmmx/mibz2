@@ -1,0 +1,2245 @@
+//! One-turn winner-phase prototype for W16 Cells:
+//! Right-Finger O(log k) Boundary Locator + Single-Write Shared Winner-Word Lazy Tags
+//! (pure binary-tag DAG vs W16-folded <=16 B tag composition) + Sharing-Aware In-Place
+//! Reverse One-Scan Writer, compared against scalar Cells replay and unmodified shipped
+//! `mibz2::bwt::ForcedStagedCells`.
+//!
+//! Usage (copied to examples/right_finger_phase.rs):
+//!   cargo run --release --example right_finger_phase -- test
+//!   cargo run --release --example right_finger_phase -- bench <wikidata.bz2> [EVERY] [MIN_ROWS] [REPS]
+//!   cargo run --release --example right_finger_phase -- cachegrind <wikidata.bz2> <ARM> [BLOCK_LIMIT]
+//!
+//! Arms for cachegrind:
+//!   shipped | finger_w16 | finger_pure | rootdown_w16
+
+use mibz2::bwt::{build, walk, ForcedCells, ForcedLazyCells, InverseBwt, TVector};
+use mibz2::runs::{self, Runs};
+use mibz2::stream::{Event, Scanner, SliceSource};
+use mibz2::{mtf, Kernels};
+use std::time::Instant;
+
+const NIL: u32 = u32::MAX;
+const MARK_BIT: u32 = 1 << 31;
+const WIDTH_MASK: u32 = !MARK_BIT;
+const IS_RULE: u64 = 1 << 63;
+const SMALL: u32 = 16;
+const SHIFT: usize = 1;
+
+#[inline(always)]
+fn prio(id: u32) -> u32 {
+    let mut x = id.wrapping_add(0x9E37_79B9);
+    x = (x ^ (x >> 16)).wrapping_mul(0x85EB_CA6B);
+    x = (x ^ (x >> 13)).wrapping_mul(0xC2B2_AE35);
+    x ^ (x >> 16)
+}
+
+#[derive(Clone, Copy, Default, Debug)]
+struct Node {
+    left: u32,
+    right: u32,
+    parent: u32,
+    band: u32,
+    /// Bits 0..31: width, bit 31: is_marked
+    width_mark: u32,
+    /// Bits 0..31: subtree width sum, bit 31: subtree has_mark
+    sum_mark: u32,
+    /// 0 = empty tag; else packed WordDesc (len|mark in low 32, off|IS_RULE in high 32)
+    tag: u64,
+}
+
+#[derive(Clone, Default, Debug)]
+struct Counters {
+    /// Total elementary cuts represented (must match scalar replay)
+    elem_cuts: u64,
+    /// Outer loop iterations (each is either a phase of k>=1, tie, mark-cut, or self-closure)
+    outer_iters: u64,
+    /// Phases with k >= 2 (one-turn winner phases)
+    phases_ge2: u64,
+    /// Total cuts inside phases with k >= 2
+    phase_cuts_ge2: u64,
+    /// Singleton strict unmarked cuts (k == 1)
+    k1_strict: u64,
+    /// Tie cuts
+    ties: u64,
+    /// Marked strict cuts
+    mark_cuts: u64,
+    /// Self-closures (non-marked + marked)
+    closures: u64,
+    /// Phase stop reasons: [width_limit, mark_barrier, self_limit]
+    stop_width: u64,
+    stop_mark: u64,
+    stop_self: u64,
+    /// Tree node visits in boundary lookup (climb + descent)
+    lookup_visits: u64,
+    /// Tree node visits in winner-handle climb (for right_mass + tag collection)
+    winner_climb_visits: u64,
+    /// Tree node visits in split_after + join
+    splice_visits: u64,
+    /// Tag applications (1 per phase + 2 per pushdown)
+    tag_applies: u64,
+    /// Tag pushdowns that actually moved a non-empty tag
+    tag_pushdowns: u64,
+    /// Tag compositions where child/target already had a non-empty tag
+    tag_composes: u64,
+    /// Word concatenations total
+    concats_total: u64,
+    /// Word concatenations folded into W16 arena
+    concats_w16: u64,
+    /// Rules allocated in WordStore
+    rules_created: u64,
+    /// Arena bytes appended beyond initial 256 literals
+    arena_bytes: u64,
+    /// Writer: reachable rules visited
+    writer_reachable: u64,
+    /// Writer: arena copies emitted
+    writer_arena_writes: u64,
+    /// Writer: deferred copy commands queued
+    writer_commands: u64,
+    /// Writer: bytes copied by deferred commands
+    writer_copied_bytes: u64,
+    /// Writer: max command slack verified (min of tail - j across scan)
+    writer_min_slack: i64,
+    /// Max phase length seen
+    max_phase: u64,
+}
+
+impl Counters {
+    fn add_from(&mut self, o: &Counters) {
+        self.elem_cuts += o.elem_cuts;
+        self.outer_iters += o.outer_iters;
+        self.phases_ge2 += o.phases_ge2;
+        self.phase_cuts_ge2 += o.phase_cuts_ge2;
+        self.k1_strict += o.k1_strict;
+        self.ties += o.ties;
+        self.mark_cuts += o.mark_cuts;
+        self.closures += o.closures;
+        self.stop_width += o.stop_width;
+        self.stop_mark += o.stop_mark;
+        self.stop_self += o.stop_self;
+        self.lookup_visits += o.lookup_visits;
+        self.winner_climb_visits += o.winner_climb_visits;
+        self.splice_visits += o.splice_visits;
+        self.tag_applies += o.tag_applies;
+        self.tag_pushdowns += o.tag_pushdowns;
+        self.tag_composes += o.tag_composes;
+        self.concats_total += o.concats_total;
+        self.concats_w16 += o.concats_w16;
+        self.rules_created += o.rules_created;
+        self.arena_bytes += o.arena_bytes;
+        self.writer_reachable += o.writer_reachable;
+        self.writer_arena_writes += o.writer_arena_writes;
+        self.writer_commands += o.writer_commands;
+        self.writer_copied_bytes += o.writer_copied_bytes;
+        if o.max_phase > self.max_phase {
+            self.max_phase = o.max_phase;
+        }
+        if o.writer_min_slack < self.writer_min_slack {
+            self.writer_min_slack = o.writer_min_slack;
+        }
+    }
+}
+
+struct WordStore<const W16_FOLD: bool, const COUNT: bool> {
+    /// Bytes 0..256 are single-byte literals; bytes 256.. are W16 inline words.
+    arena: Vec<u8>,
+    /// Binary rules: [left_desc, right_desc]. Rule `rid` has descriptor `(len|mark) | ((rid as u64) << 32) | IS_RULE`.
+    rules: Vec<[u64; 2]>,
+    /// Base word descriptor per band id 0..r.
+    base: Vec<u64>,
+}
+
+impl<const W16_FOLD: bool, const COUNT: bool> WordStore<W16_FOLD, COUNT> {
+    fn new() -> Self {
+        let mut arena = Vec::with_capacity(1 << 20);
+        for b in 0u16..256 {
+            arena.push(b as u8);
+        }
+        Self {
+            arena,
+            rules: Vec::with_capacity(1 << 18),
+            base: Vec::with_capacity(1 << 17),
+        }
+    }
+
+    fn reset(&mut self, r: usize) {
+        self.arena.truncate(256);
+        self.rules.clear();
+        self.base.clear();
+        self.base.reserve(r);
+    }
+
+    #[inline(always)]
+    fn literal(byte: u8, marked: bool) -> u64 {
+        let lm = 1u32 | if marked { MARK_BIT } else { 0 };
+        (lm as u64) | ((byte as u64) << 32)
+    }
+
+    #[inline(always)]
+    fn concat(&mut self, a: u64, b: u64, c: &mut Counters) -> u64 {
+        if a == 0 {
+            return b;
+        }
+        if b == 0 {
+            return a;
+        }
+        if COUNT {
+            c.concats_total += 1;
+        }
+        let la = a as u32;
+        let lb = b as u32;
+        let mark = (la | lb) & MARK_BIT;
+        let len = (la & WIDTH_MASK) + (lb & WIDTH_MASK);
+        if W16_FOLD && mark == 0 && len <= SMALL {
+            // Both operands must be arena words because len <= 16 and neither is marked.
+            debug_assert!((a & IS_RULE) == 0 && (b & IS_RULE) == 0);
+            let off = self.arena.len();
+            let oa = (a >> 32) as usize;
+            let ob = (b >> 32) as usize;
+            let lla = la as usize;
+            let llb = lb as usize;
+            self.arena.reserve(lla + llb);
+            self.arena.extend_from_within(oa..oa + lla);
+            self.arena.extend_from_within(ob..ob + llb);
+            if COUNT {
+                c.concats_w16 += 1;
+                c.arena_bytes += (lla + llb) as u64;
+            }
+            return (len as u64) | ((off as u64) << 32);
+        }
+        let rid = self.rules.len();
+        self.rules.push([a, b]);
+        if COUNT {
+            c.rules_created += 1;
+        }
+        ((len | mark) as u64) | ((rid as u64) << 32) | IS_RULE
+    }
+
+    /// Expand any word descriptor into exact bytes (for verification/debugging).
+    fn expand_word(&self, w: u64, out: &mut Vec<u8>) {
+        if w == 0 {
+            return;
+        }
+        let mut stack = vec![w];
+        while let Some(cur) = stack.pop() {
+            if (cur & IS_RULE) == 0 {
+                let len = (cur as u32 & WIDTH_MASK) as usize;
+                let off = (cur >> 32) as usize;
+                out.extend_from_slice(&self.arena[off..off + len]);
+            } else {
+                let rid = ((cur >> 32) & 0x7FFF_FFFF) as usize;
+                let [l, r] = self.rules[rid];
+                stack.push(r);
+                stack.push(l);
+            }
+        }
+    }
+}
+
+struct OrderTreap {
+    nodes: Vec<Node>,
+    root: u32,
+    tail: u32,
+    /// Scratch path buffer to avoid allocations during push_path_to_root / join
+    path: Vec<u32>,
+    /// Scratch stack for O(r) Cartesian build
+    stack: Vec<u32>,
+}
+
+impl OrderTreap {
+    fn new() -> Self {
+        Self {
+            nodes: Vec::with_capacity(1 << 17),
+            root: NIL,
+            tail: NIL,
+            path: Vec::with_capacity(128),
+            stack: Vec::with_capacity(128),
+        }
+    }
+
+    /// O(r) linear-time Cartesian-tree construction from an ordered slice of (band, width_mark).
+    /// Node indices are 0..r in order; returns root and sets `tail`.
+    fn build_from_slice(&mut self, bands: &[u32], widths: &[u32], mark_band: u32) {
+        let r = bands.len();
+        self.nodes.clear();
+        self.nodes.reserve(r);
+        self.stack.clear();
+        for i in 0..r {
+            let b = bands[i];
+            let wm = widths[i] | if b == mark_band { MARK_BIT } else { 0 };
+            self.nodes.push(Node {
+                left: NIL,
+                right: NIL,
+                parent: NIL,
+                band: b,
+                width_mark: wm,
+                sum_mark: wm,
+                tag: 0,
+            });
+            let id = i as u32;
+            let p_id = prio(id);
+            let mut last = NIL;
+            while let Some(&top) = self.stack.last() {
+                if prio(top) < p_id {
+                    self.stack.pop();
+                    // `top` is now finalized for its right subtree; recompute it before leaving stack
+                    self.recompute(top);
+                    last = top;
+                } else {
+                    break;
+                }
+            }
+            if last != NIL {
+                self.nodes[i].left = last;
+                self.nodes[last as usize].parent = id;
+            }
+            if let Some(&top) = self.stack.last() {
+                self.nodes[top as usize].right = id;
+                self.nodes[id as usize].parent = top;
+            }
+            self.stack.push(id);
+        }
+        while let Some(top) = self.stack.pop() {
+            self.recompute(top);
+            if self.stack.is_empty() {
+                self.root = top;
+            }
+        }
+        self.tail = if r == 0 { NIL } else { (r - 1) as u32 };
+    }
+
+    #[inline(always)]
+    fn recompute(&mut self, u: u32) {
+        let n = self.nodes[u as usize];
+        let mut sm = n.width_mark;
+        if n.left != NIL {
+            let lsm = self.nodes[n.left as usize].sum_mark;
+            sm = ((sm & WIDTH_MASK) + (lsm & WIDTH_MASK)) | ((sm | lsm) & MARK_BIT);
+        }
+        if n.right != NIL {
+            let rsm = self.nodes[n.right as usize].sum_mark;
+            sm = ((sm & WIDTH_MASK) + (rsm & WIDTH_MASK)) | ((sm | rsm) & MARK_BIT);
+        }
+        self.nodes[u as usize].sum_mark = sm;
+    }
+
+    #[inline(always)]
+    fn apply_tag<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        tag: u64,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+    ) {
+        if u == NIL || tag == 0 {
+            return;
+        }
+        debug_assert!(
+            (self.nodes[u as usize].sum_mark & MARK_BIT) == 0,
+            "lazy tag must never touch a subtree containing the marked band"
+        );
+        if COUNT {
+            c.tag_applies += 1;
+        }
+        let cur = self.nodes[u as usize].tag;
+        if cur == 0 {
+            self.nodes[u as usize].tag = tag;
+        } else {
+            if COUNT {
+                c.tag_composes += 1;
+            }
+            self.nodes[u as usize].tag = if IS_LEFT {
+                words.concat(tag, cur, c)
+            } else {
+                words.concat(cur, tag, c)
+            };
+        }
+    }
+
+    #[inline(always)]
+    fn push_down<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+    ) {
+        let tag = self.nodes[u as usize].tag;
+        if tag == 0 {
+            return;
+        }
+        self.nodes[u as usize].tag = 0;
+        if COUNT {
+            c.tag_pushdowns += 1;
+        }
+        let band = self.nodes[u as usize].band as usize;
+        let old = words.base[band];
+        words.base[band] = if IS_LEFT {
+            words.concat(tag, old, c)
+        } else {
+            words.concat(old, tag, c)
+        };
+        let l = self.nodes[u as usize].left;
+        let r = self.nodes[u as usize].right;
+        if l != NIL {
+            self.apply_tag::<IS_LEFT, W16_FOLD, COUNT>(l, tag, words, c);
+        }
+        if r != NIL {
+            self.apply_tag::<IS_LEFT, W16_FOLD, COUNT>(r, tag, words, c);
+        }
+    }
+
+    /// Push down all tags from root down to `u` (inclusive), and simultaneously return
+    /// `right_mass(u)` = exact sum of widths of all nodes strictly to the right of `u`.
+    #[inline]
+    fn push_path_and_right_mass<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+        count_as_winner: bool,
+    ) -> u32 {
+        self.path.clear();
+        let mut cur = u;
+        let mut right_mass = {
+            let r = self.nodes[u as usize].right;
+            if r != NIL {
+                self.nodes[r as usize].sum_mark & WIDTH_MASK
+            } else {
+                0
+            }
+        };
+        self.path.push(cur);
+        while self.nodes[cur as usize].parent != NIL {
+            let p = self.nodes[cur as usize].parent;
+            if self.nodes[p as usize].left == cur {
+                right_mass += self.nodes[p as usize].width_mark & WIDTH_MASK;
+                let pr = self.nodes[p as usize].right;
+                if pr != NIL {
+                    right_mass += self.nodes[pr as usize].sum_mark & WIDTH_MASK;
+                }
+            }
+            cur = p;
+            self.path.push(cur);
+        }
+        if COUNT && count_as_winner {
+            c.winner_climb_visits += self.path.len() as u64;
+        }
+        for i in (0..self.path.len()).rev() {
+            let v = self.path[i];
+            self.push_down::<IS_LEFT, W16_FOLD, COUNT>(v, words, c);
+        }
+        right_mass
+    }
+
+    /// Push down all tags from root down to `u` (inclusive).
+    #[inline]
+    fn push_path<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+    ) {
+        self.path.clear();
+        let mut cur = u;
+        while cur != NIL {
+            self.path.push(cur);
+            cur = self.nodes[cur as usize].parent;
+        }
+        for i in (0..self.path.len()).rev() {
+            let v = self.path[i];
+            self.push_down::<IS_LEFT, W16_FOLD, COUNT>(v, words, c);
+        }
+    }
+
+    /// Update width (and optional mark bit) of node `u`, propagating `sum_mark` up to root.
+    #[inline]
+    fn set_width_mark(&mut self, u: u32, wm: u32) {
+        self.nodes[u as usize].width_mark = wm;
+        let mut cur = u;
+        while cur != NIL {
+            self.recompute(cur);
+            cur = self.nodes[cur as usize].parent;
+        }
+    }
+
+    /// Decrement width of node `u` by `delta` (preserving mark bit), propagating up to root.
+    #[inline]
+    fn sub_width(&mut self, u: u32, delta: u32) {
+        let old = self.nodes[u as usize].width_mark;
+        debug_assert!((old & WIDTH_MASK) > delta);
+        self.nodes[u as usize].width_mark = ((old & WIDTH_MASK) - delta) | (old & MARK_BIT);
+        let mut cur = u;
+        while cur != NIL {
+            self.recompute(cur);
+            cur = self.nodes[cur as usize].parent;
+        }
+    }
+
+    /// Remove `self.tail` from the tree (caller must have already pushed down `tail`'s path!).
+    /// Updates `self.root` and `self.tail`. Returns the detached tail node id.
+    #[inline]
+    fn pop_tail<const COUNT: bool>(&mut self, c: &mut Counters) -> u32 {
+        let t = self.tail;
+        debug_assert!(t != NIL && self.nodes[t as usize].right == NIL);
+        debug_assert!(self.nodes[t as usize].tag == 0);
+        let p = self.nodes[t as usize].parent;
+        let l = self.nodes[t as usize].left;
+        self.nodes[t as usize].parent = NIL;
+        self.nodes[t as usize].left = NIL;
+        self.nodes[t as usize].sum_mark = self.nodes[t as usize].width_mark;
+        if p == NIL {
+            self.root = l;
+            if l != NIL {
+                self.nodes[l as usize].parent = NIL;
+            }
+        } else {
+            self.nodes[p as usize].right = l;
+            if l != NIL {
+                self.nodes[l as usize].parent = p;
+            }
+            let mut cur = p;
+            while cur != NIL {
+                if COUNT {
+                    c.splice_visits += 1;
+                }
+                self.recompute(cur);
+                cur = self.nodes[cur as usize].parent;
+            }
+        }
+        // New tail: rightmost node of `l` if l != NIL, else `p`.
+        if l != NIL {
+            let mut cur = l;
+            while self.nodes[cur as usize].right != NIL {
+                if COUNT {
+                    c.splice_visits += 1;
+                }
+                cur = self.nodes[cur as usize].right;
+            }
+            self.tail = cur;
+        } else {
+            self.tail = p;
+        }
+        t
+    }
+
+    /// Right-Finger O(log k) Boundary Lookup:
+    /// Given `limit >= width(tail)` and `!marked(tail)`, and knowing at least one band
+    /// (the winner) lies strictly outside the eligible suffix (so the whole tree cannot fit),
+    /// return `(stopping_band_node, stopped_by_mark)` such that EVERY node strictly to the
+    /// right of `stopping_band_node` is unmarked and has total width <= `limit`, and
+    /// `stopping_band_node` itself either is marked or would push total width > `limit`.
+    #[inline]
+    fn find_stopping_band_finger<const COUNT: bool>(
+        &self,
+        limit: u32,
+        c: &mut Counters,
+    ) -> (u32, bool) {
+        let mut cur = self.tail;
+        if COUNT {
+            c.lookup_visits += 1;
+        }
+        let mut acc = self.nodes[cur as usize].width_mark & WIDTH_MASK;
+        debug_assert!((self.nodes[cur as usize].width_mark & MARK_BIT) == 0 && acc <= limit);
+
+        // First check cur.left before climbing
+        let mut descend_root = NIL;
+        let l0 = self.nodes[cur as usize].left;
+        if l0 != NIL {
+            if COUNT {
+                c.lookup_visits += 1;
+            }
+            let lsm = self.nodes[l0 as usize].sum_mark;
+            if (lsm & MARK_BIT) != 0 || acc + (lsm & WIDTH_MASK) > limit {
+                descend_root = l0;
+            } else {
+                acc += lsm & WIDTH_MASK;
+            }
+        }
+
+        // Climb right spine until a parent or its left child crosses `limit` or has `MARK_BIT`.
+        if descend_root == NIL {
+            loop {
+                let p = self.nodes[cur as usize].parent;
+                debug_assert!(p != NIL, "winner must stop the phase before root");
+                debug_assert!(
+                    self.nodes[p as usize].right == cur,
+                    "every ancestor of tail has cur as its right child"
+                );
+                if COUNT {
+                    c.lookup_visits += 1;
+                }
+                let pwm = self.nodes[p as usize].width_mark;
+                if (pwm & MARK_BIT) != 0 {
+                    return (p, true);
+                }
+                if acc + (pwm & WIDTH_MASK) > limit {
+                    return (p, false);
+                }
+                acc += pwm & WIDTH_MASK;
+                let pl = self.nodes[p as usize].left;
+                if pl != NIL {
+                    if COUNT {
+                        c.lookup_visits += 1;
+                    }
+                    let lsm = self.nodes[pl as usize].sum_mark;
+                    if (lsm & MARK_BIT) != 0 || acc + (lsm & WIDTH_MASK) > limit {
+                        descend_root = pl;
+                        break;
+                    }
+                    acc += lsm & WIDTH_MASK;
+                }
+                cur = p;
+            }
+        }
+
+        // Descend into `descend_root` to find the rightmost stopping node.
+        let mut u = descend_root;
+        loop {
+            let r = self.nodes[u as usize].right;
+            if r != NIL {
+                if COUNT {
+                    c.lookup_visits += 1;
+                }
+                let rsm = self.nodes[r as usize].sum_mark;
+                if (rsm & MARK_BIT) != 0 || acc + (rsm & WIDTH_MASK) > limit {
+                    u = r;
+                    continue;
+                }
+                acc += rsm & WIDTH_MASK;
+            }
+            let uwm = self.nodes[u as usize].width_mark;
+            if (uwm & MARK_BIT) != 0 {
+                return (u, true);
+            }
+            if acc + (uwm & WIDTH_MASK) > limit {
+                return (u, false);
+            }
+            acc += uwm & WIDTH_MASK;
+            u = self.nodes[u as usize].left;
+            debug_assert!(u != NIL);
+            if COUNT {
+                c.lookup_visits += 1;
+            }
+        }
+    }
+
+    /// Root-Down O(log r) Boundary Lookup (comparator arm on the identical treap):
+    #[inline]
+    fn find_stopping_band_rootdown<const COUNT: bool>(
+        &self,
+        limit: u32,
+        c: &mut Counters,
+    ) -> (u32, bool) {
+        let mut u = self.root;
+        let mut acc = 0u32;
+        if COUNT {
+            c.lookup_visits += 1;
+        }
+        loop {
+            let r = self.nodes[u as usize].right;
+            if r != NIL {
+                if COUNT {
+                    c.lookup_visits += 1;
+                }
+                let rsm = self.nodes[r as usize].sum_mark;
+                if (rsm & MARK_BIT) != 0 || acc + (rsm & WIDTH_MASK) > limit {
+                    u = r;
+                    continue;
+                }
+                acc += rsm & WIDTH_MASK;
+            }
+            let uwm = self.nodes[u as usize].width_mark;
+            if (uwm & MARK_BIT) != 0 {
+                return (u, true);
+            }
+            if acc + (uwm & WIDTH_MASK) > limit {
+                return (u, false);
+            }
+            acc += uwm & WIDTH_MASK;
+            u = self.nodes[u as usize].left;
+            debug_assert!(u != NIL);
+            if COUNT {
+                c.lookup_visits += 1;
+            }
+        }
+    }
+
+    /// Zero-rotation bottom-up split after node `u`:
+    /// Returns `(left_root, right_root)` where `left_root` contains all nodes <= u
+    /// and `right_root` contains all nodes > u.
+    #[inline]
+    fn split_after<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+    ) -> (u32, u32) {
+        self.push_path::<IS_LEFT, W16_FOLD, COUNT>(u, words, c);
+        let mut left = u;
+        let mut right = self.nodes[u as usize].right;
+        if right != NIL {
+            self.nodes[right as usize].parent = NIL;
+            self.nodes[u as usize].right = NIL;
+        }
+        let mut p = self.nodes[u as usize].parent;
+        self.nodes[u as usize].parent = NIL;
+        self.recompute(u);
+        if COUNT {
+            c.splice_visits += 1;
+        }
+        let mut child = u;
+        while p != NIL {
+            if COUNT {
+                c.splice_visits += 1;
+            }
+            let gp = self.nodes[p as usize].parent;
+            if self.nodes[p as usize].right == child {
+                self.nodes[p as usize].right = left;
+                if left != NIL {
+                    self.nodes[left as usize].parent = p;
+                }
+                self.nodes[p as usize].parent = NIL;
+                self.recompute(p);
+                left = p;
+            } else {
+                self.nodes[p as usize].left = right;
+                if right != NIL {
+                    self.nodes[right as usize].parent = p;
+                }
+                self.nodes[p as usize].parent = NIL;
+                self.recompute(p);
+                right = p;
+            }
+            child = p;
+            p = gp;
+        }
+        (left, right)
+    }
+
+    /// Iterative treap join of `a` (all keys < `b`) and `b`.
+    #[inline]
+    fn join<const IS_LEFT: bool, const W16_FOLD: bool, const COUNT: bool>(
+        &mut self,
+        mut a: u32,
+        mut b: u32,
+        words: &mut WordStore<W16_FOLD, COUNT>,
+        c: &mut Counters,
+    ) -> u32 {
+        if a == NIL {
+            return b;
+        }
+        if b == NIL {
+            return a;
+        }
+        // Record (node, came_from_right: bool) to stitch & recompute bottom-up iteratively.
+        self.path.clear();
+        let mut root = NIL;
+        let mut prev = NIL;
+        let mut prev_is_right = false;
+        while a != NIL && b != NIL {
+            if COUNT {
+                c.splice_visits += 1;
+            }
+            if prio(a) >= prio(b) {
+                self.push_down::<IS_LEFT, W16_FOLD, COUNT>(a, words, c);
+                if prev == NIL {
+                    root = a;
+                    self.nodes[a as usize].parent = NIL;
+                } else if prev_is_right {
+                    self.nodes[prev as usize].right = a;
+                    self.nodes[a as usize].parent = prev;
+                } else {
+                    self.nodes[prev as usize].left = a;
+                    self.nodes[a as usize].parent = prev;
+                }
+                self.path.push(a);
+                prev = a;
+                prev_is_right = true;
+                a = self.nodes[a as usize].right;
+            } else {
+                self.push_down::<IS_LEFT, W16_FOLD, COUNT>(b, words, c);
+                if prev == NIL {
+                    root = b;
+                    self.nodes[b as usize].parent = NIL;
+                } else if prev_is_right {
+                    self.nodes[prev as usize].right = b;
+                    self.nodes[b as usize].parent = prev;
+                } else {
+                    self.nodes[prev as usize].left = b;
+                    self.nodes[b as usize].parent = prev;
+                }
+                self.path.push(b);
+                prev = b;
+                prev_is_right = false;
+                b = self.nodes[b as usize].left;
+            }
+        }
+        let rem = if a != NIL { a } else { b };
+        if prev_is_right {
+            self.nodes[prev as usize].right = rem;
+        } else {
+            self.nodes[prev as usize].left = rem;
+        }
+        if rem != NIL {
+            self.nodes[rem as usize].parent = prev;
+        }
+        for i in (0..self.path.len()).rev() {
+            let v = self.path[i];
+            self.recompute(v);
+        }
+        root
+    }
+
+    /// Count nodes in a subtree (only used when COUNT or verification is active).
+    fn subtree_count(&self, u: u32) -> usize {
+        if u == NIL {
+            return 0;
+        }
+        let mut cnt = 0usize;
+        let mut st = vec![u];
+        while let Some(v) = st.pop() {
+            cnt += 1;
+            let l = self.nodes[v as usize].left;
+            let r = self.nodes[v as usize].right;
+            if l != NIL {
+                st.push(l);
+            }
+            if r != NIL {
+                st.push(r);
+            }
+        }
+        cnt
+    }
+
+    /// Dump in-order (band, width, marked) for geometry verification against scalar comparator.
+    fn dump_order(&self, out: &mut Vec<(u32, u32, bool)>) {
+        out.clear();
+        let mut st = Vec::new();
+        let mut cur = self.root;
+        while cur != NIL || !st.is_empty() {
+            while cur != NIL {
+                st.push(cur);
+                cur = self.nodes[cur as usize].left;
+            }
+            let v = st.pop().unwrap();
+            let wm = self.nodes[v as usize].width_mark;
+            out.push((
+                self.nodes[v as usize].band,
+                wm & WIDTH_MASK,
+                (wm & MARK_BIT) != 0,
+            ));
+            cur = self.nodes[v as usize].right;
+        }
+    }
+}
+
+/// Extracted initial bands for a BWT block (identical to `src/cells.rs::slots`).
+struct InitialBands {
+    widths: Vec<u32>,
+    bytes: Vec<u8>,
+    bot_order: Vec<u32>,
+    mark_band: u32,
+}
+
+fn extract_bands(recs: &[u16], n: usize, p: u32) -> InitialBands {
+    let mut cnt = [0u32; 257];
+    let (mut prev, mut row, mut start) = (256usize, 0u32, 0u32);
+    let (mut at, mut at_start) = (0usize, 0u32);
+    for (i, &rec) in recs.iter().enumerate() {
+        let (c, len) = ((rec >> 8) as usize, (rec & 0xFF) as u32);
+        if c != prev {
+            cnt[c + 1] += 1;
+            start = row;
+        }
+        prev = c;
+        if p.wrapping_sub(row) < len {
+            (at, at_start) = (i, start);
+        }
+        row += len;
+    }
+    assert_eq!(row as usize, n);
+    let cz = (recs[at] >> 8) as usize;
+    let (mut ia, mut ib) = (at, at + 1);
+    while ia > 0 && (recs[ia - 1] >> 8) as usize == cz {
+        ia -= 1;
+    }
+    while ib < recs.len() && (recs[ib] >> 8) as usize == cz {
+        ib += 1;
+    }
+    let total: u32 = recs[ia..ib].iter().map(|&x| (x & 0xFF) as u32).sum();
+    let off = p - at_start;
+    cnt[cz + 1] += (off > 0) as u32 + (total - off > 1) as u32;
+    let r: usize = cnt.iter().map(|&v| v as usize).sum();
+
+    let mut widths = Vec::with_capacity(r);
+    let mut bytes = Vec::with_capacity(r);
+    let mut mark_band = 0u32;
+
+    let nrec = recs.len();
+    let mut i = 0;
+    while i < nrec {
+        if i == ia {
+            if off > 0 {
+                widths.push(off);
+                bytes.push(cz as u8);
+            }
+            mark_band = widths.len() as u32;
+            widths.push(1);
+            bytes.push(cz as u8);
+            if total - off > 1 {
+                widths.push(total - off - 1);
+                bytes.push(cz as u8);
+            }
+            i = ib;
+            continue;
+        }
+        let rec = recs[i];
+        let c = (rec >> 8) as usize;
+        let mut lam = (rec & 0xFF) as u32;
+        i += 1;
+        while i < nrec && (recs[i] >> 8) as usize == c {
+            lam += (recs[i] & 0xFF) as u32;
+            i += 1;
+        }
+        widths.push(lam);
+        bytes.push(c as u8);
+    }
+    assert_eq!(widths.len(), r);
+
+    for k in 0..256 {
+        cnt[k + 1] += cnt[k];
+    }
+    let mut bot_order = vec![0u32; r];
+    for (id, &b) in bytes.iter().enumerate() {
+        let pos = cnt[b as usize] as usize;
+        cnt[b as usize] += 1;
+        bot_order[pos] = id as u32;
+    }
+
+    InitialBands {
+        widths,
+        bytes,
+        bot_order,
+        mark_band,
+    }
+}
+
+/// Extract initial bands directly from a raw BWT L-column (for exhaustive small tests).
+fn extract_bands_from_last(last: &[u8], orig_ptr: u32) -> InitialBands {
+    let n = last.len();
+    let mut recs = Vec::new();
+    let mut i = 0;
+    while i < n {
+        let c = last[i];
+        let mut run = 0usize;
+        while i + run < n && last[i + run] == c && run < 127 {
+            run += 1;
+        }
+        recs.push(((c as u16) << 8) | (run as u16));
+        i += run;
+    }
+    extract_bands(&recs, n, orig_ptr)
+}
+
+#[derive(Default, Debug, Clone)]
+struct PhaseTimings {
+    build_ns: u64,
+    induce_ns: u64,
+    writer_scan_ns: u64,
+    writer_copy_ns: u64,
+}
+
+impl PhaseTimings {
+    fn total_ns(&self) -> u64 {
+        self.build_ns + self.induce_ns + self.writer_scan_ns + self.writer_copy_ns
+    }
+}
+
+/// One-turn winner-phase engine parameterized by:
+/// - `FINGER`: true = Right-Finger O(log k) climb, false = Root-Down O(log r) descent
+/// - `W16_FOLD`: true = fold unmarked <=16 B concatenations into W16 arena, false = pure binary DAG
+/// - `COUNT`: true = collect detailed operation counters, false = zero-overhead timed run
+struct PhaseEngine<const FINGER: bool, const W16_FOLD: bool, const COUNT: bool> {
+    top: OrderTreap,
+    bot: OrderTreap,
+    words: WordStore<W16_FOLD, COUNT>,
+    /// Handle maps: band_id -> node_id in `top` and `bot`
+    top_handle: Vec<u32>,
+    bot_handle: Vec<u32>,
+    /// Position table for sharing-aware reverse one-scan writer
+    pos: Vec<u32>,
+    /// Reusable index buffer for O(r) build
+    top_ids: Vec<u32>,
+}
+
+impl<const FINGER: bool, const W16_FOLD: bool, const COUNT: bool>
+    PhaseEngine<FINGER, W16_FOLD, COUNT>
+{
+    fn new() -> Self {
+        Self {
+            top: OrderTreap::new(),
+            bot: OrderTreap::new(),
+            words: WordStore::new(),
+            top_handle: Vec::with_capacity(1 << 17),
+            bot_handle: Vec::with_capacity(1 << 17),
+            pos: Vec::with_capacity(1 << 18),
+            top_ids: Vec::with_capacity(1 << 17),
+        }
+    }
+
+    fn init(&mut self, init: &InitialBands) {
+        let r = init.widths.len();
+        self.words.reset(r);
+        self.top_handle.clear();
+        self.top_handle.resize(r, NIL);
+        self.bot_handle.clear();
+        self.bot_handle.resize(r, NIL);
+        self.top_ids.clear();
+        for i in 0..r {
+            let id = i as u32;
+            self.top_ids.push(id);
+            self.top_handle[i] = id;
+            self.words
+                .base
+                .push(WordStore::<W16_FOLD, COUNT>::literal(
+                    init.bytes[i],
+                    id == init.mark_band,
+                ));
+        }
+        for (bot_idx, &band) in init.bot_order.iter().enumerate() {
+            self.bot_handle[band as usize] = bot_idx as u32;
+        }
+        self.top
+            .build_from_slice(&self.top_ids, &init.widths, init.mark_band);
+        // Build bottom widths in bottom order
+        let mut bot_w = Vec::with_capacity(r);
+        for &band in &init.bot_order {
+            bot_w.push(init.widths[band as usize]);
+        }
+        self.bot
+            .build_from_slice(&init.bot_order, &bot_w, init.mark_band);
+    }
+
+    /// Execute one outer iteration (one phase, one tie, one marked cut, or one closure).
+    /// Returns `Some((finished_word, cuts_executed))` if the marked cycle closed,
+    /// or `None` with `cuts_executed` if continuing.
+    #[inline]
+    fn step_one(&mut self, c: &mut Counters) -> (Option<u64>, usize) {
+        if COUNT {
+            c.outer_iters += 1;
+        }
+        let ta = self.top.tail;
+        let bb = self.bot.tail;
+        let a = self.top.nodes[ta as usize].band;
+        let b = self.bot.nodes[bb as usize].band;
+
+        // 1. Self-closure: same band at both right ends
+        if a == b {
+            if COUNT {
+                c.closures += 1;
+            }
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(ta, &mut self.words, c);
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(bb, &mut self.words, c);
+            let marked = (self.top.nodes[ta as usize].width_mark & MARK_BIT) != 0;
+            if marked {
+                return (Some(self.words.base[a as usize]), 0);
+            }
+            self.top.pop_tail::<COUNT>(c);
+            self.bot.pop_tail::<COUNT>(c);
+            return (None, 0);
+        }
+
+        let awm = self.top.nodes[ta as usize].width_mark;
+        let bwm = self.bot.nodes[bb as usize].width_mark;
+        let wa = awm & WIDTH_MASK;
+        let wb = bwm & WIDTH_MASK;
+        let amark = (awm & MARK_BIT) != 0;
+        let bmark = (bwm & MARK_BIT) != 0;
+
+        // 2. Tie: wa == wb
+        if wa == wb {
+            if COUNT {
+                c.ties += 1;
+                c.elem_cuts += 1;
+            }
+            let ba = self.bot_handle[a as usize];
+            let tb = self.top_handle[b as usize];
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(ta, &mut self.words, c);
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(ba, &mut self.words, c);
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(tb, &mut self.words, c);
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(bb, &mut self.words, c);
+            let cw = self
+                .words
+                .concat(self.words.base[a as usize], self.words.base[b as usize], c);
+            self.top.pop_tail::<COUNT>(c);
+            self.bot.pop_tail::<COUNT>(c);
+            // Survivor takes band id `b`, living at `tb` in top and `ba` in bottom
+            self.bot.nodes[ba as usize].band = b;
+            self.bot_handle[b as usize] = ba;
+            self.words.base[b as usize] = cw;
+            if amark && !bmark {
+                self.top.set_width_mark(tb, wb | MARK_BIT);
+                self.bot.set_width_mark(ba, wb | MARK_BIT);
+            } else if bmark && !amark {
+                self.bot.set_width_mark(ba, wb | MARK_BIT);
+            }
+            return (None, 1);
+        }
+
+        // 3. Marked strict cut (must be scalar, 1 cut)
+        if amark || bmark {
+            if COUNT {
+                c.mark_cuts += 1;
+                c.elem_cuts += 1;
+            }
+            let ba = self.bot_handle[a as usize];
+            let tb = self.top_handle[b as usize];
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(ta, &mut self.words, c);
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(ba, &mut self.words, c);
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(tb, &mut self.words, c);
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(bb, &mut self.words, c);
+            let cw = self
+                .words
+                .concat(self.words.base[a as usize], self.words.base[b as usize], c);
+            if wa > wb {
+                // Top winner `a` eats marked loser `b`
+                self.bot.pop_tail::<COUNT>(c);
+                self.top.sub_width(ta, wb);
+                self.bot.sub_width(ba, wb);
+                self.words.base[b as usize] = cw;
+                if amark && !bmark {
+                    self.top.set_width_mark(tb, wb | MARK_BIT);
+                    self.bot.nodes[bb as usize].width_mark = wb | MARK_BIT;
+                    self.bot.nodes[bb as usize].sum_mark = wb | MARK_BIT;
+                }
+                let (l1, l2) = self.bot.split_after::<true, W16_FOLD, COUNT>(
+                    ba,
+                    &mut self.words,
+                    c,
+                );
+                let j1 = self
+                    .bot
+                    .join::<true, W16_FOLD, COUNT>(l1, bb, &mut self.words, c);
+                self.bot.root =
+                    self.bot
+                        .join::<true, W16_FOLD, COUNT>(j1, l2, &mut self.words, c);
+                if l2 == NIL {
+                    self.bot.tail = bb;
+                }
+            } else {
+                // Bottom winner `b` eats marked loser `a`
+                self.top.pop_tail::<COUNT>(c);
+                self.top.sub_width(tb, wa);
+                self.bot.sub_width(bb, wa);
+                self.words.base[a as usize] = cw;
+                if bmark && !amark {
+                    self.bot.set_width_mark(ba, wa | MARK_BIT);
+                    self.top.nodes[ta as usize].width_mark = wa | MARK_BIT;
+                    self.top.nodes[ta as usize].sum_mark = wa | MARK_BIT;
+                }
+                let (l1, l2) = self.top.split_after::<false, W16_FOLD, COUNT>(
+                    tb,
+                    &mut self.words,
+                    c,
+                );
+                let j1 = self
+                    .top
+                    .join::<false, W16_FOLD, COUNT>(l1, ta, &mut self.words, c);
+                self.top.root =
+                    self.top
+                        .join::<false, W16_FOLD, COUNT>(j1, l2, &mut self.words, c);
+                if l2 == NIL {
+                    self.top.tail = ta;
+                }
+            }
+            return (None, 1);
+        }
+
+        // 4. Unmarked strict cut -> One-turn winner phase!
+        if wa > wb {
+            // Top winner `a` absorbs an unmarked bottom suffix `S` and left-prepends word(a) once.
+            let ba = self.bot_handle[a as usize];
+            // Push tags on `ta` (T) and `ba` (B), simultaneously computing right_mass_B(a).
+            self.top
+                .push_path::<false, W16_FOLD, COUNT>(ta, &mut self.words, c);
+            let right_mass = self.bot.push_path_and_right_mass::<true, W16_FOLD, COUNT>(
+                ba,
+                &mut self.words,
+                c,
+                true,
+            );
+            let u_word = self.words.base[a as usize];
+            let limit = (wa - 1).min(right_mass);
+
+            let (stop_node, by_mark) = if FINGER {
+                self.bot.find_stopping_band_finger::<COUNT>(limit, c)
+            } else {
+                self.bot.find_stopping_band_rootdown::<COUNT>(limit, c)
+            };
+
+            let old_tail = self.bot.tail;
+            let (left_tree, suffix_tree) = self.bot.split_after::<true, W16_FOLD, COUNT>(
+                stop_node,
+                &mut self.words,
+                c,
+            );
+            debug_assert!(suffix_tree != NIL);
+            let mass = self.bot.nodes[suffix_tree as usize].sum_mark & WIDTH_MASK;
+            let k = if COUNT {
+                let cnt = self.bot.subtree_count(suffix_tree);
+                c.elem_cuts += cnt as u64;
+                if cnt >= 2 {
+                    c.phases_ge2 += 1;
+                    c.phase_cuts_ge2 += cnt as u64;
+                    if cnt as u64 > c.max_phase {
+                        c.max_phase = cnt as u64;
+                    }
+                } else {
+                    c.k1_strict += 1;
+                }
+                if by_mark {
+                    c.stop_mark += 1;
+                } else if stop_node == ba {
+                    c.stop_self += 1;
+                } else {
+                    c.stop_width += 1;
+                }
+                cnt
+            } else {
+                1
+            };
+
+            // Store the common winner word ONCE on the spliced range!
+            self.bot
+                .apply_tag::<true, W16_FOLD, COUNT>(suffix_tree, u_word, &mut self.words, c);
+
+            // Reduce winner `a`'s width by `mass` in both trees.
+            self.top.sub_width(ta, mass);
+            self.bot.sub_width(ba, mass);
+
+            // Splice `suffix_tree` immediately after `ba` in `bot`.
+            if stop_node == ba {
+                // `ba` is already the rightmost node of `left_tree`.
+                self.bot.root = self.bot.join::<true, W16_FOLD, COUNT>(
+                    left_tree,
+                    suffix_tree,
+                    &mut self.words,
+                    c,
+                );
+                self.bot.tail = old_tail;
+            } else {
+                self.bot.root = left_tree;
+                let (l1, l2) = self.bot.split_after::<true, W16_FOLD, COUNT>(
+                    ba,
+                    &mut self.words,
+                    c,
+                );
+                let j1 = self.bot.join::<true, W16_FOLD, COUNT>(
+                    l1,
+                    suffix_tree,
+                    &mut self.words,
+                    c,
+                );
+                self.bot.root =
+                    self.bot
+                        .join::<true, W16_FOLD, COUNT>(j1, l2, &mut self.words, c);
+                self.bot.tail = stop_node;
+            }
+            (None, k)
+        } else {
+            // Mirror: Bottom winner `b` absorbs an unmarked top suffix `S` and right-appends word(b) once.
+            let tb = self.top_handle[b as usize];
+            self.bot
+                .push_path::<true, W16_FOLD, COUNT>(bb, &mut self.words, c);
+            let right_mass = self.top.push_path_and_right_mass::<false, W16_FOLD, COUNT>(
+                tb,
+                &mut self.words,
+                c,
+                true,
+            );
+            let v_word = self.words.base[b as usize];
+            let limit = (wb - 1).min(right_mass);
+
+            let (stop_node, by_mark) = if FINGER {
+                self.top.find_stopping_band_finger::<COUNT>(limit, c)
+            } else {
+                self.top.find_stopping_band_rootdown::<COUNT>(limit, c)
+            };
+
+            let old_tail = self.top.tail;
+            let (left_tree, suffix_tree) = self.top.split_after::<false, W16_FOLD, COUNT>(
+                stop_node,
+                &mut self.words,
+                c,
+            );
+            debug_assert!(suffix_tree != NIL);
+            let mass = self.top.nodes[suffix_tree as usize].sum_mark & WIDTH_MASK;
+            let k = if COUNT {
+                let cnt = self.top.subtree_count(suffix_tree);
+                c.elem_cuts += cnt as u64;
+                if cnt >= 2 {
+                    c.phases_ge2 += 1;
+                    c.phase_cuts_ge2 += cnt as u64;
+                    if cnt as u64 > c.max_phase {
+                        c.max_phase = cnt as u64;
+                    }
+                } else {
+                    c.k1_strict += 1;
+                }
+                if by_mark {
+                    c.stop_mark += 1;
+                } else if stop_node == tb {
+                    c.stop_self += 1;
+                } else {
+                    c.stop_width += 1;
+                }
+                cnt
+            } else {
+                1
+            };
+
+            // Store the common winner word ONCE on the spliced range (right-append)!
+            self.top
+                .apply_tag::<false, W16_FOLD, COUNT>(suffix_tree, v_word, &mut self.words, c);
+
+            // Reduce winner `b`'s width by `mass` in both trees.
+            self.bot.sub_width(bb, mass);
+            self.top.sub_width(tb, mass);
+
+            // Splice `suffix_tree` immediately after `tb` in `top`.
+            if stop_node == tb {
+                self.top.root = self.top.join::<false, W16_FOLD, COUNT>(
+                    left_tree,
+                    suffix_tree,
+                    &mut self.words,
+                    c,
+                );
+                self.top.tail = old_tail;
+            } else {
+                self.top.root = left_tree;
+                let (l1, l2) = self.top.split_after::<false, W16_FOLD, COUNT>(
+                    tb,
+                    &mut self.words,
+                    c,
+                );
+                let j1 = self.top.join::<false, W16_FOLD, COUNT>(
+                    l1,
+                    suffix_tree,
+                    &mut self.words,
+                    c,
+                );
+                self.top.root =
+                    self.top
+                        .join::<false, W16_FOLD, COUNT>(j1, l2, &mut self.words, c);
+                self.top.tail = stop_node;
+            }
+            (None, k)
+        }
+    }
+
+    #[inline(never)]
+    fn induce(&mut self, c: &mut Counters) -> u64 {
+        loop {
+            let (done, _) = self.step_one(c);
+            if let Some(root_word) = done {
+                return root_word;
+            }
+        }
+    }
+
+    /// Sharing-aware in-place reverse one-scan writer (extends `cells_owned.rs` to arbitrary
+    /// topologically-ordered shared tag DAGs with in-place command storage over consumed rules).
+    #[inline(never)]
+    fn write_owned_shared(
+        &mut self,
+        root_word: u64,
+        n: usize,
+        out: &mut Vec<u8>,
+        c: &mut Counters,
+    ) -> (u64, u64) {
+        let p = (root_word as u32 & WIDTH_MASK) as usize;
+        out.resize(n, 0);
+        if (root_word & IS_RULE) == 0 {
+            // Single-byte (or short arena) cycle
+            let off = (root_word >> 32) as usize;
+            let bytes = &self.words.arena[off..off + p];
+            let start = SHIFT % p;
+            for i in 0..p {
+                out[i] = bytes[(start + i) % p];
+            }
+            if p < n {
+                for i in p..n {
+                    out[i] = out[i - p];
+                }
+            }
+            return (0, 0);
+        }
+
+        let t0 = Instant::now();
+        let root_rid = ((root_word >> 32) & 0x7FFF_FFFF) as usize;
+        // 1. Walk the marked spine to locate the mark's offset `j` inside the cycle word.
+        let mut cur = root_word;
+        let mut mark_off = 0usize;
+        while (cur & IS_RULE) != 0 {
+            let rid = ((cur >> 32) & 0x7FFF_FFFF) as usize;
+            let [a, b] = self.words.rules[rid];
+            if (a as u32 & MARK_BIT) != 0 {
+                cur = a;
+            } else {
+                mark_off += (a as u32 & WIDTH_MASK) as usize;
+                cur = b;
+            }
+        }
+        let start = (mark_off + SHIFT) % p;
+        let root_pos = ((p - start) % p) as u32;
+
+        // 2. Position table for rules 0..=root_rid, all NIL except root.
+        let nr = root_rid + 1;
+        self.pos.clear();
+        self.pos.resize(nr, NIL);
+        self.pos[root_rid] = root_pos;
+
+        // 3. Reverse scan: first-seen parent claims ownership; subsequent uses enqueue
+        //    deferred copy commands in-place over already-read rule slots `tail..nr`.
+        let mut tail = nr;
+        let p32 = p as u32;
+        if COUNT {
+            c.writer_min_slack = i64::MAX;
+        }
+        for j in (0..nr).rev() {
+            let q = self.pos[j];
+            if q >= p32 {
+                continue;
+            }
+            if COUNT {
+                c.writer_reachable += 1;
+            }
+            let [a, b] = self.words.rules[j];
+            let la = a as u32 & WIDTH_MASK;
+            let mut right = q + la;
+            if right >= p32 {
+                right -= p32;
+            }
+            for (w, d) in [(a, q), (b, right)] {
+                if (w & IS_RULE) == 0 {
+                    let len = (w as u32 & WIDTH_MASK) as usize;
+                    let off = (w >> 32) as usize;
+                    let du = d as usize;
+                    debug_assert!(du + len <= p);
+                    out[du..du + len].copy_from_slice(&self.words.arena[off..off + len]);
+                    if COUNT {
+                        c.writer_arena_writes += 1;
+                    }
+                } else {
+                    let cid = ((w >> 32) & 0x7FFF_FFFF) as usize;
+                    if self.pos[cid] == NIL {
+                        self.pos[cid] = d;
+                    } else {
+                        // In-place command storage: theorem guarantees tail > j even when
+                        // both children of `j` emit commands!
+                        tail -= 1;
+                        debug_assert!(tail >= j, "command tail overtook unread rule");
+                        if COUNT {
+                            let slack = (tail as i64) - (j as i64);
+                            if slack < c.writer_min_slack {
+                                c.writer_min_slack = slack;
+                            }
+                            c.writer_commands += 1;
+                        }
+                        self.words.rules[tail] = [w, d as u64];
+                    }
+                }
+            }
+        }
+        let t1 = Instant::now();
+
+        // 4. Forward replay of deferred copy commands (increasing parent ID order).
+        for i in tail..nr {
+            let [w, d64] = self.words.rules[i];
+            let cid = ((w >> 32) & 0x7FFF_FFFF) as usize;
+            let src = self.pos[cid] as usize;
+            let dst = d64 as usize;
+            let len = (w as u32 & WIDTH_MASK) as usize;
+            debug_assert!(src + len <= p && dst + len <= p);
+            if COUNT {
+                c.writer_copied_bytes += len as u64;
+            }
+            out.copy_within(src..src + len, dst);
+        }
+        // Tile if cycle period < n (non-full-period blocks)
+        if p < n {
+            for i in p..n {
+                out[i] = out[i - p];
+            }
+        }
+        let t2 = Instant::now();
+        (
+            (t1 - t0).as_nanos() as u64,
+            (t2 - t1).as_nanos() as u64,
+        )
+    }
+
+    fn run_block(
+        &mut self,
+        init: &InitialBands,
+        n: usize,
+        out: &mut Vec<u8>,
+        c: &mut Counters,
+    ) -> PhaseTimings {
+        let t0 = Instant::now();
+        self.init(init);
+        let t1 = Instant::now();
+        let root_word = self.induce(c);
+        let t2 = Instant::now();
+        let (scan_ns, copy_ns) = self.write_owned_shared(root_word, n, out, c);
+        PhaseTimings {
+            build_ns: (t1 - t0).as_nanos() as u64,
+            induce_ns: (t2 - t1).as_nanos() as u64,
+            writer_scan_ns: scan_ns,
+            writer_copy_ns: copy_ns,
+        }
+    }
+}
+
+/// Exact scalar comparator (mirrors `src/cells.rs` elementary step semantics).
+struct ScalarReplay {
+    top: Vec<u32>,
+    bot: Vec<u32>,
+    widths: Vec<u32>,
+    marked: Vec<bool>,
+    words: Vec<Vec<u8>>,
+    steps: usize,
+}
+
+impl ScalarReplay {
+    fn new(init: &InitialBands) -> Self {
+        let r = init.widths.len();
+        let top: Vec<u32> = (0..r as u32).collect();
+        let bot = init.bot_order.clone();
+        let widths = init.widths.clone();
+        let mut marked = vec![false; r];
+        marked[init.mark_band as usize] = true;
+        let words: Vec<Vec<u8>> = init.bytes.iter().map(|&b| vec![b]).collect();
+        Self {
+            top,
+            bot,
+            widths,
+            marked,
+            words,
+            steps: 0,
+        }
+    }
+
+    /// Execute one scalar step. Returns `Some(final_word)` if marked cycle closed.
+    fn step(&mut self) -> Option<Vec<u8>> {
+        let a = *self.top.last().unwrap();
+        let b = *self.bot.last().unwrap();
+        if a == b {
+            if self.marked[a as usize] {
+                return Some(self.words[a as usize].clone());
+            }
+            self.top.pop();
+            self.bot.pop();
+            return None;
+        }
+        let wa = self.widths[a as usize];
+        let wb = self.widths[b as usize];
+        let mut cw = self.words[a as usize].clone();
+        cw.extend_from_slice(&self.words[b as usize]);
+        let m = self.marked[a as usize] || self.marked[b as usize];
+        self.steps += 1;
+        if wa == wb {
+            self.top.pop();
+            self.bot.pop();
+            // Survivor takes band id `b`, staying at `b`'s place in top and `a`'s place in bottom
+            let ba_pos = self.bot.iter().position(|&x| x == a).unwrap();
+            self.bot[ba_pos] = b;
+            self.words[b as usize] = cw;
+            self.marked[b as usize] = m;
+        } else if wa > wb {
+            self.widths[a as usize] -= wb;
+            self.bot.pop();
+            let ba_pos = self.bot.iter().position(|&x| x == a).unwrap();
+            self.bot.insert(ba_pos + 1, b);
+            self.words[b as usize] = cw;
+            self.marked[b as usize] = m;
+        } else {
+            self.widths[b as usize] -= wa;
+            self.top.pop();
+            let tb_pos = self.top.iter().position(|&x| x == b).unwrap();
+            self.top.insert(tb_pos + 1, a);
+            self.words[a as usize] = cw;
+            self.marked[a as usize] = m;
+        }
+        None
+    }
+}
+
+/// Extract exact word of band `band` in `PhaseEngine` without mutating tags (for geometry oracle).
+fn read_exact_band_word<const FINGER: bool, const W16_FOLD: bool, const COUNT: bool>(
+    eng: &PhaseEngine<FINGER, W16_FOLD, COUNT>,
+    band: u32,
+) -> Vec<u8> {
+    // Collect left-tags from root down to bot_handle[band]
+    let mut bpath = Vec::new();
+    let mut cur = eng.bot_handle[band as usize];
+    while cur != NIL {
+        bpath.push(cur);
+        cur = eng.bot.nodes[cur as usize].parent;
+    }
+    let mut tpath = Vec::new();
+    let mut cur = eng.top_handle[band as usize];
+    while cur != NIL {
+        tpath.push(cur);
+        cur = eng.top.nodes[cur as usize].parent;
+    }
+    let mut out = Vec::new();
+    // Left tags compose root-to-node on the left: root.tag · ... · node.tag
+    for &v in bpath.iter().rev() {
+        let tg = eng.bot.nodes[v as usize].tag;
+        if tg != 0 {
+            eng.words.expand_word(tg, &mut out);
+        }
+    }
+    eng.words.expand_word(eng.words.base[band as usize], &mut out);
+    // Right tags compose node-to-root on the right: node.tag · ... · root.tag
+    for &v in tpath.iter() {
+        let tg = eng.top.nodes[v as usize].tag;
+        if tg != 0 {
+            eng.words.expand_word(tg, &mut out);
+        }
+    }
+    out
+}
+
+/// Verify phase-by-phase geometry AND word bytes against `ScalarReplay`, plus emitted output against `walk`.
+fn verify_column_geometry(last: &[u8], orig_ptr: u32, check_words: bool) {
+    let n = last.len();
+    let mut counts = [0u32; 256];
+    for &b in last {
+        counts[b as usize] += 1;
+    }
+    let mut tt = TVector::new();
+    build(last, &counts, &mut tt);
+    let mut want = Vec::new();
+    walk(&tt, orig_ptr, &mut want);
+
+    let init = extract_bands_from_last(last, orig_ptr);
+
+    // Check all three engine variants: finger+W16, finger+pure, rootdown+W16
+    for mode in 0..3 {
+        let mut scalar = ScalarReplay::new(&init);
+        let mut out = vec![0x5Au8; n + 32]; // Poison output buffer!
+        let mut c = Counters::default();
+
+        macro_rules! run_mode {
+            ($F:expr, $W:expr) => {{
+                let mut eng = PhaseEngine::<$F, $W, true>::new();
+                eng.init(&init);
+                let mut tdump = Vec::new();
+                let mut bdump = Vec::new();
+                loop {
+                    let (done, k) = eng.step_one(&mut c);
+                    if let Some(root_word) = done {
+                        let s_word = scalar.step().expect("scalar should also close here");
+                        if check_words {
+                            let mut p_word = Vec::new();
+                            eng.words.expand_word(root_word, &mut p_word);
+                            assert_eq!(p_word, s_word, "cycle word mismatch");
+                        }
+                        eng.write_owned_shared(root_word, n, &mut out, &mut c);
+                        assert_eq!(&out[..n], &want[..n], "emitted bytes mismatch");
+                        assert_eq!(c.elem_cuts as usize, scalar.steps, "step count mismatch");
+                        break;
+                    }
+                    if k == 0 {
+                        // Non-marked self-closure
+                        assert!(scalar.step().is_none());
+                    } else {
+                        for _ in 0..k {
+                            assert!(scalar.step().is_none());
+                        }
+                    }
+                    // Compare exact geometry after every phase!
+                    eng.top.dump_order(&mut tdump);
+                    eng.bot.dump_order(&mut bdump);
+                    assert_eq!(tdump.len(), scalar.top.len(), "top len mismatch");
+                    assert_eq!(bdump.len(), scalar.bot.len(), "bot len mismatch");
+                    for (idx, &(bid, w, m)) in tdump.iter().enumerate() {
+                        let sbid = scalar.top[idx];
+                        assert_eq!(
+                            (bid, w, m),
+                            (sbid, scalar.widths[sbid as usize], scalar.marked[sbid as usize]),
+                            "top order mismatch at idx {idx}"
+                        );
+                        if check_words {
+                            assert_eq!(
+                                read_exact_band_word(&eng, bid),
+                                scalar.words[sbid as usize],
+                                "band word mismatch for band {bid}"
+                            );
+                        }
+                    }
+                    for (idx, &(bid, w, m)) in bdump.iter().enumerate() {
+                        let sbid = scalar.bot[idx];
+                        assert_eq!(
+                            (bid, w, m),
+                            (sbid, scalar.widths[sbid as usize], scalar.marked[sbid as usize]),
+                            "bot order mismatch at idx {idx}"
+                        );
+                    }
+                }
+            }};
+        }
+        match mode {
+            0 => run_mode!(true, true),
+            1 => run_mode!(true, false),
+            _ => run_mode!(false, true),
+        }
+    }
+}
+
+fn bwt_from_text(text: &[u8]) -> (Vec<u8>, u32) {
+    let n = text.len();
+    let mut rots: Vec<usize> = (0..n).collect();
+    rots.sort_by(|&a, &b| {
+        for k in 0..n {
+            let ca = text[(a + k) % n];
+            let cb = text[(b + k) % n];
+            if ca != cb {
+                return ca.cmp(&cb);
+            }
+        }
+        a.cmp(&b)
+    });
+    let orig_ptr = rots.iter().position(|&i| i == 0).unwrap() as u32;
+    let last: Vec<u8> = rots.iter().map(|&i| text[(i + n - 1) % n]).collect();
+    (last, orig_ptr)
+}
+
+fn run_tests() {
+    let t0 = Instant::now();
+    // 1. Exhaustive binary columns n = 1..=10 (all valid orig_ptr for n<=8, sampled for 9..=10)
+    let mut checked = 0usize;
+    for n in 1..=10usize {
+        for mask in 0..(1u32 << n) {
+            let mut last = vec![0u8; n];
+            for i in 0..n {
+                last[i] = ((mask >> i) & 1) as u8;
+            }
+            if n <= 8 {
+                for p in 0..n as u32 {
+                    verify_column_geometry(&last, p, true);
+                    checked += 1;
+                }
+            } else {
+                for &p in &[0u32, (n / 2) as u32, (n - 1) as u32] {
+                    verify_column_geometry(&last, p, true);
+                    checked += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "PASS exhaustive binary n=1..=10 ({checked} column/orig_ptr cases, geometry + words + poisoned bytes)"
+    );
+
+    // 2. Exhaustive ternary columns n = 1..=6 (all orig_ptr) and n = 7 (3 orig_ptr)
+    let mut checked3 = 0usize;
+    for n in 1..=7usize {
+        let total = 3usize.pow(n as u32);
+        let mut last = vec![0u8; n];
+        for code in 0..total {
+            let mut x = code;
+            for i in 0..n {
+                last[i] = (x % 3) as u8;
+                x /= 3;
+            }
+            if n <= 6 {
+                for p in 0..n as u32 {
+                    verify_column_geometry(&last, p, true);
+                    checked3 += 1;
+                }
+            } else {
+                for &p in &[0u32, (n / 2) as u32, (n - 1) as u32] {
+                    verify_column_geometry(&last, p, true);
+                    checked3 += 1;
+                }
+            }
+        }
+    }
+    println!(
+        "PASS exhaustive ternary n=1..=7 ({checked3} column/orig_ptr cases, geometry + words + poisoned bytes)"
+    );
+
+    // 3. Adversarial texts & raw multi-cycle columns
+    let mut adv_texts: Vec<Vec<u8>> = Vec::new();
+    // Periodic & high-rotation (ab)^k a
+    for k in [1, 2, 5, 17, 64, 150] {
+        let mut s = Vec::new();
+        for _ in 0..k {
+            s.push(b'a');
+            s.push(b'b');
+        }
+        s.push(b'a');
+        adv_texts.push(s);
+    }
+    // Exact power (non-primitive) blocks
+    for pat in [b"ab".as_slice(), b"abc", b"aabbc", b"a"] {
+        for rep in [1, 2, 5, 19] {
+            let mut s = Vec::new();
+            for _ in 0..rep {
+                s.extend_from_slice(pat);
+            }
+            adv_texts.push(s);
+        }
+    }
+    // Long one-turn winner streaks (heavy tail: one huge 'z' run absorbing hundreds of small runs)
+    {
+        let mut s = Vec::new();
+        for i in 0..300u32 {
+            s.push(b'a' + (i % 20) as u8);
+            s.push(b'z');
+            s.push(b'z');
+        }
+        s.extend(std::iter::repeat(b'z').take(500));
+        adv_texts.push(s);
+    }
+    // Fibonacci & Thue-Morse
+    {
+        let mut a = vec![b'a'];
+        let mut b = vec![b'b'];
+        for _ in 0..10 {
+            let mut c = b.clone();
+            c.extend_from_slice(&a);
+            a = b;
+            b = c;
+        }
+        adv_texts.push(b);
+    }
+    {
+        let mut tm = vec![b'a'];
+        for _ in 0..9 {
+            let inv: Vec<u8> = tm.iter().map(|&c| if c == b'a' { b'b' } else { b'a' }).collect();
+            tm.extend_from_slice(&inv);
+        }
+        adv_texts.push(tm);
+    }
+    // 02:12 equal-word twin witness a(bc)^8
+    {
+        let mut w = vec![b'a'];
+        for _ in 0..8 {
+            w.extend_from_slice(b"bc");
+        }
+        let mut s = vec![b'a'];
+        s.extend_from_slice(&w);
+        s.extend_from_slice(&w);
+        s.push(b'a');
+        adv_texts.push(s);
+    }
+
+    for (idx, txt) in adv_texts.iter().enumerate() {
+        let (last, p) = bwt_from_text(txt);
+        verify_column_geometry(&last, p, txt.len() <= 512);
+        // Also test every boundary position of orig_ptr on smaller adversarial columns
+        if txt.len() <= 40 {
+            for pp in 0..last.len() as u32 {
+                verify_column_geometry(&last, pp, true);
+            }
+        }
+        let _ = idx;
+    }
+
+    // Seeded pseudo-random arbitrary columns (including multi-cycle columns!) up to n = 300
+    let mut seed = 0xDEAD_BEEF_CAFE_BABEu64;
+    let mut rng = || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        seed >> 32
+    };
+    for case in 0..400 {
+        let n = 10 + (rng() as usize % 250);
+        let alpha = 2 + (rng() as usize % 8);
+        let mut last = Vec::with_capacity(n);
+        while last.len() < n {
+            let c = (rng() as usize % alpha) as u8;
+            let run = 1 + (rng() as usize % 12);
+            for _ in 0..run.min(n - last.len()) {
+                last.push(c);
+            }
+        }
+        let p = (rng() as usize % n) as u32;
+        verify_column_geometry(&last, p, case < 80);
+    }
+
+    println!(
+        "PASS adversarial ({} structured + 400 random multi-cycle columns) in {:.2}s",
+        adv_texts.len(),
+        t0.elapsed().as_secs_f64()
+    );
+}
+
+struct LoadedBlock {
+    idx: usize,
+    n: usize,
+    orig_ptr: u32,
+    runs: Runs,
+    init: InitialBands,
+    want: Vec<u8>,
+}
+
+fn load_bz2_blocks(path: &str, every: usize, min_rows: usize, limit: usize) -> Vec<LoadedBlock> {
+    let data = std::fs::read(path).expect("read bz2");
+    let mut scanner = Scanner::new(SliceSource(&data));
+    let mut out = Vec::new();
+    let mut bidx = 0usize;
+    let k = Kernels::detect();
+    let mut mtf_buf = Vec::new();
+    let mut counts = [0u32; 256];
+    let mut tt = TVector::new();
+    let mut syms = Vec::new();
+    while let Event::Block { symbols: sym, .. } = scanner.next(std::mem::take(&mut syms)).expect("scan") {
+        let orig_ptr = sym.orig_ptr;
+        let mut runs = Runs::default();
+        let n = runs::front(&sym, &mut runs, k).expect("runs::front");
+        if n >= min_rows && bidx % every == 0 {
+            mtf::mtf(&sym, &mut mtf_buf, &mut counts, k).expect("mtf");
+            let init = extract_bands_from_last(&mtf_buf, orig_ptr);
+            build(&mtf_buf, &counts, &mut tt);
+            let mut want = Vec::new();
+            walk(&tt, orig_ptr, &mut want);
+            out.push(LoadedBlock {
+                idx: bidx,
+                n,
+                orig_ptr,
+                runs,
+                init,
+                want,
+            });
+            if limit > 0 && out.len() >= limit {
+                break;
+            }
+        }
+        syms = sym.syms;
+        bidx += 1;
+    }
+    out
+}
+
+fn run_bench(path: &str, every: usize, min_rows: usize, reps: usize) {
+    let blocks = load_bz2_blocks(path, every, min_rows, 0);
+    let total_rows: u64 = blocks.iter().map(|b| b.n as u64).sum();
+    let total_bands: u64 = blocks.iter().map(|b| b.init.widths.len() as u64).sum();
+    eprintln!(
+        "Loaded {} blocks from {} (total_rows={}, total_bands={}, r/n={:.4})",
+        blocks.len(),
+        path,
+        total_rows,
+        total_bands,
+        total_bands as f64 / total_rows as f64
+    );
+
+    // 1. Verify exact output (poisoned buffer) + collect exact counters on ALL loaded blocks
+    let mut c_fw16 = Counters {
+        writer_min_slack: i64::MAX,
+        ..Default::default()
+    };
+    let mut c_fpure = Counters {
+        writer_min_slack: i64::MAX,
+        ..Default::default()
+    };
+    let mut c_rw16 = Counters {
+        writer_min_slack: i64::MAX,
+        ..Default::default()
+    };
+
+    let mut eng_fw16_c = PhaseEngine::<true, true, true>::new();
+    let mut eng_fpure_c = PhaseEngine::<true, false, true>::new();
+    let mut eng_rw16_c = PhaseEngine::<false, true, true>::new();
+    let mut shipped_eager = ForcedCells::default();
+    let mut shipped_lazy = ForcedLazyCells::default();
+    let k = Kernels::detect();
+    let mut out = Vec::new();
+
+    for (bi, blk) in blocks.iter().enumerate() {
+        // Shipped ForcedCells + ForcedLazyCells checks
+        out.clear();
+        out.resize(blk.n + 32, 0xA5);
+        assert!(shipped_eager.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k));
+        assert_eq!(&out[..blk.n], &blk.want[..], "shipped_eager mismatch blk {}", blk.idx);
+
+        out.clear();
+        out.resize(blk.n + 32, 0xA5);
+        assert!(shipped_lazy.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k));
+        assert_eq!(&out[..blk.n], &blk.want[..], "shipped_lazy mismatch blk {}", blk.idx);
+
+        // finger_w16 check
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb = Counters::default();
+        eng_fw16_c.run_block(&blk.init, blk.n, &mut out, &mut cb);
+        assert_eq!(&out[..blk.n], &blk.want[..], "finger_w16 mismatch blk {}", blk.idx);
+        c_fw16.add_from(&cb);
+
+        // finger_pure check
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb2 = Counters::default();
+        eng_fpure_c.run_block(&blk.init, blk.n, &mut out, &mut cb2);
+        assert_eq!(&out[..blk.n], &blk.want[..], "finger_pure mismatch blk {}", blk.idx);
+        assert_eq!(cb.elem_cuts, cb2.elem_cuts);
+        c_fpure.add_from(&cb2);
+
+        // rootdown_w16 check
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb3 = Counters::default();
+        eng_rw16_c.run_block(&blk.init, blk.n, &mut out, &mut cb3);
+        assert_eq!(&out[..blk.n], &blk.want[..], "rootdown_w16 mismatch blk {}", blk.idx);
+        assert_eq!(cb.elem_cuts, cb3.elem_cuts);
+        c_rw16.add_from(&cb3);
+
+        if bi < 2 && blk.init.widths.len() <= 5000 {
+            let mut scalar = ScalarReplay::new(&blk.init);
+            while scalar.step().is_none() {}
+            assert_eq!(cb.elem_cuts as usize, scalar.steps);
+        }
+    }
+    eprintln!(
+        "VERIFIED {}/{} blocks byte-exact across shipped_eager, shipped_lazy, finger_w16, finger_pure, rootdown_w16 (min command slack: fw16={}, fpure={})",
+        blocks.len(),
+        blocks.len(),
+        c_fw16.writer_min_slack,
+        c_fpure.writer_min_slack
+    );
+
+    // 2. Interleaved zero-counter release timings across all 5 arms
+    let mut eng_fw16 = PhaseEngine::<true, true, false>::new();
+    let mut eng_fpure = PhaseEngine::<true, false, false>::new();
+    let mut eng_rw16 = PhaseEngine::<false, true, false>::new();
+    let mut dummy_c = Counters::default();
+
+    let mut best_eager = u64::MAX;
+    let mut best_lazy = u64::MAX;
+    let mut best_fw16 = PhaseTimings {
+        build_ns: u64::MAX / 4,
+        induce_ns: u64::MAX / 4,
+        writer_scan_ns: u64::MAX / 4,
+        writer_copy_ns: u64::MAX / 4,
+    };
+    let mut best_fpure = best_fw16.clone();
+    let mut best_rw16 = best_fw16.clone();
+
+    for rep in 0..reps {
+        let mut t_eager = 0u64;
+        let mut t_lazy = 0u64;
+        let mut t_fw16 = PhaseTimings::default();
+        let mut t_fpure = PhaseTimings::default();
+        let mut t_rw16 = PhaseTimings::default();
+
+        for offset in 0..5 {
+            let arm = (rep + offset) % 5;
+            match arm {
+                0 => {
+                    let t0 = Instant::now();
+                    for blk in &blocks {
+                        let ok = shipped_eager.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                        std::hint::black_box(ok);
+                    }
+                    t_eager = t0.elapsed().as_nanos() as u64;
+                }
+                1 => {
+                    let t0 = Instant::now();
+                    for blk in &blocks {
+                        let ok = shipped_lazy.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                        std::hint::black_box(ok);
+                    }
+                    t_lazy = t0.elapsed().as_nanos() as u64;
+                }
+                2 => {
+                    for blk in &blocks {
+                        let pt = eng_fw16.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_fw16.build_ns += pt.build_ns;
+                        t_fw16.induce_ns += pt.induce_ns;
+                        t_fw16.writer_scan_ns += pt.writer_scan_ns;
+                        t_fw16.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+                3 => {
+                    for blk in &blocks {
+                        let pt = eng_fpure.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_fpure.build_ns += pt.build_ns;
+                        t_fpure.induce_ns += pt.induce_ns;
+                        t_fpure.writer_scan_ns += pt.writer_scan_ns;
+                        t_fpure.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+                _ => {
+                    for blk in &blocks {
+                        let pt = eng_rw16.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_rw16.build_ns += pt.build_ns;
+                        t_rw16.induce_ns += pt.induce_ns;
+                        t_rw16.writer_scan_ns += pt.writer_scan_ns;
+                        t_rw16.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+            }
+        }
+        best_eager = best_eager.min(t_eager);
+        best_lazy = best_lazy.min(t_lazy);
+        if t_fw16.total_ns() < best_fw16.total_ns() {
+            best_fw16 = t_fw16;
+        }
+        if t_fpure.total_ns() < best_fpure.total_ns() {
+            best_fpure = t_fpure;
+        }
+        if t_rw16.total_ns() < best_rw16.total_ns() {
+            best_rw16 = t_rw16;
+        }
+    }
+
+    let print_arm = |name: &str, c: &Counters, pt: &PhaseTimings| {
+        println!(
+            "{{\"arm\":\"{}\",\"blocks\":{},\"rows\":{},\"bands\":{},\"elem_cuts\":{},\"outer_iters\":{},\"phases_ge2\":{},\"phase_cuts_ge2\":{},\"k1_strict\":{},\"ties\":{},\"mark_cuts\":{},\"closures\":{},\"stop_width\":{},\"stop_mark\":{},\"stop_self\":{},\"max_phase\":{},\"lookup_visits\":{},\"winner_climb_visits\":{},\"splice_visits\":{},\"tag_applies\":{},\"tag_pushdowns\":{},\"tag_composes\":{},\"concats_total\":{},\"concats_w16\":{},\"rules_created\":{},\"arena_bytes\":{},\"writer_reachable\":{},\"writer_arena_writes\":{},\"writer_commands\":{},\"writer_copied_bytes\":{},\"writer_min_slack\":{},\"build_ms\":{:.3},\"induce_ms\":{:.3},\"writer_scan_ms\":{:.3},\"writer_copy_ms\":{:.3},\"total_ms\":{:.3},\"vs_eager\":{:.3},\"vs_lazy\":{:.3}}}",
+            name,
+            blocks.len(),
+            total_rows,
+            total_bands,
+            c.elem_cuts,
+            c.outer_iters,
+            c.phases_ge2,
+            c.phase_cuts_ge2,
+            c.k1_strict,
+            c.ties,
+            c.mark_cuts,
+            c.closures,
+            c.stop_width,
+            c.stop_mark,
+            c.stop_self,
+            c.max_phase,
+            c.lookup_visits,
+            c.winner_climb_visits,
+            c.splice_visits,
+            c.tag_applies,
+            c.tag_pushdowns,
+            c.tag_composes,
+            c.concats_total,
+            c.concats_w16,
+            c.rules_created,
+            c.arena_bytes,
+            c.writer_reachable,
+            c.writer_arena_writes,
+            c.writer_commands,
+            c.writer_copied_bytes,
+            c.writer_min_slack,
+            pt.build_ns as f64 / 1e6,
+            pt.induce_ns as f64 / 1e6,
+            pt.writer_scan_ns as f64 / 1e6,
+            pt.writer_copy_ns as f64 / 1e6,
+            pt.total_ns() as f64 / 1e6,
+            pt.total_ns() as f64 / best_eager as f64,
+            pt.total_ns() as f64 / best_lazy as f64,
+        );
+    };
+
+    println!(
+        "{{\"arm\":\"shipped_eager_cells\",\"blocks\":{},\"rows\":{},\"bands\":{},\"total_ms\":{:.3},\"vs_eager\":1.000,\"vs_lazy\":{:.3}}}",
+        blocks.len(),
+        total_rows,
+        total_bands,
+        best_eager as f64 / 1e6,
+        best_eager as f64 / best_lazy as f64
+    );
+    println!(
+        "{{\"arm\":\"shipped_lazy_cells\",\"blocks\":{},\"rows\":{},\"bands\":{},\"total_ms\":{:.3},\"vs_eager\":{:.3},\"vs_lazy\":1.000}}",
+        blocks.len(),
+        total_rows,
+        total_bands,
+        best_lazy as f64 / 1e6,
+        best_lazy as f64 / best_eager as f64
+    );
+    print_arm("finger_w16", &c_fw16, &best_fw16);
+    print_arm("finger_pure", &c_fpure, &best_fpure);
+    print_arm("rootdown_w16", &c_rw16, &best_rw16);
+}
+
+fn run_cachegrind(path: &str, arm: &str, limit: usize) {
+    let blocks = load_bz2_blocks(path, 1, 65536, limit);
+    let mut out = Vec::new();
+    let mut c = Counters::default();
+    let k = Kernels::detect();
+    let mut checksum = 0u64;
+    match arm {
+        "shipped" | "shipped_eager" => {
+            let mut shipped = ForcedCells::default();
+            for blk in &blocks {
+                let ok = shipped.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                assert!(ok);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "shipped_lazy" => {
+            let mut shipped = ForcedLazyCells::default();
+            for blk in &blocks {
+                let ok = shipped.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                assert!(ok);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "finger_w16" => {
+            let mut eng = PhaseEngine::<true, true, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "finger_pure" => {
+            let mut eng = PhaseEngine::<true, false, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "rootdown_w16" => {
+            let mut eng = PhaseEngine::<false, true, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        other => panic!("unknown arm {other}"),
+    }
+    eprintln!("cachegrind arm={arm} blocks={} checksum={checksum}", blocks.len());
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    match args.get(1).map(|s| s.as_str()) {
+        Some("test") => run_tests(),
+        Some("bench") => {
+            let path = &args[2];
+            let every = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
+            let min_rows = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(65536);
+            let reps = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(3);
+            run_bench(path, every, min_rows, reps);
+        }
+        Some("cachegrind") => {
+            let path = &args[2];
+            let arm = &args[3];
+            let limit = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(10);
+            run_cachegrind(path, arm, limit);
+        }
+        _ => {
+            eprintln!("Usage: right_finger_phase test | bench <bz2> [every] [min_rows] [reps] | cachegrind <bz2> <arm> [limit]");
+            std::process::exit(1);
+        }
+    }
+}
