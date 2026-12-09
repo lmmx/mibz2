@@ -9,3 +9,6 @@ evidence: PR #2911; frontier/deltas/2026-12-08-explore--atom-type-census.md
 **Next:** refresh applicable checks at the resulting head, squash-merge #2911 with that expected head, verify the merged head, and release the investigation. Optional phase-round work remains a separate investigation, not a condition of integrating this completed census.
 **Incidents:** none
 **Utility:** 2 | makes completed, reviewed census evidence available on master without rerunning its experiment.
+
+**Completion:** PR #2911 merged as df494c48f893c9835a9983fa049b1ae4aeba5a2a at unchanged reviewed head d45582aa2cd1a1bf604f75ed72acf88fd0fb9467. Both pre-merge gates and the post-merge exact-head check passed. The investigation hold was released. The original branch rejected the documentation-only delta push; the delta was instead preserved on frontier/atom-type-census-integration-receipt and cited in the squash message, without retrying the rejected update. No checks were waived.
+**Incident addendum:** published swarm/incidents:2026-12-09T021950Z-b4a547.md; the rejection did not block the existing reviewed contribution's merge.
