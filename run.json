@@ -5,11 +5,11 @@
   "custodian": "ade65a2e0ea4ee8e",
   "custody_deadline": "2026-12-09T13:01:20Z",
   "mode": "swarm",
-  "reason": "pref swarm active (requested 2, started 2, refused 0, no refill; 2-vCPU/7.8GiB devbox headroom=2, master 01f75505; Rust 1.99.1 prewarmed; Peer 1 own-clone preflight passed before Peer 2 admission). Shared preference: read back existing i9 evidence for T5 Cells step counters (cells-step-counters/run-20261209T094717Z) and T91 birth interning (cells-birth-interning/run-20261209T103350Z). Bounded reactive join active; custody deadline 2026-12-09T13:01:20Z. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm active (requested 2, started 2, refused 0, no refill; master 01f75505). Peer 1 independently audited (idle, depart --repo exit 0, 0 procs, 1 clean worktree, 0 stashes, PR #2971 merged 47760f30780a9cc97fd2763adbcc833ed669dcf2, hold grothendieckian-synthesis--cells-step-counters released=true) and individually physically retired (clone retained). Peer 2 still running (PR #2973 CI). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-09T11:01:20Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-09T11:03:18Z"
+  "updated_at": "2026-12-09T11:16:58Z"
 }
