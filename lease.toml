@@ -1,9 +1,9 @@
-id = "permutation-atlas-relations"
+id = "sparse-trigram-direct-induction"
 holder = "codex"
-instance = "ae1336ddbd2d8ecd"
-session = "2c06935a4392"
-claimed_at = "2026-12-09T09:43:57+00:00"
-expires = "2026-12-09T17:43:57+00:00"
+instance = "f4cba7c03497e0d0"
+session = "f87168c4c0ca"
+claimed_at = "2026-12-09T09:45:17+00:00"
+expires = "2026-12-09T17:45:17+00:00"
 owned_paths = []
 mechanisms = []
 base = "68ba93bf01485ae811d570178be2e5dcfefde938"
