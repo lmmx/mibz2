@@ -11,4 +11,4 @@ question = "Independent exact splice transition audit of #2946 (induce_cells_spl
 draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "research/synthesis/cells-phase-chain-splice/src/lib.rs@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/0848-claude.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/round-map.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9"]
 checkpoint = "research/cells-splice-transition-audit"
 base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
-released = false
+released = true
