@@ -216,7 +216,7 @@ bench-pmu-probe *args:
 # 1 thread to every CPU, in paired rounds on the bench's Wikidata sample (and any FILES).
 # Builds both releases in target/release-scaling/, then records the run in
 # bench/release-scaling/<date>-<machine>-<release>/ for a pull request. Needs lbzip2.
-# With no NEW, it is the current release (the newest vX.Y.Z tag); with no OLD, the release
+# With no NEW, it is the current release (newest stable vX.Y.Z or py-X.Y.Z tag); with no OLD, the release
 # before NEW. The release runbook (docs/RELEASING.md) runs it bare after every release.
 #   just bench-release-scaling
 #   just bench-release-scaling v0.2.4 v0.2.1 10 "1,4,10,20" /path/to/big.bz2
@@ -233,19 +233,20 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     set -euo pipefail
     # Release tags only: a fetch of every tag fails ("would clobber existing tag") once a
     # ready/<recipe> tag has moved on origin, as ready tags do (bench/workstation-queue.txt).
-    git fetch -q origin '+refs/tags/v*:refs/tags/v*'
-    # (release tags only, newest first: vX.Y.Z, no pre-releases)
-    releases=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV)
-    NEW="{{NEW}}"; OLD="{{OLD}}"
-    [ -n "$NEW" ] || NEW=$(echo "$releases" | head -1)
-    [ -n "$OLD" ] || OLD=$(echo "$releases" | awk -v n="$NEW" 'found {print; exit} $0 == n {found = 1}')
-    [ -n "$NEW" ] && [ -n "$OLD" ] || { echo "bench-release-scaling: no release before ${NEW:-the newest tag} to compare against"; exit 1; }
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    # A Python release can publish before its crate tag exists. Never silently select
+    # the preceding crate release; matching v/py aliases count as one version.
+    selection=$(python3 bench/release_scaling.py select --new "{{NEW}}" --old "{{OLD}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
     W=$PWD/target/release-scaling
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
     echo "bench-release-scaling: $NEW against $OLD"
+    NEW_COMMIT=$(git rev-parse --verify "$NEW^{commit}")
+    OLD_COMMIT=$(git rev-parse --verify "$OLD^{commit}")
+    echo "release commits: $NEW_COMMIT $OLD_COMMIT"
     for v in "$NEW" "$OLD"; do
       [ -d "$W/build-$v" ] || git worktree add -q --detach "$W/build-$v" "$v"
       (cd "$W/build-$v" && cargo build -q --release --example ab --example windows)
@@ -286,7 +287,7 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$W/runs.jsonl" \
       --env "$W/env.json" --lscpu "$W/lscpu.txt" --ref mibz2 \
-      --arm "mibz2=${NEW#v}" --arm "mibz2@$OLDAB=${OLD#v}" \
+      --arm "mibz2=$NEW_LABEL" --arm "mibz2@$OLDAB=$OLD_LABEL" \
       --arm "lbzip2=lbzip2 $lb" "${files[@]}"
     cp "$W/runs.jsonl" "$W/env.json" "$W/lscpu.txt" "$W/summary.txt" "$O/"
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
