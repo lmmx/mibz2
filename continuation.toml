@@ -1,0 +1,11 @@
+action = "integrate-reviewed-reconciliation"
+by = "codex"
+claim = "workstation-duration-pressure"
+critical = true
+declared_at = 1796811013
+dep = "pr:2253@1b5e36c66f57e92b10bb0ebe1986e6c4ec1fcb3a"
+independent = false
+key = "workstation-duration-pressure--integrate-reviewed-reconciliation"
+next = "Verify and merge independently reviewed PR 2253 at the exact head, finish-review, then reacquire significant-release-initiation once the overlapping reservation is released."
+priority = 1
+state = "waiting"
