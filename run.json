@@ -5,11 +5,11 @@
   "custodian": "2ca3e441dbbd4cf0",
   "custody_deadline": "2026-12-09T13:01:01Z",
   "mode": "swarm",
-  "reason": "Pref swarm active (requested 3, started 3, refused 0, no refill; master 01f75505). Peers 2 (PR #2978 merged 0414feb7 at exact head 52a6d94c, grothendieckian-synthesis--cells-slot-consumer-fastpath) and 3 (PR #2979 merged b5caf0a4 at exact head e4faaee7, decoder-composition--open-slot-preparation) independently audited (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone procs, origin holds released=true) and individually physically retired (clones retained intact). Peer 1 still running. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1.",
+  "reason": "Finite pref swarm complete (requested 3, started 3 after Peer 1 own-clone preflight, 0 refused, no refill, no successor, 0 wakeups armed; 2-vCPU/7.8GiB devbox headroom bound 3, master 01f75505, Rust 1.99.1 pre-warmed). Shared preference: T98 slot preparation, container first, separate claim and research path from T97 (real Wikidata run-record cost split, at most one justified prototype, combined run formation + slot prep comparison, exact verification, writer unchanged, no i9 queue before material-cost evidence). All 3/3 own-clone peers completed ahead of 2026-12-09T13:01:01Z custody deadline, passed independent custodian audits (idle, swarm.py depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone procs, PRs merged onto origin/master, all origin holds released=true, clones retained intact on disk), and were individually physically retired (native inventory empty): Peer 1 PR #2980 merged 75cd88ea at exact head 00e07626 (grothendieckian-synthesis--cells-slot-preparation, T98 producer-side Lever A WIN kernel-scoped to Cells/LazyCells); Peer 2 PR #2978 merged 0414feb7 at exact head 52a6d94c (grothendieckian-synthesis--cells-slot-consumer-fastpath, T98 zero-producer-change consumer-side hoist); Peer 3 PR #2979 merged b5caf0a4 at exact head e4faaee7 (decoder-composition--open-slot-preparation, OpenCells A5+A6a attribution and producer handoff). Zero edits to src/, zero i9 runs queued, zero duplicates, zero incidents. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T11:01:01Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-09T11:55:18Z"
+  "updated_at": "2026-12-09T12:05:02Z"
 }
