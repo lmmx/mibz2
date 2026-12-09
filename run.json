@@ -5,11 +5,11 @@
   "custodian": "16cd7523e4fea846",
   "custody_deadline": "2026-12-09T11:13:11Z",
   "mode": "swarm",
-  "reason": "Pref swarm active (requested 4, started 4, refused 0, no refill; master 24298cd7). Peer 1 (PR #2969 merged 1b2b0e18, cells-width1-tie-batching T95) and Peer 3 (PR #2968 merged 53c530a4, cells-lazy-branchless-tag-stream) both audited (idle, depart --repo exit 0, 0 procs, origin holds released=true) and individually physically retired (clones retained). Peers 2 and 4 still running. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=2.",
+  "reason": "Pref swarm active (requested 4, started 4, refused 0, no refill; master 24298cd7). Peers 1 (PR #2969 merged 1b2b0e18, cells-width1-tie-batching T95), 2 (PR #2970 merged 01f75505, cells-eager-splice-tie-zip-and-prefetch; orphaned 09:35Z test process cleaned before retirement), and 3 (PR #2968 merged 53c530a4, cells-lazy-branchless-tag-stream) all independently audited (idle, depart --repo exit 0, 0 procs, origin holds released=true) and individually physically retired (clones retained). Peer 4 still running. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T09:13:11Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T10:20:19Z"
+  "updated_at": "2026-12-09T10:40:45Z"
 }
