@@ -5,11 +5,11 @@
   "custodian": "aada01571ef30353",
   "custody_deadline": "2026-12-09T04:15:35Z",
   "mode": "swarm",
-  "reason": "pref swarm active: 3 of 3 own-clone peers started (0 refused, no refill) after Peer 1 preflight verified (isolated clone at 3af18b7d, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-phase-chain-splice acquired). Shared preference: removing duplicate work from W16 Cells constructor (01:26Z/01:52Z journal, leaving T91 to existing batch, T88-T90 closed; exact reuse invariant + counterexample, Wikidata work-avoided census, smallest byte-exact constructor comparison or boundary record). Custody deadline 2026-12-09T04:15:35Z; native archives=0; verified terminal retirements=0; outstanding custody=3; bounded reactive join active.",
+  "reason": "Peer 3 independently audited (swarm.py depart --repo exit 0, PR #2947 merged ef3e411a3b393a3c0bd7b53563be24a97143cd99 on origin/master, hold grothendieckian-synthesis--cells-successor-twin-reuse released=true, no active processes) and physically retired individually; clone left intact. Peers 1 and 2 active. Custody deadline 2026-12-09T04:15:35Z; native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2; bounded reactive join active; no refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T02:15:35Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-09T02:23:33Z"
+  "updated_at": "2026-12-09T02:58:58Z"
 }
