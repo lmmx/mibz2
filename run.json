@@ -5,11 +5,11 @@
   "custodian": "b22cfe4041eadf53",
   "custody_deadline": "2026-12-09T04:35:26Z",
   "mode": "swarm",
-  "reason": "pref swarm active: 4 of 4 own-clone peers started on 2-vCPU/7.8GiB devbox (0 refused, no refill) after Peer 1 preflight verified (isolated clone at 20f20e63, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-one-turn-phase-lazy-tag acquired, Rust 1.99.1 pre-warmed). Shared preference: one-turn winner-phase prototype (docs/journal/monodromy/2026-11-16-loops.md + 02:12 exchange; stopping-band boundary lookup, suffix splice, single shared winner word, scalar comparator, geometry+bytes & end-to-end cost accounting of locator maintenance, writer expansion and constructor; skip full rotations, phase census, T91, T92; i9 queue only after byte-exact candidate). Custody deadline 2026-12-09T04:35:26Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active.",
+  "reason": "Peer 1 retired after independent audit: PR #2958 (grothendieckian-synthesis--cells-one-turn-phase-lazy-tag, exact head 7710de9c, merged to origin/master as 92bc1a3b), origin hold released=true, depart --repo exit 0 (worktrees 1, stashes 0, untracked/changed 0), no active processes; physically retired individually and confirmed absent from native inventory, clone preserved. Peers 2-4 active. Custody deadline 2026-12-09T04:35:26Z; native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=3; bounded reactive join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:35:26Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T02:42:10Z"
+  "updated_at": "2026-12-09T03:17:57Z"
 }
