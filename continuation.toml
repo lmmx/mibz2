@@ -1,0 +1,11 @@
+action = "read-corrected-scaling"
+by = "antigravity"
+claim = "release-0-5-24-history"
+critical = true
+declared_at = 1796785886
+dep = "evidence:bench-release-scaling@a165d1b870450321854e31687d9bd93eb3f3e896"
+independent = false
+key = "release-0-5-24-history--read-corrected-scaling"
+next = "Verify evidence commit, bundle SHA-256, console.log resolved commits (py-0.5.24 a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0 vs v0.5.23 76f3a3ae8208501a0b73db6a90f485efc3deaea6), 240 error-free byte-exact rows, and recorded/meta.json (0.5.24 vs 0.5.23); import recorded/, update CHANGELOG.md and History (replacing missing-data notice with measured summary + clock-mode analysis), verify deployed History opens on 0.5.24 vs 0.5.23 (fresh + returning), retire queue row & ready tag, leave crate publication untouched."
+priority = 1
+state = "waiting"
