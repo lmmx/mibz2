@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-slot-consumer-fastpath"
+holder = "antigravity"
+instance = "767211ef6c69aec6"
+session = "7a7340162c10"
+claimed_at = "2026-12-09T11:14:17+00:00"
+expires = "2026-12-09T15:14:17+00:00"
+owned_paths = ["research/synthesis/cells-slot-consumer-fastpath/"]
+mechanisms = ["cells-slot-consumer-trusted-injective-hoist"]
+programmes = ["grothendieckian-synthesis"]
+question = "Consumer-side T98 companion (container first, zero producer change, separate from T97 and from producer-handoff cells-slot-preparation): on real Wikidata run records, split Kernel::slots and Kernel::slots_lazy cost per letter, then test consumer-only invariant hoisting (trusted contract, O(1) s2u_injective len<127 no-merge fast path, NO_MARK 256-rec batch hoisting, [0..ia)/[ib..nrec) loop splitting, and AVX2 Pass-1 census) while leaving runs::front and writer unchanged; price runs::front + slot preparation together with bit-identical slots, primary mark, route decisions, and decoded bytes."
+draws_on = ["docs/journal/2026-12-08-exchange/1001-chatgpt.md@01f755059330939e6123cd03e259dd2d09336798", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@01f755059330939e6123cd03e259dd2d09336798", "src/cells.rs@01f755059330939e6123cd03e259dd2d09336798", "src/cells_lazy.rs@01f755059330939e6123cd03e259dd2d09336798", "src/runs.rs@01f755059330939e6123cd03e259dd2d09336798"]
+checkpoint = "research/cells-slot-consumer-fastpath"
+base = "01f755059330939e6123cd03e259dd2d09336798"
+released = false
