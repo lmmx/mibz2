@@ -1,7 +1,7 @@
 claim: grothendieckian-synthesis--cells-eager-splice-tie-zip-and-prefetch
 by: antigravity
 outcome: done
-evidence: research/synthesis/cells-eager-splice-tie-zip-and-prefetch/ (README.md frozen at 00914635; Cargo.toml, src/lib.rs, src/main.rs, findings.tsv, data/wikidata_233_census.tsv, data/callgrind_24blocks_l2.tsv, data/callgrind_24blocks_llc16m.tsv, data/container_bench_233blocks.tsv; 39,758/39,758 exhaustive binary<=10 & ternary<=7 + 431/431 Wikidata + 31/31 guard blocks across 5 corpora verified bit-exact, clippy -D warnings clean)
+evidence: research/synthesis/cells-eager-splice-tie-zip-and-prefetch/ (README.md frozen at f6a801a7; Cargo.toml, src/lib.rs, src/main.rs, findings.tsv, data/wikidata_233_census.tsv, data/callgrind_24blocks_l2.tsv, data/callgrind_24blocks_llc16m.tsv, data/container_bench_233blocks.tsv; 39,758/39,758 exhaustive binary<=10 & ternary<=7 + 431/431 Wikidata + 31/31 guard blocks across 5 corpora verified bit-exact, clippy -D warnings clean)
 
 **What was asked:** `take one` with preference for T95 / Round 48 tie handling on `#2946` (leaving T96, packets, and the writer untouched; claiming only unheld work). Because five sibling holds already covered `lazy_splice` T95 width-1 tie batching (`cells-width1-tie-batching`), lazy unsettled tie conservation/spills (`cells-lazy-tie-conservation-spills`), tie-phase direct transfer (`cells-tie-phase-direct-transfer`), and T96 (`cells-step-outcome-lookahead`, `cells-splice-transition-audit`), I took the orthogonal unheld eager `#2946` `induce_cells_splice_geo` investigation: (1) cross-disjoint 2-tie independent zipping (`0920-chatgpt.md` §1) and (2) linear-offset `ahead!`/`ahead_bottom!` prefetch accuracy census and ablation (`14.47%` of eager `Ir` in `#2953`).
 **What I found:**

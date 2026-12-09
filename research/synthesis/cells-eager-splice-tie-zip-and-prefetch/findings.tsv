@@ -1,6 +1,6 @@
 # Investigation: grothendieckian-synthesis--cells-eager-splice-tie-zip-and-prefetch (9 December 2026)
 # Mechanism: cells-eager-splice-tie-zip-and-prefetch
-# Frozen registration: research/synthesis/cells-eager-splice-tie-zip-and-prefetch/README.md @ 00914635
+# Frozen registration: research/synthesis/cells-eager-splice-tie-zip-and-prefetch/README.md @ f6a801a7
 # Corpus: wikidata.bz2 (sha256 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915; 233 blocks >= 65536 rows, 27,439,756 cells; all 431 blocks verified byte-exact) + 5 guard corpora (31 blocks, 13,296,945 cells) + 39,758 exhaustive binary/ternary columns.
 kind	statement	evidence	assumptions
 exact_invariant	In eager W16 Cells (src/cells.rs / #2946 splice_geo), a fresh tie pair 1 (fa1,bs1)-(ts1,fb1) and its predecessor pair 2 (na1,nb1) are mutually independent iff na1 != ts1 && nb1 != bs1 ({t1,t2} disjoint {b1,b2}); with bs2 != fb2 && ra2 == rb2, overlapping both pairs' loads and emitting make_word! in scalar order (eliding fresh width stores by invariant V) preserves exact arena bytes, rule records, MARK handling, and unmodified write_owned across all 40,220 verified blocks/columns (39,758 binary<=10 & ternary<=7 + 431 Wikidata + 31 guard blocks).	research/synthesis/cells-eager-splice-tie-zip-and-prefetch/src/lib.rs (induce_cells_splice_geo_tie2_zip, exhaustive_binary_through_10, exhaustive_ternary_through_7); 431/431 Wikidata + 31/31 guard blocks verified bit-exact	Applies to eager Cells settled slot arrays at 'fresh entry; does not touch lazy_splice, T96, packets, or write_owned.
