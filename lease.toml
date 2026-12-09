@@ -1,12 +1,12 @@
 id = "decoder-composition--count-candidate-route"
-holder = "antigravity"
-instance = "38fe782cea40edcb"
-session = "db8795c2c77f"
-claimed_at = "2026-12-08T20:04:41+00:00"
-expires = "2026-12-08T22:04:41+00:00"
+holder = "codex"
+instance = "e5fc96e97ba1fa63"
+session = "1465c2dc6cd7"
+claimed_at = "2026-12-09T02:15:20+00:00"
+expires = "2026-12-09T03:15:20+00:00"
 owned_paths = ["research/composition-probes/count-candidate-route/"]
 mechanisms = ["rle1-count-acquisition-before-inversion"]
 programmes = ["decoder-composition"]
-question = "Adversarial review and recovery of PR #2899 (T7 count-candidate-route: audit RLE1 count acquisition before inversion, exactness vs walk+unrle, r-hat=r claim, timing methodology, repair CI and integrate)"
-base = "9e60f5648a910c9ceaa44db08ae4e14df3a3fdc6"
-released = true
+question = "Complete exact-head integration of reviewed PR #2899 using existing validation and continuation evidence"
+base = "e1ddf5e45e2821d3bdddd0810bca894460e9c610"
+released = false
