@@ -7,4 +7,4 @@ expires = "2026-12-09T10:12:38+00:00"
 owned_paths = ["docs/site/blog/2026-12-09-bounded-bands-and-progress.md"]
 mechanisms = []
 base = "a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"
-released = false
+released = true
