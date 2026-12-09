@@ -5,11 +5,11 @@
   "custodian": "aada01571ef30353",
   "custody_deadline": "2026-12-09T04:15:35Z",
   "mode": "swarm",
-  "reason": "Peer 3 independently audited (swarm.py depart --repo exit 0, PR #2947 merged ef3e411a3b393a3c0bd7b53563be24a97143cd99 on origin/master, hold grothendieckian-synthesis--cells-successor-twin-reuse released=true, no active processes) and physically retired individually; clone left intact. Peers 1 and 2 active. Custody deadline 2026-12-09T04:15:35Z; native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2; bounded reactive join active; no refill.",
+  "reason": "Peers 3 and 1 independently audited and physically retired individually (clones left intact): Peer 3 PR #2947 merged ef3e411a3b393a3c0bd7b53563be24a97143cd99, hold released=true; Peer 1 PR #2946 merged 94325fbdeb8111c7b07472704a0b18ee31e4355c, hold grothendieckian-synthesis--cells-phase-chain-splice released=true, depart exit 0, no active processes. Peer 2 active. Custody deadline 2026-12-09T04:15:35Z; native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1; bounded reactive join active; no refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T02:15:35Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-09T02:58:58Z"
+  "updated_at": "2026-12-09T03:04:22Z"
 }
