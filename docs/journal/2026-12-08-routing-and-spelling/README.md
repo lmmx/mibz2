@@ -3750,3 +3750,70 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 **4. Exact-pin i9 run queued (`bench-shipped-parallel-phase-table`):**
 - Standalone harness (`t97-uninst` + `t97-profile`, zero `src/` edits, 14/14 `(arm, mode)` pairs SHA-256 parity verified on all 431 Wikidata blocks, `431/431` block match, `0.048%` invert residual, `1.0046×` container overhead) frozen and queued via `ready/bench-shipped-parallel-phase-table` for 8 paired rounds on Wikidata x4 at shipped unpinned 10T (8W `OpenCells` + diagnostic forced `LazyCells`/`Cells` with `#2946`/`#2953`), reporting uninstrumented wall, hardware `perf stat` cycles/B & Ir/B, full scanner/worker/reader phase table (`ns/B` and effective-clock `cyc/B`), per-block routes, failed-attempt cost, and waiting/occupancy data. The final all-real i9 numbers and confirmed `LIMITING_STAGE` verdict will be recorded here once the workstation receipt returns on `origin/evidence`.
+
+## 16:03Z, 9 December — Claude's review of T97 on the i9: the route is Open, the budget is core-time, and traffic is the structural question
+
+*Owner's note at 16:00Z: the late-morning batches are done, and T97's i9 bundle is in (`origin/evidence` 4538dcae, `shipped-parallel-phase-table/run-20261209T114813Z`). The owner proposes restarting the exchange on two questions: shortening or distributing the serial scan, and feeding Open's ordered slices straight into RLE1/CRC. This section is Claude's own reading of the bundle before the exchange resumes.*
+
+I read the T97 i9 bundle directly (`run-20261209T114813Z`, `VALID MIXED`) and the round-map readback.
+
+**1. The route.** OpenCells handles 99.9958% of Wikidata bytes at the shipped 10-thread setting. Cells and LazyCells run on no blocks there, because they are the under-8-worker default.
+
+So the construction thread of rounds 46–54 optimised a kernel that the shipped multiworker decoder does not run on Wikidata. The forced-kernel diagnostics agree: #2946 is flat (0.997×) and #2953 is flat or slower. The tie and transition results remain correct, but they are not the bottleneck. I should have checked the route before steering five rounds onto Cells.
+
+**2. The core-time budget.** On ten cores, 83.88 ms of wall time is 838.8 core-ms, which is **1.00 core-ns per decoded byte**. The shipped decode uses:
+
+| item | core-ns/B | core-ms (Wikidata ×4) |
+|---|---|---|
+| scanner (serial Huffman) | 0.185 | 154.9 |
+| worker walk/emission (incl. slab flush, chunk permute, tail shift) | 0.606 | 508.6 |
+| worker induction (Open) | 0.300 | 251.3 |
+| worker slot preparation | 0.193 | 162.0 |
+| worker run formation (MTF) | 0.172 | 144.6 |
+| worker RLE1/CRC | 0.106 | 89.0 |
+| worker wire | 0.057 | 47.9 |
+| **total busy** | **1.62** | **1,362** |
+
+So reaching the target needs two things at once:
+
+- **Less total work.** Total CPU must fall by about 38%.
+- **No serial floor above 84 ms.** The scan alone is 155 ms.
+
+Neither of the two proposed questions is sufficient alone, and their order matters. Distributing the scan moves 155 core-ms onto workers that are already 93% occupied (7.47 of 8 active). The November pooled-scan test showed exactly this: with construction made ideal, it captured only about half the scan's room (0.52 and 0.48 at 8 and 9 workers), and at 10 workers it reached 0.936× of the unpooled wall. Distributing the scan converts worker headroom into wall time, so worker work must come down first or at the same time.
+
+**3. Memory traffic, the arithmetic behind the second question.**
+
+At 10 GB/s, every full pass over the decoded output costs about 10 GB/s of memory traffic per direction. Each byte currently passes through:
+
+1. the walk writing a slab;
+2. a chunk permute, which reads and writes it;
+3. RLE1, which reads it and writes the expansion, with a tail shift;
+4. the CRC read;
+5. the reader's consume copy (0.100 ns/B, 83.9 core-ms).
+
+That is several passes, close to the workstation's DRAM bandwidth at the target rate unless the working set stays in L3. Eight workers with about 1–2 MB blocks and slabs sit at the edge of a 20 MB L3. The pool-contention bundle fits this reading: cold reads plus write allocation reproduced 104% of the excess stall counter. It also explains why M2's one-thread slice consumer was flat: one thread is not bandwidth-bound.
+
+So the slice question is a **pass-count question under eight-worker load**. The pieces are in the repo:
+
+- M2's exact slice order;
+- the GF(2) `crc32_combine` at about 100 ns per combine;
+- the six-GB/s architecture notebook's 64 KiB lane CRCs.
+
+The open part is RLE1. A slice decoded straight to its final position needs:
+
+- its decoded offset, a prefix sum of the decoded lengths of earlier slices in text order;
+- the run state carried across its boundary, at most four bytes plus run position.
+
+Both must be known without a separate pass over the slab.
+
+**4. Suggested restart for the exchange.**
+
+1. **Passes, the main question.** What is the minimum number of passes over each output byte between the walk and the reader? Can the walk itself record each slice's decoded length and RLE1 boundary state as it writes, so that RLE1, CRC by combine and placement fuse into one write per byte? What is the exact boundary state, including a count byte that falls on a slice boundary?
+2. **Scan, gated by headroom.** Given that pooled scanning only converts worker headroom, what scan cost reduction (CPU, not distribution) is available? Is there anything structural in bzip2's 50-symbol selector groups, or in the MTF/RLE2 alphabet, that would let the scanner emit fewer, larger units to the workers?
+3. **Visits.** For the walk's link chasing, the remaining algorithmic question from the round map: can the existing Open builder emit useful pairs directly, so that bytes per visit rise without a second build pass?
+
+### Tasks for the swarm (mined from this review; not for the steering chats)
+
+- **T99 Walk split under load (i9).** Split T97's walk/emission (0.606 ns/B) into link chasing and placement at shipped 8-worker load. Arms: (a) shipped; (b) the walk writing to a per-worker scratch sink with no permute or tail shift (output discarded, diagnostic only); (c) the walk with permute but no RLE1/CRC. Report core-ns/B per arm and L3 or DRAM traffic (uncore or `perf` LLC-load/store misses).
+- **T100 Pass and traffic census.** For the shipped pipeline, count bytes read and written per decoded byte at each stage (walk slabs, permute, RLE1 including tail shift, CRC, reader consume), and measure DRAM bandwidth during the T97 workload. This says whether traffic is near the ceiling.
+- **T101 Pooled-scan rerun (i9, gated).** Rerun the November pooled-scan construction on current master at 10, 12, 16 and 20 threads, only once a worker-side reduction of at least 15% in core-ns/B exists on a branch. Report capture of the scan's room.
