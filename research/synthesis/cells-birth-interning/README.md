@@ -148,6 +148,88 @@ Paired 5-round interleaved in-process medians (`bench corpora/wikidata.bz2 eager
 
 ---
 
-## Result
+## Result (i9-10900K readback, 9 December 2026)
 
-Pending the i9 run (`receipts/bench-cells-birth-interning/`).
+### 1. Bundle, pin, corpus, execution, and scorer verification
+
+- **Bundle & receipts (`origin/evidence`):**
+  - Evidence commit: `8f2be107b2b7007e2bccf478f0b2458b0c1d8151` (`evidence: cells-birth-interning/run-20261209T103350Z`, `2026-12-09T10:41:52Z`).
+  - Archive: `cells-birth-interning/run-20261209T103350Z.tar.gz` (35,133 bytes); SHA-256 `ba83ba105adbfe3d40a758011d17c38f599bd87ffd680b415237e2faf81f10a8` verified identically across the `.sha256` sidecar, commit message, `evidence.json`, and independent `sha256sum`.
+  - Receipt chain (`receipts/bench-cells-birth-interning/20261209T103345Z-f1d89f210947/`): `started.json` (`58126a8f`, `10:33:45Z`), `evidence.json` (`224b991f`, `10:41:56Z`), `ended.json` (`65900dde`, `10:42:01Z`, `exit = 0`, `outcome = "passed"`, elapsed `8m16s` vs `expect=20m`).
+- **Code pin & source hashes:**
+  - Run pin `f1d89f2109474a153c8728b1292f6ccd1fdbbb2e` (`commit.txt`, `started.json`, `ended.json`); zero commits modified `research/synthesis/cells-birth-interning/` between `f1d89f210947` and `01f755059330`.
+  - Source hashes in `meta.json` match `origin/master` identically: `kernel.rs` `2f2567bbbc216cbaa4f03b231c9286ae9a2d24b7aceb684c86b97dd7bff16535`, `main.rs` `9cb4820ef1b63ba14d4f61401d567e983323bbe096867b10fd6ff1fcaa96dd10`. Release binary SHA-256 `788fc87ffd6c603f220d7b764ee587c0c2e35704d660babc34bb4de6775d4b5b` (`rustc 1.99.1 (58cf8f9c3 2026-10-13)`, LLVM 23.1.1, `#![forbid(unsafe_code)]`, `--locked --release`, baseline codegen).
+- **Corpus & exactness:**
+  - Corpus: `wikidata.bz2` SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`, `eager` sample (**196/196 full-period blocks**, 176,398,965 decoded bytes, 12,101,142 run records, 20,456,299 Cells steps).
+  - Pre-timing `exhaustive`: 19,034 cases × 6 arms, `failures = 0`. Pre-timing `audit`: 196 eager blocks × 6 arms, `exact_failures = 0`, reproducing every structural count in §A (`rules_stored`, `arena_bytes`, `commands`, `greedy_events`, `lyndon_gap_total = 0`, `dup_same_bw_as_prev_step = 1,981,664 / 1,981,667`) to the single rule/byte.
+  - Timed output folds identical across every arm, copy, and repeat (`1c`: `4135223350823952405`; `10c`: `12363042220694770062`); induce folds constant across repeats per `(copies, arm)` (with `intern_bw_local == bigram_greedy`).
+- **Execution conditions:**
+  - Host: `Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz` (10 cores / 20 CPUs, Linux `6.8.0-57-generic`, `governor = powersave`, `no_turbo = 0`, `aslr = 2`, `perf_event_paranoid = 0`, `cpu_quota = max`, `require_i9 = true`, `smoke = false`).
+  - `72/72` planned cells complete (`45` at 1c pinned core 2, `5 × 15` loop reps; `27` at 10c pinned cores `0..9`, `3 × 10` loop reps), 0 errors, 0 timeouts, `rc = 0` on every copy.
+  - Minimum `enabled%` across all 72 cells × all copies × all 5 events (`cycles`, `instructions`, `branch-misses`, `stalls_mem_any` = `event=0xa3,umask=0x14,cmask=20`, `task-clock`): **`100.0%`** (zero multiplexing).
+  - Stability & clock agreement: `1c` `base_spread = 1.0032×` (≤ 1.10), `base_clock_disagreement = 0.047%` (≤ 15%), `5.30 GHz`, `38–53°C`; `10c` `base_spread = 1.0052×` (≤ 1.10), `base_clock_disagreement = 7.125%` (≤ 15%), `4.82–4.90 GHz`, `39–50°C` (one transient `82°C` sensor reading at `10c rep 2 base/induce`; `rep 2 base` stayed within 0.5% of `rep 0`/`rep 1`).
+- **Frozen scorer verification:** `python3 research/synthesis/cells-birth-interning/test_physical.py` (`9/9` pass) and `python3 research/synthesis/cells-birth-interning/physical.py score` reproduce `score.json` and `outcome.txt` byte-for-byte identically.
+
+### 2. Frozen verdicts
+
+```text
+VALID: intern_bw_local=STOP (1c 1.2733x, d_construct +45.85ms, d_write_saved +0.28ms, net -45.82ms; 10c GO 0.8715x) | intern_full=STOP (1c 2.5910x, d_construct +267.48ms, d_write_saved +0.48ms, net -266.43ms; 10c STOP 2.2171x) | bigram_greedy=STOP (1c 1.6108x, d_construct +45.89ms, d_write_saved -55.57ms, net -102.23ms; 10c STOP 1.2613x)
+```
+
+- **Primary cell (1 copy, solo L3-resident, 5.30 GHz):** **STOP on all three candidate arms** (`intern_bw_local`, `intern_full`, `bigram_greedy`), matching every §5 pre-run prediction.
+- **Secondary cell (10 copies, contended 20 MiB L3 / DRAM across cores `0..9`, 4.82–4.90 GHz):** **`intern_full` STOP** (`2.2171×`), **`bigram_greedy` STOP** (`1.2613×`), and **`intern_bw_local` GO** (`0.8715×`, all 3 repeats `< 1.00`: `0.8715×, 0.8719×, 0.8611×`) — an unpredicted L3-contention flip on standalone eager W16 Cells whose mechanism and strict scope boundaries are dissected below.
+
+### 3. Paired metrics and hardware counters
+
+#### A. 1 copy pinned solo (primary; 5 repeats × 15 loop reps, 5.30 GHz, per-pass medians over 196 eager blocks)
+
+| arm | class | `induce` Mcyc (ms) | `write` Mcyc (ms) | `combined` Mcyc (ms) | `comb` ratio `[min..max]` | `ind` / `wr` ratio | `clk_ind` / `clk_scn` / `clk_cpy` (ms) | `comb` Mins (IPC) | `ind` / `wr` Mbr | `ind` / `wr` Mmem (`% comb`) |
+|---|---|---:|---:|---:|---|---:|---|---:|---:|---:|
+| `base` | — | 697.97 (131.79) | 189.02 (35.65) | 886.87 (167.35) | `1.0000×` | — | `131.74 / 26.21 / 9.46` | 2,299.3 (2.59) | `4.55 / 1.75` | `80.43 / 21.74` (11.5%) |
+| `intern_bw_local` | **STOP** | 941.53 (177.63) | 187.80 (35.55) | 1,129.54 (213.23) | **`1.2733×`** `[1.2691..1.2783]` | `1.3480× / 0.9960×` | `177.92 / 26.44 / 8.58` | 2,578.3 (2.28) | `8.72 / 1.60` | `92.23 / 20.31` (10.0%) |
+| `intern_full` | **STOP** | 2,117.40 (399.73) | 180.85 (34.23) | 2,298.25 (433.97) | **`2.5910×`** `[2.5845..2.6261]` | `3.0252× / 0.9801×` | `398.98 / 26.41 / 8.53` | 4,658.0 (2.03) | `14.84 / 1.41` | `433.27 / 23.15` (19.9%) |
+| `bigram_greedy` | **STOP** | 943.08 (177.99) | 482.98 (91.22) | 1,425.89 (269.21) | **`1.6108×`** `[1.6046..1.6136]` | `1.3478× / 2.5585×` | `178.26 / 50.74 / 40.43` | 2,852.0 (2.00) | `8.72 / 5.27` | `93.18 / 88.20` (12.7%) |
+
+Paired deltas vs `base` at 1 copy:
+- `intern_bw_local`: `d_construct = +45.85 ms`, `d_write_saved = +0.28 ms`, `net = -45.82 ms` (`tot_all` incl. `slots` `1.1822×`).
+- `intern_full`: `d_construct = +267.48 ms`, `d_write_saved = +0.48 ms`, `net = -266.43 ms` (`tot_all` `2.0609×`).
+- `bigram_greedy`: `d_construct = +45.89 ms`, `d_write_saved = -55.57 ms`, `net = -102.23 ms` (`tot_all` `1.4067×`).
+
+#### B. 10 copies pinned across cores 0..9 (secondary; 3 repeats × 10 loop reps, 4.82–4.90 GHz, per-pass medians over 196 eager blocks)
+
+| arm | class | `induce` Mcyc (ms) | `write` Mcyc (ms) | `combined` Mcyc (ms) | `comb` ratio `[min..max]` | `ind` / `wr` ratio | `clk_ind` / `clk_scn` / `clk_cpy` (ms) | `comb` Mins (IPC) | `ind` / `wr` Mbr | `ind` / `wr` Mmem (`% comb`) |
+|---|---|---:|---:|---:|---|---:|---|---:|---:|---:|
+| `base` | — | 1,004.79 (205.13) | 1,698.17 (347.27) | 2,716.59 (556.88) | `1.0000×` | — | `377.94 / 105.30 / 38.69` | 2,301.7 (0.85) | `4.57 / 1.77` | `351.25 / 1,164.72` (55.8%) |
+| `intern_bw_local` | **GO** | 1,014.53 (207.52) | 1,345.49 (273.51) | 2,356.71 (481.04) | **`0.8715×`** `[0.8611..0.8719]` | `0.9986× / 0.7851×` | `338.31 / 72.55 / 39.38` | 2,579.8 (1.09) | `8.73 / 1.64` | `189.98 / 779.45` (41.1%) |
+| `intern_full` | **STOP** | 4,998.39 (1,020.92) | 1,008.84 (198.47) | 6,007.23 (1,225.96) | **`2.2171×`** `[2.2113..2.2185]` | `4.9705× / 0.5879×` | `1,157.97 / 48.75 / 20.12` | 4,666.9 (0.78) | `14.98 / 1.43` | `3,226.57 / 761.18` (66.4%) |
+| `bigram_greedy` | **STOP** | 1,003.59 (202.44) | 2,429.68 (507.86) | 3,427.18 (708.82) | **`1.2613×`** `[1.2569..1.2727]` | `0.9988× / 1.4139×` | `363.93 / 110.96 / 184.04` | 2,854.8 (0.83) | `8.73 / 5.30` | `181.82 / 1,673.02` (54.1%) |
+
+Paired deltas vs `base` at 10 copies:
+- `intern_bw_local`: `d_construct = +2.39 ms`, `d_write_saved = +76.94 ms`, `net = +68.70 ms` (`tot_all` incl. `slots` `0.8994×`; in-pipeline `clk_comb` `0.8678×`, `450.24 vs 521.92 ms`, `-71.68 ms`).
+- `intern_full`: `d_construct = +815.94 ms`, `d_write_saved = +148.80 ms`, `net = -669.08 ms` (`tot_all` `1.9511×`; in-pipeline `clk_comb` `2.3623×`).
+- `bigram_greedy`: `d_construct = -0.28 ms`, `d_write_saved = -150.62 ms`, `net = -151.94 ms` (`tot_all` `1.2056×`; in-pipeline `clk_comb` `1.2669×`).
+
+### 4. Dissection: writer gain vs total gain after interning
+
+1. **Solo (1 copy, L3-resident): no writer gain and large construction loss.**
+   - With 20 MiB L3 serving one copy, `base` is compute/latency-dominated (`IPC = 2.59`, `stalls_mem_any = 11.5%` of combined cycles).
+   - Both `intern_bw_local` (`write` `0.9960×`, `+0.28 ms` saved; `clk_scan` `26.44 vs 26.21 ms` is `+0.22 ms` slower, `clk_copy` saves `0.88 ms`) and `intern_full` (`write` `0.9801×`, `+0.48 ms` saved) merely break even in the writer: the canonical `seen`-bitset + `pos` + `cmds` scan tax neutralises the −30.6% / −31.3% rule reduction.
+   - Meanwhile, `intern_bw_local` adds `+322.3 M` instructions (+18.4%) and `+4.17 M` branch misses (+91.5%) in `induce` (`+45.85 ms`, `1.3480×`), and `intern_full` adds `+2,410.9 M` instructions, `+10.29 M` branch misses, and `+352.8 M` memory stalls (`+267.48 ms`, `3.0252×`). `bigram_greedy` loses on both halves (`induce` `1.3478×`, `write` `2.5585×` with `clk_copy` `4.28×` slower at `40.43 vs 9.46 ms`).
+2. **Contended L3/DRAM (10 copies): writer gain does not imply total gain.**
+   - **`intern_full` illustrates the split sharply:** at 10 copies it achieves a large **writer gain** (`write` differential `0.5879×`, `+148.80 ms`; in-pipeline `clk_write = 68.79 vs 143.98 ms = 0.4776×`, partially aided by reduced write-phase DRAM contention while copies spend 94% of their time in slow induction), yet its global hash-consing `induce` explodes to `4.9705×` differential (`3.0654×` in-pipeline, `3,226.6 M` memory stalls), yielding a **2.2171× total loss (STOP)**.
+   - **`bigram_greedy` fails even under 10-core contention:** `induce` breaks even (`0.9988×`), but cold long-distance copies push `write` to `1.4139×` differential / `2.0486×` in-pipeline (`clk_copy = 184.04 vs 38.69 ms = 4.76×`; `write_stalls_mem = 1,673.0 M`), giving **1.2613× total (STOP)**.
+   - **Why `intern_bw_local` flips to `0.8715× GO` at 10 copies:** Under 10-core L3 contention (2 MiB L3/core), `base` becomes severely L3/DRAM-bound (`base` combined `stalls_mem_any` jumps **14.8×** from `102.2 M` at 1c to `1,516.0 M` at 10c, **55.8%** of combined cycles; `IPC` drops from `2.59` to `0.85`). Using only an 8 KiB L1D `bw`-local table, `intern_bw_local` shrinks per-block `rules + arena` by **−38.0%** (`884.4 -> 548.7 KiB/block`: rules `517.5 -> 359.0 KiB`, arena `366.9 -> 189.7 KiB`, saving `3.36 MiB` across 10 copies). That cuts combined `stalls_mem_any` by **`−546.5 M` cycles (−36.1%)**, overwhelming its `+278.1 M` extra instructions (+12.1%) and `+4.03 M` extra branch misses (+63.6%) for a net **−359.9 M cycle (−12.85%)** combined win (`0.8994×` including `slots`).
+   - **Cross-stage L3 eviction attribution note at 10 copies:** In stage `induce` alone (without the 900 KiB output buffer running), `base` `clk_induce` is `211.1 ms`; once `write` runs inside stage `all`, the output buffer evicts L3 and pushes `base` `clk_induce` to `377.9 ms` (likewise `slots` inside `all` rises from `154.3` to `188.7 ms`, explaining the `7.1%` `base_clock_disagreement`). Because stage differentials (`all − induce`) fold that cross-stage L3 eviction onto `write_cycles`, they make `intern_bw_local` look break-even in `induce` (`0.9986×`) and `−21.5%` in `write` (`0.7851×`). In-pipeline internal clocks inside stage `all` show the gain split across **both** phases: `clk_induce` drops **−10.5%** (`377.94 -> 338.31 ms`, `-39.63 ms`) and `clk_write` drops **−22.3%** (`143.98 -> 111.93 ms`, `-32.06 ms`, entirely in `clk_scan` `105.30 -> 72.55 ms` = **−31.1%**, tracking the −30.6% rule reduction once rule reads miss L2/L3, while `clk_copy` is flat `38.69 -> 39.38 ms`), giving `0.8678×` in-pipeline combined — matching the frozen `0.8715×` perf-counter ratio to within 0.4%.
+
+### 5. What this rules out, what it rules in, and steering scope
+
+- **Ruled out (closed on i9 hardware):**
+  1. Global birth hash-consing (`intern_full`): `STOP` at both 1c (`2.5910×`) and 10c (`2.2171×`).
+  2. 01:52Z one-probe bigram-hash greedy emission (`bigram_greedy`): `STOP` at both 1c (`1.6108×`) and 10c (`1.2613×`); cold long-distance copies dominate despite −60.2% fewer emission events.
+  3. Solo / L3-resident birth-interning (`intern_bw_local` at 1c): `STOP` (`1.2733×`; `+34.8%` induce, break-even `0.9960×` write).
+  4. Reopening T88–T90 (emission consolidation) or reviving equal-word packets (T93–T94 remain closed).
+- **Ruled in (strictly scoped observation):**
+  - On standalone safe-Rust eager W16 Cells at 10 pinned copies sharing 20 MiB L3, `rules + arena` working-set size (`884 -> 549 KiB/block`) is a real L3/DRAM bottleneck: cutting it by 38% with an 8 KiB L1D `bw`-local table yields `0.8715×` combined (`−36.1%` `stalls_mem_any`).
+- **Steering direction unchanged (no new run; paused pending T97):**
+  - T91's frozen primary verdict is **STOP** on all three arms; this readback does **not** change the current steering direction (paused awaiting T97's matched 10-thread full-decoder phase table and T98 slot-preparation attribution).
+  - The 10c `intern_bw_local` result is a standalone `#![forbid(unsafe_code)]` eager W16 `Cells` microbenchmark on the 196 eager-admitted blocks — **not** the shipped 10-thread parallel decoder (`OpenCells` with `LazyCells` fallback, `unsafe` `src/cells_owned.rs`, serial Huffman scanner, MTF/RLE2, RLE1/CRC, staggered worker stages), which is T97's scope. Moreover, a `+27.3%` solo regression is disqualifying without concurrency gating or a representation-level footprint reduction. If T97 later shows that `rules + arena` L3 misses are a primary worker bottleneck in the shipped 10-thread mix, this counter signature (`−546.5 M` `stalls_mem_any` from `−336 KiB/block`) is already measured; until then, T91 is closed with no follow-up run.
