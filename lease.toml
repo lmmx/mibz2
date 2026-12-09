@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-splice-transition-audit"
+id = "grothendieckian-synthesis--cells-lazy-tie-conservation-spills"
 holder = "antigravity"
-instance = "d3c3b60e7b4e6021"
-session = "8ce5c9146c07"
-claimed_at = "2026-12-09T09:23:21+00:00"
-expires = "2026-12-09T11:23:21+00:00"
-owned_paths = ["research/synthesis/cells-splice-transition-audit/"]
-mechanisms = ["cells-splice-transition-audit"]
+instance = "6e5ee18b18e84993"
+session = "bf89c069c725"
+claimed_at = "2026-12-09T09:24:22+00:00"
+expires = "2026-12-09T13:24:22+00:00"
+owned_paths = ["research/synthesis/cells-lazy-tie-conservation-spills/"]
+mechanisms = ["cells-lazy-tie-slot-conservation-and-spill-elimination"]
 programmes = ["grothendieckian-synthesis"]
-question = "Independent exact splice transition audit of #2946 (induce_cells_splice_geo and induce_lazy_splice): complete transition automaton and slot read/write verification across all step kinds (ties with 0/1/2-sided and lazy TAG aliases, marks, terminal, strict k=1 and k>=2 exits), exact next-outcome determinability rule with minimal missing-load and tie-prefix obstruction witnesses, 233-block Wikidata transition census, and concrete per-test Callgrind Bcm attribution on the unchanged #2946 splice baseline."
-draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "research/synthesis/cells-phase-chain-splice/src/lib.rs@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/0848-claude.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9", "docs/journal/2026-12-08-exchange/round-map.md@181d94677ce09c53f4ffd07d4ff0323d716e87c9"]
-checkpoint = "research/cells-splice-transition-audit"
+question = "With T95 (width-1 tie-streak batching) and T96 (step-outcome lookahead) held by sibling peers, attack the third round-48 construction-constant lever on the unchanged #2946 lazy_splice baseline: why does induce_lazy_splice still cost 95.21 Ir/cell vs eager splice_geo 54.58 Ir/cell (+74%)? Prove exact lazy tie-slot conservation (deferred settlement and dead-slot reuse on stream-born/mixed ra==rb ties, with minimal counterexample to phase-exit stale-width elision), perform PC-level Callgrind+objdump spill attribution of lazy_splice, and compare exact ablated arms (lazy_control, lazy_splice, lazy_tie_conserve, lazy_cold_split, lazy_tie_cold) on exhaustive small columns, 5 guard corpora, and all 233 Wikidata blocks (leaving T95, T96, packets, and write_owned untouched)."
+draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-cut-attribution/README.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:src/cells_lazy_induce.rs"]
+checkpoint = "research/cells-lazy-tie-conservation-spills"
 base = "181d94677ce09c53f4ffd07d4ff0323d716e87c9"
 released = false
