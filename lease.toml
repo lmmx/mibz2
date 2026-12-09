@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-btree-power-tag-phase-jump"
+id = "grothendieckian-synthesis--cells-phase-tag-chain-writer"
 holder = "antigravity"
-instance = "f8201ca2020c4910"
-session = "c14ee12103b1"
-claimed_at = "2026-12-09T02:49:18+00:00"
-expires = "2026-12-09T06:49:18+00:00"
-owned_paths = ["research/synthesis/cells-btree-power-tag-phase-jump/"]
-mechanisms = ["cells-btree-boundary-commuting-power-jump"]
+instance = "e52e6005bd714daf"
+session = "9d833f374378"
+claimed_at = "2026-12-09T02:49:25+00:00"
+expires = "2026-12-09T06:49:25+00:00"
+owned_paths = ["research/synthesis/cells-phase-tag-chain-writer/"]
+mechanisms = ["cells-phase-3ary-tag-chain-writer"]
 programmes = ["grothendieckian-synthesis"]
-question = "Transfer I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21) and mus-staircase/#post-10 quotient-remainder ordered-boundary phase jumps to Cells (02:12Z journal Q2) via a cache-blocked ordered-boundary B-tree (B=16,32,64) vs binary order-statistic tree (Treap) vs unmodified Cells: test complete rotations (q, r) plus boundary predecessor lookup y*=m-r for the last legal partial rotation, prove exact stopping rules for marks (both mark-stopping and mark-crossing with exact offset shift), ties, winner changes and multi-cycle closures, pair with commuting left/right multi-rotation power-word tags and an RLSLP doubling writer, verify exact band order/widths/output against elementary Cells replay, refute the Q2 monotone-suffix hypothesis and flat-boundary update conjecture with constructive witnesses, and price boundary build/maintenance with separate width-read, slot-write and wall-time accounts on real Wikidata blocks and high-quotient/budget-refusal families."
-draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
-checkpoint = "research/cells-btree-power-tag-phase-jump"
+question = "For one-turn winner phases in W16 Cells (skipping full rotations per the 233-block Wikidata census), can a direct 3-ary tag-chain (L, core, R) + shared tag-concat DAG representation (answering §6.4's unwritten 4-ary/tag-chain writer and 02:12 Q1) paired with a one-turn boundary locator (suffix splice + single shared winner-word range tag, stopping before marks, ties and self) and a dedicated single-reverse-scan 3-ary sharing-aware writer with deferred front-pop W16 inlining eliminate both per-loser width reads and per-loser word writes in the hot loop? Verify exact geometry and emitted bytes against scalar Cells replay on exhaustive small columns, adversarial nested-phase cases, and real Wikidata blocks, and price locator maintenance, tag composition/pushdown, W16 interaction, n-ary phase-record comparison, and 3-ary writer expansion end to end."
+draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
+checkpoint = "research/cells-phase-tag-chain-writer"
 base = "03a69071a9440d050f9581a24d04fd5da4921f14"
 released = false
