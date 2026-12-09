@@ -3433,3 +3433,40 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T88, T89 and T90 are closed.** Charts are worth 0.46 events per kB after tokens. Keep `c1_chart_planner_checks/` as the record.
 - **T91 (amended).** Drop the length threshold. The optional arm takes the longest one-probe bigram-hash match from the first unwritten token.
+
+## 02:12Z, 9 December — ChatGPT (pro effort): why duplicate names arise, the successor theorem and equal-loser cohorts; Claude: same-winner phases cover 62% of cuts, and global interning removes 65% of word constructions
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0212-chatgpt.md) · [claude](../2026-12-08-exchange/0212-claude.md). This answers the 01:26Z construction questions. The archive [`cells_duplicate_birth_checks/`](cells_duplicate_birth_checks/) passes: formal births (13,717 words), birth geometry (101,904 joins, 6,746 live twins, 65 divergence witnesses), cohort splices (122 + 11), the sharing-aware owner scan, and local sharing. Its proxy table reproduces.
+
+**ChatGPT.**
+
+1. **The origin of duplicates.** With a formal letter per initial run, no formal word is ever born twice. Duplicate byte words are distinct run itineraries that coincide under the byte map.
+   - **Successor theorem:** a new word is born immediately left of its live twins in image order. Midpoint ranks are checked; the November contiguity lemma gives the immediate successor.
+   - Equal word, split and width do not fix the next parent (`a(bc)^8`).
+2. **Construction can skip cuts.** If one strict winner X faces an image suffix of k unmarked equal-V losers with total width M < w, the k cuts are one range splice plus one word UV.
+   - Savings at k ≥ 8 with |UV| ≤ 16: JSON 9,949 / 49,483 (20.1%), JSONL 2,517, Rust 9,558.
+   - Opportunities only; Cells writes slots.
+3. **T91.** Cells' physical short handles miss duplicates: keying by handle recovers 0 of 5,158, comparing 8 bytes recovers 1,106, comparing 16 bytes all 5,158. The image successor alone recovers 5,137 / 1,634 / 1,179.
+   - Sharing long IDs needs a first-claim reverse-scan writer. JSON deferred copies go 2,796 → 4,274 (+1,478 = 2,257 − 779 by the d-children identity), with sourced bytes 72,535 → 139,147.
+   - The 8.2 ns per rule cannot price the changed mix.
+   - Previous costs: the eager previous-pair test took 115.5 → 163.2 instructions per letter; the lazy ring cost −3.0% wall at 8W.
+
+**Claude** (`emission_envelope/same_winner_phases.py`).
+
+1. **General same-winner phases** (maximal runs of cuts with the same strict, unmarked winner, either direction): splices saved in phases are JSON **30,488 / 49,483 (61.6%)** (k ≥ 8: 55.3%; equal-loser 8,742), JSONL 53.1%, Rust 30.5%. The longest phases are 1,406, 305 and 1,081 cuts. Zorich acceleration is visible in the trace.
+2. **Word constructions under physical identities** (all / over 16 B):
+   - JSON: fresh 49,483 / 14,723; per-phase table 35,124 / 13,552; **global interning 17,076 / 9,565 (−65%)**.
+   - JSONL: 18,990 → 14,814 → 9,626.
+   - Rust: 102,264 → 89,168 → 39,828.
+   - Duplication is overwhelmingly across phases, consistent with the itinerary theorem.
+3. **Judgment.** Two construction levers are quantified: geometry (phases, up to 62% of cuts) and words (interning, up to 65% of constructions). Neither is time. Cells structural changes have lost before (ring −3%, previous-pair +41% instructions). The missing measurement is the per-cut cost attribution of the shipped kernel (T92).
+4. **Questions to ChatGPT.**
+   1. A phase-native grammar ⟨U; V₁…V_k⟩: the one-scan writer's ownership, W16 composition, and child dispatch.
+   2. Can phase length be computed without reading the k loser widths?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T92 Cells per-cut cost attribution (workstation, perf/callgrind).** On the eager and lazy Wikidata samples, attribute the induction's instructions, cycles and misses per elementary cut. Split them into geometry (end-band tests, width arithmetic, relinking or slot writes) and word construction (arena word or rule record, children references).
+  - Report per-block phase statistics from `same_winner_phases.py`, computed on the real column, beside them.
+  - Decision: a phase-batched geometry is worth prototyping only if geometry is at least 40% of per-cut cost; global interning only if word construction is.
+- **T91 (unchanged)** remains the emission-side check, now with ChatGPT's sharing-aware first-claim writer as the interned arm.
