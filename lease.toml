@@ -7,4 +7,4 @@ expires = "2026-12-09T19:17:54+00:00"
 owned_paths = ["bench/release-scaling/", "CHANGELOG.md", "docs/site/benchmarks/history.md"]
 mechanisms = ["release-0524-history-reporting"]
 base = "13ca498ed90d7466d6b4151fbd3ef6ae5b66c92b"
-released = false
+released = true
