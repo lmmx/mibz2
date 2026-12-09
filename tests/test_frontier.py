@@ -7028,6 +7028,9 @@ class TestPrototypeSupply(unittest.TestCase):
                      contextlib.redirect_stdout(io.StringIO()):
                     self.assertEqual(self.mod.retirement_check(f"bench-old@{FAKE_PIN}"),
                                      0 if kind == "good" else 1)
+                    if kind == "held":
+                        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+                        self.assertEqual([a for a, *_ in plan], ["report"])
 
     def test_retirement_batch_reads_the_common_ledger_once(self):
         qs = _qs(ready={"bench-old": FAKE_PIN, "bench-second": FAKE_PIN},

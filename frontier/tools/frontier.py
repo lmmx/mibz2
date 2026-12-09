@@ -3253,7 +3253,7 @@ def workstation_ledger(queue_state):
     ready_tags, hold_tags = queue_state["ready_tags"], queue_state["hold_tags"]
     queued = list(dict.fromkeys(r for r, _, _ in queue_state["entries"]))
     in_queue = set(queued)
-    out = {**empty, "state": "clear", "reason": ""}
+    out = {**empty, "state": "clear", "reason": "", "hold_tags": set(hold_tags)}
     out["held"] = [r for r in queued if r in hold_tags]
     out["unsignalled"] = [r for r in queued if r not in ready_tags and r not in hold_tags]
     try:
@@ -3339,7 +3339,9 @@ def retirement_plan(ledger):
         else:
             plan.append(readback(r, sha, "dequeue it"))
     for r, sha, evidenced in ledger["orphans"]:
-        if evidenced and read.get((r, sha)):
+        if r in ledger.get("hold_tags", set()):
+            plan.append(("report", r, sha, "bare ready tag is held; preserve it"))
+        elif evidenced and read.get((r, sha)):
             plan.append(
                 (
                     "retire",
