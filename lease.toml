@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Finish the reviewed T13 handoff at its exact receipt head, reusing known CI where inputs are unchanged."
 checkpoint = "finish-wind-down"
 base = "b10b2a8b51d5b6a5a01fe796a05cbcada52ee7bd"
-released = false
+released = true
