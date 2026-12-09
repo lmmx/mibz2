@@ -5,11 +5,11 @@
   "custodian": "2b7d927da6bca8d9",
   "custody_deadline": "2026-12-09T04:11:43Z",
   "mode": "swarm",
-  "reason": "Two-peer batch admitted; distinct own clones, live GitHub API, normal atomic frontier acquisition and observable terminal-retirement path established. Shared preference: exact Cells operation removal or overlap, read g2/readiness, exclude T91/duplicate joins. No refill. #2910 ready=f2c246363c7ee15721312fba2dd6f6b1df73642a, queue present, released lease, no hold tag, evidence=0b382e9d7327336ba643f6f644c8863c12f135ef contains no Cells attempt. No physical verdict; workstation-local runner/lock/attempt state unavailable from Cloud. No re-pin or duplicate run. Native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Both independent clones verified; first peer acquired cells-selective-word-materialisation. Second independently encountered same mechanism and was informed of the live hold before acquisition to avoid duplicate work; refreshing for a distinct claim. Physical evidence still absent at 0b382e9d, ready pin unchanged f2c24636; workstation-local blocker unknown and queue-state question pending. Frozen scorer tests 11/11 pass (synthetic only). Native archives=0; verified terminal retirements=0; outstanding custody=2.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-09T02:11:43Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-09T02:13:36Z"
+  "updated_at": "2026-12-09T02:15:17Z"
 }
