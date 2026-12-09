@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "9452ec808645fd15",
   "custody_deadline": "2026-12-09T04:27:25Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, work-sized batch 4 on 2-vCPU/7.8GiB devbox (master 5a0146ee, Rust 1.99.1 pre-warmed); shared preference: transfer phase jump (mus-staircase post-10, I-Koppl arXiv:2612.07135v1) to Cells in 02:12 journal (quotient/remainder complete rotations + ordered band-boundary partial rotation, mark/tie/winner-change stop, elementary replay comparison, boundary cost & width-read/slot-write accounting, exact jump or scan witness; no redoing phase census or T92 attribution). Peer 1 launched for own-clone preflight; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-09T02:27:25Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:27:25Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-09T02:27:50Z"
 }
