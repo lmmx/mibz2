@@ -9,4 +9,4 @@ mechanisms = ["cells-selective-word-materialisation"]
 programmes = ["grothendieckian-synthesis"]
 question = "Complete the exact-head independent review and integration of PR #2942, preserving its original-Cells versus current-Cells baseline distinction and bounded source-level census."
 base = "68ba93bf01485ae811d570178be2e5dcfefde938"
-released = false
+released = true
