@@ -1,0 +1,30 @@
+pc	asm	file	line	bc	bcm	rate_pct	bcm_share_pct	bi	bim	source
+0x4234d	jne 423ae <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x17e>	eager.rs	168	1654669	281228	16.9960	40.4189	0	0	if ra == rb {
+0x4243d	jbe 424b3 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x283>	eager.rs	176	286190	81035	28.3151	11.6466	0	0	} else if ra > rb {
+0x426ce	ja 425f0 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x3c0>	eager.rs	235	657684	77726	11.8181	11.1710	0	0	if ra > next_rb {
+0x4236c	jae 42948 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x718>	eager.rs	127	1654669	67178	4.0599	9.6550	0	0	if small {
+0x425ba	jbe 42883 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x653>	eager.rs	202	178927	65068	36.3657	9.3518	0	0	if ra <= cur_rb {
+0x42872	ja 427b0 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x580>	eager.rs	314	380719	33536	8.8086	4.8199	0	0	if rb > next_ra {
+0x4241f	je 4298c <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x75c>	eager.rs	168	286190	25455	8.8944	3.6585	0	0	if ra == rb {
+0x42786	jbe 428a1 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x671>	eager.rs	280	107256	24217	22.5787	3.4805	0	0	if rb <= cur_ra {
+0x427d0	jae 42820 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x5f0>	eager.rs	127	380719	22084	5.8006	3.1740	0	0	if small {
+0x42610	jae 42660 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x430>	eager.rs	127	657684	7831	1.1907	1.1255	0	0	if small {
+0x42464	jae 4252e <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x2fe>	eager.rs	127	178927	5761	3.2197	0.8280	0	0	if small {
+0x424e2	jae 426e2 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x4b2>	eager.rs	127	107263	4422	4.1226	0.6355	0	0	if small {
+0x424bd	je 429fa <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x7ca>	eager.rs	120	107263	110	0.1026	0.0158	0	0	if cells == budget {
+0x4233a	jne 4234b <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x11b>	eager.rs	155	1654693	59	0.0036	0.0085	0	0	if bs == sb {
+0x42722	jne 42769 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x539>	eager.rs	264	107263	40	0.0373	0.0057	0	0	if s == ts0 {
+0x429a5	jne 4235f <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x12f>	eager.rs	120	261314	27	0.0103	0.0039	0	0	if cells == budget {
+0x4225d	jae 42272 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x42>	eager.rs	79	24	3	12.5000	0.0004	0	0	if rr == 0 || self.buf.len() < lay.rules + 16 || out.len() < lay.ends[1] + GAP {
+0x425f5	je 429fa <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x7ca>	eager.rs	120	657684	2	0.0003	0.0003	0	0	if cells == budget {
+0x4268b	je 428c8 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x698>	eager.rs	221	657684	2	0.0003	0.0003	0	0	if next_s == bs0 {
+0x42359	je 429ff <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x7cf>	eager.rs	120	1393355	0	0.0000	0.0000	0	0	if cells == budget {
+0x427b5	je 429fa <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x7ca>	eager.rs	120	380719	0	0.0000	0.0000	0	0	if cells == budget {
+0x4284f	je 42920 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x6f0>	eager.rs	299	380719	0	0.0000	0.0000	0	0	if next_s == ts0 {
+0x42444	je 429fa <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x7ca>	eager.rs	120	178927	0	0.0000	0.0000	0	0	if cells == budget {
+0x42577	je 423bf <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x18f>	eager.rs	187	178927	0	0.0000	0.0000	0	0	if s == bs0 {
+0x42249	je 4225f <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x2f>	cells_step_outcome_lookahead.51b4643ce21b3ec2-cgu.0	0	24	0	0.0000	0.0000	0	0	
+0x42257	jb 4225f <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x2f>	eager.rs	79	24	0	0.0000	0.0000	0	0	if rr == 0 || self.buf.len() < lay.rules + 16 || out.len() < lay.ends[1] + GAP {
+0x42344	jns 422d0 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0xa0>	eager.rs	156	24	0	0.0000	0.0000	0	0	if aw as u32 & MARK != 0 {
+0x429c0	ja 4225f <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x2f>	eager.rs	157	24	0	0.0000	0.0000	0	0	if top + 32 > lay.ends[2] || rp + 16 > lay.ends[3] {
+0x429cf	ja 4225f <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel24induce_eager_splice_base+0x2f>	eager.rs	157	24	0	0.0000	0.0000	0	0	if top + 32 > lay.ends[2] || rp + 16 > lay.ends[3] {
