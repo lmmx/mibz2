@@ -11,4 +11,4 @@ question = "Transfer I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21; mus-stairc
 draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-routing-and-spelling/emission_envelope/same_winner_phases.py@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
 checkpoint = "research/cells-phase-jump-boundaries"
 base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
-released = false
+released = true
