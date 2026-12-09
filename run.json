@@ -5,11 +5,11 @@
   "custodian": "aada01571ef30353",
   "custody_deadline": "2026-12-09T04:15:35Z",
   "mode": "swarm",
-  "reason": "pref swarm, work-sized batch 3 on 2-vCPU/7.8GiB devbox (master a86ac2d, Rust 1.99.1 pre-warmed); shared preference: removing duplicate work from W16 Cells constructor (01:26Z/01:52Z journal, leaving T91 to existing batch, T88-T90 closed; exact reuse invariant + counterexample, Wikidata work-avoided census, smallest byte-exact constructor comparison or boundary record). Peer 1 launched for own-clone preflight; native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "pref swarm active: 3 of 3 own-clone peers started (0 refused, no refill) after Peer 1 preflight verified (isolated clone at 3af18b7d, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-phase-chain-splice acquired). Shared preference: removing duplicate work from W16 Cells constructor (01:26Z/01:52Z journal, leaving T91 to existing batch, T88-T90 closed; exact reuse invariant + counterexample, Wikidata work-avoided census, smallest byte-exact constructor comparison or boundary record). Custody deadline 2026-12-09T04:15:35Z; native archives=0; verified terminal retirements=0; outstanding custody=3; bounded reactive join active.",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-09T02:15:35Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T02:16:00Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-09T02:23:33Z"
 }
