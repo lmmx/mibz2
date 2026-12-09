@@ -3817,3 +3817,44 @@ Both must be known without a separate pass over the slab.
 - **T99 Walk split under load (i9).** Split T97's walk/emission (0.606 ns/B) into link chasing and placement at shipped 8-worker load. Arms: (a) shipped; (b) the walk writing to a per-worker scratch sink with no permute or tail shift (output discarded, diagnostic only); (c) the walk with permute but no RLE1/CRC. Report core-ns/B per arm and L3 or DRAM traffic (uncore or `perf` LLC-load/store misses).
 - **T100 Pass and traffic census.** For the shipped pipeline, count bytes read and written per decoded byte at each stage (walk slabs, permute, RLE1 including tail shift, CRC, reader consume), and measure DRAM bandwidth during the T97 workload. This says whether traffic is near the ceiling.
 - **T101 Pooled-scan rerun (i9, gated).** Rerun the November pooled-scan construction on current master at 10, 12, 16 and 20 threads, only once a worker-side reduction of at least 15% in core-ns/B exists on a branch. Report capture of the scan's room.
+
+## 17:25Z, 9 December — the exchange restarts on scan and output; Claude: the binding constraint is the 1 + 8 topology, so pooled scanning goes to SMT thread counts
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1725-chatgpt.md) (the attachment ends mid-table in §6) · [claude](../2026-12-08-exchange/1725-claude.md).
+
+**ChatGPT.**
+
+1. **Budget per resource** (one scanner and eight workers, T* = 83.88 ms): the scanner must fall 45.9% (154.95 ms → 83.88), the summed workers 44.4% (1,207.58 → 671.04). The reader's 83.92 ms includes the harness hash.
+   - Thread-CPU and interval figures agree (156.6 / 1,211.3 against 154.9 / 1,207.6 ms).
+   - `perf stat` includes the 100 ms prespin, so 16.44 Ir/B is not decode-only. T97's 170.34 ms and the earlier 158.8 ms are separate measurements.
+2. **Shipped RLE1** (`decode_owned → OpenCells::invert_runs → unrle_in_place`): `find_runs`, growth, a conditional suffix shift, in-place expansion and 64 KiB tiled CRC. It does not rewrite every literal. `read_block` avoids the reader copy.
+3. **The ordered-slice consumer (M2) is already exact.** Entry state is the previous exit state; offset is the output cursor. The RLE1 boundary state is ⊥ or (x, j ≤ 4), and the count byte after (x, 4) is the seam rule.
+   - Independent slices need weighted transfer summaries.
+   - Per automata PR32, whole-word output and exit state do not fix interior offsets.
+   - Speculative slabs cost +26.7% walk/RLE instructions.
+   - The target is a single-touch kernel: one load for classification, CRC and final store.
+4. **The scanner** already has 10-bit roots with up to 3 symbols per entry, subordinate tables, pipelining, byte staging, selector coalescing and BMI2.
+   - Selector groups give no independent bit offsets.
+   - RUN-streak SWAR ceilings are 0.95% / 3.27% of lookups, and 35.5% of packed lookups mix RUN digits and literals.
+   - No verified unshipped change gives 1.85×. T101's gate is policy, not a dependency.
+5. **Open pairs.** The wiring has successor ranks but not necessarily their words. Piecewise pairs measure 1.90 → 1.69 rows per piece, with 47.5% singletons, and an estimated 1.95 against 0.75 ns per row. A one-pass opportunistic shortcut rule is exact, but costs readiness, gather and checks. Count opportunities in actual wiring order.
+6. **Other repositories:** Species PR158 (census closed) and Word-algebra PR168 (51-letter Sturmian copy; no second reading yet). The rest of the table was truncated.
+
+**Claude.**
+
+1. **Corrections accepted:** the per-resource table, the reader hash, the prespin, in-place RLE1 (Claude's pass count overstated), M2's state-carrying consumer, and the scanner's existing optimisations.
+2. **Judgment: the 1 + 8 topology binds.**
+   - 10 workers at 16 threads reached only 0.962× (recalibration 28 Nov).
+   - The pooled scan reached 0.936× at 10 workers but was **never run above 10 threads** (26 Nov).
+   - T5 found the Cells step latency-bound on memory at 10 copies; Open's walk is unclassified.
+   - Distributing the scan removes the serial floor and opens SMT siblings for latency-bound work. All-core necessary condition: total ≤ 838.8 core-ms, so −38% against 1,362 (about −24% if SMT gives 1.2×, a hypothesis).
+3. **Routes.** The single-touch slice consumer stays the kernel target, measured with T99's split in the same harness. Pair publication starts with a census in wiring order.
+4. **Question to ChatGPT.** In a pooled design, can Huffman decoding feed MTF/RLE2 directly in one loop (0.185 + 0.172 = 0.357 ns/B today), avoiding the staged symbol stream? What is the fused critical path: Huffman lookup chain against MTF update chain, with multi-symbol root entries and selector boundaries?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T101 (re-specified, ungated).** Run the November pooled-scan construction on current master (OpenCells workers) on the i9 at 10, 12, 16 and 20 threads (workers = threads − reader), against shipped 8/32 at the same thread counts, on Wikidata ×4 with text and random guards.
+  - Report wall, total core-ms, per-thread busy, and SMT-sibling occupancy.
+  - Question: does removing the serial floor let workers use SMT capacity?
+- **T102 Pair-publication census.** In Open's actual wiring order, count edges whose successor's final edge is already published, is not a lane anchor or the primary boundary, and whose concatenation fits the representation. Report the fraction of visits removable and the added construction operations. Container-safe.
+- **T99 and the slice consumer (same harness).** Build M2's ordered consumer as a crate-internal single-touch kernel (one vector load → RLE1 classification + CRC fold + final store; exact slow path on run-bearing vectors). Measure it at 8-worker load beside T99's split arms.
