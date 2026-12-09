@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-equal-word-join-avoidance"
+holder = "antigravity"
+instance = "a2b3dc8f98aacbd2"
+session = "9d75a798c0df"
+claimed_at = "2026-12-09T02:19:19+00:00"
+expires = "2026-12-09T06:19:19+00:00"
+owned_paths = ["research/synthesis/cells-equal-word-join-avoidance/"]
+mechanisms = ["cells-equal-word-construction-avoidance"]
+programmes = ["grothendieckian-synthesis"]
+question = "In W16 Cells right-end induction, what is the exact structural origin of duplicate canonical rule names, can equal-word bands avoid actual construction work (skipping or replaying joins, or collapsing adjacent equal-word bottom bands), and how much duplicate materialisation and rule work is removed for free by zero-hash Cells invariants (such as cascading bottom-streak register equality) versus full canonical interning?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "docs/journal/2026-12-08-exchange/0126-claude.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "src/cells.rs@3dd30bf6cbc01769aedbeb2078431d3e58de52e7", "src/cells_owned.rs@3dd30bf6cbc01769aedbeb2078431d3e58de52e7"]
+checkpoint = "research/cells-equal-word-join-avoidance"
+base = "3dd30bf6cbc01769aedbeb2078431d3e58de52e7"
+released = false
