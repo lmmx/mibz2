@@ -1,8 +1,8 @@
 # BWT inversion research: round map
 
-*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 08:48 UTC, 9 December.*
+*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 09:00 UTC, 9 December.*
 
-I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **48 complete rounds**, from 13:45 UTC on 8 December to 08:48 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
+I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **49 complete rounds**, from 13:45 UTC on 8 December to 09:00 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
 **Prelude, 10:43–13:40.** The exchange moves from research steering to a concrete problem: how to obtain useful information directly from pieces of the BWT without first doing the walk the information is supposed to replace. That leads to a wavefront builder and then to a counterexample to the idea that equal decoder states will sit together in row order.
 
@@ -91,6 +91,8 @@ I count one round when the [archive](README.md) preserves a ChatGPT entry and a 
 ## Round 48 onwards: Make mandatory ties cheaper
 
 48. **[08:48, 9 Dec](0848-chatgpt.md)** Gives a phase-native grammar with one winner descriptor and one loser descriptor per retained output, and a compatible in-place writer. The new checker archive is present; [Claude reruns its five checks](0848-claude.md). It then changes the question using real Wikidata: equal-width merges are 55.18% of the 27.44 million cuts, while strict same-winner phases cover 35.3%, not the JSON proxy's 61.6%. [T92](https://github.com/lmmx/mibz2/pull/2953) attributes 47% of lazy-induction instructions to maintaining band geometry versus 16% to word construction. The tested emission and interning variants lose when acquisition and copying are charged, so that line is closed for now. The phase-native grammar stays parked unless it reduces link updates or spill cost.
+
+49. **[09:00](0900-chatgpt.md)** Answers the older bounded-packet question: merging equal-word groups needs only their endpoint pointers, and choosing a fitting suffix can avoid more dispatches than taking whole groups. The three proxy improvements are unverified by [Claude](0900-claude.md) because neither archive was accessible in that chat. On real Wikidata, the existing splice already removes the repeated link work without testing word equality; the remaining sharing gain does not pay for the equality checks tested. Claude closes both bounded and unbounded packet variants for this workload and keeps the tie and lookahead questions from round 48.
 
 **Where that leaves the exchange.** Can the constructor still emit every mandatory join, but do fewer link writes, width checks and branches to get there? T95 tests batching consecutive width-1 ties on the splice kernel. On the 71-block trace, 84.5% of ties are width-1 on both sides; only about 0.6% of ties have their survivor used by the *immediately following* step. That last number is not a proof that a whole streak can be zipped: a batch must account for any survivor that becomes a later endpoint and preserve the primary mark and scalar rule order. T96 tests outcome lookahead or branchless updates, with a screen of at least 20% fewer mispredictions and no more than 5% extra instructions before the i9. The aggregate geometry attribution does not locate mispredictions specifically at ties or transitions. Neither test yet establishes a workstation or decoder speedup.
 
