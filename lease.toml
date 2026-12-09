@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-refining-segment-phase"
+id = "grothendieckian-synthesis--cells-ondemand-qr-jump-separation"
 holder = "antigravity"
-instance = "abba39d79286de9d"
-session = "0b48d2c0c29a"
-claimed_at = "2026-12-09T02:50:11+00:00"
-expires = "2026-12-09T06:50:11+00:00"
-owned_paths = ["research/synthesis/cells-refining-segment-phase/"]
-mechanisms = ["cells-static-prefix-refining-segment-phase"]
+instance = "f8201ca2020c4910"
+session = "6c98326c209f"
+claimed_at = "2026-12-09T02:50:40+00:00"
+expires = "2026-12-09T06:50:40+00:00"
+owned_paths = ["research/synthesis/cells-ondemand-qr-jump-separation/"]
+mechanisms = ["cells-ondemand-quotient-jump-rescue", "cells-phase-jump-representation-separation"]
 programmes = ["grothendieckian-synthesis"]
-question = "Can a one-turn winner-phase prototype eliminate dynamic subtree-sum trees and tree-node tag pushdown by exploiting the Static-Width Refining-Segment Invariant (immutable prefix-sum galloping search inside contiguous initial-index segments + flat split-point bitset lookup for opposite-order segments + O(1) segment splicing + two-sided shared winner-word tag-chain grammar with an exact tag-DAG writer, plus a 2-level segment summary variant for fragmented suffixes)? Verify exact geometry and emitted bytes against scalar Cells replay on exhaustive small columns, adversarial cases and all 233 Wikidata blocks, and price locator maintenance, hot-loop per-loser reads/writes eliminated vs deferred to opposite-front pops, writer expansion, and end-to-end Rust time against shipped Cells."
-draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-claude.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_lazy.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_owned.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8"]
-checkpoint = "research/cells-refining-segment-phase"
+question = "Prove the four-tier representation separation for Cells phase jumps (02:12Z Q2) and test an on-demand zero-maintenance quotient-remainder jump: (1) refute the Q2 monotone-suffix O(1)-amortised conjecture via constructive oscillating-width BWT witnesses and a real-Wikidata suffix-inversion census; (2) prove minimal witnesses separating prev-only scan necessity (Omega(s) reads to decide q>=1), flat explicit-boundary splice blowup (Theta(d^2) boundary writes across O(d) phases), and eager-word write floor (Omega(q*s+k) slot writes under write_owned); (3) implement and prove byte-exact an on-demand quotient-remainder jump triggered without global tree maintenance (O(1) heavy-winner trigger w_A > m/2 or streak threshold, single suffix pass for S, q=floor((w_A-1)/S), r=w_A-q*S, exact stopping boundary for marks/ties/winner-changes/multi-cycle closures, power-tag RLSLP output recipe), comparing band order, widths, emitted bytes, separate width reads, slot writes, boundary maintenance, and Rust wall-time against elementary Cells on exhaustive small columns, Refusal::Budget periodic/Sturmian families, and all 233 real Wikidata blocks."
+draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/monodromy/2026-11-16-loops.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_owned.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8"]
+checkpoint = "research/cells-ondemand-qr-jump-separation"
 base = "c6f5959e15ce992616cf74730815c1dd76f6c6d8"
 released = false
