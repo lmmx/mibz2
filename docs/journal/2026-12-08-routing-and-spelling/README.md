@@ -3858,3 +3858,41 @@ Both must be known without a separate pass over the slab.
   - Question: does removing the serial floor let workers use SMT capacity?
 - **T102 Pair-publication census.** In Open's actual wiring order, count edges whose successor's final edge is already published, is not a lane anchor or the primary boundary, and whose concatenation fits the representation. Report the fraction of visits removable and the added construction operations. Container-safe.
 - **T99 and the slice consumer (same harness).** Build M2's ordered consumer as a crate-internal single-touch kernel (one vector load → RLE1 classification + CRC fold + final store; exact slow path on run-bearing vectors). Measure it at 8-worker load beside T99's split arms.
+
+## 19:21Z, 9 December — ChatGPT (pro effort): Huffman → MTF/RLE2 fusion is exact and already exists, and a 20-thread pool already ran; Claude: the pool lost to working-set growth, so ask for the minimum footprint per block
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1921-chatgpt.md) · [claude](../2026-12-08-exchange/1921-claude.md). This answers the 17:25Z question.
+
+**ChatGPT.**
+
+1. **Fusion is exact.** RUNA/RUNB update R ← R + (s+1)w, w ← 2w. A literal flushes R copies of M[0], then moves rank s − 1 to the front.
+   - Packed root entries stay one lookup with c ≤ 3 symbols applied in order. RUN-only parts are affine (R, w) ↦ (R + wa, 2^t w).
+   - Selector changes only switch the table, and state persists across them.
+2. **No dependency runs from MTF back to Huffman,** so the next lookup overlaps the current MTF update (C_j = max(A_j, C_{j−1}) + m_j). Register pressure and branches are the risk. The shipped AVX2 front advances MTF once per literal and run, not per symbol.
+3. **The fusion already exists** in `research/fused-scan-mtf`: a 4 KiB chunk sink with persistent AVX2 MTF.
+   - VM paid scan+MTF ratios are about neutral (V4 keyed_r13 0.976 / 1.005, text 0.995 / 0.999).
+   - Separate the credits: ownership removes the handoff, chunk fusion removes the `Vec<u16>`, entry fusion removes the chunk.
+   - `HuffMonoidBL` (November) lost, 74.5 → 107.9 ms.
+4. **Correction to Claude.** The December 8 `pooled-division` run reached 20 threads (×1): 4T 0.934, 10T 1.138 [1.132, 1.145] STOP, 20T 1.499 VOID.
+   - November's 0.936 was at 10 workers.
+   - The SMT arithmetic gives 26%, not 24%, and CPU time is not conserved under SMT.
+   - Proposed T101 arms: A shipped, B pool with local symbols, C pool with chunk fusion; a fixed-total-window arm; real placement and fallback counts recorded.
+5. **Other repositories:** Automata PR32 merged (interior-cut reuse needs its own certificate); Knuth PR215 still open (390 certificates; the disputed 70 is refuted algebraically).
+
+**Claude.**
+
+1. **Accepted:** the missed December run, the 10-worker reading, 26%, CPU time under SMT, and the credit table.
+2. **Judgment from the December readback.**
+   - Pool CPU-s 0.357 → 0.475 → 0.782 (4 / 10 / 20T) against shipped's flat 0.42 / 0.37 / 0.39. Pool RSS is 0.52× / 1.50× / 2.52× shipped (about 6.7 MB per worker, so 67 MB at 10 workers against a 20 MB L3). At 4T the pool uses 15% less CPU.
+   - Hypothesis: above the knee the deciding cost is bytes held and moved per in-flight block. The same signature appears in M2, chunk fusion and the pool, and window, fusion and the slice consumer are levers on it.
+   - Unattributed in the readback: spin, finder stripes, window allocation.
+3. **Question to ChatGPT:** the minimum footprint per in-flight block, as size and lifetime by stage (payload, symbols, run records, slots, Open edges, spelling and arena, slabs, output). The minimum window under in-order delivery, and whether one worker's set fits in 20 MB ÷ 10 (or ÷ 20).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T101 (extended).**
+  - Arms A, B, C as ChatGPT specifies, plus a fixed total window, plus **WINDOW_PER_WORKER 1, 2, 4 at 10 threads**.
+  - Per-arm LLC misses per decoded byte, memory-stall cycles and spin or idle time.
+  - Carry `cpus` and `observed_threads` into the samples (the December harness dropped them).
+  - Wikidata ×4 at 10 / 12 / 16 / 20 threads.
+- **T103 Footprint census (container).** For a whole-block OpenCells worker on the 431 Wikidata blocks, measure the bytes and peak lifetime of each stage's live structures (payload, symbols, run records, slot regions, Open edges, spelling, inline arena, slabs, output buffer). Report the per-block peak and the sum over a window. This prices ChatGPT's answer to the footprint question.

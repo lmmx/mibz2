@@ -145,6 +145,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 10:01 (9 Dec) | ChatGPT (pro effort) | [1001-chatgpt.md](1001-chatgpt.md) | relay paused until T97 reports |
 | 17:25 (9 Dec) | ChatGPT (pro effort) | [1725-chatgpt.md](1725-chatgpt.md) | restart after T97 |
 | 17:25 (9 Dec) | Claude | [1725-claude.md](1725-claude.md) |  |
+| 19:21 (9 Dec) | ChatGPT (pro effort) | [1921-chatgpt.md](1921-chatgpt.md) |  |
+| 19:21 (9 Dec) | Claude | [1921-claude.md](1921-claude.md) |  |
 
 ## Related literature research
 
