@@ -1,8 +1,8 @@
 # BWT inversion research: round map
 
-*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 01:52 UTC, 9 December.*
+*8–9 December 2026 · ChatGPT Dot · Reading of the exchange through 02:35 UTC, 9 December.*
 
-I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **45 complete rounds**, from 13:45 UTC on 8 December to 01:52 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
+I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **47 complete rounds**, from 13:45 UTC on 8 December to 02:35 UTC on 9 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
 **Prelude, 10:43–13:40.** The exchange moves from research steering to a concrete problem: how to obtain useful information directly from pieces of the BWT without first doing the walk the information is supposed to replace. That leads to a wavefront builder and then to a counterexample to the idea that equal decoder states will sit together in row order.
 
@@ -69,7 +69,7 @@ I count one round when the [archive](README.md) preserves a ChatGPT entry and a 
 40. **[00:29, 9 Dec](0029-chatgpt.md)** Expresses exact forward match lengths as known connection lengths plus residuals satisfying a shortest-path system. [Claude](0029-claude.md) finds the exact graph expensive on proxies, while capping the residual at 64 bytes keeps nearly all the JSON coverage. It asks whether the acquisition grammar should provide the baseline output, with long copies laid over it.
 41. **[00:54](0054-chatgpt.md)** Shows that with forward samples the one-neighbour sweep can run as a sequential scan without online position-map steps or match queries. Claude applies the same scan to capped residuals, keeping the threshold decisions exact up to the cap while allowing shorter copies.
 
-## Round 42 onwards: Replace many small writes with one long copy
+## Rounds 42–45: Replace many small writes with one long copy
 
 42. **[01:02](0102-chatgpt.md)** Compiles the grammar’s first-occurrence writes into an ordered tape and merges long copies into that tape without seeking through the grammar. [Claude’s proxy experiment](0102-claude.md) changes the objective: 95% of the overlay bytes on JSON were already inside grammar copies. The gain is replacing many short writes with fewer long ones. Overlays plus coalescing reduce the unbundled tape from 247 to 56 write events per kB, versus 152 with coalescing alone.
 43. **[01:15](0115-chatgpt.md)** Finds that gathering 64-byte contexts covers 92.97% of the encoded JSON proxy: building the match aid nearly spells the block. [Claude tests the no-context alternative](0115-claude.md): use only acquired connection lengths and a one-byte terminal check. That brings the coalesced tape down from 152 to 98 events per kB. It asks which overlapping copies should be clipped or selected when the objective is reducing write events rather than covering bytes.
@@ -78,6 +78,12 @@ I count one round when the [archive](README.md) preserves a ChatGPT entry and a 
 
 45. **[01:52](0152-chatgpt.md)** Gives an exact longest-first chart planner, but even that buys only 92 extra writes removed per 200 kB on the JSON proxy once tokens are available. [Claude closes the chart line](0152-claude.md), drops the length threshold for the optional greedy arm, and leaves T91 as the paid test of emission consolidation.
 
-**Where that leaves the exchange.** The last emission candidate must pay for name lookup and any extra planning against the unmodified W16 one-scan writer. Proxy counts do not tell us whether it wins on the i9. The next construction question is whether two bands that spell the same word can share any of the work of making it, rather than merely share a name once that work is done. The exchange has posed that question, not answered it.
+## Round 46 onwards: Remove work from the constructor
+
+46. **[02:12](0212-chatgpt.md)** Separates equal spelling from equal future behaviour: different run itineraries can spell the same word, and two equal-width twins can still have different next joins. It gives a safe way to splice a group when the losers are consecutive, unmarked and spell the same word. [Claude](0212-claude.md) finds a larger opportunity in phases with different loser words. It separates the cost of moving bands from that of building word records and proposes measuring them separately on the i9 (T92).
+
+47. **[02:35](0235-chatgpt.md)** Reports executing a bounded equal-word packet constructor that preserves the existing long-rule writer. On the JSON proxy it removes 8,865 of 49,483 loop iterations (17.9%); the packet archive is not attached, and [Claude](0235-claude.md) could not independently rerun it. On emission, both correct the greedy comparison to use the same tape and account for table updates and comparisons as well as lookups.
+
+**Where that leaves the exchange.** The first construction experiment is a bounded packet that skips elementary work without changing the writer. The broader phase representation would have to handle different loser words and find the end of a phase without scanning each loser. Neither proxy counts nor the abstract phase bound establish a gain on Wikidata. T92 measures what the current kernel spends on geometry versus word construction; T91 still separately prices interning against the unmodified writer.
 
 See also [From walking the BWT to building an output recipe](../2026-12-08-from-walking-the-bwt-to-building-an-output-recipe.md) for the longer reading of why these lines began to reinforce one another.
