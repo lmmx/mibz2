@@ -5,11 +5,11 @@
   "custodian": "8891c537afd21dcd",
   "custody_deadline": "2026-12-09T04:07:27Z",
   "mode": "swarm",
-  "reason": "pref swarm active: 4 of 4 own-clone peers started (0 refused, no refill) after Peer 1 preflight verified (isolated clone, 1 worktree, live origin hold hold/grothendieckian-synthesis--cells-birth-interning acquired). Shared preference: 2026-12-08-routing-and-spelling (01:26Z/01:52Z) leading with T91 canonical rule names at birth in W16 Cells vs unchanged one-scan writer + paired i9 queue prep, and parallel equal-word join construction-avoidance claims, without reopening T88-T90 context/chart overlays. Custody deadline 2026-12-09T04:07:27Z; native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=4; bounded reactive join active.",
+  "reason": "Peer 3 individually physically retired after custodian audit (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 procs, PR #2945 merged at c6f5959e, hold grothendieckian-synthesis--cells-equal-word-join-avoidance released=true; clone retained). Peers 1, 2, 4 still active. native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=3; bounded reactive join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:07:27Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T02:12:37Z"
+  "updated_at": "2026-12-09T02:52:46Z"
 }
