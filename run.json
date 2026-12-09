@@ -5,11 +5,11 @@
   "custodian": "8a1c0605dcd2ca97",
   "custody_deadline": "2026-12-09T11:30:08Z",
   "mode": "swarm",
-  "reason": "One terminal peer independently verified: PR 2924 head 4c4bca53 preserved, parked handoff on origin, departure audit exit 0 and no active clone processes. Native archives=0; verified terminal retirements=1; outstanding custody=5. Five peers active; no refill; bounded join.",
+  "reason": "Two terminal peers independently audited: PR 2924 exact-head parked handoff; PR 2964 exact-head handoff and released hold. Both own-clone departure audits pass and no active clone processes remain. Native archives=0; verified terminal retirements=2; outstanding custody=4. No refill; bounded join.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-09T09:30:08Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-09T09:44:13Z"
+  "updated_at": "2026-12-09T09:50:44Z"
 }
