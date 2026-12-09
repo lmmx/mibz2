@@ -5,11 +5,11 @@
   "custodian": "de7a19e2ea34ba9a",
   "custody_deadline": "2026-12-09T11:26:44Z",
   "mode": "swarm",
-  "reason": "First peer clone and GitHub reads verified. Investigation take-review refused missing claim card; peer checking documented released programme-investigation reacquisition. Further admission paused until atomic path preflight established. User scope only handoffs 2908/2898, no studies or i9. Native archives 0; verified terminal retirements 0; outstanding custody 1; finite bounded join active.",
+  "reason": "Finite handoff batch: two peers for user scope 2908/2898 only, no refill or unrelated work. First own-clone/GitHub/atomic programme-investigation acquisition verified; second admitted with identical preference. Pushed evidence only, no studies or i9 jobs. Native archives 0; verified terminal retirements 0; outstanding custody 2; finite bounded join active.",
   "requested": 49,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-09T09:26:44Z",
   "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T09:28:23Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-09T09:28:51Z"
 }
