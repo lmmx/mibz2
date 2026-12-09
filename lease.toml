@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-refining-segment-phase"
+holder = "antigravity"
+instance = "abba39d79286de9d"
+session = "0b48d2c0c29a"
+claimed_at = "2026-12-09T02:50:11+00:00"
+expires = "2026-12-09T06:50:11+00:00"
+owned_paths = ["research/synthesis/cells-refining-segment-phase/"]
+mechanisms = ["cells-static-prefix-refining-segment-phase"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can a one-turn winner-phase prototype eliminate dynamic subtree-sum trees and tree-node tag pushdown by exploiting the Static-Width Refining-Segment Invariant (immutable prefix-sum galloping search inside contiguous initial-index segments + flat split-point bitset lookup for opposite-order segments + O(1) segment splicing + two-sided shared winner-word tag-chain grammar with an exact tag-DAG writer, plus a 2-level segment summary variant for fragmented suffixes)? Verify exact geometry and emitted bytes against scalar Cells replay on exhaustive small columns, adversarial cases and all 233 Wikidata blocks, and price locator maintenance, hot-loop per-loser reads/writes eliminated vs deferred to opposite-front pops, writer expansion, and end-to-end Rust time against shipped Cells."
+draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-claude.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_lazy.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_owned.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8"]
+checkpoint = "research/cells-refining-segment-phase"
+base = "c6f5959e15ce992616cf74730815c1dd76f6c6d8"
+released = false
