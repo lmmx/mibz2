@@ -1,13 +1,13 @@
 id = "grothendieckian-synthesis--lane-scheduler-simulation"
-holder = "antigravity"
-instance = "ae47decc947da6b6"
-session = "6f1dd48d37a0"
-claimed_at = "2026-12-08T19:43:09+00:00"
-expires = "2026-12-09T04:18:27+00:00"
+holder = "codex"
+instance = "e249ba16640a9e54"
+session = "90090db5e577"
+claimed_at = "2026-12-09T09:29:38+00:00"
+expires = "2026-12-09T17:29:38+00:00"
 owned_paths = ["research/synthesis/lane-scheduler-simulation/"]
 mechanisms = ["rauzy-lane-scheduler-sim"]
 programmes = ["grothendieckian-synthesis"]
-question = "Adversarial review and recovery of PR #2898 (T3 lane scheduler simulation: diagnose rust CI failure, independently verify LT=(r2-1)+U+I accounting and coexistence results, repair/rebase and integrate)"
-base = "f4bde7639689605b70f4120f60f3b487b8913dcc"
-released = true
+question = "Complete independent review and exact-head integration of pushed PR #2898, preserving simulated-tick accounting and frozen coexistence rule; no study rerun or workstation job"
 checkpoint = "claude/project-thread-k104tv"
+base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
+released = false
