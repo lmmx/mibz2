@@ -9,4 +9,4 @@ mechanisms = ["rauzy-wake-rule-worklist"]
 programmes = ["grothendieckian-synthesis"]
 question = "Complete the existing T10 wake-rule-worklist contribution by reconciling its exact-head handoff, reusing reviewed evidence and satisfying applicable integration gates for PR #2914."
 base = "3af18b7d39cbf378e9af5ef855bafaa15507b588"
-released = false
+released = true
