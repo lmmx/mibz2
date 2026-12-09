@@ -1,0 +1,8 @@
+=== EXHAUSTIVE LOCKSTEP EQUIVALENCE VERIFICATION ===
+Columns checked: 62281 total (40960 binary n=2..11, 21321 ternary n=2..7); multi-cycle columns: 39439
+Lockstep phase/tie/closure full-state snapshots verified (band order, widths, all words, mark offset): 989247
+Mismatches: 0 (0 geometry, 0 words, 0 mark offsets, 0 bytes)
+SplayCross: phases=75016, full_rot_phases(k>=1)=34255, sum_kappa=49075, max_kappa=9, elem_cuts=302859, ties=194200, self_closures=116100, winner_change_stops=9199, tie_stops=65817
+SplayStop:  phases=95158, full_rot_phases(k>=1)=16566, sum_kappa=23923, max_kappa=8, elem_cuts=302859, ties=194200, mark_stops=61160, winner_change_stops=5455, tie_stops=28543
+ChunkSplay: phases=75016, full_rot_phases(k>=1)=34255, sum_kappa=49075, max_kappa=9, elem_cuts=302859, chunk_splits=117199, chunk_merges=47380
+Elapsed: 3.06s

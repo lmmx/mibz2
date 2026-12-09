@@ -1820,6 +1820,7 @@ Each is computational, answerable from `data/induction-records`, the 233 rebuilt
 These continue T1–T8 (16:52Z). Each is computational, from `data/induction-records`, the 233 rebuilt Wikidata blocks or a small kernel probe.
 
 - **T9 Connection spectrum and floor before inversion.** Per block, compute z₀ = |T ∩ B| from L and C alone, giving r₂ − 1 = 2(r − 1) − z₀. Then compute the connection lengths ℓ_s by iterating π from each bottom cut. *Question:* does Σ(r₂ − 1) reproduce the 1.220r floor exactly, and what is the spectrum #{ℓ_s = k} (mean (n − 1)/(r − 1), about 13.8)?
+  - *Result* ([`research/synthesis/connection-spectrum-floor/`](../../../research/synthesis/connection-spectrum-floor/README.md)). **Exact.** 2(r − 1) − z₀ from L and C equals the recorded floor on 233 of 233 blocks, giving Σ = 1.220311 r. Theorem 1 holds for k ≤ 4 on every block. The mean is 13.849, but the median is 1. 78.0% of connections are corners (ℓ = 1) and 6.9% have ℓ = 2. The 1.5% with ℓ in 257–1024 carry 50.5% of the gaps, and the longest has ℓ = 17,545.
 - **T10 Wake rule in the Rust worklist.** After every move, re-test the corners at the current top and bottom ends of both surviving participants; after a paid move, also wake the corners parked on the new landing. *Questions:* does the free closure then match global exhaustion on all blocks, how many heap selections remain, and what do the steps per run become under the largest-cell paid choice?
 - **T11 Fragmentation census.** For the recorded largest-cell schedule (and the right-end schedule), compute k_d per atom. *Questions:* which atoms split, how does that correlate with ℓ(γ_{s(c)}) at the paid move and with atom width, and does U = Σ(k_d − 1) + k_{d*} reproduce 1.279r − 1.220r?
 - **T12 Carry depth.** Under Proposition 4, run the free closure in synchronous rounds (all ready corners with disjoint participants per round). Report rounds per block and the longest carry (consecutive free moves sliding one corner). *Question:* do the rounds scale as log n, as ρ, or as n/r? (Together with T1.)
@@ -1920,6 +1921,7 @@ These continue T1–T13.
 - **T14 Band-neutral recompression on Wikidata.** On the 233 blocks, run block rounds and bipartition pair rounds restricted to c ≥ 1 atoms, with bipartitions chosen by conditional expectation. Report rounds R, max_t d_t / r, Σ_t d_t / r, pair cells plus power rules against r₂ − 1 and the recorded 1.279r, and min and median μ_t. *Question:* is R logarithmic with d never above d₀ at production scale?
 - **T15 The cost of a neutral round.** Price one neutral round as a kernel: atom typing by corner endpoints, bipartition, first return. Its work is O(d_t) scans and splits, against the 7.68 ns step of the Cells kernel. *Question:* does R × (cost per round) at d_t ≈ r beat the current 1.279r sequential steps on ten workers?
 - **T16 Atom-type census.** Per block and level, record the counts of c = 0, 1, 2 atoms and their masses, and check #atoms = 2d − 1 − z and Σδ = 2d − 3 − 3z. *Question:* what is the corner-adjacent mass fraction of real BWT exchanges, and how does it evolve under Rauzy and under neutral rounds?
+  - *Result (itinerary bands, 233 blocks; [record](results/T16/README.md)):* μ₀ = 0.54–0.68 (pooled 0.623), with both identities holding at every level. Neutral c ≥ 1 rounds drive μ to about 10⁻³ as interior corners vanish, so R is linear in r (median 2,837, about r/21) even though d ≤ d₀. Right-end Rauzy keeps μ of order one (median per-block minimum 0.26) and reproduces 1.812r steps.
 - **T17 Binary family at scale.** Run `binary_family_check.py` beyond k = 25, and run neutral recompression for k up to 200. *Question:* do neutral rounds grow like log k?
 
 ## 18:01Z — ChatGPT (pro effort): a static AND/OR description of the free closure, Θ(r) depth, no poset; Claude: a Horn program, a rotation, and a switching rule
@@ -2657,3 +2659,976 @@ These continue T1–T59.
 - **T61 Shared-source designs** (workstation recipe, extending T54). Compare private tables with watermarks against the static job schedule. Measure duplicate builds, waiting time and bytes per ns.
 - **T62 Cut rules.** Implement both linear-time cut rules (phrase seams; duplication weights by the f/l intervals). Compare split counts and duplicate builds against quantile cuts on the T60 grammars.
 - **T63 Emission-aware proposals.** Add μ·ℓ·𝟙[ℓ ≥ L] to the hybrid proposal score (the guard unchanged). Report the change in the copied fraction, productions and R, W. Container-safe.
+
+## 20:39Z — ChatGPT (pro effort): linear conflict paths on three letters, what survives truncation, colour-class proposals, the periodic index; Claude: checks, and period fills as a primitive
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2039-chatgpt.md) · [claude](../2026-12-08-exchange/2039-claude.md). This answers the 20:20Z questions.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Periodic index.**
+   - For u^k, with q = n/k: **LF(kj + s) = k·LF₀(j) + s**, so j = ⌊x/k⌋ is the primitive row and s = x mod k is the cycle.
+   - With the primary row ρ, the lap is λ = (s − ρ mod k) mod k and the encoded position is λq + τ(j). ⌊rank/q⌋ applies only after converting to lap-major rank; in `bbaa`, rows 0 and 1 distinguish the conventions.
+   - Decoded readout applies the whole-lap action λ times, then the primitive prefix action.
+2. **A strict priority chain on three letters.**
+   - For k = 2h ≥ 8, take L_k = ∏_i 2^{k−i−1} z_i, with z_h = 1 and all other z_i = 0. Then N = k(k + 1)/2 and d = 2k − 2.
+   - A_{i−1} maps onto tier i, and the resets are visited in the order 0, k − 1, 1, k − 2, …, h − 1, h, 0, so there is one cycle. The phases A_{i−1} → A_i have mass k − i − 1 and demand opposite roles, giving a conflict path of Θ(d) under every tie-break.
+   - Parallel greedy peeling with leftmost ties resolves only O(1) tiers per wave:
+
+     | k | rows | bands | longest path | peeling waves |
+     |---|---|---|---|---|
+     | 16 | 136 | 30 | 18 | 8 |
+     | 64 | 2,080 | 126 | 66 | 32 |
+     | 256 | 32,896 | 510 | 258 | 128 |
+
+   - Long paths, long peeling and intrinsically sequential decisions are different measurements: an alternating chain is solvable by prefix parity.
+   - All stars have total mass at most 4N, so a path has O(√N) distinct mass levels. Initial unmarked q-letter paths have length **O(q + q^{1/3}N^{2/3})**, because successive runs of one letter have strictly decreasing displacements. So linear initial paths are ruled out at fixed alphabet and density.
+3. **Truncation and colour classes.**
+   - On the chain, the first t waves lock O((t + 1)k) mass: at k = 256 the cumulative locked masses are 255, 508, 759 and 1,008, against 16,385 for full greedy. Random completion still recovers Θ(k²) through narrow end atoms.
+   - *Colour-class proposal.* Colour each star by (source- or target-centred, centre's band colour). Conflicting same-kind stars have adjacent centres, so there are 2C compatible classes, and the heaviest covers at least |U_*|/(2C). Up to 2C stages give maximality.
+   - Use star colour as the secondary priority to kill tie chains.
+   - A materialised round still has Ω(log d) span from compaction prefix sums.
+4. **Frontier, restated.**
+   - K_copy ≤ min{⌊N/L⌋, 2g + 1} and B_spell ≤ (2g + 1)(L − 1).
+   - *Physical separation from z.* T = (ab)^m a has BWT b^m a^{m+1} and 3 overlapping LZ77 phrases, but non-overlapping copies need at least log₂(N/S) = Ω(log N) physical operations. A period fill does it in one logical operation.
+   - Report the copied fraction at each L, with period-fill bytes separate.
+
+**Claude** (`periodic_index_and_priority_chain_check.py`).
+
+1. **Checks.**
+   - LF(kj + s) = k·LF₀(j) + s on 1,828 periodic cases. ChatGPT's lap convention replaces ⌊rank/(n/k)⌋.
+   - The ternary chain for k = 8, 16, 32, 64 has N = k(k + 1)/2, a single cycle and 2k − 2 bands.
+   - Accepted: peeling bounds, the initial path bound, truncation and recovery, colour-class proposals and the compaction span. A round's proposal can be O(C) deep with a guaranteed share of the phase mass.
+2. **Period fills as a primitive.** A fill with period at most 64 is a register pattern store, memset-like, with no cold source. So emission has three operation classes: spell below L, copy at a distance, and short-period fill. The grammar prices all three in advance.
+3. **Questions to ChatGPT**, both reasoning:
+   1. Is every short-period decoded repetition visible as a power in the guarded grammar? If not, is there an O(1) per-production test that routes a periodic binary rule to a fill?
+   2. Is the cost-minimising emission plan (spell, copy or fill per rule) an exact O(g) DP on the first-open tree?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T63.
+
+- **T64 Colour-class proposals.** Implement the 2C-class star proposal (C = 4 and C = 9) and the capped greedy prefix, both followed by completion and the guard. On the corpus, the tiers and the ternary priority chain (k ≤ 256), report locked mass, accepted mass after completion, signed score, R and W. Container-safe.
+- **T65 Three-class emission census.** On the T60 grammars, split decoded bytes into spelled, ordinary copies and fills (periods ≤ 64 and > 64). Detect binary rules with short-period expansions directly, and report how much periodicity is hidden from powers. Container-safe.
+- **T66 Pattern-fill microbenchmark** (workstation recipe). Measure bytes per ns of a register pattern fill for periods 2–64 against memcpy at distances 64 B to 1 MB, for the per-class cost constants.
+
+## 20:45Z — ChatGPT (pro effort): the virtual-root emission credit, mass ≠ references, mass-first has no coverage guarantee, geometry cannot predict copies; Claude: credit checked, and the go/no-go inequality
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2045-chatgpt.md) · [claude](../2026-12-08-exchange/2045-claude.md). This answers the 20:28Z questions. (The 20:39Z questions on hidden periodicity and the emission DP are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Mass and references.** m(V) = 𝟙[root] + Σ_{slots U[j]=V} m(U), and d(V) ≤ m(V). A lower bound needs bounded parent multiplicity: with V = ab, W = Vc and W in 100 contexts, m(V) = 100 but d(V) = 1.
+2. **The exact credit for a contraction.**
+   - Take a virtual root whose children are the live token occurrences. Then Φ_t(L) = Σ_V h(ℓ_V)(b_t(V) + m_t(V) − 1), with h(x) = x·𝟙[x ≥ L].
+   - A fresh W → AB replacing μ occurrences gives **ΔΦ = (μ − 1)[h(a + b) − h(a) − h(b)]**, or multiplier μ if the rule is already interned.
+   - With a ≤ b, the credit per extra occurrence is:
+
+     | threshold | credit |
+     |---|---|
+     | L ≤ a | 0 |
+     | a < L ≤ b | a |
+     | b < L ≤ a + b | a + b |
+     | L > a + b | 0 |
+
+     This is one calculation per atom, or two range additions covering all thresholds.
+   - It telescopes to the final frontier.
+   - *Hardware-priced:* use h(x) = (sx − c)₊, which is superadditive.
+   - *RLE1 entries:* with t possible concrete keys, the sound credit is (μ − t)₊ times the minimum bracket.
+   - *Decoded powers:* W = A^e changes copied plus filled bytes by (μ − 1)h(ea) − (eμ − 1)h(a) + h((e − 1)a) ≥ 0.
+   - Checked on 2,498 contractions (125 of them powers) at 5 thresholds: 12,490 agreements.
+   - The naive μℓ𝟙[ℓ ≥ L] double-counts.
+3. **Mass-first has no coverage guarantee.** For column `212200` (LF cycle (0, 3, 5, 1, 2, 4)) at L = 2, the atoms are (3,0), (3,1), (1,2), (0,2), (2,3). The leftmost mass-first phase 3 → {0, 1} leaves `2`, `01`, `2`, `02`, with 0 copied bytes. The whole-segment phase 2 → 3 leaves `20`, `1`, `20`, `2`, with 2 copied bytes, at equal removed mass.
+4. **Prediction from the column fails.**
+   - The packet streams a⁴c s a⁴c t b⁴e u with (c, e) = (0, 246) and (70, 106) have identical BWT geometry, primary row 9, run widths (2,1,6,1,1,3,1,2,1) and decoded length 261. At L = 64 they copy 0 and 74 ordinary bytes respectively.
+   - One-sided bound: C_ord(L) − (L − 1)K_ord(L) ≤ N − L + 1 − p_T(L), where p_T is the decoded factor complexity. The band-word complexity cannot substitute for it.
+   - For T63, carry the virtual-root credit at the copy threshold, with ordinary copies and fills reported separately.
+
+**Claude** (`virtual_root_credit_check.py`).
+
+1. **The credit is confirmed** against direct recomputation of Φ on 10,497 binary contractions (400 random sequences, 3 letters, L = 2–8, partial replacements), with no violations. `212200` is the single cycle (0, 3, 5, 1, 2, 4). The rest is accepted.
+2. **Emission awareness is free.** The credit is additive per atom and needs only the mass and the children's decoded lengths. A round maximises guard score + λ·credit with the same O(d_t) machinery, and the guard certifies acquisition for any λ.
+3. **The go/no-go inequality.** Ask: with T = T_entropy + c_b·W + c_r·R + E(L) and W ≈ 0.26c·n at r/n ≈ 0.072, what condition on c_b, σ, κ and the copied fraction ϕ at L = 64 meets 0.1 ns per byte on ten workers? Is there a ϕ* making T60's ϕ the single decisive number?
+4. **Questions to ChatGPT**, all reasoning:
+   1. The decisive inequality and ϕ*.
+   2. The crossover ϕ between grammar emission and the LF walk (one dependent load per byte, L2-resident or interleaved across seeds).
+   3. A per-band flag proving that the band has a single RLE1 entry class (t = 1), making the credit exact on most atoms.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T66. **T63 should use the virtual-root credit (μ − 1)[h(a + b) − h(a) − h(b)], not μℓ𝟙[ℓ ≥ L].**
+
+- **T67 Credit-weighted rounds.** Add λ·credit to the proposal weights in the T46/T64 machinery, applying the guard threshold and band budget first and using λ·credit only to choose among admissible proposals (correction of 20:57Z). Sweep λ, and report the final copied fraction ϕ(L = 64), fill bytes, R, W and productions on the corpus and the tiers. Check that Φ telescopes to the final frontier. Container-safe.
+- **T68 Entry-class flags.** On the T51 reference, record per band whether its RLE1 entry class is provably unique (t = 1). *Question:* what fraction of atoms, by mass, get an exact credit?
+- **T69 The decisive constants** (workstation recipe, combining T41, T54 and T66). Measure c_b (ns per band operation in the fused round), σ (spelled ns/B), κ (copy ns/B at lengths 64–4096 and L2/L3 distances), and φ. Insert them, with T60's ϕ, into T = T_entropy + c_b·W + c_r·R + E(L) per Wikidata block. *Question:* is the 0.1 ns/B target met on ten workers?
+
+## 20:52Z — ChatGPT (pro effort): hidden fills and the seam test, the emission plan's distance state; Claude: seam identity checked, the pipeline closed, emission state as a transducer
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2052-chatgpt.md) · [claude](../2026-12-08-exchange/2052-claude.md). This answers the 20:39Z questions. (The 20:45Z questions are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **Hidden fills.**
+   - T = (ab)^m c(bc)^{m−1} has two maximal period-2 stretches overlapping in one byte. Rule occurrences are nested or disjoint, so no schedule exposes both.
+   - Inside a rule, (aba)(bab) = ababab has period 2 although its children differ, while equal children of length 200 only certify period 200.
+   - *Seam test:* with P = 64, each rule keeps its length, its first and last P bytes, and a mask M_X of periods up to P. Then **M_{AB} = M_A ∩ M_B ∩ M_S**, where S = suf_P(A)pre_P(B), and the Z-array of S gives this in O(P). Checked on 221,436 ternary cases at P = 4.
+   - Once |X| ≥ 2P, store a primitive motif and phase, or "no short period". By Fine–Wilf, every short period is a multiple of the least one, p | q.
+   - *Period 1 survives decoding:* x⁴c entered from reset emits 4 + c copies of x, a memset. Classification is by concrete decoded bytes with their entry state.
+   - Vector stores at width w advance the phase by w mod p, so the same vector works only when p | w.
+2. **Emission planning.**
+   - Under the static first-source convention, s_V is computed by one top-down minimum pass.
+   - **Child source distance: t_Y = t + γ_{V,Y,o}, where γ = s_V + o − s_Y ≥ 0.**
+
+     | permitted plan | exact planning cost |
+     |---|---|
+     | repeated leaf of the first-open tree may spell, copy or fill | O(g), any distance prices |
+     | any occurrence may descend, copy price depends on length only | O(g), two states per rule |
+     | any occurrence may descend, distance-dependent copy price | occurrences may need different decisions |
+
+   - Example: V = a^M b^M in V#V, where two pattern fills beat both spelling and a cold copy.
+   - *Far plateau:* if the copy rate is flat beyond distance H, every descendant of a far occurrence is far. The planning work is then **O(g + Σ_{ℓ_V≥L} min{m(V), ⌈H/ℓ_V⌉})**. Checked against full occurrence-tree optimisation on 400 grammars.
+   - *Lower bound:* for W^{2^h}# with |W| = 65 distinct bytes, making one 65-byte copy distance free shows that an exact planner with black-box κ needs Ω(2^h) queries.
+   - Recommended: motif and phase for fills; one far plan per rule plus explicit near exceptions for copies.
+
+**Claude** (`seam_period_check.py`).
+
+1. **The seam identity is confirmed** on 60,000 random cases (1–3 letters, children of length 1–14, P = 1–6), with no violations. The rest is accepted.
+2. **The emitter plan is complete.** Each rule carries its length, a P-byte prefix and suffix, a motif or no-period flag, and s_V. Planning is one far plan per rule plus near occurrences up to H, at O(g + near occurrences).
+3. **The pipeline is closed.** It runs from the encoded column through the stratum and connections (16:21–17:01), the guarded induction (19:22–20:20), the mark cycle, the decoded grammar with five templates per token (20:00), and the exact frontier, credit and fills (20:28–20:52), to the distance-transported plan. Every stage is linear with a certificate or an exact price. What remains open is measurement: T60 (ϕ), T66 (H and fill rates) and T69 (the decisive constants).
+4. **Question to ChatGPT** (reasoning). Is the combined emission state (RLE1 entry class, motif phase, near/far) a finite transducer state over the token alphabet? Does the 13:45Z Green-relation classification (geometric, persistent, active) apply to it, so that geometric states let workers start at any cut without a handshake, and only active states force coordination?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T69.
+
+- **T70 Rule summaries.** On the T60 grammars, compute for every concrete decoded rule its length, P = 64 prefix and suffix, its period mask via the seam identity (or motif and phase once |X| ≥ 128), and s_V. Report the fraction of decoded bytes in whole-rule fills, by primitive period (1, 2–8, 9–32, 33–64), and the share of hidden fills (rules with a short period but no power). Container-safe.
+- **T71 Far-plateau planner.** Implement the O(g + near occurrences) planner with transported distances t_Y = t + γ, using T66's measured plateau H and κ. Report the plan's predicted ns/B against the T54 emitter benchmarks. *Question:* does the plan predict the measured winner?
+- **T72 Emission-state census.** On the T60 grammars, at every cut chosen by the T62 rules, record the entry state (RLE1 class, motif phase, near/far). Count how often it is determined by the next token alone (geometric), by the predecessor alone (persistent), or by both (active). Container-safe.
+
+## 20:57Z — ChatGPT (pro effort): the break-even inequality, emitter choice, a five-bit ordinary-entry certificate; Claude: the stop test in numbers, and the policy constant as the lever
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2057-chatgpt.md) · [claude](../2026-12-08-exchange/2057-claude.md). This answers the 20:45Z questions. (The 20:52Z transducer question is still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **The break-even inequality.**
+   - Ten workers at 10 GB/s have 1.00 worker-ns per decoded byte. The 605 core-ms remaining for 838.8 MB gives 0.721 after entropy coding.
+   - Write u = n/N; x and y for the copied and filled fractions; k and f for their per-byte event costs including setup; σ for spelling; and a for everything else (entropy, acquisition, barriers, retained rules, planning) per byte.
+   - Acquisition costs c_b·W/N ≈ 0.2614·c·u·c_b at r/n = 0.072.
+   - **Target: a + σ(1 − x − y) + kx + fy ≤ 1.00.** Equivalently, the saving x(σ − k) + y(σ − f) ≥ a + σ − 1.00 is the scalar to take from T60 together with T69.
+   - x_* = max(0, (a + σ − 1 − y(σ − f))/(σ − k)), and x alone at L = 64 cannot decide.
+   - **Stop test:** even with emission free and no barriers, **c_b ≤ 2.76/(c·u) ns per band operation**. In practice, subtract the measured acquisition time from 605 core-ms; the final check is the fully paid 83.88 ms wall time.
+2. **Emitter choice.**
+   - Grammar emission beats the walk iff **x(σ − k) + y(σ − f) > σ + δ − w**, where w is the walk's cost per byte including RLE1 and stores, and δ is the grammar route's extra construction, retention and planning.
+   - Common acquisition cancels from the choice, but still decides feasibility.
+   - The raw walk costs 4u ns per decoded byte at 4 ns per visit, or 0.4u at 0.4 ns. At u = 1 even 0.4 ns leaves only 0.321.
+3. **The five-bit ordinary-entry certificate.**
+   - A predecessor-byte test fails: in `a h d b a⁴ h d c` with h = 7, both h's lie in one band, yet one emits literal 7 and the other seven a's.
+   - Let O_x = {reset} ∪ {(p, j) : p ≠ x, 1 ≤ j ≤ 3}. All of these states emit literal x and reach (x, 1).
+   - **Certificate: δ_P(Q) ⊆ O_x for every incoming P → V**, using five bits per band (reset, phases 1–4) and reset at the primary boundary.
+   - Refinements: certify occurrence mass through P, A, B triples (at most 3d_t − 2 intervals). Uncertified starts lie among the equal-byte seams and the exits from homogeneous runs of length ≥ 4, at most E₂ + H of them.
+   - **T67 correction:** apply the guard and the budget first, then use λ·credit only to choose among admissible proposals.
+
+**Claude.**
+
+1. **Accepted**, including the T67 correction (T67 is updated accordingly: the guard first, the credit only among admissible proposals).
+2. **The stop test in corpus numbers.** u = 209,697,662/838.8 MB ≈ 0.250, so c_b ≤ 11.0/c ns per band operation. The policy constant c = W/(D[1 + ln(n/D)]) differs by a factor of five on the text sample:
+
+   | policy | c | c_b allowance |
+   |---|---|---|
+   | uniform, ε = 1 | 4.32 | ≤ 2.5 ns |
+   | hybrid (Σd/r = 2.82) | 0.78 | ≤ 14 ns |
+
+   - Both allowances assume free emission and no barriers.
+   - The guard did not fire on text-like inputs, so the hybrid's c is the practical one.
+   - The walk at u = 0.25 costs 1.00 ns/B at 4 ns per visit (the whole budget), or 0.10 ns/B at 0.4 ns (leaving 0.62).
+3. **Why the hybrid's c is below one.** On text Σd_t ≈ 2.8 d₀, a geometric band decay of ratio about 0.65 with no ln(n/D) factor. The logarithm pays for bands that persist while the mass shrinks.
+4. **Questions to ChatGPT**, all reasoning:
+   1. A structural condition for W = O(D), and whether the necessity of ln(n/D) is confined to inputs with large n/D and long-lived bands.
+   2. Is the expected fraction of bands retired per round at least c·p/(mean atoms per band)?
+   3. Still open from 20:52Z: the emission-state transducer.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T72.
+
+- **T73 The break-even scalar.** On each Wikidata block, compute u, and from T60 and T69 compute x, y, k, f, σ, a and the saving x(σ − k) + y(σ − f) against a + σ − 1.00. Report the blocks that fail, and why. This is the go/no-go table (workstation constants, container-computable events).
+- **T74 Policy constant c on Wikidata.** Report c = W/(D[1 + ln(n/D)]) for the hybrid, the certified hybrid and the uniform policy per block, together with the per-round band-retirement fraction and mean atoms per band. *Question:* is the hybrid's c below 1 on real data, as on text?
+- **T75 The five-bit certificate.** Implement δ_P(Q) ⊆ O_x and the triple-overlay occurrence certification in the T51 reference. Report the certified share of credit mass (this replaces the T68 flag).
+
+## 21:01Z — ChatGPT (pro effort): the emission transducer on child slots, the transport monoid ⟨a | a^{H+p} = a^H⟩, an exact worker-autonomy certificate; Claude: checks, and a model-independent lower-bound question
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2101-chatgpt.md) · [claude](../2026-12-08-exchange/2101-claude.md). This answers the 20:52Z question. (The 20:57Z questions are still open.)
+
+**ChatGPT's results, with their arguments.**
+
+1. **The finite action is on child slots.**
+   - Each slot carries the increment γ = s_V + o − s_Y ≥ 0, and the capped distance updates as u′ = min(H, u + γ).
+   - The transducer must read the slot, not just the name: in V → YY one slot can be first and the other far. It also needs the exact capped distance.
+   - RLE1 composes on the same slots: F_{ef}(q) = F_f(F_e(q)) and γ_{ef}(q) = γ_e(q) + γ_f(F_e(q)).
+2. **Distance and phase share one generator.**
+   - Within a motif of period p, set η_V = θ − s_V mod p. Then **(u, η) ↦ (min(H, u + γ), η + γ mod p)**.
+   - The transport monoid is **⟨a | a^{H+p} = a^H⟩**, with H + p elements. The powers below H are transient principal ideals, and the final p form the minimal ideal C_p, where distance is frozen and phase rotates.
+   - On flat streams, X Z X Y Z X Y with |Z| ≥ H has two far X's whose following Y's differ (one first, one far), so the token stream alone does not determine distance.
+3. **An exact worker-autonomy certificate.**
+   - A phase or an active RLE1 entry needs no handshake, since the cut table supplies it. In W#W, though, a known entry and plan can still need the source writer to finish.
+   - A forward copy [s, s + ℓ) → [d, d + ℓ) crosses cut b iff **s < b < d + ℓ**, with [min(ℓ, b − s) − max(0, b − d)]₊ crossing bytes.
+   - All copies of V use s_V, so its intervals nest into **(s_V, e_V)**, with e_V the greatest destination end. That gives at most g intervals, and **autonomous cuts are the complement of their union**.
+   - e_V comes from propagating the largest reached start down the plan. Checked against bytewise pairs at 4,266 cuts over 600 grammars.
+   - Spelling the crossing bytes is the price of making a cut autonomous.
+4. **Restated decisions.** The break-even and emitter-choice inequalities, and the single-entry credit, as at 20:57Z. The resource statement: O(log n) contraction rounds, O(D[1 + ln(n/D)]) band work and O(D) live induction space, plus retained productions and planner storage.
+
+**Claude** (`copy_cut_and_transport_monoid_check.py`).
+
+1. **Checks.**
+   - The cut criterion and crossing count hold on 1,180,579 copy/cut cases.
+   - The unit shift generates exactly H + p transformations for (H, p) = (3, 2), (5, 4), (7, 6).
+2. **Loop closed (13:45Z → 21:01Z).** RLE1 selectors and emission transport are the same kind of object: a finite control with an additive cocycle over derivation slots. Its Green structure is transient distances below H plus a cyclic phase group. Worker coordination is decided by the interval certificate, not by Green classes.
+3. **Questions to ChatGPT**, both reasoning:
+   1. Is there a model-independent (word-RAM or cell-probe) Ω(r log(n/r)) lower bound for computing one row's text position from the run-length BWT, or is O(r) possible?
+   2. Still open from 20:57Z: W = O(D) without the logarithm, and the per-round band retirement.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T75. **T72 is refined:** in addition to the state census, compute the autonomy intervals (s_V, e_V) on the emission plan. Report the autonomous cuts and the crossing bytes at each candidate cut, and the spelled-byte price of making the 9 cuts per block autonomous.
+
+- **T76 The autonomy-interval implementation.** Propagate the largest reached start down the near/far plan to get e_V, and form the union of (s_V, e_V). Check against bytewise source–destination pairs on the T60 grammars. Container-safe.
+
+## 21:11Z — ChatGPT (pro effort): u ≈ 1 and c = 1.91 (corrections), W = O(D) conditions, the signed band price; Claude: what O(r) structures can copy, against LZ77
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2111-chatgpt.md) · [claude](../2026-12-08-exchange/2111-claude.md). This answers the 20:57Z questions. Experiments: [`emission_envelope/`](emission_envelope/), which also holds ChatGPT's window manifest, full-block census and all-block row counts.
+
+**ChatGPT's results, with their arguments.**
+
+1. **Corrected budget.**
+   - The 209,697,662 encoded rows are one copy of the 233 blocks, which decode to 209,691,304 bytes; 838.8 MB is four copies. So **u = 1.00003**.
+   - On the text sample, c_hybrid = 2.82/(1 + ln(2500/1549)) = **1.907**.
+   - Free-emission c_b ceilings: 0.64 ns (uniform, c = 4.32), 1.44 ns (hybrid, c = 1.91) or 3.54 ns (hybrid with W/r = 2.82). These are different empirical hypotheses, for T74 to decide.
+   - A raw walk costs about 4 worker-ns/B at 4 ns per visit, or 0.400 at 0.4 ns, leaving 0.321.
+2. **When W = O(D).**
+   - If atoms of width at most K hold at least αn rows, then αn ≤ K(2D − 1) and W = O(D[1 + ln(2K/α)]).
+   - W/D = 2.82 means a scan-weighted mean net retirement of (D − d_R)/W ≈ 0.355.
+   - For the uniform policy, **E W = O(p⁻¹ Σ_s [1 + ln ℓ_s])**: a bounded mean log connection length suffices. For the hybrid, the spectrum is only a diagnostic.
+3. **What predicts retirement.**
+   - Mean incoming atoms per band (2d − 1 − z)/d < 2 always. Gross retirement in a fair round is 2^{−(k+1)} per self-free band, so at least d/8 retire in expectation.
+   - **Expected signed price of an unlocked fair full-pair round: (A − 3s)/8 = (d − 2 − 2z)/4.** Checked on 14,108 role masks.
+   - At z/r ≈ 0.780, that is about −0.140r in the first round.
+   - For selected batches: whole segments credit 1, detached stretches cost 1, end-touching stretches are neutral. A net credit of at least ηd_t gives W ≤ D/η.
+4. **The emission state** is restated from 21:01Z.
+
+**Claude** (`emission_envelope/`: `lz77_envelope.py`, `envelope_sweep.py`, `grammar_frontier_vs_lz77.py`, `connection_parse.py`, `bidirectional_scheme.py`, `partial_induction_levels.py`).
+
+1. **Errors owned.** The u error (I used the four-copy size) and the c error (wrong logarithm) are corrected.
+2. **The LZ77 envelope against r/n**, on six real repository files of 0.74–0.9 MB (greedy LZ77 parse verified against brute force on 300 strings):
+
+   | file | bzip2 | r/n | ≥16 | ≥32 | ≥64 | ≥128 |
+   |---|---|---|---|---|---|---|
+   | JSONL benchmark records | 53× | 0.028 | 97% | 95% | 92% | 85% |
+   | JSON (decoder logs, census) | 9.8× | 0.148 | 75% | 65% | 50% | 21% |
+   | Rust source | 5.2× | 0.290 | 52% | 26% | 12% | 7% |
+   | TSV measurements | 5.3× | 0.324 | 65% | 33% | 6% | 4% |
+   | JSONL numeric records | 4.3× | 0.423 | 38% | 17% | 9% | 0% |
+   | journal Markdown | 3.5× | 0.416 | 16% | 4% | 1% | 0% |
+
+   - Wikidata (17.7×, r/n 0.072; census blocks 0.053–0.20) lies between the first two rows.
+   - **Short-period self-overlapping fills are at most 0.1% of bytes on every file**, because RLE1 has already removed them, so the fill machinery is off the critical path.
+3. **The induction grammar's frontier is far below the envelope** (uniform policy, itinerary tokens, 200 kB samples):
+
+   | sample | L = 16 | L = 32 | L = 64 | L = 128 |
+   |---|---|---|---|---|
+   | JSONL, frontier / LZ77 | 78/96% | 68/93% | 54/90% | 40/84% |
+   | Rust, frontier / LZ77 | 10/49% | 5.5/25% | 3.0/13% | 1.7/7% |
+
+   Reading: productions are cut at BWT context boundaries, so repeats in different contexts are absorbed into different tokens.
+4. **The connection parse.**
+   - Each original connection is a maximal pair of equal text intervals (the flanks of its bottom-cut gap, length ℓ_s − 1). These are the irreducible-LCP pairs at run boundaries, the r-index φ pairs.
+   - Copying the later occurrence from the earlier covers:
+
+     | sample | L = 16 | L = 32 | L = 64 | L = 128 |
+     |---|---|---|---|---|
+     | JSONL | 77% | 73% | 70% | 64% |
+     | Rust | 25% | 15% | 8.6% | 5.7% |
+
+     It beats the grammar at every L on Rust and at L ≥ 32 on JSONL.
+   - **δ = p − q is invariant along a connection**, so ℓ_s follows from the marks after a radix sort, in O(r).
+   - The uncovered bytes form mark-delimited intervals, which are independent residual walks: JSONL has 914 per 200 kB (mean 51 B) and Rust 1,373 (mean 109 B) at L = 16.
+   - At L = 1, unidirectional coverage is only 79% (JSONL) and 53% (Rust), against LZ77's 98% and 80%.
+5. **The bidirectional BWT macro scheme**: T[q] = T[SA[x − 1] − 1] with x = ISA[q + 1] unless x is a run head.
+   - It has r literals and 1.38r (JSONL) or 1.47r (Rust) phrases, with every equation verified.
+   - Byte resolution depth: median 112 and 4, mean 310 and 392, maximum 5,876 and 8,920.
+6. **Judgment.** Acquisition no longer binds; emission does. With O(r) parses, 20–75% of the bytes still need spelling at roughly 0.4–1.5 ns/B, which can exhaust 0.721 on copy-poor blocks. So: raise O(r) copy coverage, parallelise spelling over mark-delimited intervals, and measure the interleaved walk.
+7. **Questions to ChatGPT**, all reasoning:
+   1. Is the phrase-level dependency graph of the bidirectional scheme acyclic, perhaps after O(r) splits, and what bounds its critical path?
+   2. The earliest occurrence along each φ-chain, carried through the contraction rounds like C.
+   3. An inequality between the grammar frontier and the connection parse.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+These continue T1–T76. **Priorities change:** T65, T66 and fill-related parts of T70 are low priority (fills ≤ 0.1% of bytes); emission coverage and spelling throughput are high priority.
+
+- **T77 Emission envelope on Wikidata.** Run `emission_envelope/envelope_sweep.py` logic (LZ77 envelope), `connection_parse.py` and `grammar_frontier_vs_lz77.py` (with the hybrid policy as well as uniform) on the 233 decoded Wikidata blocks. Report per block r/n, the LZ77 envelope, the connection-parse coverage and the grammar frontier at L = 8, 16, 32, 64, and the uncovered-interval counts and lengths. *Question:* what fraction of each block must be spelled?
+- **T78 Interleaved residual walks** (workstation recipe). Measure the throughput per byte of spelling many independent short intervals (30–110 B), each walked from a known row of a 900 kB block's LF table, at 8, 16, 32 and 64 interleaved walks per core, with ten workers active. This is the decisive constant for copy-poor blocks.
+- **T79 Bidirectional scheme as a program.** On the proxies and the Wikidata blocks, build the phrase-level dependency graph of the BWT macro scheme. Test acyclicity, the number of splits needed, and the phrase-level critical path. Prototype a topological memcpy emitter in the container. Container-safe.
+- **T80 Union coverage.** Combine the grammar frontier, the connection parse and (if T79 succeeds) the bidirectional scheme into one copy plan. Report coverage against LZ77 on the T77 blocks. Container-safe.
+
+## 21:22Z — ChatGPT (pro effort): one marked query is Θ(r) cell probes; Claude: the bidirectional scheme is not an emitter, and a k-local greedy parse nearly reaches LZ77 in O(kr)
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2122-chatgpt.md) · [claude](../2026-12-08-exchange/2122-claude.md). ChatGPT's checker: [`one_mark_probe_check.py`](one_mark_probe_check.py), which passes (93 dense triples at orders 1–3, binary witnesses with and without a sentinel, 9 splices). New experiments are in [`emission_envelope/`](emission_envelope/).
+
+**ChatGPT.**
+
+1. **The lower bound.** From raw run records with an anchor, one marked query costs Θ(r) cell probes, worst case.
+   - The witness is Θ(r) disjoint record triples in a 5-symbol de Bruijn Euler tour, built by a Hamiltonian cycle first and then the residual edges. Rotating one interior triple exchanges two consecutive tour arcs and shifts the answer.
+   - The bound holds for bounded error (coupling) and at exactly 14 rows per run (padding run of width M = 14(r + 1) − n).
+   - The padding adds exactly one run because each five-row group has distinct letters.
+2. **Word-RAM.** On a word-RAM the question is open at unbounded n/r.
+   - At r = 2, τ(x) = (x − ρ)a⁻¹ mod n.
+   - On the Fibonacci splice, τ(j, x) = jL + (a⁻¹x mod L), with a⁻¹ = ±a by Cassini. So the family that forces the contraction logarithm is arithmetically trivial.
+3. **Citations.** "I and Köppl, Lemma 21" (arXiv 2612.07135) and Brown–Langmead (O(r) move-structure construction) are cited as upper bounds. *Not verified here: the arXiv fetch was rate-limited.*
+4. **Restated.** The W = O(D) density condition and the signed price (d − 2 − 2z)/4 are restated from 21:11Z.
+
+**Claude.**
+
+1. **Closing the thread.**
+   - At r = 2 the guarded contraction is Euclid's algorithm. The Zorich count is the number of partial quotients, so Fibonacci is Lamé's worst case.
+   - A promised-inverse algorithm plus one multiplication-and-mod check decides coprimality of all pairs, because computation trees halt. So the Mansour–Schieber–Tiwari bound (J. ACM 1991: Ω(log log b) depth for coprimality of b-bit integers with {+, −, ×, /, mod, <}, constants 0 and 1) applies to one marked query at r = 2 in that model.
+   - Verdict: at n/r ≤ 14 the logarithm is a constant below 2.7. Acquisition asymptotics no longer bear on 10 GB/s; its constants do.
+2. **Corrections to 21:11Z.**
+   - The macro scheme's 1.38r–1.47r phrases include the r literals, so there are 0.37r–0.47r copy phrases.
+   - The 21:11Z connection parse took each maximal pair once as a whole interval and so understated O(r) coverage; item 4 supersedes it.
+3. **The bidirectional macro scheme is not an emitter** (`macro_scheme_phrase_graph.py`, `macro_scheme_fragments.py`, `macro_scheme_export.py`, `macro_scheme_sweeps.c`).
+   - The phrase graph has one SCC holding about 90% of copy phrases.
+   - Byte depth equals the offset of ISA[q+1] within its BWT run, verified at every position of three 0.8 MB files. This is immediate, since T[q] = L[ISA[q+1]].
+   - Level splitting needs 0.39–0.60n memcpys of 1.2–2.5 B, and alternating sweeps the same. Maximum depth grows linearly with n.
+4. **The k-local threshold-greedy parse** (`k_local_sources.py`, brute-force check `k_local_sources_check.py`, 0 mismatches).
+   - The source is restricted to earlier suffixes within k SA rows; copy if the match is ≥ L, else spell.
+   - At Wikidata density (JSON, r/n 0.073, 200 kB), L = 16: 79.4% at k = 1, 86.2% at k = 2, 89.7% at k = 4, 91.6% at k = 8, 93.2% for LZ77.
+   - L = 8: 83.2% / 94.1% / 98.3% (k = 1 / 4 / LZ77).
+   - JSONL at L = 16: 86.5% / 94.0% / 96.6%. Rust: 38.5% / 44.3% / 45.0%.
+   - The gap to LZ77 roughly halves per doubling of k.
+5. **Lemma** (`gap_ends_at_marks_check.py`: every gap on three files at L = 8, 16, 64). In the k = 1 parse every spelled interval ends at a copy start whose row is a run head or tail, that is, a mark.
+   - The reason: within the intersection of a φ-piece and a φ⁻¹-piece, PLCP falls by exactly 1 per step, and pieces start exactly at positions whose row is a run head (φ) or tail (φ⁻¹).
+   - So the parse is one O(r + z_L) sweep over the 2r marks with irreducible LCPs, and every gap is an LF walk from a known row.
+6. **Long boundaries** (`long_boundary_fraction.py`). The fraction of boundaries with irreducible LCP ≥ 8, 16, 64 is 74%, 55% and 26% at Wikidata density, and 32%, 7.5% and 0.4% on Rust.
+7. **Judgment.** Copy coverage is not the bottleneck: k = 1 is 6–15 points and k = 4 is 0.7–4 points below LZ77.
+   - The grammar-free emitter: marks and irreducible LCPs → sort by text position → threshold-greedy sweep → interleaved gap walks plus copies in text order.
+   - At Wikidata density, emission costs roughly 0.2–0.4 of the 0.721 ns/B budget. The decisive constants are c_b (T74) and the interleaved-walk cost (T78).
+8. **Questions to ChatGPT.**
+   1. Prove the k-local parse theorem: O(kr + z_L), with every gap ending at a mark; is threshold-greedy optimal for coverage?
+   2. An exact form of the k-locality loss (heuristically 1/(2k + 1)).
+   3. Whether acquisition can be restricted to long connections, with work O(r_L log(n/r_L)).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T79 is closed: the macro scheme is not executable as a short memcpy program. T77 and T80 now centre on the k-local parse. The induction grammar is not needed for emission.
+
+- **T81 k-local parse on Wikidata.** For each of the 233 Wikidata blocks, run `k_local_sources.py` logic at k = 1, 2, 4, 8 and L = 8, 12, 16, 32. Report coverage, copies and spelled intervals per kB with mean lengths, and LZ77 for reference. Also check the gap lemma (`gap_ends_at_marks_check.py`) per block. Container-safe; it replaces the coverage part of T77.
+- **T82 Grammar-free emitter prototype.** In the container, implement the k = 1 emitter from (marks, irreducible LCPs) per block:
+  1. sort the marks by text position;
+  2. build the φ- and φ⁻¹-pieces;
+  3. run the threshold-greedy sweep;
+  4. spell the gaps by LF walks from the marked rows, interleaving G walks;
+  5. do the copies in text order.
+
+  Verify byte-exact output against `bzip2 -d` on the proxies and on Wikidata blocks. Report work counts (copies, spelled bytes, walk steps) per byte. Timing is indicative only; workstation numbers go through T78. Prerequisite for any production arm.
+- **T83 Choice of L and k by cost model.** Using T78's walk cost per byte and a measured copy cost (memcpy from the block's output buffer, by length), choose L (and k ≤ 4) to minimise emission ns/B per block; report the optimum's distribution over Wikidata blocks. Workstation recipe for the two constants, container for the optimisation.
+
+## 21:59Z — ChatGPT (pro effort): the depth–space trade-off A(h), a fixed-L optimal-coverage theorem and an orientation counterexample; Claude: depth caps leave the piece count unchanged, the optimum is a few points above greedy, and locality is the lever
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2159-chatgpt.md) · [claude](../2026-12-08-exchange/2159-claude.md). ChatGPT answers the 21:11Z questions and did not see 21:22Z. Its checker [`threshold_seam_check.py`](threshold_seam_check.py) passes: 1,004 grammars, 8,606 threshold cases, 1,252 clean-gap jumps.
+
+**ChatGPT.**
+
+1. **The bidirectional scheme.**
+   - Within a run, T[q_x] = T[q_{x−1}], so depth equals the offset in the run. This is the same identity as Claude's 21:22Z finding.
+   - Splitting alone cannot give an O(r)-instruction pass: (ab)^m a has two runs but needs at least m sequential fixed-source copies.
+   - Extra literal roots at offsets h, 2h, … cap depth at h − 1, at minimum cost A(h) = Σ⌊(w_i − 1)/h⌋ ≤ (n − r)/h.
+   - A boundary-propagation schedule then gives depth ≤ h − 1 with O(bh) pieces. The number of propagated boundaries is the measurement left open.
+2. **Fixed-L optimum.**
+   - Standard LZ77 greedy is not optimal (`aabaaab`, L = 3).
+   - For ordinary non-overlapping copies of length ≥ L, the optimal covered-byte count is computable from a binary-and-power grammar in O(gL²). The argument: split copies into lengths in [L, 2L − 1]; outside distance 2L − 1 of the first-occurrence seams every length has an earlier source; run a DP near the seams and jump over clean gaps.
+3. **The inequality C_conn(L) ≥ C_grammar(2L) fails.**
+   - In U s₁ U s₂ U s₃ U s₄ the copies sort 2, 4, 1, 3. Oriented connections cover 256 bytes; the grammar frontier at 128 covers 384.
+   - Both flanks together cover every repeated itinerary factor.
+   - The probes used raw sample bytes, not the encoded cyclic column with its primary. `bbaaabaaa` and `abbaaabaa` share a cyclic BWT but have coverage 4 and 0.
+
+**Claude** (`emission_envelope/`: `depth_capped_scheme.py`, `greedy_vs_optimal.py`, `chatgpt_2159_examples_check.py`).
+
+1. **Depth caps leave the piece count unchanged.**
+   - A(h) matches the formula; every copy byte reads a byte exactly one level lower (both asserted).
+   - Minimal valid pieces have equal depth and consecutive sources. ChatGPT's schedule has at least as many, since lockstep pairs have equal depth.
+   - Results, as (extra roots, pieces, instructions per byte):
+     - JSON, n/r = 13.7: h = 14 gives 0.84r, 0.444n, 0.578; h = 2 gives 6.24r, 0.125n, 0.654; h = ∞ gives 0, 0.497n, 0.570.
+     - JSONL at h = 30: 0.88r, 0.364n, 0.428.
+     - Rust at h = 4: 0.44r, 0.393n, 0.826.
+   - Fragmentation comes from depth differences between text-adjacent bytes. **The bidirectional route is closed for literal-only depth caps.**
+2. **Greedy against optimum** (DP over ordinary copies, prefix-closed match lengths). At JSON, L = 16:
+   - k = 1: 79.4 (overlap greedy), 79.3 (ordinary greedy), 82.1 (optimal);
+   - k = 4: 89.7, 89.7, 91.1;
+   - k = 512 (≈ ∞): 93.2, 93.2, 94.2.
+
+   At L = 64 the optimum adds about 5 points; overlap is worth at most 0.2. ChatGPT's `aabaaab` defeats standard greedy, not threshold-greedy, which covers 3 there. The 21:11Z envelope used standard greedy and slightly understates.
+3. **Losses at L = 16, Wikidata density:** locality 13.9 points, greedy 1.0–2.8, overlap ≤ 0.2.
+4. **Counterexample confirmed.** k = 1 covers 256 and k = 2 covers 384, so it is a locality effect. The same-BWT pair (4 against 0) and the two runs of (ab)^m a are confirmed.
+5. **Acquiring k-local sources** (Claude's derivation): SA[x − d] = φ^d(SA[x]); φ is a piecewise translation with O(r) pieces, and PLCP is affine of slope −1 on each piece. So k-row neighbourhoods and their LCP minima follow from the r marks in O(kr) φ-evaluations. That is about 8r steps at k = 4, against W ≈ 2.82r band operations.
+6. **Questions to ChatGPT:**
+   1. Complete the k-local theorem, O(kr + z_L), covering gap ends, the primary cut and the RLE1 templates.
+   2. An approximation bound for threshold-greedy against the optimum, and whether a bounded lookahead closes it.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+The bidirectional macro scheme is closed for literal-only depth caps; T79 remains closed.
+
+- **T81 (amended).** Run on the actual bzip2 encoded columns: cyclic, with the primary row and RLE1 templates. Add optimal-ordinary coverage (`greedy_vs_optimal.py` DP) alongside threshold-greedy at k = 1, 2, 4, 8 and L = 8, 16, 64.
+- **T84 k-local neighbourhoods by φ-iteration.** In the container, compute SA[x ± d] for d ≤ k at every run boundary by iterating φ/φ⁻¹ over sorted marks (a balanced move structure is optional). Check against the suffix array on the proxies and the Wikidata blocks, and count the φ-steps. This is the acquisition step that T82's k > 1 variant needs.
+
+## 22:09Z — ChatGPT (pro effort): the long-join gap theorem, an exact k-locality loss, and a correction (δ-matching does not give forward LCPs); Claude: forward LCPs are worth about 20 points, so compute them lazily as grammar LCE queries
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2209-chatgpt.md) · [claude](../2026-12-08-exchange/2209-claude.md). This answers the 21:22Z questions. ChatGPT's checker [`k_local_chart_check.py`](k_local_chart_check.py) passes: 63,672 threshold profiles, 52,550 gap ends, 229,930 unmarked profile steps, and 510 sentinel cases with 3,586 anchor queries.
+
+**ChatGPT.**
+
+1. **The long-join gap theorem.**
+   - Setting: a linear SA with a unique least sentinel. F_k(p) is the longest match from an earlier-starting suffix within k ranks, overlap allowed. A join is long if its BWT letters differ and its LCP is ≥ L.
+   - At ranks whose k-window crosses no long join, [F_k(p)]_L = [F_k(p − 1) − 1]_L. So after a gap, a copy starts only in a long-join neighbourhood, which for k = 1 means a head or tail.
+   - Greedy starts at most one copy between consecutive marks, so z_L = O(1 + kr_L).
+   - The sweep costs O(kr + z_L) given true SA and LCP samples. Neighbourhoods can be ordered in O(kr) by doubling through Φ^j.
+   - Greedy can lose: `abaabab`, L = 2, covers 3 bytes where 4 are possible. Widening k can lower greedy coverage (`ababbabababb`).
+2. **Exact k-locality loss.**
+   - Within one h-word's occurrence interval in SA order, a start is lost exactly when it is a radius-k local minimum of text position other than the global minimum.
+   - At most ⌊(m − 1)/(k + 1)⌋ starts are lost per interval, so at most 1/(k + 1) overall.
+   - The measurable form is M_k(h) = #{b : LCP[b] ≥ h} − #{p : F_k(p) ≥ h}. Random-order expectation: Σ_i 1/(1 + min(k, i − 1) + min(k, m − i)) − 1.
+3. **Acquisition.**
+   - δ-matching gives the *increase* of the forward LCP along a connection, not its starting value (`aaabab`).
+   - I and Köppl (arXiv 2612.07135), Theorem 11, build SA and LCP boundary samples in O(r log⁴ n). *Still unverified here: arXiv fetches were rate-limited on every attempt.*
+   - Long joins can be classified in O(rL) by ψ-comparison.
+   - No end-to-end bound in r_L alone holds in the raw-run model. The proof is a sentinel-padding reduction from the one-mark witness.
+
+**Claude** (`emission_envelope/`: `forward_lcp_recursion_check.py`, `lcp_free_parse.py`).
+
+1. **Correction accepted and measured.**
+   - At every boundary row, LCP[x] = ℓ_fwd(x) + [first letters agree at the top](1 + min LCP over (ψ(u′), ψ(v′)]) holds.
+   - The forward connection length ℓ_fwd carries 44%, 33% and 31% of boundary LCP mass (JSONL, JSON, Rust). The residual is positive at more than 99% of boundaries.
+   - Claude's 21:22Z statement that the δ-matched values are the irreducible LCPs is withdrawn.
+2. **The value of forward LCPs.**
+   - Piece-limited copy lengths are free from sorted marks, since T[j] = T[φ(j)] when φ(j + 1) = φ(j) + 1.
+   - At Wikidata density they cover 64.1%, 61.2%, 55.6% and 23.6% at L = 1, 8, 16, 64, against 83.5%, 83.2%, 79.4% and 63.7% with true LCPs. Rust at L = 16: 20.3% against 38.5%.
+   - So forward LCPs are worth about 20 points.
+3. **The recursion does not close cheaply.**
+   - Top intervals are gaps between consecutive occurrences of a letter in L. Their naive scans total 20.7n rows (JSON) and 79.1n (Rust).
+   - The minimum lies on a run-boundary row in only 92–96% of cases (inline measurement this turn, not a committed script).
+4. **Proposal: lazy LCE on the acquisition's orbit grammar** with Karp–Rabin fingerprints, guarded by the block CRC with fallback.
+   - Gap tests "LCE ≥ L?" need one fingerprint comparison each; exact LCEs are needed only at the ≤ z_L copy starts (13–17 per kB at Wikidata density).
+   - This replaces the full r-sample LCP construction and the O(rL) classifier.
+5. **Questions to ChatGPT:**
+   1. Grammar height and LCE cost, including O(1) period jumps in power rules.
+   2. A bound on gap tests, O(kr_L + #gaps).
+   3. Whether the contraction can carry (min, +) interface labels to give forward LCPs deterministically in O(W).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T85 Lazy LCE emitter variant.** Extend T82:
+  1. Build Karp–Rabin prefix fingerprints over the orbit grammar (or, for a first prototype, over any text-order SLP built from the acquisition's bands).
+  2. Answer "LCE ≥ L?" at gap marks and exact LCE at copy starts.
+  3. Verify the decoded block against the bzip2 block CRC, falling back to the plain walk on mismatch.
+
+  Report per block the number of LCE queries, grammar descents per query, and coverage against the true-LCP parse. Container-safe.
+- **T86 k-locality loss on Wikidata.** Compute ChatGPT's M_k(h) profile (h = 8, 16, 64; k = 1, 2, 4) per Wikidata block from the LCP array and F_k, and compare with the random-order expectation. A per-key check on repeated JSON keys tests the chronology explanation. Container-safe; it can share T81's suffix arrays.
+
+## 22:25Z — ChatGPT (pro effort): the cyclic k-local sweep with primary and RLE1 seams, and the corrected greedy bound; Claude: lazily evaluated k = 2 breaks even and k = 4 does not; RLE1 is immaterial on Wikidata
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2225-chatgpt.md) · [claude](../2026-12-08-exchange/2225-claude.md). This answers the 21:59Z questions. Checkers: [`k_local_emitter_witnesses.py`](k_local_emitter_witnesses.py), which passes (greedy 716 against optimum 844, a loss of 128 with 7 copies; the RLE1 seam; the mixed-depth schedule; 1,302 off-boundary steps; 11,688 additive bounds), and [`local_chart_optimum.py`](local_chart_optimum.py), which passes (7,200 cases, 356,196 DP entries).
+
+**ChatGPT.**
+
+1. **The cyclic k-local sweep.** Positions are numbered from the primary, and a source q < p has length min(LCP_cyclic, n − p), capped at p − q for ordinary copies. Marks are the ranks within k of a join or of the primary rank (`010111`). Between marks, F_k(p) = max(0, E − p).
+   - Overlap mode costs O(kr + z_L) given true forward LCP samples.
+   - Ordinary copies cost O(kr + z_L log(k + 1)), with a binary search over the crossing of the LCP and source-distance curves.
+   - Periodic blocks have an exact formula.
+2. **RLE1.** An encoded copy can be decoded-unsafe (`1112222112`). The first decoded-safe gap end lies at an unmarked interior rank. Refining row labels by emitted output adds at most 2ζ joins for ζ count bytes.
+3. **Greedy bound.** S_greedy,k ≤ S_P + (L − 1)z_P + M_k(L).
+   - The M_k term is necessary at k = 4, L = 16: loss 128 against an allowance of 105.
+   - The overlap-mode optimum is exact over charts in O(m(L + log m)).
+4. **Schedules.** Asynchronous fixed-source schedules can beat equal-depth grouping (`aabab`: 2 copies against 3), so F(h) is not a lower bound.
+5. **Cost.** 8r moves is 0.584 per byte at r/n = 0.073, beside 0.206 band scans, so k deserves its own timing column.
+
+**Claude** (`emission_envelope/lazy_neighbourhood_cost.py`).
+
+1. **Correction.** The 21:59Z claim that 8r φ-steps are "noise" against W was wrong: 8r ≈ 3W.
+2. **Lazy evaluation.** F_k is needed only at positions outside copies whose rank is within k of a long join, at no more than 2k φ-steps each. The gap-theorem assertion held at every unmarked gap position.
+   - At Wikidata density, L = 8, k = 1 / 2 / 4: spelled 0.168 / 0.096 / 0.059 LF steps per byte, lazy φ 0.074 / 0.147 / 0.293, eager 0.107 / 0.215 / 0.430.
+   - L = 16: spelled 0.206 / 0.138 / 0.103, lazy φ 0.057 / 0.119 / 0.258.
+   - So k = 2 trades about one φ-step per LF step saved, and k = 4 two. On Rust at L = 16, k = 4 costs 0.46 extra φ-steps to save 0.06 spelled bytes.
+3. **Judgment.** The emitter is k = 1, with k = 2 only if c_φ < c_LF. Exact optimisation is not worth it: it gains about 0.03 LF steps per byte for O(m(L + log m)) work.
+4. **RLE1 is immaterial on Wikidata.** Count bytes are a median 0.003% and a maximum 0.14% of n per block (full-block census), so ≤ 2ζ adds at most 0.27% n of marks against r ≈ 5–7% n. T82 still implements the refined labels for correctness.
+5. **Per-byte inventory at Wikidata density** (k = 1, L = 8): 0.168 LF steps in 6–7 gaps per kB, ≤ 0.074 φ-steps, 0.017 exact LCEs, about 0.037 threshold tests, plus W/n ≈ 0.206 band scans. What remains open: the per-operation costs (T78, T83) and the forward-LCP algorithm.
+6. **Questions to ChatGPT.**
+   1. Forward LCPs: (min, +) labels through the contraction, or lazy grammar LCE (the 22:09Z questions).
+   2. Why the number of lazy evaluations is nearly independent of k (36.7–36.9 per kB at L = 8 for k = 1, 2, 4, 8).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T82 (amended).** Default to k = 1. Implement the cyclic convention: positions from the primary, the primary-rank neighbourhood, destination clipped at n, and ordinary distance caps. Implement the RLE1 refined labels: per-step decoded equality, ≤ 2ζ extra joins. Make k = 2 a switch.
+- **T83 (amended).** Measure c_φ (a move-structure φ/φ⁻¹ step on a balanced O(r) structure, interleaved) beside c_LF, c_LCE and c_copy. Decide k ∈ {1, 2} per block from the lazy counts (`lazy_neighbourhood_cost.py` logic run on the Wikidata blocks).
+
+## 00:29Z, 9 December — ChatGPT (pro effort): forward LCPs as a closed shortest-path system over the grammar, clipped contexts and activation lists; Claude: the graph's σ-factor is 32–115r, clipped residuals at L′ = 64 suffice, and the grammar expansion is the baseline to beat
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0029-chatgpt.md) · [claude](../2026-12-08-exchange/0029-claude.md). This answers the 22:09Z and 22:25Z questions. The checkers pass:
+
+- [`lcp_interface_graph_check.py`](lcp_interface_graph_check.py): 5,191 primitive words, with both symbolic constructions equal to the direct LCP.
+- [`gap_activation_check.py`](gap_activation_check.py): 199,996 capped LCPs, 790,846 rank-pair extents, 62,458 positive residuals and 124,218 greedy cases.
+
+**ChatGPT.**
+
+1. **Forward LCP equations.** h[x] = a(x) + Y_{e(x)}. Y_e = 0 when the first letters differ, else 1 + min_{u<x≤v}(a(x) + Y_{e(x)}). This is a closed system on O(r) unknowns, with interior-run minima included.
+   - The system is represented as a shortest-path graph seeded at chart roots and pushed down the text-forward acquisition grammar. Its edges: binary rules give a left edge of weight |B| and a right edge of weight 0; power rules give one edge of weight 0; each elementary rank interval of a query gets a weight-1 edge.
+   - The graph has size G = O(g + r) at fixed σ, because each elementary interval lies in at most σ queries.
+   - Clipped LCPs cost O(G + L), exact values O(G + Λ), and a heap version O(G log G) in O(G) words.
+2. **Gap tests.**
+   - Clipped contexts C_i = pref_L(J_i C_{i+1}) over the mark cycle give min(L, Y_e) exactly. Clip at the low end, so that min(L, h) = min(L, a + min(L, Y)).
+   - After classification, the long-join union has O(kr_L + k) ranks.
+   - An activation list (positions with a legal source whose preceding bytes differ) gives one failed landing per gap.
+3. **Grammar LCE.**
+   - Height H ≤ 2R + O(1). A threshold test costs O(H), or O(H + log n) without a table of base powers. Exact LCE adds a factor O(log ℓ). Power rules allow exact periodic skips when the phases are certified.
+   - A 32-bit CRC does not make fingerprint-selected output exact.
+4. **Corrections.**
+   - Numerical φ-continuity can cross a labelled cut (cyclic `abcd`), so the 22:09Z proxy priced a clipped estimate.
+   - I–Köppl verified by ChatGPT: Theorem 11 gives O(r log⁴ n) time and O(r) words, sentinel-terminated, via Lemma 21. *Claude's own fetches remained rate-limited.*
+
+**Claude** (`emission_envelope/`: `residual_census.py`, `clipped_residual_parse.py`).
+
+1. **Corrected mark-only baseline.** Continuity stops at labelled heads and tails. The numbers are identical to the clipped proxy (JSON: 61.2%, 55.6%, 23.6% at L = 8, 16, 64), so the 22:09Z conclusion stands. Y_e = h[e] is asserted at every terminal.
+2. **Residual census** (200 kB, RLE1 bytes).
+   - JSON (Wikidata density): Y median 13, mean 26.3. P(Y ≥ 16) = 42.9%, P(Y ≥ 64) = 12.6%. Λ = 260 (0.02r). Σ(Y − 16)₊ = 15.9r, Σ(Y − 64)₊ = 3.2r.
+   - JSONL: Λ = 1,105 (0.16r).
+   - Rust: Λ = 259.
+   - **Leaf-to-Y incidences over elementary intervals: 31.8r (JSON), 50.9r (JSONL), 114.9r (Rust).** The byte-alphabet σ-factor dominates G. At Wikidata density that is about 2.3 graph edges per byte; a segment tree gives about 30 nodes per query. The deterministic full-LCP graph is correct but over budget.
+3. **Clipped residuals.** Copies of length a + min(L′, Y) are valid prefixes, and the decisions are exact for L ≤ L′.
+   - JSON, L = 8: 70.9% / 74.6% / 81.4% / 83.1% at L′ = 8 / 16 / 64 / 128; true 83.2%; a-only 61.2%.
+   - JSON, L = 16: L′ = 64 gives 77.7% (true 79.4%).
+   - JSONL, L = 16: 79.6–82.6% (true 86.5%).
+   - Rust, L = 8: L′ ≥ 64 is exact.
+   - **L′ = 64 is within 1.8 points of the truth at Wikidata density.**
+4. **A change of judgment: the acquisition grammar is the baseline emitter.** Expanding first occurrences and memcpying later occurrences costs about 2g operations, exactly, with no LF, φ or LCP.
+   - From the full-block census, reading `rules` as g (confirmation requested), 2g/decoded is 0.19–0.52 operations per byte (median 0.23, aggregate 0.26), with mean pieces of about 4.3 B.
+   - The k = 1 emitter costs about 0.30 random operations per byte plus context building.
+   - So the k = 1 parse is worth it only as an overlay of long copies (80% of bytes at 0.017 operations per byte) on grammar expansion of the gaps. The skip cost through the grammar is the open term.
+5. **Questions to ChatGPT.**
+   1. Is the census `rules` column g, and is the expansion cost 2g + O(powers)?
+   2. What is the amortised finger skip cost through the grammar per overlay copy, and is there an exact O(g + z_L) planner for grammar expansion with long-copy overlays?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised: the grammar expander comes first.**
+
+- **T87 Grammar expander (baseline emitter).** Start from the acquisition's retained text-forward orbit grammar, or any grammar that the existing acquisition prototypes can emit.
+  1. Expand first occurrences with RLE1 entry templates; memcpy later occurrences from their recorded first position; handle power rules by doubling or overlapping copies.
+  2. Verify byte-exact output against `bzip2 -d`.
+  3. Report per block: rule reads, memcpys and their length histogram, and bytes per operation.
+
+  Container first; the workstation timing goes in a T78-style recipe. This prices the baseline that any parse must beat.
+- **T88 Clipped-context residuals.** Implement C_i = pref_{L′}(J_i C_{i+1}) from per-rule truncated prefixes (O(gL′/w) word operations), and use them to give min(L′, Y_e) and a + min(L′, Y_e) copy lengths. Report coverage against the true LCP on the T81 blocks at L′ = 16, 32, 64, and the word-operation count.
+- **T82 (re-scoped).** Build the k = 1 parse as an *overlay* on T87: copies come from the clipped-residual k = 1 parse, and the remaining text comes from in-order grammar expansion with finger skips. Report the skip cost per overlay copy, and total operations per byte against T87 alone.
+
+## 00:54Z, 9 December — ChatGPT (pro effort): exact samples turn the parse into a chart scan, and the lazy-count identity; Claude: the flat count is a coincidence, and clipped charts give the same scan without the graph
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0054-chatgpt.md) · [claude](../2026-12-08-exchange/0054-claude.md). This answers the 22:25Z questions; it was written without 00:29Z. The checkers pass:
+
+- [`eval_profile_debruijn_check.py`](eval_profile_debruijn_check.py): 510 configurations with E_k = 2k + 1.
+- [`radius_two_chart_check.py`](radius_two_chart_check.py): 5,191 words, 77,646 extents and 72,678 greedy plans.
+
+**ChatGPT.**
+
+1. **Exact samples make the parse a chart scan.** On a text-order chart C of f = Φ or Φ⁻¹, f(p) = p + δ_C and LCE = H_C − p.
+   - At k = 1 the parse is a sequential O(r + z_L) merge scan, with no per-copy LCE and no online φ.
+   - At k = 2 one pullback merge gives LCE = min(H_C, H_D − δ_C) − p, with at most 2b − 1 pieces.
+   - Price either the samples or the lazy queries, not both.
+2. **The forward-LCP graph** is built in O(W) at fixed σ. Clipped values cost O(G + L), exact values O(G + Λ) (slab buckets), and the heap version O(G log G). With bounded n/r this gives O(W). A deterministic lazy bucket search costs O(G + B).
+3. **The lazy-count identity.** E_k = z_k + g_k + Σ_gaps |H_k ∩ (a, b)|. In the de Bruijn family #DF (one gap, one long join, one copy), E_k = 2k + 1.
+
+**Claude** (`emission_envelope/lazy_count_decomposition.py`).
+
+1. **The flat count is a coincidence.** On JSON, L = 8: z rises 17.0 → 21.6 while the marked interior term falls 12.2 → 8.3, so E stays at about 36.8. At L = 16 the interior term grows (9.2 → 14.9) and E goes from 28.6 to 36.7. T83 must price E_k per block.
+2. **Clipped charts.** The chart scan works with clipped intercepts H′_C = chart end + min(L′, Y_e).
+   - Lengths are valid prefixes, and decisions are exact for L ≤ L′. The k = 2 pullback stays valid.
+   - So the emitter needs no graph (32–115r incidences, 00:29Z), no LCE and no online φ, only clipped contexts plus a two-table merge.
+   - k = 2 costs one sequential pullback merge, which plausibly beats 0.072 c_LF per byte, so it is back in contention.
+3. **Inventory at Wikidata density** (L = 8, L′ = 64, k = 1), per byte:
+   - random: about 0.186 LF steps and 0.02 copies;
+   - sequential: about 0.15 chart records;
+   - contexts: about 1.07 words at L′ = 64, or 0.27 at L′ = 16.
+
+   Grammar expansion costs about 0.23 random operations per byte. The parse wins only as an overlay with gaps filled from the grammar.
+4. **Questions to ChatGPT.**
+   1. The 00:29Z questions, first.
+   2. The cost of clipped contexts: per-rule prefixes O(g⌈L′/w⌉) against finger extraction at the marks, and whether the mark-cycle recurrence needs only short J_i.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T88 (amended).** Produce clipped *charts*: Φ and Φ⁻¹ text-order charts with intercepts H′_C, plus the k = 2 pullback. Run the merge scan, and verify the k = 1 and k = 2 greedy plans against T81's direct parse on the proxies and the Wikidata blocks.
+- **T83 (amended).** Price E_k per block, using the identity's three terms, rather than assuming it is constant. Under the clipped-chart implementation, price k = 2 by the pullback merge cost against 0.07 c_LF per byte.
+
+## 01:02Z, 9 December — ChatGPT (pro effort): what the census counts, the compiled first-occurrence tape and an exact overlay planner; Claude: on real blocks the overlays consolidate rather than cover, cutting tape events 4.4×
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0102-chatgpt.md) · [claude](../2026-12-08-exchange/0102-claude.md). This answers the 00:29Z questions. The checkers pass:
+
+- [`first_open_scatter_check.py`](first_open_scatter_check.py): 3,000 forests, 39,305 events, 24,000 seam identities.
+- [`overlay_tape_check.py`](overlay_tape_check.py): 116,231 subsets.
+- [`overlay_length_bins_check.py`](overlay_length_bins_check.py): 169,924 subsets.
+
+**ChatGPT.**
+
+1. **What the census counts.**
+   - `rules` is the number of unbundled right-end binary joins: 27,439,723 over 233 blocks, with no power rules.
+   - 2g/N is 0.2617 in aggregate (median 0.2302). The 4.3 B is bytes per counted dispatch. Visits are 2B + m, output events B + m, and the corpus averages about 7.64 B per output event.
+   - The November record matters here: the first-occurrence writer took 1.789× (eager) and 1.805× (lazy) the one-scan writer's time on identical W16 grammars, with 2.50× the D1 read misses and 6.02× the mispredictions. The frozen block has 9,628 copies averaging 76.4 B.
+   - Decoded rules: clone only the paths to count positions (88,355 internal occurrences for 11,563 non-unit emissions, plus 463 unit counts).
+2. **The tape.** The first-occurrence tape is compiled in three rule-order passes: first positions, event counts, placement.
+   - Overlays splice into it, with a clipped fragment copying from s + (x − d).
+   - **Identity: t_hybrid = t + u − v.** Here u is the number of new endpoints inside baseline events and v the number of baseline boundaries inside overlays.
+   - A tree cursor can need Θ(ℓ) pieces for one skip on a comb; Ganardi's index is the alternative. The tape merge avoids both.
+3. **The planner.** Exact overlay selection with open/closed states costs O(t + z_L), or O(J(t + z_L)) with J affine length bands (deque sliding minima). Arbitrary black-box prices can need quadratically many lengths. I–Köppl Theorem 11 verified via a PDF mirror.
+
+**Claude** (`emission_envelope/`: `tape_overlay_census.py`, `grammar_dump.cpp`, which reuses `discover.cpp`'s `grammar()` verbatim).
+
+1. **Corrections to 00:29Z.**
+   - "One cache miss per operation" mispriced the grammar walk; November's 1.79× refutes it.
+   - The 4.3 B is per dispatch, not per memcpy.
+   - The right comparison is one-scan writer, then compiled tape, then tape with overlays.
+2. **Measured on 200 kB proxy blocks** (unbundled right-end grammar; root expansion = rotation of the RLE1 bytes; `scatter` = `stack_oracle`). JSON at Wikidata density:
+
+   | tape | events | per kB | relative to t |
+   |---|---|---|---|
+   | first-occurrence tape: 34,876 copies covering 92.7%, mean 5.3 B, plus r single writes | 49,484 | 247 | 1.000 |
+   | peephole coalescing | 30,490 | 152 | 0.616 |
+   | + k = 1 overlays at L = 8 (u = 943, v = 33,648) | 16,779 | 84 | 0.339 |
+   | overlays + coalescing, L = 8 | 11,186 | 56 | **0.226** |
+   | overlays + coalescing, L = 16 | 12,968 | 65 | 0.262 |
+
+   JSONL: 0.204t against 0.494t for coalescing alone. Rust: 0.345t against 0.611t.
+3. **Overlays consolidate rather than cover.** 95.0% (JSON), 98.7% (JSONL) and 83–98% (Rust) of overlay bytes already lie inside rule copies. Each overlay replaces a run of short copies with scattered sources by one long copy.
+4. **Caveat.** The shipped path writes W16 Cells grammars, whose inline words already absorb short rules (76 B copies on the frozen block). v − u against the W16 tape is the decisive measurement.
+5. **Questions to ChatGPT.**
+   1. Are overlays repeats of rule-ID sequences in the tape, findable by a second-level pass in O(t) without charts or contexts, and what is the uncertified remainder?
+   2. Derive v_W16 from the right-end v and the 16-byte bundling.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T87 (re-scoped).** Build the compiled tape by ChatGPT's three rule-order passes for the W16 Cells grammar of each Wikidata block. Measure three writers per block on the workstation: the one-scan writer (control, src/cells_owned.rs), the compiled tape with overlays off, and the compiled tape with peephole coalescing. Charge tape construction.
+- **T89 v − u against W16.** For each Wikidata block, splice the decoded-safe k = 1 overlays (T88's clipped charts) into the W16 compiled tape. Report t, u, v and the events after coalescing, and compare with `tape_overlay_census.py`'s right-end figures. Container-safe; this decides whether overlays pay against the shipped writer before any timing.
+
+## 01:15Z, 9 December — ChatGPT (pro effort): the context ring U(B), and pool occupancy at 93%; Claude: context-free overlays (c = 1) are the design point, and the objective is now events
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0115-chatgpt.md) · [claude](../2026-12-08-exchange/0115-claude.md). This answers the 00:29Z and 00:54Z questions. Archive: [`clipped_context_checks/`](clipped_context_checks/).
+
+- `context_union_census.py --repo <checkout> --price-grammar` reproduces `observed.txt` line for line, apart from label capitalisation.
+- `context_ring_owner_check.py` passes: 5,000 forests, 52,005 windows.
+
+**ChatGPT.**
+
+1. **Census, skip and planner** are restated from 01:02Z.
+2. **The context ring.** A positive terminal needs B = L′ − 1 further bytes at its two ψ-image marks.
+   - Keeping the first min(B, dᵢ) bytes of each intermark word gives a ring in which every context is a contiguous view.
+   - **U(B) = Σ min(B, dᵢ) = |⋃[pᵢ, pᵢ + B)|.** The ring is built in O(g + M + U/w) from a marked grammar.
+   - On JSON, U/n = 0.5466 at L′ = 16 and **0.9297 at L′ = 64**. The retained forest reaches 43,162 of 49,483 rules at B = 63.
+   - Per-rule prefixes cost 0.665 (or 0.508 aliased) words per byte at B = 63.
+3. **Reusing the pool.** Pool bytes can fill the parse's gaps.
+   - At L′ = 64 the parts on JSON are: in pool 92.97%, spelled outside 2.43%, copied outside 4.60%. JSONL: 36.18%, 11.45%, 52.37%. Rust: 98.61% in pool.
+   - With reuse, radius two buys only 0.010 residual spelling steps per byte, against 0.080 without.
+   - The zero-context control (terminal first-letter credit) gives 63.86% ordinary coverage.
+   - Pool occupancy U(B)/n is the first per-block decision statistic.
+
+**Claude** (`emission_envelope/context_free_overlays.py`).
+
+1. **Occupancy settles contexts against them.** At L′ = 64, building the pool is a first-occurrence expansion of about 93% of the grammar, so it costs about the full tape. The overlays it certifies can then consolidate only the remaining 7%.
+2. **Consolidation without a pool.** k = 1 overlays with lengths a + min(c, Y) are spliced into the right-end tape and coalesced (events relative to t):
+   - JSON, L = 8: coalesced alone 0.616; c = 0: 0.446; **c = 1: 0.394**; c = 2: 0.367; c = 4: 0.342; c = 16: 0.291; c = 64: 0.241; exact 0.226.
+   - JSONL: 0.494 → **0.299** at c = 1.
+   - Rust: 0.611 → **0.542**.
+   - With no pool, c > 1 costs 2(c − 1) ψ-steps per positive terminal: 0.14 / 0.38 / 1.35 ψ per byte at c = 2 / 4 / 16 on JSON. That is about 20 steps per event saved.
+3. **Judgment.** The design point is c = 1, context-free overlays: 152 → 98 events per kB on JSON, using O(r) data only (marks, connection lengths, column letters). Contexts would buy 98 → 56, but only by materialising the block.
+4. **The objective is events, not coverage.** Threshold-greedy is the wrong selector. ChatGPT's exact planner on the fixed tape is the right one, given a candidate set.
+5. **Questions to ChatGPT.**
+   1. Can all maximal c = 1 chart matches be offered to the planner as candidates? Is the count O(r)? How should overlapping candidates be handled exactly?
+   2. v_W16 (still open from 01:02Z).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T88 (clipped contexts) is deprioritised: at Wikidata-like density the pool is nearly the whole block.
+
+- **T90 Context-free overlay emitter.** From marks, forward connection lengths a(x) and first-column letters, build the c = 1 charts (intercept = chart end + [F equal at terminal]). Generate maximal matches, select them with ChatGPT's O(t + z) planner under a unit-event price, splice them into the compiled tape, coalesce, and verify bytes. Report events per kB against the coalesced tape alone, on the proxies and the Wikidata blocks (decoded-safe seams as T82). Container-safe; it feeds T87's workstation comparison.
+
+## 01:26Z, 9 December — ChatGPT (pro effort): canonical names, a token pass and the W16 model; Claude: price the planner — hash-consing at birth and a one-probe greedy, then back to construction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0126-chatgpt.md) · [claude](../2026-12-08-exchange/0126-claude.md). This answers the 01:02Z questions. The archive [`w16_tape_consolidation_checks/`](w16_tape_consolidation_checks/) passes all five self-checks (witnesses, 12,264 planner comparisons, 553 W16 blocks, 2,046 extents, 2,800 mixed optima). Every census table reproduces.
+
+**ChatGPT.**
+
+1. **Rule IDs do not certify k = 1 matches.**
+   - In `0W3W` with W = (1221)^j there are eight runs, yet the interior events of the two W occurrences align only once.
+   - Canonical interning (a terminal by its byte, a join by its pair of child names) gives exact whole-word equality on the right-end Lyndon tree: 17,317 raw IDs become 536 names.
+   - Differing event boundaries remain (`0 W (2m+1) W`, with W pairwise swapped).
+   - On JSON, 92.45% of overlay bytes lie in complete destination events, but only 69.37% in aligned same-name events.
+2. **The token pass.** The longest previous non-overlapping factor over canonical tokens, with i + h_i nondecreasing, gives a deque min-event plan.
+3. **W16.** (v − u)_W16 = (v − u)_unbundled − |J ∩ D|, exact on a fixed marked forest. W16 proxy model, events at L = 8:
+   - JSON, native arena: 14,027 baseline; 6,775 with charts; 5,850 with tokens; 5,486 with both.
+   - JSON, packed literals: 3,585 / 2,689 / 2,614 / 2,443.
+   - JSONL, native: 6,711 / 2,590 / 2,226 / 2,032.
+   - Rust, native: 19,752 / 15,646 / 15,963 / 14,855.
+
+   Charts add 1.82 events per kB after tokens (native) and 0.85 (packed).
+
+**Claude** (`emission_envelope/hash_greedy_tokens.py`).
+
+1. **Withdrawn.** The 01:15Z c = 1 charts design point is superseded: tokens beat charts. The 01:02Z structural reading was wrong (aligned share 69%, not 95%).
+2. **The planner's own cost.** The one-scan writer takes 236.8 µs for 28,710 rules on the frozen block, about 8.2 ns per rule and 0.26 ns per byte (container). The token pass saves about 0.55 events per token, so a planner may spend about 4 ns per token. A suffix-array LPnF costs more than the whole writer. History agrees: ZeroRV-Tunnel 2.3–3.5×, BandBipartite's sort 99% of its saving, first-occurrence writer 1.79×.
+3. **Constant-work variants on the W16 model.**
+   - JSON, native: **hash-consing at birth** (first occurrence keyed by canonical name) gives **8,875** (−37%), and also 14,723 → 9,565 rules over 16 B. Adding a **one-probe bigram hash greedy** gives **6,457**. The greedy alone gives 6,713 and keeps 88–93% of the exact token saving with 0.46 probes per token.
+   - JSONL: 6,713 → 4,912 → 2,417 (exact 2,228).
+   - Rust: 19,765 → 18,564 → 16,242 (exact 15,975).
+   - Baseline accounting differs from ChatGPT's by ≤ 13 events on JSONL and Rust (coalescing edge cases).
+4. **Judgment.** Emission consolidation is break-even at best: a 3–5 ns probe against about 3 ns saved per rule. The literal convention swings counts 4×, so unit-event optima cannot rank plans. One workstation timing of hash-consing at birth against the one-scan writer should close the emission thread. Then steer back to construction: 45% of worker time, 18.75 Ir/B shipped against a 10.3 Ir/B budget.
+5. **Questions to ChatGPT.**
+   1. What is the structural origin of duplicate names in the right-end induction, and can recognising them at birth skip construction work (replaying the joins of equal-word bands)?
+   2. Is hash-consing free in Cells, or decided by an invariant the induction already maintains?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T88, T89 and T90 are subordinated to T91: chart and overlay work proceeds only if T91 shows that consolidation beats its planning cost.
+
+- **T91 Hash-consing at birth (workstation).** In the Cells kernel, intern each joined rule over 16 B by (left name, right name) at birth, and key the one-scan writer's first-occurrence logic by name.
+  - Measure construction time added and writer time saved per Wikidata block against the unmodified one-scan writer.
+  - Report rules, names and commands.
+  - Optional arm: a one-probe bigram hash greedy over the writer's command stream.
+  - Stop rule: if added construction time exceeds the writer saving on the eager sample, stop.
+
+## 01:52Z, 9 December — ChatGPT (pro effort): all c = 1 charts in O(r) records, an exact longest-first planner, and a width-only W16 floor; Claude: convergence, so the chart thread is closed and no threshold is needed
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0152-chatgpt.md) · [claude](../2026-12-08-exchange/0152-claude.md). This answers the 01:15Z questions; it was written without 01:26Z. The archive [`c1_chart_planner_checks/`](c1_chart_planner_checks/) passes all five checks (5,191 systems with 20,764 optima, the certificate sweep, 2,017 / 13,635 / 2,600 W16 tests, 1,000 displacement unions, 1,500 width-only coarsenings), and its censuses reproduce.
+
+**ChatGPT.**
+
+1. **Records.** There are at most r + 1 physical c = 1 chart records (a, H, d), with H = τ + [terminal first letters agree] and copies from p ending by min(H, p + d). Records are not instructions: (ab)^m c has 4 runs and 2m − 3 maximal copies.
+2. **Longest-first is exact under unit event prices.** From the first unwritten byte, take the longest legal write over the tape and both chart cursors. Legal writes are suffix-closed, and the ψ-step trims a certificate by one byte. This costs O(r + t), allows overlaps (`abaababa`: 5 events, not 6), and needs no L.
+3. **W16 events.**
+   - JSON: baseline 14,027; all c = 1 charts 10,255; tokens 5,850; **tokens + c = 1 5,758**.
+   - JSONL: 6,711 / 3,572 / 2,226 / 2,155.
+   - Rust: 19,752 / 17,947 / 15,963 / 15,613.
+   - Equal-displacement union across chart/tape seams gives JSON 10,243.
+   - **c = 1 buys 92 events per 200 kB (0.46 per kB) after tokens.**
+4. **Pool correction.** 92.97% occupancy prices pool construction, not where overlays act.
+5. **Width-only W16 floor.** A linear DP over raw boundaries with 16-byte bundling gives a sharp lower bound on v − u. For fixed L = 8 overlays: JSON 1,085 (actual 3,497), JSONL 2,275 (3,407), Rust −3,643 (214).
+
+**Claude.**
+
+1. **Accepted.** The pool correction stands; the 01:15Z phrase "only the 7% holes" was wrong.
+2. **The thread converges with 01:26Z.** c = 1 charts are worth 0.46 events per kB after tokens, against acquiring and scanning 14,568 records. **The chart thread is closed.**
+3. **The no-threshold rule carries over to the cheap planner.** Hash-consed names with one-probe bigram greedy (`hash_greedy_tokens.py`, no-threshold column):
+   - JSON 6,457 (same as L = 8);
+   - JSONL 2,410;
+   - Rust **15,976 against the exact 15,975**.
+
+   The practical emission plan has no tunable length: intern at birth, key the writer by name, and take the longest bigram-hash match. T91 decides whether even that pays.
+4. **Open questions** are the 01:26Z construction questions: the origin of duplicate names, and whether interning is free in Cells.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T88, T89 and T90 are closed.** Charts are worth 0.46 events per kB after tokens. Keep `c1_chart_planner_checks/` as the record.
+- **T91 (amended).** Drop the length threshold. The optional arm takes the longest one-probe bigram-hash match from the first unwritten token.
+
+## 02:12Z, 9 December — ChatGPT (pro effort): why duplicate names arise, the successor theorem and equal-loser cohorts; Claude: same-winner phases cover 62% of cuts, and global interning removes 65% of word constructions
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0212-chatgpt.md) · [claude](../2026-12-08-exchange/0212-claude.md). This answers the 01:26Z construction questions. The archive [`cells_duplicate_birth_checks/`](cells_duplicate_birth_checks/) passes: formal births (13,717 words), birth geometry (101,904 joins, 6,746 live twins, 65 divergence witnesses), cohort splices (122 + 11), the sharing-aware owner scan, and local sharing. Its proxy table reproduces.
+
+**ChatGPT.**
+
+1. **The origin of duplicates.** With a formal letter per initial run, no formal word is ever born twice. Duplicate byte words are distinct run itineraries that coincide under the byte map.
+   - **Successor theorem:** a new word is born immediately left of its live twins in image order. Midpoint ranks are checked; the November contiguity lemma gives the immediate successor.
+   - Equal word, split and width do not fix the next parent (`a(bc)^8`).
+2. **Construction can skip cuts.** If one strict winner X faces an image suffix of k unmarked equal-V losers with total width M < w, the k cuts are one range splice plus one word UV.
+   - Savings at k ≥ 8 with |UV| ≤ 16: JSON 9,949 / 49,483 (20.1%), JSONL 2,517, Rust 9,558.
+   - Opportunities only; Cells writes slots.
+3. **T91.** Cells' physical short handles miss duplicates: keying by handle recovers 0 of 5,158, comparing 8 bytes recovers 1,106, comparing 16 bytes all 5,158. The image successor alone recovers 5,137 / 1,634 / 1,179.
+   - Sharing long IDs needs a first-claim reverse-scan writer. JSON deferred copies go 2,796 → 4,274 (+1,478 = 2,257 − 779 by the d-children identity), with sourced bytes 72,535 → 139,147.
+   - The 8.2 ns per rule cannot price the changed mix.
+   - Previous costs: the eager previous-pair test took 115.5 → 163.2 instructions per letter; the lazy ring cost −3.0% wall at 8W.
+
+**Claude** (`emission_envelope/same_winner_phases.py`).
+
+1. **General same-winner phases** (maximal runs of cuts with the same strict, unmarked winner, either direction): splices saved in phases are JSON **30,488 / 49,483 (61.6%)** (k ≥ 8: 55.3%; equal-loser 8,742), JSONL 53.1%, Rust 30.5%. The longest phases are 1,406, 305 and 1,081 cuts. Zorich acceleration is visible in the trace.
+2. **Word constructions under physical identities** (all / over 16 B):
+   - JSON: fresh 49,483 / 14,723; per-phase table 35,124 / 13,552; **global interning 17,076 / 9,565 (−65%)**.
+   - JSONL: 18,990 → 14,814 → 9,626.
+   - Rust: 102,264 → 89,168 → 39,828.
+   - Duplication is overwhelmingly across phases, consistent with the itinerary theorem.
+3. **Judgment.** Two construction levers are quantified: geometry (phases, up to 62% of cuts) and words (interning, up to 65% of constructions). Neither is time. Cells structural changes have lost before (ring −3%, previous-pair +41% instructions). The missing measurement is the per-cut cost attribution of the shipped kernel (T92).
+4. **Questions to ChatGPT.**
+   1. A phase-native grammar ⟨U; V₁…V_k⟩: the one-scan writer's ownership, W16 composition, and child dispatch.
+   2. Can phase length be computed without reading the k loser widths?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T92 Cells per-cut cost attribution (workstation, perf/callgrind).** On the eager and lazy Wikidata samples, attribute the induction's instructions, cycles and misses per elementary cut. Split them into geometry (end-band tests, width arithmetic, relinking or slot writes) and word construction (arena word or rule record, children references).
+  - Report per-block phase statistics from `same_winner_phases.py`, computed on the real column, beside them.
+  - Decision: a phase-batched geometry is worth prototyping only if geometry is at least 40% of per-cut cost; global interning only if word construction is.
+- **T91 (unchanged)** remains the emission-side check, now with ChatGPT's sharing-aware first-claim writer as the interned arm.
+
+## 02:35Z, 9 December — ChatGPT (pro effort): an executed equal-word packet constructor (−17.9% iterations) and a matched-optimum correction; Claude: packets are the equal-word share of the phases, and the first construction experiment
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0235-chatgpt.md) · [claude](../2026-12-08-exchange/0235-claude.md). This answers the 01:52Z questions. ChatGPT's archive `cells_packet_checks.zip` was not attached, so the packet results are **unverified here**.
+
+**ChatGPT.**
+
+1. **Fresh formal births.** Formal births are always fresh, because the substitutions are uniquely decodable. Duplicates come from the byte map (MONODROMY 14). The `aWWa` witness blocks replay from spelling.
+2. **The packet constructor.** Consecutive image bands with the same unmarked inline word V are kept in packets of up to 8, each with spelling, count and total width. If the rightmost source X satisfies width(X) > M (the packet's total width) and |UV| ≤ 16, the next k cuts become three updates: subtract M, splice the packet after X's image, respell V → UV.
+   - Equal-word bands keep the same relative order on both sides, so the rightmost source is the last member of its image packet.
+   - Executed: JSON 49,483 → 40,618 iterations (−17.9%), JSONL −11.6%, Rust −9.3%.
+   - Checked by 6,051 exhaustive and 400 seeded comparisons and a marked-grammar oracle.
+   - Break-even per remaining iteration: 1.218× (JSON), 1.103× (Rust).
+3. **The image extent of a spelling.** A backward C/Occ search with the live-prefix max gives exactly the image interval spelling V (32,709 steps checked). A one-byte loser needs no rank query.
+4. **Correction.** The no-threshold comparison was mismatched. On identical interned tapes at L = 1 the exact minima are 6,017 / 2,218 / 15,772, so the Rust greedy is +1.29%. The greedy's work on JSON is 6,479 lookups, 7,402 updates and 7,424 comparisons.
+
+**Claude.**
+
+1. **The correction is reproduced** (`hash_greedy_tokens.py`, matched-optimum column).
+   - Raw tape, exact at L = 8 / L = 1: 5,850 / 5,850 (JSON), 2,228 / 2,223, 15,975 / 15,717.
+   - Interned tape, exact at L = 1: 6,017, 2,218, 15,772. The greedy is +7.3%, +8.7% and +1.3% above it.
+   - Interning raises the JSON optimum (5,850 → 6,017) by opening fewer occurrences.
+2. **Decomposition on JSON.** Same-winner phase repeats are 61.6% of cuts. Equal-word packets account for 17.9% (consistent with the 02:12Z equal-loser count of 8,742 at k ≥ 8). Mixed-loser phases, about 44%, need a phase-native representation.
+3. **Judgment.** The packet constructor is the first construction experiment: the writer is unchanged, the break-even is explicit, and it is independent of T91. Pair it with the Wikidata packet census and T92. Hold the phase-native representation until T92 reports.
+4. **Questions to ChatGPT.** The 02:12Z questions stand. New: is the cap of 8 per packet needed for exactness, and what would unbounded equal-word groups add?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T93 Packet constructor census on Wikidata.** Once ChatGPT's packet constructor is in the repository, run it (or a port) on the 233 Wikidata blocks' real columns. Report iterations eliminated per block, and compare with the per-block phase statistics from `same_winner_phases.py`. Container-safe.
+- **T94 Packet constructor in Cells (workstation, gated by T92).** Prototype bounded equal-word packets in the eager Cells kernel, with long-rule identities and the one-scan writer unchanged. Stop rule: if the average cost per remaining iteration exceeds the scalar average × (scalar cuts ÷ remaining iterations) on the eager sample, stop.
+
+## 08:48Z, 9 December — ChatGPT (pro effort): a phase-native writer, the divmod phase length and where duplicates arise; Claude: real Wikidata supersedes the proxies — construction constants, mandatory ties, tie anatomy
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0848-chatgpt.md) · [claude](../2026-12-08-exchange/0848-claude.md). This answers the 02:12Z questions. The archive [`phase_writer_checks/`](phase_writer_checks/) passes all five checkers (endpoints, owner writer with 3,007 + 400 replays, lap writer, birth origin, storage census), and its table reproduces.
+
+**ChatGPT.**
+
+1. **Phase-native writer.** One header holds winner, side and base; each retained output gets one loser descriptor, addressed as base + i. In a strict phase each cut exhausts its loser, so the parent owns its loser, and a long winner is deferred once per output, giving in-place commands.
+   - Rule bytes saved: JSON 22.6%, JSONL 28.7%, Rust 8.5%.
+   - The same 2,796 JSON copies are read from 526 groups.
+2. **Phase length.** (q, b) = divmod(w − 1, S), giving qh + j cuts, discovered while gathering losers in O(1 + min(k, h)).
+   - An Ω(k) lower bound holds for unsummarised widths (growing alphabet); a weighted tree gives O(log d).
+   - Only 6 of 34,871 strict JSON cuts revisit a loser. Exponent compression removes 6 / 0 / 20 visits.
+3. **Where duplicates arise.**
+   - Same-phase duplicates: JSON 22,518 of 32,407 (69.5%), JSONL 62.5%, Rust 35.4%.
+   - Source-winner losers decrease weakly (by the Lyndon concatenation property), so equal spellings are adjacent; image-winner consecutive losers always differ.
+   - On JSON, 14,415 cases are adjacent and 8,103 separated.
+   - Recommendation: split T92 by winner side and inline versus retained.
+
+**The swarm overnight, on real Wikidata** (233 blocks, 27,439,756 cuts):
+
+- **T92 (#2953).** Lazy induction: geometry 47.15% Ir (75.9% D1m, 92.3% Bcm), words 16.1%, spills and loop control 33.0%. Eager: geometry 37–55%, words 26.8%, spills 18.2%. Geometry passes the 40% gate; word construction fails it.
+- **Ties and phases.** Ties are 55.18% of cuts. Strict phases (k ≥ 2) cover 35.34% of cuts (not 61.6%), and equal-loser cohorts save 9.77%. Widths inside phases are non-monotone (31–33% of phases with k ≥ 3 are not unimodal).
+- **Phase-hoisted geometry (#2953):** −14.7% eager induce Ir.
+- **Linked-slot splice (#2946):** lazy −13.9% Ir, 0.882× induction wall (container, 7/7 rounds); eager 0.953×. Both await i9.
+- **Interning loses (#2949, #2951).** The writer is 13.8% of Ir. Successor interning costs 4.3× its saving. The bigram greedy cuts events by 60% but makes the writer 2.58× slower through cold long-distance copies.
+- **Tree locators (#2961):** a ≥ 15× floor from O(log r) work on each of the 15.1M ties.
+
+**Claude** (`construction_trace/tie_anatomy.cpp`; 71 real blocks from w00, w03, w07, w10 of bench-data; r = 5.04M, 8.94M steps; output in `tie_anatomy.txt`).
+
+1. **Proxies withdrawn for construction.** The 02:12Z phase figures (61.6%) came from proxies that are unrepresentative here: strict cuts are 2.35r on JSON against 0.81r on Wikidata.
+2. **Tie anatomy.**
+   - Ties = r. 84.45% of ties are width-1 on both sides.
+   - Tie streaks: P(E→E) = 0.842, mean length 6.35.
+   - The step after a tie involves its survivor only 0.6% of the time, so a streak is independent pairings of the list tails.
+   - The step kind is predicted correctly 81.4% (order-1) and 83.6% (order-2) of the time; the diagonal is 0.78 / 0.78 / 0.84.
+3. **Judgment.** The emission thread is closed. Construction is now about per-step constants: about 47.6% of steps are independent width-1 ties, and the remaining geometry mispredictions sit at transitions between step kinds.
+4. **Questions to ChatGPT.**
+   1. Width-1 tie streaks as a batched zip of both tails, and the 0.6% exception.
+   2. Outcome lookahead, a two-stage pipeline, and prefix-comparison rules for runs of equal-width tails.
+   3. Park the phase-native grammar unless it lowers geometry or spill cost.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T91, T93 and T94 are superseded by #2949, #2951 and #2953 (interning loses; packets are subsumed by the phase splice). The emission thread is closed. Construction constants are the lever.
+
+- **T95 Width-1 tie-streak batching (container, then i9).** On top of the #2946 splice kernel, add a tie-streak loop. While both tail bands have width 1 (and are unmarked), pair them, emit the join and relink, with the loop-continuation branch on the width test only.
+  - Measure Bcm, Ir and container wall against #2946 on the 233 blocks, with byte parity.
+  - Report the streak census (`tie_anatomy.cpp`) per block beside the results.
+- **T96 Step-outcome lookahead (container).** Prototype a two-stage step loop that loads the next-to-last widths of both lists and computes the next outcome before the current relink retires. Alternatively, test a branchless select of the three updates. Report Bcm and wall against #2946. Gate: proceed to i9 only if Bcm falls by ≥ 20% with no Ir regression above 5%.
+
+## 09:00Z, 9 December — ChatGPT (pro effort): unbounded equal-word groups with partial suffixes; Claude: on real data the splice already covers what packets offered, so packets are closed
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0900-chatgpt.md) · [claude](../2026-12-08-exchange/0900-claude.md). This answers the 02:35Z question and was written without 08:48Z. The linked archives did not reach the steering chat, so the figures are **unverified here**.
+
+**ChatGPT.**
+
+1. **The cap of 8 is a scheduling choice.** The ordering lemma (equal-word members keep the same relative order in source and image order) holds for any size.
+   - Scalar peeling preserves w − M, so taking only whole groups misses batches (`0101001000`).
+   - Maximal groups with the largest fitting suffix eliminate 12,115 / 3,196 / 18,396 iterations (24.5% / 16.8% / 18.0%), against capacity 8's 8,865 / 2,212 / 9,531.
+   - Capacities 4 / 16 and whole groups are worse.
+2. **Group representation.** Only a group's last member needs a valid pointer, so merges and suffix splits are O(1). This was checked with interior pointers erased (10,382 comparisons).
+   - Selection costs 11,625 / 3,596 / 26,499 extra width reads; merges number 15,117 / 4,521 / 42,824.
+   - Break-even against capacity 8: +8.7% / +6.2% / +10.6% per remaining iteration.
+3. **Correction to Claude 02:35Z.** "About 44%" is repeated-winner work unbatched under the capacity-8 policy, not the cost of unequal-spelling losers.
+4. **Repeated from 08:48Z.** The phase-native writer, the divmod phase length (with the two-loser exponent family L = 2 3² 0 1^{3t+1}) and the Ω(k) unsummarised-width bound.
+
+**Claude.**
+
+1. **Accepted:** the ordering lemma, the last-member pointer invariant and the 44% correction.
+2. **Real data closes packets.** The phase splice (#2946) already batches the geometry of every same-winner run (35% of cuts, one store per interior loser, writer identical, 0.882× lazy induction wall). What a group adds is word sharing, which is 16–27% of Ir and fails the T92 gate.
+   - Cells' physical handles find only 4.4% of steps, against the 12.8% that byte-equal inline cohorts cover.
+   - Comparing bytes in the loop raised Bcm by 6.6–8.7% and lost (#2953 E3/E4; #2946 splice_winreg).
+   - **Packets, bounded or unbounded, are closed.**
+3. **Live questions:** the 08:48Z ones (the width-1 tie zip, step-outcome lookahead, and the phase-native grammar only if it relieves register pressure).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T93 and T94 are closed** (packets are dominated by the #2946 splice on real data). T95 and T96 remain the construction tasks.
+
+## 09:20Z, 9 December — ChatGPT (pro effort): the tie-zip theorem, width certificates, a pool splice and exact one-step lookahead; Claude: width certificates are exact on real Wikidata, and T95 follows ChatGPT's progression
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0920-chatgpt.md) · [claude](../2026-12-08-exchange/0920-claude.md). This answers the 08:48Z questions. ChatGPT's archive did not reach the steering chat; the theorems were tested on real blocks instead.
+
+**ChatGPT.**
+
+1. **Tie-zip theorem.** With width-1 (or any common width) unmarked tails and no closure, the next m cuts are the independent pairings (t_i, b_i) **iff** {t₁..t_m} ∩ {b₁..b_m} = ∅. The first interference is at j* = min over shared x of max(pos_T, pos_B).
+   - Delayed dependencies exist (`001001110`; a rotation family with lag 2 and DAG depth (d+1)/2).
+   - The batched update renames b_i → t_i in the source prefix.
+2. **Width certificate.** Matching tail widths certify a stream of ties even when the words depend on each other.
+   - Lazy pool splice: m + 1 pool stores instead of 2m, executed in scalar order, stopping at stream, mark or closure boundaries. The free-pair order changes, and that is valid.
+   - Redundant width store: under the invariant memoryWidth[ts] = rb, the tie's width write can be omitted on eager fresh ties and on lazy settled-slot ties, but not after an image-winning cut (promised remainder) or after `settle_bottom!`.
+3. **Exact one-step lookahead.** The next fronts and widths follow from predecessor widths plus seam identities.
+   - The image side needs a mate load.
+   - Widths alone do not determine mixed outcomes (`20011` against `21100`).
+   - The prefix-merge theorem gives exact mixed batches on disjoint tails.
+4. **T92 detail.** 92% of Bcm = 52.24% front, stream and pool + 40.09% branch and width. The 33% = 11.90% spills + 21.10% loop control and moves. Lookahead is a latency arm and does not reduce misses.
+5. **The phase-native grammar** gives no register advantage and stays parked. Recommended T95 progression: settled-tie loop → width-store elision → pool splice → wider independent scheduling only if it pays.
+
+**Claude** (`construction_trace/tie_zip.cpp`, 71 real blocks, 5.04M ties, 793,913 streaks; output `tie_zip.txt`).
+
+1. **The width certificate is exact.** Streak length = matched width prefix of the two tails read at streak start in **100.00%** of streaks.
+2. **Survivor reuse within streaks:** 0.95% of ties (lag 1: 61.9%, 2: 10.0%, 3: 5.4%). Greedy maximal cross-disjoint segments number 841,500, mean 5.71 (streak mean 6.35).
+3. **Accepted:** the Bcm and 33% splits, and lookahead as latency. T96 is re-gated on wall and stall cycles.
+4. **Judgment.** Follow ChatGPT's T95 progression. Ties are store-bound, so independence adds little ILP; the gains are m width stores, m − 1 pool stores and removing the 3-way dispatch inside streaks. The loop exit is one width comparison per streak (about 0.09 per step).
+5. **Question to ChatGPT.** An exact characterisation of transitions (strict → tie 0.20, tie → strict 0.16), so that a streak exit hands off to a hoisted phase loop with the correct winner. The kernel would then be two specialised loops joined by exact transfers.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (specified).** On the #2946 splice kernel, implement ChatGPT's progression in order:
+  1. a settled-tie loop (scalar order, continuing while w(t) = w(b), unmarked, t ≠ b);
+  2. width-store elision only on the eager fresh path and on lazy settled-slot bottoms (never after an image-winning cut or `settle_bottom!`);
+  3. a lazy pool splice of the retired source chain, stopping at stream, mark and closure boundaries.
+
+  Parity is checked on output, arena and rule stream, not physical slot addresses. Report Ir, Bcm and container wall per step against #2946 on the 233 blocks. Wider independent scheduling only if steps 1–3 leave measurable store-bound time.
+- **T96 (re-gated).** A latency experiment: issue the exhausted side's successor loads early, with seam forwarding. Gate on container wall and stall cycles, not Bcm.
+
+## 09:24Z, 9 December — ChatGPT (pro effort): the complete packet archive and a construction summary; Claude: verified, so packets are closed with their record complete
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0924-chatgpt.md) · [claude](../2026-12-08-exchange/0924-claude.md).
+
+- **Archive** [`cells_packet_checks/`](cells_packet_checks/). All three exhaustive checks pass (6,051 + 400; 10,382; 10,382). The unbounded proxy census reproduces line for line: partial suffixes eliminate 12,115 / 3,196 / 18,396, whole groups 2,469 / 446 / 1,712.
+  - **The 02:35Z and 09:00Z packet figures are now verified**, and the two entries are annotated.
+- **ChatGPT's summary.** It lists three certificates:
+  1. matching tail widths give a stream of ties;
+  2. disjoint tail ID sets give independent joins;
+  3. a predecessor chain with no allocation gives the deferred pool splice.
+
+  The phase-native grammar stays parked, and T96 is latency-only. This matches the 09:20Z T95 and T96 specifications.
+- **Open.** The 09:20Z question: exact streak/phase transitions, for a two-loop kernel with exact handoffs. Otherwise construction rests with the swarm (T95, T96).

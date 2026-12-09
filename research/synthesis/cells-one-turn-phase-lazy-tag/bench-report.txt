@@ -1,0 +1,85 @@
+
+Loading held-out Wikidata windows (w06..w11)...
+Held-out w06..w11 full blocks (>=65536 rows): 115 total (95 Cells-admitted, 113 LazyCells-admitted)
+
+======================================================================
+WORK & COST BREAKDOWN: held-out w06..w11 full Cells-admitted
+  blocks=95, decoded=85.50 MB, letters r=5250500, elementary steps S=9797664 (1.866 r)
+======================================================================
+Phase structure:
+  outer ops = 6200460 (0.633 S): phases=949349 (k>=2: 362653, covering 3959857 steps = 40.4% S; k=1: 586696), ties=5250405 (53.6% S), marks=706, closures=95
+
+1. Locator maintenance counters:
+  SplayPhase:        splays=46754371 (7.54/op), rotations=210412108 (4.50/splay, 21.48/S), boundary_hops=5532521 (5.83/phase)
+  BTreePhase<unif>:  max_h=5, splits=1898678 (0.31/op), joins=11563820 (1.86/op), bnd_int_hops=3658846 (3.85/phase), bnd_leaf_scans=949329
+  BTreePhase<fast>:  max_h=5, splits=820717 (0.13/op), joins=4677164 (0.75/op), fast_k1=538987, bnd_int_hops=1426006, bnd_leaf_scans=410355
+
+2. Lazy-tag & grammar work (testing whether per-loser writes actually drop):
+  Scalar:            inline=6703036 (1.277 r), rules=3094628 (0.589 r), total_births=9797664 (1.866 r, 1.000 S), arena=34.04 MB
+  SplayPhase:        tag_applies=949349 (0.097 S), pushdowns=2726065 (0.278 S), word_concats=2726065 (0.278 S), child_copy=1776716, child_comp=328358 (tag_rules=160781)
+                     inline=5856849 (1.115 r), rules=2448685 (0.466 r), total_births=8305534 (1.582 r, 0.848 S), arena=28.70 MB (tag_comp=328358)
+  BTreePhase<unif>:  tag_applies=949349 (0.097 S), int_push=275615, leaf_push=1249154, leaf_word_concats=3144111 (0.321 S), child_copy=575421, child_comp=334785 (tag_rules=157572)
+                     inline=6162462 (1.174 r), rules=2567545 (0.489 r), total_births=8730007 (1.663 r, 0.891 S), arena=30.31 MB (tag_comp=334785)
+  BTreePhase<fast>:  tag_applies=410362 (0.042 S), int_push=148740, leaf_push=585579, leaf_word_concats=2776984 (0.283 S), child_copy=323958, child_comp=175066 (tag_rules=83216)
+                     inline=6181360 (1.177 r), rules=2560788 (0.488 r), total_births=8742148 (1.665 r, 0.892 S), arena=30.47 MB (tag_comp=175066)
+
+3. Sharing-aware one-scan writer expansion:
+  Scalar      : rules_tot=3094628, visited=3094628, arena_wr=2075105, def_copies=1019618, copy_MB=68.01, scan=150.9 ms, copy=31.0 ms, tot=181.9 ms
+  SplayPhase  : rules_tot=2448685, visited=2448685, arena_wr=1680439, def_copies=768341, copy_MB=71.50, scan=113.8 ms, copy=57.7 ms, tot=171.5 ms
+  BTree<unif> : rules_tot=2567545, visited=2567545, arena_wr=1767688, def_copies=799952, copy_MB=70.13, scan=116.6 ms, copy=30.5 ms, tot=147.1 ms
+  BTree<fast> : rules_tot=2560788, visited=2560788, arena_wr=1761978, def_copies=798905, copy_MB=70.05, scan=124.5 ms, copy=46.5 ms, tot=171.0 ms
+
+4. Single-pass component timing (build / induce / writer = total ms):
+  Scalar (safe):      build=218.0, induce= 1038.1, writer=181.9 =>  1438.0 ms (106.0 ns/S)
+  SplayPhase (safe):  build=981.5, induce=28774.9, writer=171.5 => 29927.8 ms (20.81x scalar, 2936.9 ns/S)
+  BTree<unif> (safe): build=485.3, induce=12791.3, writer=147.1 => 13423.7 ms (9.33x scalar, 1305.5 ns/S)
+  BTree<fast> (safe): build=556.0, induce= 8043.2, writer=171.0 =>  8770.2 ms (6.10x scalar, 820.9 ns/S)
+
+5. Paired 3-round medians (held-out w06..w11 full Cells-admitted):
+  shipped Cells:        305.7 ms  (1.00x)
+  shipped LazyCells:    484.6 ms  (1.59x Cells)
+  safe ScalarState:    1143.2 ms  (3.74x Cells, 2.36x Lazy)
+  safe SplayPhase:    19689.9 ms  (64.41x Cells, 40.63x Lazy, 17.22x safe Scalar)
+  safe BTree<unif>:    7903.6 ms  (25.85x Cells, 16.31x Lazy, 6.91x safe Scalar)
+  safe BTree<fast>:    5317.7 ms  (17.40x Cells, 10.97x Lazy, 4.65x safe Scalar)
+
+======================================================================
+WORK & COST BREAKDOWN: held-out w06..w11 full LazyCells-admitted
+  blocks=113, decoded=101.70 MB, letters r=7130315, elementary steps S=13079850 (1.834 r)
+======================================================================
+Phase structure:
+  outer ops = 8396881 (0.642 S): phases=1265873 (k>=2: 478131, covering 5161100 steps = 39.5% S; k=1: 787742), ties=7130202 (54.5% S), marks=806, closures=113
+
+1. Locator maintenance counters:
+  SplayPhase:        splays=63375985 (7.55/op), rotations=287398717 (4.53/splay, 21.97/S), boundary_hops=7414066 (5.86/phase)
+  BTreePhase<unif>:  max_h=6, splits=2531717 (0.30/op), joins=15636427 (1.86/op), bnd_int_hops=4995191 (3.95/phase), bnd_leaf_scans=1265844
+  BTreePhase<fast>:  max_h=5, splits=1083837 (0.13/op), joins=6291205 (0.75/op), fast_k1=723950, bnd_int_hops=1937826, bnd_leaf_scans=541914
+
+2. Lazy-tag & grammar work (testing whether per-loser writes actually drop):
+  Scalar:            inline=9103218 (1.277 r), rules=3976632 (0.558 r), total_births=13079850 (1.834 r, 1.000 S), arena=46.21 MB
+  SplayPhase:        tag_applies=1265873 (0.097 S), pushdowns=3629496 (0.277 S), word_concats=3629496 (0.277 S), child_copy=2363623, child_comp=425473 (tag_rules=196749)
+                     inline=7979681 (1.119 r), rules=3206296 (0.450 r), total_births=11185977 (1.569 r, 0.855 S), arena=39.13 MB (tag_comp=425473)
+  BTreePhase<unif>:  tag_applies=1265873 (0.097 S), int_push=364776, leaf_push=1672427, leaf_word_concats=4135034 (0.316 S), child_copy=771332, child_comp=437980 (tag_rules=188748)
+                     inline=8360567 (1.173 r), rules=3343455 (0.469 r), total_births=11704022 (1.641 r, 0.895 S), arena=41.14 MB (tag_comp=437980)
+  BTreePhase<fast>:  tag_applies=541923 (0.041 S), int_push=196190, leaf_push=779025, leaf_word_concats=3632036 (0.278 S), child_copy=433293, child_comp=228574 (tag_rules=99707)
+                     inline=8378764 (1.175 r), rules=3336804 (0.468 r), total_births=11715568 (1.643 r, 0.896 S), arena=41.30 MB (tag_comp=228574)
+
+3. Sharing-aware one-scan writer expansion:
+  Scalar      : rules_tot=3976632, visited=3976632, arena_wr=2760492, def_copies=1216253, copy_MB=78.35, scan=238.2 ms, copy=69.7 ms, tot=308.0 ms
+  SplayPhase  : rules_tot=3206296, visited=3206296, arena_wr=2269808, def_copies=936601, copy_MB=82.66, scan=320.9 ms, copy=60.0 ms, tot=380.8 ms
+  BTree<unif> : rules_tot=3343455, visited=3343455, arena_wr=2370130, def_copies=973438, copy_MB=81.01, scan=241.6 ms, copy=139.4 ms, tot=381.0 ms
+  BTree<fast> : rules_tot=3336804, visited=3336804, arena_wr=2364364, def_copies=972553, copy_MB=80.93, scan=229.8 ms, copy=46.5 ms, tot=276.2 ms
+
+4. Single-pass component timing (build / induce / writer = total ms):
+  Scalar (safe):      build=4203.0, induce= 1950.9, writer=308.0 =>  6461.9 ms (149.2 ns/S)
+  SplayPhase (safe):  build=2926.7, induce=57859.2, writer=380.8 => 61166.7 ms (9.47x scalar, 4423.5 ns/S)
+  BTree<unif> (safe): build=2102.5, induce=28771.9, writer=381.0 => 31255.3 ms (4.84x scalar, 2199.7 ns/S)
+  BTree<fast> (safe): build=2624.2, induce=18625.6, writer=276.2 => 21526.0 ms (3.33x scalar, 1424.0 ns/S)
+
+5. Paired 3-round medians (held-out w06..w11 full LazyCells-admitted):
+  shipped Cells:        523.9 ms  (1.00x)
+  shipped LazyCells:    702.9 ms  (1.34x Cells)
+  safe ScalarState:    1596.7 ms  (3.05x Cells, 2.27x Lazy)
+  safe SplayPhase:    30058.3 ms  (57.37x Cells, 42.76x Lazy, 18.83x safe Scalar)
+  safe BTree<unif>:   14643.8 ms  (27.95x Cells, 20.83x Lazy, 9.17x safe Scalar)
+  safe BTree<fast>:    6891.5 ms  (13.15x Cells, 9.80x Lazy, 4.32x safe Scalar)

@@ -393,8 +393,61 @@ def coverage_state(candidate, receipt, posts, blog_tree, cards):
     return "check", "coverage evidence or published corpus changed"
 
 
-def read_snapshot(f, all_holds, prs, *, pin=None):
-    """Read one exact trunk tree. No speculative PR content is mined as a result."""
+def _pin_blobs(f, blobs, paths):
+    """Read immutable `pin` blobs in one `git cat-file --batch`, failing closed to `{}`.
+
+    Each requested path must map to a 40-hex blob SHA in `blobs`. Any batch error, missing or
+    non-blob entry, OID mismatch, truncated body or trailing byte discards the whole batch so
+    the caller falls back to per-file `git show <pin>:<path>`. Decoded text matches
+    `f.git("show", ...)` (UTF-8, universal newlines, stripped); non-UTF-8 entries are omitted
+    to defer to `git show` only if read.
+    """
+    cat_batch = getattr(f, "_cat_file_batch", None)
+    if cat_batch is None:
+        return {}
+    order = list(dict.fromkeys(
+        blobs[p] for p in paths if p in blobs and PIN.fullmatch(blobs[p])
+    ))
+    if not order:
+        return {}
+    rc, out = cat_batch(order)
+    if rc:
+        return {}
+    raw, pos = {}, 0
+    for sha in order:
+        nl = out.find(b"\n", pos)
+        if nl < 0:
+            return {}
+        head = out[pos:nl].split(b" ")
+        pos = nl + 1
+        if (len(head) != 3 or head[0] != sha.encode("ascii")
+                or head[1] != b"blob" or not head[2].isdigit()):
+            return {}
+        size = int(head[2])
+        end = pos + size
+        if out[end:end + 1] != b"\n":
+            return {}
+        raw[sha] = out[pos:end]
+        pos = end + 1
+    if pos != len(out):
+        return {}
+    decoded = {}
+    for sha, data in raw.items():
+        try:
+            decoded[sha] = data.decode("utf-8").replace("\r\n", "\n").replace("\r", "\n").strip()
+        except UnicodeDecodeError:
+            pass
+    return {p: decoded[blobs[p]] for p in paths if p in blobs and blobs[p] in decoded}
+
+
+def prepare_snapshot(f, *, pin=None):
+    """Prepare immutable `pin`-derived trunk state before entering an admission CAS window.
+
+    Contains only data determined strictly by the pinned `origin/master` commit (tree map,
+    config, unmined/delta/blog-card/static-claim parses, batched blob cache, and static
+    receipt-migration cache). Dynamic holds, PRs, flags, capacity and pin-equality rechecks
+    remain inside `read_snapshot` and `acquire`.
+    """
     rc, observed = f.git("rev-parse", "origin/master")
     pin = pin or observed
     if rc or observed != pin or not PIN.fullmatch(pin):
@@ -412,18 +465,17 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
                 found[path] = parts[2]
         return found
 
-    blobs = tree_at(pin)
-    def read(path):
-        rc, body = f.git("show", f"{pin}:{path}")
-        if rc:
-            raise ValueError(f"{path} unavailable")
-        return body
     def grep(pattern, path):
         rc, names = f.git("grep", "-l", "-E", pattern, pin, "--", path)
         if rc not in (0, 1):
             raise ValueError(f"index unavailable: {path}")
         return {s.split(":", 1)[1] for s in names.splitlines() if ":" in s}
-    config = json.loads(read(CONFIG))
+
+    blobs = tree_at(pin)
+    rc, config_body = f.git("show", f"{pin}:{CONFIG}")
+    if rc:
+        raise ValueError(f"{CONFIG} unavailable")
+    config = json.loads(config_body)
     baseline = config.get("baseline")
     if config.get("schema") != 1 or not isinstance(baseline, str) or not PIN.fullmatch(baseline):
         raise ValueError("editorial migration boundary unavailable")
@@ -433,42 +485,156 @@ def read_snapshot(f, all_holds, prs, *, pin=None):
     if f.git("merge-base", "--is-ancestor", baseline, pin)[0]:
         raise ValueError("editorial baseline unavailable or non-ancestral")
     unmined_paths = new_work(blobs, tree_at(baseline, "frontier/deltas/"))
-    pending = {f.claim_header(p.get("body")) for p in prs
-               if not p.get("draft") and PIN.fullmatch((p.get("head") or {}).get("sha") or "")}
-    held = {cid for cid, (_, lease) in all_holds.items() if f.live(lease)}
-    paths = grep(r'^status[[:space:]]*=[[:space:]]*"(open|review|blocked)"|^\[\[public_findings\]\]',
-                 "frontier/claims/")
-    paths |= {f"frontier/claims/{cid}.toml" for cid in pending | held if cid}
-    import tomllib
-    claims = [tomllib.loads(read(path)) for path in sorted(paths)
-              if path in blobs and path.endswith(".toml")]
-    delta_paths = grep(r"^verdict:[[:space:]]*(probe-pass|diagnostic-pass|adoption-pass|ci-pass)[[:space:]]*$",
-                       "frontier/deltas/") | set(unmined_paths)
-    deltas = {p: parse_delta(read(p)) for p in sorted(delta_paths) if p in blobs}
-    cards = [tomllib.loads(read(p)) for p in sorted(blobs)
-             if p.startswith("frontier/blog/") and p.endswith(".toml")]
+    static_claim_paths = grep(
+        r'^status[[:space:]]*=[[:space:]]*"(open|review|blocked)"|^\[\[public_findings\]\]',
+        "frontier/claims/",
+    )
+    delta_paths = (
+        grep(r"^verdict:[[:space:]]*(probe-pass|diagnostic-pass|adoption-pass|ci-pass)[[:space:]]*$",
+             "frontier/deltas/")
+        | set(unmined_paths)
+    )
+    blog_card_paths = [p for p in sorted(blobs)
+                       if p.startswith("frontier/blog/") and p.endswith(".toml")]
     posts = {p: sha for p, sha in blobs.items() if POST.fullmatch(p)}
     rc, blog_tree = f.git("rev-parse", f"{pin}:docs/site/blog")
     if rc or not posts or not PIN.fullmatch(blog_tree):
         raise ValueError("published corpus unavailable")
-    candidates = discover(claims, deltas, blobs, pending=pending, held=held)
-    stats = {}
-    mine_work(candidates, unmined_paths, deltas, blobs, cards, stats)
-    refine_fingerprints(candidates, blobs, read)
-    receipts = {}
-    for key in candidates:
-        path = receipt_path(key)
-        if path in blobs:
+
+    # One batched object read for every immutable blob `read_snapshot` or `format_editorial`
+    # may inspect at this pin (including dormant claims that dynamic holds/PRs may activate).
+    all_claim_paths = [p for p in blobs if p.startswith("frontier/claims/") and p.endswith(".toml")]
+    receipt_paths = [p for p in blobs if RECEIPT.fullmatch(p)]
+    wanted = sorted(
+        set(all_claim_paths) | set(delta_paths) | set(blog_card_paths)
+        | set(posts) | set(receipt_paths) | (set(SCOPED) & blobs.keys())
+    )
+    cache = _pin_blobs(f, blobs, wanted)
+    cache[CONFIG] = config_body
+
+    def read(path):
+        if path in cache:
+            return cache[path]
+        rc, body = f.git("show", f"{pin}:{path}")
+        if rc:
+            raise ValueError(f"{path} unavailable")
+        cache[path] = body
+        return body
+
+    import tomllib
+    static_claims = {p: tomllib.loads(read(p)) for p in sorted(static_claim_paths)
+                     if p in blobs and p.endswith(".toml")}
+    deltas = {p: parse_delta(read(p)) for p in sorted(delta_paths) if p in blobs}
+    cards = [tomllib.loads(read(p)) for p in blog_card_paths]
+
+    # Pre-compute static discovery, fingerprints and historical receipt migrations; entries are
+    # keyed by exact candidate sources and fingerprints so dynamic changes never reuse stale
+    # migrations.
+    base_candidates = discover(list(static_claims.values()), deltas, blobs)
+    base_stats = {}
+    mine_work(base_candidates, unmined_paths, deltas, blobs, cards, base_stats)
+    refine_fingerprints(base_candidates, blobs, read)
+    base_receipts = {}
+    migrated = {}
+    for key, cand in base_candidates.items():
+        rpath = receipt_path(key)
+        if rpath in blobs:
             try:
-                receipts[key] = migrate_receipt(f, pin, candidates[key], json.loads(read(path)))
-                stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
+                raw_r = json.loads(read(rpath))
+                res = migrate_receipt(f, pin, cand, raw_r)
+                base_receipts[key] = res
+                base_stats["migrated"] = base_stats.get("migrated", 0) + ("migrated_from" in res)
+                if isinstance(raw_r, dict):
+                    mk = (key, cand.get("kind"), tuple(cand.get("users", ())),
+                          tuple(cand["sources"]), cand["evidence_fingerprint"],
+                          cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
+                    migrated[mk] = res
             except ValueError:
                 pass
+
     if f.git("rev-parse", "origin/master")[1] != pin:
         raise ValueError("master moved")
-    return {"pin": pin, "blog_tree": blog_tree, "posts": posts, "cards": cards,
-            "candidates": candidates, "receipts": receipts, "read": read,
-            "routine_mining": routine_mining, "stats": stats}
+    return {
+        "pin": pin, "blobs": blobs, "blog_tree": blog_tree, "posts": posts,
+        "cards": cards, "deltas": deltas, "unmined_paths": unmined_paths,
+        "static_claims": static_claims, "routine_mining": routine_mining,
+        "read": read, "migrated": migrated,
+        "base_candidates": base_candidates, "base_receipts": base_receipts,
+        "base_stats": base_stats,
+    }
+
+
+def read_snapshot(f, all_holds, prs, prepared=None, *, pin=None):
+    """Read one exact trunk tree. No speculative PR content is mined as a result."""
+    import copy
+
+    rc, observed = f.git("rev-parse", "origin/master")
+    pin = pin or (prepared["pin"] if prepared is not None else observed)
+    if rc or observed != pin or not PIN.fullmatch(pin):
+        raise ValueError("master unavailable or moved")
+    if prepared is None:
+        prepared = prepare_snapshot(f, pin=pin)
+    elif prepared.get("pin") != pin:
+        raise ValueError("master unavailable or moved")
+
+    blobs = prepared["blobs"]
+    read = prepared["read"]
+    pending = {f.claim_header(p.get("body")) for p in prs
+               if not p.get("draft") and PIN.fullmatch((p.get("head") or {}).get("sha") or "")}
+    held = {cid for cid, (_, lease) in all_holds.items() if f.live(lease)}
+    static_claims = prepared["static_claims"]
+    dyn_paths = {f"frontier/claims/{cid}.toml" for cid in pending | held if cid}
+    extra_paths = {p for p in dyn_paths - static_claims.keys() if p in blobs and p.endswith(".toml")}
+    dynamic_ideas = {
+        c.get("id") for c in static_claims.values()
+        if isinstance(c.get("id"), str) and c.get("status") == "idea"
+        and c.get("id") in (pending | held)
+    }
+    if not extra_paths and not dynamic_ideas:
+        candidates = copy.deepcopy(prepared["base_candidates"])
+        receipts = copy.deepcopy(prepared["base_receipts"])
+        stats = dict(prepared["base_stats"])
+    else:
+        paths = set(static_claims) | extra_paths
+        import tomllib
+        claims = [
+            static_claims[path] if path in static_claims else tomllib.loads(read(path))
+            for path in sorted(paths) if path in blobs and path.endswith(".toml")
+        ]
+        candidates = discover(claims, prepared["deltas"], blobs, pending=pending, held=held)
+        stats = {}
+        mine_work(candidates, prepared["unmined_paths"], prepared["deltas"], blobs,
+                  prepared["cards"], stats)
+        refine_fingerprints(candidates, blobs, read)
+        migrated = prepared["migrated"]
+        receipts = {}
+        for key in candidates:
+            path = receipt_path(key)
+            if path in blobs:
+                try:
+                    raw_r = json.loads(read(path))
+                    cand = candidates[key]
+                    mk = (
+                        (key, cand.get("kind"), tuple(cand.get("users", ())),
+                         tuple(cand["sources"]), cand["evidence_fingerprint"],
+                         cand.get("legacy_fingerprint"), raw_r.get("evidence_fingerprint"))
+                        if isinstance(raw_r, dict) else None
+                    )
+                    if mk is not None and mk in migrated:
+                        receipts[key] = copy.deepcopy(migrated[mk])
+                    else:
+                        receipts[key] = migrate_receipt(f, pin, cand, raw_r)
+                    stats["migrated"] = stats.get("migrated", 0) + ("migrated_from" in receipts[key])
+                except ValueError:
+                    pass
+    if f.git("rev-parse", "origin/master")[1] != pin:
+        raise ValueError("master moved")
+    return {"pin": pin, "blog_tree": prepared["blog_tree"], "posts": prepared["posts"],
+            "cards": prepared["cards"], "candidates": candidates, "receipts": receipts,
+            "read": read, "routine_mining": prepared["routine_mining"], "stats": stats}
+
+
+_READ_SNAPSHOT = read_snapshot
 
 
 def pending_prs(key, prs):
@@ -563,7 +729,7 @@ def available(f, key, snap, holds, prs, *, exact=False):
     return candidate, state, reason, sha, lease
 
 
-def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=None):
+def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=None, prepared=None):
     """CAS the ordinary admission epoch and hold ref before substantive mining.
 
     A batch passes one session, one fixed deadline and the corpus it started from:
@@ -574,12 +740,18 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=No
     rest, quiet_at, words = f.rest_state()
     if rest in ("quiet", "drain"):
         raise ValueError(words)
+    if prepared is None and read_snapshot is _READ_SNAPSHOT:
+        prepared = prepare_snapshot(f)
+    elif prepared is not None:
+        rc, observed = f.git("rev-parse", "origin/master")
+        if rc or observed != prepared.get("pin"):
+            raise ValueError("master unavailable or moved")
     epoch = f.admission_snapshot()
     holds = f.holds(strict=True)
     prs, error = f.read_open_prs()
     if prs is None:
         raise ValueError(error or "PR discovery unavailable")
-    snap = read_snapshot(f, holds, prs)
+    snap = read_snapshot(f, holds, prs) if prepared is None else read_snapshot(f, holds, prs, prepared)
     candidate, state, reason, sha, _lease = available(f, key, snap, holds, prs, exact=True)
     if state not in ("check", "recover"):
         raise ValueError(f"{state}: {reason}")
@@ -617,6 +789,9 @@ def acquire(f, key, by, *, session=None, deadline=None, blog_tree=None, batch=No
     return lease
 
 
+_ACQUIRE = acquire
+
+
 def acquire_batch(f, keys, by):
     """One contribution resolves up to BATCH_MAX related routine assessments that share the
     published-corpus context, inside one fixed LEASE_MINUTES window (never extended).
@@ -631,14 +806,20 @@ def acquire_batch(f, keys, by):
         lease_id(key)
     session = secrets.token_hex(6)
     deadline = f.now() + dt.timedelta(minutes=LEASE_MINUTES)
-    leases, skipped, tree = [], [], None
+    leases, skipped, tree, prepared = [], [], None, None
     for key in keys:
         if f.now() >= deadline:
             skipped.append((key, "batch window elapsed"))
             continue
         try:
+            if prepared is None and read_snapshot is _READ_SNAPSHOT and acquire is _ACQUIRE:
+                rest, _quiet_at, words = f.rest_state()
+                if rest in ("quiet", "drain"):
+                    raise ValueError(words)
+                prepared = prepare_snapshot(f)
+            extra = {"prepared": prepared} if prepared is not None else {}
             lease = acquire(f, key, by, session=session, deadline=deadline, blog_tree=tree,
-                            batch=leases[0]["topic"] if leases else key)
+                            batch=leases[0]["topic"] if leases else key, **extra)
         except SystemExit as exc:  # transient frontier failure: stop, report what is held
             skipped.append((key, f"stopped: {exc}"))
             break
