@@ -5,11 +5,11 @@
   "custodian": "16cd7523e4fea846",
   "custody_deadline": "2026-12-09T11:13:11Z",
   "mode": "swarm",
-  "reason": "Pref swarm active (requested 4, started 4, refused 0, no refill; master 24298cd7). Peers 1 (PR #2969 merged 1b2b0e18, cells-width1-tie-batching T95), 2 (PR #2970 merged 01f75505, cells-eager-splice-tie-zip-and-prefetch; orphaned 09:35Z test process cleaned before retirement), and 3 (PR #2968 merged 53c530a4, cells-lazy-branchless-tag-stream) all independently audited (idle, depart --repo exit 0, 0 procs, origin holds released=true) and individually physically retired (clones retained). Peer 4 still running. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1.",
+  "reason": "Finite preference swarm complete (requested 4, started 4, refused 0, no refill, no successor, no wakeup; 2-vCPU/7.8GiB devbox headroom bound 4; base master 24298cd7; Rust 1.99.1 pre-warmed). Shared preference: T95 width-1 tie batching on unchanged lazy splice baseline (round 48, tie_anatomy, #2946). All 4 own-clone peers completed, merged distinct investigations to origin/master, released their origin holds (released=true), passed independent custodian swarm.py depart --repo audits (exit 0, untracked/changed 0, stashes 0, worktrees 1), had 0 active clone processes (Peer 2 cleaned one orphaned 09:35Z test process before retirement), and were individually physically retired (0 active subagents; all 4 clones retained intact on disk): Peer 1 PR #2969 merged 1b2b0e18 (grothendieckian-synthesis--cells-width1-tie-batching, T95: batching OBSTRUCTION/BOUNDARY, tie_scalar_relink MIXED/MARGINAL); Peer 2 PR #2970 merged 01f75505 (grothendieckian-synthesis--cells-eager-splice-tie-zip-and-prefetch: tie2_zip/no_ahead OBSTRUCTION/BOUNDARY, ptr_ahead MIXED/MARGINAL); Peer 3 PR #2968 merged 53c530a4 (grothendieckian-synthesis--cells-lazy-branchless-tag-stream: branchless TAG OBSTRUCTION/BOUNDARY, lazy_splice_split -6.18% Ir); Peer 4 PR #2974 merged 10d49131 (grothendieckian-synthesis--cells-lazy-tie-conservation-spills: outlining OBSTRUCTION/BOUNDARY, lazy_v4_leaf_clean MIXED/MARGINAL -8.35% Ir). Zero i9 queue entries added; T96, packets, write_owned, and root src/ untouched. Incidents: none. native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=0.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T09:13:11Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-09T10:40:45Z"
+  "updated_at": "2026-12-09T11:24:04Z"
 }
