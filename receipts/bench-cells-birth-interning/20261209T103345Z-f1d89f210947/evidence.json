@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-cells-birth-interning/20261209T103345Z-f1d89f210947",
+ "bundle": "cells-birth-interning/run-20261209T103350Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "8f2be107b2b7007e2bccf478f0b2458b0c1d8151",
+ "head": "",
+ "outcome": "VALID: intern_bw_local=STOP (1c 1.2733x, d_construct +45.85ms, d_write_saved +0.28ms, net -45.82ms; 10c GO 0.8715x) | intern_full=STOP (1c 2.5910x, d_construct +267.48ms, d_write_saved +0.48ms, net -266.43ms; 10c STOP 2.2171x) | bigram_greedy=STOP (1c 1.6108x, d_construct +45.89ms, d_write_saved -55.57ms, net -102.23ms; 10c STOP 1.2613x)",
+ "repo": "lmmx/mibz2",
+ "run": "cells-birth-interning/run-20261209T103350Z",
+ "schema": 1,
+ "sha256": "ba83ba105adbfe3d40a758011d17c38f599bd87ffd680b415237e2faf81f10a8",
+ "size": 35133
+}
