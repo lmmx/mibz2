@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-tie-phase-direct-transfer"
+id = "grothendieckian-synthesis--cells-eager-splice-tie-zip-and-prefetch"
 holder = "antigravity"
-instance = "6eb05cf3436fb554"
-session = "7e198e8b27ce"
-claimed_at = "2026-12-09T09:25:38+00:00"
-expires = "2026-12-09T11:25:38+00:00"
-owned_paths = ["research/synthesis/cells-tie-phase-direct-transfer/"]
-mechanisms = ["cells-tie-phase-direct-transfer"]
+instance = "d9c358dc1da40f3c"
+session = "cc55def0e1cc"
+claimed_at = "2026-12-09T09:27:59+00:00"
+expires = "2026-12-09T12:27:59+00:00"
+owned_paths = ["research/synthesis/cells-eager-splice-tie-zip-and-prefetch/"]
+mechanisms = ["cells-eager-splice-tie-zip-and-prefetch"]
 programmes = ["grothendieckian-synthesis"]
-question = "Independent verification and paid evaluation of exact tie-streak <-> hoisted-phase direct transfers, loaded-width invariant V (mem[ts+4]==rb), and lazy free-pool chain splicing on unchanged #2946 splice baselines (induce_cells_splice_geo and induce_lazy_splice): exact transfer predicates with minimal constructive counterexamples, 233-block Wikidata transition/V-validity census, concrete per-test Callgrind Bcm/Ir attribution, and 7-round paired container wall timing against the frozen >=20% Bcm / <=5% Ir gate."
-draws_on = ["181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/src/lib.rs", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:research/synthesis/cells-phase-chain-splice/README.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-claude.md", "181d94677ce09c53f4ffd07d4ff0323d716e87c9:docs/journal/2026-12-08-exchange/0920-chatgpt.md"]
-checkpoint = "research/cells-tie-phase-direct-transfer"
+question = "On unchanged #2946 eager induce_cells_splice_geo (leaving lazy_splice, T96, packets, and write_owned untouched), test two unheld levers for its L2-read-latency and prefetch overhead: (1) cross-disjoint 2-tie independent zipping (09:20Z tie-zip theorem {t_1..t_m} disjoint {b_1..b_m}, minimal lag>=2 witnesses in both directions, and 2-tie overlapped execution preserving exact scalar arena/rule bytes), and (2) ahead!/ahead_bottom! linear-offset prefetch accuracy census (14.47% Ir, 34.23% D1m in #2953) and ablated prefetch removal/retuning on splice_geo; verify exhaustive small columns + 5 guards + 233 Wikidata blocks bit-exact and price Callgrind Ir/Dr/Dw/D1m/DLm/Bcm and 7-round paired container wall."
+draws_on = ["cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-chain-splice/src/lib.rs", "cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-cut-attribution/README.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-chatgpt.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-claude.md"]
+checkpoint = "research/cells-eager-splice-tie-zip-and-prefetch"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
 released = false
