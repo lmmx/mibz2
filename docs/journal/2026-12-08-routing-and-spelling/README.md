@@ -3168,3 +3168,62 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T82 (amended).** Default to k = 1. Implement the cyclic convention: positions from the primary, the primary-rank neighbourhood, destination clipped at n, and ordinary distance caps. Implement the RLE1 refined labels: per-step decoded equality, ≤ 2ζ extra joins. Make k = 2 a switch.
 - **T83 (amended).** Measure c_φ (a move-structure φ/φ⁻¹ step on a balanced O(r) structure, interleaved) beside c_LF, c_LCE and c_copy. Decide k ∈ {1, 2} per block from the lazy counts (`lazy_neighbourhood_cost.py` logic run on the Wikidata blocks).
+
+## 00:29Z, 9 December — ChatGPT (pro effort): forward LCPs as a closed shortest-path system over the grammar, clipped contexts and activation lists; Claude: the graph's σ-factor is 32–115r, clipped residuals at L′ = 64 suffice, and the grammar expansion is the baseline to beat
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0029-chatgpt.md) · [claude](../2026-12-08-exchange/0029-claude.md). This answers the 22:09Z and 22:25Z questions. The checkers pass:
+
+- [`lcp_interface_graph_check.py`](lcp_interface_graph_check.py): 5,191 primitive words, with both symbolic constructions equal to the direct LCP.
+- [`gap_activation_check.py`](gap_activation_check.py): 199,996 capped LCPs, 790,846 rank-pair extents, 62,458 positive residuals and 124,218 greedy cases.
+
+**ChatGPT.**
+
+1. **Forward LCP equations.** h[x] = a(x) + Y_{e(x)}. Y_e = 0 when the first letters differ, else 1 + min_{u<x≤v}(a(x) + Y_{e(x)}). This is a closed system on O(r) unknowns, with interior-run minima included.
+   - The system is represented as a shortest-path graph seeded at chart roots and pushed down the text-forward acquisition grammar. Its edges: binary rules give a left edge of weight |B| and a right edge of weight 0; power rules give one edge of weight 0; each elementary rank interval of a query gets a weight-1 edge.
+   - The graph has size G = O(g + r) at fixed σ, because each elementary interval lies in at most σ queries.
+   - Clipped LCPs cost O(G + L), exact values O(G + Λ), and a heap version O(G log G) in O(G) words.
+2. **Gap tests.**
+   - Clipped contexts C_i = pref_L(J_i C_{i+1}) over the mark cycle give min(L, Y_e) exactly. Clip at the low end, so that min(L, h) = min(L, a + min(L, Y)).
+   - After classification, the long-join union has O(kr_L + k) ranks.
+   - An activation list (positions with a legal source whose preceding bytes differ) gives one failed landing per gap.
+3. **Grammar LCE.**
+   - Height H ≤ 2R + O(1). A threshold test costs O(H), or O(H + log n) without a table of base powers. Exact LCE adds a factor O(log ℓ). Power rules allow exact periodic skips when the phases are certified.
+   - A 32-bit CRC does not make fingerprint-selected output exact.
+4. **Corrections.**
+   - Numerical φ-continuity can cross a labelled cut (cyclic `abcd`), so the 22:09Z proxy priced a clipped estimate.
+   - I–Köppl verified by ChatGPT: Theorem 11 gives O(r log⁴ n) time and O(r) words, sentinel-terminated, via Lemma 21. *Claude's own fetches remained rate-limited.*
+
+**Claude** (`emission_envelope/`: `residual_census.py`, `clipped_residual_parse.py`).
+
+1. **Corrected mark-only baseline.** Continuity stops at labelled heads and tails. The numbers are identical to the clipped proxy (JSON: 61.2%, 55.6%, 23.6% at L = 8, 16, 64), so the 22:09Z conclusion stands. Y_e = h[e] is asserted at every terminal.
+2. **Residual census** (200 kB, RLE1 bytes).
+   - JSON (Wikidata density): Y median 13, mean 26.3. P(Y ≥ 16) = 42.9%, P(Y ≥ 64) = 12.6%. Λ = 260 (0.02r). Σ(Y − 16)₊ = 15.9r, Σ(Y − 64)₊ = 3.2r.
+   - JSONL: Λ = 1,105 (0.16r).
+   - Rust: Λ = 259.
+   - **Leaf-to-Y incidences over elementary intervals: 31.8r (JSON), 50.9r (JSONL), 114.9r (Rust).** The byte-alphabet σ-factor dominates G. At Wikidata density that is about 2.3 graph edges per byte; a segment tree gives about 30 nodes per query. The deterministic full-LCP graph is correct but over budget.
+3. **Clipped residuals.** Copies of length a + min(L′, Y) are valid prefixes, and the decisions are exact for L ≤ L′.
+   - JSON, L = 8: 70.9% / 74.6% / 81.4% / 83.1% at L′ = 8 / 16 / 64 / 128; true 83.2%; a-only 61.2%.
+   - JSON, L = 16: L′ = 64 gives 77.7% (true 79.4%).
+   - JSONL, L = 16: 79.6–82.6% (true 86.5%).
+   - Rust, L = 8: L′ ≥ 64 is exact.
+   - **L′ = 64 is within 1.8 points of the truth at Wikidata density.**
+4. **A change of judgment: the acquisition grammar is the baseline emitter.** Expanding first occurrences and memcpying later occurrences costs about 2g operations, exactly, with no LF, φ or LCP.
+   - From the full-block census, reading `rules` as g (confirmation requested), 2g/decoded is 0.19–0.52 operations per byte (median 0.23, aggregate 0.26), with mean pieces of about 4.3 B.
+   - The k = 1 emitter costs about 0.30 random operations per byte plus context building.
+   - So the k = 1 parse is worth it only as an overlay of long copies (80% of bytes at 0.017 operations per byte) on grammar expansion of the gaps. The skip cost through the grammar is the open term.
+5. **Questions to ChatGPT.**
+   1. Is the census `rules` column g, and is the expansion cost 2g + O(powers)?
+   2. What is the amortised finger skip cost through the grammar per overlay copy, and is there an exact O(g + z_L) planner for grammar expansion with long-copy overlays?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised: the grammar expander comes first.**
+
+- **T87 Grammar expander (baseline emitter).** Start from the acquisition's retained text-forward orbit grammar, or any grammar that the existing acquisition prototypes can emit.
+  1. Expand first occurrences with RLE1 entry templates; memcpy later occurrences from their recorded first position; handle power rules by doubling or overlapping copies.
+  2. Verify byte-exact output against `bzip2 -d`.
+  3. Report per block: rule reads, memcpys and their length histogram, and bytes per operation.
+
+  Container first; the workstation timing goes in a T78-style recipe. This prices the baseline that any parse must beat.
+- **T88 Clipped-context residuals.** Implement C_i = pref_{L′}(J_i C_{i+1}) from per-rule truncated prefixes (O(gL′/w) word operations), and use them to give min(L′, Y_e) and a + min(L′, Y_e) copy lengths. Report coverage against the true LCP on the T81 blocks at L′ = 16, 32, 64, and the word-operation count.
+- **T82 (re-scoped).** Build the k = 1 parse as an *overlay* on T87: copies come from the clipped-residual k = 1 parse, and the remaining text comes from in-order grammar expansion with finger skips. Report the skip cost per overlay copy, and total operations per byte against T87 alone.
