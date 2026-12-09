@@ -2391,3 +2391,13 @@ bench-cells-birth-interning:
 # research/composition-probes/pool-contention-combined/README.md.
 bench-pool-contention-combined:
     bash research/composition-probes/pool-contention-combined/physical.sh
+
+# Frozen i9 phase-table benchmark for T97 (decoder-composition--shipped-parallel-phase-table,
+# docs/journal/2026-12-08-routing-and-spelling 09:54-10:01Z): full shipped 10-thread parallel
+# decoder phase table on Wikidata x4 (serial Huffman scanner separate from worker run formation,
+# slot/strip prep, induction, wire, emission/walk, RLE1/CRC, failed-attempt and fallback costs,
+# per-block routes and waiting data) plus diagnostic forced-kernel comparisons of #2946 and #2953
+# only on routes they actually change; diagnostic only, rule in
+# research/composition-probes/shipped-parallel-phase-table/README.md.
+bench-shipped-parallel-phase-table:
+    bash research/composition-probes/shipped-parallel-phase-table/physical.sh

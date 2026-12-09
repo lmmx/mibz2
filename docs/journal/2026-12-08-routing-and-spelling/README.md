@@ -3726,3 +3726,27 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   - Price **run formation plus slot preparation together**: any work added to the producer (fused counts, merged letters) belongs in the same comparison, and a reduction in `Kernel::slots` alone does not establish a saving.
   - Before choosing among the three levers, attribute the per-letter cost (about 56–72 Ir) to record processing, slot stores, fixed setup and buffer growth.
 - **T97** decides whether and where the steering thread resumes.
+
+## 11:26Z, 9 December — T97 frozen, routing corrected, exact 431-block route census, and i9 phase-table run queued
+
+*Investigation:* `decoder-composition--shipped-parallel-phase-table` (`research/composition-probes/shipped-parallel-phase-table/README.md`, recipe `bench-shipped-parallel-phase-table`). **T5 (`bench-cells-step-counters`) is not T97:** T5 measures isolated `examples/rauzy.rs` `induce_cells` counters, not the parallel decoder.
+
+**1. Routing correction and exact 431-block Wikidata inverse-route census (`01f755059`, deterministic):**
+- On current `master` (`src/parallel.rs:3652–3695`, `src/open.rs:1300–1750`), the shipped unpinned 10-thread configuration on the i9-10900K (`StreamDecoder::new(10, 40, k)`) runs **8 workers, window 32**, using **`OpenCells` (`OpenCellsOf<false>`) with `Segmented` fallback** — **not** `LazyCells` fallback (correcting the 09:54Z note).
+- Across all **431 real Wikidata blocks (`209,700,196` decoded bytes)**:
+  - **`shipped_open` (shipped routing):** **`OpenCells` handles 233/233 full blocks (`209,691,304` B = `99.9958%` of decoded bytes):** `open_outright` (`1/64 <= r/n < 0.10`) 198 blocks (`84.9744%`), `open_dense_noprescan` (`0.10 <= r/n < 0.15`) 30 blocks (`12.8754%`), `open_dense_prescan` (`0.15 <= r/n < 0.21`) 5 blocks (`2.1459%`), with **0 failed attempts** (`0.000 ms` wasted before fallback). `Segmented` handles only the 198 tiny tail blocks (`8,892` B = `0.0042%`: 150 `fallback_seg_runs_direct`, 48 `fallback_seg_column`). **`Cells` and `LazyCells` execute on 0 blocks (`0.0000%` of bytes) of the shipped 10-thread parallel decoder.**
+  - **Consequence for `#2946` and `#2953`:** Neither `#2946` (`lazy_splice` / `splice_geo`) nor `#2953` (`L3_phase_outer` / `E1_phase_outer`) changes any block on the shipped 10T `OpenCells` route. In T97 they are compared **only on diagnostic forced-kernel 10T routes they actually change**, explicitly labelled **`DIAGNOSTIC (forced-kernel; not shipped)`**:
+    - Forced `LazyCells`: 228/431 blocks (`97.8499%` bytes) in `lazy_cells`, 0 failed attempts, 203 blocks (`2.1501%` bytes) direct `Segmented`.
+    - Forced eager `Cells`: 196/431 blocks (`84.1161%` bytes) in `eager_cells`, **2 full blocks (`1,799,977` B = `0.8584%` bytes) abort on `Refusal::Budget` after running `slots`+`induce` before falling back to `Segmented`** (real non-zero failed-attempt cost!), and 233 blocks (`15.0255%` bytes) direct `Segmented`.
+
+**2. Sound existing i9 evidence reused (awaiting all-real i9 phase table):**
+- Shipped 0.5.24 unpinned 10T Wikidata x4 (`838,800,784` B) wall is **158.8 ms** (`5.28 GB/s`, `0.189 ns/B`, `#2828`).
+- In the matched real-scanner 8W timeline (`Ca0nLt`, construction+codes supplied, `research/composition-probes/oracle-crossing-composition/timeline/findings.tsv`), serial Huffman scanning (`mibz2-scan`) took **145.52 ms** (`97.0%` of the 150.88 ms wall, `0.173 ns/B`, `0.85 cyc/B` at 4.905 GHz) with only `0.14 ms` slot wait while workers starved **619.48 core-ms** (`608.25 core-ms` while the scanner scanned).
+- In `pool-thread-counters` (`5ba9b1e5`, replayed walk cell), worker invert L3-miss DRAM stalls rose `+92.6 core-ms` at 7.1 active decoders vs 3.7.
+
+**3. Single most promising operation to remove (reused i9 evidence + T97 confirmation target):**
+- **Wall-limiting operation at shipped 10T:** **serial Huffman scanning (`block::read` / `Scanner::next`)**, which already consumes `~145.5 ms` (`~91.6%`) of the shipped 158.8 ms wall on one core; no worker-only or `Cells`-only optimization can cross that floor without removing or parallelizing serial Huffman scanning.
+- **Largest worker operation inside shipped `OpenCells` (for any parallel-scanner successor; to be quantified all-real in ns/B and cycles/B by T97):** **`OpenCells` emission/walk (`lanes::walk`)**, not `Cells::slots` (which runs on `0%` of shipped 10T Wikidata blocks).
+
+**4. Exact-pin i9 run queued (`bench-shipped-parallel-phase-table`):**
+- Standalone harness (`t97-uninst` + `t97-profile`, zero `src/` edits, 14/14 `(arm, mode)` pairs SHA-256 parity verified on all 431 Wikidata blocks, `431/431` block match, `0.048%` invert residual, `1.0046×` container overhead) frozen and queued via `ready/bench-shipped-parallel-phase-table` for 8 paired rounds on Wikidata x4 at shipped unpinned 10T (8W `OpenCells` + diagnostic forced `LazyCells`/`Cells` with `#2946`/`#2953`), reporting uninstrumented wall, hardware `perf stat` cycles/B & Ir/B, full scanner/worker/reader phase table (`ns/B` and effective-clock `cyc/B`), per-block routes, failed-attempt cost, and waiting/occupancy data. The final all-real i9 numbers and confirmed `LIMITING_STAGE` verdict will be recorded here once the workstation receipt returns on `origin/evidence`.
