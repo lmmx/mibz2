@@ -11,4 +11,4 @@ question = "Can selecting the retained word representation before materialisatio
 draws_on = ["research/permutation-constructor-probes/rauzy-ready-dedup/README.md@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671", "research/synthesis/cells-step-counters/README.md@a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"]
 checkpoint = "research/cells-selective-word-materialisation"
 base = "a86ac2dbcc7f8ebb7a399de5f4ff55108b41c671"
-released = false
+released = true
