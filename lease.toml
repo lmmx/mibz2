@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-chunked-btree-phase-jump"
+holder = "antigravity"
+instance = "d7f46aefea1d7656"
+session = "40ffa93a9c6c"
+claimed_at = "2026-12-09T02:46:36+00:00"
+expires = "2026-12-09T06:46:36+00:00"
+owned_paths = ["research/synthesis/cells-chunked-btree-phase-jump/"]
+mechanisms = ["cells-chunked-btree-power-phase-jump"]
+programmes = ["grothendieckian-synthesis"]
+question = "Transferring I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21; mus-staircase/#post-10) phase jumps to Cells via a flat fanout-B chunked B-tree ordered-boundary index with two-sided non-commutative power-word tags (left/right Repeat(W,k)) and mark-transparent Lemma 13 offset tracking vs mark-stopping boundary: prove exact equivalence to elementary Cells replay (final band order, widths, marked offset, byte-exact decoded output) across multi-rotation (k>=1), mark-in-loser-range, tie, winner-change, and multi-cycle |Z|=0 closures; compare flat chunked B-tree (fanout B in {4,8,16,32,64}) against binary treap/splay and elementary slot-list with boundary build/maintenance, loser width reads, materialised vs tag slot writes, and writer expansion accounted separately on exhaustive small columns, adversarial high-k families, and real Wikidata blocks."
+draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/monodromy/2026-11-16-loops.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "docs/journal/2026-11-12-rauzy-companion/source/rauzy-technical-report-source.md@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc", "src/cells_owned.rs@08cc8d821e161d7d70af8f5d75ad443c85e98ffc"]
+checkpoint = "research/cells-chunked-btree-phase-jump"
+base = "08cc8d821e161d7d70af8f5d75ad443c85e98ffc"
+released = false
