@@ -2373,3 +2373,11 @@ bench-pool-contention-competitor:
 # research/synthesis/cells-step-counters/README.md.
 bench-cells-step-counters:
     bash research/synthesis/cells-step-counters/physical.sh
+
+# Frozen i9 paired comparison for T91 canonical rule names at birth in W16 Cells
+# (grothendieckian-synthesis--cells-birth-interning, docs/journal/2026-12-08-routing-and-spelling
+# 01:26Z & 01:52Z): base vs intern_bw_local, intern_full and bigram_greedy on Wikidata x1 eager
+# (196 blocks) at 1 and 10 pinned copies; diagnostic only, rule in
+# research/synthesis/cells-birth-interning/README.md.
+bench-cells-birth-interning:
+    bash research/synthesis/cells-birth-interning/physical.sh
