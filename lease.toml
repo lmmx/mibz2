@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-image-successor-interning"
+id = "grothendieckian-synthesis--cells-successor-twin-reuse"
 holder = "antigravity"
-instance = "4583bfa88d7b9b36"
-session = "522220d65202"
-claimed_at = "2026-12-09T02:26:03+00:00"
-expires = "2026-12-09T06:26:03+00:00"
-owned_paths = ["research/synthesis/cells-image-successor-interning/"]
-mechanisms = ["cells-image-successor-live-twin-interning"]
+instance = "169d0e03f6ef3437"
+session = "bc5c5f74870a"
+claimed_at = "2026-12-09T02:30:21+00:00"
+expires = "2026-12-09T06:30:21+00:00"
+owned_paths = ["research/synthesis/cells-successor-twin-reuse/"]
+mechanisms = ["cells-bottom-successor-twin-certificate"]
 programmes = ["grothendieckian-synthesis"]
-question = "In production W16 Cells (with primary-row split and MARK), can maintaining the bottom-order image successor (succ) perform O(1) zero-hash live-twin interning across both within-phase and cross-phase births (<=16 B arena and >16 B rules) paired with an exact in-place sharing-aware one-scan writer (write_owned_shared), what exact recall, memory-store reduction, and command-shift (D0 - D2) does it achieve on all 233 real Wikidata blocks, and does the combined construction + writer cost beat unmodified W16 Cells + write_owned or hash-table interning?"
-draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0126-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-15-equal-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
-checkpoint = "research/cells-image-successor-interning"
+question = "In the W16 Cells constructor (eager induce_cells and lazy induce_lazy), can bottom-order successor (next_bottom) live-twin recognition certify duplicate canonical child pairs early enough to skip the second join's word/rule materialisation without a hash table, distinguishing inline <=16B arena reuse vs >16B rule sharing, non-skippable per-occurrence slot routing/readiness updates, marked-band barriers, and exact maintenance+chasing costs across all 233 real Wikidata blocks?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/monodromy/2026-11-15-equal-words.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-11-15-memory-lever.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-11-16-lazy-ring.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_lazy_induce.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
+checkpoint = "research/cells-successor-twin-reuse"
 base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
 released = false
