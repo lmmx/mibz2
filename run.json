@@ -5,11 +5,11 @@
   "custodian": "aada01571ef30353",
   "custody_deadline": "2026-12-09T04:15:35Z",
   "mode": "swarm",
-  "reason": "Peers 3 and 1 independently audited and physically retired individually (clones left intact): Peer 3 PR #2947 merged ef3e411a3b393a3c0bd7b53563be24a97143cd99, hold released=true; Peer 1 PR #2946 merged 94325fbdeb8111c7b07472704a0b18ee31e4355c, hold grothendieckian-synthesis--cells-phase-chain-splice released=true, depart exit 0, no active processes. Peer 2 active. Custody deadline 2026-12-09T04:15:35Z; native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1; bounded reactive join active; no refill.",
+  "reason": "Finite pref swarm complete (requested 3, started 3, refused 0, no refill, completed well ahead of 2026-12-09T04:15:35Z custody deadline). All 3 own-clone peers independently audited (swarm.py depart --repo exit 0, no active processes, origin holds released=true, clones left intact) and physically retired individually: Peer 1 PR #2946 merged 94325fbdeb8111c7b07472704a0b18ee31e4355c (cells-phase-chain-splice, CANDIDATE); Peer 2 PR #2952 merged 8c7b0c93e81eae37801403b9b7097735cfb0c951 (cells-w7-immediate-canonical, CONDITIONAL/BOUNDARY); Peer 3 PR #2947 merged ef3e411a3b393a3c0bd7b53563be24a97143cd99 (cells-successor-twin-reuse, BOUNDARY/OBSTRUCTION). Incidents: none. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T02:15:35Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-09T03:04:22Z"
+  "updated_at": "2026-12-09T03:09:55Z"
 }
