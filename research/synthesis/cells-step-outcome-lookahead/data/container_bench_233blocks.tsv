@@ -1,0 +1,14 @@
+family	arm	median_ms	min_ms	max_ms	ratio_median	ratio_min	ratio_max	rounds_faster	rounds
+eager	eager_splice_base	302.909	295.174	323.189	1.00000	1.00000	1.00000	0	7
+eager	eager_lookahead_exit	325.368	323.505	340.456	1.08531	1.00608	1.12695	0	7
+eager	eager_pipe_lookahead	376.204	372.720	411.644	1.24877	1.21755	1.39458	0	7
+eager	eager_branchless_word	359.533	353.997	383.031	1.17706	1.12772	1.22024	0	7
+eager	eager_branchless_step	605.437	589.921	627.383	2.00379	1.82531	2.05828	0	7
+eager	eager_branchless_hybrid	478.015	463.880	497.030	1.55643	1.50683	1.66745	0	7
+lazy	lazy_splice_base	537.851	530.088	591.417	1.00000	1.00000	1.00000	0	7
+lazy	lazy_lookahead_exit	582.909	561.702	611.470	1.06650	1.02411	1.10147	0	7
+lazy	lazy_branchless_word	622.181	619.908	650.896	1.15322	1.06326	1.22007	0	7
+lazy	lazy_branchless_tag	604.792	580.959	626.706	1.09014	1.02261	1.18227	0	7
+lazy	lazy_branchless_fresh	611.017	596.755	634.284	1.11818	1.03653	1.18893	0	7
+lazy	lazy_lookahead_tag	569.736	556.437	584.459	1.04701	0.96579	1.07479	1	7
+lazy	lazy_lookahead_fresh	626.072	611.422	690.483	1.16403	1.05238	1.21120	0	7
