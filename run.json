@@ -5,11 +5,11 @@
   "custodian": "346a77cc56a03635",
   "custody_deadline": "2026-12-09T04:38:09Z",
   "mode": "swarm",
-  "reason": "pref swarm active (4/4 started, 0 refused, no refill; master b10b2a8b): Peer 1 independently audited (idle, depart --repo exit 0, 0 untracked/stashes, 1 worktree, 0 clone procs, PRs #2948 8e723839 / #2925 a165d1b8 / #2955 622251de merged, ready/bench-release-scaling -> a165d1b8 for py-0.5.24 vs v0.5.23, durable handoff wait/release-0-5-24-history--read-corrected-scaling, origin hold release-scaling-tag-selection released=true) and Peer 3 independently audited (PR #2291 d3745611 merged, hold released=true); both individually physically retired (clones retained intact). Peers 2 and 4 active. Custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=2; bounded reactive join active.",
+  "reason": "pref swarm active (4/4 started, 0 refused, no refill; master b10b2a8b): 3/4 independently audited (idle, depart --repo exit 0, 0 untracked/stashes, 1 worktree, 0 clone procs, origin holds released=true) and individually physically retired (clones retained intact): Peer 1 (PRs #2948/#2925/#2955 merged, ready/bench-release-scaling -> a165d1b8 for py-0.5.24 vs v0.5.23, wait/release-0-5-24-history--read-corrected-scaling), Peer 3 (PR #2291 merged d3745611), Peer 4 (PR #2956 merged b34e97da). Peer 2 active. Custody deadline 2026-12-09T04:38:09Z; native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=1; bounded reactive join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:38:09Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T03:13:32Z"
+  "updated_at": "2026-12-09T03:18:37Z"
 }
