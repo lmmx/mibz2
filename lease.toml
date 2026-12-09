@@ -11,4 +11,4 @@ question = "On unchanged #2946 eager induce_cells_splice_geo (leaving lazy_splic
 draws_on = ["cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-chain-splice/src/lib.rs", "cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-cut-attribution/README.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-chatgpt.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-claude.md"]
 checkpoint = "research/cells-eager-splice-tie-zip-and-prefetch"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
-released = false
+released = true
