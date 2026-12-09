@@ -5,7 +5,8 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "done"
-owned_paths = [".just/bench.just", "bench/release_scaling.py", "bench/test_release_scaling.py"]
+pr = 2925
+owned_paths = [".just/bench.just", "bench/release_scaling.py", "bench/test_release_scaling.py", "bench/test_onecore_recipe.py"]
 mechanisms = ["release-scaling-tag-selection"]
 question = """
 Repair the release-scaling selector which silently measured v0.5.23 against v0.5.22 after py-0.5.24 published without a v0.5.24 crate tag. Resolve stable vX.Y.Z and py-X.Y.Z tags by semantic version, deduplicate aliases only when they name the same commit, and preserve explicit revision comparisons. Freeze a bounded corrected run separately through the existing workstation queue after this recipe repair is integrated. Publication stays blocked under release-0-5-24-a6a; this claim neither creates release tags nor publishes packages.
