@@ -1,14 +1,14 @@
-id = "grothendieckian-synthesis--cells-width1-tie-batching"
+id = "grothendieckian-synthesis--cells-step-outcome-lookahead"
 holder = "antigravity"
-instance = "51ae25fa3abf902e"
-session = "8009688d4040"
-claimed_at = "2026-12-09T09:18:06+00:00"
-expires = "2026-12-09T13:18:06+00:00"
-owned_paths = ["research/synthesis/cells-width1-tie-batching/"]
-mechanisms = ["cells-width1-tie-streak-batching"]
+instance = "cb922ad5ab4f662e"
+session = "8dcffe2ff5b2"
+claimed_at = "2026-12-09T09:18:38+00:00"
+expires = "2026-12-09T11:18:38+00:00"
+owned_paths = ["research/synthesis/cells-step-outcome-lookahead/"]
+mechanisms = ["cells-step-outcome-lookahead"]
 programmes = ["grothendieckian-synthesis"]
-question = "T95 width-1 tie-streak batching on unchanged #2946 lazy_splice baseline: find smallest survivor re-entry witness, prove exact stopping condition against scalar slot updates, compare guarded tie-streak batching vs simple scalar tie-only control vs unchanged lazy_splice on exhaustive small columns and 233 Wikidata blocks (exact intermediate state, output, guards, stores, Callgrind Ir/Bcm, container wall)."
-draws_on = ["24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-exchange/0848-claude.md", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:docs/journal/2026-12-08-routing-and-spelling/construction_trace/tie_anatomy.cpp", "24298cd79e2a39c8675ea9a6dd312d13d5a03c64:research/synthesis/cells-phase-chain-splice/src/lib.rs"]
-checkpoint = "research/cells-width1-tie-batching"
+question = "T96 step-outcome lookahead and branchless selection on the unchanged W16 Cells splice baseline (#2946): exact slot read/write model across all three step kinds (ties with aliases, marks, terminal), exact boundary and smallest missing-load witness for next-outcome lookahead, concrete per-test branch misprediction attribution, and paid Callgrind + paired wall evaluation against the >=20% Bcm reduction / <=5% Ir gate."
+draws_on = ["research/synthesis/cells-phase-chain-splice/README.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/0848-claude.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64", "docs/journal/2026-12-08-exchange/round-map.md@24298cd79e2a39c8675ea9a6dd312d13d5a03c64"]
+checkpoint = "research/cells-step-outcome-lookahead"
 base = "24298cd79e2a39c8675ea9a6dd312d13d5a03c64"
 released = false
