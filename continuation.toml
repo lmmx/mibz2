@@ -1,0 +1,11 @@
+action = "integrate-reviewed-head"
+by = "codex"
+claim = "grothendieckian-synthesis--cells-next-slot-readiness"
+critical = false
+declared_at = 1796809633
+dep = "pr:2943@8d2a22b9d73842ba0f93dd0e4411ea02aec4b1ce"
+independent = false
+key = "grothendieckian-synthesis--cells-next-slot-readiness--integrate-reviewed-head"
+next = "At exact head 8d2a22b9d73842ba0f93dd0e4411ea02aec4b1ce verify all applicable checks and merge PR #2943 under OPERATIONS.md. Existing implementation review is preserved in its integration delta. Release investigation and finish this continuation after post-merge verification; no census rerun."
+priority = 2
+state = "waiting"
