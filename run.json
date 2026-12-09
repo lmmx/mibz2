@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "2b7d927da6bca8d9",
   "custody_deadline": "2026-12-09T04:11:43Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-bounded batch of two distinct operation investigations; six native peer slots available. Physical recipe reconciled at f2c24636: no evidence receipt, no hold tag, previous lease released. Shared preference: exact Cells step operation removal or independent overlap; read g2/readiness first, exclude T91 and duplicate joins. Native archives=0; verified terminal retirements=0; outstanding custody=0.",
   "requested": 2,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-09T02:11:43Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-09T02:11:43Z"
+  "state": "active",
+  "unarchived": 0,
+  "updated_at": "2026-12-09T02:12:10Z"
 }
