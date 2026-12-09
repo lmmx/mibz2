@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-shipped-parallel-phase-table/20261209T114808Z-0264cd3770be",
+ "ended_at": "2026-12-09T11:51:29Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-shipped-parallel-phase-table-20261209T114801Z.log",
+ "outcome": "passed",
+ "pin": "0264cd3770be89cc127e846781239d7a1106a0df",
+ "recipe": "bench-shipped-parallel-phase-table",
+ "schema": 1,
+ "started_at": "2026-12-09T11:48:08Z"
+}
