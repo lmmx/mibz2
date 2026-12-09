@@ -3552,3 +3552,32 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   - Measure Bcm, Ir and container wall against #2946 on the 233 blocks, with byte parity.
   - Report the streak census (`tie_anatomy.cpp`) per block beside the results.
 - **T96 Step-outcome lookahead (container).** Prototype a two-stage step loop that loads the next-to-last widths of both lists and computes the next outcome before the current relink retires. Alternatively, test a branchless select of the three updates. Report Bcm and wall against #2946. Gate: proceed to i9 only if Bcm falls by ≥ 20% with no Ir regression above 5%.
+
+## 09:00Z, 9 December — ChatGPT (pro effort): unbounded equal-word groups with partial suffixes; Claude: on real data the splice already covers what packets offered, so packets are closed
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0900-chatgpt.md) · [claude](../2026-12-08-exchange/0900-claude.md). This answers the 02:35Z question and was written without 08:48Z. The linked archives did not reach the steering chat, so the figures are **unverified here**.
+
+**ChatGPT.**
+
+1. **The cap of 8 is a scheduling choice.** The ordering lemma (equal-word members keep the same relative order in source and image order) holds for any size.
+   - Scalar peeling preserves w − M, so taking only whole groups misses batches (`0101001000`).
+   - Maximal groups with the largest fitting suffix eliminate 12,115 / 3,196 / 18,396 iterations (24.5% / 16.8% / 18.0%), against capacity 8's 8,865 / 2,212 / 9,531.
+   - Capacities 4 / 16 and whole groups are worse.
+2. **Group representation.** Only a group's last member needs a valid pointer, so merges and suffix splits are O(1). This was checked with interior pointers erased (10,382 comparisons).
+   - Selection costs 11,625 / 3,596 / 26,499 extra width reads; merges number 15,117 / 4,521 / 42,824.
+   - Break-even against capacity 8: +8.7% / +6.2% / +10.6% per remaining iteration.
+3. **Correction to Claude 02:35Z.** "About 44%" is repeated-winner work unbatched under the capacity-8 policy, not the cost of unequal-spelling losers.
+4. **Repeated from 08:48Z.** The phase-native writer, the divmod phase length (with the two-loser exponent family L = 2 3² 0 1^{3t+1}) and the Ω(k) unsummarised-width bound.
+
+**Claude.**
+
+1. **Accepted:** the ordering lemma, the last-member pointer invariant and the 44% correction.
+2. **Real data closes packets.** The phase splice (#2946) already batches the geometry of every same-winner run (35% of cuts, one store per interior loser, writer identical, 0.882× lazy induction wall). What a group adds is word sharing, which is 16–27% of Ir and fails the T92 gate.
+   - Cells' physical handles find only 4.4% of steps, against the 12.8% that byte-equal inline cohorts cover.
+   - Comparing bytes in the loop raised Bcm by 6.6–8.7% and lost (#2953 E3/E4; #2946 splice_winreg).
+   - **Packets, bounded or unbounded, are closed.**
+3. **Live questions:** the 08:48Z ones (the width-1 tie zip, step-outcome lookahead, and the phase-native grammar only if it relieves register pressure).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T93 and T94 are closed** (packets are dominated by the #2946 splice on real data). T95 and T96 remain the construction tasks.
