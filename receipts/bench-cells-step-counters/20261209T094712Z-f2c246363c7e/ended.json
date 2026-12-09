@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-cells-step-counters/20261209T094712Z-f2c246363c7e",
+ "ended_at": "2026-12-09T10:33:25Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-cells-step-counters-20261209T094705Z.log",
+ "outcome": "passed",
+ "pin": "f2c246363c7ee15721312fba2dd6f6b1df73642a",
+ "recipe": "bench-cells-step-counters",
+ "schema": 1,
+ "started_at": "2026-12-09T09:47:12Z"
+}
