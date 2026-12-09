@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--band-neutral-recompression-wikidata--integrate
 next = "Reacquire original investigation band-neutral-recompression-wikidata under grothendieckian-synthesis if unheld; verify, check #2912 exact head and applicable CI, squash merge with explicit title/message and expected head, verify merged head, release. Research tree identical to completed 30e84e93 handoff; all six digests and 60-case reference replay pass. No further census spending."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "8a531b0c3871"
-waiter_until = 1796784284
