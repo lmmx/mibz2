@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Complete exact-head integration of PR #2893 using the existing repaired head and independent data audit."
 checkpoint = "claude/project-thread-w17eok"
 base = "3af18b7d39cbf378e9af5ef855bafaa15507b588"
-released = false
+released = true
