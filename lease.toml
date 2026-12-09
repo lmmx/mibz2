@@ -1,14 +1,13 @@
-id = "grothendieckian-synthesis--cells-eager-splice-tie-zip-and-prefetch"
-holder = "antigravity"
-instance = "d9c358dc1da40f3c"
-session = "cc55def0e1cc"
-claimed_at = "2026-12-09T09:27:59+00:00"
-expires = "2026-12-09T12:27:59+00:00"
-owned_paths = ["research/synthesis/cells-eager-splice-tie-zip-and-prefetch/"]
-mechanisms = ["cells-eager-splice-tie-zip-and-prefetch"]
+id = "grothendieckian-synthesis--free-closure-carry-depth"
+holder = "codex"
+instance = "0cc12ce7c4ded01e"
+session = "eaa15b3edb95"
+claimed_at = "2026-12-09T09:28:28+00:00"
+expires = "2026-12-09T17:28:28+00:00"
+owned_paths = ["research/synthesis/free-closure-carry-depth/"]
+mechanisms = ["free-closure-synchronous-depth"]
 programmes = ["grothendieckian-synthesis"]
-question = "On unchanged #2946 eager induce_cells_splice_geo (leaving lazy_splice, T96, packets, and write_owned untouched), test two unheld levers for its L2-read-latency and prefetch overhead: (1) cross-disjoint 2-tie independent zipping (09:20Z tie-zip theorem {t_1..t_m} disjoint {b_1..b_m}, minimal lag>=2 witnesses in both directions, and 2-tie overlapped execution preserving exact scalar arena/rule bytes), and (2) ahead!/ahead_bottom! linear-offset prefetch accuracy census (14.47% Ir, 34.23% D1m in #2953) and ablated prefetch removal/retuning on splice_geo; verify exhaustive small columns + 5 guards + 233 Wikidata blocks bit-exact and price Callgrind Ir/Dr/Dw/D1m/DLm/Bcm and 7-round paired container wall."
-draws_on = ["cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-chain-splice/src/lib.rs", "cc503b645332c4af2505d2585ec45249eef4177a:research/synthesis/cells-phase-cut-attribution/README.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-chatgpt.md", "cc503b645332c4af2505d2585ec45249eef4177a:docs/journal/2026-12-08-exchange/0920-claude.md"]
-checkpoint = "research/cells-eager-splice-tie-zip-and-prefetch"
+question = "Independently review pushed T12 evidence, reconcile current frontier, and integrate PR #2908 at an exact verified head; counts only, no study reruns or workstation jobs"
+checkpoint = "claude/project-thread-3n9no5"
 base = "0d0ad34c352498d903fad4e027836d6c0c1a04be"
 released = false
