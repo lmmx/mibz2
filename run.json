@@ -5,11 +5,11 @@
   "custodian": "9452ec808645fd15",
   "custody_deadline": "2026-12-09T04:27:25Z",
   "mode": "swarm",
-  "reason": "pref swarm active: 2 of 4 peers independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, origin holds released) and physically retired via kill (clones intact on disk): Peer 1 (PR #2950 merged at b3b8200d, grothendieckian-synthesis--cells-phase-jump-boundaries), Peer 2 (PR #2954 merged at 72ee0039, grothendieckian-synthesis--cells-splay-rlslp-phase-jump). 2 peers remain active (Peers 3-4). Custody deadline 2026-12-09T04:27:25Z; native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=2; bounded reactive join active.",
+  "reason": "pref swarm active: 3 of 4 peers independently verified (idle, depart --repo exit 0, clean single worktree, 0 stashes, 0 clone procs, origin holds released) and physically retired via kill (clones intact on disk): Peer 1 (PR #2950 merged at b3b8200d, grothendieckian-synthesis--cells-phase-jump-boundaries), Peer 2 (PR #2954 merged at 72ee0039, grothendieckian-synthesis--cells-splay-rlslp-phase-jump), Peer 3 (PR #2957 merged at f68dca69, grothendieckian-synthesis--cells-chunked-btree-phase-jump). 1 peer remains active (Peer 4). Custody deadline 2026-12-09T04:27:25Z; native archives=0; physical retirements=3; verified terminal retirements=0; outstanding custody=1; bounded reactive join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:27:25Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T03:18:19Z"
+  "updated_at": "2026-12-09T03:23:46Z"
 }
