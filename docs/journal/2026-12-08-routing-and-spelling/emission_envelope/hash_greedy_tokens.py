@@ -96,6 +96,6 @@ def w16_dedup(path):
     return widths, disps, big, bign, toks
 for path in sys.argv[1:]:
     w, d, big, bign, tk = w16_dedup(path)
-    hg = [hash_greedy(tk, w, d, L)[0] for L in (8, 16)]
+    hg = [hash_greedy(tk, w, d, L)[0] for L in (8, 16, 1)]
     print(f"{os.path.basename(path)}: rules > 16 B: {big} ids, {bign} canonical names; deduplicated tape {len(w)} tokens, "
-          f"{baseline_events(d, 0, len(w))} events after native coalescing; + one-probe hash greedy: {hg[0]} (L=8), {hg[1]} (L=16)")
+          f"{baseline_events(d, 0, len(w))} events after native coalescing; + one-probe hash greedy: {hg[0]} (L=8), {hg[1]} (L=16), {hg[2]} (no threshold, 01:52Z)")

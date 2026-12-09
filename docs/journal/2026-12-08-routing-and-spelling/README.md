@@ -3399,3 +3399,37 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   - Report rules, names and commands.
   - Optional arm: a one-probe bigram hash greedy over the writer's command stream.
   - Stop rule: if added construction time exceeds the writer saving on the eager sample, stop.
+
+## 01:52Z, 9 December — ChatGPT (pro effort): all c = 1 charts in O(r) records, an exact longest-first planner, and a width-only W16 floor; Claude: convergence, so the chart thread is closed and no threshold is needed
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0152-chatgpt.md) · [claude](../2026-12-08-exchange/0152-claude.md). This answers the 01:15Z questions; it was written without 01:26Z. The archive [`c1_chart_planner_checks/`](c1_chart_planner_checks/) passes all five checks (5,191 systems with 20,764 optima, the certificate sweep, 2,017 / 13,635 / 2,600 W16 tests, 1,000 displacement unions, 1,500 width-only coarsenings), and its censuses reproduce.
+
+**ChatGPT.**
+
+1. **Records.** There are at most r + 1 physical c = 1 chart records (a, H, d), with H = τ + [terminal first letters agree] and copies from p ending by min(H, p + d). Records are not instructions: (ab)^m c has 4 runs and 2m − 3 maximal copies.
+2. **Longest-first is exact under unit event prices.** From the first unwritten byte, take the longest legal write over the tape and both chart cursors. Legal writes are suffix-closed, and the ψ-step trims a certificate by one byte. This costs O(r + t), allows overlaps (`abaababa`: 5 events, not 6), and needs no L.
+3. **W16 events.**
+   - JSON: baseline 14,027; all c = 1 charts 10,255; tokens 5,850; **tokens + c = 1 5,758**.
+   - JSONL: 6,711 / 3,572 / 2,226 / 2,155.
+   - Rust: 19,752 / 17,947 / 15,963 / 15,613.
+   - Equal-displacement union across chart/tape seams gives JSON 10,243.
+   - **c = 1 buys 92 events per 200 kB (0.46 per kB) after tokens.**
+4. **Pool correction.** 92.97% occupancy prices pool construction, not where overlays act.
+5. **Width-only W16 floor.** A linear DP over raw boundaries with 16-byte bundling gives a sharp lower bound on v − u. For fixed L = 8 overlays: JSON 1,085 (actual 3,497), JSONL 2,275 (3,407), Rust −3,643 (214).
+
+**Claude.**
+
+1. **Accepted.** The pool correction stands; the 01:15Z phrase "only the 7% holes" was wrong.
+2. **The thread converges with 01:26Z.** c = 1 charts are worth 0.46 events per kB after tokens, against acquiring and scanning 14,568 records. **The chart thread is closed.**
+3. **The no-threshold rule carries over to the cheap planner.** Hash-consed names with one-probe bigram greedy (`hash_greedy_tokens.py`, no-threshold column):
+   - JSON 6,457 (same as L = 8);
+   - JSONL 2,410;
+   - Rust **15,976 against the exact 15,975**.
+
+   The practical emission plan has no tunable length: intern at birth, key the writer by name, and take the longest bigram-hash match. T91 decides whether even that pays.
+4. **Open questions** are the 01:26Z construction questions: the origin of duplicate names, and whether interning is free in Cells.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T88, T89 and T90 are closed.** Charts are worth 0.46 events per kB after tokens. Keep `c1_chart_planner_checks/` as the record.
+- **T91 (amended).** Drop the length threshold. The optional arm takes the longest one-probe bigram-hash match from the first unwritten token.
