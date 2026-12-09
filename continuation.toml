@@ -1,0 +1,11 @@
+action = "integrate-consolidation-recovered-20261209"
+by = "codex"
+claim = "ledger-ci-check"
+critical = false
+declared_at = 1796809314
+dep = "pr:2924@4c4bca53d17519bbfbc8d776df571965d27932f5"
+independent = false
+key = "ledger-ci-check--integrate-consolidation-recovered-20261209"
+next = "Acquire ledger-ci-check review for PR 2924 at this exact head, verify lease and exact-head checks, squash merge, then finish-review; claim remains idea."
+priority = 2
+state = "waiting"
