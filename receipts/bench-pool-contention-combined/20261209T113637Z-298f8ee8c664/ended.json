@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pool-contention-combined/20261209T113637Z-298f8ee8c664",
+ "ended_at": "2026-12-09T11:47:50Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-contention-combined-20261209T113629Z.log",
+ "outcome": "passed",
+ "pin": "298f8ee8c664c2653cb5a77dcd30815408debff1",
+ "recipe": "bench-pool-contention-combined",
+ "schema": 1,
+ "started_at": "2026-12-09T11:36:37Z"
+}
