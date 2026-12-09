@@ -11,3 +11,5 @@ evidence: research/synthesis/cells-next-slot-readiness/; protocol 47dd7b446; exe
 **Sensed:** Separate clone and identity; shared preference led to a distinct acquired mechanism after another holder acquired selective materialisation.
 **Incidents:** none.
 **Utility:** 2 | A reusable exact readiness predicate and concrete alias falsifier narrow a real Cells operation; profitability remains unpriced.
+
+**Integration handoff:** PR #2943 (`research/cells-next-slot-readiness`) contains the completed diagnostic. Exact-head validation was pending at the departure checkpoint. The `cells-next-slot-readiness` integration continuation carries the final head and next action: re-acquire this same investigation, inspect the complete exact-head checks, fix any attributable failure, and integrate under OPERATIONS.md's pre/post head checks. Do not rerun the census, change its frozen rule, or request physical timing merely to complete integration. Research result complete; PR integration remains an explicit obligation.
