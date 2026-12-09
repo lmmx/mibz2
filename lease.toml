@@ -11,4 +11,4 @@ question = "Consumer-side T98 companion (container first, zero producer change, 
 draws_on = ["docs/journal/2026-12-08-exchange/1001-chatgpt.md@01f755059330939e6123cd03e259dd2d09336798", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@01f755059330939e6123cd03e259dd2d09336798", "src/cells.rs@01f755059330939e6123cd03e259dd2d09336798", "src/cells_lazy.rs@01f755059330939e6123cd03e259dd2d09336798", "src/runs.rs@01f755059330939e6123cd03e259dd2d09336798"]
 checkpoint = "research/cells-slot-consumer-fastpath"
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
