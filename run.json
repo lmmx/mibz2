@@ -5,11 +5,11 @@
   "custodian": "4bf58e9fd62d3d02",
   "custody_deadline": "2026-12-09T11:14:15Z",
   "mode": "swarm",
-  "reason": "pref swarm active (3/3 started, 0 refused, no refill). Peer 2 independently audited (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 peer procs, PR #2963 merged 85ea0fb1 at exact head 881784ec for grothendieckian-synthesis--cells-splice-transition-audit, origin hold released=true, clone retained intact) and individually physically retired. Peers 1 and 3 still working. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2.",
+  "reason": "pref swarm active (3/3 started, 0 refused, no refill). Peer 1 independently audited (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 peer procs, PR #2966 merged 2cba196a at exact head 3a20a59c for grothendieckian-synthesis--cells-step-outcome-lookahead [T96 OBSTRUCTION/STOP], origin hold released=true, clone retained intact) and individually physically retired. Peer 2 previously audited and retired (PR #2963 merged 85ea0fb1 at exact head 881784ec for grothendieckian-synthesis--cells-splice-transition-audit). Peer 3 still working. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T09:14:15Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-09T09:58:37Z"
+  "updated_at": "2026-12-09T10:02:27Z"
 }
