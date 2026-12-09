@@ -1,0 +1,14 @@
+id = "decoder-composition--open-slot-preparation"
+holder = "antigravity"
+instance = "4280106ce557daf4"
+session = "f043938a0a2e"
+claimed_at = "2026-12-09T11:14:36+00:00"
+expires = "2026-12-09T15:14:36+00:00"
+owned_paths = ["research/composition-probes/open-slot-preparation/"]
+mechanisms = ["open-cells-slot-preparation-attribution-and-producer-handoff"]
+programmes = ["decoder-composition"]
+question = "OpenCells slot/queue preparation (container first, separate from T97 and from Cells/LazyCells T98): on real Wikidata run records on post-#2663 master, split runs::front plus OpenCells first-pass preparation (records_injective, within_cap, construct_first_slot8 setup/zeroing/buffer growth, process_chunk_slot8 slot stores, take_thick record merging and mark location, all_thin/starts) by PC-level Callgrind and paired container wall; then prototype at most one justified lever pricing run formation plus OpenCells slot preparation together against unchanged code with identical slots, primary mark, strips, route decisions and decoded output, writer unchanged."
+draws_on = ["src/open.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "src/open/outq.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "src/runs.rs@47760f30780a9cc97fd2763adbcc833ed669dcf2", "docs/journal/2026-12-08-routing-and-spelling/README.md@47760f30780a9cc97fd2763adbcc833ed669dcf2", "docs/notebook/2026-11-28-default-a5a6a-dissection.md@47760f30780a9cc97fd2763adbcc833ed669dcf2"]
+checkpoint = "research/open-slot-preparation"
+base = "47760f30780a9cc97fd2763adbcc833ed669dcf2"
+released = false
