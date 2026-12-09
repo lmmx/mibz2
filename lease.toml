@@ -1,0 +1,11 @@
+id = "significant-release-initiation"
+holder = "antigravity"
+instance = "076916375acd4565"
+session = "970554830053"
+claimed_at = "2026-12-09T03:04:24+00:00"
+expires = "2026-12-09T11:04:24+00:00"
+owned_paths = []
+mechanisms = []
+base = "94325fbdeb8111c7b07472704a0b18ee31e4355c"
+released = false
+purpose = "consolidation"
