@@ -1,0 +1,15 @@
+   Compiling rauzy-ready-dedup v0.1.0 (/workspace/peers/20261208T193239Z-781cd7-1/research/permutation-constructor-probes/rauzy-ready-dedup)
+    Finished `release` profile [optimized] target(s) in 8.44s
+     Running unittests src/lib.rs (research/permutation-constructor-probes/rauzy-ready-dedup/target/release/deps/rauzy_ready_dedup-a96f20a5051f8196)
+
+running 1 test
+test candidate::tests::wake_registration_survives_deduplication ... ok
+
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 6 filtered out; finished in 0.00s
+
+     Running unittests src/main.rs (research/permutation-constructor-probes/rauzy-ready-dedup/target/release/deps/rauzy_ready_dedup-41244d2c0fdfa2f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

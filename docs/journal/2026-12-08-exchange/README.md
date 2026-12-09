@@ -2,6 +2,8 @@
 
 Every message received in, and every reply sent from, the standalone steering chat from 10:43 onwards, kept verbatim with their figures. The dated journal entries summarise and check this material; this archive keeps the full text, including the detailed reasoning the summaries leave out.
 
+**Reading guide:** [BWT inversion research: round map](round-map.md), ChatGPT Dot’s numbered account of how the exchange developed.
+
 Not preserved: messages that were pasted inline rather than attached before 13:40 (their substance is in the journal entries), Claude's replies before 13:40 (journalled as they happened), and the quoted third-party text in the 11:44 long-shot.
 
 | time | from | text | figures |
@@ -88,6 +90,44 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 20:00 | Claude | [2000-claude.md](2000-claude.md) |  |
 | 20:20 | ChatGPT (pro effort) | [2020-chatgpt.md](2020-chatgpt.md) |  |
 | 20:20 | Claude | [2020-claude.md](2020-claude.md) |  |
+| 20:28 | ChatGPT (pro effort) | [2028-chatgpt.md](2028-chatgpt.md) |  |
+| 20:28 | Claude | [2028-claude.md](2028-claude.md) |  |
+| 20:39 | ChatGPT (pro effort) | [2039-chatgpt.md](2039-chatgpt.md) |  |
+| 20:39 | Claude | [2039-claude.md](2039-claude.md) |  |
+| 20:45 | ChatGPT (pro effort) | [2045-chatgpt.md](2045-chatgpt.md) |  |
+| 20:45 | Claude | [2045-claude.md](2045-claude.md) |  |
+| 20:52 | ChatGPT (pro effort) | [2052-chatgpt.md](2052-chatgpt.md) |  |
+| 20:52 | Claude | [2052-claude.md](2052-claude.md) |  |
+| 20:57 | ChatGPT (pro effort) | [2057-chatgpt.md](2057-chatgpt.md) |  |
+| 20:57 | Claude | [2057-claude.md](2057-claude.md) |  |
+| 21:01 | ChatGPT (pro effort) | [2101-chatgpt.md](2101-chatgpt.md) |  |
+| 21:01 | Claude | [2101-claude.md](2101-claude.md) |  |
+| 21:11 | ChatGPT (pro effort) | [2111-chatgpt.md](2111-chatgpt.md) |  |
+| 21:11 | Claude | [2111-claude.md](2111-claude.md) |  |
+| 21:22 | ChatGPT (pro effort) | [2122-chatgpt.md](2122-chatgpt.md) |  |
+| 21:22 | Claude | [2122-claude.md](2122-claude.md) |  |
+| 21:59 | ChatGPT (pro effort) | [2159-chatgpt.md](2159-chatgpt.md) |  |
+| 21:59 | Claude | [2159-claude.md](2159-claude.md) |  |
+| 22:09 | ChatGPT (pro effort) | [2209-chatgpt.md](2209-chatgpt.md) |  |
+| 22:09 | Claude | [2209-claude.md](2209-claude.md) |  |
+| 22:25 | ChatGPT (pro effort) | [2225-chatgpt.md](2225-chatgpt.md) |  |
+| 22:25 | Claude | [2225-claude.md](2225-claude.md) |  |
+| 00:29 (9 Dec) | ChatGPT (pro effort) | [0029-chatgpt.md](0029-chatgpt.md) |  |
+| 00:29 (9 Dec) | Claude | [0029-claude.md](0029-claude.md) |  |
+| 00:54 (9 Dec) | ChatGPT (pro effort) | [0054-chatgpt.md](0054-chatgpt.md) |  |
+| 00:54 (9 Dec) | Claude | [0054-claude.md](0054-claude.md) |  |
+| 01:02 (9 Dec) | ChatGPT (pro effort) | [0102-chatgpt.md](0102-chatgpt.md) |  |
+| 01:02 (9 Dec) | Claude | [0102-claude.md](0102-claude.md) |  |
+| 01:15 (9 Dec) | ChatGPT (pro effort) | [0115-chatgpt.md](0115-chatgpt.md) |  |
+| 01:15 (9 Dec) | Claude | [0115-claude.md](0115-claude.md) |  |
+| 01:26 (9 Dec) | ChatGPT (pro effort) | [0126-chatgpt.md](0126-chatgpt.md) |  |
+| 01:26 (9 Dec) | Claude | [0126-claude.md](0126-claude.md) |  |
+| 01:52 (9 Dec) | ChatGPT (pro effort) | [0152-chatgpt.md](0152-chatgpt.md) |  |
+| 01:52 (9 Dec) | Claude | [0152-claude.md](0152-claude.md) |  |
+| 02:12 (9 Dec) | ChatGPT (pro effort) | [0212-chatgpt.md](0212-chatgpt.md) |  |
+| 02:12 (9 Dec) | Claude | [0212-claude.md](0212-claude.md) |  |
+| 02:35 (9 Dec) | ChatGPT (pro effort) | [0235-chatgpt.md](0235-chatgpt.md) |  |
+| 02:35 (9 Dec) | Claude | [0235-claude.md](0235-claude.md) |  |
 
 ## Related literature research
 
