@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--cells-phase-chain-splice"
+holder = "antigravity"
+instance = "fbec3295c0493383"
+session = "ecb4de331e06"
+claimed_at = "2026-12-09T02:22:51+00:00"
+expires = "2026-12-09T10:22:51+00:00"
+owned_paths = ["research/synthesis/cells-phase-chain-splice/"]
+mechanisms = ["cells-inplace-phase-chain-splice"]
+programmes = ["grothendieckian-synthesis"]
+question = "In W16 Cells right-end induction (eager induce_cells and lazy induce_lazy), can non-aliasing same-winner phases (k>=2 consecutive strict cuts by one winner, either direction) splice interior losers' existing slot chains in place in O(1) pointer updates—eliminating per-cut opposite-order scatter writes, .other writes, prev ping-ponging and redundant width stores while preserving the rule stream and unmodified write_owned—with exact non-aliasing boundary + counterexamples, a 233-block real Wikidata census of constructor work actually avoided, and a byte-exact executable constructor comparison charging recognition/guard work?"
+draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "docs/journal/2026-12-08-exchange/0212-claude.md@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_lazy_induce.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568", "src/cells_owned.rs@5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"]
+checkpoint = "research/cells-phase-chain-splice"
+base = "5a0146ee89a5aa7a59e857f7fbfb3a1baee21568"
+released = false
