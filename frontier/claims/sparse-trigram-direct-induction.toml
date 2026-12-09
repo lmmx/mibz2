@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell","rust","math"]
 priority = 2
 status = "idea"
+pr = 2965
 owned_paths = ["research/permutation-constructor-probes/sparse-trigram-direct/","frontier/atlas/constructors/2026-12-01-sparse-trigram-direct-induction.md"]
 mechanisms = ["sparse-trigram-direct-induction"]
 needs_louis = ""
