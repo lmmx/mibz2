@@ -1,0 +1,11 @@
+action = "integrate-verified-head"
+by = "codex"
+claim = "grothendieckian-synthesis--cells-next-slot-readiness"
+critical = false
+declared_at = 1796783067
+dep = "pr:2943@42c7a52cfe9d660444712b631ba06cdd4ac84a71"
+independent = false
+key = "grothendieckian-synthesis--cells-next-slot-readiness--integrate-verified-head"
+next = "Re-acquire the same investigation, check PR #2943 at exact head 42c7a52cfe9d660444712b631ba06cdd4ac84a71, repair attributable failures, and integrate with OPERATIONS.md pre/post head gates. This corrects the invalid pin in integrate-pr, which must not be used. Preserve frozen census; no physical run."
+priority = 2
+state = "waiting"
