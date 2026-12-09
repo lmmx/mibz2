@@ -5,11 +5,11 @@
   "custodian": "89e2ba59ae13dc0c",
   "custody_deadline": "2026-12-09T13:00:59Z",
   "mode": "swarm",
-  "reason": "Pref swarm active (requested 3, started 3 after Peer 1 own-clone preflight, refused 0, no refill, no successor; 2-vCPU/7.8GiB devbox headroom bound 3, master 01f75505, Rust 1.99.1 pre-warmed). Shared preference: T97 full shipped parallel-decoder phase table (09:54-10:01 journal, matched i9 10-thread Wikidata, separate serial Huffman vs worker phases, route/byte shares/fallback cost, #2946/#2953 only on changed routes, queue exact-pin run, journal update; T5 counters are not T97). Custody deadline 2026-12-09T13:00:59Z; native bounded reactive join active, 0 wakeups armed. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=3.",
+  "reason": "Pref swarm active (requested 3, started 3 after Peer 1 own-clone preflight, refused 0, no refill; 2-vCPU/7.8GiB devbox headroom bound 3, master 01f75505). Peer 2 (PR #2976 merged 298f8ee8, decoder-composition--pool-contention-combined, ready/bench-pool-contention-combined verified) independently audited (idle, depart --repo exit 0, 0 untracked/stashes, 1 worktree, 0 peer procs, origin hold released=true) and individually physically retired (clone retained). Peers 1 and 3 still running. Custody deadline 2026-12-09T13:00:59Z. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-09T11:00:59Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-09T11:03:50Z"
+  "updated_at": "2026-12-09T11:38:13Z"
 }
