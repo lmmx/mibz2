@@ -1,0 +1,11 @@
+action = "merge-integration-receipt"
+by = "codex"
+claim = "grothendieckian-synthesis--connection-spectrum-floor"
+critical = false
+declared_at = 1796782788
+dep = "pr:2940@02d3a7ccb78cf90acf4b0a610feeddaac623ab62"
+independent = false
+key = "grothendieckian-synthesis--connection-spectrum-floor--merge-integration-receipt"
+next = "The research PR #2893 is already exact-head merged as 3dd30bf6cbc01769aedbeb2078431d3e58de52e7. Integrate only the concise session receipt #2940 at 02d3a7ccb78cf90acf4b0a610feeddaac623ab62 after applicable green checks; ordinary same-investigation programme acquisition, verify, exact-head checks and explicit squash metadata apply. No research rerun or branch refresh needed."
+priority = 3
+state = "waiting"
