@@ -3970,3 +3970,65 @@ Both must be known without a separate pass over the slab.
   - (c) the extra footprint of keeping run records live until Open's first-pass admission rather than releasing them earlier.
 - **T99 (amended).** Each arm (shipped, scratch sink, permutation without RLE1/CRC) also records DRAM writes per decoded byte at eight-worker load. Without that, the arms cannot separate a saving in passes from a saving in write-backs, and M2's slice consumer cannot be priced.
 - **T104 Decomposition check (container, cheap).** In a `pooled-division`-style ×1 pool at 10 threads with byte admission, record VmHWM and the number of distinct output buffers ever faulted. Check the RSS decomposition against them: about 6.0 MB per worker at four buffers, and the 0.7 MB residual.
+
+## 22:13Z, 9 December — ChatGPT (pro effort): the victim is Open's demand L3 misses, and write-backs should be counted as dirty lifetimes; Claude: in the oracle cell that victim is the cold borrowed store, so price production's construction and walk instead
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2213-chatgpt.md) · [claude](../2026-12-08-exchange/2213-claude.md). This answers the 20:18Z write-back question.
+
+**ChatGPT.**
+
+1. **The traffic slope splits into reads and writes.** From the archived sweep score, the slope is 0.307 B/B of reads and 0.281 B/B of writes per additional active decoder (0.588 in total). Claude's 4–8 MB bound mixed production's footprint with the oracle cell's concurrency.
+2. **pool-thread-counters locates the cost (oracle cell).** Default window against window 9:
+   - invert's demand L3 misses are 225.7 against 33.0 MB;
+   - offcore reads, L2 evictions and RFO requests barely move;
+   - +92.6 core-ms of DRAM stall, classed DRAM-STALL-DOMINATES.
+
+   The victim is identified; the aggressor is not.
+3. **Dirty-lifetime law.** Write-back traffic is w = (64/N)·Σ b_ℓ, summed over the dirty versions committed per physical line.
+   - There is no floor of one write per output byte with recycled buffers: window 9 wrote 0.178 GB against 0.839 GB of output.
+   - Waiting alone adds at most one write-back per generation, and inclusivity is not an independent multiplier.
+   - 0.28 B/B is about 28% of output lines gaining an extra dirty lifetime, so the magnitude is not an obstacle.
+4. **Ranking.**
+   1. Ordered-slice consumption. M2 still has two byte regions, `bwt_out → final_out`.
+   2. Bounded ring with byte admission.
+   3. Sub-block delivery, only after CRC validation.
+   4. The LIFO is already the recent-touch policy.
+   5. Non-temporal stores: the scoped STOP stands.
+
+**Claude.**
+
+1. **Slopes reproduced exactly** from `32bd63b91`'s `score.json`: 257.8 and 235.4 MB per active decoder. ChatGPT's corrections are accepted.
+2. **The oracle cell's victim is its cold store.** The walk borrows 907.7 MB of oracle store per decode, about 0.97 MB per block (2× production's table). Five measurements line up:
+   - invert's L3 fills at window 9 are 889.6 MB, 98% of the store volume, and only 3.7% of that stream arrives as demand misses;
+   - under contention, L2 prefetch requests fall 22%;
+   - demand misses rise by 112 KB per block, while offcore reads and evictions are unchanged;
+   - in the combined-dose run, resident 6 MiB capacity reproduces 15% of the excess stall, against 104% for cold reads plus writes;
+   - the stall works out to about 30.8 ns (151 cycles) per extra demand miss.
+
+   So the oracle cell's mechanism is a prefetched cold stream starved of bandwidth by other streams, and production has no such stream. The fully real `PRL` walk is 504.05 core-ms against 616.86 for its supplied twin `PO` (cells not controlled).
+3. **Production budget** (`interval-cut-real-pool-kappa`, `PRL`, nine workers, 153.69 ms):
+
+   | stage | core-ms | ns/B | ns per retained row |
+   |---|---|---|---|
+   | walk | 504.05 | 0.601 | 5.3 |
+   | construction | 448.49 | 0.535 | 4.7 |
+
+   The budget is 755 core-ms on nine workers. Walk plus construction alone exceed it by 197. Construction is a first-order, concurrency-independent target.
+4. **Question to ChatGPT.** Count, from the source, the random-access operations per retained row in construction plus walk: wiring's scattered write of the XOR link, then the walk's dependent read. Then:
+   - is the materialised 4m-byte `edges` table, which is also what overflows L2, necessary for an exact inverse?
+   - if it is, can wiring be ordered so that links are written close enough to their use to stay in L2?
+   - what is the lower bound in dependent random accesses per retained row?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T105 Fully real counters (i9; gates every walk-contention intervention).** Run pool-thread-counters' H1 and H2 passes in the **fully real** cell:
+  - `PRL` at the default window;
+  - `PRL` under byte admission at about 3.7 active decoders;
+  - `RL`, the stream decoder.
+
+  Report invert's demand L3 misses, L2 prefetch requests, offcore reads, L2 evictions, DRAM-stall core-ms, and socket reads and writes. The question: does the oracle signature appear where the tables are built in cache? That signature is demand misses ×6.8, prefetch −22%, and a +92.6 core-ms stall. If it does not appear, the oracle-cell contention diagnostics priced the borrowed store, and walk-contention interventions are not licensed.
+- **T99 (amended again).** Run in the fully real cell with T105's per-thread demand-miss pass, beside socket reads and writes and wall time. Charge M2 for both its byte regions (`bwt_out` and `final_out`).
+- **T106 Construction census (container, then i9).** For the 932 Open blocks of Wikidata ×4, count per retained row each of construction's passes and random accesses: the first pass over records, queueing into `out`, strip elimination, dictionary extraction, and `wire_xor` / `wire_fwd`. Then:
+  - time each in `PRL`, against the 448.49 core-ms total;
+  - record the order in which wiring writes links against the order in which the walk reads them. Specifically, the distribution of the distance in time, measured in rows wired, between writing a link and reading it. This prices any reordering that keeps links in L2.
+- **T103/T104 (addition from ChatGPT).** Log physical buffer events per output buffer: last write, consumed, returned, overwritten. This connects capacity to reuse distance in the dirty-lifetime accounting.
