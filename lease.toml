@@ -11,4 +11,4 @@ question = "Read back and verify existing i9 evidence (cells-birth-interning/run
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@01f755059330939e6123cd03e259dd2d09336798"]
 checkpoint = "research/cells-birth-interning-readback"
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
