@@ -5,11 +5,11 @@
   "custodian": "b22cfe4041eadf53",
   "custody_deadline": "2026-12-09T04:35:26Z",
   "mode": "swarm",
-  "reason": "Peers 1, 2 and 3 retired after independent audits: Peer 1 PR #2958 (grothendieckian-synthesis--cells-one-turn-phase-lazy-tag, exact head 7710de9c, merged 92bc1a3b); Peer 2 PR #2962 (grothendieckian-synthesis--cells-phase-tag-chain-writer, exact head c9ceb011, merged fa4787eb); Peer 3 PR #2959 (grothendieckian-synthesis--cells-refining-segment-phase, exact head 8f57643d, merged fa7c593a); all three origin holds released=true, depart --repo exit 0 (worktrees 1, stashes 0, untracked/changed 0), no active processes, physically retired individually and confirmed absent from native inventory, clones preserved. Peer 4 active. Custody deadline 2026-12-09T04:35:26Z; native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1; bounded reactive join active.",
+  "reason": "Finite preference swarm complete (4 of 4 requested own-clone peers started, 0 refused, no refill, no successor, no wakeup). Shared preference: one-turn winner-phase prototype (docs/journal/monodromy/2026-11-16-loops.md + 02:12 exchange). All 4 peers completed, merged distinct investigations to origin/master, released their origin holds (released=true), passed independent custodian swarm.py depart --repo audits (exit 0, worktrees 1, stashes 0, untracked/changed 0), had no active processes, and were individually physically retired (confirmed 0 active subagents; clones preserved on disk): Peer 1 PR #2958 (grothendieckian-synthesis--cells-one-turn-phase-lazy-tag, exact head 7710de9c, merged 92bc1a3b); Peer 2 PR #2962 (grothendieckian-synthesis--cells-phase-tag-chain-writer, exact head c9ceb011, merged fa4787eb); Peer 3 PR #2959 (grothendieckian-synthesis--cells-refining-segment-phase, exact head 8f57643d, merged fa7c593a); Peer 4 PR #2961 (grothendieckian-synthesis--cells-right-finger-phase-locator, exact head 0587aa53, merged c2658582). No i9 queue entry added (all four independently proved byte-exact operations and converged on end-to-end locator cost obstruction against shipped Cells). native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=0.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:35:26Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-09T03:39:29Z"
+  "updated_at": "2026-12-09T03:43:20Z"
 }
