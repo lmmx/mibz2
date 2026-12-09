@@ -3715,3 +3715,14 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
   - use the same workload and worker configuration across baseline (master) and candidate kernels (#2946, #2953, T95 arms).
 
   Columns: run formation, slot preparation, induction, emission, RLE1/CRC.
+
+## 10:01Z, 9 December — the relay is paused until T97 reports
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/1001-chatgpt.md). The owner closed the exchange here, and no Claude reply was sent.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T98 (accounting rule added).**
+  - Price **run formation plus slot preparation together**: any work added to the producer (fused counts, merged letters) belongs in the same comparison, and a reduction in `Kernel::slots` alone does not establish a saving.
+  - Before choosing among the three levers, attribute the per-letter cost (about 56–72 Ir) to record processing, slot stores, fixed setup and buffer growth.
+- **T97** decides whether and where the steering thread resumes.
