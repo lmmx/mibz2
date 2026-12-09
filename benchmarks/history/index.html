@@ -66,19 +66,19 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=0414feb7ea47">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=298f8ee8c664">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=0414feb7ea47">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -750,6 +750,17 @@
   
     <nav class="md-nav" aria-label="Release scaling, past 4 threads">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#2026-12-09-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026-12-09: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+      </span>
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#2026-12-01-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
@@ -5156,6 +5167,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#2026-12-09-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        2026-12-09: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#2026-12-01-intelr-coretm-i9-10900k-cpu-370ghz" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6202,12 +6224,12 @@ release-scaling run (<code>just bench-release-scaling</code>) fills in the rest.
 and lbzip2 on one machine of a developer's, with the same harness and paired rounds, from 1
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the <strong>Release scaling</strong> view.</p>
-<p><strong>0.5.24 scaling is not recorded yet.</strong> Its Python package was published on 7 December
-2026, but crate publication failed. The post-tag job selected the newest <code>vX.Y.Z</code> tag,
-which was still 0.5.23, and measured <strong>0.5.23 against 0.5.22</strong>. Its successful exit is not a
-measurement of 0.5.24. The release-scaling curves therefore stop at 0.5.23 until the intended pair has been
-measured and verified. The <a href="https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md">readback</a>
-records the bundle's identities and the remaining work.</p>
+<p><strong>0.5.24 scaling is recorded from the published Python release against 0.5.23.</strong> Crate
+publication remains incomplete after the upload exceeded crates.io's size limit. The 7
+December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not
+imported (<a href="https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md">readback</a>).
+The 9 December run verified both release commits explicitly before timing and is recorded
+below.</p>
 <p>These post-release runs describe what shipped; they do not replace the physical
 pre-release regression gate or any required target-machine validation of a change. Each run
 is kept as it was recorded, with its machine, its date and its raw records, in
@@ -6238,6 +6260,88 @@ every release in it. lbzip2, the same build in every run, is a fixed anchor:</p>
 paired wall ratios against the reference arm, with its 95% interval: a minus sign is
 faster. Up to the machine's physical core count, each thread runs on a core of its own
 (<code>--spread</code>); above it, threads share cores.</p>
+<h3 id="2026-12-09-intelr-coretm-i9-10900k-cpu-370ghz">2026-12-09: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz<a class="headerlink" href="#2026-12-09-intelr-coretm-i9-10900k-cpu-370ghz" title="Permanent link">&para;</a></h3>
+<p>10 cores, 20 threads · 10 paired rounds · the reference arm is <strong>0.5.24</strong> · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-09-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.24">the records</a></p>
+<p><strong><code>wikidata</code></strong></p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">0.5.24 wall (median)</th>
+<th style="text-align: right;">lbzip2 2.5 wall (median)</th>
+<th style="text-align: right;">0.5.23 wall (median)</th>
+<th style="text-align: right;">lbzip2 2.5 against 0.5.24</th>
+<th style="text-align: right;">0.5.23 against 0.5.24</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">1</td>
+<td style="text-align: right;">0.349 s</td>
+<td style="text-align: right;">2.513 s</td>
+<td style="text-align: right;">0.344 s</td>
+<td style="text-align: right;">+615.5% (+602.3, +628.8) <strong>slower</strong></td>
+<td style="text-align: right;">−0.3% (−3.3, +2.7)</td>
+</tr>
+<tr>
+<td style="text-align: right;">2</td>
+<td style="text-align: right;">0.215 s</td>
+<td style="text-align: right;">1.331 s</td>
+<td style="text-align: right;">0.211 s</td>
+<td style="text-align: right;">+524.0% (+513.2, +534.9) <strong>slower</strong></td>
+<td style="text-align: right;">−1.3% (−3.6, +1.0)</td>
+</tr>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">0.135 s</td>
+<td style="text-align: right;">0.713 s</td>
+<td style="text-align: right;">0.133 s</td>
+<td style="text-align: right;">+434.9% (+422.8, +447.2) <strong>slower</strong></td>
+<td style="text-align: right;">−0.4% (−2.8, +2.0)</td>
+</tr>
+<tr>
+<td style="text-align: right;">8</td>
+<td style="text-align: right;">0.054 s</td>
+<td style="text-align: right;">0.513 s</td>
+<td style="text-align: right;">0.058 s</td>
+<td style="text-align: right;">+857.2% (+849.0, +865.5) <strong>slower</strong></td>
+<td style="text-align: right;">+7.7% (+6.6, +8.8) <strong>slower</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">0.049 s</td>
+<td style="text-align: right;">0.506 s</td>
+<td style="text-align: right;">0.052 s</td>
+<td style="text-align: right;">+933.0% (+912.2, +954.3) <strong>slower</strong></td>
+<td style="text-align: right;">+5.7% (+3.4, +8.1) <strong>slower</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">12</td>
+<td style="text-align: right;">0.051 s</td>
+<td style="text-align: right;">0.509 s</td>
+<td style="text-align: right;">0.053 s</td>
+<td style="text-align: right;">+883.2% (+861.5, +905.3) <strong>slower</strong></td>
+<td style="text-align: right;">+3.7% (−0.1, +7.7)</td>
+</tr>
+<tr>
+<td style="text-align: right;">16</td>
+<td style="text-align: right;">0.052 s</td>
+<td style="text-align: right;">0.496 s</td>
+<td style="text-align: right;">0.057 s</td>
+<td style="text-align: right;">+856.1% (+839.2, +873.3) <strong>slower</strong></td>
+<td style="text-align: right;">+7.8% (+4.3, +11.4) <strong>slower</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">0.051 s</td>
+<td style="text-align: right;">0.491 s</td>
+<td style="text-align: right;">0.054 s</td>
+<td style="text-align: right;">+827.4% (+789.0, +867.5) <strong>slower</strong></td>
+<td style="text-align: right;">+3.5% (+0.5, +6.6) <strong>slower</strong></td>
+</tr>
+</tbody>
+</table>
+<p>Every arm's output was the same bytes as the reference's.</p>
 <h3 id="2026-12-01-intelr-coretm-i9-10900k-cpu-370ghz">2026-12-01: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz<a class="headerlink" href="#2026-12-01-intelr-coretm-i9-10900k-cpu-370ghz" title="Permanent link">&para;</a></h3>
 <p>10 cores, 20 threads · 10 paired rounds · the reference arm is <strong>0.5.23</strong> · <a href="https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-01-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.23">the records</a></p>
 <p><strong><code>wikidata</code></strong></p>
@@ -9128,7 +9232,10 @@ figures behind each summary are in the CHANGELOG.</p>
 <p class="rn-meta">7 December 2026 · <a href="https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0524---2026-12-07">the CHANGELOG</a> · <a href="https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24">its diff</a></p>
 <p>The guarded A6a V2 output stage is in the 0.5.24 Python package; crate publication remains incomplete after the package upload exceeded crates.io's size limit.</p>
 <ul>
-<li>Post-release scaling remains unmeasured for 0.5.24. The 7 December job ran from <code>a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0</code>, but selected the latest <code>vX.Y.Z</code> tags: 0.5.23 against 0.5.22.</li>
+<li>10 and 16 threads: all 10 rounds of both builds ran in fast mode; the within-fast and same-mode paired ratios confirm 1.057 [1.034, 1.081] and 1.078 [1.043, 1.114].</li>
+<li>20 threads: all 10 rounds of both builds ran in fast mode; same-mode paired is 1.035 [1.005, 1.066], while unpaired within-fast spans 1 at 1.035 [0.990, 1.082].</li>
+<li>12 threads: two 0.5.23 rounds landed in slow mode (8 fast, 2 slow against 10 fast for 0.5.24); same-mode paired is 1.021 [0.984, 1.060] (n=8) and within-fast is 1.016 [0.987, 1.047], spanning 1.</li>
+<li>8 threads: the wall-only mode classifier placed every 0.5.23 run in its slow mode and every 0.5.24 run in its fast mode, so it cannot separate mode from decoder there.</li>
 </ul>
 <p><strong>Changes:</strong> price derived-column routing against packed trigram edges (<a href="https://github.com/lmmx/mibz2/pull/2518">#2518</a>); cooperative lifecycle receipts, completeness-aware submission and recovery (<a href="https://github.com/lmmx/mibz2/pull/2470">#2470</a>); resume balanced diagnostic batches between queue turns; certify uniform BWT run quotients (<a href="https://github.com/lmmx/mibz2/pull/2335">#2335</a>); add the performance trade-off and evidential-escalation classifier (<a href="https://github.com/lmmx/mibz2/pull/2293">#2293</a>); conserve adaptive capacity through terminal dispositions; pursue 10 GB/s through autonomous capability research; refresh workstation queues after each attempt; require complete throttling counter values (<a href="https://github.com/lmmx/mibz2/pull/2448">#2448</a>); close three fail-open gate paths in the trade-off classifier; run its suite in CI (<a href="https://github.com/lmmx/mibz2/pull/2323">#2323</a>); holder-attested finish-review for moved-head merges of open claims (<a href="https://github.com/lmmx/mibz2/pull/2285">#2285</a>); integrate records-only consolidation receipts (<a href="https://github.com/lmmx/mibz2/pull/2269">#2269</a>); supply pinned text to isolated preflight generator (<a href="https://github.com/lmmx/mibz2/pull/2272">#2272</a>); re-sense brief recovery on a moved PR snapshot (<a href="https://github.com/lmmx/mibz2/pull/2236">#2236</a>); reacquire parked consolidation integrations (<a href="https://github.com/lmmx/mibz2/pull/2202">#2202</a>); support frontier/blog cards in admission_shaped and take_review (<a href="https://github.com/lmmx/mibz2/pull/2107">#2107</a>); unify recovery projection for brief and admission (<a href="https://github.com/lmmx/mibz2/pull/2112">#2112</a>); admit bounded recovery projection repair; recover inherited merged PR references; gate recovery supply on producer ancestry; pinned 4-thread lazy 3/12 retune, reverted before publication (<a href="https://github.com/lmmx/mibz2/pull/2703">#2703</a>, <a href="https://github.com/lmmx/mibz2/pull/2709">#2709</a>); guarded A6a V2 for the default decoder, i9-adopted (<a href="https://github.com/lmmx/mibz2/pull/2663">#2663</a>); read every hold lease in one batched object read (<a href="https://github.com/lmmx/mibz2/pull/2662">#2662</a>).</p>
 <h3 id="release-0-5-23">0.5.23<a class="headerlink" href="#release-0-5-23" title="Permanent link">&para;</a></h3>
@@ -9669,21 +9776,21 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/bench.js?v=0414feb7ea47"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/couriers.js?v=0414feb7ea47"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/blog.js?v=0414feb7ea47"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/announce.js?v=0414feb7ea47"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/frontier.js?v=0414feb7ea47"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/observatory.js?v=0414feb7ea47"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=298f8ee8c664"></script>
+        <script src="../../assets/javascripts/katex.js?v=0414feb7ea47"></script>
       
     
   </body>

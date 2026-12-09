@@ -30,7 +30,7 @@ Loading the benchmark history…
 
 CI's runners have 4 vCPUs on 2 physical cores, so CI's figures stop at 4 threads. A release-scaling run (`just bench-release-scaling`) fills in the rest. It runs two releases and lbzip2 on one machine of a developer's, with the same harness and paired rounds, from 1 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as the **Release scaling** view.
 
-**0.5.24 scaling is not recorded yet.** Its Python package was published on 7 December 2026, but crate publication failed. The post-tag job selected the newest `vX.Y.Z` tag, which was still 0.5.23, and measured **0.5.23 against 0.5.22**. Its successful exit is not a measurement of 0.5.24. The release-scaling curves therefore stop at 0.5.23 until the intended pair has been measured and verified. The [readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md>) records the bundle's identities and the remaining work.
+**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate publication remains incomplete after the upload exceeded crates.io's size limit. The 7 December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not imported ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md>)). The 9 December run verified both release commits explicitly before timing and is recorded below.
 
 These post-release runs describe what shipped; they do not replace the physical pre-release regression gate or any required target-machine validation of a change. Each run is kept as it was recorded, with its machine, its date and its raw records, in [`bench/release-scaling/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling>). Runs on different machines are never compared or combined.
 
@@ -44,6 +44,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 - **The drift diagnostic** compares a release with itself: its ratio to lbzip2 in its two runs, made days apart. A difference beyond noise means the machine, or lbzip2's figure on it, moved between the runs.
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
+
+### 2026-12-09: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.24** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-09-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.24>)
+
+**`wikidata`**
+
+| threads | 0.5.24 wall (median) | lbzip2 2.5 wall (median) | 0.5.23 wall (median) | lbzip2 2.5 against 0.5.24 | 0.5.23 against 0.5.24 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.349 s | 2.513 s | 0.344 s | \+615.5% (+602.3, +628.8) **slower** | −0.3% (−3.3, +2.7) |
+| 2 | 0.215 s | 1.331 s | 0.211 s | \+524.0% (+513.2, +534.9) **slower** | −1.3% (−3.6, +1.0) |
+| 4 | 0.135 s | 0.713 s | 0.133 s | \+434.9% (+422.8, +447.2) **slower** | −0.4% (−2.8, +2.0) |
+| 8 | 0.054 s | 0.513 s | 0.058 s | \+857.2% (+849.0, +865.5) **slower** | \+7.7% (+6.6, +8.8) **slower** |
+| 10 | 0.049 s | 0.506 s | 0.052 s | \+933.0% (+912.2, +954.3) **slower** | \+5.7% (+3.4, +8.1) **slower** |
+| 12 | 0.051 s | 0.509 s | 0.053 s | \+883.2% (+861.5, +905.3) **slower** | \+3.7% (−0.1, +7.7) |
+| 16 | 0.052 s | 0.496 s | 0.057 s | \+856.1% (+839.2, +873.3) **slower** | \+7.8% (+4.3, +11.4) **slower** |
+| 20 | 0.051 s | 0.491 s | 0.054 s | \+827.4% (+789.0, +867.5) **slower** | \+3.5% (+0.5, +6.6) **slower** |
+
+Every arm's output was the same bytes as the reference's.
 
 ### 2026-12-01: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
@@ -729,7 +748,10 @@ Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lm
 
 The guarded A6a V2 output stage is in the 0.5.24 Python package; crate publication remains incomplete after the package upload exceeded crates.io's size limit.
 
-- Post-release scaling remains unmeasured for 0.5.24. The 7 December job ran from `a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0`, but selected the latest `vX.Y.Z` tags: 0.5.23 against 0.5.22.
+- 10 and 16 threads: all 10 rounds of both builds ran in fast mode; the within-fast and same-mode paired ratios confirm 1.057 \[1.034, 1.081\] and 1.078 \[1.043, 1.114\].
+- 20 threads: all 10 rounds of both builds ran in fast mode; same-mode paired is 1.035 \[1.005, 1.066\], while unpaired within-fast spans 1 at 1.035 \[0.990, 1.082\].
+- 12 threads: two 0.5.23 rounds landed in slow mode (8 fast, 2 slow against 10 fast for 0.5.24); same-mode paired is 1.021 \[0.984, 1.060\] (n=8) and within-fast is 1.016 \[0.987, 1.047\], spanning 1.
+- 8 threads: the wall-only mode classifier placed every 0.5.23 run in its slow mode and every 0.5.24 run in its fast mode, so it cannot separate mode from decoder there.
 
 **Changes:** price derived-column routing against packed trigram edges ([\#2518](<https://github.com/lmmx/mibz2/pull/2518>)); cooperative lifecycle receipts, completeness-aware submission and recovery ([\#2470](<https://github.com/lmmx/mibz2/pull/2470>)); resume balanced diagnostic batches between queue turns; certify uniform BWT run quotients ([\#2335](<https://github.com/lmmx/mibz2/pull/2335>)); add the performance trade-off and evidential-escalation classifier ([\#2293](<https://github.com/lmmx/mibz2/pull/2293>)); conserve adaptive capacity through terminal dispositions; pursue 10 GB/s through autonomous capability research; refresh workstation queues after each attempt; require complete throttling counter values ([\#2448](<https://github.com/lmmx/mibz2/pull/2448>)); close three fail-open gate paths in the trade-off classifier; run its suite in CI ([\#2323](<https://github.com/lmmx/mibz2/pull/2323>)); holder-attested finish-review for moved-head merges of open claims ([\#2285](<https://github.com/lmmx/mibz2/pull/2285>)); integrate records-only consolidation receipts ([\#2269](<https://github.com/lmmx/mibz2/pull/2269>)); supply pinned text to isolated preflight generator ([\#2272](<https://github.com/lmmx/mibz2/pull/2272>)); re-sense brief recovery on a moved PR snapshot ([\#2236](<https://github.com/lmmx/mibz2/pull/2236>)); reacquire parked consolidation integrations ([\#2202](<https://github.com/lmmx/mibz2/pull/2202>)); support frontier/blog cards in admission\_shaped and take\_review ([\#2107](<https://github.com/lmmx/mibz2/pull/2107>)); unify recovery projection for brief and admission ([\#2112](<https://github.com/lmmx/mibz2/pull/2112>)); admit bounded recovery projection repair; recover inherited merged PR references; gate recovery supply on producer ancestry; pinned 4-thread lazy 3/12 retune, reverted before publication ([\#2703](<https://github.com/lmmx/mibz2/pull/2703>), [\#2709](<https://github.com/lmmx/mibz2/pull/2709>)); guarded A6a V2 for the default decoder, i9-adopted ([\#2663](<https://github.com/lmmx/mibz2/pull/2663>)); read every hold lease in one batched object read ([\#2662](<https://github.com/lmmx/mibz2/pull/2662>)).
 
