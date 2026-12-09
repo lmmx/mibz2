@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--cells-next-slot-readiness--integrate-pr"
 next = "Re-acquire this same investigation, validate the exact PR #2943 head and all applicable checks, repair attributable failures, then integrate with OPERATIONS.md pre/post head gates. Preserve raw census and frozen rule; no physical run is required by this handoff."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "a2c6db163c65"
+waiter_until = 1796783949
