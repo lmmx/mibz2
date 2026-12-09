@@ -5,11 +5,11 @@
   "custodian": "2ca3e441dbbd4cf0",
   "custody_deadline": "2026-12-09T13:01:01Z",
   "mode": "swarm",
-  "reason": "Pref swarm preflight: Peer 1 started in own clone (requested 3, 2-vCPU/7.8GiB devbox headroom bound 3, master 01f75505, Rust 1.99.1 pre-warmed). Shared preference: T98 slot preparation, container first, separate claim/research path from T97. Waiting for Peer 1 independent-clone preflight before admitting Peers 2-3. native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "Pref swarm active (requested 3, started 3 after Peer 1 own-clone preflight, 0 refused, no refill, no successor; 2-vCPU/7.8GiB devbox headroom bound 3, master 01f75505, Rust 1.99.1 pre-warmed). Shared preference: T98 slot preparation, container first, separate claim and research path from T97 (real Wikidata run-record cost split, at most one justified prototype, combined run formation + slot prep comparison, exact verification, writer unchanged, no i9 queue before material-cost evidence). Bounded reactive join active; custody deadline 2026-12-09T13:01:01Z. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=3.",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-09T11:01:01Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-09T11:01:42Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-09T11:03:20Z"
 }
