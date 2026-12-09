@@ -5,11 +5,11 @@
   "custodian": "8a1c0605dcd2ca97",
   "custody_deadline": "2026-12-09T11:30:08Z",
   "mode": "swarm",
-  "reason": "Preference: significant-release-initiation. Six available native peer slots; six created, no refill. First clone, GitHub access and shared toolchain verified. Bounded join; native archives=0; verified terminal retirements=0; outstanding custody=6.",
+  "reason": "Six peers active, no refill. Independent acquisitions reported: PR 2253 and PR 2924 recovery; others completing initial evidence reads. Native archives=0; verified terminal retirements=0; outstanding custody=6. Bounded join continues.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-09T09:30:08Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-09T09:33:36Z"
+  "updated_at": "2026-12-09T09:41:50Z"
 }
