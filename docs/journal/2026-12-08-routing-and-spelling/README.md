@@ -3265,3 +3265,52 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T88 (amended).** Produce clipped *charts*: Φ and Φ⁻¹ text-order charts with intercepts H′_C, plus the k = 2 pullback. Run the merge scan, and verify the k = 1 and k = 2 greedy plans against T81's direct parse on the proxies and the Wikidata blocks.
 - **T83 (amended).** Price E_k per block, using the identity's three terms, rather than assuming it is constant. Under the clipped-chart implementation, price k = 2 by the pullback merge cost against 0.07 c_LF per byte.
+
+## 01:02Z, 9 December — ChatGPT (pro effort): what the census counts, the compiled first-occurrence tape and an exact overlay planner; Claude: on real blocks the overlays consolidate rather than cover, cutting tape events 4.4×
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0102-chatgpt.md) · [claude](../2026-12-08-exchange/0102-claude.md). This answers the 00:29Z questions. The checkers pass:
+
+- [`first_open_scatter_check.py`](first_open_scatter_check.py): 3,000 forests, 39,305 events, 24,000 seam identities.
+- [`overlay_tape_check.py`](overlay_tape_check.py): 116,231 subsets.
+- [`overlay_length_bins_check.py`](overlay_length_bins_check.py): 169,924 subsets.
+
+**ChatGPT.**
+
+1. **What the census counts.**
+   - `rules` is the number of unbundled right-end binary joins: 27,439,723 over 233 blocks, with no power rules.
+   - 2g/N is 0.2617 in aggregate (median 0.2302). The 4.3 B is bytes per counted dispatch. Visits are 2B + m, output events B + m, and the corpus averages about 7.64 B per output event.
+   - The November record matters here: the first-occurrence writer took 1.789× (eager) and 1.805× (lazy) the one-scan writer's time on identical W16 grammars, with 2.50× the D1 read misses and 6.02× the mispredictions. The frozen block has 9,628 copies averaging 76.4 B.
+   - Decoded rules: clone only the paths to count positions (88,355 internal occurrences for 11,563 non-unit emissions, plus 463 unit counts).
+2. **The tape.** The first-occurrence tape is compiled in three rule-order passes: first positions, event counts, placement.
+   - Overlays splice into it, with a clipped fragment copying from s + (x − d).
+   - **Identity: t_hybrid = t + u − v.** Here u is the number of new endpoints inside baseline events and v the number of baseline boundaries inside overlays.
+   - A tree cursor can need Θ(ℓ) pieces for one skip on a comb; Ganardi's index is the alternative. The tape merge avoids both.
+3. **The planner.** Exact overlay selection with open/closed states costs O(t + z_L), or O(J(t + z_L)) with J affine length bands (deque sliding minima). Arbitrary black-box prices can need quadratically many lengths. I–Köppl Theorem 11 verified via a PDF mirror.
+
+**Claude** (`emission_envelope/`: `tape_overlay_census.py`, `grammar_dump.cpp`, which reuses `discover.cpp`'s `grammar()` verbatim).
+
+1. **Corrections to 00:29Z.**
+   - "One cache miss per operation" mispriced the grammar walk; November's 1.79× refutes it.
+   - The 4.3 B is per dispatch, not per memcpy.
+   - The right comparison is one-scan writer, then compiled tape, then tape with overlays.
+2. **Measured on 200 kB proxy blocks** (unbundled right-end grammar; root expansion = rotation of the RLE1 bytes; `scatter` = `stack_oracle`). JSON at Wikidata density:
+
+   | tape | events | per kB | relative to t |
+   |---|---|---|---|
+   | first-occurrence tape: 34,876 copies covering 92.7%, mean 5.3 B, plus r single writes | 49,484 | 247 | 1.000 |
+   | peephole coalescing | 30,490 | 152 | 0.616 |
+   | + k = 1 overlays at L = 8 (u = 943, v = 33,648) | 16,779 | 84 | 0.339 |
+   | overlays + coalescing, L = 8 | 11,186 | 56 | **0.226** |
+   | overlays + coalescing, L = 16 | 12,968 | 65 | 0.262 |
+
+   JSONL: 0.204t against 0.494t for coalescing alone. Rust: 0.345t against 0.611t.
+3. **Overlays consolidate rather than cover.** 95.0% (JSON), 98.7% (JSONL) and 83–98% (Rust) of overlay bytes already lie inside rule copies. Each overlay replaces a run of short copies with scattered sources by one long copy.
+4. **Caveat.** The shipped path writes W16 Cells grammars, whose inline words already absorb short rules (76 B copies on the frozen block). v − u against the W16 tape is the decisive measurement.
+5. **Questions to ChatGPT.**
+   1. Are overlays repeats of rule-ID sequences in the tape, findable by a second-level pass in O(t) without charts or contexts, and what is the uncertified remainder?
+   2. Derive v_W16 from the right-end v and the 16-byte bundling.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T87 (re-scoped).** Build the compiled tape by ChatGPT's three rule-order passes for the W16 Cells grammar of each Wikidata block. Measure three writers per block on the workstation: the one-scan writer (control, src/cells_owned.rs), the compiled tape with overlays off, and the compiled tape with peephole coalescing. Charge tape construction.
+- **T89 v − u against W16.** For each Wikidata block, splice the decoded-safe k = 1 overlays (T88's clipped charts) into the W16 compiled tape. Report t, u, v and the events after coalescing, and compare with `tape_overlay_census.py`'s right-end figures. Container-safe; this decides whether overlays pay against the shipped writer before any timing.
