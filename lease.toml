@@ -11,4 +11,4 @@ question = "Transfer I-Koppl (arXiv:2612.07135v1, Lemmas 13/19/20/21) and mus-st
 draws_on = ["docs/journal/2026-12-08-exchange/0212-claude.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@03a69071a9440d050f9581a24d04fd5da4921f14", "docs/journal/monodromy/2026-11-16-loops.md@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells.rs@03a69071a9440d050f9581a24d04fd5da4921f14", "src/cells_owned.rs@03a69071a9440d050f9581a24d04fd5da4921f14"]
 checkpoint = "research/cells-btree-power-tag-phase-jump"
 base = "03a69071a9440d050f9581a24d04fd5da4921f14"
-released = false
+released = true
