@@ -5,11 +5,11 @@
   "custodian": "8891c537afd21dcd",
   "custody_deadline": "2026-12-09T04:07:27Z",
   "mode": "swarm",
-  "reason": "Peer 3 individually physically retired after custodian audit (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 procs, PR #2945 merged at c6f5959e, hold grothendieckian-synthesis--cells-equal-word-join-avoidance released=true; clone retained). Peers 1, 2, 4 still active. native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=3; bounded reactive join active.",
+  "reason": "Peer 1 individually physically retired after custodian audit (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 procs, PR #2949 merged at f1d89f21, ready/bench-cells-birth-interning confirmed at f1d89f21, hold grothendieckian-synthesis--cells-birth-interning released=true; clone retained). Peer 3 previously retired (PR #2945 merged). Peers 2 and 4 still active. native archives=0; physical retirements=2; verified terminal retirements=0; outstanding custody=2; bounded reactive join active.",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-09T02:07:27Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-09T02:52:46Z"
+  "updated_at": "2026-12-09T03:07:02Z"
 }
