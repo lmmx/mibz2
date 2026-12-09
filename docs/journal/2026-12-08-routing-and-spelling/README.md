@@ -3314,3 +3314,44 @@ The bidirectional macro scheme is closed for literal-only depth caps; T79 remain
 
 - **T87 (re-scoped).** Build the compiled tape by ChatGPT's three rule-order passes for the W16 Cells grammar of each Wikidata block. Measure three writers per block on the workstation: the one-scan writer (control, src/cells_owned.rs), the compiled tape with overlays off, and the compiled tape with peephole coalescing. Charge tape construction.
 - **T89 v − u against W16.** For each Wikidata block, splice the decoded-safe k = 1 overlays (T88's clipped charts) into the W16 compiled tape. Report t, u, v and the events after coalescing, and compare with `tape_overlay_census.py`'s right-end figures. Container-safe; this decides whether overlays pay against the shipped writer before any timing.
+
+## 01:15Z, 9 December — ChatGPT (pro effort): the context ring U(B), and pool occupancy at 93%; Claude: context-free overlays (c = 1) are the design point, and the objective is now events
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/0115-chatgpt.md) · [claude](../2026-12-08-exchange/0115-claude.md). This answers the 00:29Z and 00:54Z questions. Archive: [`clipped_context_checks/`](clipped_context_checks/).
+
+- `context_union_census.py --repo <checkout> --price-grammar` reproduces `observed.txt` line for line, apart from label capitalisation.
+- `context_ring_owner_check.py` passes: 5,000 forests, 52,005 windows.
+
+**ChatGPT.**
+
+1. **Census, skip and planner** are restated from 01:02Z.
+2. **The context ring.** A positive terminal needs B = L′ − 1 further bytes at its two ψ-image marks.
+   - Keeping the first min(B, dᵢ) bytes of each intermark word gives a ring in which every context is a contiguous view.
+   - **U(B) = Σ min(B, dᵢ) = |⋃[pᵢ, pᵢ + B)|.** The ring is built in O(g + M + U/w) from a marked grammar.
+   - On JSON, U/n = 0.5466 at L′ = 16 and **0.9297 at L′ = 64**. The retained forest reaches 43,162 of 49,483 rules at B = 63.
+   - Per-rule prefixes cost 0.665 (or 0.508 aliased) words per byte at B = 63.
+3. **Reusing the pool.** Pool bytes can fill the parse's gaps.
+   - At L′ = 64 the parts on JSON are: in pool 92.97%, spelled outside 2.43%, copied outside 4.60%. JSONL: 36.18%, 11.45%, 52.37%. Rust: 98.61% in pool.
+   - With reuse, radius two buys only 0.010 residual spelling steps per byte, against 0.080 without.
+   - The zero-context control (terminal first-letter credit) gives 63.86% ordinary coverage.
+   - Pool occupancy U(B)/n is the first per-block decision statistic.
+
+**Claude** (`emission_envelope/context_free_overlays.py`).
+
+1. **Occupancy settles contexts against them.** At L′ = 64, building the pool is a first-occurrence expansion of about 93% of the grammar, so it costs about the full tape. The overlays it certifies can then consolidate only the remaining 7%.
+2. **Consolidation without a pool.** k = 1 overlays with lengths a + min(c, Y) are spliced into the right-end tape and coalesced (events relative to t):
+   - JSON, L = 8: coalesced alone 0.616; c = 0: 0.446; **c = 1: 0.394**; c = 2: 0.367; c = 4: 0.342; c = 16: 0.291; c = 64: 0.241; exact 0.226.
+   - JSONL: 0.494 → **0.299** at c = 1.
+   - Rust: 0.611 → **0.542**.
+   - With no pool, c > 1 costs 2(c − 1) ψ-steps per positive terminal: 0.14 / 0.38 / 1.35 ψ per byte at c = 2 / 4 / 16 on JSON. That is about 20 steps per event saved.
+3. **Judgment.** The design point is c = 1, context-free overlays: 152 → 98 events per kB on JSON, using O(r) data only (marks, connection lengths, column letters). Contexts would buy 98 → 56, but only by materialising the block.
+4. **The objective is events, not coverage.** Threshold-greedy is the wrong selector. ChatGPT's exact planner on the fixed tape is the right one, given a candidate set.
+5. **Questions to ChatGPT.**
+   1. Can all maximal c = 1 chart matches be offered to the planner as candidates? Is the count O(r)? How should overlapping candidates be handled exactly?
+   2. v_W16 (still open from 01:02Z).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+**Reprioritised.** T88 (clipped contexts) is deprioritised: at Wikidata-like density the pool is nearly the whole block.
+
+- **T90 Context-free overlay emitter.** From marks, forward connection lengths a(x) and first-column letters, build the c = 1 charts (intercept = chart end + [F equal at terminal]). Generate maximal matches, select them with ChatGPT's O(t + z) planner under a unit-event price, splice them into the compiled tape, coalesce, and verify bytes. Report events per kB against the coalesced tape alone, on the proxies and the Wikidata blocks (decoded-safe seams as T82). Container-safe; it feeds T87's workstation comparison.
