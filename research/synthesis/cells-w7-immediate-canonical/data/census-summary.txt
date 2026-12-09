@@ -1,0 +1,106 @@
+Real Wikidata census complete: 431 blocks (430 full-period, 196 eager-admitted, 228 lazy-admitted).
+
+=== CENSUS SUMMARY: ALL 431 WIKIDATA WINDOW BLOCKS (forced) (431 blocks, 209706557 rows, 15148121 letters) ===
+  Total cuts:                    27447503 (100.00%)
+    <=7 B unmarked (W7 imm):     15128075 ( 55.12%)
+    8..=16 B unmarked:            4141630 ( 15.09%)  [both<=7: 1996996, one<=7: 2135261, both8..16: 9373]
+    >16 B unmarked (rules):       8168662 ( 29.76%)
+    MARKed (rules):                  9136 (  0.03%)
+  --- Induction arena writes (copy16 pairs / arena bumps) ---
+    Shipped W16 baseline:        19269705 (100.00%)
+    Shipped + phys_prev:         17402576 ( 90.31%, saved   9.69%)
+    W7 immediate alone:           4141630 ( 21.49%, saved  78.51%)
+    W7 + step-before 8..16:       3157221 ( 16.38%, saved  83.62%; extra 984409 hits = 23.77% of 8..16)
+    Oracle canon 8..16 only:      2577052 ( 13.37%, saved  86.63%)
+  --- Induction arena source loads (copy16 reads from arena) ---
+    Shipped W16 baseline:        38539410 (100.00%)
+    W7 immediate alone:           2154007 (  5.59%, eliminated  94.41%)
+    W7 + step-before 8..16:       1778129 (  4.61%, eliminated  95.39%)
+  --- Induction arena bytes written (and mean KiB/block) ---
+    Shipped W16 baseline:        97927961 B ( 221.9 KiB/blk, 100.00%)
+    Shipped + phys_prev:         92940295 B ( 210.6 KiB/blk,  94.91%)
+    W7 immediate alone:          45895906 B ( 104.0 KiB/blk,  46.87%, saved  53.13%)
+    W7 + step-before 8..16:      35424368 B (  80.3 KiB/blk,  36.17%, saved  63.83%)
+    Oracle canon 8..16 only:     28382687 B (  64.3 KiB/blk,  28.98%)
+  --- Writer (`write_owned`) short-word arena reads ---
+    Total short children:         5649348 (100.00%)
+    <=7 B (0 arena loads!):       2419758 ( 42.83%)
+    8..=16 B (arena load):        3229160 ( 57.16%)
+    MARKed 1-byte:                    430 (  0.01%)
+  --- Long-rule (>16 B unmarked) canonical-operand duplicate recovery ---
+    Total unmarked >16 B:         8168662
+    Oracle full canonical:        2408878 duplicates ( 29.49% of >16 B)
+    Keyed by phys short:            27276 (  1.13% of oracle dups)
+    Keyed by W7 short:             463584 ( 19.24% of oracle dups)
+    Keyed by W7+prev short:       1420686 ( 58.98% of oracle dups)
+    Keyed by all <=16 canon:      2408878 (100.00% of oracle dups)
+
+=== CENSUS SUMMARY: EAGER-ADMITTED WIKIDATA BLOCKS (196 blocks, 176398965 rows, 11090867 letters) ===
+  Total cuts:                    20456299 (100.00%)
+    <=7 B unmarked (W7 imm):     11047338 ( 54.00%)
+    8..=16 B unmarked:            3069822 ( 15.01%)  [both<=7: 1474750, one<=7: 1588537, both8..16: 6535]
+    >16 B unmarked (rules):       6332293 ( 30.96%)
+    MARKed (rules):                  6846 (  0.03%)
+  --- Induction arena writes (copy16 pairs / arena bumps) ---
+    Shipped W16 baseline:        14117160 (100.00%)
+    Shipped + phys_prev:         12724932 ( 90.14%, saved   9.86%)
+    W7 immediate alone:           3069822 ( 21.75%, saved  78.25%)
+    W7 + step-before 8..16:       2348501 ( 16.64%, saved  83.36%; extra 721321 hits = 23.50% of 8..16)
+    Oracle canon 8..16 only:      1899217 ( 13.45%, saved  86.55%)
+  --- Induction arena source loads (copy16 reads from arena) ---
+    Shipped W16 baseline:        28234320 (100.00%)
+    W7 immediate alone:           1601607 (  5.67%, eliminated  94.33%)
+    W7 + step-before 8..16:       1329226 (  4.71%, eliminated  95.29%)
+  --- Induction arena bytes written (and mean KiB/block) ---
+    Shipped W16 baseline:        71853700 B ( 358.0 KiB/blk, 100.00%)
+    Shipped + phys_prev:         68089539 B ( 339.3 KiB/blk,  94.76%)
+    W7 immediate alone:          33957796 B ( 169.2 KiB/blk,  47.26%, saved  52.74%)
+    W7 + step-before 8..16:      26358572 B ( 131.3 KiB/blk,  36.68%, saved  63.32%)
+    Oracle canon 8..16 only:     20869598 B ( 104.0 KiB/blk,  29.04%)
+  --- Writer (`write_owned`) short-word arena reads ---
+    Total short children:         4216548 (100.00%)
+    <=7 B (0 arena loads!):       1819534 ( 43.15%)
+    8..=16 B (arena load):        2396818 ( 56.84%)
+    MARKed 1-byte:                    196 (  0.00%)
+  --- Long-rule (>16 B unmarked) canonical-operand duplicate recovery ---
+    Total unmarked >16 B:         6332293
+    Oracle full canonical:        1981667 duplicates ( 31.29% of >16 B)
+    Keyed by phys short:            26432 (  1.33% of oracle dups)
+    Keyed by W7 short:             406848 ( 20.53% of oracle dups)
+    Keyed by W7+prev short:       1174766 ( 59.28% of oracle dups)
+    Keyed by all <=16 canon:      1981667 (100.00% of oracle dups)
+
+=== CENSUS SUMMARY: LAZY-ADMITTED WIKIDATA BLOCKS (228 blocks, 205197794 rows, 14427171 letters) ===
+  Total cuts:                    26292727 (100.00%)
+    <=7 B unmarked (W7 imm):     14426780 ( 54.87%)
+    8..=16 B unmarked:            3970120 ( 15.10%)  [both<=7: 1912233, one<=7: 2048993, both8..16: 8894]
+    >16 B unmarked (rules):       7887878 ( 30.00%)
+    MARKed (rules):                  7949 (  0.03%)
+  --- Induction arena writes (copy16 pairs / arena bumps) ---
+    Shipped W16 baseline:        18396900 (100.00%)
+    Shipped + phys_prev:         16602991 ( 90.25%, saved   9.75%)
+    W7 immediate alone:           3970120 ( 21.58%, saved  78.42%)
+    W7 + step-before 8..16:       3021748 ( 16.43%, saved  83.57%; extra 948372 hits = 23.89% of 8..16)
+    Oracle canon 8..16 only:      2458386 ( 13.36%, saved  86.64%)
+  --- Induction arena source loads (copy16 reads from arena) ---
+    Shipped W16 baseline:        36793800 (100.00%)
+    W7 immediate alone:           2066781 (  5.62%, eliminated  94.38%)
+    W7 + step-before 8..16:       1704430 (  4.63%, eliminated  95.37%)
+  --- Induction arena bytes written (and mean KiB/block) ---
+    Shipped W16 baseline:        93625449 B ( 401.0 KiB/blk, 100.00%)
+    Shipped + phys_prev:         88820006 B ( 380.4 KiB/blk,  94.87%)
+    W7 immediate alone:          43999928 B ( 188.5 KiB/blk,  47.00%, saved  53.00%)
+    W7 + step-before 8..16:      33916632 B ( 145.3 KiB/blk,  36.23%, saved  63.77%)
+    Oracle canon 8..16 only:     27074622 B ( 116.0 KiB/blk,  28.92%)
+  --- Writer (`write_owned`) short-word arena reads ---
+    Total short children:         5428514 (100.00%)
+    <=7 B (0 arena loads!):       2328631 ( 42.90%)
+    8..=16 B (arena load):        3099655 ( 57.10%)
+    MARKed 1-byte:                    228 (  0.00%)
+  --- Long-rule (>16 B unmarked) canonical-operand duplicate recovery ---
+    Total unmarked >16 B:         7887878
+    Oracle full canonical:        2355378 duplicates ( 29.86% of >16 B)
+    Keyed by phys short:            27214 (  1.16% of oracle dups)
+    Keyed by W7 short:             455713 ( 19.35% of oracle dups)
+    Keyed by W7+prev short:       1389005 ( 58.97% of oracle dups)
+    Keyed by all <=16 canon:      2355378 (100.00% of oracle dups)
