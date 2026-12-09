@@ -1,0 +1,7 @@
+arm	insns	cmov	jcc	rsp_ops
+induce_lazy_splice	1059	0	77	283
+induce_lazy_splice_split	1029	0	75	269
+induce_lazy_splice_btag_read_only	1037	6	73	278
+induce_lazy_splice_btag_full	1105	24	71	307
+induce_lazy_splice_btag_top_only	1080	12	74	326
+induce_lazy_splice_btag_top_lean	1006	8	71	270

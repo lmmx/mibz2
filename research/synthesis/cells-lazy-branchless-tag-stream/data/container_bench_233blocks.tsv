@@ -1,0 +1,7 @@
+arm	median_ms	min_ms	max_ms	ratio_median	ratio_min	ratio_max	faster_rounds	total_rounds
+lazy_splice	1818.00	1749.55	2059.72	1.0000	1.0000	1.0000	0	7
+lazy_splice_split	1724.97	1594.91	1890.29	0.9264	0.9021	1.0398	6	7
+lazy_splice_btag_read_only	1889.59	1854.44	2162.06	1.0713	0.9174	1.1893	1	7
+lazy_splice_btag_full	2215.32	2135.00	2464.70	1.2619	1.0383	1.3557	0	7
+lazy_splice_btag_top_only	1936.73	1829.09	2160.26	1.0741	0.9086	1.2291	1	7
+lazy_splice_btag_top_lean	1910.91	1794.65	2124.37	1.0726	0.8756	1.2087	2	7

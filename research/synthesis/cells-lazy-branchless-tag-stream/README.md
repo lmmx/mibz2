@@ -61,3 +61,112 @@ In `#2946` `induce_lazy_splice` (leaving T95 tie-streak batching, T96 step-outco
 ### 5. Finite effort budget
 
 One self-contained probe crate under `research/synthesis/cells-lazy-branchless-tag-stream/` plus `findings.tsv`, `data/` tables, one delta, and exact-head PR. Zero edits to `src/`, T95/T96/packets/writer, or workstation queue files. Target completion within one session.
+
+---
+
+## Results
+
+**Verdict under frozen decision rule: `OBSTRUCTION / BOUNDARY` for zero-sentinel branchless `TAG` stream dispatch + branchless settlement in `#2946` `induce_lazy_splice`.** (Plus one incidental positive finding from the pure control arm `lazy_splice_split`: **−6.18% `Ir`**, **−4.52% `Bc`**, **−1.11% `Bcm`**, **0 `cmov`s**.)
+
+- **Zero exactness failures across 40,210 verified blocks/columns (all 6 arms bit-for-bit identical on rules, arena bytes, `lz.peak`, and decoded output with reused buffers):**
+  - 18,434 exhaustive binary columns ($n \le 10$, every primary) + 21,324 exhaustive ternary columns ($n \le 7$, every primary) = 39,758 small columns;
+  - All 431 Wikidata blocks (27,447,503 cells; corpus SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`);
+  - All 21 blocks across all 5 repository guard corpora (`text`: 8 blocks / 3,004,816 cells; `runs`: 1 / 46,109; `pattern`: 6 / 700,055; `records`: 3 / 2,399,994; `random`: 3 / 1,999,964).
+- **Both constructive counterexamples pass (`src/lib.rs` unit tests):**
+  1. Omitting entry `wr64(bb, 0, 0)` fails on dirty reused `out[0..8]` (`[2, 0, 1, 2, 0, 1, 1, 0]`, `p = 0`) after `write_owned` overwrites `out[0..n]` and `slots_lazy` skips resizing/zeroing `out[0..8]`.
+  2. Pointing dummy branchless `settle_*` writes to offset `0` instead of disjoint `SCRATCH_BASE = 64` / `SCRATCH_BB = 64` poisons the zero sentinel `bb[0..4]` with non-zero `TAG | cand` on the first settled `'fresh` iteration (`[0, 1, 2, 0, 2, 1, 0, 1, 2, 1, 0, 2]`, `p = 0`).
+
+---
+
+### A. Real 233-block Wikidata stream-tag predictability census (`data/wikidata_233_tag_census.tsv`)
+
+Corpus: pinned `bench/wikidata.json` (233 blocks $\ge 65{,}536$ rows, 209,697,662 rows, 15,141,618 letters, 27,439,756 cells, 15,141,618 `'fresh` iterations, 233 closed-letter exits).
+
+| Stream / Site | Total hits | Share | `e & TAG != 0` (`%`) | Markov-1 `P(0\|0)` | Markov-1 `P(1\|1)` | Markov-1 accuracy (error) |
+|---|---:|---:|---:|---:|---:|---:|
+| `'fresh` TOP slot (`s != 0`) | 2,029,163 | 13.40% of `'fresh` | — | — | — | — |
+| **`'fresh` TOP stream (`s == 0`)** | **13,112,455** | **86.60% of `'fresh`** | **6,997,447 (53.36%)** | **0.6449** | **0.6897** | **66.88% (33.12% error)** |
+| `'fresh` BOT slot (`s != 0`) | 2,813,257 | 18.58% of `'fresh` | — | — | — | — |
+| **`'fresh` BOT stream (`s == 0`)** | **12,328,361** | **81.42% of `'fresh`** | **5,819,960 (47.21%)** | **0.9976** | **0.9973** | **99.75% (0.25% error)** |
+| Strict-phase TOP stream (`$settle=true`) | 2,029,163 | — | 1,383,145 (68.16%) | — | — | — |
+| Strict-phase BOT stream (`$settle=true`) | 2,813,257 | — | 941,066 (33.45%) | — | — | — |
+
+| Settlement site | Unsettled hits (`& ENTRY != 0`) | `free == 0` hits | `free == 0` share |
+|---|---:|---:|---:|
+| **`settle_top`** | **6,115,008** | **233** | **0.0038%** (exactly 1 per block — initial letter!) |
+| **`settle_bot`** | **6,508,401** | **3,011,645** | **46.27%** |
+
+**Why the extreme asymmetry exists:**
+1. **`fresh BOT` scans `BPAD[kb]` sequentially backwards in source order**, so consecutive bottom letters sit in long contiguous runs of already-visited vs unvisited entries (`P(0|0) = 0.9976`, `P(1|1) = 0.9973`, **0.25% error**).
+2. **`fresh TOP` jumps via `BPAD[nt[tby[ti]]]` across symbol buckets**, destroying spatial correlation (`P(0|0) = 0.6449`, `P(1|1) = 0.6897`, **33.12% irreducible Markov-1 error** — 132× higher error rate than bottom!).
+3. **`settle_top` almost never sees `free == 0` (233 / 6.115M = 0.0038%)** because every tie pushes one pair via `give!(fa, fb)` right before `continue 'fresh;`, guaranteeing at least one pair on `free` at the start of every `'fresh` iteration after iteration 1. When both fronts are unsettled, `settle_top` consumes that pair, leaving `free == 0` for `settle_bot` 46.27% of the time.
+
+---
+
+### B. `objdump -d` codegen audit (`data/objdump_audit.tsv`) & deterministic Callgrind (`data/callgrind_24blocks_l2.tsv`)
+
+Geometry: Comet Lake private L1/L2 (`I1=32768,8,64`, `D1=32768,8,64`, `LL=262144,4,64`, `--cache-sim=yes --branch-sim=yes --collect-atstart=no --toggle-collect='*induce_lazy_splice*'`) on the exact `#2946` 24-block Wikidata slice (`every=10, min_rows=65536`, **2,979,262 cells**). Baseline `lazy_splice` reproduces `#2946`'s `Ir` to the single instruction (`283,641,061`).
+
+| Arm | `objdump` (`insns` / `cmov` / `jcc` / `rsp`) | `Ir` (`Ir/cell`, ratio) | `Dr` ratio | `Dw` ratio | `D1m` / `DLm` | `Bc` ratio | **`Bcm` (ratio)** |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| `lazy_splice` (`#2946` baseline) | 1059 / 0 / 77 / 283 | 283,641,061 (95.21, 1.0000×) | 1.0000× | 1.0000× | 1.000× | 1.0000× | 1,484,000 (1.0000×) |
+| **`lazy_splice_split` (pure control)** | **1029 / 0 / 75 / 269** | **266,124,704 (89.33, 0.9382×, −6.18%)** | 1.0235× | **0.9993×** | 1.000× | **0.9548×** | **1,467,455 (0.9889×)** |
+| `lazy_splice_btag_read_only` | 1037 / 6 / 73 / 278 | 321,116,272 (107.78, 1.1321×) | 1.2471× | 1.0107× | 1.001× | 0.8652× | **1,477,841 (0.9958×)** |
+| `lazy_splice_btag_full` | 1105 / 24 / 71 / 307 | 394,836,556 (132.53, 1.3920×) | 1.5677× | 1.3372× | 1.001× | 0.8211× | **1,184,204 (0.7980×, −20.20%)** |
+| `lazy_splice_btag_top_only` | 1080 / 12 / 74 / 326 | 330,306,067 (110.87, 1.1645×) | 1.3570× | 1.2333× | 1.001× | 0.8871× | **1,201,649 (0.8097×, −19.03%)** |
+| `lazy_splice_btag_top_lean` | 1006 / 8 / 71 / 270 | 324,514,550 (108.92, 1.1441×) | 1.3773× | 1.2071× | 1.001× | 0.8871× | **1,196,574 (0.8063×, −19.37%)** |
+
+---
+
+### C. Interleaved paired container wall timing (`data/container_bench_233blocks.tsv`, `data/container_bench_233blocks.txt`)
+
+> **Environment warning:** Container-only measurement on a shared 2-vCPU Intel(R) Xeon(R) CPU @ 2.30 GHz VM under concurrent peer load (`load average: 5.15`, `rustc 1.100.0`, `lto = "fat"`, `codegen-units = 1`). Strictly separate from workstation i9-10900K evidence; all 6 arms rotated/reversed per round across 7 interleaved rounds on all **233 Wikidata blocks** (27,439,756 cells), exact fold parity asserted every round.
+
+| Arm | Median ms | `[min, max]` ms | Paired ratio median `[min, max]` vs `lazy_splice` | Rounds faster |
+|---|---:|---|---:|---:|
+| `lazy_splice` (`#2946` baseline) | 1818.00 | `[1749.55, 2059.72]` | 1.0000× | — |
+| **`lazy_splice_split` (pure control)** | **1724.97** | **`[1594.91, 1890.29]`** | **0.9264× `[0.9021, 1.0398]`** | **6 / 7** |
+| `lazy_splice_btag_read_only` | 1889.59 | `[1854.44, 2162.06]` | 1.0713× `[0.9174, 1.1893]` | 1 / 7 |
+| `lazy_splice_btag_full` | 2215.32 | `[2135.00, 2464.70]` | 1.2619× `[1.0383, 1.3557]` | 0 / 7 |
+| `lazy_splice_btag_top_only` | 1936.73 | `[1829.09, 2160.26]` | 1.0741× `[0.9086, 1.2291]` | 1 / 7 |
+| `lazy_splice_btag_top_lean` | 1910.91 | `[1794.65, 2124.37]` | 1.0726× `[0.8756, 1.2087]` | 2 / 7 |
+
+*(An earlier 5-arm pre-refinement run under lighter load gave the exact same ordering: `split` 0.9938× 4/7, `read_only` 1.0835× 0/7, `top_only` 1.1715× 1/7, `full` 1.2035× 1/7.)*
+
+---
+
+### D. Mechanism diagnosis, what changed in the programme picture, and next concrete step
+
+1. **Misprediction-migration law (proved empirically):** `lazy_splice_btag_read_only` deletes 4.18M conditional branches (`−13.48% Bc`) yet leaves `Bcm` virtually unchanged (`−0.42%`): 98.0% of the removed `e & TAG` mispredictions migrate 1-for-1 into the downstream `settle_top` / `settle_bottom` `ENTRY` checks. Any branchless attack on `e & TAG` must simultaneously eliminate the downstream `settle_top` branch (which only happens if settlement is either made branchless or eliminated altogether).
+2. **Quantitative obstruction bound for branchless `TAG` + branchless `settle`:** Targeting only the 33.12%-error top stream and cold-splitting `free == 0` (`btag_top_lean`, **8 `cmov`s**, fewer stack spills than baseline `270 < 283`) eliminates **−19.37% of all `Bcm`** (−287,426 mispredictions, 95.9% of `btag_full`'s −20.20% total), yet still executes **+40.87M `Ir` (+14.41%)**, **+21.92M `Dr` (+37.73%)**, and **+10.41M `Dw` (+20.71%)** — **142 extra instructions and 112 extra L1 memory ops per eliminated misprediction**, ~2.5–3× above the Comet Lake branch-mispredict break-even (~50–65 uops / ~17 cycles). This closes zero-sentinel `cmov` conversion of `read_top!`/`settle_top!` cleanly: do not spend i9 capacity on branchless `TAG` + branchless `settle`.
+3. **Why the incidental pure control (`lazy_splice_split`) wins for free:** Splitting the merged `'fresh` macro (`if s == 0 { ... } if s != 0 { ... }`) into `if s != 0 { slot } else { stream }` removes the redundant trailing `if s != 0` branch and its phi-merged register lifetime, cutting **−6.18% `Ir` (95.21 → 89.33 Ir/cell)**, **−4.52% `Bc`**, **−1.11% `Bcm`**, and **−14 `rsp_ops`** with **0 `cmov`s** and zero new invariants.
+4. **Programme picture & next step:**
+   - The 52.24% front/stream/pool `Bcm` share in `induce_lazy` sits almost exclusively in `'fresh` **top** stream reads (33.12% Markov-1 error vs 0.25% on bottom), and cannot be cheaply removed by `cmov` if `settle_top` still pays unconditional speculative `free` reads and scratch writes.
+   - The free 10-line `'fresh` `if s != 0 {} else {}` split (`lazy_splice_split`, −6.18% `Ir` on top of `#2946`) should be folded directly into any future production/i9 port of `#2946` `induce_lazy_splice` (bringing combined lazy induction `Ir` from 110.63 → 95.21 → **89.33 Ir/cell**, a **−19.25% total `Ir` reduction** over shipped `induce_lazy`, with zero `cmov`s, zero extra memory, and unchanged rules/writer).
+
+---
+
+### E. Reproduce
+
+```sh
+# 1. Exhaustive small-column verification (39,758 binary/ternary cases) + 2 constructive counterexamples
+cargo test --release --manifest-path research/synthesis/cells-lazy-branchless-tag-stream/Cargo.toml -- --nocapture
+cargo clippy --release --all-targets --manifest-path research/synthesis/cells-lazy-branchless-tag-stream/Cargo.toml -- -D warnings
+
+# 2. Build release binary and extract pinned 233-block Wikidata corpus (SHA-256 82f65ace...)
+cargo build --release --manifest-path research/synthesis/cells-lazy-branchless-tag-stream/Cargo.toml
+BIN=research/synthesis/cells-lazy-branchless-tag-stream/target/release/cells-lazy-branchless-tag-stream
+"$BIN" extract-wikidata <WINDOWS_DIR> <OUT>/wikidata.bz2
+
+# 3. 233-block stream-tag census, 431-block Wikidata + 5 guard corpora bit-exact verify, and 7-round bench
+"$BIN" census <OUT>/wikidata.bz2 65536 research/synthesis/cells-lazy-branchless-tag-stream/data/wikidata_233_tag_census.tsv
+"$BIN" verify <OUT>/wikidata.bz2 1
+"$BIN" bench <OUT>/wikidata.bz2 7 65536
+
+# 4. Deterministic Callgrind L1/L2 + branch simulation (24 real Wikidata blocks, 2,979,262 cells)
+for arm in lazy_splice lazy_splice_split lazy_splice_btag_read_only lazy_splice_btag_full lazy_splice_btag_top_only lazy_splice_btag_top_lean; do
+  valgrind --tool=callgrind --collect-atstart=no --toggle-collect='*induce_lazy_splice*' \
+    --cache-sim=yes --branch-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=262144,4,64 \
+    "$BIN" callgrind-target "$arm" <OUT>/wikidata.bz2 10 65536
+done
+```
