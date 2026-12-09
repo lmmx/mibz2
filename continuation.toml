@@ -9,6 +9,3 @@ key = "workstation-duration-pressure--integrate-reviewed-reconciliation"
 next = "Verify and merge independently reviewed PR 2253 at the exact head, finish-review, then reacquire significant-release-initiation once the overlapping reservation is released."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "f5f0bf103fe8"
-waiter_until = 1796811920
