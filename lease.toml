@@ -11,4 +11,4 @@ question = "Can a one-turn winner-phase prototype eliminate dynamic subtree-sum 
 draws_on = ["docs/journal/monodromy/2026-11-16-loops.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/monodromy/2026-11-10-rauzy-veech.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-chatgpt.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "docs/journal/2026-12-08-exchange/0212-claude.md@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_lazy.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8", "src/cells_owned.rs@c6f5959e15ce992616cf74730815c1dd76f6c6d8"]
 checkpoint = "research/cells-refining-segment-phase"
 base = "c6f5959e15ce992616cf74730815c1dd76f6c6d8"
-released = false
+released = true
