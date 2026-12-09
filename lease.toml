@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Read back and verify existing i9 hardware-counter evidence (cells-step-counters/run-20261209T094717Z on origin/evidence) for T5 Cells eager induction step counters: verify hashes, pins, corpus, execution conditions and frozen scorers, record the verdict and what it rules in or out, keeping eager induction counters distinct from full-decoder T97."
 checkpoint = "research/cells-step-counters-readback"
 base = "01f755059330939e6123cd03e259dd2d09336798"
-released = false
+released = true
