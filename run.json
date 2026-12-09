@@ -5,11 +5,11 @@
   "custodian": "f033a98ed4f5bbc0",
   "custody_deadline": "2026-12-09T04:10:39Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 5. First peer terminal, own-clone depart passed, PR 2899 exact-head merge and released hold independently verified. Continuation closure rejection durably recorded; no active process. Remaining peers executing independent handoffs. Bounded join, no refill.",
+  "reason": "Native archives 0; verified terminal retirements 3 (2899,2893,2914); outstanding custody 3 (2911 unused setup-clone audit still active; 2912/2915 peers running). Completed main contributions and released holds independently verified. Receipt-only 2940/2941 durably pinned pending CI. Six resident peers remain natively unarchived; bounded join, no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-09T02:10:39Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-09T02:18:38Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-09T02:23:03Z"
 }
