@@ -156,3 +156,35 @@ those costs separate so the result can identify what consumed any gross saving.
 
 The checker and witness complete this prerequisite. Actual i9 attribution,
 T115's corpus census, a skip implementation, and a speedup remain unmeasured.
+
+## Independent integration review, 10 December 2026, 14:14 UTC
+
+Reviewed original PR #2999 head `7d5b7e275cce0b009e1a61f011ee258a2923ba4a`
+against journal master `6a77f0a84d2e9cb93c20c315baa6df849e63e77d`. The archived
+JSON reproduces byte for byte, including all 4,097 assignment/prefix checks;
+the sharp-overlap construction and source-level startup/tag/control-read audit
+stand. No new physical measurement was made by this review.
+
+The acquisition handoff above is now **historical, not a request to run T113**.
+[Round 70](https://github.com/lmmx/mibz2/blob/6a77f0a84d2e9cb93c20c315baa6df849e63e77d/docs/journal/2026-12-08-exchange/round-map.md)
+and the [13:55 instruction readback](https://github.com/lmmx/mibz2/blob/3b757404d/docs/journal/2026-12-08-exchange/2026-12-10-ir-floor-claude.md)
+supersede its next-step priority: T113 is STOP for walk-time observation after
+the container instruction screen. That is not an i9 loss, and it does not
+invalidate the finite-population bounds or prove a universal impossibility for
+static offers. No dense publication table, compact-tag implementation or i9
+queue action is part of this integration.
+
+Keep the evidence layers distinct. Storage/byte correctness establishes that a
+representation can reconstruct the intended bytes. A recorded-touch cache
+model estimates fills under its stated scheduling and address assumptions.
+Container instruction counts price the tested implementation's work. None is
+paired physical decoder wall time, and the latter cannot be inferred by
+multiplying eligible skips by class-average misses. The supplied bounds still
+apply to exact baseline subsets; they do not predict counterfactual cache
+misses after deleting accesses.
+
+The remaining copy dependency in that journal is a cheap pre-walk static-offer
+catalogue from already-built structures, with acquisition and assembly charged.
+The separate T116 lane-count question compares refills with overlap without
+copies. These are existing research directions, not additional work registered
+or queued by this completed attribution prerequisite.
