@@ -5,11 +5,11 @@
   "custodian": "1d28ec29bb17cc24",
   "custody_deadline": "2026-12-10T02:07:45Z",
   "mode": "swarm",
-  "reason": "Six independent peers started; native ceiling six. First clone isolation, GitHub read/write CAS and Rust 1.99.1 warmup passed. Owner preference and exclusions shared. native archives=0; verified terminal retirements=0; outstanding custody=6. No refill.",
+  "reason": "Owner narrowed assignment: one peer owns existing 265fda0fa T95 arm0 B5 review, arrow audit, Miri and conditional paired i9 Wikidata x4. Other five instructed clean no-work departure, no new selection. No reimplementation; register-window and immediate two-byte handles separate. native archives=0; verified terminal retirements=0; outstanding custody=6. No refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T00:07:45Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-10T00:13:05Z"
+  "updated_at": "2026-12-10T00:13:51Z"
 }
