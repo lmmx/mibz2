@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--at1-threshold-selection"
+holder = "codex"
+instance = "82665b026fd4037e"
+session = "018477962e82"
+claimed_at = "2026-12-10T09:50:08+00:00"
+expires = "2026-12-10T17:50:08+00:00"
+owned_paths = ["research/synthesis/at1-threshold-selection/"]
+mechanisms = ["phi-chain-threshold-selection-cost"]
+programmes = ["grothendieckian-synthesis"]
+question = "For AT-1 item 2, distinguish supplied selected heads from discovering all heads of length at least L: prove and check exact scalar prefix-filter plus resumed-endpoint costs, count short-chain work separately, and delimit the literal little-o request by explicit output lower bounds without claiming a compressed-contraction lower bound."
+checkpoint = "research/at1-threshold-selection"
+base = "e4a6b242cc856f7f3e4219767ddec68f22e9be60"
+released = false
