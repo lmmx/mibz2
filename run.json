@@ -5,11 +5,11 @@
   "custodian": "04aafaec3f0e892c",
   "custody_deadline": "2026-12-10T11:34:17Z",
   "mode": "swarm",
-  "reason": "Six distinct AT-1 contributions; five PRs published, final contraction proof in progress. Peer4 terminal completion, origin released lease and independent depart check verified; exact PR2992 handoff preserved. native archives=0; verified terminal retirements=1; outstanding custody=5. No refill.",
+  "reason": "All six AT-1 contributions published as PR2991-2996; Open PR2993 merged. Peer1,4,5 terminal completion, live released holds, exact handoffs and independent depart checks verified. native archives=0; verified terminal retirements=3; outstanding custody=3. No refill; remaining peers completing preservation audits.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T09:34:17Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-10T10:01:14Z"
+  "updated_at": "2026-12-10T10:04:37Z"
 }
