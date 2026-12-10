@@ -5,11 +5,11 @@
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "Six peers started after first own-clone and atomic ownership preflight. Common owner preference T113/T115 Open cross-segment costly visits and destination-core packed-line reuse. Runtime ceiling six; no refill. Rust 1.99.1 ready. Native archives 0; terminal retirements 0; outstanding custody 6; bounded join. Previous telemetry push rejected; fresh remote read confirms prior count one, corrected here.",
+  "reason": "Six peers active in independent clones; T115 simulation and independent historical estimator audit separately acquired. Frozen replay protocol pushed; full census pending, no hardware verdict. Common preference retained, no assignment/refill. Setup incident persisted 2026-12-10T123700Z-ca55bf. Native archives 0; verified terminal retirements 0; outstanding custody 6; bounded join.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T12:29:22Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-10T12:37:00Z"
+  "updated_at": "2026-12-10T12:39:53Z"
 }
