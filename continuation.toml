@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--t116-trace-acquisition-bound--integrate"
 next = "Verify claim ownership and exact head; inspect applicable checks; merge PR 3005 with expected head and explicit squash message, then release and depart."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "812ad4ecd735"
+waiter_until = 1796913120
