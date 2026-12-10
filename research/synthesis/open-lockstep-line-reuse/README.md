@@ -1,5 +1,12 @@
 # T115: Open lockstep publication and edge-line reuse
 
+**Integration status, 10 December 2026:** the independent [review](REVIEW.md)
+reproduces the evidence below and reconciles the later journal. Its historical
+T113 physical handoff is superseded: walk-time observation is STOP under the
+13:39/13:55 instruction screens; the 14:10 static gap implementation is also
+stopped on its measured instruction charge. No i9 run follows from this cache
+opportunity. The original model results and verdicts remain below unchanged.
+
 **Preferred result:** the final source-control replay below includes Open startup,
 tag and refill reads. Shared completed-source publication skips 14.941% of visits
 and removes 7.537% of fully-associative / 7.656% of four-way edge misses. This is
