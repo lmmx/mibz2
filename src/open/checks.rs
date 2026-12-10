@@ -118,6 +118,38 @@ fn all_port_arrows() {
     println!("{cases} column/mark/threshold triples, six complete arrow audits each");
 }
 
+/// Full retained-arrow and word audit on real columns exported by
+/// `DUMP_COLUMNS=... endpoint_direct_tie 0 windows/.../*.bin`.
+#[test]
+#[ignore = "requires the pinned Wikidata columns; run explicitly with MIBZ2_TIE_COLUMNS"]
+fn endpoint_direct_tie_wikidata_arrows() {
+    let path = std::env::var("MIBZ2_TIE_COLUMNS").expect("set MIBZ2_TIE_COLUMNS");
+    let data = std::fs::read(path).expect("read columns");
+    let mut at = 0;
+    let u32_at = |at: &mut usize| {
+        let value = u32::from_le_bytes(data[*at..*at + 4].try_into().unwrap());
+        *at += 4;
+        value
+    };
+    let blocks = u32_at(&mut at);
+    assert_eq!(blocks, 431);
+    let (mut narrow, mut wide) = (Kernel::default(), Kernel::default());
+    wide.endpoint.force_wide = true;
+    wide.endpoint.tight = true;
+    let mut rows = 0usize;
+    for _ in 0..blocks {
+        let n = u32_at(&mut at) as usize;
+        let p = u32_at(&mut at) as usize;
+        let l = &data[at..at + n];
+        at += n;
+        rows += n;
+        audit::<true, true>(&mut narrow, l, p, LIMIT as usize);
+        audit::<true, true>(&mut wide, l, p, LIMIT as usize);
+    }
+    assert_eq!(at, data.len());
+    println!("{blocks} real blocks, {rows} rows; all retained links and words exact in Narrow and forced Wide/tight");
+}
+
 #[test]
 fn capped_runs_and_shifted_marks() {
     let mut k = Kernel::default();
