@@ -5,11 +5,11 @@
   "custodian": "cf288f802212eb69",
   "custody_deadline": "2026-12-10T16:06:43Z",
   "mode": "swarm",
-  "reason": "Own clone verified independent, one worktree; native completed turns observable, independent departure/hold checks available; bounded join and resident terminal retirement. Six-peer runtime ceiling; same owner preference for all.",
+  "reason": "First-peer clone, live git access, lifecycle and own-clone custody verified; same finite batch will admit remaining five after toolchain check.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T14:06:43Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T14:08:17Z"
+  "updated_at": "2026-12-10T14:08:27Z"
 }
