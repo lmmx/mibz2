@@ -1,0 +1,11 @@
+action = "merge-exact-result"
+by = "codex"
+claim = "grothendieckian-synthesis--t116-refill-projection-bound"
+critical = false
+declared_at = 1796912318
+dep = "pr:3007@40b120ad7637847fd176fefb60c53e149f42de89"
+independent = false
+key = "grothendieckian-synthesis--t116-refill-projection-bound--merge-exact-result"
+next = "Supersedes mistyped merge-result pin. Verify PR 3007 exact head and checks, merge with explicit squash message, release hold and preserve departure."
+priority = 2
+state = "waiting"
