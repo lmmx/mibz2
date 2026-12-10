@@ -1,0 +1,11 @@
+action = "integrate-consolidation-20261210"
+by = "codex"
+claim = "ledger-ci-check"
+critical = false
+declared_at = 1796893444
+dep = "pr:2924@32bf7cbdf98fae761646968638d5b8ae4e33663e"
+independent = false
+key = "ledger-ci-check--integrate-consolidation-20261210"
+next = "Acquire parked ledger-ci-check integration for PR 2924 at 32bf7cbdf98fae761646968638d5b8ae4e33663e, run verify and exact-head merge gates, squash the reviewed consolidation, verify merged head, and finish-review."
+priority = 2
+state = "waiting"
