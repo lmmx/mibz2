@@ -5,11 +5,11 @@
   "custodian": "08f94b366737ccbb",
   "custody_deadline": "2026-12-10T17:17:44Z",
   "mode": "swarm",
-  "reason": "Owner bound one; preference T116 stage 2 pinned Rust instruction screen, review existing handoff if held. One independent own-clone peer; finite terminal-retirement custody, no native archive, no refill. Launcher holds no work.",
+  "reason": "One-peer preference batch complete. Single STOP receipt PR3010 head35684333bf0ecb414426b592f73e5f04b3916042: Rust1.99.1 and 12 pinned input hashes verified; Callgrind unavailable; no measurements or i9 run. Exact-head CI integration continuation preserved. Independent depart --repo passed, origin hold released=true, peer terminal with no active work process. Native archives0; verified terminal retirements1; outstanding custody0. Clone retained; no refill. Incidents none.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T15:17:44Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T15:18:03Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T15:23:20Z"
 }
