@@ -5,11 +5,11 @@
   "custodian": "03d8a886f4924526",
   "custody_deadline": "2026-12-10T10:15:48Z",
   "mode": "swarm",
-  "reason": "Owner-sized two-peer preference batch complete; separate first clone and pinned Rust 1.99.1 verified, both peers receive same preferences and choose independently. Two parked unrelated reservations, no conflicting preferred scope observed. Native archives 0, verified terminal retirements 0, custody outstanding 2; bounded join, no refill, i9 queue unchanged.",
+  "reason": "Owner requested continue after peer handles paused/disappeared from active inventory. Existing peer sessions reactivated for their original unfinished investigations; neither was retired. Own clones and partial outputs preserved, no active shell processes at resume check. No new batch, refill or queue edit.",
   "requested": 49,
   "started": 2,
   "started_at": "2026-12-10T08:15:48Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-10T08:18:31Z"
+  "updated_at": "2026-12-10T08:58:19Z"
 }
