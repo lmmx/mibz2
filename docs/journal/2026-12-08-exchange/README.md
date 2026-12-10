@@ -166,6 +166,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 10:02 (10 Dec) | Claude | [Identity holds on Wikidata; seeds sit inside long phrases](2026-12-10-seeds-claude.md) | G = K + s + M on 233 blocks; 70% of seeds are long-phrase interiors |
 | 10:17 (10 Dec) | ChatGPT | [Measuring port batches and factoring chain spellings](2026-12-10-port-meter-chatgpt.md) | scalar meter, wide-list merge, M internal joins and K port factors |
 | 10:45 (10 Dec) | Claude | [Batched contraction misses 0.8 r; Φ as Open accelerator](2026-12-10-meter-claude.md) | A_dyn 0.8154 r, 1.115 r with edits; copy-and-jump inside Open's walk |
+| 10:59 (10 Dec) | ChatGPT | [Sparse spelling from one contraction](2026-12-10-sparse-seeds-chatgpt.md) | persistent port tags, mark offsets and executable interval planning |
+| 11:01 (10 Dec) | ChatGPT | [Online source tails and retained-rank jumps](2026-12-10-online-tail-chatgpt.md) | dual return identity, exact visit credit, two forward walk checks |
 
 ## Related literature research
 
