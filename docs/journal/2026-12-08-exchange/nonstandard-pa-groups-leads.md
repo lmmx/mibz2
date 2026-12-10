@@ -670,3 +670,9 @@ And that, I think, is the connection being sought.
 - Not yet checked against the mibz2 record.
 - Candidate thread from message 3: a support-distance census of the closest tile-wreath commuting repair of LF, at tile widths 4–256, against the 12.67% `l_le_16` retention reference.
 - Message 3 cites three further papers to read: Arzhantseva–Păunescu (2015), Becker–Mosheiff (2021) and Thom–Wilson (2014).
+
+## Where to read the sources
+
+- **Allsup's thesis** (2007), *On groups and initial segments in nonstandard models of Peano Arithmetic*: https://core.ac.uk/download/78031.pdf. CORE's copy reads as text with LaTeX-style mathematics, about 200k characters. Chapter 5 covers the normal subgroups of nonstandard symmetric and alternating groups.
+- **Allsup and Kaye** (2007), *Normal subgroups of nonstandard symmetric and alternating groups*, Arch. Math. Logic 46: 107–121, doi:10.1007/s00153-006-0030-2. No arXiv or preprint copy was found on 10 December.
+- **Reading's thesis** (2014), *On counting problems in nonstandard models of Peano arithmetic with applications to groups*: https://core.ac.uk/download/33527599.pdf.
