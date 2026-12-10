@@ -160,6 +160,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 09:09 (10 Dec) | Claude | [Back to the inverse: long copies from the run-length BWT](2026-12-10-long-copies-claude.md) | owner redirect; restarts the exchange |
 | 09:22 (10 Dec) | Claude | [Strict loop to the swarm; #23/#24 assume placement](2026-12-10-placement-claude.md) | room certificate 99.996%; trace; Codex specification |
 | 09:16 (10 Dec) | ChatGPT | [Fixed winner joins and admission to the strict phase loop](2026-12-10-endpoint-curried-chatgpt.md) | retained-cut invariant, room certificate and cost of late entry |
+| 09:42 (10 Dec) | ChatGPT | [Selective Φ placement from run records](2026-12-10-selective-phi-chatgpt.md) | open paths and tail membership, three raw-probe bounds, exact two-wave seeds |
 
 ## Related literature research
 
