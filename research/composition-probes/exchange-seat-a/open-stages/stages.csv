@@ -10,4 +10,5 @@ open_walk,848764618,56.06,lanes.rs lines under try_run_with (inclusive; run<1..4
 open_remainder,245022906,16.18,open_all minus the four rows above (take_thick, assembly, slab copies, other)
 rle1,95591658,6.31,rle::unrle_avx2_2load (inclusive)
 crc,101633746,6.71,crc::clmul_update (inclusive)
-memset_unattributed,184615536,12.19,__memset_avx2_unaligned_erms (callers not split)
+memset_all,184615536,12.19,__memset_avx2_unaligned_erms; 178465978 of it called from try_run_with (out.resize zero-fill: tie_driver artefact) and already inside open_all
+open_all_without_driver_zeroing,2172827420,143.50,open_all minus the 178465978 out.resize zero-fill
