@@ -163,7 +163,7 @@ then report how far observed refills remain above the certified floor.
 
 ## Fresh-state checkpoint
 
-While this work was being integrated, `f5a6a268` published the 14:26 lane-scale
+While this work was being integrated, `f5a6a268` published the 14:10 lane-scale
 reply (`2026-12-10-gap-catalogue-chatgpt.md`). Its mixed four-lane count is
 11,486,397 edge fills; the 8- and 16-lane totals rise while ideal miss-service
 rounds fall. This does not invalidate the projection theorem: it reinforces the
