@@ -27,3 +27,6 @@ for offset in 0 15; do
     "$build/census" "$offset" "$windows"/w*.bin > "$out/offset-$offset.csv"
     python3 "$probe/summarise.py" "$out/offset-$offset.csv" > "$out/offset-$offset-summary.json"
 done
+
+"$build/census" 0 --source-control "$windows"/w*.bin > "$out/source-control.csv"
+python3 "$probe/summarise.py" "$out/source-control.csv" > "$out/source-control-summary.json"

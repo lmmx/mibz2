@@ -23,5 +23,8 @@
     "/tmp/open-t115-census 0 /tmp/open-t115-windows/w*.bin",
     "/tmp/open-t115-census 15 /tmp/open-t115-windows/w*.bin"
   ],
-  "scope": "edge-only oracle trace, no decoder or wall timing"
+  "scope": "edge-only oracle trace, no decoder or wall timing",
+  "source_control_code": "b7864ec83f",
+  "independent_interpreter": "5a7c20e08291c841c4d0517cf387470d652d804c",
+  "source_control_command": "/tmp/open-t115-census 0 --source-control /tmp/open-t115-windows/w*.bin"
 }

@@ -11,7 +11,9 @@ for mode in ("0", "1", "2"):
     totals = {k: sum(int(r[k]) for r in group) for k in group[0] if k not in ("file", "block", "mode", "alignment")}
     assert all(int(r["visits"]) + int(r["skipped"]) == int(r["m"]) for r in group)
     totals["blocks"] = len(group)
-    totals["edge_misses"] = totals["actual_cold"] + totals["actual_far4096"]
+    totals["emitting_edge_misses"] = totals["actual_cold"] + totals["actual_far4096"]
+    totals["edge_misses"] = totals["emitting_edge_misses"] + totals.get("control_misses", 0)
+    totals["total_set_misses"] = totals.get("set_misses", 0) + totals.get("control_set_misses", 0)
     totals["dispatches"] = totals["visits"] + totals["jumps"]
     totals["selected_baseline_misses"] = sum(totals[f"selected_{t}_{b}"] for t in ("same", "cross") for b in ("cold", "far4096"))
     totals["issue_cold_far"] = sum(totals[f"issue_{t}_{b}"] for t in ("same", "cross") for b in ("cold", "far4096"))

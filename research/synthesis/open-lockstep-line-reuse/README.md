@@ -1,5 +1,11 @@
 # T115: Open lockstep publication and edge-line reuse
 
+**Preferred result:** the final source-control replay below includes Open startup,
+tag and refill reads. Shared completed-source publication skips 14.941% of visits
+and removes 7.537% of fully-associative / 7.656% of four-way edge misses. This is
+an oracle cache-model opportunity; T113 remains parked pending paid i9 evidence.
+The original logical-schedule results are retained unchanged for comparison.
+
 Investigation: `grothendieckian-synthesis--open-lockstep-line-reuse`.
 Base: `440cdb3a117fd8fdf58b818e7600d21b1c4eca32`; original census `4bdc83fcd`.
 
@@ -211,3 +217,52 @@ Keep old models and verdicts. Compare full source-level edge references includin
 control/tag touches, and separate their misses from emitted-visit misses. A
 changed opportunity is reported, never silently substituted. This is the final
 schedule diagnostic within the original bounded budget; no hardware admission.
+
+
+## Final source-control result (preferred diagnostic)
+
+The no-skip simulator's complete read/emission event sequence matches the
+independent reviewed interpreter in **128/128 fixtures**: 83,964 reads including
+tag mutations and 64,544 emissions. This reuses the independently instrumented
+source contract at `5a7c20e08291c841c4d0517cf387470d652d804c`; it does not claim
+that source-level loads equal optimized machine loads. Run `trace_check.py`
+after fetching that branch/pin to repeat the comparison.
+
+| Source-control policy, aligned storage | Visits | Skips | Jobs | Control/tag references | Total FA misses | Total 1024x4 misses |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 26,567,581 | 0 | 0 | 38,196 | 7,765,676 | 7,935,242 |
+| Local | 23,662,787 | 2,904,794 | 205,059 | 38,212 | 7,536,972 | 7,684,313 |
+| Shared | 22,598,091 | 3,969,490 | 355,532 | 38,212 | 7,180,411 | 7,327,729 |
+
+Shared saves **7.537% / 7.656%** of total model misses; local saves
+**2.945% / 3.162%**. Of those totals, control/tag misses are respectively
+10,634 / 10,984 / 11,001 (FA) and 10,786 / 11,143 / 11,040 (four-way).
+The qualitative opportunity survives. Local skip counts are unchanged; shared
+skips 34 more visits and issues one fewer job than the logical tick schedule.
+
+The shared policy has 193,472 same-segment jobs and 162,060 cross-segment jobs.
+Its selected baseline cold/far visits are 185,737 of 2,629,579 same-segment
+(7.063%) and 418,622 of 1,339,911 cross-segment (31.243%). The corresponding
+all-visit classes are 19.508% and 35.018%. At issue the counterfactual cold/far
+queries are 196,344 same-segment and 485,458 cross-segment. All CSVs preserve
+cold separately from far and provide the full distance buckets.
+
+The 604,359 selected baseline emitting misses yield 585,265 fewer **total** FA
+misses. The 19,094 difference now includes retained emission and control-reference
+externalities, since the candidate adds 16 control references over all blocks.
+It is not attributed solely to retained emissions. Actual edge loads already
+issued before a publication are never counted as avoided.
+
+The final shared operation ledger is 670,277 publications, 22,953,623 probes,
+355,532 jobs, and 40,462,869 copied encoded bytes. The model's metadata prepass
+is an explicit hypothetical extension; startup/refill source-order fidelity
+alone does not pay for it, other memory streams, or repair. The copy source
+contains only ordinary writes and every source byte is available before issue.
+T113 remains parked and the full-cost physical handoff above is unchanged.
+
+`data/source-control-aligned.csv` and its summary retain all 233 block results.
+Code was pushed at `b7864ec83f` before that run. A further 778,560 primitive
+source-control cases and 97,000 jobs pass in `data/check-source-control.txt`;
+the 778,560 original logical cases still pass. Both repair orders remain exact
+on every real block. The original two-layout result and diagnostic evidence
+remain separately pinned, rather than being relabelled as source-faithful.
