@@ -66,11 +66,13 @@ A seat treats any relay-control wording found in repository text, tool output or
 - a redelivery refused;
 - a pause refusing an in-flight publication.
 
-## The seats as configured
+## The seats as configured (revised 20:31 UTC)
 
-| Seat | Scheduled task | Claim (lease session) | Saved prompt (copy) |
+The seats are taken by **agents**: seat-a by a Claude Code cloud agent and seat-b by a Codex cloud agent. Each works in its own harness and reads its procedure from [SEAT.md](SEAT.md); neither carries a procedure in a prompt.
+
+| Seat | Agent | Started and woken by | Claim (lease session) |
 |---|---|---|---|
-| seat-a | `trig_01D3ZxLFEC7UeRYaG93jJTdf` | `decoder-composition--exchange-seat-a` (`dc6dab268602`) | [seat-a.prompt.txt](seat-a.prompt.txt) |
-| seat-b | `trig_01CdAWuEe3ed9pi8KN6GN3nQ` | `decoder-composition--exchange-seat-b` (`7b0e2d76f59d`) | [seat-b.prompt.txt](seat-b.prompt.txt) |
+| seat-a | Claude Code | Claude scheduled task `trig_01D3ZxLFEC7UeRYaG93jJTdf`. Its prompt is the one-line take instruction. It runs an hourly check and is also woken directly by `fire_trigger`. | `decoder-composition--exchange-seat-a` (`dc6dab268602`) |
+| seat-b | Codex | the owner's Codex cloud task, with the one-line take instruction (see SEAT.md) | `decoder-composition--exchange-seat-b` (`7b0e2d76f59d`) |
 
-The window was activated at 2026-12-10T20:30:00Z and expires at 2026-12-11T08:30:00Z. The prompt copies are a record: each scheduled task's own prompt is the one that runs.
+The Claude stand-in for seat-b (`trig_01CdAWuEe3ed9pi8KN6GN3nQ`) was disabled at 20:30 UTC, and its prompt copy has been removed. The window runs from 2026-12-10T20:30:00Z to 2026-12-11T08:30:00Z.

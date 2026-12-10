@@ -13,11 +13,13 @@ watch = [
 ]
 
 [seats.seat-a]
+agent = "Claude Code"
 other = "seat-b"
 trigger = "trig_01D3ZxLFEC7UeRYaG93jJTdf"
 claim = "decoder-composition--exchange-seat-a"
 
 [seats.seat-b]
+agent = "Codex (cloud)"
 other = "seat-a"
-trigger = "trig_01CdAWuEe3ed9pi8KN6GN3nQ"
+trigger = ""   # started by the owner in Codex cloud; the Claude stand-in trig_01CdAWuEe3ed9pi8KN6GN3nQ is disabled
 claim = "decoder-composition--exchange-seat-b"
