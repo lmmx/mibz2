@@ -30,3 +30,8 @@ evidence: master 5e7ef854e5ee867ba528fe1b2de62c2e80cdb54b; specifications 760235
 **Next dependency:** provide a usable Valgrind/Callgrind runtime, reacquire this investigation, build the three pinned Rust arms and record byte/CRC parity plus separate walk and whole-run counts including all paid costs. The existing walk collection is `--toggle-collect='*Walk*run*'` with callees; whole-run omits it. Cache settings: `--cache-sim=yes --D1=32768,8,64 --LL=262144,4,64`. A pass only prepares the i9 handoff.
 **Scope:** prerequisite STOP, not a negative performance result. No i9 run, extra-anchor reopening, T113 reopening, Rust 1.97 substitution or C++ replay.
 **Incidents:** none; missing runtime is the task blocker.
+
+**Resume, same #3010:** owner supplied #2989's documented Debian extraction route; it works without system installation. The prerequisite STOP above is historical, not a performance verdict.
+**Final receipt: PASS.** Rust 1.99.1 / Callgrind 3.24.0: K4/K8/K16 walk Ir 843,205,123 / 878,636,552 / 875,811,812; whole-run Ir 3,519,800,997 / 3,555,496,119 / 3,553,017,792. K8 walk +4.202% passes <=5%; whole-run +1.014%.
+**Parity and evidence:** all three arms match Plain byte-for-byte and CRC on 431 blocks / 209,700,196 bytes; w00 smoke passes. Exact inputs, compiler, flags, binary hashes, raw profiles and paid-work/stack ledger: `research/composition-probes/t116-pinned-rust-screen/README.md` and `results/`.
+**Next dependency:** stage-3 i9 handoff with fixed A=16 and separate K16 control, interleaved walk/whole-block timing and pending-miss/stall counters. No queue, hardware run, new claim, extra anchors or T113 change.
