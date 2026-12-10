@@ -1,0 +1,6 @@
+k=1 N=350 r=26 primary=9 y=346 length=66 long_heads=4 disjoint_triples=2
+lifted k=1 N=350 r=28 primary=340 y=341 length=35 jump=342 disjoint_triples=2
+k=2 N=1750 r=122 primary=107 y=1746 length=326 long_heads=4 disjoint_triples=15
+lifted k=2 N=1750 r=124 primary=1740 y=1741 length=175 jump=1742 disjoint_triples=15
+k=3 N=8750 r=611 primary=606 y=8746 length=1626 long_heads=4 disjoint_triples=75
+lifted k=3 N=8750 r=613 primary=8740 y=8741 length=875 jump=8742 disjoint_triples=75
