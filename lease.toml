@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Can disjoint line-support certificates strengthen the single-segment projection refill floor, with compulsory traffic separate and a fixed-layout mixed-array check, without claiming latency or a policy?"
 checkpoint = "research/t116-refill-support-bound"
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
