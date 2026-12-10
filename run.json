@@ -5,11 +5,11 @@
   "custodian": "71f1237f89ff28b9",
   "custody_deadline": "2026-12-10T10:16:55Z",
   "mode": "swarm",
-  "reason": "Owner explicitly continued after usage interruption. Same three handles resumed in preserved clean own clones; no refill or successor. Original custody deadline 10:16:55Z retained. Native archives 0, verified terminal retirements 0, outstanding custody 3. Incident 2026-12-10T085800Z-5776c5.md records interruption. Bounded join active; packed-link excluded.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 2. First peer native turn completed, independent depart audit passed (clean, no stash, one worktree, all refs preserved), PR 2987 exact head 6e6d1d3b and continuation verified, consolidation lease released on origin; no remaining first-peer processes. Other two peers integrate 2924 and 2964. No refill; bounded join continues.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-10T08:16:55Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-10T08:58:35Z"
+  "updated_at": "2026-12-10T09:03:59Z"
 }
