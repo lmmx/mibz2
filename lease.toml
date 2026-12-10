@@ -1,7 +1,7 @@
 id = "ledger-ci-check"
 holder = "codex"
 instance = "8a14956f9eb60aac"
-session = "9a0a5b0166c5"
+session = "a2d045cc97ac"
 claimed_at = "2026-12-08T18:57:23+00:00"
 expires = "2026-12-10T16:59:25+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "9e2f57e45499d84e1c26546ed167e65c6d10f85c"
 released = false
 purpose = "consolidation"
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2924
 pr_head = "4c4bca53d17519bbfbc8d776df571965d27932f5"
 producer_instance = "7d5dab9da99ad604"
