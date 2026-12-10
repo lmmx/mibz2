@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 6,
   "custodian": "ddd6fcece15c6afa",
   "custody_deadline": "2026-12-10T10:18:27Z",
   "mode": "swarm",
-  "reason": "Six of six runtime peer slots admitted after independent clone, GitHub push access, atomic acquisition and shared Rust 1.99.1 verification. Common preference: distinct recent-journal writer briefs for review without publication. Native archives 0, terminal retirements 0, outstanding custody 6; finite bounded join, no refill.",
+  "reason": "Usage-limit interruption; native peer handles unavailable on owner-requested continuation. Four separate review-only draft briefs preserved as PRs 2983, 2984, 2985, 2986. No publication. No native archive or terminal retirement claimed; five original leases remain unreleased, not revoked. Clones retained. No refill, successor or wakeup. Custody exceptions recorded in 2026-12-10T084500Z-d74059.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T08:18:27Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-10T08:20:32Z"
+  "updated_at": "2026-12-10T09:00:08Z"
 }
