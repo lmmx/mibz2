@@ -1,8 +1,8 @@
 schema = 1
 participant = "codex"
 instance = "a39a9af4b99210f1"
-state = "active"
-claim = "endpoint-direct-tie"
+state = "idle"
+claim = ""
 capabilities = ["long-context", "math", "python", "repo-write", "rust", "shell", "workflow-dispatch"]
 started = "2026-12-10T00:12:38+00:00"
-last_seen = "2026-12-10T00:14:50+00:00"
+last_seen = "2026-12-10T00:36:12+00:00"
