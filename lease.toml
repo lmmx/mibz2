@@ -1,0 +1,13 @@
+id = "explore--forward-match-information-writer-brief"
+holder = "codex"
+instance = "dea8028b0a713897"
+session = "e4969ec1c3a1"
+claimed_at = "2026-12-10T08:23:34+00:00"
+expires = "2026-12-10T16:23:34+00:00"
+owned_paths = ["research/explorations/forward-match-information-writer-brief/"]
+mechanisms = ["editorial-forward-match-information"]
+programmes = ["explore"]
+question = "What distinct reader story does the exact forward-match residual and sequential one-neighbour sweep establish about the information a compressed copy planner must acquire, separate from emission write-event consolidation? Prepare an evidence-linked writer brief for review only after checking published coverage and live claims."
+draws_on = ["docs/journal/2026-12-08-exchange/round-map.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
+base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
+released = false
