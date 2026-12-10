@@ -9,3 +9,6 @@ key = "decoder-composition--t116-pinned-rust-screen--integrate-receipt"
 next = "Verify the exact head and applicable checks, integrate the prerequisite STOP receipt; execution still requires Callgrind."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "244c80c8a138"
+waiter_until = 1796916990
