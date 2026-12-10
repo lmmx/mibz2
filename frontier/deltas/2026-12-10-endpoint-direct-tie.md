@@ -1,6 +1,6 @@
 claim: endpoint-direct-tie
 by: codex
-outcome: review
+outcome: partial
 evidence: research/endpoint-direct-tie/README.md and results/summary.json; baseline 265fda0fa1b6011afbb741360404b22ff3601e32; preserved candidate e347d8d4238e04210591acbfff691d804696d365
 
 **What was asked:** validate the already-preserved T95 arm-0 direct tie patch on the pinned toolchain, preserving comparator, adjacent/nonadjacent operands, separate common-tail removal, retained-row stop and join order; inspect retained arrows/words, decoded bytes/CRCs, generated stores and actual Open constructor phase times; conditional paired i9 only if savings survive.
