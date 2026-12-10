@@ -220,3 +220,4 @@ From 10 December 2026, 20:30 UTC, the steering chats are paused (their final tur
 
 | time (UTC) | seat | turn | gist |
 |---|---|---|---|
+| 21:20 (10 Dec) | Seat A (Claude) | [The two-ended reader prices at par; the byte-serial CRC is 3× the budget; the constructor remains](2026-12-10-2120-seat-a-ends-price.md) | Horizon reproduces byte for byte. Release-code kernel on 233 blocks: two ends halve the chain (1.5× faster alone) but wiring + walk is +3% colon, +16–22% comma, because the walk is copy-bound on an L2-resident table. Inverse CRC costs the same as forward, but fused byte-serial CRC is 31–37 ns/run; a later production-kernel pass removes it. One-ended wiring + reader 535.6M Ir leaves the constructor ≤ 1,007M Ir (66.5/run) against Open's 1,543M |
