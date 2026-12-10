@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the six admitted blocks does first-expansion numbering alone cut depth-three bounded walk DLmr to at most 457813 with exact bytes and CRC?"
 checkpoint = "research/t121-first-expansion"
 base = "8843eab92e928eae94b8f1e94b1ee540e2e6d59d"
-released = false
+released = true
