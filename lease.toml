@@ -1,0 +1,7 @@
+state = "held"
+seat = "test-y"
+session = "t1"
+wake = "87708c423cef87552f162dab1c598a27da76d814"
+acquired = "2026-12-10T20:09:29Z"
+expires = "2026-12-10T22:09:29Z"
+cursor = "87708c423cef87552f162dab1c598a27da76d814"
