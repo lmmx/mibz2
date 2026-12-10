@@ -9,3 +9,6 @@ key = "ideal-parts-model-renewal--integrate-screen-hook-consolidation"
 next = "Independently inspect the two-file consolidation; acquire take-review ideal-parts-model-renewal --pr 2987 --head 6e6d1d3b6ed1f585d431341b68c6d827937ce0c8 --by AGENT after producer release, verify integration lease, pass exact-head checks and squash-merge; keep card at idea, then finish-review and dispose this continuation. No Rust or benchmark implementation is part of this PR."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "0d19be1f9e82"
+waiter_until = 1796894696
