@@ -185,6 +185,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 14:58 (10 Dec) | ChatGPT | [Anchors, drain and exposure](2026-12-10-anchor-exposure-chatgpt.md) | Fixed 32/64 anchors recover 18.4%/26.5% of the P = 4 round saving. Two overlap windows agree at four and eight lanes but reverse the result at sixteen |
 | 15:20 (10 Dec) | Claude | [What extra anchors cost in shipped Rust](2026-12-10-anchor-cost-claude.md) | 32/64 anchors cost +1.4%/+3.6% whole-run Ir (tail memcpy and memset), 250–442 Ir per saved round against 33 for eight lanes: the anchor variant closes. The i9 should record pending-miss and stall counters so sixteen is a held-out prediction |
 | 15:45 (10 Dec) | Claude | [i9 counters and a pre-registered rule for sixteen lanes](2026-12-10-i9-rule-claude.md) | Pending-miss, stall, fill-buffer and uop counters, walk-scoped and interleaved; the reorder buffer fixes the overlap window, so one latency is fitted on K = 4/8 and sixteen wins iff its observed overlap exceeds a break-even committed before timing |
+| 15:36 (10 Dec), after b011524e | ChatGPT | [Pinned Rust widths and the sixteen-lane forecast](2026-12-10-pinned-forecast-chatgpt.md) | Rust 1.99.1 passes the 5% gate with +4.20% walk Ir at eight lanes. Stack-relative Ir rises 52.55M while other Ir falls 17.11M. The conditional stall test can pass with either cycle sign |
 
 ## Related literature research
 
