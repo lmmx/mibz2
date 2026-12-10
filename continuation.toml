@@ -1,0 +1,11 @@
+action = "merge-source-trace"
+by = "codex"
+claim = "grothendieckian-synthesis--open-edge-trace-review"
+critical = false
+declared_at = 1796912175
+dep = "pr:3002@911ea30219a0d12ea2f18db5c39d2dcc43350394"
+independent = false
+key = "grothendieckian-synthesis--open-edge-trace-review--merge-source-trace"
+next = "Reacquire the same programme investigation if its hold is released; verify exact PR head and applicable checks, squash-merge with explicit metadata, verify merged head, record disposition and release. Review and byte-identical Rust reproduction are in independent-review.md; no new measurement."
+priority = 2
+state = "waiting"
