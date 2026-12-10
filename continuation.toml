@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "grothendieckian-synthesis--open-edge-trace-review"
+critical = false
+declared_at = 1796906911
+dep = "pr:3002@5a7c20e08291c841c4d0517cf387470d652d804c"
+independent = false
+key = "grothendieckian-synthesis--open-edge-trace-review--integrate"
+next = "Verify the exact PR head, inspect applicable CI and merge #3002 with the ordinary gates; then release this investigation hold and depart."
+priority = 2
+state = "waiting"
