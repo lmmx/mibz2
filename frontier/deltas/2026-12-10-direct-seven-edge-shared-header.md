@@ -24,3 +24,7 @@ Evidence: research/composition-probes/direct-seven-edge-shared-header/README.md
   mandated identity and acquired normally. No lease existed after the refusal.
 - Integration handoff: review the research-only diff and receipt; relevant
   mechanical gates then exact-head integration. No further performance run.
+- Published PR #3011 on direct-seven-edge. Refreshed master at 1eb714a3b;
+  its new header7 kernel is an independent walk-only result, not competing
+  direct formation. None of this receipt's imported inputs changed.
+  Routine CI/integration is handed off on the exact pushed PR head.

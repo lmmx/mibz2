@@ -136,3 +136,10 @@ price generator but replaces the entire post-wire packer before compilation.
 No call to that packer is compiled or executed. The scripts overwrite only their
 own result CSVs; compare with Git to check reproduction. `PROTOCOL.md` was written
 before the measured comparison. Data remain on the existing data branch.
+
+At publication, master `1eb714a3b` added an independent shared-header walk
+receipt (`2026-12-10-header7-claude.md`). It reports +7.54 instructions/visit
+with formation free, consistent with this walk delta. It does not measure this
+constructor. Its proposed hardware-counter interpretation is not used as an
+elapsed-time result or as permission to queue hardware. The imported replay and
+counter sources used here are unchanged by that master refresh.
