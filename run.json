@@ -5,11 +5,11 @@
   "custodian": "03d8a886f4924526",
   "custody_deadline": "2026-12-10T10:15:48Z",
   "mode": "swarm",
-  "reason": "Owner requested continue after peer handles paused/disappeared from active inventory. Existing peer sessions reactivated for their original unfinished investigations; neither was retired. Own clones and partial outputs preserved, no active shell processes at resume check. No new batch, refill or queue edit.",
+  "reason": "Both original investigations finishing verification and durable disposition. Packed-tie two frozen variants report STOP; strict Open trace census reports reduced logical packed writes. No refill, no new task, no queue changes. Native archives 0; terminal retirements 0 pending independent preservation and release audits.",
   "requested": 49,
   "started": 2,
   "started_at": "2026-12-10T08:15:48Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 2,
-  "updated_at": "2026-12-10T08:58:19Z"
+  "updated_at": "2026-12-10T09:04:46Z"
 }
