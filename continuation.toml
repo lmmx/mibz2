@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "grothendieckian-synthesis--t116-trace-acquisition-bound"
+critical = false
+declared_at = 1796912217
+dep = "pr:3005@46151552fa2c45a9df1171e7cfc14ba5b6537620"
+independent = false
+key = "grothendieckian-synthesis--t116-trace-acquisition-bound--integrate"
+next = "Verify claim ownership and exact head; inspect applicable checks; merge PR 3005 with expected head and explicit squash message, then release and depart."
+priority = 3
+state = "waiting"
