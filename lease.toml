@@ -9,5 +9,5 @@ mechanisms = ["paid-query-certificate-for-anchor-witness"]
 programmes = ["grothendieckian-synthesis"]
 question = "Does the existing opposite-schedule anchor witness require learning the whole interior trace? Construct and charge an exact adaptive edge-query certificate on that finite two-input promise, bound zero-query regret, and separate promise knowledge from a deployable Wikidata predictor."
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
 checkpoint = "research/t116-anchor-query-certificate"
