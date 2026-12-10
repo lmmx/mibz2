@@ -1,0 +1,13 @@
+id = "decoder-composition--t121-first-expansion"
+holder = "codex"
+instance = "83fce03f5df16b9d"
+session = "06ee148cffdc"
+claimed_at = "2026-12-10T21:28:20+00:00"
+expires = "2026-12-10T23:28:20+00:00"
+owned_paths = ["research/composition-probes/t121-first-expansion/"]
+mechanisms = ["paired-reader-first-expansion-layout"]
+programmes = ["decoder-composition"]
+question = "On the six admitted blocks does first-expansion numbering alone cut depth-three bounded walk DLmr to at most 457813 with exact bytes and CRC?"
+checkpoint = "research/t121-first-expansion"
+base = "8843eab92e928eae94b8f1e94b1ee540e2e6d59d"
+released = false
