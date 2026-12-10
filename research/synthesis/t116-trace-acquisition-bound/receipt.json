@@ -1,0 +1,116 @@
+{
+  "blocks": 233,
+  "blocks_with_strict_positive_lower_excess": 192,
+  "edge_totals": {
+    "excess_over_stock_edge": 289257,
+    "oracle_cold_edge_fills": 7518262,
+    "paid_edge_lower_bound": 8224499,
+    "paid_edge_refill_lower_bound": 6563920,
+    "prepass_compulsory": 1660579,
+    "stock_edge_fills": 7935242,
+    "warm_credit_cap": 954342
+  },
+  "finite_check": {
+    "alphabet": 4,
+    "capacities": [
+      1,
+      2,
+      3
+    ],
+    "cases": 344043,
+    "max_length": 6,
+    "maximum_warm_credit": [
+      1,
+      2,
+      3
+    ]
+  },
+  "fixed_layout_mixed_stock": {
+    "dict": 1332709,
+    "edge": 11486397,
+    "storage": 7076387,
+    "total": 19895493
+  },
+  "input_sha256": {
+    "anchor_order.csv": "04083dec72d761e0581e1b6a3279ad1c23db448c0144fa4c1fd865c3da50adb3",
+    "fold_layout.csv": "cd2bca730db9526e15889127ef6d6d5e3797235333d48f71ba7da2128aa7bf65"
+  },
+  "layout_sensitivity_stock_only": [
+    {
+      "dict": 1332709,
+      "dict_shift": 0,
+      "edge": 11486397,
+      "storage": 7076387,
+      "storage_shift": 0,
+      "total": 19895493
+    },
+    {
+      "dict": 1150399,
+      "dict_shift": 0,
+      "edge": 11492043,
+      "storage": 6820166,
+      "storage_shift": 341,
+      "total": 19462608
+    },
+    {
+      "dict": 1097316,
+      "dict_shift": 0,
+      "edge": 11503329,
+      "storage": 6754299,
+      "storage_shift": 683,
+      "total": 19354944
+    },
+    {
+      "dict": 1059324,
+      "dict_shift": 341,
+      "edge": 11516595,
+      "storage": 6795436,
+      "storage_shift": 0,
+      "total": 19371355
+    },
+    {
+      "dict": 1295198,
+      "dict_shift": 341,
+      "edge": 11461341,
+      "storage": 7037988,
+      "storage_shift": 341,
+      "total": 19794527
+    },
+    {
+      "dict": 1112287,
+      "dict_shift": 341,
+      "edge": 11482749,
+      "storage": 6801400,
+      "storage_shift": 683,
+      "total": 19396436
+    },
+    {
+      "dict": 1107387,
+      "dict_shift": 683,
+      "edge": 11504786,
+      "storage": 6848189,
+      "storage_shift": 0,
+      "total": 19460362
+    },
+    {
+      "dict": 1054299,
+      "dict_shift": 683,
+      "edge": 11496804,
+      "storage": 6771247,
+      "storage_shift": 341,
+      "total": 19322350
+    },
+    {
+      "dict": 1286594,
+      "dict_shift": 683,
+      "edge": 11463185,
+      "storage": 7010143,
+      "storage_shift": 683,
+      "total": 19759922
+    }
+  ],
+  "mixed_nonedge_budget_after_edge_lower_bound": 11670994,
+  "schedule_family": 129,
+  "verdict_edge_only_full_trace_family": "STOP",
+  "verdict_mixed_traffic_and_dependent_time": "UNSEPARATED"
+}
