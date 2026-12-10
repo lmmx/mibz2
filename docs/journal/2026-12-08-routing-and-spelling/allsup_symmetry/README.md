@@ -18,3 +18,7 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 
 * [Four-lane replay and construction dependencies](rounds/README.md) check all four depths against the six Rust graphs and test two ways to share input scans.
 * [Retained-row hybrid](rounds/hybrid/README.md) passes the lookup threshold but exceeds the construction budget even without weighted contraction. [Four counterexamples](rounds/projection/README.md) distinguish catalogue paths from disjoint pairs.
+
+## Locality and linear recurrence
+
+* [A further reading of Chapters 4–7](reread/README.md) tests changing the addresses while keeping every visit. It compares the cost of building three layouts, gives a fixed-tile obstruction and computes the shortest common binary recurrence of the six emitted streams.
