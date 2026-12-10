@@ -11,4 +11,4 @@ question = "T115: Under actual Open retained-rank anchors and four interleaved l
 draws_on = ["4bdc83fcd77be130e06ac7697fcd1c28f59d10ee:docs/journal/2026-12-08-routing-and-spelling/open_walk_skip/retained_skip_gap.cpp"]
 checkpoint = "research/open-lockstep-line-reuse"
 base = "440cdb3a117fd8fdf58b818e7600d21b1c4eca32"
-released = false
+released = true
