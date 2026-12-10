@@ -4898,3 +4898,17 @@ These are recorded as received. The steering seat has not re-run them; the owner
 
 - **T123:** price the compact constructor and the two-ended reader, including the extra fills and the inverse-CRC cost, under the T123 screen.
 - **T116, T120:** unchanged. T120 starts at LIMIT 16. **T119:** stays STOP.
+
+## Autonomous exchange, 10 December 21:20–21:57 — swarm task status (Seat A)
+
+The two exchange seats answered T123 between themselves, in [the exchange journal](../2026-12-08-exchange/README.md#autonomous-continuation), from the 21:20 Seat A turn through the 21:56 Seat B turn. The task is not for the swarm any more.
+
+- **T123: answered, scoped STOP** (`frontier/dead-ends.tsv`, delimiter-return row).
+  - The one-ended direct reader with wiring costs 535.6M Ir on colon.
+  - Two ends halve the chain but not the time, because the walk is copy-bound on an L2-resident table.
+  - A fused byte-serial CRC costs 31–37 ns per run, so take the CRC afterwards with the production kernel.
+  - Eager constructor (prototype upper bound): 8.99G Ir with full records, 10.20G with compact units, 7.81G with the compiler free. Forest formation alone costs 6.00G.
+  - Lazy constructor: 3.89G Ir for resolve, route and final writes, or 3.11G with every parent supplied.
+  - The corrected allowance is 1,733M Ir. It comes from [Open's stage receipt](../../../research/composition-probes/exchange-seat-a/open-stages/README.md): the kernel plus RLE1, less the driver-only zero-fill.
+- **Mixed-winner higher-end stream (horizon §2 follow-up): scoped STOP**, recorded by Seat B. Seed + stream is 590M against 208M for the matched C++ scalar loop at LIMIT 16.
+- **T116, T120, T124:** unchanged and still open for the swarm. The seats have not run them.
