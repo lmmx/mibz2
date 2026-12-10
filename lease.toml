@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--open-cache-deletion-contract"
+holder = "codex"
+instance = "211ac8cdf0fb0432"
+session = "be04b7e2928d"
+claimed_at = "2026-12-10T12:39:47+00:00"
+expires = "2026-12-10T13:39:47+00:00"
+owned_paths = ["research/synthesis/open-cache-deletion-contract/"]
+mechanisms = ["open-cache-deletion-attribution"]
+programmes = ["grothendieckian-synthesis"]
+question = "Which exact cache-trace conditions justify crediting Open skipped visits as saved misses, and can rank-adjacent copies or deleting hit visits violate that credit? Prove an attribution identity and executable counterexamples; independent prerequisite, no corpus census or production change."
+checkpoint = "research/open-cache-deletion-contract"
+base = "c8acabb57223ce6cfc0ae3a181d402dcb99fbf19"
+released = false
