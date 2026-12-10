@@ -9,5 +9,5 @@ mechanisms = ["open-edge-source-trace-review"]
 programmes = ["grothendieckian-synthesis"]
 question = "Independent exact-head review and integration of completed source-edge trace audit, preserving its source-model scope against later journal evidence"
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
 checkpoint = "research/open-edge-trace-review"
