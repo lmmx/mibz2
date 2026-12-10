@@ -27,6 +27,17 @@ __attribute__((noinline)) void fold_encoded(int m, const uint32_t* f, const uint
     }
 }
 
+// Shared row loop only: what a fused fold would get from wiring for free (the row visit, the
+// successor and the length), plus the record store. fold_encoded minus this is the marginal
+// work of absorbing summaries, i.e. the floor of a fold fused into an existing row pass.
+__attribute__((noinline)) void fold_baseline(int m, const uint32_t* f, const uint32_t* code,
+        const uint32_t* dlen, const uint8_t* ruler, Fold* H) {
+    for (int x = 0; x < m; ++x) {
+        if (ruler[x]) continue;
+        H[x] = {f[x], dlen[code[x]]};
+    }
+}
+
 int main(int argc, char** argv) {
     long long blocks = 0, rows = 0;
     std::cout << "block,m,k,checked_rulers\n";
@@ -56,6 +67,7 @@ int main(int argc, char** argv) {
                 vector<uint32_t> marks(k);
                 for (int i = 0; i < k; ++i) { marks[i] = (g.mark + i * (long long)g.m / k) % g.m; ruler[marks[i]] = 1; }
                 vector<Fold> H(g.m);
+                if (getenv("FOLD_BASELINE")) { vector<Fold> B(g.m); fold_baseline(g.m, f.data(), code.data(), dlen.data(), ruler.data(), B.data()); }
                 fold_encoded(g.m, f.data(), code.data(), dlen.data(), ruler.data(), marks.data(), k, H.data());
                 int checked = 0;
                 for (uint32_t s : marks) {          // direct walk reference

@@ -6,3 +6,6 @@ k,fold_Ir,Ir_per_retained_row
 # Avoidable assembly in shipped Open (same stage receipt as ../open-stages, src/open/lanes.rs lines 423-590, self Ir):
 # backward shift out.copy_within (lanes.rs:512) 171,057,694; permutation and tail bookkeeping 2,659,825; total 173,717,519 at A = 16
 # increment A = 16 -> 64 from rust_lanes/results.txt (older build): +127,217,074
+# Shared row loop only (fold_baseline: ruler test, f and length loads, record store), k = 16, FOLD_BASELINE=1:
+baseline,265659500,10.0
+# Marginal absorb work of the fold = 650,798,066 - 265,659,500 = 385,138,566 (14.5 Ir per consumption, 26,552,669 consumptions at k = 64; 26,563,853 at k = 16)
