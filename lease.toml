@@ -11,4 +11,4 @@ question = "Can marked psi-orbit positions produce the exact AT-1 tuple (length,
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-placement-claude.md@25fc9cc836bc161f1e0b6cbdb12d12374c721138"]
 checkpoint = "research/at1-marked-position-adapter"
 base = "25fc9cc836bc161f1e0b6cbdb12d12374c721138"
-released = false
+released = true
