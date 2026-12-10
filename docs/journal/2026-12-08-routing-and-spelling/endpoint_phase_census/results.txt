@@ -1,0 +1,32 @@
+Endpoint::eliminate temporal phase census and induced_with cost ledger (container, exploratory)
+
+Source: master at 95ae6edb3 (endpoint.rs unchanged since), scratch build, stable 1.97 (not the pinned
+1.99.1). Corpus: the 12 Wikidata windows, 431 blocks, 233 through Endpoint (Narrow). Single thread.
+
+1. Temporal census (phase_census.patch; instrumentation only, fold ea01be46014b9a05 unchanged)
+   steps: A 1,049,954  B 632,144  tie 986,872  common-tail 0   (= historical census exactly)
+   strict phase = maximal run of consecutive strict steps with the same winner and direction
+     phases 657,825; mean k 2.557
+     strict steps in phases k = 1: 396,474 (23.6%); k >= 2: 76.4%; k >= 8: 37.2%; k >= 63: 7.2%
+       (1,299 phases >= 63 hold 121,149 steps, mean 93.3)
+     loser re-entry within a phase (full-turn seam): 5 events in total
+     histogram k = 1..62, >=63:
+       396474 133024 45330 24373 13053 8999 5876 4514 3314 2361 2021 1800 1486 1321 1059 961
+       867 724 714 646 534 528 469 480 418 387 392 342 261 265 235 261 216 198 171 177 141 150
+       177 138 138 143 122 112 105 121 101 92 94 75 71 50 48 59 48 40 48 44 40 42 36 40 | 1299
+   temporal tie streaks (consecutive tie steps): 380,331 streaks, mean 2.595;
+     ties in streaks of length >= 2: 82.8%
+     histogram 1..: 169608 86683 43278 27675 16360 11249 7039 4982 3612 2581 1781 1279 882 737 ...
+   strict link setters: scalar 6 per step = 10,092,588; phase splice <= 6 per phase = 3,946,950
+     (-61%); winner-width stores 1,682,098 -> 657,825
+
+2. Cost ledger of induced_with (callgrind --cache-sim, toggle on induced_with, base build;
+   endpoint.rs lines grouped by enclosing fn; induced_with total Ir 699.43M, D1mr 3.52M)
+     set_next + set_prev (packed RMW)  124.6M Ir (17.8%)  Dw 26.1M  D1mr 1.25M (35.6% of D1mr)
+     prev + next (link reads)           41.8M Ir ( 6.0%)
+     join                               60.6M Ir ( 8.7%)
+     short_payload                      45.0M Ir ( 6.4%)  D1mr 0.36M
+     width/word reads, set_width/word   84.8M Ir (12.1%)
+     append/append_to/code/rule         55.5M Ir ( 7.9%)
+     setup and loop body in induced_with/eliminate: 150.2M Ir (21.5%)
+   Link setters include the initial list build in setup, so the elimination's share is lower.

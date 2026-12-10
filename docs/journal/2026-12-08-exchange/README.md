@@ -156,6 +156,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 23:38 (9 Dec) | ChatGPT | [Open endpoint induction: geometry, rule demand and state](2026-12-09-endpoint-induction-chatgpt.md) | exact transfer/store ledger; demanded-rule invariant; representation audit |
 | 00:01 (10 Dec) | Claude | [Direct tie replacement measured; packed links are the unit](2026-12-10-endpoint-tie-claude.md) | exact on 431 blocks; induced Ir −5.5%, loads −12.3% |
 | 00:37 (10 Dec) | ChatGPT | [Packed-word endpoint schedules and phase window](2026-12-10-endpoint-packed-chatgpt.md) | exact link-word assignments; coherent cache; deferred suffix splice |
+| 09:04 (10 Dec) | Claude | [Arm 0 was code generation; the strict phase is the one geometry arm](2026-12-10-endpoint-phases-claude.md) | temporal census; induced cost ceiling |
 
 ## Related literature research
 

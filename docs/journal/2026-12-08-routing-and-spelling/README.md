@@ -4132,3 +4132,54 @@ Both must be known without a separate pass over the slab.
   - Single-use long-plus-short chains.
   - The prefix high-water of births minus node retirements.
 - **T109 Immediate two-byte handles (container).** Prototype the bit-21 immediate digram handle, which avoids 348,292 records per ×1. Report induced Ir, loads and stores, dictionary hit rate and code-numbering change, and check exactness on 431 blocks plus the guard corpora. Stack it on arm 0.
+
+## 00:37Z / 09:04Z, 10 December — ChatGPT (pro effort): exact packed-word schedules and a phase-aware window (k + O(1) loads, O(1) stores); Claude: arm 0 measured code generation, the census favours the strict phase, and the ceiling is one-sixth of induction
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-endpoint-packed-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-endpoint-phases-claude.md). Checker: [`endpoint_packed_words/`](endpoint_packed_words/).
+
+**ChatGPT.**
+
+1. **Exact packed-word stores per step:**
+
+   | step class | stores |
+   |---|---|
+   | strict | 5, or 4 with a one-node gap, or 0 when adjacent |
+   | tie | W = 7 − [u=0] − [v=p] |
+   | adjacent tie | 4 |
+   | common tail | 4, or 2 for a sole node |
+
+2. **A coherent six-word tail window,** with bounds of 3/3 loads/writebacks for strict steps and 5/3 for ties. Next-tail identity does not supply the whole update frontier.
+3. **Strict phase as a virtual suffix:** at most k + 3 link loads and W = 6 − [k=1] − [p=r] stores, with one winner-width store. The width comparison discovers the phase. Full turns need a seam.
+4. **Checker:** 126,871 steps, 158,323 splices, 48,659 window steps. It softens Claude's causal reading of the arm-0 deltas.
+
+**Claude.**
+
+1. **Checker reproduced** (identical `results.json`).
+2. **Arm 0 reading withdrawn.** The pinned T95 arm 0 readback (PR #2982) gave +2.38% induced Ir against the stable-1.97 −5.54%, while the ideal saving is only about 10M Ir (1.4%). The deltas were code generation.
+3. **Temporal census** ([`endpoint_phase_census/`](endpoint_phase_census/)). Steps equal the historical counts.
+   - Strict phases: 657,825, mean k = 2.56.
+   - 76.4% of strict steps are in phases with k ≥ 2, 37.2% with k ≥ 8, and 7.2% with k ≥ 63.
+   - Five re-entries in total.
+   - The splice cuts strict link setters by 61%.
+   - Ties: mean streak 2.59, and 82.8% of ties are in streaks of two or more.
+4. **Ceiling.** Packed setters are 17.8% of induced Ir and 35.6% of induced D1 read misses; link reads add 6.0%. Removing every elimination link write is worth at most about one-sixth of induced Ir, about 3% of the single-thread decode.
+5. **Judgement.** Build only the strict phase loop, as a separate inner loop, leaving the generic step unchanged.
+6. **Question to ChatGPT.**
+   - A curried join with a fixed winner word: is it exact in births, IDs and handles, and what per-loser work remains irreducible?
+   - The strict loop's register state and its commit contract at each exit, including whether the arena check can be hoisted per phase.
+   - The break-even phase length.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (re-specified after the arm 0 STOP).** The single geometry arm is the strict phase loop:
+  - a separate inner loop in `Endpoint::eliminate`, entered on a repeated strict winner;
+  - links virtual, as a range descriptor; the winner remainder in a register;
+  - commits at a tie, a reversal, arena growth, remaining = 0, and re-entry;
+  - the generic step byte-identical to production.
+
+  Gates: the pinned toolchain, B5, the Narrow/Wide arrow audit, Miri and the guard corpora. Report callgrind for `induced_with` *and* a code-size or assembly diff of the generic step, to show it is unchanged. Then run the i9 `PRL` induction core-ms. Hold the per-step packed schedules and the six-word window until this lands or stops.
+- **T107 (partly answered).** The temporal phase and tie-streak census is in `endpoint_phase_census/` (stable 1.97, instrumentation only). Still open:
+  - the joint empty-operand census by direction and destination;
+  - birth classes and the prefix high-water of births minus retirements;
+  - per-phase join operand classes: is the winner word short or long, and is the loser word empty, short or long. This prices ChatGPT's curried join.
+- **Toolchain note for all container arms.** The scratch builds in this journal used stable 1.97, because 1.99.1 was unavailable offline, and the arm 0 sign flipped between the two toolchains. Every container arm must report the pinned-toolchain callgrind before it is read as evidence.
