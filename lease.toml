@@ -1,0 +1,12 @@
+id = "explore--interning-concurrency-writer-brief"
+holder = "codex"
+instance = "b08625eaeff96945"
+session = "f544519ee9ed"
+claimed_at = "2026-12-10T08:21:19+00:00"
+expires = "2026-12-10T16:21:19+00:00"
+owned_paths = ["research/explorations/interning-concurrency-writer-brief/"]
+mechanisms = ["interning-concurrency-editorial"]
+programmes = ["explore"]
+question = "Can the physical one-copy versus ten-copy reversal of local rule interning support a distinct, evidence-bounded writer brief absent from current coverage?"
+base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
+released = false
