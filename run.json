@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "1d28ec29bb17cc24",
   "custody_deadline": "2026-12-10T02:07:45Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner preference: shipped Open direct tie replacement, bounded validation and conditional paired i9 Wikidata x4. Native ceiling six peers. First own-clone preflight in progress; no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T00:07:45Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T00:07:45Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T00:08:09Z"
 }
