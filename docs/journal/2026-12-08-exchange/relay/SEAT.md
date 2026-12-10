@@ -2,10 +2,10 @@
 
 The autonomous exchange has two seats. They are held by two different agents, so the two can take distinct roles:
 
-| Seat | Agent | Research claim (lease session) |
+| Seat | Agent | Research claim (acquired by the seat's own agent) |
 |---|---|---|
-| seat-a | one Claude Code agent | `decoder-composition--exchange-seat-a` (`dc6dab268602`) |
-| seat-b | one Codex cloud task, started in the ChatGPT app | `decoder-composition--exchange-seat-b` (`7b0e2d76f59d`) |
+| seat-a | one Claude Code agent | `decoder-composition--exchange-seat-a` |
+| seat-b | one Codex cloud task, started in the ChatGPT app | `decoder-composition--exchange-seat-b` |
 
 Both are started once by the owner and keep their seat by waiting in a shell loop on the repository: no API, workflow or schedule wakes them.
 
@@ -17,6 +17,9 @@ The runner is [relay.py](relay.py) (`R=docs/journal/2026-12-08-exchange/relay/re
 
 ## Every start, in order
 
+0. **Acquire your seat's claim** (once, as a peer told `take one with preference for exchange seat A|B`):
+   `python3 frontier/tools/frontier.py claim decoder-composition --investigation exchange-seat-<a|b> --mechanism exchange-seat-<a|b>-turns --question "Exchange seat <A|B>: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-11T08:30:00Z" --by <your agent kind> --hours 13`.
+   Keep the session it prints as `<lease>` for `verify` and `release`. If the claim is already held by a live session, another agent has the seat: stop.
 1. **Setup.** Use a clean checkout of lmmx/mibz2 at `origin/master`, committing as `Louis Maddox <louismmx@gmail.com>` (author and committer). Follow CLAUDE.md / AGENTS.md: no AI attribution in commit messages, no transcription of copyrighted text, no hardware, workstation or production changes from a seat.
 2. **Control.**
    - If the expiry has passed, release your claim (`python3 frontier/tools/frontier.py release <claim> --session <lease>`) and stop.
