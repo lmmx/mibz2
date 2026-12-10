@@ -25,3 +25,7 @@ test block_size_levels ... ok
 test reader_stops_early ... ok
 test truncation_and_trailing_bytes ... ok
 test every_level_and_shape ... ok
+test crafted_blocks_match_libbzip2 ... ok
+
+test result: ok. 14 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 27.10s
+

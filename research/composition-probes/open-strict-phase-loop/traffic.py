@@ -80,7 +80,7 @@ def measure(arm):
 
 
 if __name__ == "__main__":
-    result = {arm: measure(arm) for arm in ("base", "minimal")}
+    result = {arm: measure(arm) for arm in ("base", "minimal", "mirrored", "hoisted")}
     (HERE / "results/traffic-summary.json").write_text(json.dumps(result, indent=2) + "\n")
     print(
         json.dumps(

@@ -67,6 +67,32 @@ def prepare(arm):
         after = after.replace(marker, GATE + marker, 1)
     if arm == "mirrored":
         after = after.replace(GATE, (HERE / "mirrored-gate.inc").read_text())
+    if arm == "hoisted":
+        start = after.index("    /// A certified run")
+        end = after.index("    /// The elimination's steps", start)
+        phase = after[start:end]
+        phase = phase.replace(
+            "        let initial = remainder;",
+            """        let fixed = self.word(winner);
+        let fixed_id = fixed & ID_MASK;
+        let tag = fixed >> ID_BITS;
+        let fixed_len = if tag < SATURATED { tag } else { self.len(fixed_id) };
+        let mut payload = None;
+        let initial = remainder;""",
+        )
+        old = """            let word = if SIDE == 1 {
+                self.join(self.word(winner), self.word(loser))
+            } else {
+                self.join(self.word(loser), self.word(winner))
+            };"""
+        assert phase.count(old) == 1
+        phase = phase.replace(
+            old,
+            """            let word = self.join_fixed::<SIDE>(
+                fixed, fixed_id, fixed_len, &mut payload, self.word(loser),
+            );""",
+        )
+        after = after[:start] + (HERE / "fixed-join.inc").read_text() + phase + after[end:]
     path.write_text(after)
     (HERE / f"{arm}.patch").write_text(
         "".join(
@@ -87,7 +113,7 @@ def prepare(arm):
 
 if __name__ == "__main__":
     arm = sys.argv[1]
-    assert arm in ("base", "minimal", "mirrored")
+    assert arm in ("base", "minimal", "mirrored", "hoisted")
     dest = prepare(arm)
     env = {
         **os.environ,

@@ -1,0 +1,143 @@
+   Compiling libm v0.2.16
+   Compiling thiserror v2.0.21
+   Compiling libc v0.2.191
+   Compiling bzip2-sys v0.1.13+1.0.8
+   Compiling fearless_simd v1.2.0
+   Compiling bytemuck v1.25.2
+   Compiling bzip2 v0.4.4
+   Compiling pbz2-core v0.2.0
+   Compiling pbz2 v0.2.0
+   Compiling mibz2 v0.5.24 (/workspace/peers/20261210T092033Z-820b7a-1-master/target/open-strict-phase-loop/mirrored)
+    Finished `release` profile [optimized + debuginfo] target(s) in 1m 55s
+     Running unittests src/lib.rs (target/open-strict-phase-loop/mirrored/target/release/deps/mibz2-1b233a0ede55334a)
+
+running 54 tests
+test open::b5::miri_open_kernel_small_columns ... ok
+test open::b5::open_cells_gate_edges ... ok
+test open::b5::queues_fit_in_out_on_full_blocks ... ok
+test open::b5::arbitrary_columns_through_one_kernel ... ok
+test open::b5::scratch_search ... ignored
+test open::b5::open_cells_admits_on_lazy_cells_count_gates ... ok
+test open::b5::every_small_column_at_every_row ... ok
+test open::b5::stress_streams_decode_exactly ... ok
+worst scratch: 14.31 bytes a row (thick and thin comb)
+test open::b5::worst_case_scratch_per_row ... ok
+test open::checks::capped_runs_and_shifted_marks ... ok
+test open::checks::dictionary_reuse_matches_each_blocks_plain_inverse ... ok
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+
+thread 'open::checks::emit_matches_reference' (19356) panicked at src/open.rs:2006:5:
+assertion failed: !out.is_empty() && out.len() <= n
+200000 walks, 4 empty (both panic)
+test open::checks::emit_matches_reference ... ok
+test open::checks::endpoint_direct_tie_wikidata_arrows ... ignored, requires the pinned Wikidata columns; run explicitly with MIBZ2_TIE_COLUMNS
+test open::checks::full_block_reserves_spelling_once ... ok
+test open::checks::full_nonzero_tail_links_to_its_overflow_chunk ... ok
+test open::checks::long_inline_slot_keeps_both_offsets ... ok
+test open::checks::maximum_band_fields_decode_independently ... ok
+test open::checks::miri_slot8_default_a6a_parity_and_batch_straddle_mark ... ok
+test open::checks::records_injective_guards_the_slot8_pass ... ok
+test open::checks::residual_segments_on_short_cycles ... ok
+test open::checks::slot8_matches_generic_pass_across_edges ... ok
+test open::checks::strip_prefix_stops_at_dense_cap ... ok
+test open::checks::thin_and_thick_sum_to_each_symbols_prefix ... ok
+test open::checks::two_ended_emission_meets_on_odd_even_and_singleton_cycles ... ok
+test open::dense::cap_is_exact_and_refusal_leaves_no_state ... ok
+test open::dense::dense_band_gate_edges ... ok
+26135 column/mark/threshold triples, six complete arrow audits each
+test open::checks::all_port_arrows ... ok
+test open::b5::wide_links_on_full_blocks ... ok
+test open::dense::refusal_is_sticky_in_the_queues ... ok
+test open::dense::within_cap_matches_construction_and_skips_first_pass ... ok
+test open::endpoint::tests::bottom_coordinates_at_odd_and_even_meetings ... ok
+test open::endpoint::tests::dictionary_collisions_compare_complete_spellings ... ok
+test open::endpoint::tests::graded_word_lengths_across_saturation ... ok
+test open::endpoint::tests::popping_a_tail_relinks_only_its_side ... ok
+test open::endpoint::tests::prefix15_crosses_into_memoized_spelling ... ok
+test open::endpoint::tests::short_rules_keep_all_fifteen_high_bytes ... ok
+test open::lanes::tests::invalid_edges_fall_back_and_untag ... ok
+test open::dense::route_census_matches_v0517_across_corpora ... ok
+test open::dense::dense_band_routes_and_decodes_exactly ... ok
+test open::lanes::tests::long_word_slab_boundaries_and_multi_slab_words ... ok
+test open::lanes::tests::miri_forward_anchor_lanes ... ok
+test open::mux::order_in_edges_costs_nothing_on_full_blocks ... ok
+test open::lanes::tests::lanes_on_periodic_and_full_blocks ... ok
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 375
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:234:9:
+assertion `left == right` failed
+  left: 8782061
+ right: 403
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 6273
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:234:9:
+assertion `left == right` failed
+  left: 9219262
+ right: 16614
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 16068
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:234:9:
+assertion `left == right` failed
+  left: 9966387
+ right: 88381
+test open::mux::regions_dead_after_their_last_read ... ok
+test open::outq::tests::miri_outq_wire_and_wire_xor ... ok
+test open::outq::tests::wire_and_wire_xor_overflow_and_epoch_boundaries ... ok
+test open::outq::tests::wire_and_wire_xor_small_and_span_boundaries ... ok
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 72741
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:206:9:
+index out of bounds: the len is 727440 but the index is 16674578912
+test open::spirals::spiral_columns_contract_exactly ... ok
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 6
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:234:9:
+assertion `left == right` failed
+  left: 8763779
+ right: 2
+test open::b5::queues_in_out_overflow_and_epochs ... ok
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:830:46:
+range start index 8337289455 out of range for slice of length 158826
+test open::spirals::spirals_on_arbitrary_columns ... ok
+test open::spirals::width_certificate_edge ... ok
+
+thread 'open::mux::regions_live_before_their_last_read' (19387) panicked at src/open/endpoint.rs:206:9:
+index out of bounds: the len is 1588290 but the index is 16674578912
+test open::mux::regions_live_before_their_last_read ... ok
+test open::spirals::spirals_on_every_small_column ... ok
+test open::lanes::tests::lanes_match_the_plain_inverse ... ok
+
+test result: ok. 52 passed; 0 failed; 2 ignored; 0 measured; 175 filtered out; finished in 4.47s
+
