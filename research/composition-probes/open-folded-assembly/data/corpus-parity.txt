@@ -1,0 +1,1 @@
+corpus_arm_blocks=466; scalar_and_detected_kernels; bytes_crc=PASS

@@ -53,3 +53,111 @@ The per-rank certificate table is charged explicitly, not treated as free.
 M2 inspection: `flush_full_chunk` copies the reusable lane slab into `bwt_out`;
 tails are copied to `arena.tails`. M2 retains the resulting chunk/tail storage,
 not every original lane slab. Its assembler traverses chunk links in cycle order.
+
+## Implementation checkpoint (before the full comparison)
+
+The first window passed 44 arm-block byte/CRC checks. The 45 deterministic
+synthetic cases and M2's two existing tests pass. The first compile inspection
+corrected long-word slab writes to interleave each flush; before the full run,
+flag construction was expanded to its actual adjacency/successor reads and
+assembly coalesces physically adjacent chunks as M2 does. Pilot CSV is retained;
+its cost ledger is superseded by these pre-full-run corrections. No threshold,
+input selection, or decision rule changed.
+
+The priced realization deliberately matches the original per-rank publication
+arrays: two 32-byte Offer slots per retained rank, explicitly initialized per
+block. It is not a compressed-table implementation. Four flag bits and an
+anchor bit share one byte/rank. Slot contents include a completed ordinary
+packed offset in addition to logical coordinates. A descriptor is four u32s
+(source segment, packed offset, length, kind); literals and copies share the
+piece list. Only literal pieces are extended by ordinary writes. Chunk mapping
+is one u32 per retained full slab. M2's u16 links and 16-byte segment header are
+charged in both arms; candidate also pays its lookup vector and piece updates.
+
+Addresses are disjoint 4 GiB regions aligned to the same cache set. No host
+allocation addresses or elapsed-time claims. Reusable lane slabs are 4 KiB,
+with 16-byte stores for inline words as in M2; full flushes read the lane slab
+and write append-order storage. Tails are copied and all storage is retained.
+Output stores and 32 KiB CRC reads are priced after each consumed slice. The
+scalar output-size counter has the same RLE1 expansion but does not reproduce
+M2's <=4-byte output carry timing; that residual cannot justify a positive
+handoff. A decisive loss can instead be certified if publication-table
+initialization alone exceeds the complete baseline fills. Allocation growth,
+compiler spills, allocator headers and writebacks are not fill credits.
+
+The Rust harness compiles M2's source by path, unchanged. It checks independent
+contiguous RLE1/CRC against directly supplied physical slices for both scalar
+and detected SIMD kernels. Audit-only concatenation checks raw bytes; it is
+never supplied to the descriptor assembler. Corpus transport is temporary and
+regenerable; original input hashes and code hashes will be retained.
+
+### Third model correction: M2 scans before consumption
+
+The first full result is retained as `blocks-v1-single-read.csv` and
+`totals-v1-single-read.json`: STOP, 23,224,309 baseline versus 71,384,681 folded
+fills. Source review found that M2's `has_quad` scans a slice before copying or
+expanding it. The final model charges a full additional input scan before every
+consumption, separately for ordinary and donor slices. This deliberately
+charges the complete scan even when a run makes `has_quad` stop early. It is a
+conservative source-level envelope, not a compiled access trace. The correction
+preserves all policies, allocation layouts and the original STOP verdict; final
+results below use it. No further model variants are admitted in this take.
+
+## Result: STOP for the dense-table realization
+
+On all 233 pinned blocks (209,697,662 encoded bytes), both arms match the
+original block bytes and CRC with the unchanged M2 assembler, in scalar and
+detected-kernel modes: 466 arm-blocks. Forty-five synthetic boundary/error
+cases and M2's two original tests pass. The policy exactly reproduces round 68:
+1,266,719 publications, 1,773,502 probes, 360,728 descriptors and 35,385,272
+copied bytes. There are 136,102 later-text donor jobs and 7,702 donor spans
+crossing a 4 KiB slab boundary.
+
+| Fully charged model | M2 baseline | Folded aged ±1 |
+|---|---:|---:|
+| Total 64-byte fills | 23,224,949 | 71,384,681 |
+| Edge reads | 11,485,521 | 12,476,657 |
+| Dictionary reads | 1,335,113 | 1,910,352 |
+| Initialisation and flag construction | 932 | 36,223,302 |
+| Probe / publication | 0 | 2,145,383 |
+| Descriptor writes / reads | 0 | 2,279,083 |
+| Ordinary and donor consumption plus scan | 3,276,958 | 3,145,210 |
+
+The detailed CSV includes every category's line touches and fills, including
+slab and tail traffic, mapping, flags, output and CRC. Folded costs
+48,159,732 additional fills. More decisively, initializing
+the two 32-byte per-rank tables alone requires 26,567,581 distinct cold fills,
+which exceeds the complete modeled baseline by 3,342,632. This
+scoped rejection does not depend on granting the candidate a zero-cost map or
+on declaring a publication to prevent an already-issued edge load.
+
+Slab/list storage peaks at 917,070 bytes baseline and
+941,308 folded; including the candidate's dense table, flags
+and lane observation state raises its peak to
+15,955,219 bytes. These are explicit layout
+bytes, excluding common graph/dictionary/final output and allocator overhead.
+
+No i9 handoff: there is no surviving margin. T113 stays parked. This rejects
+the tested dense per-rank realization, **not every folded assembler**. A
+compressed publication structure would be a changed mechanism requiring its
+own exact lookup/construction costs; deleting the initialization row after
+seeing the result is not that implementation. The declared cache model also
+does not establish compiled M2 miss counts or latency.
+
+## Reproduce
+
+Use the 12 windows from bench-data pin
+`a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a`, extracted without modifications.
+`run.py` checks every SHA-256 in `bench/wikidata.json`. From the repository root:
+
+```sh
+python3 research/composition-probes/open-folded-assembly/run.py --windows /path/to/windows
+```
+
+The recorded toolchains are GCC 14.2.0 and Rust 1.90.0 (the installed runtime;
+repository pin 1.99.1 was unavailable). This is correctness and abstract cache
+accounting, not a compiler-performance comparison. Put cargo/rustc on PATH;
+`RUSTUP_TOOLCHAIN` may select an already installed compiler and auto-install
+is disabled. `--summarise` rechecks totals and policy counts without rerunning.
+`data/manifest.json` pins inputs, model, inherited assembler and tool versions.
+All new Rust is safe; no production source or root build file changed.

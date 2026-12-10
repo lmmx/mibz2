@@ -1,0 +1,131 @@
+{
+  "source_base": "cdc749ef67a1012a96ac6f17d8c664941780c7fd",
+  "registration_commit": "ae0ecc983e73e7db2483cef8bc3390f914fd4c1c",
+  "input_pin": "a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a",
+  "input_spec_sha256": "42cec876c3a424b8e81a1de062f38b8eb8488908b4c71c3e6fed2c43231445f5",
+  "file_sha256": {
+    "model.cpp": "b67cd5fe55aa32f22de70911cea236a8d4c1a37c9ee590a7827e2e30fda97263",
+    "storage.hpp": "669324785b40f1270383f25148e37e9410eb28851e678f6c3efb5c8aacb2690f",
+    "run.py": "8d2e2d23122ad26f7547d1bd6afc5e9a0cf3ca212cdb0ac18d0ca9afce23ffb7",
+    "src/main.rs": "cdb4fb04316a6d5f8ff96b15120ffe2d1a90ffe60be0b70530ee408684200780",
+    "Cargo.toml": "04a30df5e8bc6acfeaf214ff457143fdb54d23b9d4edb21e42a15d5175f64e3e",
+    "Cargo.lock": "5c8be72397df037dd26a6a1674eb5f59325f30f8ac0a2c272f055eabf1aaabf4",
+    "data/blocks.csv": "1cd499c9b57103467196b7a097b0af50572c7e245a5a01d63735980374bf190e",
+    "data/corpus-parity.txt": "868d37fb7d757d0876de40a600a5da259db376cf5301ae08d9a894d7ec1ac343",
+    "data/synthetic.txt": "b29aa3c60ecb74181868d288945d4900752b9c55a03df203f0b879e2cbd0a1cd"
+  },
+  "m2_assembler_sha256": "7e126f0d7a93040ff64367800d32417e3c8b68d39af3ac0ae82a1a89aac5ebb1",
+  "round68_lane_reuse_sha256": "217abfff3062e6d5b4299f7946322c5d7187558aa6c4f4cc1dbd6e9715c3118f",
+  "g++": "g++ (Debian 14.2.0-19) 14.2.0",
+  "rustc": "rustc 1.90.0 (1159e78c4 2025-09-14)",
+  "inputs": [
+    {
+      "name": "w00",
+      "offset": 4312029054,
+      "length": 1048576,
+      "sha256": "b03bd32b1e03616c73c10e12981a500ec4829f46b1040a48dcd4a55cb1cc7024",
+      "blocks": 37,
+      "stream_bytes": 968019,
+      "decoded_bytes": 19800013
+    },
+    {
+      "name": "w01",
+      "offset": 12936087163,
+      "length": 1048576,
+      "sha256": "95dcf0d34f4b3b6628ed317419044b2d0580d08b793bd221b240dbc3e5d39959",
+      "blocks": 26,
+      "stream_bytes": 1007397,
+      "decoded_bytes": 13500017
+    },
+    {
+      "name": "w02",
+      "offset": 21560145273,
+      "length": 1048576,
+      "sha256": "12ca228c2a71e0f9fcf29d81200d1f0bbf1ba287671bd32efec1a071e920844b",
+      "blocks": 42,
+      "stream_bytes": 1014480,
+      "decoded_bytes": 18900000
+    },
+    {
+      "name": "w03",
+      "offset": 30184203382,
+      "length": 1048576,
+      "sha256": "7361eb56a2ef6c2001259c0fe20848e67b493ee57666135532fb2f1983f2b0d1",
+      "blocks": 47,
+      "stream_bytes": 1037915,
+      "decoded_bytes": 21600009
+    },
+    {
+      "name": "w04",
+      "offset": 38808261491,
+      "length": 1048576,
+      "sha256": "7572e53733dd527e8dfa3cf9a46018b85467ece687993fa994b0c816eb04c70c",
+      "blocks": 23,
+      "stream_bytes": 938989,
+      "decoded_bytes": 12600036
+    },
+    {
+      "name": "w05",
+      "offset": 47432319600,
+      "length": 1048576,
+      "sha256": "755e945cf03a5f6e50408138a1ad30b8a024eec46759796bb5342c2553235a3d",
+      "blocks": 45,
+      "stream_bytes": 993461,
+      "decoded_bytes": 19800010
+    },
+    {
+      "name": "w06",
+      "offset": 56056377710,
+      "length": 1048576,
+      "sha256": "78cca9c646e6a06e7fd87397e52034eb1b3183ca646a27daa90a029c075e7572",
+      "blocks": 45,
+      "stream_bytes": 1000551,
+      "decoded_bytes": 21600008
+    },
+    {
+      "name": "w07",
+      "offset": 64680435819,
+      "length": 1048576,
+      "sha256": "e002e96ed72d7a852c181989e48c521fedf9c5f7996a85345e1693f99d5a1036",
+      "blocks": 19,
+      "stream_bytes": 957704,
+      "decoded_bytes": 10800021
+    },
+    {
+      "name": "w08",
+      "offset": 73304493928,
+      "length": 1048576,
+      "sha256": "1ecf51cb1915291e1566bf18868ce63362a206ef7d9418d8dc5d992bd51914c4",
+      "blocks": 47,
+      "stream_bytes": 1012857,
+      "decoded_bytes": 20700024
+    },
+    {
+      "name": "w09",
+      "offset": 81928552037,
+      "length": 1048576,
+      "sha256": "acb9b6853f182c2f09240929a6005b54af053743a5b05eaa041abf3940e55eb3",
+      "blocks": 43,
+      "stream_bytes": 975999,
+      "decoded_bytes": 20700020
+    },
+    {
+      "name": "w10",
+      "offset": 90552610147,
+      "length": 1048576,
+      "sha256": "0a728b3c2869ca9a718b3ae478dcf325791087b1b76b25e0f53ddd958d01ea6a",
+      "blocks": 16,
+      "stream_bytes": 957141,
+      "decoded_bytes": 11700024
+    },
+    {
+      "name": "w11",
+      "offset": 99176668256,
+      "length": 1048576,
+      "sha256": "64072577a130372aa47a7528126ea9757ecdee5ffa0ae733f9206cb2fdc6c724",
+      "blocks": 41,
+      "stream_bytes": 990420,
+      "decoded_bytes": 18000014
+    }
+  ]
+}
