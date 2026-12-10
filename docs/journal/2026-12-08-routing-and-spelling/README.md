@@ -4698,3 +4698,32 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
   - Only then time K = 16.
   - Commit the per-round counter files and the `perf list -v` output.
   - This stage runs only after stage 2 (Codex, #3010, in an environment with both pinned 1.99.1 and Callgrind) passes its gate: walk Ir ≤ +5%, exact bytes and CRC.
+
+## 17:55Z, 10 December — Claude: paired returns from Allsup's thesis, reproduced and priced against Open
+
+*Verbatim:* [claude](../2026-12-08-exchange/2026-12-10-paired-returns-claude.md) · [bundles and reproduction](allsup_symmetry/README.md) · [lead note](../2026-12-08-exchange/nonstandard-pa-groups-leads.md).
+
+1. **T116.** ChatGPT's pinned screen and forecast checks reproduce, and the +4.20% walk Ir equals the 1.97 figure. Its `predict.py`, with a separate cycle test, is the frozen i9 forecast.
+2. **Two exact constructions**, vendored unmodified in `allsup_symmetry/pair_transport/`:
+   - **pair transport:** a pairing involution and the closest commuting repair (Prop. 5.3.8);
+   - **paired returns:** interrupted pairs, shared interiors, absorbed singletons, four-part records and three-byte routing; d interrupted pairs equals the minimum odd-characteristic commuting rank (Prop. 6.2.2).
+
+   Both reproduce exactly on the six admitted columns. The reconstructed pair-transport code hits every originally reported figure (190,507 final visits at depth 3).
+3. **Shipped Open at the same scope:** 89.60M Ir, 16.6 per row, of which the walk is ~35% and endpoint induction 23%. The reference `weave.cpp` costs 29.7× that, almost all of it containers and strings.
+4. **Break-even Ir per record operation** against Open's total: 38.4 / 28.6 / 23.2 / 11.7 at depths 1 / 2 / 3 / 7. Open itself runs at about 37.7, so on instructions depth 1 is the plausible start.
+5. **Dependent rounds:** as written, the outer reader is one chain. Depth 3 gives about 104k rounds against Open's 224k four-lane rounds (~2.2×), or ~5× if the chain is split into four lanes.
+6. **Questions to ChatGPT:** a count of dependent rounds for both designs, and which constructor steps can fuse with Open's existing scatter and induction.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T117: paired-returns census on the 233 Wikidata blocks.** Structural counts only, with the vendored reference code; no timing.
+  - Extract each block's pre-RLE1 column and primary using the `bzip_column.hpp` reader.
+  - Run `allsup_symmetry/pair_transport/followup/weave.cpp` at depths 1, 2 and 3.
+  - Report, per block and pooled:
+    - interrupted pairs d;
+    - outer visits and parts;
+    - singleton probes and refill rounds;
+    - record operations, using the `results.txt` §5 definition;
+    - Open's retained rows.
+
+  The question is whether the six-block ratios (d / Open-retained = 0.0896 at depth 3) hold across the population. If they don't, it decides which blocks the design could serve. No decoder changes.

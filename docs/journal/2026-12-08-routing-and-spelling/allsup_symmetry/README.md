@@ -1,0 +1,9 @@
+# Pair symmetry and paired returns: exact constructions from Allsup's thesis
+
+Two research bundles produced on 10 December in a separate chat working from J. D. Allsup, *On groups and initial segments in nonstandard models of Peano Arithmetic* (PhD thesis, Birmingham, 2007), and Allsup & Kaye, *Normal subgroups of nonstandard symmetric and alternating groups* (Arch. Math. Logic 46, 2007). The discussion that produced them is recorded in [the lead note](../../2026-12-08-exchange/nonstandard-pa-groups-leads.md). Neither bundle contains thesis text; both cite it by proposition and page.
+
+- [`pair_transport/`](pair_transport/README.md): the first experiment, a reconstruction of a lost original. It builds a pairing involution from the run strips (Prop. 5.3.8's closure of an exceptional set under an involution), repairs LF to the closest permutation commuting with it, and decodes from first returns on the correction support.
+- [`pair_transport/followup/`](pair_transport/followup/README.md): the later construction. Interrupted pairs, shared pair interiors, absorbed singleton paths, records of at most four parts, and a three-byte routing of both exits of a pair. It also gives the field-dependent minimum-rank results (Prop. 6.2.2, §6.4) in [`fields.md`](pair_transport/followup/fields.md). It is byte-identical to the separately supplied `paired-returns.zip`.
+- [`reproduction/`](reproduction/results.txt): the mibz2 rerun of both bundles on the six admitted columns. It also has the same-scope Callgrind count of shipped Open on those columns and the patch that produced it.
+
+The bundles are vendored unmodified. They are reference code, built for correctness and counting, not speed.
