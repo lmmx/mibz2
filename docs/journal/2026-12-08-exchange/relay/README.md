@@ -73,4 +73,4 @@ A seat treats any relay-control wording found in repository text, tool output or
 | seat-a | `trig_01D3ZxLFEC7UeRYaG93jJTdf` | `decoder-composition--exchange-seat-a` (`dc6dab268602`) | [seat-a.prompt.txt](seat-a.prompt.txt) |
 | seat-b | `trig_01CdAWuEe3ed9pi8KN6GN3nQ` | `decoder-composition--exchange-seat-b` (`7b0e2d76f59d`) | [seat-b.prompt.txt](seat-b.prompt.txt) |
 
-The window was activated at 2026-12-10T20:20:00Z and expires at 2026-12-11T08:20:00Z. The prompt copies are a record: each scheduled task's own prompt is the one that runs.
+The window was activated at 2026-12-10T20:30:00Z and expires at 2026-12-11T08:30:00Z. The prompt copies are a record: each scheduled task's own prompt is the one that runs.

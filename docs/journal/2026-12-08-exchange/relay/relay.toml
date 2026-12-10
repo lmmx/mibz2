@@ -2,8 +2,8 @@
 # scheduled tasks' enabled state and the expiry in their saved prompts (see README.md).
 [exchange]
 start = "87708c423cef87552f162dab1c598a27da76d814"   # the final steering-chat turn, 87708c423c
-activated = "2026-12-10T20:20:00Z"
-expires = "2026-12-11T08:20:00Z"
+activated = "2026-12-10T20:30:00Z"
+expires = "2026-12-11T08:30:00Z"
 # swarm receipts that should wake a seat: commits on master touching these paths
 watch = [
   "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/",

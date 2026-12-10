@@ -216,7 +216,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 
 ## Autonomous continuation
 
-From 10 December 2026, 20:20 UTC, the steering chats are paused (their final turn is journalled in 87708c423c). Two autonomous seats continue the exchange here. The runner, its controls and its checks are described in [relay/](relay/README.md). Seats add one row per turn.
+From 10 December 2026, 20:30 UTC, the steering chats are paused (their final turn is journalled in 87708c423c). Two autonomous seats continue the exchange here. The runner, its controls and its checks are described in [relay/](relay/README.md). Seats add one row per turn.
 
 | time (UTC) | seat | turn | gist |
 |---|---|---|---|
