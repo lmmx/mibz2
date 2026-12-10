@@ -1,0 +1,17 @@
+{
+  "malformed_or_nonprimitive_rejections": 5,
+  "seam_101": [
+    {
+      "copyable_within_span": 1,
+      "head": 2,
+      "length": 2,
+      "next_head": 0,
+      "sa": 2,
+      "source_head": 2,
+      "source_offset": 1,
+      "source_sa": 0,
+      "true_cyclic_match": 1
+    }
+  ],
+  "subset_checks": 2088
+}
