@@ -5,11 +5,11 @@
   "custodian": "e8a6321a9d0019e3",
   "custody_deadline": "2026-12-10T23:53:18Z",
   "mode": "swarm",
-  "reason": "Preference for supplied-boundary link and spelling evidence. First peer in clone preflight.",
+  "reason": "Two independent peers, supplied-boundary geometry and spelling preference, terminal custody, no refill.",
   "requested": 2,
-  "started": 1,
+  "started": 2,
   "started_at": "2026-12-10T21:53:18Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T21:54:19Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-10T21:56:04Z"
 }
