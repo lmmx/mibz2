@@ -14,3 +14,5 @@ evidence: research/synthesis/at1-threshold-selection/{README.md,check.py,trace.j
 **Utility:** 2 | Removes an ill-quantified asymptotic target and false scalar-selection saving while giving a reproducible separate cost ledger.
 
 **Repository check:** `frontier.py check` was run after materialising its referenced files in the sparse checkout. It reports only the pre-existing nine-post blog work-in-progress error; removing this contribution's delta produces the identical error. The exhaustive checker, custom-input trace, six malformed-input checks, Python compilation and `git diff --check` pass.
+
+**Exact integration handoff:** PR #2995, branch `research/at1-threshold-selection`; validated research/evidence commit `1ae2bd245bd4a90687d742834adc46ab906fb434`. At that exact head, `coord.py head-sha` passed and `coord.py checks` returned `validation: pending`. This final handoff-only record changes no checker or evidence. Next action: verify the live PR head and applicable checks, then merge under the ordinary gates; do not rerun the completed census. The recurring programme remains open; this investigation's research is complete and integration is in review.
