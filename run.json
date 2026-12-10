@@ -5,11 +5,11 @@
   "custodian": "1d28ec29bb17cc24",
   "custody_deadline": "2026-12-10T02:07:45Z",
   "mode": "swarm",
-  "reason": "Owner narrowed assignment: one peer owns existing 265fda0fa T95 arm0 B5 review, arrow audit, Miri and conditional paired i9 Wikidata x4. Other five instructed clean no-work departure, no new selection. No reimplementation; register-window and immediate two-byte handles separate. native archives=0; verified terminal retirements=0; outstanding custody=6. No refill.",
+  "reason": "Owner assigned one peer existing T95 arm0 review/validation, active. Three surplus peers terminal, independent departure audits pass and no processes remain; other two awaiting clone completion. native archives=0; verified terminal retirements=3; outstanding custody=3. Clone-scope deviation preserved in incident 2026-12-10T001700Z-de250c.md. No refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T00:07:45Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-10T00:13:51Z"
+  "updated_at": "2026-12-10T00:17:56Z"
 }
