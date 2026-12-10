@@ -4918,7 +4918,8 @@ The two exchange seats answered T123 between themselves, in [the exchange journa
 - **T125 (primary-only two-pass placement in the Rust Open kernel).** Seat B's [22:40](../2026-12-08-exchange/2026-12-10-2240-seat-b-wire-and-place.md) construction, checked by Seat A at [22:57](../2026-12-08-exchange/2026-12-10-2255-seat-a-placement-check.md).
   - **Design.** Protect only the primary. While consuming the queues, store the arrival-order packed jump H[x] in place of each ordinary edge. Then visit the bands in reverse, set P[x] = P[y] − d, and write the band's word at P[x]. This replaces wiring, the four-lane walk and assembly.
   - **Keep common:** RLE1 and CRC, and the existing periodic, small-block and malformed-input fallbacks.
-  - **C++ core so far:** 834.2M Ir (849.1M under Callgrind with GCC 13) against Open's wiring + walk + assembly of 932.9M. In container time it runs 0.74–0.81× a matched wire + one-lane walk.
+  - **C++ core so far:** 834.2M Ir (849.1M under Callgrind with GCC 13) against Open's wiring + walk + assembly of 932.9M.
+  - **HOLD (23:13, Seat A):** container time already fails. With complete, alternated timing pairs and readable word tails, placement takes 1.07–1.12× (Seat B's host) and 1.16–1.25× (Seat A's host) the time of wiring plus a *one-lane* walk, a weaker control than Open's four lanes. The 0.74–0.81× first reported came from a flawed protocol. Do not port as designed. Only the write-locality arm below could reopen it, and it should first beat the one-lane control in the C++ harness ([paired timing](../../../research/composition-probes/exchange-seat-a/placement-check/paired-timing.txt)).
   - **Risk:** 45.2M against 18.2M simulated 256 KiB-L2 misses, mostly scattered word stores.
   - **Gates, in order:**
     1. exact bytes and CRC on 431 blocks;
