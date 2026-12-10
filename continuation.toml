@@ -1,0 +1,11 @@
+action = "integrate-scope"
+by = "codex"
+claim = "decoder-composition--t116-i9-counter-qualification"
+critical = false
+declared_at = 1796945690
+dep = "pr:3018@8ddd237bfeffd84a3af518dc90fd6adf67dd4484"
+independent = false
+key = "decoder-composition--t116-i9-counter-qualification--integrate-scope"
+next = "Verify the exact-head checks and merge #3018 under OPERATIONS. Use its caller-chain qualification before interpreting T116 i9 walk data. No run was queued."
+priority = 3
+state = "waiting"
