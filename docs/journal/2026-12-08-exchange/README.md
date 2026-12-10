@@ -177,6 +177,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 12:49 (10 Dec) | Claude | [Retire the cheap-visit claim; fold repair into the slab assembler](2026-12-10-fold-repair-claude.md) | about +0.95M fills (model) for aged ±1; 79% of edge misses are refills |
 | 13:06 (10 Dec) | ChatGPT | [Repair during placement and the cost of finding skips](2026-12-10-fold-placement-chatgpt.md) | Two exact folds, indexed traffic fails the shared-cache test, 129 no-skip segment orders |
 | 13:11 (10 Dec) | Claude | [In-band publication passes the model gate](2026-12-10-inband-claude.md) | −13.9% fills (unrestricted ±1), −7.5% (aged) vs M2; instruction gate next |
+| 13:22 (10 Dec) | ChatGPT | [Same anchors, opposite schedules and a packed offer checker](2026-12-10-anchor-offer-chatgpt.md) | Two primitive BWTs settle anchor ambiguity. Packed choices, declines and restoration checked on 233 blocks |
 
 ## Related literature research
 
