@@ -5,11 +5,11 @@
   "custodian": "e8a6321a9d0019e3",
   "custody_deadline": "2026-12-10T23:53:18Z",
   "mode": "swarm",
-  "reason": "Two independent peers, supplied-boundary geometry and spelling preference, terminal custody, no refill.",
+  "reason": "Two verified terminal retirements, zero native archives, zero outstanding custody. Released holds verified on origin. Both independent depart checks passed. Exact evidence and integration handoffs in PRs #3014 and #3015. No refill.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-10T21:53:18Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-10T21:56:04Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T22:06:32Z"
 }
