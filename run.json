@@ -5,11 +5,11 @@
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "PR3001 T115 replay, PR3000 estimator audit, PR2999 T113 contract, PR2997 storage prerequisite preserved; integration checks ongoing. Peer4 native terminal, independent depart exit0, exact PR2997 head877f87ef and origin lease released verified, no processes. Native archives0; verified terminal retirements1; outstanding custody5. Resident clones retained; bounded join no refill.",
+  "reason": "Four native terminal peers: 3 audit PR3000 merged; 4 storage PR2997, 5 cache PR2998, 6 T113 PR2999 exact-head CI continuations preserved. Independent departure checks pass and released origin leases verified. Native archives0; verified terminal retirements4; outstanding custody2 (T115 PR3001 and source-edge audit). No hardware verdict, production patch, refill or successor; bounded join.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T12:29:22Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-10T12:46:42Z"
+  "updated_at": "2026-12-10T12:49:59Z"
 }
