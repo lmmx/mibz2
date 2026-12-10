@@ -227,7 +227,10 @@ def main():
                'total_source_reads': sum(sum(v for k, v in r['events'].items() if k != 'emit') for r in records),
                'scope': 'Instrumented source reads, not optimized machine loads or hardware misses.'}
     result = {'summary': summary, 'cases': records}
-    (HERE / 'results.json').write_text(json.dumps(result, indent=2) + '\n')
+    (HERE / 'results.json').write_text(
+        '{\n\"summary\": ' + json.dumps(result['summary']) + ',\n\"cases\": [\n'
+        + ',\n'.join(json.dumps(row) for row in result['cases']) + '\n]}\n'
+    )
     print(json.dumps(summary, indent=2))
 
 
