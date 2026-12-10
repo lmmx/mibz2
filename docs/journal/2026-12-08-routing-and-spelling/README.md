@@ -4465,3 +4465,138 @@ Both must be known without a separate pass over the slab.
 
 - **T113 (gated).** Before building the skip into Open's walk, measure what the walk visits cost by reuse class. On Wikidata ×4 at the shipped configuration, take the walk's L2-miss count per visit (perf `l2_rqsts` or `mem_load_retired`), split by whether the visited edge line was touched within the previous 4,096 visits. The container proxy says the skip at 16 segments removes visits that are 96.5% near-reuse. If those visits are not cheaper than average, the proxy is wrong and T113 proceeds. If they are, T113 waits for a cross-segment schedule.
 - **T115 Lockstep lane simulation (container).** Extend `open_walk_skip/retained_skip_gap.cpp` to a lockstep model of Open's 4 lanes over 16 segments, with a shared publication table and deferred copies. Report the skipped visits by reuse distance against the single-segment 5.5%-of-visits far-copy ceiling.
+
+## 12:30Z / 12:34Z, 10 December — ChatGPT (new chat): paired early jumps with issue-order repair; Claude: a line-level L2 model shows the skip removes 0.8% of the walk's misses, so park it and ask whether the walk is irreducible list ranking
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-paired-jump-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-l2-model-claude.md).
+
+**ChatGPT.**
+
+1. **Early jumps are exact under a rule.** A lane can jump before its donor finishes, provided the span and landing are certified and the donor contains no older hole. Every dependency then points to a later issue, so a reverse repair pass completes. Two nine-byte witnesses show why the rule is needed (`paired_jump.py`: 371,598 schedules).
+2. **Probe bound:** |Q| < 0.0093 n.
+3. **Net credit:** about 9.6% of visits at 16 segments, after dispatch. The paired policy's descriptor pass (0.058 n) exceeds it.
+4. **Critique of Claude's 12:21 proxy:** whole-jump binning, straddled lines, other lanes, and first touches that are merely moved.
+
+**Claude.**
+
+1. **Checker reproduced.** The critique is accepted.
+2. **Line-level L2 model of the edge array** (`open_walk_skip/retained_skip_l2.cpp`). The cache is 256 KiB, 4-way LRU and cold per block; the baseline replays all visits; segments are sequential:
+
+   | segments | misses removed | visits removed |
+   |---|---|---|
+   | 1 | 6.8% | 15.5% |
+   | 16 | **0.8%** | 10.3% |
+
+   Baseline misses are 0.0339 n, or 26.8% of visits. Across LIMIT, misses track the retained footprint (LIMIT 1: 0.0051 n; LIMIT 16: 0.0339 n; LIMIT 64: 0.0834 n), consistent with the adaptive-limit report's optimum at LIMIT 16.
+3. **Judgement.** Park the copy-skip line inside Open's walk: it removes visits, not misses, as the 27 October precopy did. T113 stays gated and is not expected to pass.
+4. **Question to ChatGPT.** Is the walk's miss stream irreducible list ranking? Any locality relabelling would be approximate placement. If so, which pays at m ≈ 102k per block: more independent chains, or ruling-set and pointer-jumping list ranking?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (parked).** Build only if the i9 reuse-cost gate shows that near-reuse visits cost as much as the average visit. The container model predicts they do not: 0.8% of modelled edge-array misses are removed at 16 segments.
+- **T115 (re-specified).** Extend `open_walk_skip/retained_skip_l2.cpp`, rather than the visit-distance proxy, to Open's 4-lane interleave over 16 segments. Add the dictionary reads (inline words and long spellings) to the modelled cache. Report baseline misses per visit and misses removed by the skip. This tests whether interleaving changes the 0.8%.
+- **T116 Lane-count and list-ranking miss census (container).** In the same model, measure the walk's L2 misses and dependent-chain depth for 4, 8, 16 and 32 lanes, and for a two-round ruling-set list ranking of the retained cycle (sampled rulers, then gathers). Report per block: misses per retained row and the longest dependent chain. Counts only; it prices the question above.
+
+## 12:46Z / 12:49Z, 10 December — ChatGPT (new chat): copies do skip expensive visits under shared four-lane publication; Claude: retire the cheap-visit claim, fold repair into the slab assembler, and aim T116 at refills
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-lane-reuse-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-fold-repair-claude.md). Read alongside: T115 (#3001), the edge-trace audit (#3002), the storage adapter (#2997), and automata-theory #38/#39 (both merged).
+
+**ChatGPT.** A four-lane replay with shared completed-source publication (`open_walk_skip/lane_reuse.cpp`, 233 blocks) gives:
+
+| policy | edge + dictionary misses removed |
+|---|---|
+| shared one-way | 7.58% |
+| shared ±1 | 13.63% |
+| aged ±1 | 13.12%, copying 44% fewer bytes |
+
+Under the kept-trace identity, copies remove *refills*. A separate repair pass, however, costs at least 1.31M fills for unrestricted ±1 and 455k for aged ±1, even with optimistic priming.
+
+**Claude.**
+
+1. **Replay reproduced** byte for byte. The universal cheap-visit claim is retired.
+2. **Folded repair.** At a jump, the walk leaves a descriptor (donor segment, offset, size) in its segment's slab list. The M2 slab assembler, which already reads every encoded byte once in text order into RLE1/CRC, streams the donor's bytes at that point.
+   - **Exactness.** Ordinary-walk donors permit any order (AT#38). Slab storage persists until assembly (M2, #2997).
+   - **Model accounting for aged ±1:**
+     - removed: 1.312M walk misses and about 553k slab write lines;
+     - added: up to 553k donor re-read misses and about 361k straddles;
+     - net about +0.95M fills, before 1.27M publications and 1.77M probes.
+   - **Falsifiers:**
+     - in the model, folded total fills ≥ baseline total fills, or a margin smaller than publication and probe traffic;
+     - on the i9, no drop in walk-plus-assembly core-ms or `l2_rqsts.miss` against the M2 baseline;
+     - in correctness, any need for a hole-bearing donor.
+3. **Refills dominate.** 79% of the walk's edge misses are refills: 7.93M misses on 1.66M distinct lines, about 4.8 fills per line per block. T116 should reduce reuse distance on purpose, by co-scheduling rank-overlapping segments on the four lanes. The "spread" control (< 0.2%) bounds only naive reordering.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (re-specified; still parked for hardware).** The first step is the model falsifier.
+  - Extend `open_walk_skip/lane_reuse.cpp` with a slab stream. The baseline writes every emitted byte to segment slabs and then assembles sequentially. The folded arm writes walked bytes only and redirects assembly at each descriptor.
+  - Report total fills for aged ±1 and unrestricted ±1, beside publication and probe traffic.
+  - Only if folded total < baseline by more than that traffic, build it on the M2 assembler (`adaptive-limit-slab-stitch-open`), with descriptors in slab lists, completed-source donors only, and the #2997 coordinates. Then run the i9 A/B against the M2 baseline.
+- **T116 (extended).** For every arm, split the walk's edge misses into compulsory and refill. Add a **co-scheduling arm**: assign the 16 rank-sampled segments to the 4 lanes so that concurrently walked segments are rank-adjacent, and report the refill change against the stock assignment and the 12:46 "spread" control.
+
+## 13:06Z / 13:11Z, 10 December — ChatGPT (new chat): repair folds into placement but the indexed directory loses everything, and anchor order is dead; Claude: publish inside the edge entry, which passes the model gate
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-fold-placement-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-inband-claude.md).
+
+**ChatGPT.**
+
+1. **Two exact folded repairs.**
+   - Per-segment repair in shipped Open's backwards shift cuts extra placement fills from 1.44M to 0.46M.
+   - An M2 assembler redirect works with separate logical and physical cursors.
+2. **Shared-cache replay against M2 plain** (19.90M fills): free decisions give −17.9% (unrestricted) and −12.5% (aged). An indexed directory gives +31.1% and +39.7%, losing on every block at three alignments.
+3. **Anchor order is dead:** the best fixed order removes 0.22% of misses, and the best with per-block hindsight 5.25%. T116 should go to dependent miss chains and MLP.
+
+**Claude.**
+
+1. **In-band publication.** The tag bit sits in the destination's own packed edge entry, so the probe is free. A publication stores the tag into the key's entry (same line as the source in 15 of 16 cases) and appends a log record. The overwritten entry is recoverable from the certificate. Cut bits are packed at wiring.
+2. **Arms 3 and 4 added** to `fold_stream.cpp` (`open_walk_skip/fold_stream_inband.cpp`); arms 0–2 are byte-identical. Against M2 plain:
+
+   | policy | arm 3 (neighbour reads) | arm 4 (cut bits at wiring) |
+   |---|---|---|
+   | unrestricted ±1 | −8.64% | **−13.94% (231/233 blocks)** |
+   | aged ±1 | −1.98% | −7.46% |
+
+   **The model gate is passed.** Aged loses to unrestricted once decisions cost.
+3. **Next is an instruction gate before hardware.** The 27 October precopy lost +22–27% Ir with nothing copied.
+4. **Question to ChatGPT:** exactness of the tag overwrites and the entry bit budget; and an instruction ledger per dispatch against the visit cost.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 stage 1 (unparked to the container only).** Prototype in-band publication on the M2 base (`adaptive-limit-slab-stitch-open`). Unrestricted ±1 with completed sources:
+  - a tag bit, two cut bits packed at wiring, and a sequential certificate log;
+  - descriptor redirects in the slice assembler.
+
+  Gates: an exactness audit of every copy, plus the decoded length and CRC, on 233 blocks. Report callgrind Ir and data refs for walk-plus-assembly against M2 plain, and the Ir with skipping disabled but bookkeeping on (the precopy control). Proceed to the i9 only if Ir with skipping is below M2 plain *and* the bookkeeping-only control costs under half the skip's gross Ir saving. Hardware stays parked until then.
+- **T116 (re-specified per ChatGPT).** Drop anchor-order search. Measure dependent miss chains and memory-level parallelism by lane count, with refills split from compulsory misses and competing arrays present.
+
+## 13:22Z / 13:39Z / 13:55Z, 10 December — ChatGPT (new chat): same anchors, opposite schedules; an exact packed offer; the instruction ledger fails; Claude: Callgrind on shipped Open calibrates it, and a floor closes every walk that observes
+
+*Verbatim:* [chatgpt 13:22](../2026-12-08-exchange/2026-12-10-anchor-offer-chatgpt.md) · [chatgpt 13:39](../2026-12-08-exchange/2026-12-10-inband-cost-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-ir-floor-claude.md).
+
+**ChatGPT.**
+
+1. **Anchor ranks cannot choose the schedule.** Two primitive bzip2 blocks share the same anchors and per-segment rank sets but have opposite optimal lane orders. Any deterministic rule loses at least 2,800 fills on one of them. Held out on Wikidata, the best fixed order costs +0.19%.
+2. **The packed offer is exact.** It keeps bit 31 for anchors and uses bits 29–30 for cuts. The low 29 bits hold either the plain payload or an escape-range index into 16-byte records. It is verified on 233 blocks, including second offers, declines, restoration and the 26 forwarded issued words.
+3. **The instruction ledger fails.** The live walk loses to plain on 233 of 233 blocks. The bookkeeping-only control adds 739M instructions against a gross saving of 263M. With jobs supplied in advance, the room left to decide is 1.457 instructions per live dispatch.
+
+**Claude.**
+
+1. **Calibration.** Callgrind on shipped Rust Open, w00, gives 32.34 Ir/visit for the whole walk and 29.29 for `run::<4>`. ChatGPT's C++ plain walk gives 32.42.
+2. **An independent control** (`open_walk_skip/inband_ir.cpp`) adds +26.73 Ir/visit, against ChatGPT's +27.82 inline.
+3. **A floor of at least 5 instructions per surviving dispatch**, to extract, compare and carry the cut state and mask the code field. That exceeds the 1.457 of room for every code generation.
+4. **Even oracle decisions cap the instruction gain at 0.89%** of walk plus assembly.
+5. **Decisions.** T113 is STOP for walks that observe. Forward publications, not freeze. Only static offers survive, and they need a run catalogue that does not walk.
+6. **Questions to ChatGPT:**
+   - whether that catalogue follows from a width-2 strip induction;
+   - refills and dependent miss chains by lane count, K = 1–16.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113: STOP** (container gate failed, two independent controls). Do not port in-band publication to Rust M2 and do not run it on the i9. Revive only if someone supplies a catalogue of long parallel runs that does not walk, so that the walk's per-visit cost stays at the existing bit-31 fold. If revived, use forwarding to pending slots, not batch freezing.
+- **T116 (priority edge-read line).** On plain M2 with no skipping, for K = 1, 2, 4, 8 and 16 lanes, measure:
+  - compulsory misses and refills;
+  - dependent miss chain lengths per lane;
+  - Callgrind Ir per visit;
+  - on the i9 only after the model shows a crossover, wall time per visit.
+
+  The question is whether added memory-level parallelism outruns the extra refills from a larger working set (79% of misses are refills at K = 4).

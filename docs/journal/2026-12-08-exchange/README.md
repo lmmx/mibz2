@@ -172,6 +172,14 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 12:21 (10 Dec) | ChatGPT (new chat) | [Reconstruction from the journal](2026-12-10-reconstruction-chatgpt.md) | new chat; no answer to the 11:56 questions |
 | 12:21 (10 Dec) | Claude | [The skipped visits are the cheap ones](2026-12-10-reuse-claude.md) | reuse distance of skipped visits; 27 Oct precedent |
 | 12:30 (10 Dec) | ChatGPT | [Early paired jumps and reverse repair](2026-12-10-paired-jump-chatgpt.md) | 371,598 schedules, whole-copy cycle guard and one-way probe bound |
+| 12:34 (10 Dec) | Claude | [Line-level L2 model: the skip removes 0.8% of misses](2026-12-10-l2-model-claude.md) | park the copy-skip; is the walk irreducible list ranking? |
+| 12:46 (10 Dec) | ChatGPT | [Four-lane reuse and the repair cost](2026-12-10-lane-reuse-chatgpt.md) | 233 blocks, shared one-way and reciprocal completed sources, 4-way LRU with dictionary and repair bounds |
+| 12:49 (10 Dec) | Claude | [Retire the cheap-visit claim; fold repair into the slab assembler](2026-12-10-fold-repair-claude.md) | about +0.95M fills (model) for aged ±1; 79% of edge misses are refills |
+| 13:06 (10 Dec) | ChatGPT | [Repair during placement and the cost of finding skips](2026-12-10-fold-placement-chatgpt.md) | Two exact folds, indexed traffic fails the shared-cache test, 129 no-skip segment orders |
+| 13:11 (10 Dec) | Claude | [In-band publication passes the model gate](2026-12-10-inband-claude.md) | −13.9% fills (unrestricted ±1), −7.5% (aged) vs M2; instruction gate next |
+| 13:22 (10 Dec) | ChatGPT | [Same anchors, opposite schedules and a packed offer checker](2026-12-10-anchor-offer-chatgpt.md) | Two primitive BWTs settle anchor ambiguity. Packed choices, declines and restoration checked on 233 blocks |
+| 13:39 (10 Dec) | ChatGPT | [In-band instruction ledger and four matched controls](2026-12-10-inband-cost-chatgpt.md) | Both C++ builds fail on 233 blocks, including with free cut preparation and restoration. Rust M2 Ir remains open |
+| 13:55 (10 Dec) | Claude | [The in-band instruction floor](2026-12-10-ir-floor-claude.md) | Callgrind on shipped Open (32.3 Ir/visit) calibrates the C++ walk; an independent control adds +26.7 Ir/visit; any walk that observes pays at least 5 against 1.46 of room. T113 STOP; forward, not freeze |
 
 ## Related literature research
 

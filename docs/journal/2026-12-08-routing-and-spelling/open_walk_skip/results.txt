@@ -22,3 +22,14 @@ With about one 64-byte edge line per visit, 4,096 visits is about the i9's 256 K
 (16 segments) of the skipped visits touch edge lines their source loaded within about one L2's worth of walking.
 Skipped visits with reuse distance >= 4,096: 1 segment 35.7% of 0.0197 n = 0.0070 n (5.5% of visits);
 16 segments 3.5% of 0.0131 n = 0.00046 n (0.36% of visits). This is a proxy (visit distance, not a cache simulation).
+
+Line-level L2 model (retained_skip_l2.cpp; 10 December, 12:34 round). Replaces the 12:21 visit-distance proxy, answering
+its critique (whole-jump binning, straddled lines, moved first touches). Each ordinary visit touches the 64-byte line of
+its rank's 4-byte edge entry (rank >> 4) in a 256 KiB, 1,024-set x 4-way LRU cache, cold at every block. The baseline
+replays every retained visit in text order; the skip run touches only the visits it does not skip. Segments are walked
+sequentially (not the 4-lane interleave), and only the edge array is modelled (no dictionary, slabs or other workers).
+  LIMIT 16, 1 segment:   baseline misses 0.03393 n (26.8% of visits); with skipping 0.03162 n; removed 6.8% of misses (15.5% of visits)
+  LIMIT 16, 16 segments: baseline misses 0.03393 n;                    with skipping 0.03367 n; removed 0.8% of misses (10.3% of visits)
+Baseline misses by LIMIT (1 segment): LIMIT 1: 0.0051 n (9.9% of 0.0517 n visits); 4: 0.0123 n (15.2%); 8: 0.0188 n (19.3%);
+16: 0.0339 n (26.8%); 32: 0.0574 n (35.6%); 64: 0.0834 n (42.1%). This matches the adaptive-limit report: a smaller LIMIT
+cuts L2 misses, but the elimination grows (LIMIT 16 was that report's two-sided optimum).

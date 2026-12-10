@@ -1,0 +1,25 @@
+{
+  "source_commit": "4bdc83fcd77be130e06ac7697fcd1c28f59d10ee",
+  "registration_commit": "70403548a47d6fec0f018b3fc108796e31c008f5",
+  "bench_data_commit": "a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a",
+  "files": {
+    "docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/grammar/bzip_column.hpp": "b9edb996bc2d4cd673821ea5d8d749695635c09126a3e3a95ee0f3fe55bca78e",
+    "bench/wikidata.json": "42cec876c3a424b8e81a1de062f38b8eb8488908b4c71c3e6fed2c43231445f5",
+    "research/synthesis/open-skip-gap-audit/audit.py": "5e305805e943fe99cf6f9083947496b5640bfc605cac8ba95b33bc2ce57b4ae5",
+    "research/synthesis/open-skip-gap-audit/results.txt": "683091425bc132926f8f7de064a1a0a87bd7b790bccba6ee4f208cf939efebea"
+  },
+  "windows": {
+    "windows/wikidata-20261019/w00.bin": "b03bd32b1e03616c73c10e12981a500ec4829f46b1040a48dcd4a55cb1cc7024",
+    "windows/wikidata-20261019/w01.bin": "95dcf0d34f4b3b6628ed317419044b2d0580d08b793bd221b240dbc3e5d39959",
+    "windows/wikidata-20261019/w02.bin": "12ca228c2a71e0f9fcf29d81200d1f0bbf1ba287671bd32efec1a071e920844b",
+    "windows/wikidata-20261019/w03.bin": "7361eb56a2ef6c2001259c0fe20848e67b493ee57666135532fb2f1983f2b0d1",
+    "windows/wikidata-20261019/w04.bin": "7572e53733dd527e8dfa3cf9a46018b85467ece687993fa994b0c816eb04c70c",
+    "windows/wikidata-20261019/w05.bin": "755e945cf03a5f6e50408138a1ad30b8a024eec46759796bb5342c2553235a3d",
+    "windows/wikidata-20261019/w06.bin": "78cca9c646e6a06e7fd87397e52034eb1b3183ca646a27daa90a029c075e7572",
+    "windows/wikidata-20261019/w07.bin": "e002e96ed72d7a852c181989e48c521fedf9c5f7996a85345e1693f99d5a1036",
+    "windows/wikidata-20261019/w08.bin": "1ecf51cb1915291e1566bf18868ce63362a206ef7d9418d8dc5d992bd51914c4",
+    "windows/wikidata-20261019/w09.bin": "acb9b6853f182c2f09240929a6005b54af053743a5b05eaa041abf3940e55eb3",
+    "windows/wikidata-20261019/w10.bin": "0a728b3c2869ca9a718b3ae478dcf325791087b1b76b25e0f53ddd958d01ea6a",
+    "windows/wikidata-20261019/w11.bin": "64072577a130372aa47a7528126ea9757ecdee5ffa0ae733f9206cb2fdc6c724"
+  }
+}
