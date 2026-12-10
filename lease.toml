@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head review and integration of completed T113 attribution bounds, with current-journal superseding evidence kept separate from synthetic correctness and physical measurements"
 checkpoint = "review/open-t113-reuse-contract"
 base = "6a77f0a84d2e9cb93c20c315baa6df849e63e77d"
-released = false
+released = true
