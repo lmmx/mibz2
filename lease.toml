@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Can a checkable line-cover dual strengthen the single-segment compulsory-plus-refill lower bound with dictionary traffic at fixed layout, without claiming dependent-read overlap from cache counts?"
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-fold-placement-chatgpt.md@f5a6a26855acb0006303d4200a27974bb1fdd95b"]
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
