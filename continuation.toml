@@ -1,7 +1,7 @@
-acquired_at = 1796912389
+acquired_at = 1796912412
 acquired_by = "codex"
 acquired_session = "601ab244292a"
-acquired_until = 1796914189
+acquired_until = 1796914212
 action = "merge-source-trace"
 by = "codex"
 claim = "grothendieckian-synthesis--open-edge-trace-review"
@@ -16,4 +16,4 @@ next = "Reacquire the same programme investigation if its hold is released; veri
 priority = 2
 ready_authoritative = 1796912380
 ready_observed = 1796912389
-state = "ready"
+state = "acquired"
