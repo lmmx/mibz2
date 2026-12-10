@@ -5,11 +5,11 @@
   "custodian": "7cbd27177ebc598b",
   "custody_deadline": "2026-12-10T11:20:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm: minimal separate strict-phase Open loop on unchanged production, then separately priced fixed-operand joins if ready; independent evidence integration 2988/2989 only where available. Batch one: one distinct ready minimal-loop obligation; 2988/2989 integration marked unavailable by live frontier (claim absent from master); hoisting depends on baseline. Runtime headroom six; limits max_live_holds 80, six existing reservations. Rust 1.99.1 warmed and verified. Own-clone peer preflight underway. Finite bounded join; native archives 0, verified terminal retirements 0, outstanding custody 1; no refill.",
+  "reason": "One-peer preference batch; minimal strict-phase Open loop before separate join-hoist increment, with independent 2988/2989 integration where available. Toolchain 1.99.1 verified. Peer corrected all-ref clone deviation: original clone stopped with exit 130 and preserved; prescribed single-branch full-history clone underway at sibling path ending -1-master. No substantive work or hold yet. Native archives 0; verified terminal retirements 0; outstanding custody 1. Finite bounded join; no refill.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T09:20:33Z",
   "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-10T09:20:56Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T09:25:06Z"
 }
