@@ -5,11 +5,11 @@
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "Preference swarm: Open cross-segment certificate timing and destination-core packed-line reuse; T113 matched i9 readback or reproducible handoff. Six peer runtime ceiling. First own-clone preflight in progress; bounded join, no refill. Native archives 0; terminal retirements 0; outstanding custody 1.",
+  "reason": "First peer cloning; preflight awaiting complete independent checkout and GitHub access. Rust 1.99.1 pinned components warmed and verified. Runtime cap six peers; shared owner preference T113/T115 Open timing/private-L2 line reuse. Bounded join; no refill.",
   "requested": 6,
   "started": 1,
   "started_at": "2026-12-10T12:29:22Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-10T12:29:51Z"
+  "updated_at": "2026-12-10T12:31:09Z"
 }
