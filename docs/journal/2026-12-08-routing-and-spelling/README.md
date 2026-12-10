@@ -4634,3 +4634,7 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
   Proceed to the i9 if K = 8's walk-Ir penalty is ≤ 5% (container rustc 1.97: +4.2%).
 - **T116 stage 3: i9.** Run interleaved repeated timings of the same three builds: walk time and whole-block time on Wikidata ×4. Fit `a` (exposed instruction-equivalents per saved round) from the 4 → 8 difference before trusting the P model's 8 → 16 prediction.
 - **T113: unchanged STOP.** The static catalogue exists but costs 237M Ir (container Callgrind) against a 30M credit.
+- **T116 limits (owner, 14:47).**
+  - #3005: no trace prepass to choose among schedules (≥ 289,257 extra fills even with free selection), so compare fixed lane counts only.
+  - #3004: equal miss counts and streaks can give different critical paths (83 against 92), so the P-rounds model only screens; stage 3's whole-block i9 time is the verdict.
+  - Eight lanes execute fewer instructions only in C++. Shipped Rust runs +4.2% (forced unroll, rustc 1.97).
