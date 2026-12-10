@@ -1,0 +1,11 @@
+action = "integrate-supplied-geometry"
+by = "codex"
+claim = "decoder-composition--certified-group-link-delta"
+critical = false
+declared_at = 1796940323
+dep = "pr:3015@42b4f0fdc122f51b355c931def4319ae01b6aeb7"
+independent = false
+key = "decoder-composition--certified-group-link-delta--integrate-supplied-geometry"
+next = "After the inherited pre-commit whitespace gate is resolved upstream, update #3015 if needed, revalidate the six and 233-block receipt and integrate its exact head. Baseline and PR show the same four archived journal CSVs in jobs 149546920432 and 149551978331."
+priority = 3
+state = "waiting"
