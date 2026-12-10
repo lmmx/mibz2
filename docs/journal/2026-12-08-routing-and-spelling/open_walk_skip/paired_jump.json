@@ -1,0 +1,12 @@
+{
+  "cross": 77232,
+  "dependent": 898,
+  "early": 30420,
+  "jumps": 121669,
+  "later_text": 41026,
+  "mask_checks": 185799,
+  "ordinary": 2858247,
+  "schedules": 371598,
+  "skipped": 273807,
+  "stale": 3607
+}
