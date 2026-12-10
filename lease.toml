@@ -1,0 +1,14 @@
+id = "decoder-composition--t116-event-dag-bounds"
+holder = "codex"
+instance = "8f631004aa0214d0"
+session = "79275af13b8c"
+claimed_at = "2026-12-10T14:09:00+00:00"
+expires = "2026-12-10T16:09:00+00:00"
+owned_paths = ["research/composition-probes/t116-event-dag-bounds/"]
+mechanisms = ["no-copy-event-dag-overlap-bounds"]
+programmes = ["decoder-composition"]
+question = "Can a source-ordered event DAG with all compulsory/refill and dictionary demands give independently checkable latency bounds that distinguish refill elimination from dependent-read overlap, and show when miss-streak counts cannot decide?"
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-ir-floor-claude.md@6a77f0a84d2e9cb93c20c315baa6df849e63e77d"]
+checkpoint = "research/t116-event-dag-bounds"
+base = "6a77f0a84d2e9cb93c20c315baa6df849e63e77d"
+released = false
