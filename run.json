@@ -5,11 +5,11 @@
   "custodian": "04aafaec3f0e892c",
   "custody_deadline": "2026-12-10T11:34:17Z",
   "mode": "swarm",
-  "reason": "Preference: AT-1 chain placement and copy correctness; runtime permits six peers; first independent-clone preflight pending. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Six permitted independent peers launched with common AT-1 preference after first clone/live API/atomic hold preflight. No successors. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-10T09:34:17Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T09:34:43Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-10T09:41:53Z"
 }
