@@ -1,0 +1,14 @@
+id = "decoder-composition--open-folded-assembly"
+holder = "codex"
+instance = "03a1ae0a9e6e6629"
+session = "acc839048719"
+claimed_at = "2026-12-10T13:13:28+00:00"
+expires = "2026-12-10T15:13:28+00:00"
+owned_paths = ["research/composition-probes/open-folded-assembly/"]
+mechanisms = ["completed-donor-folded-slab-assembly"]
+programmes = ["decoder-composition"]
+question = "Does the aged two-direction completed ordinary-donor policy preserve M2 bytes and CRC and save fully charged walk-plus-assembly cache fills without holes or a repair pass?"
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-fold-repair-claude.md@cdc749ef67a1012a96ac6f17d8c664941780c7fd", "research/composition-probes/adaptive-limit-slab-stitch-open@cdc749ef67a1012a96ac6f17d8c664941780c7fd"]
+checkpoint = "research/open-folded-assembly"
+base = "cdc749ef67a1012a96ac6f17d8c664941780c7fd"
+released = false
