@@ -1,0 +1,8 @@
+/tmp/pr/data/admitted-bwt/block-0.L d1=51184 d2=62136 d4=76187 d8=99013 d16=131417
+/tmp/pr/data/admitted-bwt/block-143.L d1=108335 d2=135299 d4=170773 d8=222975 d16=296102
+/tmp/pr/data/admitted-bwt/block-2.L d1=54532 d2=67755 d4=85160 d8=112795 d16=154557
+/tmp/pr/data/admitted-bwt/block-207.L d1=87111 d2=107914 d4=134064 d8=173205 d16=233759
+/tmp/pr/data/admitted-bwt/block-210.L d1=128732 d2=155477 d4=187480 d8=235425 d16=309480
+/tmp/pr/data/admitted-bwt/block-85.L d1=79375 d2=96492 d4=117406 d8=150795 d16=205406
+singletons 356921 image-adjacent to another singleton 332657 (0.932); and still adjacent next step 79321 (0.222)
+retained 895391 width1 356921 pairable 500386 quadable 299904
