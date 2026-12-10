@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the frozen T116 counter estimands be captured in non-multiplexed, symbol-attributed 4/8 i9 pairs with an exact pre-16 forecast boundary, and which existing physical scheduling constraints must the recipe enforce?"
 checkpoint = "research/t116-i9-counter-qualification"
 base = "7fc87f273122f0fef11adb7de26f23b13fa43c98"
-released = false
+released = true
