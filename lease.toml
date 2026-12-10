@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--t116-refill-cover-bound"
+holder = "codex"
+instance = "e7fe911eb749ad78"
+session = "3c9b69ca664b"
+claimed_at = "2026-12-10T14:11:44+00:00"
+expires = "2026-12-10T22:11:44+00:00"
+owned_paths = ["research/synthesis/t116-refill-cover-bound/"]
+mechanisms = ["mixed-cache-refill-cover-dual"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can a checkable line-cover dual strengthen the single-segment compulsory-plus-refill lower bound with dictionary traffic at fixed layout, without claiming dependent-read overlap from cache counts?"
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-fold-placement-chatgpt.md@f5a6a26855acb0006303d4200a27974bb1fdd95b"]
+base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
+released = false
