@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "grothendieckian-synthesis--t116-refill-cover-bound"
+critical = false
+declared_at = 1796912337
+dep = "pr:3008@806e6b7a26317a1aa8f52462365b84c418dfbed1"
+independent = false
+key = "grothendieckian-synthesis--t116-refill-cover-bound--merge"
+next = "Reacquire the investigation if released; verify exact head and applicable CI, merge PR 3008 under OPERATIONS.md, then release and depart. Preserve the UNSEPARATED actual-Open verdict."
+priority = 2
+state = "waiting"
