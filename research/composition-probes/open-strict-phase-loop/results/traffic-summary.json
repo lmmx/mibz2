@@ -1,0 +1,10571 @@
+{
+  "base": {
+    "totals": [
+      667566002,
+      123817607,
+      85217494,
+      27797,
+      3517028,
+      1809796,
+      156,
+      6,
+      2754
+    ],
+    "explicit_rsp_events": [
+      93356864,
+      64430288,
+      28926576,
+      4653,
+      695,
+      2646,
+      25,
+      0,
+      0
+    ],
+    "executed_rsp_sites": 314,
+    "rows": [
+      {
+        "address": "0x3124d",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x31253",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x3326a",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x33270",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48f41",
+        "instruction": "mov    %r8,0x128(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48f49",
+        "instruction": "mov    %ecx,0x14(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48f53",
+        "instruction": "mov    %rdi,0x118(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48f62",
+        "instruction": "mov    0x170(%rsp),%rcx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48f8f",
+        "instruction": "mov    %rcx,0x18(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fa4",
+        "instruction": "mov    %rcx,0xd8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          213,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fb3",
+        "instruction": "mov    %rcx,0xe8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fc6",
+        "instruction": "mov    %rcx,0x38(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fcb",
+        "instruction": "mov    %rsi,0x40(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fd4",
+        "instruction": "movdqu %xmm0,0x48(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x48fda",
+        "instruction": "movl   $0x1,0x58(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4900b",
+        "instruction": "mov    %r9,0x68(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49010",
+        "instruction": "mov    %rdx,0x8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49015",
+        "instruction": "mov    %rdi,0x98(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          213,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4902d",
+        "instruction": "mov    0x58(%rsp),%ecx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49031",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49036",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49079",
+        "instruction": "mov    %edi,0x58(%rsp)",
+        "events": [
+          755021,
+          0,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490d2",
+        "instruction": "movl   $0x0,0x70(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490da",
+        "instruction": "movq   $0x0,(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          218,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490e7",
+        "instruction": "movl   $0x0,0x30(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          218,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49136",
+        "instruction": "mov    %ebp,0x24(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49144",
+        "instruction": "mov    0x58(%rsp),%r10d",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4914d",
+        "instruction": "mov    %ecx,0x58(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49159",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49178",
+        "instruction": "mov    0x38(%rsp),%r15",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4919e",
+        "instruction": "mov    0x40(%rsp),%r8",
+        "events": [
+          544289,
+          544289,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491bc",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          544289,
+          544289,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491c7",
+        "instruction": "mov    0x30(%rsp),%edx",
+        "events": [
+          544289,
+          544289,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491cb",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          196,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491d9",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491f5",
+        "instruction": "cmpl   $0x0,(%rsp)",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491fb",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49200",
+        "instruction": "mov    (%rsp),%r8d",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49215",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49220",
+        "instruction": "mov    0x70(%rsp),%r8d",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49225",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49236",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49245",
+        "instruction": "or     (%rsp),%r15d",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4924d",
+        "instruction": "mov    %r8d,0x70(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49255",
+        "instruction": "mov    %rcx,(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49259",
+        "instruction": "mov    %edx,0x30(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49269",
+        "instruction": "mov    0x24(%rsp),%ebp",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49275",
+        "instruction": "mov    %r13d,0x30(%rsp)",
+        "events": [
+          37,
+          0,
+          37,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4928b",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          754984,
+          754984,
+          0,
+          196,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492a0",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          754984,
+          754984,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492af",
+        "instruction": "mov    0x40(%rsp),%rcx",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492d5",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492fa",
+        "instruction": "mov    0x68(%rsp),%r9",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49305",
+        "instruction": "cmp    0x14(%rsp),%ecx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49317",
+        "instruction": "mov    0x30(%rsp),%edx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4931b",
+        "instruction": "mov    0x70(%rsp),%ebp",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49322",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49339",
+        "instruction": "mov    0x14(%rsp),%r10d",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49348",
+        "instruction": "mov    %eax,0x24(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4934c",
+        "instruction": "mov    0x58(%rsp),%eax",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49353",
+        "instruction": "mov    %ecx,0x58(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4935f",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49375",
+        "instruction": "mov    0x38(%rsp),%r11",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493a2",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493b7",
+        "instruction": "mov    0x38(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493c3",
+        "instruction": "mov    %ecx,0x30(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493c7",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493d5",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493ef",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49408",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49414",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49425",
+        "instruction": "mov    %ecx,0x70(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49429",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4943f",
+        "instruction": "mov    %rax,(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4944d",
+        "instruction": "mov    %rcx,0x28(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49457",
+        "instruction": "mov    %r8d,0x24(%rsp)",
+        "events": [
+          106,
+          0,
+          106,
+          106,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49460",
+        "instruction": "mov    %rax,0x28(%rsp)",
+        "events": [
+          106,
+          0,
+          106,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4946f",
+        "instruction": "movl   $0x0,0x60(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4948f",
+        "instruction": "cmp    0x18(%rsp),%rsi",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494b0",
+        "instruction": "mov    0x24(%rsp),%eax",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494bb",
+        "instruction": "mov    %eax,0x24(%rsp)",
+        "events": [
+          503182,
+          0,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494bf",
+        "instruction": "mov    0x58(%rsp),%ebp",
+        "events": [
+          503182,
+          503182,
+          0,
+          231,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494c6",
+        "instruction": "mov    %eax,0x58(%rsp)",
+        "events": [
+          503182,
+          0,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494d2",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494e8",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4950c",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          502973,
+          502973,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49524",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          502973,
+          502973,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49531",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49543",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4955c",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          502949,
+          502949,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49571",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          502949,
+          502949,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4957b",
+        "instruction": "mov    0x60(%rsp),%eax",
+        "events": [
+          502949,
+          502949,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4957f",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          209,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4958d",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495a3",
+        "instruction": "mov    %eax,0x60(%rsp)",
+        "events": [
+          503182,
+          0,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495c1",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          754997,
+          754997,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495d9",
+        "instruction": "mov    0x38(%rsp),%rax",
+        "events": [
+          754997,
+          754997,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495e6",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49606",
+        "instruction": "mov    0x38(%rsp),%rax",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4961e",
+        "instruction": "cmp    0x28(%rsp),%r14",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49623",
+        "instruction": "mov    0x68(%rsp),%r9",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4962e",
+        "instruction": "cmp    0x14(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49632",
+        "instruction": "mov    0x60(%rsp),%ebp",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4964c",
+        "instruction": "mov    0x14(%rsp),%ebx",
+        "events": [
+          159,
+          159,
+          0,
+          159,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49652",
+        "instruction": "mov    0x24(%rsp),%eax",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4965b",
+        "instruction": "mov    %eax,0x24(%rsp)",
+        "events": [
+          159,
+          0,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4965f",
+        "instruction": "mov    0x58(%rsp),%edx",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49666",
+        "instruction": "mov    %eax,0x58(%rsp)",
+        "events": [
+          159,
+          0,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49672",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49688",
+        "instruction": "mov    0x38(%rsp),%r11",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496ad",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496c5",
+        "instruction": "mov    0x38(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496d2",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496e4",
+        "instruction": "mov    0x38(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49701",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49716",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49722",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49730",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4974d",
+        "instruction": "mov    0x58(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          74,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49757",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4975c",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49761",
+        "instruction": "mov    %ebp,0x80(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49768",
+        "instruction": "mov    0x30(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4976c",
+        "instruction": "mov    %eax,0xa0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          232,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497c8",
+        "instruction": "mov    0xa0(%rsp),%edi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49866",
+        "instruction": "mov    0x38(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4986b",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49870",
+        "instruction": "mov    0x70(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49874",
+        "instruction": "mov    %eax,0x80(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4987b",
+        "instruction": "mov    %r10d,0xa0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49883",
+        "instruction": "mov    (%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          232,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4989d",
+        "instruction": "mov    0x8(%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498ce",
+        "instruction": "cmpl   $0x0,(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498e8",
+        "instruction": "mov    0xa0(%rsp),%edi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4995b",
+        "instruction": "mov    0x24(%rsp),%r8d",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49979",
+        "instruction": "mov    0x58(%rsp),%r12d",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49982",
+        "instruction": "mov    %r12,0x48(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49993",
+        "instruction": "mov    %r12,0x50(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49998",
+        "instruction": "mov    0x98(%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499a4",
+        "instruction": "mov    %rax,0xb8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499af",
+        "instruction": "mov    %r12,0x28(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499b4",
+        "instruction": "mov    0x14(%rsp),%r15d",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499c6",
+        "instruction": "mov    0x40(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499ec",
+        "instruction": "mov    0x38(%rsp),%r8",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x499fb",
+        "instruction": "mov    0x68(%rsp),%rbp",
+        "events": [
+          1682098,
+          1682098,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a00",
+        "instruction": "mov    0x8(%rsp),%r10",
+        "events": [
+          1682098,
+          1682098,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a05",
+        "instruction": "mov    0x30(%rsp),%r14",
+        "events": [
+          1682098,
+          1682098,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a0a",
+        "instruction": "mov    (%rsp),%r15d",
+        "events": [
+          1682098,
+          1682098,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a2b",
+        "instruction": "mov    %r15d,(%rsp)",
+        "events": [
+          2668970,
+          0,
+          2668970,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a7a",
+        "instruction": "cmp    (%rsp),%eax",
+        "events": [
+          2668970,
+          2668970,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b20",
+        "instruction": "mov    %r14,0x30(%rsp)",
+        "events": [
+          2668970,
+          0,
+          2668970,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b69",
+        "instruction": "mov    %r12,0x60(%rsp)",
+        "events": [
+          1647746,
+          0,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b6e",
+        "instruction": "mov    %rbx,0x70(%rsp)",
+        "events": [
+          1647746,
+          0,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b73",
+        "instruction": "mov    %eax,0x78(%rsp)",
+        "events": [
+          1647746,
+          0,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b91",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          1647631,
+          1647631,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49bb3",
+        "instruction": "mov    %rcx,0x18(%rsp)",
+        "events": [
+          557462,
+          0,
+          557462,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49ca1",
+        "instruction": "mov    %rdi,0x18(%rsp)",
+        "events": [
+          393324,
+          0,
+          393324,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49cb7",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          115,
+          115,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49cf2",
+        "instruction": "mov    %rdi,0x18(%rsp)",
+        "events": [
+          115,
+          0,
+          115,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49d87",
+        "instruction": "movq   %xmm0,0x18(%rsp)",
+        "events": [
+          696960,
+          0,
+          696960,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e08",
+        "instruction": "mov    0x78(%rsp),%ecx",
+        "events": [
+          1254422,
+          1254422,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e29",
+        "instruction": "or     0x18(%rsp),%rcx",
+        "events": [
+          1254422,
+          1254422,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e3f",
+        "instruction": "mov    %rax,0x18(%rsp)",
+        "events": [
+          1254422,
+          0,
+          1254422,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e48",
+        "instruction": "mov    0x60(%rsp),%rdi",
+        "events": [
+          1647746,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e5a",
+        "instruction": "sub    0x28(%rsp),%rax",
+        "events": [
+          1647746,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e6c",
+        "instruction": "mov    0x18(%rsp),%rcx",
+        "events": [
+          1647746,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e80",
+        "instruction": "mov    0x70(%rsp),%r12",
+        "events": [
+          1647746,
+          1647746,
+          0,
+          75,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e85",
+        "instruction": "mov    %r12,0x50(%rsp)",
+        "events": [
+          1647746,
+          0,
+          1647746,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f2b",
+        "instruction": "mov    0x68(%rsp),%rbp",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f30",
+        "instruction": "mov    0x30(%rsp),%r14",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f35",
+        "instruction": "mov    (%rsp),%r15d",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f68",
+        "instruction": "mov    0x8(%rsp),%r10",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49fb3",
+        "instruction": "mov    0x18(%rsp),%rdi",
+        "events": [
+          115,
+          115,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4aead",
+        "instruction": "mov    0x50(%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4aeb2",
+        "instruction": "sub    0x48(%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4aebf",
+        "instruction": "mov    0x40(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4aed2",
+        "instruction": "mov    0x38(%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4af62",
+        "instruction": "mov    %edx,0x80(%rsp)",
+        "events": [
+          107,
+          0,
+          107,
+          0,
+          0,
+          104,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4af69",
+        "instruction": "mov    %ebp,0xa0(%rsp)",
+        "events": [
+          107,
+          0,
+          107,
+          0,
+          0,
+          107,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4af72",
+        "instruction": "mov    0x8(%rsp),%rcx",
+        "events": [
+          107,
+          107,
+          0,
+          0,
+          102,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4af77",
+        "instruction": "mov    0x98(%rsp),%rdx",
+        "events": [
+          107,
+          107,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4af9f",
+        "instruction": "mov    %edx,0x80(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          116,
+          0,
+          123,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4afa6",
+        "instruction": "mov    %r9d,0xa0(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          0,
+          0,
+          126,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4afd7",
+        "instruction": "mov    %r9d,0xa0(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4afe2",
+        "instruction": "mov    0x8(%rsp),%rcx",
+        "events": [
+          126,
+          126,
+          0,
+          0,
+          122,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4afe7",
+        "instruction": "mov    0x98(%rsp),%rdx",
+        "events": [
+          126,
+          126,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b005",
+        "instruction": "mov    0x50(%rsp),%r12",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b013",
+        "instruction": "mov    0x48(%rsp),%r15",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          227,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b038",
+        "instruction": "mov    %al,0x13(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b03c",
+        "instruction": "mov    %rsi,(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b094",
+        "instruction": "mov    %rax,0xf0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          233,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0a1",
+        "instruction": "mov    %rax,0x120(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          233,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0ae",
+        "instruction": "mov    %rax,0xb0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0b6",
+        "instruction": "mov    0x68(%rsp),%rbp",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0bb",
+        "instruction": "mov    %rbx,0x100(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0c6",
+        "instruction": "cmpl   $0x10000,0x14(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0d7",
+        "instruction": "mov    0xd8(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0df",
+        "instruction": "mov    0xe8(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b0f1",
+        "instruction": "mov    0x118(%rsp),%rdi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b10a",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b114",
+        "instruction": "mov    %rcx,0x78(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b119",
+        "instruction": "mov    %ecx,0xd4(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b124",
+        "instruction": "mov    %rax,0x130(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b12c",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b13c",
+        "instruction": "mov    %r12,0x70(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b141",
+        "instruction": "mov    %r15,0x60(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b150",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          59648,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b165",
+        "instruction": "mov    0x118(%rsp),%rax",
+        "events": [
+          59648,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b171",
+        "instruction": "mov    0x128(%rsp),%rax",
+        "events": [
+          59648,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b179",
+        "instruction": "mov    %rcx,0x28(%rsp)",
+        "events": [
+          59648,
+          0,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b189",
+        "instruction": "mov    %ecx,0x114(%rsp)",
+        "events": [
+          20024,
+          0,
+          20024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1a0",
+        "instruction": "mov    0x114(%rsp),%ecx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1ac",
+        "instruction": "mov    0x78(%rsp),%rax",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1e8",
+        "instruction": "mov    %r11d,0x30(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1f6",
+        "instruction": "mov    %r8d,0x18(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1ff",
+        "instruction": "mov    %rsi,0xc0(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b20c",
+        "instruction": "mov    %edx,0x24(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b212",
+        "instruction": "mov    0x28(%rsp),%r14",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b220",
+        "instruction": "mov    %r13,0x98(%rsp)",
+        "events": [
+          368867,
+          0,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b22f",
+        "instruction": "mov    %rax,0xb8(%rsp)",
+        "events": [
+          368867,
+          0,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b249",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b267",
+        "instruction": "mov    0x60(%rsp),%rcx",
+        "events": [
+          133,
+          133,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2b0",
+        "instruction": "mov    %esi,0x14(%rsp)",
+        "events": [
+          368867,
+          0,
+          368867,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2b6",
+        "instruction": "mov    0x30(%rsp),%esi",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b319",
+        "instruction": "cmpb   $0x0,0x13(%rsp)",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b320",
+        "instruction": "cmp    %edi,0xb0(%rsp)",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b32d",
+        "instruction": "mov    0x100(%rsp),%rax",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b33d",
+        "instruction": "cmp    0xb0(%rsp),%rdi",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b34b",
+        "instruction": "mov    0x100(%rsp),%rax",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b357",
+        "instruction": "mov    0x98(%rsp),%r13",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b377",
+        "instruction": "cmpl   $0x3ffffff,0xb8(%rsp)",
+        "events": [
+          315908,
+          315908,
+          0,
+          97,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b384",
+        "instruction": "mov    %rdi,0xe0(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b392",
+        "instruction": "mov    0x130(%rsp),%rcx",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3a7",
+        "instruction": "mov    %r8,0xf8(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3af",
+        "instruction": "mov    %esi,0xd0(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3be",
+        "instruction": "mov    %eax,0xcc(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          6,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3d0",
+        "instruction": "mov    %rax,0x108(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3db",
+        "instruction": "mov    0x60(%rsp),%r13",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b417",
+        "instruction": "mov    0x60(%rsp),%rax",
+        "events": [
+          167388,
+          167388,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b470",
+        "instruction": "mov    %rbx,0xa0(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          70,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b478",
+        "instruction": "mov    %rax,0xa8(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b480",
+        "instruction": "mov    %dl,0xa0(%rsp,%r13,1)",
+        "events": [
+          210180,
+          0,
+          210180,
+          73,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b48b",
+        "instruction": "mov    0xa0(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b493",
+        "instruction": "mov    %rax,0x80(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b49b",
+        "instruction": "mov    0xa8(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4a3",
+        "instruction": "mov    %rax,0x88(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4ab",
+        "instruction": "cmpb   $0x0,0x13(%rsp)",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4b6",
+        "instruction": "mov    %esi,0xd0(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4c1",
+        "instruction": "mov    0x88(%rsp),%rcx",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4c9",
+        "instruction": "mov    0x80(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b508",
+        "instruction": "movl   $0x0,0xcc(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b513",
+        "instruction": "mov    %r8,0xf8(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b533",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b537",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b53f",
+        "instruction": "mov    %rax,0x108(%rsp)",
+        "events": [
+          1,
+          0,
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b569",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b590",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          354521,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b594",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          354521,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b66b",
+        "instruction": "movaps %xmm0,0x80(%rsp)",
+        "events": [
+          354521,
+          0,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b714",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b723",
+        "instruction": "mov    0x70(%rsp),%r12",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b728",
+        "instruction": "mov    0x60(%rsp),%r13",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b72d",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b75b",
+        "instruction": "cmp    0x108(%rsp),%rbx",
+        "events": [
+          393324,
+          393324,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b79e",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7a2",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7aa",
+        "instruction": "mov    %rax,0x108(%rsp)",
+        "events": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7fb",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b80e",
+        "instruction": "mov    0xf8(%rsp),%r8",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b816",
+        "instruction": "mov    %r8d,0x80(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b81e",
+        "instruction": "mov    %r12d,0x84(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b826",
+        "instruction": "movq   $0x0,0x88(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b835",
+        "instruction": "cmpb   $0x0,0x13(%rsp)",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b83a",
+        "instruction": "mov    0x68(%rsp),%rbp",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b93d",
+        "instruction": "mov    0xe0(%rsp),%rdi",
+        "events": [
+          105728,
+          105728,
+          0,
+          43,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b94f",
+        "instruction": "and    0x120(%rsp),%r15",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b957",
+        "instruction": "mov    0xf0(%rsp),%rax",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b994",
+        "instruction": "cmpl   $0x3ffffff,0xb8(%rsp)",
+        "events": [
+          137100,
+          137100,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b9a5",
+        "instruction": "mov    %rdi,0xe0(%rsp)",
+        "events": [
+          44144,
+          0,
+          44144,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b9f4",
+        "instruction": "mov    %r8,0xb8(%rsp)",
+        "events": [
+          42215,
+          0,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba02",
+        "instruction": "mov    0xb8(%rsp),%r8",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba0a",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba0e",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba15",
+        "instruction": "mov    0xe0(%rsp),%rdi",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba1f",
+        "instruction": "cmpb   $0x0,0xcc(%rsp)",
+        "events": [
+          41414,
+          41414,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba2d",
+        "instruction": "mov    0xf8(%rsp),%rax",
+        "events": [
+          1022,
+          1022,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba4d",
+        "instruction": "mov    0xd8(%rsp),%rax",
+        "events": [
+          187032,
+          187032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba6c",
+        "instruction": "movdqa 0x80(%rsp),%xmm0",
+        "events": [
+          187032,
+          187032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4baa6",
+        "instruction": "mov    0xf0(%rsp),%rax",
+        "events": [
+          187032,
+          187032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bab5",
+        "instruction": "mov    0xb0(%rsp),%rsi",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bac5",
+        "instruction": "mov    0x100(%rsp),%rax",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bacd",
+        "instruction": "mov    0xd0(%rsp),%ecx",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4badd",
+        "instruction": "mov    0x70(%rsp),%r12",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bae2",
+        "instruction": "mov    0x98(%rsp),%r13",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4baf4",
+        "instruction": "mov    0x14(%rsp),%esi",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb0b",
+        "instruction": "mov    0x30(%rsp),%ecx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb37",
+        "instruction": "mov    0x24(%rsp),%edx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb3d",
+        "instruction": "cmp    0x18(%rsp),%edx",
+        "events": [
+          827858,
+          827858,
+          0,
+          232,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb47",
+        "instruction": "mov    0xc0(%rsp),%rax",
+        "events": [
+          816102,
+          816102,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb56",
+        "instruction": "mov    %rcx,0x78(%rsp)",
+        "events": [
+          816102,
+          0,
+          816102,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb5b",
+        "instruction": "mov    %ecx,0xd4(%rsp)",
+        "events": [
+          816102,
+          0,
+          816102,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb70",
+        "instruction": "mov    %esi,0x14(%rsp)",
+        "events": [
+          12,
+          0,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb79",
+        "instruction": "mov    0x14(%rsp),%esi",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb7d",
+        "instruction": "mov    (%rsp),%r10",
+        "events": [
+          12,
+          12,
+          0,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb81",
+        "instruction": "mov    0x8(%rsp),%r9",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bba4",
+        "instruction": "pcmpeqb 0x80(%rsp),%xmm0",
+        "events": [
+          92956,
+          92956,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bbc1",
+        "instruction": "mov    0xe0(%rsp),%rdi",
+        "events": [
+          1929,
+          1929,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bcae",
+        "instruction": "cmpl   $0x0,0x78(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x515fa",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x51600",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          12,
+          12,
+          0,
+          2,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x524e2",
+        "instruction": "cmpb   $0x0,0x8(%rsp)",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x524ed",
+        "instruction": "mov    0x10(%rsp),%rax",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52525",
+        "instruction": "cmpb   $0x0,0x8(%rsp)",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5252c",
+        "instruction": "mov    0x10(%rsp),%rax",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  },
+  "minimal": {
+    "totals": [
+      706206580,
+      129894943,
+      79761579,
+      37594,
+      3568389,
+      1764340,
+      195,
+      6,
+      2754
+    ],
+    "explicit_rsp_events": [
+      95817633,
+      69667472,
+      26150161,
+      8763,
+      700,
+      2422,
+      39,
+      0,
+      0
+    ],
+    "executed_rsp_sites": 387,
+    "rows": [
+      {
+        "address": "0x313bd",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          3,
+          3,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x313c3",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x333da",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x333e0",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          3,
+          3,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490b1",
+        "instruction": "mov    %r8,0x120(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490b9",
+        "instruction": "mov    %ecx,0x88(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490c3",
+        "instruction": "mov    %rdi,0x108(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          213,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490d2",
+        "instruction": "mov    0x170(%rsp),%rcx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x490ff",
+        "instruction": "mov    %rcx,0x50(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49114",
+        "instruction": "mov    %rcx,0xd8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49123",
+        "instruction": "mov    %rcx,0xe0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49132",
+        "instruction": "mov    %rax,0x8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4913b",
+        "instruction": "mov    %rcx,0x28(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          208,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49140",
+        "instruction": "mov    %rsi,0x30(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49149",
+        "instruction": "movdqu %xmm0,0x38(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4914f",
+        "instruction": "movl   $0x1,0x48(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49161",
+        "instruction": "mov    %rdi,0x98(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          213,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4917d",
+        "instruction": "mov    0x8(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49190",
+        "instruction": "mov    %r9,0x60(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49195",
+        "instruction": "mov    %r8,0x18(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491a0",
+        "instruction": "mov    0x48(%rsp),%ecx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491a4",
+        "instruction": "mov    0x28(%rsp),%r12",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491a9",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491e8",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x491f8",
+        "instruction": "mov    %edi,0x48(%rsp)",
+        "events": [
+          755021,
+          0,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4925a",
+        "instruction": "movl   $0x0,0x68(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          218,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49262",
+        "instruction": "movq   $0x0,0x10(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49270",
+        "instruction": "movl   $0x0,0x20(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492a4",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492c5",
+        "instruction": "mov    0x48(%rsp),%r10d",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492ce",
+        "instruction": "mov    %ecx,0x48(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492da",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x492f0",
+        "instruction": "mov    0x28(%rsp),%r15",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49315",
+        "instruction": "mov    0x30(%rsp),%r8",
+        "events": [
+          544289,
+          544289,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49333",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          544289,
+          544289,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4933e",
+        "instruction": "mov    0x20(%rsp),%edx",
+        "events": [
+          544289,
+          544289,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49342",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          196,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49350",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4936c",
+        "instruction": "mov    0x10(%rsp),%r15",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49376",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4938f",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4939a",
+        "instruction": "mov    0x68(%rsp),%r8d",
+        "events": [
+          544252,
+          544252,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4939f",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493b0",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493bf",
+        "instruction": "or     0x10(%rsp),%r15d",
+        "events": [
+          544485,
+          544485,
+          0,
+          196,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493c8",
+        "instruction": "mov    %r8d,0x68(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493d0",
+        "instruction": "mov    %rcx,0x10(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493d5",
+        "instruction": "mov    %edx,0x20(%rsp)",
+        "events": [
+          544485,
+          0,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493d9",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          544485,
+          544485,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493e9",
+        "instruction": "mov    %r8d,0x20(%rsp)",
+        "events": [
+          37,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x493fb",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          754984,
+          754984,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49410",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          754984,
+          754984,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4941f",
+        "instruction": "mov    0x30(%rsp),%rcx",
+        "events": [
+          755021,
+          755021,
+          0,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49445",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49473",
+        "instruction": "cmp    0x88(%rsp),%ecx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49483",
+        "instruction": "mov    0x20(%rsp),%ebx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49487",
+        "instruction": "mov    0x68(%rsp),%r9d",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4948c",
+        "instruction": "mov    0x10(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494a5",
+        "instruction": "mov    0x88(%rsp),%r10d",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494b7",
+        "instruction": "mov    0x48(%rsp),%r12d",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494c1",
+        "instruction": "mov    %ecx,0x48(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494cd",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x494e3",
+        "instruction": "mov    0x28(%rsp),%r11",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49501",
+        "instruction": "mov    %r12,0x10(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4950d",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49521",
+        "instruction": "mov    0x28(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49526",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49533",
+        "instruction": "mov    %ecx,0x20(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49537",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49545",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49557",
+        "instruction": "mov    0x10(%rsp),%rcx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49563",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4957c",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          127,
+          127,
+          0,
+          28,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49581",
+        "instruction": "mov    0x10(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4958e",
+        "instruction": "mov    %eax,0x68(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49592",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495a3",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495bf",
+        "instruction": "mov    0x98(%rsp),%rax",
+        "events": [
+          127,
+          127,
+          0,
+          127,
+          126,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495ca",
+        "instruction": "mov    %rax,0x58(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495cf",
+        "instruction": "mov    0x10(%rsp),%rax",
+        "events": [
+          127,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495d4",
+        "instruction": "mov    %rax,0x80(%rsp)",
+        "events": [
+          127,
+          0,
+          127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495de",
+        "instruction": "mov    %r8,0x80(%rsp)",
+        "events": [
+          106,
+          0,
+          106,
+          106,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495e6",
+        "instruction": "mov    0x98(%rsp),%rax",
+        "events": [
+          106,
+          106,
+          0,
+          0,
+          106,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x495f1",
+        "instruction": "mov    %rax,0x58(%rsp)",
+        "events": [
+          106,
+          0,
+          106,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4961f",
+        "instruction": "cmp    0x50(%rsp),%rsi",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4962a",
+        "instruction": "mov    0x8(%rsp),%rdx",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4964c",
+        "instruction": "mov    0x48(%rsp),%ebp",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49653",
+        "instruction": "mov    %eax,0x48(%rsp)",
+        "events": [
+          503182,
+          0,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4965f",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49675",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49699",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          502973,
+          502973,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496b1",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          502973,
+          502973,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496be",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496d0",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496e9",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          502949,
+          502949,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x496fe",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          502949,
+          502949,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4970a",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          503182,
+          503182,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49718",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          503182,
+          503182,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49751",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          754997,
+          754997,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49769",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          754997,
+          754997,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49776",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49796",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497ae",
+        "instruction": "cmp    0x58(%rsp),%r14",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497b3",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          755021,
+          755021,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497c0",
+        "instruction": "cmp    0x88(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497c7",
+        "instruction": "mov    0x98(%rsp),%rbx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          232,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x497f7",
+        "instruction": "mov    0x88(%rsp),%r9d",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49809",
+        "instruction": "mov    0x48(%rsp),%edx",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49810",
+        "instruction": "mov    %eax,0x48(%rsp)",
+        "events": [
+          159,
+          0,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4981c",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49832",
+        "instruction": "mov    0x28(%rsp),%r11",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49857",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4986f",
+        "instruction": "mov    0x28(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4987c",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          159,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4988e",
+        "instruction": "mov    0x28(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498ab",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498c0",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          159,
+          159,
+          0,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498cc",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498da",
+        "instruction": "mov    0x28(%rsp),%rcx",
+        "events": [
+          159,
+          159,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x498f7",
+        "instruction": "mov    0x48(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          74,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49901",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49906",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4990b",
+        "instruction": "mov    %ebp,0x70(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4990f",
+        "instruction": "mov    0x20(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49913",
+        "instruction": "mov    %eax,0xa0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49957",
+        "instruction": "mov    0x80(%rsp),%r8",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49974",
+        "instruction": "mov    0xa0(%rsp),%edi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a19",
+        "instruction": "mov    0x28(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a1e",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a23",
+        "instruction": "mov    0x68(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a27",
+        "instruction": "mov    %eax,0x70(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a2b",
+        "instruction": "mov    %r10d,0xa0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a33",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a48",
+        "instruction": "mov    0x18(%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a79",
+        "instruction": "cmpl   $0x0,0x10(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49a98",
+        "instruction": "mov    0xa0(%rsp),%edi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b03",
+        "instruction": "mov    0x48(%rsp),%eax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b0b",
+        "instruction": "mov    %rax,0x38(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b10",
+        "instruction": "mov    %rax,0x40(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b25",
+        "instruction": "mov    %rax,0xc0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b2f",
+        "instruction": "mov    0x88(%rsp),%r12d",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b37",
+        "instruction": "mov    %r13d,0x94(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b4c",
+        "instruction": "mov    %r12d,0xa0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b54",
+        "instruction": "mov    %rbx,0x70(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b63",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          447847,
+          447847,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b68",
+        "instruction": "mov    0x18(%rsp),%r10",
+        "events": [
+          447847,
+          447847,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b70",
+        "instruction": "mov    0xa0(%rsp),%r12d",
+        "events": [
+          1645475,
+          1645475,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b81",
+        "instruction": "mov    0x30(%rsp),%rdx",
+        "events": [
+          1645475,
+          1645475,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49b86",
+        "instruction": "mov    0x40(%rsp),%r14",
+        "events": [
+          1645475,
+          1645475,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49bab",
+        "instruction": "mov    0x28(%rsp),%rbx",
+        "events": [
+          1645475,
+          1645475,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49be2",
+        "instruction": "mov    %rcx,0x8(%rsp)",
+        "events": [
+          1645475,
+          0,
+          1645475,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49c0f",
+        "instruction": "incq   0x70(%rsp)",
+        "events": [
+          1384127,
+          0,
+          1384127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49c17",
+        "instruction": "mov    %r12d,0xa0(%rsp)",
+        "events": [
+          1384127,
+          0,
+          1384127,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49cb9",
+        "instruction": "mov    %r15,0x20(%rsp)",
+        "events": [
+          601212,
+          0,
+          601212,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49cbe",
+        "instruction": "mov    %r13,0x10(%rsp)",
+        "events": [
+          601212,
+          0,
+          601212,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49d3d",
+        "instruction": "mov    0x10(%rsp),%r13",
+        "events": [
+          262121,
+          262121,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49d45",
+        "instruction": "mov    0x20(%rsp),%r15",
+        "events": [
+          262121,
+          262121,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49dbb",
+        "instruction": "mov    0x38(%rsp),%rcx",
+        "events": [
+          799044,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49dc0",
+        "instruction": "mov    %rcx,0x10(%rsp)",
+        "events": [
+          799044,
+          0,
+          799044,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49ddc",
+        "instruction": "mov    %ecx,0x50(%rsp)",
+        "events": [
+          799044,
+          0,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49dfe",
+        "instruction": "add    0x50(%rsp),%edi",
+        "events": [
+          798970,
+          798970,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e0b",
+        "instruction": "mov    %rdi,0x20(%rsp)",
+        "events": [
+          798970,
+          0,
+          798970,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e33",
+        "instruction": "mov    %r11,0x58(%rsp)",
+        "events": [
+          292032,
+          0,
+          292032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49e73",
+        "instruction": "mov    0x18(%rsp),%r10",
+        "events": [
+          210756,
+          210756,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49ed9",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          210756,
+          210756,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f22",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          74,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f38",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          74,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f6a",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          74,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49f80",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          74,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x49fc0",
+        "instruction": "mov    0x10(%rsp),%rdi",
+        "events": [
+          350986,
+          350986,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a01f",
+        "instruction": "mov    %r11,0x58(%rsp)",
+        "events": [
+          350986,
+          0,
+          350986,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a031",
+        "instruction": "mov    0x10(%rsp),%rcx",
+        "events": [
+          315385,
+          315385,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a086",
+        "instruction": "mov    0x50(%rsp),%ecx",
+        "events": [
+          643018,
+          643018,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0a8",
+        "instruction": "or     0x58(%rsp),%r11",
+        "events": [
+          643018,
+          643018,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0ad",
+        "instruction": "mov    0x20(%rsp),%r12",
+        "events": [
+          643018,
+          643018,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0ce",
+        "instruction": "mov    %r8d,0x50(%rsp)",
+        "events": [
+          799044,
+          0,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0d6",
+        "instruction": "sub    0x10(%rsp),%r8",
+        "events": [
+          799044,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0f9",
+        "instruction": "mov    0x8(%rsp),%rcx",
+        "events": [
+          799044,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a0fe",
+        "instruction": "mov    %rcx,0x40(%rsp)",
+        "events": [
+          799044,
+          0,
+          799044,
+          72,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a103",
+        "instruction": "mov    0x20(%rsp),%rdi",
+        "events": [
+          799044,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a11c",
+        "instruction": "mov    0x50(%rsp),%r8d",
+        "events": [
+          799044,
+          799044,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a1b1",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a1d1",
+        "instruction": "mov    0x18(%rsp),%r10",
+        "events": [
+          986872,
+          986872,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a215",
+        "instruction": "mov    0x10(%rsp),%r13",
+        "events": [
+          339091,
+          339091,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a21d",
+        "instruction": "mov    0x20(%rsp),%r15",
+        "events": [
+          339091,
+          339091,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4a26a",
+        "instruction": "mov    %rdi,0x20(%rsp)",
+        "events": [
+          74,
+          0,
+          74,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b1f7",
+        "instruction": "mov    0x70(%rsp),%rbx",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b200",
+        "instruction": "mov    0x40(%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b205",
+        "instruction": "sub    0x38(%rsp),%rax",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b212",
+        "instruction": "mov    0x30(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b225",
+        "instruction": "mov    0x28(%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b236",
+        "instruction": "mov    0x98(%rsp),%r14",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2b2",
+        "instruction": "mov    %edx,0x70(%rsp)",
+        "events": [
+          107,
+          0,
+          107,
+          0,
+          0,
+          104,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2b6",
+        "instruction": "mov    %ebp,0xa0(%rsp)",
+        "events": [
+          107,
+          0,
+          107,
+          0,
+          0,
+          104,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2bf",
+        "instruction": "mov    0x18(%rsp),%rcx",
+        "events": [
+          107,
+          107,
+          0,
+          107,
+          105,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2e1",
+        "instruction": "mov    %edx,0x70(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          126,
+          0,
+          123,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b2e5",
+        "instruction": "mov    %r9d,0xa0(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          0,
+          0,
+          122,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b316",
+        "instruction": "mov    %r9d,0xa0(%rsp)",
+        "events": [
+          126,
+          0,
+          126,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b321",
+        "instruction": "mov    0x18(%rsp),%rcx",
+        "events": [
+          126,
+          126,
+          0,
+          0,
+          122,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b33c",
+        "instruction": "mov    0x40(%rsp),%r13",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b34a",
+        "instruction": "mov    0x38(%rsp),%rbp",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b36f",
+        "instruction": "mov    %al,0x94(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b376",
+        "instruction": "mov    %rdx,0x10(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3cf",
+        "instruction": "mov    %rax,0xe8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          233,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3dc",
+        "instruction": "mov    %rax,0x110(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          233,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3e9",
+        "instruction": "mov    %rax,0xb0(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3f1",
+        "instruction": "mov    %rbx,0xf8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b3fb",
+        "instruction": "cmpl   $0x10000,0x88(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b40f",
+        "instruction": "mov    0xd8(%rsp),%rsi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b417",
+        "instruction": "mov    0xe0(%rsp),%rdx",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b429",
+        "instruction": "mov    0x108(%rsp),%rdi",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b442",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b44d",
+        "instruction": "mov    %rcx,0x98(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b455",
+        "instruction": "mov    %ecx,0xd4(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b460",
+        "instruction": "mov    %rax,0x128(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b468",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          233,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b477",
+        "instruction": "movl   $0x0,0x8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b47f",
+        "instruction": "mov    %r13,0xc8(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          164,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b489",
+        "instruction": "mov    %rbp,0x58(%rsp)",
+        "events": [
+          233,
+          0,
+          233,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4a0",
+        "instruction": "mov    0x108(%rsp),%rax",
+        "events": [
+          59648,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4ac",
+        "instruction": "mov    0x120(%rsp),%rax",
+        "events": [
+          59648,
+          59648,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4be",
+        "instruction": "mov    %r14,0x80(%rsp)",
+        "events": [
+          20024,
+          0,
+          20024,
+          142,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4c6",
+        "instruction": "mov    %edx,0x104(%rsp)",
+        "events": [
+          20024,
+          0,
+          20024,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4d0",
+        "instruction": "mov    %eax,0x8(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4d4",
+        "instruction": "mov    0x104(%rsp),%edx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4dd",
+        "instruction": "mov    0x80(%rsp),%r14",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b4e7",
+        "instruction": "mov    0x98(%rsp),%rax",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b503",
+        "instruction": "mov    %rsi,0x50(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b51d",
+        "instruction": "mov    %esi,0x68(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b521",
+        "instruction": "mov    0x8(%rsp),%edx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b52c",
+        "instruction": "mov    %esi,0x20(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b53c",
+        "instruction": "mov    0x50(%rsp),%rax",
+        "events": [
+          827858,
+          827858,
+          0,
+          33,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b54b",
+        "instruction": "mov    %rcx,0x88(%rsp)",
+        "events": [
+          827858,
+          0,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b56e",
+        "instruction": "mov    0x80(%rsp),%rdx",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b592",
+        "instruction": "mov    0x58(%rsp),%rcx",
+        "events": [
+          133,
+          133,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b5d2",
+        "instruction": "mov    %esi,0xc0(%rsp)",
+        "events": [
+          368867,
+          0,
+          368867,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b5db",
+        "instruction": "mov    0x20(%rsp),%esi",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b644",
+        "instruction": "cmpb   $0x0,0x94(%rsp)",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b64e",
+        "instruction": "cmp    %esi,0xb0(%rsp)",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b65b",
+        "instruction": "mov    0xf8(%rsp),%rax",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b66c",
+        "instruction": "cmp    0xb0(%rsp),%rsi",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b67a",
+        "instruction": "mov    0xf8(%rsp),%rax",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b686",
+        "instruction": "mov    0x88(%rsp),%rcx",
+        "events": [
+          52959,
+          52959,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6b3",
+        "instruction": "mov    %rdi,0x130(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6c1",
+        "instruction": "mov    0x128(%rsp),%rcx",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6d6",
+        "instruction": "mov    %r11,0xf0(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6de",
+        "instruction": "mov    %r8d,0xd0(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6e6",
+        "instruction": "mov    %rsi,0x118(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b6f6",
+        "instruction": "mov    %eax,0x100(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b708",
+        "instruction": "mov    %rax,0xb8(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b713",
+        "instruction": "mov    0x58(%rsp),%rbp",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b747",
+        "instruction": "mov    0x58(%rsp),%rax",
+        "events": [
+          167388,
+          167388,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7a0",
+        "instruction": "mov    %rbx,0xa0(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          69,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7a8",
+        "instruction": "mov    %rax,0xa8(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7b0",
+        "instruction": "mov    %dl,0xa0(%rsp,%rbp,1)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7ba",
+        "instruction": "mov    0xa0(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7c2",
+        "instruction": "mov    %rax,0x70(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7c7",
+        "instruction": "mov    0xa8(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7cf",
+        "instruction": "mov    %rax,0x78(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7d4",
+        "instruction": "cmpb   $0x0,0x94(%rsp)",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7e2",
+        "instruction": "mov    %r8d,0xd0(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7ea",
+        "instruction": "mov    %rsi,0x118(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7f6",
+        "instruction": "mov    0x78(%rsp),%rcx",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b7fb",
+        "instruction": "mov    0x70(%rsp),%rax",
+        "events": [
+          210180,
+          210180,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b83a",
+        "instruction": "mov    %r11,0xf0(%rsp)",
+        "events": [
+          210180,
+          0,
+          210180,
+          157,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b857",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b85c",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b864",
+        "instruction": "mov    %rax,0xb8(%rsp)",
+        "events": [
+          1,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b88e",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b8b2",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          354521,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b8b7",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          354521,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4b98b",
+        "instruction": "movaps %xmm0,0x70(%rsp)",
+        "events": [
+          354521,
+          0,
+          354521,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba33",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba42",
+        "instruction": "mov    0xc8(%rsp),%r13",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba4a",
+        "instruction": "mov    0x58(%rsp),%rbp",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba4f",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          135560,
+          135560,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba7e",
+        "instruction": "cmp    0xb8(%rsp),%rbx",
+        "events": [
+          393324,
+          393324,
+          0,
+          233,
+          1,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4ba9a",
+        "instruction": "mov    0x58(%rsp),%rbp",
+        "events": [
+          393324,
+          393324,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bac7",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bacc",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          2,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bad4",
+        "instruction": "mov    %rax,0xb8(%rsp)",
+        "events": [
+          2,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb2b",
+        "instruction": "mov    0x80(%rsp),%rax",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb41",
+        "instruction": "mov    0xf0(%rsp),%r8",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb49",
+        "instruction": "mov    %r8d,0x70(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb4e",
+        "instruction": "mov    %r13d,0x74(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb53",
+        "instruction": "movq   $0x0,0x78(%rsp)",
+        "events": [
+          105728,
+          0,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb5f",
+        "instruction": "cmpb   $0x0,0x94(%rsp)",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bb67",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bc6a",
+        "instruction": "mov    0x130(%rsp),%rdi",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bc72",
+        "instruction": "mov    0x100(%rsp),%r15d",
+        "events": [
+          105728,
+          105728,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bc84",
+        "instruction": "and    0x110(%rsp),%r14",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bc8c",
+        "instruction": "mov    0xe8(%rsp),%rax",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd18",
+        "instruction": "mov    %r8,0xb8(%rsp)",
+        "events": [
+          42215,
+          0,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd26",
+        "instruction": "mov    0xb8(%rsp),%r8",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd2e",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd33",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          42215,
+          42215,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd45",
+        "instruction": "mov    0xf0(%rsp),%rax",
+        "events": [
+          1022,
+          1022,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd65",
+        "instruction": "mov    0xd8(%rsp),%rax",
+        "events": [
+          187032,
+          187032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bd84",
+        "instruction": "movdqa 0x70(%rsp),%xmm0",
+        "events": [
+          187032,
+          187032,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdbb",
+        "instruction": "mov    0xe8(%rsp),%rax",
+        "events": [
+          187032,
+          187032,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdca",
+        "instruction": "mov    0xb0(%rsp),%rsi",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdd2",
+        "instruction": "mov    0x118(%rsp),%rdi",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bde2",
+        "instruction": "mov    0xf8(%rsp),%rax",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdea",
+        "instruction": "mov    0xd0(%rsp),%ecx",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdfa",
+        "instruction": "mov    0x60(%rsp),%r15",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bdff",
+        "instruction": "mov    0xc8(%rsp),%r13",
+        "events": [
+          315908,
+          315908,
+          0,
+          26,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be07",
+        "instruction": "mov    0x88(%rsp),%rcx",
+        "events": [
+          315908,
+          315908,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be19",
+        "instruction": "mov    0xc0(%rsp),%esi",
+        "events": [
+          368867,
+          368867,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be33",
+        "instruction": "mov    0x20(%rsp),%edx",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be5e",
+        "instruction": "mov    0x8(%rsp),%eax",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be64",
+        "instruction": "cmp    0x68(%rsp),%eax",
+        "events": [
+          827858,
+          827858,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be6e",
+        "instruction": "mov    0x50(%rsp),%rax",
+        "events": [
+          816102,
+          816102,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be7a",
+        "instruction": "mov    %rdx,0x98(%rsp)",
+        "events": [
+          816102,
+          0,
+          816102,
+          232,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4be82",
+        "instruction": "mov    %edx,0xd4(%rsp)",
+        "events": [
+          816102,
+          0,
+          816102,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bea2",
+        "instruction": "mov    0x88(%rsp),%rcx",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4beaa",
+        "instruction": "mov    0x10(%rsp),%r10",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4beaf",
+        "instruction": "mov    0x18(%rsp),%r9",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bed5",
+        "instruction": "pcmpeqb 0x70(%rsp),%xmm0",
+        "events": [
+          92956,
+          92956,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x4bffa",
+        "instruction": "cmpl   $0x0,0x98(%rsp)",
+        "events": [
+          233,
+          233,
+          0,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5196a",
+        "instruction": "cmpl   $0x1,(%rsp)",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x51970",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          12,
+          12,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52852",
+        "instruction": "cmpb   $0x0,0x8(%rsp)",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5285d",
+        "instruction": "mov    0x10(%rsp),%rax",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52895",
+        "instruction": "cmpb   $0x0,0x8(%rsp)",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5289c",
+        "instruction": "mov    0x10(%rsp),%rax",
+        "events": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529ae",
+        "instruction": "mov    %r9,0x40(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529bd",
+        "instruction": "mov    %r8,0x38(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529c5",
+        "instruction": "mov    %rsi,0x30(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529d1",
+        "instruction": "mov    %rax,0x20(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529da",
+        "instruction": "mov    %rsi,0x28(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529e8",
+        "instruction": "mov    %r8d,0x18(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          54,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529f0",
+        "instruction": "mov    %r8d,0x1c(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529f9",
+        "instruction": "mov    %rax,(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x529fd",
+        "instruction": "mov    %rdi,0x50(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52a11",
+        "instruction": "mov    %r10,0x8(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52a19",
+        "instruction": "mov    %ecx,0x14(%rsp)",
+        "events": [
+          149759,
+          0,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52a52",
+        "instruction": "add    0x1c(%rsp),%edi",
+        "events": [
+          839198,
+          839198,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52a77",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          839198,
+          839198,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52afc",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          37,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52b67",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          37,
+          37,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52bcf",
+        "instruction": "mov    (%rsp),%rax",
+        "events": [
+          265010,
+          265010,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52c29",
+        "instruction": "mov    %rax,0x48(%rsp)",
+        "events": [
+          281454,
+          0,
+          281454,
+          223,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52c37",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          281454,
+          281454,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52c8c",
+        "instruction": "mov    0x48(%rsp),%rax",
+        "events": [
+          281454,
+          281454,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d16",
+        "instruction": "sub    (%rsp),%rbx",
+        "events": [
+          621059,
+          621059,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d32",
+        "instruction": "mov    0x50(%rsp),%rax",
+        "events": [
+          621059,
+          621059,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d4e",
+        "instruction": "cmp    0x30(%rsp),%eax",
+        "events": [
+          839198,
+          839198,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d79",
+        "instruction": "mov    0x8(%rsp),%rcx",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d85",
+        "instruction": "mov    0x20(%rsp),%r14",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52d9d",
+        "instruction": "add    0x30(%rsp),%ebx",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52dc7",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          645,
+          645,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52e02",
+        "instruction": "add    0x8(%rsp),%eax",
+        "events": [
+          149114,
+          149114,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52e10",
+        "instruction": "sub    0x14(%rsp),%r10d",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52e15",
+        "instruction": "add    0x18(%rsp),%r10d",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52e1a",
+        "instruction": "mov    0x38(%rsp),%rax",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52e22",
+        "instruction": "mov    0x40(%rsp),%rax",
+        "events": [
+          149759,
+          149759,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52f7e",
+        "instruction": "mov    %r9,0x40(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52f8f",
+        "instruction": "mov    %r8,0x38(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52f97",
+        "instruction": "mov    %rsi,0x30(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fa3",
+        "instruction": "mov    %rcx,0x20(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fac",
+        "instruction": "mov    %rsi,0x28(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fba",
+        "instruction": "mov    %r8d,0x18(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          178,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fc2",
+        "instruction": "mov    %r8d,0x1c(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fcb",
+        "instruction": "mov    %rcx,(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fcf",
+        "instruction": "mov    %rdi,0x50(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fe3",
+        "instruction": "mov    %rax,0x8(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x52fe8",
+        "instruction": "mov    %r10d,0x14(%rsp)",
+        "events": [
+          111589,
+          0,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53021",
+        "instruction": "add    0x1c(%rsp),%edi",
+        "events": [
+          445645,
+          445645,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5304b",
+        "instruction": "mov    0x28(%rsp),%rax",
+        "events": [
+          445645,
+          445645,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x530cb",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          4,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53137",
+        "instruction": "mov    (%rsp),%r8",
+        "events": [
+          4,
+          4,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x531a5",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          80964,
+          80964,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x531ff",
+        "instruction": "mov    %r8,0x48(%rsp)",
+        "events": [
+          82356,
+          0,
+          82356,
+          233,
+          0,
+          0,
+          1,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5320d",
+        "instruction": "mov    (%rsp),%rsi",
+        "events": [
+          82356,
+          82356,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53262",
+        "instruction": "mov    0x48(%rsp),%r8",
+        "events": [
+          82356,
+          82356,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x532ca",
+        "instruction": "mov    (%rsp),%rcx",
+        "events": [
+          227643,
+          227643,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5330b",
+        "instruction": "mov    0x50(%rsp),%rcx",
+        "events": [
+          227643,
+          227643,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53327",
+        "instruction": "cmp    0x30(%rsp),%eax",
+        "events": [
+          445645,
+          445645,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53351",
+        "instruction": "mov    0x8(%rsp),%rcx",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5335d",
+        "instruction": "mov    0x20(%rsp),%rbx",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x53376",
+        "instruction": "add    0x30(%rsp),%r8d",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x5339e",
+        "instruction": "mov    0x8(%rsp),%rax",
+        "events": [
+          67,
+          67,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x533d4",
+        "instruction": "add    0x8(%rsp),%eax",
+        "events": [
+          111522,
+          111522,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x533e2",
+        "instruction": "sub    0x14(%rsp),%ebp",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x533e6",
+        "instruction": "add    0x18(%rsp),%ebp",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x533ea",
+        "instruction": "mov    0x38(%rsp),%rax",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      {
+        "address": "0x533f1",
+        "instruction": "mov    0x40(%rsp),%rax",
+        "events": [
+          111589,
+          111589,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      }
+    ]
+  }
+}
