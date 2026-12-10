@@ -1,0 +1,13 @@
+id = "explore--live-memory-ledger-writer-brief"
+holder = "codex"
+instance = "0eccebf4d2310134"
+session = "49192b8e0958"
+claimed_at = "2026-12-10T08:22:17+00:00"
+expires = "2026-12-10T16:22:17+00:00"
+owned_paths = ["research/explorations/live-memory-ledger-writer-brief/"]
+mechanisms = ["editorial-live-payload-capacity-window"]
+programmes = ["explore"]
+question = "Which memory is simultaneously live in a shipped Open block, and why do RSS per worker and blocks-per-worker fail to establish cache demand or a sufficient delivery window?"
+draws_on = ["docs/journal/2026-12-08-exchange/2018-chatgpt.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
+base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
+released = false
