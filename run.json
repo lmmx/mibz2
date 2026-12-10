@@ -5,11 +5,11 @@
   "custodian": "65fd53e51f1dd00d",
   "custody_deadline": "2026-12-10T15:07:58Z",
   "mode": "swarm",
-  "reason": "Owner bound one preference peer reached. Separate own clone verified at /workspace/peers/20261210T130758Z-8193a5-1. Bounded join custody; no native archive; terminal retirement requires independent departure, hold, and process verification. No refill.",
+  "reason": "Owner bound one completed. Native archives 0; verified terminal retirements 1; outstanding custody 0. Peer terminal; independent depart --repo passed with work preserved, clean tree, no stashes, one worktree; no remaining peer processes; origin lease released=true. PR 3003 exact head 6aff86e2e1ff932ceb0dbf891e38cc95cd79ad1f has durable CI continuation. Dense-table STOP, no production/i9 changes; T113 parked. No refill or wakeup.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T13:07:58Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T13:12:47Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T13:32:03Z"
 }
