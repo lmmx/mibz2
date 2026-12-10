@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--open-edge-trace-review--integrate"
 next = "Verify the exact PR head, inspect applicable CI and merge #3002 with the ordinary gates; then release this investigation hold and depart."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "d679048cd0d8"
-waiter_until = 1796907814
