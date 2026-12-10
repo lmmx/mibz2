@@ -1,0 +1,11 @@
+action = "integrate-pr2994"
+by = "codex"
+claim = "permutation-product-discovery--at1-weighted-list-embedding"
+critical = false
+declared_at = 1796896608
+dep = "pr:2994@79829595874b09039b7304d2bfe44ad9f0790434"
+independent = false
+key = "permutation-product-discovery--at1-weighted-list-embedding--integrate-pr2994"
+next = "Read PR #2994 checks at exact head 79829595874b09039b7304d2bfe44ad9f0790434; classify any failures against master (local complete-premise frontier check has only the existing nine-blog limit); acquire this same investigation, verify, run exact-head merge gates, merge the proof/checker, then release and record disposition. Research result is complete; integration is pending."
+priority = 2
+state = "waiting"
