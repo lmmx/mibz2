@@ -14,6 +14,51 @@ Define and test a relational atlas of finite-permutation representations and ope
 Begin with a small panel of existing contracts (run/bucket descriptions, interval translations, labelled bands, exact first-return products, packed maps where compatible). Identify candidate lateral transformations from the existing product and constructor receipts, not only routes from raw input. In particular test whether inverse propagation of label/translation/anchor-membership discontinuities can construct exact first-return bands without enumerating every anchor trajectory, or whether it reduces to expensive chasing. The band-count theorem bounds the number of records, not construction time or word bytes. Use a bounded falsifier; do not presume the approach works. Compare direct construction with at least one compatible composed route or route reusing an already-required intermediate, charging that intermediate's acquisition when it is not already available. Retain useful intermediate primitives and scoped obstructions even when an application route loses.
 Develop a small executable or reproducible relational projection from immutable evidence under the owned paths, with example queries from different starting objects to different target contracts. Expose measured routes and unknown edges without requiring a global optimiser, learned policy, all-pairs materialisation, new scheduler or permanent agent roles. A scalar shortest-path calculation is valid only for nonnegative additive costs in an explicitly fixed state/regime; otherwise retain cost vectors, resource constraints and Pareto comparisons. The eventual next-operation policy is a research possibility, not an implementation requirement.
 Keep the four existing P2 activities and their ownership intact. Use product discovery for new products, constructor golf for paid implementations, independent incubation for reusable primitives and valuation for catalogue import/current prices. Do not acquire their paths or duplicate their experiments. Propose any schema or integration changes beyond the owned paths as ordinary scoped follow-ons, with no change to adoption, review, admission, spending or custody rules. The journal response is conceptual input, not an acceptance criterion.
+
+Consolidated 9 December 2026 at master 68ba93bf01485ae811d570178be2e5dcfefde938:
+retain at idea and narrow the next contribution to the missing typed relational
+projection and one compatible direct-versus-composed/reuse comparison. Neither
+owned output directory exists at this snapshot, so the original deliverable is
+not complete. The initial conceptual leads now have substantial exact evidence;
+do not repeat them as unanswered questions or import their counts as timings.
+
+- Reuse full-domain labelled composition (e65e4e38:frontier/atlas/products/2026-12-01-labelled-band-composition.md),
+  sparse/rank adapters (12587e49:frontier/atlas/products/2026-12-01-sparse-labelled-coordinates.md),
+  and nested return induction (81cacf09:frontier/atlas/products/2026-12-02-nested-return-induction.md).
+  A small first panel can distinguish full-domain labelled bands, original-coordinate
+  sparse bands, compact-rank bands and certified first-return bands. Composition
+  is not first-return induction: cycles may split, word arenas must agree, and
+  a first-return input needs certified words and base-step counts. Rank lifting
+  can add 2(a-1) cuts; constant input/output band counts do not bound the existing
+  nested-return constructor's work or retained DAG. Preserve those counterexamples.
+- The inverse-boundary lead has been tested: fd2b5b9a:frontier/atlas/products/2026-12-06-bwt-direct-return-boundaries.md
+  establishes exact boundary links and records 13.56M surviving pair translations.
+  Its suggested composed-jump successor also exists: 0bbb7a87:frontier/atlas/constructors/2026-12-06-monochromatic-composed-jumps.md
+  reduces chase to 6.14M operations but the best combined chase/spelling path still
+  costs 21.60M and fails both frozen Stage 2 gates. That is a scoped full-dictionary
+  acquisition obstruction, not a disproof of boundary methods or compact products.
+- Composition/reuse has both negative and positive controls. 815e4c7e:frontier/atlas/products/2026-12-06-derived-acquisition-by-composition.md
+  reports chain/direct E_sub = 0.9818 and tree(16)/direct_sum(16) = 0.7825, failing
+  its rules; fc5b66d5:frontier/atlas/products/2026-12-06-derived-text-composition-acquisition.md
+  proves the L-run-piece floor within word-valid elimination from L's run bands.
+  The proposed union-root successor is also finished: e9bd2176:frontier/atlas/products/2026-12-07-union-root-acquisition.md
+  passes U1/U2 (H_U/S_U = 0.1969; 16 targets = 0.554 n substitutions), while still
+  costing 4.27 times Open's edge count and leaving discovery/spelling uncharged.
+  These are operation-count results with different target sets, not observed
+  wall-time routes or interchangeable costs. Do not rerun unchanged STOPs.
+
+The remaining bounded question is which exact route is admissible from a declared
+already-available representation, and what acquisition, conversion, word handling,
+validation, intermediate lifetime and consumer cost is still owed. Prefer a direct
+sparse-versus-rank-adapted composition, or direct-versus-nested return pair, using
+the existing reference operations under the original frozen stop_test. Freeze the
+chosen panel and comparison before any new data. Encode the published obstructions
+and shared-root case as source-pinned examples; exclude incompatible routes and
+keep unknown wall costs unknown. Charge acquisition when the starting intermediate
+is not already required. Do not expand this into a new boundary-constructor or
+derived-column campaign, catalogue schema change, global optimiser or price import.
+Admission and an ordinary claim are still required before implementing this idea;
+this consolidation neither consumes an open slot nor changes any frozen verdict.
 """
 why = """
 The atlas records desirable products and their individual constructors but does not yet express economical conversions between representations as first-class evidence. A typed graph of transformations can reveal composition, reuse of intermediate work and independently valuable operations, and make constructor obstructions informative across products. Tubeulator's distance-field/next-hop distinction motivates separating cost estimation from actionable routes; it does not establish a mathematical equivalence or a performance gain.
