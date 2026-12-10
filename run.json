@@ -5,11 +5,11 @@
   "custodian": "9256ae571185f635",
   "custody_deadline": "2026-12-10T16:06:00Z",
   "mode": "swarm",
-  "reason": "Five native completed turns independently audited: preserved own clones, released origin leases, exact merged PRs 2999/3002 or reviewed handoffs 2997/3001/3003; no active peer processes. Native archives zero; verified terminal retirements five; outstanding custody one (2998 review/integration). No refill or wakeup; bounded join continues.",
+  "reason": "Finite preference swarm complete: six independently selected reviews, six native terminal turns, six independent depart audits passed, all origin holds released, no active peer processes; clones retained. Native archives zero; verified terminal retirements six; outstanding custody zero. Merged PR2999 exact df306df8 and PR3002 exact 911ea302. Reviewed exact-head CI handoffs: PR2997 419d5617, PR2998 6d3ff21b, PR3001 ea634ee0, PR3003 ef32a928. Storage correctness, cache models and physical measurements separated; T113/dense STOP preserved, plain Rust M2 four/eight-lane dependency retained. No compact-tag duplication, i9 queue, refill, successor or wakeup. Incidents none.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T14:06:00Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-10T14:22:15Z"
+  "updated_at": "2026-12-10T14:26:34Z"
 }
