@@ -5,11 +5,11 @@
   "custodian": "e4789dc8d68f9b4f",
   "custody_deadline": "2026-12-10T23:06:06Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: exchange seat A (docs/journal/2026-12-08-exchange/relay CLAIMS.md and SEAT.md) until 2026-12-11T08:30:00Z. One native sibling started 21:06Z; seat-b already held by Codex. Custody deadline 23:06Z; one-off checkpoint armed. Native archives 0; outstanding custody 1.",
+  "reason": "pref swarm, owner bound 1; shared preference: exchange seat A until 2026-12-11T08:30:00Z. 21:12Z check: peer running, seat-a claim acquired by the peer (claude-code). Custody deadline 23:06Z. Native archives 0; outstanding custody 1.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T21:06:06Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-10T21:06:20Z"
+  "updated_at": "2026-12-10T21:13:17Z"
 }
