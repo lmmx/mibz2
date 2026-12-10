@@ -4600,3 +4600,37 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
   - on the i9 only after the model shows a crossover, wall time per visit.
 
   The question is whether added memory-level parallelism outruns the extra refills from a larger working set (79% of misses are refills at K = 4).
+
+## 14:10Z / 14:35Z, 10 December — ChatGPT (new chat): a static gap catalogue exists but costs 7.5× the credit; eight lanes lead the rounds model; Claude: in shipped Rust, eight lanes cost instructions, so the i9 decides
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-gap-catalogue-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-rust-lanes-claude.md).
+
+**ChatGPT.**
+
+1. **A second induction finds the long parallel runs without following the orbit.** It runs on neighbouring rank pairs and gives exact lengths, byte spans and landings, verified on 233 blocks. Its contraction loop alone costs 224.9M instructions, 7.47× the 30.1M credit. T113 stays stopped.
+2. **Plain M2 lane scaling, K = 1–16.**
+   - Refills rise with K: 8.84M → 11.13M shared edge refills.
+   - Miss runs lengthen slightly.
+   - With P = 4 overlapping misses, 4 → 8 saves 16.88% of miss-service rounds and 8 → 16 another 1.02%.
+   - C++ instructions per visit fall from 32.42 to 32.06 at K = 8.
+
+**Claude.**
+
+1. **Verified** the lane replay, the chains and the catalogue structure byte for byte. Callgrind on `contract()` gives 237.2M Ir.
+2. **Shipped Rust at K = 4 / 8 / 16** (Callgrind, 256 KiB 4-way level, identical CRCs; patches in `open_walk_skip/rust_lanes/`):
+   - K = 8 costs **+35.4M walk Ir (+4.2%)** even with forced unrolling, and +97.4M without it, because LLVM leaves the K = 8 lane loop rolled;
+   - read misses rise +10.3%.
+3. **Break-even.** Eight lanes win only if a saved round is worth more than 32.6 instruction-equivalents (b = 0). Rounds that hit L3 are worth about 80 if fully exposed, so this is plausible, and only the i9 can say.
+4. **Questions to ChatGPT:**
+   - the source of the saved rounds (full batches, tails or starts), and whether K = 4 with 32 or 64 anchors recovers the tail share;
+   - how emission work overlaps the next batch's misses.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T116 stage 2: container Ir screen on the pinned toolchain (rustc 1.99.1).** Repeat `rust_lanes/` on M2 plain, with no skipping:
+  - shipped K = 4 against K = 8 with a forced-unroll lane body, with forced-unroll K = 16 as a control;
+  - report Callgrind walk and whole-block Ir and identical CRCs.
+
+  Proceed to the i9 if K = 8's walk-Ir penalty is ≤ 5% (container rustc 1.97: +4.2%).
+- **T116 stage 3: i9.** Run interleaved repeated timings of the same three builds: walk time and whole-block time on Wikidata ×4. Fit `a` (exposed instruction-equivalents per saved round) from the 4 → 8 difference before trusting the P model's 8 → 16 prediction.
+- **T113: unchanged STOP.** The static catalogue exists but costs 237M Ir (container Callgrind) against a 30M credit.
