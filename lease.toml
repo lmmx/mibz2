@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate the completed exact-head strict-suffix census PR #2988 without additional measurements or changing its frozen diagnostic scope."
 checkpoint = "research/open-strict-suffix-price"
 base = "c5c9e6c6c91653b97d4f6a4ab270850f262bb48d"
-released = false
+released = true
