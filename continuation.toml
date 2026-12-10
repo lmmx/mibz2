@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--open-folded-assembly"
+critical = false
+declared_at = 1796909445
+dep = "pr:3003@6aff86e2e1ff932ceb0dbf891e38cc95cd79ad1f"
+independent = false
+key = "decoder-composition--open-folded-assembly--integrate"
+next = "Resume the same investigation, read PR 3003 and its scoped dense-table STOP, verify exact-head CI and merge under OPERATIONS.md when green; no i9 or T113 implementation is authorized by this result."
+priority = 2
+state = "waiting"
