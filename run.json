@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "7cbd27177ebc598b",
   "custody_deadline": "2026-12-10T11:20:33Z",
   "mode": "swarm",
-  "reason": "Results pushed in PR2990 atac2d4d33 after recovered environment disconnect. Three frozen STOPs retained; full real bytes/arrows/rules exact, hoisted53 Open tests including486 boundary comparisons plus2 corpus/14 decoder tests pass. No performance arm qualifies for i9; production unchanged. Evidence2988/2989 merged. Peer reports no measurement processes; integration/departure pending. Native archives0, verified terminal retirements0, outstanding custody1. No refill.",
+  "reason": "Completed one-peer preference batch. PR 2988 merged 58992a30, PR 2989 merged 25fc9cc8, PR 2990 merged 026d55c0 at exact head ac2d4d33. All measured strict-loop variants scoped STOP; exact bytes/arrows/handles/births pass; no i9 or production change. Native completed turn independently observed; departure audit reports work preserved, clean checkout, no stashes, one worktree; origin strict-loop lease released; no active peer process. Native archives 0; verified terminal retirements 1; outstanding custody 0. Clone retained. Incidents preserved. No refill or successor.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T09:20:33Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T09:49:50Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T09:53:11Z"
 }
