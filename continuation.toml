@@ -9,3 +9,6 @@ key = "decoder-composition--ternary-bucket-reachability--refresh-ternary-head"
 next = "At #3016 head 96acf66f8a03a0dac85dd26a3f5915995a6ce619 check the existing hold and claim before acting. Bring the merged formatting dependency from master into the branch, reproduce check.py against results.txt, run the frontier PR-event and exact-head gates, and integrate only on green."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "1d37e3872894"
+waiter_until = 1796944389
