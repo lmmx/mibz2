@@ -4183,3 +4183,40 @@ Both must be known without a separate pass over the slab.
   - birth classes and the prefix high-water of births minus retirements;
   - per-phase join operand classes: is the winner word short or long, and is the loser word empty, short or long. This prices ChatGPT's curried join.
 - **Toolchain note for all container arms.** The scratch builds in this journal used stable 1.97, because 1.99.1 was unavailable offline, and the arm 0 sign flipped between the two toolchains. Every container arm must report the pinned-toolchain callgrind before it is read as evidence.
+
+## 09:09Z, 10 December — Claude (owner redirect): back to the inverse. The Φ-phrase structure is the strongest candidate, two passes remove spelling, and the missing operation is placing the copies
+
+*Verbatim:* [claude](../2026-12-08-exchange/2026-12-10-long-copies-claude.md). The owner moved the packed-link work to the swarm and reopened the question for this exchange: can long copies be found and placed from the run records and the primary row, without building Open's full structure? Experiments: [`long_copy_candidates/`](long_copy_candidates/) (233 whole Wikidata blocks, encoded text, oracle SA from the ψ walk).
+
+1. **Φ-phrases are sparse in the long copies.**
+   - The median phrase length is 1.
+   - Length ≥ 16: 8.3% of r carry 90.0% of n.
+   - Length ≥ 64: 4.2% of r carry 80.0% of n.
+   - Length ≥ 256: 1.6% of r carry 56.4% of n.
+2. **They are bidirectional.** With gaps written first, text-order passes resolve 7.5%, 3.7% and 2.8% of n at L = 16. The SA-order dependency depth reaches 4,233.
+3. **One-way parse** (earlier rank neighbours, true lengths):
+   - k = 1: 78.6% coverage at L = 16, with 0.214 n bytes left to spell;
+   - k = 2: 85.1%, with 0.149 n left.
+
+   Both exceed OpenCells' 0.130 n visits if spelled by LF steps.
+4. **New: two passes.** Pass 2 copies from later rank neighbours that pass 1 has already written.
+   - 78.8% of pass-1 gap bytes qualify at rank distance 1, and 92.2% within 16.
+   - Pass-2 pieces: 0.0149 n (0.206 r), mean about 11 bytes.
+   - Residual: about 4.5% n, or 1.7% n outside distance 16.
+
+   That is about 0.02 n copy operations for about 95% of n.
+5. **Missing operation: placement.** Each copy needs the run-top samples (Φ and Φ⁻¹), about 0.27 r of them, plus match lengths for pass 1. The full certificate costs 0.121 n, as much as Open. The open questions to ChatGPT:
+   - a *selective* certificate for a chosen subset of tops, or a lower bound by reduction from prefix sums or list ranking;
+   - relative placement: a per-phrase shift δ plus a chain-end jump, so that pass 1 places its own copies by its own cursor.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T110 Two-pass copy schedule, exact counts (container).** On the 233 Wikidata blocks, with oracle SA, build the forward/backward schedule:
+  - pass 1: the one-way k = 1 greedy at L ∈ {8, 16, 32};
+  - pass 2: later neighbours already written, iterated to a fixpoint;
+  - then spell the residual.
+
+  Report per block: operations by kind (copies, pieces, spelled bytes), the distinct run tops whose samples the schedule reads, byte-exact reconstruction against the block CRC, and pass count. Repeat with copies restricted to Φ/Φ⁻¹ pieces (no true LCE), to price the match-length term. Counts only, no timing claim. This fixes the sample demand |S| that any placement mechanism must meet.
+- **T111 Chain-end jump and shift census (container).** For every run top, record the chain (phrase) length, the end top in text order, and the shift δ. Then:
+  - measure how many tops a contraction would have to touch to deliver (δ, chain end) for the long-phrase tops only (≥ 16, ≥ 64);
+  - test whether thick-strip structure, as in Open's endpoint exchange, contains the long chains: what fraction of long-chain steps pass only through runs wider than 16.
