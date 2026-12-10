@@ -1,0 +1,13 @@
+id = "decoder-composition--certified-group-link-delta"
+holder = "codex"
+instance = "a39510d5b873d55a"
+session = "60353b1e41e4"
+claimed_at = "2026-12-10T21:58:39+00:00"
+expires = "2026-12-11T05:58:39+00:00"
+owned_paths = ["research/composition-probes/certified-group-link-delta/"]
+mechanisms = ["supplied-cut-group-link-delta"]
+programmes = ["decoder-composition"]
+question = "Given the certified LIMIT 16 group boundaries, how many scalar Open node writes disappear between entry and exit after retaining all live fields, and what instruction budget could pay for discovery and commit?"
+checkpoint = "research/certified-group-link-delta"
+base = "d62d7cb793e68de0961cd7f81f29a260ba54eca5"
+released = false
