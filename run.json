@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T01:20:13Z",
   "mode": "swarm",
-  "reason": "T116 PMU qualification PR #3018 head 8ddd237b with durable continuation; peer checking CI. Next check 23:44 UTC; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "T116 #3018 exact-head frontier check green; remaining CI pending. Next check 23:49 UTC; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T23:20:13Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T23:38:48Z"
+  "updated_at": "2026-12-10T23:43:37Z"
 }
