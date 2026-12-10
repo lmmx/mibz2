@@ -1,0 +1,10 @@
+id = "endpoint-direct-tie"
+holder = "codex"
+instance = "4c20c128f360badc"
+session = "3715e7849441"
+claimed_at = "2026-12-10T00:14:48+00:00"
+expires = "2026-12-10T02:14:48+00:00"
+owned_paths = ["src/open/endpoint.rs", "src/open/checks.rs", "research/endpoint-direct-tie/", "examples/endpoint_direct_tie.rs", "bench/endpoint-direct-tie.sh", "bench/cooperative/bench-endpoint-direct-tie.json", ".just/bench.just"]
+mechanisms = ["open-endpoint-direct-equal-width-replacement"]
+base = "56da3fb764afa32d1c50a0d1117bb4192d574b7a"
+released = false
