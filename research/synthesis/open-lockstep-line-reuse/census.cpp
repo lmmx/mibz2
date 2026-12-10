@@ -14,6 +14,12 @@ struct Stack {
     int distance(int line)const{return last[line]<0?-1:distinct-sum(last[line]);}
     int touch(int line){int d=distance(line);if(last[line]>=0)add(last[line],-1);else ++distinct;last[line]=time;add(time++,1);return d;}
 };
+struct SetCache {
+ std::array<std::array<int,4>,1024> sets;
+ SetCache(){for(auto &s:sets)s.fill(-1);}
+ bool miss(int line)const{const auto&s=sets[line%1024];return std::find(s.begin(),s.end(),line)==s.end();}
+ bool touch(int line){auto&s=sets[line%1024];auto it=std::find(s.begin(),s.end(),line);bool absent=it==s.end();int pos=absent?3:int(it-s.begin());for(int j=pos;j>0;--j)s[j]=s[j-1];s[0]=line;return absent;}
+};
 int bucket(int d){return d<0?0:d<256?1:d<4096?2:3;}
 struct Graph {
  int n,m,mark; std::vector<int> succ,len,pos; std::vector<Byte> text;
@@ -34,9 +40,10 @@ struct Graph {
 struct Counts {
  long long visits=0,skipped=0,jumps=0,bytes=0,pubs=0,probes=0,broad=0,boundary=0;
  long long actual[4]={}, selected[2][4]={}, issue[2][4]={}, all[2][4]={};
+ long long set_misses=0,selected_set[2]={},issue_set[2]={};
  long long pair_boundary[2]={}, selected_boundary[2]={}, jump_type[2]={};
 };
-struct Trace {Counts c;std::vector<int> distance,selected,donor;};
+struct Trace {Counts c;std::vector<int> distance,selected,donor,set_miss;};
 struct Job{int source,dest,bytes;};
 struct Cert{int source,steps,bytes,landing,seg;};
 struct Lane{int x,seg,left,rs=0,rd=0,rb=0;bool have=true;};
@@ -51,9 +58,9 @@ Trace simulate(const Graph& g,int mode,int alignment,int anchorsCount=16,int lan
  for(int x=0;x<m;++x)edges[x]=g.succ[x];
  uintptr_t first=(uintptr_t)edges/64;
  auto line=[&](int x){return int((uintptr_t)(edges+x)/64-first);};
- Stack stack(m+1,line(m-1)+1);std::map<int,Cert> table;std::vector<char> walked(m),done(m);
+ Stack stack(m+1,line(m-1)+1);SetCache cache;std::map<int,Cert> table;std::vector<char> walked(m),done(m);
  std::vector<Byte> output(g.n,255);std::vector<Job> jobs;
- Trace r;r.distance.assign(m,-2);r.selected.assign(m,0);r.donor.assign(m,-1);
+ Trace r;r.distance.assign(m,-2);r.selected.assign(m,0);r.donor.assign(m,-1);r.set_miss.assign(m,0);
  std::vector<Lane> lanes;int next=0;auto start=[&](){int k=next++;int x=anchors[k];return Lane{x,k,remaining[x],x,0,0,true};};
  for(int k=0;k<lc;++k)lanes.push_back(start());
  int total=0;
@@ -67,14 +74,15 @@ Trace simulate(const Graph& g,int mode,int alignment,int anchorsCount=16,int lan
     ++r.c.jumps;++r.c.jump_type[t];r.c.bytes+=c.bytes;r.c.skipped+=c.steps;
     for(int j=0;j<c.steps;++j){if(done[u]||!walked[s]||u!=s+1||!g.equal(u,s)||seg[u]!=l.seg)throw std::runtime_error("invalid copy");
      done[u]=1;r.selected[u]=1;r.donor[u]=c.seg;++r.c.issue[t][bucket(stack.distance(line(u)))];
-     if(base)++r.c.selected[t][bucket(base->distance[u])];
+     if(base){++r.c.selected[t][bucket(base->distance[u])];r.c.selected_set[t]+=base->set_miss[u];}
+     r.c.issue_set[t]+=cache.miss(line(u));
      if(line(u)!=line(s))++r.c.selected_boundary[t];
      bytes+=g.len[u];u=g.succ[u];s=g.succ[s];}
     if(u!=c.landing||bytes!=c.bytes)throw std::runtime_error("invalid landing/length");
     l.x=u;l.left-=c.steps;l.have=false;total+=c.steps;
    }else{
     std::copy_n(g.text.begin()+g.pos[x],g.len[x],output.begin()+g.pos[x]);
-    int d=stack.touch(line(x));r.distance[x]=d;++r.c.actual[bucket(d)];++r.c.visits;walked[x]=done[x]=1;++total;
+    int d=stack.touch(line(x));r.set_miss[x]=cache.touch(line(x));r.c.set_misses+=r.set_miss[x];r.distance[x]=d;++r.c.actual[bucket(d)];++r.c.visits;walked[x]=done[x]=1;++total;
     if(x>0){int t=seg[x]==seg[x-1]?0:1;++r.c.all[t][bucket(d)];if(line(x)!=line(x-1))++r.c.pair_boundary[t];}
     int y=edges[x];if(cut[x]){l.have=true;l.rs=y;l.rd=l.rb=0;}else if(l.have){++l.rd;l.rb+=g.len[x];}l.x=y;--l.left;
    }
@@ -95,6 +103,7 @@ void print(const std::string& file,int block,const Graph& g,int a,int mode,const
  for(auto v:c.pair_boundary)std::cout<<','<<v;
  for(auto v:c.selected_boundary)std::cout<<','<<v;
  for(auto v:c.jump_type)std::cout<<','<<v;
+ std::cout<<','<<c.set_misses;for(auto v:c.selected_set)std::cout<<','<<v;for(auto v:c.issue_set)std::cout<<','<<v;
  std::cout<<'\n';
 }
 int main(int argc,char**argv){try{
@@ -102,7 +111,7 @@ int main(int argc,char**argv){try{
  int a=std::stoi(argv[1]);if(a<0||a>15)throw std::runtime_error("alignment out of range");
  std::cout<<"file,block,n,m,alignment,mode,visits,skipped,jumps,bytes,publications,table_probes,broad_hits";
  for(auto group:{"actual","all_same","all_cross","selected_same","selected_cross","issue_same","issue_cross"})for(auto b:{"cold","near256","near4096","far4096"})std::cout<<','<<group<<'_'<<b;
- std::cout<<",all_boundary_same,all_boundary_cross,selected_boundary_same,selected_boundary_cross,jumps_same,jumps_cross\n";
+ std::cout<<",all_boundary_same,all_boundary_cross,selected_boundary_same,selected_boundary_cross,jumps_same,jumps_cross,set_misses,selected_set_same,selected_set_cross,issue_set_same,issue_set_cross\n";
  for(int f=2;f<argc;++f){std::ifstream src(argv[f],std::ios::binary);if(!src)throw std::runtime_error("missing input");std::vector<Byte> data((std::istreambuf_iterator<char>(src)),{});Reader in{data,0};uint64_t window=0;int block=0;
   while(in.bit+48<data.size()*8){window=((window<<1)|in.read(1))&0xffffffffffffULL;if(window!=0x314159265359ULL)continue;Column c;try{c=unpack(in);}catch(const Incomplete&){break;}window=0;if(c.n<65536)continue;Graph g(c,16);auto base=simulate(g,0,a);print(argv[f],block,g,a,0,base.c);for(int mode:{1,2}){auto r=simulate(g,mode,a,16,4,&base);print(argv[f],block,g,a,mode,r.c);}++block;}
  }

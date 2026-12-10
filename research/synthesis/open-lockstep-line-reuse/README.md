@@ -48,3 +48,14 @@ small exhaustive/generated correctness tests, 233 pinned Wikidata blocks, up to
 three diagnostic repairs or alignment/scheduling sensitivity runs; <=2 core-hours.
 Production code, i9 queue and T113 remain out of scope. A useful result is a
 reproducible census plus explicit physical-measurement handoff.
+
+## Diagnostic amendment after the primary census
+
+Master `c8acabb572` added a serial-text-order 1024-set/4-way LRU model while this
+investigation was running. Keep the original fully-associative/distinct-line
+results frozen at `5241a2e559`; add the same 1024x4 edge-only model beside them on
+the same lockstep trace, with line number modulo 1024 as the set index. This is a
+mapping assumption, not recovered physical page addresses. The question is
+whether associativity changes the qualitative local/shared difference, not
+whether either model predicts elapsed time. Run aligned and offset-60 layouts.
+No further parameter fitting or hardware work is admitted by this amendment.
