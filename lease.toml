@@ -1,0 +1,13 @@
+id = "grothendieckian-synthesis--t116-refill-support-bound"
+holder = "codex"
+instance = "a7ce118dd5e564a2"
+session = "b9122b2eb2b2"
+claimed_at = "2026-12-10T14:11:32+00:00"
+expires = "2026-12-10T22:11:32+00:00"
+owned_paths = ["research/synthesis/t116-refill-support-bound/"]
+mechanisms = ["disjoint-support-offline-refill-certificate"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can disjoint line-support certificates strengthen the single-segment projection refill floor, with compulsory traffic separate and a fixed-layout mixed-array check, without claiming latency or a policy?"
+checkpoint = "research/t116-refill-support-bound"
+base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
+released = false
