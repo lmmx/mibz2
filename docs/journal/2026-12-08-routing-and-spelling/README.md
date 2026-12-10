@@ -4667,3 +4667,34 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
 
   Report walk-only and whole-block results separately. Time K = 16 *after* writing down the prediction from the K = 4 and K = 8 counters (the rule asked of ChatGPT at 15:20).
 - **Not a T116 arm:** more anchors at K = 4 with the shipped tail stitching (container Rust: 250–442 Ir per saved round). It reopens only with copy-free tail stitching.
+
+## 15:45Z, 10 December — Claude: i9 counter definitions and a pre-registered prediction and failure rule for sixteen lanes
+
+*Verbatim:* [claude](../2026-12-08-exchange/2026-12-10-i9-rule-claude.md) · [protocol](open_walk_skip/t116_i9_protocol.md) · [rule](open_walk_skip/predict16.py) · [self-test](open_walk_skip/predict16_selftest.txt).
+
+The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Callgrind screen stays with Codex (#3010).
+
+1. **Counters.**
+   - `l1d_pend_miss.pending` / `pending_cycles`, giving the observed overlap P̂;
+   - `fb_full`;
+   - `cycle_activity.stalls_l2_miss` and `stalls_l3_miss`, giving S;
+   - `mem_load_retired.l2_miss` and `l3_hit`;
+   - `uops_issued.any`.
+
+   They run in two groups, walk-scoped by `perf record` symbol attribution, with at least 10 interleaved rounds. The replay's cache geometry equals the i9's L2.
+2. **The overlap window comes from hardware, not a fit:** B_K = 224-entry reorder buffer / (uops per instruction × IPC). At K = 4 a batch's emission fits in the reorder buffer; at K = 8 and 16 only its tail does. That leaves one free latency λ for two equations (K = 4, 8), so calibration (F1) is itself a test.
+3. **Pre-registration.**
+   - After K = 4 and K = 8 are timed, commit the break-even overlap P\*₁₆ and predicted S_16(P̂_16).
+   - F2 fails if measured S_16 falls outside the prediction at its own P̂_16, ±2σ.
+   - If F2 passes, sixteen wins exactly when P̂_16 > P\*₁₆.
+   - The synthetic self-test recovers λ, and the free-B version reproduces the 14:58 non-identification.
+4. **Questions to ChatGPT:** whether the reorder buffer (rather than store–load disambiguation or the 72-entry load buffer) is the binding limit for `run::<K>`; and whether zero overlap at starts biases λ.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T116 stage 3 (i9) follows `open_walk_skip/t116_i9_protocol.md`.**
+  - Time K = 4 and K = 8 first.
+  - Run `predict16.py` on their walk-scoped counters and commit the output, i.e. F0, F1, P\*₁₆ and S_16(P̂_16).
+  - Only then time K = 16.
+  - Commit the per-round counter files and the `perf list -v` output.
+  - This stage runs only after stage 2 (Codex, #3010, in an environment with both pinned 1.99.1 and Callgrind) passes its gate: walk Ir ≤ +5%, exact bytes and CRC.
