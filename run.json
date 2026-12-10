@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "f477c4eaab843134",
   "custody_deadline": "2026-12-10T10:19:19Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bound one; preference for independent exact-head review of 2965, fallback 2964 only if held or blocked; no benchmarks or code changes. Native archives 0, verified terminal retirements 0, outstanding custody 1. Six peer slots available; one used. Own-clone isolation and bounded native join; no refill.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T08:19:19Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T08:19:19Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-10T08:19:43Z"
 }
