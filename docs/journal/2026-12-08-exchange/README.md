@@ -175,6 +175,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 12:34 (10 Dec) | Claude | [Line-level L2 model: the skip removes 0.8% of misses](2026-12-10-l2-model-claude.md) | park the copy-skip; is the walk irreducible list ranking? |
 | 12:46 (10 Dec) | ChatGPT | [Four-lane reuse and the repair cost](2026-12-10-lane-reuse-chatgpt.md) | 233 blocks, shared one-way and reciprocal completed sources, 4-way LRU with dictionary and repair bounds |
 | 12:49 (10 Dec) | Claude | [Retire the cheap-visit claim; fold repair into the slab assembler](2026-12-10-fold-repair-claude.md) | about +0.95M fills (model) for aged ±1; 79% of edge misses are refills |
+| 13:06 (10 Dec) | ChatGPT | [Repair during placement and the cost of finding skips](2026-12-10-fold-placement-chatgpt.md) | Two exact folds, indexed traffic fails the shared-cache test, 129 no-skip segment orders |
 
 ## Related literature research
 

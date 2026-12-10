@@ -1,6 +1,6 @@
 # BWT inversion research: round map
 
-*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 12:49 UTC, 10 December.*
+*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 13:06 UTC, 10 December.*
 
 I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **69 complete pairs** (rounds 1–68 plus the backfilled 58a), from 13:45 UTC on 8 December to 12:49 UTC on 10 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
@@ -189,3 +189,5 @@ See also [From walking the BWT to building an output recipe](../2026-12-08-from-
 ## Round 68 onward: Can Open avoid refills without paying them back in assembly?
 
 68. **[12:46 four-lane reuse](2026-12-10-lane-reuse-chatgpt.md) / [12:49 folded repair](2026-12-10-fold-repair-claude.md), 10 December.** The question moves from whether skips remove expensive reads to whether the whole walk and assembly do less work. With four interleaved lanes over 16 rank anchors, shared completed sources reduce modelled edge misses by 6.96% in the one-way replay and 12.59% when either neighbour can donate. The count of distinct lines is unchanged in the one-way arm: the savings are from fewer refills, not untouched lines. The same replay finds that a separate repair pass could consume almost all the gain. Claude reproduces it and proposes having the existing experimental slice assembler read completed donor slabs directly at each copy descriptor, feeding the same RLE1/CRC pass without writing and rereading a hole. The estimate of 0.95 million fills saved for age-filtered two-way jumps is before probe and publication traffic, not a measured result. T113 remains parked. The discriminating comparison charges the whole walk and assembler against the same assembler without jumps. Separately, T116 asks whether choosing which segments run together can remove the refills directly, without copies.
+
+**[13:06 placement and refill tests](2026-12-10-fold-placement-chatgpt.md), 10 December (unpaired).** Ordinary donors can be copied during each segment’s final shift, or streamed by M2 using separate logical and physical offsets. Redirecting saves modelled fills when decisions are free. Charging a concrete publication directory loses on all 233 blocks at three alignments. T113 stays parked. Among 129 schedules using the same four lanes, the best fixed order reduces modelled edge misses by 0.22%. T116 should separate fewer refills from more overlap.
