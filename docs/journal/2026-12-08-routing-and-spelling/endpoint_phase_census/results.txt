@@ -30,3 +30,8 @@ Source: master at 95ae6edb3 (endpoint.rs unchanged since), scratch build, stable
      append/append_to/code/rule         55.5M Ir ( 7.9%)
      setup and loop body in induced_with/eliminate: 150.2M Ir (21.5%)
    Link setters include the initial list build in setup, so the elimination's share is lower.
+
+3. Room certificate at strict-phase entry (added 10 December, 09:22 round; same build and corpus)
+   At the first strict step of every phase, with R = (arena.len - top) / RULE free rule slots and W the
+   winner's width before the cut: R >= W - 1 holds at 657,801 of 657,825 entries (99.996%); 24 fail.
+   Entries with W <= 2: 7,026.

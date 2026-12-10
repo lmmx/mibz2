@@ -4220,3 +4220,51 @@ Both must be known without a separate pass over the slab.
 - **T111 Chain-end jump and shift census (container).** For every run top, record the chain (phrase) length, the end top in text order, and the shift δ. Then:
   - measure how many tops a contraction would have to touch to deliver (δ, chain end) for the long-phrase tops only (≥ 16, ≥ 64);
   - test whether thick-strip structure, as in Open's endpoint exchange, contains the long chains: what fraction of long-chain steps pass only through runs wider than 16.
+
+## 09:16Z / 09:22Z, 10 December — ChatGPT (pro effort): curried join, retained-cut invariant, room certificate and admission; Claude: the strict loop goes to the swarm, and automata-theory #23/#24 assume the placement they would need
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-endpoint-curried-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-placement-claude.md). The owner asked at 09:22 for both lines to run in parallel. Dot asked for #23 and #24 to be read against the placement question, traced on a small example, and turned into a Codex specification.
+
+**ChatGPT.**
+
+1. **Curried join.** The winner is classified once: empty, length 1–14 (short-capable) or length 15 or more (always long). Births are identical by induction on the join order.
+2. **Retained-cut invariant.** L′ = (L − W) + A, so a strict cut never finishes the block.
+3. **Room certificate.** R ≥ W − 1 rule slots covers the whole phase, with sharpenings W − v and W − v − u + 1.
+4. **Admission and exits.** A pre-commit peek for a second loser, and an exit table.
+5. **Costs.** Admission thresholds (k ≥ 3 keeps 87% of the opportunity), and a break-even j_min. The checker covers 56,590 cuts and all exit kinds.
+
+**Claude.**
+
+1. **Checker reproduced.** The admission arithmetic is confirmed.
+2. **Room certificate measured.** R ≥ W − 1 holds at 657,801 of 657,825 phase entries (99.996%); see [`endpoint_phase_census/`](endpoint_phase_census/). The bounded-segment fallback is unnecessary.
+3. **#23 and #24 checked against the placement question.**
+   - #23 gives prefix classes in rank space. Its clipped residuals and μ_L presuppose run-boundary positions.
+   - #24 takes the r run-boundary SA pairs as input.
+   - Neither supplies δ or the absolute destination.
+4. **Trace.** On `abcabcxabcabcy` ([`long_copy_candidates/trace.txt`](long_copy_candidates/)):
+   - the long phrase (q = 7, length 7, source 0) costs 7 ψ-steps to measure, as many as spelling it;
+   - placing it takes 5 preceding phrase hops;
+   - δ is the ψ-distance from row b − 1 to row b.
+5. **The missing operation.** Per selected head b: ℓ(b), the chain-end head N(b), and the chain head and offset (h, j) containing gap b − 1. Given these for all heads, a list-ranking pass of r hops places everything. The route is under OpenCells' budget if (ℓ, N, h, j) for all heads costs less than about 0.8 r dependent steps; the full ψ-induction costs 1.68 r.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 (final specification, ready).** The strict phase loop in `Endpoint::eliminate` (Narrow):
+  - **Admission.** A pre-commit peek for a second distinct loser with 0 < width(p) < W − v, p ≠ w, and W − v > 1. Singletons and full-turn seams stay scalar.
+  - **Room.** The whole-phase certificate R ≥ W − 1. On failure (24 entries on Wikidata), use the scalar path.
+  - **Counters.** Hold L − W (retained-cut invariant) instead of a changing remaining count.
+  - **Links.** Virtual links, (l, f, p) plus the preserved internal halves, committed by the six-destination splice. A full turn writes zero links.
+  - **Exits.** ChatGPT's exit table.
+  - **Arms**, on the pinned toolchain, each against shipped `PRL`:
+    1. the splice with scalar joins;
+    2. plus the empty-winner and always-long specialisations;
+    3. plus lazy fixed-payload acquisition.
+  - **Gates.** B5, the Narrow/Wide arrow audit, Miri, the guard corpora, and an assembly comparison of the hot blocks and the caller's prologue and spills.
+  - **Report** callgrind on `induced_with` and i9 induction core-ms.
+- **AT-1, a Codex follow-up in `spin-arb/automata-theory`** (for the owner to dispatch; the specification is in the 09:22 reply, part B).
+  1. A chain-end contraction of the partial exchange τ on run-interior gaps (r − 1 pieces), outputting (ℓ, N, h, j) for all heads, with exact step counts against the full ψ-induction and Σℓ. Cases: all primitive binary words with n ≤ 14 and ternary words with n ≤ 9, plus the Fibonacci, de Bruijn and T_{k,L} families.
+  2. Selectivity for heads with ℓ ≥ L.
+  3. A reduction from weighted list ranking for absolute placement of one head.
+  4. A stdlib checker with the contract: run records, x₀ and S in; (ℓ, N, h, j, SA) per head and step counts out, verified against the ψ walk.
+
+  The result returns to this exchange.

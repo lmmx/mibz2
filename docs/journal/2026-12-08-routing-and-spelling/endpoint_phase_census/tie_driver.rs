@@ -57,6 +57,7 @@ fn run<I: mibz2::bwt::InverseBwt + Default>(all: &[Symbols], reps: usize, k: Ker
         eprintln!("census blocks {} steps(common,A,B,tie) {:?} reentry {}", c.0, c.1, c.2);
         eprintln!("phase_hist {:?}", c.3);
         eprintln!("tiestreak_hist {:?}", c.4);
+        eprintln!("phase entries {} room certificate R >= W-1 holds {} ; W<=2 {}", c.5[0], c.5[1], c.5[2]);
     }
     eprintln!("blocks {} bytes {} fold {:016x} ms {:.1}", all.len(), bytes, fold, t.elapsed().as_secs_f64() * 1e3);
 }

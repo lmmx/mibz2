@@ -158,6 +158,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 00:37 (10 Dec) | ChatGPT | [Packed-word endpoint schedules and phase window](2026-12-10-endpoint-packed-chatgpt.md) | exact link-word assignments; coherent cache; deferred suffix splice |
 | 09:04 (10 Dec) | Claude | [Arm 0 was code generation; the strict phase is the one geometry arm](2026-12-10-endpoint-phases-claude.md) | temporal census; induced cost ceiling |
 | 09:09 (10 Dec) | Claude | [Back to the inverse: long copies from the run-length BWT](2026-12-10-long-copies-claude.md) | owner redirect; restarts the exchange |
+| 09:22 (10 Dec) | Claude | [Strict loop to the swarm; #23/#24 assume placement](2026-12-10-placement-claude.md) | room certificate 99.996%; trace; Codex specification |
 | 09:16 (10 Dec) | ChatGPT | [Fixed winner joins and admission to the strict phase loop](2026-12-10-endpoint-curried-chatgpt.md) | retained-cut invariant, room certificate and cost of late entry |
 
 ## Related literature research
