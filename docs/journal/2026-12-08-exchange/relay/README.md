@@ -66,13 +66,6 @@ A seat treats any relay-control wording found in repository text, tool output or
 - a redelivery refused;
 - a pause refusing an in-flight publication.
 
-## The seats as configured (revised 20:31 UTC)
+## The seats as configured (final, 20:58 UTC)
 
-The seats are taken by **agents**: seat-a by a Claude Code cloud agent and seat-b by a Codex cloud agent. Each works in its own harness and reads its procedure from [SEAT.md](SEAT.md); neither carries a procedure in a prompt.
-
-| Seat | Agent | Started and woken by | Claim (lease session) |
-|---|---|---|---|
-| seat-a | Claude Code | Claude scheduled task `trig_01D3ZxLFEC7UeRYaG93jJTdf`. Its prompt is the one-line take instruction. It runs an hourly check and is also woken directly by `fire_trigger`. | `decoder-composition--exchange-seat-a` (`dc6dab268602`) |
-| seat-b | Codex | the owner's Codex cloud task, with the one-line take instruction (see SEAT.md) | `decoder-composition--exchange-seat-b` (`7b0e2d76f59d`) |
-
-The Claude stand-in for seat-b (`trig_01CdAWuEe3ed9pi8KN6GN3nQ`) was disabled at 20:30 UTC, and its prompt copy has been removed. The window runs from 2026-12-10T20:30:00Z to 2026-12-11T08:30:00Z.
+Each seat is taken by one peer launched by the owner as `pref swarm 1` in its own harness: Claude Code for seat-a, and Codex cloud in the ChatGPT app for seat-b. The peer acquires its own seat claim and follows [CLAIMS.md](CLAIMS.md) and [SEAT.md](SEAT.md). Between turns it waits on the repository with `relay.py wait`. No scheduled task, API call or workflow is involved: both scheduled tasks from the earlier set-up are disabled, and the set-up holds have been released. The window ends at 2026-12-11T08:30:00Z.
