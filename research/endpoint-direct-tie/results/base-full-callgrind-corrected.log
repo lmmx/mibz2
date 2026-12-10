@@ -1,0 +1,32 @@
+==59149== Callgrind, a call-graph generating cache profiler
+==59149== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==59149== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+==59149== Command: target/endpoint-direct-tie/base-full/target/release/examples/endpoint_direct_tie 1 windows/wikidata-20261019/w00.bin windows/wikidata-20261019/w01.bin windows/wikidata-20261019/w02.bin windows/wikidata-20261019/w03.bin windows/wikidata-20261019/w04.bin windows/wikidata-20261019/w05.bin windows/wikidata-20261019/w06.bin windows/wikidata-20261019/w07.bin windows/wikidata-20261019/w08.bin windows/wikidata-20261019/w09.bin windows/wikidata-20261019/w10.bin windows/wikidata-20261019/w11.bin
+==59149== 
+--59149-- warning: L3 cache found, using its data for the LL simulation.
+--59149-- warning: specified LL cache: line_size 64  assoc 20  total_size 272,629,760
+--59149-- warning: simulated LL cache: line_size 64  assoc 33  total_size 276,824,064
+==59149== For interactive control, run 'callgrind_control -h'.
+==59149== brk segment overflow in thread #1: can't grow to 0x485c000
+==59149== (see section Limitations in user manual)
+==59149== NOTE: further instances of this message will not be shown
+blocks 431 bytes 209700196 fold ea01be46014b9a05 ms 42533.2
+==59149== 
+==59149== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+==59149== Collected : 667564371 123817607 85216562 27797 3515641 1808840 156 6 2754
+==59149== 
+==59149== I   refs:      667,564,371
+==59149== I1  misses:         27,797
+==59149== LLi misses:            156
+==59149== I1  miss rate:        0.00%
+==59149== LLi miss rate:        0.00%
+==59149== 
+==59149== D   refs:      209,034,169  (123,817,607 rd + 85,216,562 wr)
+==59149== D1  misses:      5,324,481  (  3,515,641 rd +  1,808,840 wr)
+==59149== LLd misses:          2,760  (          6 rd +      2,754 wr)
+==59149== D1  miss rate:         2.5% (        2.8%   +        2.1%  )
+==59149== LLd miss rate:         0.0% (        0.0%   +        0.0%  )
+==59149== 
+==59149== LL refs:         5,352,278  (  3,543,438 rd +  1,808,840 wr)
+==59149== LL misses:           2,916  (        162 rd +      2,754 wr)
+==59149== LL miss rate:          0.0% (        0.0%   +        0.0%  )
