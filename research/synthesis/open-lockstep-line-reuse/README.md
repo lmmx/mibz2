@@ -74,8 +74,8 @@ RLE1 expansion (the benchmark's decoded byte count is 209,700,196).
 | Shared block publication | 22,598,125 | 3,969,456 | 355,533 | 40,462,849 | 7,176,973 | 7,324,318 |
 
 Shared publication removes **14.941% of visits**, **7.545% of fully-associative
-edge misses**, and **7.661% of four-way edge misses**. Local publication removes
-10.934% of visits and 2.948% / 3.167% of modelled misses. The new local policy's
+edge misses**, and **7.660% of four-way edge misses**. Local publication removes
+10.934% of visits and 2.948% / 3.165% of modelled misses. The new local policy's
 anchors and interleave differ from the old serial-text-order 0.8% model; this is
 not a reproduction or correction of its stated configuration.
 
