@@ -5,11 +5,11 @@
   "custodian": "7cbd27177ebc598b",
   "custody_deadline": "2026-12-10T11:20:33Z",
   "mode": "swarm",
-  "reason": "Evidence 2988/2989 merged. Peer reports mirrored entry repair +2.24% Ir/-3.94% Dw vs baseline; separate hoisting increment -0.0452% Ir/+3.163% Dw versus original minimal loop, with added stack traffic. All arms fail frozen generated-work screen; no i9. Minimal and mirrored real LF/handle/rule audits match; hoisted audit pending. Finishing evidence and integration, no further variants. Native archives 0, verified terminal retirements 0, outstanding custody 1; one-peer finite batch, no refill.",
+  "reason": "Results pushed in PR2990 atac2d4d33 after recovered environment disconnect. Three frozen STOPs retained; full real bytes/arrows/rules exact, hoisted53 Open tests including486 boundary comparisons plus2 corpus/14 decoder tests pass. No performance arm qualifies for i9; production unchanged. Evidence2988/2989 merged. Peer reports no measurement processes; integration/departure pending. Native archives0, verified terminal retirements0, outstanding custody1. No refill.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T09:20:33Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T09:43:55Z"
+  "updated_at": "2026-12-10T09:49:50Z"
 }
