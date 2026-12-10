@@ -5,11 +5,11 @@
   "custodian": "cf288f802212eb69",
   "custody_deadline": "2026-12-10T16:06:43Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 5 (peers1,3,4,5,6): completed turns, clean independent preservation checks, released origin leases and exact published PR handoffs. Peer2 within bounded integration wait. No refill.",
+  "reason": "Finite preference swarm complete. Six verified resident terminal retirements, zero native archives, zero outstanding custody; no refill. All own-clone independent depart checks passed, exact PR handoffs 3004-3009 verified, all acquired origin holds released including two abandoned overlaps. CI pending, no merge claims. One wait/incident-ref publication refusal persisted in PR3004. No hardware queue or active copy implementation changes.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T14:06:43Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T14:24:37Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T14:31:03Z"
 }
