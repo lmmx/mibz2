@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Independent exact-head review and integration of finished cache-deletion attribution evidence at PR 2998; distinguish paired model accounting from superseding instruction screens and physical measurements."
 checkpoint = "research/open-cache-deletion-contract"
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
