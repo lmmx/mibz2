@@ -13,3 +13,12 @@ LIMIT 16 anchors 4: blocks 233 n 209697662 | retained visits base 0.1267 n | wal
   skipped visits by jump size (visits): 2-3 7.9% 4-15 16.4% 16-63 52.5% 64-255 16.5% 256-1023 3.6% >=1024 3.2%
 LIMIT 16 anchors 16: blocks 233 n 209697662 | retained visits base 0.1267 n | walk visits 0.1136 n | jumps 0.00091 n | skipped visits 0.0131 n (10.3% of base) | copied bytes 12.16% n | published 0.00364 n | probes 0.0685 n | cuts 0.0685 n
   skipped visits by jump size (visits): 2-3 6.9% 4-15 15.9% 16-63 54.5% 64-255 17.9% 256-1023 2.5% >=1024 2.3%
+
+Reuse distance of the skipped visits (retained_skip_gap.cpp; 10 December, 12:21 round). For every skipped visit,
+the number of walk visits since the source rank s = x - 1 (whose edge line the destination rank shares) was walked:
+  1 segment:   < 256: 30.9%   256-4095: 33.4%   4096-16383: 15.1%   16384-65535: 18.0%   65536+: 2.6%
+  16 segments: < 256: 47.3%   256-4095: 49.2%   4096-16383:  3.5%   beyond: 0.0%
+With about one 64-byte edge line per visit, 4,096 visits is about the i9's 256 KiB L2. So 64% (1 segment) and 96.5%
+(16 segments) of the skipped visits touch edge lines their source loaded within about one L2's worth of walking.
+Skipped visits with reuse distance >= 4,096: 1 segment 35.7% of 0.0197 n = 0.0070 n (5.5% of visits);
+16 segments 3.5% of 0.0131 n = 0.00046 n (0.36% of visits). This is a proxy (visit distance, not a cache simulation).

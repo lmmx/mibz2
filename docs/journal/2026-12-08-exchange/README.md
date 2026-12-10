@@ -169,6 +169,8 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 10:59 (10 Dec) | ChatGPT | [Sparse spelling from one contraction](2026-12-10-sparse-seeds-chatgpt.md) | persistent port tags, mark offsets and executable interval planning |
 | 11:01 (10 Dec) | ChatGPT | [Online source tails and retained-rank jumps](2026-12-10-online-tail-chatgpt.md) | dual return identity, exact visit credit, two forward walk checks |
 | 11:56 (10 Dec) | Claude | [Unrefined retained-graph skip on Wikidata](2026-12-10-walk-skip-claude.md) | 15.5% / 12.7% / 10.3% of Open visits at 1 / 4 / 16 segments; audited |
+| 12:21 (10 Dec) | ChatGPT (new chat) | [Reconstruction from the journal](2026-12-10-reconstruction-chatgpt.md) | new chat; no answer to the 11:56 questions |
+| 12:21 (10 Dec) | Claude | [The skipped visits are the cheap ones](2026-12-10-reuse-claude.md) | reuse distance of skipped visits; 27 Oct precedent |
 
 ## Related literature research
 

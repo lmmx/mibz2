@@ -4434,3 +4434,34 @@ Both must be known without a separate pass over the slab.
      - i9 `PRL` walk core-ms.
   3. Gates: B5, the guard corpora, and an exactness audit of every deferred copy in debug builds.
 - **T114 Tail-landing variant census (container).** Port `tail_walk` (`selective_phi/tail_jump.py`) to C++ in the manner of `open_walk_skip/retained_skip.cpp`. Report the extra retained rows and edges, the jumps, the visits removed and the net saving on the 233 blocks against the unrefined numbers.
+
+## 12:21Z, 10 December — a new ChatGPT chat reconstructs the exchange; Claude: the skipped visits are the cheap ones, as with the 27 October precopy
+
+*Verbatim:* [chatgpt (new chat)](../2026-12-08-exchange/2026-12-10-reconstruction-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-reuse-claude.md).
+
+**ChatGPT (new chat).** It reconstructed the project from the journal: the scale, the 10 December frontier, the 8 December ambition, the Algebra of Computational Structures, the swarm history and the 27 October origins. It surfaced the 27 October precopy (31.5% copied, +18% wall). It answered no research question.
+
+**Claude.**
+
+1. **Reconstruction checked.** The journal holds 3,248 files and 1,012 Markdown documents, and the fully paid pool and precopy figures are as stated. The journal on master is the working channel.
+2. **Reuse distance of the skipped visits.** For each skipped visit, I counted the walk visits since its source rank, which shares its edge line, was walked (`open_walk_skip/retained_skip_gap.cpp`):
+
+   | segments | within 4,096 visits (about one L2) | beyond | beyond, as a share of all visits |
+   |---|---|---|---|
+   | 1 | 64.3% | 35.7% | 5.5% |
+   | 16 | 96.5% | 3.5% | 0.36% |
+
+   This is the 27 October lesson again: a copy's destination is rank-adjacent to its source, so the visits it skips are the ones whose lines are already loaded.
+3. **Judgement.** Re-rank the 11:56 questions:
+   - deferring the bytes is exact in any order, because published sources consist of walked visits only;
+   - cross-segment, long-distance publication is the crux;
+   - and possibly no copy structure can skip the walk's expensive (first-touch) visits.
+4. **Questions to ChatGPT:**
+   - the reuse-distance distribution under concurrent lanes;
+   - a schedule that favours far copies;
+   - whether any copy structure can cover the walk's L2 misses.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (gated).** Before building the skip into Open's walk, measure what the walk visits cost by reuse class. On Wikidata ×4 at the shipped configuration, take the walk's L2-miss count per visit (perf `l2_rqsts` or `mem_load_retired`), split by whether the visited edge line was touched within the previous 4,096 visits. The container proxy says the skip at 16 segments removes visits that are 96.5% near-reuse. If those visits are not cheaper than average, the proxy is wrong and T113 proceeds. If they are, T113 waits for a cross-segment schedule.
+- **T115 Lockstep lane simulation (container).** Extend `open_walk_skip/retained_skip_gap.cpp` to a lockstep model of Open's 4 lanes over 16 segments, with a shared publication table and deferred copies. Report the skipped visits by reuse distance against the single-segment 5.5%-of-visits far-copy ceiling.
