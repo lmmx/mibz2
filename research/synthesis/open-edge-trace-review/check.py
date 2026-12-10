@@ -37,6 +37,10 @@ def source_instrument(source):
     old = '                let code = (e[i] >> bits) as usize;'
     assert source.count(old) == 1
     source = source.replace(old, '                crate::emitted(j[i], lanes[i].seg);\n' + old)
+    for operator, kind in [('|= TAG', 'tag-set'), ('&= !TAG', 'tag-clear')]:
+        old = f'        edges[a as usize] {operator};'
+        assert source.count(old) == 1
+        source = source.replace(old, f'        crate::tag_event("{kind}", a);\n' + old)
     return source
 
 
@@ -46,6 +50,7 @@ thread_local! { static EVENTS: RefCell<Vec<(String,usize,usize)>> = const { RefC
 fn read_edge(kind: &str, edges: &[u32], row: usize) -> u32 {
     EVENTS.with(|v| v.borrow_mut().push((kind.into(),row,0))); edges[row]
 }
+fn tag_event(kind:&str, row:u32) { EVENTS.with(|v| v.borrow_mut().push((kind.into(),row as usize,0))); }
 fn emitted(row:u32, seg:u8) { EVENTS.with(|v| v.borrow_mut().push(("emit".into(),row as usize,seg as usize))); }
 const INLINE:usize=16;
 const LONG:u8=255;
@@ -76,7 +81,8 @@ def control(edges, mark):
     n = len(edges)
     anchors = [(mark + k * n // 16) % n for k in range(16)]
     tags = set(anchors)
-    events, lanes = [], []
+    events = [('tag-set', row, 0) for row in anchors]
+    lanes = []
     steps, next_seg = 0, 0
 
     def read(kind, row):
@@ -135,6 +141,7 @@ def control(edges, mark):
                     continue
                 lanes[i] = replacement
             i += 1
+    events.extend(('tag-clear', row, 0) for row in anchors)
     return events
 
 
@@ -213,7 +220,7 @@ def main():
             assert sorted(emitted) == sorted(abstract)
             first = next((i for i, (a, b) in enumerate(zip(emitted, abstract, strict=True)) if a != b), None)
             counts = dict(collections.Counter(e[0] for e in actual))
-            reads = sum(v for k, v in counts.items() if k != 'emit')
+            reads = sum(v for k, v in counts.items() if k not in ('emit', 'tag-set', 'tag-clear'))
             assert 0 <= reads - len(edges) <= 144
             records.append({'name': name, 'n': len(edges), 'mark': mark, 'events': counts,
                             'abstract_emission_order_differs': emitted != abstract,
@@ -224,7 +231,8 @@ def main():
                'cases': len(records), 'source_interpreter_matches': len(records),
                'different_emission_orders': sum(r['abstract_emission_order_differs'] for r in records),
                'total_emits': sum(r['n'] for r in records),
-               'total_source_reads': sum(sum(v for k, v in r['events'].items() if k != 'emit') for r in records),
+               'total_source_reads': sum(sum(v for k, v in r['events'].items() if k not in ('emit', 'tag-set', 'tag-clear')) for r in records),
+               'total_tag_mutations': sum(r['events']['tag-set'] + r['events']['tag-clear'] for r in records),
                'scope': 'Instrumented source reads, not optimized machine loads or hardware misses.'}
     result = {'summary': summary, 'cases': records}
     (HERE / 'results.json').write_text(

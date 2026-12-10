@@ -116,3 +116,18 @@ expression sites, compiles only a temporary copy, runs 128 deterministic valid
 cycles, and writes `results.json`. Its temporary harness supplies one-byte words;
 no long-word/slab-boundary claim is made. The output records the complete source
 SHA-256 and compiler version; changing either creates a new comparison.
+
+### Tag setup and teardown (review refinement 2)
+
+The first two runs recorded explicit read-expression events during traversal;
+`results-v2-read-phase.json` preserves the corrected second result. The final
+instrument also records the 16 tag-setting and 16 tag-clearing read-modify-writes
+separately. All 128 complete event traces still match, including these 4,096
+mutation events. The 79,868 read-expression count and 144-extra-read bound
+**exclude these tag mutations**; they are not additional emitted visits.
+
+Tag setup touches anchor lines before any emitted visit. Thus a replay beginning
+with an empty edge cache and no tag setup is a deliberately cold logical model,
+not the literal initial cache state at entry to the shipped walk. Construction
+has also just written the edges; its residual cache state needs a declared
+initial-state rule or a measured trace. This review does not infer that state.
