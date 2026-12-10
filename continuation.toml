@@ -1,0 +1,11 @@
+action = "integrate-result"
+by = "codex"
+claim = "decoder-composition--open-strict-suffix-price"
+critical = false
+declared_at = 1796893471
+dep = "pr:2988@1f815479b7f3ddd48542f2028de695043a82b9f7"
+independent = false
+key = "decoder-composition--open-strict-suffix-price--integrate-result"
+next = "Reacquire decoder-composition--open-strict-suffix-price if released; verify PR #2988 exact-head checks, merge the completed census, verify merged head and release. No further corpus runs or i9 queue edits."
+priority = 2
+state = "waiting"
