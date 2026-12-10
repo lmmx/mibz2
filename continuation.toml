@@ -1,0 +1,11 @@
+action = "merge-result"
+by = "codex"
+claim = "grothendieckian-synthesis--t116-refill-projection-bound"
+critical = false
+declared_at = 1796912297
+dep = "pr:3007@40b120ad11b26e488c71371b6cc2279ff7303e72"
+independent = false
+key = "grothendieckian-synthesis--t116-refill-projection-bound--merge-result"
+next = "Verify exact head and applicable checks, merge PR 3007 with explicit squash message, release the investigation hold and preserve departure."
+priority = 2
+state = "waiting"
