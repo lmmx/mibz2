@@ -11,4 +11,4 @@ question = "Independently audit the T115 lockstep abstraction against shipped Op
 draws_on = ["grothendieckian-synthesis--open-lockstep-line-reuse@5241a2e559f43d29604853396da2009e6492818a", "src/open/lanes.rs@c8acabb57223ce6cfc0ae3a181d402dcb99fbf19"]
 checkpoint = "research/open-edge-trace-review"
 base = "c8acabb57223ce6cfc0ae3a181d402dcb99fbf19"
-released = false
+released = true
