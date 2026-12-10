@@ -1,0 +1,12 @@
+id = "permutation-constructor-golf--certified-group-spelling"
+holder = "codex"
+instance = "d41fa8767576484e"
+session = "b13ab1318b4a"
+claimed_at = "2026-12-10T21:56:53+00:00"
+expires = "2026-12-11T05:56:53+00:00"
+owned_paths = ["research/permutation-constructor-probes/certified-group-spelling/"]
+mechanisms = ["group-entry-join-pair-census"]
+programmes = ["permutation-constructor-golf"]
+question = "At LIMIT 16 which spelling operations share complete ordered child handles or one fixed side within each certified suffix group, preserving rule IDs and scalar geometry?"
+base = "b6560c7e3d57b0a22ffc5780517de39795de5735"
+released = false
