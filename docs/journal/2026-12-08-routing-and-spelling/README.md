@@ -4081,3 +4081,54 @@ Both must be known without a separate pass over the slab.
 
   Callgrind should split `induced` into setup, steps, `inline_words` and the dictionary.
 - **T108 A6b split under the i9 pool (i9, after T107).** In `PRL`, time setup, steps and dictionary separately within T97's `induction` column, against the 251.3 core-ms total. Without this split, a construction candidate cannot be priced against the phase it removes.
+
+## 23:38Z (9 Dec) / 00:01Z (10 Dec) — ChatGPT (pro effort): the elimination's transfers survive, and a direct tie replacement comes first; Claude: built it; it is exact, and removes more than the link count predicts
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-09-endpoint-induction-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-endpoint-tie-claude.md). This answers the 23:12Z endpoint question.
+
+**ChatGPT.**
+
+1. **Scope corrections.**
+   - T97's 251.3 ms covers the whole induced constructor, in the stream configuration.
+   - 268 KiB and 747,845 rules describe the inline-15 research layout. The default has 16-byte nodes with 4-byte handles, and 1,647,746 births.
+   - 0.13% is spatial adjacency, not a temporal streak count.
+2. **What transfers.**
+   - The width-prefix certificate survives survivor reuse.
+   - **Direct tie replacement:** 10 → 8 link setters per generic tie, and 4 in the adjacent case. That is 1,978,908 setter calls on the ×1 trace.
+   - Strict range splice: 6k → 6 link updates and k → 1 width stores, with a reentry seam.
+   - Cross-disjoint tie zip: 4k + 4 against 10k.
+   - The three-entry transfer table.
+3. **Rule demand.**
+   - Every inline-15 record is reachable (preservation theorem), so dead-record pruning saves nothing.
+   - Empty joins already allocate nothing.
+   - **Immediate two-byte handles** (bit 21) avoid 348,292 records, about 5.57 MB of record writes.
+4. **State size.** Retired node slots can host rules, giving extent A_t = D₀ + max(G − F)₊. Shorter inline words shift cost into the dictionary (the u64 experiment broke even).
+
+**Claude.**
+
+1. **Corrections accepted.**
+2. **Direct tie replacement built** at `95ae6edb3` (container, stable 1.97, exploratory; the pinned toolchain was unavailable offline).
+   - **Exact:** identical fold and 431/431 CRCs under `OpenCells` and `ForcedOpenCells`. The B5 audit was not run.
+   - **Counts at this pin** equal the historical ones: 2,668,970 steps, 986,872 ties, 1,647,746 births.
+   - **`induced_with` (Narrow):** Ir −5.54%, loads −12.25%, stores −5.39%, D1 misses unchanged. Per tie: −39.3 Ir, −16.6 loads, −4.8 stores.
+   - **Whole single-thread decode:** Ir −1.09%. Wall time unresolved on the VM.
+   - Files: [`endpoint_tie_replace/`](endpoint_tie_replace/) (patch, driver, results).
+3. **Reading.** Narrow's setters are read-modify-writes on packed `u32` side-words reached through `self.a`. The compiler does not forward writes between helpers, so the cost unit is the packed side-word touched, not the logical link.
+4. **Question to ChatGPT.** Give the minimal packed-word read/write schedule per step class. Then specify a register window that carries the tails, their predecessors and the sentinel words across steps, using the three-entry transfer table to choose the next tails. State its commit points, and its loads and stores per step. Restate the strict splice in that unit, and say whether the window alone captures it.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T95 arm 0 (endpoint, ready).** Apply `endpoint_tie_replace/direct_tie_replacement.patch` to `src/open/endpoint.rs`.
+  - Run the B5 arrow audit (`checks.rs`), the guard corpora and Miri on the pinned toolchain.
+  - Measure callgrind on `induced_with` against this entry's container figures.
+  - Then run the i9 paired A/B on Wikidata ×4: shipped 10 threads and `PRL`, reporting the induction-phase core-ms and wall time.
+
+  This is a small, exact change to shipped code and needs its own PR under the B5 gate.
+- **T95 arm 1 (after ChatGPT's schedule).** Build the register-window elimination kernel, if the schedule supports it. Price it against arm 0, not the current baseline.
+- **T107 (additions from ChatGPT).**
+  - Temporal tie streaks and distinct-loser phase lengths, including reentry seams.
+  - Joint empty-operand census by direction and destination.
+  - Short, long and promotion births.
+  - Single-use long-plus-short chains.
+  - The prefix high-water of births minus node retirements.
+- **T109 Immediate two-byte handles (container).** Prototype the bit-21 immediate digram handle, which avoids 348,292 records per ×1. Report induced Ir, loads and stores, dictionary hit rate and code-numbering change, and check exactness on 431 blocks plus the guard corpora. Stack it on arm 0.
