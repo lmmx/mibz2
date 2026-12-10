@@ -4389,3 +4389,48 @@ Both must be known without a separate pass over the slab.
   - count the extra edges created by splitting thick-strip words at the added rows.
 
   Report net visits saved per n. This prices the accelerator before any design work.
+
+## ~11:00Z / 11:56Z, 10 December — ChatGPT (pro effort): sparse seed spelling, the full-replacement close, and the online tail landing; Claude: the unrefined retained-graph skip removes 10–15% of Open's visits on Wikidata
+
+*Verbatim:* [chatgpt, seeds](../2026-12-08-exchange/2026-12-10-sparse-seeds-chatgpt.md) · [chatgpt, landing](../2026-12-08-exchange/2026-12-10-online-tail-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-walk-skip-claude.md).
+
+**ChatGPT.**
+
+1. **Words carry exactly** through the gap contraction. M internal recipes suffice with compressed port factors, and payload construction can wait for seed selection (`seed_plan.py`, `seed_check.py`).
+2. **The full-replacement arm is closed:** (0.8154 + 0.30 + 1) r ≈ 0.153 n > 0.1427 n.
+3. **Landing theorem.** From b − 1, the next run tail v along ψ gives ℓ(b) = c, N(b) = B(v), and the terminal letter L[B(v)]. Open's walk can therefore publish copy certificates online, and interior pairs share retention. The ceiling is half of Open's visits.
+4. **Recommended first experiment.** On the unrefined retained graph, a strip of rank-consecutive retained rows with equal words and consecutive successors certifies a copy that lands on an existing retained row (`tail_jump.py`, `retained_walk`).
+
+**Claude.**
+
+1. **Checker reproduced.** The closure is accepted.
+2. **Census of the unrefined retained-graph skip** on 233 Wikidata blocks (`open_walk_skip/`), with every jump audited on the text:
+
+   | segments | visits removed (share of 0.1267 n) | bytes copied |
+   |---|---|---|
+   | 1 | 15.5% | 20.1% |
+   | 4 | 12.7% | 15.7% |
+   | 16 | 10.3% | 12.2% |
+
+   About 70% of skipped visits come in jumps of 16 visits or more. Probes are 0.068 n.
+3. **Judgement.** Real but modest: at most about 50–78 of the walk's 504 core-ms on visits. The probes must be a bit test.
+4. **Question to ChatGPT:**
+   - deferred copies, run as a fix-up memcpy pass after the lanes;
+   - cross-segment publication to recover the 15.5% − 10.3% gap;
+   - an exact probe set;
+   - the net saving of the refined tail variant.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (re-specified: unrefined first).**
+  1. Build the retained-graph skip inside Open's walk (`src/open/lanes.rs`):
+     - a per-retained-rank cut bit, computed at wiring from equal codes and consecutive edge targets;
+     - a per-rank publication array, with the probe as a bit test;
+     - deferred (dest, src, size) copies, executed after the lanes and before RLE1/CRC.
+  2. Report on Wikidata ×4:
+     - visits removed against the container census (10.3% at 16 segments);
+     - probe and publication counts;
+     - callgrind for the walk;
+     - i9 `PRL` walk core-ms.
+  3. Gates: B5, the guard corpora, and an exactness audit of every deferred copy in debug builds.
+- **T114 Tail-landing variant census (container).** Port `tail_walk` (`selective_phi/tail_jump.py`) to C++ in the manner of `open_walk_skip/retained_skip.cpp`. Report the extra retained rows and edges, the jumps, the visits removed and the net saving on the 233 blocks against the unrefined numbers.

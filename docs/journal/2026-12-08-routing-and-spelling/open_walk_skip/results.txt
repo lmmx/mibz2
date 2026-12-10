@@ -1,0 +1,15 @@
+Open-walk skipping on the unrefined retained graph (selective_phi/tail_jump.py retained_walk, ported to C++), 10 December 11:56 round
+
+Corpus: 233 whole Wikidata blocks (12 windows, wikidata-20261019). Oracle text from the psi walk. Retained set R = rows of
+L-runs of width <= 16 plus the primary (Open's LIMIT). Barriers: the primary plus ANCH-1 anchors at the first retained
+text position at or after k*n/ANCH (an approximation of Open's lane anchors; barriers clear the publication table).
+Every executed jump is audited in C++: copied bytes equal the text, the interval lies before the cursor, and the landing
+equals succ^d of the destination. No mismatch on any block. Counts only; no timing.
+Build: g++ -O2 -std=c++17 -I../bwt_surface_and_output_cuts/grammar retained_skip.cpp -o retained_skip; ./retained_skip 16 ANCH w*.bin
+
+LIMIT 16 anchors 1: blocks 233 n 209697662 | retained visits base 0.1267 n | walk visits 0.1070 n | jumps 0.00172 n | skipped visits 0.0197 n (15.5% of base) | copied bytes 20.06% n | published 0.00317 n | probes 0.0684 n | cuts 0.0684 n
+  skipped visits by jump size (visits): 2-3 10.5% 4-15 18.3% 16-63 49.5% 64-255 15.0% 256-1023 4.1% >=1024 2.6%
+LIMIT 16 anchors 4: blocks 233 n 209697662 | retained visits base 0.1267 n | walk visits 0.1106 n | jumps 0.00119 n | skipped visits 0.0161 n (12.7% of base) | copied bytes 15.73% n | published 0.00345 n | probes 0.0685 n | cuts 0.0684 n
+  skipped visits by jump size (visits): 2-3 7.9% 4-15 16.4% 16-63 52.5% 64-255 16.5% 256-1023 3.6% >=1024 3.2%
+LIMIT 16 anchors 16: blocks 233 n 209697662 | retained visits base 0.1267 n | walk visits 0.1136 n | jumps 0.00091 n | skipped visits 0.0131 n (10.3% of base) | copied bytes 12.16% n | published 0.00364 n | probes 0.0685 n | cuts 0.0685 n
+  skipped visits by jump size (visits): 2-3 6.9% 4-15 15.9% 16-63 54.5% 64-255 17.9% 256-1023 2.5% >=1024 2.3%

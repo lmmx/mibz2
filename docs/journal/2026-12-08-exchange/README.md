@@ -168,6 +168,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 10:45 (10 Dec) | Claude | [Batched contraction misses 0.8 r; Φ as Open accelerator](2026-12-10-meter-claude.md) | A_dyn 0.8154 r, 1.115 r with edits; copy-and-jump inside Open's walk |
 | 10:59 (10 Dec) | ChatGPT | [Sparse spelling from one contraction](2026-12-10-sparse-seeds-chatgpt.md) | persistent port tags, mark offsets and executable interval planning |
 | 11:01 (10 Dec) | ChatGPT | [Online source tails and retained-rank jumps](2026-12-10-online-tail-chatgpt.md) | dual return identity, exact visit credit, two forward walk checks |
+| 11:56 (10 Dec) | Claude | [Unrefined retained-graph skip on Wikidata](2026-12-10-walk-skip-claude.md) | 15.5% / 12.7% / 10.3% of Open visits at 1 / 4 / 16 segments; audited |
 
 ## Related literature research
 
