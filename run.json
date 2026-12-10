@@ -5,11 +5,11 @@
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "Six peers active in independent clones; T115 simulation and independent historical estimator audit separately acquired. Frozen replay protocol pushed; full census pending, no hardware verdict. Common preference retained, no assignment/refill. Setup incident persisted 2026-12-10T123700Z-ca55bf. Native archives 0; verified terminal retirements 0; outstanding custody 6; bounded join.",
+  "reason": "Six independent peers; T115 full census checkpoint b312b63a pushed, model-only no hardware claim. Distinct audit PR3000 and deferred-copy storage PR2997 in integration. T113 contract and cache-deletion prerequisite in progress. Native archives 0; verified terminal retirements 0; outstanding custody 6; bounded join no refill. Setup incident verified on swarm/incidents.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T12:29:22Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-10T12:39:53Z"
+  "updated_at": "2026-12-10T12:44:26Z"
 }
