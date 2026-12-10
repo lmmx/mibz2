@@ -5,10 +5,9 @@ import argparse
 import io
 import json
 import os
-from pathlib import Path
-import shutil
 import subprocess
 import tarfile
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
@@ -148,7 +147,6 @@ def build(arm):
 def run():
     """Run the frozen warmup and twelve interleaved paired real-corpus rounds."""
     import re
-    import time
 
     rows = []
     windows = sorted(str(p) for p in (ROOT / "windows/wikidata-20261019").glob("*.bin"))

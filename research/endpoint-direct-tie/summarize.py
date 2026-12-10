@@ -6,11 +6,11 @@ import gzip
 import importlib.util
 import json
 import math
-from pathlib import Path
 import re
 import statistics
 import subprocess
 import tempfile
+from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 spec = importlib.util.spec_from_file_location("counts", HERE / "parse_callgrind.py")
