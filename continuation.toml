@@ -1,0 +1,11 @@
+action = "merge"
+by = "codex"
+claim = "permutation-product-discovery--at1-gap-affine-doubling"
+critical = false
+declared_at = 1796897091
+dep = "pr:2996@87e7fd8f99b2a992cbe6b8656c58250cacf89831"
+independent = false
+key = "permutation-product-discovery--at1-gap-affine-doubling--merge"
+next = "Read exact-head CI for PR2996, run head-sha and applicable checks, squash merge with explicit title/body if green, verify merged head, then disposition continuation. Research proof and census are complete."
+priority = 2
+state = "waiting"
