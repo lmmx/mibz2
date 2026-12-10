@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Integrate completed evidence-only PR #2989 with both frozen STOP verdicts intact; no further experiment or layout sweep."
 checkpoint = "research/endpoint-packed-tie"
 base = "58992a30071d5aa6b70c1efeaa6f23e150aa5a69"
-released = false
+released = true
