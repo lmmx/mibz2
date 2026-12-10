@@ -184,3 +184,12 @@ They do not use these losing per-rank arrays, and this STOP does not apply to
 them. Their instruction gate and construction/forwarding/restoration charges
 remain separate. No replacement implementation, i9 run or T113 status change
 is made by this contribution.
+
+### Independent integration checkpoint
+
+The [independent review](REVIEW.md) reproduces the full result at the submitted
+head with Rust 1.99.1 and preserves the original logs. It also reads the later
+13:39/13:55 instruction STOP and 14:10 static-catalogue result: the catalogue
+exists but its measured construction remains too costly. T113 stays stopped;
+the next journal comparison is plain Rust M2 lane width, not a dense-table or
+compact-tag revival. These later results do not change this frozen verdict.
