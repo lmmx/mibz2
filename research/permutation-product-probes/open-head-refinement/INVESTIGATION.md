@@ -34,3 +34,19 @@ traversals: begin at any H member, accumulate provisional positions and chain
 labels, record primary's provisional position, then subtract that position modulo
 n in a sequential record pass. This reduces dependent graph work from 2m' to m';
 it does not remove construction or the final sequential m' position translations.
+
+Completion checks: 61,837 primitive words × five limits pass; the preserved
+initial two-pass results reproduce with `check.py --census --two-pass`; the shared
+pass results have identical structural counters. `verify.py` reproduces 2,088
+subset checks, five rejections and the 101 wrap case. Python compilation and
+`git diff --check` pass. Local `frontier.py check`, after actual tracked premise
+files were materialised for the sparse checkout, reports only the pre-existing
+nine-blog concurrency error; it reports no contribution-specific error.
+
+New evidence encountered after the run: the 09:45 gap-contraction note on master
+reports a distinct partial-exchange constructor at 1.413r scalar steps, with
+long unit-port phases suggesting batching. That does not change this result:
+the existing 0.18r Open product and the gap-only product are different. The
+refined Open adapter is a comparator, not a claim that it supersedes gap-only
+elimination or supplies the least-cost route. Wikidata and that constructor
+remain with their existing owners.

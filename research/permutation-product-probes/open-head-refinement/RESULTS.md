@@ -160,3 +160,10 @@ construction claim is established. The eligible next implementation is a marked
 Open strip constructor preserving H and queried source marks, with actual
 elimination, row mapping, length extraction and projection costs charged together.
 It requires separate constructor ownership; no production change is proposed here.
+
+Later source context: `2026-12-10-gap-contraction-claude.md` (09:45, now on master)
+reports the separate gap-only partial exchange at 1.413r scalar steps. Its
+unit-port batching lead is independent of this Open retained-set comparator.
+This note does not dispute that implementation, repeat its census, or claim a
+better constructor. `verify.py` reproduces the subset guard result;
+`check.py --census --two-pass` reproduces the preserved initial cost ledger.
