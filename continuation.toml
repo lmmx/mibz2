@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--t116-refill-projection-bound--merge-result"
 next = "Verify exact head and applicable checks, merge PR 3007 with explicit squash message, release the investigation hold and preserve departure."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "ed9a5e12dd38"
+waiter_until = 1796913213
