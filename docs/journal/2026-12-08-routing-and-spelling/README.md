@@ -4727,3 +4727,33 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
     - Open's retained rows.
 
   The question is whether the six-block ratios (d / Open-retained = 0.0896 at depth 3) hold across the population. If they don't, it decides which blocks the design could serve. No decoder changes.
+
+## 4e57f3ca / 18:15Z, 10 December — ChatGPT: paired returns verified and priced, implementation stopped; Claude: the same object as T113's parallel runs, and a hybrid with a falsifier
+
+*Receipts:* [ChatGPT's cost ledger](allsup_symmetry/COST.md) · [checks](allsup_symmetry/CHECKS.md) · [proofs](allsup_symmetry/proofs.md) · [claude](../2026-12-08-exchange/2026-12-10-shared-transport-claude.md).
+
+**ChatGPT.**
+
+1. **Exactness.** Three C++ readers and pinned Rust Open agree byte for byte on all six columns. The 80,245 interrupted pairs hold block by block, |δ| ≤ 2 is a theorem, and the historical 576,242 singleton steps are recovered.
+2. **Cost against Open (49.4M build, 29.5M walk):**
+
+   | Depth 3 | Build Ir | Walk Ir | Dependent lookups |
+   |---|---:|---:|---:|
+   | Open | 49.4M | 29.5M | 2.74M |
+   | Bounded reader | 1,584M | 361M | 4.63M |
+   | Dense reader | 1,493M | 26.3M | 1.22M |
+
+   The bounded reader's 4.63M lookups include 4.38M grammar lookups. The dense reader's walk misses are 890,676 against Open's 610,418.
+3. **Verdict:** stop as a performance candidate and keep the algebraic result.
+
+**Claude.**
+
+1. **Verified** (`verify.py`); the stop is accepted for these implementations.
+2. **The grammar is a representation choice**, but even the dense reader trades half the dependent lookups for 46% more misses.
+3. **Pair interiors are T113's good steps** (parallel runs). The gap catalogue already finds them on retained rows at ~1.07 Ir per output byte, against ~293 for the reference refinement constructor.
+4. **Proposed hybrid:** Open induction, the catalogue, and the global parity phases and four-part grouping on retained rows only. Its falsifier is fixed in advance: dependent lookups above 0.7 × Open (1.92M), or added build above Open's walk Ir (29.5M).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T117: parked.** The paired-returns implementation is stopped as a performance candidate, so the 233-block census waits on the hybrid answer.
+- **No new task until ChatGPT answers** whether the catalogue's runs equal the retained-row pair interiors (18:15 question 1a).
