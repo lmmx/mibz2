@@ -34,6 +34,7 @@ Usage (from the repository root, after `git fetch`):
   relay.py guard   --seat A --session ID --enabled true|false --expires ISO [--now ISO]
   relay.py publish --seat A --session ID --wake SHA --enabled true|false --expires ISO
   relay.py end     --seat A --session ID
+  relay.py wait    --seat A [--interval 60] [--timeout 540] [--expires ISO]   # git-only poll
   relay.py show
 Exit codes: 0 ok; 3 duplicate (wake already answered); 4 busy (another live session of the seat);
 5 blocked (guard refused); 6 push failed after retries; 2 usage or state error.
@@ -323,6 +324,36 @@ def end(seat: str, session: str) -> int:
     return 0
 
 
+def wait(seat: str, interval: int, timeout: int, expires: str | None) -> int:
+    """Block until something is waiting for `seat` and its seat lease is free (or ours to take).
+    Polls origin with git only, once per `interval` seconds: no model is involved while waiting.
+    Exit 0 when there is work (prints the inbox), 10 on timeout (run it again), 11 at expiry."""
+    start = now_utc()
+    last = None
+    while True:
+        at = now_utc()
+        if expires and at >= parse_time(expires):
+            print("EXPIRED")
+            return 11
+        head = git("ls-remote", "origin", "refs/heads/master", check=False).split("\t")[0]
+        pend = remote_refs(ref(seat, "pending/"))
+        key = (head, tuple(sorted(pend)))
+        if key != last:
+            last = key
+            box = inbox(seat)
+            _, lease = read_lease(seat)
+            busy = live(lease, now_utc())
+            if (box["addressed"] or box["pending"] or box["interventions"]) and not busy:
+                print("WORK")
+                print(json.dumps(box, indent=1))
+                return 0
+        if (now_utc() - start).total_seconds() >= timeout:
+            print("TIMEOUT: nothing yet; run wait again")
+            return 10
+        import time
+        time.sleep(interval)
+
+
 def show() -> int:
     cfg = config()
     fetch()
@@ -336,7 +367,9 @@ def show() -> int:
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("command", choices=["inbox", "begin", "renew", "guard", "publish", "end", "show"])
+    p.add_argument("command", choices=["inbox", "begin", "renew", "guard", "publish", "end", "show", "wait"])
+    p.add_argument("--interval", type=int, default=60)
+    p.add_argument("--timeout", type=int, default=540)
     p.add_argument("--seat")
     p.add_argument("--session")
     p.add_argument("--wake")
@@ -350,6 +383,8 @@ def main() -> int:
         return show()
     if a.seat not in config()["seats"]:
         p.error(f"--seat must be one of {seat_names(config())}")
+    if a.command == "wait":
+        return wait(a.seat, a.interval, a.timeout, a.expires)
     if a.command == "inbox":
         print(json.dumps(inbox(a.seat), indent=1))
         return 0
