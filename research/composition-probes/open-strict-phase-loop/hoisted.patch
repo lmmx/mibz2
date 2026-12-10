@@ -1,0 +1,150 @@
+--- a/src/open/endpoint.rs
++++ b/src/open/endpoint.rs
+@@ -378,6 +378,119 @@
+         }
+     }
+ 
++    /// Same ordinary birth, with the fixed operand decoded once per phase.
++    #[inline(always)]
++    fn join_fixed<const SIDE: usize>(
++        &mut self,
++        fixed: u32,
++        fixed_id: u32,
++        fixed_len: u32,
++        payload: &mut Option<u128>,
++        variable: u32,
++    ) -> u32 {
++        // AUDIT_FIXED_ENTRY
++        let result = if fixed == 0 {
++            variable
++        } else if variable == 0 {
++            fixed
++        } else {
++            let variable_id = variable & ID_MASK;
++            let tag = variable >> ID_BITS;
++            let variable_len = if tag < SATURATED { tag } else { self.len(variable_id) };
++            let len = fixed_len + variable_len;
++            let id = ((self.top - self.base) / RULE) as u32 + 257;
++            let rule = if len < INLINE as u32 {
++                let fixed_payload = match *payload {
++                    Some(value) => value,
++                    None => {
++                        let value = self.short_payload(fixed_id);
++                        *payload = Some(value);
++                        value
++                    }
++                };
++                let variable_payload = self.short_payload(variable_id);
++                let bytes = if SIDE == 1 {
++                    fixed_payload | (variable_payload << (8 * fixed_len))
++                } else {
++                    variable_payload | (fixed_payload << (8 * variable_len))
++                } | (u128::from(len) << 120);
++                [bytes as u32, (bytes >> 32) as u32, (bytes >> 64) as u32, (bytes >> 96) as u32]
++            } else if SIDE == 1 {
++                [fixed_id, variable_id, len, u32::MAX]
++            } else {
++                [variable_id, fixed_id, len, u32::MAX]
++            };
++            self.a[self.top..self.top + RULE].copy_from_slice(&rule);
++            self.top += RULE;
++            (len.min(SATURATED) << ID_BITS) | id
++        };
++        // AUDIT_FIXED_EXIT
++        result
++    }
++
++    /// A certified run of at least two distinct strict losers. The scalar join
++    /// is unchanged; only active-side links and winner width are deferred.
++    #[inline(never)]
++    fn strict_range<const SIDE: usize>(
++        &mut self,
++        winner: u32,
++        first: u32,
++        mut remainder: u32,
++        left: &mut u32,
++        taken: &mut usize,
++    ) {
++        let fixed = self.word(winner);
++        let fixed_id = fixed & ID_MASK;
++        let tag = fixed >> ID_BITS;
++        let fixed_len = if tag < SATURATED { tag } else { self.len(fixed_id) };
++        let mut payload = None;
++        let initial = remainder;
++        let mut loser = first;
++        let last;
++        let next;
++        let mut cuts = 0;
++        loop {
++            let width = self.width(loser);
++            assert!(width > 0 && width < remainder && width <= *left - (initial - remainder));
++            let word = self.join_fixed::<SIDE>(
++                fixed, fixed_id, fixed_len, &mut payload, self.word(loser),
++            );
++            self.set_word(loser, word);
++            remainder -= width;
++            cuts += 1;
++            let p = Narrow::prev(self.a, loser, SIDE);
++            if p == winner || self.width(p) >= remainder {
++                last = loser;
++                next = p;
++                break;
++            }
++            loser = p;
++        }
++        if next != winner {
++            // Original order: w r ... p f ... l 0. Final: w f ... l r ... p 0.
++            // f != l by admission. Only p=r can alias among these destinations.
++            let wi = winner as usize * 4 + SIDE;
++            let li = first as usize * 4 + SIDE;
++            let fi = last as usize * 4 + SIDE;
++            let pi = next as usize * 4 + SIDE;
++            let r = self.a[wi] >> 16;
++            let ri = r as usize * 4 + SIDE;
++            self.a[SIDE] = (self.a[SIDE] & 0xffff0000) | next;
++            self.a[fi] = (self.a[fi] & 0xffff0000) | winner;
++            self.a[li] = (self.a[li] & 0xffff) | (r << 16);
++            self.a[wi] = (self.a[wi] & 0xffff) | (last << 16);
++            if next == r {
++                self.a[pi] = first;
++            } else {
++                self.a[pi] &= 0xffff;
++                self.a[ri] = (self.a[ri] & 0xffff0000) | first;
++            }
++        }
++        self.set_width(winner, remainder);
++        *left -= initial - remainder;
++        *taken += cuts;
++    }
++
+     /// The elimination's steps until `remaining` is 0 (true), or until the arena has no room
+     /// for a rule (false: it is grown, and the elimination resumed). With `SPIRALS` (the
+     /// blocks the width certificate leaves out), a spiral's steps are taken as one:
+@@ -425,6 +538,27 @@
+                     left -= q * aw;
+                     taken += q as usize;
+                     continue;
++                }
++            }
++            if !SPIRALS && L::STRIDE == 4 && x != y {
++                let (winner, loser, width, cut, side) = if aw > bw {
++                    (x, y, aw, bw, 1)
++                } else {
++                    (y, x, bw, aw, 0)
++                };
++                if cut > 0 && width > cut + 1 {
++                    let p = Narrow::prev(self.a, loser, side);
++                    let second = self.width(p);
++                    if p != winner && second > 0 && second < width - cut
++                        && (self.a.len() - self.top) / RULE >= (width - 1) as usize
++                    {
++                        if side == 1 {
++                            self.strict_range::<1>(winner, loser, width, &mut left, &mut taken);
++                        } else {
++                            self.strict_range::<0>(winner, loser, width, &mut left, &mut taken);
++                        }
++                        continue;
++                    }
+                 }
+             }
+             let w = aw.min(bw);

@@ -1,0 +1,32 @@
+==16539== Callgrind, a call-graph generating cache profiler
+==16539== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==16539== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+==16539== Command: target/open-strict-phase-loop/minimal/target/release/examples/endpoint_direct_tie 1 target/strict-inputs/w00.bin target/strict-inputs/w01.bin target/strict-inputs/w02.bin target/strict-inputs/w03.bin target/strict-inputs/w04.bin target/strict-inputs/w05.bin target/strict-inputs/w06.bin target/strict-inputs/w07.bin target/strict-inputs/w08.bin target/strict-inputs/w09.bin target/strict-inputs/w10.bin target/strict-inputs/w11.bin
+==16539== 
+--16539-- warning: L3 cache found, using its data for the LL simulation.
+--16539-- warning: specified LL cache: line_size 64  assoc 20  total_size 272,629,760
+--16539-- warning: simulated LL cache: line_size 64  assoc 33  total_size 276,824,064
+==16539== For interactive control, run 'callgrind_control -h'.
+==16539== brk segment overflow in thread #1: can't grow to 0x485c000
+==16539== (see section Limitations in user manual)
+==16539== NOTE: further instances of this message will not be shown
+blocks 431 bytes 209700196 fold ea01be46014b9a05 ms 54389.6
+==16539== 
+==16539== Events    : Ir Dr Dw I1mr D1mr D1mw ILmr DLmr DLmw
+==16539== Collected : 706206580 129894943 79761579 37594 3568389 1764340 195 6 2754
+==16539== 
+==16539== I   refs:      706,206,580
+==16539== I1  misses:         37,594
+==16539== LLi misses:            195
+==16539== I1  miss rate:        0.01%
+==16539== LLi miss rate:        0.00%
+==16539== 
+==16539== D   refs:      209,656,522  (129,894,943 rd + 79,761,579 wr)
+==16539== D1  misses:      5,332,729  (  3,568,389 rd +  1,764,340 wr)
+==16539== LLd misses:          2,760  (          6 rd +      2,754 wr)
+==16539== D1  miss rate:         2.5% (        2.7%   +        2.2%  )
+==16539== LLd miss rate:         0.0% (        0.0%   +        0.0%  )
+==16539== 
+==16539== LL refs:         5,370,323  (  3,605,983 rd +  1,764,340 wr)
+==16539== LL misses:           2,955  (        201 rd +      2,754 wr)
+==16539== LL miss rate:          0.0% (        0.0%   +        0.0%  )
