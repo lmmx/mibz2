@@ -186,3 +186,28 @@ census contract. **778,560 primitive policy cases and 96,856 deferred jobs** pas
 rank, byte, segment-boundary and landing audits. The full corpus additionally
 checks every copied byte and both fix-up orders. Compilation passes
 `-Wall -Wextra -Werror`; no production unsafe code is introduced.
+
+## Final diagnostic amendment: source-control ordering (before its run)
+
+Independent review `5a7c20e08291c841c4d0517cf387470d652d804c`
+(`research/synthesis/open-edge-trace-review`, PR #3002) proves the logical tick
+model can differ from shipped startup/refill emission order. Its interpreter
+matches 128 instrumented shipped-loop fixtures. Add one final, aligned diagnostic
+using that event contract: tag-set/clear touches; immediate anchor emission and
+successor probe in `start`; all-K reads before a tag abort; boundary `hit` probes;
+refill and swap-remove; and the final short-budget tag check.
+
+For the hypothetical skip extension, before a non-aborted batch issue a serial
+metadata prepass closes existing source observations and selects already-ready
+jumps, in lane order. Only then issue every non-skipped lane's edge load, followed
+by word completion. A publication during word completion cannot undo a load.
+A jump consumes one dispatch slot and does not issue its landing until the next
+batch. Anchor entries have no eligible right-neighbour certificate under this
+policy. Total logical steps include skipped steps. This prepass is a specified
+candidate extension, not code already present in Open; its physical cost remains
+unpriced. Baseline no-skip control follows the reviewed source interpreter.
+
+Keep old models and verdicts. Compare full source-level edge references including
+control/tag touches, and separate their misses from emitted-visit misses. A
+changed opportunity is reported, never silently substituted. This is the final
+schedule diagnostic within the original bounded budget; no hardware admission.

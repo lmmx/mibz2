@@ -1,0 +1,7 @@
+{
+  "interpreter_pin": "5a7c20e08291c841c4d0517cf387470d652d804c",
+  "cases": 128,
+  "reads_including_tags": 83964,
+  "emits": 64544,
+  "event_sequences_match": true
+}

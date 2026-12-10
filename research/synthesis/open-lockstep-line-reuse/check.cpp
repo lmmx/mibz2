@@ -3,7 +3,7 @@
 #undef main
 int main(){
  // Independent literal MRU list checks the logarithmic reuse instrument.
- std::mt19937 rng(115);long long touches=0,cases=0,jumps=0;
+ std::mt19937 rng(115);long long touches=0,cases=0,jumps=0,sourceCases=0,sourceJobs=0;
  for(int run=0;run<100;++run){Stack fast(1000,50);std::vector<int> slow;
   for(int i=0;i<1000;++i){int line=rng()%50;auto it=std::find(slow.begin(),slow.end(),line);int expected=it==slow.end()?-1:it-slow.begin();if(fast.distance(line)!=expected||fast.touch(line)!=expected)throw std::runtime_error("stack mismatch");if(it!=slow.end())slow.erase(it);slow.insert(slow.begin(),line);++touches;}
  }
@@ -14,9 +14,9 @@ int main(){
   std::vector<int>L(n),count(2);for(int i=0;i<n;++i)++count[L[i]=(bits>>i)&1];int offset[2]={0,count[0]},used[2]={0,0};Column c;c.n=n;c.primary=0;
   for(int i=0;i<n;){int end=i+1;while(end<n&&L[end]==L[i])++end;c.runs.push_back(Run{i,offset[L[i]]+used[L[i]],end-i,L[i]});used[L[i]]+=end-i;i=end;}
   for(int primary=0;primary<n;++primary){c.primary=primary;for(int limit:{1,4,16}){
-   try{Graph g(c,limit);for(int ac:{1,2,4,16})for(int align:{0,15}){auto b=simulate(g,0,align,ac,4);for(int mode:{1,2}){auto r=simulate(g,mode,align,ac,4,&b);jumps+=r.c.jumps;++cases;}}}
+   try{Graph g(c,limit);for(int ac:{1,2,4,16})for(int align:{0,15}){for(bool source:{false,true}){auto b=simulate(g,0,align,ac,4,nullptr,source);for(int mode:{1,2}){auto r=simulate(g,mode,align,ac,4,&b,source);if(source){sourceJobs+=r.c.jumps;++sourceCases;}else{jumps+=r.c.jumps;++cases;}}}}}
    catch(const std::runtime_error&e){if(std::string(e.what())!="nonprimitive cycle")throw;}
   }}
  }
- std::cout<<"stack_touches="<<touches<<" set_cache_touches=100000 primitive_policy_cases="<<cases<<" audited_jobs="<<jumps<<'\n';
+ std::cout<<"stack_touches="<<touches<<" set_cache_touches=100000 primitive_policy_cases="<<cases<<" audited_jobs="<<jumps<<" source_control_cases="<<sourceCases<<" source_control_jobs="<<sourceJobs<<'\n';
 }
