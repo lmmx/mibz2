@@ -5,11 +5,11 @@
   "custodian": "65fd53e51f1dd00d",
   "custody_deadline": "2026-12-10T15:07:58Z",
   "mode": "swarm",
-  "reason": "Owner bound one preference peer; independent clone preflight; bounded join custody; no refill. Initial start refused missing local Git identity, configured prescribed identity before publication.",
+  "reason": "Owner bound one preference peer reached. Separate own clone verified at /workspace/peers/20261210T130758Z-8193a5-1. Bounded join custody; no native archive; terminal retirement requires independent departure, hold, and process verification. No refill.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T13:07:58Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T13:08:25Z"
+  "updated_at": "2026-12-10T13:12:47Z"
 }
