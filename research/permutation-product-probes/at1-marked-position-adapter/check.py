@@ -131,12 +131,13 @@ def marked_positions(runs, heads, primary, selected, short_heads):
     raw = {row: locate(row) for row in marks}
     positions = {row: (p - raw[primary]) % n for row, p in raw.items()}
     bit_row = {bit: row for row, bit in bits.items()}
-    ordered, stack = [], [(root, 0)]
+    ordered, ordered_raw, stack = [], {}, [(root, 0)]
     while stack:
         word, offset = stack.pop()
         costs['ordered_mark_nodes'] += 1
         if word.left is None:
             row = bit_row[word.marks]
+            ordered_raw[row] = offset
             assert raw[row] == offset
             ordered.append(row)
         else:
@@ -148,7 +149,10 @@ def marked_positions(runs, heads, primary, selected, short_heads):
     anchor_index = ordered.index(primary)
     ordered = ordered[anchor_index:] + ordered[:anchor_index]
     assert [positions[row] for row in ordered] == sorted(positions.values())
-    return positions, dict(costs), ordered
+    ordered_positions = {row: (p - ordered_raw[primary]) % n
+                         for row, p in ordered_raw.items()}
+    assert positions == ordered_positions
+    return positions, dict(costs), ordered, ordered_positions
 
 
 def adapt(n, heads, selected, positions):
@@ -211,9 +215,9 @@ def solve(records, primary, selected=None, threshold=4):
         raise ValueError('S must contain nonzero run heads only')
     sa, chains, expected = scalar_oracle(psi, heads, primary)
     short = {h for h in heads if chains[h][0] < threshold}
-    positions, acquisition, ordered = marked_positions(runs, heads, primary, selected, short)
+    positions, acquisition, ordered, ordered_positions = marked_positions(runs, heads, primary, selected, short)
     actual, adapter = adapt(len(psi), heads, selected, positions)
-    linear, ordered_cost = adapt_ordered(len(psi), heads, selected, positions, ordered)
+    linear, ordered_cost = adapt_ordered(len(psi), heads, selected, ordered_positions, ordered)
     assert linear == actual
     assert actual == {b: expected[b] for b in selected}
     assert all(p == sa[row] for row, p in positions.items())
