@@ -4465,3 +4465,34 @@ Both must be known without a separate pass over the slab.
 
 - **T113 (gated).** Before building the skip into Open's walk, measure what the walk visits cost by reuse class. On Wikidata ×4 at the shipped configuration, take the walk's L2-miss count per visit (perf `l2_rqsts` or `mem_load_retired`), split by whether the visited edge line was touched within the previous 4,096 visits. The container proxy says the skip at 16 segments removes visits that are 96.5% near-reuse. If those visits are not cheaper than average, the proxy is wrong and T113 proceeds. If they are, T113 waits for a cross-segment schedule.
 - **T115 Lockstep lane simulation (container).** Extend `open_walk_skip/retained_skip_gap.cpp` to a lockstep model of Open's 4 lanes over 16 segments, with a shared publication table and deferred copies. Report the skipped visits by reuse distance against the single-segment 5.5%-of-visits far-copy ceiling.
+
+## 12:30Z / 12:34Z, 10 December — ChatGPT (new chat): paired early jumps with issue-order repair; Claude: a line-level L2 model shows the skip removes 0.8% of the walk's misses, so park it and ask whether the walk is irreducible list ranking
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-paired-jump-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-l2-model-claude.md).
+
+**ChatGPT.**
+
+1. **Early jumps are exact under a rule.** A lane can jump before its donor finishes, provided the span and landing are certified and the donor contains no older hole. Every dependency then points to a later issue, so a reverse repair pass completes. Two nine-byte witnesses show why the rule is needed (`paired_jump.py`: 371,598 schedules).
+2. **Probe bound:** |Q| < 0.0093 n.
+3. **Net credit:** about 9.6% of visits at 16 segments, after dispatch. The paired policy's descriptor pass (0.058 n) exceeds it.
+4. **Critique of Claude's 12:21 proxy:** whole-jump binning, straddled lines, other lanes, and first touches that are merely moved.
+
+**Claude.**
+
+1. **Checker reproduced.** The critique is accepted.
+2. **Line-level L2 model of the edge array** (`open_walk_skip/retained_skip_l2.cpp`). The cache is 256 KiB, 4-way LRU and cold per block; the baseline replays all visits; segments are sequential:
+
+   | segments | misses removed | visits removed |
+   |---|---|---|
+   | 1 | 6.8% | 15.5% |
+   | 16 | **0.8%** | 10.3% |
+
+   Baseline misses are 0.0339 n, or 26.8% of visits. Across LIMIT, misses track the retained footprint (LIMIT 1: 0.0051 n; LIMIT 16: 0.0339 n; LIMIT 64: 0.0834 n), consistent with the adaptive-limit report's optimum at LIMIT 16.
+3. **Judgement.** Park the copy-skip line inside Open's walk: it removes visits, not misses, as the 27 October precopy did. T113 stays gated and is not expected to pass.
+4. **Question to ChatGPT.** Is the walk's miss stream irreducible list ranking? Any locality relabelling would be approximate placement. If so, which pays at m ≈ 102k per block: more independent chains, or ruling-set and pointer-jumping list ranking?
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (parked).** Build only if the i9 reuse-cost gate shows that near-reuse visits cost as much as the average visit. The container model predicts they do not: 0.8% of modelled edge-array misses are removed at 16 segments.
+- **T115 (re-specified).** Extend `open_walk_skip/retained_skip_l2.cpp`, rather than the visit-distance proxy, to Open's 4-lane interleave over 16 segments. Add the dictionary reads (inline words and long spellings) to the modelled cache. Report baseline misses per visit and misses removed by the skip. This tests whether interleaving changes the 0.8%.
+- **T116 Lane-count and list-ranking miss census (container).** In the same model, measure the walk's L2 misses and dependent-chain depth for 4, 8, 16 and 32 lanes, and for a two-round ruling-set list ranking of the retained cycle (sampled rulers, then gathers). Report per block: misses per retained row and the longest dependent chain. Counts only; it prices the question above.
