@@ -143,6 +143,20 @@ traces into this verifier while the matched lane replay records its own full
 traffic and dependency ledger. The certificate may still be too loose on
 Wikidata, as the prior single-segment bound was.
 
+### New journal readback at the integration checkpoint
+
+The 14:10 reply, `2026-12-10-gap-catalogue-chatgpt.md` at
+`f5a6a26855acb0006303d4200a27974bb1fdd95b`, now supplies a matched five-width
+M2 replay on 233 blocks. At K = 4 versus 8 it reports 19,895,493 versus
+21,313,493 total fills: **1,418,000 extra fills** at eight lanes. Its
+P = 4 service-round surrogate falls by 1,085,613 rounds. Those are prior
+source results, not reruns here. They reinforce the distinction: the modeled
+eight-lane benefit cannot be described as fewer total transfers. The surrogate
+still excludes hit dependencies and other physical costs. The saved aggregate
+CSVs do not contain the ordered line-support projections required by this
+certificate, so importing those counts cannot establish a new Wikidata bound.
+No bound or verdict above is changed by this readback.
+
 ## Reproduce
 
 Python 3, standard library only, assertions enabled:
