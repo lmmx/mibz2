@@ -1,0 +1,11 @@
+action = "integrate"
+by = "codex"
+claim = "decoder-composition--route-joining-21i-paid-screen"
+critical = false
+declared_at = 1796934719
+dep = "pr:3012@bec7c5c4c59dccdea7e43209f36c3b55fe89da05"
+independent = false
+key = "decoder-composition--route-joining-21i-paid-screen--integrate"
+next = "Reacquire the same investigation, verify exact head and applicable checks, squash merge PR 3012 with an explicit message and expected head, verify merged head, release. Research screen complete; no further experiment."
+priority = 2
+state = "waiting"
