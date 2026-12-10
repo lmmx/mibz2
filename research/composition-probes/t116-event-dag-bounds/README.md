@@ -34,14 +34,14 @@ non-memory cost U, so total serial work is
     W = U + sum_r [N_r h_r + (C_r + R_r)(l_r - h_r)].
 
 The longest weighted path is computable by D(v)=w_v+max D(parent), with empty
-maximum zero; let L=max D(v). For any non-preemptive execution respecting this
-DAG and supplying at most P identical event-service slots,
+maximum zero; let L=max D(v). For the minimum completion time T* over non-preemptive executions respecting
+this DAG and supplying at most P identical event-service slots,
 
-    max(L, W/P) <= T <= W
+    max(L, W/P) <= T* <= W.
 
-where the upper bound is the explicitly available fully serial topological
-schedule, **not** an upper bound on an arbitrary stalled implementation. The
-optimal schedule lies in this interval. The lower bound follows from each path
+Every such execution obeys the lower bound. The upper bound is the explicitly
+available fully serial topological schedule, **not** an upper bound on an
+arbitrary stalled implementation. The lower bound follows from each path
 being serial and from total service capacity. With unlimited independent
 resources, starting each ready event immediately attains L. No machine cycles,
 MSHR count or bandwidth is implied by P. To make this a physical lower bound,
@@ -81,7 +81,8 @@ arms have identical category/reason/hit/compulsory/refill counts, total work,
 per-lane visit cost 17, and maximum consecutive visit miss streak [1,1]. Yet the
 aligned arm overlaps the two expensive visits in one round; the opposed arm
 has an expensive visit in both rounds. The raw certificate shows the exact
-nine-unit difference. No lines are saved; it is entirely overlap in this DAG.
+nine-unit difference: work 100 in both, critical path 83 aligned and 92 opposed,
+and overlap credit 17 versus 8. No lines are saved; it is entirely overlap in this DAG.
 
 This does not repeat the anchor-order sweep. It changes ordered outcomes, and
 makes no scheduling policy. The same counterexample holds for every l>h with
