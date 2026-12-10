@@ -9,4 +9,4 @@ mechanisms = ["group-entry-join-pair-census"]
 programmes = ["permutation-constructor-golf"]
 question = "At LIMIT 16 which spelling operations share complete ordered child handles or one fixed side within each certified suffix group, preserving rule IDs and scalar geometry?"
 base = "b6560c7e3d57b0a22ffc5780517de39795de5735"
-released = false
+released = true
