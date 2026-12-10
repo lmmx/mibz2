@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Which exact cache-trace conditions justify crediting Open skipped visits as saved misses, and can rank-adjacent copies or deleting hit visits violate that credit? Prove an attribution identity and executable counterexamples; independent prerequisite, no corpus census or production change."
 checkpoint = "research/open-cache-deletion-contract"
 base = "c8acabb57223ce6cfc0ae3a181d402dcb99fbf19"
-released = false
+released = true
