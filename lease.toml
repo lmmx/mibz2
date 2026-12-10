@@ -11,4 +11,4 @@ question = "Can a separate Narrow nonspiral strict range loop, entered before th
 draws_on = ["decoder-composition--open-strict-suffix-price@1f815479b7f3ddd48542f2028de695043a82b9f7", "docs/journal/2026-12-08-exchange/2026-12-10-endpoint-curried-chatgpt.md@58992a30071d5aa6b70c1efeaa6f23e150aa5a69"]
 checkpoint = "research/open-strict-phase-loop"
 base = "58992a30071d5aa6b70c1efeaa6f23e150aa5a69"
-released = false
+released = true
