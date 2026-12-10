@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--at1-weighted-list-embedding"
+holder = "codex"
+instance = "8876aeb36994946c"
+session = "8ad9011c8d32"
+claimed_at = "2026-12-10T09:48:08+00:00"
+expires = "2026-12-10T11:48:08+00:00"
+owned_paths = ["research/permutation-product-probes/at1-weighted-list-embedding/"]
+mechanisms = ["weighted-list-bwt-embedding"]
+programmes = ["permutation-product-discovery"]
+question = "Does a rank-free linear-work RLBWT construction encode arbitrary positive weighted lists at selected run heads, and which alphabet and preprocessing assumptions are required for a placement lower bound?"
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-placement-claude.md@e4a6b242cc856f7f3e4219767ddec68f22e9be60"]
+checkpoint = "research/at1-weighted-list-embedding"
+base = "e4a6b242cc856f7f3e4219767ddec68f22e9be60"
+released = false
