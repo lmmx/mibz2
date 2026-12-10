@@ -91,8 +91,9 @@ SA[b_i] = sum of weights before i in the input list.
 A designated nonfirst node can be relabelled to any positive label, ensuring
 `b_i>0` as required by the selected-head contract. Relabelling and the computation
 of `b_i` do not require weighted ranks. The first node's rank is already zero.
-The BWT has at most `3m` runs; it does **not** generally have exactly `m` runs or
-one Phi-chain per original node. The construction is a constant-size reduction
+The distinct node-start heads give `m <= r <= 3m`. The BWT does **not** generally have exactly `m` runs or
+one Phi-chain per original node; the designated head is not guaranteed to be a
+long chain selected by a length threshold. The construction is a constant-size reduction
 of the position query, not an identity between the input list and the phrase list.
 
 The first paper variant used blocks `a_i^(2w_i-1)d_i` and returned twice the rank.
