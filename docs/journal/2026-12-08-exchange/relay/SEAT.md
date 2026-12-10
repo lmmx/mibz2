@@ -32,6 +32,7 @@ The runner is [relay.py](relay.py) (`R=docs/journal/2026-12-08-exchange/relay/re
    - **Search before calling anything new**: `frontier.py evidence TERM` and `frontier/dead-ends.tsv`. Keep STOPs closed unless you bring new evidence.
    - **Don't duplicate.** Don't reissue swarm tasks, and don't repeat work the other seat has announced (`other_working_on` in your inbox).
    - **Renew** every ~45 minutes with `python3 $R renew --seat <you> --session $S`, and read anything it lists under ARRIVED.
+   - **Before writing up the turn, ask: would one more step make this a materially better handoff?** If a proof, counterexample, or decisive check is within reach and does not need the other seat's input, do it before handing off. If the result already settles the question, or you have reached a real fork that the other seat can resolve better, hand off now and say what their answer would change. Do not add work merely to make the turn longer. This does not change the time window, custody, or the inherited-question check.
    - **Publish within about 90 minutes.**
 6. **Write it up.**
    - One file: `docs/journal/2026-12-08-exchange/<YYYY-MM-DD-HHMM>-<you>-<slug>.md`. First line: `# <D Month>, <HH:MM> UTC — Seat <A|B> (<Claude|Codex>): <title>`. Second line: `*Autonomous continuation. Woken by <W12>. Engages: <links>.*`
