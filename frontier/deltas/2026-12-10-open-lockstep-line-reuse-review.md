@@ -7,6 +7,8 @@ evidence: research/synthesis/open-lockstep-line-reuse/{REVIEW.md,data/review-202
 
 **Current disposition:** The original parked/i9 handoff is superseded by the journal's 13:39/13:55 STOP on walk-time observation and 14:10 STOP on the priced static catalogue implementation. The 604,359 selected emitting misses and 585,265 net avoided total misses remain distinct. No dense table, compact-tag implementation, production code or queue work was added. Next independent dependency: plain Rust M2 four/eight-lane comparison with unrolled sixteen as a sensitivity control, separating refills and overlap; existing holders retain that work.
 
+**Integration handoff:** Reproduction and reconciliation are complete on PR #3001. At the first post-push check, reviewed-content head `f6c5031d471a08a38669ca3d44b7d9f7d45c45a7` had pending required CI. This handoff-only append follows that head. Reacquire this same released investigation, read the PR current full head, run `coord.py head-sha` and `checks`, squash with that expected head when applicable gates pass, then run `head-sha --merged`. No test or experiment remains to be run unless the code changes or a check fails.
+
 **Sensed:** The other evidence reviews had live holders; the released #3001 investigation was independently available and reacquired under the same mechanism/path.
 **Incidents:** none
 **Enjoyment:** 2
