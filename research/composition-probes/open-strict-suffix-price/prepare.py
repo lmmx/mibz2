@@ -1,5 +1,6 @@
 """Copy exact baseline sources to an ignored build directory and add observation only."""
 import argparse
+import difflib
 import shutil
 import subprocess
 from pathlib import Path
@@ -35,13 +36,14 @@ def main():
     for expr in ['let q = (aw - 1) / bw;', 'let q = (bw - 1) / aw;']:
         replace('                    '+expr, '                    suffix_trace.spiral(self.a);\n                    '+expr)
     replace('            let w = aw.min(bw);', '            suffix_trace.step(self.a, x, y, aw, bw);\n            let w = aw.min(bw);')
-    replace('                self.set_width(x, aw - w);\n            }\n        };', '                self.set_width(x, aw - w);\n            }\n            suffix_trace.after(self.a);\n        };\n        suffix_trace.emit();')
+    replace('                self.set_width(x, aw - w);\n            }\n        };', '                self.set_width(x, aw - w);\n            }\n            suffix_trace.after(self.a);\n        };\n        suffix_trace.emit(done);')
     code = full[:start] + code + full[end:] + '\n' + (HERE / 'trace.rs').read_text()
     endpoint.write_text(code)
     (dest / 'examples').mkdir(exist_ok=True)
     shutil.copyfile(HERE / 'driver.rs', dest / 'examples/suffix_trace.rs')
-    patch = subprocess.run(['diff', '-u', str(ROOT / 'src/open/endpoint.rs'), str(endpoint)], capture_output=True, text=True)
-    (HERE / 'results/instrumentation.patch').write_text(patch.stdout)
+    patch = difflib.unified_diff(full.splitlines(keepends=True), code.splitlines(keepends=True), fromfile='a/src/open/endpoint.rs', tofile='b/src/open/endpoint.rs')
+    (HERE / 'results/instrumentation.patch').write_text(''.join(patch))
+
 
 if __name__ == '__main__':
     main()
