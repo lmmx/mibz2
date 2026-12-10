@@ -9,4 +9,4 @@ mechanisms = ["disjoint-support-cache-refill-packing"]
 programmes = ["grothendieckian-synthesis"]
 question = "Can disjoint-support packing strengthen the schedule-independent per-set compulsory-plus-refill lower bound beyond the maximum single-segment projection, with dictionary traffic at a fixed layout? Prove and exhaustively check the bound, and price trace acquisition separately from any policy."
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
