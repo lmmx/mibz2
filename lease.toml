@@ -1,9 +1,9 @@
 id = "decoder-composition--t116-i9-counter-qualification"
 holder = "codex"
 instance = "96fd7f8acf7b1b4d"
-session = "56b7d48bda6a"
-claimed_at = "2026-12-10T23:24:00+00:00"
-expires = "2026-12-11T07:24:00+00:00"
+session = "7660b4969a26"
+claimed_at = "2026-12-10T23:36:47+00:00"
+expires = "2026-12-11T07:36:47+00:00"
 owned_paths = ["research/composition-probes/t116-i9-counter-qualification/"]
 mechanisms = ["t116-stage3-i9-pmu-collection"]
 programmes = ["decoder-composition"]
