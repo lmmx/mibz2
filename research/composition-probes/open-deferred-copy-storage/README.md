@@ -120,3 +120,43 @@ separately in the matched build, followed by total Open and decoder time at the
 same input, worker count and destination physical-core placement. A donor touched
 on another physical core provides no private-L2 warming evidence. No production
 patch or physical run was made by this investigation.
+
+## Independent integration review, 10 December 2026
+
+Reviewed PR #2997 at `877f87efd7f718e18c59bea95bfdae45eb333f02` against
+journal master `6a77f0a84d2e9cb93c20c315baa6df849e63e77d`. Replaying the
+unchanged `model.py` reproduced `results.json` byte for byte, including its source
+hash and all 62,847 jobs. The relevant production `src/open/lanes.rs` is unchanged
+between the source base above and that journal pin. Reading its full-chunk cycle
+permutation, truncation, backward tail insertion and repeat confirms the adapter's
+stated relocation obligations. The source-hole exclusion and monotone destination
+append make the order-independence argument valid under the stated contract.
+
+The original suite uses period-seven tapes. A separate adversarial replay,
+`python3 research/composition-probes/open-deferred-copy-storage/review.py`, uses
+distinct integer labels for ordinary writes, with an independently appended oracle
+for each segment, random segment order and forward/reverse/shuffled repair. It
+passes 256 cases and 26,867 jobs, three orders each. Labels are abstract byte
+positions: this deliberately tests storage transport, not BWT eligibility or a
+byte-alphabet certificate finder. These additional cases do not replace or alter
+the original frozen suite. No production Rust path was changed or certified.
+
+**Superseding next dependency.** The earlier T113 handoff above is historical.
+[Round 70](../../../docs/journal/2026-12-08-exchange/round-map.md) and its
+[13:39 instruction ledger](../../../docs/journal/2026-12-08-exchange/2026-12-10-inband-cost-chatgpt.md)
+stop walk-time observation before hardware: in the better independent C++ build,
+live decision work costs 24.528 instructions per surviving dispatch against only
+1.457 left by advance-supplied jumps after scalar assembly. These are instruction
+counts with a particular assembler, not i9 elapsed time or a universal lower
+bound. The journal's separate Callgrind control supports the bookkeeping concern;
+this integration review did not rerun those instruction experiments.
+
+The storage result remains **EXACT-STORAGE-MODEL-ONLY**. Modeled cache-fill savings
+are not physical speedups, and donor completion is not a private-L2 residency
+certificate. This review authorises neither a dense publication table revival nor
+an i9 run. A copy line now needs a materially different, cheaply acquired static
+catalogue before paid composition; T116's no-copy lane-count/refill/overlap question
+is the journal's main edge-read dependency. Neither is implemented here. Off-cycle
+donor lifetime, malformed-input guards, fallback restoration, actual capacities
+and the full construction-to-consumption cost remain obligations of any future
+Rust port, even if it uses compact in-band tags.
