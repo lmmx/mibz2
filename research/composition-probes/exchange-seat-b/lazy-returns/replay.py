@@ -41,7 +41,8 @@ source = source.replace(anchor, anchor + '''
         <<z.ranks<<','<<z.segments<<','<<z.roots<<','<<z.copied_prefix<<','
         <<z.pool_bytes<<','<<sizeof(Jump)*n<<'\\n';
 ''')
-with_route = '--count-route' in sys.argv[2:]
+supplied = '--supplied-parents' in sys.argv[2:]
+with_route = supplied or '--count-route' in sys.argv[2:]
 counted = with_route or '--count-resolver' in sys.argv[2:]
 if counted:
     source = source.replace('#include "lazy.hpp"', '''
@@ -79,6 +80,17 @@ with tempfile.TemporaryDirectory() as tmp:
             # Force terminal compilation outside the counted routing function.
             after = (forest / 'after.hpp').read_text().replace('void make(', '__attribute__((noinline)) void make(')
             (temp / 'after.hpp').write_text(after)
+        if supplied:
+            header = header.replace('vector<Jump> memo(pieces);',
+                (here / 'supplied.inc').read_text() + '\n    vector<Jump> memo(pieces);')
+            begin = header.index('int original=id-')
+            end = header.index('j={end,delta', begin)
+            header = header[:begin] + """const auto& r=supplied[id];
+                const int x=r.source, end=r.end, delta=r.delta, y=x+delta;
+                """ + header[end:]
+            header = header.replace('int parent=rank(y);','int parent=r.parent;')
+            header = header.replace('if (end==x+1 || rank(end-1+delta)==parent)', 'if (parent>=0)')
+            header = header.replace('int id=rank(x);','int id=owner[x];')
         (temp / 'lazy.hpp').write_text(header)
     for name, args, expected in [('check', [], 'check.txt'), ('forest', paths, 'forest.csv')]:
         exe = temp / name
