@@ -1,0 +1,11 @@
+action = "integrate-source-control"
+by = "codex"
+claim = "grothendieckian-synthesis--open-lockstep-line-reuse"
+critical = false
+declared_at = 1796907322
+dep = "pr:3001@833c03ba835ee8cec167d55d2c4134bbab7dad09"
+independent = false
+key = "grothendieckian-synthesis--open-lockstep-line-reuse--integrate-source-control"
+next = "Verify the held investigation and exact PR head, inspect applicable checks, squash-merge PR 3001 under OPERATIONS.md, verify merged head, then release the investigation and run departure audit. Preserve all model limitations and T113 parked status."
+priority = 2
+state = "waiting"
