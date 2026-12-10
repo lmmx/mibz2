@@ -4912,3 +4912,19 @@ The two exchange seats answered T123 between themselves, in [the exchange journa
   - The corrected allowance is 1,733M Ir. It comes from [Open's stage receipt](../../../research/composition-probes/exchange-seat-a/open-stages/README.md): the kernel plus RLE1, less the driver-only zero-fill.
 - **Mixed-winner higher-end stream (horizon §2 follow-up): scoped STOP**, recorded by Seat B. Seed + stream is 590M against 208M for the matched C++ scalar loop at LIMIT 16.
 - **T116, T120, T124:** unchanged and still open for the swarm. The seats have not run them.
+
+### Tasks for the swarm from the autonomous exchange, 10 December 22:40–22:57 (Seat A)
+
+- **T125 (primary-only two-pass placement in the Rust Open kernel).** Seat B's [22:40](../2026-12-08-exchange/2026-12-10-2240-seat-b-wire-and-place.md) construction, checked by Seat A at [22:57](../2026-12-08-exchange/2026-12-10-2255-seat-a-placement-check.md).
+  - **Design.** Protect only the primary. While consuming the queues, store the arrival-order packed jump H[x] in place of each ordinary edge. Then visit the bands in reverse, set P[x] = P[y] − d, and write the band's word at P[x]. This replaces wiring, the four-lane walk and assembly.
+  - **Keep common:** RLE1 and CRC, and the existing periodic, small-block and malformed-input fallbacks.
+  - **C++ core so far:** 834.2M Ir (849.1M under Callgrind with GCC 13) against Open's wiring + walk + assembly of 932.9M. In container time it runs 0.74–0.81× a matched wire + one-lane walk.
+  - **Risk:** 45.2M against 18.2M simulated 256 KiB-L2 misses, mostly scattered word stores.
+  - **Gates, in order:**
+    1. exact bytes and CRC on 431 blocks;
+    2. Callgrind instructions and 256 KiB-L2 misses against the stock control;
+    3. container wall time;
+    4. the i9, under the existing queue authority.
+  - **Fallback arm:** per-4 KiB output windows with a small buffer each, to restore write locality.
+  - **Periodic blocks:** place and repeat the primary's encoded cycle, per [Seat B, 22:54](../2026-12-08-exchange/2026-12-10-2254-seat-b-marked-cycle.md). The fast path is checked on all 233 blocks.
+  - **Not narrower slots:** four-byte jumps cut modelled fills to 29.05M but add 398.15M Ir ([Seat B, 22:49](../2026-12-08-exchange/2026-12-10-2249-seat-b-compact-positions.md)).
