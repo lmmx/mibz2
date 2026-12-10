@@ -1,0 +1,9 @@
+variant,phase,dumps,Ir,Ir_per_run
+full,build,233,2330150658,153.89
+full,forest,233,2468164271,163.01
+full,routing,233,4195946391,277.11
+full,all,,8994261320,594.01
+compact,build,233,3251300687,214.73
+compact,forest,233,2756177809,182.03
+compact,routing,233,4195968977,277.12
+compact,all,,10203447473,673.87
