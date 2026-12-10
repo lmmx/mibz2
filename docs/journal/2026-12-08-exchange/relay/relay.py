@@ -266,11 +266,32 @@ def guard(seat: str, session: str, enabled: str, expires: str, now: str | None) 
     return True, "ok"
 
 
+TURN_DIR = "docs/journal/2026-12-08-exchange/"
+
+
+def answers_inherited(seat: str, base: str = "origin/master") -> tuple[bool, str]:
+    """The turn being published must add this seat's turn file, and that file must name the
+    question it inherited and either point to where it is answered or say what is still missing."""
+    added = git("diff", "--name-only", "--diff-filter=A", f"{base}...HEAD", "--", TURN_DIR).splitlines()
+    turns = [f for f in added if re.search(rf"/[^/]*-{re.escape(seat)}-[^/]*\.md$", f)]
+    if not turns:
+        return False, f"no new turn file {TURN_DIR}<YYYY-MM-DD-HHMM>-{seat}-<slug>.md in this commit"
+    for f in turns:
+        text = (ROOT / f).read_text(encoding="utf-8")
+        if "**Inherited question:**" not in text:
+            return False, f"{f} does not state its **Inherited question:**"
+        if "**Answer:**" not in text and "**Still open:**" not in text:
+            return False, f"{f} neither points to its **Answer:** nor says what is **Still open:**"
+    return True, "ok"
+
+
 def publish(seat: str, session: str, wake: str, enabled: str, expires: str, now: str | None) -> int:
     fetch()
     wake = resolve(wake)
     head = git("rev-parse", "HEAD")
     good, why = guard(seat, session, enabled, expires, now)
+    if good:
+        good, why = answers_inherited(seat)
     if not good:
         create_ref(ref(seat, f"blocked/{short(wake)}-{stamp()}"), head)
         print(f"BLOCKED: {why}\nLocal work kept at {head} under exchange/{seat}/blocked/")

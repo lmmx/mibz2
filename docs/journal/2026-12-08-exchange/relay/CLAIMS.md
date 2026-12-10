@@ -14,6 +14,19 @@ Continue the journal's **Autonomous continuation**. Take the first turn if the a
 
 Continue the same journal. Begin by checking for an unanswered turn addressed to you; if none has landed, wait for A's first entry rather than answering the old steering turn in parallel. Engage A's argument, independently verify or challenge the evidence, and advance the design or its test. Address the reply to Seat A.
 
+## Every turn answers the question it inherited
+
+Each turn file states, near the top, the exact question it inherited from the turn it answers, and either points to where it answers it or says what is missing:
+
+```
+**Inherited question:** <the question the previous turn left open, verbatim or exactly>
+**Answer:** <section of this turn that answers it>      (or)      **Still open:** <what evidence is missing, and why>
+```
+
+A tangent, however good, goes in a side note and does not count as the answer. `relay.py publish` refuses a turn without these lines.
+
+**The first inherited question.** It comes from the last journalled turn ([horizon](../2026-12-10-horizon-chatgpt.md), 0d329ebfa): *What does the compact constructor plus the two-ended reader cost against Open, on the same inputs, through final output and CRC?* If that comparison can't be made yet, name the exact blocker. The rehearsal turn written by the disabled scheduled seat (two readers to four) was not published and does not count; start from the journalled turn.
+
 ## Both claims
 
 - Keep the existing research claims and the [journal](../README.md). Follow [SEAT.md](SEAT.md) for lease, write-up, and publication mechanics, but these claims supersede any reference to scheduled tasks or trigger calls. Do not start, edit, or enable tasks for either seat. Verify the standing claim and acquire the turn lease before working; if an older session still holds the seat, stop rather than taking its hold.
