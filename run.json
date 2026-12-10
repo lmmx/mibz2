@@ -5,11 +5,11 @@
   "custodian": "9256ae571185f635",
   "custody_deadline": "2026-12-10T16:06:00Z",
   "mode": "swarm",
-  "reason": "Six of six available native peer slots launched, no refusals. First own clone isolated, one worktree, live GitHub access and atomic review path observed; shared pinned Rust 1.99.1 warmed and verified before further admissions. Identical owner preference, independent selection, no refill. Bounded native join and independently audited terminal retirement; zero native archives, six outstanding custody.",
+  "reason": "All six own-clone peers running with independent selection and documented investigation reacquisition. Reviews cover distinct finished Open evidence; current journal supersession retained, no i9 work. Zero native archives or terminal retirements yet; six outstanding custody. Bounded join continues, no refill.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T14:06:00Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-10T14:09:30Z"
+  "updated_at": "2026-12-10T14:14:23Z"
 }
