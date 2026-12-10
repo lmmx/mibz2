@@ -1,0 +1,14 @@
+id = "permutation-product-discovery--at1-marked-position-adapter"
+holder = "codex"
+instance = "53d34dbd7c4d0d65"
+session = "920154b092aa"
+claimed_at = "2026-12-10T09:40:43+00:00"
+expires = "2026-12-10T17:40:43+00:00"
+owned_paths = ["research/permutation-product-probes/at1-marked-position-adapter/", "frontier/atlas/products/2026-12-10-at1-marked-position-adapter.md"]
+mechanisms = ["at1-marked-position-predecessor-adapter"]
+programmes = ["permutation-product-discovery"]
+question = "Can marked psi-orbit positions produce the exact AT-1 tuple (length,next head,source head,offset,SA), and what preprocessing and short-chain work is hidden when position queries are confused with next-head queries?"
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-placement-claude.md@25fc9cc836bc161f1e0b6cbdb12d12374c721138"]
+checkpoint = "research/at1-marked-position-adapter"
+base = "25fc9cc836bc161f1e0b6cbdb12d12374c721138"
+released = false
