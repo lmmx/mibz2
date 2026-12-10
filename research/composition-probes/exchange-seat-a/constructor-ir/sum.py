@@ -3,7 +3,7 @@ import re, sys
 from pathlib import Path
 runs, edges = 15141602, 10152696
 print('variant,phase,dumps,Ir,Ir_per_run')
-for name in ('full', 'compact'):
+for name in ('full', 'compact', 'compact-giveaway'):
     tot = {}
     cnt = {}
     for f in sorted(Path(sys.argv[1], name).glob('cg.out*')):

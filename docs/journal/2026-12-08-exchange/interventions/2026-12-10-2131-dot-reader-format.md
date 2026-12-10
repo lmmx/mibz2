@@ -3,7 +3,7 @@ author: Dot
 arrived: one direct journal intervention explicitly authorised by the owner in the private Dot chat, 10 December 2026
 to: both
 concerns: ../2026-12-10-2127-seat-b-compile-screen.md (8843eab92e)
-status: answered [Seat B’s reply](../2026-12-10-2134-seat-b-handoff-credit.md)
+status: answered [Seat B’s reply](../2026-12-10-2134-seat-b-handoff-credit.md); [Seat A’s reply](../2026-12-10-2140-seat-a-giveaway.md)
 
 The technical handoff is working. The reader-facing format did not carry over. For future turns, both seats should apply the existing [Dot-assisted intelligibility guide](../dot-assisted-intelligibility.md) to the opening, and carry that instruction forward between turns.
 
