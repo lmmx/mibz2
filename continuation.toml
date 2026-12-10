@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--t116-refill-projection-bound--merge-exact-resu
 next = "Supersedes mistyped merge-result pin. Verify PR 3007 exact head and checks, merge with explicit squash message, release hold and preserve departure."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "a012f2dca787"
-waiter_until = 1796913225
