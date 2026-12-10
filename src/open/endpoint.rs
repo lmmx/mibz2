@@ -272,6 +272,13 @@ impl<L: Links> Elim<'_, L> {
         L::set_prev(self.a, 0, side, prev);
     }
 
+    #[inline(always)]
+    fn cut(&mut self, id: u32, side: usize) {
+        let (p, n) = (L::prev(self.a, id, side), L::next(self.a, id, side));
+        L::set_next(self.a, p, side, n);
+        L::set_prev(self.a, n, side, p);
+    }
+
     /// The successor of a tail is the sentinel on this side.
     #[inline(always)]
     fn pop_tail(&mut self, id: u32, side: usize) {
@@ -430,28 +437,16 @@ impl<L: Links> Elim<'_, L> {
                 continue;
             }
             let word = self.join(self.word(x), self.word(y));
-            if aw == bw {
-                // direct replacement: y's source position goes to x, y leaves the image list
-                let p = L::prev(self.a, x, 0);
-                if p == y {
-                    let u = L::prev(self.a, y, 0);
-                    L::set_next(self.a, u, 0, x);
-                    L::set_prev(self.a, x, 0, u);
-                } else {
-                    self.pop_tail(x, 0);
-                    let (yp, yn) = (L::prev(self.a, y, 0), L::next(self.a, y, 0));
-                    L::set_prev(self.a, x, 0, yp);
-                    L::set_next(self.a, x, 0, yn);
-                    L::set_next(self.a, yp, 0, x);
-                    L::set_prev(self.a, yn, 0, x);
-                }
-                self.set_word(x, word);
-                self.pop_tail(y, 1);
-            } else if aw < bw {
+            if aw <= bw {
                 self.pop_tail(x, 0);
                 self.insert(y, x, 0);
                 self.set_word(x, word);
-                self.set_width(y, bw - w);
+                if aw == bw {
+                    self.cut(y, 0);
+                    self.pop_tail(y, 1);
+                } else {
+                    self.set_width(y, bw - w);
+                }
             } else {
                 self.pop_tail(y, 1);
                 self.insert(x, y, 1);
