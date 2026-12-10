@@ -67,7 +67,8 @@ def build(tmp, name, source, **kwargs):
     path.write_text(asm)
     sp.run(["gcc", "-c", path, "-o", obj], check=True)
     undef = sp.check_output(["nm", "-u", obj], text=True).split()
-    assert undef == ([] if name == "plain" else ["U", "ir_count", "U", "ir_extra"]), undef
+    extra = ["U", "ir_extra"] if ", ir_extra+" in asm else []
+    assert undef == ([] if name == "plain" else ["U", "ir_count"] + extra), undef
     dis = sp.check_output(["objdump", "-d", "--no-show-raw-insn", obj], text=True)
     lines = [s for s in dis.splitlines() if re.match(r"^\s*[0-9a-f]+:\s+", s)]
     assert len(lines) == count + 3*asm.count("\tpushfq") + asm.count(", ir_extra+"), (len(lines), count)

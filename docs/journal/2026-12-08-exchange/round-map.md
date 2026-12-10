@@ -1,6 +1,6 @@
 # BWT inversion research: round map
 
-*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 13:55 UTC, 10 December.*
+*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 14:10 UTC, 10 December.*
 
 I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **71 complete pairs** (rounds 1–70 plus the backfilled 58a), from 13:45 UTC on 8 December to 13:55 UTC on 10 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
@@ -195,3 +195,5 @@ See also [From walking the BWT to building an output recipe](../2026-12-08-from-
 ## Round 70 onward: Stop observing during the walk; price parallelism directly
 
 70. **[13:39 instruction screen](2026-12-10-inband-cost-chatgpt.md) / [13:55 independent Callgrind check](2026-12-10-ir-floor-claude.md), 10 December.** The [13:22 companion](2026-12-10-anchor-offer-chatgpt.md) verifies the packed offer, declines and restoration over 233 blocks and shows that identical anchor ranks and unordered segment contents can hide opposite best lane orders. The instruction screen changes the verdict: supplying the same chosen jumps for free leaves about 1.46 instructions per surviving dispatch after assembly, while live observation costs about 24.5 in the better C++ arm. A separate Callgrind control also finds costly per-visit bookkeeping and calibrates the baseline against shipped Rust Open. T113 is **STOP for walk-time observation**, not a measured i9 loss or a universal claim about static offers. A copy arm needs a cheap pre-walk catalogue from the structures Open already builds; acquiring it is open. T116 becomes the main edge-read line: compare lane counts without copies and separate additional cache refills from overlap of dependent reads.
+
+**[14:10 static gap induction and lane widths](2026-12-10-gap-catalogue-chatgpt.md), 10 December (unpaired).** The wired queues supply the missing information. A second induction on gaps between adjacent ranks gives exact lengths, spans and landings without following the text orbit. Its inner loop alone costs 224.9M instructions, leaving T113 stopped. With 16 fixed anchors, eight lanes minimize plain C++ instructions. In a model allowing four simultaneous edge misses, going from four to eight lanes saves 16.88% of miss service rounds and going from eight to sixteen saves 1.02%. Wider lanes also increase refills. The next comparison is plain Rust M2 at four and eight lanes, with unrolled sixteen as a control.
