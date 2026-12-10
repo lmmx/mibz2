@@ -7,3 +7,9 @@ Two research bundles produced on 10 December in a separate chat working from J. 
 - [`reproduction/`](reproduction/results.txt): the mibz2 rerun of both bundles on the six admitted columns. It also has the same-scope Callgrind count of shipped Open on those columns and the patch that produced it.
 
 The bundles are vendored unmodified. They are reference code, built for correctness and counting, not speed.
+
+## Independent verification and cost comparison
+
+* [Reproduce all six blocks](CHECKS.md) with [expected hashes and counts](expected.csv). A separate singleton replay recovers 576,242 elimination steps at depth three.
+* [Read the proofs](proofs.md) for the blockwise interrupted-pair identity, both rank minima and the displacement theorem.
+* [Compare actual readers](COST.md) with pinned four-lane Open. Phase-by-phase Callgrind profiles separate construction, dependent lookups, grammar expansion, simulated misses and peak working memory.
