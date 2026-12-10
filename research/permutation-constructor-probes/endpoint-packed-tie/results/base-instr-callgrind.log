@@ -1,0 +1,9 @@
+==16812== Callgrind, a call-graph generating cache profiler
+==16812== Copyright (C) 2002-2017, and GNU GPL'd, by Josef Weidendorfer et al.
+==16812== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
+==16812== Command: target/endpoint-packed-tie/base/target/release/examples/endpoint_direct_tie 1 windows/wikidata-20261019/w00.bin windows/wikidata-20261019/w01.bin windows/wikidata-20261019/w02.bin windows/wikidata-20261019/w03.bin windows/wikidata-20261019/w04.bin windows/wikidata-20261019/w05.bin windows/wikidata-20261019/w06.bin windows/wikidata-20261019/w07.bin windows/wikidata-20261019/w08.bin windows/wikidata-20261019/w09.bin windows/wikidata-20261019/w10.bin windows/wikidata-20261019/w11.bin
+==16812== 
+--16812-- warning: L3 cache found, using its data for the LL simulation.
+--16812-- warning: specified LL cache: line_size 64  assoc 20  total_size 272,629,760
+--16812-- warning: simulated LL cache: line_size 64  assoc 33  total_size 276,824,064
+==16812== For interactive control, run 'callgrind_control -h'.
