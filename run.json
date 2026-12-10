@@ -5,11 +5,11 @@
   "custodian": "a0948050da693746",
   "custody_deadline": "2026-12-10T23:27:17Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "One independent peer admitted with owner preference for T121.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T21:27:17Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T21:27:17Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-10T21:27:30Z"
 }
