@@ -173,6 +173,7 @@ __attribute__((noinline)) void kernel(const Tables& t, Byte* out, Sink& s) {
     s.pubs += pubs; s.acc += acc; s.visits += visits;
 }
 
+#ifndef INBAND_NO_MAIN
 int main(int argc, char** argv) {
     if (argc < 2) return 2;
     std::uint64_t M = 0, N = 0;
@@ -219,3 +220,4 @@ int main(int argc, char** argv) {
               << " closing_cuts " << sb.pubs << " acc " << (sb.acc ^ se.acc) % 7 << '\n';
     return !blocks;
 }
+#endif
