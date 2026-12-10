@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independently reproduce and integrate the scoped folded-assembly storage and dense-table cost evidence in PR 3003, reconciling superseding journal evidence without extending the experiment or queuing hardware."
 checkpoint = "research/open-folded-assembly"
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
