@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the existing band writer form complete seven-edge groups directly, staging only split groups, within a fully charged wiring plus unchanged Open walk budget?"
 checkpoint = "direct-seven-edge"
 base = "75851302140abacf98ece6ce1dfa18cc56221c3d"
-released = false
+released = true
