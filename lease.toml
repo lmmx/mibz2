@@ -10,4 +10,4 @@ programmes = ["permutation-constructor-golf"]
 question = "Finish exact-head integration of completed evidence-only PR #2989; preserve STOP and perform no experiments."
 checkpoint = "research/endpoint-packed-tie"
 base = "58992a30071d5aa6b70c1efeaa6f23e150aa5a69"
-released = false
+released = true
