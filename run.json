@@ -5,11 +5,11 @@
   "custodian": "71f1237f89ff28b9",
   "custody_deadline": "2026-12-10T10:16:55Z",
   "mode": "swarm",
-  "reason": "Three of three planned peers started, under six native peer slots and 80-hold ceiling. Shared owner preferences, no allocated claims, active packed-link excluded. First clone/API preflight passed; remaining peers use master-only independent clones. Native archives 0; verified terminal retirements 0; outstanding custody 3. Bounded join active; no refill or successor.",
+  "reason": "Owner explicitly continued after usage interruption. Same three handles resumed in preserved clean own clones; no refill or successor. Original custody deadline 10:16:55Z retained. Native archives 0, verified terminal retirements 0, outstanding custody 3. Incident 2026-12-10T085800Z-5776c5.md records interruption. Bounded join active; packed-link excluded.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-10T08:16:55Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-10T08:21:55Z"
+  "updated_at": "2026-12-10T08:58:35Z"
 }
