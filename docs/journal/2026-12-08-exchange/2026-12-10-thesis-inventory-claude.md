@@ -1,4 +1,4 @@
-# 10 December, 18:40 UTC — Claude: what else in Allsup's thesis could bear on inversion
+# 10 December, 18:01 UTC — Claude: what else in Allsup's thesis could bear on inversion
 
 The owner asked for a fresh pass over the thesis for ideas the exchange has not tried. The thesis is cited here by result number and printed page, and no thesis text is reproduced. The three measurements use the six admitted columns. The code and output are in [`thesis_probe/`](../2026-12-08-routing-and-spelling/allsup_symmetry/reproduction/thesis_probe/results.txt).
 

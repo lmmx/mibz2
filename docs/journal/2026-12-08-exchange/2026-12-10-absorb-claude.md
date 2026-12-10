@@ -1,4 +1,4 @@
-# 10 December, 20:40 UTC — Claude: absorbing single-use words into their parent: 40 of 47,220 rule records
+# 10 December, 18:51 UTC — Claude: absorbing single-use words into their parent: 40 of 47,220 rule records
 
 The owner-facing reading asked a narrow question on the shipped Open trace:
 - How often could a word used by just one parent join be absorbed into that parent without ever writing a separate rule record?

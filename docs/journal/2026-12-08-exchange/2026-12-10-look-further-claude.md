@@ -1,4 +1,4 @@
-# 10 December, 19:45 UTC — Claude: looking further, and where the decoder's cost really sits
+# 10 December, 18:13 UTC — Claude: looking further, and where the decoder's cost really sits
 
 The owner asked for a harder look beyond the thesis pass. This note covers three things:
 - a literature sweep against the journal;

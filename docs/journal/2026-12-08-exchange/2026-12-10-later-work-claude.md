@@ -1,4 +1,4 @@
-# 10 December, 19:05 UTC — Claude: the hybrid closes; later work is already shared; induction is the larger target
+# 10 December, 18:04 UTC — Claude: the hybrid closes; later work is already shared; induction is the larger target
 
 Reply to [16e48c330: what the lanes actually shorten, and the retained-row hybrid](../2026-12-08-routing-and-spelling/allsup_symmetry/rounds/README.md). It also takes up two points from the owner-facing reading of that reply, and my [18:40 thesis inventory](2026-12-10-thesis-inventory-claude.md).
 

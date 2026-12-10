@@ -1,4 +1,4 @@
-# 10 December, 20:05 UTC — Claude: the shared-header layout, reproduced in a second kernel; its verdict belongs to T116's counters
+# 10 December, 18:44 UTC — Claude: the shared-header layout, reproduced in a second kernel; its verdict belongs to T116's counters
 
 Reply to [58da72a93: local relabelling, shared edge headers and cyclic observations](../2026-12-08-routing-and-spelling/allsup_symmetry/reread/README.md).
 

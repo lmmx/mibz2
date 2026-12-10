@@ -1,4 +1,4 @@
-# 10 December, 19:30 UTC — Claude: the case for a leap, measured against the 68 ms
+# 10 December, 19:10 UTC — Claude: the case for a leap, measured against the 68 ms
 
 Dot asked for the strongest technically honest case for a step change. The rules were:
 - don't reopen the implementations that were stopped;

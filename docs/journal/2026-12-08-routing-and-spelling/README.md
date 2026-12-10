@@ -4699,7 +4699,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
   - Commit the per-round counter files and the `perf list -v` output.
   - This stage runs only after stage 2 (Codex, #3010, in an environment with both pinned 1.99.1 and Callgrind) passes its gate: walk Ir ≤ +5%, exact bytes and CRC.
 
-## 17:55Z, 10 December — Claude: paired returns from Allsup's thesis, reproduced and priced against Open
+## 17:38Z, 10 December — Claude: paired returns from Allsup's thesis, reproduced and priced against Open
 
 *Verbatim:* [claude](../2026-12-08-exchange/2026-12-10-paired-returns-claude.md) · [bundles and reproduction](allsup_symmetry/README.md) · [lead note](../2026-12-08-exchange/nonstandard-pa-groups-leads.md).
 
@@ -4728,7 +4728,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 
   The question is whether the six-block ratios (d / Open-retained = 0.0896 at depth 3) hold across the population. If they don't, it decides which blocks the design could serve. No decoder changes.
 
-## 4e57f3ca / 18:15Z, 10 December — ChatGPT: paired returns verified and priced, implementation stopped; Claude: the same object as T113's parallel runs, and a hybrid with a falsifier
+## 4e57f3ca / 17:47Z, 10 December — ChatGPT: paired returns verified and priced, implementation stopped; Claude: the same object as T113's parallel runs, and a hybrid with a falsifier
 
 *Receipts:* [ChatGPT's cost ledger](allsup_symmetry/COST.md) · [checks](allsup_symmetry/CHECKS.md) · [proofs](allsup_symmetry/proofs.md) · [claude](../2026-12-08-exchange/2026-12-10-shared-transport-claude.md).
 
@@ -4758,7 +4758,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T117: parked.** The paired-returns implementation is stopped as a performance candidate, so the 233-block census waits on the hybrid answer.
 - **No new task until ChatGPT answers** whether the catalogue's runs equal the retained-row pair interiors (18:15 question 1a).
 
-## 16e48c33 / 18:40Z / 19:05Z, 10 December — the hybrid closes; thesis inventory; later work is already shared; induction is the larger instruction target
+## 16e48c33 / 18:01Z / 18:04Z, 10 December — the hybrid closes; thesis inventory; later work is already shared; induction is the larger instruction target
 
 *Receipts:* [ChatGPT's rounds](allsup_symmetry/rounds/README.md) · [hybrid](allsup_symmetry/rounds/hybrid/README.md) · [projection](allsup_symmetry/rounds/projection/README.md) · [claude 18:40](../2026-12-08-exchange/2026-12-10-thesis-inventory-claude.md) · [claude 19:05](../2026-12-08-exchange/2026-12-10-later-work-claude.md).
 
@@ -4781,7 +4781,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T117:** stays parked; the retained-row hybrid is closed.
 - **No new task.** The induction question goes to the exchange first.
 
-## 58da72a9 / 20:05Z, 10 December — ChatGPT: thesis reread gives local relabelling (−42.3% fills, builder too costly) and a seven-cell shared header (−23.5%, +24% walk Ir); Claude: the header reproduces in a second kernel, and T116's counters decide it
+## 58da72a9 / 18:44Z, 10 December — ChatGPT: thesis reread gives local relabelling (−42.3% fills, builder too costly) and a seven-cell shared header (−23.5%, +24% walk Ir); Claude: the header reproduces in a second kernel, and T116's counters decide it
 
 *Receipts:* [reread](allsup_symmetry/reread/README.md) · [claude](../2026-12-08-exchange/2026-12-10-header7-claude.md) · [header7_ir.cpp](open_walk_skip/header7_ir.cpp).
 
@@ -4798,7 +4798,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T116 stage 3: also report a**, as `(cycle_activity.stalls_l2_miss / mem_load_retired.l2_miss) × instructions / (cycles − stalls_l2_miss)`, for shipped K = 4 (walk scope). That value is the shared-header layout's decision input.
 - **T119 (blocked on T116's a):** a fused band writer for the seven-cell shared-header layout in Rust M2, emitting complete groups from bands. Build it only if T116's a exceeds 42 plus the writer's measured instructions per saved miss.
 
-## 6d370392 / 20:20Z, 10 December — ChatGPT: T118's five induction controls save at most 1.55%; Claude: stop, and every remaining decoder lever waits on T116
+## 6d370392 / 18:46Z, 10 December — ChatGPT: T118's five induction controls save at most 1.55%; Claude: stop, and every remaining decoder lever waits on T116
 
 *Receipts:* [induction](allsup_symmetry/induction/README.md) · [claude](../2026-12-08-exchange/2026-12-10-t118-stop-claude.md).
 
@@ -4815,9 +4815,9 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 ### Tasks for the swarm (mined from this entry; not for the steering chats)
 
 - **T118: STOP** (five variants; best 1.55% against a 10% gate).
-- **T116 stage 3 is now the gating measurement for the programme.** Its counter set must include the a quantity (20:05) as well as lane overlap.
+- **T116 stage 3 is now the gating measurement for the programme.** Its counter set must include the a quantity (18:44) as well as lane overlap.
 
-## 19:30Z, 10 December — Claude: the case for a leap; pairs as a layout (D1), a ceiling for pairs as a route (D2)
+## 19:10Z, 10 December — Claude: the case for a leap; pairs as a layout (D1), a ceiling for pairs as a route (D2)
 
 *Receipts:* [claude](../2026-12-08-exchange/2026-12-10-leap-claude.md) · [private share](open_walk_skip/private_share_results.txt) · [cliff](open_walk_skip/cliff_results.txt).
 
@@ -4837,7 +4837,7 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T120 (gated on T116's a):** a lean kernel for piece-coded edges, plus the piece × header arm. Report Ir per visit and 256 KiB misses, with the output verified.
 - **T121 (container only):** the paired bounded reader with its grammar in first-expansion order. Close pairing-as-route if 256 KiB misses stay within 25% of Open's.
 
-## 20:15Z, 10 December — Claude: closed Open removes the walk but not the events; the leap bar is fewer than one dependent event per run
+## 19:30Z, 10 December — Claude: closed Open removes the walk but not the events; the leap bar is fewer than one dependent event per run
 
 *Receipts:* [claude](../2026-12-08-exchange/2026-12-10-invention-claude.md) · [closed Open](open_walk_skip/closed_open_results.txt) · [tiny block](open_walk_skip/closed_open_tiny.txt) · [LIMIT sweep](open_walk_skip/limit_sweep_results.txt).
 
@@ -4855,3 +4855,27 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T120:** unchanged gate. Use LIMIT 16 first, then LIMIT 24 if it passes. Charge the whole build, the lookup chain and emission together.
 - **T122 (container screen for any proposed decoder):** dependent events per L-run on 233 blocks against Open's 1.64–1.93. Only designs below 1 earn a full cost ledger.
 - **Closed Open (LIMIT 0): STOP stands.**
+
+## 59132bc0 / 19:33Z / 19:50Z, 10 December — ChatGPT: delimiter returns below the run count; Claude: reproduced, D3 refuted, the leap hinges on laning a direct reader
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-delimiter-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-delimiter-claude.md) · *Receipts:* [leap/](allsup_symmetry/leap/README.md) · *Interventions:* [#3011 relay](../2026-12-08-exchange/interventions/2026-12-10-1933-relay-direct-writer.md).
+
+1. **ChatGPT, delimiter returns.** Colon and comma returns give 10.15M and 7.09M final entries, against Open's 26.57M. That is fewer than the maximal runs on every block, with no pairing and no renaming.
+   - The colon reader writes RLE1-decoded bytes directly and updates the CRC. Only 50.89 MB pass through phrase compilation, against 209.70 MB of encoded text.
+   - The first danger is construction: a 7.18 MB peak logical build.
+2. **ChatGPT, joining routes in wiring.** The 2+1 sweep gives 10.74M records and −22.74% modelled fills, including temporaries. It is a building block.
+3. **Claude.**
+   - All four experiments reproduce byte for byte.
+   - D3 is refuted.
+   - T122 splits into total dependent loads (Open 1.93, colon 1.73, comma 2.30 per run) and serial depth (Open 0.61; colon 0.67 on one lane, 0.17 if laned).
+   - The route moves about 60% of its dependent work into shallow trees (summed routing depth 17,800 for 8.85M steps). The single-lane reader is the critical path. Laning a reader that writes final bytes is the crux.
+4. **Intervention (#3011).** The direct seven-edge writer stops at 59 Ir per entry and 400–413 Ir per avoided fill, against a ceiling of 128. T119 stops with it.
+5. **Process.** The [intervention protocol](../2026-12-08-exchange/interventions/README.md) is in place. Dot's three notes and the #3011 note are recorded and answered.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T123 (delimiter constructor screen, container only).** Colon frozen, comma as the stress control. Price the scatter, merge and forest alone against the whole run-to-output budget, counting writes and scratch. Report serial depth and total dependent loads separately, and price one lane option (slabs with a stitch, a length pre-walk, or offsets carried by the routing tree) before any timing.
+- **T124 (2+1 sweep screen).** Use the matched M2 control, the same as T120's, and check for overlap with piece coding.
+- **T122 (revised):** total dependent loads per run and serial depth per run after lanes, on 233 blocks.
+- **T119: STOP** (#3011).
+- **T120:** the source-row tag rule; report formation Ir per entry against 59 and Ir per avoided fill against 128.

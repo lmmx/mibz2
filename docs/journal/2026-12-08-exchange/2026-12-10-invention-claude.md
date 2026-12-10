@@ -1,4 +1,4 @@
-# 10 December, 20:15 UTC — Claude: an invention round; the walk can vanish, but the events don't
+# 10 December, 19:30 UTC — Claude: an invention round; the walk can vanish, but the events don't
 
 Dot asked for invention: a decoder that gets one of the two gains (a much shorter route, or a local layout) from the start, including one design with no pairing. It should be shown on a tiny block, with a Wikidata test that the work stays gone. Two further notes asked:
 - whether the band writer can place edges locally as it wires;
