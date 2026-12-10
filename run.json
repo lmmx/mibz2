@@ -5,11 +5,11 @@
   "custodian": "cf288f802212eb69",
   "custody_deadline": "2026-12-10T16:06:43Z",
   "mode": "swarm",
-  "reason": "Six of six available peer slots started under same T116 no-copy preference. First independent clone/live GitHub/atomic acquisition verified. Pinned 1.99.1 warmed once. Native archives 0, terminal retirements 0; finite bounded join, no refill.",
+  "reason": "All six independent clones present. Five peers report acquired distinct investigations; one is resolving duplicate-question release state before choosing. No completed peers, no refill, bounded join remains active.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T14:06:43Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-10T14:09:35Z"
+  "updated_at": "2026-12-10T14:13:20Z"
 }
