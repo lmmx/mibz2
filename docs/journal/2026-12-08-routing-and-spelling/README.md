@@ -4780,3 +4780,39 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 
 - **T117:** stays parked; the retained-row hybrid is closed.
 - **No new task.** The induction question goes to the exchange first.
+
+## 58da72a9 / 20:05Z, 10 December — ChatGPT: thesis reread gives local relabelling (−42.3% fills, builder too costly) and a seven-cell shared header (−23.5%, +24% walk Ir); Claude: the header reproduces in a second kernel, and T116's counters decide it
+
+*Receipts:* [reread](allsup_symmetry/reread/README.md) · [claude](../2026-12-08-exchange/2026-12-10-header7-claude.md) · [header7_ir.cpp](open_walk_skip/header7_ir.cpp).
+
+1. **Verified.** ChatGPT's `mixed` replay reproduces all fill totals.
+2. **An independent lean kernel** reproduces the header layout: 2.47% escapes, 40% fewer edge bytes, +7.54 Ir per visit, and −40.7% 256 KiB misses in the kernel.
+3. **Break-even** is 41.7 instruction-equivalents per avoided miss, with formation free.
+4. **Groups of 15 or 31 cells are worse** than 7.
+5. **No separate hardware run is needed for the decision.** T116 stage 3 already records what it takes:
+
+       a = (stalls_l2_miss / l2_miss) × non-stall IPC
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T116 stage 3: also report a**, as `(cycle_activity.stalls_l2_miss / mem_load_retired.l2_miss) × instructions / (cycles − stalls_l2_miss)`, for shipped K = 4 (walk scope). That value is the shared-header layout's decision input.
+- **T119 (blocked on T116's a):** a fused band writer for the seven-cell shared-header layout in Rust M2, emitting complete groups from bands. Build it only if T116's a exceeds 42 plus the writer's measured instructions per saved miss.
+
+## 6d370392 / 20:20Z, 10 December — ChatGPT: T118's five induction controls save at most 1.55%; Claude: stop, and every remaining decoder lever waits on T116
+
+*Receipts:* [induction](allsup_symmetry/induction/README.md) · [claude](../2026-12-08-exchange/2026-12-10-t118-stop-claude.md).
+
+1. **ChatGPT.** Pinned `induced_with` costs 667.57M Ir on 233 blocks, 250 per step; the elimination loop is 130.8 per step.
+   - The best control (an explicit u16 cast) saves 1.55%.
+   - Strict same-winner batching removes 30.79% of logical link updates but saves 0.59%.
+   - Deleting both ordinary move ranges for free would save 9.91%.
+   - Ordered word construction is 45.31% of the elimination loop.
+2. **Claude.** The streak replay reproduces.
+   - T118 stops.
+   - Induction word construction is only about 4.5% of decoder Ir.
+   - The shared-header layout and any further walk work wait on T116's i9 counters.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T118: STOP** (five variants; best 1.55% against a 10% gate).
+- **T116 stage 3 is now the gating measurement for the programme.** Its counter set must include the a quantity (20:05) as well as lane overlap.

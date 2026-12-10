@@ -22,3 +22,7 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 ## Locality and linear recurrence
 
 * [A further reading of Chapters 4–7](reread/README.md) tests changing the addresses while keeping every visit. It compares the cost of building three layouts, gives a fixed-tile obstruction and computes the shortest common binary recurrence of the six emitted streams.
+
+## Endpoint induction
+
+* [T118 on pinned Rust](induction/README.md) separates elimination from list setup and spelling, checks repeated-winner rotations and measures five builds on the six admitted columns and all 233 large Wikidata blocks.
