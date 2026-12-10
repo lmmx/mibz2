@@ -27,3 +27,9 @@ compilation, diff whitespace and frontier check; exact-head integration gates
 apply to the final PR head.
 **Incidents:** none.
 **Utility:** 2 — independently verified storage evidence and corrected next dependency.
+
+**Final refresh:** Journal `f5a6a26855acb0006303d4200a27974bb1fdd95b`
+(14:10) resolves static catalogue existence, but its joins alone cost 224.90M
+instructions, so T113 remains STOP. The concrete next dependency is plain Rust
+M2 four versus eight lanes, with unrolled sixteen as a sensitivity control.
+This is a source readback, not a reproduced instruction or physical measurement.

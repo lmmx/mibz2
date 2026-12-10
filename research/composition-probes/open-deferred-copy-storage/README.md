@@ -160,3 +160,17 @@ is the journal's main edge-read dependency. Neither is implemented here. Off-cyc
 donor lifetime, malformed-input guards, fallback restoration, actual capacities
 and the full construction-to-consumption cost remain obligations of any future
 Rust port, even if it uses compact in-band tags.
+
+### Final journal refresh: 14:10 static catalogue and lane-width screen
+
+Master `f5a6a26855acb0006303d4200a27974bb1fdd95b` adds
+[static gap induction and lane widths](../../../docs/journal/2026-12-08-exchange/2026-12-10-gap-catalogue-chatgpt.md).
+The static catalogue existence question is now answered: the wired queues support
+exact lengths, spans and landings, but this implementation's join loop alone
+costs 224.90M instructions (preparation excluded), so T113 stays stopped. This
+supersedes the existence uncertainty in the preceding review, without changing
+its storage verdict. It does not establish a general impossibility result.
+The journal's next concrete comparison is plain Rust M2 at four versus eight
+lanes, retaining unrolled sixteen as a sensitivity control. Its modeled service
+rounds and C++ instruction counts are distinct from physical timing. This review
+reads that result; it neither reproduces that experiment nor takes its work.
