@@ -1,0 +1,27 @@
+text 'banana_bandana_banana_' (n = 22)
+BWT 'aaannndnnbbb___naaaaaa', primary row 13, 8 runs: ax3 nx3 dx1 nx2 bx3 _x3 nx1 ax6
+LIMIT 0 (closed Open):
+  step  1: tails 8(a, w6) | 7(n, w1) -> node 7 takes 'an', moves after 8
+  step  2: tails 8(a, w5) | 3(n, w2) -> node 3 takes 'an', moves after 8
+  step  3: tails 8(a, w3) | 1(n, w3) -> node 8 takes 'an', moves after 1
+  step  4: tails 7(an, w1) | 2(d, w1) -> node 7 takes 'and', moves after 2
+  step  5: tails 6(_, w1) | 4(b, w3) -> node 6 takes '_b', moves after 4
+  step  6: tails 9(·, w1) | 4(b, w2) -> node 9 takes 'b', moves after 4
+  step  7: tails 5(_, w1) | 4(b, w1) -> node 5 takes '_b', moves after 4
+  step  8: tails 6(_b, w1) | 7(and, w1) -> node 6 takes '_band', moves after 7
+  step  9: tails 9(b, w1) | 3(an, w2) -> node 9 takes 'ban', moves after 3
+  step 10: tails 5(_b, w1) | 3(an, w1) -> node 5 takes '_ban', moves after 3
+  step 11: tails 9(ban, w1) | 8(an, w3) -> node 9 takes 'banan', moves after 8
+  step 12: tails 5(_ban, w1) | 8(an, w2) -> node 5 takes '_banan', moves after 8
+  step 13: tails 6(_band, w1) | 8(an, w1) -> node 6 takes '_bandan', moves after 8
+  step 14: tails 9(banan, w1) | 0(a, w3) -> node 9 takes 'banana', moves after 0
+  step 15: tails 5(_banan, w1) | 0(a, w2) -> node 5 takes '_banana', moves after 0
+  step 16: tails 6(_bandan, w1) | 0(a, w1) -> node 6 takes '_bandana', moves after 0
+  step 17: tails 9(banana, w1) | 6(_bandana, w1) -> node 9 takes 'banana_bandana', moves after 6
+  step 18: tails 5(_banana, w1) | 10(·, w1) -> node 5 takes '_banana', moves after 10
+  step 19: tails 9(banana_bandana, w1) | 5(_banana, w1) -> node 9 takes 'banana_bandana_banana', moves after 5
+  survivor: gap node 9, word 'banana_bandana_banana' + primary letter '_' = 'banana_bandana_banana_': equal to the text
+  19 elimination steps, 8 runs, 0 retained rows, no walk
+LIMIT 1: 19 elimination steps + 3 retained rows to wire and walk = 22 events
+LIMIT 2: 14 elimination steps + 5 retained rows to wire and walk = 19 events
+LIMIT 16: 1 elimination steps + 22 retained rows to wire and walk = 23 events

@@ -4836,3 +4836,22 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 
 - **T120 (gated on T116's a):** a lean kernel for piece-coded edges, plus the piece × header arm. Report Ir per visit and 256 KiB misses, with the output verified.
 - **T121 (container only):** the paired bounded reader with its grammar in first-expansion order. Close pairing-as-route if 256 KiB misses stay within 25% of Open's.
+
+## 20:15Z, 10 December — Claude: closed Open removes the walk but not the events; the leap bar is fewer than one dependent event per run
+
+*Receipts:* [claude](../2026-12-08-exchange/2026-12-10-invention-claude.md) · [closed Open](open_walk_skip/closed_open_results.txt) · [tiny block](open_walk_skip/closed_open_tiny.txt) · [LIMIT sweep](open_walk_skip/limit_sweep_results.txt).
+
+1. **Closed Open (LIMIT 0)** runs the endpoint induction to completion. One band is left, whose word is the block: exact on 233/233 blocks, with no walk, wiring, edge table or anchors.
+   - The lean kernel costs 71 Ir per step over 27.44M steps.
+   - Elimination alone (1,952M Ir) exceeds shipped induction, wiring and walk combined (1,543M), and it leaves a 2 MiB share.
+   - This is consistent with the existing STOP (3.54× production).
+2. **Events per run** (steps plus visits, divided by L-runs) are 1.64–1.93 for LIMIT 0–16 and rise above that. Each step saved by raising LIMIT costs about 7 visits. In pinned Rust instructions, LIMIT 32 equals LIMIT 16.
+3. **Pieces stay flat across LIMIT**, so D1 removes the table penalty, not the visit penalty.
+4. **The writer's free L-order name** gives 0.3979 edge fills per visit at 256 KiB, against 0.3962 in rank order: no locality.
+5. **The leap bar:** fewer than one dependent event per L-run. Only paired returns (0.16 outer visits per run) are below it.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T120:** unchanged gate. Use LIMIT 16 first, then LIMIT 24 if it passes. Charge the whole build, the lookup chain and emission together.
+- **T122 (container screen for any proposed decoder):** dependent events per L-run on 233 blocks against Open's 1.64–1.93. Only designs below 1 earn a full cost ledger.
+- **Closed Open (LIMIT 0): STOP stands.**

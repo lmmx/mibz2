@@ -9,6 +9,8 @@
 //   edge   the line holding x's edge at byte floor(x * b), b bytes per edge;
 //   word   the code's 16-byte inline record (or its LONG bytes);
 //   output the lane's slab cursor, one write-allocate per new 64-byte line.
+// The "L" arm numbers retained rows by (L letter, row), the band writer's other
+// name that needs no map; it tests whether that order is more local.
 // Strip-coded arms ("s") store one record per piece of good gaps instead of
 // one per row; see the comment at the piece computation.
 // Only b changes between arms, so the curve isolates the size of the random set.
@@ -36,9 +38,10 @@ struct Cache {
     }
 };
 
-constexpr double BYTES[] = {4.0, 3.0, 2.38, 2.0, 1.5, 1.0, 4.0, 2.38};
-constexpr int NB = 8;  // the last two are strip-coded (one record per piece)
-constexpr bool STRIP[] = {0, 0, 0, 0, 0, 0, 1, 1};
+constexpr double BYTES[] = {4.0, 3.0, 2.38, 2.0, 1.5, 1.0, 4.0, 2.38, 4.0};
+constexpr int NB = 9;  // 6-7: strip-coded (one record per piece); 8: L-order names
+constexpr bool STRIP[] = {0, 0, 0, 0, 0, 0, 1, 1, 0};
+constexpr bool LNAME[] = {0, 0, 0, 0, 0, 0, 0, 0, 1};
 struct Size { long bytes; int ways; const char* name; };
 constexpr Size SIZES[] = {{262144, 4, "256K"}, {524288, 8, "512K"},
                           {1048576, 16, "1M"}, {2097152, 16, "2M"}};
@@ -117,6 +120,16 @@ int main(int argc, char** argv) {
                                     g.pos[x], g.pos[x + 1], g.pos[x + 2], g.pos[x + 3]);
                     }
             }
+            // The band writer's other free name: number retained rows by (L letter, row)
+            // instead of by row. L[row of x] is the text letter before x's visit.
+            vector<int> lname(g.m);
+            {
+                int n = int(g.text.size());
+                vector<int> idx(g.m); std::iota(idx.begin(), idx.end(), 0);
+                auto lett = [&](int x) { return g.text[(g.pos[x] + n - 1) % n]; };
+                std::stable_sort(idx.begin(), idx.end(), [&](int a, int b) { return lett(a) < lett(b); });
+                for (int k = 0; k < g.m; ++k) lname[idx[k]] = k;
+            }
             visits += order.size();
             for (int s = 0; s < NS; ++s) for (int b = 0; b < NB; ++b) {
                 Cache cache(SIZES[s].bytes, SIZES[s].ways);
@@ -132,7 +145,7 @@ int main(int argc, char** argv) {
                         const std::uint64_t BM = 4ULL << 32, RC = 5ULL << 32;
                         all += cache.miss(BM + std::uint64_t(x / 8)) + cache.miss(RC + std::uint64_t(x / 512) * 4);
                         m1 = cache.miss(std::uint64_t(double(piece[x]) * BYTES[b]));
-                    } else m1 = cache.miss(std::uint64_t(double(x) * BYTES[b]));
+                    } else m1 = cache.miss(std::uint64_t(double(LNAME[b] ? lname[x] : x) * BYTES[b]));
                     e += m1; all += m1;
                     int h = g.dict.code[x];
                     auto& ent = g.dict.entries[h];
@@ -154,7 +167,7 @@ int main(int argc, char** argv) {
     std::printf("%-6s %-6s %14s %14s %12s %12s\n", "cache", "B/edge", "edge fills", "all fills",
                 "edge/visit", "all/visit");
     for (int s = 0; s < NS; ++s) for (int b = 0; b < NB; ++b)
-        std::printf("%-6s %-5.2f%s %14llu %14llu %12.4f %12.4f\n", SIZES[s].name, BYTES[b], STRIP[b] ? "s" : " ",
+        std::printf("%-6s %-5.2f%s %14llu %14llu %12.4f %12.4f\n", SIZES[s].name, BYTES[b], STRIP[b] ? "s" : LNAME[b] ? "L" : " ",
             (unsigned long long)tot[s][b].edge, (unsigned long long)tot[s][b].all,
             double(tot[s][b].edge) / visits, double(tot[s][b].all) / visits);
     return !blocks;
