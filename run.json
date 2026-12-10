@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "03d8a886f4924526",
   "custody_deadline": "2026-12-10T10:15:48Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bounded batch to unclaimed preferred work: two distinct opportunities, zero live leases observed, six native peer slots; first own-clone peer preflight in progress. i9 queue excluded.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T08:15:48Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T08:15:48Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T08:16:32Z"
 }
