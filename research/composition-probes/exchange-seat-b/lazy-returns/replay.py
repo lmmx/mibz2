@@ -41,7 +41,8 @@ source = source.replace(anchor, anchor + '''
         <<z.ranks<<','<<z.segments<<','<<z.roots<<','<<z.copied_prefix<<','
         <<z.pool_bytes<<','<<sizeof(Jump)*n<<'\\n';
 ''')
-counted = '--count-resolver' in sys.argv[2:]
+with_route = '--count-route' in sys.argv[2:]
+counted = with_route or '--count-resolver' in sys.argv[2:]
 if counted:
     source = source.replace('#include "lazy.hpp"', '''
 extern "C" { unsigned long long resolve_ir=0; }
@@ -49,6 +50,18 @@ extern "C" { unsigned long long resolve_ir=0; }
     source = source.replace('auto z=lazy_returns', 'resolve_ir=0; auto z=lazy_returns')
     source = source.replace('<<sizeof(Jump)*n', '<<resolve_ir')
     source = source.replace(' && z.segments==steps', '')
+    if with_route:
+        source = source.replace('resolve_ir=0; }', 'resolve_ir=0, route_ir=0, direct_ir=0; }')
+        source = source.replace('#include "lazy.hpp"', '#include "lazy.hpp"\n#include "direct.hpp"')
+        source = source.replace('assert(z.pieces==n);', '''
+            assert(z.pieces==n);
+            lazy.pool.resize(lazy.pool.size()+32);
+            string bytes(final.size()+32,' ');
+            direct_ir=0;
+            auto used=emit_direct(lazy,links,row_bits,bytes.data());
+            assert(used==final.size() && !memcmp(bytes.data(),final.data(),used));''')
+        source = source.replace('resolve_ir=0; auto z=', 'resolve_ir=route_ir=0; auto z=')
+        source = source.replace('<<resolve_ir', "<<resolve_ir<<','<<route_ir<<','<<direct_ir")
 with tempfile.TemporaryDirectory() as tmp:
     temp = Path(tmp)
     (temp / 'forest.cpp').write_text(source)
@@ -60,6 +73,12 @@ with tempfile.TemporaryDirectory() as tmp:
             header = header.replace(statement, '(void)0;')
         header = header.replace('int id) -> const Jump& {',
             'int id) __attribute__((noinline)) -> const Jump& {\n asm volatile("# count_lazy_resolver");')
+        if with_route:
+            header = header.replace('int bytes)->void {',
+                'int bytes) __attribute__((noinline)) -> void {\n asm volatile("# count_lazy_route");')
+            # Force terminal compilation outside the counted routing function.
+            after = (forest / 'after.hpp').read_text().replace('void make(', '__attribute__((noinline)) void make(')
+            (temp / 'after.hpp').write_text(after)
         (temp / 'lazy.hpp').write_text(header)
     for name, args, expected in [('check', [], 'check.txt'), ('forest', paths, 'forest.csv')]:
         exe = temp / name
@@ -70,6 +89,9 @@ with tempfile.TemporaryDirectory() as tmp:
             asm = temp / (name+'.s')
             subprocess.run([*flags, '-mno-red-zone', '-S', temp / (name+'.cpp'), '-o', asm], check=True)
             instrument(asm)
+            if with_route:
+                instrument(asm,'# count_lazy_route','route_ir')
+                instrument(asm,'# count_lazy_direct','direct_ir')
             subprocess.run([flags[0], asm, '-o', exe], check=True)
         else:
             subprocess.run([*flags, temp / (name+'.cpp'), '-o', exe], check=True)
@@ -77,14 +99,18 @@ with tempfile.TemporaryDirectory() as tmp:
         if run.returncode or run.stdout != (forest / expected).read_bytes():
             raise RuntimeError(run.stderr.decode()[-1200:])
     rows = list(csv.reader(run.stderr.decode().splitlines()))
-    if counted:
+    if with_route:
+        print('marker,blocks,resolver_instructions,route_instructions,direct_instructions')
+    elif counted:
         print('marker,blocks,resolver_instructions')
     else:
         print('marker,blocks,pieces,built,requests,ranks,segments,roots,copied_prefix,pool_bytes,peak_memo')
     for marker in ('58','44'):
         group = [list(map(int,r[1:])) for r in rows if r[0]==marker]
         assert len(group)==233
-        if counted:
+        if with_route:
+            print(marker,len(group),*map(sum,zip(*(r[-3:] for r in group))),sep=',')
+        elif counted:
             print(marker,len(group),sum(r[-1] for r in group),sep=',')
         else:
             print(marker,len(group),*map(sum,zip(*(r[:-1] for r in group))),max(r[-1] for r in group),sep=',')
