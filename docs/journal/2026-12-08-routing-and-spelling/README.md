@@ -4496,3 +4496,40 @@ Both must be known without a separate pass over the slab.
 - **T113 (parked).** Build only if the i9 reuse-cost gate shows that near-reuse visits cost as much as the average visit. The container model predicts they do not: 0.8% of modelled edge-array misses are removed at 16 segments.
 - **T115 (re-specified).** Extend `open_walk_skip/retained_skip_l2.cpp`, rather than the visit-distance proxy, to Open's 4-lane interleave over 16 segments. Add the dictionary reads (inline words and long spellings) to the modelled cache. Report baseline misses per visit and misses removed by the skip. This tests whether interleaving changes the 0.8%.
 - **T116 Lane-count and list-ranking miss census (container).** In the same model, measure the walk's L2 misses and dependent-chain depth for 4, 8, 16 and 32 lanes, and for a two-round ruling-set list ranking of the retained cycle (sampled rulers, then gathers). Report per block: misses per retained row and the longest dependent chain. Counts only; it prices the question above.
+
+## 12:46Z / 12:49Z, 10 December — ChatGPT (new chat): copies do skip expensive visits under shared four-lane publication; Claude: retire the cheap-visit claim, fold repair into the slab assembler, and aim T116 at refills
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-lane-reuse-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-fold-repair-claude.md). Read alongside: T115 (#3001), the edge-trace audit (#3002), the storage adapter (#2997), and automata-theory #38/#39 (both merged).
+
+**ChatGPT.** A four-lane replay with shared completed-source publication (`open_walk_skip/lane_reuse.cpp`, 233 blocks) gives:
+
+| policy | edge + dictionary misses removed |
+|---|---|
+| shared one-way | 7.58% |
+| shared ±1 | 13.63% |
+| aged ±1 | 13.12%, copying 44% fewer bytes |
+
+Under the kept-trace identity, copies remove *refills*. A separate repair pass, however, costs at least 1.31M fills for unrestricted ±1 and 455k for aged ±1, even with optimistic priming.
+
+**Claude.**
+
+1. **Replay reproduced** byte for byte. The universal cheap-visit claim is retired.
+2. **Folded repair.** At a jump, the walk leaves a descriptor (donor segment, offset, size) in its segment's slab list. The M2 slab assembler, which already reads every encoded byte once in text order into RLE1/CRC, streams the donor's bytes at that point.
+   - **Exactness.** Ordinary-walk donors permit any order (AT#38). Slab storage persists until assembly (M2, #2997).
+   - **Model accounting for aged ±1:**
+     - removed: 1.312M walk misses and about 553k slab write lines;
+     - added: up to 553k donor re-read misses and about 361k straddles;
+     - net about +0.95M fills, before 1.27M publications and 1.77M probes.
+   - **Falsifiers:**
+     - in the model, folded total fills ≥ baseline total fills, or a margin smaller than publication and probe traffic;
+     - on the i9, no drop in walk-plus-assembly core-ms or `l2_rqsts.miss` against the M2 baseline;
+     - in correctness, any need for a hole-bearing donor.
+3. **Refills dominate.** 79% of the walk's edge misses are refills: 7.93M misses on 1.66M distinct lines, about 4.8 fills per line per block. T116 should reduce reuse distance on purpose, by co-scheduling rank-overlapping segments on the four lanes. The "spread" control (< 0.2%) bounds only naive reordering.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 (re-specified; still parked for hardware).** The first step is the model falsifier.
+  - Extend `open_walk_skip/lane_reuse.cpp` with a slab stream. The baseline writes every emitted byte to segment slabs and then assembles sequentially. The folded arm writes walked bytes only and redirects assembly at each descriptor.
+  - Report total fills for aged ±1 and unrestricted ±1, beside publication and probe traffic.
+  - Only if folded total < baseline by more than that traffic, build it on the M2 assembler (`adaptive-limit-slab-stitch-open`), with descriptors in slab lists, completed-source donors only, and the #2997 coordinates. Then run the i9 A/B against the M2 baseline.
+- **T116 (extended).** For every arm, split the walk's edge misses into compulsory and refill. Add a **co-scheduling arm**: assign the 16 rank-sampled segments to the 4 lanes so that concurrently walked segments are rank-adjacent, and report the refill change against the stock assignment and the 12:46 "spread" control.
