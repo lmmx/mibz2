@@ -5,11 +5,11 @@
   "custodian": "98e387bf37372cc6",
   "custody_deadline": "2026-12-11T00:49:30Z",
   "mode": "swarm",
-  "reason": "Owner bound two, no refill. Shared preference for the shared CSV dependency and ternary bucket reachability. Initial separate prompts corrected to shared preference before claims. Native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Both contributions merged. Ternary clone passed independent departure audit. Formatting peer observing rust. Native archives=0; verified terminal retirements=1; outstanding custody=1.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-10T22:49:30Z",
-  "state": "active",
+  "state": "draining",
   "unarchived": 2,
-  "updated_at": "2026-12-10T22:49:50Z"
+  "updated_at": "2026-12-10T23:12:00Z"
 }
