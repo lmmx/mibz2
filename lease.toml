@@ -11,4 +11,4 @@ question = "Independently audit the 12:21 skipped-visit histogram: does weightin
 draws_on = ["4bdc83fcd77be130e06ac7697fcd1c28f59d10ee:docs/journal/2026-12-08-routing-and-spelling/open_walk_skip/retained_skip_gap.cpp"]
 checkpoint = "research/open-skip-gap-audit"
 base = "c8acabb57223ce6cfc0ae3a181d402dcb99fbf19"
-released = false
+released = true
