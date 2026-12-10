@@ -30,7 +30,7 @@ refuses on either. A research commit can wake or steer a seat; it cannot extend 
 Usage (from the repository root, after `git fetch`):
   relay.py inbox   --seat A [--json]
   relay.py begin   --seat A --wake SHA --session ID
-  relay.py renew   --seat A --session ID
+  relay.py renew   --seat A --session ID [--note "what this seat is working on"]
   relay.py guard   --seat A --session ID --enabled true|false --expires ISO [--now ISO]
   relay.py publish --seat A --session ID --wake SHA --enabled true|false --expires ISO
   relay.py end     --seat A --session ID
@@ -195,7 +195,8 @@ def inbox(seat: str) -> dict:
             "addressed": [a for a in addressed if short(a["sha"]) not in done],
             "receipts": [r for r in receipts if short(r["sha"]) not in done],
             "pending": waiting, "interventions": interventions,
-            "lease": {k: lease.get(k) for k in ("state", "session", "wake", "expires")}}
+            "lease": {k: lease.get(k) for k in ("state", "session", "wake", "expires", "working_on")},
+            "other_working_on": {o: read_lease(o)[1].get("working_on") for o in others}}
 
 
 def begin(seat: str, wake: str, session: str) -> int:
@@ -225,13 +226,27 @@ def begin(seat: str, wake: str, session: str) -> int:
     return 0
 
 
-def renew(seat: str, session: str) -> int:
+def renew(seat: str, session: str, note: str | None = None) -> int:
+    """Extend the lease; optionally record what the seat is working on (visible to the other
+    seat through its inbox, and waking nobody). Prints anything addressed to this seat that
+    landed since the turn began, so a seat working on can check its premise."""
     old, lease = read_lease(seat)
     if lease.get("session") != session or lease.get("state") != "held":
         print("LOST: the lease is not ours")
         return 5
     lease["expires"] = iso(now_utc() + LEASE_TTL)
-    return 0 if write_lease(seat, old, lease) else 5
+    if note is not None:
+        lease["working_on"] = note.replace('"', "'").replace("\n", " ")[:300]
+    if not write_lease(seat, old, lease):
+        print("LOST: the lease changed underneath")
+        return 5
+    box = inbox(seat)
+    arrived = box["addressed"] + box["interventions"]
+    print(f"RENEWED until {lease['expires']}")
+    if arrived:
+        print("ARRIVED since this turn began (read before continuing):")
+        print(json.dumps(arrived, indent=1))
+    return 0
 
 
 def guard(seat: str, session: str, enabled: str, expires: str, now: str | None) -> tuple[bool, str]:
@@ -329,6 +344,7 @@ def main() -> int:
     p.add_argument("--expires")
     p.add_argument("--now", help="override the clock (tests only)")
     p.add_argument("--json", action="store_true")
+    p.add_argument("--note", help="renew: one line saying what this seat is working on")
     a = p.parse_args()
     if a.command == "show":
         return show()
@@ -342,7 +358,7 @@ def main() -> int:
     if a.command == "begin":
         return begin(a.seat, a.wake, a.session)
     if a.command == "renew":
-        return renew(a.seat, a.session)
+        return renew(a.seat, a.session, a.note)
     if a.command == "end":
         return end(a.seat, a.session)
     if not (a.enabled and a.expires):

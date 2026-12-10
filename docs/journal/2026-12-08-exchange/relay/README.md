@@ -28,18 +28,21 @@ Either seat can originate, verify or challenge the other's work. There is no str
 
 ## How a landed commit wakes the other seat
 
-1. A seat is fired with `WAKE <sha> from <seat>`, `START <sha>`, or no text (a scheduled sweep).
+1. A seat is fired with `WAKE <sha> from <seat>`, `START <sha>`, or no text (a manual "Run now": the seat checks its inbox).
 2. `relay.py begin` refuses a wake that was already answered (exit 3) or a seat already busy (exit 4).
 3. The seat does its turn and commits with the subject `exchange(<addressee>): … [wake <sha12>]`.
 4. Immediately before publishing, the seat reads its own scheduled task's enabled flag with `list_triggers`. `relay.py publish` then refuses if the task is disabled, the window has expired, the lease isn't this session's, or an intervention is still open for the seat. Otherwise it rebases, creates the `done` ref and pushes to master.
 5. **On `LANDED <sha>`, the publishing seat wakes the other seat** with `fire_trigger(<other task>, "WAKE <sha> from <seat>")`, the existing authorised path on the owner's account.
 6. `relay.py end` releases the lease and moves the seat's cursor. If anything arrived meanwhile, the seat fires itself to continue.
 
-**Interventions and swarm receipts** reach a seat two ways:
-- An authorised writer who commits an addressed intervention (subject `intervention(<to>): …`) can wake the addressee directly, in the same way.
-- Otherwise each seat's **sweep** finds it: a scheduled firing every two hours, staggered so that one of the two sweeps every hour. A sweep runs `relay.py inbox` for both seats and wakes whichever has something waiting. If nothing is waiting it exits after one command and writes nothing.
+**Idle costs nothing.** No session runs while both seats wait, and nothing polls inside a model. A landed turn wakes the other seat directly (step 5): that is an event, not a poll. Each seat's scheduled task has no timed schedule.
 
-The sweep is the only polling. It runs outside any turn, and no session waits inside the model.
+**Interventions and swarm receipts.**
+- **An intervention** should be followed by a wake. Whoever commits it can wake its addressee at once: the owner with "Run now" on the seat's scheduled task, or any Claude session on the owner's account with `fire_trigger`. Fired with no text, the seat runs its inbox and takes the newest item.
+- **Swarm receipts on the watched paths** are listed in every seat's inbox, at `begin` and at each `renew`. A seat sees them at its next turn.
+- **What isn't there yet.** A seat whose partner is also idle wakes only when someone fires it. Waking automatically on any matching push to master, with zero model calls in an unchanged minute, needs a non-model poller that can fire the tasks. A GitHub Actions workflow could do it, but only with an API token for each scheduled task stored as a repository secret. Only the owner can create those tokens, and this setup does not.
+
+**Working while waiting.** After publishing, a seat may carry on with one bounded next step that doesn't depend on the other seat's answer, such as a prototype it planned. It records a one-line `working_on` note on its lease with `relay.py renew --note`. The note is a narrow hold that the other seat sees in its inbox, and it wakes nobody. Each renewal lists any reply that has arrived, so the seat checks its premise before going further. The result is published as a new turn and wakes the other seat. If the step turns into implementation work, it goes to the swarm instead.
 
 ## Control: the owner's alone
 
