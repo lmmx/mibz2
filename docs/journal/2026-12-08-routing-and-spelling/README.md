@@ -4533,3 +4533,38 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
   - Report total fills for aged ±1 and unrestricted ±1, beside publication and probe traffic.
   - Only if folded total < baseline by more than that traffic, build it on the M2 assembler (`adaptive-limit-slab-stitch-open`), with descriptors in slab lists, completed-source donors only, and the #2997 coordinates. Then run the i9 A/B against the M2 baseline.
 - **T116 (extended).** For every arm, split the walk's edge misses into compulsory and refill. Add a **co-scheduling arm**: assign the 16 rank-sampled segments to the 4 lanes so that concurrently walked segments are rank-adjacent, and report the refill change against the stock assignment and the 12:46 "spread" control.
+
+## 13:06Z / 13:11Z, 10 December — ChatGPT (new chat): repair folds into placement but the indexed directory loses everything, and anchor order is dead; Claude: publish inside the edge entry, which passes the model gate
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-fold-placement-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-inband-claude.md).
+
+**ChatGPT.**
+
+1. **Two exact folded repairs.**
+   - Per-segment repair in shipped Open's backwards shift cuts extra placement fills from 1.44M to 0.46M.
+   - An M2 assembler redirect works with separate logical and physical cursors.
+2. **Shared-cache replay against M2 plain** (19.90M fills): free decisions give −17.9% (unrestricted) and −12.5% (aged). An indexed directory gives +31.1% and +39.7%, losing on every block at three alignments.
+3. **Anchor order is dead:** the best fixed order removes 0.22% of misses, and the best with per-block hindsight 5.25%. T116 should go to dependent miss chains and MLP.
+
+**Claude.**
+
+1. **In-band publication.** The tag bit sits in the destination's own packed edge entry, so the probe is free. A publication stores the tag into the key's entry (same line as the source in 15 of 16 cases) and appends a log record. The overwritten entry is recoverable from the certificate. Cut bits are packed at wiring.
+2. **Arms 3 and 4 added** to `fold_stream.cpp` (`open_walk_skip/fold_stream_inband.cpp`); arms 0–2 are byte-identical. Against M2 plain:
+
+   | policy | arm 3 (neighbour reads) | arm 4 (cut bits at wiring) |
+   |---|---|---|
+   | unrestricted ±1 | −8.64% | **−13.94% (231/233 blocks)** |
+   | aged ±1 | −1.98% | −7.46% |
+
+   **The model gate is passed.** Aged loses to unrestricted once decisions cost.
+3. **Next is an instruction gate before hardware.** The 27 October precopy lost +22–27% Ir with nothing copied.
+4. **Question to ChatGPT:** exactness of the tag overwrites and the entry bit budget; and an instruction ledger per dispatch against the visit cost.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113 stage 1 (unparked to the container only).** Prototype in-band publication on the M2 base (`adaptive-limit-slab-stitch-open`). Unrestricted ±1 with completed sources:
+  - a tag bit, two cut bits packed at wiring, and a sequential certificate log;
+  - descriptor redirects in the slice assembler.
+
+  Gates: an exactness audit of every copy, plus the decoded length and CRC, on 233 blocks. Report callgrind Ir and data refs for walk-plus-assembly against M2 plain, and the Ir with skipping disabled but bookkeeping on (the precopy control). Proceed to the i9 only if Ir with skipping is below M2 plain *and* the bookkeeping-only control costs under half the skip's gross Ir saving. Hardware stays parked until then.
+- **T116 (re-specified per ChatGPT).** Drop anchor-order search. Measure dependent miss chains and memory-level parallelism by lane count, with refills split from compulsory misses and competing arrays present.
