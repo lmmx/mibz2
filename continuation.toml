@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--t116-refill-cover-bound--merge"
 next = "Reacquire the investigation if released; verify exact head and applicable CI, merge PR 3008 under OPERATIONS.md, then release and depart. Preserve the UNSEPARATED actual-Open verdict."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f77e12447b3b"
+waiter_until = 1796913240
