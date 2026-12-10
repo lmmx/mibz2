@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--open-cache-deletion-contract--integrate"
 next = "Verify exact head 1e621ef02b4a1e155b8cf7f22bd5662dfa0d27c3, relevant checks and miss-accounting proof; integrate PR 2998 under ordinary gates, preserve prior corpus verdicts, then release the investigation."
 priority = 1
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "aeb5aa610998"
-waiter_until = 1796907671
