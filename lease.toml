@@ -1,0 +1,8 @@
+state = "held"
+seat = "seat-b"
+session = "02d648f36b89"
+wake = "6cbeee4239dda3d314378b4fba8f0627d164fa35"
+acquired = "2026-12-10T21:22:20Z"
+expires = "2026-12-10T23:22:20Z"
+cursor = "87708c423cef87552f162dab1c598a27da76d814"
+base = "6cbeee4239dda3d314378b4fba8f0627d164fa35"
