@@ -9,3 +9,6 @@ key = "decoder-composition--open-t113-reuse-contract--merge-attribution"
 next = "Reproduce audit.py and compare results.json, verify exact PR head and applicable checks, merge #2999 with explicit squash metadata, then release the investigation hold; no additional corpus or i9 run is owed by this prerequisite."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "75345964816c"
+waiter_until = 1796907580
