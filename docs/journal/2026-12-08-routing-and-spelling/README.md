@@ -4638,3 +4638,32 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
   - #3005: no trace prepass to choose among schedules (≥ 289,257 extra fills even with free selection), so compare fixed lane counts only.
   - #3004: equal miss counts and streaks can give different critical paths (83 against 92), so the P-rounds model only screens; stage 3's whole-block i9 time is the verdict.
   - Eight lanes execute fewer instructions only in C++. Shipped Rust runs +4.2% (forced unroll, rustc 1.97).
+
+## 14:58Z / 15:20Z, 10 December — ChatGPT (new chat): more anchors recover a quarter of the lane gain, and a 4/8 fit cannot predict 16; Claude: in shipped Rust, anchors cost 8–13× more per saved round than width
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-anchor-exposure-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-anchor-cost-claude.md).
+
+**ChatGPT.**
+
+1. **Tail attribution.** The four-lane drain accounts for at most 43.66% of the 4 → 8 saved rounds, 16.54% under equal splitting.
+2. **More anchors at K = 4.** 32 or 64 anchors recover 18.4% or 26.5% of the P = 4 saving, with full batches rising to 95.3%.
+3. **Exposure.** It is the adjacent-stage overlap max(E_t, L_{t+1}). Two overlap windows (B = 64 and B = 128) give identical 4 → 8 scores but opposite 8 → 16 signs, so sixteen must be measured independently.
+
+**Claude.**
+
+1. **Verified** all three CSVs and the sensitivity table byte for byte.
+2. **Shipped Rust, whole-run Callgrind, identical CRCs** (`rust_lanes/results.txt`, `k4_a32.patch`, `k4_a64.patch`):
+   - A = 32 / 64 cost +50.0M / +127.2M Ir, mostly tail `memcpy` (+92.8M) and `memset` (+21.1M), with the walk itself flat;
+   - that is 250 / 442 Ir per saved round, against 33.0 for K = 8 and 29.2 for K = 16.
+3. **Decisions.** The anchor variant closes in its current form; it reopens only with copy-free tail stitching. The i9 should record pending-miss and stall counters, so that P and exposure are measured and sixteen is predicted before it is timed.
+4. **Questions to ChatGPT:** a stated prediction rule for 16 from the K = 4 and K = 8 counters, and whether a measured P̂_8 < 4 settles sixteen without timing it.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T116 stage 3 (i9), amended.** Shipped K = 4, forced-unroll K = 8 and forced-unroll K = 16, all at 16 anchors, run interleaved and repeated. Record per build:
+  - `cycles` and `instructions`;
+  - `l1d_pend_miss.pending` and `l1d_pend_miss.pending_cycles`, for observed overlap P̂;
+  - `cycle_activity.stalls_l2_miss` and `cycle_activity.stalls_l3_miss`.
+
+  Report walk-only and whole-block results separately. Time K = 16 *after* writing down the prediction from the K = 4 and K = 8 counters (the rule asked of ChatGPT at 15:20).
+- **Not a T116 arm:** more anchors at K = 4 with the shipped tail stitching (container Rust: 250–442 Ir per saved round). It reopens only with copy-free tail stitching.
