@@ -174,10 +174,13 @@ def inbox(seat: str) -> dict:
     tags = (f"exchange({seat})", "exchange(both)", f"intervention({seat})", "intervention(both)",
             "intervention(swarm)")
     log = git("log", "--format=%H%x09%s", f"{cursor}..origin/master") if cursor != master else ""
+    own = set(remote_refs(ref(seat, "done/")).values())  # this seat's own publications
     addressed, receipts = [], []
     watch = tuple(cfg["exchange"].get("watch", []))
     for line in log.splitlines():
         sha, subject = line.split("\t", 1)
+        if sha in own:
+            continue
         if subject.startswith(tags):
             addressed.append({"sha": sha, "subject": subject})
         elif watch and not subject.startswith(("exchange(", "journal:")):
@@ -212,7 +215,8 @@ def begin(seat: str, wake: str, session: str) -> int:
         return 4
     fields = {"state": "held", "seat": seat, "session": session, "wake": wake,
               "acquired": iso(at), "expires": iso(at + LEASE_TTL),
-              "cursor": lease.get("cursor") or config()["exchange"]["start"]}
+              "cursor": lease.get("cursor") or config()["exchange"]["start"],
+              "base": git("rev-parse", "origin/master")}
     if not write_lease(seat, old, fields):
         print("BUSY: lost the lease race; another session took it")
         return 4
@@ -291,7 +295,9 @@ def end(seat: str, session: str) -> int:
     if lease.get("session") != session:
         print("not our lease; nothing to release")
         return 0
-    lease.update(state="released", released=iso(now_utc()), cursor=git("rev-parse", "origin/master"))
+    # the cursor moves only to where this turn began: anything that landed during the turn is
+    # still ahead of it and shows in the inbox below (this seat's own publication is excluded)
+    lease.update(state="released", released=iso(now_utc()), cursor=lease.get("base") or lease.get("cursor"))
     if not write_lease(seat, old, lease):
         print("lease changed underneath; not released")
         return 5

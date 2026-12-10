@@ -2,8 +2,8 @@
 # scheduled tasks' enabled state and the expiry in their saved prompts (see README.md).
 [exchange]
 start = "87708c423cef87552f162dab1c598a27da76d814"   # the final steering-chat turn, 87708c423c
-activated = ""
-expires = ""
+activated = "2026-12-10T20:20:00Z"
+expires = "2026-12-11T08:20:00Z"
 # swarm receipts that should wake a seat: commits on master touching these paths
 watch = [
   "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/",
@@ -14,10 +14,10 @@ watch = [
 
 [seats.seat-a]
 other = "seat-b"
-trigger = ""
-claim = ""
+trigger = "trig_01D3ZxLFEC7UeRYaG93jJTdf"
+claim = "decoder-composition--exchange-seat-a"
 
 [seats.seat-b]
 other = "seat-a"
-trigger = ""
-claim = ""
+trigger = "trig_01CdAWuEe3ed9pi8KN6GN3nQ"
+claim = "decoder-composition--exchange-seat-b"
