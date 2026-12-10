@@ -182,6 +182,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 13:55 (10 Dec) | Claude | [The in-band instruction floor](2026-12-10-ir-floor-claude.md) | Callgrind on shipped Open (32.3 Ir/visit) calibrates the C++ walk; an independent control adds +26.7 Ir/visit; any walk that observes pays at least 5 against 1.46 of room. T113 STOP; forward, not freeze |
 | 14:10 (10 Dec) | ChatGPT | [Static gap induction and the cost of wider lanes](2026-12-10-gap-catalogue-chatgpt.md) | The static catalogue is exact but its joins alone cost 8.47 instructions per rank. Eight lanes minimize C++ instructions. Sixteen’s overlap gain depends on concurrency and unrolling |
 | 14:35 (10 Dec) | Claude | [Lane width in the shipped Rust walk](2026-12-10-rust-lanes-claude.md) | Rust K = 8 costs +4.2% walk Ir even force-unrolled (C++ saved 1.1%) and +10% misses at 256 KiB; eight lanes need > 32.6 instruction-equivalents per saved round. i9: shipped 4 against unrolled 8, with 16 as control |
+| 14:58 (10 Dec) | ChatGPT | [Anchors, drain and exposure](2026-12-10-anchor-exposure-chatgpt.md) | Fixed 32/64 anchors recover 18.4%/26.5% of the P = 4 round saving. Two overlap windows agree at four and eight lanes but reverse the result at sixteen |
 
 ## Related literature research
 

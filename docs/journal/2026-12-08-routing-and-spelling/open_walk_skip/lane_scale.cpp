@@ -36,8 +36,9 @@ struct Scale {
     Bank& shadow;
     struct Cursor { int a, x; };
     array<Cursor,A> lanes;
-    array<int,A> slab_id, end;
-    array<Tape,A> tape;
+    array<int,A> slab_id;
+    vector<int> anchor, bar, end;
+    vector<Tape> tape;
     FourWay c, edges;
     vector<Byte> seen=vector<Byte>(8*65536);
     int cold=0, next=0, steps=0, controls=0, wm=0, map_m=0, am=0;
@@ -47,8 +48,15 @@ struct Scale {
     int prev=-1, streak=0, decoded=0;
     std::uint32_t crc=~0U;
     array<std::uint32_t,256> lut{};
-    Scale(const Graph& graph,int k,Bank& all,Bank& solo)
-        : g(graph),width(k),hist(all),shadow(solo) {
+    Scale(const Graph& graph,int k,Bank& all,Bank& solo,int segments=A)
+        : g(graph),width(k),hist(all),shadow(solo),anchor(segments),bar(g.m,-1),
+          end(segments,-1),tape(segments) {
+        assert(k<=A && k<=segments && segments<=g.m);
+        for (int a=0; a<segments; ++a) {
+            anchor[a]=(g.mark+a*g.m/segments)%g.m;
+            bar[anchor[a]]=a;
+            if (segments==A) assert(anchor[a]==g.anchor[a]);
+        }
         std::iota(slab_id.begin(),slab_id.end(),0);
         for (unsigned i=0; i<256; ++i) {
             unsigned v=i<<24;
@@ -68,6 +76,9 @@ struct Scale {
         return m;
     }
     struct Charge { bool mixed, solo; };
+    // Diagnostic only. Observe after issue and before any lane is advanced.
+    // A start is a singleton. A first main batch follows a start or stop.
+    virtual void observe(int, const Charge*, bool, bool, int) {}
     Charge edge(int x) {
         Charge h{miss(x/16),edges.miss(x/16)};
         c.edge+=h.mixed;
@@ -110,7 +121,7 @@ struct Scale {
         if (n<=16 && t.pending<=slab-16) {
             wm+=range(ACTIVE,slab_id[i]*slab+t.pending,16);
             t.pending+=n;
-        } else if (n>16 && g.bar[x]<0 && n<=slab-t.pending) {
+        } else if (n>16 && bar[x]<0 && n<=slab-t.pending) {
             wm+=range(ACTIVE,slab_id[i]*slab+t.pending,n);
             t.pending+=n;
         } else while (n) {
@@ -136,30 +147,32 @@ struct Scale {
         auto l=lanes[i];
         edge(l.x);
         ++controls;
-        if (g.bar[l.x]<0) return false;
+        if (bar[l.x]<0) return false;
         hist[slab_id[i]].finish();
         shadow[slab_id[i]].finish();
         flush(i,tape[l.a].pending!=slab);
-        end[l.a]=g.bar[l.x];
+        end[l.a]=bar[l.x];
         return true;
     }
     bool start(int i) {
-        while (next<A) {
-            int a=next++, x=g.anchor[a];
+        while (next<int(anchor.size())) {
+            int a=next++, x=anchor[a];
             lanes[i]={a,x};
             ++hist[slab_id[i]].segments;
             ++shadow[slab_id[i]].segments;
             Charge h=edge(x);
             ++waves[h.mixed];
+            observe(1,&h,true,true,i);
             step(i,h);
             if (!hit(i)) return true;
         }
         return false;
     }
     void walk() {
-        for (int x : g.anchor) edge(x);
+        for (int x : anchor) edge(x);
         int k=0;
         while (k<width && start(k)) ++k;
+        bool first=true;
         while (k) {
             bool short_batch=g.m-steps<k, stop=false;
             array<Charge,A> h;
@@ -169,23 +182,26 @@ struct Scale {
                 h[i]=edge(x);
                 misses+=h[i].mixed;
                 ++issued;
-                stop|=g.bar[x]>=0;
+                stop|=bar[x]>=0;
                 if (short_batch && stop) break;
             }
             assert(!short_batch || stop);
             if (!stop) {
                 ++waves[misses];
+                observe(k,h.data(),false,first,0);
+                first=false;
                 if (k==width) busy+=k;
                 for (int i=0; i<k; ++i) step(i,h[i]);
                 continue;
             }
+            first=true;
             controls+=issued; // still charged to both caches
             for (int i=0; i<k;) {
                 if (hit(i) && !start(i)) { lanes[i]=lanes[--k]; slab_id[i]=slab_id[k]; continue; }
                 ++i;
             }
         }
-        for (int x : g.anchor) edge(x);
+        for (int x : anchor) edge(x);
         assert(steps==g.m && chunks*slab+tails==int(g.text.size()));
     }
     void consume(const Tape& t, int p, int n) {
@@ -235,7 +251,7 @@ struct Scale {
     }
     void assemble(const Column& col, int expected) {
         int a=0;
-        for (int z=0; z<A; ++z) {
+        for (int z=0; z<int(anchor.size()); ++z) {
             feed(a,0,int(tape[a].data.size()));
             a=end[a];
         }
@@ -252,6 +268,7 @@ struct Scale {
     }
 };
 
+#ifndef SCALE_LIBRARY
 int main(int argc,char** argv) {
     if (argc<3) return 2;
     std::ofstream out(argv[1]);
@@ -296,3 +313,4 @@ int main(int argc,char** argv) {
         }
     return !blocks || !out;
 }
+#endif
