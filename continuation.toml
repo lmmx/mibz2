@@ -9,3 +9,6 @@ key = "decoder-composition--t116-pinned-rust-screen--integrate-screen"
 next = "Read the final PASS receipt and raw evidence, check exact-head validation, merge PR3010 under the existing gates; do not queue i9."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "c5e97e284b97"
+waiter_until = 1796918123
