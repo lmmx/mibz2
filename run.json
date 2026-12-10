@@ -5,11 +5,11 @@
   "custodian": "71f1237f89ff28b9",
   "custody_deadline": "2026-12-10T10:16:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 2. First peer native turn completed, independent depart audit passed (clean, no stash, one worktree, all refs preserved), PR 2987 exact head 6e6d1d3b and continuation verified, consolidation lease released on origin; no remaining first-peer processes. Other two peers integrate 2924 and 2964. No refill; bounded join continues.",
+  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 1. First peer: exact PR 2987 handoff, released lease, independent preservation audit passed. Third peer: PR 2964 merged a6fbf69a at reviewed ee317cfb, origin lease terminal/released, independent depart audit clean and no processes. Ledger peer remains active in bounded exact-pin CI wait. No refill.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-10T08:16:55Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-10T09:03:59Z"
+  "updated_at": "2026-12-10T09:06:09Z"
 }
