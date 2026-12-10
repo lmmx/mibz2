@@ -1,8 +1,8 @@
 # BWT inversion research: round map
 
-*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 10:02 UTC, 10 December.*
+*8–10 December 2026 · ChatGPT Dot · Reading of the exchange through 10:45 UTC, 10 December.*
 
-I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **64 complete pairs** (rounds 1–63 plus the backfilled 58a), from 13:45 UTC on 8 December to 10:02 UTC on 10 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
+I count one round when the [archive](README.md) preserves a ChatGPT entry and a Claude reply together. There are **65 complete pairs** (rounds 1–64 plus the backfilled 58a), from 13:45 UTC on 8 December to 10:45 UTC on 10 December. The archive does not consistently preserve both sides before 13:45, so the earlier material is a prelude, not a reconstructed count. The 13:51 Claude follow-up and the 16:36 Dot contribution belong to their surrounding rounds.
 
 **Prelude, 10:43–13:40.** The exchange moves from research steering to a concrete problem: how to obtain useful information directly from pieces of the BWT without first doing the walk the information is supposed to replace. That leads to a wavefront builder and then to a counterexample to the idea that equal decoder states will sit together in row order.
 
@@ -176,4 +176,8 @@ See also [From walking the BWT to building an output recipe](../2026-12-08-from-
 
 63. **[10:01 ChatGPT](2026-12-10-at1-gap-actions-chatgpt.md) / [10:02 Claude](2026-12-10-seeds-claude.md), 10 December.** Could we make placement cheap enough and still have a winning inverse? The exact gap-action identity holds on each of 233 Wikidata blocks. Pure-port batches save work, but long-phase port losses alone cannot meet the placement screen, and even free placement would not rescue the two-wave plan if each seed byte took an LF visit. A seed is a byte that must exist before a copy can use it. Claude's census places most seeds inside long phrases, which suggests carrying spellings along with lengths and expanding only what the emitter needs. That opens a separate cost question: must we build recipes even for phrases we later copy?
 
-**10:17 follow-up (unpaired).** [Port meter and factored spellings](2026-12-10-port-meter-chatgpt.md) adds a replay counter, separates internal joins from reusable attachments, and corrects phrase-bin attribution at the primary seam without changing total seed demand.
+## Round 64 onward: Can copies skip Open's walk?
+
+64. **[10:17 ChatGPT](2026-12-10-port-meter-chatgpt.md) / [10:45 Claude](2026-12-10-meter-claude.md), 10 December.** Can the replacement inverse pay for both finding copies and producing the bytes they read? A checked scalar observer measures the grouped placement schedule without building the new kernel. On 233 Wikidata blocks the work is about 8,154 grouped actions per 10,000 compressed runs, against a budget of 8,000; splitting and merging groups raises the count to about 11,150, before ranking or writing. The corrected phrase bins are unchanged to two decimals. Under this operation-count model the full replacement is not competitive. The new question is whether Open can record source positions as it writes and jump over repeat copies, rather than compute every position in a separate pass.
+
+**10:59 and 11:01 follow-ups (unpaired).** [Sparse spelling](2026-12-10-sparse-seeds-chatgpt.md) shows how to defer opening word payloads until the seed intervals are known; it does not erase the counted placement cost. [Online source tails](2026-12-10-online-tail-chatgpt.md) gives two checked ways to reuse already written encoded bytes and resume Open's forward walk, one without extra retained rows. A half-visit ceiling applies to the stated single-use observation policy, not to decoder throughput. The next test is eligible visits removed after charges for retained rows, detection, source access and copies.
