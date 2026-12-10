@@ -1,0 +1,122 @@
+{
+  "adapter": {
+    "head_order_scan": 6,
+    "head_sort_comparisons": 11,
+    "selected_outputs": 1,
+    "source_predecessor_comparisons": 3
+  },
+  "heads": [
+    0,
+    1,
+    2,
+    4,
+    8,
+    12
+  ],
+  "marked_acquisition": {
+    "full_loser_rotations": 0,
+    "grammar_descent_edges": 22,
+    "grammar_joins": 13,
+    "head_marks": 6,
+    "initial_bands": 11,
+    "joins_carrying_short_head_mark": 7,
+    "mark_bitmap_bits": 6,
+    "mark_rows": 6,
+    "ordered_mark_leaves": 6,
+    "ordered_mark_nodes": 15,
+    "position_queries": 6,
+    "run_records": 6,
+    "short_head_marks": 5,
+    "short_head_query_edges": 19,
+    "strict_phases": 2,
+    "ties": 10
+  },
+  "n": 14,
+  "ordered_adapter": {
+    "head_successor_records": 6,
+    "mark_scan_visits": 12,
+    "selected_outputs": 1
+  },
+  "primary": 0,
+  "psi": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    2,
+    3,
+    12,
+    13,
+    1,
+    0
+  ],
+  "r": 6,
+  "runs": [
+    [
+      121,
+      1
+    ],
+    [
+      120,
+      1
+    ],
+    [
+      99,
+      2
+    ],
+    [
+      97,
+      4
+    ],
+    [
+      98,
+      4
+    ],
+    [
+      99,
+      2
+    ]
+  ],
+  "sa": [
+    0,
+    7,
+    3,
+    10,
+    1,
+    8,
+    4,
+    11,
+    2,
+    9,
+    5,
+    12,
+    6,
+    13
+  ],
+  "scalar_validation": {
+    "all_chain_steps": 14,
+    "orbit_steps": 14,
+    "psi_materialization_writes": 14,
+    "selected_chain_steps": 7,
+    "short_chain_steps": 7
+  },
+  "selected": [
+    1
+  ],
+  "true_circular_lce": {
+    "1": 6
+  },
+  "tuples": {
+    "1": [
+      7,
+      0,
+      0,
+      0,
+      7
+    ]
+  }
+}

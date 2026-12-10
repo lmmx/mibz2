@@ -38,3 +38,30 @@ Task pin: `7ac0be045a254e1d841058fc85403c3c0526ded6`,
 `docs/journal/2026-12-08-exchange/2026-12-10-placement-claude.md`.
 
 Results will be appended below; frozen criteria above remain unchanged.
+
+### Prospective variant, before its comparison
+
+The first exhaustive run passed 61,837 primitive words and 319,944 head tuples.
+An ordered-mark variant will traverse only marked grammar nodes, returning marks
+in psi-orbit order. A two-scan adapter can then replace head sorting and source
+predecessor queries. Freeze exact equality against the existing unordered-position
+adapter on the same corpus; charge marked grammar-node visits separately from
+independent locate descents, and two ordered-mark scans separately from sorting.
+This compares two output interfaces of the same acquisition grammar, not a new
+O(r) constructor claim. The original results are retained as `results-v1.json`.
+
+## Completed result
+
+The proof and paid comparison are in
+`frontier/atlas/products/2026-12-10-at1-marked-position-adapter.md`.
+Both adapters agree with scalar psi/SA on 61,837 primitive words, 319,944
+nonzero-head tuples, and 247,348 threshold subsets. Six negative input cases
+and 39 additional selected minimal-mark acquisitions pass. The pinned trace
+returns (7,0,0,0,7) with true match 6. Full raw counts are in `results.json`;
+`results-v1.json` preserves the first interface. No timings, O(r) constructor,
+selective-short-chain avoidance or production improvement is claimed.
+
+The reference's grammar ordered reader reduces repeated query descents to a
+single marked-node traversal and enables linear expected-time dictionary-based
+postprocessing. It remains paid marked-orbit acquisition over all heads. The
+source equation requires modulo n when the primary lies inside a chain.
