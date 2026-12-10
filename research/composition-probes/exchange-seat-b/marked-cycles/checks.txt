@@ -1,0 +1,3 @@
+arbitrary weighted permutations: 45225 checks; 24920 short-period checks with excluded rows
+binary/ternary BWT columns: {'checks': 79516, 'short': 69134, 'off': 62883, 'omitted': 17381, 'partial': 43448}
+one-byte marked cycle, five encoded rows, 69 final bytes
