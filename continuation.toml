@@ -1,0 +1,11 @@
+action = "integrate-storage-model"
+by = "codex"
+claim = "decoder-composition--open-deferred-copy-storage"
+critical = false
+declared_at = 1796906673
+dep = "pr:2997@877f87efd7f718e18c59bea95bfdae45eb333f02"
+independent = false
+key = "decoder-composition--open-deferred-copy-storage--integrate-storage-model"
+next = "Reacquire decoder-composition investigation open-deferred-copy-storage, read README and model results at research/open-deferred-copy-storage, run exact-head checks for PR 2997, integrate under ordinary gates, and release. Model contribution complete; no production or workstation work."
+priority = 2
+state = "waiting"
