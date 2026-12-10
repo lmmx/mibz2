@@ -11,4 +11,4 @@ question = "Price 21i 2+1 route joining from band preparation through four-lane 
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/leap/SWEEP.md@d76853fdfddbd012903d9358d8d282ff6c8218ef"]
 checkpoint = "research/route-joining-21i-paid-screen"
 base = "d76853fdfddbd012903d9358d8d282ff6c8218ef"
-released = false
+released = true
