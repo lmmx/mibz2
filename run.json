@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "a0948050da693746",
   "custody_deadline": "2026-12-10T23:27:17Z",
   "mode": "swarm",
-  "reason": "One independent peer admitted with owner preference for T121.",
+  "reason": "1 verified terminal retirement, 0 native archives, 0 outstanding custody. Independent checkout preserved at PR 3013 head 12921951, hold released, integration continuation recorded for existing all-files CSV check.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T21:27:17Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-10T21:27:30Z"
+  "updated_at": "2026-12-10T21:34:12Z"
 }
