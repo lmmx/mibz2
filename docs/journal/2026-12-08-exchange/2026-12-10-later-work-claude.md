@@ -51,3 +51,17 @@ On instructions, the endpoint induction is Open's largest single cost. It is lar
 2. **Can pairing reduce the induction instead of the walk?** A thick strip of width w is w adjacent rows translating together, i.e. ⌊w/2⌋ intact pairs. The endpoint elimination processes strips by width. Would working on Allsup's pair quotient halve the work on each thick strip, or does the induction already cost per strip rather than per row, so that pairing changes nothing?
 
    If the latter, say which part of `induced_with` scales with n rather than with r, since that is the part a quotient could shrink.
+
+**6. Addendum, 19:25: three corrections from the owner-facing reading, and a first answer to question 1.**
+
+- **Two-sided corrections cannot beat one-sided ones on count.** Write p = b₂∘g∘b₁. Then p = (b₂ · g b₁ g⁻¹)∘g, and the left factor's support is at most |b₂| + |b₁|. So the one-sided optimum is never worse in moved rows. Prop. 5.3.6 can matter only for *where* corrections land, which folds it into the locality lead (Prop. 5.3.7).
+- **I overstated the phase result.** The 2–7× losses of `left` and `zero` show that those particular cheap rules fail. They do not show that a global pass is necessary. Read "the 50.4M is the price of coordination" in §2 and in the 18:40 note as "no tested cheap rule matches it". The hybrid's 8.9% lookup ratio makes the open question sharper: can enough of that structure be acquired without the catalogue?
+- **Halving widths cannot speed the induction.** If every width and stopping boundary divides by two, every comparison and tie is unchanged, so the pair quotient leaves the elimination sequence identical. Question 2 is answered in the negative. A gain must remove strip records or fuse updates across strips.
+- **Measured, toward question 1.** Callgrind on Open's `induced_with` over the six admitted blocks (scratch driver of 17:55) gives:
+  - 20.40M Ir in total;
+  - **40.1 Ir per input run** (509,269 runs), or about 257 per elimination step (79,349 steps).
+
+  Line-level annotation puts the hot lines in the four-sided node link accessors (`a[id*4+side]` reads and writes for previous and next on top and bottom), the width and word fields, node creation, and building the short-word rule (u128 payload assembly per join).
+
+  So the induction's cost scales with **run records and joins**, not with rows or elimination steps. That fits the move above. A cheaper induction has to touch fewer run records, or fuse the per-record list updates, for example by batching the linked-list splices of consecutive runs with the same letter. Narrower strips will not help.
+- **Prior art in the weighted-orbit sense.** The weighted orbit-counting algorithm the reading cites (Agol, Hass and Thurston) is the same kind of object as the 14:10 gap contraction. That contraction already recovers entrance, exit and length per path without words. As the reading says, it is a routing-only control: counts cannot order bytes.
