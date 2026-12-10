@@ -11,4 +11,4 @@ question = "On unchanged shipped Open Narrow Wikidata traces, how many distinct 
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-endpoint-packed-chatgpt.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
 checkpoint = "research/open-strict-suffix-price"
 base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
-released = false
+released = true
