@@ -1,0 +1,8 @@
+# Callgrind (valgrind 3.22), --toggle-collect='fold_encoded*', g++ 13.3 -O2, 233 large Wikidata blocks
+# m = 26,567,581 retained rows (Open edge/word oracle, lane_reuse.cpp); every ruler checked against a direct walk (checks.csv)
+k,fold_Ir,Ir_per_retained_row
+16,650798066,24.5
+64,650372513,24.48
+# Avoidable assembly in shipped Open (same stage receipt as ../open-stages, src/open/lanes.rs lines 423-590, self Ir):
+# backward shift out.copy_within (lanes.rs:512) 171,057,694; permutation and tail bookkeeping 2,659,825; total 173,717,519 at A = 16
+# increment A = 16 -> 64 from rust_lanes/results.txt (older build): +127,217,074
