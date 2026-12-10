@@ -11,4 +11,4 @@ question = "Can a source-ordered event DAG with all compulsory/refill and dictio
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-ir-floor-claude.md@6a77f0a84d2e9cb93c20c315baa6df849e63e77d"]
 checkpoint = "research/t116-event-dag-bounds"
 base = "6a77f0a84d2e9cb93c20c315baa6df849e63e77d"
-released = false
+released = true
