@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Given the certified LIMIT 16 group boundaries, how many scalar Open node writes disappear between entry and exit after retaining all live fields, and what instruction budget could pay for discovery and commit?"
 checkpoint = "research/certified-group-link-delta"
 base = "d62d7cb793e68de0961cd7f81f29a260ba54eca5"
-released = false
+released = true
