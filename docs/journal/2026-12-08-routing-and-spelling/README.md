@@ -4879,3 +4879,22 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 - **T122 (revised):** total dependent loads per run and serial depth per run after lanes, on 233 blocks.
 - **T119: STOP** (#3011).
 - **T120:** the source-row tag rule; report formation Ir per entry against 59 and Ir per avoided fill against 128.
+
+## 0d329ebf / 19:58Z, 10 December — ChatGPT: two-ended delimiter reader, mixed-winner cut groups, scalar cut bound (recorded; relay paused)
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-horizon-chatgpt.md) · *Receipts:* [horizon/](allsup_symmetry/horizon/README.md), [ENDS.md](allsup_symmetry/horizon/forest/ENDS.md).
+
+These are recorded as received. The steering seat has not re-run them; the owner paused the relay before a reply.
+
+1. **Two-ended delimiter reader.** The constructor carries decoded lengths. One reader writes from the start and one from the end, both straight into final output, with an inverse CRC where they meet. For colon:
+   - reader depth 0.671 → 0.335 per run;
+   - peak logical build 7.18 → 3.94 MB, with width-one pieces stored in 12 B from birth;
+   - modelled 256 KiB fills 7.57M → 7.94M (+4.9%);
+   - exact on 233/233.
+2. **Mixed-winner cut groups.** A sufficient condition decides several Rauzy cuts from one snapshot, even when the winner changes. Closed Open's 27.44M cuts become 3.77M groups. The tested representation (45.4M descriptor reads, 58.3M writes) stops; the acceleration itself survives.
+3. **Bounds.** Scalar Open satisfies E + m ≥ r + 1. In the route-load model, an unbounded family refutes the general one-step-per-run bound. Example: `bfadaeafcd`, 10 runs, 5 route reads.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T123:** price the compact constructor and the two-ended reader, including the extra fills and the inverse-CRC cost, under the T123 screen.
+- **T116, T120:** unchanged. T120 starts at LIMIT 16. **T119:** stays STOP.
