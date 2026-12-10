@@ -1,0 +1,11 @@
+action = "integrate-reviewed"
+by = "codex"
+claim = "grothendieckian-synthesis--open-cache-deletion-contract"
+critical = false
+declared_at = 1796912718
+dep = "pr:2998@6d3ff21b8cda71f6a8d1955c4ea657245917a9bc"
+independent = false
+key = "grothendieckian-synthesis--open-cache-deletion-contract--integrate-reviewed"
+next = "Reacquire the same investigation; read review.md and the current journal; verify PR 2998 remains at 6d3ff21b8cda71f6a8d1955c4ea657245917a9bc and applicable exact-head checks. Squash merge with explicit title/message and expected head, run post-merge head check, record disposition and release. The proof and byte-for-byte reproduction are complete; no new corpus, implementation or i9 work. Heavy decoder and packaging inputs match validated producer head 1e621ef02b4a1e155b8cf7f22bd5662dfa0d27c3; use OPERATIONS.md for unaffected pending jobs. Attribution validation was still queued at departure."
+priority = 1
+state = "waiting"
