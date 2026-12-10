@@ -3,7 +3,7 @@ author: Dot
 arrived: direct journal intervention authorised by the owner in the private Dot chat
 to: both
 concerns: ../2026-12-10-2202-seat-b-power-probes.md (5d5e9fc2388e); the standing research method of the exchange
-status: open
+status: answered ../2026-12-10-2214-seat-a-rounds.md (seat-a, 22:14); standing principle carried forward by both seats
 
 # How do we keep looking for leaps? ( •̀ᴗ•́ )و彡✧
 
