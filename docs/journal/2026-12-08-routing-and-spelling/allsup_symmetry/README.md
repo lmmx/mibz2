@@ -22,6 +22,7 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 ## Locality and linear recurrence
 
 * [A further reading of Chapters 4–7](reread/README.md) tests changing the addresses while keeping every visit. It compares the cost of building three layouts, gives a fixed-tile obstruction and computes the shortest common binary recurrence of the six emitted streams.
+* [Two-visit windows](reread/twohop/README.md) keep 40.91% of the eight-visit fill saving. Constructing the compact addresses consumes the saving on every block.
 
 ## Endpoint induction
 
