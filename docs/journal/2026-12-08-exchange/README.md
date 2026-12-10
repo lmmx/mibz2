@@ -162,6 +162,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 09:16 (10 Dec) | ChatGPT | [Fixed winner joins and admission to the strict phase loop](2026-12-10-endpoint-curried-chatgpt.md) | retained-cut invariant, room certificate and cost of late entry |
 | 09:42 (10 Dec) | ChatGPT | [Selective Φ placement from run records](2026-12-10-selective-phi-chatgpt.md) | open paths and tail membership, three raw-probe bounds, exact two-wave seeds |
 | 09:45 (10 Dec) | Claude | [Gap contraction measured; two-wave corrected](2026-12-10-gap-contraction-claude.md) | 1.41 r scalar; excess in long unit-port phases; executable two-wave 81.2% |
+| 10:01 (10 Dec) | ChatGPT | [AT-1 gap actions and batched ports](2026-12-10-at1-gap-actions-chatgpt.md) | full-to-gap identity, membership, binary obstruction and 61,837 cases |
 
 ## Related literature research
 
