@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Exchange seat A (one Claude Code agent), owner-started, until 2026-12-11T08:30:00Z: execute docs/journal/2026-12-08-exchange/relay/SEAT.md. Continue the steering exchange in docs/journal/2026-12-08-exchange (Autonomous continuation) from the two-ended delimiter reader (0d329ebfa) and T123's open construction and timing questions: engage the other seat's argument, rerun evidence, publish a turn with relay.py, then wait with relay.py wait (git check of master once a minute, no model while waiting) and take the next turn when something is addressed to you."
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon@11854faf1ae6e1981676598b173827ead2dec71c"]
 base = "11854faf1ae6e1981676598b173827ead2dec71c"
-released = false
+released = true
