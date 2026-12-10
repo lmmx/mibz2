@@ -1,0 +1,11 @@
+action = "merge-at1-marked-position"
+by = "codex"
+claim = "permutation-product-discovery--at1-marked-position-adapter"
+critical = false
+declared_at = 1796896942
+dep = "pr:2991@2416959ad5ad8e7bbfadde661789653802afb11b"
+independent = false
+key = "permutation-product-discovery--at1-marked-position-adapter--merge-at1-marked-position"
+next = "From origin/research/at1-marked-position-adapter at 2416959ad5ad8e7bbfadde661789653802afb11b, reacquire the existing permutation-product-discovery investigation at1-marked-position-adapter with mechanism at1-marked-position-predecessor-adapter and its recorded scope. Verify the lease; run coord.py head-sha and checks for PR 2991 at that exact head; squash merge with expected head and explicit metadata; verify merged head; disposition this continuation; release and depart. Local exhaustive replay and manifest are exact, frontier check and relevant lightweight CI passed; only remaining Rust research-feature builds were pending at handoff."
+priority = 2
+state = "waiting"
