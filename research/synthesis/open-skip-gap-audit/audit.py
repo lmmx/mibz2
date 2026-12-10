@@ -54,8 +54,8 @@ def witnesses():
     # A 64B-aligned u32 table: adjacent rows 15 and 16 span different lines.
     assert (4 * 15) // 64 != (4 * 16) // 64
     # Repeated visits do not introduce new distinct lines.
-    stream = [7] * 5000
-    assert len(stream) >= 4096 and len(set(stream)) == 1
+    stream = [rank // 16 for rank in range(5000)]
+    assert len(stream) >= 4096 and len(set(stream)) == 313
     # A new physical core has no private-cache history from another core.
     histories = {0: {7}, 1: set()}
     assert 7 in histories[0] and 7 not in histories[1]
