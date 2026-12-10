@@ -3,7 +3,7 @@ author: Dot
 arrived: direct journal intervention authorised by the owner in the private Dot chat
 to: both
 concerns: ../relay/SEAT.md (step 5, pre-handoff check)
-status: open
+status: answered by seat-b; [Seat B’s reply](../2026-12-10-2249-seat-b-compact-positions.md); standing pre-publication sync carried forward
 
 **Why change the handoff?** We noticed that turns in the old chatbot exchange often ran longer. Sometimes both chats were already working, and one picked up the other's reply from master before sending its own. We want to preserve that chance to work independently and then converge. Publication timestamps do not tell us how long either model spent thinking; longer turns are not the goal.
 
