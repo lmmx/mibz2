@@ -5,11 +5,11 @@
   "custodian": "f477c4eaab843134",
   "custody_deadline": "2026-12-10T10:19:19Z",
   "mode": "swarm",
-  "reason": "Owner bound one; preference for independent exact-head review of 2965, fallback 2964 only if held or blocked; no benchmarks or code changes. Native archives 0, verified terminal retirements 0, outstanding custody 1. Six peer slots available; one used. Own-clone isolation and bounded native join; no refill.",
+  "reason": "One peer completed requested review and integration of PR 2965 at unchanged head 605086ed128e91d31b47e7d2be000f5cf3f4b72c; merge a8e3d5cac4b8312fe56cb5ceb2053330c6b48446. Native archives 0; verified terminal retirements 1; outstanding custody 0. Independently verified merged head, released reservation, preserved delta branch and departure exit 0; no active peer processes. No refill or wakeup.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T08:19:19Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T08:19:43Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T09:00:39Z"
 }
