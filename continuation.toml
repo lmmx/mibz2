@@ -1,0 +1,11 @@
+action = "merge-ternary-receipt"
+by = "codex"
+claim = "decoder-composition--ternary-bucket-reachability"
+critical = false
+declared_at = 1796943834
+dep = "pr:3016@cb54e236a7837de1bedaac881686d3e7b18b580f"
+independent = false
+key = "decoder-composition--ternary-bucket-reachability--merge-ternary-receipt"
+next = "Verify exact PR head, required checks and merge eligibility. Squash-merge #3016 with explicit title/body and verify the merged head. Do not rerun the research."
+priority = 3
+state = "waiting"
