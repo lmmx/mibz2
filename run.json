@@ -5,11 +5,11 @@
   "custodian": "7cbd27177ebc598b",
   "custody_deadline": "2026-12-10T11:20:33Z",
   "mode": "swarm",
-  "reason": "2988 integrated at exact head 1f815479 (merge 58992a30). 2989 summary reproduced byte-for-byte; rust CI in progress at 262f2155, released pending integration, no stopped experiment rerun. Peer independently acquired decoder-composition--open-strict-phase-loop and pushed frozen registration 11b30cc4 on research/open-strict-phase-loop. Minimal scalar joins first, separate hoisting increment only afterward; pinned compiler, exact births/handles, B5 and LF arrows before paired i9. One peer, no refill; native archives 0, verified terminal retirements 0, outstanding custody 1.",
+  "reason": "Both evidence PRs exact-head integrated and released: 2988 merge58992a30, 2989 merge25fc9cc8. Peer reports minimal strict-loop 431-block byte/CRC exact; pinned generated work instructions +5.79%, writes -6.40%, fails frozen screen. Failed result retained; LF-arrow/rule/exhaustive audits active and one registered entry-dispatch repair underway. No hoisting yet, no i9, no stopped tie rerun. One peer; native archives 0, verified terminal retirements 0, outstanding custody 1; no refill.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T09:20:33Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T09:31:49Z"
+  "updated_at": "2026-12-10T09:36:59Z"
 }
