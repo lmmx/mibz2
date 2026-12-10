@@ -1,0 +1,11 @@
+action = "integrate-evidence"
+by = "codex"
+claim = "permutation-constructor-golf--endpoint-packed-tie"
+critical = false
+declared_at = 1796893608
+dep = "pr:2989@262f21553921effb21d35dbdb450d55c0d718f5e"
+independent = false
+key = "permutation-constructor-golf--endpoint-packed-tie--integrate-evidence"
+next = "Read the scoped STOP evidence in PR #2989, verify exact-head checks, and merge the evidence-only contribution with production and queue unchanged; no new experiment is required."
+priority = 2
+state = "waiting"
