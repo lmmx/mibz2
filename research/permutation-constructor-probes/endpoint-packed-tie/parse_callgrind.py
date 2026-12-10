@@ -2,6 +2,7 @@
 """Sum self costs (never call-arc costs); keep full file/function/line attribution."""
 
 import collections
+import gzip
 import json
 import re
 import sys
@@ -16,7 +17,15 @@ def parse(path):
     arc = False
     rows = collections.defaultdict(lambda: [0] * 9)
     total = [0] * 9
-    for line in Path(path).read_text().splitlines():
+    source = Path(path)
+    if not source.exists():
+        source = source.with_name(source.name + ".gz")
+    content = (
+        gzip.decompress(source.read_bytes()).decode()
+        if source.suffix == ".gz"
+        else source.read_text()
+    )
+    for line in content.splitlines():
         if line.startswith("summary: "):
             total = list(map(int, line.split()[1:]))
         match = re.match(r"(fl|fi|fe|fn|cfi|cfl|cfn)=\((\d+)\)(?: (.*))?$", line)

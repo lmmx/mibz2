@@ -18,5 +18,15 @@
       "static_instructions": 2959,
       "static_rsp_memory_instructions": 442
     }
+  },
+  "nested": {
+    "Narrow": {
+      "static_instructions": 3262,
+      "static_rsp_memory_instructions": 463
+    },
+    "Wide": {
+      "static_instructions": 2959,
+      "static_rsp_memory_instructions": 442
+    }
   }
 }
