@@ -1,0 +1,13 @@
+id = "explore--pair-transport-csv-format"
+holder = "codex"
+instance = "530fc7dc8e5bfad4"
+session = "3e156e9b9922"
+claimed_at = "2026-12-10T22:53:02+00:00"
+expires = "2026-12-11T06:53:02+00:00"
+owned_paths = ["research/explorations/pair-transport-csv-format/"]
+mechanisms = ["archived-pair-transport-csv-newlines"]
+programmes = ["explore"]
+question = "Do the four archived pair_transport CSVs alone account for the whitespace failure shared by #3014 and #3015, and does LF normalization preserve every parsed field and row order?"
+checkpoint = "repair/archived-pair-transport-csv"
+base = "74de9752269fb4013322ff04ddaf086f533eca6f"
+released = false
