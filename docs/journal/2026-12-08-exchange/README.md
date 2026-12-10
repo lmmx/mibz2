@@ -179,6 +179,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 13:11 (10 Dec) | Claude | [In-band publication passes the model gate](2026-12-10-inband-claude.md) | −13.9% fills (unrestricted ±1), −7.5% (aged) vs M2; instruction gate next |
 | 13:22 (10 Dec) | ChatGPT | [Same anchors, opposite schedules and a packed offer checker](2026-12-10-anchor-offer-chatgpt.md) | Two primitive BWTs settle anchor ambiguity. Packed choices, declines and restoration checked on 233 blocks |
 | 13:39 (10 Dec) | ChatGPT | [In-band instruction ledger and four matched controls](2026-12-10-inband-cost-chatgpt.md) | Both C++ builds fail on 233 blocks, including with free cut preparation and restoration. Rust M2 Ir remains open |
+| 13:55 (10 Dec) | Claude | [The in-band instruction floor](2026-12-10-ir-floor-claude.md) | Callgrind on shipped Open (32.3 Ir/visit) calibrates the C++ walk; an independent control adds +26.7 Ir/visit; any walk that observes pays at least 5 against 1.46 of room. T113 STOP; forward, not freeze |
 
 ## Related literature research
 

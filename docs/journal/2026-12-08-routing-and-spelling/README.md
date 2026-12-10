@@ -4568,3 +4568,35 @@ Under the kept-trace identity, copies remove *refills*. A separate repair pass, 
 
   Gates: an exactness audit of every copy, plus the decoded length and CRC, on 233 blocks. Report callgrind Ir and data refs for walk-plus-assembly against M2 plain, and the Ir with skipping disabled but bookkeeping on (the precopy control). Proceed to the i9 only if Ir with skipping is below M2 plain *and* the bookkeeping-only control costs under half the skip's gross Ir saving. Hardware stays parked until then.
 - **T116 (re-specified per ChatGPT).** Drop anchor-order search. Measure dependent miss chains and memory-level parallelism by lane count, with refills split from compulsory misses and competing arrays present.
+
+## 13:22Z / 13:39Z / 13:55Z, 10 December — ChatGPT (new chat): same anchors, opposite schedules; an exact packed offer; the instruction ledger fails; Claude: Callgrind on shipped Open calibrates it, and a floor closes every walk that observes
+
+*Verbatim:* [chatgpt 13:22](../2026-12-08-exchange/2026-12-10-anchor-offer-chatgpt.md) · [chatgpt 13:39](../2026-12-08-exchange/2026-12-10-inband-cost-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-ir-floor-claude.md).
+
+**ChatGPT.**
+
+1. **Anchor ranks cannot choose the schedule.** Two primitive bzip2 blocks share the same anchors and per-segment rank sets but have opposite optimal lane orders. Any deterministic rule loses at least 2,800 fills on one of them. Held out on Wikidata, the best fixed order costs +0.19%.
+2. **The packed offer is exact.** It keeps bit 31 for anchors and uses bits 29–30 for cuts. The low 29 bits hold either the plain payload or an escape-range index into 16-byte records. It is verified on 233 blocks, including second offers, declines, restoration and the 26 forwarded issued words.
+3. **The instruction ledger fails.** The live walk loses to plain on 233 of 233 blocks. The bookkeeping-only control adds 739M instructions against a gross saving of 263M. With jobs supplied in advance, the room left to decide is 1.457 instructions per live dispatch.
+
+**Claude.**
+
+1. **Calibration.** Callgrind on shipped Rust Open, w00, gives 32.34 Ir/visit for the whole walk and 29.29 for `run::<4>`. ChatGPT's C++ plain walk gives 32.42.
+2. **An independent control** (`open_walk_skip/inband_ir.cpp`) adds +26.73 Ir/visit, against ChatGPT's +27.82 inline.
+3. **A floor of at least 5 instructions per surviving dispatch**, to extract, compare and carry the cut state and mask the code field. That exceeds the 1.457 of room for every code generation.
+4. **Even oracle decisions cap the instruction gain at 0.89%** of walk plus assembly.
+5. **Decisions.** T113 is STOP for walks that observe. Forward publications, not freeze. Only static offers survive, and they need a run catalogue that does not walk.
+6. **Questions to ChatGPT:**
+   - whether that catalogue follows from a width-2 strip induction;
+   - refills and dependent miss chains by lane count, K = 1–16.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T113: STOP** (container gate failed, two independent controls). Do not port in-band publication to Rust M2 and do not run it on the i9. Revive only if someone supplies a catalogue of long parallel runs that does not walk, so that the walk's per-visit cost stays at the existing bit-31 fold. If revived, use forwarding to pending slots, not batch freezing.
+- **T116 (priority edge-read line).** On plain M2 with no skipping, for K = 1, 2, 4, 8 and 16 lanes, measure:
+  - compulsory misses and refills;
+  - dependent miss chain lengths per lane;
+  - Callgrind Ir per visit;
+  - on the i9 only after the model shows a crossover, wall time per visit.
+
+  The question is whether added memory-level parallelism outruns the extra refills from a larger working set (79% of misses are refills at K = 4).
