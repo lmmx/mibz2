@@ -1,13 +1,14 @@
-id = "decoder-composition--certified-group-link-delta"
+id = "decoder-composition--ternary-bucket-reachability"
 holder = "codex"
-instance = "a39510d5b873d55a"
-session = "60353b1e41e4"
-claimed_at = "2026-12-10T21:58:39+00:00"
-expires = "2026-12-11T05:58:39+00:00"
-owned_paths = ["research/composition-probes/certified-group-link-delta/"]
-mechanisms = ["supplied-cut-group-link-delta"]
+instance = "5d98fa80f0eb0e5c"
+session = "64c39046a59e"
+claimed_at = "2026-12-10T22:50:51+00:00"
+expires = "2026-12-11T06:50:51+00:00"
+owned_paths = ["research/composition-probes/ternary-bucket-reachability/"]
+mechanisms = ["ternary-one-step-bucket-addresses"]
 programmes = ["decoder-composition"]
-question = "Given the certified LIMIT 16 group boundaries, how many scalar Open node writes disappear between entry and exit after retaining all live fields, and what instruction budget could pay for discovery and commit?"
-checkpoint = "research/certified-group-link-delta"
-base = "d62d7cb793e68de0961cd7f81f29a260ba54eca5"
+question = "Can a primary-seeded one-step interval reader enter both cheapest ternary buckets without extra probes, and do all records of its first bucket determine the marked rotation? Prove reachability or exhibit obstructions, searching primitive ternary columns only through n=8."
+draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-2223-seat-b-rank-fold.md@74de9752269fb4013322ff04ddaf086f533eca6f"]
+checkpoint = "research/ternary-bucket-reachability"
+base = "74de9752269fb4013322ff04ddaf086f533eca6f"
 released = false
