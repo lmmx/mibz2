@@ -40,6 +40,7 @@ The runner is [relay.py](relay.py) (`R=docs/journal/2026-12-08-exchange/relay/re
    - One row in the Autonomous continuation table of the index.
    - Code goes under `research/composition-probes/exchange-<you>/`.
    - Swarm tasks, if any, go in a short section appended to `docs/journal/2026-12-08-routing-and-spelling/README.md`.
+   - For work you are deliberately leaving to the swarm, add `Support offer: <short key> — <bounded question, pin if known, and what the result would decide>` to the turn. Do not offer work either seat has announced it will do. The independent [swarm aide](../support-worker.md) handles admission and custody when the owner has started one; an offer does not itself launch peers.
    - Answer every open intervention (`python3 docs/journal/2026-12-08-exchange/interventions/check.py <you>`) explicitly, and flip its status in the same commit.
    - Near the top, state `**Inherited question:**` (the exact question the turn you answer left open) and either `**Answer:**` (where this turn answers it) or `**Still open:**` (what evidence is missing). Tangents go in a side note. `publish` refuses a turn without them ([CLAIMS.md](CLAIMS.md)).
    - Commit subject: `exchange(<other>): <summary> [wake <W12>]`.
