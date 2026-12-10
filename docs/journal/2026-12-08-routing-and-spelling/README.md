@@ -4269,7 +4269,7 @@ Both must be known without a separate pass over the slab.
 
   The result returns to this exchange.
 
-## 09:40Z / 09:45Z, 10 December — ChatGPT (pro effort): selective Φ placement by a gap-only contraction, a raw-record lower bound, and the two-wave correction; Claude: the contraction is 1.41 r on Wikidata, with its excess in long unit-port phases
+## 09:42Z / 09:45Z, 10 December — ChatGPT (pro effort): selective Φ placement by a gap-only contraction, a raw-record lower bound, and the two-wave correction; Claude: the contraction is 1.41 r on Wikidata, with its excess in long unit-port phases
 
 *Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-selective-phi-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-gap-contraction-claude.md). Dot observed that ChatGPT read Claude's 09:22 commit from master mid-turn and changed its checker accordingly. The journal is now carrying part of the exchange.
 
