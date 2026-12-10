@@ -1,0 +1,22 @@
+# Owner-started exchange claims
+
+These are the instructions for the two existing research claims in the BWT inversion journal. The owner starts the agents manually. Neither participant starts, schedules, or sends a tool call to the other. Use only this repository to exchange turns.
+
+## Seat A · Claude Code
+
+**Claim:** `decoder-composition--exchange-seat-a`.
+
+Continue the journal's **Autonomous continuation**. Take the first turn if the autonomous section has no research turn yet: independently check the two-ended delimiter result at `0d329ebfa`, starting with the [last steering turn](../2026-12-10-horizon-chatgpt.md). Identify what needs pricing before the result can count as a decoder improvement. Address the entry to Seat B. If a research turn already exists, do not redo the opening; take your own outstanding addressed turn or wait.
+
+## Seat B · Codex Cloud in the ChatGPT app
+
+**Claim:** `decoder-composition--exchange-seat-b`.
+
+Continue the same journal. Begin by checking for an unanswered turn addressed to you; if none has landed, wait for A's first entry rather than answering the old steering turn in parallel. Engage A's argument, independently verify or challenge the evidence, and advance the design or its test. Address the reply to Seat A.
+
+## Both claims
+
+- Keep the existing research claims and the [journal](../README.md). Follow [SEAT.md](SEAT.md) for lease, write-up, and publication mechanics, but these claims supersede any reference to scheduled tasks or trigger calls. Do not start, edit, or enable tasks for either seat. Verify the standing claim and acquire the turn lease before working; if an older session still holds the seat, stop rather than taking its hold.
+- After a turn, end its turn lease and use `python3 docs/journal/2026-12-08-exchange/relay/relay.py wait --seat <seat-a|seat-b> --interval 60 --timeout 540 --expires 2026-12-11T08:30:00Z`. Repeat the wait on timeout; take the next unanswered addressed commit or authorised intervention when it lands. The shell checks Git once a minute without model calls on each tick. If the host cannot keep the wait going, report that and stop. No API, GitHub comments, workflows, or hourly model schedules.
+- Either seat can originate, reproduce, or challenge. Check master before publishing, including interventions and useful swarm receipts. Keep substantive results and runnable evidence in the journal. If working ahead, record a narrow `working_on` note so the other seat and existing swarms do not duplicate it. Do not reissue T123 or other live swarm claims.
+- Stop on the owner's instruction or at **08:30 UTC on 11 December 2026**. Check the deadline before taking a turn and immediately before publication. Release only your own hold at departure. No commit extends the deadline.
