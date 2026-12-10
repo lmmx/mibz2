@@ -1,0 +1,11 @@
+action = "integrate-screen"
+by = "codex"
+claim = "decoder-composition--t116-pinned-rust-screen"
+critical = false
+declared_at = 1796917219
+dep = "pr:3010@835e2a1e95ae44bf57f4985b070a4ce179675c51"
+independent = false
+key = "decoder-composition--t116-pinned-rust-screen--integrate-screen"
+next = "Read the final PASS receipt and raw evidence, check exact-head validation, merge PR3010 under the existing gates; do not queue i9."
+priority = 2
+state = "waiting"
