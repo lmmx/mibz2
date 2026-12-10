@@ -1,0 +1,11 @@
+action = "merge-result"
+by = "codex"
+claim = "permutation-product-discovery--at1-true-match-contract"
+critical = false
+declared_at = 1796896641
+dep = "pr:2992@5869e75e24dea8c53adfdded7baf054262b1823f"
+independent = false
+key = "permutation-product-discovery--at1-true-match-contract--merge-result"
+next = "All research work and exhaustive validation complete. When exact-head CI is ready, acquire author/integration authority, verify claim and exact head 5869e75e24dea8c53adfdded7baf054262b1823f, apply OPERATIONS merge gates, squash PR 2992, verify merged head, and release. No additional experiment is needed."
+priority = 2
+state = "waiting"
