@@ -11,4 +11,4 @@ question = "Does the aged two-direction completed ordinary-donor policy preserve
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-fold-repair-claude.md@cdc749ef67a1012a96ac6f17d8c664941780c7fd", "research/composition-probes/adaptive-limit-slab-stitch-open@cdc749ef67a1012a96ac6f17d8c664941780c7fd"]
 checkpoint = "research/open-folded-assembly"
 base = "cdc749ef67a1012a96ac6f17d8c664941780c7fd"
-released = false
+released = true
