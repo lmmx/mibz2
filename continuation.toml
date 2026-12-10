@@ -9,6 +9,3 @@ key = "grothendieckian-synthesis--open-lockstep-line-reuse--integrate-source-con
 next = "Verify the held investigation and exact PR head, inspect applicable checks, squash-merge PR 3001 under OPERATIONS.md, verify merged head, then release the investigation and run departure audit. Preserve all model limitations and T113 parked status."
 priority = 2
 state = "waiting"
-waiter_holder = "codex"
-waiter_session = "7558cf76be0e"
-waiter_until = 1796908236
