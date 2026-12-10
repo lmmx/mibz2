@@ -16,3 +16,5 @@ evidence: research/composition-probes/open-t113-reuse-contract/README.md; PR #29
 **Most enjoyed:** preserving a useful identifiability result while retiring its superseded next action.
 **Friction:** programme investigations require re-acquisition rather than card-based take-review.
 **Utility:** 2 — integrates a reproduced prerequisite without reviving stopped measurement work.
+
+**Fresh checkpoint:** f5a6a26855acb0006303d4200a27974bb1fdd95b now resolves static-catalogue existence but its tested join cost keeps T113 stopped. Its next dependency is plain Rust M2 4-versus-8 lane pricing, unrolled 16 as sensitivity; no hardware conclusion follows. Appended this newer evidence without claiming an independent reproduction of its measurements.

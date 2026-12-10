@@ -188,3 +188,13 @@ catalogue from already-built structures, with acquisition and assembly charged.
 The separate T116 lane-count question compares refills with overlap without
 copies. These are existing research directions, not additional work registered
 or queued by this completed attribution prerequisite.
+
+The subsequent [14:10 journal](https://github.com/lmmx/mibz2/blob/f5a6a26855acb0006303d4200a27974bb1fdd95b/docs/journal/2026-12-08-exchange/2026-12-10-gap-catalogue-chatgpt.md)
+resolves catalogue existence with exact gap induction but prices its inner joins
+at 224.90M instructions before preparation: T113 remains stopped. It also
+qualifies the earlier logical-operation floor as implementation-dependent.
+The current next comparison is plain Rust M2 at four versus eight lanes, with
+unrolled sixteen as a sensitivity control; the C++ instruction counts and
+assumed miss-service overlap do not establish that Rust or hardware outcome.
+This review reads those results as superseding evidence; it does not claim to
+have independently reproduced the new catalogue or lane-width measurements.
