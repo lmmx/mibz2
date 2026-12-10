@@ -114,9 +114,10 @@ dictionary, retry and allocation traffic in its matched measured total.
 The separate live pair-projection investigation may supply stronger local
 constraints; it is not duplicated here.
 
-Obtaining the interior sequence costs at least the actual trace-producing
-walk in this reference: every ordinary edge is followed and the ordered
-line trace stored. Belady and certificate selection are hindsight work.
+For an application to real Open, the verifier requires a supplied ordered
+trace. Producing it with an ordinary walker pays every followed edge plus
+ordered-trace storage; that producer is not included here. Synthetic traces
+are constructed explicitly. Belady and certificate selection are hindsight work.
 There is no predictor and no training/holdout result. Any future policy
 must price that acquisition and storage, freeze before whole-window
 holdouts, and compare against a control that pays the same required work.
