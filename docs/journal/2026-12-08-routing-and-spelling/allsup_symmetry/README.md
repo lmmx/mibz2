@@ -27,3 +27,4 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 ## Endpoint induction
 
 * [T118 on pinned Rust](induction/README.md) separates elimination from list setup and spelling, checks repeated-winner rotations and measures five builds on the six admitted columns and all 233 large Wikidata blocks.
+* [Single-use rule absorption](induction/absorb/README.md) checks which records can stay unwritten from birth, separating one pending value from later last uses and changes to the node encoding.
