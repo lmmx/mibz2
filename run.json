@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "71f1237f89ff28b9",
   "custody_deadline": "2026-12-10T10:16:55Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner preference: preserved handoff integration, stale frontier consolidation, standalone settled-result writing; active packed-link excluded. Planned three peers, runtime headroom six, limits 80. Own-clone preflight in progress; finite bounded join and verified terminal retirement, no refill.",
   "requested": 3,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T08:16:55Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T08:16:55Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T08:17:15Z"
 }
