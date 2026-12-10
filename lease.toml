@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "What does the exact endpoint tie rewrite establish about logical link writes versus generated instructions on Rust 1.99.1, and what distinct evidence-backed writer brief remains after checking published posts, drafts and live ownership?"
 draws_on = ["docs/journal/2026-12-08-exchange/round-map.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
 base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
-released = false
+released = true
