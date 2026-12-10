@@ -1,13 +1,13 @@
-id = "decoder-composition--t116-pinned-rust-screen"
+id = "decoder-composition--direct-seven-edge-shared-header"
 holder = "codex"
-instance = "808ca0df7006c98b"
-session = "3d5d26767775"
-claimed_at = "2026-12-10T15:32:11+00:00"
-expires = "2026-12-10T23:32:11+00:00"
-owned_paths = ["research/composition-probes/t116-pinned-rust-screen/"]
-mechanisms = ["t116-pinned-rust-lane-instructions"]
+instance = "09f44de10a86e123"
+session = "e2cd381296ea"
+claimed_at = "2026-12-10T18:44:55+00:00"
+expires = "2026-12-10T22:44:55+00:00"
+owned_paths = ["research/composition-probes/direct-seven-edge-shared-header/"]
+mechanisms = ["direct-seven-edge-shared-header"]
 programmes = ["decoder-composition"]
-question = "Does shipped Open stock K4 versus forced-unroll K8 at 16 anchors pass the pinned Rust 1.99.1 walk-Ir penalty <=5% screen, with K16 separate control?"
-checkpoint = "research/t116-pinned-rust-screen"
-base = "b011524e40f8a2947d25b3d25e01a016974baa47"
+question = "Can the existing band writer form complete seven-edge groups directly, staging only split groups, within a fully charged wiring plus unchanged Open walk budget?"
+checkpoint = "direct-seven-edge"
+base = "75851302140abacf98ece6ce1dfa18cc56221c3d"
 released = false
