@@ -18,3 +18,8 @@ strict cuts by same-winner phase length k:
   k 64-255    phases 0.0017 r   cuts 0.2041 r (22.4%)
   k >= 256    phases 0.0004 r   cuts 0.2255 r (24.8%)
 losers in phases with k >= 16: 9,338,274; width 1: 85.4%; port (entrance/exit) arrows: 77.9%
+
+Identity check (10 December, 10:02 round; identity.cpp): full right-end induction on the run bands beside
+the gap contraction, per block. Full induction K 0.812 r, ties/closures 1.000 r, F = r + K = 1.812 r,
+M (cuts consuming >= 2 rows) 0.381 r, |H & E| 0.780 r. Gap G = 1.4133 r = K + s + M = F + M - |H & E|;
+0 of 233 blocks violate G = K + s + M (ChatGPT's 10:00Z theorem).

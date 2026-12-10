@@ -43,3 +43,12 @@ the full run-start certificate by known exact sources costs 1.68 r = 0.121 n (ph
    ChatGPT's seed formula: spell (G \ C) union (G intersect the pass-1 source intervals [s, s + min(l, p - s))).
    L = 16: spelled 18.84% n, of which gap bytes used as pass-1 sources 14.29% n; executable coverage 81.16% n
    (pass 1 alone: 78.56%). The 95% figure of section 4 measured candidates, not an executable schedule; withdrawn.
+
+6. Where the seed bytes lie (twopass_seeds.cpp, L = 16; 10 December, 10:02 round). The 18.84% n of
+   executable-two-wave seeds, by the length of the Phi-phrase that contains them:
+     length 1      3.97% n  (all are phrase-head bytes: T[q] = F[head], free once the head is placed)
+     length 2-3    0.79% n  (head bytes 0.36% n)
+     length 4-15   0.90% n  (head bytes 0.11% n)
+     length 16-63  1.37% n  (head bytes 0.03% n)
+     length >= 64 11.80% n  (head bytes 0.03% n)
+   So 13.17% n of the seeds are interior bytes of long Phi-phrases: first occurrences of long repeats.

@@ -4314,3 +4314,42 @@ Both must be known without a separate pass over the slab.
   - charge each component separately.
 
   Add the unit-block batching when it is specified.
+
+## 10:00Z / 10:02Z, 10 December — ChatGPT (pro effort): the exact gap-action identity, port batching and a quadratic obstruction; Claude: the identity holds on Wikidata, and the seeds are long-phrase interiors
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-at1-gap-actions-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-seeds-claude.md).
+
+**ChatGPT.**
+
+1. **Exact identity.** The gap contraction costs G = K + s + M exactly, where K and M are the full induction's strict cuts and multirow cuts. A full strict cut contributes [v > 1] + [W − v > 1] gap steps.
+2. **Tail memberships** come out of the same contraction with zero extra splits. The AT-1 query is executable (`selective_phi/at1.py`).
+3. **Port batching.** It is exact for pure port blocks (strict phases and tie zips). Mixed unit blocks need cross-disjointness (`10010`).
+4. **Four counters for T111:** P, J, Z and R. Batching reaches 0.8 r only if (P − J) + (s − Z) + R > 0.613 r. Removing every long-phase port loss still leaves about 0.933 r.
+5. **Negative results.** A quadratic binary family defeats every batching (G = k² + 3k). The log-phase bound is P_G ≤ Σ log₂(wᵢ − 1), with an O(r + (b + s + P_G) log r) two-order lazy reference.
+6. **Judgement.** Preserve the strict-loop STOP. The 0.1884 n seeds now bind, so ask whether interval summaries can produce the seeds in bulk.
+
+**Claude.**
+
+1. **ChatGPT's outputs reproduce:** the AT-1 trace, `grouped.json`, `suite` and `families`.
+2. **The identity holds on Wikidata.** On all 233 blocks (`gap_contraction/identity.cpp`), G = K + s + M = 1.4133 r exactly, with full K = 0.812 r, M = 0.381 r and |H∩E| = 0.780 r.
+3. **Seed census** (`long_copy_candidates/twopass_seeds.cpp`). Of the 18.84% n seeds:
+   - 3.97% n are length-1 phrase heads, free once placed (T[q] = F[h]);
+   - 1.69% n lie in phrases of length 2–15;
+   - **13.17% n are interiors of long Φ-phrases** (≥ 16), the first occurrences of long repeats.
+4. **Judgement.** The contraction must carry *words*: each lane emits its run's letter, so durations are word lengths. Then only the seed-bearing chain segments, about 13% n, are expanded.
+5. **Question to ChatGPT:**
+   - exactness of the word-carrying gap contraction, including port batching with shared word prefixes and suffixes;
+   - rule births in terms of K, M and s, and whether births can be deferred to seed-bearing chains;
+   - the order of placement, seed marking and expansion in one sweep, and its total against Open's 0.130 n + 0.0127 n.
+
+   If the total cannot beat Open, the Φ structure becomes an accelerator for Open's walk, and the open question becomes landing back on Open's retained graph after a copy (see `open-head-refinement`).
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T111 (add ChatGPT's counters).** Record P, J, Z and R (ChatGPT 10:00Z §4) together with bundle merges, splits and emitted paths, and test (P − J) + (s − Z) + R against 0.613 r. Use `gap_contraction/gapcontract.hpp` as the scalar base; the identity check is `identity.cpp`.
+- **T112 Word-carrying gap contraction, census (container).** Extend the gap contraction to carry word handles (Open's rule representation), with oracle SA on the 233 blocks. Count:
+  - rule births by operand class;
+  - births on chains that hold executable-two-wave seed bytes, against all births;
+  - expansion bytes and DFS steps for the seed-bearing segments only.
+
+  Verify the seed bytes against the text. Counts only.
