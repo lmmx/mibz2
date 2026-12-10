@@ -1,0 +1,24 @@
+id = "endpoint-direct-tie"
+title = "Validate the preserved direct equal-width replacement in shipped Open induction"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 2
+status = "open"
+owned_paths = ["src/open/endpoint.rs", "src/open/checks.rs", "research/endpoint-direct-tie/", "examples/endpoint_direct_tie.rs", "bench/endpoint-direct-tie.sh", "bench/cooperative/bench-endpoint-direct-tie.json", ".just/bench.just"]
+mechanisms = ["open-endpoint-direct-equal-width-replacement"]
+needs_louis = ""
+question = """
+Owner direction, 10 December: use the direct_tie_replacement.patch preserved at 265fda0fa (T95 arm 0), without reimplementing it. Validate retained links and words, decoded bytes and CRCs, generated stores and the actual shipped Open constructor on real Wikidata. Preserve the current-loop comparator, adjacent/nonadjacent operands, separate common-tail removal, retained-row stop and exact word join order. Keep elimination cost separate from dictionary and wiring. If savings survive, register and queue one normal paired i9 Wikidata x4 comparison at the shipped worker count, including PRL. Do not repeat Cells T95/T96, or include register-window kernels, immediate digram handles, recycling or wider tie batching.
+"""
+why = """
+The preserved prototype is exact on 431 blocks under Rust 1.97 and reports induced Ir -5.54%, loads -12.25%, stores -5.39%. It has no pinned-toolchain arrow audit or Miri result and no target-machine timing result. This contribution closes those concrete evidence gaps; exploratory instruction savings are not production qualification.
+"""
+stop_test = """
+Freeze before new measurements: baseline 265fda0fa1b6011afbb741360404b22ff3601e32 versus exactly its preserved patch, Rust 1.99.1 for native checks and profiling; nightly only for Miri as required by the repository workflow. Require exact retained arrows/words and decoded bytes/CRCs on exhaustive small cases, real Wikidata and existing guard corpora, including Narrow/Wide and malformed-input behavior. Review the unchanged join/stop semantics and changed link writes against the baseline; run arrow audit, differential, mutation/fuzz checks and Miri appropriate to B5. Any correctness or safety discrepancy stops the candidate. Record generated memory operations and separate elimination, dictionary and wiring costs; do not infer wall gain from counts. Finite local budget: 90 minutes and at most two matched profiling passes per arm. Only if the exact candidate retains lower elimination work without moving it into dictionary/wiring, register one paired i9 Wikidata x4 comparison of the actual shipped 10-thread plan and PRL, with finite budget and frozen rule before physical data. Native VM timing is diagnostic only. Production acceptance retains PERFORMANCE-POLICY.md, exact-head CI and required independent scrutiny; no default adoption solely from this local screen.
+"""
+done_when = """
+Queue-file mutation requires a separately available ordinary queue hold; the live workstation-duration-pressure reservation is not preempted. One durable evidence record and delta with exact code/input/toolchain pins, B5 scope and review, retained-arrow/byte/CRC results, generated-store and phase-cost evidence, and the applicable target-machine verdict or exact resumable handoff. Release the hold and stop; no refill or unrelated follow-on.
+"""
+premises = ["docs/journal/2026-12-08-exchange/2026-12-09-endpoint-induction-chatgpt.md", "docs/journal/2026-12-08-exchange/2026-12-10-endpoint-tie-claude.md", "docs/journal/2026-12-08-routing-and-spelling/endpoint_tie_replace/direct_tie_replacement.patch", "src/open/endpoint.rs", "src/open/checks.rs"]
+links = ["docs/team/PERFORMANCE-POLICY.md", "docs/team/RULES.md"]
