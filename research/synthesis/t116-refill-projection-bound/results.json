@@ -1,0 +1,91 @@
+{
+  "dictionary_forced_edge_refill": {
+    "compulsory_edge_lines": 4,
+    "dictionary_line": 4,
+    "edge_only_fill_floor": 4,
+    "mixed_edge_fill_floor": 5,
+    "mixed_trace": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      0,
+      1,
+      2,
+      3
+    ]
+  },
+  "exhaustive_LRU_bound_cases": 20833,
+  "exhaustive_optimum_cases": 4800,
+  "exhaustive_weighted_cases": 1350,
+  "mixed_fixed_layout_witness": {
+    "dp_states": 7618,
+    "geometry": {
+      "line_bytes": 64,
+      "sets": 1,
+      "ways": 4
+    },
+    "global_compulsory": 12,
+    "ledger": {
+      "dictionary": {
+        "compulsory": 2,
+        "fills": 4,
+        "refills": 2,
+        "requests": 4
+      },
+      "edge": {
+        "compulsory": 8,
+        "fills": 16,
+        "refills": 8,
+        "requests": 16
+      },
+      "retry": {
+        "fills": 1,
+        "refills": 1,
+        "requests": 1
+      },
+      "startup": {
+        "compulsory": 1,
+        "fills": 1,
+        "requests": 1
+      },
+      "tag_restore": {
+        "fills": 1,
+        "refills": 1,
+        "requests": 1
+      },
+      "tag_write": {
+        "compulsory": 1,
+        "fills": 1,
+        "requests": 1
+      }
+    },
+    "maximum_refill_saving_vs_observed": 10,
+    "observed": {
+      "compulsory": 12,
+      "fills": 24,
+      "refills": 12,
+      "requests": 24
+    },
+    "pair_fill_floor": 14,
+    "per_set": [
+      {
+        "pair_refills": 2,
+        "set": 0,
+        "singleton_refills": 1,
+        "strict_pair": [
+          "a",
+          "b"
+        ]
+      }
+    ],
+    "singleton_fill_floor": 13
+  },
+  "shared_refill_counterexample": {
+    "incorrect_sum_refill_floor": 7,
+    "joint_fills": 6,
+    "single_fills": 6
+  },
+  "verdict": "BOUND_VERIFIED; physical crossover UNSEPARATED"
+}
