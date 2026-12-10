@@ -5,11 +5,11 @@
   "custodian": "7cbd27177ebc598b",
   "custody_deadline": "2026-12-10T11:20:33Z",
   "mode": "swarm",
-  "reason": "One-peer preference batch; minimal strict-phase Open loop before separate join-hoist increment, with independent 2988/2989 integration where available. Toolchain 1.99.1 verified. Peer corrected all-ref clone deviation: original clone stopped with exit 130 and preserved; prescribed single-branch full-history clone underway at sibling path ending -1-master. No substantive work or hold yet. Native archives 0; verified terminal retirements 0; outstanding custody 1. Finite bounded join; no refill.",
+  "reason": "Independent own-clone isolation, GitHub access and pinned Rust 1.99.1 verified. Atomic hold path verified: peer independently reacquired released decoder-composition--open-strict-suffix-price through documented programme path after take-review refused missing master claim; integrating green exact-head 2988 prerequisite evidence before eligible strict-loop work. One-peer batch; no held work retaken, no stopped tie rerun, no refill. Native archives 0; verified terminal retirements 0; outstanding custody 1.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T09:20:33Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T09:25:06Z"
+  "updated_at": "2026-12-10T09:28:03Z"
 }
