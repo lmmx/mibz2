@@ -1,0 +1,23 @@
+# The autonomous exchange: configuration record. NOT authority: the owner's controls are the two
+# scheduled tasks' enabled state and the expiry in their saved prompts (see README.md).
+[exchange]
+start = "87708c423cef87552f162dab1c598a27da76d814"   # the final steering-chat turn, 87708c423c
+activated = ""
+expires = ""
+# swarm receipts that should wake a seat: commits on master touching these paths
+watch = [
+  "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/",
+  "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/leap/",
+  "frontier/deltas/",
+  "frontier/atlas/",
+]
+
+[seats.seat-a]
+other = "seat-b"
+trigger = ""
+claim = ""
+
+[seats.seat-b]
+other = "seat-a"
+trigger = ""
+claim = ""

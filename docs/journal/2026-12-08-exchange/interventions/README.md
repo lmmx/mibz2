@@ -16,7 +16,7 @@ One file per intervention: `YYYY-MM-DD-HHMM-<author>-<slug>.md` (UTC). It starts
 kind: correction | question | result | reconsider-stop
 author: Dot | <agent the owner has named>
 arrived: <how it reached the repository; see the commit paths below>
-to: claude | chatgpt | both | swarm
+to: seat-a | seat-b | both | swarm   (claude / chatgpt for the paused chat seats; the autonomous seats also read claude)
 concerns: <relative link to the turn file it is about> (<commit, if any>)
 status: open | answered <link to the reply that engages with it>
 ```
@@ -25,7 +25,7 @@ The body follows verbatim. A seat that relays an intervention, rather than writi
 
 ## Wake event and the check before publishing
 
-- **An addressed intervention is a wake event.** It is committed with a subject that starts `intervention(<to>):`, so a waiting seat or scheduled check can find it:
+- **An addressed intervention is a wake event.** It is committed with a subject that starts `intervention(<to>):`, so a waiting seat or scheduled check can find it. From 10 December the autonomous seats' sweep wakes the addressee within about an hour. An authorised writer on the owner's account can wake it at once with `fire_trigger` on the seat's scheduled task, as recorded in [the runner](../relay/README.md):
 
   ```sh
   git fetch -q && git log --format='%h %cI %s' <last seen>..origin/master --grep='^intervention('
@@ -34,7 +34,7 @@ The body follows verbatim. A seat that relays an intervention, rather than writi
 - **Before publishing a reply, a working seat fetches master** and lists the interventions still open for it:
 
   ```sh
-  python3 docs/journal/2026-12-08-exchange/interventions/check.py claude    # or chatgpt
+  python3 docs/journal/2026-12-08-exchange/interventions/check.py seat-a    # or seat-b
   ```
 
   The checker prints every file whose status is `open` and whose `to:` names that seat, `both` or `swarm`. It exits 1 if any remain.
