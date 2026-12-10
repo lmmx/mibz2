@@ -7,6 +7,9 @@ int main(){
  for(int run=0;run<100;++run){Stack fast(1000,50);std::vector<int> slow;
   for(int i=0;i<1000;++i){int line=rng()%50;auto it=std::find(slow.begin(),slow.end(),line);int expected=it==slow.end()?-1:it-slow.begin();if(fast.distance(line)!=expected||fast.touch(line)!=expected)throw std::runtime_error("stack mismatch");if(it!=slow.end())slow.erase(it);slow.insert(slow.begin(),line);++touches;}
  }
+ for(int run=0;run<100;++run){SetCache fast;std::vector<int> slow;
+  for(int i=0;i<1000;++i){int line=(rng()%50)*1024;auto it=std::find(slow.begin(),slow.end(),line);bool absent=it==slow.end();if(fast.miss(line)!=absent||fast.touch(line)!=absent)throw std::runtime_error("set cache mismatch");if(!absent)slow.erase(it);slow.insert(slow.begin(),line);if(slow.size()>4)slow.pop_back();}
+ }
  for(int n=2;n<=13;++n)for(int bits=0;bits<(1<<n);++bits){
   std::vector<int>L(n),count(2);for(int i=0;i<n;++i)++count[L[i]=(bits>>i)&1];int offset[2]={0,count[0]},used[2]={0,0};Column c;c.n=n;c.primary=0;
   for(int i=0;i<n;){int end=i+1;while(end<n&&L[end]==L[i])++end;c.runs.push_back(Run{i,offset[L[i]]+used[L[i]],end-i,L[i]});used[L[i]]+=end-i;i=end;}
@@ -15,5 +18,5 @@ int main(){
    catch(const std::runtime_error&e){if(std::string(e.what())!="nonprimitive cycle")throw;}
   }}
  }
- std::cout<<"stack_touches="<<touches<<" primitive_policy_cases="<<cases<<" audited_jobs="<<jumps<<'\n';
+ std::cout<<"stack_touches="<<touches<<" set_cache_touches=100000 primitive_policy_cases="<<cases<<" audited_jobs="<<jumps<<'\n';
 }

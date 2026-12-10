@@ -59,3 +59,130 @@ mapping assumption, not recovered physical page addresses. The question is
 whether associativity changes the qualitative local/shared difference, not
 whether either model predicts elapsed time. Run aligned and offset-60 layouts.
 No further parameter fitting or hardware work is admitted by this amendment.
+
+## Result: cross-segment publication changes the selected miss population
+
+All 233 pinned blocks pass. They contain **209,697,662 encoded bytes** and
+**26,567,581 retained ranks**. Full encoded output after deferred copies agrees
+with the reference text in both forward and reverse job order. This is before
+RLE1 expansion (the benchmark's decoded byte count is 209,700,196).
+
+| Four-lane, 16-rank-anchor policy | Ordinary visits | Skipped visits | Jobs | Copied bytes | Fully associative misses | 1024x4 misses |
+|---|---:|---:|---:|---:|---:|---:|
+| Baseline | 26,567,581 | 0 | 0 | 0 | 7,762,668 | 7,931,944 |
+| Segment-local publication | 23,662,787 | 2,904,794 | 205,059 | 27,997,959 | 7,533,834 | 7,680,910 |
+| Shared block publication | 22,598,125 | 3,969,456 | 355,533 | 40,462,849 | 7,176,973 | 7,324,318 |
+
+Shared publication removes **14.941% of visits**, **7.545% of fully-associative
+edge misses**, and **7.661% of four-way edge misses**. Local publication removes
+10.934% of visits and 2.948% / 3.167% of modelled misses. The new local policy's
+anchors and interleave differ from the old serial-text-order 0.8% model; this is
+not a reproduction or correction of its stated configuration.
+
+This answers T115's availability question for completed-source certificates:
+162,062 cross-segment jobs arrive in time and skip 1,339,892 visits. Shared
+publication changes the schedule: its 193,471 same-segment jobs skip 2,629,564
+visits, fewer than the local policy. Do not add the cross jobs to an unchanged
+local result.
+
+### Which visits were selected?
+
+Here cold and far mean baseline unseen or at least 4096 *distinct other edge
+lines* since the previous touch. Near means the complementary baseline class.
+The all-visit split uses the segment of rank x-1 as potential donor for x;
+rank zero has no left neighbour and is excluded from these two denominator rows
+(233 visits in all). Selected rows use the actual published donor's segment.
+
+| Baseline population | Visits | Cold | Far | Cold+far share |
+|---|---:|---:|---:|---:|
+| All, neighbour in same segment | 9,982,993 | 385,546 | 1,563,462 | 19.52% |
+| All, neighbour in another segment | 16,584,355 | 1,275,020 | 4,538,575 | 35.05% |
+| Selected by local policy | 2,904,794 | 14,630 | 224,153 | 8.22% |
+| Selected by shared policy, same segment | 2,629,564 | 14,401 | 171,403 | 7.07% |
+| Selected by shared policy, cross segment | 1,339,892 | 1,524 | 417,412 | 31.27% |
+
+Thus the cross-segment visits selected are substantially more miss-prone than
+the selected same-segment visits in this model. Both selected classes remain
+less miss-prone than their corresponding all-visit class. The shared policy
+selects 604,740 baseline cold/far visits (2.276% of all visits), but saves only
+585,695 misses: **19,045 additional misses occur among retained visits**. For
+local publication the corresponding difference is 9,949. Deleting cache refreshes
+can change later misses; the selected-miss count is not the net saving.
+
+At jump issue in the modified trace, without pretending omitted reads warm the
+cache, shared-policy skipped visits include 196,398 same-segment and 485,627
+cross-segment cold/far queries. These are 7.47% and 36.24% of the respective
+skipped classes. They are counterfactual dispatch snapshots, not a second miss
+count. Every rank is queried separately; an entire jump never inherits its
+first source's distance.
+
+### Packed lines, boundary pairs and alignment
+
+The census stores forward edges in actual contiguous `uint32_t` storage and
+computes each line with `(uintptr_t(&edges[x]) / 64)`. The primary arena is
+aligned to 64 bytes; the sensitivity arena starts 60 bytes into a line. This is
+the actual packed layout of the census's oracle graph, not a capture of a
+production allocation or its physical page mapping. Full addresses are
+process-specific and are not used as durable identities.
+
+In the aligned baseline, 623,728 same-segment and 1,036,618 cross-segment adjacent
+pairs straddle a line (6.25% overall). Shared skips include 164,656 same-segment
+and 83,926 cross-segment boundary pairs. Neighbouring ranks therefore do not
+always share a line. All 1,660,579 baseline lines are eventually demanded in all
+three policies: the policies do not eliminate this model's compulsory misses.
+
+At offset 60, fully-associative misses are 7,763,191 / 7,533,586 / 7,177,465 for
+baseline/local/shared, respectively. The shared saving remains 7.545%. The
+qualitative conclusion does not change, so the frozen conditional full alignment
+sweep was not triggered. This is a two-layout sensitivity check, not proof of
+alignment independence.
+
+### Cost ledger and physical handoff
+
+The shared policy performs 670,276 publications, 22,953,658 table probes (one per
+dispatch), 355,533 job records and 40,462,849 bytes of deferred copying (19.296%
+of encoded bytes). The local policy performs 754,188 publications, 23,867,846
+probes and 27,997,959 copied bytes. Broad candidate hits are 14,356,338 in both;
+the implementation deliberately counts the actual unconditional lookup as well
+as this mask. It does **not** implement or price the proposed narrower Q mask.
+After charging one dispatch per jump, shared logical visit credit is 13.603%,
+local 10.162%. These are operation counts, not interchangeable time units.
+
+The graph, word-equivalence flags and source coordinates are supplied by an
+oracle. Graph/flag acquisition, publication metadata traffic, flag/membership
+checks, dictionary loads, tags, slab flushes, copy fix-up, output permutation,
+RLE1 and CRC are not paid in either cache model. The schedule assigns one unit
+per dispatch and ignores variable instruction/spill costs. The startup and
+refill **order** follows Open; startup/tag-load timing is abstracted. These
+omissions preclude a production speedup verdict or direct comparison to the
+27 October wall-time result.
+
+All four lanes share a worker's physical core in the model. Work on another
+physical core never warms this private L2. SMT sharing, migration, other data
+streams and LLC/DRAM contention would need explicit treatment in a physical
+experiment; an undifferentiated global worker touch history would be wrong.
+
+**Disposition:** T115 has a reproducible positive *model opportunity* for
+cross-segment completed-source publication. The 0.8% serial/local result does
+not settle this configuration. T113 remains parked: any follow-up must measure
+matched i9 visit cost and charge flag acquisition/probes, publication, job
+logging and fix-up separately, then compare the fully paid path. No production
+files or workstation queue entries were changed.
+
+## Reproduction and checks
+
+See `reproduce.sh WINDOWS_DIR OUTPUT_DIR`; windows must match `bench/wikidata.json`.
+`data/provenance.json` pins original windows, compiler and code versions. CSVs
+retain one row per block and policy; `summarise.py` pools integers. Primary
+fully-associative evidence is `data/aligned.csv` and `data/offset60.csv` at
+`5241a2e559`. Four-way columns were added prospectively at `b312b63a0c`;
+`data/fourway-*.csv` retain the identical primary counters plus those columns.
+
+`check.cpp` verifies 100,000 reuse queries against a literal MRU list and 100,000
+four-way queries against an independent four-entry list. It then exhausts binary
+columns through length 13, every primary, limits 1/4/16, anchor counts 1/2/4/16,
+and alignments 0/60. Nonprimitive cycles are explicitly excluded, as in this
+census contract. **778,560 primitive policy cases and 96,856 deferred jobs** pass
+rank, byte, segment-boundary and landing audits. The full corpus additionally
+checks every copied byte and both fix-up orders. Compilation passes
+`-Wall -Wextra -Werror`; no production unsafe code is introduced.
