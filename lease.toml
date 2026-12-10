@@ -10,4 +10,4 @@ programmes = ["explore"]
 question = "What distinct reader finding does the physical local-interning one-copy versus ten-copy sign reversal establish beyond existing cache-contention coverage, and how can a writer explain it without claiming a shipped gain?"
 draws_on = ["research/synthesis/cells-birth-interning/README.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
 base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
-released = false
+released = true
