@@ -1,0 +1,12 @@
+id = "grothendieckian-synthesis--t116-trace-acquisition-bound"
+holder = "codex"
+instance = "b3e78ab076a44dee"
+session = "471ce19521fc"
+claimed_at = "2026-12-10T14:12:28+00:00"
+expires = "2026-12-10T22:12:28+00:00"
+owned_paths = ["research/synthesis/t116-trace-acquisition-bound/"]
+mechanisms = ["t116-full-trace-warm-start-lower-bound"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can a full interior-trace prepass pay for the recorded 129-order hindsight ceiling once compulsory acquisition traffic and maximum warm-cache credit are charged, and what remains unseparated with dictionary traffic?"
+base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
+released = false
