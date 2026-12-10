@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	Nonnegative rational weights whose total over each physical line is at most one certify a weighted sum of single-stream mandatory refills, rounded per cache set.	README.md; check.py	Cold fixed-layout set-associative demand paging; every supplied trace is an unavoidable ordered subsequence.
+counterexample	Pairwise-overlapping supports can certify more refills than any singleton: triangle floor 3 versus 2, exact optimum 4.	self-test.json	Three synthetic streams, one cache slot; not an Open or Wikidata trace.
+observation	Fixed-layout four-way mixed fixture certifies 6 refills above 12 compulsory fills; shifting dictionary base one line drops certified refills to zero.	mixed-result.json; mixed-shift-one-result.json	Synthetic address fixture; all supplied events charged; storage and physical effects omitted.
+unknown	Actual Open lane-count crossover and dependent-chain cost remain UNSEPARATED.	README.md	No new Wikidata traces or physical measurements; certificate is a traffic-side bound only.

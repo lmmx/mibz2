@@ -1,0 +1,29 @@
+{
+  "finite_cases": 3298,
+  "invalid_double_count_rejected": true,
+  "triangle": {
+    "compulsory": 3,
+    "old_refill_floor": 2,
+    "refill_floor": 3,
+    "sets": [
+      {
+        "compulsory": 3,
+        "dual_refills": "3",
+        "old_refill_floor": 2,
+        "refill_floor": 3,
+        "set": 0,
+        "single_refills": [
+          2,
+          2,
+          2
+        ],
+        "weights": [
+          "1/2",
+          "1/2",
+          "1/2"
+        ]
+      }
+    ]
+  },
+  "triangle_exact_minimum": 7
+}
