@@ -1,0 +1,14 @@
+id = "decoder-composition--open-strict-phase-loop"
+holder = "codex"
+instance = "d83dd87892dbc5fa"
+session = "cd98fbd13677"
+claimed_at = "2026-12-10T09:30:18+00:00"
+expires = "2026-12-10T11:30:18+00:00"
+owned_paths = ["research/composition-probes/open-strict-phase-loop/"]
+mechanisms = ["open-narrow-precommit-strict-range-loop"]
+programmes = ["decoder-composition"]
+question = "Can a separate Narrow nonspiral strict range loop, entered before the first of two distinct strict cuts and using ordinary scalar joins, reduce pinned constructor instructions while preserving exact rule births, handles, LF arrows and malformed behavior? Price fixed-winner joins separately only after the minimal loop."
+draws_on = ["decoder-composition--open-strict-suffix-price@1f815479b7f3ddd48542f2028de695043a82b9f7", "docs/journal/2026-12-08-exchange/2026-12-10-endpoint-curried-chatgpt.md@58992a30071d5aa6b70c1efeaa6f23e150aa5a69"]
+checkpoint = "research/open-strict-phase-loop"
+base = "58992a30071d5aa6b70c1efeaa6f23e150aa5a69"
+released = false
