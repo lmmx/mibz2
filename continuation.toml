@@ -1,0 +1,11 @@
+action = "integrate-receipt"
+by = "codex"
+claim = "decoder-composition--t116-pinned-rust-screen"
+critical = false
+declared_at = 1796916082
+dep = "pr:3010@35684333bf0ecb414426b592f73e5f04b3916042"
+independent = false
+key = "decoder-composition--t116-pinned-rust-screen--integrate-receipt"
+next = "Verify the exact head and applicable checks, integrate the prerequisite STOP receipt; execution still requires Callgrind."
+priority = 2
+state = "waiting"
