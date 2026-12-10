@@ -1,15 +1,15 @@
 {
   "archived": null,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "cf288f802212eb69",
   "custody_deadline": "2026-12-10T16:06:43Z",
   "mode": "swarm",
-  "reason": "First peer cloning; six-slot runtime ceiling; shared toolchain 1.90.0 present, pinned toolchain prewarm pending clone completion.",
+  "reason": "Own clone verified independent, one worktree; native completed turns observable, independent departure/hold checks available; bounded join and resident terminal retirement. Six-peer runtime ceiling; same owner preference for all.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T14:06:43Z",
   "state": "launching",
   "unarchived": 1,
-  "updated_at": "2026-12-10T14:07:48Z"
+  "updated_at": "2026-12-10T14:08:17Z"
 }
