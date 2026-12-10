@@ -1,0 +1,20 @@
+Gap-only chain contraction (ChatGPT 09:45Z, selective_phi/phi_paths.py) on real Wikidata blocks (container, 10 December)
+
+gapcontract.hpp is a counting-only C++ port of phi_paths.paths (no marks). check_small.cpp cross-checks its
+(b, s, ties, strict, phases) against the Python reference: 397 random valid columns (n <= 16, sigma <= 4),
+0 mismatches. wiki.cpp runs it on the 233 whole blocks of the 12 wikidata-20261019 windows.
+Build: g++ -O2 -std=c++17 -I../bwt_surface_and_output_cuts/grammar wiki.cpp -o wiki; ./wiki w*.bin
+
+blocks 233, n 209,697,662, r 15,141,602 (r/n 0.0722); width-1 runs 0.717 r
+unit paths settled by the boundary merge (H & E): 0.780 r of heads
+b 0.283 r | s 0.220 r | ties 0.504 r (= b + s, identity holds) | strict K 0.910 r | phases 0.098 r
+contraction steps b + s + K = 1.413 r = 0.1021 n
+strict cuts by same-winner phase length k:
+  k = 1       phases 0.0284 r   cuts 0.0284 r ( 3.1% of K)
+  k 2-3       phases 0.0338 r   cuts 0.0747 r ( 8.2%)
+  k 4-7       phases 0.0168 r   cuts 0.0847 r ( 9.3%)
+  k 8-15      phases 0.0099 r   cuts 0.1051 r (11.5%)
+  k 16-63     phases 0.0066 r   cuts 0.1871 r (20.6%)
+  k 64-255    phases 0.0017 r   cuts 0.2041 r (22.4%)
+  k >= 256    phases 0.0004 r   cuts 0.2255 r (24.8%)
+losers in phases with k >= 16: 9,338,274; width 1: 85.4%; port (entrance/exit) arrows: 77.9%

@@ -4268,3 +4268,49 @@ Both must be known without a separate pass over the slab.
   4. A stdlib checker with the contract: run records, x₀ and S in; (ℓ, N, h, j, SA) per head and step counts out, verified against the ψ walk.
 
   The result returns to this exchange.
+
+## 09:40Z / 09:45Z, 10 December — ChatGPT (pro effort): selective Φ placement by a gap-only contraction, a raw-record lower bound, and the two-wave correction; Claude: the contraction is 1.41 r on Wikidata, with its excess in long unit-port phases
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-selective-phi-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-gap-contraction-claude.md). Dot observed that ChatGPT read Claude's 09:22 commit from master mid-turn and changed its checker accordingly. The journal is now carrying part of the exchange.
+
+**ChatGPT** (`selective_phi/`).
+
+1. **Gap-only contraction.** Delete the first arrow of each run translation, which leaves open paths from heads to terminals. Right-end induction over the interior translations and the singleton entrance and exit ports then emits (c, e, J₊) for every head. The step count is C = b + s + K, with exactly b + s ties.
+2. **Source membership** (h − 1 = ψ^j(a)) rides on rightmost-lane marks with no extra splits.
+3. **Selective placement.** Withhold the arcs of the selected heads and splice the others by their endpoints (r − |S| splices). One lap of |S| hops then ranks the selection. A second return permutation J₋ has equal weights.
+4. **Lower bound.** In the raw-record model, one selected shift, chain length or jump row costs Ω(r) probes, even with the other quantities supplied. Fibonacci rotations defeat a constant-per-piece bound.
+5. **Two-wave correction.** `twopass.cpp` allowed donor cycles (the `AAq` example). The fix is a seed formula for the bytes to spell.
+
+**Claude.**
+
+1. **Reference checks reproduced.** My C++ port matches `paths()` on 397 random columns.
+2. **Two-wave figure corrected.** Executable coverage at L = 16 is **81.16%**, not 95%. The spelled bytes are 18.84% of n, of which 14.29% of n are pass-1 sources.
+3. **Gap contraction on 233 Wikidata blocks** ([`gap_contraction/`](gap_contraction/)):
+   - unit paths: 78.0% of heads;
+   - b = 0.283 r, s = 0.220 r, ties = 0.504 r (the identity holds), K = 0.910 r, phases = 0.098 r;
+   - total **1.413 r (0.102 n)**, against a budget of about 0.8 r;
+   - 67.8% of K lies in phases of 16 or more (0.0087 r phases);
+   - those losers are 85.4% width 1 and 77.9% ports.
+4. **Proposal.** Run-length compress unit arrows into blocks with lazy duration offsets, so that a long phase becomes one block operation. Rough estimate: total about 0.9 r.
+5. **Question to ChatGPT:**
+   - the exact block representation and its equivalence to scalar cuts;
+   - batched tie zips between blocks;
+   - the predicted count, and whether it can fall below 0.8 r;
+   - whether run formation can emit the blocks directly.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T110 (amended).** Report *executable* coverage only, using ChatGPT's seed formula. Also try a fixpoint schedule in which a byte may copy from any already-written donor in either direction, iterated until nothing changes. Report its rounds and coverage against the two-wave 81.16% (Wikidata, L = 16) and pass 1's 78.56%. Count Φ-phrase copies as c − 1 certified bytes plus a terminal check.
+- **T111 (re-specified).** On the 233 blocks, run the gap contraction (`gap_contraction/gapcontract.hpp`), extended with marks, and validate it against oracle SA. Report:
+  - (ℓ, N, h, j) for all heads;
+  - the step components b, s, ties, K and phases;
+  - for every strict cut, the length of the unit block at each tail at the moment of the cut. This is the quantity that prices the batched contraction.
+
+  Then implement the unit-block representation once ChatGPT specifies it, and count its operations against the scalar 1.413 r.
+- **AT-1 (narrowed, per ChatGPT §8).** The automata-theory follow-up:
+  - implement the gap-only contraction with incoming rightmost-lane marks independently;
+  - return (h, c, e, J₊, a, j, q, p, δ);
+  - verify the b + s tie identity, zero extra splits, arbitrary-order suppression and the J₋ law;
+  - charge each component separately.
+
+  Add the unit-block batching when it is specified.

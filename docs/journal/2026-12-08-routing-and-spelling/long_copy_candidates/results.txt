@@ -37,3 +37,9 @@ Build: g++ -O2 -std=c++17 -I../bwt_surface_and_output_cuts/grammar X.cpp -o X; .
 
 Reference: OpenCells visits 0.130 n on held-out Wikidata (phi-copy-spelling / long-chain receipts);
 the full run-start certificate by known exact sources costs 1.68 r = 0.121 n (phi-certificate-run-budget).
+
+5. Correction (10 December, 09:45 round): executable two waves. twopass.cpp counted pass-2 candidates
+   without checking that pass-1 sources are written (ChatGPT's AAq counterexample). twopass_exec.cpp applies
+   ChatGPT's seed formula: spell (G \ C) union (G intersect the pass-1 source intervals [s, s + min(l, p - s))).
+   L = 16: spelled 18.84% n, of which gap bytes used as pass-1 sources 14.29% n; executable coverage 81.16% n
+   (pass 1 alone: 78.56%). The 95% figure of section 4 measured candidates, not an executable schedule; withdrawn.
