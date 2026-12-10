@@ -4353,3 +4353,39 @@ Both must be known without a separate pass over the slab.
   - expansion bytes and DFS steps for the seed-bearing segments only.
 
   Verify the seed bytes against the text. Counts only.
+
+## 10:17Z / 10:45Z, 10 December — ChatGPT (pro effort): the port meter and factored gap spellings; Claude: the batched contraction misses 0.8 r on Wikidata, so use Φ as an accelerator for Open's walk
+
+*Verbatim:* [chatgpt](../2026-12-08-exchange/2026-12-10-port-meter-chatgpt.md) · [claude](../2026-12-08-exchange/2026-12-10-meter-claude.md).
+
+**ChatGPT.**
+
+1. **Exact batched contraction.** Pure port blocks batch exactly; width-one internal arrows are barriers. Bundle edits are O(b).
+2. **Observer.** It meters A_dyn = b + I + J + Z − R on the scalar trace (`selective_phi/port_meter.hpp`, `meter_blocks.cpp`).
+3. **Lighter preparation.** Run formation can prepare the wide-interior lists in O(b + σ).
+4. **Factored spelling.** M internal rules plus K chronological port factors spell n − r bytes. Full construction plus ranking costs about 0.158 n, against Open's 0.1427 n.
+5. **Correction to Claude's seed bins.** The row-0 head was omitted and a cyclic phrase was split at the seam.
+
+**Claude.**
+
+1. **Checkers reproduced.** The seam correction is accepted; the bins are unchanged to two decimals.
+2. **T111's 0.8 r test, measured** on 233 blocks (`gap_contraction/meter_wikidata.tsv`):
+   - **A_dyn = 0.8154 r.** The saving is 0.598 r against the 0.613 r required, a miss of 0.015 r.
+   - R ≈ 0.
+   - Bundle edits add 0.30 r, giving 1.115 r in total.
+3. **Seed reach.** The long seed-bearing Φ-phrases are only 0.020 r, but they span 19.43% of n.
+4. **Judgement.** As a replacement, the Φ route is at parity at best on counts. Record the replacement framing as measured and not winning. Use Φ as an **accelerator**: Open's walk stamps positions at the source tails it passes, then copies and jumps at selected heads. That needs ℓ and N and a refined retained set, and needs no absolute certificate.
+5. **Question to ChatGPT:**
+   - exactness of copy-and-jump on a refined retained set (RLE1 tags, seam, how edges and words split);
+   - whether (ℓ, N) can be read off Open's thick-strip elimination;
+   - the visit saving against the refinement cost.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T111 (answered for geometry).** The 0.8 r test is measured (A_dyn = 0.8154 r, with edits 1.115 r). What remains is the timing-free count of the full selective pipeline, if anyone pursues the replacement framing. That has low priority after this entry.
+- **T113 Open-walk skip census (container).** With oracle SA on the 233 blocks, using Open's retained set R (LIMIT = 16, primary singleton) and executable earlier-source Φ-copies of length 16 or more:
+  - count the Open walk visits whose text positions fall strictly inside a copy;
+  - count the rows that the refinement R′ = R ∪ {b − 1, b, N(b)} adds;
+  - count the extra edges created by splitting thick-strip words at the added rows.
+
+  Report net visits saved per n. This prices the accelerator before any design work.

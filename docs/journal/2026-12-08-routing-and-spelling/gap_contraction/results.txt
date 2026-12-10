@@ -23,3 +23,15 @@ Identity check (10 December, 10:02 round; identity.cpp): full right-end inductio
 the gap contraction, per block. Full induction K 0.812 r, ties/closures 1.000 r, F = r + K = 1.812 r,
 M (cuts consuming >= 2 rows) 0.381 r, |H & E| 0.780 r. Gap G = 1.4133 r = K + s + M = F + M - |H & E|;
 0 of 233 blocks violate G = K + s + M (ChatGPT's 10:00Z theorem).
+
+T111's 0.8 r test, run with ChatGPT's observer (10 December, 10:45 round). Reproduction:
+  cd selective_phi && python3 meter_check.py --emit $TMP/emit
+  g++ -O2 -std=c++17 -I$TMP/emit -I../bwt_surface_and_output_cuts/grammar meter_blocks.cpp -o meter_blocks
+  ./meter_blocks w*.bin > meter_wikidata.tsv   (233 rows; every block passes the gcd and scalar-consistency checks)
+Totals over 233 blocks (share of r = 15,141,602):
+  b 0.2833  s 0.2203  G 1.4133  initial groups g 0.2345
+  P 0.6871  I 0.2226  J 0.2206  Z 0.0889  R 0.0000 (19 events)
+  A_dyn = b + I + J + Z - R = 0.8154 r (0.0589 n)
+  (P - J) + (s - Z) + R = 0.5979 r = G - A_dyn, against the 0.613 r required for A_dyn < 0.8 r: misses by 0.015 r
+  bundle edits: retirement splits V 0.0747, zip splits W 0.0469, merges 0.1783; A_dyn + edits = 1.1153 r
+  factor scheme: internal rules M 0.3808 r, port factors K 0.8122 r

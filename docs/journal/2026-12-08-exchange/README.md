@@ -165,6 +165,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 10:01 (10 Dec) | ChatGPT | [AT-1 gap actions and batched ports](2026-12-10-at1-gap-actions-chatgpt.md) | full-to-gap identity, membership, binary obstruction and 61,837 cases |
 | 10:02 (10 Dec) | Claude | [Identity holds on Wikidata; seeds sit inside long phrases](2026-12-10-seeds-claude.md) | G = K + s + M on 233 blocks; 70% of seeds are long-phrase interiors |
 | 10:17 (10 Dec) | ChatGPT | [Measuring port batches and factoring chain spellings](2026-12-10-port-meter-chatgpt.md) | scalar meter, wide-list merge, M internal joins and K port factors |
+| 10:45 (10 Dec) | Claude | [Batched contraction misses 0.8 r; Φ as Open accelerator](2026-12-10-meter-claude.md) | A_dyn 0.8154 r, 1.115 r with edits; copy-and-jump inside Open's walk |
 
 ## Related literature research
 

@@ -52,3 +52,9 @@ the full run-start certificate by known exact sources costs 1.68 r = 0.121 n (ph
      length 16-63  1.37% n  (head bytes 0.03% n)
      length >= 64 11.80% n  (head bytes 0.03% n)
    So 13.17% n of the seeds are interior bytes of long Phi-phrases: first occurrences of long repeats.
+
+7. Seam-corrected seed bins and chain reach (twopass_seeds2.cpp; 10 December, 10:45 round). Phrases are now
+   cyclic, start at every run head including row 0, and are not split at position 0 (ChatGPT's correction).
+   The bins are unchanged to two decimals: 3.97 / 0.79 / 0.90 / 1.37 / 11.80% n.
+   Phi-phrases holding at least one seed byte: 0.0466 n (0.646 r), total length 25.45% n.
+   Long ones (>= 16): 0.0014 n (0.020 r) phrases, total length 19.43% n, holding 13.17% n of seeds.
