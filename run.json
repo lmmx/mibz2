@@ -5,11 +5,11 @@
   "custodian": "ddd6fcece15c6afa",
   "custody_deadline": "2026-12-10T10:18:27Z",
   "mode": "swarm",
-  "reason": "Preference: recent-journal writer briefs, review only, no publication. Runtime headroom six peers. First own-clone verified, shared Rust 1.99.1 warmed; live acquisition verification pending. Finite bounded join; zero native archives.",
+  "reason": "Six of six runtime peer slots admitted after independent clone, GitHub push access, atomic acquisition and shared Rust 1.99.1 verification. Common preference: distinct recent-journal writer briefs for review without publication. Native archives 0, terminal retirements 0, outstanding custody 6; finite bounded join, no refill.",
   "requested": 49,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-10T08:18:27Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T08:19:38Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-10T08:20:32Z"
 }
