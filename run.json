@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "08f94b366737ccbb",
   "custody_deadline": "2026-12-10T17:17:44Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner bound one; preference T116 stage 2 pinned Rust instruction screen, review existing handoff if held. One independent own-clone peer; finite terminal-retirement custody, no native archive, no refill. Launcher holds no work.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T15:17:44Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T15:17:44Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-10T15:18:03Z"
 }
