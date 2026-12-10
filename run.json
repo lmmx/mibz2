@@ -5,11 +5,11 @@
   "custodian": "03d8a886f4924526",
   "custody_deadline": "2026-12-10T10:15:48Z",
   "mode": "swarm",
-  "reason": "Both original investigations finishing verification and durable disposition. Packed-tie two frozen variants report STOP; strict Open trace census reports reduced logical packed writes. No refill, no new task, no queue changes. Native archives 0; terminal retirements 0 pending independent preservation and release audits.",
+  "reason": "Strict-suffix peer terminal, PR 2988 exact head 1f815479b7f3ddd48542f2028de695043a82b9f7 on origin with continuation; released lease verified at 2003d046. Independent depart exit 0, no active peer processes. Native archives 0; verified terminal retirements 1; custody outstanding 1. Packed-tie peer finishing preserved result; queue unchanged.",
   "requested": 49,
   "started": 2,
   "started_at": "2026-12-10T08:15:48Z",
   "state": "draining",
   "unarchived": 2,
-  "updated_at": "2026-12-10T09:04:46Z"
+  "updated_at": "2026-12-10T09:06:16Z"
 }
