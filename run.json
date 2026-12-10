@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm: Open cross-segment certificate timing and destination-core packed-line reuse; T113 matched i9 readback or reproducible handoff. Six peer runtime ceiling. First own-clone preflight in progress; bounded join, no refill. Native archives 0; terminal retirements 0; outstanding custody 1.",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T12:29:22Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T12:29:22Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T12:29:51Z"
 }
