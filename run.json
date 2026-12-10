@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ddd6fcece15c6afa",
   "custody_deadline": "2026-12-10T10:18:27Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference: evidence-backed writer briefs for review, no publication. Six peer slots available; first-peer preflight in progress. Finite bounded join and verified terminal retirement; no native archive.",
   "requested": 49,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-10T08:18:27Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-10T08:18:27Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-10T08:19:03Z"
 }
