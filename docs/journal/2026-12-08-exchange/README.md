@@ -194,3 +194,5 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 - [Rauzy–Veech induction and multiple mixing — précis and report](rauzy-veech-precis-and-report.md) — Owner's verbatim prompt and précis, followed by ChatGPT's full four-section report expanding the précis.
 
 - [Handoff: Kanigowski et al., Rauzy–Veech induction and the mibz2 research frontier](rauzy-veech-literature-handoff.md) — Verbatim synthesis relating the two literature notes to the preceding journal, including weighted induction, exceptional schedules, band-neutral recompression, amortised progress, and open research questions.
+
+- [Lead: groups coded in nonstandard models of Peano arithmetic](nonstandard-pa-groups-leads.md) — Owner-supplied lead recorded on 10 December for later mining: two citing works (verbatim) and the question of whether the line of work can inform BWT inversion. Not yet examined.
