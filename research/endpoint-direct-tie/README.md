@@ -54,3 +54,22 @@ The test evidence below will check this argument against the implementation.
 Pending. Frozen journal measurements on Rust 1.97 are prior evidence, not results
 of this validation. Queue mutation is currently reserved by
 `workstation-duration-pressure`; no queue edit is covered by this hold.
+
+### Elapsed diagnostic frozen after the count verdict
+
+The two Callgrind pairs reproduce a lower-work **STOP** under Rust 1.99.1;
+that verdict is not reopened. The owner additionally requires the actual
+constructor's elapsed split, which counts alone do not supply. `time_phases.py`
+freezes that independent diagnostic before its data: exact baseline/candidate
+source snapshots, boundary clocks only, the same 431 real blocks through
+`decode_block<OpenCells>`, one discarded matched warmup and twelve alternating
+paired one-pass rounds (233 actual Open constructors per pass). Native Rust
+1.99.1, original release settings. The clocks report setup, elimination including
+arena growth, bottom-coordinate assignment, dictionary plus band materialization,
+and subsequent retained-edge wiring separately. No per-step timer, new algorithm
+or production instrumentation. Dictionary time includes its surrounding band
+extraction; it is not a pure `Dictionary::code` timer. Wall intervals are summed
+single-thread host elapsed intervals, not i9 core-ms or a shipped parallel result.
+The diagnostic consumes at most ten additional local minutes within the existing
+90-minute scope; report paired mean differences and geometric ratios with 95%
+Student-t intervals, without a new acceptance verdict or i9 trigger.
