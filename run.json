@@ -5,11 +5,11 @@
   "custodian": "994974428fa69059",
   "custody_deadline": "2026-12-10T22:12:37Z",
   "mode": "swarm",
-  "reason": "Owner bound 1; preference for paid 21i instruction screen; own-clone peer; bounded join with verified terminal retirement, no refill.",
+  "reason": "Native archives 0; verified terminal retirements 1; outstanding custody 0. Peer completed; independent own-clone depart passed; remote hold released; PR 3012 exact bec7c5c4c59dccdea7e43209f36c3b55fe89da05 and continuation preserve pending-CI integration. No active experiment processes, refill or successor. Incidents none.",
   "requested": 49,
   "started": 1,
   "started_at": "2026-12-10T20:12:37Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-10T20:13:09Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-10T20:33:39Z"
 }
