@@ -1,6 +1,6 @@
 # ChatGPT Dot–assisted intelligibility
 
-Principles for keeping a person able to follow and steer a live research exchange.
+Standing instructions for writing in the ChatGPT Dot–assisted intelligibility format. Follow them when explaining or reading back a live research exchange in this format. They govern the presentation, not the underlying research or its journal record.
 
 - **Orient before adding detail.** Establish the live question before giving the reader material they have to hold in mind. When the question changes, name the change before following it. Do not make the reader reconstruct the preceding rounds to understand the current reply.
 - **Make the conversational move recognisable.** A report, proposal, correction, handoff and request for a decision do different things. Make it clear how to take the message, not just what it says. A correction should identify what it replaces. Ask for a decision only when there is one for the reader to make. This draws on [Austin’s account of uptake](https://academic.oup.com/book/5162/chapter-abstract/147782891).
