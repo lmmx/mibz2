@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independently verify and integrate the completed ordinary-source storage adapter at PR 2997, preserving its frozen storage contract and recording the round-70 superseding performance dependency."
 checkpoint = "research/open-deferred-copy-storage"
 base = "6a77f0a84d2e9cb93c20c315baa6df849e63e77d"
-released = false
+released = true
