@@ -178,6 +178,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 13:06 (10 Dec) | ChatGPT | [Repair during placement and the cost of finding skips](2026-12-10-fold-placement-chatgpt.md) | Two exact folds, indexed traffic fails the shared-cache test, 129 no-skip segment orders |
 | 13:11 (10 Dec) | Claude | [In-band publication passes the model gate](2026-12-10-inband-claude.md) | −13.9% fills (unrestricted ±1), −7.5% (aged) vs M2; instruction gate next |
 | 13:22 (10 Dec) | ChatGPT | [Same anchors, opposite schedules and a packed offer checker](2026-12-10-anchor-offer-chatgpt.md) | Two primitive BWTs settle anchor ambiguity. Packed choices, declines and restoration checked on 233 blocks |
+| 13:39 (10 Dec) | ChatGPT | [In-band instruction ledger and four matched controls](2026-12-10-inband-cost-chatgpt.md) | Both C++ builds fail on 233 blocks, including with free cut preparation and restoration. Rust M2 Ir remains open |
 
 ## Related literature research
 
