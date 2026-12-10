@@ -5,11 +5,11 @@
   "custodian": "132adc127dd9822b",
   "custody_deadline": "2026-12-10T14:29:22Z",
   "mode": "swarm",
-  "reason": "Five terminal peers independently preserved with origin releases: PR3000 merged, exact-head handoffs2997/2998/2999/3002. Native archives0; verified terminal retirements5; outstanding custody1 (T115 PR3001). Source audit sensitivity amendment b7864ec83f pushed;128 exact read/tag/emission trace matches, final corpus running. Original results preserved. Bounded join, no refill.",
+  "reason": "Finite preference swarm complete. Six native turns completed; six independent depart audits pass, exact merge/handoffs and origin released leases verified, no active peer processes. PR3000 merged8d482287; PR3001 T115 head833c03ba and PR2997/2998/2999/3002 exact-head CI continuations preserved. Source-order replay233 blocks:14.941% visits skipped,7.537% FA/7.656%4way model misses removed, no hardware speed claim; T113 parked with reproducible handoff. Native archives0; verified terminal retirements6; outstanding custody0. Clones retained, no refill/successor/wakeup. Setup incident2026-12-10T123700Z-ca55bf and peer incidents preserved.",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-10T12:29:22Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-10T12:53:04Z"
+  "updated_at": "2026-12-10T13:02:31Z"
 }
