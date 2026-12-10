@@ -1,0 +1,11 @@
+action = "merge-result"
+by = "codex"
+claim = "permutation-product-discovery--open-head-refinement"
+critical = false
+declared_at = 1796896598
+dep = "pr:2993@e624ad5f9decc71b53298f0e9d20d553d5c84dc0"
+independent = false
+key = "permutation-product-discovery--open-head-refinement--merge-result"
+next = "Reacquire investigation if needed, verify hold and exact PR head, merge PR 2993 under applicable exact-head checks, then release the investigation. Result and reproduction are in research/permutation-product-probes/open-head-refinement/RESULTS.md."
+priority = 2
+state = "waiting"
