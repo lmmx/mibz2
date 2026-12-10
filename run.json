@@ -5,11 +5,11 @@
   "custodian": "cf288f802212eb69",
   "custody_deadline": "2026-12-10T16:06:43Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified resident terminal retirements 2 (peers1,6): completed turns, clean independent depart, published exact PR handoffs, origin released=true. Four peers active in integration. Six PRs 3004-3009, no refill.",
+  "reason": "Native archives 0, verified terminal retirements 3 (peers1,4,6), each exact PR handoff, released origin lease and independent depart clean. Remaining peers completing bounded CI waits/departure; no refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T14:06:43Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-10T14:19:27Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-10T14:23:07Z"
 }
