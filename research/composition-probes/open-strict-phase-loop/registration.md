@@ -1,0 +1,12 @@
+# Pre-commit strict range loop
+
+Claim: decoder-composition--open-strict-phase-loop
+Frozen 2026-12-10 before implementation or measurements. Base 58992a30071d5aa6b70c1efeaa6f23e150aa5a69, unchanged production Open. Rust 1.99.1, release fat LTO, one codegen unit, debug info 2 for attribution. No production, root build, or queue edit.
+
+Implement a separate non-inlined Narrow nonspiral strict loop, admitting before the first cut only when a second distinct loser is strict and a whole-phase room certificate holds. Preserve the generic scalar branches and ordinary join exactly. Keep links in original order until a suffix splice; materialize before tie/reversal/full-turn handoff. Preserve rule births, handle IDs, widths, completion-before-room ordering, malformed behavior, and Wide/spiral fallbacks. No new unsafe Rust.
+
+First comparison is scalar versus minimal range loop with ordinary joins. Only after its result, and if budget remains and evidence justifies it, separately compare prepared fixed-operand joins. The stopped tie rewrites (#2982/#2989) are not rerun. Source schedule: 09:04 phase journal, its newer curried-join reply, and merged #2988 real-trace census. The latter earns this paid prototype, not a speed claim.
+
+Finite budget: 100 minutes wall for implementation, exactness, generated-work readback and handoff; one primary build/profile per baseline and minimal loop plus one correctness/code-generation repair when a concrete cause is found. At most one additional hoist build/profile, priced incrementally. Require full real 12-window byte/CRC parity, real Narrow and forced Wide/tight LF arrows and spelling, exhaustive Open tests and malformed/guard tests. Instrument an audit-only build to compare every join operand/result/rule fingerprint. Run the journal model checker. Preserve input, source, compiler, binary and raw profile pins.
+
+Exploratory decision: minimal loop passes the generated-work screen only with fewer total constructor instructions and no increase in data writes, counting the separate strict-loop callee and caller together. Report reads and dynamic explicit stack references separately. Otherwise record scoped STOP and a concrete cause/next lever if available. No layout sweep. Timing, if recorded locally, is diagnostic only. Any paired i9 PRL comparison needs the normal independent B5/LF-arrow and frozen recipe gates before requesting a ready signal; this screen grants no adoption or queue authority.
