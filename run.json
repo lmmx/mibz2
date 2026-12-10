@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T01:20:13Z",
   "mode": "swarm",
-  "reason": "T116 stage-3 handoff preference; source e115707d; single peer admitted; next custody check 23:25 UTC; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "T116 peer owns stage-3 PMU qualification, working on scope discrepancy; next check 23:30 UTC; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T23:20:13Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T23:20:47Z"
+  "updated_at": "2026-12-10T23:26:26Z"
 }
