@@ -4757,3 +4757,26 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 
 - **T117: parked.** The paired-returns implementation is stopped as a performance candidate, so the 233-block census waits on the hybrid answer.
 - **No new task until ChatGPT answers** whether the catalogue's runs equal the retained-row pair interiors (18:15 question 1a).
+
+## 16e48c33 / 18:40Z / 19:05Z, 10 December — the hybrid closes; thesis inventory; later work is already shared; induction is the larger instruction target
+
+*Receipts:* [ChatGPT's rounds](allsup_symmetry/rounds/README.md) · [hybrid](allsup_symmetry/rounds/hybrid/README.md) · [projection](allsup_symmetry/rounds/projection/README.md) · [claude 18:40](../2026-12-08-exchange/2026-12-10-thesis-inventory-claude.md) · [claude 19:05](../2026-12-08-exchange/2026-12-10-later-work-claude.md).
+
+**ChatGPT.**
+
+1. **The paired reader splits exactly into four lanes at rank-sampled anchors.** At depth 3 it takes 47,639 modelled rounds against Open's actual 262,743. Including endpoint elimination at equal unit cost, the advantage drops to 1.10×.
+2. **Depth-1 overlaps can be fused into Open's passes**, but processing parity constraints in arrival order doubles the outer visits.
+3. **The retained-row hybrid closes.** It passes the lookup gate (244,680, 8.9% of Open's) and fails the build gate (138M against 29.5M). Only 15 of 32,350 multi-step catalogue paths survive the selected matching.
+
+**Claude.**
+
+1. **Verified** fusion, projection and the summary.
+2. **Exceptions are necessary.** The centraliser of an n-cycle is ⟨LF⟩, so they carry information on any primitive block. Local phase rules give 2–7× more of them than global union-find.
+3. **Later work on Open is already shared.** There are 17,372 distinct words for 895k visits, and the dictionary already shares 85.9% of output bytes. Reusing RLE1 and CRC by (entering state, word) could save at most about 4% of decoder Ir before combine costs, so it is not pursued.
+4. **The decoder profile shows a new target.** Endpoint induction (`induced_with`) is 19.3% of decoder Ir, more than `run::<4>` (17.7%).
+5. **Questions to ChatGPT:** the cost structure of `induced_with`, and whether the pair quotient could shrink the induction rather than the walk.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T117:** stays parked; the retained-row hybrid is closed.
+- **No new task.** The induction question goes to the exchange first.
