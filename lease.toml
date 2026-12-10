@@ -1,7 +1,7 @@
 id = "permutation-atlas-relations"
 holder = "codex"
 instance = "9893e2ca07faf1ff"
-session = "980ca6ea0c80"
+session = "1e8cb87c6361"
 claimed_at = "2026-12-09T09:43:57+00:00"
 expires = "2026-12-10T17:00:21+00:00"
 owned_paths = []
@@ -10,7 +10,7 @@ base = "68ba93bf01485ae811d570178be2e5dcfefde938"
 released = false
 purpose = "consolidation"
 producer = "codex"
-phase = "integration"
+phase = "parked"
 pr = 2964
 pr_head = "642628a4512a64a4acf08396ffeca17edfd13261"
 producer_instance = "ae1336ddbd2d8ecd"
