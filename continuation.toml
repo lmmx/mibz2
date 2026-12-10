@@ -9,3 +9,6 @@ key = "permutation-product-discovery--open-head-refinement--merge-result"
 next = "Reacquire investigation if needed, verify hold and exact PR head, merge PR 2993 under applicable exact-head checks, then release the investigation. Result and reproduction are in research/permutation-product-probes/open-head-refinement/RESULTS.md."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "099b8071efe2"
+waiter_until = 1796897501
