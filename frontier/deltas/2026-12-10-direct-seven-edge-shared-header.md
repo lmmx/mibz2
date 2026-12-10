@@ -1,6 +1,6 @@
 claim: decoder-composition--direct-seven-edge-shared-header
 by: codex
-outcome: scoped STOP; research receipt ready for integration
+outcome: done
 evidence: research/composition-probes/direct-seven-edge-shared-header/README.md
 
 # Direct seven-edge shared-header formation
