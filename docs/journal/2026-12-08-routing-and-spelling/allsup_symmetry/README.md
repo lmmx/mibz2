@@ -13,3 +13,8 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 * [Reproduce all six blocks](CHECKS.md) with [expected hashes and counts](expected.csv). A separate singleton replay recovers 576,242 elimination steps at depth three.
 * [Read the proofs](proofs.md) for the blockwise interrupted-pair identity, both rank minima and the displacement theorem.
 * [Compare actual readers](COST.md) with pinned four-lane Open. Phase-by-phase Callgrind profiles separate construction, dependent lookups, grammar expansion, simulated misses and peak working memory.
+
+## Dependent rounds and pairing on retained ranks
+
+* [Four-lane replay and construction dependencies](rounds/README.md) check all four depths against the six Rust graphs and test two ways to share input scans.
+* [Retained-row hybrid](rounds/hybrid/README.md) passes the lookup threshold but exceeds the construction budget even without weighted contraction. [Four counterexamples](rounds/projection/README.md) distinguish catalogue paths from disjoint pairs.
