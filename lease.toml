@@ -1,0 +1,13 @@
+id = "explore--logical-writes-compiler-writer-brief"
+holder = "codex"
+instance = "dea8028b0a713897"
+session = "292b2813d0bb"
+claimed_at = "2026-12-10T08:22:09+00:00"
+expires = "2026-12-10T16:22:09+00:00"
+owned_paths = ["research/explorations/logical-writes-compiler-writer-brief/"]
+mechanisms = ["editorial-logical-writes-pinned-compiler"]
+programmes = ["explore"]
+question = "What does the exact endpoint tie rewrite establish about logical link writes versus generated instructions on Rust 1.99.1, and what distinct evidence-backed writer brief remains after checking published posts, drafts and live ownership?"
+draws_on = ["docs/journal/2026-12-08-exchange/round-map.md@cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"]
+base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
+released = false
