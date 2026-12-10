@@ -32,3 +32,4 @@ The bundles are vendored unmodified. They are reference code, built for correctn
 ## Building the shorter walk directly
 
 * [Shared run continuations and route packets](leap/README.md) gives two alternative constructors, a guard for decoding complete phrases straight to output, four 233-block checks and the next falsifiers.
+* [Mixed-winner cuts and two-ended output](horizon/README.md) proves the scalar cut floor, tests independent suffix decisions and checks a smaller delimiter constructor that writes decoded bytes and validates CRC from both ends.
