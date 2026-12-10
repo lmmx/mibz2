@@ -5,11 +5,11 @@
   "custodian": "71f1237f89ff28b9",
   "custody_deadline": "2026-12-10T10:16:55Z",
   "mode": "swarm",
-  "reason": "Native archives 0; verified terminal retirements 2; outstanding custody 1. First peer: exact PR 2987 handoff, released lease, independent preservation audit passed. Third peer: PR 2964 merged a6fbf69a at reviewed ee317cfb, origin lease terminal/released, independent depart audit clean and no processes. Ledger peer remains active in bounded exact-pin CI wait. No refill.",
+  "reason": "Finite batch complete. Native archives 0; verified terminal retirements 3; outstanding custody 0. All three terminal turns independently observed; own-clone departure audits passed with clean trees, no stashes and one worktree; no active processes. Origin holds released. PRs 2924 and 2964 merged under exact-head gates; PR 2987 preserved at 6e6d1d3b with independent continuation. Incidents persisted for telemetry push and usage interruption. No refill or successor; clones retained.",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-10T08:16:55Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-10T09:06:09Z"
+  "updated_at": "2026-12-10T09:08:33Z"
 }
