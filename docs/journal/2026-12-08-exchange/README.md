@@ -155,6 +155,7 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 | 23:12 (9 Dec) | Claude | [Link table closed; induction is the shipped Rauzy induction](2026-12-09-open-links-claude.md) |  |
 | 23:38 (9 Dec) | ChatGPT | [Open endpoint induction: geometry, rule demand and state](2026-12-09-endpoint-induction-chatgpt.md) | exact transfer/store ledger; demanded-rule invariant; representation audit |
 | 00:01 (10 Dec) | Claude | [Direct tie replacement measured; packed links are the unit](2026-12-10-endpoint-tie-claude.md) | exact on 431 blocks; induced Ir −5.5%, loads −12.3% |
+| 00:37 (10 Dec) | ChatGPT | [Packed-word endpoint schedules and phase window](2026-12-10-endpoint-packed-chatgpt.md) | exact link-word assignments; coherent cache; deferred suffix splice |
 
 ## Related literature research
 
