@@ -1,0 +1,11 @@
+action = "merge-result"
+by = "codex"
+claim = "grothendieckian-synthesis--t116-anchor-query-certificate"
+critical = false
+declared_at = 1796912373
+dep = "pr:3009@63b804e2514d834f5c6b3133d0e40c1049a08c21"
+independent = false
+key = "grothendieckian-synthesis--t116-anchor-query-certificate--merge-result"
+next = "Verify exact head and applicable checks, squash merge PR 3009, release investigation and perform clean departure."
+priority = 2
+state = "waiting"
