@@ -9,3 +9,6 @@ key = "decoder-composition--t116-i9-counter-qualification--integrate-scope"
 next = "Verify the exact-head checks and merge #3018 under OPERATIONS. Use its caller-chain qualification before interpreting T116 i9 walk data. No run was queued."
 priority = 3
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "7660b4969a26"
+waiter_until = 1796946998
