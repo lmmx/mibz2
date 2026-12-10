@@ -1,0 +1,3 @@
+kind	statement	evidence	assumptions
+observation	Explicit alias-aware packed proper ties lower data references but fail the instruction screen: Ir +0.846%, Dr -8.070%, Dw -3.624%; nesting in original dispatch also fails.	results/traffic-summary.json; README.md	Actual Open Narrow constructor on 233 real Wikidata constructions, Rust 1.99.1, Valgrind 3.24.0; no elapsed or i9 conclusion.
+operation	Safe-Rust proper-tie packed assignments preserve all checked retained arrows, spellings, bytes, CRCs and join/rule fingerprints with 4 adjacent or 7 minus head/gap aliases final link-word writes.	candidate.patch; nested.patch; results/candidate-arrows.log.gz; results/nested-arrows.log.gz	Prototype patches against cae52bc5; production unchanged; no adoption verdict.
