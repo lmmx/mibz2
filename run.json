@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T01:20:13Z",
   "mode": "swarm",
-  "reason": "T116 peer running in independent checkout on PMU qualification; next check 23:34 UTC; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Transient Git authentication failure; origin read recovered. Peer retained its local receipt and is checking publication. Next checkpoint 23:39Z; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-10T23:20:13Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-10T23:31:18Z"
+  "updated_at": "2026-12-10T23:34:03Z"
 }
