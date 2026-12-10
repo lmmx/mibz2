@@ -5,11 +5,11 @@
   "custodian": "1d28ec29bb17cc24",
   "custody_deadline": "2026-12-10T02:07:45Z",
   "mode": "swarm",
-  "reason": "Five surplus peers terminal without work or holds; independent clean departure and process audits passed. Sole assigned validation peer owns endpoint-direct-tie and is testing preserved T95 arm0 patch. native archives=0; verified terminal retirements=5; outstanding custody=1. No refill.",
+  "reason": "All six peers terminal and independently preserved; all five surplus peers took no work or holds. Assigned peer handed off PR 2982 at 9c9259e4358d438842986d40ea7f66b99f84111a, candidate e347d8d423 preserved, origin hold released, clean departure verified. Scoped STOP; no i9, no refill. native archives=0; verified terminal retirements=6; outstanding custody=0. Incidents preserved on swarm/incidents.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T00:07:45Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-10T00:22:17Z"
+  "updated_at": "2026-12-10T00:42:40Z"
 }
