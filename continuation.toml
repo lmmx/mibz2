@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--t116-anchor-query-certificate--merge-result"
 next = "Verify exact head and applicable checks, squash merge PR 3009, release investigation and perform clean departure."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "acaac03b61b0"
+waiter_until = 1796913276
