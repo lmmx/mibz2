@@ -5,11 +5,11 @@
   "custodian": "1d28ec29bb17cc24",
   "custody_deadline": "2026-12-10T02:07:45Z",
   "mode": "swarm",
-  "reason": "One assigned validation peer active, one surplus clone finishing. Four surplus peers terminal with independent clean departure and process audits. Three surplus peers interrupted original all-ref clones and used isolated single-branch clones (correction to incident first two observed); no unique work lost. native archives=0; verified terminal retirements=4; outstanding custody=2. No refill.",
+  "reason": "Five surplus peers terminal without work or holds; independent clean departure and process audits passed. Sole assigned validation peer owns endpoint-direct-tie and is testing preserved T95 arm0 patch. native archives=0; verified terminal retirements=5; outstanding custody=1. No refill.",
   "requested": 49,
   "started": 6,
   "started_at": "2026-12-10T00:07:45Z",
   "state": "draining",
   "unarchived": 6,
-  "updated_at": "2026-12-10T00:20:37Z"
+  "updated_at": "2026-12-10T00:22:17Z"
 }
