@@ -35,5 +35,6 @@ correctly declines a new hardware job because no margin survived.
 **Enjoyment:** 2 — connecting ordinary-source proof to physical packed storage.
 **Strain:** 1 — bounded model and source accounting, no hardware uncertainty used as evidence.
 **Most enjoyed:** exact M2 parity with later-text and cross-slab donor spans.
-**Friction:** full clone omitted --single-branch but completed safely; no duplicate clone.
+**Friction:** 13:06 directory STOP was on the clone base but read late; this cost verdict is confirmation.
+**Reconciliation:** later in-band journal results are a distinct mechanism, unaffected by this scoped STOP.
 **Utility:** 2 — reproducible scoped STOP and an exact assembler adapter; no throughput gain.

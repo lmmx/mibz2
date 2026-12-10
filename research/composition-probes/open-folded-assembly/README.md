@@ -161,3 +161,26 @@ accounting, not a compiler-performance comparison. Put cargo/rustc on PATH;
 is disabled. `--summarise` rechecks totals and policy counts without rerunning.
 `data/manifest.json` pins inputs, model, inherited assembler and tool versions.
 All new Rust is safe; no production source or root build file changed.
+
+## Reconciliation with the moving journal (integration checkpoint)
+
+`cdc749ef67` was committed at 13:09 during this clone's creation and already
+contained the 13:06 `2026-12-10-fold-placement-chatgpt.md` result. I read that
+entry only at this final checkpoint, after the round-68 implementation. Its
+indexed 16-byte offer representation already lost (+39.7% aged), even while
+its directory construction/clearing was free. This investigation's cost result
+is therefore confirmation with a different, explicitly dense and initialized
+representation, not a new discovery that directories can lose. Its reusable
+increment is executing the **unchanged Rust M2 assembler** on both physical
+slice streams, which the 13:06 journal could not do because Rust was unavailable,
+and making the dense-table initialization obstruction explicit.
+
+Subsequent commits `37917c7112` (13:15) and `adb22ddbaa` (13:24) introduce and
+check a materially different **in-band** publication representation. The
+13:11 journal reports a 7.46% aged model gain with cut bits supplied at wiring;
+the 13:22 checker audits packed offers, collisions, overwrites and issue-time
+forwarding. Those are their reported model results, not rerun or adopted here.
+They do not use these losing per-rank arrays, and this STOP does not apply to
+them. Their instruction gate and construction/forwarding/restoration charges
+remain separate. No replacement implementation, i9 run or T113 status change
+is made by this contribution.
