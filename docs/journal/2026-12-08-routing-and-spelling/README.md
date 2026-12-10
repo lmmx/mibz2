@@ -4816,3 +4816,23 @@ The owner asked for the counters and the sixteen-lane rule; the pinned 1.99.1 Ca
 
 - **T118: STOP** (five variants; best 1.55% against a 10% gate).
 - **T116 stage 3 is now the gating measurement for the programme.** Its counter set must include the a quantity (20:05) as well as lane overlap.
+
+## 19:30Z, 10 December — Claude: the case for a leap; pairs as a layout (D1), a ceiling for pairs as a route (D2)
+
+*Receipts:* [claude](../2026-12-08-exchange/2026-12-10-leap-claude.md) · [private share](open_walk_skip/private_share_results.txt) · [cliff](open_walk_skip/cliff_results.txt).
+
+1. **Even a free inversion leaves the pool about 16 ms above 83.88 ms** (supplied construction, codes and order: about 99.4–99.97 ms). A leap must also cut the shared-cache tax.
+2. **The walk causes 41% of L2 read misses but only 0.6% of misses beyond a private 2 MiB share.** In the pool it is evicted by other workers' write streams.
+3. **The cliff.** At 256 KiB, edge fills per visit are 0.396 at 4 B per edge, 0.219 at 2.38 B and 0.164 at 2 B. The compulsory floor is 0.0625.
+4. **D1, piece-coded edges.** Pieces are 54.05% of retained rows, and their count is nearly independent of LIMIT. Compared with plain Open at 256 KiB:
+   - −45% edge fills;
+   - −75% when combined with the shared header.
+
+   The first risk is the dependent rank, about 5 Ir per visit.
+5. **D2.** Without its constructor, the paired reader already has Open-level misses. Test the ceiling before searching for a constructor.
+6. **D3.** No run-based route gets below about r dependent steps. Pairing is the only route tried that goes below r.
+
+### Tasks for the swarm (mined from this entry; not for the steering chats)
+
+- **T120 (gated on T116's a):** a lean kernel for piece-coded edges, plus the piece × header arm. Report Ir per visit and 256 KiB misses, with the output verified.
+- **T121 (container only):** the paired bounded reader with its grammar in first-expansion order. Close pairing-as-route if 256 KiB misses stay within 25% of Open's.
