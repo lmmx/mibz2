@@ -11,4 +11,4 @@ question = "Can direct partial-gap pointer doubling obtain chain endpoints and s
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-placement-claude.md@eec5f022f3ce70b6ac5a5a796f3f84adf9558d23"]
 checkpoint = "research/at1-gap-affine-doubling"
 base = "eec5f022f3ce70b6ac5a5a796f3f84adf9558d23"
-released = false
+released = true
