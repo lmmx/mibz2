@@ -9,5 +9,5 @@ mechanisms = ["editorial-rle1-entry-templates"]
 programmes = ["explore"]
 question = "Which demonstrated RLE1 phrase-state finding in the December exchange remains untold by the blog, and how can a writer explain it with an exact worked example and explicit limits without publishing?"
 base = "cae52bc5cc3cff0d8d35d90b2b90c19ef5249499"
-released = false
+released = true
 checkpoint = "brief/rle1-entry-templates-20261210"
