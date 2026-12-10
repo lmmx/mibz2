@@ -9,4 +9,4 @@ mechanisms = ["t116-miss-run-summary-nonidentifiability"]
 programmes = ["grothendieckian-synthesis"]
 question = "Can compulsory/refill totals and each lane longest consecutive miss run distinguish no-copy lockstep overlap? Prove sharp round-union bounds and build fixed-layout full-traffic witnesses with identical marginals and different modelled dependent cost; no hardware claim."
 base = "6a77f0a84d2e9cb93c20c315baa6df849e63e77d"
-released = false
+released = true
