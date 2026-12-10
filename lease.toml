@@ -11,4 +11,4 @@ question = "Can a primary-seeded one-step interval reader enter both cheapest te
 draws_on = ["docs/journal/2026-12-08-exchange/2026-12-10-2223-seat-b-rank-fold.md@74de9752269fb4013322ff04ddaf086f533eca6f"]
 checkpoint = "research/ternary-bucket-reachability"
 base = "74de9752269fb4013322ff04ddaf086f533eca6f"
-released = false
+released = true
