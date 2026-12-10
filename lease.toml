@@ -10,4 +10,4 @@ programmes = ["grothendieckian-synthesis"]
 question = "Independent exact-head reproduction and integration of PR 3001 four-lane logical cache evidence, retaining its scoped model verdict against current journal instruction-cost STOP and physical-measurement limits"
 checkpoint = "research/open-lockstep-line-reuse"
 base = "f5a6a26855acb0006303d4200a27974bb1fdd95b"
-released = false
+released = true
