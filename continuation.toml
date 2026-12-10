@@ -9,3 +9,6 @@ key = "grothendieckian-synthesis--open-edge-trace-review--merge-source-trace"
 next = "Reacquire the same programme investigation if its hold is released; verify exact PR head and applicable checks, squash-merge with explicit metadata, verify merged head, record disposition and release. Review and byte-identical Rust reproduction are in independent-review.md; no new measurement."
 priority = 2
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "601ab244292a"
+waiter_until = 1796913078
