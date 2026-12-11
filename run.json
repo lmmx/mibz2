@@ -5,11 +5,11 @@
   "custodian": "42149ea8fe165ca9",
   "custody_deadline": "2026-12-11T11:51:25Z",
   "mode": "swarm",
-  "reason": "Peer 2 completed and independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active clone processes, PR #3027 merged f4cd5394->90ed4f9f reopening performance-tradeoff-pressure after #2291, origin hold released=true) and individually physically retired via kill (clone intact). Peer 1 still running; bounded reactive join active. No refill. native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Coverage swarm 2 complete (owner bound 2 reached, master 4dadc215240b->f9fc82e41; no refill, no follow-on batch, no relay changes). Shared preference: backlog consolidation across the six claim-flow categories (leaving PR #2253 and active swarm-aide work untouched). Both own-clone peers completed, merged exact heads to origin/master, released all holds on origin, passed independent custodian swarm.py depart --repo audits (exit 0, clean single worktree, 0 stashes, 0 active clone processes; clones retained intact on disk), and were individually physically retired via kill (0 active subagents remain). Peer 1: PR #2287 (pressure-convergence-refinement seam 1 retain-fingerprint rebinding) merged c9b867a78d51->f328e1b19762, hold released=true (3e642ecd). Peer 2: PR #3027 (performance-tradeoff-pressure blocked->open after #2291) merged f4cd5394dc0b->90ed4f9ff582, hold released=true (e725b4b0). native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=0; exceptions=none; stop_reason=all_peers_accounted_for",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-11T09:51:25Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-11T10:12:11Z"
+  "updated_at": "2026-12-11T10:21:13Z"
 }
