@@ -5,11 +5,11 @@
   "custodian": "c37a70f2a7dbefba",
   "custody_deadline": "2026-12-11T11:54:50Z",
   "mode": "swarm",
-  "reason": "Coverage swarm 4 Track A (4/4 started, no refill). 3/4 peers independently audited (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 active clone procs, merges and origin hold releases verified, clones retained intact) and physically retired individually: Peer 1 PR #3010 (decoder-composition--t116-pinned-rust-screen) merged 3aa23fea; Peer 3 PR #3007 (grothendieckian-synthesis--t116-refill-projection-bound) merged 7e500a79; Peer 4 PR #3005 (grothendieckian-synthesis--t116-trace-acquisition-bound) merged f911e4d8. Peer 2 still active under bounded reactive join. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1",
+  "reason": "Coverage swarm 4 Track A complete (requested 4, started 4 after Peer 1 own-clone preflight, refused 0, no refill, no successor, 0 wakeups armed; 2-vCPU/7.8GiB devbox headroom=4, base master 4dadc215->a3694a8a, Rust 1.99.1 prewarmed; completed well ahead of 2026-12-11T11:54:50Z custody deadline). Shared preference: Track A coverage cleanup across decoder research/proofs, decoder implementation/API, and benchmarks/measurement (finishing ready unheld work, reconciling stale/unblocked cards and stale PR pointers, consolidating elevated Track A obligations over opening new claims; Track B, #2253, live aide work and earlier coverage-run holds untouched; no relay/release-authority changes). All 4/4 own-clone peers independently audited (native idle, custodian swarm.py depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 active clone procs, origin holds released=true, merges/handoff verified on origin, clones retained intact on disk) and individually physically retired (native inventory empty): Peer 1 PR #3010 (decoder-composition--t116-pinned-rust-screen) merged 3aa23fea at exact head 835e2a1e; Peer 2 PR #3030 (sparse-trigram-consumer consolidated to dropped/merged_into=permutation-product-discovery) durable exact-head handoff at b74a1570; Peer 3 PR #3007 (grothendieckian-synthesis--t116-refill-projection-bound) merged 7e500a79 at exact head 40b120ad; Peer 4 PR #3005 (grothendieckian-synthesis--t116-trace-acquisition-bound) merged f911e4d8 at exact head 46151552. Cross-track blocker noted for Track B: decode-parallel-prefault-output PR #2902 blocked by closed-unmerged PR #2837 lease under take-review-terminal-successor-pr, and 40+ programme-investigation PRs flagged by brief pending investigation-pr-recovery. Zero duplicates, zero incidents. native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-11T09:54:50Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-11T10:11:33Z"
+  "updated_at": "2026-12-11T10:16:15Z"
 }
