@@ -18,6 +18,7 @@ The frontier loop (README.md) says what one participant does. This file says how
 | **swarm aide live** | The default intake mode. At a fresh start, record the current `origin/master` SHA. Only relay turns published after that cursor can offer or explicitly re-offer work for admission. Read older turns for context and duplicate checks, not to fill the queue. |
 | **swarm aide catch-up** | Explicit opt-in to consider still-open offers already in the journal at startup, then follow new turns as in live mode. Existing claims, answered work, and all ordinary admission and custody limits still apply. |
 | **lookback swarm** | `lookback swarm [N] <journal or question>` commissions one bounded preference swarm to recover missed continuations from a pinned research record. Find an older lead made actionable by newer evidence and give the cheapest decisive test. An owner may invoke it directly; a swarm aide may commission it after a consequential dead end within its existing limits. Prefer two independent peers when there are distinct angles worth checking; use one or none when warranted. No backlog refill or automatic successor. See [lookback guidance](../docs/journal/2026-12-08-exchange/support-worker.md#look-back-for-missed-continuations). |
+| **coverage swarm** | `coverage swarm N` asks for one sweep of all work types and at most N independent peers for useful neglected work. Existing pressures retain priority; coverage means checking every category, not staffing every category. See [Coverage swarm](#coverage-swarm). |
 | **regulatory swarm** / **swarm on regulation only** | Explicit owner request for one scoped batch. From fresh shared state, restrict the sensed first-priority recovery subset to work restoring the swarm's regulatory mechanisms and their necessary dependencies. Deduplicate by independently takeable action, not by PR or symptom: shared dependencies count once. Start at most `min(eligible distinct actions minus pending arrivals, swarm_size, claude_swarm_size, actual permitted headroom)` fresh siblings (floor zero). Each receives the same scoped `take one` instruction, chooses independently and acquires exclusive ownership before substantive work. Held, unknown, external and unavailable-capability work supplies no launches. Do not fill spare slots, fall back to ordinary research, refill, or launch a successor automatically. Stop on exhausted eligible scope; normal custody and all existing admission, quiet, spending and integration gates apply. `swarm.py regulate --arrivals N [--headroom N]` computes this from fresh state through the same recovery projection `brief` shows and keeps three things apart. **Demand** is every unterminated regulatory claim, recognised by the function it declares (`regulates`, from the closed vocabulary `REGULATORY_FUNCTIONS` in `tools/swarm.py`: ownership, admission, integration, reservation liveness, contribution terminality, preservation, custody, recruitment, pressure sensing, recovery), not by the file its mechanism lives in; undeclared cards premised on this file, `swarm.toml`, `tools/swarm.py` or `sensate-backpressure.md` are inferred and labelled so, and `regulates = []` opts out. **Eligibility** follows each demand's dependencies through admission (`admit:`, i.e. `claim ID --consolidate` within `max_open_claims`), its PR's integration, and the open PRs its card links for operational verification, classified only by the existing acquisition paths. **Supply** is the launch bound. It lists every demand with its functions, each eligible action with its acquisition command, each obstructed root with its exact reason and legitimate remedy, and the bound. Zero eligible actions with nonzero demand launches nobody, but is reported as unmet demand with its blockers, never as a healthy regulatory system; it says "unavailable; launch nobody" whenever the live projection, arrivals or shared state is unknown. Use only once the reviewed live recovery projection and atomic exclusion are operational; otherwise report unavailable without improvising a batch. Ordinary `swarm` is unchanged. |
 | **release swarm** / **swarm on release only** | Explicit owner request for one finite release-scoped batch. Use the [release swarm](#release-swarm) procedure below; each fresh peer receives `take one within release` and independently chooses and acquires an eligible release-critical action. No refill or unrelated work. |
 | **take one** | One bounded investigation or completed engineering outcome through the loop, then a clean departure. It may span many variants, repairs and implementation/validation/integration steps (CAPABILITIES.md). A failed arm, note, PR or queued run does not end eligible justified work within scope and budget. A lost claim or empty draw means refresh and choose other eligible work. `take one` never launches peers. |
@@ -28,6 +29,41 @@ The frontier loop (README.md) says what one participant does. This file says how
 | **stop pulse** | As `stop flux`, for this custodian's pulse run (or the owner's explicitly named run); never drain another merely because it shares the repository. |
 | **pencils down** | For one session: hand off, delta, release, stop. For the whole swarm: set `quiet_at` in `swarm.toml`. |
 | **recover** | Diagnose a concrete obstruction and pursue the smallest independently takeable remedy under [bootstrap recovery](#bootstrap-recovery); prefer existing participants. A bounded exception to recruitment exclusion, not another swarm mode. No additional peer until the reviewed admission and custody enforcement is operational or the owner separately authorises that specific peer. |
+
+## Coverage swarm
+
+`coverage swarm N` is an explicit owner request for one coverage and consolidation pass, with
+one bounded preference swarm of up to N independent peers if justified. Without N, cap it at
+one. It is a lexicon procedure using existing tools, not a new runner mode, recurring watch,
+automatic successor or standing launch authority.
+
+1. **Read the two views together.** Pin fresh master and run the existing frontier brief with
+   actual capabilities. Use the six-way [claim-flow breakdown](../docs/journal/2026-12-08-exchange/claim-flow-analysis/README.md):
+   decoder research and proofs, decoder implementation and API, benchmarks and measurement,
+   swarm and workstation operations, release preparation and publication, and writing and
+   documentation. Compare a recent completed window with a prior comparable one when useful.
+   Exclude the partial day from rate comparisons. Counts describe the register, not effort,
+   quotas or all work. Check actual landed results, current holds and arrivals, review heads,
+   queue/receipts, owner decisions and live aide work.
+2. **Distinguish quiet, blocked and neglected.** For each type find its last meaningful move
+   and smallest useful next action or actual blocker. A quiet category need not supply work.
+   Neglect means a concrete, still-useful obligation with no owner or meaningful progress and
+   an independently takeable next step. A low count alone is not a candidate. Reconcile stale
+   rows against authoritative merge, release and evidence receipts. Do not recreate completed
+   work or admit new ideas to fill a category. Count a shared remedy once even when it unblocks
+   several categories.
+3. **Honour pressure, then spend on gaps.** All safety and owner gates and existing recovery,
+   P1 release, result-to-release, workstation and consolidation precedence still apply.
+   Coverage guides choices within that order. Prefer closing, integrating, narrowing or
+   unblocking existing work over opening another claim. Check conflicts, arrivals, actual
+   capabilities, admission, spending and custody before sizing the batch, including zero.
+   When inputs needed for a safe launch are unknown, report that and launch nobody.
+4. **Execute once and report.** Give peers the same bounded preference brief; each independently
+   chooses and takes eligible work through the ordinary atomic path. Do not duplicate another
+   run, skip dependencies, fill spare slots or refill a batch. Use existing run records,
+   custody and departure. Return a compact six-category readback: what moved, what's blocked
+   or already owned, and the next useful action if any. No change to release authority,
+   hardware dispatch permissions, relay settings or seats is implied.
 
 ## Launch
 
