@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat C: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
 base = "c277548c0c4f13a27ad627fbb5f84d1545333ccf"
-released = false
+released = true
