@@ -5,11 +5,11 @@
   "custodian": "9e060c820c30ff30",
   "custody_deadline": "2026-12-11T15:09:06Z",
   "mode": "swarm",
-  "reason": "One independent peer for the owner preference to integrate the released sequencing-research-turns admission PR.",
+  "reason": "One verified terminal retirement, zero native archives and zero outstanding custody. Admission merged in #3037, hold released and separate clone passed departure.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T13:09:06Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T13:09:23Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T14:40:23Z"
 }
