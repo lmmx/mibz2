@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm 1: resumable exchange seat A (owner-authorised resumable custody until 2026-12-11T08:30:00Z). Old seat A verified stopped: hold decoder-composition--exchange-seat-a released, relay lease released, prior peer archived. Next eligible seat-A wake 6e8ab9e5b202 (unanswered: no done/ack ref; hidden from inbox by cursor advance at the prior halt). One peer, one turn per eligible wake, park between turns; no refill, no replacement, no seat-c. native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T02:17:28Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-11T02:17:41Z"
 }
