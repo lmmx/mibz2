@@ -1474,3 +1474,10 @@
 @media screen and (max-width: 44.9375em) {
   .md-typeset .bf-fig .bf-scroll > svg { width: 44rem; max-width: none; }
 }
+
+/* A figure drawn twice, wide for a desktop and tall for a phone: each screen shows one. */
+.md-typeset .bf-fig svg.bf-narrow-only { display: none; }
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .bf-fig svg.bf-wide-only { display: none; }
+  .md-typeset .bf-fig svg.bf-narrow-only { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto; }
+}
