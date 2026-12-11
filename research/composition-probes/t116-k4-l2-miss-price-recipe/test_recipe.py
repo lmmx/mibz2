@@ -457,6 +457,151 @@ class TestK4L2MissPriceRecipe(unittest.TestCase):
             self.assertEqual((out / "score.json").read_bytes(), score_before)
             self.assertEqual((out / "outcome.txt").read_bytes(), outcome_before)
 
+    def test_reducer_handles_invalid_flat_partial_rounds_and_zero_walk_without_crash_or_corruption(
+        self,
+    ):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+
+            # Counterexample A (review 6302274433): diagnostic-only flat l2_miss=0 in round 11
+            # must NOT crash a 100%-qualified inclusive run or block score/csv/outcome emission.
+            rows_a = [
+                make_round_row(
+                    i,
+                    wall=1980.0 + (0.5 if i % 2 == 0 else -0.5),
+                    stalls_l2=3_600_000_000 + (10_000_000 if i % 2 == 0 else -10_000_000),
+                )
+                for i in range(score.ROUNDS)
+            ]
+            rows_a[11]["sampled"]["l2_miss"]["period_sums"]["flat"] = 0
+            score.write_json(out / "rounds.json", rows_a)
+            res_a = score.reduce_runs(out)
+            self.assertTrue(res_a["qualification"]["qualified"])
+            self.assertEqual(res_a["decisions"]["t120"], "CLOSE-T120")
+            self.assertEqual(res_a["decisions"]["t124"], "CLOSE-T124")
+            self.assertIn("a", res_a["inclusive"])
+            self.assertIn("unavailable", res_a["flat_diagnostic"])
+            self.assertTrue(
+                res_a["flat_diagnostic"]["unavailable"].startswith("invalid flat price inputs:")
+            )
+            self.assertTrue((out / "score.json").exists())
+            self.assertTrue((out / "rounds.csv").exists())
+            self.assertIn("CLOSE-T120", (out / "outcome.txt").read_text())
+
+            # Counterexample B (review 6302274433): event disabled after round 1 must NOT
+            # mix 2-round stalls_l2 sums with 12-round sums in inclusive_pooled or attr_bounds.
+            rows_b = [make_round_row(i) for i in range(score.ROUNDS)]
+            for i in range(2, score.ROUNDS):
+                del rows_b[i]["sampled"]["stalls_l2"]
+            score.write_json(out / "rounds.json", rows_b)
+            res_b = score.reduce_runs(out)
+            self.assertFalse(res_b["qualification"]["qualified"])
+            self.assertEqual(res_b["decisions"]["t120"], "WITHHELD")
+            self.assertIn("unavailable", res_b["inclusive"])
+            self.assertIn("unavailable", res_b["inclusive_pooled"])
+            self.assertNotIn("a", res_b["inclusive_pooled"])
+            self.assertIn("unavailable", res_b["inclusive_attribution_bounds"])
+            self.assertNotIn("interval", res_b["inclusive_attribution_bounds"])
+
+            # Counterexample C (review 6302274433): round-11 zero walk stalls_l2 must NOT
+            # crash reduce_runs(); it must withhold cleanly while preserving diagnostics.
+            rows_c = [make_round_row(i) for i in range(score.ROUNDS)]
+            rows_c[11]["sampled"]["stalls_l2"]["samples"]["walk"] = 0
+            rows_c[11]["sampled"]["stalls_l2"]["period_sums"]["walk"] = 0
+            score.write_json(out / "rounds.json", rows_c)
+            res_c = score.reduce_runs(out)
+            self.assertFalse(res_c["qualification"]["qualified"])
+            self.assertEqual(res_c["decisions"]["t120"], "WITHHELD")
+            self.assertIn("unavailable", res_c["inclusive"])
+            self.assertTrue(
+                res_c["inclusive"]["unavailable"].startswith("invalid inclusive price inputs:")
+            )
+            self.assertIn("a", res_c["total_stat_diagnostic"])
+            self.assertIn("WITHHELD", (out / "outcome.txt").read_text())
+
+    def test_positive_domain_guards_reject_nonpositive_instructions(self):
+        counts = {
+            "cycles": 12_000_000_000,
+            "instructions": 0,
+            "stalls_l2": 3_600_000_000,
+            "l2_miss": 100_000_000,
+        }
+        with self.assertRaisesRegex(ValueError, "invalid price inputs"):
+            score.compute_price(counts)
+        bounds = score.attribution_sensitivity_bounds(
+            counts,
+            {"cycles": 10, "instructions": 10, "stalls_l2": 10, "l2_miss": 10},
+        )
+        self.assertIn("unavailable", bounds)
+
+    def test_l3_diag_calibration_failure_does_not_disable_primary(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / "target/t116-k4-l2-miss-price/run-l3-fail"
+            out.mkdir(parents=True)
+            (out / "commit.txt").write_text("a" * 40 + "\n")
+            regime = {
+                "frequency_khz": "5297000",
+                "governor": "powersave",
+                "no_turbo": "0",
+                "siblings": "2,12",
+                "temp_c": 44.0,
+            }
+            score.write_json(out / "host.json", {"regime": regime})
+            base_row = make_round_row(0)
+
+            def fake_stat(cmd, group_name, path, deadline):
+                if group_name == "l3_diag":
+                    raise ValueError("l3_diag unavailable in calibration")
+                log = "blocks 431 bytes 1677601568 fold b2b40049a4a3d69e ms 1982.0\n"
+                return dict(base_row["groups"][group_name]["counts"]), log
+
+            def fake_record(cmd, key, period, cpu, scratch, out_dir, label, deadline, retain=False):
+                self.assertIn(key, capture.CORE_EVENTS)
+                (Path(out_dir) / (label + ".log")).write_text(
+                    "blocks 431 bytes 1677601568 fold b2b40049a4a3d69e ms 1995.0\n"
+                )
+                return dict(base_row["sampled"][key])
+
+            call_idx = {"n": 0}
+
+            def fake_output(*args, **kwargs):
+                if args[:2] == ("perf", "list") and "--details" in args:
+                    return REAL_I9_PERF_LIST_EXCERPT
+                if args[:2] == ("perf", "list"):
+                    return "verbose"
+                if args[:2] == ("perf", "version"):
+                    return "perf version 6.8.12"
+                call_idx["n"] += 1
+                w = 1980.0 + (0.4 if call_idx["n"] % 2 == 0 else -0.4)
+                return f"blocks 431 bytes 1677601568 fold b2b40049a4a3d69e ms {w:.1f}\n"
+
+            (root / "windows/wikidata-20261019").mkdir(parents=True)
+            (root / "windows/wikidata-20261019/w00.bin").touch()
+
+            with (
+                patch.object(physical, "ROOT", root),
+                patch.object(physical, "target", return_value=2),
+                patch.object(physical, "facts", return_value=regime),
+                patch.object(physical, "prepare_k4", return_value=[Path("/fake/tie_driver"), "8"]),
+                patch.object(physical, "source_files", return_value=[]),
+                patch.object(physical.shutil, "disk_usage", return_value=Mock(free=20 * 1024**3)),
+                patch.object(physical, "output", side_effect=fake_output),
+                patch.object(physical, "stat", side_effect=fake_stat),
+                patch.object(physical, "record", side_effect=fake_record),
+            ):
+                physical.main(out)
+
+            result = json.loads((out / "score.json").read_text())
+            self.assertTrue(result["qualification"]["qualified"])
+            self.assertEqual(result["decisions"]["t120"], "CLOSE-T120")
+            disabled = json.loads((out / "disabled-events.json").read_text())
+            self.assertEqual(set(disabled), {"stat_l3", "stalls_l3", "l3_miss"})
+            self.assertIn(
+                "unavailable",
+                result["l3_diagnostics"]["inclusive_sampled"]["stalls_l3_over_stalls_l2"],
+            )
+
 
 if __name__ == "__main__":
     unittest.main()

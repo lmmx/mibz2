@@ -128,7 +128,7 @@ def prepare_k4(scratch, files, out):
     return [binary, str(PASSES), *files]
 
 
-def calibrate_periods(cmd, out):
+def calibrate_periods(cmd, out, disabled=None):
     """Single K=4 pre-measurement calibration setting constant per-event periods (~20 kHz)."""
     perf_list = output("perf", "list", "--details", text=True)
     (Path(out) / "perf-list-details.txt").write_text(perf_list)
@@ -141,13 +141,25 @@ def calibrate_periods(cmd, out):
     totals = {}
     deadline = time.monotonic() + 180
     for group_name in STAT_GROUPS:
-        vals, log = stat(cmd, group_name, Path(out) / f"calibration-{group_name}.csv", deadline)
-        driver_wall(log)
+        try:
+            vals, log = stat(
+                cmd, group_name, Path(out) / f"calibration-{group_name}.csv", deadline
+            )
+            driver_wall(log)
+        except (OSError, ValueError, subprocess.SubprocessError) as exc:
+            if group_name == "primary":
+                raise
+            if disabled is not None:
+                for diag_kind in ("stat_l3", *DIAG_RECORD_EVENTS):
+                    disabled[diag_kind] = f"{group_name} calibration failed: {exc}"
+            continue
         for key, value in vals.items():
             totals.setdefault(key, value)
 
     periods = {}
     for key in RECORD_EVENTS:
+        if key not in totals:
+            continue
         floor = DIAG_MIN_PERIOD if key in DIAG_RECORD_EVENTS else 1
         periods[key] = max(floor, totals[key] // TARGET_PROCESS_SAMPLES)
     return periods, totals
@@ -177,6 +189,9 @@ def measure(cmd, periods, cpu, scratch, out, disabled):
                 row["process_wall"] = (time.monotonic_ns() - start_ns) / 1e6
                 continue
             if periods is None or kind in disabled:
+                continue
+            if kind not in ("stat_primary", "stat_l3") and kind not in periods:
+                disabled[kind] = "missing calibrated period"
                 continue
             if pmu_seconds <= 0:
                 disabled[kind] = "PMU time budget exhausted"
@@ -248,7 +263,7 @@ def main(out):
         cmd = prepare_k4(scratch, files, out)
         disabled = {}
         try:
-            periods, cal_totals = calibrate_periods(cmd, out)
+            periods, cal_totals = calibrate_periods(cmd, out, disabled)
             write_json(out / "calibration.json", {"totals": cal_totals, "periods": periods})
         except (OSError, ValueError, subprocess.SubprocessError) as exc:
             periods = None

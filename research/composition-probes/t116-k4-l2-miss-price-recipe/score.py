@@ -59,9 +59,10 @@ def compute_price(counts):
     instructions = counts["instructions"]
     stalls_l2 = counts["stalls_l2"]
     l2_miss = counts["l2_miss"]
-    if l2_miss <= 0 or stalls_l2 <= 0 or cycles <= stalls_l2:
+    if instructions <= 0 or l2_miss <= 0 or stalls_l2 <= 0 or cycles <= stalls_l2:
         raise ValueError(
-            f"invalid price inputs: cycles={cycles}, stalls_l2={stalls_l2}, l2_miss={l2_miss}"
+            f"invalid price inputs: cycles={cycles}, instructions={instructions}, "
+            f"stalls_l2={stalls_l2}, l2_miss={l2_miss}"
         )
     stalls_per_miss = stalls_l2 / l2_miss
     nonstall_ipc = instructions / (cycles - stalls_l2)
@@ -229,8 +230,8 @@ def attribution_sensitivity_bounds(pooled_walk, pooled_unresolved):
     wc, uc = pooled_walk["cycles"], pooled_unresolved["cycles"]
     ws, us = pooled_walk["stalls_l2"], pooled_unresolved["stalls_l2"]
     wm, um = pooled_walk["l2_miss"], pooled_unresolved["l2_miss"]
-    if wm <= 0 or ws <= 0 or wc <= ws + us:
-        return {"unavailable": "denominator not strictly positive over [W, W+U]"}
+    if wi <= 0 or wm <= 0 or ws <= 0 or wc <= ws + us:
+        return {"unavailable": "inputs not strictly positive over [W, W+U]"}
     a_lo = (ws / (wm + um)) * (wi / ((wc + uc) - ws))
     a_hi = ((ws + us) / wm) * ((wi + ui) / (wc - (ws + us)))
     return {"interval": [a_lo, a_hi]}
@@ -242,7 +243,10 @@ def summarize_scope(records, scope):
         counts = scope_counts(row, scope)
         if not all(k in counts for k in CORE_EVENTS):
             return {"unavailable": f"incomplete {scope} core events"}
-        per_round.append(compute_price(counts))
+        try:
+            per_round.append(compute_price(counts))
+        except ValueError as exc:
+            return {"unavailable": f"invalid {scope} price inputs: {exc}"}
     metrics = {}
     for field in (
         "a",
@@ -415,9 +419,16 @@ def reduce_runs(out):
     total = summarize_scope(records, "total")
     l3_diag = summarize_l3_diagnostics(records)
 
-    pooled_inclusive = {"unavailable": "core PMU qualification incomplete"}
-    attr_bounds = {"unavailable": "core PMU qualification incomplete"}
-    if all(qual["pooled_walk_weights"][k] > 0 for k in CORE_EVENTS):
+    all_core_rounds_present = all(
+        k in row["sampled"] for row in records for k in CORE_EVENTS
+    )
+    if not all_core_rounds_present:
+        pooled_inclusive = {"unavailable": "incomplete inclusive core events"}
+        attr_bounds = {"unavailable": "incomplete inclusive core events"}
+    elif not all(qual["pooled_walk_weights"][k] > 0 for k in CORE_EVENTS):
+        pooled_inclusive = {"unavailable": "core PMU qualification incomplete"}
+        attr_bounds = {"unavailable": "core PMU qualification incomplete"}
+    else:
         try:
             pooled_counts = {
                 k: qual["pooled_walk_weights"][k] / ROUNDS for k in CORE_EVENTS
