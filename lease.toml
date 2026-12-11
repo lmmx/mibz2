@@ -1,0 +1,11 @@
+id = "t116-i9-stage3-queue"
+holder = "codex"
+instance = "e2cba6554415bd2f"
+session = "cc35b6741f20"
+claimed_at = "2026-12-11T04:55:25+00:00"
+expires = "2026-12-11T12:55:25+00:00"
+owned_paths = []
+mechanisms = []
+base = "b3b9862d88e24858d997f6700b3b8e22e4280d23"
+released = false
+purpose = "consolidation"
