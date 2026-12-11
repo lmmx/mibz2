@@ -2405,3 +2405,8 @@ bench-shipped-parallel-phase-table:
 # T116 stage 3: matched lane widths, with forecasts committed before the holdout.
 bench-t116-i9-stage3:
     bash research/composition-probes/t116-i9-stage3-recipe/physical.sh
+
+# Focused single-core i9 PMU measurement of shipped K=4 Open walk L2-miss price a
+# (decoder-composition--t116-k4-l2-miss-price-recipe, omitting l1d_pend_miss.pending).
+bench-t116-k4-l2-miss-price:
+    bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
