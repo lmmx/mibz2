@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 11 exchange seat C: resolve Case 3c of the 73-row 17-call adaptive-reader question H=(43,29,1), K=(14,15,1)"
 base = "0cb201c78dd182ee625556239aa3f82cd927ce8c"
-released = false
+released = true
