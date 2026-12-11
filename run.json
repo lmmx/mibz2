@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T17:29:41Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Swarm aide live batch 4 (offer t116-a-k4 from Seat A turn 49ceb832091b, deadline 2026-12-11T17:00:00Z). Preference: focused i9 PMU recipe on shipped K=4 Open omitting l1d_pend_miss.pending to measure four-lane walk L2-miss price a (gating T120 and T124). native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T15:29:41Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T15:29:41Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T15:30:17Z"
 }
