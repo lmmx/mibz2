@@ -11,4 +11,4 @@ question = "Read back, verify hashes/pins/frozen scorer, and record verdict for 
 draws_on = ["docs/journal/2026-12-08-routing-and-spelling/README.md@18ff7395aa23b2bdc0f967baa05d4c1711a73799"]
 checkpoint = "research/shipped-parallel-phase-table-readback"
 base = "18ff7395aa23b2bdc0f967baa05d4c1711a73799"
-released = false
+released = true
