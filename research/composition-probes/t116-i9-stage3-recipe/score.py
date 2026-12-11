@@ -32,9 +32,13 @@ def interval(values):
 
 
 def wall(rows, key='wall'):
-    results = interval([r[1][key] / r[0][key] for r in rows])
+    ratios = [r[1][key] / r[0][key] for r in rows]
+    results = interval(ratios)
     lo, hi = results['interval']
     results['verdict'] = 'FASTER' if hi < 1 else 'SLOWER' if lo > 1 else 'UNRESOLVED'
+    first, second = ratios[:6], ratios[6:]
+    if max(first) < min(second) or max(second) < min(first):
+        results['verdict'] = 'WITHHELD: all first-half ratios separated from second-half ratios'
     return results
 
 
@@ -66,38 +70,63 @@ def qualify(rows, widths):
     sums = [0] * 4
     flat = [0, 0]
     flat_supported = True
+    all_instruction_pairs = True
     overhead = {}
-    quality = []
+    issues = {str(k): {} for k in widths}
     for pair in rows:
         for j, arm in enumerate(pair):
+            k = str(widths[j])
             for key, sample in arm['sampled'].items():
-                w = sample['period_sums']['walk']
+                w = sample['period_sums'].get('walk', 0)
                 u = sample['period_sums'].get('unresolved', 0)
-                if u > .005 * w or not sample['enough_walk_samples']:
-                    quality.append(f'{key}: ancestry/sample bound')
-                overhead.setdefault((j, key), []).append(sample['profiled_wall'] / arm['wall'])
-            if 'instructions' not in arm['sampled']:
-                return {'inclusive': 'unavailable', 'flat': 'unavailable',
-                        'caveats': sorted(set(quality + ['missing instruction samples']))}
-            insn = arm['sampled']['instructions']
+                if not w or u > .005 * w or not sample['enough_walk_samples']:
+                    issues[k][key] = 'ancestry/sample bound'
+                overhead.setdefault((k, key), []).append(sample['profiled_wall'] / arm['wall'])
+            insn = arm['sampled'].get('instructions')
+            if insn is None:
+                all_instruction_pairs = flat_supported = False
+                issues[k]['instructions'] = 'missing instruction recording'
+                continue
             flat_supported &= insn['samples'].get('flat', 0) >= 100_000
-            v = insn['period_sums']
-            sums[2*j] += v['walk']
-            sums[2*j+1] += v['walk'] + v.get('unresolved', 0)
-            flat[j] += v.get('flat', 0)
+            weights = insn['period_sums']
+            walk = weights.get('walk', 0)
+            sums[2*j] += walk
+            sums[2*j+1] += walk + weights.get('unresolved', 0)
+            flat[j] += weights.get('flat', 0)
     target = IR[widths[1]] / IR[widths[0]]
-    bound = (f0_bounds.bounds(*sums, target) if sums[0] > 0 and sums[2] > 0 else
-             {'scope_only': 'unavailable', 'reason': 'no positively identified instruction samples'})
-    flat_ratio = flat[1] / flat[0] if flat[0] else None
-    interference = {f'k{widths[j]}-{key}': median(values)
-                    for (j, key), values in overhead.items()}
-    for key, value in interference.items():
+    if all_instruction_pairs and sums[0] > 0 and sums[2] > 0:
+        bound = f0_bounds.bounds(*sums, target)
+    else:
+        bound = {'scope_only': 'unavailable', 'reason': 'incomplete matched walk instructions'}
+    flat_ratio = flat[1] / flat[0] if all_instruction_pairs and flat[0] else None
+    interference = {}
+    for (k, key), values in overhead.items():
+        value = median(values)
+        interference[f'k{k}-{key}'] = value
         if not .95 <= value <= 1.05:
-            quality.append(f'{key}: median profiled/unprofiled wall outside 5%')
-    return {'inclusive': bound['scope_only'], 'profiled_wall_ratios': interference, 'attribution': bound, 'flat_ratio': flat_ratio,
-            'flat': ('unavailable' if not flat_supported else
-                     'inside' if flat_ratio and abs(flat_ratio/target - 1) <= .005 else 'outside'),
-            'caveats': sorted(set(quality))}
+            issues[k][key] = 'median profiled/unprofiled wall outside 5%'
+    flat_f0 = 'unavailable'
+    if flat_supported and flat_ratio is not None:
+        flat_f0 = 'inside' if abs(flat_ratio/target - 1) <= .005 else 'outside'
+    return {'inclusive': bound['scope_only'], 'attribution': bound,
+            'profiled_wall_ratios': interference, 'event_issues': issues,
+            'flat_ratio': flat_ratio, 'flat': flat_f0}
+
+
+def issues_for(qualification, widths, keys):
+    return [f'k{k}-{key}: {issue}' for k in widths
+            for key, issue in qualification['event_issues'][str(k)].items() if key in keys]
+
+
+def k4_miss_price(rows):
+    prices = []
+    for pair in rows:
+        a = counts(pair[0], 'inclusive')
+        if a['l2_miss'] <= 0 or a['cycles'] <= a['stalls_l2']:
+            raise ValueError('invalid K4 exposed-price denominator')
+        prices.append((a['stalls_l2']/a['l2_miss']) *
+                      (a['instructions']/(a['cycles']-a['stalls_l2'])))
+    return interval(prices)
 
 
 def forecast_inputs(out, phase, scope, widths, rows):
@@ -140,10 +169,10 @@ def reduce_phase(out, phase, lock=None):
     summary = {'pairs': len(rows), 'widths': widths, 'wall': wall(rows), 'F0': q,
                'process_wall': wall(rows, 'process_wall'),
                'phase_sha256': sha(out / (phase + '.json')), 'secant': {}}
-    if q['inclusive'] == 'outside' and not q['caveats']:
+    if q['inclusive'] == 'outside' and not issues_for(q, widths, ['instructions']):
         raise ValueError(f'F0 build mismatch, stop before reading outcomes: {q}')
     for scope in ('total', 'flat', 'inclusive'):
-        if scope == 'inclusive' and (q['inclusive'] != 'inside' or q['caveats']):
+        if scope == 'inclusive' and (q['inclusive'] != 'inside' or issues_for(q, widths, predict.fields)):
             summary['secant'][scope] = {'unavailable': 'inclusive attribution or overhead unqualified'}
             continue
         try:
@@ -159,7 +188,8 @@ def reduce_phase(out, phase, lock=None):
             summary['secant'][scope] = result
         except (KeyError, ValueError) as exc:
             summary['secant'][scope] = {'unavailable': str(exc)}
-    if q['inclusive'] == 'inside' and not q['caveats']:
+    conditional_fields = ['cycles', 'instructions', 'stalls_l2', 'pending', 'pending_cycles', 'uops_issued']
+    if q['inclusive'] == 'inside' and not issues_for(q, widths, conditional_fields):
         try:
             data = conditional_input(rows, widths)
             if phase == 'test':
@@ -169,15 +199,18 @@ def reduce_phase(out, phase, lock=None):
                    or min(v['pending_cycles']) <= 0 for v in data.values()):
                 raise ValueError('invalid cycle partition or pending denominator')
             summary['conditional'] = conditional(data, phase)
-            if phase == 'train':
-                prices = []
-                for pair in rows:
-                    a = counts(pair[0], 'inclusive')
-                    prices.append((a['stalls_l2']/a['l2_miss']) *
-                                  (a['instructions']/(a['cycles']-a['stalls_l2'])))
-                summary['K4_exposed_Ir_per_L2_miss'] = interval(prices)
         except (KeyError, ValueError, ZeroDivisionError) as exc:
             summary['conditional'] = {'unavailable': str(exc)}
+    else:
+        summary['conditional'] = {'unavailable': 'inclusive conditional inputs unqualified'}
+    if phase == 'train':
+        price_keys = ['cycles', 'instructions', 'stalls_l2', 'l2_miss']
+        try:
+            if q['inclusive'] != 'inside' or issues_for(q, (4,), price_keys):
+                raise ValueError('K4 price inputs unqualified')
+            summary['K4_exposed_Ir_per_L2_miss'] = k4_miss_price(rows)
+        except (KeyError, ValueError, ZeroDivisionError) as exc:
+            summary['K4_exposed_Ir_per_L2_miss'] = {'unavailable': str(exc)}
     diagnostics = {}
     for scope in ('total', 'flat', 'inclusive'):
         for j, width in enumerate(widths):
@@ -222,4 +255,10 @@ def seal(out, scratch):
         os.fsync(fd)
     finally:
         os.close(fd)
-    return json.loads(git('show', commit + ':forecast.json'))
+    restored = scratch / 'forecast-readback.git'
+    subprocess.run(['git', 'clone', '--quiet', '--bare', '--branch', 'forecast', str(bundle), str(restored)], check=True)
+    raw = subprocess.check_output(['git', '-C', restored, 'show', commit + ':forecast.json'])
+    locked = json.loads(raw)
+    if locked['phase_sha256'] != sha(out / 'train.json'):
+        raise ValueError('sealed forecast does not identify training input')
+    return locked

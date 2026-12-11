@@ -116,7 +116,7 @@ def record(cmd, key, period, cpu, temp, out, label, deadline):
     path.unlink(missing_ok=True)
     event = event_arg(key) + ':uD'
     with (out / (label + '.log')).open('w') as log:
-        subprocess.run(['perf', 'record', '-o', path, '--sample-cpu', '-P',
+        subprocess.run(['perf', 'record', '--no-buildid-cache', '-o', path, '--sample-cpu', '-P',
                         '--call-graph', 'dwarf,2048', '-e', event, '-c', str(period),
                         '--', *cmd], check=True, stdout=log, stderr=log, preexec_fn=limit_record_size, timeout=remaining(deadline))
     meta = inspect_record(path, key, period)

@@ -86,19 +86,76 @@ class Stage3(unittest.TestCase):
             with self.assertRaises(ValueError):
                 capture.inspect_record(path, 'instructions', 2000)
 
+    @staticmethod
+    def arm(k):
+        vals = dict(cycles=8000000000, instructions=4*score.IR[k], pending=1200000000,
+                    pending_cycles=400000000, stalls_l2=1900000000, stalls_l3=10000000,
+                    uops_issued=4000000000, fb_full=1000000, l2_miss=42000000, l3_hit=40000000)
+        samples = {key: {'period_sums': {'walk': v, 'flat': v}, 'samples': {'flat': 200000},
+                         'enough_walk_samples': True, 'profiled_wall': 2000.} for key,v in vals.items()}
+        return {'wall': 2000., 'process_wall': 2100., 'sampled': samples, 'total': vals}
+
+    def rows(self, phase):
+        return [{'pair': n, 'arms': {str(k): self.arm(k) for k in score.WIDTHS[phase]}}
+                for n in range(12)]
+
+    def test_zero_walk_weight_keeps_wall_through_sealed_holdout(self):
+        outside = {'period_sums': {'all': 500, 'outside': 500}, 'samples': {'all': 1, 'outside': 1},
+                   'enough_walk_samples': False, 'profiled_wall': 2000.}
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            out = root / 'out'
+            out.mkdir()
+            (out / 'commit.txt').write_text('a' * 40)
+            locked = None
+            for phase in score.WIDTHS:
+                rows = self.rows(phase)
+                for pair in rows:
+                    for k, arm in pair['arms'].items():
+                        arm['sampled']['instructions'] = outside
+                        arm['sampled']['fb_full'] = outside
+                        arm['wall'] = 2020. if k == '8' else 2000.
+                score.write(out / (phase + '.json'), rows)
+                result = score.reduce_phase(out, phase, locked)
+                self.assertEqual(result['F0']['inclusive'], 'unavailable')
+                if phase == 'train':
+                    self.assertEqual(result['wall']['verdict'], 'SLOWER')
+                    score.write(out / 'forecast.json', result)
+                    locked = score.seal(out, root)
+                    self.assertIn('forecast', locked['secant']['total'])
+                else:
+                    self.assertEqual(result['wall']['verdict'], 'FASTER')
+                    self.assertIn('unavailable', result['conditional'])
+
+    def test_f0_stops_on_clean_instructions_despite_other_event_overhead(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            rows = self.rows('train')
+            for pair in rows:
+                pair['arms']['8']['sampled']['instructions']['period_sums']['walk'] *= 2
+                pair['arms']['4']['sampled']['fb_full']['profiled_wall'] *= 1.1
+            score.write(out / 'train.json', rows)
+            with self.assertRaisesRegex(ValueError, 'F0 build mismatch'):
+                score.reduce_phase(out, 'train')
+            self.assertFalse((out / 'forecast-commit.txt').exists())
+
+    def test_missing_l2_price_does_not_erase_conditional_forecast(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp)
+            rows = self.rows('train')
+            for pair in rows:
+                del pair['arms']['4']['sampled']['l2_miss']
+            score.write(out / 'train.json', rows)
+            res = score.reduce_phase(out, 'train')
+            self.assertIn('output', res['conditional'])
+            self.assertIn('unavailable', res['K4_exposed_Ir_per_L2_miss'])
+
     def test_matched_counter_reduction_and_uncertainty(self):
-        def arm(k):
-            vals = dict(cycles=8000000000, instructions=4*score.IR[k], pending=1200000000,
-                        pending_cycles=400000000, stalls_l2=1900000000, stalls_l3=10000000,
-                        uops_issued=4000000000, fb_full=1000000, l2_miss=42000000, l3_hit=40000000)
-            samples = {key: {'period_sums': {'walk': v, 'flat': v}, 'samples': {'flat': 200000},
-                             'enough_walk_samples': True, 'profiled_wall': 2000.} for key,v in vals.items()}
-            return {'wall': 2000., 'process_wall': 2100., 'sampled': samples, 'total': vals}
         with tempfile.TemporaryDirectory() as tmp:
             out = Path(tmp)
             frozen = None
             for phase, widths in score.WIDTHS.items():
-                rows = [{'pair': n, 'arms': {str(k): arm(k) for k in widths}} for n in range(12)]
+                rows = self.rows(phase)
                 score.write(out / (phase + '.json'), rows)
                 res = score.reduce_phase(out, phase, frozen)
                 self.assertEqual(res['F0']['inclusive'], 'inside')
