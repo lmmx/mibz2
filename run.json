@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "c0565cd57b6c8656",
   "custody_deadline": "2026-12-11T11:45:23Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 1; shared preference: finish integration of PR #2253 (workstation-duration-pressure) via exact-head take-review and finish-review; own-clone peer launched, bounded join active, no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T09:45:23Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T09:45:23Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T09:45:49Z"
 }
