@@ -517,6 +517,13 @@
     "section": " · Research blog",
     "title": "A band cap cannot guarantee recompression progress"
   },
+  "assets/social/blog-2026-12-11-sequencing-research-turns.png": {
+    "description": "A third researcher found a counterexample worth waiting for, which raised the question of when the other two should have to wait.",
+    "foot": "lmmx.github.io/mibz2 · 11 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "Who waits for whom in a research relay?"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
