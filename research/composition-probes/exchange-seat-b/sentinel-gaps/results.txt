@@ -1,0 +1,9 @@
+Stretched family: exact candidate sets and rank-0 replies at lengths 8 through 52.
+Two-call obstruction: both columns valid and strategy correct on full groups at t=3,6,...,48.
+ n   groups    zero     one    >=2   static collision    gap checks
+ 8       12       9       3      0                  0            41
+10       52      39      13      0                  0           238
+12      210     160      49      1                  1          1177
+14      814     606     195     13                  7          5459
+16     3129    2278     785     66                 34         24087
+18    11954    8506    3098    350                167        103952
