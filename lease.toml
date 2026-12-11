@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Repair blocking score.py reducer defects and non-blocking notes from formal review 6302274433 on PR #3039"
 checkpoint = "research/t116-k4-l2-miss-price-recipe"
 base = "ecbb2da033a3820fe9b709fac9e0ea6e64b753ab"
-released = false
+released = true
