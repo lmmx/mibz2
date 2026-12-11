@@ -9,4 +9,4 @@ mechanisms = ["k4-open-walk-l2-miss-price-pmu"]
 programmes = ["decoder-composition"]
 question = "Independent exact-head review and integration of PR #3039 at ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f"
 base = "0cdde4240e076476d9f3967e044dfd2bd6f942e7"
-released = false
+released = true
