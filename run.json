@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Seat A peer started for wake 6e8ab9e5b202, resumable custody until 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Owner instruction 02:3xZ: Antigravity handles the seat-C cutover. Seat A peer finishes only its current two-seat turn (wake 6e8ab9e5b202), departs, and is parked; no further two-seat turn. Custody watches master; when three-way mode is enabled by Antigravity, custody fetches the current runner and resumes the same peer for its next eligible turn under the sync barrier. Custody does not change relay config. Deadline 2026-12-11T08:30:00Z unchanged. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:17:55Z"
+  "updated_at": "2026-12-11T02:32:12Z"
 }
