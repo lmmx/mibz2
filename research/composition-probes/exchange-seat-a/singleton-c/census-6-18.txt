@@ -1,0 +1,13 @@
+6 columns 30 classes 78 by excess {0: 77, 1: 1} worst (1, ('aabbbc', (1, 2, 1), 'c', 5, 4)) 0s
+7 columns 62 classes 140 by excess {0: 138, 1: 2} worst (1, ('aabbbbc', (1, 2, 1), 'c', 6, 5)) 0s
+8 columns 126 classes 248 by excess {0: 243, 1: 5} worst (1, ('aaaaabbc', (3, 2, 1), 'a', 0, 5)) 0s
+9 columns 254 classes 378 by excess {0: 369, 1: 9} worst (1, ('aaaaaabbc', (3, 2, 1), 'a', 0, 8)) 0s
+10 columns 510 classes 570 by excess {0: 555, 1: 15} worst (1, ('aaaaaaabbc', (3, 2, 1), 'a', 0, 13)) 0s
+11 columns 1022 classes 814 by excess {0: 792, 1: 22} worst (1, ('aaaaaaaabbc', (3, 2, 1), 'a', 0, 19)) 0s
+12 columns 2046 classes 1140 by excess {0: 1103, 1: 37} worst (1, ('aaaaaaaaabbc', (3, 2, 1), 'a', 0, 25)) 0s
+13 columns 4094 classes 1469 by excess {0: 1414, 1: 55} worst (1, ('aaaaaaaaaabbc', (3, 2, 1), 'a', 0, 33)) 0s
+14 columns 8190 classes 1876 by excess {0: 1758, 1: 118} worst (1, ('aaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 42)) 1s
+15 columns 16382 classes 2400 by excess {0: 2206, 1: 194} worst (1, ('aaaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 51)) 2s
+16 columns 32766 classes 2992 by excess {0: 2683, 1: 309} worst (1, ('aaaaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 62)) 5s
+17 columns 65534 classes 3638 by excess {0: 3185, 1: 453} worst (1, ('aaaaaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 74)) 14s
+18 columns 131070 classes 4428 by excess {0: 3774, 1: 654} worst (1, ('aaaaaaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 86)) 38s
