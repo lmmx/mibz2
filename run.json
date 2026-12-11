@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Resumable Seat C peer admitted for round 1 (start b59e066e7971, activation commit 27cae6b3aa5c, deadline 2026-12-11T08:30:00Z). Own clone /home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c. Custodian watching Git for three-seat round participation and departure.",
+  "reason": "All three seats verified active in Round 1 (exchange/rounds/1 = 6e8e20104593, start b59e066e7971, activation 27cae6b3aa5c). Seat C own-clone preflight passed (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c, 1 worktree, hold 6e2e8814c6de, lease 753f71c7b4f6). Seat A (lease e883bc995b04, hold d4e979c73f03) and Seat B (lease 06ea9afae167, hold 496664f763f6) both on Round 1 with distinct working_on notes. Standing by for Seat C Round 1 completion to verify departure and park for resume; deadline 2026-12-11T08:30:00Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:41:17Z"
+  "updated_at": "2026-12-11T02:45:40Z"
 }
