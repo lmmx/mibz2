@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Round-3 barrier cleared 04:27Z; round 4 from fc26c029863e. Seat-a may_begin true; owed interventions b10221f60b0f, 0d39ebd58778; lease and hold free; session idle. RESUMED the same parked seat-A session for one round-4 turn before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (active)",
+  "reason": "Seat A peer PARKED FOR RESUME after round-4 turn: W intervention 0d39ebd58778 landed 930a1ec22d (done ref; acks 0d39ebd58778, b10221f60b0f). Verified: relay lease released (session 6ca804a5553d), hold released=true; native session idle/completed, unpushed_work=false; peer reported depart 'work preserved', incidents none. Round 4 waiting on seat-b, seat-c; resume only when seat-a round.may_begin true, before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T04:27:36Z"
+  "updated_at": "2026-12-11T04:33:45Z"
 }
