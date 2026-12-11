@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 9 turn landed f95d82de76aa (round/9 ref), acked 846527fe953e; relay lease 6063bc0f1738 released, hold decoder-composition--exchange-seat-a released=true (session ea847630dc6d); peer reported depart 'work preserved', session idle with unpushed_work=false at 20:30Z. Peer PARKED FOR RESUME at next eligible round (round 10). One README index rebase conflict, merged by the peer (ordinary contention). native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Round 10 opened 20:32:57Z (start 56657ee1b52c); seat-a may_begin, lease and hold released, session idle with no unpushed work; custodian resumed the same parked Seat A peer for one Round 10 turn at 20:34Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-11T20:30:44Z"
+  "updated_at": "2026-12-11T20:33:36Z"
 }
