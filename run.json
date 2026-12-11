@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "c37a70f2a7dbefba",
   "custody_deadline": "2026-12-11T11:54:50Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Coverage swarm 4 Track A (owner bound 4, master 4dadc215240b; no refill). Shared preference: Track A coverage cleanup across decoder research/proofs, decoder implementation/API, and benchmarks/measurement (finishing ready unheld work, reconciling stale/unblocked cards and stale PR pointers, consolidating elevated Track A obligations over opening new claims; Track B, #2253, live aide work and earlier coverage-run holds untouched; no relay/release-authority changes). Shared Rust 1.99.1 warmed; Peer 1 own-clone and atomic-hold preflight underway before admitting Peers 2-4. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 4,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T09:54:50Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T09:54:50Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T09:55:13Z"
 }
