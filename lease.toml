@@ -1,12 +1,12 @@
-id = "decoder-composition--exchange-seat-b"
-holder = "codex"
-instance = "f383b25877b7dc1c"
-session = "0962136ce02f"
-claimed_at = "2026-12-11T20:34:37+00:00"
-expires = "2026-12-11T23:34:37+00:00"
-owned_paths = ["research/composition-probes/exchange-seat-b/"]
-mechanisms = ["exchange-seat-b-turns"]
+id = "decoder-composition--exchange-seat-c"
+holder = "antigravity"
+instance = "459564f23baad5c7"
+session = "208c0ec7b86f"
+claimed_at = "2026-12-11T20:36:39+00:00"
+expires = "2026-12-12T04:36:39+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-c/"]
+mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Round 10: price an exact local shortcut against actual Open segment edge reads on the six pinned fixtures for Dot"
+question = "Decide Seat B's 73-row public class H=(43,29,1), K=(14,15,1): does any legal unrestricted adaptive reader from arbitrary b-primary identify every candidate within 17 calls, or is the exact minimax cost >= 18?"
 base = "56657ee1b52c45f32913fc98d933fead4e330662"
 released = false
