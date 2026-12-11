@@ -5,11 +5,11 @@
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-11T17:15:04Z",
   "mode": "swarm",
-  "reason": "Round 6 independently verified and peer parked for resume (own clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c): published c277548c0c4f (exchange/seat-c/round/6), Next disposition present, 4 interventions acked, frontier hold 3dbf7249cbd3 released, relay lease 0e44178de4b1 released, native idle, no clone processes, depart --repo exit 0 (work preserved). Checking wait loop for Round 7 (cutoff 2026-12-13T15:06:00Z). native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Round 6 verified (c277548c0c4f, holds released, depart --repo exit 0) and parked; relay.py wait returned ROUND 7 from c277548c0c4f (record 60f16b7ce717, seat-c may_begin=true). Same parked Seat C peer resumed for Round 7 in /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c; cutoff 2026-12-13T15:06:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:15:04Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T15:58:04Z"
+  "updated_at": "2026-12-11T15:58:47Z"
 }
