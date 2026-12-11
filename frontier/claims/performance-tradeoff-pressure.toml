@@ -4,9 +4,9 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "blocked"
+status = "open"
 depends_on = ["bootstrap-recovery-admission"]
-owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml"]
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -199,6 +199,25 @@ successor states. These edits are within this card's own `owned_paths`
 They can go in the same admitted take as the hook, ahead of it. The stop test,
 done_when, priority and dependency are unchanged. Read done_when's "actual Segmented
 scratch remedy or its truthful blocker" as that terminal disposition.
+
+Reopened by consolidation, 11 December 2026 (master 18ff7395; delta
+2026-12-11-performance-tradeoff-pressure-reopen.md): the sole blocker that moved this
+P1 claim to `blocked` is cleared. `bootstrap-recovery-admission` is now `done` (PR #2291
+merged `d3745611`, 9 December; `hold/bootstrap-recovery-admission` released at `68b5dab4`),
+and `workstation-duration-pressure` (PR #2253, merged `a3694a8a`) also released
+`frontier/tools/pressure_relief.py` while leaving `brief_lines` untouched (adding only
+`duration_signals` and `observe`/`sensed_frontier` wiring). No live hold overlaps
+`performance_tradeoff.py`, `pressure_relief.py`, or their tests/fixtures, and open claims
+move from 13 to 14 against `max_open_claims = 15`. Both test suites pass on `18ff7395`
+(107/107 in `tests/test_performance_tradeoff.py` and `tests/test_pressure_relief.py`), and
+`_route` in `frontier/tools/performance_tradeoff.py` still skips `status = "done"`
+successors, so the 8 December prerequisite remains active. `owned_paths` is widened to
+include `frontier/tools/pressure_relief.py` and `tests/test_pressure_relief.py` so the
+next ordinary `claim performance-tradeoff-pressure` atomically covers both the
+`done`/reverted-successor suppression fix with the #1819 fixture and the guarded
+`pressure_relief.brief_lines` activation hook, with independent scrutiny of the
+`auxiliary` class's gate/authority semantics before activation. Frozen `stop_test`,
+`done_when`, `priority`, and `depends_on` are unchanged.
 
 """
 why = """
