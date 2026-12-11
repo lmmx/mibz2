@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Three-way mode enabled on master at 27cae6b3aa (three_way=b59e066e7971; by the cutover, not custody). 02:40Z: seat-a round 1 may_begin true, wake b59e066e7971 addressed to seat-a and unhandled, seat-a lease and hold free. RESUMED the same parked seat-A session (not a new peer) for one round-1 turn, wake b59e066e7971, before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (active)",
+  "reason": "Seat A peer PARKED FOR RESUME after round-1 turn: wake b59e066e7971 landed 2027b04f57 (done ref -> 2027b04f57; round 1 seat-a done=turn). Answer published with two Open question lines; Next: Seat A takes the first open question on its next eligible turn unless a peer announces it. Verified on origin: relay lease released (session e883bc995b04), hold decoder-composition--exchange-seat-a released=true; native session idle/completed, unpushed_work=false; peer reported depart 'work preserved'. Round 1 still waiting on seat-b and seat-c; resume only when seat-a round.may_begin is true, before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:40:57Z"
+  "updated_at": "2026-12-11T02:49:02Z"
 }
