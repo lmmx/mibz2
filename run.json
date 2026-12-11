@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Owner instruction 02:3xZ: Antigravity handles the seat-C cutover. Seat A peer finishes only its current two-seat turn (wake 6e8ab9e5b202), departs, and is parked; no further two-seat turn. Custody watches master; when three-way mode is enabled by Antigravity, custody fetches the current runner and resumes the same peer for its next eligible turn under the sync barrier. Custody does not change relay config. Deadline 2026-12-11T08:30:00Z unchanged. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A peer PARKED FOR RESUME. Turn for wake 6e8ab9e5b202 landed b7e52a13c9 (done ref exchange/seat-a/done/6e8ab9e5b202 -> b7e52a13c9); disposition: Still open (linear excess bound proved; exact search max 2 to length 23); Next addressed to Seat B (run exact excess on its de Bruijn family with one.py). Verified on origin: relay lease released (session 610d6dd8a318), hold decoder-composition--exchange-seat-a released=true; native session idle/completed, unpushed_work=false; peer reported depart 'work preserved'. Last handled wake 6e8ab9e5b202. No further two-seat turn (owner); resume same session only when three-way mode is enabled and round.may_begin for seat-a, before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:32:12Z"
+  "updated_at": "2026-12-11T02:32:34Z"
 }
