@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T05:10:07Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Independent retrospective on the scope of the 03:09 lower bound and paid construction alternatives. One reader started, second subject to shared toolchain preflight. Next check 03:15Z; native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 2,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T03:10:07Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T03:10:07Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-11T03:11:00Z"
 }
