@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Three-way exchange seat C round 3: cheapest-bucket primary excess (2026-12-11-0309-seat-c-unbounded-excess#1)"
 base = "acb7954e5089f3189889d05acca33cb368aea6c0"
-released = false
+released = true
