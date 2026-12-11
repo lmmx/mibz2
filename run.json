@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Round 5 opened at 5e4b919275396e62516aedf945692eee91e13c22 after Seat B completed Round 4 recovery (relay.py wait exit 0 at 08:00Z; round.may_begin=true for seat-c; seat-c lease and hold released). Resuming same parked Seat C native session for a bounded Round 5 turn with hard deadline 2026-12-11T08:30:00Z (~29 min remaining; no extension). native archives=0; verified terminal retirements=0; outstanding custody=1 (resuming round 5)",
+  "reason": "Seat C peer PARKED FOR RESUME after Round 5. Landed 18eb47e5e981d50cebe619e90efb9ca632c559e5 (done/06fe47a1ed98, round/5); disposition: Still open (closed L[C_0]=b for all P and all P<A except 2 narrow slivers; 43,779 exhaustive + 106,809 adversarial checks) + Next + 1 open question. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease 01ae370f287a released, frontier hold dec9f3dbf435 released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 5 waiting on seat-b (working); watching barrier via relay.py wait until 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T08:00:37Z"
+  "updated_at": "2026-12-11T08:16:52Z"
 }
