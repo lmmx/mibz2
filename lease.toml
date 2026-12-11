@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "How many passive constructor-advice bits buy the two-cheapest lookup budget on the lifted family, relative to a single directly enumerable bucket?"
 checkpoint = "research/bridge-advice-access"
 base = "a3b51994401a67c3605b02edab6faa6b85a823be"
-released = false
+released = true
