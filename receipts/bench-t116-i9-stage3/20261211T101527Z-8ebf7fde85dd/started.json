@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-t116-i9-stage3/20261211T101527Z-8ebf7fde85dd",
+ "branch": "research/t116-i9-stage3-recipe",
+ "eta": "2026-12-11T11:45:27Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 5400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-t116-i9-stage3-20261211T101519Z.log",
+ "overdue_at": "2026-12-11T13:15:27Z",
+ "overrun_factor": 2,
+ "pin": "8ebf7fde85dd98d1a306c79650249b1278409081",
+ "recipe": "bench-t116-i9-stage3",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-11T10:15:27Z"
+}
