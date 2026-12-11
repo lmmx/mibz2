@@ -1,0 +1,15 @@
+{
+  "archived": null,
+  "attempts": 0,
+  "blocked": null,
+  "custodian": "f7f7d5fa055616c5",
+  "custody_deadline": "2026-12-11T04:40:20Z",
+  "mode": "swarm",
+  "reason": "started",
+  "requested": 1,
+  "started": null,
+  "started_at": "2026-12-11T02:40:20Z",
+  "state": "launching",
+  "unarchived": null,
+  "updated_at": "2026-12-11T02:40:20Z"
+}
