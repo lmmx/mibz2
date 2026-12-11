@@ -1,0 +1,11 @@
+action = "review-recipe"
+by = "antigravity"
+claim = "decoder-composition--t116-k4-l2-miss-price-recipe"
+critical = true
+declared_at = 1797005160
+dep = "pr:3039@b8517de1d144d2e322f8602ca214a6d1c54506b9"
+independent = true
+key = "decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe"
+next = "Independently review PR #3039 at exact head b8517de1d144d2e322f8602ca214a6d1c54506b9 (all non-macOS checks green; macos-15 x86_64 cancelled in queue per OPERATIONS.md), squash-merge if satisfied, then admit t116-k4-l2-miss-price-queue to add bench-t116-k4-l2-miss-price (expect=20m) and dispatch ready/bench-t116-k4-l2-miss-price at the exact reviewed head."
+priority = 1
+state = "waiting"
