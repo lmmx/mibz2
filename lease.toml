@@ -11,4 +11,4 @@ question = "Read back, verify SHA-256 and frozen physical.py score, and record t
 draws_on = ["research/composition-probes/pool-contention-combined/README.md@94c4fb9f3d215a17defba3a9b5c4cc1ae0551380", "research/composition-probes/pool-contention-competitor/readback.md@94c4fb9f3d215a17defba3a9b5c4cc1ae0551380"]
 checkpoint = "research/pool-contention-combined-readback"
 base = "94c4fb9f3d215a17defba3a9b5c4cc1ae0551380"
-released = false
+released = true
