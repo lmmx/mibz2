@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T11:44:41Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Swarm aide catch-up batch 2 (offers t124-pr3012-integration and t121-pr3013-integration, source 4dadc215240b, deadline 2026-12-11T17:00:00Z). Admitted after Batch 1 peer 1 passed own-clone and live atomic hold preflight (decoder-composition--t120-piece-coded-edges). Shared preference: unblocked exact-head integration of completed relay PRs #3012 (T124) and #3013 (T121) following #3017 archived CSV fix. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-11T09:44:41Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T09:44:41Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-11T09:45:22Z"
 }
