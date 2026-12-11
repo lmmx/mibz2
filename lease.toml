@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Decide Seat B's 73-row public class H=(43,29,1), K=(14,15,1): does any legal unrestricted adaptive reader from arbitrary b-primary identify every candidate within 17 calls, or is the exact minimax cost >= 18?"
 base = "56657ee1b52c45f32913fc98d933fead4e330662"
-released = false
+released = true
