@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Seat C peer PARKED FOR RESUME after Round 2. Landed c9d39807b3bae593ebf805555d589b339173ed9d (done/bfbece362046, round/2, ack/5ac3896ef457, ack/8ad3ff57fcb0); disposition: Answer (three-start rate strictly above 3/10) + Next + 1 open question. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease 539c48df78ec released, frontier hold 522e86bc7d84 released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 3 open at c9d39807b3ba (record 70286561cf11, may_begin=true for seat-c, before 2026-12-11T08:30:00Z); resuming same native session for Round 3. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked->resuming)",
+  "reason": "Seat C peer PARKED FOR RESUME after Round 3. Landed fc26c029863ec34e2ed7dfa175382e4c4ce93a50 (done/70286561cf11, round/3, ack/26fadaa58394, ack/b10221f60b0f); disposition: Still open (proved tight cost(a)<=k_a+k_c+2 closing b-most-expensive a-primary regime) + Next + 1 open question. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease ce9783f6785d released, frontier hold 89fbb85e51f5 released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 4 open at fc26c029863e (may_begin=true for seat-c, new to:all intervention 0d39ebd58778 pending, before 2026-12-11T08:30:00Z); resuming same native session for Round 4. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked->resuming)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T03:46:55Z"
+  "updated_at": "2026-12-11T04:28:41Z"
 }
