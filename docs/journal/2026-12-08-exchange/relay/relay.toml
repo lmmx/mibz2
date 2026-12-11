@@ -12,7 +12,7 @@ both = ["seat-a", "seat-b"]
 # questions and what peers are working on; publish needs --seen). Three-way mode always runs in
 # rounds with a sync barrier; there is no other three-way mode. Only the owner sets it, at a clean
 # handoff (relay/README.md).
-three_way = ""
+three_way = "b59e066e79710a37291b139be55d2b6680fa85a4"
 # swarm receipts that should wake a seat: commits on master touching these paths
 watch = [
   "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/",
