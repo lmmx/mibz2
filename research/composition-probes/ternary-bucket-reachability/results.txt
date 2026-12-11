@@ -1,0 +1,11 @@
+length marked_columns ambiguous_complete_primary_buckets over_budget_public_classes
+3 6 0 0
+4 36 2 0
+5 150 6 0
+6 534 44 2
+7 1806 196 5
+8 5760 910 21
+caab 3 [(3, 4, 0)] [0] caab
+cbaa 3 [(3, 4, 0)] [0] caba
+bbcaab 5 [(5, 6, 2), (2, 4, 0)] [0, 1, 4] cbabab
+bbcbaa 5 [(5, 6, 2), (2, 4, 0)] [0, 1, 4] cbabba

@@ -1,0 +1,1 @@
+runs (3,6,3), common a orders 100 cases {'direct bound': 3217, 'unsat': 1833}

@@ -1,0 +1,28 @@
+=== 1. EXHAUSTIVE PRIMITIVE CENSUS (n = 5..12, P < A, common most-expensive b) ===
+  n= 5: pairs=    0  (pair,q)=    0  proved_covered=    0  max_exact_exc= -
+  n= 6: pairs=    3  (pair,q)=    6  proved_covered=    6  max_exact_exc= 0
+  n= 7: pairs=   12  (pair,q)=   26  proved_covered=   26  max_exact_exc= 0
+  n= 8: pairs=   51  (pair,q)=  118  proved_covered=  118  max_exact_exc= 0
+  n= 9: pairs=  171  (pair,q)=  430  proved_covered=  430  max_exact_exc= 0
+  n=10: pairs=  709  (pair,q)= 1932  proved_covered= 1932  max_exact_exc= 0
+  n=11: pairs= 2617  (pair,q)= 7859  proved_covered= 7859  max_exact_exc= 0
+  n=12: pairs=10335  (pair,q)=33408  proved_covered=33408  max_exact_exc= 1
+  TOTAL n<=12: pairs=13898, (pair,q)=43779, proved_covered=43779 (100.00%), open_slivers=0, max_exact_exc=1
+  Theorem breakdown: {'Thm1_Delta<0_exc<=1': 20191, 'Thm2_Q<C0_bidir': 3397, 'Thm3_L[C0]=b_effpref': 811, 'Thm3_bq_in_Ic': 15820, 'Thm3b_kbprime_bound': 3560}
+
+=== 2. PRIMITIVE P < A TIGHTNESS WITNESS (SEPARATING Delta_q < 0 VS Delta_q > 0) ===
+  n=33 H=(3,15,15) K=(2,6,3) P=0 A=3 C0=18 L[C0]=c budget=5 prim=(True,True)
+    L1 = bccccbabccbbaabbbbcccccccccbbbbbb
+    L2 = bccccbabaabbccbbbbcccccccccbbbbbb
+    b_1 (F-rank  3, Delta= -3): exact=3 oracle_dist=3 oracle_adaptive=3 (excess=-2) proof_len=3 (Thm1_Delta<0_exc<=1)
+    b_2 (F-rank  4, Delta= +1): exact=7 oracle_dist=7 oracle_adaptive=7 (excess=+2) proof_len=7 (Thm3b_P0_s0_effpref)
+    b_3 (F-rank  5, Delta= +2): exact=6 oracle_dist=6 oracle_adaptive=6 (excess=+1) proof_len=6 (Thm3b_P0_s0_effpref)
+    b_4 (F-rank  6, Delta= +4): exact=5 oracle_dist=5 oracle_adaptive=5 (excess=+0) proof_len=5 (Thm3b_P0_s0_effpref)
+    b_5 (F-rank  8, Delta= +6): exact=4 oracle_dist=4 oracle_adaptive=4 (excess=-1) proof_len=4 (Thm3b_P0_s0_effpref)
+    b_6 (F-rank 12, Delta=+15): exact=3 oracle_dist=3 oracle_adaptive=3 (excess=-2) proof_len=4 (Thm3_bq_in_Ic)
+
+=== 3. ADVERSARIAL STRESS TESTS ACROSS P < A & BOTH OPEN SLIVERS ===
+  Adversarial (pair,q) checked: 106809  proved_covered=76077  sliver1(Q<C0,kb>=2kc+4)=28608 (max_exc=-1)  sliver2(Q>C0,Delta>0,gap,large_kb')=2124 (max_exc=1)
+  Global max exact excess across all adversarial tests: 2  failures=0
+
+ALL CHECKS PASSED: Theorems 1-3b verified constructively with 0 failures; 0 excess >= 3 found.

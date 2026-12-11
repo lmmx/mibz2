@@ -1,0 +1,6 @@
+order columns rows coordinate_depth forward after_first_wrap two_bucket_replay
+3 2 48 1 9 3 10
+4 16 160 5 21 7 18
+5 2048 576 13 45 15 34
+explicit class aaaaabbbbbcc q 5 budget 3 forward 4 wrap 3
+explicit class aaaaaaaabbcc q 0 budget 4 forward 5 wrap 5

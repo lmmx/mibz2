@@ -1,0 +1,17 @@
+4 pairs: maximum 2 calls; tapes ending with a b call 0.
+8 pairs: maximum 5 calls; tapes ending with a b call 2.
+16 pairs: maximum 12 calls; tapes ending with a b call 584.
+All 16452 small tapes pass the disclosure and run-count bounds, 198 complete upstream traces agree.
+N joins good-blocks calls  one-bit two-bit  difference-from-3N/8  [1110 / 1100]
+   128     2          10    45       28      17                     -3
+   512     4          52   188      122      66                     -4
+  2048     4         239   764      506     258                     -4
+  8192     4        1015  3069     2044    1025                     -3
+ 32768    12        4056 12275     8168    4107                    -13
+131072    10       16334 49135    32736   16399                    -17
+90 mixed suffixes, with additional fixed-seed edits and single-cycle repairs, pass the block certificate.
+120 repaired random tapes pass every macro-step inequality, including 914 charged missing-parent events.
+All 11236 period-1..6 choices at N=256: maximum 93, cutoff 96.
+Top 160 replayed at N=1024: max (380, '1110', '1110'), cutoff 384.
+Top 53 replayed at N=4096: max (1532, '1110', '1100'), cutoff 1536.
+Top 17 replayed at N=16384: max (6139, '1110', '0100'), cutoff 6144.

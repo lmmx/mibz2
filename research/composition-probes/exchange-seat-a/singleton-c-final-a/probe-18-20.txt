@@ -1,0 +1,2 @@
+18 {'direct': 47856, 'not direct': 17679, 'path 2': 47856, 'path 3': 17004, 'path 4': 675}
+20 {'direct': 194178, 'not direct': 67965, 'path 2': 194178, 'path 3': 65609, 'path 4': 2356}
