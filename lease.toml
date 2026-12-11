@@ -1,11 +1,10 @@
 id = "t116-k4-l2-miss-price-queue"
 holder = "antigravity"
 instance = "405c8fb42847a362"
-session = "05731db62590"
-claimed_at = "2026-12-11T23:47:00+00:00"
-expires = "2026-12-12T07:47:00+00:00"
-owned_paths = []
-mechanisms = []
-base = "6e2b54eda7061c37df61568b05b96273387c1cff"
+session = "7ab3fb38f732"
+claimed_at = "2026-12-11T23:51:30+00:00"
+expires = "2026-12-12T07:51:30+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+base = "e8634efdfeeb18f70841cf2bd49f76db28bd205b"
 released = false
-purpose = "consolidation"
