@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T11:56:25Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Swarm aide catch-up batch 3 (offer t116-i9-stage3-queue, source a3694a8a4ab6, deadline 2026-12-11T17:00:00Z). Unblocked after PR #2253 merged and released hold/workstation-duration-pressure. Preference: register and signal bench-t116-i9-stage3 (reviewed recipe #3023, claim #3025, continuation wait/t116-i9-stage3-queue--register-trial). Aggregate active peers across aide batches: 4 (well within ceiling). native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T09:56:25Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T09:56:25Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T09:57:02Z"
 }
