@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T18:23:20Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Swarm aide live batch 6 (offer t116-a-k4 surgical repair of PR #3039 addressing formal independent review 6302274433 two blocking score.py defects + regression tests, deadline 2026-12-11T17:00:00Z). native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T16:23:20Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T16:23:20Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T16:23:50Z"
 }
