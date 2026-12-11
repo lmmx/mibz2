@@ -28,6 +28,14 @@ Treat a qualifying shift as a candidate for a bounded retrospective under the or
 
 Ask the reviewers what the evidence actually closes, whether the test matches the decision, and what useful property survives. For any promising opening, ask for a distinct mechanism, a worked example, and the cheapest decisive test. Label proof, proxy measurements, and paid timing separately. The aide commissions and coordinates this work; it does not become a reviewer. When the review changes a decision or offers a concrete next move, use the existing result-receipt path to give both seats one concise note linking the findings and retaining any consequential disagreement. No receipt for a routine no-change review.
 
+## Look back for missed continuations
+
+Keep a separate lookback checkpoint in the existing ledger. Normally take a brief look back after **4–6 new substantive turns**. Do it as early as 2 when a failed attempt leaves the line stalled or reveals a constraint worth carrying elsewhere. In an uninterrupted productive stretch, defer to around 8 turns, occasionally a little longer if a result needed to make the comparison is imminent. This is a turn-based check, not a new timer, and does not require a phase shift or a review batch.
+
+Start from what the latest attempt taught us. Look beyond the current phase, using the journal index and frontier evidence, for an older idea, witness, or unresolved question that the new result makes useful. Cite the exact earlier and newer turns. State what survives the failure, what is different now, and the cheapest next test that would decide whether to continue. Keep STOPs scoped to what was tested; do not re-offer a stopped design without new evidence or a materially different mechanism.
+
+In live mode the trigger must come from new turns; older entries are evidence, not backlog intake. Check current holds and announced work. Advance the checkpoint even if there is nothing to rescue. Surface at most the strongest actionable continuation per check through the existing review, admission, and receipt paths; skip weak links, duplicate work, and no-op notes. Fold a coincident phase-shift review into the same check rather than provisioning twice. The aide finds and commissions work; peers still do the investigation.
+
 ## Overlap without losing custody
 
 If the harness supports nonblocking peer provisioning **and** independently observable, durable custody, return to the minute-by-minute repository watch after launch. Continue the scheduled custody checks even while the journal is quiet. A later turn can justify a distinct batch B while batch A is still running. Recheck aggregate active peers, pending arrivals, shared reservations, spending, and checkpoint capacity across all outstanding batches before admitting B. A new distinct batch is not a refill of A.
