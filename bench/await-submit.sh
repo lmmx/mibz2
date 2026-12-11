@@ -109,14 +109,41 @@ queue_meta() {
   { git show "$def:bench/workstation-queue.txt" 2>/dev/null || cat bench/workstation-queue.txt 2>/dev/null; } \
     | sed -n "s/^#[[:space:]]*$1:[[:space:]]*\([^[:space:]]*\)[[:space:]]*\$/\1/p" | head -1
 }
+# This recipe's declared upper duration as seconds (an expect= column on its queue line, read
+# from origin's default branch (the matching recipe and branch), else the checkout's copy); nothing when unset, and
+# "malformed" when it cannot be read as a number with an explicit unit.
+queue_expect() {
+  local def v
+  def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
+  v=$({ git show "$def:bench/workstation-queue.txt" 2>/dev/null || cat bench/workstation-queue.txt 2>/dev/null; } \
+    | awk -v r="$recipe" -v b="$branch" '!/^[[:space:]]*#/ && $1 == r && $2 == b {
+        for (k = 3; k <= 5 && k <= NF; k++) if ($k ~ /^expect=/) {print substr($k, 8); exit}
+        print ""; exit }')
+  [[ -n $v ]] || return 0
+  awk -v v="$v" 'BEGIN {
+    if (match(v, /^[0-9]+(\.[0-9]+)?/)) { n = substr(v, 1, RLENGTH); u = substr(v, RLENGTH + 1) }
+    else { print "malformed"; exit }
+    m = (u == "s") ? 1 : (u == "m" || u == "min") ? 60 : (u == "h") ? 3600 : 0
+    if (!m || n * m < 0.5 || n * m > 2147483647) { print "malformed"; exit }
+    printf "%d\n", n * m + 0.5 }'
+}
 # Read now, before the ready commit is checked out (an older commit may not declare them)
 def_branch=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
 timeout 60 git fetch -q origin "${def_branch#origin/}" 2>/dev/null || true
 repo=${EVIDENCE_REPO:-$(queue_meta repo)}
 channel=${EVIDENCE_CHANNEL:-$(queue_meta channel)}
 receipts=$(queue_meta receipts)
+expect_secs=$(queue_expect)
 [[ ${AWAIT_SUBMIT_NOTICES:-1} == 1 ]] || receipts=""
-cleanup_tmp() { rm -f "${receipt_sh:-}" "${housing_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
+watcher=""; watcher_script=""
+stop_watcher() {
+  [[ -n $watcher ]] || return 0
+  # Only the isolated observer and its helpers; never the benchmark process group.
+  kill -TERM -- "-$watcher" 2>/dev/null || kill -TERM "$watcher" 2>/dev/null || true
+  wait "$watcher" 2>/dev/null || true
+  watcher=""
+}
+cleanup_tmp() { stop_watcher; rm -f "${watcher_script:-}"; rm -f "${receipt_sh:-}" "${housing_py:-}"; [[ -z ${legacy_dir:-} ]] || rm -rf "$legacy_dir"
   [[ -z ${runner_dir:-} ]] || rm -rf "$runner_dir"; }
 trap cleanup_tmp EXIT
 # bench/receipt.sh from origin's default branch (else this checkout's), copied now, before the
@@ -172,6 +199,7 @@ notice() {
 }
 
 finish() {
+  stop_watcher
   say "outcome: $1"
   if ((suspend)); then
     say "suspending in 30 s (Ctrl-C to cancel)"
@@ -384,12 +412,115 @@ link_legacy_evidence() {
   done
 }
 end_receipt() {  # <exit status>
+  # An exact local boundary, not a guessed outcome file from another recipe.
+  printf '%s %s\n' "${started:-}" "$1" > "$mark/observer-stage"
   [[ -n $attempt ]] || return 0
   link_legacy_evidence
   timeout 120 bash "$receipt_sh" end "$attempt" "$recipe" "$ready" "$1" "$started_at" "$log" 2>&1 \
     | sed 's/^/  /'
   [[ ${PIPESTATUS[0]} == 0 ]] || say "receipt: the ended receipt was not published"
 }
+
+overrun_text() {  # <limit seconds> <stage>
+  local elapsed=$1
+  printf -- '---\nkind: workstation-overrun\nby: workstation\noperation: just submit %s\n---\n' "$recipe"
+  printf '**Observed:** `%s` at `%s` (%s, branch `%s`) started %s and had not ended %s seconds later; the threshold is %s x its declared upper estimate of %s seconds. Run identity: %s at %s, active invocation started %s. Stage at the threshold: %s.\n' \
+    "$recipe" "$ready" "${repo:-this repository}" "$branch" "$started" "$elapsed" "$factor" "$expect_secs" "$recipe" "$ready" "$started" "$2"
+  printf '**Expected:** the run ends and `just submit` archives its bundle on the evidence branch within the estimate.\n'
+  printf '**Impact:** the workstation machine lock stays held, so every later queue entry of every repository served waits; downstream readback of this exact pin waits too. Nothing was killed, restarted, released, retagged or marked failed: this is an observation, not a scientific verdict.\n'
+  printf '**Next safe diagnostic:** owner-only, on the workstation: read the waiter log for this run and the process tree under the runner; identify whether execution, finalisation or publication is pending; preserve the run and confirm the bundle on the evidence branch. Repository side: wait for or read back the exact-pin evidence; do not dispatch, retag or rerun.\n'
+  printf '**Uncertain:** whether the run is stalled or only slow; the estimate is a declaration, not a measurement. Clears on exact-pin evidence for %s at %s or a recorded disposition.\n' "$recipe" "$ready"
+}
+overrun_report() {  # <limit seconds>
+  local stage incident hex crossing tools rc retry elapsed observed_start observed_status
+  stage="execution or finalisation unresolved; no exact stage receipt observed"
+  if [[ -f $mark/observer-stage ]] && read -r observed_start observed_status < "$mark/observer-stage" \
+     && [[ $observed_start == "$started" && $observed_status =~ ^-?[0-9]+$ ]]; then
+    stage="benchmark wrapper returned exit $observed_status; receipt publication or finalisation pending (not a scientific verdict)"
+  fi
+  say "OVERDUE: $recipe at $ready has run $(( $1 / 60 )) min, $factor x its upper estimate; $stage. Observation only: nothing is stopped."
+  crossing=$(date -u -d "@$(( start_epoch + $1 ))" +%Y-%m-%dT%H%M%SZ)
+  hex=$(printf 'workstation-overrun|%s|%s|%s|%s|%s' "${repo:-$name}" "$recipe" "$ready" "$started" "$factor:$expect_secs" \
+    | sha256sum | cut -c1-12)
+  incident=$crossing-$hex.md
+  elapsed=$(( $(date +%s) - start_epoch ))
+  mkdir -p "$state/incidents" && overrun_text "$elapsed" "$stage" > "$state/incidents/$incident" \
+    || { say "OVERDUE report could not be written locally"; return 0; }
+  # the guarded incident record, from origin's default branch (never the checked-out pin's copy)
+  say "OVERDUE incident pending; remote visibility unknown until publication succeeds"
+  tools=$(mktemp -d)
+  trap '[[ -z ${tools:-} ]] || rm -rf "$tools"' EXIT
+  local def; def=$(git symbolic-ref --quiet --short refs/remotes/origin/HEAD 2>/dev/null || echo origin/master)
+  if mkdir -p "$tools/frontier/tools" \
+     && git show "$def:frontier/tools/swarm.py" > "$tools/frontier/tools/swarm.py" 2>/dev/null; then
+    for retry in 1 2 3; do
+      GIT_DIR=$(git rev-parse --absolute-git-dir) timeout 120 python3 -I \
+        "$tools/frontier/tools/swarm.py" incidents record "$state/incidents/$incident" 2>&1 | sed 's/^/  /'
+      rc=${PIPESTATUS[0]}
+      ((rc == 0)) && { say "OVERDUE incident inscribed: swarm/incidents $incident"; rm -rf "$tools"; return 0; }
+      (( retry < 3 )) && sleep $(( retry * ${AWAIT_SUBMIT_RETRY_SECS:-20} ))
+    done
+    say "OVERDUE incident NOT inscribed (kept at $state/incidents/$incident); remote visibility unknown"
+    say "Retry the preserved report through swarm.py incidents record when publication is available"
+  else
+    say "OVERDUE: no frontier/tools/swarm.py on $def, so no incident record; remote visibility unknown"
+    say "Retry the preserved report through swarm.py incidents record when publication is available"
+  fi
+  rm -rf "$tools"
+
+}
+overrun_watch() {  # <limit seconds>: sleep to the threshold, report once if the run is still on
+  local until=$(( start_epoch + $1 )) poll=${AWAIT_SUBMIT_WATCH_POLL:-30} now
+  [[ $poll =~ ^[1-9][0-9]*$ ]] || poll=30
+  while :; do
+    kill -0 "$waiter_pid" 2>/dev/null || return 0
+    now=$(date +%s)
+    (( now >= until )) && break
+    sleep $(( until - now < poll ? until - now : poll ))
+  done
+  overrun_report "$1"
+}
+
+# The observer covers only this active invocation; cooperative yields stop it. A cooperative
+# invocation uses its registered batch_seconds (not wall time spent waiting between batches).
+start_overrun_watch() {
+  local limit
+  if ((cooperative)); then
+    expect_secs=$(git show "$ready:$plan" | python3 -I -c '
+import json, sys
+try:
+    n = json.load(sys.stdin).get("batch_seconds")
+    print(n if type(n) is int and 0 < n <= 2147483647 else "malformed")
+except (ValueError, TypeError):
+    print("malformed")')
+  fi
+  [[ $expect_secs =~ ^[1-9][0-9]*$ ]] || {
+    say "duration estimate ${expect_secs:-missing}: no overrun observer; duration unknown"
+    return 0
+  }
+  command -v setsid >/dev/null || { say "overrun observer unavailable: setsid missing"; return 0; }
+  factor=${WORKSTATION_OVERRUN_FACTOR:-2}
+  [[ $factor =~ ^[1-9][0-9]*$ && ${#factor} -le 6 ]] || factor=2
+  started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+  start_epoch=$(date -u -d "$started" +%s)
+  waiter_pid=$$
+  limit=$((factor * expect_secs))
+  watcher_script=$(mktemp /tmp/workstation-overrun.XXXXXX.sh) || return 0
+  {
+    echo 'set -uo pipefail'
+    declare -p recipe ready branch repo name state mark log started start_epoch expect_secs factor waiter_pid
+    declare -f say overrun_text overrun_report overrun_watch
+    printf 'overrun_watch %q\n' "$limit"
+  } > "$watcher_script"
+  # setsid isolates only the observer's helper tree. Neither the machine lock nor the
+  # waiter's console pipe survives in it. EXIT cleanup joins it before releasing the lock.
+  ( [[ ${WORKSTATION_LOCK_FD:-} =~ ^[0-9]+$ ]] && eval "exec ${WORKSTATION_LOCK_FD}>&-"
+    exec 9>&-
+    exec setsid bash "$watcher_script" ) </dev/null >>"$log" 2>&1 &
+  watcher=$!
+  say "expected active invocation at most $expect_secs s; observational overrun at $limit s"
+}
+start_overrun_watch
 
 if ((cooperative)); then
   [[ -n $attempt && $receipts == evidence ]] || finish "REFUSED: cooperative execution needs durable start receipt" 5
@@ -438,7 +569,7 @@ if [[ $housing == podman ]]; then
 fi
 
 say "running: just submit $recipe${args[*]:+ ${args[*]}}"
-started=$(date -u +%Y-%m-%dT%H:%M:%SZ)
+started=${started:-$(date -u +%Y-%m-%dT%H:%M:%SZ)}
 notice "**Started:** \`just submit $recipe\` at \`$ready\` ($branch), $started, on $(lscpu 2>/dev/null | sed -n 's/^Model name: *//p' | head -1)."
 if just submit "$recipe" "${args[@]}"; then
   end_receipt 0

@@ -27,7 +27,7 @@ SCRIPTS = ("run-queue.sh", "await-submit.sh", "submit.sh", "bundle.sh")
 # just's stand-in: logs its arguments, its checkout and whether the machine lock was free to a
 # newcomer (it must not be: the runner holds it); exits 3 in a checkout under FAKE_JUST_FAIL
 FAKE_JUST = r"""#!/usr/bin/env python3
-import fcntl, json, os, sys, subprocess
+import fcntl, json, os, sys, subprocess, time
 lock = os.path.join(os.environ["XDG_STATE_HOME"], "workstation", "queue.lock")
 with open(lock, "a") as f:
     try:
@@ -41,6 +41,7 @@ with open(os.environ["FAKE_LOG"], "a") as f:
 hook = os.environ.get("FAKE_AFTER_RUN")
 if hook:
     subprocess.run(["bash", hook, sys.argv[2]], check=True)
+time.sleep(float(os.environ.get("FAKE_JUST_SLEEP", "0")))
 fail = os.environ.get("FAKE_JUST_FAIL")
 sys.exit(3 if fail and os.getcwd().startswith(fail) else 0)
 """
@@ -781,6 +782,109 @@ class IdleDiagnostics(ScratchRepos):
         self.assertEqual(out.count("readable again"), 1, out)
         self.assertIn("unreadable (could not fetch master: fatal:", out)
         self.assertNotIn("Could not read from remote repository", out)  # git's own lines, once only
+
+
+
+class OverrunObserver(ScratchRepos):
+    """Exact-pin observations on scratch remotes; no workstation execution or dispatch."""
+
+    def prepare(self, estimate="1s", tool=True, declared_repo=True):
+        git(self.a.ws, "config", "user.name", "Test", env=self.env)
+        git(self.a.ws, "config", "user.email", "test@example.com", env=self.env)
+        if tool:
+            path = self.a.dev / "frontier" / "tools"
+            path.mkdir(parents=True)
+            shutil.copy(HERE.parent / "frontier" / "tools" / "swarm.py", path / "swarm.py")
+        metadata = "# repo: lmmx/alpha\n" if declared_repo else ""
+        (self.a.dev / "bench" / "workstation-queue.txt").write_text(
+            metadata + f"a1 master expect={estimate} observation fixture\n"
+        )
+        self.a.head = self.a.commit("overrun fixture")
+        self.a.ready("a1")
+
+    def observe(self, seconds="5"):
+        return self.run_queue(
+            "--repo", str(self.a.ws), FAKE_JUST_SLEEP=seconds,
+            AWAIT_SUBMIT_WATCH_POLL="1", WORKSTATION_OVERRUN_FACTOR="2",
+            AWAIT_SUBMIT_RETRY_SECS="0",
+        )
+
+    def local_reports(self):
+        return list((self.state / "alpha" / "workstation" / "incidents").glob("*.md"))
+
+    def remote_reports(self):
+        git(self.a.dev, "fetch", "-q", "origin", "swarm/incidents", env=self.env)
+        return json.loads(git(self.a.dev, "show", "FETCH_HEAD:incidents.json", env=self.env))
+
+    def test_overrun_publishes_once_and_keeps_run_and_pin(self):
+        self.prepare()
+        r = self.observe()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.runs(), [("alpha", "a1")])
+        reports = self.remote_reports()
+        self.assertEqual(len(reports), 1, reports)
+        body = next(iter(reports.values()))
+        self.assertIn(f"`a1` at `{self.a.head}`", body)
+        self.assertIn("execution or finalisation unresolved", body)
+        self.assertIn("observation, not a scientific verdict", body)
+        self.assertEqual(git(self.a.dev, "ls-remote", "origin", "refs/tags/ready/a1").split()[0], self.a.head)
+        local = self.local_reports()[0]
+        again = subprocess.run(
+            ["python3", str(self.a.dev / "frontier/tools/swarm.py"), "incidents", "record", str(local)],
+            cwd=self.a.ws, env=self.env, capture_output=True, text=True, timeout=30,
+        )
+        self.assertEqual(again.returncode, 0, again.stdout + again.stderr)
+        self.assertEqual(len(self.remote_reports()), 1)
+        self.assertEqual(self.calls("gh"), [])  # no retired issue fallback
+        with open(self.state / "workstation" / "queue.lock", "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_missing_declared_repo_uses_repository_name(self):
+        self.prepare(declared_repo=False)
+        r = self.observe()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(len(self.remote_reports()), 1)
+
+    def test_unavailable_publisher_retains_report_without_channel_fallback(self):
+        self.prepare(tool=False)
+        r = self.observe("3")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(len(self.local_reports()), 1)
+        logs = (self.state / "alpha" / "workstation" / "logs").glob("await-submit-*")
+        self.assertIn("remote visibility unknown", "\n".join(p.read_text() for p in logs))
+        self.assertEqual(self.calls("gh"), [])
+
+    def test_observed_wrapper_return_separates_publication_from_execution(self):
+        self.prepare()
+        (self.a.dev / "bench/receipt.sh").write_text(
+            '#!/bin/bash\nif [[ $1 == start ]]; then\n'
+            ' echo "$2/20261201T191440Z-${3:0:12} 2026-12-01T19:14:40Z"\n'
+            'elif [[ $1 == end ]]; then sleep 5; fi\n'
+        )
+        queue = self.a.dev / "bench/workstation-queue.txt"
+        queue.write_text("# receipts: evidence\n" + queue.read_text())
+        self.a.head = self.a.commit("delayed receipt fixture")
+        self.a.ready("a1")
+        r = self.observe("0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        body = next(iter(self.remote_reports().values()))
+        self.assertIn("wrapper returned exit 0; receipt publication or finalisation pending", body)
+        self.assertIn("not a scientific verdict", body)
+
+    def test_completion_joins_long_sleep_and_releases_machine_lock(self):
+        self.prepare(estimate="1h")
+        r = self.observe("0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.local_reports(), [])
+        with open(self.state / "workstation" / "queue.lock", "a") as f:
+            fcntl.flock(f, fcntl.LOCK_EX | fcntl.LOCK_NB)
+
+    def test_malformed_estimate_never_manufactures_threshold(self):
+        self.prepare(estimate="yesterday")
+        r = self.observe("0")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.local_reports(), [])
+        self.assertIn("duration unknown", r.stdout)
 
 
 if __name__ == "__main__":
