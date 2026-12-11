@@ -5,11 +5,11 @@
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T18:23:20Z",
   "mode": "swarm",
-  "reason": "Swarm aide live batch 6 (offer t116-a-k4 surgical repair of PR #3039 addressing formal independent review 6302274433 two blocking score.py defects + regression tests, deadline 2026-12-11T17:00:00Z). native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Swarm aide live batch 6 complete (offer t116-a-k4): surgical repair of PR #3039 addressing formal review 6302274433 pushed at exact head ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f with all CI checks green, hold released, independent review continuation wait/decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe-ec7d6e8b declared, own-clone depart exit 0, no peer processes remaining, peer retired after independent audit. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T16:23:20Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T16:23:50Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T16:57:29Z"
 }
