@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "630f16440f3eaf1f",
   "custody_deadline": "2026-12-11T05:57:00Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "T116 stage-3 physical handoff, #3010 and #3018; one independent preference peer started. Native archives 0, verified retirements 0, outstanding 1.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T03:57:00Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T03:57:00Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T03:57:25Z"
 }
