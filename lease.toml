@@ -1,0 +1,13 @@
+id = "decoder-composition--t116-i9-stage3-recipe"
+holder = "codex"
+instance = "e2cba6554415bd2f"
+session = "7419b4cfc43f"
+claimed_at = "2026-12-11T04:01:14+00:00"
+expires = "2026-12-11T12:01:14+00:00"
+owned_paths = ["research/composition-probes/t116-i9-stage3-recipe/"]
+mechanisms = ["t116-stage3-i9-pmu-collection"]
+programmes = ["decoder-composition"]
+question = "Can the pinned matched 4/8 training and blind 8/16 test be registered as a bounded physical recipe, qualifying the two PMU scopes separately from the paired whole-decode wall verdict?"
+checkpoint = "research/t116-i9-stage3-recipe"
+base = "acb7954e5089f3189889d05acca33cb368aea6c0"
+released = false
