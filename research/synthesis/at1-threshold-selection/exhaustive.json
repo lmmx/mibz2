@@ -1,0 +1,236 @@
+{
+  "binary": [
+    {
+      "classification": 0,
+      "continuation": 0,
+      "n": 1,
+      "short_steps": 0,
+      "supplied_selected_steps": 0,
+      "thresholds": 4,
+      "total_steps": 0,
+      "words": 2
+    },
+    {
+      "classification": 4,
+      "continuation": 2,
+      "n": 2,
+      "short_steps": 4,
+      "supplied_selected_steps": 2,
+      "thresholds": 6,
+      "total_steps": 6,
+      "words": 2
+    },
+    {
+      "classification": 30,
+      "continuation": 18,
+      "n": 3,
+      "short_steps": 24,
+      "supplied_selected_steps": 24,
+      "thresholds": 24,
+      "total_steps": 48,
+      "words": 6
+    },
+    {
+      "classification": 120,
+      "continuation": 60,
+      "n": 4,
+      "short_steps": 96,
+      "supplied_selected_steps": 84,
+      "thresholds": 60,
+      "total_steps": 180,
+      "words": 12
+    },
+    {
+      "classification": 470,
+      "continuation": 250,
+      "n": 5,
+      "short_steps": 340,
+      "supplied_selected_steps": 380,
+      "thresholds": 180,
+      "total_steps": 720,
+      "words": 30
+    },
+    {
+      "classification": 1392,
+      "continuation": 498,
+      "n": 6,
+      "short_steps": 1164,
+      "supplied_selected_steps": 726,
+      "thresholds": 378,
+      "total_steps": 1890,
+      "words": 54
+    },
+    {
+      "classification": 4326,
+      "continuation": 1722,
+      "n": 7,
+      "short_steps": 3360,
+      "supplied_selected_steps": 2688,
+      "thresholds": 1008,
+      "total_steps": 6048,
+      "words": 126
+    },
+    {
+      "classification": 11616,
+      "continuation": 3504,
+      "n": 8,
+      "short_steps": 9792,
+      "supplied_selected_steps": 5328,
+      "thresholds": 2160,
+      "total_steps": 15120,
+      "words": 240
+    },
+    {
+      "classification": 31356,
+      "continuation": 8964,
+      "n": 9,
+      "short_steps": 26424,
+      "supplied_selected_steps": 13896,
+      "thresholds": 5040,
+      "total_steps": 40320,
+      "words": 504
+    },
+    {
+      "classification": 79100,
+      "continuation": 18910,
+      "n": 10,
+      "short_steps": 69100,
+      "supplied_selected_steps": 28910,
+      "thresholds": 10890,
+      "total_steps": 98010,
+      "words": 990
+    },
+    {
+      "classification": 199452,
+      "continuation": 46068,
+      "n": 11,
+      "short_steps": 173844,
+      "supplied_selected_steps": 71676,
+      "thresholds": 24552,
+      "total_steps": 245520,
+      "words": 2046
+    },
+    {
+      "classification": 481008,
+      "continuation": 93852,
+      "n": 12,
+      "short_steps": 431376,
+      "supplied_selected_steps": 143484,
+      "thresholds": 52260,
+      "total_steps": 574860,
+      "words": 4020
+    },
+    {
+      "classification": 1158768,
+      "continuation": 217152,
+      "n": 13,
+      "short_steps": 1039896,
+      "supplied_selected_steps": 336024,
+      "thresholds": 114660,
+      "total_steps": 1375920,
+      "words": 8190
+    },
+    {
+      "classification": 2717372,
+      "continuation": 452158,
+      "n": 14,
+      "short_steps": 2476516,
+      "supplied_selected_steps": 693014,
+      "thresholds": 243810,
+      "total_steps": 3169530,
+      "words": 16254
+    }
+  ],
+  "ternary": [
+    {
+      "classification": 0,
+      "continuation": 0,
+      "n": 1,
+      "short_steps": 0,
+      "supplied_selected_steps": 0,
+      "thresholds": 6,
+      "total_steps": 0,
+      "words": 3
+    },
+    {
+      "classification": 12,
+      "continuation": 6,
+      "n": 2,
+      "short_steps": 12,
+      "supplied_selected_steps": 6,
+      "thresholds": 18,
+      "total_steps": 18,
+      "words": 6
+    },
+    {
+      "classification": 126,
+      "continuation": 66,
+      "n": 3,
+      "short_steps": 108,
+      "supplied_selected_steps": 84,
+      "thresholds": 96,
+      "total_steps": 192,
+      "words": 24
+    },
+    {
+      "classification": 768,
+      "continuation": 312,
+      "n": 4,
+      "short_steps": 672,
+      "supplied_selected_steps": 408,
+      "thresholds": 360,
+      "total_steps": 1080,
+      "words": 72
+    },
+    {
+      "classification": 4180,
+      "continuation": 1580,
+      "n": 5,
+      "short_steps": 3560,
+      "supplied_selected_steps": 2200,
+      "thresholds": 1440,
+      "total_steps": 5760,
+      "words": 240
+    },
+    {
+      "classification": 19020,
+      "continuation": 5340,
+      "n": 6,
+      "short_steps": 17160,
+      "supplied_selected_steps": 7200,
+      "thresholds": 4872,
+      "total_steps": 24360,
+      "words": 696
+    },
+    {
+      "classification": 83146,
+      "continuation": 21686,
+      "n": 7,
+      "short_steps": 74564,
+      "supplied_selected_steps": 30268,
+      "thresholds": 17472,
+      "total_steps": 104832,
+      "words": 2184
+    },
+    {
+      "classification": 336064,
+      "continuation": 72176,
+      "n": 8,
+      "short_steps": 309248,
+      "supplied_selected_steps": 98992,
+      "thresholds": 58320,
+      "total_steps": 408240,
+      "words": 6480
+    },
+    {
+      "classification": 1318752,
+      "continuation": 253728,
+      "n": 9,
+      "short_steps": 1222272,
+      "supplied_selected_steps": 350208,
+      "thresholds": 196560,
+      "total_steps": 1572480,
+      "words": 19656
+    }
+  ]
+}

@@ -1,0 +1,330 @@
+{
+  "cases": [
+    {
+      "anchor_chain_length": 1,
+      "answers": {
+        "1": {
+          "SA": 7,
+          "ell": 7,
+          "next_head": 0,
+          "source_SA": 0,
+          "source_head": 0,
+          "source_offset": 0,
+          "true_match": 6
+        },
+        "2": {
+          "SA": 3,
+          "ell": 3,
+          "next_head": 12,
+          "source_SA": 7,
+          "source_head": 1,
+          "source_offset": 0,
+          "true_match": 3
+        },
+        "4": {
+          "SA": 1,
+          "ell": 1,
+          "next_head": 8,
+          "source_SA": 10,
+          "source_head": 1,
+          "source_offset": 3,
+          "true_match": 0
+        },
+        "8": {
+          "SA": 2,
+          "ell": 1,
+          "next_head": 2,
+          "source_SA": 11,
+          "source_head": 1,
+          "source_offset": 4,
+          "true_match": 0
+        },
+        "12": {
+          "SA": 6,
+          "ell": 1,
+          "next_head": 1,
+          "source_SA": 12,
+          "source_head": 1,
+          "source_offset": 5,
+          "true_match": 0
+        }
+      },
+      "discover": {
+        "classification": 0,
+        "continuation": 13,
+        "short_heads": 0,
+        "short_steps": 0,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [
+        1,
+        2,
+        4,
+        8,
+        12
+      ],
+      "supplied": {
+        "next_head_psi_steps": 13,
+        "source_membership_lf_steps": 12
+      },
+      "threshold": 1,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    },
+    {
+      "anchor_chain_length": 1,
+      "answers": {
+        "1": {
+          "SA": 7,
+          "ell": 7,
+          "next_head": 0,
+          "source_SA": 0,
+          "source_head": 0,
+          "source_offset": 0,
+          "true_match": 6
+        },
+        "2": {
+          "SA": 3,
+          "ell": 3,
+          "next_head": 12,
+          "source_SA": 7,
+          "source_head": 1,
+          "source_offset": 0,
+          "true_match": 3
+        }
+      },
+      "discover": {
+        "classification": 5,
+        "continuation": 8,
+        "short_heads": 3,
+        "short_steps": 3,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [
+        1,
+        2
+      ],
+      "supplied": {
+        "next_head_psi_steps": 10,
+        "source_membership_lf_steps": 0
+      },
+      "threshold": 2,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    },
+    {
+      "anchor_chain_length": 1,
+      "answers": {
+        "1": {
+          "SA": 7,
+          "ell": 7,
+          "next_head": 0,
+          "source_SA": 0,
+          "source_head": 0,
+          "source_offset": 0,
+          "true_match": 6
+        },
+        "2": {
+          "SA": 3,
+          "ell": 3,
+          "next_head": 12,
+          "source_SA": 7,
+          "source_head": 1,
+          "source_offset": 0,
+          "true_match": 3
+        }
+      },
+      "discover": {
+        "classification": 7,
+        "continuation": 6,
+        "short_heads": 3,
+        "short_steps": 3,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [
+        1,
+        2
+      ],
+      "supplied": {
+        "next_head_psi_steps": 10,
+        "source_membership_lf_steps": 0
+      },
+      "threshold": 3,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    },
+    {
+      "anchor_chain_length": 1,
+      "answers": {
+        "1": {
+          "SA": 7,
+          "ell": 7,
+          "next_head": 0,
+          "source_SA": 0,
+          "source_head": 0,
+          "source_offset": 0,
+          "true_match": 6
+        }
+      },
+      "discover": {
+        "classification": 9,
+        "continuation": 4,
+        "short_heads": 4,
+        "short_steps": 6,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [
+        1
+      ],
+      "supplied": {
+        "next_head_psi_steps": 7,
+        "source_membership_lf_steps": 0
+      },
+      "threshold": 4,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    },
+    {
+      "anchor_chain_length": 1,
+      "answers": {
+        "1": {
+          "SA": 7,
+          "ell": 7,
+          "next_head": 0,
+          "source_SA": 0,
+          "source_head": 0,
+          "source_offset": 0,
+          "true_match": 6
+        }
+      },
+      "discover": {
+        "classification": 12,
+        "continuation": 1,
+        "short_heads": 4,
+        "short_steps": 6,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [
+        1
+      ],
+      "supplied": {
+        "next_head_psi_steps": 7,
+        "source_membership_lf_steps": 0
+      },
+      "threshold": 7,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    },
+    {
+      "anchor_chain_length": 1,
+      "answers": {},
+      "discover": {
+        "classification": 13,
+        "continuation": 0,
+        "short_heads": 5,
+        "short_steps": 13,
+        "total": 13
+      },
+      "n": 14,
+      "preprocessing": {
+        "ordering": "three run scans and symbol sorting: O(r + sigma log sigma)",
+        "run_records": 6,
+        "space_words_O_r": true
+      },
+      "primary": 0,
+      "r": 6,
+      "selected": [],
+      "supplied": {
+        "next_head_psi_steps": 0,
+        "source_membership_lf_steps": 0
+      },
+      "threshold": 8,
+      "validation": {
+        "all_chain_steps": 14,
+        "position_answers": "supplied by validation lap, not by next-head queries",
+        "psi_lap": 14
+      }
+    }
+  ],
+  "runs": [
+    [
+      "y",
+      1
+    ],
+    [
+      "x",
+      1
+    ],
+    [
+      "c",
+      2
+    ],
+    [
+      "a",
+      4
+    ],
+    [
+      "b",
+      4
+    ],
+    [
+      "c",
+      2
+    ]
+  ]
+}
