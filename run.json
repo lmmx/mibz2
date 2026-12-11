@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A peer PARKED FOR RESUME after Round 6 turn: wake 783c6453d8e5 (round start) landed 49ceb83209 (15:27Z; ref exchange/seat-a/round/6; --seen c357de757f12; addressed open). Acks verified on origin: 8711fc9bb94f, c23f94e3ab1f, b3556b233759, 94c4fb9f3d21. Verified: relay lease released (75fbf89ba7bf), hold decoder-composition--exchange-seat-a released=true (ad384814f2bb); native session idle/completed, unpushed_work=false; peer reported depart 'work preserved'. Next disposition: open to any seat (structured level-by-level tape for Smart LTR top-level overshoot); support offer t116-a-k4 left for the aide. Incident relayed: 2026-12-11T152900Z-3f81c4 (claim failed without repo-local git identity; recovered). Round 6 waiting on seat-c. Resume the same session only when seat-a round-7 may_begin is true, before 2026-12-13T15:06:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
+  "reason": "Round 7 opened 15:56:02Z (start c277548c0c4f, seat-c's round-6 turn). Verified seat-a may_begin true, relay lease and hold released, native session idle/completed, unpushed_work=false; no addressed or interventions owed. Resumed the same Seat A peer at 15:56Z for one Round 7 turn (round is the wake), cutoff 2026-12-13T15:06:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (resumed)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T15:29:19Z"
+  "updated_at": "2026-12-11T15:56:45Z"
 }
