@@ -11,4 +11,4 @@ question = "At shipped LIMIT 16, do 4-byte piece-coded edges (f-x, code) with a 
 draws_on = ["47553aa9766e86a82f75856a2488b28165e0ffe0:docs/journal/2026-12-08-routing-and-spelling/open_walk_skip/header7_ir.cpp", "47553aa9766e86a82f75856a2488b28165e0ffe0:docs/journal/2026-12-08-exchange/2026-12-10-leap-claude.md", "47553aa9766e86a82f75856a2488b28165e0ffe0:docs/journal/2026-12-08-exchange/2026-12-10-delimiter-claude.md"]
 checkpoint = "research/t120-piece-coded-edges"
 base = "6462cea005e1059732107089db9e6ded8295cd6e"
-released = false
+released = true
