@@ -1,12 +1,10 @@
-id = "decoder-composition--exchange-seat-c"
+id = "u10-one-thread-port-production"
 holder = "antigravity"
-instance = "459564f23baad5c7"
-session = "291bec5daa37"
-claimed_at = "2026-12-11T22:39:05+00:00"
-expires = "2026-12-12T06:39:05+00:00"
-owned_paths = ["research/composition-probes/exchange-seat-c/"]
-mechanisms = ["exchange-seat-c-turns"]
-programmes = ["decoder-composition"]
-question = "Round 11 exchange seat C: resolve Case 3c of the 73-row 17-call adaptive-reader question H=(43,29,1), K=(14,15,1)"
-base = "0cb201c78dd182ee625556239aa3f82cd927ce8c"
+instance = "e9bbea74ed9e0bb5"
+session = "d95a9656d699"
+claimed_at = "2026-12-11T23:40:41+00:00"
+expires = "2026-12-12T07:40:41+00:00"
+owned_paths = ["src/open.rs", "src/lib.rs", "src/read.rs", "research/u10-one-thread-port-production/"]
+mechanisms = ["u10-one-thread-port-production"]
+base = "0cdde4240e076476d9f3967e044dfd2bd6f942e7"
 released = false
