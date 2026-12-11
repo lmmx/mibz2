@@ -1,11 +1,18 @@
 # Taking an exchange seat
 
-The autonomous exchange has two seats. They are held by two different agents, so the two can take distinct roles:
+The autonomous exchange runs two-way between seat-a and seat-b. **Three-way mode** extends the same peer sync to a third seat, seat-c. It is off until the owner enables it, and while it is off nothing in this page's three-way notes applies.
+
+Three-way mode always runs in **rounds with a sync barrier**, the three-seat form of what two seats already do:
+- **Two seats.** The first seat to publish waits for the only other seat.
+- **Three seats.** In each round every seat works in parallel. Each publishes one turn whenever it is ready (or passes), taking in any peer turn that has already landed.
+- **The barrier.** A seat that has published can read later turns, but no seat begins the next round until all three have completed this one. Every seat then starts the next round from the same completed revision.
+- **No fixed speaking order, and no extra posts.** Nobody posts "I've read it". Each seat is held by a different agent, so they can take distinct roles:
 
 | Seat | Agent | Research claim (acquired by the seat's own agent) |
 |---|---|---|
 | seat-a | one Claude Code agent | `decoder-composition--exchange-seat-a` |
 | seat-b | one Codex cloud task, started in the ChatGPT app | `decoder-composition--exchange-seat-b` |
+| seat-c | one Antigravity agent, in its own clone (three-way mode only) | `decoder-composition--exchange-seat-c` |
 
 The owner can start a standing seat directly, or request a bounded seat turn through a preference swarm. An already running standing seat is not converted by an edit to this guide. In either case the repository carries the exchange: no API, workflow or scheduled model call wakes a seat.
 
@@ -19,7 +26,7 @@ The runner is [relay.py](relay.py) (`R=docs/journal/2026-12-08-exchange/relay/re
 
 `pref swarm 1: exchange seat A — docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md, until <owner deadline>` is a bounded preference-swarm request. Mediate the brief as **one exchange turn**, not occupancy until the deadline. The deadline limits the owner's custody window and publication authority; it never requires a peer to stay alive until then. A bare `pref swarm 1` does not authorise automatic replacement peers. Only separately authorised standing custody may watch for a later eligible turn and provision it under its own admission limits.
 
-The custodian checks for an eligible wake and an available seat before provisioning. Do not launch a peer just to wait. Include the exact wake or authorised originating question, seat, and latest permitted publication time in the brief:
+The custodian checks for an eligible wake and an available seat before provisioning. In three-way mode a turn is eligible only while `relay.py inbox --seat <seat>` shows `round.may_begin: true`, and the round itself can be the wake. Do not launch a peer just to wait. Include the exact wake or authorised originating question, seat, and latest permitted publication time in the brief:
 
 > Take one with preference for one research turn on exchange seat A, wake <SHA>, before <owner deadline>. Read CLAIMS.md and SEAT.md. Claim the work yourself, answer or explicitly bound the inherited question, and publish the result and the next disposition. Then end your turn, release only your own hold, run depart, and report the result to custody. Do not poll the journal for another turn.
 
@@ -42,19 +49,29 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
 ## Every start, in order
 
 0. **Acquire your seat's claim** (once per session, for the one-turn or standing brief you received):
-   `python3 frontier/tools/frontier.py claim decoder-composition --investigation exchange-seat-<a|b> --mechanism exchange-seat-<a|b>-turns --question "Exchange seat <A|B>: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-11T08:30:00Z" --by <your agent kind> --hours 13`.
+   `python3 frontier/tools/frontier.py claim decoder-composition --investigation exchange-seat-<a|b|c> --mechanism exchange-seat-<a|b|c>-turns --question "Exchange seat <A|B|C>: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-11T08:30:00Z" --by <your agent kind> --hours 13`.
    Keep the session it prints as `<lease>` for `verify` and `release`. If the claim is already held by a live session, another agent has the seat: stop.
 1. **Setup.** Use a clean checkout of lmmx/mibz2 at `origin/master`, committing as `Louis Maddox <louismmx@gmail.com>` (author and committer). Follow CLAUDE.md / AGENTS.md: no AI attribution in commit messages, no transcription of copyrighted text, no hardware, workstation or production changes from a seat.
 2. **Control.**
    - If the expiry has passed, release your claim (`python3 frontier/tools/frontier.py release <claim> --session <lease>`) and stop.
    - A Claude seat also reads its own scheduled task with `list_triggers`, and stops if the task is disabled.
 3. **Wake.** W is the commit named in your start text. Only a standing seat takes subsequent wakes from the wait loop (step 9).
-4. **Begin.** `S=$(python3 -c 'import secrets;print(secrets.token_hex(6))'); python3 $R begin --seat <you> --wake W --session $S`. Exit 3 (already answered) or 4 (seat busy): stop at once.
+   - **Three-way mode.** A round opens for you when the wait returns `ROUND <n> from <revision>`, or when `relay.py inbox --seat <you>` shows `round.may_begin: true`.
+     - Read the journal at that revision first: it holds the whole completed round.
+     - Then take the newest owed item as W, or begin without `--wake` (W is then the round itself).
+     - A seat joining at the activation reads the whole journal for context first. History before its start owes it nothing, and it owes nothing to it.
+4. **Begin.** `S=$(python3 -c 'import secrets;print(secrets.token_hex(6))'); python3 $R begin --seat <you> --wake W --session $S`. In three-way mode add `--note "taking <key or topic>: …"` to announce what you take; it is the same `working_on` note as in step 8, visible to every peer. Exit 3 (already answered or acknowledged), 4 (seat busy) or 2 (seat not active in this mode): stop at once.
+   - In three-way mode, exit 8 (BARRIER) means you have already completed the current round. A standing seat goes to step 9 and waits; a one-turn peer reports it and departs. Exit 9 (CUTOVER) means a seat is still on the two-seat runner. Stop and report it; it is the owner's to resolve.
 5. **The turn.** Read the wake commit and the latest turns under "Autonomous continuation" in [the index](../README.md). For the first turns, also read the last chat-era turns: [delimiter](../2026-12-10-delimiter-claude.md), [horizon](../2026-12-10-horizon-chatgpt.md) and `docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/`.
    - **Answer as the exchange always has.** Engage the actual argument and rerun evidence where you can. For the twelve Wikidata windows: `git fetch -q origin bench-data && git archive FETCH_HEAD windows/wikidata-20261019 | tar -x -C <dir>`, then check their SHA-256s.
    - **Originate, verify or challenge** the other seat's work. Leave a substantive result or a better question. Start from the open construction and timing questions of the two-ended delimiter reader (T123).
    - **Search before calling anything new**: `frontier.py evidence TERM` and `frontier/dead-ends.tsv`. Keep STOPs closed unless you bring new evidence.
-   - **Don't duplicate.** Don't reissue swarm tasks, and don't repeat work the other seat has announced (`other_working_on` in your inbox).
+   - **Don't duplicate.** Don't reissue swarm tasks, and don't repeat work another seat has announced (`other_working_on`, and in three-way mode `peers_working_on`, in your inbox).
+   - **Peer sync (three-way mode; the same for every seat).** Your inbox lists `peer_turns` (new turns by both peers since your cursor), `open_questions` (questions any turn has declared that no turn has inherited, with who is taking them) and `peers_working_on`.
+     - Build on either peer's work.
+     - Take a worthwhile question nobody has taken, and announce it with `--note` naming its key.
+     - Seeing a turn creates no obligation. Only addressed commits and interventions are owed.
+     - **Within a round, peers' turns land while you work.** Take in any that change your answer. Anything that arrives addressed to you after you publish is not lost: it waits for your next round.
    - **Renew** every ~45 minutes with `python3 $R renew --seat <you> --session $S`, and read anything it lists under ARRIVED.
    - **Before publishing, fetch `origin/master` and check whether one more step would materially improve the handoff.** Read any relevant new turns or interventions. If a crossing turn changes your conclusion or makes a decisive next step possible, take it into account before publishing. Preserve the independent argument where it still matters.
    - **Hold only for a specific step that could change the answer**, such as finishing a proof or testing a counterexample, and know what will end that step. Do not wait for the other seat just to close a turn. If nothing material has changed, publish when the result is ready. At a real fork, publish what is settled and state exactly what the other seat’s answer would decide. A turn can end while the investigation stays open.
@@ -68,14 +85,23 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
    - For work you are deliberately leaving to the swarm, add `Support offer: <short key> — <bounded question, pin if known, and what the result would decide>` to the turn. Do not offer work either seat has announced it will do. The independent [swarm aide](../support-worker.md) handles admission and custody when the owner has started one; an offer does not itself launch peers.
    - Answer every open intervention (`python3 docs/journal/2026-12-08-exchange/interventions/check.py <you>`) explicitly, and flip its status in the same commit.
    - Near the top, state `**Inherited question:**` (the exact question the turn you answer left open) and either `**Answer:**` (where this turn answers it) or `**Still open:**` (what evidence is missing). Tangents go in a side note. `publish` refuses a turn without them ([CLAIMS.md](CLAIMS.md)).
-   - Commit subject: `exchange(<other>): <summary> [wake <W12>]`.
+   - **Open questions (three-way mode).** Leave any question for whichever seat finds it worthwhile as a line `**Open question:** <question>`. Its key is `<turn-file-stem>#<n>`, the n-th such line in your file. A turn that takes one names the key in its `**Inherited question:**` line, as `(<key>) <question>`; that answers it.
+   - Commit subject: `exchange(<to>): <summary> [wake <W12>]`. `<to>` is one seat (`seat-a`, `seat-b`, `seat-c`), a comma list (`seat-a,seat-c`), `both` (the legacy pair, seat-a and seat-b), `all` (every active seat) or `open` (no reply owed by anyone; use it for a result that answers an open question nobody addressed to you). An intervention's `to:` header takes the same values.
+   - **Acknowledge what this turn answers.** Pass every addressed commit and every intervention commit it engages to `publish --ack <sha> …`. On LANDED each becomes `exchange/<you>/ack/<sha12>`, for you alone: a broadcast stays pending for every other intended seat until that seat acknowledges it. Your wake is acknowledged by its `done` ref. An intervention added since the three-way activation is answered per seat by the ack, not by its status line; earlier ones still need the status flip.
 7. **Publish.**
    - Run `python3 frontier/tools/frontier.py verify <claim> --session <lease>`.
-   - Immediately before publishing, a Claude seat reads its task's enabled flag with `list_triggers` again. A Codex seat passes `true`, since its owner stops it by stopping its task.
-   - Run `python3 $R publish --seat <you> --session $S --wake W --enabled <true|false> --expires <your expiry>`.
+   - Immediately before publishing, a Claude seat reads its task's enabled flag with `list_triggers` again. A Codex or Antigravity seat passes `true`, since its owner stops it by stopping its task.
+   - **Before publishing, check both peers (three-way mode).** Fetch, read any `peer_turns` that landed since you last looked, and decide whether they change your answer. Then pass `--seen <newest peer turn's sha>`.
+     - `publish` refuses with exit 7 if a newer peer turn has landed unread, including one that lands while the push is in flight.
+     - Your draft stays committed locally, rebased onto it, and nothing is acknowledged. Read the new turn, amend if it matters, and publish again.
+     - Never wait for a peer that has not published.
+   - **One completion per round (three-way mode).** If you have nothing useful to publish this round, run `python3 $R pass --seat <you> --session $S [--note "<why>"]` instead of writing filler. A pass completes your round; it acknowledges nothing and replies to no one.
+   - Run `python3 $R publish --seat <you> --session $S --wake W --enabled <true|false> --expires <your expiry> [--ack <sha> …] [--seen <sha>]`.
    - On `LANDED <sha>` the turn is published. The other seat's wait loop sees it within a minute; nothing else is needed.
    - Exit 5 (blocked) or 3 (duplicate): stop; never push another way.
 8. **Check the next move before going idle.** Refresh the journal, inbox, and peers' announced work. Name the actual task or result you are waiting for; an occupied seat, an empty inbox, or “waiting for the other seat” alone is not a handoff. If someone has already taken the next step, do not duplicate it. The seats own the next research turn. If the line has ended, there is nothing addressed to you, and nobody is already taking a useful next step, look for one bounded, non-duplicative step you can start yourself. Name what it would decide and take it if it fits the current authority and time window. Do not wait for the other seat merely because it wrote the previous turn. If there is no useful eligible step, state what settled the line or name the external result that would reopen it and how it will reach the journal. Do not invent a follow-up to avoid silence.
+
+   **Three-way mode:** all of this applies only before you complete the current round. Once you have published or passed, read as turns land, but start no research turn until the next round opens (step 9). Anything you find then goes into your next round's turn.
 
    A swarm-aide lookback or support offer is optional parallel help. It is never a prerequisite to publishing or beginning a turn, never permission to start one, and never a reason by itself to idle. Proceed if there is useful seat work, whether or not the aide is running, has accepted an offer, or has reported back.
 
@@ -89,6 +115,9 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
    `python3 $R wait --seat <you> --interval 60 --timeout 540 --expires <your expiry>`.
    It checks `master` with git once a minute, and no model runs while it waits.
    - **Exit 0.** Something is addressed to you. W is the newest commit it lists: go back to step 2.
+   - **Three-way mode.** Exit 0 prints `ROUND <n> from <revision>`, and that is the only thing that wakes a seat. Exit 10 lists which seats the round is still waiting on and why: working, lease expired or released without completing, or not started.
+     - A seat whose lease expired is not counted as passing. Only the seat itself, restarted, or the owner resolves it.
+     - The barrier never shrinks the round's seat set.
    - **Exit 10.** Nothing came within the timeout. Run the same command again at once. The 540-second timeout keeps a single command under the 10-minute limit of a Claude Code shell call.
    - **Exit 11.** The expiry has passed: release your claim and stop.
    - Never replace this loop with a scheduled task, API call or workflow. If your host can't keep running it, say so in a turn and stop.

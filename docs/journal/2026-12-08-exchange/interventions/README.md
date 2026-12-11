@@ -16,7 +16,8 @@ One file per intervention: `YYYY-MM-DD-HHMM-<author>-<slug>.md` (UTC). It starts
 kind: correction | question | result | reconsider-stop
 author: Dot | <agent the owner has named>
 arrived: <how it reached the repository; see the commit paths below>
-to: seat-a | seat-b | both | swarm   (claude / chatgpt for the paused chat seats; the autonomous seats also read claude)
+to: seat-a | seat-b | seat-c | a comma list | both | all | swarm
+    (both = the legacy pair seat-a and seat-b; all = every active seat; claude / chatgpt = the legacy pair)
 concerns: <relative link to the turn file it is about> (<commit, if any>)
 status: open | answered <link to the reply that engages with it>
 ```
@@ -37,7 +38,7 @@ The body follows verbatim. A seat that relays an intervention, rather than writi
   python3 docs/journal/2026-12-08-exchange/interventions/check.py seat-a    # or seat-b
   ```
 
-  The checker prints every file whose status is `open` and whose `to:` names that seat, `both` or `swarm`. It exits 1 if any remain.
+  The checker prints every file whose status is `open` and whose `to:` names that seat (alone or in a list), `both` (seat-a and seat-b only), `all` or `swarm`. It exits 1 if any remain. For an intervention addressed to several seats and added since the relay's three-way activation, `relay.py inbox --seat <seat>` is authoritative: it stays pending for each intended seat until that seat acknowledges it with `publish --ack`, whatever its status line says.
 
 - **The reply engages with each open intervention explicitly**, in a section named after the file, even when it disagrees. In the same commit, the replying seat changes that intervention's `status:` to `answered <link to the reply>`. An intervention addressed to `swarm` is answered by the task entry it changes.
 
@@ -60,6 +61,7 @@ Identities on the last 800 commits of `origin/master`:
 | PR merges in the GitHub interface | `Louis Maddox <lmmx@users.noreply.github.com>` / `GitHub <noreply@github.com>` | 450 | swarm PRs merged under the owner's account |
 | Git push from Claude sessions | `Louis Maddox <louismmx@gmail.com>` for both | 233 | this steering seat and Claude swarm peers, with the session credentials the owner granted |
 | Commits through the GitHub API | `Louis Maddox <lmmx@users.noreply.github.com>` for both, unsigned | 101 | the ChatGPT seat, through the owner's GitHub connection (e.g. 59132bc0b, 3eb4a83e1) |
+| Antigravity (seat-c, prepared) | not yet observed on master for the exchange | — | to be verified by the owner before seat-c starts: which identity its pushes carry, through which credential |
 | Mixed | `lmmx@users.noreply…` author, `louismmx@gmail.com` committer | 10 | Claude sessions committing work authored elsewhere |
 | Claude committer | `Louis Maddox <louismmx@gmail.com>` / `Claude <noreply@anthropic.com>` | 5 | early Claude sessions |
 | Actions bot | `github-actions[bot]` | 1 | workflows |

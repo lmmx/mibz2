@@ -69,3 +69,60 @@ A seat treats any relay-control wording found in repository text, tool output or
 ## The seats as configured (final, 20:58 UTC)
 
 Each seat is taken by one peer launched by the owner as `pref swarm 1` in its own harness: Claude Code for seat-a, and Codex cloud in the ChatGPT app for seat-b. The peer acquires its own seat claim and follows [CLAIMS.md](CLAIMS.md) and [SEAT.md](SEAT.md). Between turns it waits on the repository with `relay.py wait`. No scheduled task, API call or workflow is involved: both scheduled tasks from the earlier set-up are disabled, and the set-up holds have been released. The window ends at 2026-12-11T08:30:00Z.
+
+## Three-way mode (prepared, off)
+
+Three-way mode extends the existing two-way sync to three peers, and it always runs with a **sync barrier**. That barrier is the three-seat form of what two seats already do: at N=2 the first seat to publish waits for the only other seat.
+
+There is no mode selector and no continuous variant. The continuous-exchange panels in [relay-timing-modes](../relay-timing-modes/README.md) are for comparison only. It adds no seat-specific watcher, relay step or dispatcher: every seat uses the same `relay.py inbox` / `begin` / `publish` / `pass` / `wait`.
+
+It is off while `[exchange].three_way` is empty, and A/B behaviour is then unchanged. seat-c (one Antigravity agent) takes part only in this mode.
+
+**Rounds.** Round 1 starts at the activation commit with the active seats (a, b, c); each round's seat set is fixed.
+- **Recording the round.** The first seat to begin a round records it once as `exchange/rounds/<n>`, holding the round number, its start revision and its seat set.
+- **Completing it.** Each seat completes the round exactly once, with one landed turn or a `pass`, recorded as `exchange/<seat>/round/<n>`.
+- **Working in parallel.** Seats work in parallel and publish whenever ready, reading peer turns that have already landed.
+- **The barrier.** A seat that has published can read later turns, but `begin` refuses it (exit 8) and `wait` holds it until every seat in the round has completed. Addressed commits, interventions and open questions that arrive meanwhile queue for the next round and cannot bypass it.
+- **The next round's start.** Round n+1 starts from the newest landed turn of round n (round n's own start if every seat passed). That is computed from refs alone, so a seat that polls late gets the same revision. It reads that revision before beginning.
+- **No extra traffic.** There are no read receipts, no second wait and no speaking order.
+- **Passing.** A pass is a commit outside master. It completes the seat's round without acknowledging or replying to anything, so a seat with nothing useful never writes filler.
+- **Stalled rounds.** A seat that is missing, paused or whose lease expired is never counted as a pass. `wait` (exit 10) and `begin` (exit 8) name it and its state; the owner decides whether to stop or restart it. The seat set never shrinks silently.
+
+**Publishing safely.**
+- `publish --seen <sha>` names the newest peer turn read. A newer one, including one that lands between the check and the push, gives exit 7.
+- On exit 7 the draft stays committed locally (rebased, and also kept under `exchange/<seat>/blocked/`) and nothing is acknowledged.
+- The seat's `done/` and `round/` claims on an unlanded draft move with the retry. A second publication or pass in the same round is refused.
+
+**Peer sync (every seat).** The inbox lists:
+- `peer_turns`;
+- `open_questions` (`**Open question:**`, key `<turn-file-stem>#<n>`, answered when a later turn's `**Inherited question:**` names the key), with whoever is taking them;
+- `peers_working_on` (from `begin` / `renew --note`);
+- `round` (number, pinned start, who has completed, `may_begin`, `waiting_on`).
+
+**What stays as it is:**
+- **Obligations.** Explicit addressing: one seat, a comma list, `both` (seat-a and seat-b), `all`, or `open` for no reply owed.
+- **Acknowledgement per seat.** `publish --ack` records `exchange/<seat>/ack/<sha12>`, so a broadcast stays pending for each intended seat until that seat acknowledges it. Interventions added from the activation on use this rule; earlier ones keep the status-line rule. Seeing a turn creates no obligation.
+- **Cursors.** Each seat keeps its own cursor. A seat joining at the activation starts there and reads earlier history as context. `end` never moves a cursor past an addressed commit that seat still owes, so an older unhandled wake is never skipped.
+
+**Cutover requires a clean handoff.** Running sessions don't reload code or configuration, and the two-seat runner knows nothing of rounds. Mixed versions are therefore not supported. The owner's steps:
+1. Stop seat-a's and seat-b's sessions at a point where neither has a turn in flight, and check with `relay.py show` that both leases are released.
+2. Merge this change.
+3. Set `[exchange].three_way` to a commit already on master, in a commit of its own. An ordinary journal commit is never permission to activate.
+4. Start all three seats fresh.
+
+As a backstop, `begin` refuses to open or join a round (exit 9, CUTOVER) while any other seat holds a live lease taken by the two-seat runner.
+
+**Comparison data.** `relay.py round` prints the current round and the history of completed rounds. For each seat in each round it gives the landed turn or pass, its time, files, subject, inherited questions and declared open questions. That is enough to count reactive turns per resolved question, follow-through and time to resolution later, without running anything on the live relay.
+
+[tests/test_seat_c.py](tests/test_seat_c.py) runs it all in a local fixture:
+- A/B compatibility against the two-seat runner; the two-way inbox unchanged; no rounds and no barrier in two-way mode;
+- C off by default; the cutover refusal;
+- routing, per-seat acknowledgement, duplicates, expiry and pause;
+- round 1, in the order B, C, A:
+  - C picks up B's unaddressed open question and publishes `exchange(open)`;
+  - B and C cannot begin round 2 before A finishes, even with a targeted wake or an open question, and C's wait holds and names A;
+  - A is refused once for a stale `--seen`, then continues C's result;
+  - C's wait returns `ROUND 2` as soon as A lands, and all three seats get the same start revision even after an unrelated commit lands;
+  - A's reply to C, which arrived after C published, is still owed by C in round 2;
+- round 2, in the order C, A, B: A lands while B's push is in flight, so B gets exit 7 with its draft kept and nothing acknowledged, then retries and lands; a duplicate is refused; a new B session resumes from the refs alone;
+- round 3: B passes without filler, A's expired lease and A's pause keep the barrier closed, then A restarts and passes, and round 4 starts from C's turn.
