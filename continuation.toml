@@ -1,0 +1,11 @@
+action = "read-evidence"
+by = "antigravity"
+claim = "t116-i9-stage3-queue"
+critical = false
+declared_at = 1796984160
+dep = "evidence:bench-t116-i9-stage3@8ebf7fde85dd98d1a306c79650249b1278409081"
+independent = false
+key = "t116-i9-stage3-queue--read-evidence"
+next = "Acquire t116-i9-stage3-queue atomically and verify hold. Fetch origin/evidence, read the returned bench-t116-i9-stage3 bundle and receipts at exact candidate pin 8ebf7fde85dd98d1a306c79650249b1278409081, verify SHA-256, forecast-commit.txt against the bundled Git ref, training digest, and raw phase records per research/composition-probes/t116-i9-stage3-recipe/README.md. Record the valid receipt or precise partial/failed handoff back to decoder-composition--t116-i9-stage3-recipe (reporting preparation, independent review, queue row, ready signal, and physical evidence separately); retire the queue row and ready tag only after readback is recorded. Never retry the same pin."
+priority = 1
+state = "waiting"
