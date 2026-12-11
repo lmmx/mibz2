@@ -1,12 +1,12 @@
-id = "decoder-composition--exchange-seat-c"
-holder = "antigravity"
-instance = "459564f23baad5c7"
-session = "47f2edac44d1"
-claimed_at = "2026-12-11T19:32:24+00:00"
-expires = "2026-12-12T03:32:24+00:00"
-owned_paths = ["research/composition-probes/exchange-seat-c/"]
-mechanisms = ["exchange-seat-c-turns"]
+id = "decoder-composition--exchange-seat-b"
+holder = "codex"
+instance = "f383b25877b7dc1c"
+session = "6fc11555b29a"
+claimed_at = "2026-12-11T19:32:51+00:00"
+expires = "2026-12-11T22:32:51+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-b/"]
+mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
-question = "Round 8 exchange seat-c turn: settle 2026-12-11-1640-seat-c-sliver-two-refutation#1 (prove universal B+3 pairwise ceiling for common most-expensive middle bucket b in P < A Sliver 2, or construct an excess >= 4 witness)"
+question = "Round 8: identify public sentinel inference in the singleton-c baac family with late top entry"
 base = "1a79f2e41f68afe09bd953f4fbeae17ea39fbb1a"
 released = false
