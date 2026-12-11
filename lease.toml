@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Exchange seat A: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-11T08:30:00Z"
 checkpoint = "work"
 base = "0d39ebd587780b395964dd3525d0337d1873f4fb"
-released = false
+released = true
