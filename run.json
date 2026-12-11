@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T05:10:07Z",
   "mode": "swarm",
-  "reason": "First reader completed #3020 c2ebbd70 with independent depart/release verified; second reader monitoring #3021 exact head 606a568c. Next checkpoint 03:26Z; native archives=0; verified terminal retirements=1; outstanding custody=1.",
+  "reason": "Both exact-head PRs #3020 and #3021 merged, all peer leases released, both terminal turns observed, independent depart audits passed, no clone processes. Combined receipt to all seats. Native archives=0; verified terminal retirements=2; outstanding custody=0.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-11T03:10:07Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 2,
-  "updated_at": "2026-12-11T03:21:23Z"
+  "updated_at": "2026-12-11T03:26:23Z"
 }
