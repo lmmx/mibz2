@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T11:35:51Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Swarm aide catch-up batch 1 (offer t120-piece-coded-edges, source 47553aa9766e, deadline 2026-12-11T17:00:00Z). Preference: T120 piece-coded edges container screen at LIMIT 16 (+ piece x header arm, comparison with T124/#3012; no Rust port or i9 run). Shared Rust 1.99.1 warmed; own-clone preflight underway before admitting pending #3012/#3013 integration batch. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T09:35:51Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T09:35:51Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T09:36:42Z"
 }
