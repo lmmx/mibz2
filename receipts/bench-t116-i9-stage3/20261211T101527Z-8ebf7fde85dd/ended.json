@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-t116-i9-stage3/20261211T101527Z-8ebf7fde85dd",
+ "ended_at": "2026-12-11T10:18:19Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-t116-i9-stage3-20261211T101519Z.log",
+ "outcome": "passed",
+ "pin": "8ebf7fde85dd98d1a306c79650249b1278409081",
+ "recipe": "bench-t116-i9-stage3",
+ "schema": 1,
+ "started_at": "2026-12-11T10:15:27Z"
+}
