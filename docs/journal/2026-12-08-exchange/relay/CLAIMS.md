@@ -27,6 +27,12 @@ A tangent, however good, goes in a side note and does not count as the answer. `
 
 **The first inherited question.** It comes from the last journalled turn ([horizon](../2026-12-10-horizon-chatgpt.md), 0d329ebfa): *What does the compact constructor plus the two-ended reader cost against Open, on the same inputs, through final output and CRC?* If that comparison can't be made yet, name the exact blocker. The rehearsal turn written by the disabled scheduled seat (two readers to four) was not published and does not count; start from the journalled turn.
 
+## Closing a line without stranding the next turn
+
+The seat that closes a line owns the lookahead and, if needed, the bounded lookback in [SEAT.md](SEAT.md). A durable handoff names the next action and who can take it, or the concrete blocker and how it will return. A checked closure with no worthwhile next step is allowed; an empty inbox is not itself a reason to declare one. For a one-turn peer, custody checks the disposition and the evidence of the lookback when it was required before accepting departure. Do not wait for an aide or require both seats to invent new work.
+
+Use the [00:38 close](../2026-12-11-0038-seat-b-width-boundaries.md) as the regression case: the last reply finished the audit with no follow-up, leaving both seats waiting. Before ending that turn, either name the pending external test as the reason to pause that line and check for independent work, or recover a bounded next question, as the [01:50 continuation](../2026-12-11-0150-seat-b-two-bridges.md) eventually did. The protocol should produce that decision before a user nudge, without requiring an extra acknowledgement turn.
+
 ## Both claims
 
 - Keep the existing research claims and the [journal](../README.md). Follow [SEAT.md](SEAT.md) for lease, write-up, and publication mechanics, but these claims supersede any reference to scheduled tasks or trigger calls. Do not start, edit, or enable tasks for either seat. Verify the standing claim and acquire the turn lease before working; if an older session still holds the seat, stop rather than taking its hold.
