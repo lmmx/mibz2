@@ -1,4 +1,4 @@
-"""Audit two executed regions in the pinned K4 binary using machine PCs and call arcs."""
+"""Audit two executed regions in the three pinned lane-width binaries using machine PCs and call arcs."""
 from collections import Counter, defaultdict
 from dataclasses import dataclass
 import gzip
@@ -13,7 +13,11 @@ RESULTS = 'research/composition-probes/t116-pinned-rust-screen/results'
 ROOT = '<mibz2::open::Kernel>::try_run_with::<true, true>'
 # (entry, first instruction *after* the region). Pre-repeat stops before repeat's
 # length test. The larger region includes that test, ending at the common return.
-CUTS = {4: {'assembly': (0x1e9b9, 0x1f1c0), 'wire_to_output': (0x1ccab, 0x1cf69)}}
+CUTS = {
+    4: {'assembly': (0x1e9b9, 0x1f1c0), 'wire_to_output': (0x1ccab, 0x1cf69)},
+    8: {'assembly': (0x1e50d, 0x1f2d0), 'wire_to_output': (0x1cebb, 0x1f15a)},
+    16: {'assembly': (0x1ea00, 0x1f7f6), 'wire_to_output': (0x1d2b2, 0x1f67e)},
+}
 
 
 def read(name):
@@ -84,17 +88,31 @@ def graph(assembly, own):
     live = {ip for ip, counts in own.items() if counts[0]}
     assert live <= instructions.keys()
     successors = defaultdict(set)
+    indirect = []
     for ip, nxt in pairwise(sorted(instructions)):
         if ip not in live:
             continue
         words = instructions[ip].split()
         if words[0].startswith('j'):
-            assert not words[1].startswith('*'), 'indirect jump needs target evidence'
+            if words[1].startswith('*'):
+                assert words[0] in ('jmp', 'jmpq')
+                indirect.append(ip)
+                continue
             target = int(words[1],16)
             if target in live:
                 successors[ip].add(target)
         if words[0] not in ('jmp','jmpq','ret','retq','ud2','hlt') and nxt in live:
             successors[ip].add(nxt)
+    if indirect:
+        # K8/K16 dispatch the live-lane count with one computed jump. Every
+        # executed target below lacks any direct predecessor. Their visit counts
+        # exhaust all dispatches, ruling out additional targets on this run.
+        assert len(indirect) == 1
+        incoming = {target for targets in successors.values() for target in targets}
+        targets = live - incoming - {min(live)}
+        dispatch, = indirect
+        assert sum(own[target][0] for target in targets) == own[dispatch][0]
+        successors[dispatch].update(targets)
     return instructions, successors
 
 
@@ -118,6 +136,14 @@ def single_entry_region(succ, entry, exit_ip):
 
 def measure(width):
     p = profile(width)
+    # Independent archive: the walk-only capture enables collection at the
+    # specialised run roots. All nine totals equal the full file's direct arcs.
+    roots = [pc for pc,names in p.calls.items()
+             if all(re.fullmatch(r'<mibz2::open::lanes::Walk>::run::<[0-9]+>', n) for n in names)]
+    assert len(roots) == width
+    line, = [line for line in read(f'k{width}-walk.callgrind.gz').splitlines()
+             if line.startswith('summary:')]
+    assert [sum(p.child[pc][j] for pc in roots) for j in range(9)] == list(map(int,line[8:].split()))
     asm, succ = graph(read(f'k{width}.asm.gz'), p.own)
     result = {}
     for label, (entry, exit_ip) in CUTS[width].items():
