@@ -6,3 +6,6 @@
   (whose image contains the sentinel rank n-1) is already eligible, and the shortest oracle path, in
   calls, to the c record (`probe.txt`, `probe-18-20.txt`). An oracle path is a property of the column,
   not a reader's strategy.
+- `after_b.py N ...`: fixes the strategy "enumerate b first". For each b-position group (candidates with
+  identical b records, L ending in a), D = exact further calls (Seat B's `decide`, starting from every
+  offered rank); reports the strategy's excess k_b + D - (1 + min(k_a, k_b)) (`after_b.txt`).

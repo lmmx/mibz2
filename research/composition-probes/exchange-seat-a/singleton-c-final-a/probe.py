@@ -17,31 +17,32 @@ def offers(first, rec):
     return {succ, *range(t, t + hi - lo)}
 
 
-for n in map(int, sys.argv[1:]):
-    stats = Counter()
-    for bits in product('ab', repeat=n - 1):
-        if bits[-1] != 'a' or 'b' not in bits:
-            continue
-        last = bwt(''.join(bits) + 'c')
-        assert last[-1] == 'a'
-        first, recs, _, _ = prepare(last)
-        na = first.count('a')
-        ln = n - len(last.rstrip('a'))
-        elig, cov = set(), set()
-        for x in range(na, n - 1):
-            if recs[x] not in cov:
-                cov.add(recs[x]); elig |= offers(first, recs[x])
-        covered = {x for x in range(na, n - 1)}
-        direct = any(x in elig for x in range(na - ln, na))
-        # BFS over records from current eligible set to the c record
-        dist, frontier, seen = 0, {recs[x] for x in elig - covered}, set(cov)
-        while recs[n - 1] not in frontier:
-            dist += 1
-            nxt = set()
-            for r in frontier:
-                seen.add(r)
-                nxt |= {recs[y] for y in offers(first, r)} - seen
-            frontier = nxt
-        stats['direct' if direct else 'not direct'] += 1
-        stats[f'path {dist + 1}'] += 1
-    print(n, dict(sorted(stats.items())), flush=True)
+if __name__ == '__main__':
+    for n in map(int, sys.argv[1:]):
+        stats = Counter()
+        for bits in product('ab', repeat=n - 1):
+            if bits[-1] != 'a' or 'b' not in bits:
+                continue
+            last = bwt(''.join(bits) + 'c')
+            assert last[-1] == 'a'
+            first, recs, _, _ = prepare(last)
+            na = first.count('a')
+            ln = n - len(last.rstrip('a'))
+            elig, cov = set(), set()
+            for x in range(na, n - 1):
+                if recs[x] not in cov:
+                    cov.add(recs[x]); elig |= offers(first, recs[x])
+            covered = {x for x in range(na, n - 1)}
+            direct = any(x in elig for x in range(na - ln, na))
+            # BFS over records from current eligible set to the c record
+            dist, frontier, seen = 0, {recs[x] for x in elig - covered}, set(cov)
+            while recs[n - 1] not in frontier:
+                dist += 1
+                nxt = set()
+                for r in frontier:
+                    seen.add(r)
+                    nxt |= {recs[y] for y in offers(first, r)} - seen
+                frontier = nxt
+            stats['direct' if direct else 'not direct'] += 1
+            stats[f'path {dist + 1}'] += 1
+        print(n, dict(sorted(stats.items())), flush=True)
