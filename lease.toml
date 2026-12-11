@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: execute one round 5 journal turn before 2026-12-11T08:30:00Z"
 base = "5e4b919275396e62516aedf945692eee91e13c22"
-released = false
+released = true
