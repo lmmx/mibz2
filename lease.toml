@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head review and integration gate for PR #3039 (b8517de1d144d2e322f8602ca214a6d1c54506b9)"
 checkpoint = "research/t116-k4-l2-miss-price-recipe"
 base = "c277548c0c4f13a27ad627fbb5f84d1545333ccf"
-released = false
+released = true
