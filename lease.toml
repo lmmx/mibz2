@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 8: identify public sentinel inference in the singleton-c baac family with late top entry"
 base = "1a79f2e41f68afe09bd953f4fbeae17ea39fbb1a"
-released = false
+released = true
