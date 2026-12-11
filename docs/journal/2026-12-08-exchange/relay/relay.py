@@ -36,6 +36,7 @@ Usage (from the repository root, after `git fetch`):
   relay.py ack     --seat A --session ID --ack SHA [SHA ...]
   relay.py pass    --seat A --session ID [--note WHY]                           # three-way: complete the round
   relay.py round                                                                # three-way: rounds and who is awaited
+  relay.py repair|skip|rejoin --seat A --round-number N --enabled true|false --expires ISO
   relay.py end     --seat A --session ID
   relay.py wait    --seat A [--interval 60] [--timeout 540] [--expires ISO]   # git-only poll
   relay.py show
@@ -347,6 +348,54 @@ def pending_interventions(seat: str, cfg: dict, acks: set[str], tree: str = "ori
 # completed it. Round n+1 starts from the newest landed turn of round n (round n's start if all
 # passed), so every seat, however late it polls, starts from the same revision.
 PASS_MSG = "exchange pass"
+SKIP_MSG = "exchange skip"
+
+
+def timeout_settings(cfg: dict) -> dict:
+    policy = cfg["exchange"].get("barrier_timeout", {})
+    if not policy.get("enabled", False):
+        return {}
+    for key in ("cold_start_seconds", "repair_seconds", "min_clean_per_seat", "multiplier"):
+        if type(policy.get(key)) is not int or policy[key] < 1:
+            raise SystemExit(f"barrier_timeout.{key} must be a positive integer")
+    if not isinstance(policy.get("profile"), str) or not re.fullmatch(r"[A-Za-z0-9_.-]+", policy["profile"]):
+        raise SystemExit("barrier_timeout.profile must identify the comparable harness/effort setup")
+    return policy
+
+
+def timeout_budget(policy: dict, seats: list[str], history: list[dict]) -> dict:
+    samples = {s: [] for s in seats}
+    for row in history:
+        if row["profile"] != policy["profile"] or set(row["seats"]) != set(seats):
+            continue
+        for seat, elapsed in row["samples"].items():
+            samples[seat].append((elapsed, row["round"]))
+    usable = all(len(v) >= policy["min_clean_per_seat"] for v in samples.values())
+    observed = max((max(v) for v in samples.values() if v), default=None)
+    return {"timeout_seconds": max(1, policy["multiplier"] * observed[0]) if usable else policy["cold_start_seconds"],
+            "timeout_source": "observed" if usable else "cold-start",
+            "observed_max_seconds": str(observed[0]) if observed else "",
+            "sample_rounds": ",".join(map(str, sorted({n for v in samples.values() for _, n in v}))),
+            "sample_counts": ",".join(f"{s}:{len(v)}" for s, v in samples.items())}
+
+
+def ref_toml(refs: dict, name: str, file: str) -> dict:
+    sha = refs.get(name)
+    if not sha:
+        return {}
+    if not ok("cat-file", "-e", sha):
+        git("fetch", "-q", "origin", name, check=False)
+    data = git("show", f"{sha}:{file}", check=False)
+    return tomllib.loads(data) if data else {}
+
+
+def skipped(sha: str) -> bool:
+    return git("log", "-1", "--format=%s", sha, check=False).startswith(SKIP_MSG)
+
+
+def repair_record(refs: dict, seat: str, n: int) -> dict:
+    return ref_toml(refs, ref(seat, f"repair/{n}"), "repair.toml")
+
 
 
 def ref_snapshot() -> dict[str, str]:
@@ -376,6 +425,9 @@ def completion(seat: str, n: int, refs: dict[str, str]) -> dict | None:
         git("fetch", "-q", "origin", ref(seat, f"round/{n}"), check=False)
     if is_pass(sha):
         return {"kind": "pass", "sha": sha}
+    if skipped(sha):
+        return {"kind": "skip", "sha": sha,
+                "handoff": ref_toml(refs, ref(seat, f"round/{n}"), "skip.toml")}
     if ok("merge-base", "--is-ancestor", sha, "origin/master"):
         return {"kind": "turn", "sha": sha}
     return None
@@ -390,25 +442,58 @@ def newest(shas: list[str]) -> str | None:
     return best
 
 
-def round_state(cfg: dict, refs: dict[str, str] | None = None, history: bool = False) -> dict:
+def round_state(cfg: dict, refs: dict[str, str] | None = None, history: bool = False, timing: bool = False) -> dict:
     """The current round (the lowest one not completed by every seat in it), its pinned start
     revision and seat set, and who has completed it. With history, the completed rounds too."""
     refs = ref_snapshot() if refs is None else refs
     n, start, seats, past = 1, three_way(cfg), active_seats(cfg), []
+    excluded, timings, handoffs = {}, [], {}
     while True:
         rec_sha, rec = round_record(n, refs)
         if rec:
             start, seats = rec["start"], rec["seats"].split(",")
+            for seat in seats:
+                excluded.pop(seat, None)
+        else:
+            joined = {seat for seat, rnd in excluded.items()
+                      if refs.get(ref(seat, f"rejoin/{rnd}"))}
+            seats = [seat for seat in active_seats(cfg) if seat not in excluded or seat in joined]
         done = {s: completion(s, n, refs) for s in seats}
         if rec and all(done.values()):
             end = newest([d["sha"] for d in done.values() if d["kind"] == "turn"]) or start
             if history:
                 past.append({"round": n, "start": start, "seats": seats, "completed": end,
                              "done": {s: {**d, **commit_info(d["sha"])} for s, d in done.items()}})
+            for seat, outcome in done.items():
+                if outcome["kind"] == "skip":
+                    excluded[seat] = n
+                    handoffs[seat] = outcome["handoff"]
+            if timing and rec.get("timeout_profile"):
+                samples = {}
+                for seat, outcome in done.items():
+                    if outcome["kind"] != "turn":
+                        continue
+                    event = ref_toml(refs, ref(seat, f"published/{n}"), "published.toml")
+                    recovery = repair_record(refs, seat, n)
+                    if (event.get("turn") == outcome["sha"] and event.get("at") and event.get("clean") == "yes"
+                            and (not recovery or parse_time(recovery["at"]) > parse_time(event["at"]))):
+                        elapsed = (parse_time(event["at"]) - parse_time(rec["opened_at"])).total_seconds()
+                        if elapsed >= 0:
+                            samples[seat] = int(elapsed)
+                timings.append({"round": n, "profile": rec["timeout_profile"],
+                                "seats": seats, "samples": samples})
             n, start = n + 1, end
             continue
         out = {"round": n, "start": start, "seats": seats, "record": rec_sha,
-               "done": {s: (d["kind"] if d else None) for s, d in done.items()}}
+               "done": {s: (d["kind"] if d else None) for s, d in done.items()},
+               "timeout": {k: rec[k] for k in ("opened_at", "deadline", "timeout_seconds",
+                               "timeout_source", "timeout_profile", "observed_max_seconds",
+                               "sample_rounds", "sample_counts") if k in rec},
+               "excluded": excluded, "skip_handoffs": handoffs,
+               "repairs": {seat: repair_record(refs, seat, n) for seat in seats
+                           if ref(seat, f"repair/{n}") in refs}}
+        if timing:
+            out["timings"] = timings
         if history:
             out["history"] = past
         return out
@@ -416,7 +501,7 @@ def round_state(cfg: dict, refs: dict[str, str] | None = None, history: bool = F
 
 def commit_info(sha: str) -> dict:
     """Enough to count reactive turns per resolved question, follow-through and time to resolution."""
-    if is_pass(sha):
+    if is_pass(sha) or skipped(sha):
         return {"time": git("log", "-1", "--format=%cI", sha)}
     files = [f for f in git("show", "--name-only", "--format=", sha).splitlines()
              if f.startswith(TURN_DIR) and f.endswith(".md") and f.count("/") == TURN_DIR.count("/")]
@@ -434,8 +519,16 @@ def open_round(cfg: dict, st: dict) -> str:
     if st["record"]:
         return st["record"]
     name = f"refs/heads/exchange/rounds/{st['round']}"
-    rec = make_commit("round.toml", {"round": st["round"], "start": st["start"], "seats": ",".join(st["seats"])},
-                      None, f"exchange round {st['round']}: start {short(st['start'])}")
+    fields = {"round": st["round"], "start": st["start"], "seats": ",".join(st["seats"])}
+    policy = timeout_settings(cfg)
+    if policy:
+        samples = round_state(cfg, timing=True)["timings"]
+        budget = timeout_budget(policy, st["seats"], samples)
+        opened = now_utc()
+        fields.update(budget, timeout_profile=policy["profile"], opened_at=iso(opened),
+                      deadline=iso(opened + dt.timedelta(seconds=budget["timeout_seconds"])),
+                      repair_seconds=policy["repair_seconds"])
+    rec = make_commit("round.toml", fields, None, f"exchange round {st['round']}: start {short(st['start'])}")
     if create_ref(name, rec):
         return rec
     return remote_sha(name)
@@ -484,7 +577,7 @@ def claim_ref(name: str, head: str) -> str:
         return "ok"
     if not ok("cat-file", "-e", cur):
         git("fetch", "-q", "origin", name, check=False)
-    if ok("merge-base", "--is-ancestor", cur, "origin/master") or is_pass(cur):
+    if ok("merge-base", "--is-ancestor", cur, "origin/master") or is_pass(cur) or skipped(cur):
         return "landed"
     return "ok" if ok("push", "-q", f"--force-with-lease={name}:{cur}", "origin", f"{head}:{name}") else "lost"
 
@@ -571,7 +664,12 @@ def begin(seat: str, wake: str | None, session: str, note: str | None = None) ->
             print("\n".join("  " + b for b in blockers(st, cfg)))
             return 8
         rec = open_round(cfg, st)
-        rnd = {"round": str(st["round"]), "base": st["start"]}
+        snapshot = ref_snapshot()
+        _, chosen = round_record(st["round"], snapshot)
+        if not rec or not chosen or seat not in chosen["seats"].split(",") or completion(seat, st["round"], snapshot):
+            print("BARRIER: the round changed before begin; refresh the inbox")
+            return 8
+        rnd = {"round": str(st["round"]), "base": chosen["start"]}
         wake = wake or rec   # a round turn nothing addressed: its wake is the round itself
     if not wake:
         print("--wake is required")
@@ -745,6 +843,7 @@ def publish(seat: str, session: str, wake: str, enabled: str, expires: str, now:
             print(f"BARRIER: {seat} has no open turn in round {st['round']} (lease round {rnd}, "
                   f"completed: {st['done'].get(seat)}); one turn or pass per seat per round")
             return 8
+    timed = tw and bool(st["timeout"].get("deadline"))
     good, why = guard(seat, session, enabled, expires, now, acks)
     if good:
         synced, why7 = peer_sync(seat, seen, config())
@@ -771,6 +870,40 @@ def publish(seat: str, session: str, wake: str, enabled: str, expires: str, now:
                     print(f"UNREAD PEER RESULT (landed during publication): {why7}\nDraft kept at {head} "
                           f"(rebased; also under exchange/{seat}/blocked/). Nothing was acknowledged.")
                     return 7
+                if timed:
+                    # The outcome, timing record, wake and master update form one transaction.
+                    # Never reserve an unlanded outcome that a later skip might overwrite.
+                    good, why = guard(seat, session, enabled, expires, now, acks)
+                    if not good:
+                        create_ref(ref(seat, f"blocked/{short(wake)}-{stamp()}"), head)
+                        print(f"BLOCKED: {why}; draft preserved at {head}")
+                        return 5
+                    outcome = ref(seat, f"round/{rnd}")
+                    clock = ref(seat, f"published/{rnd}")
+                    if remote_sha(outcome) or remote_sha(done):
+                        kept = create_ref(ref(seat, f"blocked/{short(wake)}-{stamp()}"), head)
+                        print(f"BARRIER: round {rnd} or wake already has an outcome; "
+                              f"draft {'preserved on origin' if kept else 'kept locally'} at {head}")
+                        return 8
+                    clean = "no" if blocked_draft(seat, int(rnd), st["timeout"]["opened_at"], ref_snapshot()) else "yes"
+                    event = make_commit("published.toml", {"at": iso(now_utc()), "turn": head, "clean": clean},
+                                        None, f"exchange publication time {seat} round {rnd}")
+                    if ok("push", "-q", "--atomic", f"--force-with-lease={outcome}:",
+                          f"--force-with-lease={done}:", f"--force-with-lease={clock}:",
+                          "origin", "HEAD:master", f"{head}:{outcome}", f"{head}:{done}", f"{event}:{clock}"):
+                        git("fetch", "-q", "origin", "master")
+                        print(f"LANDED {head} (round {rnd})")
+                        if acks:
+                            print("ACKED " + " ".join(write_acks(seat, list(acks))))
+                        return 0
+                    fetch()
+                    if remote_sha(outcome) == head and ok("merge-base", "--is-ancestor", head, "origin/master"):
+                        # A disconnected client can lose the success response after origin committed.
+                        if acks:
+                            print("ACKED " + " ".join(write_acks(seat, list(acks))))
+                        print(f"LANDED {head} (round {rnd})")
+                        return 0
+                    continue
                 # one publication per (seat, wake) and one completion per (seat, round); a claim on an
                 # unlanded draft from a failed attempt moves with the retry
                 for name in (done, ref(seat, f"round/{rnd}")):
@@ -847,12 +980,118 @@ def pass_round(seat: str, session: str, note: str | None, enabled: str,
     if not allowed:
         print(f"BLOCKED: {why}")
         return 5
-    got = claim_ref(ref(seat, f"round/{rnd}"), obj)
+    outcome = ref(seat, f"round/{rnd}")
+    got = ("ok" if create_ref(outcome, obj) else "lost") if st["timeout"] else claim_ref(outcome, obj)
     if got != "ok":
         print(f"DUPLICATE: round {rnd} already complete for {seat}")
         return 3
     print(f"PASSED round {rnd}")
     return 0
+
+
+def blocked_draft(seat: str, n: int, opened_at: str, refs: dict[str, str]) -> str:
+    lease_ref = refs.get(ref(seat, "lease"))
+    if not lease_ref:
+        return ""
+    lease = ref_toml(refs, ref(seat, "lease"), "lease.toml")
+    if lease.get("round") != str(n) or not lease.get("wake"):
+        return ""
+    first = parse_time(opened_at).strftime("%Y%m%dT%H%M%SZ")
+    prefix = ref(seat, f"blocked/{short(lease['wake'])}-")
+    drafts = [(key, sha) for key, sha in refs.items() if key.startswith(prefix)
+              and key.removeprefix(prefix) >= first]
+    return max(drafts)[1] if drafts else ""
+
+
+def recover_round(action: str, seat: str, rnd: int, enabled: str, expires: str,
+                  now: str | None, note: str | None, seen: str | None) -> int:
+    """Custodian actions taking explicit owner window inputs, never changing another seat's holds."""
+    fetch()
+    cfg = config()
+    policy = timeout_settings(cfg)
+    at = parse_time(now) if now else now_utc()
+    allowed, why = owner_allows(enabled, expires, at)
+    if not allowed or not three_way(cfg) or not policy:
+        print(f"BLOCKED: {why if not allowed else 'timed barrier is not enabled'}")
+        return 5
+    refs = ref_snapshot()
+    st = round_state(cfg, refs)
+    if action == "rejoin":
+        if st["excluded"].get(seat) != rnd:
+            print(f"BARRIER: {seat} has no outstanding skip from round {rnd}")
+            return 8
+        if not seen or resolve(seen) != git("rev-parse", "origin/master"):
+            print("BLOCKED: catch up with master and give its exact SHA with --seen")
+            return 5
+        if live(read_lease(seat)[1], at):
+            print("BLOCKED: the previous turn lease is still live; depart or let it expire")
+            return 5
+        name = ref(seat, f"rejoin/{rnd}")
+        target = make_commit("rejoin.toml", {"seat": seat, "skipped_round": rnd, "seen": resolve(seen)},
+                             None, f"exchange rejoin {seat} after round {rnd}")
+    else:
+        rec_sha, record = round_record(rnd, refs)
+        if rnd != st["round"] or seat not in st["seats"] or st["done"].get(seat) or not record.get("deadline"):
+            print(f"BARRIER: no open timed turn in round {rnd} for {seat}")
+            return 8
+        draft = blocked_draft(seat, rnd, record["opened_at"], refs)
+        recovery = st["repairs"].get(seat)
+        if action == "repair":
+            if recovery:
+                print(f"REPAIR ALREADY RECORDED for {seat} round {rnd} until {recovery['until']}")
+                return 3
+            if at < parse_time(record["deadline"]) and not draft:
+                print(f"NOT DUE: no recorded block; deadline is {record['deadline']}")
+                return 8
+            until = min(parse_time(expires), at + dt.timedelta(seconds=int(record["repair_seconds"])))
+            name = ref(seat, f"repair/{rnd}")
+            target = make_commit("repair.toml", {"seat": seat, "round": rnd, "round_ref": rec_sha,
+                                  "at": iso(at), "until": iso(until), "draft": draft,
+                                  "reason": "publication-blocked" if draft else "timeout"},
+                                 None, f"exchange repair {seat} round {rnd}")
+        else:
+            others = [s for s in st["seats"] if s != seat]
+            if len(others) < 2 or not all(st["done"].get(s) in ("turn", "pass") for s in others):
+                print("BARRIER: a skip requires two or more other seats that have completed")
+                return 8
+            if not recovery or recovery["round_ref"] != rec_sha or at < parse_time(recovery["until"]):
+                print("BARRIER: the recorded repair window must finish before a skip")
+                return 8
+            clean_note = " ".join((note or "").split()).replace('"', "'").replace(chr(92), "/")[:800]
+            if not clean_note:
+                print("BLOCKED: give a repair handoff or the unanswered question with --note")
+                return 5
+            name = ref(seat, f"round/{rnd}")
+            target = make_commit("skip.toml", {"seat": seat, "round": rnd, "round_ref": rec_sha,
+                                 "at": iso(at), "repair": refs[ref(seat, f"repair/{rnd}")],
+                                 "draft": draft or recovery["draft"], "note": clean_note},
+                                 None, f"{SKIP_MSG} {seat} round {rnd}")
+    allowed, why = owner_allows(enabled, expires, parse_time(now) if now else now_utc())
+    if not allowed:
+        print(f"BLOCKED: {why}")
+        return 5
+    if not create_ref(name, target):
+        print(f"DUPLICATE: {name} already resolved or concurrent write won; refresh")
+        return 3
+    print(f"{action.upper()} {seat} round {rnd} {target}")
+    return 0
+
+
+def recovery_due(st: dict, refs: dict[str, str], at: dt.datetime) -> tuple[str, str] | None:
+    deadline = st["timeout"].get("deadline")
+    if not deadline:
+        return None
+    for seat, done in st["done"].items():
+        if done:
+            continue
+        recovery = st["repairs"].get(seat)
+        if recovery:
+            others = [d for s, d in st["done"].items() if s != seat]
+            if len(others) >= 2 and all(d in ("turn", "pass") for d in others) and at >= parse_time(recovery["until"]):
+                return "SKIP_READY", seat
+        elif at >= parse_time(deadline) or blocked_draft(seat, st["round"], st["timeout"]["opened_at"], refs):
+            return "REPAIR_DUE", seat
+    return None
 
 
 def rounds(as_json: bool) -> int:
@@ -861,8 +1100,10 @@ def rounds(as_json: bool) -> int:
     if not three_way(cfg):
         print("two-way: no rounds")
         return 0
-    st = round_state(cfg, history=True)
+    refs = ref_snapshot()
+    st = round_state(cfg, refs, history=True, timing=True)
     st["waiting_on"] = blockers(st, cfg)
+    st["recovery_due"] = recovery_due(st, refs, now_utc()) if timeout_settings(cfg) else None
     print(json.dumps(st, indent=1))
     return 0
 
@@ -933,6 +1174,7 @@ def wait_round(seat: str, interval: int, timeout: int, expires: str | None, cfg:
     Peer turns of the current round can be read at any time; they wake nobody."""
     import time
     start, last = now_utc(), None
+    policy = timeout_settings(cfg)
     while True:
         if expires and now_utc() >= parse_time(expires):
             print("EXPIRED")
@@ -942,12 +1184,26 @@ def wait_round(seat: str, interval: int, timeout: int, expires: str | None, cfg:
         if snap != last:
             last = snap
             fetch()
-            st = round_state(cfg)
+            refs = ref_snapshot()
+            st = round_state(cfg, refs)
             busy = live(read_lease(seat)[1], now_utc())
-            if seat in st["seats"] and not st["done"].get(seat) and not busy:
+            if policy and not busy and not st["repairs"].get(seat) and st["timeout"].get("deadline") and (
+                seat in st["seats"] and not st["done"].get(seat)
+                and (now_utc() >= parse_time(st["timeout"]["deadline"]) or
+                     blocked_draft(seat, st["round"], st["timeout"]["opened_at"], refs))
+            ):
+                print(f"REPAIR_DUE {seat} round {st['round']}; check the owner window and custody")
+                return 12
+            if seat in st["seats"] and not st["done"].get(seat) and not busy and not st["repairs"].get(seat):
                 print(f"ROUND {st['round']} from {st['start']}: read the journal at that revision, then begin")
                 print(json.dumps(inbox(seat), indent=1))
                 return 0
+        if st["done"].get(seat) and policy:
+            due = recovery_due(st, refs, now_utc())
+            if due:
+                action, target = due
+                print(f"{action} {target} round {st['round']}; check the owner window and custody")
+                return 12
         if (now_utc() - start).total_seconds() >= timeout:
             st = round_state(cfg)
             print(f"TIMEOUT at the barrier of round {st['round']}; run wait again. Waiting on:")
@@ -970,7 +1226,8 @@ def show() -> int:
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("command", choices=["inbox", "begin", "renew", "guard", "publish", "end", "show", "wait",
-                                        "ack", "pass", "round"])
+                                        "ack", "pass", "round", "repair", "skip", "rejoin"])
+    p.add_argument("--round-number", type=int, help="exact round for repair, skip, or rejoin")
     p.add_argument("--seen", help="publish (three-way): the newest peer turn this publication has read")
     p.add_argument("--ack", nargs="*", default=[], help="publish/ack: addressed commits or intervention "
                    "commits this turn answers (acknowledged for this seat only)")
@@ -997,6 +1254,10 @@ def main() -> int:
     if a.command == "inbox":
         print(json.dumps(inbox(a.seat), indent=1))
         return 0
+    if a.command in ("repair", "skip", "rejoin"):
+        if not (a.enabled and a.expires and a.round_number and a.round_number > 0):
+            p.error("--enabled, --expires, and a positive --round-number are required")
+        return recover_round(a.command, a.seat, a.round_number, a.enabled, a.expires, a.now, a.note, a.seen)
     if not a.session:
         p.error("--session is required")
     if a.command == "begin":

@@ -21,6 +21,16 @@ watch = [
   "frontier/atlas/",
 ]
 
+# Optional, owner-enabled at a clean round boundary after every custodian loads the new runner.
+# No built-in duration: set cold_start_seconds and repair_seconds for this exchange.
+# [exchange.barrier_timeout]
+# enabled = true
+# profile = "identifier-for-this-harness-effort-and-turn-scope"
+# cold_start_seconds = <owner budget>
+# repair_seconds = <owner budget>
+# min_clean_per_seat = <number of representative clean turns>
+# multiplier = 2
+
 [seats.seat-a]
 agent = "Claude Code"
 other = "seat-b"

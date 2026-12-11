@@ -183,6 +183,7 @@ def build(tmp: pathlib.Path, old_rev: str):
     s = (seed / EX / "relay/relay.toml").read_text()
     import re
     s = re.sub(r'^start = "[0-9a-f]+"', f'start = "{start}"', s, count=1, flags=re.M)
+    s = re.sub(r'^three_way = ".*"$', 'three_way = ""', s, count=1, flags=re.M)
     (seed / EX / "relay/relay.toml").write_text(s)
     git(seed, "commit", "-qam", "journal: fixture config")
     git(seed, "push", "-q", "origin", "HEAD:master")

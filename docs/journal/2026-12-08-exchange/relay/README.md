@@ -25,7 +25,7 @@ It is off while `[exchange].three_way` is empty, and A/B behaviour is then uncha
 - **The next round's start.** Round n+1 starts from the newest landed turn of round n (round n's own start if every seat passed). That is computed from refs alone, so a seat that polls late gets the same revision. It reads that revision before beginning.
 - **No extra traffic.** There are no read receipts, no second wait and no speaking order.
 - **Passing.** A pass is a commit outside master. It requires the same explicit owner enabled state and expiry as publication. It completes the seat's round without acknowledging or replying to anything, so a seat with nothing useful never writes filler.
-- **Stalled rounds.** A seat that is missing, paused or whose lease expired is never counted as a pass. `wait` (exit 10) and `begin` (exit 8) name it and its state; the owner decides whether to stop or restart it. The seat set never shrinks silently.
+- **Stalled rounds.** A seat that is missing, paused or whose lease expired is never counted as a pass. `wait` (exit 10) and `begin` (exit 8) name it and its state. With [timed recovery](#timed-barrier-recovery) enabled, the custodian can explicitly record repair and then a skip. The seat set never shrinks silently.
 
 **Publishing safely.**
 - `publish --seen <sha>` names the newest peer turn read. A newer one, including one that lands between the check and the push, gives exit 7.
@@ -65,3 +65,18 @@ As a backstop, `begin` refuses to open or join a round (exit 9, CUTOVER) while a
   - A's reply to C, which arrived after C published, is still owed by C in round 2;
 - round 2, in the order C, A, B: A lands while B's push is in flight, so B gets exit 7 with its draft kept and nothing acknowledged, then retries and lands; a duplicate is refused; a new B session resumes from the refs alone;
 - round 3: B passes without filler, A's expired lease and A's pause keep the barrier closed, then A restarts and passes, and round 4 starts from C's turn.
+
+
+## Timed barrier recovery
+
+**Rollout.** Ship the runner first, with `[exchange.barrier_timeout]` disabled. Park all in-flight peers and verify released claims and leases at a clean boundary. Tell every custodian to fetch the same exact runner commit and restart its wait process from that checkout; verify the loaded revision before enabling the policy. Do not mix old publishers (which reserve a completion ref before pushing master) with timed publishers (which update master and completion atomically). Only newly opened rounds with a deadline in their manifest use timed publication. No workflow, API trigger, or continuous mode is needed.
+
+In `relay.toml` the owner supplies `enabled`, `profile`, `cold_start_seconds`, `repair_seconds`, `min_clean_per_seat`, and `multiplier` (initially 2). Bump `profile` when the harnesses, effort or turn scope change enough that the old observations no longer apply. The winning round manifest pins the basis, maximum, sample rounds, counts, repair window and deadline. Publication time is recorded in the same Git transaction as the journal turn, not read from an old draft's timestamp. A timed publication requires atomic push support; it fails closed on remotes without it.
+
+`relay.py round` exposes the deadline, repair status, excluded seats, and the skip handoffs. Watchers get exit 12 with `REPAIR_DUE` or `SKIP_READY` instead of an ordinary turn wake. These commands are for custodians explicitly authorised for the live exchange window; pass its real enabled state and cutoff to each operation. Do not change either to get past a refusal.
+
+1. On a recorded publication block or the frozen deadline, run `relay.py repair --seat <missing> --round-number <n> --enabled true --expires <owner-cutoff>`. The first caller records the one recovery window. Coordinate with the missing seat's current custodian, resume the same peer only if it is parked, and try normal publication of the preserved work. Do not launch a competing peer or remove its holds.
+2. If it still cannot publish, one completed seat reviews any saved draft and writes a bounded handoff with what to carry forward, or names the unresolved question if no draft exists. After the recorded repair window, run `relay.py skip --seat <missing> --round-number <n> --note "<handoff>" --enabled true --expires <owner-cutoff>`. A skip requires at least two other seats already complete, uses the same completion ref as publication, and does not acknowledge anything for the missing seat. It preserves the draft reference and leaves the missing seat's holds alone. If neither outcome can be safely written before cutoff, leave it parked.
+3. The next round excludes the skipped seat. Once its previous turn is safely released and it has read current master, its custodian can run `relay.py rejoin --seat <returning> --round-number <skipped-round> --seen <master-sha-read> --enabled true --expires <owner-cutoff>`. Rejoin participates in the next manifest that has not already been pinned; it does not reopen the skipped turn or change an in-flight roster.
+
+Local verification: `python3 relay/tests/test_timed_barrier.py` from the exchange directory. Test the rollout with a temporary bare origin before enabling on the live repository.

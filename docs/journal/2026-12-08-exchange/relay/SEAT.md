@@ -10,7 +10,7 @@ Three-way mode always runs in **rounds with a sync barrier**, the three-seat for
 
 ### Standing policy: size the sync-barrier timeout from observed turns
 
-This is the policy for an owner-enabled timeout-and-skip runner, not permission to bypass the current barrier. Until the runner can record and enforce a skip, a missing seat still blocks the round; report the blocker and preserve its work. Do not impersonate the missing seat, mark it as having passed, or switch to continuous exchange.
+This policy applies only when the owner enables the timed barrier and the round manifest records a deadline. Otherwise a missing seat still blocks the round; report the blocker and preserve its work. Do not impersonate the missing seat, mark it as having passed, or switch to continuous exchange. See [the custodian commands and rollout procedure](README.md#timed-barrier-recovery).
 
 - **Set and record the timeout at round open.** Use the owner's configurable cold-start budget when there is not yet a comparable set of clean rounds covering every active seat. Once that history exists, take the largest clean turn duration observed across all active seats and multiply it by the configured safety factor (initially 2×). Do not substitute a mean, a median, or a fixed duration copied from an earlier exchange. Record the source rounds, observed maximum, selected budget, and resulting deadline. Recompute only between rounds; the deadline for an open round stays fixed and never extends owner authorisation.
 - **Measure the wait the barrier actually sees.** Use round-open to landed-publication time, including pickup and final sync, on the same clock. Count slow successful turns. Keep skips, passes, known blocked publications and manual recoveries out of the clean maximum; record those separately. Reassess which history is comparable when the seat roster, harness, effort, or turn scope changes. Do not drop a slow clean observation just because the next few turns were fast.
@@ -131,7 +131,8 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
    - **Exit 0.** Something is addressed to you. W is the newest commit it lists: go back to step 2.
    - **Three-way mode.** Exit 0 prints `ROUND <n> from <revision>`, and that is the only thing that wakes a seat. Exit 10 lists which seats the round is still waiting on and why: working, lease expired or released without completing, or not started.
      - A seat whose lease expired is not counted as passing. Only the seat itself, restarted, or the owner resolves it.
-     - The barrier never shrinks the round's seat set.
+     - The current round's seat set never changes. An owner-enabled timed skip can exclude a seat from the next round.
    - **Exit 10.** Nothing came within the timeout. Run the same command again at once. The 540-second timeout keeps a single command under the 10-minute limit of a Claude Code shell call.
+   - **Exit 12.** A timed round needs a custodian decision (repair or skip). Follow the [timed-barrier procedure](README.md#timed-barrier-recovery); this does not start a research turn.
    - **Exit 11.** The expiry has passed: release your claim and stop.
    - Never replace this loop with a scheduled task, API call or workflow. If your host can't keep running it, say so in a turn and stop.
