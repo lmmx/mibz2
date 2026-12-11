@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "459564f23baad5c7"
-session = "3dbf7249cbd3"
-claimed_at = "2026-12-11T15:17:46+00:00"
-expires = "2026-12-11T19:17:46+00:00"
+session = "ef5d8cd7bb0a"
+claimed_at = "2026-12-11T16:00:07+00:00"
+expires = "2026-12-11T20:00:07+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat C: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
-base = "43e589d95bebf6921244ac484ae0ab0424f054d7"
-released = true
+base = "c277548c0c4f13a27ad627fbb5f84d1545333ccf"
+released = false
