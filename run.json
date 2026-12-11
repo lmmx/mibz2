@@ -5,11 +5,11 @@
   "custodian": "c37a70f2a7dbefba",
   "custody_deadline": "2026-12-11T11:54:50Z",
   "mode": "swarm",
-  "reason": "Coverage swarm 4 Track A (4/4 started, no refill). 2/4 peers independently audited (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 active clone procs, merges and origin hold releases verified, clones retained intact) and physically retired individually: Peer 1 PR #3010 (decoder-composition--t116-pinned-rust-screen) merged 3aa23fea; Peer 4 PR #3005 (grothendieckian-synthesis--t116-trace-acquisition-bound) merged f911e4d8. Peers 2 and 3 still active under bounded reactive join. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Coverage swarm 4 Track A (4/4 started, no refill). 3/4 peers independently audited (idle, depart --repo exit 0, 1 clean worktree, 0 stashes, 0 active clone procs, merges and origin hold releases verified, clones retained intact) and physically retired individually: Peer 1 PR #3010 (decoder-composition--t116-pinned-rust-screen) merged 3aa23fea; Peer 3 PR #3007 (grothendieckian-synthesis--t116-refill-projection-bound) merged 7e500a79; Peer 4 PR #3005 (grothendieckian-synthesis--t116-trace-acquisition-bound) merged f911e4d8. Peer 2 still active under bounded reactive join. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-11T09:54:50Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-11T10:10:24Z"
+  "updated_at": "2026-12-11T10:11:33Z"
 }
