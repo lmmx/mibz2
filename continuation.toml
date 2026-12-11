@@ -8,11 +8,15 @@ claim = "t116-i9-stage3-queue"
 critical = false
 declared_at = 1796965112
 dep = "hold-free:workstation-duration-pressure"
+disposed_at = 1796984160
+disposition = "Registered bench-t116-i9-stage3 on research/t116-i9-stage3-recipe (expect=90m) via queue-only PR #3026 (merged at exact head 8858254317fdca1571a7feb70f27a015aa652d20 -> master 8a4fa6548e85c55418d048e7658c95d102701290) and signalled ready/bench-t116-i9-stage3 at exact reviewed pin 8ebf7fde85dd98d1a306c79650249b1278409081 via run-signal.yml run 48761550298 (verified via git ls-remote --tags origin and frontier.py workstation). Physical evidence not yet returned; execution left to the workstation runner."
 first_acquired_at = 1796983347
 independent = false
 key = "t116-i9-stage3-queue--register-trial"
 last_detail = "no live hold on workstation-duration-pressure"
 next = "Acquire the ordinary queue claim after admission. If master still has idea, an independent participant integrates card-only PR #3025 at aa6f6a8868d95a70d5acc27d0b227474f3a01b2f first. Check queue, history, evidence and hold/ready tags; add bench-t116-i9-stage3 on research/t116-i9-stage3-recipe expect=90m. With that row on master, signal PR #3023 head 8ebf7fde85dd98d1a306c79650249b1278409081, formal review 6292947662, after fresh green checks. Leave execution to the normal workstation runner."
+next_key = "t116-i9-stage3-queue--read-evidence"
+next_started_at = 1796984160
 priority = 1
 ready_observed = 1796983347
-state = "acquired"
+state = "done"
