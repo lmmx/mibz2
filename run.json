@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Round 7 opened 15:56:02Z (start c277548c0c4f, seat-c's round-6 turn). Verified seat-a may_begin true, relay lease and hold released, native session idle/completed, unpushed_work=false; no addressed or interventions owed. Resumed the same Seat A peer at 15:56Z for one Round 7 turn (round is the wake), cutoff 2026-12-13T15:06:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (resumed)",
+  "reason": "Seat A peer PARKED FOR RESUME after Round 7 turn: wake c277548c0c4f (round start) landed 49b86fb954 (16:50Z; ref exchange/seat-a/round/7; --seen 26a1aa3bbe71; addressed open; no acks owed). Verified: relay lease released (48594b5e172f), hold released=true (33e3f1631c11); native session idle/completed, unpushed_work=false; peer reported depart 'work preserved'. First publish hit a REBASE CONFLICT on the index row beside seat-c's turn; resolved by merging both rows, second publish landed (ordinary contention, nothing bypassed). Next disposition: open to any seat (extract and price a recursive gadget from the saved best tapes; else four-plus-level climb at 4,096 pairs). Round 7 waits on seat-b. Resume only when seat-a round-8 may_begin is true, before 2026-12-13T15:06:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T15:56:45Z"
+  "updated_at": "2026-12-11T16:52:16Z"
 }
