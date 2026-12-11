@@ -9,5 +9,5 @@ mechanisms = ["t116-pair-projection-cache-floor"]
 programmes = ["grothendieckian-synthesis"]
 question = "Can exact two-segment paging projections certify compulsory-plus-refill lower bounds independently of lane scheduling, while avoiding double counting shared fills and separating that lower bound from dependent-read overlap?"
 base = "d8d3f5a3c75cf0a57f3a137c0bfa5f2c9532cdc9"
-released = false
+released = true
 checkpoint = "research/t116-refill-projection-bound"
