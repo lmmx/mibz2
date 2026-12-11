@@ -1,0 +1,14 @@
+id = "decoder-composition--primary-bucket-wrap"
+holder = "codex"
+instance = "e0ba974e082a6570"
+session = "dbaf6478bc51"
+claimed_at = "2026-12-11T03:16:01+00:00"
+expires = "2026-12-11T05:16:01+00:00"
+owned_paths = ["research/composition-probes/primary-bucket-wrap/"]
+mechanisms = ["primary-bucket-circular-predecessor"]
+programmes = ["decoder-composition"]
+question = "What exact part of the bridge minimax survives one backward wrap within the primary bucket, and can a reader use that wrap without an index of other letters?"
+draws_on = ["a3b51994401a67c3605b02edab6faa6b85a823be:research/composition-probes/exchange-seat-c/unbounded-excess"]
+checkpoint = "research/primary-bucket-wrap"
+base = "a3b51994401a67c3605b02edab6faa6b85a823be"
+released = false
