@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Owner-authorised pref swarm 1: resumable exchange seat C (three-way mode enabled at b59e066e7971 via 27cae6b3aa5c), one native peer in own clone /home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c, one turn at a time with sync barrier, deadline 2026-12-11T08:30:00Z. Verified clean A/B boundary and round 1 may_begin=true for seat-c before launch.",
+  "reason": "Resumable Seat C peer admitted for round 1 (start b59e066e7971, activation commit 27cae6b3aa5c, deadline 2026-12-11T08:30:00Z). Own clone /home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c. Custodian watching Git for three-seat round participation and departure.",
   "requested": 1,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
-  "state": "launching",
-  "unarchived": 0,
-  "updated_at": "2026-12-11T02:40:36Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T02:41:17Z"
 }
