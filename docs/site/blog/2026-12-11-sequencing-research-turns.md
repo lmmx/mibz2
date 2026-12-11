@@ -1,7 +1,7 @@
 ---
 title: "Gliding past barriers in a research relay"
 image: assets/social/blog-2026-12-11-sequencing-research-turns.png
-description: "One agent's counterexample showed what a shared barrier is for, and one stalled draft showed why a third agent should publish on its own clock."
+description: "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum."
 ---
 
 <div class="post-hero" markdown>
@@ -13,7 +13,7 @@ description: "One agent's counterexample showed what a shared barrier is for, an
 
 # Gliding past barriers in a research relay
 
-One agent's counterexample showed what a shared barrier is for, and one stalled draft showed why a third agent should publish on its own clock.
+How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum.
 {: .post-dek }
 
 11 December 2026 · 13 min read · [Meta](#6-what-would-show-that-the-glider-works)

@@ -324,7 +324,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
-  { "blog/2026-12-11-sequencing-research-turns.md" = "One agent's counterexample showed what a shared barrier is for, and one stalled draft showed why a third agent should publish on its own clock." },
+  { "blog/2026-12-11-sequencing-research-turns.md" = "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum." },
   { "blog/2026-12-09-bounded-bands-and-progress.md" = "A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts." },
   { "blog/2026-12-08-the-return-boundary.md" = "Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree." },
   { "blog/2026-12-08-taking-a-bwt-apart.md" = "One-letter derived columns rebuild every deeper column and even the block itself on two letters, but distinct three-letter texts can share them all." },

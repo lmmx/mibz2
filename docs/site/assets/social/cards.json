@@ -518,7 +518,7 @@
     "title": "A band cap cannot guarantee recompression progress"
   },
   "assets/social/blog-2026-12-11-sequencing-research-turns.png": {
-    "description": "One agent's counterexample showed what a shared barrier is for, and one stalled draft showed why a third agent should publish on its own clock.",
+    "description": "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum.",
     "foot": "lmmx.github.io/mibz2 · 11 December 2026",
     "kind": "meta",
     "section": " · Research blog",
