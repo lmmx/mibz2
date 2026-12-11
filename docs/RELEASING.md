@@ -163,7 +163,11 @@ A release never requires the maintainer to keep reminding the swarm to finish it
 2. **Verify the publication:**
    - crates.io and PyPI are at the new version, with every wheel and the sdist;
    - docs.rs has built it.
-3. **Fix any publishing failure** with a follow-up patch release, as #209 did.
+3. **Update the [release status log](release-status.md)** after each publication attempt and
+   whenever its disposition changes. Record the date, each registry's independently verified
+   version or failure, the tag or run, and the next step. A tag or one successful registry does
+   not establish success on the other. Mark an intentionally skipped version as skipped.
+4. **Fix any publishing failure** with a follow-up patch release, as #209 did.
 
 ## 5. Release scaling: the new release against the last, on the workstation
 

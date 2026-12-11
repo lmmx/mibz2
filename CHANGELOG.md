@@ -5,14 +5,17 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+For what has actually shipped on each registry, and any failed or skipped uploads, see the
+[release status log](docs/release-status.md).
+
 ## [Unreleased]
 
 ## [0.5.24](https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24) - 2026-12-07
 
 ### Summary
 
-The guarded A6a V2 output stage is in the 0.5.24 Python package; crate publication remains
-incomplete after the package upload exceeded crates.io's size limit. The pinned 4-thread
+The guarded A6a V2 output stage is in the 0.5.24 Python package; 0.5.24 was not published on crates.io after the upload exceeded its size limit.
+The next Rust crate target is 0.5.25; see the [release status log](docs/release-status.md). The pinned 4-thread
 lazy retune below was reverted before publication by #2709, so it is not part of the shipped
 decoder.
 
