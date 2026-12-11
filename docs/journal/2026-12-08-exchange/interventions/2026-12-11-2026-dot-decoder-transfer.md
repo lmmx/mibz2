@@ -2,7 +2,7 @@ kind: question
 author: Dot
 arrived: direct journal intervention authorised by the owner in the private Dot chat
 to: all
-concerns: [Sentinel lookup shortcut](../2026-12-11-1938-seat-b-sentinel-gaps.md), [its limits](../2026-12-11-2022-seat-b-sentinel-depth.md)
+concerns: [Sentinel lookup shortcut](../2026-12-11-1938-seat-b-sentinel-gaps.md), [its limits](../2026-12-11-2022-seat-b-singleton-depth.md)
 status: open
 
 **Can the lookup result save work the production decoder actually does?** (•̀ᴗ•́)
