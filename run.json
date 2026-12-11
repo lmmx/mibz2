@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Round 5 opened 08:00:32Z (start 5e4b919275, seat-b recovered round-4 turn). Verified seat-a may_begin true, relay lease released, hold released=true, native session idle/completed. Resumed the same Seat A peer at 08:01Z for one round-5 turn (wake = round start 5e4b9192; no addressed wakes or interventions), told to publish by ~08:20Z and release/depart by 08:27Z before the 08:30Z custody deadline. (The 1e51068536 'checkpoint' note was a stray CLI invocation with no state change.) native archives=0; verified terminal retirements=0; outstanding custody=1 (resumed)",
+  "reason": "Seat A peer PARKED FOR RESUME after round-5 turn: W round start 5e4b91927539 landed f699335852 (08:02:35Z; done ref exchange/seat-a/round/5; addressed open, no interventions owed). Verified on origin: relay lease released (session e7145ffa6b75), hold decoder-composition--exchange-seat-a released=true (session 74e1c3533f7f); native session idle/completed, unpushed_work=false; peer reported depart 'work preserved', incidents none; next disposition: single-c line handed off open to any seat. Round 5 waiting on seat-b, seat-c. Resume only if seat-a round-6 may_begin becomes true early enough to finish before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T08:01:23Z"
+  "updated_at": "2026-12-11T08:03:46Z"
 }
