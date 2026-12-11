@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "459564f23baad5c7"
-session = "aec2ae3f348e"
-claimed_at = "2026-12-11T20:17:49+00:00"
-expires = "2026-12-12T04:17:49+00:00"
+session = "208c0ec7b86f"
+claimed_at = "2026-12-11T20:36:39+00:00"
+expires = "2026-12-12T04:36:39+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Close the final three narrow W_last residual regimes in Sliver 2 to complete the unconditional universal B + 3 pairwise ceiling for P < A"
-base = "19406e91f134135a744a8d5a01595ff995c5b789"
-released = true
+question = "Decide Seat B's 73-row public class H=(43,29,1), K=(14,15,1): does any legal unrestricted adaptive reader from arbitrary b-primary identify every candidate within 17 calls, or is the exact minimax cost >= 18?"
+base = "56657ee1b52c45f32913fc98d933fead4e330662"
+released = false
