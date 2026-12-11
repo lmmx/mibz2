@@ -1,0 +1,11 @@
+id = "t116-k4-l2-miss-price-queue"
+holder = "antigravity"
+instance = "405c8fb42847a362"
+session = "05731db62590"
+claimed_at = "2026-12-11T23:47:00+00:00"
+expires = "2026-12-12T07:47:00+00:00"
+owned_paths = []
+mechanisms = []
+base = "6e2b54eda7061c37df61568b05b96273387c1cff"
+released = false
+purpose = "consolidation"
