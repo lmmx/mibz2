@@ -5,11 +5,11 @@
   "custodian": "630f16440f3eaf1f",
   "custody_deadline": "2026-12-11T06:14:54Z",
   "mode": "swarm",
-  "reason": "Independent exact-head technical review of T116 recipe #3023 at 8e05ab92e973. Native archives 0, verified retirements 0, outstanding 1.",
+  "reason": "Durable independent COMMENTED review 6292947662 on PR 3023 at 8ebf7fde85dd98d1a306c79650249b1278409081 after three off-hardware fixes. Native completion observed, origin preservation audit passed, no live processes or review holds. Native archives 0, verified terminal retirements 1, outstanding custody 0.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T04:14:54Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T04:15:13Z"
+  "updated_at": "2026-12-11T04:31:56Z"
 }
