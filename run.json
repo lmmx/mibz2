@@ -5,11 +5,11 @@
   "custodian": "42149ea8fe165ca9",
   "custody_deadline": "2026-12-11T11:51:25Z",
   "mode": "swarm",
-  "reason": "Coverage swarm 2 (owner bound 2 reached, master 4dadc215240b; no refill). Shared preference: backlog consolidation across the six claim-flow categories (closing stale merged review cards, reconciling unblocked/stale blocked/idea claims, combining/narrowing elevated obligations, clearing unattended non-held backlog gaps; PR #2253 and live aide work untouched, no relay changes). Peer 1 own-clone preflight verified (4dadc215, single worktree); shared Rust 1.99.1 warmed; Peer 2 admitted concurrently in own clone. Bounded reactive join active. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "Peer 2 completed and independently verified (idle, depart --repo exit 0, single clean worktree, 0 stashes, 0 active clone processes, PR #3027 merged f4cd5394->90ed4f9f reopening performance-tradeoff-pressure after #2291, origin hold released=true) and individually physically retired via kill (clone intact). Peer 1 still running; bounded reactive join active. No refill. native archives=0; physical retirements=1; verified terminal retirements=0; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-11T09:51:25Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-11T09:52:58Z"
+  "updated_at": "2026-12-11T10:12:11Z"
 }
