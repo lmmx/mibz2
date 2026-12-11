@@ -11,4 +11,4 @@ question = "What is the physical i9-10900K exposed per-L2-miss walk price a = (s
 draws_on = ["49ceb832091b332e4edfef868b93565414427cb3:docs/journal/2026-12-08-exchange/2026-12-11-1530-seat-a-top-level-overshoot.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t116-i9-stage3-recipe/README.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t116-i9-counter-qualification/README.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t120-piece-coded-edges/README.md"]
 checkpoint = "research/t116-k4-l2-miss-price-recipe"
 base = "49ceb832091b332e4edfef868b93565414427cb3"
-released = false
+released = true
