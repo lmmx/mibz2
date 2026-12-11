@@ -1,14 +1,13 @@
-id = "decoder-composition--pool-contention-combined"
+id = "decoder-composition--t116-pinned-rust-screen"
 holder = "antigravity"
-instance = "d4bab2d8beabbcca"
-session = "f5e02d5127f2"
-claimed_at = "2026-12-11T10:05:02+00:00"
-expires = "2026-12-11T14:05:02+00:00"
-owned_paths = ["research/composition-probes/pool-contention-combined/"]
-mechanisms = ["pool-contention-combined-dose"]
+instance = "a02224cf8f5039a8"
+session = "a8799b5748d5"
+claimed_at = "2026-12-11T10:05:09+00:00"
+expires = "2026-12-11T12:05:09+00:00"
+owned_paths = ["research/composition-probes/t116-pinned-rust-screen/"]
+mechanisms = ["t116-pinned-rust-lane-instructions"]
 programmes = ["decoder-composition"]
-question = "Read back, verify SHA-256 and frozen physical.py score, and record the verdict and next remedy test for returned i9 bundle bench-pool-contention-combined (origin/evidence f146a9fd, pool-contention-combined/run-20261209T113641Z, pin 298f8ee8c664)."
-draws_on = ["research/composition-probes/pool-contention-combined/README.md@94c4fb9f3d215a17defba3a9b5c4cc1ae0551380", "research/composition-probes/pool-contention-competitor/readback.md@94c4fb9f3d215a17defba3a9b5c4cc1ae0551380"]
-checkpoint = "research/pool-contention-combined-readback"
+question = "Does shipped Open stock K4 versus forced-unroll K8 at 16 anchors pass the pinned Rust 1.99.1 walk-Ir penalty <=5% screen, with K16 separate control?"
+checkpoint = "research/t116-pinned-rust-screen"
 base = "94c4fb9f3d215a17defba3a9b5c4cc1ae0551380"
 released = false
