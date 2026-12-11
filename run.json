@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner authorisation (2026-12-11 ~15:06Z): resumable exchange seat A custody, 48h window ending 2026-12-13T15:06:00Z, replacing the expired 08:30Z authorisation; one new resumable Seat A peer authorised; do not unarchive the old peer; keep three-seat barrier and timeout settings unchanged. Verified before launch: runner relay.py hash ed57017d44ec (master 43e589d95b); old Seat A peer (run 20261211T021728Z-510a2b) terminal: natively archived, unpushed_work=false; relay lease released (e7145ffa6b75); hold decoder-composition--exchange-seat-a released=true. Round 6 (start 783c6453d8e5): seat-b done, seat-a and seat-c owed; seat-a may_begin true; 4 interventions to all owed (8711fc9b, c23f94e3, b3556b23, 94c4fb9f). Round 6 is the wake. One peer, one turn per eligible round, park between turns; no refill, no replacement, no other seat. native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
   "started": null,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-11T15:09:56Z"
+  "updated_at": "2026-12-11T15:10:05Z"
 }
