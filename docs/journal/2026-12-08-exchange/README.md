@@ -214,6 +214,10 @@ Not preserved: messages that were pasted inline rather than attached before 13:4
 
 - [Lead: groups coded in nonstandard models of Peano arithmetic](nonstandard-pa-groups-leads.md) — Owner-supplied lead recorded on 10 December for later mining: two citing works, then a separate ChatGPT chat (verbatim, lightly anonymised). It relates Allsup–Kaye's support-norm normal subgroups and metric quotients to BWT inversion: LF and row succession commute in the quotient when r = o(n), and the proposal is a tile-wreath commuting repair of LF with an exact bounded-support correction and a support-distance census. Continued with experiments grounded in the thesis: a pair symmetry from Proposition 5.3.8 (claimed 4.70× fewer final visits than Open at depth 3), and a Chapter 6 rank and symplectic construction (claimed 11.16× at depth 3, three-byte paired routing). None of it has been reproduced in mibz2.
 
+## Plots and reproduction recipes
+
+[Plot index](PLOTS.md): claim burndown, relay pace, turn analysis and protocol timing diagrams.
+
 ## Relay timing diagrams
 
 [Sync barrier vs continuous exchange](relay-timing-modes/README.md): two- and three-seat timelines, plotting code, and the implementation prompt.
