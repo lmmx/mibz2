@@ -1,13 +1,13 @@
 id = "decoder-composition--t116-pinned-rust-screen"
-holder = "codex"
-instance = "808ca0df7006c98b"
-session = "3d5d26767775"
-claimed_at = "2026-12-10T15:32:11+00:00"
-expires = "2026-12-10T23:32:11+00:00"
+holder = "antigravity"
+instance = "a02224cf8f5039a8"
+session = "a8799b5748d5"
+claimed_at = "2026-12-11T10:05:09+00:00"
+expires = "2026-12-11T12:05:09+00:00"
 owned_paths = ["research/composition-probes/t116-pinned-rust-screen/"]
 mechanisms = ["t116-pinned-rust-lane-instructions"]
 programmes = ["decoder-composition"]
 question = "Does shipped Open stock K4 versus forced-unroll K8 at 16 anchors pass the pinned Rust 1.99.1 walk-Ir penalty <=5% screen, with K16 separate control?"
 checkpoint = "research/t116-pinned-rust-screen"
-base = "b011524e40f8a2947d25b3d25e01a016974baa47"
-released = true
+base = "94c4fb9f3d215a17defba3a9b5c4cc1ae0551380"
+released = false
