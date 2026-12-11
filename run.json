@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "checkpoint",
+  "reason": "Round 5 opened 08:00:32Z (start 5e4b919275, seat-b recovered round-4 turn). Verified seat-a may_begin true, relay lease released, hold released=true, native session idle/completed. Resumed the same Seat A peer at 08:01Z for one round-5 turn (wake = round start 5e4b9192; no addressed wakes or interventions), told to publish by ~08:20Z and release/depart by 08:27Z before the 08:30Z custody deadline. (The 1e51068536 'checkpoint' note was a stray CLI invocation with no state change.) native archives=0; verified terminal retirements=0; outstanding custody=1 (resumed)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T08:01:05Z"
+  "updated_at": "2026-12-11T08:01:23Z"
 }
