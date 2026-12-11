@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: one round 6 decision and departure before 2026-12-11T08:30:00Z"
 base = "783c6453d8e503edb325f6debe7df37d83bdd4af"
-released = false
+released = true
