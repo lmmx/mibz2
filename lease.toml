@@ -1,10 +1,10 @@
 id = "t116-i9-stage3-queue"
-holder = "antigravity"
-instance = "6bd00ba94f8bd802"
-session = "1a280fa401b0"
-claimed_at = "2026-12-11T09:59:14+00:00"
-expires = "2026-12-11T17:59:14+00:00"
+holder = "codex"
+instance = "a3c1914df1e34868"
+session = "1fbf6039c2f1"
+claimed_at = "2026-12-11T11:40:18+00:00"
+expires = "2026-12-11T19:40:18+00:00"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue"]
-base = "373ddfe45c738243d7d39e6dbfff2c7449e7a97e"
-released = true
+base = "aebc3da423d73cfaad6d0adb5cffabaa99d7e542"
+released = false
