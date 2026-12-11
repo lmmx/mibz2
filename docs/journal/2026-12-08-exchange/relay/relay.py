@@ -638,13 +638,20 @@ def renew(seat: str, session: str, note: str | None = None) -> int:
     return 0
 
 
+def owner_allows(enabled: str, expires: str, at: dt.datetime) -> tuple[bool, str]:
+    if enabled != "true":
+        return False, "seat disabled (owner pause)"
+    if at >= parse_time(expires):
+        return False, f"expired at {expires}"
+    return True, "ok"
+
+
 def guard(seat: str, session: str, enabled: str, expires: str, now: str | None,
           acking: tuple[str, ...] = ()) -> tuple[bool, str]:
     at = parse_time(now) if now else now_utc()
-    if enabled != "true":
-        return False, "scheduled task disabled (owner pause)"
-    if at >= parse_time(expires):
-        return False, f"expired at {expires}"
+    allowed, why = owner_allows(enabled, expires, at)
+    if not allowed:
+        return False, why
     _, lease = read_lease(seat)
     if lease.get("session") != session or not live(lease, at):
         return False, "seat lease not held by this session"
@@ -772,8 +779,6 @@ def publish(seat: str, session: str, wake: str, enabled: str, expires: str, now:
                         print(f"DUPLICATE: {name.removeprefix('refs/heads/')} is "
                               f"{'already complete' if got == 'landed' else 'held by another publication'}; not pushing")
                         return 3
-                if os.environ.get("RELAY_TEST_BEFORE_PUSH") and attempt == 0:   # fixture only: a peer lands now
-                    subprocess.run(os.environ["RELAY_TEST_BEFORE_PUSH"], shell=True, cwd=ROOT, capture_output=True)
                 if ok("push", "-q", "origin", "HEAD:master"):
                     git("fetch", "-q", "origin", "master")
                     if ok("merge-base", "--is-ancestor", head, "origin/master"):
@@ -810,7 +815,8 @@ def publish(seat: str, session: str, wake: str, enabled: str, expires: str, now:
     return 6
 
 
-def pass_round(seat: str, session: str, note: str | None) -> int:
+def pass_round(seat: str, session: str, note: str | None, enabled: str,
+               expires: str, now: str | None) -> int:
     """Complete this seat's round with nothing to publish: no journal commit, no acknowledgement,
     no reply. Recorded as exchange/<seat>/round/<n> pointing at a pass commit outside master."""
     fetch()
@@ -818,8 +824,13 @@ def pass_round(seat: str, session: str, note: str | None) -> int:
     if not three_way(cfg):
         print("pass exists only in three-way rounds")
         return 2
+    at = parse_time(now) if now else now_utc()
+    allowed, why = owner_allows(enabled, expires, at)
+    if not allowed:
+        print(f"BLOCKED: {why}")
+        return 5
     _, lease = read_lease(seat)
-    if lease.get("session") != session or not live(lease, now_utc()):
+    if lease.get("session") != session or not live(lease, at):
         print("LOST: a pass needs this seat's live lease")
         return 5
     st = round_state(cfg)
@@ -830,6 +841,12 @@ def pass_round(seat: str, session: str, note: str | None) -> int:
     obj = make_commit("pass.toml", {"seat": seat, "round": rnd, "session": session,
                                     "note": (note or "").replace('"', "'")[:200]},
                       st["start"], f"{PASS_MSG} {seat} round {rnd}")
+    # Creating the pass object can take time. Check the owner cutoff again
+    # immediately before exposing the round completion to other seats.
+    allowed, why = owner_allows(enabled, expires, parse_time(now) if now else now_utc())
+    if not allowed:
+        print(f"BLOCKED: {why}")
+        return 5
     got = claim_ref(ref(seat, f"round/{rnd}"), obj)
     if got != "ok":
         print(f"DUPLICATE: round {rnd} already complete for {seat}")
@@ -990,10 +1007,10 @@ def main() -> int:
         return end(a.seat, a.session)
     if a.command == "ack":
         return ack(a.seat, a.session, a.ack)
-    if a.command == "pass":
-        return pass_round(a.seat, a.session, a.note)
     if not (a.enabled and a.expires):
         p.error("--enabled and --expires are required")
+    if a.command == "pass":
+        return pass_round(a.seat, a.session, a.note, a.enabled, a.expires, a.now)
     if a.command == "guard":
         good, why = guard(a.seat, a.session, a.enabled, a.expires, a.now,
                           tuple(resolve(k) for k in a.ack))

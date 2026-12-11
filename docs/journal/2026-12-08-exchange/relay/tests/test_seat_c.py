@@ -47,13 +47,32 @@ def git(cwd, *args, check=True):
     return sh(cwd, "git", *args, check=check).stdout.strip()
 
 
-def relay(cwd, *args, env=None):
-    r = subprocess.run([sys.executable, f"{EX}/relay/relay.py", *args], cwd=cwd,
-                       env=dict(ENV, **(env or {})), capture_output=True, text=True)
+def relay(cwd, *args, before_push=None):
+    command = [sys.executable, f"{EX}/relay/relay.py", *args]
+    if before_push:
+        fixture = """
+import subprocess, sys
+from pathlib import Path
+sys.path.insert(0, str(Path(sys.argv[1]).parent))
+import relay
+original_ok = relay.ok
+def race(*args):
+    global hook
+    if hook and args == ("push", "-q", "origin", "HEAD:master"):
+        cmd, hook = hook, None
+        subprocess.run(cmd, shell=True, check=True, capture_output=True)
+    return original_ok(*args)
+_, script, hook, *args = sys.argv
+sys.argv = [script, *args]
+relay.ok = race
+raise SystemExit(relay.main())
+"""
+        command = [sys.executable, "-c", fixture, command[1], before_push, *args]
+    r = subprocess.run(command, cwd=cwd, env=ENV, capture_output=True, text=True)
     return r.returncode, r.stdout + r.stderr
 
 
-def pub(cwd, seat, session, wake, acks=(), seen="auto", enabled="true", env=None):
+def pub(cwd, seat, session, wake, acks=(), seen="auto", enabled="true", before_push=None):
     """publish; wake None = the round record of this seat's lease; seen "auto" = newest peer turn."""
     if wake is None:
         wake = lease(cwd, seat).get("wake")
@@ -66,7 +85,7 @@ def pub(cwd, seat, session, wake, acks=(), seen="auto", enabled="true", env=None
         args += ["--ack", *acks]
     if seen:
         args += ["--seen", seen]
-    return relay(cwd, *args, env=env)
+    return relay(cwd, *args, before_push=before_push)
 
 
 def landed(out):
@@ -430,7 +449,7 @@ def main() -> int:
         hook = (f"cd {a} && {sys.executable} {EX}/relay/relay.py publish --seat seat-a --session a2 "
                 f"--wake {json.loads(relay(a, 'round')[1])['record']} --enabled true "
                 f"--expires 2099-01-01T00:00:00Z --seen {c2}")
-        code, out = pub(b, "seat-b", "b2", None, acks=(c_turn,), seen=c2, env={"RELAY_TEST_BEFORE_PUSH": hook})
+        code, out = pub(b, "seat-b", "b2", None, acks=(c_turn,), seen=c2, before_push=hook)
         sync(a)
         relay(a, "end", "--seat", "seat-a", "--session", "a2")
         a2 = git(a, "log", "-1", "--format=%H", "--grep", "A round 2", "origin/master")
@@ -466,11 +485,13 @@ def main() -> int:
         relay(c, "end", "--seat", "seat-c", "--session", "c3")
         head0 = remote(b, "refs/heads/master")
         acks0 = remote_list(b, "refs/heads/exchange/seat-b/ack/")
-        code, out = relay(b, "pass", "--seat", "seat-b", "--session", "b3", "--note", "nothing useful this round")
+        code, out = relay(b, "pass", "--seat", "seat-b", "--session", "b3", "--enabled", "true", "--expires",
+                          "2099-01-01T00:00:00Z", "--note", "nothing useful this round")
         check("B passes without filler: no journal commit, no acknowledgement",
               code == 0 and "PASSED round 3" in out and remote(b, "refs/heads/master") == head0
               and remote_list(b, "refs/heads/exchange/seat-b/ack/") == acks0, out)
-        code, out = relay(b, "pass", "--seat", "seat-b", "--session", "b3")
+        code, out = relay(b, "pass", "--seat", "seat-b", "--session", "b3",
+                          "--enabled", "true", "--expires", "2099-01-01T00:00:00Z")
         check("a second pass in the same round is refused", code in (3, 8), out)
         relay(b, "end", "--seat", "seat-b", "--session", "b3")
         sync(a)
@@ -489,7 +510,22 @@ def main() -> int:
         check("A paused by the owner: publication refused (exit 5), round still open",
               code == 5 and json.loads(relay(c, "round")[1])["round"] == 3, out[-300:])
         git(a, "reset", "-q", "--hard", "origin/master")
-        code, out = relay(a, "pass", "--seat", "seat-a", "--session", "a4")
+        ar = "refs/heads/exchange/seat-a/round/3"
+        master_before = remote(a, "refs/heads/master")
+        acks_before = remote_list(a, "refs/heads/exchange/seat-a/ack/")
+        opts = ("pass", "--seat", "seat-a", "--session", "a4")
+        code, out = relay(a, *opts)
+        check("pass requires explicit owner state and expiry", code == 2 and not remote(a, ar), out)
+        for enabled, expires, why in (
+                ("false", "2099-01-01T00:00:00Z", "owner pause"),
+                ("true", "2000-01-01T00:00:00Z", "expired at")):
+            code, out = relay(a, *opts, "--enabled", enabled, "--expires", expires)
+            check(f"A cannot pass while {why}, even with a live turn lease",
+                  code == 5 and why in out and not remote(a, ar)
+                  and remote(a, "refs/heads/master") == master_before
+                  and remote_list(a, "refs/heads/exchange/seat-a/ack/") == acks_before
+                  and json.loads(relay(c, "round")[1])["round"] == 3, out)
+        code, out = relay(a, *opts, "--enabled", "true", "--expires", "2099-01-01T00:00:00Z")
         check("A, restarted, passes; round 3 completes", code == 0, out)
         relay(a, "end", "--seat", "seat-a", "--session", "a4")
         st = json.loads(relay(c, "round")[1])

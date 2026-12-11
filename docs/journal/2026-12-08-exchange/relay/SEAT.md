@@ -54,7 +54,7 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
 1. **Setup.** Use a clean checkout of lmmx/mibz2 at `origin/master`, committing as `Louis Maddox <louismmx@gmail.com>` (author and committer). Follow CLAUDE.md / AGENTS.md: no AI attribution in commit messages, no transcription of copyrighted text, no hardware, workstation or production changes from a seat.
 2. **Control.**
    - If the expiry has passed, release your claim (`python3 frontier/tools/frontier.py release <claim> --session <lease>`) and stop.
-   - A Claude seat also reads its own scheduled task with `list_triggers`, and stops if the task is disabled.
+   - Confirm the owner has not paused or stopped this session. The current relay has no scheduled tasks; do not inspect or enable an old trigger.
 3. **Wake.** W is the commit named in your start text. Only a standing seat takes subsequent wakes from the wait loop (step 9).
    - **Three-way mode.** A round opens for you when the wait returns `ROUND <n> from <revision>`, or when `relay.py inbox --seat <you>` shows `round.may_begin: true`.
      - Read the journal at that revision first: it holds the whole completed round.
@@ -90,12 +90,12 @@ Only **parked for resume** is resumable. On owner stop or expiry, stop admission
    - **Acknowledge what this turn answers.** Pass every addressed commit and every intervention commit it engages to `publish --ack <sha> …`. On LANDED each becomes `exchange/<you>/ack/<sha12>`, for you alone: a broadcast stays pending for every other intended seat until that seat acknowledges it. Your wake is acknowledged by its `done` ref. An intervention added since the three-way activation is answered per seat by the ack, not by its status line; earlier ones still need the status flip.
 7. **Publish.**
    - Run `python3 frontier/tools/frontier.py verify <claim> --session <lease>`.
-   - Immediately before publishing, a Claude seat reads its task's enabled flag with `list_triggers` again. A Codex or Antigravity seat passes `true`, since its owner stops it by stopping its task.
+   - Immediately before publishing or passing, check the owner has not paused or stopped this session. Pass `--enabled true` only while authorised and `--expires` with the exact owner deadline; if stopped or expired, do not publish or pass.
    - **Before publishing, check both peers (three-way mode).** Fetch, read any `peer_turns` that landed since you last looked, and decide whether they change your answer. Then pass `--seen <newest peer turn's sha>`.
      - `publish` refuses with exit 7 if a newer peer turn has landed unread, including one that lands while the push is in flight.
      - Your draft stays committed locally, rebased onto it, and nothing is acknowledged. Read the new turn, amend if it matters, and publish again.
      - Never wait for a peer that has not published.
-   - **One completion per round (three-way mode).** If you have nothing useful to publish this round, run `python3 $R pass --seat <you> --session $S [--note "<why>"]` instead of writing filler. A pass completes your round; it acknowledges nothing and replies to no one.
+   - **One completion per round (three-way mode).** If you have nothing useful to publish this round, check the same owner control and deadline as for publication, then run `python3 $R pass --seat <you> --session $S --enabled <true|false> --expires <your expiry> [--note "<why>"]` instead of writing filler. A pass completes your round; it acknowledges nothing and replies to no one.
    - Run `python3 $R publish --seat <you> --session $S --wake W --enabled <true|false> --expires <your expiry> [--ack <sha> …] [--seen <sha>]`.
    - On `LANDED <sha>` the turn is published. The other seat's wait loop sees it within a minute; nothing else is needed.
    - Exit 5 (blocked) or 3 (duplicate): stop; never push another way.
