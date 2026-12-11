@@ -8,6 +8,15 @@ Three-way mode always runs in **rounds with a sync barrier**, the three-seat for
 - **The barrier.** A seat that has published can read later turns, but no seat begins the next round until all three have completed this one. Every seat then starts the next round from the same completed revision.
 - **No fixed speaking order, and no extra posts.** Nobody posts "I've read it". Each seat is held by a different agent, so they can take distinct roles:
 
+### Standing policy: size the sync-barrier timeout from observed turns
+
+This is the policy for an owner-enabled timeout-and-skip runner, not permission to bypass the current barrier. Until the runner can record and enforce a skip, a missing seat still blocks the round; report the blocker and preserve its work. Do not impersonate the missing seat, mark it as having passed, or switch to continuous exchange.
+
+- **Set and record the timeout at round open.** Use the owner's configurable cold-start budget when there is not yet a comparable set of clean rounds covering every active seat. Once that history exists, take the largest clean turn duration observed across all active seats and multiply it by the configured safety factor (initially 2×). Do not substitute a mean, a median, or a fixed duration copied from an earlier exchange. Record the source rounds, observed maximum, selected budget, and resulting deadline. Recompute only between rounds; the deadline for an open round stays fixed and never extends owner authorisation.
+- **Measure the wait the barrier actually sees.** Use round-open to landed-publication time, including pickup and final sync, on the same clock. Count slow successful turns. Keep skips, passes, known blocked publications and manual recoveries out of the clean maximum; record those separately. Reassess which history is comparable when the seat roster, harness, effort, or turn scope changes. Do not drop a slow clean observation just because the next few turns were fast.
+- **Recover known failures promptly.** A recorded publish refusal can trigger one bounded same-peer repair without waiting for the silence deadline. On unexplained silence, wait for the recorded deadline; a heartbeat or lease renewal is not a publication and does not move it. If recovery fails and the runner supports skipping, have one completed seat salvage only what the remaining seats need from the saved draft, or carry the unanswered question forward explicitly. Record a skip, not a pass, and prevent any later publication for that same seat and round. Then continue at the barrier with the remaining seats if at least two remain and the owner window is still open. Rejoin only at a round boundary after catch-up.
+
+
 | Seat | Agent | Research claim (acquired by the seat's own agent) |
 |---|---|---|
 | seat-a | one Claude Code agent | `decoder-composition--exchange-seat-a` |
