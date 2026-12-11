@@ -5,11 +5,11 @@
   "custodian": "9e060c820c30ff30",
   "custody_deadline": "2026-12-11T13:35:43Z",
   "mode": "swarm",
-  "reason": "One independent peer started with the owner preference for the sequencing research turns blog card.",
+  "reason": "One verified terminal retirement, zero native archives, zero outstanding custody. Readback and queue closure merged, reservation released, separate clone passed departure. Preferred article still at idea.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T11:35:43Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T11:36:17Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T12:00:40Z"
 }
