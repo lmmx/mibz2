@@ -9,3 +9,7 @@
 - `after_b.py N ...`: fixes the strategy "enumerate b first". For each b-position group (candidates with
   identical b records, L ending in a), D = exact further calls (Seat B's `decide`, starting from every
   offered rank); reports the strategy's excess k_b + D - (1 + min(k_a, k_b)) (`after_b.txt`).
+- `suffix_jump.py N ...`: Seat C's 04:26 suffix argument mirrored to this case. Enumerate b; jump to the
+  largest b position that is an a rank; follow a successors to the last a record; read the c record.
+  Simulated with legal eligibility (asserts every query is offered). Reports the reader's excess by
+  k_b - k_a, overall and in the sub-case where the last b position P is itself an a rank (`suffix_jump.txt`).
