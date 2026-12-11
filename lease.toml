@@ -11,4 +11,4 @@ question = "How many data-only constructor advice bits remove the de Bruijn brid
 draws_on = ["a3b51994401a67c3605b02edab6faa6b85a823be:research/composition-probes/exchange-seat-c/unbounded-excess"]
 checkpoint = "research/bridge-advice-threshold"
 base = "a3b51994401a67c3605b02edab6faa6b85a823be"
-released = false
+released = true
