@@ -1,0 +1,11 @@
+id = "sequencing-research-turns"
+holder = "codex"
+instance = "9e060c820c30ff30"
+session = "54ba056c98f8"
+claimed_at = "2026-12-11T12:01:23+00:00"
+expires = "2026-12-11T14:01:23+00:00"
+owned_paths = []
+mechanisms = []
+base = "8711fc9bb94fe4874c9b067cac2acc2bf225d302"
+released = false
+purpose = "consolidation"
