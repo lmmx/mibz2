@@ -5,11 +5,11 @@
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T18:08:18Z",
   "mode": "swarm",
-  "reason": "Swarm aide live batch 5 (offer t116-a-k4 independent review of PR #3039 at exact head b8517de1d144, continuation wait/decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe, deadline 2026-12-11T17:00:00Z). Fresh independent peer in own clone with distinct instance identity. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Batch 5 complete. Independent exact-head COMMENTED review 6302274433 posted on PR #3039 at b8517de1d144: PMU default_core/ encodings, K=4 build, parity, jump audit, runner, and algebra passed; 2 reproducible blocking reducer defects caught in score.py (unguarded compute_price in summarize_scope and mismatched-round pooling). Hold released on origin, peer observed idle with no running processes, independent depart --repo exit 0, physically retired (clone retained intact on disk). Admitting Batch 6 for surgical repair. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T16:08:18Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T16:08:52Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T16:23:17Z"
 }
