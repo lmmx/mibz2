@@ -5,11 +5,11 @@
   "custodian": "630f16440f3eaf1f",
   "custody_deadline": "2026-12-11T05:57:00Z",
   "mode": "swarm",
-  "reason": "T116 stage-3 physical handoff, #3010 and #3018; one independent preference peer started. Native archives 0, verified retirements 0, outstanding 1.",
+  "reason": "Recipe PR 3023 merged b3b9862d88e2, green exact head 8ebf7fde85dd with formal review 6292947662. Independent admission and queue registration continuations e1cb75ae and 6bf32407 published. Recipe and card producer leases released. Native completion, no running peer processes and independent depart verified. Native archives 0, terminal retirements 1, outstanding custody 0.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T03:57:00Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T03:57:25Z"
+  "updated_at": "2026-12-11T05:01:43Z"
 }
