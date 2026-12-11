@@ -1,0 +1,3 @@
+{'E0 in first class': 121, 'E0 in last class': 34, 'E0 elsewhere': 78}
+observed obstructed 103; null (join classes redrawn by class size) expected 101.1
+largest class share of cut vertices: median 0.616
