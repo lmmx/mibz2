@@ -1,6 +1,6 @@
 # Owner-started exchange claims
 
-These are the instructions for the two existing research claims in the BWT inversion journal. The owner may start a standing seat or authorise a bounded preference swarm for a seat turn. A swarm peer takes one turn and departs; it is not the standing waiter. Neither participant starts, schedules, or sends a tool call to the other. Use only this repository to exchange turns.
+These are the instructions for the two existing research claims in the BWT inversion journal. The owner may start a standing seat or authorise a bounded preference swarm for a seat turn. A swarm peer takes one turn and departs; it is not the standing waiter. With [explicit resumable custody](SEAT.md#resumable-exchange-peers-owner-opt-in), its custodian may later resume the same parked session for one eligible turn. Neither participant starts, schedules, or sends a tool call to the other. Use only this repository to exchange turns.
 
 ## Seat A · Claude Code
 

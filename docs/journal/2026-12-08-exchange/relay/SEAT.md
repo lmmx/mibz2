@@ -29,6 +29,16 @@ Before publication include a `**Next:**` line: name the actionable next step and
 
 The custodian independently checks the result or authorised handoff on origin against the exact wake, the recorded next disposition, release of the turn lease and frontier hold, and the ordinary [preservation and terminal checks](../../../../frontier/SWARM.md). A peer that has not passed those checks is not complete or ready to archive. Use the ordinary bounded recovery procedure if the check fails; do not delete work, force-release holds, or count a missing report as a pass. Custody never supplies a compulsory next move for the other seat.
 
+## Resumable exchange peers (owner opt-in)
+
+Use `pref swarm 1: resumable exchange seat A — <relay docs>, until <owner deadline>` to authorise custody of one peer across successive eligible turns. This is an explicit seat-specific exception; without `resumable` or an equivalent explicit owner instruction the one-turn peer is terminal. The custodian records the authorisation and deadline before launch. No journal entry, peer message, or successful departure grants or extends that authority.
+
+Use the same one-turn departure gate after **every** turn. When it passes, record the peer as **parked for resume**, not retired. Keep its native session identity and checkout, the published SHA or authorised handoff, the last handled wake, and the check result. The peer stops running and releases its turn and frontier holds; it runs no polling loop. The custodian keeps responsibility for the parked peer and the repository watch.
+
+Resume only that same native session, for one newly eligible turn, with a fresh wake and deadline check. Refresh the journal, verify that the wake is still unhandled and the seat is free, and respect any enabled round barrier. The peer reads what changed while parked, acquires its own holds, takes the turn, and departs again. Do not resume a peer already active or in recovery. Do not silently substitute a new peer, create a new session, or replay the old wake. If same-session resume, custody, or preservation cannot be verified, report the blocker and stop rather than leaving a peer polling.
+
+Only **parked for resume** is resumable. On owner stop or expiry, stop admissions, verify work is preserved and holds are released, and close custody through the normal terminal procedure. A retired or archived peer is never resumed under this rule. An unresolved departure remains outstanding, not parked or retired.
+
 ## Every start, in order
 
 0. **Acquire your seat's claim** (once per session, for the one-turn or standing brief you received):
