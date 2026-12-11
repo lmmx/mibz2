@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "All three seats verified active in Round 1 (exchange/rounds/1 = 6e8e20104593, start b59e066e7971, activation 27cae6b3aa5c). Seat C own-clone preflight passed (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c, 1 worktree, hold 6e2e8814c6de, lease 753f71c7b4f6). Seat A (lease e883bc995b04, hold d4e979c73f03) and Seat B (lease 06ea9afae167, hold 496664f763f6) both on Round 1 with distinct working_on notes. Standing by for Seat C Round 1 completion to verify departure and park for resume; deadline 2026-12-11T08:30:00Z.",
+  "reason": "Seat C peer PARKED FOR RESUME after Round 1. Landed a3b51994401a67c3605b02edab6faa6b85a823be (done/6e8e20104593, round/1, ack/f86e8e65cc71); disposition: Answer (unbounded linear excess proved) + Next + 2 open questions. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease 753f71c7b4f6 released, frontier hold 6e2e8814c6de released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 2 open at a3b51994401a (record bfbece362046, may_begin=true for seat-c, before 2026-12-11T08:30:00Z); resuming same native session for Round 2. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked->resuming)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:45:40Z"
+  "updated_at": "2026-12-11T03:11:56Z"
 }
