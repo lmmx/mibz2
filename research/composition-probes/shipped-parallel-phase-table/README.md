@@ -156,4 +156,96 @@ Verified locally on pinned Wikidata x1 (`wikidata.bz2`, SHA-256 `82f65ace0731962
 | `diag_eager_{base,2946,2953}` | **diagnostic (forced-kernel)** | `fallback_seg_runs_direct` (35 full + 150 tail) | 185 | 31,508,149 | 15.0253% | 0 |
 | `diag_eager_{base,2946,2953}` | **diagnostic (forced-kernel)** | `fallback_seg_column` | 48 | 465 | 0.0002% | 0 |
 
-- **Physical i9 timing status:** Pending the queued `bench-shipped-parallel-phase-table` workstation run (`ready/bench-shipped-parallel-phase-table`). Container smoke timings (2-vCPU Xeon) are **not** i9 evidence and are intentionally excluded from verdicts.
+- **Physical i9 timing status (at registration):** Pending the queued `bench-shipped-parallel-phase-table` workstation run (`ready/bench-shipped-parallel-phase-table`). Container smoke timings (2-vCPU Xeon) are **not** i9 evidence and are intentionally excluded from verdicts.
+
+---
+
+## Result (Physical i9-10900K Readback — `run-20261209T114813Z`)
+
+### 1. Bundle Integrity, Pin Verification, and Frozen Rescore
+
+- **Evidence pin:** `origin/evidence:shipped-parallel-phase-table/run-20261209T114813Z.tar.gz` (evidence commit `4538dcaec94191d2a70c1d2638df945a9ac186bf`, size `44,637` B; receipts `origin/evidence:receipts/bench-shipped-parallel-phase-table/20261209T114808Z-0264cd3770be/{started,evidence,ended}.json`, `exit = 0`, `outcome = passed`, wall duration `11:48:08Z–11:51:29Z`).
+- **Bundle SHA-256 verified:** `06aa0e7dc0b340aabd6b00f0e413d76c4a96a56e56d288491cfb45a1468895cc` (matches `.sha256` sidecar and `evidence.json`).
+- **Code & harness pin verified:** Executed at `0264cd3770be89cc127e846781239d7a1106a0df` (PR `#2977`, zero diff to `master` in `research/composition-probes/shipped-parallel-phase-table/`); all four harness source SHA-256s in `manifest.json` (`build.rs` `37d833ccea91…`, `src/kernels.rs` `222d1f375709…`, `src/main.rs` `855b812cf39f…`, `src/metrics.rs` `451024ebf076…`) match `master` identically.
+- **Host & toolchain:** `Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz` (`louis-3xs`, Linux `6.8.0-57-generic`, `20` online CPUs `0..19` inherited unpinned, `temp_c` `45.0–56.0 °C`), `rustc 1.99.1 (58cf8f9c3 2026-10-13)`, LLVM `23.1.1`.
+- **Workload & exactness:** Wikidata ×4 (`corpus_single_sha256 = 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`, `838,800,784` decoded bytes, `1,724` blocks). Pre-timing parity: `14/14` `(arm, mode)` pairs produced identical SHA-256 `306c3a7f3b3985e90bf1f13486207cf99423b092da32307279543190b83f4d47` and `hash64 = 0bb184f44d120804`, all resolving `10` requested threads → `8` workers, window `32`. Timed runs: `112/112` samples (`8` rounds × `7` arms × `2` modes) produced identical `hash64 = 0bb184f44d120804`, `838,800,784` decoded bytes, `1,724/1,724` matched blocks (`0` unmatched), and `100.0%` `perf` enabled across all `672` event readings (zero multiplexing).
+- **Independent frozen rescore:** Re-running unmodified `physical.py score` on `(manifest.json, samples.jsonl)` reproduces `outcome.txt`, `report.md`, `phase_table.tsv`, `routes.tsv`, and `summary.json` **byte-identically** (`validity_errors = []`, `warnings = []`); `pytest research/composition-probes/shipped-parallel-phase-table/test_physical.py` passes `7/7`.
+
+### 2. Primary Verdict (`shipped_open`): `VALID MIXED` (Co-Saturated Scanner + 8 Workers)
+
+- **Headline:** `VALID MIXED shipped_open=170.34ms (4.924GB/s) scan_busy=93.2% active_w=7.47/8 largest_worker=worker_emission`
+- **Co-saturation mechanism (within 3% of balance):**
+  - **Serial scanner (`mibz2-scan`) floor:** `scan_huffman = 154.95 ms` (`0.18473 ns/B`, `0.909 eff cyc/B`) + `scan_send = 0.34 ms` = **`155.29 ms`** (`scan_busy_share = 93.23%` of `profile_wall_ms = 168.40 ms`; `scan_wait_slot = 2.51 ms` = `1.49%`; `scan_wait_input = 1.48 ms`; `first_issue = 1.79 ms`, `last_issue = 162.97 ms`, `tail_after_last_issue = 3.44 ms`).
+  - **8-worker (`OpenCells`) compute floor:** `worker_busy_total = 1,207.58 core-ms` (`1.4397 ns/B` summed across 8 workers) → **`150.95 ms/worker`** wall-equivalent. Mean occupancy is **`7.475 / 8` (`93.4%`)**, with all `8/8` workers simultaneously busy **`81.13%`** of the wall interval (`active_workers_hist = [1.11%, 0.41%, 0.55%, 1.43%, 2.71%, 2.92%, 3.67%, 6.91%, 81.13%]`), `worker_sched_wait = 0.019 ms`, and `worker_wait_job = 79.26 core-ms` (`worker_starve_while_scanner_scanning = 64.21 core-ms` = **`4.77%`** of `8 × wall`, falsifying pure `SCANNER-BOUND` ≥ `10%`, while `scan_wait_slot / wall = 1.49%` falsifies pure `WORKER-BOUND` ≥ `10%`).
+  - **Reader thread:** `reader_wait = 79.09 ms` (`47.0%` of wall), `reader_consume = 83.92 ms` (`49.8%` of wall; includes `BzReader::read` copy-out plus harness `hash64` update). Pipeline latencies: median `issue→take = 0.451 ms`, `take→ready = 1.031 ms`, `ready→read = 0.625 ms`.
+  - **Contrast with supplied-construction oracle timeline (`Ca0nLt`):** With real `OpenCells` construction and four-lane walk restored, worker starvation collapses `7.8×` (from `619.48` to `79.26 core-ms`), proving that at shipped 10T (1 scanner + 8 workers + 1 reader) **both** the serial scanner (`155.3 ms`) and the 8 real workers (`151.0 ms/worker`) sit at the wall simultaneously. Removing only serial scanning hits a ~`151 ms` (`~5.55 GB/s`) worker floor; removing only worker work hits a ~`155 ms` (`~5.4 GB/s`) scanner floor. Moving materially toward `10 GB/s` (`83.9 ms` wall = `1.00 core-ns/B` across 10 cores) requires reducing **both**.
+- **Single largest worker phase (`shipped_open`):** **`worker_emission` (`lanes::walk`)** at **`0.60630 ns/B`** (`508.56 core-ms`, `2.982 eff cyc/B`, **`42.11%`** of worker busy time; **`0.66338 ns/B` / `556.45 core-ms` / `46.08%`** including `wire` at `0.05709 ns/B`). All `OpenCells` construction combined (`slot_prep 0.19316 + induction 0.29962 + wire 0.05709 = 0.54987 ns/B`, `461.23 core-ms`, `38.20%`) is smaller than `lanes::walk` emission alone.
+
+### 3. Complete Verified i9 Phase Table (7 Arms, Wikidata ×4, 8 Paired Rounds)
+
+Scanner column is single-thread wall-equivalent (`ns/B`); worker columns are summed across all 8 workers (`ns/B` decoded; multiply by `eff_GHz` for `eff cyc/B` and by `838.800784` for `core-ms`).
+
+| Arm | Standing | Uninst wall (ms) | GB/s | prof/uninst | RSS (MiB) | Resid | `eff GHz` | HW cyc/B* | HW Ir/B* | IPC* | LLC miss/B* | Scan Huff (ns/B) | Scan wait (ms) | Scan busy | RunForm (ns/B) | SlotPrep (ns/B) | Induce (ns/B) | Wire (ns/B) | Emit/Walk (ns/B) | RLE1/CRC (ns/B) | Failed (ns/B) | Fallback (ns/B) | Active W |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `shipped_open` | shipped | **170.34** | **4.924** | 1.0121× | 58.6 | 0.092% | 4.918 | 8.962 | 16.444 | 1.836 | 0.00364 | 0.1847 | 2.51 | 93.2% | 0.1724 | 0.1932 | 0.2996 | 0.0571 | **0.6063** | 0.1061 | 0.0000 | 0.0006 | 7.47/8 |
+| `diag_lazy_base` | diag forced | 267.16 | 3.140 | 1.0271× | 185.3 | 0.268% | 4.910 | 14.216 | 25.999 | 1.828 | 0.00596 | 0.1922 | 101.26 | 59.4% | 0.1859 | 0.2513 | 1.4933 | 0.0000 | 0.3805 | 0.1096 | 0.0000 | 0.0819 | 7.79/8 |
+| `diag_lazy_2946` | diag forced | 265.05 | 3.165 | 0.9965× | 189.4 | 0.482% | 4.800 | 14.023 | 24.597 | 1.764 | 0.00610 | 0.1921 | 92.72 | 61.3% | 0.1886 | 0.2478 | 1.4117 | 0.0000 | 0.3950 | 0.1100 | 0.0000 | 0.0872 | 7.80/8 |
+| `diag_lazy_2953` | diag forced | 272.46 | 3.079 | 0.9997× | 191.5 | 0.074% | 4.861 | 14.439 | 25.328 | 1.754 | 0.00585 | 0.1916 | 101.94 | 59.3% | 0.1830 | 0.2106 | 1.5301 | 0.0000 | 0.3932 | 0.1089 | 0.0000 | 0.0826 | 7.79/8 |
+| `diag_eager_base` | diag forced | 389.83 | 2.152 | 1.0017× | 159.7 | 0.011% | 4.833 | 20.430 | 20.190 | 0.990 | 0.01413 | 0.2300 | 187.35 | 50.0% | 0.2564 | 0.3998 | 1.0875 | 0.0000 | 0.3917 | 0.1789 | 0.0471 | 1.2459 | 7.85/8 |
+| `diag_eager_2946` | diag forced | 387.21 | 2.166 | 1.0091× | 166.4 | 0.162% | 4.821 | 20.310 | 19.331 | 0.954 | 0.01434 | 0.2325 | 183.73 | 50.6% | 0.2557 | 0.4042 | 1.0625 | 0.0000 | 0.3949 | 0.1808 | 0.0464 | 1.2562 | 7.85/8 |
+| `diag_eager_2953` | diag forced | 388.22 | 2.161 | 1.0112× | 164.8 | 0.179% | 4.815 | 20.174 | 19.206 | 0.952 | 0.01466 | 0.2316 | 185.86 | 50.2% | 0.2591 | 0.3847 | 1.0835 | 0.0000 | 0.3944 | 0.1812 | 0.0485 | 1.2599 | 7.84/8 |
+
+*\*`perf stat` wraps the entire `t97-harness` process, including the `100 ms` single-thread prespin before timed decode (`harness/src/main.rs`), so `HW cyc/B`, `HW Ir/B`, `IPC`, and `LLC miss/B` are whole-process counters, not decode-only (unlike `Uninst wall` and the phase columns, which bracket timed decode only). `shipped_open` branch misses: `0.0615/B` (`3.770` MPKI).*
+
+**`shipped_open` worker phase breakdown (`1,207.58 core-ms` total = `1.4397 ns/B`, `7.080 eff cyc/B`):**
+
+| Worker phase | Core-ms | `ns/B` | `eff cyc/B` | `% of worker busy` |
+|---|---:|---:|---:|---:|
+| `worker_emission` (`lanes::walk`) | 508.56 | 0.6063 | 2.982 | **42.11%** |
+| `worker_induction` (`Kernel::induced`) | 251.32 | 0.2996 | 1.474 | **20.81%** |
+| `worker_slot_prep` (Pass 1 + strip sort) | 162.02 | 0.1932 | 0.950 | **13.42%** |
+| `worker_run_formation` (MTF + RLE2) | 144.61 | 0.1724 | 0.848 | **11.97%** |
+| `worker_rle1_crc` | 88.99 | 0.1061 | 0.522 | **7.37%** |
+| `worker_wire` (`wire_fwd`/`wire_xor`) | 47.88 | 0.0571 | 0.281 | **3.97%** |
+| `worker_other` (ready publish + `0.092%` residual) | 3.69 | 0.0044 | 0.022 | 0.31% |
+| `worker_fallback_invert` (`Segmented` on 792 tiny tails) | 0.51 | 0.0006 | 0.003 | 0.04% |
+| `worker_failed_attempt` | 0.00 | 0.0000 | 0.000 | 0.00% |
+
+### 4. Per-Round Unpinned-10T Bimodal Spread on `shipped_open`
+
+Unpinned `shipped_open` exhibited a clean bimodal split across the 8 rounds (`uninst` min `162.51` / med `170.34` / max `190.28 ms`; `profile` min `164.15` / med `168.40` / max `192.27 ms`, explaining the `profile/uninst` range `0.865×–1.174×` around median `1.0121×`):
+- **Clean uncolocated cluster** (`uninst` r1/r2/r5/r6: `162.51–163.78 ms` = `5.12–5.16 GB/s`; `profile` r0/r3/r4/r6: `164.15–165.05 ms`, plus r1 `171.76 ms`): `scan_huffman = 153.68–154.56 ms`, `scan_wait_slot = 2.46–2.92 ms`, `active_workers_mean = 7.47–7.53 / 8`, `worker_wait_job = 70.8–76.8 core-ms`, `LLC-load-misses/B = 0.00399–0.00421`. Even in these clean fast rounds, scanner (`~154.4 ms`) and 8 workers (`~151 ms/worker`) remain co-saturated.
+- **Slow scanner-colocated cluster** (`uninst` r0/r3/r4/r7: `176.91–190.28 ms`; `profile` r2/r5/r7: `183.63–192.27 ms`): `scan_huffman` jumps `+21–29 ms` (`175.24–183.03 ms`, even at full `4.917 GHz` turbo in `r2`), `scan_wait_slot` drops to `0.28–1.21 ms`, `worker_wait_job` jumps `4×` (`283.4–320.3 core-ms`), `active_workers_mean` drops to `6.24–6.40 / 8`, and `LLC-load-misses/B` falls ~28% (`0.00285–0.00296`) due to reduced worker concurrency — consistent with unpinned OS placement colocating `mibz2-scan` onto an SMT sibling with a worker or reader thread on 10C/20T.
+
+### 5. Verified Wikidata ×4 Per-Block Route & Fallback Accounting (1,724 Blocks)
+
+| Arm family | Standing | Route | Blocks | Decoded bytes | Share | SlotPrep (ms) | Induce (ms) | Wire (ms) | Emit (ms) | Failed (ms) | Fallback (ms) |
+|---|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| `shipped_open` | shipped | `open_outright` | 792 | 712,766,328 | 84.9744% | 124.97 | 211.87 | 37.33 | 391.78 | 0.00 | 0.00 |
+| `shipped_open` | shipped | `open_dense_noprescan` | 120 | 107,999,080 | 12.8754% | 27.70 | 34.95 | 8.84 | 95.69 | 0.00 | 0.00 |
+| `shipped_open` | shipped | `open_dense_prescan` | 20 | 17,999,808 | 2.1459% | 9.41 | 4.44 | 1.68 | 20.88 | 0.00 | 0.00 |
+| `shipped_open` | shipped | `fallback_seg_{runs_direct,column}` | 792 | 35,568 | 0.0042% | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 0.51 |
+| `diag_lazy_base` | diag forced | `lazy_cells` | 912 | 820,765,408 | 97.8499% | 210.82 | 1252.61 | 0.00 | 319.13 | 0.00 | 0.00 |
+| `diag_lazy_base` | diag forced | `fallback_seg_{runs_direct,column}` | 812 | 18,035,376 | 2.1501% | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 68.66 |
+| `diag_eager_base` | diag forced | `eager_cells` | 784 | 705,566,420 | 84.1161% | 335.32 | 912.16 | 0.00 | 328.55 | 0.00 | 0.00 |
+| `diag_eager_base` | diag forced | `fallback_seg_eager_budget` | 8 | 7,199,908 | 0.8584% | 0.00 | 0.00 | 0.00 | 0.00 | **39.50** | **48.15** |
+| `diag_eager_base` | diag forced | `fallback_seg_{runs_direct,column}` | 932 | 126,034,456 | 15.0255% | 0.00 | 0.00 | 0.00 | 0.00 | 0.00 | 997.15 |
+
+### 6. Diagnostic Forced-Kernel Comparisons (`#2946` and `#2953`, ONLY on Routes Changed)
+
+`#2946` and `#2953` touch **`0.0000%`** of shipped 10T Wikidata blocks (`OpenCells` runs on `99.9958%`, `Segmented` on `0.0042%`). Even on the diagnostic forced-kernel routes they do modify (`diag_lazy_base` is `1.57×` slower and `3.16×` higher RSS than `shipped_open`; `diag_eager_base` is `2.29×` slower and `2.73×` higher RSS with `3.88×` LLC misses/B and `IPC = 0.990`), neither candidate achieves `FASTER` on physical i9 10T:
+
+| Candidate | Baseline (forced-kernel) | Frozen Verdict | Uninst wall ratio (median [95% CI]) | Induction `ns/B` ratio (median [95% CI]) | Whole cycles ratio (median [95% CI]) |
+|---|---|---|---|---|---|
+| `diag_lazy_2946` (`#2946` `lazy_splice`) | `diag_lazy_base` | **UNRESOLVED / FLAT** | `0.9971× [0.9811, 1.0090]` | `0.9429× [0.9365, 0.9570]` | `0.9895× [0.9774, 0.9995]` |
+| `diag_lazy_2953` (`#2953` `L3_phase_outer`) | `diag_lazy_base` | **SLOWER** | `1.0198× [1.0128, 1.0305]` | `1.0270× [1.0160, 1.0416]` | `1.0191× [1.0013, 1.0364]` |
+| `diag_eager_2946` (`#2946` `splice_geo`) | `diag_eager_base` | **UNRESOLVED / FLAT** | `0.9945× [0.9851, 1.0069]` | `0.9742× [0.9605, 0.9993]` | `1.0010× [0.9748, 1.0170]` |
+| `diag_eager_2953` (`#2953` `E1_phase_outer`) | `diag_eager_base` | **UNRESOLVED / FLAT** | `0.9951× [0.9866, 1.0131]` | `0.9987× [0.9728, 1.0275]` | `0.9898× [0.9734, 1.0167]` |
+
+Container Callgrind instruction wins (`#2946` `-13.94%` / `-10.68%` Ir; `#2953` `-8.47%` / `-14.72%` Ir) largely disappeared under 8-worker physical i9 memory/cache pressure (`#2946` `lazy_splice` retained `-5.7%` induction ns/B that washed out to `-0.29%` uninst wall; `#2953` `L3_phase_outer` regressed `+2.7%` induction ns/B and `+1.98%` uninst wall).
+
+### 7. Scope and Downstream Context
+
+- **Diagnostic only (RULES C1a):** Zero production `src/` changes, zero adoption claim, no new i9 run required.
+- **Downstream follow-ons:** The steering journal (`docs/journal/2026-12-08-routing-and-spelling/README.md`, 9 Dec 17:25Z and 23:12Z entries) already incorporated T97's headline phase numbers into follow-on tasks (T99 walk split, T100 pass/traffic census, T107/T108 `OpenCells` `Endpoint::eliminate` dissection). This readback completes and archives the formal integrity audit, byte-identical frozen rescore, `findings.tsv`, per-round SMT-colocation diagnosis, and `#2946`/`#2953` diagnostic verdicts without altering the relay journal.
+
