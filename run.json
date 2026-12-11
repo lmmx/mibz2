@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-11T17:15:04Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner authorised pref swarm 1: resumable exchange seat C (Antigravity, isolated own clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c) with custody and publication deadline 2026-12-13T15:06:00Z; three-seat sync barrier and timeout settings unchanged. Pre-launch check at origin/master 43e589d95beb: Seat C frontier hold released, relay lease released, Round 6 open (start 783c6453d8e5, record 51b447d7c2f7, seat-b done, seat-c may_begin=true). native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-11T15:15:04Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T15:15:04Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-11T15:15:36Z"
 }
