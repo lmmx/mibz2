@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T04:40:22Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "One peer for b59e066e lookback on earlier multi-candidate certificate, separate from singleton-c seat handoff. Next check 02:45Z. Native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T02:40:22Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T02:40:22Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T02:40:43Z"
 }
