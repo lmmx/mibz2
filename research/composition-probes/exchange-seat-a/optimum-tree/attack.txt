@@ -1,0 +1,6 @@
+tiled 49/128 at 64 tiles: smart +0.01514/pair  V2 +0.01318/pair
+Four-level climb, 120 steps/free site, 4 seeds: best raw / valid excess over 3m/4
+V2     m=  512  raw   +4.0  valid   -1.0  seeds [3.0, 4.0, 4.0, 4.0]
+smart  m=  512  raw   +5.0  valid   +0.0  seeds [3.0, 4.0, 5.0, 5.0]
+V2     m= 1024  raw  +10.0  valid   +6.0  seeds [8.0, 9.0, 10.0, 10.0]
+smart  m= 1024  raw  +12.0  valid   +9.0  seeds [10.0, 10.0, 10.0, 12.0]
