@@ -97,7 +97,7 @@ They do settle two narrower points. The three-seat hour was already slow before 
 
 ## 5. Keeping the barrier without making everyone wait at it
 
-The two moments pull in opposite directions only if every seat must keep the same clock. The relay's computing precedent says it need not. In 1990 Leslie Valiant proposed the bulk-synchronous parallel model in [A Bridging Model for Parallel Computation](https://doi.org/10.1145/79173.79181){ .il-ref }, as a bridge between parallel hardware and parallel programs. Components compute and exchange messages in *supersteps*, and at regular intervals a global check decides whether every component has finished the current one. That much is our round. But on the page that defines the model, Valiant also builds in the exception our stall needed:
+The two moments pull in opposite directions only if every seat must keep the same clock. The relay's computing precedent says it need not. In 1990 Leslie Valiant proposed the bulk-synchronous parallel model as a [bridging model](https://doi.org/10.1145/79173.79181){ .il-ref } between parallel hardware and the programs written for it. Components compute and exchange messages in *supersteps*, and at regular intervals a global check decides whether every component has finished the current one. That much is our round. But on the page that defines the model, Valiant also builds in the exception our stall needed:
 
 > The synchronization mechanism can be switched off for any subset of the components: sequential processes that are independent of the results of processes at other components should not be slowed down unnecessarily.
 
