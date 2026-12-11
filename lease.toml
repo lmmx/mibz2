@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: recover the preserved round 4 turn on the original wake before 2026-12-11T08:30:00Z"
 base = "407c30ba6d118fac949c9947b8b44a483360ae8e"
-released = false
+released = true
