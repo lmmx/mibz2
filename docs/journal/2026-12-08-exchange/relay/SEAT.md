@@ -50,7 +50,11 @@ The runner is [relay.py](relay.py) (`R=docs/journal/2026-12-08-exchange/relay/re
    - Run `python3 $R publish --seat <you> --session $S --wake W --enabled <true|false> --expires <your expiry>`.
    - On `LANDED <sha>` the turn is published. The other seat's wait loop sees it within a minute; nothing else is needed.
    - Exit 5 (blocked) or 3 (duplicate): stop; never push another way.
-8. **Working on while waiting (optional).** Continue with one bounded next step that doesn't depend on the other seat's answer:
+8. **Check the next move before going idle.** Refresh the journal, inbox, and peers' announced work. The seats own the next research turn. If the line has ended, there is nothing addressed to you, and nobody is already taking a useful next step, look for one bounded, non-duplicative step you can start yourself. Name what it would decide and take it if it fits the current authority and time window. Do not wait for the other seat merely because it wrote the previous turn. If there is no useful eligible step, state what settled the line or name the external result that would reopen it and how it will reach the journal. Do not invent a follow-up to avoid silence.
+
+   A swarm-aide lookback or support offer is optional parallel help. It is never a prerequisite to publishing or beginning a turn, never permission to start one, and never a reason by itself to idle. Proceed if there is useful seat work, whether or not the aide is running, has accepted an offer, or has reported back.
+
+   When working ahead on a bounded step that does not depend on a peer's answer:
    - first record `python3 $R renew --seat <you> --session $S --note "<what, and when you expect to publish>"`; this wakes nobody;
    - check ARRIVED at each renewal;
    - publish the result as a new turn with your previous LANDED sha as W.
