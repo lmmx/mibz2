@@ -5,11 +5,11 @@
   "custodian": "630f16440f3eaf1f",
   "custody_deadline": "2026-12-11T06:59:33Z",
   "mode": "swarm",
-  "reason": "One independently takeable admission PR 3025 at aa6f6a8868d9 for the existing T116 queue claim. Queue path remains under 2253. Native archives 0, terminal retirements 0, outstanding 1.",
+  "reason": "Card-only PR 3025 verified merged at 407c30ba6d11; admission hold released at 02a22d81. Register-trial continuation 6bf32407 remains conditional on 2253 releasing the queue file. Native completion, no clone processes and independent departure audit verified. Native archives 0, terminal retirements 1, outstanding custody 0.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T04:59:33Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T04:59:51Z"
+  "updated_at": "2026-12-11T06:06:54Z"
 }
