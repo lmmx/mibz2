@@ -1,0 +1,56 @@
+=== SUITE 1: Exhaustive primitive n = 6..12 (all 5 Round 9 invariants + formal coverage + 0 misses) ===
+  All 456 exhaustive primitive strict-2B cols (n=6..12): 0 invariant violations (127 post-A b_k descents), 1221 targets -> 0 misses.
+  Formal theorem coverage (n=6..12): 435/456 (95.39%)
+    CLOSED_j=1                    :  217
+    CLOSED_L2.2_Ur_cx             :   91
+    CLOSED_R8_Thm2d_bm_c>=j       :   45
+    CLOSED_R8_Thm2b_a>=h          :   30
+    CLOSED_R9_Thm4a_Res3_w<=aka   :   26
+    RES_4_a<h                     :   15
+    CLOSED_R8_Thm2c_b1            :   13
+    CLOSED_R9_Thm1_bm_Rm=a        :    9
+    RES_2_bm_rare                 :    5
+    CLOSED_R9_Thm3a_bell_j=2      :    4
+    RES_3_c<j_wide                :    1
+
+=== SUITE 2: Large-scale 60,000-trial invariant, coverage & zero-BFS verification ===
+  Strict-2B cols checked: 5501 (286 primitive), 55678 targets -> 0 misses (max proof exc = +3).
+  All 5 Round 9 structural invariants: 0 violations (17810 post-A b_k descents verified).
+  Formal theorem coverage: 5404/5501 (98.24%), formal residual: 97/5501 (1.76%).
+    CLOSED_j=1                    :  2418
+    CLOSED_L2.2_Ur_cx             :  1830
+    CLOSED_R8_Thm4a_bell_cj_b     :   337
+    CLOSED_R8_Thm2b_a>=h          :   296
+    CLOSED_R9_Thm3a_bell_j=2      :   260
+    CLOSED_R9_Thm3b_bell_Rg=c>=j  :    83
+    CLOSED_R9_Thm4a_Res3_w<=aka   :    58
+    RES_1_bell_Rg=a               :    50
+    CLOSED_R8_Thm2c_b1            :    48
+    CLOSED_R8_Thm2d_bm_c>=j       :    35
+    CLOSED_R9_Thm3b_bell_cj_a     :    29
+    RES_3_c<j_wide                :    22
+    RES_1_bell_Rg=c               :    14
+    RES_4_a<h                     :    11
+    CLOSED_R9_Thm1_bm_Rm=a        :     7
+    CLOSED_R9_Thm2a_ZoneII_a<h    :     3
+
+=== SUITE 3: Dedicated adversarial hill-climbing locked onto the remaining 1.8% residual ===
+  CLOSED_L2.2_Ur_cx             : cols= 3747  max_sac=+0  max_da=+1  max_dc=+0  sac>=4: 0
+  CLOSED_R8_Thm2b_a>=h          : cols=  876  max_sac=+1  max_da=+2  max_dc=+1  sac>=4: 0
+  CLOSED_R8_Thm2c_b1            : cols=    1  max_sac=-3  max_da=-2  max_dc=-3  sac>=4: 0
+  CLOSED_R8_Thm2d_bm_c>=j       : cols= 2306  max_sac=+3  max_da=+3  max_dc=+4  sac>=4: 0
+  CLOSED_R8_Thm4a_bell_cj_b     : cols=  738  max_sac=+0  max_da=+0  max_dc=+0  sac>=4: 0
+  CLOSED_R9_Thm1_bm_Rm=a        : cols=    5  max_sac=-2  max_da=-2  max_dc=-1  sac>=4: 0
+  CLOSED_R9_Thm3a_bell_j=2      : cols= 1188  max_sac=+1  max_da=+2  max_dc=+1  sac>=4: 0
+  CLOSED_R9_Thm3b_bell_Rg=c>=j  : cols= 1041  max_sac=+1  max_da=+2  max_dc=+1  sac>=4: 0
+  CLOSED_R9_Thm3b_bell_cj_a     : cols=   23  max_sac=-3  max_da=-3  max_dc=-2  sac>=4: 0
+  CLOSED_R9_Thm4a_Res3_w<=aka   : cols=   77  max_sac=+1  max_da=+2  max_dc=+2  sac>=4: 0
+  CLOSED_j=1                    : cols= 6609  max_sac=+1  max_da=+1  max_dc=+1  sac>=4: 0
+  RES_1_bell_Rg=a               : cols=  130  max_sac=-2  max_da=-2  max_dc=-1  sac>=4: 0
+  RES_1_bell_Rg=c               : cols=  125  max_sac=-7  max_da=-7  max_dc=-6  sac>=4: 0
+  RES_2_bm_rare                 : cols=  122  max_sac=+1  max_da=+2  max_dc=+2  sac>=4: 0
+  RES_3_c<j_wide                : cols=   13  max_sac=-11  max_da=-11  max_dc=-11  sac>=4: 0
+  RES_4_a<h                     : cols=   26  max_sac=+0  max_da=+1  max_dc=+0  sac>=4: 0
+  Total adversarial audit: 17027 strict-2B cols, 0 invariant violations, 0 instances with min(D_a, D_c) >= B + 4.
+
+ALL SUITES PASSED.
