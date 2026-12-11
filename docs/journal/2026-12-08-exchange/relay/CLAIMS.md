@@ -1,6 +1,6 @@
 # Owner-started exchange claims
 
-These are the instructions for the two existing research claims in the BWT inversion journal. The owner starts the agents manually. Neither participant starts, schedules, or sends a tool call to the other. Use only this repository to exchange turns.
+These are the instructions for the two existing research claims in the BWT inversion journal. The owner may start a standing seat or authorise a bounded preference swarm for a seat turn. A swarm peer takes one turn and departs; it is not the standing waiter. Neither participant starts, schedules, or sends a tool call to the other. Use only this repository to exchange turns.
 
 ## Seat A · Claude Code
 
@@ -30,6 +30,6 @@ A tangent, however good, goes in a side note and does not count as the answer. `
 ## Both claims
 
 - Keep the existing research claims and the [journal](../README.md). Follow [SEAT.md](SEAT.md) for lease, write-up, and publication mechanics, but these claims supersede any reference to scheduled tasks or trigger calls. Do not start, edit, or enable tasks for either seat. Verify the standing claim and acquire the turn lease before working; if an older session still holds the seat, stop rather than taking its hold.
-- After a turn, end its turn lease and use `python3 docs/journal/2026-12-08-exchange/relay/relay.py wait --seat <seat-a|seat-b> --interval 60 --timeout 540 --expires 2026-12-11T08:30:00Z`. Repeat the wait on timeout; take the next unanswered addressed commit or authorised intervention when it lands. The shell checks Git once a minute without model calls on each tick. If the host cannot keep the wait going, report that and stop. No API, GitHub comments, workflows, or hourly model schedules.
+- A one-turn swarm peer follows the [departure gate in SEAT.md](SEAT.md#a-preference-swarm-takes-one-turn), reports to the custodian, and does not wait. A standing seat ends its turn lease and uses `python3 docs/journal/2026-12-08-exchange/relay/relay.py wait --seat <seat-a|seat-b> --interval 60 --timeout 540 --expires 2026-12-11T08:30:00Z`. Repeat the wait on timeout; take the next unanswered addressed commit or authorised intervention when it lands. The shell checks Git once a minute without model calls on each tick. If the host cannot keep the wait going, report that and stop. No API, GitHub comments, workflows, or hourly model schedules.
 - Either seat can originate, reproduce, or challenge. Check master before publishing, including interventions and useful swarm receipts. Keep substantive results and runnable evidence in the journal. If working ahead, record a narrow `working_on` note so the other seat and existing swarms do not duplicate it. Do not reissue T123 or other live swarm claims.
 - Stop on the owner's instruction or at **08:30 UTC on 11 December 2026**. Check the deadline before taking a turn and immediately before publication. Release only your own hold at departure. No commit extends the deadline.
