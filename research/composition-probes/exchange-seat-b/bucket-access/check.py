@@ -3,13 +3,14 @@ from collections import defaultdict
 from functools import cache
 from itertools import product
 from pathlib import Path
+from runpy import run_path
 import sys
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[2]/'ternary-bucket-reachability'))
-from check import prepare
+oracle = Path(__file__).resolve().parents[2]/'ternary-bucket-reachability/check.py'
+prepare = run_path(str(oracle))['prepare']
 
 
-def decide(first, columns, primary, budget):
+def decide(first, columns, primary, budget, *, starts=(), defer_seed=False):
     n = len(first)
     partitions = [defaultdict(int) for _ in range(n)]
     masks = {}
@@ -24,11 +25,16 @@ def decide(first, columns, primary, budget):
                 masks[rec] = (span << low, (span << start) | (1 << nxt))
 
     @cache
-    def solve(pool, eligible, covered, left):
+    def solve(pool, eligible, covered, left, bonus):
         if pool.bit_count() <= 1:
             return True
         if left == 0:
             return False
+        if bonus:
+            for letter in 'abc':
+                seed = 1 << first.index(letter)
+                if not (eligible|covered) & seed and solve(pool, eligible|seed, covered, left, False):
+                    return True
         available = eligible & ~covered
         while available:
             one = available & -available
@@ -38,16 +44,19 @@ def decide(first, columns, primary, budget):
                 reply = pool & group
                 if reply:
                     domain, offers = masks[rec]
-                    if not solve(reply, eligible|offers, covered|domain, left-1):
+                    if not solve(reply, eligible|offers, covered|domain, left-1, bonus):
                         break
             else:
                 return True
         return False
 
-    return solve((1 << len(columns))-1, 1 << primary, 0, budget)
+    eligible = 1 << primary
+    for x in starts:
+        eligible |= 1 << x
+    return solve((1 << len(columns))-1, eligible, 0, budget, defer_seed)
 
 
-def census(n):
+def public_classes(n):
     inputs = defaultdict(list)
     for chars in product('abc',repeat=n):
         if len(set(chars))!=3:
@@ -59,6 +68,11 @@ def census(n):
         first, records, counts, rotations = data
         k = tuple(counts[c] for c in 'abc')
         inputs[first,k].append((last,records))
+    return inputs
+
+
+def census(n):
+    inputs = public_classes(n)
     totals = defaultdict(int)
     witness = None
     high = 0
