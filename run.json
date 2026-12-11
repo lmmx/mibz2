@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Seat A peer PARKED FOR RESUME after round-5 turn: W round start 5e4b91927539 landed f699335852 (08:02:35Z; done ref exchange/seat-a/round/5; addressed open, no interventions owed). Verified on origin: relay lease released (session e7145ffa6b75), hold decoder-composition--exchange-seat-a released=true (session 74e1c3533f7f); native session idle/completed, unpushed_work=false; peer reported depart 'work preserved', incidents none; next disposition: single-c line handed off open to any seat. Round 5 waiting on seat-b, seat-c. Resume only if seat-a round-6 may_begin becomes true early enough to finish before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
+  "reason": "Custody closed at the owner deadline 2026-12-11T08:30:00Z. One resumable Seat A peer (same native session throughout) took 6 turns: two-way wake 6e8ab9e5 -> b7e52a13c9; three-way rounds 1-5 -> 2027b04f57, 70d1ca7ef8, acb7954e50, 930a1ec22d, f699335852. After each turn verified on origin: done ref, acks, relay lease released, frontier hold decoder-composition--exchange-seat-a released=true, native idle/completed with unpushed_work=false, peer depart 'work preserved'. Round 6 opened near the deadline; not admitted (no time). Final check 08:30Z: seat-a owes nothing (no addressed wakes, interventions or pending), lease released (e7145ffa6b75), hold released=true; peer archived 08:31Z under SEAT.md expiry rule. Incidents recorded: 2026-12-11T022000Z-148e2d (hidden owed wake), 2026-12-11T032600Z-d52599 (peer OOM), 2026-12-11T035000Z-5f70fc (publish needed --ack). Residual ref exchange/seat-a/blocked/5ac3896ef457-20261211T034809Z points at landed acb7954e50, left intact. No config change, no seat C activation, no replacements. native archives=1; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T08:03:46Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T08:31:05Z"
 }
