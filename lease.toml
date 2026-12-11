@@ -1,14 +1,13 @@
-id = "decoder-composition--t116-k4-l2-miss-price-recipe"
-holder = "antigravity"
-instance = "29de1b04831e5e01"
-session = "8cd047a0f2b2"
-claimed_at = "2026-12-11T15:37:03+00:00"
-expires = "2026-12-11T17:37:03+00:00"
-owned_paths = ["research/composition-probes/t116-k4-l2-miss-price-recipe/"]
-mechanisms = ["k4-open-walk-l2-miss-price-pmu"]
+id = "decoder-composition--exchange-seat-a"
+holder = "claude-code"
+instance = "b81bc60adf2a2197"
+session = "33e3f1631c11"
+claimed_at = "2026-12-11T15:57:07+00:00"
+expires = "2026-12-11T18:57:07+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-a/"]
+mechanisms = ["exchange-seat-a-turns"]
 programmes = ["decoder-composition"]
-question = "What is the physical i9-10900K exposed per-L2-miss walk price a = (stalls_l2_miss / l2_miss) * instructions / (cycles - stalls_l2_miss) on shipped K=4 Open (pinned CPU 2, single core, omitting l1d_pend_miss.pending and fixing the default_core/ perf-list encoding parser), and does it land above ~105-130 Ir-equivalents (port T120 piece_ip_avx2/piece_h7_avx2) or well below ~95 (close T120/T124)?"
-draws_on = ["49ceb832091b332e4edfef868b93565414427cb3:docs/journal/2026-12-08-exchange/2026-12-11-1530-seat-a-top-level-overshoot.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t116-i9-stage3-recipe/README.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t116-i9-counter-qualification/README.md", "49ceb832091b332e4edfef868b93565414427cb3:research/composition-probes/t120-piece-coded-edges/README.md"]
-checkpoint = "research/t116-k4-l2-miss-price-recipe"
-base = "49ceb832091b332e4edfef868b93565414427cb3"
+question = "Exchange seat A: one Round 7 research turn per docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
+checkpoint = "work"
+base = "c277548c0c4f13a27ad627fbb5f84d1545333ccf"
 released = false
