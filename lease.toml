@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can incompatible adaptive queries force three extra calls in a non-singleton ternary class, and which existing evidence distinguishes a fork from a hard pair?"
 checkpoint = "research/ternary-adaptive-fork"
 base = "aa4955ad4b7494f837d414ebc1a4310486122ccb"
-released = false
+released = true
