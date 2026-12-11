@@ -123,7 +123,10 @@ Every `just` recipe the maintainer runs on their own machine and sends results b
 - **Writes everything into one new directory per attempt,** never reused (`mkdir`, not
   `mkdir -p`, on a timestamped path), its own console log included:
   `exec > >(tee -a "$DIR/console.log") 2>&1` right after the directory is made. The
-  maintainer runs the bare `just` command, with no `| tee`.
+  maintainer runs the bare `just` command, with no `| tee`. A recipe that waits for its logger
+  before bundling saves `exec 3>&1 4>&2` and restores **both** with `exec 1>&3 2>&4` before
+  `wait`; restoring stdout alone leaves tee's pipe open and hangs the finished run
+  (bench-low-thread-open-i9, 1 December; `bench/test_tee_restore.py` scans every recipe).
 - **Writes nothing to the maintainer's home directory itself.** Results go in the checkout
   (`target/`). The workstation queue's logs and once-per-commit markers are state, under
   `${XDG_STATE_HOME:-~/.local/state}/mibz2/workstation/` (`logs/`, `ran/`);
