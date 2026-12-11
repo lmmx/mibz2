@@ -1,0 +1,11 @@
+action = "review-recipe-ec7d6e8b"
+by = "antigravity"
+claim = "decoder-composition--t116-k4-l2-miss-price-recipe"
+critical = true
+declared_at = 1797008077
+dep = "pr:3039@ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f"
+independent = true
+key = "decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe-ec7d6e8b"
+next = "Independently review PR #3039 at exact head ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f (repairs formal review 6302274433 blocking score.py defects, positive-domain guards, l3_diag calibration isolation, and Counterexamples A/B/C tests; all checks including rust, macOS, and pre-commit.ci green), squash-merge if satisfied, then admit t116-k4-l2-miss-price-queue to add bench-t116-k4-l2-miss-price (expect=20m) and dispatch ready/bench-t116-k4-l2-miss-price at the exact reviewed head."
+priority = 1
+state = "waiting"
