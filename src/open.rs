@@ -1769,6 +1769,129 @@ impl<const FORCED: bool> InverseBwt for OpenCellsOf<FORCED> {
     }
 }
 
+/// Fast header rule on the block's exact symbol count: a block whose MTF/RLE2 symbols are under
+/// 32% of its bound may enter `OpenCells`.
+#[inline]
+pub(crate) fn sym_open(b: &crate::block::Symbols) -> bool {
+    (b.syms.len() as u64).saturating_mul(100) < (b.max_len as u64).saturating_mul(32)
+}
+
+/// One-thread per-block routing (`R_rec_sym`): routes each run-route block to `OpenCells` iff
+/// `0 < n <= 900_000`, `1/64 <= r/n < 0.21` (`OpenCells::cap` admits it), and its symbol count
+/// is under 32% of its bound (`syms.len() * 100 < max_len * 32`); sends every other run-route
+/// block and every column-route block to `Cells`.
+#[derive(Default)]
+pub(crate) struct SeqRouted {
+    open: OpenCells,
+    cells: crate::cells::Cells,
+    sym_open: bool,
+    #[cfg(any(test, feature = "trace"))]
+    last_cells: bool,
+    #[cfg(test)]
+    pub(crate) open_blocks: usize,
+    #[cfg(test)]
+    pub(crate) cells_blocks: usize,
+}
+
+impl SeqRouted {
+    /// Record the symbol-share pre-route for the block about to be decoded.
+    #[inline]
+    pub(crate) fn route_block(&mut self, b: &crate::block::Symbols) {
+        self.sym_open = sym_open(b);
+    }
+
+    /// Whether a run-route block with `sym_open`, `records` records in `n` rows and primary
+    /// index `p` routes to `OpenCells` rather than `Cells`.
+    #[inline]
+    pub(crate) fn takes_open(sym_open: bool, records: usize, n: usize, p: u32) -> bool {
+        sym_open && OpenCells::cap(records, n, p).is_some()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn cells_counts(&self) -> crate::cells::Counts {
+        self.cells.counts()
+    }
+
+    #[cfg(test)]
+    pub(crate) fn open_opened(&self) -> usize {
+        self.open.opened
+    }
+
+    #[cfg(test)]
+    pub(crate) fn open_capped(&self) -> usize {
+        self.open.capped
+    }
+}
+
+impl InverseBwt for SeqRouted {
+    fn reads_runs(&self) -> bool {
+        true
+    }
+
+    fn invert_runs(&mut self, r: &Runs, n: usize, p: u32, out: &mut Vec<u8>, k: Kernels) -> bool {
+        let sym = std::mem::take(&mut self.sym_open);
+        if Self::takes_open(sym, r.records().len(), n, p) {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = false;
+            }
+            #[cfg(test)]
+            {
+                self.open_blocks += 1;
+            }
+            self.open.invert_runs(r, n, p, out, k)
+        } else {
+            #[cfg(any(test, feature = "trace"))]
+            {
+                self.last_cells = true;
+            }
+            #[cfg(test)]
+            {
+                self.cells_blocks += 1;
+            }
+            self.cells.invert_runs(r, n, p, out, k)
+        }
+    }
+
+    fn invert(&mut self, l: &[u8], c: &[u32; 256], p: u32, out: &mut Vec<u8>) {
+        self.sym_open = false;
+        self.cells.invert(l, c, p, out);
+    }
+
+    fn invert_in_place(&mut self, l: &mut Vec<u8>, c: &[u32; 256], p: u32) -> bool {
+        self.sym_open = false;
+        self.cells.invert_in_place(l, c, p)
+    }
+
+    fn wants_checkpoints(&self) -> bool {
+        self.cells.wants_checkpoints()
+    }
+
+    fn invert_checkpointed(
+        &mut self,
+        l: &[u8],
+        c: &[u32; 256],
+        checkpoints: &[[u32; 256]],
+        p: u32,
+        out: &mut Vec<u8>,
+    ) {
+        self.sym_open = false;
+        self.cells.invert_checkpointed(l, c, checkpoints, p, out);
+    }
+
+    #[cfg(any(test, feature = "trace"))]
+    fn took_cells(&self) -> bool {
+        self.last_cells && self.cells.took_cells()
+    }
+
+    #[cfg(any(test, feature = "trace"))]
+    fn buffers(&self) -> Vec<crate::trace::Buffer> {
+        let mut v = self.cells.buffers();
+        v.extend(self.open.buffers());
+        v
+    }
+}
+
 /// The bytes of a code's word kept inline, and the longest word kept whole there
 const INLINE: usize = 16;
 /// `lens` of a word longer than `INLINE`: its bytes are read from `spelling` (the cold path)
@@ -2043,3 +2166,189 @@ mod spirals;
 
 #[cfg(test)]
 mod mux;
+
+#[cfg(test)]
+mod seq_routed_tests {
+    use super::*;
+    use crate::block::Symbols;
+    use crate::stream::{Event, Scanner, SliceSource};
+    use crate::{decode_block, decode_routed_block, decode_with, BzReader, Kernels, Scratch};
+    use std::io::{BufRead, Read};
+
+    fn dummy_symbols(syms_len: usize, max_len: usize) -> Symbols {
+        Symbols {
+            max_len,
+            orig_ptr: 0,
+            crc: 0,
+            seq_to_unseq: [0; 256],
+            syms: vec![0u16; syms_len],
+            eob: 1,
+        }
+    }
+
+    fn bz2_compress(data: &[u8], level: u32) -> Vec<u8> {
+        let mut enc = bzip2::write::BzEncoder::new(Vec::new(), bzip2::Compression::new(level));
+        std::io::Write::write_all(&mut enc, data).unwrap();
+        enc.finish().unwrap()
+    }
+
+    #[test]
+    fn sym_open_exact_boundaries() {
+        assert!(!sym_open(&dummy_symbols(0, 0)));
+        assert!(!sym_open(&dummy_symbols(1, 0)));
+        assert!(sym_open(&dummy_symbols(319, 1000)));
+        assert!(!sym_open(&dummy_symbols(320, 1000)));
+        assert!(!sym_open(&dummy_symbols(321, 1000)));
+        assert!(sym_open(&dummy_symbols(287_999, 900_000)));
+        assert!(!sym_open(&dummy_symbols(288_000, 900_000)));
+    }
+
+    #[test]
+    fn takes_open_exact_boundaries() {
+        // Out of n / p bounds
+        assert!(!SeqRouted::takes_open(true, 1, 0, 0));
+        assert!(!SeqRouted::takes_open(true, 50_000, 900_001, 0));
+        assert!(!SeqRouted::takes_open(true, 100, 1000, 1000));
+        // sym_open = false always routes to Cells
+        assert!(!SeqRouted::takes_open(false, 100, 1000, 0));
+        assert!(!SeqRouted::takes_open(false, 16, 1000, 0));
+        assert!(!SeqRouted::takes_open(false, 209, 1000, 0));
+        // Exact lower edge 1/64: 15*64 = 960 < 1000 (false), 16*64 = 1024 >= 1000 (true)
+        assert!(!SeqRouted::takes_open(true, 15, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 16, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 1, 64, 0));
+        assert!(!SeqRouted::takes_open(true, 1, 65, 0));
+        // Exact upper edge 0.21: 209*100 < 21*1000 (true), 210*100 == 21*1000 (false)
+        assert!(SeqRouted::takes_open(true, 209, 1000, 0));
+        assert!(!SeqRouted::takes_open(true, 210, 1000, 0));
+        assert!(SeqRouted::takes_open(true, 188_999, 900_000, 0));
+        assert!(!SeqRouted::takes_open(true, 189_000, 900_000, 0));
+    }
+
+    #[test]
+    fn mixed_stream_routes_both_and_stays_exact_without_stale_hint() {
+        // Construct blocks exercising OpenCells, Cells (r/n < 1/64), high-symbol Cells/column,
+        // and repeated reuse across one Scratch<SeqRouted>.
+        let open_block = bz2_compress(&b"ab".repeat(64), 9); // r=2, n=128 -> OpenCells
+        let cells_sparse = bz2_compress(&b"ab".repeat(120), 9); // r=2, n=240 -> Cells
+        let pseudo_text: Vec<u8> = (0..120_000u32)
+            .map(|i| {
+                b"abcdefghijklmnopqrstuvwxyz ,.\n"
+                    [((i.wrapping_mul(2654435761) >> 24) as usize) % 30]
+            })
+            .collect();
+        let text_block = bz2_compress(&pseudo_text, 1); // 100k blocks with high symbol share
+        let combined = [
+            open_block.clone(),
+            cells_sparse.clone(),
+            text_block.clone(),
+            open_block.clone(),
+            cells_sparse.clone(),
+        ]
+        .concat();
+
+        let ref_cells = decode_with::<crate::cells::Cells>(&combined, Kernels::detect()).unwrap();
+        let ref_seg = decode_with::<crate::bwt::Segmented>(&combined, Kernels::detect()).unwrap();
+        assert_eq!(ref_cells, ref_seg);
+
+        // Verify public APIs: decode, BzReader::new (read, read_to_end, fill_buf), decode_blocks.
+        assert_eq!(crate::decode(&combined).unwrap(), ref_cells);
+
+        let mut out = Vec::new();
+        BzReader::new(&combined[..]).read_to_end(&mut out).unwrap();
+        assert_eq!(out, ref_cells);
+
+        out.clear();
+        let mut r = BzReader::with_kernels(&combined[..], Kernels::scalar());
+        loop {
+            let chunk = r.fill_buf().unwrap();
+            let n = chunk.len();
+            if n == 0 {
+                break;
+            }
+            out.extend_from_slice(chunk);
+            r.consume(n);
+        }
+        assert_eq!(out, ref_cells);
+
+        out.clear();
+        for span in crate::scan(&combined) {
+            let span = span.unwrap();
+            crate::decode_blocks(
+                &combined,
+                span.start_bit,
+                span.end_bit,
+                span.level,
+                Kernels::detect(),
+                &mut out,
+            )
+            .unwrap();
+        }
+        assert_eq!(out, ref_cells);
+
+        // Verify Scratch<SeqRouted> routing counts and that sym_open never leaks to an unrouted
+        // decode_block call.
+        let mut sc = Scanner::new(SliceSource(&combined));
+        let mut s = Scratch::<SeqRouted>::default();
+        let mut syms = Vec::new();
+        out.clear();
+        while let Event::Block { symbols, .. } = sc.next(syms).unwrap() {
+            decode_routed_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+            syms = symbols.syms;
+        }
+        assert_eq!(out, ref_cells);
+        assert!(
+            s.open_blocks() >= 2,
+            "expected open blocks, got {}",
+            s.open_blocks()
+        );
+        assert!(
+            s.cells_blocks() >= 2,
+            "expected cells blocks, got {}",
+            s.cells_blocks()
+        );
+
+        // Direct decode_block without route_block after an Open-routed block must NOT reuse
+        // stale sym_open == true; it must safely fall through to Cells.
+        let mut sc2 = Scanner::new(SliceSource(&open_block));
+        let Event::Block { symbols, .. } = sc2.next(Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        let open_before = s.open_blocks();
+        let cells_before = s.cells_blocks();
+        out.clear();
+        decode_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+        assert_eq!(out, b"ab".repeat(64));
+        assert_eq!(s.open_blocks(), open_before);
+        assert_eq!(s.cells_blocks(), cells_before + 1);
+    }
+
+    #[test]
+    fn checked_in_text_corpus_never_touches_open_cells() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2");
+        if !path.exists() {
+            return;
+        }
+        let data = std::fs::read(&path).unwrap();
+        let mut sc = Scanner::new(SliceSource(&data));
+        let mut s = Scratch::<SeqRouted>::default();
+        let mut syms = Vec::new();
+        let mut out = Vec::new();
+        while let Event::Block { symbols, .. } = sc.next(syms).unwrap() {
+            decode_routed_block(&symbols, Kernels::detect(), &mut s, &mut out).unwrap();
+            syms = symbols.syms;
+        }
+        assert_eq!(s.open_blocks(), 0, "text must never route to OpenCells");
+        assert_eq!(s.open_opened(), 0, "OpenCells must not open any text block");
+        assert_eq!(
+            s.open_capped(),
+            0,
+            "OpenCells must not even cap-scan any text block"
+        );
+        assert_eq!(
+            out,
+            decode_with::<crate::cells::Cells>(&data, Kernels::detect()).unwrap()
+        );
+    }
+}
