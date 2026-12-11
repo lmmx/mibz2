@@ -11,4 +11,4 @@ question = "What exact part of the bridge minimax survives one backward wrap wit
 draws_on = ["a3b51994401a67c3605b02edab6faa6b85a823be:research/composition-probes/exchange-seat-c/unbounded-excess"]
 checkpoint = "research/primary-bucket-wrap"
 base = "a3b51994401a67c3605b02edab6faa6b85a823be"
-released = false
+released = true
