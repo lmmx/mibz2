@@ -1,0 +1,4 @@
+steps per climbed site: 120; 4 seeds; frozen bottom 1/16 = raw 1110/1100
+     m   Q-3m/4  parent-3L/8  top-3L/4  per-seed Q-3m/4     | repaired Q-3m/4  parent  top  joins
+   512    +5.00       -2.00     +7.00  [3.0, 4.0, 5.0, 5.0]  |    -1.00   -3.00 +5.00    5
+  1024   +12.00       +0.00    +13.00  [10.0, 10.0, 10.0, 12.0]  |    +5.00   -3.00 +12.00    6
