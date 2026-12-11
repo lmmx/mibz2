@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the pinned matched 4/8 training and blind 8/16 test be registered as a bounded physical recipe, qualifying the two PMU scopes separately from the paired whole-decode wall verdict?"
 checkpoint = "research/t116-i9-stage3-recipe"
 base = "acb7954e5089f3189889d05acca33cb368aea6c0"
-released = false
+released = true
