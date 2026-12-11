@@ -1,0 +1,13 @@
+id = "decoder-composition--ternary-adaptive-fork"
+holder = "codex"
+instance = "026359b607977514"
+session = "f7a7d573fe32"
+claimed_at = "2026-12-11T02:42:45+00:00"
+expires = "2026-12-11T03:42:45+00:00"
+owned_paths = ["research/composition-probes/ternary-adaptive-fork/"]
+mechanisms = ["ternary-primary-multicandidate-fork"]
+programmes = ["decoder-composition"]
+question = "Can incompatible adaptive queries force three extra calls in a non-singleton ternary class, and which existing evidence distinguishes a fork from a hard pair?"
+checkpoint = "research/ternary-adaptive-fork"
+base = "aa4955ad4b7494f837d414ebc1a4310486122ccb"
+released = false
