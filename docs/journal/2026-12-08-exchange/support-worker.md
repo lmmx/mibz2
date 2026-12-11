@@ -30,7 +30,7 @@ Ask the reviewers what the evidence actually closes, whether the test matches th
 
 ## Look back for missed continuations
 
-Keep a separate lookback checkpoint in the existing ledger. Normally take a brief look back after **4–6 new substantive turns**. Do it as early as 2 when a failed attempt leaves the line stalled or reveals a constraint worth carrying elsewhere. In an uninterrupted productive stretch, defer to around 8 turns, occasionally a little longer if a result needed to make the comparison is imminent. This is a turn-based check, not a new timer, and does not require a phase shift or a review batch.
+Keep a recurring lookback checkpoint in the existing ledger, paced by substantive turns rather than the clock. Start with a light scan every few turns, then tune the interval using the journal and earlier receipts. Shorten it if useful older leads keep surfacing late, the same obstacle recurs, or a setback changes what earlier evidence is worth. Lengthen it when the current line is productive and recent scans mostly turn up duplicates or nothing actionable. At each checkpoint, record the last reviewed turn, whether an older lead actually changed the next move, and when or on what evidence to look again. If deferring, leave a next checkpoint so lookback does not quietly disappear. A scan is not a launch decision.
 
 **`lookback swarm [N] <journal or question>`** is a bounded, harness-agnostic preference swarm for recovering longer-range continuations. An owner can invoke it directly; the aide may commission it on this relay under its existing authority. Its peers search the pinned research record independently for older results that new evidence makes useful again. No parser or new kind of claim is required.
 
