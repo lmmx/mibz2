@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Round 5 completed across all three seats (seat-a f6993358528a, seat-c 18eb47e5e981, seat-b 783c6453d8e5). Round 6 unopened at 08:21Z (~8 min before hard deadline 2026-12-11T08:30:00Z; Seat C turns took 15-41 min). Stopping new admissions to preserve clean 5-round boundary without risking a deadline overrun; holding Seat C parked until 08:30:00Z terminal retirement. native archives=0; verified terminal retirements=0; outstanding custody=1 (draining/parked)",
+  "reason": "Owner deadline 2026-12-11T08:30:00Z reached; custody closed cleanly. Three-way cutover activated at b59e066e7971 via config-only commit 27cae6b3aa5c. Single resumable Seat C native peer completed 5 rounds in own clone /home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c (no replacement, no mode switch, no deadline extension): R1 a3b51994401a, R2 c9d39807b3ba, R3 fc26c029863e, R4 b2b6bfb8ef20, R5 18eb47e5e981. Admissions stopped after R5 completion (~08:21Z) to avoid deadline overrun. Final 08:30Z audit verified: native peer idle, relay lease 01ae370f287a released, frontier hold dec9f3dbf435 released, clone depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, work preserved), no clone processes, custodian depart exit 0; peer individually physically retired (native inventory empty; clone retained intact on disk). Incidents: none. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T08:21:44Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T08:31:24Z"
 }
