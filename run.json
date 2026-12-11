@@ -5,11 +5,11 @@
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-11T17:15:04Z",
   "mode": "swarm",
-  "reason": "Owner authorised pref swarm 1: resumable exchange seat C (Antigravity, isolated own clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c) with custody and publication deadline 2026-12-13T15:06:00Z; three-seat sync barrier and timeout settings unchanged. Pre-launch check at origin/master 43e589d95beb: Seat C frontier hold released, relay lease released, Round 6 open (start 783c6453d8e5, record 51b447d7c2f7, seat-b done, seat-c may_begin=true). native archives=0; verified terminal retirements=0; outstanding custody=0",
+  "reason": "Seat C fresh resumable peer started 15:16Z for Round 6 (round start 783c6453d8e5, round record 51b447d7c2f7; seat-b done, seat-a active, seat-c may_begin=true) in isolated own clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c; resumable custody until 2026-12-13T15:06:00Z; three-seat sync barrier and timeout settings unchanged. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": 0,
+  "started": 1,
   "started_at": "2026-12-11T15:15:04Z",
-  "state": "launching",
-  "unarchived": 0,
-  "updated_at": "2026-12-11T15:15:36Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T15:16:11Z"
 }
