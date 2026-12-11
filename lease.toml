@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Three-way exchange seat C round 4: pair ceiling when C_0 falls in a b-free gap (2026-12-11-0336-seat-b-pair-ceiling#1)"
 base = "0d39ebd587780b395964dd3525d0337d1873f4fb"
-released = false
+released = true
