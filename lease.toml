@@ -1,11 +1,11 @@
-id = "sparse-trigram-consumer"
+id = "zero-stitch-k8-prefetch-lanes"
 holder = "antigravity"
-instance = "aeef0a1ce2384bca"
-session = "5cd0deb2d1f2"
-claimed_at = "2026-12-11T10:07:41+00:00"
-expires = "2026-12-11T18:07:41+00:00"
+instance = "f7536d6213834dc5"
+session = "5072e514b641"
+claimed_at = "2026-12-11T10:08:20+00:00"
+expires = "2026-12-11T12:08:20+00:00"
 owned_paths = []
 mechanisms = []
-base = "3aa23feaddbf2873b5edebcb81010151aa2e009f"
+base = "f911e4d8ff6ac33010bc9f05fcc27747b00435a6"
 released = false
 purpose = "consolidation"
