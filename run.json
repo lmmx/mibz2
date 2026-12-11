@@ -5,11 +5,11 @@
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T17:29:41Z",
   "mode": "swarm",
-  "reason": "Swarm aide live batch 4 (offer t116-a-k4 from Seat A turn 49ceb832091b, deadline 2026-12-11T17:00:00Z). Preference: focused i9 PMU recipe on shipped K=4 Open omitting l1d_pend_miss.pending to measure four-lane walk L2-miss price a (gating T120 and T124). native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Batch 4 complete (offer t116-a-k4). PR #3039 (research/t116-k4-l2-miss-price-recipe, head b8517de1d144) opened with CI green (non-macOS + macos-arm64), hold released on origin, independent-review continuation wait/decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe declared. Peer observed idle with no running processes, independent depart --repo exit 0, physically retired (clone retained intact on disk). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:29:41Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T15:30:17Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T16:07:56Z"
 }
