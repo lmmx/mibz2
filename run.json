@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T05:10:07Z",
   "mode": "swarm",
-  "reason": "Both independent readers admitted, first full own clone verified and pinned Rust warmed. Next check 03:16Z; native archives=0; verified terminal retirements=0; outstanding custody=2.",
+  "reason": "Two readers running; origin exclusion detected overlap before edits and second reader released duplicate. Different proposed comparison now under selection. Next checkpoint 03:21Z; native archives=0; verified terminal retirements=0; outstanding custody=2.",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-11T03:10:07Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-11T03:11:26Z"
+  "updated_at": "2026-12-11T03:16:13Z"
 }
