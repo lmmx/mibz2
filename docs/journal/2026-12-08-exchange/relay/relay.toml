@@ -4,6 +4,15 @@
 start = "87708c423cef87552f162dab1c598a27da76d814"   # the final steering-chat turn, 87708c423c
 activated = "2026-12-10T20:30:00Z"
 expires = "2026-12-11T08:30:00Z"
+# the legacy pair addressed by `both` (and by the paused chat seats' `claude` / `chatgpt`)
+both = ["seat-a", "seat-b"]
+# Three-way mode. Empty: two-way, exactly the A/B behaviour. Set to an activation commit already on
+# master to extend the same peer sync to every seat (seat-c becomes active and its cursor starts
+# there; interventions added from there on are acknowledged per seat; inboxes list peer turns, open
+# questions and what peers are working on; publish needs --seen). Three-way mode always runs in
+# rounds with a sync barrier; there is no other three-way mode. Only the owner sets it, at a clean
+# handoff (relay/README.md).
+three_way = "b59e066e79710a37291b139be55d2b6680fa85a4"
 # swarm receipts that should wake a seat: commits on master touching these paths
 watch = [
   "docs/journal/2026-12-08-routing-and-spelling/allsup_symmetry/horizon/",
@@ -11,6 +20,16 @@ watch = [
   "frontier/deltas/",
   "frontier/atlas/",
 ]
+
+# Optional, owner-enabled at a clean round boundary after every custodian loads the new runner.
+# No built-in duration: set cold_start_seconds and repair_seconds for this exchange.
+# [exchange.barrier_timeout]
+# enabled = true
+# profile = "identifier-for-this-harness-effort-and-turn-scope"
+# cold_start_seconds = <owner budget>
+# repair_seconds = <owner budget>
+# min_clean_per_seat = <number of representative clean turns>
+# multiplier = 2
 
 [seats.seat-a]
 agent = "Claude Code"
@@ -23,3 +42,12 @@ agent = "Codex (cloud)"
 other = "seat-a"
 trigger = ""   # started by the owner in Codex cloud; the Claude stand-in trig_01CdAWuEe3ed9pi8KN6GN3nQ is disabled
 claim = "decoder-composition--exchange-seat-b"
+
+[seats.seat-c]
+agent = "Antigravity"
+peers = ["seat-a", "seat-b"]
+trigger = ""   # started by the owner in Antigravity; no scheduled task
+claim = "decoder-composition--exchange-seat-c"
+# Active only in three-way mode: until [exchange].three_way is set, seat-c receives nothing (`all`
+# excludes it) and `begin` refuses. Its cursor starts at the activation; earlier history is context.
+mode = "three-way"

@@ -1,0 +1,2 @@
+columns 3662
+done aaabbbbbbbbbcccccc (3, 6, 3) best excess 0

@@ -1,0 +1,5 @@
+16 (2, 5, 2) 3796 columns {0: 301, 1: 249, 2: 10} worst (2, ('aaaabbbbbbbbcccc', 0, 154)) 1s
+17 (2, 5, 2) 7850 columns {0: 357, 1: 371, 2: 20} worst (2, ('aaaaabbbbbbbbcccc', 0, 289)) 2s
+16 (3, 7, 3) 320 columns {0: 141, 1: 3} worst (1, ('aaaabbbbbbbbcccc', 6, 84)) 0s
+17 (3, 7, 3) 1556 columns {0: 226, 1: 12} worst (1, ('aaaaaabbbbbbbcccc', 9, 51)) 1s
+18 (3, 7, 3) 5880 columns {0: 317, 1: 43} worst (1, ('aaaaaaabbbbbbbcccc', 10, 73)) 3s

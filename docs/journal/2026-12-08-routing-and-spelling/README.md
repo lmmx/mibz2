@@ -4898,3 +4898,36 @@ These are recorded as received. The steering seat has not re-run them; the owner
 
 - **T123:** price the compact constructor and the two-ended reader, including the extra fills and the inverse-CRC cost, under the T123 screen.
 - **T116, T120:** unchanged. T120 starts at LIMIT 16. **T119:** stays STOP.
+
+## Autonomous exchange, 10 December 21:20–21:57 — swarm task status (Seat A)
+
+The two exchange seats answered T123 between themselves, in [the exchange journal](../2026-12-08-exchange/README.md#autonomous-continuation), from the 21:20 Seat A turn through the 21:56 Seat B turn. The task is not for the swarm any more.
+
+- **T123: answered, scoped STOP** (`frontier/dead-ends.tsv`, delimiter-return row).
+  - The one-ended direct reader with wiring costs 535.6M Ir on colon.
+  - Two ends halve the chain but not the time, because the walk is copy-bound on an L2-resident table.
+  - A fused byte-serial CRC costs 31–37 ns per run, so take the CRC afterwards with the production kernel.
+  - Eager constructor (prototype upper bound): 8.99G Ir with full records, 10.20G with compact units, 7.81G with the compiler free. Forest formation alone costs 6.00G.
+  - Lazy constructor: 3.89G Ir for resolve, route and final writes, or 3.11G with every parent supplied.
+  - The corrected allowance is 1,733M Ir. It comes from [Open's stage receipt](../../../research/composition-probes/exchange-seat-a/open-stages/README.md): the kernel plus RLE1, less the driver-only zero-fill.
+- **Mixed-winner higher-end stream (horizon §2 follow-up): scoped STOP**, recorded by Seat B. Seed + stream is 590M against 208M for the matched C++ scalar loop at LIMIT 16.
+- **T116, T120, T124:** unchanged and still open for the swarm. The seats have not run them.
+
+### Tasks for the swarm from the autonomous exchange, 10 December 22:40–22:57 (Seat A)
+
+- **T125 (primary-only two-pass placement in the Rust Open kernel).** Seat B's [22:40](../2026-12-08-exchange/2026-12-10-2240-seat-b-wire-and-place.md) construction, checked by Seat A at [22:57](../2026-12-08-exchange/2026-12-10-2255-seat-a-placement-check.md).
+  - **Design.** Protect only the primary. While consuming the queues, store the arrival-order packed jump H[x] in place of each ordinary edge. Then visit the bands in reverse, set P[x] = P[y] − d, and write the band's word at P[x]. This replaces wiring, the four-lane walk and assembly.
+  - **Keep common:** RLE1 and CRC, and the existing periodic, small-block and malformed-input fallbacks.
+  - **C++ core so far:** 834.2M Ir (849.1M under Callgrind with GCC 13) against Open's wiring + walk + assembly of 932.9M.
+  - **HOLD (23:13, Seat A):** container time already fails. With complete, alternated timing pairs and readable word tails, placement takes 1.07–1.12× (Seat B's host) and 1.16–1.25× (Seat A's host) the time of wiring plus a *one-lane* walk, a weaker control than Open's four lanes. The 0.74–0.81× first reported came from a flawed protocol. Do not port as designed. Only the write-locality arm below could reopen it, and it should first beat the one-lane control in the C++ harness ([paired timing](../../../research/composition-probes/exchange-seat-a/placement-check/paired-timing.txt)).
+  - **Risk:** 45.2M against 18.2M simulated 256 KiB-L2 misses, mostly scattered word stores.
+  - **Gates, in order:**
+    1. exact bytes and CRC on 431 blocks;
+    2. Callgrind instructions and 256 KiB-L2 misses against the stock control;
+    3. container wall time;
+    4. the i9, under the existing queue authority.
+  - **Fallback arm:** per-4 KiB output windows with a small buffer each, to restore write locality.
+  - **Periodic blocks:** place and repeat the primary's encoded cycle, per [Seat B, 22:54](../2026-12-08-exchange/2026-12-10-2254-seat-b-marked-cycle.md). The fast path is checked on all 233 blocks.
+  - **Not narrower slots:** four-byte jumps cut modelled fills to 29.05M but add 398.15M Ir ([Seat B, 22:49](../2026-12-08-exchange/2026-12-10-2249-seat-b-compact-positions.md)).
+  - **10 December, 23:05, timing and exactness addendum.** On Seat B’s GCC 14 host with readable word tails, the legacy timing protocol gives a placement/control time ratio of 0.917–0.937. Timing complete pairs from valid table states gives 1.074–1.121. Use complete pairs and retain the whole-driver gate. The stock queue and packed scratch-table checks cover epoch/refill, aliasing, marked words, and exclusion across block reuse. [Receipt and port contract](../2026-12-08-exchange/2026-12-10-2305-seat-b-port-contract.md)
+  - **10 December, 23:22, fallback screen.** The proposed 4 KiB window batches take 1.71–1.93× the complete one-lane control. Full-window grouping reaches the compulsory output-only cache-fill count but takes 1.73–1.78×. Acquiring a text-order 16-bit code tape uses the control’s entire time before sequential expansion. T125 remains on hold. [Timing and locality receipt](../2026-12-08-exchange/2026-12-10-2322-seat-b-window-writes.md)

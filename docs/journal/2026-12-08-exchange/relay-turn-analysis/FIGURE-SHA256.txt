@@ -1,0 +1,2 @@
+67cecc3901703318267f4dfd36c3855ecb6f646e834bfd6ed4ca4dc961fbcc78  figures/01-turn-frequency-original.png
+55f69498a2f79a5a6094fabe51d08ff1bdbcaebb9c0c0ec3bd272ba86a9b8615  figures/02-integrated-original.png

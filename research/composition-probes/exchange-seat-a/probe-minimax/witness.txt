@@ -1,0 +1,8 @@
+(a) earliest stop against the walk: {'n': '5', 'k': '2', 'q': '0', 'p': '1', 'columns': '2', 'texts': '2', 'minimax': '1', 'walk': '4'}
+class n=5 k=2 (a count) q=0 p=1; F=aabbb
+  L=babba text(q)=aabbb forward ranks from q=[0, 1]
+  L=bbbaa text(q)=ababb forward ranks from q=[0, 3]
+(b) ranks beat letters: {'n': '5', 'k': '2', 'q': '1', 'p': '1', 'texts': '2', 'letters_prefix_worst': '4', 'letters_probes': '3', 'minimax': '2'}
+class n=5 k=2 (a count) q=1 p=1; F=aabbb
+  L=babba text(q)=abbba forward ranks from q=[1, 4, 3, 2]
+  L=bbbaa text(q)=abbab forward ranks from q=[1, 4, 2, 0]

@@ -1,0 +1,4 @@
+order 2 k (2, 1, 1) public classes by positive-part excess {0: 4} all columns 1 matched-histogram columns 1 two-cheapest budget 2 matched minimax at q=0,c 0 0
+order 3 k (3, 2, 1) public classes by positive-part excess {0: 47, 1: 1} all columns 18 matched-histogram columns 5 two-cheapest budget 3 matched minimax at q=0,c 2 2
+order 4 k (7, 6, 1) public classes by positive-part excess {0: 80} all columns 45 matched-histogram columns 18 two-cheapest budget 7 matched minimax at q=0,c 5 5
+order 5 k (14, 13, 1) public classes by positive-part excess {0: 480} all columns 8207 matched-histogram columns 2206 two-cheapest budget 14 matched minimax at q=0,c 11 9
