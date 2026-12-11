@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 8 exchange seat-c turn: settle 2026-12-11-1640-seat-c-sliver-two-refutation#1 (prove universal B+3 pairwise ceiling for common most-expensive middle bucket b in P < A Sliver 2, or construct an excess >= 4 witness)"
 base = "1a79f2e41f68afe09bd953f4fbeae17ea39fbb1a"
-released = false
+released = true
