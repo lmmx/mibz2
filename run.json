@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T04:17:28Z",
   "mode": "swarm",
-  "reason": "Seat A peer PARKED FOR RESUME after round-2 turn: W a3b51994401a landed 70d1ca7ef8 (done ref -> 70d1ca7ef8; acks 7be5ab69f4d5, f86e8e65cc71). Verified on origin: relay lease released (session 4b21f999a7ce), hold released=true; native session idle/completed, unpushed_work=false; peer reported depart 'work preserved'. Relayed peer OOM report as incident 2026-12-11T032600Z-d52599. Round 2 waiting on seat-b, seat-c; resume only when seat-a round.may_begin true, before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
+  "reason": "Round-2 barrier cleared 03:44Z; round 3 from c9d39807b3ba. Seat-a may_begin true; owed intervention 5ac3896ef457; lease and hold free; session idle. RESUMED the same parked seat-A session for one round-3 turn before 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (active)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:17:28Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T03:29:32Z"
+  "updated_at": "2026-12-11T03:45:18Z"
 }
