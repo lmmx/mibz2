@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "459564f23baad5c7"
-session = "47f2edac44d1"
-claimed_at = "2026-12-11T19:32:24+00:00"
-expires = "2026-12-12T03:32:24+00:00"
+session = "aec2ae3f348e"
+claimed_at = "2026-12-11T20:17:49+00:00"
+expires = "2026-12-12T04:17:49+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Round 8 exchange seat-c turn: settle 2026-12-11-1640-seat-c-sliver-two-refutation#1 (prove universal B+3 pairwise ceiling for common most-expensive middle bucket b in P < A Sliver 2, or construct an excess >= 4 witness)"
-base = "1a79f2e41f68afe09bd953f4fbeae17ea39fbb1a"
-released = true
+question = "Close the final three narrow W_last residual regimes in Sliver 2 to complete the unconditional universal B + 3 pairwise ceiling for P < A"
+base = "19406e91f134135a744a8d5a01595ff995c5b789"
+released = false
