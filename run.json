@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T04:40:22Z",
   "mode": "swarm",
-  "reason": "Peer active, #3019 exact-head integration pending. Next checkpoint about 02:59Z. Native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "Exact head ff5ea567 merged ec41e25f #3019; origin release verified, independent depart passed, no peer processes; result addressed to all seats. Native archives=0; verified terminal retirements=1; outstanding custody=0.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:22Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:54:17Z"
+  "updated_at": "2026-12-11T02:59:43Z"
 }
