@@ -8,6 +8,7 @@ parser = argparse.ArgumentParser(description="Plot daily first-parent claim flow
 parser.add_argument("--ref", default="origin/master")
 parser.add_argument("--through", type=d.date.fromisoformat, help="Last UTC date to include")
 parser.add_argument("--out", type=Path, default=Path("."))
+parser.add_argument("--detail", action="store_true", help="Split the grouped view into six subject panels")
 args = parser.parse_args()
 if git("rev-parse", "--is-shallow-repository").strip() == b"true":
     parser.error("full Git history required; fetch --unshallow first")
@@ -52,7 +53,7 @@ days=[]; day=min(dayby)
 back=0; bs=[]; ds=[]; stock=[]
 while day<=end:
  cnt=dayby[day]; add=cnt['birth']+cnt['reopen']; die=cnt['death']; back+=add-die
- days.append(day); bs.append(add); ds.append(die);stock.append(back);print(day,add,die,back,dict(cnt));day+=d.timedelta(days=1)
+ days.append(day); bs.append(add); ds.append(die);stock.append(back);day+=d.timedelta(days=1)
 if end >= lastday:
  assert back==sum(v not in ('done','dropped') for v in prior.values())
 p.rcParams.update({'font.family':'DejaVu Sans','font.size':11})
@@ -69,7 +70,7 @@ for l in (bi,de): l.set_markeredgecolor(bg);l.set_markeredgewidth(.6)
 ax.legend(handles=[bi,de,st],loc='lower left',bbox_to_anchor=(-.014,1.012),ncol=3,frameon=False,columnspacing=1.25)
 ax.grid(axis='y',color='#d9dde3',lw=.65); ax.set_axisbelow(True)
 ax.set_ylim(0,max(bs+ds+stock)*1.14);ax.set_xlim(x[0]-.57,x[-1]+.75)
-ax.set_xticks(x[::2].tolist()+[x[-1]]); ax.xaxis.set_major_formatter(md.DateFormatter('%d %b'))
+ax.set_xticks(sorted(set(x[::max(1,(len(x)+7)//8)].tolist()+[x[-1]]))); ax.xaxis.set_major_formatter(md.DateFormatter('%d %b'))
 ax.set_ylabel('Claims',color=muted);ax.tick_params(axis='both',length=0,pad=7,colors=muted)
 ax.spines[['top','right','left']].set_visible(False);ax.spines['bottom'].set_color('#bec8d5')
 ax.annotate(str(stock[-1]),(x[-1],stock[-1]),xytext=(0,6),textcoords='offset points',ha='center',color=ink,weight='bold')
@@ -81,11 +82,38 @@ import re
 A='Decoder research & engineering'; B='Benchmarks & measurement'; C='Operations, release & documentation'
 admin=set('adaptive-research-acquisition adopt-from-asoc-autom anticipatory-research-flow atlas-reader-shallow-clone blog-cards-cite-ledger brief-state-first brief-take-path-conflicts claims-match-state decentralised-problem-formation flux-equivalent-peer-custody investigation-pr-recovery lease-and-consolidation-freshness merged-hold-moved-head observatory-board parked-hold-moved-head precommit-actions preflight-check-only-workflows preflight-scope-alignment pulsed-flux regulatory-demand-projection release-swarm-scope release-tag-shallow-clone release-terminal-holds resume-released-pr-claim sensed-integration-head-card shipped-ledger swarm-quiet-state takeable-honours-live-holds unnumbered-squash-classification vm-i9-transfer-ledger'.split())
 measurement=set('ab-station-ledger ab-throttle-counter-completeness bench-text-corpus-fixed bundle-pin-provenance ci-bench-open-route-arm ci-pattern-4t-arm-bias i9-clock-modes jcc-aligned-release-build preflight-pinned-text release-0-5-24-history station-balance-aligned text-knee-i9 warm-paired-oracle-k1'.split())
-def group(i):
+def broad_group(i):
  k=kinds[i]
  if i in measurement or k=='run' or re.search(r'-i9-run$',i):return B
  if i in admin or k in ('ops','decision','write','review','blog') or re.match(r'(bootstrap-|consolidation-|coop-|cooperative-|delta-reading-|finish-review-|frontier-|orphaned-pr-|pressure-relief-|pulse-|prove-frontier-|queue-sensor-|recovery-|take-review-|workstation-)',i):return C
  return A
+RESEARCH = 'Decoder research & proofs'
+BUILD = 'Decoder implementation & API'
+OPS = 'Swarm & workstation operations'
+RELEASE = 'Release preparation & publication'
+DOCS = 'Writing & documentation'
+groups = (RESEARCH, BUILD, B, OPS, RELEASE, DOCS) if args.detail else (A, B, C)
+
+def group(i):
+    broad = broad_group(i)
+    if not args.detail:
+        return broad
+    if i == 'release-swarm-scope' or i in {'release-tag-shallow-clone', 'release-terminal-holds'}:
+        return OPS  # release-specific machinery, not a publication obligation
+    if i.startswith(('release-', 'pre-release-', 'preflight-')) or i in {
+        'significant-release-initiation', 'ship-completion-pressure', 'shipped-ledger',
+    }:
+        return RELEASE
+    if i == 'stabilise-read-block':
+        return BUILD
+    if i in {'autonomous-swarm-article-draft', 'correspondence-kinds'} or kinds[i] == 'blog':
+        return DOCS
+    if kinds[i] == 'write' and i not in measurement:
+        return OPS if i == 'migrate-rules' else DOCS
+    if broad == A:
+        return RESEARCH if kinds[i] in {'probe','explore','synthesise'} else BUILD
+    return OPS if broad == C else broad
+
 paths={}; prior={}; lastday=None; flow=c.defaultdict(c.Counter)
 for day,changes in events:
  day=max(day,lastday) if lastday else day;lastday=day
@@ -106,14 +134,14 @@ from matplotlib.patches import Patch
 bg='#fbfaf7'; ink='#1c2940'; muted='#475970'; bar='#dbe3f0'; green='#087966'; red='#ba431f'
 p.rcParams.update({'font.family':'DejaVu Sans','font.size':11})
 first=min(t for t,_ in events); days=[first+d.timedelta(days=i) for i in range((end-first).days+1)]; x=md.date2num(days)
-fig,axes=p.subplots(3,1,sharex=True,figsize=(10.8,8.3),facecolor=bg)
-fig.subplots_adjust(left=.09,right=.955,top=.79,bottom=.115,hspace=.52)
+fig,axes=p.subplots(len(groups),1,sharex=True,figsize=(10.8,13.1 if args.detail else 8.3),facecolor=bg)
+fig.subplots_adjust(left=.09,right=.955,top=.80 if args.detail else .79,bottom=.08 if args.detail else .115,hspace=.52)
 fig.text(.09,.938,'Claim births, closures and backlog by type',fontsize=23,weight='bold',color=ink)
 fig.text(.09,.893,'mibz2 master · daily UTC counts · same dates, separate scales',fontsize=12,color=muted)
 fig.legend(handles=[Line2D([],[],color=green,lw=2.3,marker='o',label='Added / reopened'),Line2D([],[],color=red,lw=2.3,marker='o',label='Done / dropped'),Patch(color=bar,label='Standing backlog')],loc='upper left',bbox_to_anchor=(.081,.868),ncol=3,frameon=False)
 counts={}
 csv_rows=[]
-for g,ax in zip((A,B,C),axes):
+for g,ax in zip(groups,axes):
  ins=[flow[t][g,'in'] for t in days]; outs=[flow[t][g,'out'] for t in days]; stock=[];n=0
  for a,b in zip(ins,outs): n+=a-b;stock.append(n)
  if end >= lastday:
@@ -129,10 +157,10 @@ for g,ax in zip((A,B,C),axes):
  ax.spines[['top','right','left']].set_visible(False);ax.spines['bottom'].set_color('#bec8d5')
  ax.tick_params(axis='both',length=0,pad=6,colors=muted);ax.set_ylabel('Claims',color=muted)
 assert [sum(row[4] for row in csv_rows if row[0] == day) for day in days] == aggregate_stock
-with (args.out / 'daily-counts.csv').open('w', newline='') as f:
+with (args.out / ('daily-counts-detailed.csv' if args.detail else 'daily-counts.csv')).open('w', newline='') as f:
  w=csv.writer(f); w.writerow(['date_utc','group','added_or_reopened','closed_or_removed','outstanding']); w.writerows(csv_rows)
-with (args.out / 'classification.csv').open('w', newline='') as f:
+with (args.out / ('classification-detailed.csv' if args.detail else 'classification.csv')).open('w', newline='') as f:
  w=csv.writer(f); w.writerow(['claim_id','stored_kind','group']); w.writerows((i,kinds[i],group(i)) for i in sorted(kinds))
-axes[-1].set_xticks(x[::2].tolist()+[x[-1]]);axes[-1].xaxis.set_major_formatter(md.DateFormatter('%d %b'))
+axes[-1].set_xticks(sorted(set(x[::max(1,(len(x)+7)//8)].tolist()+[x[-1]])));axes[-1].xaxis.set_major_formatter(md.DateFormatter('%d %b'))
 fig.text(.09,.044,'Grouped by what the card does, not just its label. Seat leases are excluded. The final day may be partial.',fontsize=9.5,color=muted)
-fig.savefig(args.out / 'claim-flows-by-type.png',dpi=175)
+fig.savefig(args.out / ('claim-flows-detailed.png' if args.detail else 'claim-flows-by-type.png'),dpi=175)

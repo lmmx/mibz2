@@ -10,3 +10,7 @@
 > classification ledger and daily counts. Label the cutoff as partial when applicable. Verify
 > that the split sums to the overview and that the final backlog equals the active card count.
 > Record the input pin, method, code and figures together. Do not change claims or relay state.
+
+> For the detailed version, split decoder research/proofs from implementation/API, and
+> separate swarm/workstation operations, release preparation/publication, and standalone
+> writing. Keep measurement separate. Use the six-panel mode and show the category ledger.
