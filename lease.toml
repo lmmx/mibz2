@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange Seat B: certify a tiled four-level Smart LTR cost above three eighths on valid columns"
 base = "c8a350537bc8790143d870f1748d3c4fadc3de68"
-released = false
+released = true
