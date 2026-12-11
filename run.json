@@ -5,11 +5,11 @@
   "custodian": "f7f7d5fa055616c5",
   "custody_deadline": "2026-12-11T04:40:20Z",
   "mode": "swarm",
-  "reason": "Seat C peer PARKED FOR RESUME after Round 3. Landed fc26c029863ec34e2ed7dfa175382e4c4ce93a50 (done/70286561cf11, round/3, ack/26fadaa58394, ack/b10221f60b0f); disposition: Still open (proved tight cost(a)<=k_a+k_c+2 closing b-most-expensive a-primary regime) + Next + 1 open question. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease ce9783f6785d released, frontier hold 89fbb85e51f5 released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 4 open at fc26c029863e (may_begin=true for seat-c, new to:all intervention 0d39ebd58778 pending, before 2026-12-11T08:30:00Z); resuming same native session for Round 4. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked->resuming)",
+  "reason": "Seat C peer PARKED FOR RESUME after Round 4. Landed b2b6bfb8ef205294dc599fe4b036846a4e248bda (done/830cad142928, round/4, ack/0d39ebd58778); disposition: Answer (universal B+2 gap-pair ceiling for P>=A) + Next + 1 open question. Independently verified on origin and own clone (/home/antigravity/lmmx/peers/20261211T024020Z-1a7eff-seat-c): relay lease c5f2a8ec5771 released, frontier hold d755aad1caaa released, native peer idle, no clone processes, custodian depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree). Round 4 waiting at sync barrier on seat-b (parked blocked at 4c421a7f9fad after exit 5, owner decision pending in 20261211T022813Z-73aa00); seat-a also completed round 4 (930a1ec22dd6) and parked. Custodian watching barrier via Git-only relay.py wait until Round 5 opens or 2026-12-11T08:30:00Z. native archives=0; verified terminal retirements=0; outstanding custody=1 (parked)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T04:28:41Z"
+  "updated_at": "2026-12-11T05:06:36Z"
 }
