@@ -5,11 +5,11 @@
   "custodian": "2f8ce4c3e239913e",
   "custody_deadline": "2026-12-11T11:55:40Z",
   "mode": "swarm",
-  "reason": "Coverage swarm 4 Track A (master a3694a8a; 4/4 started, no refill). Verified & individually physically retired: Peer 4 (PR #3029 merged c8513dcc, decoder-composition--pool-contention-combined i9 readback, hold released, depart exit 0); Peer 2 (PR #3032 merged 49617850, u10-one-thread-port-production consolidated & admitted, hold released, depart exit 0). Peer 1 audit running (PR #3028 merged 5ea7b194); Peer 3 finishing. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Coverage swarm 4 Track A complete (requested 4, started 4 after Peer 1 own-clone preflight, refused 0, no refill, no successor, no wakeup armed; master a3694a8a -> f9fc82e4, Rust 1.99.1 prewarmed, completed ahead of 2026-12-11T11:55:40Z custody deadline). Shared preference: Track A coverage cleanup over decoder research/proofs, decoder implementation/API, and benchmarks/measurement (ready work, unread Dec 9 i9 readbacks, newly unblocked P1 benchmark queueing, stale/duplicate card consolidation; #2253, live aide #3012/#3013/t120, held work and Track B untouched; no relay changes). All 4/4 own-clone peers independently audited (idle, swarm.py depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 peer procs, exact PR merges and origin holds released=true verified, clones retained intact on disk) and individually physically retired (native inventory empty): Peer 1 PR #3028 merged 5ea7b194 exact head 09201fd2 (decoder-composition--shipped-parallel-phase-table, T97 physical i9 readback VALID MIXED 170.34 ms / 4.924 GB/s); Peer 2 PR #3032 merged 49617850 exact head 2c127458 (u10-one-thread-port-production consolidated & admitted idea -> open); Peer 3 PR #3031 merged 4df63644 exact head 371a1ca8 (zero-stitch-k8-prefetch-lanes consolidated & dropped on superseded premises); Peer 4 PR #3029 merged c8513dcc exact head 1bb2e2e3 (decoder-composition--pool-contention-combined Dec 9 i9 readback VALID COMBINED-COMPETITOR READ+WRITE & CAP6+WRITE). Launcher depart exit 0. Zero duplicates, zero incidents. native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-11T09:55:40Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-11T10:20:45Z"
+  "updated_at": "2026-12-11T10:22:29Z"
 }
