@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T04:40:22Z",
   "mode": "swarm",
-  "reason": "One peer for b59e066e lookback on earlier multi-candidate certificate, separate from singleton-c seat handoff. Next check 02:45Z. Native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "Peer holds ternary-adaptive-fork and is checking a seven-candidate example at n=20. Next checkpoint 02:50Z; native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:22Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:40:43Z"
+  "updated_at": "2026-12-11T02:45:40Z"
 }
