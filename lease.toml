@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "459564f23baad5c7"
-session = "ef5d8cd7bb0a"
-claimed_at = "2026-12-11T16:00:07+00:00"
-expires = "2026-12-11T20:00:07+00:00"
+session = "47f2edac44d1"
+claimed_at = "2026-12-11T19:32:24+00:00"
+expires = "2026-12-12T03:32:24+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Exchange seat C: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
-base = "c277548c0c4f13a27ad627fbb5f84d1545333ccf"
-released = true
+question = "Round 8 exchange seat-c turn: settle 2026-12-11-1640-seat-c-sliver-two-refutation#1 (prove universal B+3 pairwise ceiling for common most-expensive middle bucket b in P < A Sliver 2, or construct an excess >= 4 witness)"
+base = "1a79f2e41f68afe09bd953f4fbeae17ea39fbb1a"
+released = false
