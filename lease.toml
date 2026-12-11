@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-b"
 holder = "codex"
 instance = "f383b25877b7dc1c"
-session = "4f7e5c95a61b"
-claimed_at = "2026-12-11T02:31:15+00:00"
-expires = "2026-12-11T08:31:15+00:00"
+session = "496664f763f6"
+claimed_at = "2026-12-11T02:42:54+00:00"
+expires = "2026-12-11T08:42:54+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-b/"]
 mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: execute docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-11T08:30:00Z"
-base = "3dc07a818a3bfa0cdfb74ee8bad6f09dca917b12"
-released = true
+base = "aa4955ad4b7494f837d414ebc1a4310486122ccb"
+released = false
