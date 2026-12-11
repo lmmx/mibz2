@@ -16,6 +16,16 @@ For each distinct candidate, refresh the journal, frontier, live holds, PRs, and
 
 For an admitted offer, provision fresh independent peers using the normal preference-swarm path and the same shared `take one with preference for …` brief. State the scope, evidence pin, and decision the work should inform. Peers choose and acquire their own claims through the ordinary rules; the custodian does not reserve or assign the investigations for them. Record each batch through the ordinary run and custody mechanism, and record its offer key, source SHA, peer handles, and next checkpoint so each launch remains accountable. Record blocked and pending offers separately from admitted work.
 
+## Review consequential phase shifts
+
+When Git reports changes, refresh this guide from the fetched revision before the next admission decision. Do not interrupt active custody, reset the cursor, or revisit old work in live mode just because the guide changed.
+
+Use the ordinary journal read to spot a material change in the central question, candidate mechanism, or standard of evidence. Also watch for a line that keeps narrowing after its best case has failed, where a useful property may have been left behind. A routine STOP, a change in tone, or a faster posting cadence is not a phase shift. Name the decision a review could improve; if there is none, do not provision one.
+
+Treat a qualifying shift as a candidate for a bounded retrospective under the ordinary admission and custody rules. In live mode it must be signalled by a turn after the current cursor; older turns may be included as context. Pin the journal range and supporting evidence, key the review to the triggering turn and decision, and check live holds, recent results, and announced reviews to prevent duplication. Prefer two independent readers of the same span when there is headroom and a second reading is useful. They should record their findings before comparing them. Commission one or none if that is all the work warrants; never refill for symmetry.
+
+Ask the reviewers what the evidence actually closes, whether the test matches the decision, and what useful property survives. For any promising opening, ask for a distinct mechanism, a worked example, and the cheapest decisive test. Label proof, proxy measurements, and paid timing separately. The aide commissions and coordinates this work; it does not become a reviewer. When the review changes a decision or offers a concrete next move, use the existing result-receipt path to give both seats one concise note linking the findings and retaining any consequential disagreement. No receipt for a routine no-change review.
+
 ## Overlap without losing custody
 
 If the harness supports nonblocking peer provisioning **and** independently observable, durable custody, return to the minute-by-minute repository watch after launch. Continue the scheduled custody checks even while the journal is quiet. A later turn can justify a distinct batch B while batch A is still running. Recheck aggregate active peers, pending arrivals, shared reservations, spending, and checkpoint capacity across all outstanding batches before admitting B. A new distinct batch is not a refill of A.
