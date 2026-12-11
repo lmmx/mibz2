@@ -14,7 +14,7 @@ plt.rcParams.update({'font.family':'DejaVu Sans','text.color':ink,'axes.labelcol
 fig, axes=plt.subplots(2,1,figsize=(10.5,7.5))
 fig.subplots_adjust(left=.12,right=.93,top=.75,bottom=.19,hspace=.58)
 fig.text(.075,.935,'Let two sync. Let one glide.',fontsize=30,weight='bold')
-fig.text(.075,.879,'Same initial work. Different rules for who must arrive.',fontsize=14,color=muted)
+fig.text(.075,.879,'B is fastest, C is in the middle, A is slowest.',fontsize=14,color=muted)
 def block(a,y,start,end,c,response=False):
     a.barh(y,end-start,left=start,height=.30,color=bg if response else c,edgecolor=c,
            hatch='////' if response else '',linewidth=1.35,zorder=3)
@@ -26,7 +26,7 @@ def arrow(a,x,y,x2,y2,rad):
     a.add_patch(FancyArrowPatch((x,y),(x2,y2),arrowstyle='-|>',mutation_scale=13,
                   connectionstyle=f'arc3,rad={rad}',color='#546780',lw=1.4,zorder=6))
 for a,hybrid in zip(axes,[False,True]):
-    a.set(xlim=(0,18),ylim=(-.52,2.62),xticks=list(range(0,19,2)),yticks=[2,1,0],
+    a.set(xlim=(0,16),ylim=(-.52,2.62),xticks=list(range(0,17,2)),yticks=[2,1,0],
           yticklabels=['A','B','C  ·  glider' if hybrid else 'C'])
     a.spines[:].set_visible(False)
     a.tick_params(length=0,pad=7,labelsize=10)
@@ -34,27 +34,31 @@ for a,hybrid in zip(axes,[False,True]):
     a.grid(axis='x',color='#dfe3e8');a.set_axisbelow(True)
     a.set_title('A + B sync  /  C glides' if hybrid else 'A + B + C  /  one sync barrier',
                 loc='left',fontsize=18,weight='bold',pad=11)
-    block(a,2,0,8,colors[0]);block(a,2,8,10,colors[0],True)
-    block(a,1,0,4,colors[1]);block(a,0,0,14,colors[2])
-    arrow(a,4.16,1.13,7.92,1.87,-.16)
-    gate=10 if hybrid else 14
-    wait(a,1,4,gate)
-    if not hybrid:wait(a,2,10,14)
-    a.axvline(gate,color=ink,ls=(0,(5,3)),lw=1.35,zorder=2)
-    a.text(gate+.14,2.43,'Next A/B round' if hybrid else 'Next round for all',fontsize=10.5,color=muted)
-    for x,y,c in [(10,2,colors[0]),(4,1,colors[1]),(14,0,colors[2])]:dot(a,x,y,c)
+    block(a,2,0,10,colors[0])
+    block(a,1,0,4,colors[1])
+    block(a,0,0,4,colors[2]);block(a,0,4,6,colors[2],True)
+    arrow(a,4.05,.90,4.65,.16,.10)
+    wait(a,1,4,10)
+    # A is last in either mode. C's second task does not belong to the A/B gate.
+    a.axvline(10,color=ink,ls=(0,(5,3)),lw=1.35,zorder=2)
+    a.text(10.14,2.43,'Next A/B round' if hybrid else 'Next round for all',fontsize=10.5,color=muted)
+    block(a,2,10,16,colors[0]);block(a,1,10,14,colors[1])
     if hybrid:
-        block(a,2,10,16.8,colors[0]);block(a,1,10,14.6,colors[1])
-        arrow(a,14.15,.13,14.88,.81,-.16);block(a,1,14.9,17,colors[1],True)
-        a.text(9,-.37,'C keeps working across the barrier',ha='center',fontsize=10,color=muted)
+        block(a,0,6,9,colors[2],True)
+        wait(a,0,9,16)
+        a.text(7.56,-.36,'C follows up immediately',ha='center',fontsize=10,color=muted)
+        dot(a,9,0,colors[2])
     else:
-        a.text(11.95,1.27,'A and B wait for C',ha='center',fontsize=10,color=muted)
-        block(a,2,14,17.8,colors[0]);block(a,1,14,17.8,colors[1])
+        wait(a,0,6,10)
+        block(a,0,10,13,colors[2],True)
+        a.text(8,-.36,'C waits for A',ha='center',fontsize=10,color=muted)
+        dot(a,13,0,colors[2])
+    for x,y,c in [(10,2,colors[0]),(4,1,colors[1]),(6,0,colors[2])]:dot(a,x,y,c)
 fig.text(.93,.135,'Illustrative minutes',ha='right',fontsize=10,color=muted)
 handles=[Patch(facecolor=colors[0],label='Initial work'),Patch(facecolor=bg,edgecolor=colors[1],hatch='////',label='Response work'),
          Line2D([],[],marker='o',color=ink,linestyle='',label='Publishes'),
          Line2D([],[],color='#8795a5',ls=':',lw=2,label='Idle / waiting')]
 fig.legend(handles=handles,loc='lower left',bbox_to_anchor=(.072,.074),ncol=4,frameon=False)
-fig.text(.075,.044,'C publishes at minute 14 in both cases. In the hybrid, B can use it in the next A/B round.',fontsize=10,color=muted)
+fig.text(.075,.044,'C answers B at minute 6 in both cases. Its follow-up lands at minute 9 instead of 13.',fontsize=10,color=muted)
 args.out.parent.mkdir(parents=True,exist_ok=True)
 fig.savefig(args.out,dpi=165)
