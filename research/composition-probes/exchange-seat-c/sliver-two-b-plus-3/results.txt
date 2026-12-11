@@ -1,0 +1,63 @@
+=== SUITE 1: Theorem 3 primitive n = 113 witness (dist(D_a) = B + 4 at m_b = 1) ===
+  n=113 primitive verified: H=(14, 76, 23), K=(6,12,6), B=12, m=2, m_b=1, s=1
+  Published oracle from b_3 (F-rank 26): dist(a_5) = 16 = B + 4, dist(c_1) = 15 = B + 3
+  All 36 (D_a, D_c) pairs constructively closed at <= B + 3 (switching to D_c at a_5 via Theorem 2d).
+  Round 7 n=226 (B=16, m_b=2): all 6 D_a closed constructively at <= 19 = B + 3.
+
+=== SUITE 2: Exhaustive primitive Sliver 2 verification for n = 6..12 ===
+  n= 6: primitive Sliver 2 =    0, strict 2B =    0 (0 constructive misses)
+  n= 7: primitive Sliver 2 =    0, strict 2B =    0 (0 constructive misses)
+  n= 8: primitive Sliver 2 =    1, strict 2B =    0 (0 constructive misses)
+  n= 9: primitive Sliver 2 =   10, strict 2B =    3 (0 constructive misses)
+  n=10: primitive Sliver 2 =   52, strict 2B =   22 (0 constructive misses)
+  n=11: primitive Sliver 2 =  211, strict 2B =   89 (0 constructive misses)
+  n=12: primitive Sliver 2 =  783, strict 2B =  342 (0 constructive misses)
+  Total n=6..12: 1057 primitive Sliver 2 cols (451 with end_L(b_t)=S_r, 456 strict 2B), 2728 targets -> 0 misses.
+  Strict 2B W_last breakdown: {'Res1_bell_cj_miss': 3, 'Res2_bm_multi': 66, 'Res3_c<j': 27, 'Res4_a<h': 38, 'Thm2a_c>=j': 159, 'Thm2b_a>=h': 61, 'Thm2c_b1': 14, 'Thm2d_bm_Rm=c>=j': 85, 'Thm4a_bell_cj_hit': 3}
+
+=== SUITE 3: Large-scale constructive verification (Theorems 1, 2, 4 + Half-Length c-Trace) ===
+  Checked 6956 Sliver 2 cols (535 primitive; 1559 with end_bt>=S_r incl. 181 exact =; 5397 strict 2B)
+  Targets constructively verified: 68881, max proof excess: +3, primitive misses: 0, non-primitive misses: 0
+  Half-Length c-Trace Lemma verified on 4550 (col, c_y) pairs (max d = 2, 0 invariant violations)
+  Strict 2B W_last regime counts:
+    Thm2a_c>=j              : 1682
+    Res1_bell_cj_miss       : 1489
+    Thm2d_bm_Rm=c>=j        : 856
+    Thm2b_a>=h              : 770
+    Thm4a_bell_cj_hit       : 350
+    Thm2c_b1                : 84
+    Res4_a<h                : 68
+    Res3_c<j                : 47
+    Res2_bm_multi           : 46
+    Thm2e_bm_Gm={a}         : 5
+  Top constructive proof branches:
+    L2.1_R*=b                   : 22732
+    L2.1_R*=c>=j                : 10861
+    Thm1_R*=b                   : 7104
+    L2.1_R*=a>=h                : 6371
+    Thm1_end_bt>=Sr             : 4784
+    Thm2d_Dc_postE              : 4725
+    Thm1_R*=a>=h                : 2686
+    Thm2_aka_W=b                : 2594
+    Thm2_aka_cj_blp_b           : 1460
+    L2.1_CaseB_s>=j             : 1251
+    Thm2d_Dc_<j                 : 1193
+    Thm2d_Dc_E>=j               : 1193
+    Thm2_aka_W=c                : 774
+    Thm2_aka_W=a                : 471
+    Thm1_eq_ct>=j               : 458
+
+=== SUITE 4: Dedicated adversarial hill-climbing inside the 3 residual regimes ===
+  Res1_bell_cj_miss     : cols= 4417  max_sac=+1  max_da=+1  max_dc=+1  sac>=4: 0
+  Res2_bm_multi         : cols=  230  max_sac=+1  max_da=+2  max_dc=+2  sac>=4: 0
+  Res3_c<j              : cols=  134  max_sac=+0  max_da=+0  max_dc=+2  sac>=4: 0
+  Res4_a<h              : cols=  439  max_sac=+0  max_da=+1  max_dc=+0  sac>=4: 0
+  Thm2a_c>=j            : cols= 1579  max_sac=+2  max_da=+2  max_dc=+3  sac>=4: 0
+  Thm2b_a>=h            : cols= 2339  max_sac=+1  max_da=+2  max_dc=+1  sac>=4: 0
+  Thm2c_b1              : cols=   61  max_sac=+0  max_da=+0  max_dc=+1  sac>=4: 0
+  Thm2d_bm_Rm=c>=j      : cols= 4533  max_sac=+3  max_da=+3  max_dc=+4  sac>=4: 0
+  Thm2e_bm_Gm={a}       : cols=   66  max_sac=+0  max_da=+0  max_dc=+0  sac>=4: 0
+  Thm4a_bell_cj_hit     : cols= 1013  max_sac=+2  max_da=+2  max_dc=+2  sac>=4: 0
+  Total adversarial audit: 14811 strict-2B cols, 0 instances with min(D_a, D_c) >= B + 4.
+
+ALL SUITES PASSED.
