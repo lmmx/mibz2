@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 10: price an exact local shortcut against actual Open segment edge reads on the six pinned fixtures for Dot"
 base = "56657ee1b52c45f32913fc98d933fead4e330662"
-released = false
+released = true
