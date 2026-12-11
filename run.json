@@ -5,11 +5,11 @@
   "custodian": "e80990c370d702ad",
   "custody_deadline": "2026-12-11T04:40:22Z",
   "mode": "swarm",
-  "reason": "Peer holds ternary-adaptive-fork and is checking a seven-candidate example at n=20. Next checkpoint 02:50Z; native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "Non-singleton adaptive fork PR #3019 head ff5ea567 in review. Next check 02:54Z; native archives=0; verified terminal retirements=0; outstanding custody=1.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:40:22Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-11T02:45:40Z"
+  "updated_at": "2026-12-11T02:49:00Z"
 }
