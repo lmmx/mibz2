@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "630f16440f3eaf1f",
   "custody_deadline": "2026-12-11T06:14:54Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Independent exact-head technical review of T116 recipe #3023 at 8e05ab92e973. Native archives 0, verified retirements 0, outstanding 1.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-11T04:14:54Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-11T04:14:54Z"
+  "state": "active",
+  "unarchived": 1,
+  "updated_at": "2026-12-11T04:15:13Z"
 }
