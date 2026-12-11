@@ -5,11 +5,11 @@
   "custodian": "c0565cd57b6c8656",
   "custody_deadline": "2026-12-11T11:45:23Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: finish integration of PR #2253 (workstation-duration-pressure) via exact-head take-review and finish-review; own-clone peer launched, bounded join active, no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1 complete; shared preference: finish integration of PR #2253 (workstation-duration-pressure). PR #2253 squash-merged at exact head 1b5e36c66f57e92b10bb0ebe1986e6c4ec1fcb3a -> origin/master a3694a8a4ab6f89eb43177329f43ff07bc4ab84e; origin/hold/workstation-duration-pressure released=true with terminal a3694a8a4ab6f89eb43177329f43ff07bc4ab84e; continuation wait/workstation-duration-pressure--integrate-reviewed-reconciliation state=done. Independently verified native idle completion, zero peer processes, isolated single-worktree own clone, depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, work preserved), and individual physical retirement (native inventory empty; clone retained intact on disk). No refill, successor or wakeup. Incidents: none. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T09:45:23Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T09:45:49Z"
+  "updated_at": "2026-12-11T09:57:28Z"
 }
