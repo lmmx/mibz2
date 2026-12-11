@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-t116-i9-stage3/20261211T101527Z-8ebf7fde85dd",
+ "bundle": "t116-i9-stage3/run-20261211T101532Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "5a3fe64280fb6548e302d3fb00a0220eded53751",
+ "head": "",
+ "outcome": "4/8 training wall 8/4 {'median': 1.0073886767596418, 'interval': [1.0053605744917569, 1.0112450612906494], 'verdict': 'SLOWER'}; fresh 8/16 wall 16/8 {'median': 1.0037198872402546, 'interval': [1.00170631335943, 1.0053336016906511], 'verdict': 'SLOWER'}",
+ "repo": "lmmx/mibz2",
+ "run": "t116-i9-stage3/run-20261211T101532Z",
+ "schema": 1,
+ "sha256": "971b1d22765a9e105f44de252b00a0dde162b0f21d4ab5adb3cd130746fc5ce3",
+ "size": 130537
+}
