@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Close the final three narrow W_last residual regimes in Sliver 2 to complete the unconditional universal B + 3 pairwise ceiling for P < A"
 base = "19406e91f134135a744a8d5a01595ff995c5b789"
-released = false
+released = true
