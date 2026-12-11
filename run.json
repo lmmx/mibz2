@@ -5,11 +5,11 @@
   "custodian": "2707e34dc0258fe4",
   "custody_deadline": "2026-12-11T11:35:51Z",
   "mode": "swarm",
-  "reason": "Swarm aide catch-up batch 1 (offer t120-piece-coded-edges, source 47553aa9766e, deadline 2026-12-11T17:00:00Z). Preference: T120 piece-coded edges container screen at LIMIT 16 (+ piece x header arm, comparison with T124/#3012; no Rust port or i9 run). Shared Rust 1.99.1 warmed; own-clone preflight underway before admitting pending #3012/#3013 integration batch. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Batch 1 complete. PR #3034 (T120 piece-coded edges + piece x header7 container screen at LIMIT 16, overlap with T124/#3012) merged 596a1f0757fa from exact head 30b1b7fd4520. Hold released on origin. Peer observed idle with no running processes, independent depart --repo exit 0, physically retired (clone retained intact on disk). Publishing T120 receipt to all seats. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T09:35:51Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-11T09:36:42Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-11T10:53:45Z"
 }
