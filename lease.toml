@@ -1,12 +1,12 @@
-id = "decoder-composition--exchange-seat-b"
-holder = "codex"
-instance = "f383b25877b7dc1c"
-session = "d199462241b6"
-claimed_at = "2026-12-11T22:34:26+00:00"
-expires = "2026-12-12T01:34:26+00:00"
-owned_paths = ["research/composition-probes/exchange-seat-b/"]
-mechanisms = ["exchange-seat-b-turns"]
+id = "decoder-composition--exchange-seat-c"
+holder = "antigravity"
+instance = "459564f23baad5c7"
+session = "291bec5daa37"
+claimed_at = "2026-12-11T22:39:05+00:00"
+expires = "2026-12-12T06:39:05+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-c/"]
+mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Round 11: resolve the mirror cheapest-bucket c-primary access obstruction when b is most expensive"
+question = "Round 11 exchange seat C: resolve Case 3c of the 73-row 17-call adaptive-reader question H=(43,29,1), K=(14,15,1)"
 base = "0cb201c78dd182ee625556239aa3f82cd927ce8c"
 released = false
