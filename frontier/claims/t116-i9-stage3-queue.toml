@@ -1,0 +1,22 @@
+id = "t116-i9-stage3-queue"
+title = "Queue the paired T116 stage-3 lane-width trial on the physical i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the workstation deliver one valid stage-3 bundle from the frozen bench-t116-i9-stage3 recipe on research/t116-i9-stage3-recipe? The executable and statistical contract belong to decoder-composition--t116-i9-stage3-recipe. This claim owns only queue registration, its exact-pin ready signal, and the returned-bundle handoff.
+"""
+why = """
+The pinned lane screen #3010 passed. #3018 established that the flat counter diagnostic omits part of the walk even when the F0 ratios agree. The whole-decode paired walls and qualified counters are still unmeasured.
+"""
+stop_test = """
+Acquire ordinary queue ownership, verify it, and check history, flags, holds, tags and evidence before making any change. If another reservation covers the row, wait for the ordinary release or transfer. Register only the exact-head reviewed, CI-green recipe, once, under the standing queue authority. One attempt, at most 90 minutes, 12 matched 4/8 then 12 fresh 8/16. Stop on the staged recipe's frozen checks. The valid receipt or precise partial/failed handoff goes back to the investigation. Never retry the same pin or count a ready tag as a measurement.
+"""
+done_when = """
+The runner's exact-pin evidence has been dispositioned, or a specific externally blocked resumption has been published. Report preparation, independent review, queue row, ready signal and physical evidence separately.
+"""
