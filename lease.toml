@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c"]
 programmes = ["decoder-composition"]
 question = "Round 23 exchange seat C: (1) lift deterministic word-realizable hidden-length two-trees lower bound past 3/2 via multi-scale/staggered-depth trees, and (2) test correlated side-level randomized primal-dual for a universal < 2 upper bound"
 base = "1702e59336d26ff46df78b2205288d7868156e3a"
-released = false
+released = true
