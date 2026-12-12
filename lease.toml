@@ -1,0 +1,13 @@
+id = "decoder-composition--exact-offset-srflat-tour"
+holder = "antigravity"
+instance = "6202214812b90042"
+session = "43084072db0e"
+claimed_at = "2026-12-12T17:13:08+00:00"
+expires = "2026-12-12T21:13:08+00:00"
+owned_paths = ["research/composition-probes/exact-offset-srflat-tour/", "research/composition-probes/exact-offset-srflat-tour"]
+mechanisms = ["open-exact-offset-collective-tour", "open-selective-residency-flat-action-codes"]
+programmes = ["decoder-composition"]
+question = "Can an exact-offset additive-length homomorphism (zero-tape collective direct-to-out region evaluation and bounded L2-cache chunk-chain with per-fragment regeneration) composed with selective-residency Flat (LONG-only dedup/compaction to 43.5 KiB L2 spelling + action-partitioned codes) preserve Flat x Tour CPU gains inside public BzReader and decode_pooled while eliminating 88-100% of tour heap and 81% of Flat spelling heap?"
+checkpoint = "research/exact-offset-srflat-tour"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
