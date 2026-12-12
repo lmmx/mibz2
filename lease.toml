@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Exchange seat A: one Round 16 research turn per docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
 checkpoint = "work"
 base = "a6033687287b9ca0b3ab480540550c382b3eec56"
-released = false
+released = true
