@@ -8317,3 +8317,38 @@ bounds at marked 11 require between 609 and 756 flexible
 keys with any number of slots, joint 16 needs 195 to 265.
 All certificates replayed (keycheck.py, bitcheck.py, bitdebt.py,
 bandproof.py). Optional search recipes in reprice.sh.
+
+CN b implementation choices, before timings. Use the actual CI
+walk from weighted preparation plus the three arrangements. Let
+each declaration track the largest level spent by its interior
+in one stack byte. Replace the tag's high four length bits by
+level−1. Low 20 source from the provisional right, next eight
+low length bits, actual length already available. On each
+long repeat the verification operand therefore tells which
+level and hole chain to join. Write a single u64 command in
+the first eight bytes of its own output destination pointing
+to the previous head of its class. Drain in reverse issuance
+order with K independent heads. Chronological overpaint only
+into unclaimed space. Variable length and seven groups by
+length, K=1 or 4. Common typed 32 B low, 8 B high pads for
+loans. Keep only occupied length separate, retaining the maximum
+initialized extent itself over jobs in all arms.
+
+VM interleaved comparison. Arm 0 immediate and 1 prior grouped
+without a level. 2 and 3 variable within levels, 4 and 5 with
+length groups (K=1 or 4). 6 contiguous graded records in LIFO
+order by level and length. Charge whole from shared weighted
+preparation through arrangement, actual route, expansions,
+CRC calculation, proof bind, emission and ordered consumer
+on the provisional segments. Startup preparation of weights,
+runs and open decisions supplied as before. Per-block order
+shuffled, seven marked rounds, at least one each for both
+provisional orders. Both alternatives checked in the latter.
+Require exact births of every command versus external audit,
+occupied storage, no link patch, expansion, every output byte,
+all block and stream ends. Negative and synthetic exercises
+including repeated equal lengths, zero and maximum weights,
+mixed slots and resulting overflow condition where possible.
+No physical claim. Compare whole runs and within the same
+phase for all variants, no adding components. Can the footprint
+win also improve the whole over both 0 and 1?
