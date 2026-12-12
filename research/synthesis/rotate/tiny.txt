@@ -1,0 +1,1 @@
+rotations 262142 horizons 27707 flipped 633 candidates 6044412 valid 3644708 causal 21339 strict 4376

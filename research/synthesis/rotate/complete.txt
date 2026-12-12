@@ -1,0 +1,4 @@
+4 broken 23300 moved 209365 other_digits 2 swapped 1 unresolved 0 first_native 0 fold 2207528678264994632
+5 broken 22653 moved 202447 other_digits 2 swapped 1 unresolved 0 first_native 0 fold 2207528678264994632
+8 broken 23918 moved 154430 other_digits 0 swapped 0 unresolved 0 first_native 0 fold 2207528678264994632
+9 broken 14361 moved 164053 other_digits 0 swapped 0 unresolved 0 first_native 165 fold 2207528678264994632
