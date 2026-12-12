@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange Seat B, one Round 22 turn through 2026-12-13T15:06:00Z"
 base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
-released = false
+released = true
