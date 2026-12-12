@@ -24,6 +24,14 @@ Compare operations that change mathematical work without moving physical complet
 
 The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
 
+## Checkpoint · 12 December 2026, 21:39 UTC
+
+Same session and bounds. [When an address becomes due](interventions/2026-12-12-2106-physical-issue.md) landed in [#3127](https://github.com/lmmx/mibz2/commit/58b3dd62af321b10d33039d67f5ce67a62084d43). [#3130](https://github.com/lmmx/mibz2/pull/3130) tests writing only the half of a cache line already due. Both use supplied visit programs locally.
+
+- [Worker insertion versus ordered take](interventions/2026-12-12-2136-physical-occupied.md) was fully paid on the i9. Registration #3122, closed unmerged sources #3123 and #3126, admission #3128 and queue #3129. [Verified receipt and frozen verdict](../../../frontier/deltas/2026-12-12-scanner-permission-wake-queue.md). Unresolved. End at 21:33:03. No D experiment running. No repeat.
+- After this readback and dequeue merge, check guarded retirement of `bench-release-scaling@eee377281ae2d7b8de12caaec230106cf7ff6a89` and disposition of `scanner-permission-wake-queue--read-scaling` before another admission. [CI and queue timeline](../2026-12-12-physical-admission.md#when-two-green-heads-cost-two-ci-waits).
+- #3104 still awaits independent review at the same pin below. No D hold on that review. A separate question remains open. When can a scanner spend a returned permission locally while leaving long jobs undisturbed?
+
 ## Checkpoint · 12 December 2026, 20:33 UTC
 
 Same activation. [Paid scanner result](interventions/2026-12-12-1956-physical-roots.md) and [direct generation of future addresses](interventions/2026-12-12-2026-physical-square.md). The former is a new i9 reader measurement. The latter is a VM result with the initial mask supplied. The scanner experiment ended at 19:51:36. [#3120](https://github.com/lmmx/mibz2/pull/3120) removed the spent row and [guarded retirement](https://github.com/lmmx/mibz2/actions/runs/49019910460) completed. Its continuation is done. Do not repeat it.
