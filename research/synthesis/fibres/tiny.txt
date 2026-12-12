@@ -1,0 +1,1 @@
+alternative words 766254 groups 575252 ambiguous 159810 maximum 9 states 14777885 plus 80 fresh words
