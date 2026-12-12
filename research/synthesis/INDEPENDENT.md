@@ -36,6 +36,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Does that construction survive the public reader? | [BzReader and serial study](reader/README.md) | No clear increment over the faster tour. With diagonal edits and original construction .862 of stock, .961 of tour at three workers. Different build and reader. |
 | Can every piece be usable at every output alignment? | [Exact length monoid for one move per fixed output cell](cadence/README.md) | 0.535–0.556 of supplied ordered codes at three workers, slower than the comparison cursor. Compiling from ordered words alone takes more than 200 ms per copy in the simple compiler. |
 | Can placement also deliver checksums? | [Aligned values and polynomial evaluation](validation/README.md) | Two adjacent source addresses suffice for a final cell. Fused two-scale reader .882/.961 of the supplied D cursor in serial/three-worker trials. The compiler still costs 317 ms per copy after ordering. |
+| Must the spelling source fit a whole cell? | [Envelope and simultaneous phase selector](reach/README.md) | Exact reduction to a weighted return on spectrum breaks. 178,898 independent finite-state comparisons. |
 
 ## Physical checkpoints
 
