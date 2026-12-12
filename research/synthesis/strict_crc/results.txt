@@ -1,0 +1,10 @@
+m 1 n 31 BWTs 1 worlds 2 classes 1 max 1 adjacent checks 0
+m 2 n 62 BWTs 1 worlds 3 classes 1 max 1 adjacent checks 0
+m 3 n 93 BWTs 3 worlds 12 classes 3 max 1 adjacent checks 0
+m 4 n 124 BWTs 8 worlds 40 classes 7 max 2 adjacent checks 1
+m 5 n 155 BWTs 25 worlds 150 classes 21 max 3 adjacent checks 6
+m 6 n 186 BWTs 75 worlds 525 classes 51 max 4 adjacent checks 32
+m 7 n 217 BWTs 245 worlds 1960 classes 151 max 7 adjacent checks 158
+m 8 n 248 BWTs 800 worlds 7200 classes 407 max 16 adjacent checks 895
+m 9 n 279 BWTs 2700 worlds 27000 classes 1160 max 21 adjacent checks 4419
+m 29032 n 899992 BWTs 2 worlds 10 classes 2 max partial adjacent checks 0
