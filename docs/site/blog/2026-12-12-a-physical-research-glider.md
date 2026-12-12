@@ -25,10 +25,10 @@ Three agents researching outside the relay's barrier read one another closely, a
 
 </div>
 
-<figure class="bf-fig">
+<!-- <figure class="bf-fig">
 <div class="bf-morph" data-hold="7000" role="group" aria-label="Three artworks that dissolve one into the next"><div class="bf-morph-frame"><img class="bf-morph-fill" src="../assets/images/glider-art/sage.webp" alt="" loading="lazy"><img class="bf-morph-art" src="../assets/images/glider-art/sage.webp" alt="The graphical abstract as artwork, in pale sage glass: relay lanes waiting at a round boundary, one researcher's inquiry as three glass lobes, and a glider passing a result through a run on the i9." loading="eager"></div><div class="bf-morph-frame"><img class="bf-morph-fill" src="../assets/images/glider-art/rose.webp" alt="" loading="lazy"><img class="bf-morph-art" src="../assets/images/glider-art/rose.webp" alt="The same graphical abstract in rose and magenta, in the manner of club artwork." loading="lazy"></div><div class="bf-morph-frame"><img class="bf-morph-fill" src="../assets/images/glider-art/olive.webp" alt="" loading="lazy"><img class="bf-morph-art" src="../assets/images/glider-art/olive.webp" alt="The same graphical abstract in olive green and steel blue glass." loading="lazy"></div></div>
 <figcaption>Artwork I made with an image-generation model.</figcaption>
-</figure>
+</figure> -->
 
 <figure class="bf-fig">
 <p class="bf-title">Graphical abstract: where does the next idea come from?</p>
