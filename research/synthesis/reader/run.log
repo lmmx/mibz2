@@ -1,0 +1,42 @@
+w3 tour ['3', 'true', '12'] Counter({'visits': 106270324, 'capacity': 2151936, 'tour': 932, 'admit': 932})
+w3 flat ['3', 'true', '12'] Counter({'visits': 106270324, 'capacity': 2151936, 'width': 932, 'tour': 932, 'failed': 0})
+w3 edit ['3', 'true', '12'] Counter({'visits': 106270324, 'capacity': 2179072, 'tour': 932, 'seams': 932, 'admit': 932})
+w3 joined ['3', 'true', '12'] Counter({'visits': 106270324, 'capacity': 2132480, 'width': 932, 'tour': 932, 'seams': 932, 'admit': 932, 'failed': 0})
+seq tour ['0', 'false', '0'] Counter({'visits': 106270324, 'capacity': 2217472, 'tour': 932, 'admit': 932})
+seq flat ['0', 'false', '0'] Counter({'visits': 106270324, 'capacity': 2217472, 'width': 932, 'tour': 932, 'failed': 0})
+seq edit ['0', 'false', '0'] Counter({'visits': 106270324, 'capacity': 2217472, 'tour': 932, 'seams': 932, 'admit': 932})
+seq joined ['0', 'false', '0'] Counter({'visits': 106270324, 'capacity': 2217472, 'width': 932, 'tour': 932, 'seams': 932, 'admit': 932, 'failed': 0})
+d10 tour ['10', 'true', '40'] Counter({'visits': 106270324, 'capacity': 1906176, 'tour': 932, 'admit': 932})
+d10 flat ['10', 'true', '40'] Counter({'visits': 106270324, 'capacity': 1925120, 'width': 932, 'tour': 932, 'failed': 0})
+d10 edit ['10', 'true', '40'] Counter({'visits': 106270324, 'capacity': 1930752, 'tour': 932, 'seams': 932, 'admit': 932})
+d10 joined ['10', 'true', '40'] Counter({'visits': 106270324, 'capacity': 1972224, 'width': 932, 'tour': 932, 'seams': 932, 'admit': 932, 'failed': 0})
+finished w3 1
+finished w3 2
+finished w3 3
+finished w3 4
+finished w3 5
+finished w3 6
+finished w3 7
+finished w3 8
+finished w3 9
+finished w3 10
+finished seq 1
+finished seq 2
+finished seq 3
+finished seq 4
+finished seq 5
+finished seq 6
+finished seq 7
+finished seq 8
+finished seq 9
+finished seq 10
+finished d10 1
+finished d10 2
+finished d10 3
+finished d10 4
+finished d10 5
+finished d10 6
+finished d10 7
+finished d10 8
+finished d10 9
+finished d10 10

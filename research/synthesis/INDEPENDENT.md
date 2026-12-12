@@ -33,6 +33,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can the two changes coexist? | [Full paired four-arm cross](replication/COMBINATION.md) | Median 0.893 of Open, 0.964 of the tour alone on the VM at three workers, with all visits still required. |
 | Can acquisition avoid spelling or lengths altogether? | [Direct output in the actual induction](onsite/README.md) | All products were needed. 287M fewer instructions in the inverse with borrowing, yet 1.054 of the faster writer at three workers in the paid pipeline. |
 | Can width tell us when to realize a word? | [Resource law and two eager tapes](widths/README.md) | Emitting every product immediately removed the need for an expression store. Flat / tour ratios .956, .950 and .964 at 3, 1 and 9 workers, with increased scratch. |
+| Does that construction survive the public reader? | [BzReader and serial study](reader/README.md) | No clear increment over the faster tour. With diagonal edits and original construction .862 of stock, .961 of tour at three workers. Different build and reader. |
 
 ## Physical checkpoints
 
