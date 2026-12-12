@@ -1,0 +1,9 @@
+order m rows primitive_prefixes primitive_columns_checked
+2 2 16 1 2
+3 4 30 2 8
+4 8 58 16 128
+5 16 114 2048 32768
+large order m rows tested_selectors
+8 128 898 7
+12 2048 14338 7
+17 65536 458754 7
