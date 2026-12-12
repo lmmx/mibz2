@@ -429,3 +429,61 @@ No proof that scattering itself explains the loss: both 1 and 3 also
 expand the residual and many dictionary entries instead of expanding
 only at events. See deal.{log,tsv}. Layout diagnostics coexist in RAM
 throughout. The receipt for J is a cost for weighted geometry supplied.
+
+### K · another researcher's independent words
+
+Read the first Persistent I review and the actual signed-queue reference
+at ea9776c5fd0a7773591a8fc3724543c3e58da03a, research/synthesis/sew.
+Take the default (wait) graph. On all 431 blocks reconstructed from
+entropy symbols, verify the claimed words, resets, exact raw lap,
+expanded output and CRC. First ask if identity of the whole words
+suffices for a nontrivial oracle (sum distinct bytes plus 4B per visit
+and end, aim <=50% n). Treat a nearly full spelling as a diagnostic.
+Then use the actual term DAG: for u=2,4,8,16, choose maximal nodes with
+occurrence multiplicity >=u. Within each take the original guarded
+interior if length >=8,16,32. Concatenate all other bytes. Never spell
+that node after first use in a putative constructor, except for its
+two exterior fringes. Count useful volume, sites and fanout as in G
+including the dictionary but **without** merging by equal contents.
+If a pair costs <=40% n, choose smallest volume, keep its provenance.
+Otherwise count location conflict and search the geometry again.
+Specifically ask whether independent hub words can be acted on without
+returning to terms or paying for their full spelling each time.
+
+K result · FAIL. The checked constructor has 4,751,418 hubs (4,749,165
+on large blocks), 30,908,015 terms. 2,447,443 distinct whole words cost
+125,753,693 bytes, 154,550,861 including just flat IDs and ends. The
+best threshold on *term* occurrences was u=4,min=8: 91,547,928 bytes
+(43.66%), including 69,492,688 exterior. Failure is largely exterior
+and fragmentation. All 431 compressed entropy vectors to the published
+signed queue algorithm, no alternate/pending words, all outputs and CRC
+verified by C++, and raw letters, rises and ends against Open by Rust.
+The Rust screen uses a dense raw lap only to evaluate potential savings.
+The graph export includes all term and center pointers, not a cheap
+constructor. See encounter.cpp, graph.rs, cut.{rs,tsv,py}. No timing
+claim. Cost of the graph deliberately *excluded* from the supply target.
+
+### L · use the free order at a meeting
+
+When a suffix arm and prefix arm seal at L row i, the transition
+LF(i) -> i has just been spelled. It pays for the fresh hub birth on
+the right. Thus hubs sorted by incoming meeting are **already** in
+rotation rank order. At most one primary interruption (instrument it
+too). Repeated prefixes of any length occupy consecutive entries in
+that order, with possible holes where an intervening word is shorter.
+Question: can this rank information alone supply thin enough exterior?
+
+Price an ideal prefix dictionary, plus an optimistic two-ended
+diagnostic that additionally sorts the reversed words. Also price
+widening the cuts from term uses to the length of the *original maximal
+L run at birth* as a test of fragmentation. At millisecond resolution
+no performance claims. Verify every incoming rank against true P and
+the raw lap, including late/early primary. For t in 8,16,32 count
+prefix and suffix lengths that can be shared at least twice, raw
+remaining bytes at non-overlap. Keep the dictionary and occurrence
+selection price separate: the diagnostic asks if even free shared
+ends can leave <=25% n per threshold. Compare adjacent-only and ideal
+after removing holes. Also measure how much of the useful overlap is
+available if reset words are never joined. When stretching across
+meetings matters, try an order-free intervention at a meeting rather
+than attributing savings to a supplied text order.
