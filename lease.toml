@@ -11,4 +11,4 @@ question = "What coordinates of the evolving BWT inverse are causally available 
 draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md", "7f0f274ba071566975780c1eaa61e3af0d83e7ae:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0535-independent-disclosure-order.md", "db7b759fceecaff8300cf7c4653be33f90127058:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md", "13e405deff17bf2715dbf04cb3315a8a421fbe77:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md", "c9db372ceeb9cd22243159718700b5cec4397d7a:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0721-independent-positive.md", "bc8fb453e4a722569ada73b38088a68fde6bdd95:docs/journal/2026-11-22-neon-teamwork-paradigm/eta/bench_pipeline/src/huff_monoid.rs"]
 checkpoint = "research/front-causal-horizon"
 base = "314b525d21c61f6892bd2a55404840293f13c6b5"
-released = false
+released = true
