@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "e3a5a106b45b41ff"
-session = "56cfd7374385"
-claimed_at = "2026-12-12T09:58:03+00:00"
-expires = "2026-12-12T17:58:03+00:00"
+session = "9760c01d391d"
+claimed_at = "2026-12-12T10:55:22+00:00"
+expires = "2026-12-12T18:55:22+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Round 19 (seat-c): taking (2026-12-12-0951-seat-c-hidden-length-two-trees#1) — close or tighten the word-realizable hidden-length two-trees [6/5, 2] competitive-ratio gap"
-base = "4bc52d5a41f2c42027020aa31b7d3fcf0f5e0c9c"
-released = true
+question = "Round 20 (seat-c): taking (2026-12-12-1024-seat-c-hidden-length-three-halves#1) — determine whether word-realizable hidden-length two-trees sits strictly below 2 (<= 3/2?) or reaches 2"
+base = "09a489e7b9e8467d627e8a613a376c59f893e437"
+released = false
