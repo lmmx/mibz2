@@ -1,14 +1,14 @@
-id = "decoder-composition--skeleton-collective-tour-inplace-flat"
+id = "decoder-composition--priority-ring-tour-split-flat"
 holder = "antigravity"
-instance = "05b334e5d70a2413"
-session = "2d82f15f34f6"
-claimed_at = "2026-12-12T17:12:04+00:00"
-expires = "2026-12-13T01:12:04+00:00"
-owned_paths = ["research/composition-probes/skeleton-collective-tour-inplace-flat/"]
-mechanisms = ["two-level-skeleton-collective-tour", "linear-ownership-inplace-flat-spelling", "residency-hybrid-skeleton-flat-router"]
+instance = "8f6572b3f4edc187"
+session = "1dcd1e97e004"
+claimed_at = "2026-12-12T17:12:20+00:00"
+expires = "2026-12-12T19:12:20+00:00"
+owned_paths = ["research/composition-probes/priority-ring-tour-split-flat/"]
+mechanisms = ["priority-follower-regenerable-ring-tour", "dual-domain-split-flat-shared-workspace"]
 programmes = ["decoder-composition"]
-question = "Can a zero-tape two-level exact-offset skeleton (Pass 1 8-lane absorbing-sentinel census producing a 1.5 KiB cycle skeleton; Pass 2 counted sentinel-free collective evaluation of 8 independent regions directly into final out or through a 32 KiB L1/L2 wave buffer) composed with linear-ownership in-place tail-extending Flat elimination and shared-action LONG spelling preserve Flat+Tour CPU synergy while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat across seq, public BzReader (w1..w8), and decode_pooled?"
-draws_on = ["e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/pool-vs-reader-regime", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/flat-spelling-tour-factorial", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
-checkpoint = "research/skeleton-collective-tour-inplace-flat"
-base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+question = "Can a priority-follower incremental-retirement absorbing-sentinel tour over a strictly bounded L2-resident page ring (guided by B_max(L)=1-1/L-ln(L)/L, testing u16 vs branchless 12-bit packed pages and exact evict-and-regenerate vs adaptive-lane caps) combined with dual-domain SplitFlat (u128 short words + flat LONG-only scratch sharing the same bounded workspace + compacted deduped ~44 KiB LONG spelling) preserve Flat x Tour's -7..-10% CPU win over stock while collapsing per-worker RSS delta from +2.58 MiB to <= +128 KiB across seq, public BzReader, and decode_pooled?"
+draws_on = ["research/composition-probes/pool-vs-reader-regime/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/priority-ring-tour-split-flat"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
