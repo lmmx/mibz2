@@ -4801,3 +4801,54 @@ demonstrates a small *order distinction* after an expensive
 observation, and says very little about the price of
 getting the pieces. It supplies no excuse for forgetting
 the ordered consumer's fold alignment across slices.
+
+## BW · make the first spelling be the loan
+
+The blind renderer still traverses every row. Test a joint
+construction from known L runs plus the opened ports, not
+a supplied itinerary, thin-root program, candidate timing or
+raw dense column. Use BS to settle count weights. A large
+graph here has 193 cuts, one primary (no withheld switch
+needed there), and 192 guarded seams. Guarded seams have
+unequal adjacent letters and no possible quartet ending
+there. No candidate chain can cross one. Canonical
+orientations can have many cycles. Every reached cycle
+has either a guarded seam or the primary. Handle the
+ordinary primary by the BS finite exclusions and virtual
+last test. Reject any closed unresolved conflict cycle.
+Require the marked ports subsequently to give one lap in
+the actual orientation and all paths together to consume
+exactly n raw vertices. This is a conditional constructor
+with explicit rejection, not a validation waiver.
+
+Push accepted D weights onto L[x] at LF(x) in a single
+merge of each letter's sorted D list on the RLE column.
+Split only for different **expanded spellings** and
+isolated terminal cuts. Width may stay large even with
+weight zero. From each open port in any order emit its
+weighted L letter *backwards*, taking the LF step and
+continuing to the next port, its actual start. At first
+use of a repeated strip, spell aligned to its whole width
+into that same growing loan while learning its displacement,
+raw distance and expanded length. Later uses append a
+nonoverlapping copy from the already completed portion
+and pay the raw distance without taking the interior steps.
+An empty copy is a real learned displacement. An ordinary
+unit step needs neither frame nor memo. All terminals are
+outside full translations. Thus it does not matter which
+other provisional paths may already have been rendered.
+No step needs to connect to a port whose switch has been
+decided.
+
+Validate sparse version on both complete inputs,
+including all tiny pin blocks, comparing both possible
+orders of the same rendering with the stock-verified
+streams. Try primary-only ordinary order and the blind
+set under ascending and descending terminal rank. Measure
+raw charged visits, byte copying, frames, steps, actual
+splits, footprint, VM constructive expense, and final
+reader fold with seam carry. Seek <11% primitive literal
+or learned call visits, <1% cost in extra visits for blind
+rendition. This is a test of the inverse, not a new i9
+comparison. Expansion must appear in the first and only
+rendering, no subsequent edits or dense discovered order.
