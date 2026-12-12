@@ -11,4 +11,4 @@ question = "Does a closure need a word number? Compare doing another dependent r
 draws_on = ["c5e9e2e3369ae4d116e08b8739b0b8248360bd92:research/synthesis/closing/close.hpp", "research/composition-probes/shared-spelling-fields/price.rs@069ced90252dba71c38bcd62ec079c1503f07c39"]
 checkpoint = "research/closure-addresses"
 base = "069ced90252dba71c38bcd62ec079c1503f07c39"
-released = false
+released = true
