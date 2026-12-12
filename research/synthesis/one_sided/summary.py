@@ -37,3 +37,11 @@ for x in csv.DictReader(open('descend.csv')):
         res[arm].update({k:int(t) for k,t in x.items() if k not in ('block','shift','tie','m','n','wires','bands','maxlen','peak')})
         res[arm]['peak']=max(res[arm]['peak'],int(x['peak']))
 for k,v in res.items():print(k,v)
+v=collections.Counter()
+for x in csv.DictReader(open('meet.csv')):
+    row=c[int(x['block'])]
+    assert int(x['total'])>=int(row['opt'])
+    if int(x['n'])>=500000:
+        v.update({k:int(t) for k,t in x.items() if k not in ('block','crc','peak','max_live')})
+        for k in ('peak','max_live'):v[k]=max(v[k],int(x[k]))
+print('meet',v)
