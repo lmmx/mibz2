@@ -42,6 +42,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can sorted masks discover the short-field phases? | [Stable carriers](shuffles/README.md) | All 36 sets exactly on all blocks, without individual link gathers, yet 21.05 mask operations per held-out visit plus acquisition. |
 | What about validation in actual decoded order? | [Fixed byte clocks and the ordinary CRC](ordinary/README.md) | The initial Ω(n/log n) improves to **Ω(n)** via [routed subsets](mixed/README.md) for a prescribed decoded CRC bit at any fixed pass count in the two-stream model, even with public slot positions. |
 | Can chronological names become the whole route before a histogram? | [Backwards tour with real MTF fusion](backwards/README.md) | All 233 large blocks, no letter queues. All 26.57M visits remain. Paid three-worker ratios 1.065 and 1.075 to the forward tour. |
+| Can the next prediction failure be known without its predecessor’s rank? | [Propagate stop destinations](stops/README.md) | Matches all 6,219 rounds of the conditional method. At order eight, insertion and assembly 608 ms vs 1,723 after lift, still too dear. |
 
 ## Physical checkpoints
 
