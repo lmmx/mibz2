@@ -8352,3 +8352,12 @@ mixed slots and resulting overflow condition where possible.
 No physical claim. Compare whole runs and within the same
 phase for all variants, no adding components. Can the footprint
 win also improve the whole over both 0 and 1?
+
+CN b result · [Occupation of future destinations](occupation.md).
+No-patch chains: peak 4,692 B for the four-head grouped writer
+outside the 900,040 B loan, versus 436,396 with separate
+graded queues. 0.5448 write-phase ratio vs one head local,
+0.9634 total 7/7, 1.0158 total versus stable ordinary groups
+2/7 lower. No overall improvement over both controls. 84
+complete passes and checked edge cases. Further work should
+attack the dependency of the **production** of the holes.

@@ -113,6 +113,7 @@ template<bool Joint,class Policy=Late>struct Compiler{
     // Positive mass makes a wide record closed, including a word
     // whose whole 64-bit spelling equals a reserved encoding.
     void close(Stripe&v,u origin,Poly before){
+        if constexpr(requires{late.seal(v.length);})late.seal(v.length);
         wide w;
         if(v.length<=8){
             w=late.recent(v.length);recovered++;
@@ -175,6 +176,7 @@ template<bool Joint,class Policy=Late>struct Compiler{
             }else{
                 if(v.width>width){
                     width=v.width;v.mass=inf;open.push_back({k,off,h,c.paid});c.frames++;
+                    if constexpr(requires{late.enter();})late.enter();
                     frames.push_back({s.z[0]});c.depth=std::max(c.depth,u(open.size()));
                 }
                 issue(v);x=v.to;
