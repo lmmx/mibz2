@@ -1,14 +1,13 @@
-id = "decoder-composition--collective-fragment-verification"
+id = "decoder-composition--affix-flat-direct-chunk-nostitch"
 holder = "antigravity"
-instance = "3e1cbd42a86ad90f"
-session = "ad6d8beb985c"
-claimed_at = "2026-12-12T17:24:44+00:00"
-expires = "2026-12-12T19:24:44+00:00"
-owned_paths = ["research/composition-probes/collective-fragment-verification/"]
-mechanisms = ["bucketed-deferred-reduction-phys-crc", "streaming-monotonic-horner-digest-compose", "live-lane-64b-carry-fused-fold-crc"]
+instance = "e88181d25ca5bb2d"
+session = "9390083507dd"
+claimed_at = "2026-12-12T17:28:00+00:00"
+expires = "2026-12-13T01:28:00+00:00"
+owned_paths = ["research/composition-probes/affix-flat-direct-chunk-nostitch/"]
+mechanisms = ["affix-suffix9-shared-action-flat", "direct-slice-in-out-zero-stitch-rle1-tour"]
 programmes = ["decoder-composition"]
-question = "Can collective CRC verification mechanisms (bucketed deferred-reduction physical-order folding, pre-placement render-fused piece digests with streaming monotonic-window Horner composition, and continuous 4-lane 64B-carry streaming fused with Fold consumption) eliminate the 191.7M table-lookup and scatter costs on actual decoder-derived fragmented pieces (#3103 Priority-N 3.99M pieces and #3102 deferred-placement 12k pieces) while charging all acquisition/composition/memory traffic and preserving exact CRC-32/BZIP2 and Fold semantics?"
-draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@dfba8ba0905975855413e41fffcb921639602b4f", "research/composition-probes/deferred-placement/README.md@dfba8ba0905975855413e41fffcb921639602b4f", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@dfba8ba0905975855413e41fffcb921639602b4f", "src/crc.rs@dfba8ba0905975855413e41fffcb921639602b4f"]
-checkpoint = "research/collective-fragment-verification"
-base = "dfba8ba0905975855413e41fffcb921639602b4f"
+question = "Can (1) AffixFlat—a zero-DAG, zero-512KiB-arena elimination that keeps short words (<=15B) inline in u128 registers and shares LONG base actions via a 16-byte (base_ptr, base_len, suffix_len, suffix[9]) descriptor with LONG-only L2-resident dedup—composed with (2) Direct-Slice-in-Out Zero-Stitch Touring—8-lane absorbing-sentinel Q-step stack-batch chasing that spells one lane at a time into continuous recycled variable-fill slices directly inside out (0B tour tape, 0B lane slabs, 0B tails, 0B chunk permute/tail-shift) consumed directly in cycle order by streaming RLE1+CRC—preserve Flat x Tour's super-additive CPU gains inside sequential, public BzReader, and decode_pooled decoders at <=1.01x stock RSS?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@5b3d6d36009b13a728900d8555b0ea34cb255431", "research/composition-probes/pool-vs-reader-regime/README.md@5b3d6d36009b13a728900d8555b0ea34cb255431", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@5b3d6d36009b13a728900d8555b0ea34cb255431"]
+base = "5b3d6d36009b13a728900d8555b0ea34cb255431"
 released = false
