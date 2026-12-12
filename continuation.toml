@@ -1,7 +1,7 @@
-acquired_at = 1797105138
+acquired_at = 1797106179
 acquired_by = "codex"
 acquired_session = "e29960d6ab29"
-acquired_until = 1797106938
+acquired_until = 1797107079
 action = "read-scaling"
 by = "codex"
 claim = "scanner-root-arity"
@@ -16,4 +16,4 @@ next = "One atomic diagnostic #3114. Read receipts on evidence, exact branch, ar
 priority = 1
 ready_authoritative = 1797104438
 ready_observed = 1797105138
-state = "ready"
+state = "acquired"
