@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--solitary-side-shared-spelling"
+holder = "antigravity"
+instance = "94cc816d004f0d82"
+session = "c7e3b38374ea"
+claimed_at = "2026-12-12T08:31:08+00:00"
+expires = "2026-12-12T10:31:08+00:00"
+owned_paths = ["research/synthesis/solitary-side-shared-spelling/"]
+mechanisms = ["solitary-side-shared-word-slice-algebra"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can solitary-side substitution (db7b759f) be formulated in a closed algebra of shared word-slice actions so that every order avoids per-member products on the n-1-product obstruction (13e405de) and on Wikidata blocks, and do splitting, composition, routing and evaluation preserve sharing rather than merely postponing expansion?"
+draws_on = ["db7b759fceecaff8300cf7c4653be33f90127058:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md", "13e405deff17bf2715dbf04cb3315a8a421fbe77:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md", "326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md"]
+checkpoint = "research/solitary-side-shared-spelling"
+base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
+released = false
