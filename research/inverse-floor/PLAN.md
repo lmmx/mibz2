@@ -4362,3 +4362,27 @@ called actual_high in toll.txt is merely the cost of
 buying the *whole next tie class*, not a result at that
 budget. This computation has no measured time claim.
 A general constructor might use different semantics.
+
+## BQ · can a cheap observation choose the valuable links?
+
+Test the BP disclosure model with a schedule chosen entirely
+from the received header (selectors and Huffman lengths), in
+particular the Kraft mass of the two run digits. Pay selectors
+inside each block, floor 10,25,50,75,90 percent of **all**
+declared selectors incl. last, assert exact count consumed on
+the pin. Score H high mass first with earlier or later ties,
+N high 3H+left+right first (edge clamp), controls forward,
+reverse, deterministic random, shortest actual selector bit
+span first (a further bit address grant, not just coalesced
+addresses), widest actual L extent first (clairvoyant).
+Also coalesced high H priority, whole equal-table runs in
+order from left to right, as a separately priced alternative
+at or just under budget. Sought: reach ≥50% of the eligible
+raw mass in unplaced spans of ≥32 after half of selectors,
+then ≥80%. Compare actual symbol bits, disjoint selected
+regions, entries inside a digit chain, file line touches and
+remaining components. A selection rule does **not** confer
+the right to independently decode its selections. Retain
+the address, MTF, carry, LF rank and coverage grants of BP.
+No timing arithmetic. Use *one* block-local scratch, verify
+full reconstruction and a second direct scan of the cuts.
