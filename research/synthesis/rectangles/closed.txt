@@ -1,0 +1,5 @@
+paired switches, both control bits 32764
+one in arbitrary position 32895
+two on the same parity 172703
+even 2+2 impossibility (4, 0, None)
+nested switch levels 640

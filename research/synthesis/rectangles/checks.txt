@@ -1,0 +1,17 @@
+nonhereditary [(2, 1, 4, 3, 0, 5), (4, 1, 0, 3, 2, 5)] both primitive with (1, 0, 3, 2, 5, 4)
+reverse 2 last layer 1
+reverse 4 last layer 4
+reverse 8 last layer 12
+reverse 16 last layer 32
+reverse 32 last layer 80
+reverse 64 last layer 192
+reverse 128 last layer 448
+reverse 256 last layer 1024
+reverse 512 last layer 2304
+reverse 1024 last layer 5120
+reverse 2048 last layer 11264
+through 2 families tested / words / cells / ambiguous / swaps 2 4 3 1 1
+through 3 families tested / words / cells / ambiguous / swaps 38 184 107 49 89
+through 4 families tested / words / cells / ambiguous / swaps 1033 18958 8411 4853 14125
+through 5 families tested / words / cells / ambiguous / swaps 1217 23638 10315 5809 18554
+through 6 families tested / words / cells / ambiguous / swaps 1733 53418 21238 11798 49706
