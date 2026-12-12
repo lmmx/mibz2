@@ -1,0 +1,14 @@
+id = "decoder-composition--prefix-cursor-debt"
+holder = "codex"
+instance = "0c278ebc26970b3a"
+session = "0c885a7009de"
+claimed_at = "2026-12-12T14:58:32+00:00"
+expires = "2026-12-12T15:58:32+00:00"
+owned_paths = ["research/composition-probes/prefix-cursor-debt/"]
+mechanisms = ["pruned-prefix-issue-budget"]
+programmes = ["decoder-composition"]
+question = "How many dependent native reader lookups can early strip geometry remove, and would it expose a queue of acquired blocks soon enough at measured i9 scanner prices?"
+draws_on = ["fbc4deb1e40151509d1850e72cee51080128878a:research/synthesis/lengths"]
+checkpoint = "research/prefix-cursor-debt"
+base = "6bb68a8336e7fd279dc6b68e6a1f15888268f785"
+released = false
