@@ -1,0 +1,1 @@
+cases 50610 full 16042 overlaps 11282 invalid 2287 checks 96252 longest 75 openings 71131

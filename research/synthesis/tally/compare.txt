@@ -1,0 +1,26 @@
+../diagonal/queue.csv
+n 209706557
+r 15148086
+thick 755025
+short 26576381
+chunks 43495
+quartets 12029
+rank 77336
+select 48116
+physical 1089709
+ordered 713341
+queue 663765
+probes 2466815
+queue.csv
+thick 755025
+thin 26576381
+reads 195498
+byL 2205941
+byF 852091
+byQ 1630881
+valid 12029
+groups 1938
+links 0
+bytes 209700196
+edits 12029
+probes 4688913
