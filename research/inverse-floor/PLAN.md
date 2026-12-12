@@ -5944,11 +5944,11 @@ CPU ticks as well as time on the VM.
 CJ timing result · MISS matched, PASS only for a sealed
 delivery interval. ./gradespay.sh && python3 gradespay.py,
 retained storage and controlled guard. D32 fixed dyadic x1
-1.454× bytes issued. H32 at 1.264× has substantially fewer
-requests per requested byte, 327,690 variable copies rather
-than 58,484. Both supply 46,264,235 B, common allocation
-416 B per block across all timed controls. All primary
-physical references here are VM x4 measurements with counters
+1.454× bytes issued. H32 at 1.264× has fewer excess
+bytes per output byte and 327,690 variable copies
+versus 58,484. Both supply 46,264,235 B, common allocation
+416 B per block across all timed controls. All timings
+here are VM x4 measurements with counters
 in gradespay.tsv. Also charge a 32-byte low loan guard
 read/write per block for every fresh-placement schedule.
 
@@ -5973,3 +5973,32 @@ these arrays took 9.27 ms load and reverse, 28.84 ms parse
 into span vectors, 9.07 ms fresh program and 21.50 ms group
 formation. This is separate from building from runs. The
 length lemma allows direct issue at first traversal.
+
+CK · Make the execution order at the origin (before comparison).
+A first-use frame closes with its exact size and right coordinate,
+before its first reuse. It already knows the placement in the
+provisional tape given the BS size. On the first walk issue all
+retained requests into CJ's hybrid groups. Three possible loans.
+S defer the loan and emit a backward-growing seed with 32-byte
+gap placements, all groups generated online. G touch the actual
+loan for every fresh byte, defer the grouped copies until after
+verification. W reserve the loan and also write copies immediately,
+using their verification operand as address, so **no** program
+exists at all. The W arm does not even consult the length groups.
+Cost the writes already done if the check rejects. A bad loan
+cannot be offered to the caller. The provisional open layout
+will still have to be consumed in segment order.
+
+One marked and both provisional modes. Require exact same
+segments, verification before deferred writes, rejection of
+corrupt checks, both alternative consumers and all bytes.
+Require identical CJ requests, gap placements and payload in
+the marked S arm. Preserve current CI as the chronological
+control. Primary outputs are measured useful/reserved bytes
+including the loan, early write requests and deferred work,
+wall of init plus construction plus check plus delivery from
+prepared weights, interleaved serial x1 VM descriptive only.
+Separately check every occurrence by exact comparison and
+CRC on output at the audit boundary. No i9 claim. Explore
+whether the direct method dominates CI end to end, and how
+much late work one can remove at what *measured* joint cost.
