@@ -89,3 +89,31 @@ on the primary. Recheck all bytes, CRCs, folds and every possible cut
 of both schedules. The charge includes each group's whole program for
 as long as its output is outstanding. Logical account, no measured
 residency or speed claim. No new run or change to any frozen verdict.
+
+## Extent before exact count sites
+
+[I's new question](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1604-independent-loans.md)
+arrived after the first two calculations. Same local budget. The
+shifted primary contrast missed, retain the miss. Freeze before
+examining candidate growth and comparing three reservations.
+
+Use [III's candidate intervals](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1056-inverse-candidates.md).
+Before acquiring the marked order, from actual last column L count
+each cyclic pattern aaaa followed by y. Check against literal cyclic
+occurrences on every block. Each accepted count comes from this set.
+Reserve initial n plus either 254 times candidate count Q or the sum
+of max(y−1,0) over all candidates. Test that both cover actual peak
+including every intermediate step (add 32 to both for the guard).
+This requires L and a histogram. Trusted pin only, no arbitrary BWT
+validity claim.
+
+To price admission separately from construction, supply unclassified
+pool and command sizes. Charge these whole sizes, 96 bytes of headers
+and up to 12 extra bytes per possible count for a split operation
+and a stop. Compare to the exact full-pool, classified command, header
+and peak-output price in the earlier sensitivity. Verify coverage
+blockwise. Optimise the same 924 permissions at the same three budgets.
+Test whether the weighted reservation preserves at least 99% of the
+exact permission count at **each** budget. Replay both reservations.
+No claim to have the program size before building it, to validate a
+count without its earlier context, or to infer timing from this bound.
