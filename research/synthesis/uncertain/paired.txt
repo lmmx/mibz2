@@ -1,0 +1,1 @@
+instances 73487 checks 2452585 extrema agree 2077843 constant 1985973 variable 466612 positive sliding 340 nodes 2972739 most 25

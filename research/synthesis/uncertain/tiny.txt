@@ -1,0 +1,1 @@
+instances 375348 maps 1141259 follower intervals 26327316 slopes 228312 63186 18 0 0 0 0 0 0 0 0 0
