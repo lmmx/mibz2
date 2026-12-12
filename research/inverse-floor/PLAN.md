@@ -6846,3 +6846,30 @@ ordered consumption. Optimize dispatch and check explicitly.
 Compare required initial delay and peak working set against
 a second design preparing only demand prefixes. Account for
 writer lookahead separately. No inferred production cost.
+
+CM17 c · python3 stage.py ; python3 check_stage.py. First
+ten whole group programs via striped 32B stores before
+their own services, then service-stage overlap for next
+program in second table on each lane. 53,740,616 aligned
+stores. Start loss 301,741 worker cycles. Finish 411,420,966
+ticks on chronological-first startup, span 2, B=12, no
+loan waits. Upper includes real deposition of every
+required line in the model and two loans and two tables,
+grants all the values at t=0 and arbitrary coissue of one
+such store per lane tick. Output writes unpriced as before.
+
+CM18 · Partially paid evolving programs. Grant the contents
+of the lines but release just the activated destination and
+value of the next line at the instant the *current request*
+starts. Initial line costs two stores. At new demand time
+one line of lookahead was available for at least four ticks.
+If available only at its own request, price two extra cycles
+per new line. Keep worker-aligned delivery through each
+program and charge actual placement of all output bytes on
+the same port, one width ≤32 per tick, exact counts and
+expansion from response, after it returns. Build a checked
+schedule with real route periods from optimal nested cache
+states and all 933 jobs. Compare B=11, no claim acquisition,
+letter work, CRC or consumer speed are physically realized.
+Consider how few early-granted lines could replace full
+lookahead. Quantify sorted-order preparation requirement.

@@ -1,0 +1,2 @@
+stores 53740616 bytes 1719699712 first ten ready 55146 start losses 301741 idle 0 done 411420966 margin 10434 ms 83.87787278287462 peak program and loan 3604800 900998
+every store period and readiness, credit, order checked
