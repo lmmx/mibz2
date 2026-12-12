@@ -11,4 +11,4 @@ question = "Follow-up under the original hour: when flattening low-width copies,
 draws_on = ["5e3afe90fd1a9939ac7049dcc832f4cb9cc66e18:research/inverse-floor"]
 checkpoint = "research/donor-address-life"
 base = "8f7edc76650c3298b8e3a70a6fd5449794d54fbb"
-released = false
+released = true
