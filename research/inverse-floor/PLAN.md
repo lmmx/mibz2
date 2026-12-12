@@ -3948,3 +3948,35 @@ possible. Do not add timings, infer that every wait is
 useful work, substitute B, change the primary contrast,
 or assume transfer counters from a separate repetition
 measure the wall panel itself.
+
+BK result · NEW MEASURED DESTINATION. P 44.1778 ms on
+the i9-10900K, P/I 0.71161 [0.70448, 0.71420]. 12/12
+below 62.19, none below 40 or 30. The registered PASS
+is at 62.19 only. Exploratory F 26.2079 ms (25.1320–
+29.6872), S 26.4819 ms (25.4378–29.2523), both
+12/12 under 30. C 28.8863 (11/12). I 62.4656, G
+73.2014, paired multiplicative interaction IP/GC 1.30867.
+The faster delivery eliminates real traffic: the separate
+repeated panel reads + writes 0.4515 GB C vs 1.2640 P
+and 1.9333 I median after idle correction, over 838.8 MB
+final output. No F/S IMC. Wall panel F needs 32.01 GB/s
+logical ordered consumption. No assertion about co-event
+traffic or attribution to a particular cache. On C and P
+receive medians are <0.8 ms. Even the non-wait interval
+falls 15.645 ms between P and C. Grouped runs and the
+original harness have the initialization asymmetry recorded
+in AK2. F, P and S share this code.
+
+Direct supply x4 has 301,331,820 logical bytes with headers
+(156,415,692 pool, 144,365,696 operations, 384,928 cursor
+bytes, 165,504 headers). A real evaluator from these bytes,
+not decoded input. The supply itself through dense discovery
+is enormously too costly. On the i9 at x1 console reports
+dense 2.882 s, tape 237 ms, classify 114 ms, split 13.8 ms.
+Do not add these times to the x4 panel. Both the public
+reader paid STOP and this warm supplied diagnostic stand.
+Exact receipts and replay: physical-island.py/log, evidence
+742303ee207cb6ba6cdcfe37489931636061a626. Matched scorer
+twice from the exact bytes. The evidence receipt's outcome
+is the first line of outcome.txt, with pin in the started
+and ended receipts plus commit.txt, host and complete.
