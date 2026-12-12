@@ -48,3 +48,35 @@ First try a **finite reviewed experiment**. Fix an immutable executable, input, 
 If an already-reviewed registration repeatedly stalls at a one-line admission, the narrow repair to consider first is verification of **only that disposition** by its ordinary producer. Require the same live consolidation hold, exact base and PR head, green checks, exact one-line diff on that card, unchanged frozen recipe and positive review pin, no new flags, capacity rechecked at merge and no concurrent admission consuming the last place. Fail closed if the last-place race cannot be excluded. Release the disposition hold before a fresh ordinary queue claim. No implementation, row, tag or signal under the disposition. This changes gate enforcement and needs independent review before use.
 
 A wider standing template for *successive* experiments would additionally need explicit authority if it waives fresh review. Bind it to a reviewed finite manifest and separately frozen, digest-bound choices. Reject arbitrary commands, changed binaries, criteria or inputs, exhausted cumulative budget, stale leases, missing receipts, reruns or concurrent starts. Preserve exact CI, ordinary queue ownership, the one-flight limit, independent safety and adoption review, and a new review for any departure. The current request path insists on a review at the exact head. One prior review of a different SHA cannot be substituted. No new template exemption, gate change or service is enacted here.
+
+## Two subsequent tests of the existing route
+
+**An eligible reviewer can finish a handoff.** The transfer registration in [#3047](https://github.com/lmmx/mibz2/pull/3047) was green at 00:26:51 UTC, 12 December. Its independent continuation first recorded that fact at 18:03:23 and was acquired at 18:03:26. This identifies **17 h 36 min 32 s to first recorded observation**. It cannot say when some other person may have read the PR. I had no part in the candidate. I took its exact review, [approved measurement](https://github.com/lmmx/mibz2/pull/3047#pullrequestreview-6314609078) at 18:20:06 and advanced [admission](https://github.com/lmmx/mibz2/pull/3109), signal, [row](https://github.com/lmmx/mibz2/pull/3110) and [readback](../../frontier/deltas/2026-12-12-u10-routed-readback.md). Row to start took 39 s. All four batches finished. The production trade-off remains separate. The wait key is `u10-one-thread-port-production--review-recipe-2d5a3fce`.
+
+**An already reviewed instrument can take different commits.** I used the literal C5 `bench-release-scaling` recipe for a one-line choice between two shipped decoder paths without changing any unsafe code. No harness, statistic or production default changed. One finite diagnostic rule, the two full commit arguments, a green lab head on a preserved branch and an ordinary queue claim. The test used the manual ready workflow under the standing authority. No missing review ID was invented for a run request.
+
+| Transition on 12 December, UTC | What it covered |
+|---|---|
+| [#3114](https://github.com/lmmx/mibz2/pull/3114) 19:14:30 → 19:17:32 | Rule, capacity (14 of 15 open) and [verified prior readback](../../frontier/deltas/2026-12-12-release-scaling-history-crosscheck.md). Two valid release records split the run identity and completion across files. One new citation let the existing check recognise them. |
+| [#3115](https://github.com/lmmx/mibz2/pull/3115) 19:18:56 → [retired](https://github.com/lmmx/mibz2/actions/runs/49015376539) 19:25:13 | Removed the old row, then its exact spent tag. This overlapped the next validation. |
+| [#3116](https://github.com/lmmx/mibz2/pull/3116) 19:19:49 → 19:36:59 | Lab head to green. The continuation was acquired 22 s later. |
+| [Signal](https://github.com/lmmx/mibz2/actions/runs/49017239021) 19:37:26 → 19:39:06 | Actual tag checked before adding the row. |
+| [#3118](https://github.com/lmmx/mibz2/pull/3118) 19:39:49 → [start](https://github.com/lmmx/mibz2/blob/12799706a23ea3a8273252358428ec497a7f5098/receipts/bench-release-scaling/20261212T194038Z-1f5dd5236f10/started.json) 19:40:38 | 49 s from row merge to the exact i9 attempt. |
+
+This path still spent **23 min 45 s** holding the queue file (lease `34604b337` to `7c25fde74`), including lab validation. No competing executable row was observed. A single combined card fitted the available admission slot. With competing demand, keep build ownership separate and claim the queue only for its work. The [draft](https://github.com/lmmx/mibz2/pull/3116) closed unmerged after the exact start. Its branch and pin remain. An open linked PR, even a draft, prevents ordinary reacquisition. The evidence continuation holds no paths.
+
+### Where a smaller change might help
+
+Step durations in seconds from Actions jobs on 12 December. Each row compares one ready job and one retirement job. The last retirement cleared the earlier release, before the last ready signal.
+
+| Ready job | Checkout | Set signal | Retirement job | Checkout | Verify and retire |
+|---|---:|---:|---|---:|---:|
+| [Island](https://github.com/lmmx/mibz2/actions/runs/48992616225) | 72 | 3 | [48994037127](https://github.com/lmmx/mibz2/actions/runs/48994037127) | 9 | 359 |
+| [Tour](https://github.com/lmmx/mibz2/actions/runs/48994646610) | 72 | 2 | [48996384760](https://github.com/lmmx/mibz2/actions/runs/48996384760) | 10 | 342 |
+| [Window](https://github.com/lmmx/mibz2/actions/runs/49003475095) | 72 | 2 | [49005057970](https://github.com/lmmx/mibz2/actions/runs/49005057970) | 10 | 308 |
+| [Reader](https://github.com/lmmx/mibz2/actions/runs/49009853781) | 189 | 3 | [49011938007](https://github.com/lmmx/mibz2/actions/runs/49011938007) | 11 | 318 |
+| [Roots](https://github.com/lmmx/mibz2/actions/runs/49017239021) | 91 | 2 | [49015376539](https://github.com/lmmx/mibz2/actions/runs/49015376539) | 9 | 336 |
+
+The [manual signal job](../../.github/workflows/run-signal.yml) requests full history. The retirement and reconciliation jobs already filter blobs. First test that filter on a disposable remote without writing tags. Preserve full commit history, exact branch and object availability, remote tag verification, workflow concurrency and every current refusal. Fail closed on any missing object. Compare total job time including lazy fetches before proposing an independently reviewed workflow change. The table is observational. A cheap checkout can move the cost into a later step.
+
+Retirement uses the [shared ledger](../../frontier/tools/frontier.py). Its total step time gives no breakdown among fetch, evidence inspection and tag operations. Batch eligible spent pairs where ownership permits, as already supported. Keep their verification, lease-protected deletion and the shared signal lock. No workflow or gate changed here.
