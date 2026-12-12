@@ -55,3 +55,32 @@ tour) show the corresponding bounds on the marked spans. Withhold
 a point reading at this scale if median width ≥5 or fewer than 3/4
 are below 5. These are diagnostics of our convention, no new gate
 on the primary wall interaction. No assumption of independent blocks.
+
+## Follow-up freeze after the calibration
+
+The historical calibration failed to isolate a 5 ms scanner change
+under free predecessor mixtures (median width 18.470 ms). Worker
+service width was 2.488 ms. Keep those results unchanged. Before
+further reductions, test a different, necessary release event on
+the same paired records. Same local budget and no new work on i9.
+
+One FIFO and eight workers. Ask **when must some worker be free?**
+For job i, before its receipt at most seven older places can still be
+short of their completion marks. Therefore take the later of issue i
+and the eighth latest preceding completion. Define the latter as zero
+for the first eight jobs. Older places through i−32 cannot delay issue.
+Bill all elapsed time from this gate to DecodeStart as dispatch,
+including any wait for a particular worker. This removes the name of
+a worker from the recurrence. Keep all other spans and joins unchanged.
+
+At this new join integrate the active predecessor along the straight
+line between stamp vectors, partitioned by crossings. Issue wins a
+permanent tie, otherwise share permanent rank ties equally. Prove
+the endpoint identity to the same tolerance and check the slope
+against a separate exact small-case calculation. Compare terminal
+scan and service with the first reduction's central convention.
+Treat a component as stable across these two accounts at 5 ms only
+if the median absolute difference is below 5 ms and at least 8/12
+are below 5. For future marked spans use 3/4. Keep the original
+mixture bounds even on agreement. Neither construction models an
+unobserved counterfactual. No new primary decision.
