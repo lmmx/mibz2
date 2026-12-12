@@ -371,6 +371,7 @@ pub struct Scratch {
     pub dict: Dictionary,
     pub links: Vec<u32>,
     pub cur: Vec<u32>,
+    front: Vec<u8>,
 }
 impl Packets {
     #[inline(never)]
@@ -393,6 +394,8 @@ impl Packets {
             unrle_scalar(&tmp.dict.raw, out, 0).unwrap();
             return;
         }
+        let keep = mode >= 6;
+        let mode = mode % 6;
         let order = match mode {
             1 => &oracle.live,
             2 => &oracle.order,
@@ -414,11 +417,20 @@ impl Packets {
         };
         let s = self.split(order);
         let (pool, pos, extra) = tmp.dict.prepare(self, k);
-        out.truncate(base);
-        unrle_scalar(s.front, out, 0).unwrap();
-        let start = out.len();
-        out.resize(start + self.n + RED + extra, 0);
-        let mut d = start;
+        let mut d = if keep {
+            tmp.front.clear();
+            unrle_scalar(s.front, &mut tmp.front, 0).unwrap();
+            let start = base + tmp.front.len();
+            out.resize(start + self.n + RED + extra, 0);
+            out[base..start].copy_from_slice(&tmp.front);
+            start
+        } else {
+            out.truncate(base);
+            unrle_scalar(s.front, out, 0).unwrap();
+            let start = out.len();
+            out.resize(start + self.n + RED + extra, 0);
+            start
+        };
         d = emit(s.a, out, d, pool, pos);
         d = emit(s.b, out, d, pool, pos);
         out.truncate(d);
@@ -494,7 +506,7 @@ mod tests {
                     continue;
                 }
                 let ideal = p.ideal(&pre);
-                for q in 0..6 {
+                for q in (0..6).chain(7..12) {
                     let mut out = vec![8];
                     p.evaluate(&ideal, q, &mut tmp, &mut out, 1, k);
                     assert_eq!(out, want, "a {a} shift {shift} cell {q}");

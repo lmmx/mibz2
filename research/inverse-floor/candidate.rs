@@ -33,8 +33,15 @@ impl Loan {
             if mode == 0 {
                 e.c.direct_into(&e.t, &mut self.out, from);
             } else {
-                let (p, i) = &e.pair[(mode - 1) / 6];
-                p.evaluate(i, (mode - 1) % 6, tmp, &mut self.out, from, k);
+                let (p, i) = &e.pair[((mode - 1) % 12) / 6];
+                p.evaluate(
+                    i,
+                    (mode - 1) % 6 + 6 * usize::from(mode > 12),
+                    tmp,
+                    &mut self.out,
+                    from,
+                    k,
+                );
             }
             assert_eq!(mibz2::crc::crc32(&self.out[from..], k), e.crc);
             from = self.out.len();
@@ -101,7 +108,12 @@ fn main() {
         items.extend_from_within(..len);
     }
     let mut jobs = vec![];
-    for mode in 0usize..13 {
+    let modes: Vec<_> = if a.get(5).map(String::as_str) == Some("scratch") {
+        vec![0usize, 5, 6, 8, 11, 12, 17, 18, 20, 23, 24]
+    } else {
+        (0usize..13).collect()
+    };
+    for mode in modes {
         for w in [0, 3] {
             jobs.push((mode, w, Arena::new(w)));
         }

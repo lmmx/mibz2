@@ -1302,3 +1302,73 @@ live-ID, parallel order and wire arms with D matched. Seven rounds as
 X. If either parallel arm now passes 1.25x D on both schedules,
 reconsider the conclusion. Also report the actual paired effect.
 This is a sensitivity test, not a new structural claim.
+
+X2 result · VERDICT UNCHANGED. After/before paired 0.986/0.944 for
+parallel closure and 1.010/1.009 for parallel hash3 (serial/workers),
+0.972/0.880 for hash3 live. Fastest restored order 2.399/1.855 of D.
+See scratch.py scratch.tsv. Stop the direct X arm. A plain delimiter
+return or a wavelet trie is also old (#553, Astra and trigram induction).
+The shortness of an ordering matters little until evaluation is bulk.
+
+### Y · change order without re-reading the spectrum
+
+The object (unitigs of the cyclic de Bruijn graph) is old. See
+c9262be5 and [Carbon C-4](https://github.com/lmmx/mibz2/blob/aee62455fe2634cfca48f7a05e84139455818490/research/carbon/c4-debruijn-unitigs.md),
+[critique](../../docs/journal/2026-11-24-algorithm-level/reviews/carbon-cycle1-critique.md).
+The question here is the cost of *acquiring* the compacted graph and
+all its lexical addresses without k−1 whole-column scatters or an
+address resolution per row. Do this for every multiplicity directly
+from runs. No Q=0 hypothesis about addressed work.
+
+Orient arcs along LF. At order k, vertices are k-words, edge aU takes
+U to the k-prefix of aU, prepending a. Its image is a complete lexical
+interval. Keep vertices with either indegree >1 or outdegree >1. The
+number is at most 2 Delta_k, summed degree at most 3 Delta_k. Every
+path between kept vertices has a common multiplicity on all its edges.
+Carry its records in LF order. A record holds the first image rank and
+first byte of its distinct (k+1)-word and a link. At a junction keep
+the incoming paths in arrival-interval order and outgoing paths keyed
+by their first letter. The L slice is needed only when outdegree >1.
+
+Advancing k makes these edges into vertices. Only the **first and
+last** edges of a path can become junctions. For a path with l>1 edges
+use one connecting arc whose record list consists of the last l−1
+records. Even their lexical addresses are unchanged: the previous
+vertex of each step had exactly one incoming edge. The extra right
+letter is forced on the whole arrival interval. For every old junction
+v and each arriving path ending on interval v c, split by the different
+L letters a there. Each realized pair gives one arc from v c to a v,
+with first byte a and image one part of the old first record a v,
+split stably by the c groups in increasing rank. Reuse that first
+record for one part and allocate one per excess part. Then join
+1-in/1-out paths in constant work per arc by splicing their lists.
+Circuits of forced cells freeze unchanged for the rest of the process.
+
+Thus only d_(k+2)−d_(k+1) births. Intermediate endpoints at most
+6 Delta_k. Intermediate arcs exactly endpoints + Delta_(k+1).
+In-degree and out-degree here count **distinct** edges. Only scan
+non-largest L slices at two-sided junctions, retaining U's bound
+O(r log n + d_(K+1)) word operations across all levels, now without
+a factor for spelling lookahead for unbounded K. Even when the excess
+goes to zero no more processing is needed except final extraction.
+Live state O(r + d_(K+1)) words. No successive full-level indexes.
+
+Two outputs. First, an arbitrary late mark lies in exactly one record
+interval. A scan already needed to emit labels locates it and transports
+it by the remaining path length to the terminal vertex at the same
+offset. No bridge history. Complete actual order with stable wiring
+on the remaining junctions. Second, directly Eulerize the contracted
+graph for all phases. Within a path every (k+1)-word has a contiguous
+origin by subtracting its ordinal from one path base. Extend the tail
+of each reversed trail by k bytes from arbitrary incoming paths.
+All-path origins suffice for path-relative queries. Random external
+rank queries would still need a predecessor index.
+
+Test binary columns through ten, ternary through seven, all primary
+ranks, disconnected and periodic, through order 31. Real 431, check
+all transfers and marks and all-phase stores at orders 3,7,15,31.
+Cross-check T and U. Count per-level work, live storage, full material
+and order relative to U. Seek at k=31 m<0.12n, 4 B per occurrence
+plus 8 B per path plus d_32 <0.55n before headers, no predecessor
+lookup for arbitrary late mark, fewer than 3 d_32 new pair transitions
+(including reused). Report even if failed. VM acquisition diagnostic.
