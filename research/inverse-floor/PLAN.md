@@ -6818,3 +6818,31 @@ even under occupied service. For no cross-reuse charge j
 distinct tables too. Then explore partial acquisition in
 flight. Keep all assumptions explicit, including sharing
 across copies, number of store ports and physical identity.
+
+CM17 b · ./opening.sh ; OPENBLAS_NUM_THREADS=1 python3
+opening.py. For nonzero target-line multiplicities 1, 2, 3
+different large blocks need 306,620 / 601,201 / ≥899,918
+first establishments. Largest pair intersection 12,467.
+At 90 simultaneous word locations per tick for the ten
+workers the sorted lags require 60,352 lost worker cycles
+with x4 sharing. Allowed 52,417 at B=11. Distinct own paid
+locations would need 187,383 even letting position writes
+overlap to this extent. No whole-program prebuild fits with
+zero-initial tables at the earlier minimal B. This remains
+true with unlimited overlap of all other writes.
+
+CM17 c · Find an actual upper construction for B=12 at a
+stated additional grant. Blank tables. Pay two aligned 32B
+stores per active line (use the real program). Two such
+tables per worker, each covering one entire 450k+ group,
+separate bases for each block. Each of ten workers may
+issue one such store concurrently with its own service or
+while waiting. Redeem earliest first launches by all ten
+workers on one first group at a time. Then require that
+the same worker prepares its own next group before starting
+that group, in a separate table. All values supplied at t=0.
+Keep two output loans per worker, independent read clock,
+ordered consumption. Optimize dispatch and check explicitly.
+Compare required initial delay and peak working set against
+a second design preparing only demand prefixes. Account for
+writer lookahead separately. No inferred production cost.
