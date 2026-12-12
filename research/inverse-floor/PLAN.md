@@ -5269,3 +5269,60 @@ See also the expensive direct method BG. First use the
 independent canonical dense extractor to establish the exact
 identity. Then pursue an origin in which an early physical
 operation already discovers these consequences.
+
+CB measured. ./writeprice.sh writes local scratch via byte-identical
+lap/tape/cursor.rs to #3053. ./late.sh && python3 late.py,
+see late.tsv, late.txt. 862/862 blocks bit for bit, including
+every offset, alias, count, load guard and output on both
+orders. On x1 fixed arenas there are 58,830,521 differing
+bytes, in 1,095,710 lines. Greedy cover is 2,188,051 32-byte
+stores across both continuations compared to 2,353,427 for
+one full initial write, .929730. First test passed, second
+missed (.972934 commands vs .889759 pool, 8.32 pp). Even
+with the entire precomputation free and speculative stores
+one continuation needs ≥1,094,026 later stores (on the
+whole ×1 family choosing the two uniform alternatives).
+Output comparison .916656. This does not justify charging
+any side with specific changes on the actual run.
+
+Unexpected. In 229 blocks the alternate **reduced** the
+number of instructions. In the other four large blocks
+unchanged. Never higher. Reduction 1,730 for 233 large
+blocks, maximum 17 instructions per block. No optimisation
+of that quantity in witness search. Need explain direction
+before using it as more than a fact about the witnesses.
+
+## CC · a whole P whose dictionary and commands precede routing
+
+Under the two-order test, do not grant both inputs to the
+constructor. Give the BV projection with *all* 96 choices
+removed per large block, no signal of final placement. Use
+actual unplaced dense Ψ paths first for an exact control.
+Compute linear array of commands in ascending start order
+and maintain no permanent identification beyond absolute
+cursor stops, piece instruction and cursor ends, and which
+port follows it up to an unknown switch. Keep only forward
+paths. Follow the 96-bit side vector while consuming the
+commands to a single loan, validating, consuming and
+comparing to both actual orders. No early expanded bytes
+or order map needed.
+
+For literal string length L and count positions M let
+R(L,M)=sum over the consecutive ≤32-byte chunks of the
+number of nonempty runs after deleting and *splitting*
+on M. This is the cost after cursor attachment. It is
+ceil(L/32)+d with |d|≤|M|, because deleting the first
+or last byte loses at most one segment and cutting in
+the interior adds at most one. Every opened boundary
+ends after a thin letter, so wide pieces are unchanged.
+For k extra literal cuts the instruction increase is in
+[−2|M|, k+2|M|] using M only from actually cut literals.
+A safer upper bound is k+2 times the count of all counts
+in those literals, including those of the other order
+if its image changes. Tests at both controls.
+Aim for <1.5% relative increase in total supply including
+piece headers vs canonical except 96 bits, and disclose
+every physical extra read the path indirection causes.
+Examine true gap profiles, switch-local jumps and instruction
+deltas before counts, also vary chunk size 8..64 after the
+surprising CB asymmetry. Avoid inference on other inputs.

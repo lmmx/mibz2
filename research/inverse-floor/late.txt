@@ -1,0 +1,14 @@
+pool a=39103923 b=39103923 common=39103923 bytes=33716959 entries=33716959 lines=544718 fixed=1089031 stores=1087480 fresh=1222218 lines_a=611187 both=0 affected=233
+  changed 0.862240 lines 0.891246 stores 0.889759 over fresh
+ops a=36091424 b=36084504 common=36084504 bytes=25066025 entries=8775589 lines=549427 fixed=1098395 stores=1097582 fresh=1128116 lines_a=564216 both=229 affected=233
+  changed 0.694515 lines 0.973788 stores 0.972934 over fresh
+marks a=96232 b=96232 common=96232 bytes=47537 entries=11623 lines=1565 fixed=3013 stores=2989 fresh=3093 lines_a=1600 both=0 affected=233
+  changed 0.493983 lines 0.978125 stores 0.966376 over fresh
+output a=209700196 b=209700196 common=209700196 bytes=183717548 entries=183717548 lines=3011445 fixed=6020891 stores=6007138 fresh=6553321 lines_a=3276822 both=0 affected=233
+  changed 0.876096 lines 0.919014 stores 0.916656 over fresh
+program a=75291579 b=75284659 common=75284659 bytes=58830521 entries=42504171 lines=1095710 fixed=2190439 stores=2188051 fresh=2353427 lines_a=1177003 both=229 affected=699
+  changed 0.781369 lines 0.930932 stores 0.929730 over fresh
+max size change ops 68
+max size change pool 0
+max size change marks 0
+max size change output 0
