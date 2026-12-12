@@ -7143,3 +7143,18 @@ on any failing line, recomputing lengths, header and rank
 digits. The boundary is explicit. This is a different
 spelling assignment within its old convention, without
 a reader or capacity change.
+
+CM23 c · ./numbering.sh. Original only fails block 376.
+Complement low bits fails 54; Gray and rotate fail both.
+Global reversal of target comparison succeeds everywhere.
+Exchanging the two spelled ranges in 376 (literally
+6059363 and 6059364) without touching the decoder gives
+a fixed point with the short rank, not with rank+2^30.
+Construct direct P² keeping CM16's unchanged spelling
+receiver. First attempt all original ranges. If canonical
+code is impossible after signature exhaustion, reverse
+two whole distinct length-three groups on the offending
+line(s), verifying all numerical assignments and materialized
+bytes from L, primary, grant only. Charge the two active
+starts, count, CRC and fold. Inspect iterations before
+requiring exhaustive search, no paired timing conclusion.
