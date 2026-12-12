@@ -10,6 +10,7 @@ owned_paths = [
   "src/lib.rs",
   "src/read.rs",
   "research/u10-one-thread-port-production/",
+  "bench/cooperative/bench-u10-one-thread-adopt-i9.json",
 ]
 mechanisms = ["u10-one-thread-port-production"]
 needs_louis = ""
