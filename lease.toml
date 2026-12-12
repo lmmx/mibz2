@@ -1,0 +1,13 @@
+id = "decoder-composition--elastic-bitspan-certificate-reader"
+holder = "antigravity"
+instance = "03dbcc2fa9d54391"
+session = "c6d9cc31ac43"
+claimed_at = "2026-12-12T17:09:15+00:00"
+expires = "2026-12-12T19:09:15+00:00"
+owned_paths = ["research/composition-probes/elastic-bitspan-certificate-reader/"]
+mechanisms = ["elastic-bitspan-worker-assist", "runt-coalesced-bytecap-twotier-pool"]
+programmes = ["decoder-composition"]
+question = "Can demand-driven elastic BitSpan worker-assistance inside ordered BzReader (EBZ: idle workers steal earliest unclaimed compressed bit-span certificates during empty-queue gaps with early post-Huffman bit_end BoundaryCert publication and compressed-span runt coalescing) and an output-byte-capped head-priority two-tier certificate reader (OBP/TCP: overlapped lazy-chunk F4 discovery, zero-allocation Kraft-verified header pre-validator, strict ready_bytes cap, and Tier-1 compact u8+pos256 certificate lookahead) eliminate both BzReader's serial-scanner starvation (PR #3097) and pooled.rs's held-output L3/RSS bloat across Stock (C) and Flat+Tour (FT) while preserving byte-exact output, malformed-input Error parity, and adversarial false-magic immunity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/flat-spelling-tour-factorial@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/pool-vs-reader-regime@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/pool-worker-live-set@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/parallel-bitstream-scan@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"]
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+released = false
