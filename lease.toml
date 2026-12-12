@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 15 exchange turn: prove the exact g-consecutive-skip linear scaling law k_c + k_a + g + 1 and resolve the b_r.end < P prefix boundary (2026-12-12-0114-seat-c-mirror-double-skip-fork#1)"
 base = "eeb8a60e5f5e06850fcd94912b506052d0cce3fc"
-released = false
+released = true
