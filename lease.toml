@@ -1,0 +1,13 @@
+id = "decoder-composition--permission-and-servers"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "a90b82386433"
+claimed_at = "2026-12-12T21:44:37+00:00"
+expires = "2026-12-12T22:44:37+00:00"
+owned_paths = ["research/composition-probes/permission-and-servers/"]
+mechanisms = ["permission-and-servers"]
+programmes = ["decoder-composition"]
+question = "Can returning the next small result at the scanner replace cross-worker notification when the number of service sites and held permissions differ? Fixed-service sensitivity using all sixteen release-envelope traces, validate against II and WAKE. No i9 run or source edit under this investigation."
+checkpoint = "research/permission-and-servers"
+base = "7212c0efc1c384a678a724f58ccf1609fac24606"
+released = false
