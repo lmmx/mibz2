@@ -2776,3 +2776,76 @@ place reaches either endpoint. Count dummy separators and
 the actual number and maximum count phase. Seek a supply
 ≤25% of raw with ≤2M independent placement decisions and
 ≤18% new bytes. Price one-copy acquisition separately.
+
+AS2 · apply exactly the AR rule to Ψ as well. Its translation
+pieces are the images of original LF runs in stable letter
+order with inverse destinations and unchanged labels.
+Split out p on this side after sorting. The first byte
+is F[p], the entrance Ψ(p), and emission now goes left to
+right. Build the stable histogram and reorder for real.
+The export uses AR's descending scratch addresses and
+reflects them when serializing this second plan. A paid
+implementation can instead increment the destination.
+Compare both under the AS gates. Record all preparation.
+
+AS result · PASS backward at 16 and 24. Minimum 8 has
+2,004,564 retained copies. Keep the gate. On the same
+definition the forward versions missed, Θ(n)-time sorting
+included (ar_export.cpp). Every byte, CRC and accepted
+count over all 6,034 layouts checked. history.rs also
+checks all binary equal-copy layouts over source words
+length 4..13 that parse correctly plus all count values.
+See history.py history.tsv, ar_export.log ar_export.tsv
+and the raw logs. Per-copy elapsed VM diagnostics,
+LF setup 174.85 ms, first-use writing with recording
+1,044.29 ms, reflecting the record order 2.38 ms. Ψ
+194.98, 1,180.81, 88.40. The latter reflects positions
+*and* bytes in this proof export. 11.13M copies vs 5.41M
+before clipping. Protect and translate 316.93 ms at LF16,
+plus 110.63 ms to compile the final seed and pairs.
+
+At LF16 1,533,502 actual long copies, 28,579,407 B raw
+seed including 39,347 separators. 12,029 counts, all in
+the seed. 40,850,871 B with a u64 per copy and terminal.
+3,473 exceed the *initial* 8-bit phase allocation, maximum
+1,234. The actual max fresh length 10,270 instead of
+20 bits admits 16 bits for it, 15 bits for the max
+17,544 copy, 20 for source, 12 for phase and 1 for dummy.
+No escape used after this repacking. The 16-bit fresh
+size is for raw gaps; separately audit weighted ones.
+32-byte bursts in the weighted clock need 60,638,523 B,
+64-byte 48,079,299. Header accounted separately in replay.
+
+### AT · fold all placements through one base
+
+Compare grouped Dkeep against (1) weighted u64 placements
+in LF order, (2) raw u64 with 12-bit count phase only,
+(3) raw u64 without phase plus dense ordinary finish,
+(4..6) weighted 32/64/128-byte bursts over one base,
+(7) raw 64-byte bursts plus dense ordinary finish.
+The weighted forms supply **output addresses and lengths**
+only. All must discover and expand count positions from
+the actual seed or raw stream. The phase form supplies
+the raw address and number of counts to its right. From
+the true count list in seed order obtain the post-expansion
+address by 1 prefix lookup, and advance *unweighted* seed
+ends until the next count crosses one. No separate count
+locations. All earlier payloads still have to be acquired.
+
+For a W-byte command write towards low addresses taking
+the final W source bytes, shrinking the committed range
+only by the true length. Place the expanded seed at −128
+relative to the output start and reserve 128 more guard.
+Source addresses in the two regions now share one base.
+Unread seed lies entirely to the left of the frontier
+minus the guard, since even the dummy before a fresh gap
+has at least one remaining copy to its left to pay for
+it. Spare bytes of any previous block are saved/restored.
+Matched extra loan origin 256 for all arms. Include
+discovery time, CRC, ordered handoff and reader fold on
+×4, four distinct copies, cold validation then 11 warm
+shuffles on schedules 0 and 3+reader. Require <0.95
+paired median vs retained D on both or ≤1.10 on both
+with raw addresses and ≤60% of its supply to advance.
+Inspect interactions and service variation before drawing
+any conclusion. Real i9 and paid acquisition still open.

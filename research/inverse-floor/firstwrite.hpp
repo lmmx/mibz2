@@ -10,6 +10,10 @@ struct Place{
 struct Entrance{u x,w;};
 // The byte array is filled *towards* low addresses.
 struct Ink{
+#ifdef RECORD_AR
+    struct Copy{u dst,src,len;};
+    V<Copy> diary;
+#endif
     struct Stack{u id,offset,end;};
     struct Band{u v,dst,w,start,len;};
     struct Counts{
@@ -84,6 +88,9 @@ struct Ink{
     void copy(u from,u len){
         assert(from>=end&&from+len<=n&&len<=end);
         end-=len;
+#ifdef RECORD_AR
+        if(len>=4)diary.push_back({end,from,len});
+#endif
         std::memcpy(output.data()+end,output.data()+from,len);
         c.copies++;
         if(len<16){c.short_copies++;c.short_bytes+=len;}else c.long_bytes+=len;
