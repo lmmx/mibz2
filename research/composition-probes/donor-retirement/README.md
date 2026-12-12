@@ -49,3 +49,70 @@ width fitting all blocks within 256 KiB and ≤1.5× the original 18,857,991
 updates. Also report the best-by-block envelope, no credit for a
 selector. If none fits, report that failure. This test covers only
 donor storage. The original answer and other working sets remain out.
+
+## Compact test
+
+| Tile bytes | Peak indexed bytes | Blocks over 256 KiB | Counter updates | Lifetime ratio |
+|---|---:|---:|---:|---:|
+| 16 | 282,112 | 12 | 39,721,026 | .14300 |
+| 32 | 244,928 | 0 | 25,950,608 | .17060 |
+| 64 | 298,816 | 2 | 18,857,991 | .21893 |
+
+**32 passes this storage and update screen.** The peak is also the
+best-by-block envelope. In block 270, 5,239 slots. As a check against
+vector capacity growth, a second build uses one fixed aligned object,
+5,240 slots, counters, directory and free-list head, 244,992 bytes
+by sizeof. It reproduced every row of slots32.tsv under UBSan. This
+is an observed capacity on this pin, not a theorem about bzip2.
+17,152 bytes remain before 256 KiB. Nothing establishes cache residency.
+
+### Why a source debit knows the future
+
+A position x in the primary-only history has multiplicity M(x) from
+the active stack. The width theorem gives
+
+    M(x) − 1 = sum of M(y) over direct copies y from x.
+
+All terms are positive. At birth initialise this debt. At each direct
+use subtract the newborn's own multiplicity from the donor. Exactly
+zero means exactly no direct uses left. The descendant debt has moved
+to the new position. Sum over an aligned tile to retire all its
+positions at once. A copy in one active context has constant width.
+Split at tile boundaries and multiply once per part. Pay the debit
+before adding the credit, never recycle a still-open writer, and check
+both endpoints even when they share a tile. By induction total debt
+equals the sum of weights of fresh letters so far minus positions
+already written. Total fresh mass equals block length on this full lap,
+so a 32-bit counter suffices. This argument needs the unedited graph.
+
+The recorder adds one observation to III's charge hook. Inputs to the
+allocator are just that record and the fresh letter, processed in birth
+order. A separate checker sees the future and counts direct uses, compares
+the nonzero status after every piece for each touched tile and position,
+and verifies the reconstructed raw output against export.rs. The writer,
+reference, full output and offline log are **outside** this physical
+object. The lifetime ratio samples immediately after each piece, including
+the still-open tile. Peak counts include simultaneous source and target
+before release. The count of updates omits free-list operations and
+address resolution. Shortening a donor lifetime never grants permission
+to drop the only copy needed for final delivery.
+
+### Repeat
+
+From a full checkout, fetch the mathematical pin if needed. Build only
+on trusted inputs with assertions enabled. No i9 queue use.
+
+```sh
+git fetch origin e7a000538220a5ec56dc71e69ffb102b7f63d21b
+P=research/composition-probes/donor-retirement
+bash "$P/inputs.sh"
+bash "$P/run.sh" > target/dense.tsv
+cmp target/dense.tsv "$P/lines.tsv"
+for w in 16 32 64; do
+  bash "$P/run.sh" -DCOMPACT -DTILE=$w > target/compact.tsv
+  cmp target/compact.tsv "$P/slots$w.tsv"
+done
+bash "$P/run.sh" -DCOMPACT -DTILE=32 -DFIXED32 -fsanitize=undefined -fno-sanitize-recover=all > target/fixed.tsv
+cmp target/fixed.tsv "$P/slots32.tsv"
+python3 "$P/report.py"
+```

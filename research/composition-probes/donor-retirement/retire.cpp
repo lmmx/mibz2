@@ -5,6 +5,10 @@
 using namespace burst;
 using namespace std;
 
+#ifdef COMPACT
+#include "slots.hpp"
+#else
+constexpr u TILE=64;
 struct Lines {
     struct Entry { u due=0, slot=inf; };
     V<Entry> table;
@@ -14,6 +18,10 @@ struct Lines {
     wide credits=0, debits=0;
     explicit Lines(u n):table((n+63)/64) {}
 
+    u allocated() const {return cells.size();}
+    u due(u i) const {return table.at(i).due;}
+    bool resident(u i) const {return table.at(i).slot!=inf;}
+    u bytes() const {return peak*64+table.size()*4;}
     void drop(u line) {
         auto &x=table.at(line);
         if (!x.due) {
@@ -63,6 +71,8 @@ struct Lines {
     }
 };
 
+#endif
+
 void run(const Input& s,u id) {
     Ink a;
     a.setup<false>(s,0);
@@ -70,7 +80,7 @@ void run(const Input& s,u id) {
     a.donor.assign(s.n,inf);
     a.write<true>();
     assert(!a.end && a.output==s.truth);
-    V<u> future(s.n), owed(s.n), oracle((s.n+63)/64);
+    V<u> future(s.n), owed(s.n), oracle((s.n+TILE-1)/TILE);
     for (u i=0;i<s.n;i++) if (a.donor[i]!=inf) {
         assert(i<a.donor[i] && a.donor[i]<s.n);
         ++future.at(a.donor[i]);
@@ -84,8 +94,8 @@ void run(const Input& s,u id) {
         next=dst;
         copies+=src!=inf;
         while (len) {
-            u n=min(len,1+(dst+len-1)%64);
-            if (src!=inf) n=min(n,1+(src+len-1)%64);
+            u n=min(len,1+(dst+len-1)%TILE);
+            if (src!=inf) n=min(n,1+(src+len-1)%TILE);
             len-=n;
             const u x=dst+len,y=src==inf?inf:src+len;
             // Firstwrite supplies literal bytes. Neither oracle feeds the pool.
@@ -96,37 +106,40 @@ void run(const Input& s,u id) {
                 const u pos=x+j;
                 assert(a.donor[pos]==(y==inf?inf:y+j));
                 owed[pos]=w-1;
-                oracle[pos/64]+=future[pos];
+                oracle[pos/TILE]+=future[pos];
                 live+=future[pos]>0;
                 assert(bool(owed[pos])==bool(future[pos]));
                 if (y!=inf) {
                     const u donor=y+j;
                     assert(owed.at(donor)>=w && future.at(donor));
                     owed[donor]-=w;
-                    --oracle[donor/64];
+                    --oracle[donor/TILE];
                     if (!--future[donor]) --live;
                     assert(bool(owed[donor])==bool(future[donor]));
                 }
             }
-            for (u line : {x/64,(y==inf?x:y)/64}) {
-                auto e=store.table.at(line);
-                assert(bool(e.due)==bool(oracle[line]));
-                assert((e.slot!=inf)==(oracle[line]>0 || (line==x/64 && x%64)));
+            for (u line : {x/TILE,(y==inf?x:y)/TILE}) {
+
+                assert(bool(store.due(line))==bool(oracle[line]));
+                assert(store.resident(line)==(oracle[line]>0 || (line==x/TILE && x%TILE)));
             }
             peak=max(peak,live);
             area+=wide(n)*store.live;
-            baseline+=wide(n)*((s.n+63)/64-x/64);
+            baseline+=wide(n)*((s.n+TILE-1)/TILE-x/TILE);
         }
     }
     assert(!next && !live && !store.live && mass==s.n && audit==s.truth);
-    assert(store.peak==store.cells.size());
+    assert(store.peak==store.allocated());
     assert(all_of(owed.begin(),owed.end(),[](u x){return !x;}));
     cout<<id<<'\t'<<s.n<<'\t'<<copies<<'\t'<<a.writes.size()<<'\t'<<pieces
         <<'\t'<<store.debits<<'\t'<<store.credits<<'\t'<<peak<<'\t'<<store.peak
-        <<'\t'<<store.peak*64+store.table.size()*4<<'\t'<<area<<'\t'<<baseline<<'\n';
+        <<'\t'<<store.bytes()<<'\t'<<area<<'\t'<<baseline<<'\n';
 }
 int main(int argc,char**argv) {
     assert(argc==3);
+#ifdef FIXED32
+    cerr<<"fixed donor object bytes "<<sizeof(Lines)<<'\n';
+#endif
     ifstream in(argv[1],ios::binary),ref(argv[2],ios::binary);
     assert(in && ref);
     Input s;
