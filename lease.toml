@@ -11,4 +11,4 @@ question = "Can a first-use closure spread out the line conflicts of eleven opti
 draws_on = ["research/composition-probes/copy-levels/README.md@0980f0681b518ba9a20cc73f819ab7edb46f0932", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-2333-inverse-concurrent.md@0980f0681b518ba9a20cc73f819ab7edb46f0932"]
 checkpoint = "research/width-deadlines"
 base = "0980f0681b518ba9a20cc73f819ab7edb46f0932"
-released = false
+released = true
