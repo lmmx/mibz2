@@ -1,0 +1,5 @@
+arcs [(0, 219), (1, 212)] 2
+mass [(0, 219), (1, 212)] 2
+vertices [(0, 219), (1, 212)] 2
+blocks 233 joins 27995606 vs individual 29574842 visits 29539656 vs individual offers 36580626
+blocks 431 joins 28003215 vs individual 29582413 visits 29548486 vs individual offers 36596120
