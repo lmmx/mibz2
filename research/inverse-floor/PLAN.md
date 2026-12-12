@@ -8104,3 +8104,45 @@ CM26 f result · PASS limited to first power. ./sealstage.sh
 P²/P .752 .789 without touch, .911 .919 with, .980
 1.093 when actually building from 4B compact links at
 use. Dkeep wins throughout. Full proof in fibre.md.
+
+CN a · Independent groups in the first-use weighted walk.
+Synthesis I has already tested linked holes by patching the
+previous tail, so avoid repeating that part. Seek a strict
+order for *all* direct and nested copy dependencies.
+Conjecture under complete coverage that every repeated call
+targets a strictly wider strip than its active parent, and
+all declarations have exactly their strip widths as expanded
+multiplicities. Thus if copy R is needed inside the physical
+donor of copy T, w(R)>w(T), even for equal lengths. Use
+a changing stack maximum at declaration and closure to
+measure the exact minimal level of every physical hole.
+Include every embedded declaration's **contents** but
+never its extra use. Store this level in the original
+verification tag. No dependency listing in the producer.
+
+Test arbitrary interval exchanges with unit cuts, marked
+lap, both provisional orders. Compare every declaration
+against full grammar expansion and every height against
+a second method examining actual copy containment.
+Census the exact level, same widths, same log widths,
+max level, and number of active groups for different
+partitions. Check whether a width-only decreasing
+coarsening into ≤16 bins can avoid ALL internal edges,
+per block and for all pin layouts. Compute the optimal
+interval hitting set with an exhibited matching. Do
+the same for lengths, isolating equal-length conflicts.
+What is the price of finding this width threshold before
+observations as opposed to tracking the level online?
+
+CN b (conditional) · If confirmed, eliminate the patch
+with LIFO commands **in** the destination. Keep multiple
+independent heads per level and length class, constructing
+directly in the verification walk. Links to the next hole
+as a right-relative address in a word already occupied by
+the current source. The level comes from the verification
+operand. The only other storage for copies should be a
+bounded number of heads. Include actual integrated held
+storage, paid writes, delivery and full correctness,
+against immediate, grouped and one-lane. Do not claim
+that physical loan space is free. Continue with comparison
+registration after a.
