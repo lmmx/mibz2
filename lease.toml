@@ -7,4 +7,4 @@ expires = "2026-12-12T20:17:41+00:00"
 owned_paths = ["src/block.rs", "research/composition-probes/scanner-root-arity/", "bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue", "scanner-root-arity"]
 base = "f784593bb7ed4a29e1e19f8d145e9cd168a96fc4"
-released = false
+released = true
