@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c"]
 programmes = ["decoder-composition"]
 question = "Round 24 exchange seat C: taking (2026-12-12-1352-seat-c-adaptive-caps-yao#1) — test 1-chain-scout+PD and multiplicative-weights / fractional covering schedulers against scout-trapping realizable trees, and push zero-branching hidden-weight graphs & adaptive adversaries toward closing [3/2, 2] and Yao [16/15, 2]"
 base = "22d31596cb32cde7a0efc2b1ad3abfd26424fa30"
-released = false
+released = true
