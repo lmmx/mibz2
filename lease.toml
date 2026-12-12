@@ -1,14 +1,14 @@
-id = "decoder-composition--subblock-interior-entropy-packets"
+id = "decoder-composition--action-paged-varcode-tour"
 holder = "antigravity"
-instance = "03dbcc2fa9d54391"
-session = "71930744c854"
-claimed_at = "2026-12-12T17:12:33+00:00"
-expires = "2026-12-12T19:14:05+00:00"
-owned_paths = ["research/composition-probes/subblock-interior-entropy-packets/"]
-mechanisms = ["streaming-subblock-prefix-pipelined-handoff", "within-block-interior-clock-vs-speculative-seam"]
+instance = "57d4d007895547d6"
+session = "5cd5fe9a8f9b"
+claimed_at = "2026-12-12T17:14:28+00:00"
+expires = "2026-12-12T19:14:28+00:00"
+owned_paths = ["research/composition-probes/action-paged-varcode-tour/"]
+mechanisms = ["action-partitioned-1b2b-paged-tour-inline3-compact-flat"]
 programmes = ["decoder-composition"]
-question = "First fully paid native executable and SIMD pshufb pricing of zero-cut/bit-clock within-block interior certification (Persistent I's Z<=14 8-bit zero-cut ZC8 vs competing branchless fixed-byte FB8 and 480B L1d-resident nibble FN4 quotient monoids) plus exact sub-stage dissection of shipped Huffman acquisition and per-group usage-gated K-tier/SubLut-skipping table construction (GroupGatedBuild), charging quotient construction, table build, prefix scan, interior decode, reconciliation, Callgrind i9-L3 cache traffic, and malformed-input Error parity on canonical Wikidata and guards."
-draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1542-independent-zeroes.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1604-independent-loans.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1639-physical-pieces.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+question = "Does exact-frequency action-partitioned 1B/2B paged touring (top-T guaranteed-short hot codes in 1B with SWAR fast-path, cold short + LONG in 2B inside a single fixed-page pool) fused with lifetime-disjoint Inline3 register-packed LONG-deduplicated compact Flat spelling preserve or exceed Flat x Tour CPU gain inside public BzReader and decode_pooled while cutting tour/Flat per-worker RSS and L2/L3 traffic?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/action-paged-varcode-tour"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
-checkpoint = "research/subblock-interior-entropy-packets"
