@@ -5667,3 +5667,26 @@ tested in CG. Check the 30% overall and 40% every-block
 volume targets. Reject if below 25% only by accounting
 tricks, and test if the larger-literal version is actually
 cheaper to replay.
+
+CH refinement before code. Implement P, P² and P⁴ in one
+algebra. Over GF(2), for k a power of two put
+
+    A = sum over j=0..k−1 of x^j A_j(x)^k.
+
+A polynomial is divisible by P^k iff every A_j is divisible
+by P. Thus use k ordinary 32-bit residue channels with
+disjoint interleaved bits of each byte. A displacement by
+one byte multiplies each channel by x^(8/k). This avoids
+implementing two more reductions. After recombination
+the ordinary remainder modulo P is obtained by squaring
+each channel log2(k) times in the original ring and applying
+the small factors x^j. In particular no irreducibility
+assumption is needed. The normalized channels are also
+sufficient to recover any word of ≤4k bytes, including
+a word with leading zeros. In k=1 store the receipt in
+the otherwise unused cut field. In k>1 keep a separate
+array on the strict definitions only with the index
+occupying that field. Keep the geometry fixed. Test
+all k on the pin and on synthetic words. For k>1
+compare also the limit using the full recovery horizon.
+Pass the same gates on each, without post hoc omissions.
