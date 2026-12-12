@@ -1,0 +1,11 @@
+action = "review-6c657380"
+by = "codex"
+claim = "decoder-composition--sentinel-tour-paid"
+critical = false
+declared_at = 1797071537
+dep = "pr:3061@6c65738016f404c58a8fcaa6a8a9b575f0e73739"
+independent = true
+key = "decoder-composition--sentinel-tour-paid--review-6c657380"
+next = "Independent substantive exact-head review of #3061 at 6c657380. Check trial, controls, safety, route and memory, then ordinary green merge if clear. No adoption. Any workstation use needs the separate queue path."
+priority = 1
+state = "waiting"
