@@ -1,0 +1,11 @@
+action = "publish-after-3099"
+by = "codex"
+claim = "release-envelope-queue"
+critical = false
+declared_at = 1797092193
+dep = "merged:3099@dcb17a1af1057dbe2839666136bdd5572fb01c79"
+independent = false
+key = "release-envelope-queue--publish-after-3099"
+next = "Check admission landed and independent integration released, then obtain a fresh ordinary release-envelope-queue lease. Recheck #3084 exact pin 5e3463ed3c05f139a480bd7fcece23754974214d on glider-physical, review 6313895467, CI, history, holds, flags, release demand and evidence. One paid window diagnostic via the queue only. No retry. Preserve exact readback."
+priority = 1
+state = "waiting"
