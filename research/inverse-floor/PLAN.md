@@ -7390,3 +7390,32 @@ injectivity. No external predecessor observes a change.
 Thus two different assignments give exactly the same
 digits. Test the whole argument before extending to path
 names, where images across distances need not be disjoint.
+
+CM23 i · Through 8 the test is exact on every orbit.
+collision.py verifies every failure constructively and
+on 30,000 additional random cases through 70 vertices.
+Extend enumeration through 9. At size 8 there are already
+two orbits where the coarser variable test stalls despite
+full freedom. The criterion also covers any immutable
+extra tag used before comparing the f(x) targets if the
+tag can be computed under arbitrary relabeling, changing
+its location along with x. Split initial fibres by it.
+Changing from f(x) to end of path is not in general
+injective and needs its own analysis.
+
+CM23 j · Retain the injective target but change names
+to (distance to exit, immediate target) for paths
+within a spelling group. Also try distance from entry,
+and both. Mark cyclic distances with a sentinel. Unlike
+a final target, this costs the reader no need to pick
+an outer reference. Test the exact new refinement on all
+powers by filtering the same lag events. Include ordinary
+comparisons as control. Measure full losses versus
+variable-level stalls. Audit reduced problem witnesses.
+Investigate a potential nonmonotonicity: splitting a
+fibre by a more informative immutable label can create
+a new partial intersection, making it harder to carry
+arbitrary digits. Try to find the smallest concrete
+reversal, even for a single true successor cycle, and
+compare both directions. No change to attention to the
+earlier masks.
