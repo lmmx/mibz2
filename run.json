@@ -5,11 +5,11 @@
   "custodian": "b212b0625fed9014",
   "custody_deadline": "2026-12-12T14:09:10Z",
   "mode": "swarm",
-  "reason": "pref swarm 4 (Antigravity Neon, own-clone path); shared preference: realise accumulated Persistent discoveries in the actual parallel decoder (flat spelling x sentinel ordering factorial, shared-action laws in Open 4-lane, pool vs BzReader contention/concurrency, or PRs #3053/#3061 review/prep). Peer 1 launched for independent-clone preflight; shared Rust 1.99.1 toolchain warmed. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 4 (Antigravity Neon, own-clone path); owner bound 4 reached, no refill or successors. Peer 1 preflight verified separate clone at 1f7a547d533a, single worktree, live GitHub fetch, observable native lifecycle, shared Rust 1.99.1 warmed; Peers 2-4 admitted concurrently with identical preference brief (realise accumulated Persistent discoveries in the actual parallel decoder). Bounded join active; custody deadline 2026-12-12T14:09:10Z. native archives=0; verified terminal retirements=0; outstanding custody=4",
   "requested": 4,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-12T12:09:10Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T12:09:39Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-12T12:10:47Z"
 }
