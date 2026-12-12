@@ -1,0 +1,14 @@
+id = "decoder-composition--swct-reclaim-flat"
+holder = "antigravity"
+instance = "bfee12fbbd2a6f93"
+session = "0dc7ea2caee1"
+claimed_at = "2026-12-12T17:16:06+00:00"
+expires = "2026-12-12T20:16:06+00:00"
+owned_paths = ["research/composition-probes/swct-reclaim-flat/"]
+mechanisms = ["bitmask-split-sparse-word-tour", "unique-owner-reclaiming-compact-flat"]
+programmes = ["decoder-composition"]
+question = "Can an escape-free u64-bitmask split-stream Sparse-Word Compressed Tour (SWCT: contiguous u8 literal runs + sparse non-literal u16 stream in a single hard-capped paged pool, collapsing Phase 2 to tzcnt literal-run bulk copies and action-class dispatch without inline16[0..256]) composed with Unique-Ownership LIFO+Live-Compacting L2-Resident Flat elimination (RC-Flat) preserve or exceed Flat x Tour's CPU gain across seq, public BzReader, and decode_pooled while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/swct-reclaim-flat"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
