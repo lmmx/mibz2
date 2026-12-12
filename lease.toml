@@ -1,0 +1,11 @@
+id = "island-loans-i9-queue"
+holder = "codex"
+instance = "0c278ebc26970b3a"
+session = "c0ebf4a5cb40"
+claimed_at = "2026-12-12T14:06:01+00:00"
+expires = "2026-12-12T15:06:01+00:00"
+owned_paths = []
+mechanisms = []
+base = "8c95a3b2fbb16783abea4de752e07e25afa52470"
+released = false
+purpose = "consolidation"
