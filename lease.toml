@@ -1,14 +1,14 @@
-id = "decoder-composition--reader-responsibility-reorg"
+id = "decoder-composition--freq-packed-capped-tour-flat"
 holder = "antigravity"
-instance = "cf149941501abace"
-session = "d719588e848f"
-claimed_at = "2026-12-12T17:16:56+00:00"
-expires = "2026-12-12T19:16:56+00:00"
-owned_paths = ["research/composition-probes/reader-responsibility-reorg/"]
-mechanisms = ["feederless-readerrunt-symu8-pipeline", "caller-integrated-scanner-reader-reorg"]
+instance = "bc18a3d377579e91"
+session = "fdffc66071ea"
+claimed_at = "2026-12-12T17:17:22+00:00"
+expires = "2026-12-12T21:17:22+00:00"
+owned_paths = ["research/composition-probes/freq-packed-capped-tour-flat/", "research/composition-probes/freq-packed-capped-tour-flat"]
+mechanisms = ["inline3-selective-long-compact-flat", "freq-ranked-bitmask-paged-capped-regenerable-tour"]
 programmes = ["decoder-composition"]
-question = "Can re-organising public BzReader's feeder, scanner, worker and ordered-reader responsibilities—eliminating the 91.6%-idle mibz2-read thread and channel copies (DirectSource), offloading 45.9% runt blocks directly to the sleeping caller/reader (ReaderRunt, zero worker wakeups), replacing 1.8 MiB Vec<u16> widening with exact-sized CompactSymU8 plus piggybacked recycling, and testing Caller-as-Scanner (W+1 threads) and Caller-BWT-Helping (W+2 threads) across Stock OpenCells and Flat+Tour at W=1,2,3,8—eliminate BzReader's +30..+66% kernel CPU, 2-4x minflt, scanner runqueue starvation, pending-transfer latency and excess RSS while preserving streaming impl-Read and exact malformed-input parity?"
-draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/reader-responsibility-reorg"
+question = "Can Inline-3 tagged Flat elimination with selective LONG compaction plus a frequency-ranked, bitmask-split / 12-bit L2-capped paged tour with regenerable overflow checkpoints preserve Flat x Tour CPU gains while cutting per-worker tour+spelling RSS by >=5x and eliminating tour L2/DRAM spill inside public BzReader and decode_pooled?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "frontier/freq-packed-capped-tour-flat"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
