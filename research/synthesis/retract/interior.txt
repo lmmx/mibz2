@@ -1,0 +1,8 @@
+(0, 256) events=59881 tail=44905 known=56662 absolute=44905 regions=366 longest=51140 closed=16988 moves=18128 rows=1519615 possible=1712307 reverse=144441 forward=193521
+(0, 1024) events=238825 tail=143429 known=225296 absolute=143429 regions=900 longest=159477 closed=72694 moves=78287 rows=7205495 possible=7852888 reverse=975558 forward=1916750
+(1, 256) events=65602 tail=24809 known=40914 absolute=248 regions=774 longest=36473 closed=12183 moves=19412 rows=981578 possible=2007814 reverse=5870294 forward=6604587
+(1, 1024) events=244546 tail=57446 known=167695 absolute=1230 regions=2635 longest=99914 closed=54317 moves=80024 rows=4762203 possible=8219255 reverse=24110017 forward=30836890
+(2, 256) events=105552 tail=18554 known=22091 absolute=248 regions=943 longest=20876 closed=6754 moves=31247 rows=441564 possible=3420307 reverse=68269953 forward=66831989
+(2, 1024) events=284496 tail=46353 known=77212 absolute=1230 regions=3151 longest=63522 closed=24527 moves=92729 rows=1799631 possible=10258486 reverse=188798983 forward=221313817
+(3, 256) events=81602 tail=18525 known=24345 absolute=248 regions=939 longest=22830 closed=7392 moves=24265 rows=486481 possible=2589629 reverse=52357137 forward=52581280
+(3, 1024) events=260546 tail=46450 known=93582 absolute=1230 regions=3188 longest=70561 closed=30252 moves=85475 rows=2184745 possible=9010935 reverse=152548259 forward=178785551
