@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'flat.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1063060776
+Trigger: Program termination
+Profiled target:  ./flat /tmp/pin/wiki.bz2 verify flat.b (PID 133390, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,805,393,858 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,594,966,778 (94.47%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,594,906,350 (94.47%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.widths/flat]
+3,594,888,629 (94.47%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,521,220,159 (92.53%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.widths/flat]
+3,521,218,609 (92.53%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.widths/flat]
+3,521,218,582 (92.53%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.widths/flat]
+2,459,078,969 (64.62%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,351,551,902 (61.80%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.widths/flat]
+  681,279,110 (17.90%)  ???:<mibz2::open::tour::Segments>::direct [/workspace/.widths/flat]
+  580,939,287 (15.27%)  ???:<mibz2::open::Kernel>::induced [/workspace/.widths/flat]
+  580,933,695 (15.27%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.widths/flat]
+  505,514,726 (13.28%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.widths/flat]
+  456,811,815 (12.00%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.widths/flat]
+  448,871,350 (11.80%)  ???:mibz2::runs::front [/workspace/.widths/flat]
+  448,849,902 (11.80%)  ???:mibz2::runs::front_avx2 [/workspace/.widths/flat]
+  439,972,848 (11.56%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,387,723 (11.05%)  ???:(below main) [/workspace/.widths/flat]
+  371,599,891 ( 9.77%)  ???:mibz2::rle::unrle_in_place [/workspace/.widths/flat]
+  347,841,331 ( 9.14%)  ???:mibz2::block::read_item_with_scratch [/workspace/.widths/flat]
+  336,257,122 ( 8.84%)  ???:<mibz2::open::tour::Segments>::build [/workspace/.widths/flat]
+  297,231,777 ( 7.81%)  ???:mibz2::block::decode_runs [/workspace/.widths/flat]
+  297,216,692 ( 7.81%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.widths/flat]
+  210,427,052 ( 5.53%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,193,680 ( 5.52%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,190,261 ( 5.52%)  ???:main [/workspace/.widths/flat]
+  210,190,250 ( 5.52%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.widths/flat]
+  210,096,530 ( 5.52%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,096,529 ( 5.52%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.widths/flat]
+  210,096,523 ( 5.52%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.widths/flat]
+  210,096,519 ( 5.52%)  ???:bench::main [/workspace/.widths/flat]
+  111,148,558 ( 2.92%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.68%)  ???:mibz2::crc::clmul_update [/workspace/.widths/flat]
+   88,505,430 ( 2.33%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.widths/flat]
+   85,616,664 ( 2.25%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.widths/flat]
+   82,639,306 ( 2.17%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.widths/flat]
+   73,668,446 ( 1.94%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.widths/flat]
+   73,667,270 ( 1.94%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.widths/flat]
+   68,973,903 ( 1.81%)  ???:mibz2::open::take_thick [/workspace/.widths/flat]
+   46,531,943 ( 1.22%)  ???:mibz2::pooled::confirm [/workspace/.widths/flat]
+   25,971,673 ( 0.68%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.widths/flat]

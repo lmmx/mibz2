@@ -1,0 +1,2 @@
+unique=false trials=8000 combinations=[129164, 160204, 159548, 129506] refusals=583 large and cap passed
+unique=true trials=8000 combinations=[129501, 159847, 159735, 129620] refusals=605 large and cap passed

@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'unique.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1069787143
+Trigger: Program termination
+Profiled target:  ./unique /tmp/pin/wiki.bz2 verify unique.b (PID 133421, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,854,128,191 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,643,704,714 (94.54%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,643,641,833 (94.54%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.widths/unique]
+3,643,623,925 (94.54%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,569,955,455 (92.63%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.widths/unique]
+3,569,953,905 (92.63%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.widths/unique]
+3,569,953,878 (92.63%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.widths/unique]
+2,400,377,929 (62.28%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.widths/unique]
+2,195,189,357 (56.96%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  681,279,225 (17.68%)  ???:<mibz2::open::tour::Segments>::direct [/workspace/.widths/unique]
+  631,576,636 (16.39%)  ???:<mibz2::open::Kernel>::induced [/workspace/.widths/unique]
+  631,570,578 (16.39%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.widths/unique]
+  505,490,516 (13.12%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.widths/unique]
+  456,787,401 (11.85%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.widths/unique]
+  450,485,894 (11.69%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  448,792,834 (11.64%)  ???:mibz2::runs::front [/workspace/.widths/unique]
+  448,771,386 (11.64%)  ???:mibz2::runs::front_avx2 [/workspace/.widths/unique]
+  420,380,465 (10.91%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  371,590,876 ( 9.64%)  ???:mibz2::rle::unrle_in_place [/workspace/.widths/unique]
+  347,841,331 ( 9.03%)  ???:mibz2::block::read_item_with_scratch [/workspace/.widths/unique]
+  336,341,918 ( 8.73%)  ???:<mibz2::open::tour::Segments>::build [/workspace/.widths/unique]
+  297,231,777 ( 7.71%)  ???:mibz2::block::decode_runs [/workspace/.widths/unique]
+  297,216,692 ( 7.71%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.widths/unique]
+  210,423,449 ( 5.46%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,190,051 ( 5.45%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,186,648 ( 5.45%)  ???:main [/workspace/.widths/unique]
+  210,186,637 ( 5.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.widths/unique]
+  210,097,287 ( 5.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,097,286 ( 5.45%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.widths/unique]
+  210,097,280 ( 5.45%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.widths/unique]
+  210,097,276 ( 5.45%)  ???:bench::main [/workspace/.widths/unique]
+  109,276,655 ( 2.84%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.65%)  ???:mibz2::crc::clmul_update [/workspace/.widths/unique]
+   88,505,430 ( 2.30%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.widths/unique]
+   85,607,649 ( 2.22%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.widths/unique]
+   82,639,306 ( 2.14%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.widths/unique]
+   73,668,446 ( 1.91%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.widths/unique]
+   73,667,270 ( 1.91%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.widths/unique]
+   68,949,501 ( 1.79%)  ???:mibz2::open::take_thick [/workspace/.widths/unique]
+   46,531,943 ( 1.21%)  ???:mibz2::pooled::confirm [/workspace/.widths/unique]
+   25,971,670 ( 0.67%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.widths/unique]
