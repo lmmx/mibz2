@@ -4727,3 +4727,22 @@ let the second partition move. Report costs of projection
 and discrimination honestly, including temporary access
 to the deleted distinctions when forming the projection.
 No claim about cheap physical delivery.
+
+BU initial search · blindspot.txt, ports.tsv. K4 analytical
+rule agrees with all local six-way classifications.
+Canonical and simultaneous opposite assignment reproduce
+the same known tape and held slots. Correct bits, exactly
+193 independent pieces per large block, no empties. 4,136
+under 32 span only 49,260 raw bytes. Earliest held code
+at median 67.67% of payload. Just 242 of 22,368 held
+switches are Huffman sibling-only inversions.
+./search96.sh 3 tried midpoint then up to nine 96-endpoint
+intervals preferring most whole switches. ≤21 on each
+side, largest indices first then rotated. 2,234,166,528
+side assignments, 69,095,850 single paths. First pass
+solved 225/233 (96.57%). 92 midpoint, 133 circular, 124
+with a genuinely moved atom in the selected valid
+alternative. Search checks actual decoded bit pattern,
+CRC and true differences. 40 51 278 377 379 383 388 389
+without an assignment in this bounded sample. No claim
+of uniqueness. End-to-end independent checks to follow.
