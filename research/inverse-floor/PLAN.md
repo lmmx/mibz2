@@ -1065,3 +1065,35 @@ child plus the number of its internal run boundaries, each scanned
 at most log2 n times. A more precise fixed-grid count includes every
 multiplicity and addresses separately. Follow up on both price and
 the possibility of skipping early contexts.
+
+### V · buy only unsafe extensions, from lexical intervals
+
+Answer the second question in 857eae07f via the sufficient all-phase
+condition in 7183587ef. No deficit simulation or duplicate evaluator.
+Keep the actual k-spectrum trails from T. Given W=32, s=W-k, a suffix
+edge needs inspection only if fewer than s edges precede it in the
+trail or a merge lies on those s joins. Otherwise the left extension
+is forced at every step. At most s(b+2 Delta_(k-1)) roots. Extend only
+these intervals backward, obtaining at most q + d_W - d_k distinct
+final candidates for q such roots. Count actual mismatches to the k
+strip, buying an additional W bytes for each. Exact strong repair
+count d_W-d_k + sum min(s,trail edges) + f. Here f is the number of
+fictitious trail W-windows. Each requires an ordered merge then fork
+among its s joins, including the same join twice. Otherwise some edge
+forces all predecessors on its left and all successors on its right.
+Test k=16,24,28,30,31 against all binary columns through ten (all W
+through 10) then the entire corpus from run records. Compare to an
+independent d_32 reference only after calculating repairs. Seek any
+k with <10% of full d_32 intermediate final extension classes inspected
+and <45% n spelling even buying W per missing window. If missed,
+identify the obstruction. Same scope as T, all phases without
+ordering or placement. No performance claim.
+
+Continuation next. Compare U packet retimings into positions in the
+known k-byte contexts where the RLE1 parser resets. An objective
+surviving the hardness of maximizing vanishing actions is the total
+**unweighted** length of all packet spellings. It is linear in the
+vertex potentials. Minimum closure may price the difference between
+carrying a byte once and duplicating it. For an economical local rule
+consider earliest or sliding minimisers of legal cuts. Endpoints cannot
+reverse order when the selector shifts. Check marked seams explicitly.
