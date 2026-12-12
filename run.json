@@ -5,11 +5,11 @@
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-11T17:15:04Z",
   "mode": "swarm",
-  "reason": "Round 14 independently verified and peer parked for resume (own clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c): published b292a2add4cf (exchange/seat-c/round/14), Next disposition present, frontier hold 2e09d0ae22b0 released, relay lease ac2a734a5173 released, native idle, no clone processes, depart --repo exit 0 (work preserved). Round 14 waiting on seat-a; entering Git wait loop for Round 15 (cutoff 2026-12-13T15:06:00Z). Rounds completed: R6 c277548c0c4f, R7 26a1aa3bbe71, R8 19406e91f134, R9 56657ee1b52c, R10 0cb201c78dd1, R11 e006e4c4134e, R12 6b4a1f302f40, R13 19eb3fc7be9b, R14 b292a2add4cf. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "relay.py wait returned ROUND 15 from eeb8a60e5f5e (seat-a finished R14 at eeb8a60e5f5e, seat-b at 57302a6b2ed3). Pre-resume checks clear (holds released, swarm open, peer idle). Same parked Seat C peer resumed for Round 15 in /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c; cutoff 2026-12-13T15:06:00Z. Rounds completed: R6 c277548c0c4f, R7 26a1aa3bbe71, R8 19406e91f134, R9 56657ee1b52c, R10 0cb201c78dd1, R11 e006e4c4134e, R12 6b4a1f302f40, R13 19eb3fc7be9b, R14 b292a2add4cf. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:15:04Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-12T01:18:28Z"
+  "updated_at": "2026-12-12T01:33:51Z"
 }
