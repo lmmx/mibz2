@@ -8410,3 +8410,34 @@ at ≥90% of 22,532,290/(K * rounds). 32 and 64 below. No
 cycle price. K8 s256 put 75.02% of all long calls on a
 different lane from the source. Over 144.55 MB in all such
 reuses. Stalls only 2.81% yet a single wait of 4,194 rounds.
+
+CO b · Bound a shared growing loan before timing. Give each
+lane one partial page. The next page comes from a common
+pool with a link to the previous page of this lane. All
+older pages are full. Capture every source or completed path
+by its left end at publication. Older pages remain where
+they are. The grant is the 16 B weighted strip from BY in
+marked order, no supplied terminals beyond primary, complete
+body, call order, owner or storage location. Require dynamic
+cuts from singleton IDs during setup. Preserve its 4 B
+single, 24 B wide, 16 B per 64 raw rows. Overlay the normalized
+CRC action carrying the physical end, using the high weight
+field and spare length bits for state and raw mass. Short
+effects directly supply bytes in that arm. Also test later
+PCLMUL scan of real emitted bytes (Four). Pay through stream
+CRC followed by the ordered fold with all seams. All arms
+reuse the actual peak output allocation.
+
+Try 4 KiB pages, K1 no additional cut, K1/2/4/8/16
+stride 256, K4/8/16 stride 64, K1 no cut & K4/8
+stride 256 in joint CRC mode and direct one-cut BY bound
+control. Seven within-block shuffled VM trials after one
+validation per arm. Compare paired totals, route,
+verification, consumption and resident costs separately.
+Can any interleaving improve total over K1 page or direct?
+Check every byte, terminal, fold and CRC across all blocks,
+compare round and wait counts to CO a in corresponding
+arms, exercise page, zero width of output and weight extremes
+with small artificial exchanges and run sanitizers. No
+extrapolation to demand or CPU cost. Time occupancy on the
+tested VM only.
