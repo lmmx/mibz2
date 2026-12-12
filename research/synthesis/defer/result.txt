@@ -1,0 +1,15 @@
+order 0
+replaced 15148124 + 3451566 by 4071733 products across 2052663 nonempty ranges 23069887 literal bytes
+all 20562021 to 6034064 ratio 0.29346 immediate long 1962331 ends 431 long definitions 563859
+max event queue 151 long depth 13 vs 16 longest range 801
+peak event bytes, link/stream snapshot bytes 768 212
+order 1
+replaced 15148124 + 3451566 by 4102379 products across 2097120 nonempty ranges 23069887 literal bytes
+all 20562021 to 6064710 ratio 0.29495 immediate long 1962331 ends 45167 long definitions 563859
+max event queue 151 long depth 12 vs 14 longest range 542
+peak event bytes, link/stream snapshot bytes 1536 964
+order 2
+replaced 15148124 + 3451566 by 4102379 products across 2097120 nonempty ranges 23069887 literal bytes
+all 20562021 to 6064710 ratio 0.29495 immediate long 1962331 ends 45167 long definitions 563859
+max event queue 134 long depth 12 vs 15 longest range 542
+peak event bytes, link/stream snapshot bytes 1436 964

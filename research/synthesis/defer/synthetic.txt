@@ -1,0 +1,4 @@
+disjoint pending 4096 active 1
+nested pending 2048 active 1024
+two tag collisions and empty closure
+10000 random traces, 1650000 opportunities, 412501 closures
