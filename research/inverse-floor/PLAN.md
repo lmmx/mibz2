@@ -2,8 +2,9 @@
 
 Independent investigation. Base 508282764, journal through 314b525d2. No relay
 turn, live claim substitution, production edit or workstation spend. Keep
-this record and raw observations on the isolated branch. End by 13 December
-08:42:47 UTC. Hardware needs separate review, registration and queue entry.
+this record and raw observations on the isolated branch. Original horizon was 13 December
+08:42:47 UTC. Later extended by the owner to 15 December 17:27:50 UTC, subject to the active execution deadline.
+Hardware needs separate review, registration and queue entry.
 
 ## Starting constraints
 
@@ -7158,3 +7159,30 @@ line(s), verifying all numerical assignments and materialized
 bytes from L, primary, grant only. Charge the two active
 starts, count, CRC and fold. Inspect iterations before
 requiring exhaustive search, no paired timing conclusion.
+
+CM23 c · ./pair.sh && python3 pair.py, ./pairread.sh, ./permread.sh.
+With the same mask, no independent successor or spelling
+oracle after L. C++ and Rust receipts agree, 225 odd jobs.
+No post-processing lap to acquire P². The one group-order
+swap pays by reconstruction. VM only, timings in nanoseconds.
+The initial result summary priced two starts, n and k in
+the same style as CM16. The file has two more fields i, CRC.
+
+CM23 d · Seek a stronger, label-independent exclusion. In
+a single live group of s nodes the internal part of P^k
+typically consists of chains ending at different external
+targets, with no closed cycles. Prescribed permutation
+digits specify the order of outgoing targets by slot.
+Enumerate which slots are the internal targets, in at most
+binomial(s,floor(s/2)) or 12870 trials per group (maximum over s≤16).
+The path lengths ending at each sorted external endpoint
+must be exactly the original lengths. Conversely the
+distances to distinct endpoints uniquely label the slots.
+Test the exact block 376 digit pair and its exchange.
+Independently enumerate every one-exit group up to size 9
+to see whether order restrictions actually eliminate
+payloads for long paths. Seek an infinite explicit family.
+Use the symmetry to turn the negative into another positive
+construction and quantity. A complex code chosen to exploit
+the factorial choices of routing can carry no more information
+than the image of its order map.

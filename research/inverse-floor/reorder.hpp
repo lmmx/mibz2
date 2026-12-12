@@ -20,8 +20,8 @@ struct Tape{
 struct Hidden:factor::Alphabet{
     u prefix=0,c=0;
     u triangular(u a)const{return a*(2*t+3-a)/2;}
-    wide write(const Group&g,Slot&s){
-        read(g);assert(k<=16&&k>=10&&t>=2);
+    wide write(const Group&g,Slot&s,bool reversed=false){
+        read(g,reversed);assert(!reversed||(t==2&&len[0]==3&&len[1]==3));assert(k<=16&&k>=10&&t>=2);
         Tape tape;
         tape.put(k!=16,1);if(k!=16)tape.put(k,4);
         tape.put(t!=2,1);if(t>2)tape.put(t!=3,1);

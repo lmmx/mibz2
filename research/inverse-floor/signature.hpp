@@ -56,6 +56,9 @@ struct Square{
             v.limit=place;
             assert(v.limit==f.variants&&v.key<(1ULL<<v.bits));
         }
+        connect();
+    }
+    void connect(){
         tie.clear();unknown.clear();stack.clear();deferred.clear();open.clear();
         for(u j=0;j<groups.size();j++){
             auto&g=groups[j];auto a=g.start,b=a+g.width;
@@ -147,6 +150,10 @@ struct Square{
     }
     V<u> reference;
     bool trial(wide v){
+        for(u h:deferred){
+            auto&g=groups[h];
+            std::iota(id.begin()+g.start,id.begin()+g.start+g.width,g.start);
+        }
         tentative(v);
         assert(signature()==v);
         if(reference.size()!=id.size())reference.resize(id.size());

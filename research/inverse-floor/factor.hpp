@@ -50,12 +50,12 @@ struct Alphabet{
     u k=0,t=0,offset[17]{},len[16]{},literal[16]{};
     u num[4]{};
     wide variants=1;
-    void read(const Group&g){
+    void read(const Group&g,bool reversed=false){
         k=g.k;t=0;variants=1;std::fill_n(num,4,0);
         for(u j=0;j<k;j++){
             auto&x=g.a[j];u w=x.high(x.d);
             if(!j||x.d!=len[t-1]||w!=literal[t-1]){
-                assert(!j||x.d>len[t-1]||(x.d==len[t-1]&&w>literal[t-1]));
+                assert(!j||x.d>len[t-1]||(x.d==len[t-1]&&(reversed?w<literal[t-1]:w>literal[t-1])));
                 offset[t]=j;len[t]=x.d;literal[t]=w;t++;num[x.d]++;
             }
         }

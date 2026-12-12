@@ -1,0 +1,22 @@
+sum x1 peak
+i 92665 430
+n 209706557 900000
+decoded 209700196 900000
+k 71778529 309732
+odd 225 1
+active 6717577 35031
+groups 74323 500
+edges 5103 48
+unknown 28 2
+rounds 45 6
+trials 24 24
+retries 1 1
+flips 1 1
+space 519294 518400
+init 2057639026 30749827
+pack 3913603957 61849995
+emit 2698902668 39104878
+read 16581067 1414360
+canonical orbits [(0, 408), (1, 7), (2, 13), (3, 2), (6, 1)] exhausted [(376, 24)]
+logical bytes with starts and count 838840240
+file incl. i,CRC 838843688
