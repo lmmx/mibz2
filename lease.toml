@@ -11,4 +11,4 @@ question = "How many dependent native reader lookups can early strip geometry re
 draws_on = ["fbc4deb1e40151509d1850e72cee51080128878a:research/synthesis/lengths"]
 checkpoint = "research/prefix-cursor-debt"
 base = "6bb68a8336e7fd279dc6b68e6a1f15888268f785"
-released = false
+released = true
