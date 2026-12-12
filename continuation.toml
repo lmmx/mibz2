@@ -1,0 +1,11 @@
+action = "read-i9-5e3463ed"
+by = "codex"
+claim = "release-envelope-queue"
+critical = false
+declared_at = 1797096383
+dep = "evidence:bench-release-envelope@5e3463ed3c05f139a480bd7fcece23754974214d"
+independent = false
+key = "release-envelope-queue--read-i9-5e3463ed"
+next = "Verify started, ended, receipt, exact branch and bundle with digest, reproduce PHYSICAL.md including credit mediation and trace controls, return costs to the exchange and retire only the completed row. No retry."
+priority = 1
+state = "waiting"
