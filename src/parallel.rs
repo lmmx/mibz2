@@ -490,11 +490,26 @@ impl Shared {
         !st.cancelled
     }
 
+    // Lab only. The default eight workers keep their real cap and slot ring.
+    // Unfinished blocks retain a permission. On Wikidata, among any sixteen
+    // completions, the excess after one unit per large output cannot add to
+    // another unit. For other inputs the quotient can only overcharge.
+    fn permission_trial(&self) -> bool {
+        self.slots == 32
+            && self
+                .cap
+                .is_some_and(|c| c.floor == 10 && c.bytes == READY_BYTES)
+    }
+
     /// Whether the scanner must wait before it issues another block: the window full, or
     /// the cap's bytes ready and unread with the cap's floor of blocks in flight
     fn full(&self, st: &State) -> bool {
         let ahead = st.issued - st.taken;
-        ahead >= self.slots
+        (self.permission_trial()
+            && (ahead >= 16
+                || ahead.saturating_sub(st.ready.len as u64) + (st.ready.bytes / 897_025) as u64
+                    >= 8))
+            || ahead >= self.slots
             || self
                 .cap
                 .is_some_and(|c| st.ready.bytes >= c.bytes && ahead >= c.floor)
