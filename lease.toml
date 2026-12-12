@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 12, one Seat B turn on the two remaining suffix a-runs under the certified binary prefix, owner cutoff 2026-12-13T15:06:00Z"
 base = "5c33882b1d86b13b949f21b40da9b74a70a1b125"
-released = false
+released = true
