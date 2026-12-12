@@ -1188,7 +1188,7 @@ impl Source for ChannelSource<'_> {
 #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
 fn place_lab_scanner() -> bool {
     use crate::scan_oracle as pin;
-    const INNER: bool = false;
+    const INNER: bool = true;
     // Even concurrent ordinary decodes must not race over the research selector.
     static SELECTOR: Mutex<()> = Mutex::new(());
     let _guard = SELECTOR.lock().unwrap_or_else(|e| e.into_inner());
