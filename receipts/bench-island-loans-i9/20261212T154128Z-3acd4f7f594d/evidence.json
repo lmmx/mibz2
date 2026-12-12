@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-island-loans-i9/20261212T154128Z-3acd4f7f594d",
+ "bundle": "island-loans-i9/run-20261212T154133Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "742303ee207cb6ba6cdcfe37489931636061a626",
+ "head": "",
+ "outcome": "arm median_ms min max wait_ms temp_C below_62.19 below_40 below_30",
+ "repo": "lmmx/mibz2",
+ "run": "island-loans-i9/run-20261212T154133Z",
+ "schema": 1,
+ "sha256": "dc31b3fe8a0bcac3ebd59ea35d605fff3f85e6471f1b1436840f2f89dc2f40f3",
+ "size": 1781957
+}
