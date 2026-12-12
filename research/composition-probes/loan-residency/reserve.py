@@ -14,6 +14,7 @@ def price(blocks, proposals):
     bills = {"exact": weights["full"], "count": [], "weighted": []}
     for row, c in zip(a, b, strict=True):
         require(all(row[k] == c[k] for k in ("block", "encoded", "pool")), "program alignment")
+        require(c["exact"] in (-1, row["out"]), "certificate")
         q = c["candidates"]
         require(row["stops"] <= q and row["ops"] <= c["before_ops"] + q, "program bound")
         require(c["encoded"] - c["zeros"] <= row["out"] <= row["peak"] - 32, "negative correction")
@@ -32,6 +33,9 @@ def price(blocks, proposals):
     print("per_copy", "peak_extra", sum(x["peak"] - 32 - x["encoded"] for x in a))
     print("per_copy", "output_over_encoded_blocks", sum(x["out"] > x["encoded"] for x in a))
     print("per_copy", "peak_over_encoded_blocks", sum(x["peak"] > 32 + x["encoded"] for x in a))
+    print("per_copy", "certified_blocks", sum(x["exact"] >= 0 for x in b))
+    print("per_copy", "extra_queries", sum(x["extra_queries"] for x in b))
+    print("per_copy", "certified_bytes", sum(max(0, x["exact"]) for x in b))
     return grouped(sizes), bills
 
 
