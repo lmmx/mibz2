@@ -90,7 +90,7 @@ impl Compile {
     }
 }
 #[inline(always)]
-fn layer<const W: usize>(ops: &[u32], s: &[u8], out: &mut [u8], begin: usize, n: usize) {
+pub(crate) fn layer<const W: usize>(ops: &[u32], s: &[u8], out: &mut [u8], begin: usize, n: usize) {
     if W != 0 {
         for &v in &ops[begin..begin + n] {
             let x = (v >> 12) as usize;

@@ -3804,3 +3804,55 @@ at a page boundary, or once after the block. No public
 exposure or fold before final check. Same 15 rounds and
 gate as BH. Measure actual cost of multiple fixed
 per-call CRC endings even on the aligned prefix.
+
+BH2 result · STOP for these validation cadences. Same
+arguments to settlepay as deckpay. Two tests and full
+checks pass. None of the six changes reached 0.90.
+H4/H serial 1.0570 [1.0186,1.2200]. The six interaction
+bands all contain 1. See settlepay.txt and settlepay.py.
+
+### BI · an unordered derivative of the landing
+
+I's landing forest (bd9966c4a) reveals a different way
+to obtain the two-order residual. Assume a full marked
+orbit. Work in the same primary-split partition, widths
+>k including the two primary shoulders only if >k.
+Narrow rows stay unit letters. Choose distinct nonzero
+names for heads H. The F list of *remaining* positions
+is a function of absolute raw row r, erased at zero:
+    
+  · xor name(a) on the LF images of the narrow a pieces.
+  · xor H on the entire landing interval B_H once.
+  · whenever some whole word invokes a strictly wider
+    head K at offset d with width w, xor K on
+    B_K[d..d+w). Also subtract w from remaining[K].
+  · equal joins need no such updates. Their members are
+    not heads, and they share the chain's landing.
+
+A wider call already computes that absolute start when
+it jumps, so the operation needs *no receipt list* and
+no decision about whether it closes an enclosing word.
+A head is output at exactly its unpaid offsets. Indeed
+calls into K partition a subset of slots. Each paid one
+cancels K at its own terminal image. All remaining names
+therefore live on disjoint ranges. Each is the suffix
+start of its own invocation, and for an individual H the
+order within its image agrees with its source. Thus the
+nonzero function in row order gives the F list. Recover
+the L list by width totals alone. Equal spellings can
+be named by the BF lemma in F order. Usual handling
+of global period and possible count labels still needed.
+
+Fold the XOR differences of the interval endpoints. Use
+a sparse touched-bit array to avoid clearing or visiting
+the full register array on each block. Try a local-slab
+alternative. Do not assume random-access writes are
+cheap. Verify both lists, all positions, displacements,
+and every byte against independent dense traversal.
+Check 1/2/4/8/16 and short primitive inputs. Count
+necessary ranks vs full receipt population and price.
+Refine the support further if possible: call payments
+in a head with zero residue need no events after the
+fact. A head containing no other active landing needs
+only *one* weighted event anywhere inside its image.
+Classify which holes in F can affect any name order at all.
