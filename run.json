@@ -5,11 +5,11 @@
   "custodian": "03a46bf53c8f5d6f",
   "custody_deadline": "2026-12-12T01:35:41Z",
   "mode": "swarm",
-  "reason": "pref swarm 1 (owner bound 1); shared preference: independent exact-head review of PR #3039 at ec7d6e8b7e1b via continuation decoder-composition--t116-k4-l2-miss-price-recipe--review-recipe-ec7d6e8b, and if approved merge and queue one bench-t116-k4-l2-miss-price run without creating a second recipe or touching the relay. Own-clone peer launched on origin/master 0cdde4240e07; Rust 1.99.1 warmed. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 1 completed; independent exact-head review 6308515203 of PR #3039 at ec7d6e8b7e1b (reducer fixes verified; l3_diag preflight check_event_list limitation noted as non-blocking on this i9-10900K), merged #3039 (6e2b54eda706), #3044 (e8634efdfeeb), #3045 (033845f7f2d1), #3046 (5c33882b1d86); ready/bench-t116-k4-l2-miss-price tagged at ec7d6e8b7e1b and wait/t116-k4-l2-miss-price-queue--read-evidence declared; holds released on origin; physical i9 receipt bench-t116-k4-l2-miss-price/20261211T235958Z-ec7d6e8b7e1b returned exit 0 with bundle t116-k4-l2-miss-price/run-20261212T000003Z.tar.gz (evidence commit 0733b0d1de52, outcome WITHHELD core PMU qualification failed; unread, handed off for readback). Peer idle, swarm.py depart --repo exit 0 (departure: work preserved), retired individually via native kill and clone preserved on disk. No refill. native archives=0; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T23:35:41Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T23:36:52Z"
+  "updated_at": "2026-12-12T00:04:50Z"
 }
