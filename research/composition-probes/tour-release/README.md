@@ -80,3 +80,31 @@ coexist. Price controller traffic separately with optional unprivileged
 perf, idle subtraction and paired repetitions. Missing or invalid
 counters imply unknown, never zero. Increased traffic is evidence of
 a cost, not by itself of saturation. No forced single explanation.
+
+The optional controller panel uses the first three scheduled rounds,
+one fresh warmed child per cell with six decode passes in a single
+perf interval. A separate 250 ms idle sample immediately precedes it.
+Use the island trial's unit and multiplex checks. Report all three net
+GB/pass readings per cell, including unrelated system activity. No
+per-block attribution. Optional endpoint runnable waits can overlap
+any measured span. Empty is the part of JobRecv to JobGot (or thread
+end) with no issued-but-unclaimed job before the final issue. It includes
+time when a worker could be descheduled. Pending includes the handoff
+from issue to actual enqueue. Neither is a hardware idle counter.
+The trace level retains buffer snapshots and takes CPU/schedstat only
+at thread endpoints. Fold and slot diagnostic flags compare LT medians
+with its traced return time. No folding of evidence across machine types.
+
+## Reproduce from repository root
+
+```sh
+P=research/composition-probes/tour-release
+python3 -B "$P/test_recipe.py"
+python3 -B "$P/physical.py" smoke target/tour-release-smoke
+bash "$P/guards.sh"
+```
+
+Only through ordinary independent review, exact-head CI and queue
+authority, use `just submit bench-tour-release`. Verify receipts and
+digest, compare commit.txt to the ready pin, then reproduce outcome.txt
+with `python3 -B "$P/physical.py" score EXTRACTED_DIRECTORY`.

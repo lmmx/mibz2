@@ -2418,3 +2418,7 @@ bench-t116-k4-l2-miss-price:
 # Atomic diagnostic of ordered lending from supplied run-colour excursions.
 bench-island-loans-i9:
     bash research/composition-probes/island-loans-i9/physical.sh
+
+# Does recorded symbol availability expose earlier ordered completion?
+bench-tour-release:
+    bash research/composition-probes/tour-release/physical.sh
