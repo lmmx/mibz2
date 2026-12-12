@@ -1,0 +1,11 @@
+x1 prepared 431 blocks including 198 direct residual blocks, 8892 residual bytes
+Both Open projections (runs, construction, capture, edits, second capture, snapshot copies) 365.110794ms including tiny probes. Total setup before cloning 12.463824696s
+arm codes source bytes 269852784 capacity 269852784 headers 248256 x1 extra measured 0ns
+arm edits source bytes 276698408 capacity 276698408 headers 248256 x1 extra measured 0ns
+arm cursor source bytes 301166316 capacity 319351922 headers 248256 x1 extra measured 10.709870805s
+arm variable source bytes 359006800 capacity 410272916 headers 248256 x1 extra measured 218.580635ms
+arm 16x32 source bytes 445875904 capacity 475424744 headers 248256 x1 extra measured 241.696832ms
+arm 24x32 source bytes 535612228 capacity 584424023 headers 248256 x1 extra measured 211.184269ms
+arm 24x48 source bytes 427330684 capacity 459762593 headers 248256 x1 extra measured 224.647982ms
+arm 32x64 source bytes 453336332 capacity 490679525 headers 248256 x1 extra measured 213.562443ms
+arm bytes source bytes 838800784 capacity 853234091 headers 248256 x1 extra measured 0ns
