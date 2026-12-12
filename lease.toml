@@ -1,0 +1,14 @@
+id = "decoder-composition--checkpoint-spill-tour-action-flat"
+holder = "antigravity"
+instance = "7519dab58b8e5cb9"
+session = "83c8527551fd"
+claimed_at = "2026-12-12T17:12:50+00:00"
+expires = "2026-12-12T20:12:50+00:00"
+owned_paths = ["research/composition-probes/checkpoint-spill-tour-action-flat/"]
+mechanisms = ["checkpoint-spill-collective-tour", "action-split-excursion-flat"]
+programmes = ["decoder-composition"]
+question = "Can a strictly capped L2-resident paged absorbing-sentinel tour with frontier-chain page recycling and regenerable anchor-checkpoint spill (collective 8-lane direct-to-out re-evaluation) composed with action-split excursion-deduplicated selective-LONG flat spelling preserve Flat x Tour CPU gains inside public BzReader, seq, and decode_pooled while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat, and does action-split selective-LONG flat rescue stock 4-lane lanes::walk?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/checkpoint-spill-tour-action-flat"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
