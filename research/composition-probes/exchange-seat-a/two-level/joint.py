@@ -39,7 +39,7 @@ def parent_moves(p):
     return moves
 
 
-def solve(p, D):
+def solve(p, D, ppaid0=0, psucc0=frozenset()):
     gp = {j for j in range(9) if int("1110"[(j // 2) % 4]) == j % 2} | {0}
     pm = parent_moves(p)
     words = list(product((0, 1), repeat=W))
@@ -92,7 +92,9 @@ def solve(p, D):
         return False
 
     full = (1 << len(words)) - 1
-    return fits(full, 0, frozenset(), 0, frozenset(), D)
+    ok = fits(full, ppaid0, frozenset(psucc0), 0, frozenset(), D)
+    fits.cache_clear()
+    return ok
 
 
 if __name__ == "__main__":

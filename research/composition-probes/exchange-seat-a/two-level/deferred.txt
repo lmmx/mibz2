@@ -1,0 +1,9 @@
+R* = Smart LTR parent + exact child with deferred parent payments, over 128 parents
+worst total: 19  (3/4 x 24 = 18; Smart LTR alone: 19)
+(parent calls, child-phase budget met: 18 - c8 or 19 - c8): count -> {(4, 14): 8, (5, 13): 96, (6, 12): 22, (6, 13): 2}
+  parent 11100001: 6 + 13 = 19
+  parent 11000001: 6 + 13 = 19
+  parent 11111111: 5 + 13 = 18
+  parent 11111110: 5 + 13 = 18
+  Smart LTR's two bad parents: 11000001: 6 + 13 = 19
+  Smart LTR's two bad parents: 11100001: 6 + 13 = 19
