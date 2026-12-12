@@ -224,3 +224,37 @@ Physical preparation separate from this attempt: PR #3053 at
 Continuation decoder-composition--island-loans-i9--review-3acd4f7f
 declared for independent review. Lease released for independent work.
 There is no queue row, signal or evidence yet.
+
+E result · PARTIAL / SIZE FAIL. 56,320 legal cuts on binary words to 14
+plus 1,340 repeated inputs, all correct. All 431 blocks, 209,706,557 rows:
+the 45,209,399-byte subsequence (21.56%) has 6,195 accepted counts,
+lifting to all 12,029 accepted counts. The explicit directory consumed
+8 × 1,876,568 + 4 × 3,539,463 = 29,170,396 bytes. With commands and
+guards the 108,971,631 bytes (51.96%) miss 50%. No waiver.
+
+### F · the forward program is its own principal inverse
+
+All references point back to the first occurrence. Therefore at any
+source byte p its primary command is the first whose end exceeds p.
+Store just a cumulative maximum end per 64 commands. One lower bound
+and at most 64 probes find that command. Give primary commands one
+spare bit for membership in a repeated core. Only if set, do a second
+upper bound on the sorted list of **secondary core starts**. This list
+needs only the ordinal of the first command of each later use, the
+source key is in the command itself. The predecessor at p is exactly
+the start of its own core by disjointness. Every equal key gives one
+more image. Reverse iteration stops at the first different key.
+O(ceil(commands/64) + number of later uses) 32-bit words. If sorting
+is too expensive one can emit equal-key ranges directly from per-core
+use lists in source order. This is a different index, not an E retry.
+
+Same structural targets as E. On the same parity tests charge a SIMD
+scan of the subsequence, finding the true edits, inverse lookup, sorting
+the resulting command/lane positions, spelling with edit bursts, CRC
+and delivery. No supplied count information or count-conditioned cuts.
+Compare with dense finish and supplied cursors on this same book,
+seven paired rounds, one thread and 3 workers with fixed ordered reader,
+grouped schedule from D, using the same ×4. Measure the combined cells.
+Seek ≤0.85 paired median vs dense and ≤1.25 vs supplied in each schedule.
+Track sizes, copy counts, errors. The oracle still provides master,
+dictionary identity, use order, coverage directory and aliases.
