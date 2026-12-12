@@ -501,3 +501,82 @@ Contrast K. The major loss was using term multiplicity in place of
 the run's mass **before** fragmentation. Width is known at each
 letter birth. No hash-free algorithm for merging the inherited pieces
 in that comparison is implied. See ranks.tsv, observe.py.
+
+### M · flat two-ended support without storing a trie
+
+For an order of m words and k>=2, let H be the k-window minimum
+of the k-1 adjacent LCPs, reversing words for suffixes. Follow a
+nondecreasing path of overlapping windows to a local maximum plateau.
+A positive maximum can be paid by one physical string. At any adjacent
+windows their intersection proves agreement through the smaller H.
+Two separate local maxima cannot share even one word: their intervening
+windows would all agree through the smaller height. Thus <=m/k
+records and <=n/k stored bytes on this side. For each word take the
+greatest H over the windows containing it, point at its reached peak.
+The argument works in arbitrary orders and has a linear-time version
+by sliding minima/maxima and a scan of equal runs. It attains all
+k-supported requests in lexical order. Compare the local cover theorem
+of the two trees for the distinct (nonflat) extension cost.
+
+Use the free meeting order for prefixes. On the suffix side screen
+incoming meeting order of the *next* word, then stable sort it by the
+last one or four letters, then use true colex. First key is the known
+L letter at the meeting. k=2,4,8,16,32, common across ends. Use whole
+words when covered by a prefix, otherwise require a safe cut after the
+prefix and at least two bytes inside the shared suffix before its cut.
+Allow storing prefix, literal middle and suffix, side min 8, with no
+byte stored twice in the output. Measure #sources, raw, and command
+counts. Exclude any decoded supply. Aim <=35% n raw and <=50% n with
+32-byte 4B sequential bursts and one neutral separator per source,
+without inverse. If successful select minimum total, find the weakest
+suffix order that suffices, and establish an honest recognition price.
+Otherwise diagnose the gap. One structural census plus correctness tests.
+
+M result · PASS. Even the two free orders (q=0, k=2) leave 15.62MB
+literal with 48.87MB in the two stores and 8.04M bursts, estimated
+46.598% before inversion. Sorting by last letter almost changes nothing
+there. The smallest is q=99 (colex), k=4: 31.88MB literal with 21.66MB
+in the stores, 8.06M bursts, 41.371% before inversion. Explicit 8-byte
+units plus 4-byte heads would just fit 50%. See support.tsv and
+support.py, tested every LCP profile through 9 words, heights in 0..3.
+
+### N · retire the shared tape into the destination
+
+Inspired by the longest-survivor law in ea9776c5f/research/synthesis/
+destinations. The key addition here is **time direction**. A class
+contains nested prefixes or nested suffixes. Retain the longest earlier
+request with its actual destination. A longer request uses the earlier
+one in full and provides the missing bytes as literals. A shorter request
+uses its own extent of the earlier one. Thus every copy points back,
+exactly one per noninitial request, and total fresh bytes equal the
+maximum length in the class. During a word's visit perform at most a
+back-copy of a prefix, one fresh interval and a back-copy of a suffix.
+
+For RLE1 require the prefix cut to be legal also *in the representative*
+when a further extension is possible. Use suffix cuts at least two bytes
+inside the shared suffix. Full independent word ends are already safe.
+Only separate fresh intervals if deleting one or more copies puts equal
+symbols next to each other. One different dummy byte suffices then.
+Emit 32B commands with absolute addresses and advance. With B decoded
+seed bytes (including dummies) and N output bytes, put the seed at
+[N+32-B,N+32). Any unread suffix has at most as many bytes as the
+remaining answer, discarding a separator before its intervening copies.
+A deliberate overshoot therefore cannot reach an unread source. Sources
+in the past have their required part strictly before this command.
+The same buffer and same unconditional fixed-width move serve both.
+Charge a final 32B read guard. No interpretation of the overlap as
+semantic aliasing with not-yet-written bytes.
+
+Test M q=0,k=2 and q=99,k=4. Compare 0 F recovered, 1 D supplied
+classification, 2 free orders weighted, 3 colex weighted, 4 colex
+raw address + full dense finish, 5 colex weighted disjoint seed at
+N+32 as diagnostic. Weights are supplied lengths and command addresses
+in decoded coordinates, *not* decoded bytes. Pay discovery and expansion
+on the entire fresh encoded stream. Compare seven paired x4 warm VM
+rounds, serial and 3 workers fixed reader as before. Track byte, CRC,
+service and size. Advance either weighted arm beating F and no more
+than 1.10x D by median paired walls on both schedules, aim <=50%
+payload. Price recognition and positioning separately next. If both
+miss, test economics of weaker geometry and the effect of artificial
+fresh-byte staging. Cover overlapping backfills, short cuts, pending
+tails, growth and deletion, arbitrary orders and both orientations.
