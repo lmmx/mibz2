@@ -181,6 +181,7 @@ struct Layout {
         if(t.compact)for(int x=0;x<t.m;x+=64)origin.push_back(m+x);
         n+=t.n;m+=t.m;
     }
+    Layout()=default; // direct producers can supply the same oriented masks
     Layout(const Tape& t,int limit,Sizes& s,bool masks=false) {
         Bytes pile=t.alphabet;
         int end=int(t.a.size())-1;
