@@ -8589,3 +8589,42 @@ unsolved. 298 in block 270 alone. Median 22..24 flipped
 twists per success. Changed 32 B tile counts first five
 blocks 1.145..1.293 million each, 7,967,458 on 270.
 Original streams restored after every run. See spatial.txt.
+
+CP d · Freeze pilot choices on all 233 large blocks before
+any full extraction. Charge all misses, no escalation. Sort
+by latest changed byte, earliest then L run. Require 32
+file bytes from the previous last through the next first
+changed byte (distance >=32). Accept disjoint code triples.
+At successive horizons maximize count in the half-endpoint
+circular window. At 20 or more internal per side take all,
+above 26 shorten to up to 26 highest positive crossing
+degrees per side. Stop when both tree counts ≥2^16 and
+product ≥2^34. Restart the current group without emission
+when failing at score 40. At most first 130,000 full inner
+orders into a table and 260,000 outer, stop on a nonzero
+exact match. No bias correction, no redo. Three CPU shards
+on the VM. Commit the run indices for every successful
+witness, recording every attempted group and failed horizon
+count. Do not commit altered files.
+
+Replay from pin independently of the choice search. Require
+the original every header, selectors and bit widths, RLE2
+digits and L boundaries, actual single complete lap and
+stored block CRC, decoded length, stream identity and exact
+unaligned 32-byte support separation. Cross-check with
+libbz2. Verify generation of the canonical P wire against
+the #3053 stand-alone reference on the unmodified pin.
+Price affected aligned tiles relative to each block and P
+field array (pool, operations, count cursors), widths
+1,4,8,16,32,64,256; at the P boundary include mismatching
+end lengths explicitly, no free prior growth decision.
+All tiles in the pin, even if results do not establish a
+high price. Joint writer and reusing a prior answer are
+outside the independent-tile model. Report exact access
+counts. For scale only, ten 4.905 GHz clocks with a relaxed
+two probes per tick throughput or at most one completion per
+four ticks per core; report 83.88 and 44.1778 crossings and
+obligations conspicuously. These are conditional clock
+conversions and not target measurements. No conclusion about
+payments for repeating identical data within one invocation
+without a no-reuse premise.
