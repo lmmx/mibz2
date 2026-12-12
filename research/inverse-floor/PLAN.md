@@ -1372,3 +1372,79 @@ and order relative to U. Seek at k=31 m<0.12n, 4 B per occurrence
 plus 8 B per path plus d_32 <0.55n before headers, no predecessor
 lookup for arbitrary late mark, fewer than 3 d_32 new pair transitions
 (including reused). Report even if failed. VM acquisition diagnostic.
+
+Y result · CONSTRUCTION AND WORK PASS / JOINT PRICE FAIL. All 589,888
+binary and 682,368 ternary marked cases, including shelf windows at
+every rank. 431 real blocks at j=3,7,15,31 check all occurrence transfers,
+marked bytes, every distinct shelf origin and exact counts against T
+and U. At j=31 there are 654,227 junctions, 1,359,988 paths with
+38,108,489 B letters including closed circuits, 18,666,395 visits (8.90%)
+and 2,623,501 L fragments. 123,655,549 B at prescribed price, 58.97%.
+Computed shelves give exactly 59,527,288 B with one origin per path.
+Across all 31 lifts 101,880,665 pair transitions (2.673 d_32), 56,574,157
+histogram fragments, 135,550,367 temporary arcs including carried
+interiors. At the last lift only 7,261 double-sided junctions, with
+116,591 visits, induce nontrivial histograms. Illustrative VM build
+sum 7.48 s, reference full reading 1.16 s at order 31. Occupied storage
+up to 22.31 MB for a block plus excess capacity and output arrays. This
+is a different acquisition with a bound, no speed advance. See
+junctions.py junctions.tsv; the reference has spare members, asserts
+and label placement coupled to explicit correctness checks. Try to
+remove order work on groups of transitions, not on individual labels.
+
+### Z · change the unit of order to exceptions to a prediction
+
+On U pick at each vertex the most frequent outgoing packet as default.
+Break each cycle, initially by making a minimum-width default exceptional
+as well (stable tie by byte for packets, rank for sites). Every other
+departure is an event. Removing event arcs gives a forest pointing at
+roots. Aim to find the **next event for every event** without a single
+successor probe along the marked orbit. Price the cycle tax separately.
+
+Postorder rule. At v its slots in order are the concatenation of
+incoming event packets and the survivors of default children in their
+lexical arrival order. Each event packet contributes its ordered event
+IDs. Remove the slots belonging to events by the L slice of v. A
+removed ID i names the earlier event and the event occurring at this
+slot is j, so write successor[i]=j. Leave all surviving IDs in order
+to supply the default arc towards the parent. Only stable deletion,
+concatenation and naming. No identity moves through a forced byte.
+
+**Stronger static form.** List the incoming event IDs in the induced
+leaf order of the forest. Traverse postorder, processing sites of v
+in increasing *original* rank. If b earlier leaves outside the subtree
+are still present, digit b+(slot index in v)−(previous deletions at v)
+selects the exact ID to remove among all remaining leaves. The b's
+are sums of the default widths and event widths in already processed
+sibling lists of the current ancestors. Thus the routing is inversion
+of a Lehmer code specified WITHOUT vertex list surgery. A whole event
+run uses a single digit and consecutive removal count. Test a BIT
+unrank against the direct stack of survivors, including the initial
+mark. Cf. the separate MTF use of Lehmer digits in the synthesis
+review. Count both run digits and event ordinals.
+
+Along a default forest let P_v be the concatenation in forward byte
+order of the words between the root and v. For event e:u→v, all its
+occurrences, however they separate, spell **suffixes of P_v B_e**
+until the next event. In fact if the next event leaves z, z is an
+ancestor of v, and prefix P_z is removed. Length = depth(v)+|B_e|−depth(z).
+For each e buy only the longest requested suffix and a length at each
+event. This makes a flat one-slice packet soup even though endpoints
+are variable. Repeated material is not free. To recover a late mark
+within v, locate the leaf surviving to its slot at postorder v. Remove
+the delay from the previous event to that slot from the projected mark
+shift, or equivalently transport to the next event and add the delay.
+Frozen circuits still need their own spelling.
+
+Test U before any retiming at k=0,1,2,3,4,6,8,12,16,18,24,28,32.
+Tiny binary through ten and ternary through seven, every mark, all
+orders through 32. Real 431, every contracted step and mark, includes
+both execution forms. Price H event occurrences, the extra ones from
+cut cycles, number of event runs, spelling volume (full paths vs
+trimmed), maximal stored and realized lengths, 32B chunks per use,
+working space and acquisition separately. Seek some k with
+H<=0.02n and 8 B per event + 8 B per exceptional arc + trimmed
+spelling + frozen <=0.4n and <=1 command per 16 B. If passed price
+the physical evaluation, otherwise ask whether prediction errors or
+default cycles dominate. Investigate constructions that don't first
+pay U. No VM timing as i9.
