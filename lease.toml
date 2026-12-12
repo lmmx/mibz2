@@ -1,0 +1,10 @@
+id = "scanner-permission-wake-queue"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "53d33ef8ef3a"
+claimed_at = "2026-12-12T21:18:23+00:00"
+expires = "2026-12-12T22:00:23+00:00"
+owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-permission-wake/"]
+mechanisms = ["workstation-queue", "scanner-permission-wake"]
+base = "e3d520a759e8783890a13f8b7d1a41faabd165a7"
+released = false
