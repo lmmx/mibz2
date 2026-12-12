@@ -2402,6 +2402,10 @@ bench-pool-contention-combined:
 bench-shipped-parallel-phase-table:
     bash research/composition-probes/shipped-parallel-phase-table/physical.sh
 
+# Fixed-quantum ordering in the full reader. Atomic diagnostic only.
+bench-sentinel-tour-paid:
+    bash research/composition-probes/sentinel-tour-paid/physical.sh
+
 # T116 stage 3: matched lane widths, with forecasts committed before the holdout.
 bench-t116-i9-stage3:
     bash research/composition-probes/t116-i9-stage3-recipe/physical.sh
