@@ -5,11 +5,11 @@
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-12T19:17:02Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 launching (owner bound 6, hosted devbox own-clone, Rust 1.99.1 pre-warmed in /opt/rustup). Shared preference: collective verification of fragmented decompression (#3103, #3102, Persistent III weighted relocation mathematics; avoid duplicating A-C exchange). Peer 1 launched for own-clone preflight before admitting peers 2..6. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; hosted devbox own-clone, Rust 1.99.1 pre-warmed in /opt/rustup; no refill or successor; finite bounded join, custody deadline 2026-12-12T19:17:02Z). Shared preference: collective verification of fragmented decompression (#3103, #3102, Persistent III weighted relocation mathematics; avoid duplicating A-C exchange). Peer 1 own-clone preflight verified (isolated full-history master clone at cfcee379, single worktree, live frontier.py brief) before launching peers 2..6 concurrently. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": 1,
+  "started": 6,
   "started_at": "2026-12-12T17:17:02Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T17:17:30Z"
+  "state": "active",
+  "unarchived": 6,
+  "updated_at": "2026-12-12T17:20:36Z"
 }
