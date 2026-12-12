@@ -1,0 +1,24 @@
+{
+  "counters": {
+    "cross_segment_jobs": 58909,
+    "destination_spans_crossing_slab_boundary": 19354,
+    "full_chunk_bytes": 2727860,
+    "jobs": 62847,
+    "off_cycle_sources_for_marked_destinations": 9258,
+    "ordinary_bytes": 1549986,
+    "reserved_bytes": 2431508,
+    "same_segment_jobs": 3938,
+    "source_spans_crossing_slab_boundary": 17653
+  },
+  "job_orders_per_case": 3,
+  "model_sha256": "0646aa3cacdba22ad6a5651e2f0b4dc56a95ba902235b16bafd7bf3493ca4f98",
+  "slab4096_cases": 32,
+  "small_cases": 2000,
+  "verdict": "EXACT-STORAGE-MODEL-ONLY",
+  "witnesses": {
+    "fixup_before_periodic_repeat": true,
+    "off_cycle_donor_survives_until_fixup": true,
+    "slab_pointer_is_not_a_certificate": true,
+    "source_hole_rejected": true
+  }
+}
