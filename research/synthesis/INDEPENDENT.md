@@ -37,6 +37,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can every piece be usable at every output alignment? | [Exact length monoid for one move per fixed output cell](cadence/README.md) | 0.535–0.556 of supplied ordered codes at three workers, slower than the comparison cursor. Compiling from ordered words alone takes more than 200 ms per copy in the simple compiler. |
 | Can placement also deliver checksums? | [Aligned values and polynomial evaluation](validation/README.md) | Two adjacent source addresses suffice for a final cell. Fused two-scale reader .882/.961 of the supplied D cursor in serial/three-worker trials. The compiler still costs 317 ms per copy after ordering. |
 | Must the spelling source fit a whole cell? | [Envelope and simultaneous phase selector](reach/README.md) | Exact reduction to a weighted return on spectrum breaks. 178,898 independent finite-state comparisons. [Pinned study](reach/TRIAL.md) at W=32, k=24 uses 50.46 MB of encoded spelling and leaves 8.23M breaks. |
+| Can two low-complexity circuits have an expensive joint observation? | [Constant-rate product construction](switches/README.md) | Closes the logarithmic gap in Seat B’s rewind lower bound for primitive strict CRC. Ω(n) bits for one bit at any fixed number of passes. The mixing arises in sorted contexts before splicing the circuits. |
 
 ## Physical checkpoints
 

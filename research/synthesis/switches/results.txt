@@ -1,0 +1,6 @@
+matrix powers 3 4
+mixed 0x519b130 rank 32
+k=2 N=36 m=1 joins=(6,13) raw=4 primitive_grid=1x1=1 min_bit=0
+k=3 N=216 m=6 joins=(21,51) raw=4096 primitive_grid=4x8=32 min_bit=0
+k=4 N=1296 m=36 joins=(85,219) raw=0 primitive_grid=5x5=25 min_bit=13
+k=5 N=7776 m=216 joins=(395,1043) raw=0 primitive_grid=5x5=25 min_bit=93
