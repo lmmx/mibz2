@@ -1,14 +1,14 @@
-id = "decoder-composition--pool-vs-reader-regime"
+id = "decoder-composition--open-four-lane-shared-actions"
 holder = "antigravity"
-instance = "e7bbed8f1b765ac2"
-session = "8b36236fe28d"
-claimed_at = "2026-12-12T12:20:07+00:00"
-expires = "2026-12-12T14:20:07+00:00"
-owned_paths = ["research/composition-probes/pool-vs-reader-regime/"]
-mechanisms = ["pool-vs-bzreader-spelling-ordering-regime"]
+instance = "53244165f696d371"
+session = "c8fae84ee8d7"
+claimed_at = "2026-12-12T12:22:29+00:00"
+expires = "2026-12-12T14:22:29+00:00"
+owned_paths = ["research/composition-probes/open-four-lane-shared-actions/"]
+mechanisms = ["open-four-lane-law2-term-share-law6-long-outbuf"]
 programmes = ["decoder-composition"]
-question = "Discriminate why absorbing-sentinel ordering (Tour) and immediate flat spelling (Flat) yield 7-14% wall gains in pooled-division yet shrink or stall in public BzReader (W3 0.994 wall / 1.008 CPU; D8 0.976 wall / 0.938 CPU): separate serial-scanner saturation, per-worker working-set/RSS residency, thread/lock contention and concurrency regime across matched Seq, BzReader (W1..W8, window sweep), and pooled-division (W1..W9) on pinned Wikidata x4."
-draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1013-independent-tour.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1029-inverse-real-reader.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1037-independent-spelling.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"]
-checkpoint = "research/pool-vs-reader-regime"
+question = "Do shared-action Laws 2 (descriptor-attached terminal byte sharing and long-word recopy/hash elision) and 6 (selective LONG>=16B chunk-safe output-buffer first_pos memoization keeping Open u128 <16B inline packing) eliminate enough work inside Open existing four-lane evaluator (src/open/endpoint.rs + src/open/lanes.rs) to yield a net fully paid wall/memory improvement in OpenCells and BzReader, distinct from onsite all-product memoization?"
+draws_on = ["1f7a547d533ac73fb84e9f828a551867108e0e19:research/synthesis/shared-path-interval-calculus", "6cc05c32c2e5d0dc95f436ad0beeac68f7afab25:research/synthesis/onsite", "0fd17c492740fb1ea2543d244810ddcab31744ec:research/synthesis/widths"]
+checkpoint = "research/open-four-lane-shared-actions"
 base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
 released = false
