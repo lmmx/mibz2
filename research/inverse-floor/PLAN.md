@@ -6243,3 +6243,26 @@ Count linear runs separately by block. Also 48,49,52,55,
 model. If practical recover witnesses. An obstruction
 inside a priced family is useful even if a different
 decision variable escapes it. No physical inference.
+
+CM5 results. ./pricing.sh, ./islands_bound.sh and python3
+islands_bound.py. At 48/49/50% suppression caps minimum
+separate gaps 17,872,709 / 1,308,009 / 559,603. The last
+is a weak certificate relative to the 55.89M in CM4.
+512 extra serial cycles per rejoin would require 52.1348%
+skips; 16 cycles 48.85456%. Exploration should ask whether
+the sharp drop in the certified number of gaps indicates
+a viable route. Per-line minimum violation nonnegative
+on the entire pin including rational prices. 9,408,906
+explicit small-subset coverage tests. The price tape is a
+consequence of a fully supplied computation, not decoder input.
+
+CM6 screen · Take 12..18 cycles per skip with an additional
+gap cost of 0,1,4,16,64,256,512 and 1024. Construct the
+paths optimizing those principal prices, plus earlier CM3,
+full and empty options. Rerun the actual joint private miss
+minimum in the CM model on each resulting retained trace.
+Mix whole choices by block to minimise number of linear gaps
+at s caps 48%,49%,50%,52%,55%,60%,70%,100% and the primary
+ten-chain work budget. Include any failed targets and verify
+integer witnesses exactly. Use also work + γg at selected γ.
+Results give feasible patterns, not minimum counts in general.
