@@ -1,0 +1,11 @@
+action = "review-3acd4f7f"
+by = "codex"
+claim = "decoder-composition--island-loans-i9"
+critical = false
+declared_at = 1797066326
+dep = "pr:3053@3acd4f7f594d89ae4105f8dbb266320b400c1ae8"
+independent = true
+key = "decoder-composition--island-loans-i9--review-3acd4f7f"
+next = "Independent exact-head review of the frozen atomic i9 island-loan trial. Check implementation and scorer, record formal review at the pin. If green and sound integrate and use island-loans-i9-queue through ordinary admission and queue gates. No signal before review and CI."
+priority = 1
+state = "waiting"
