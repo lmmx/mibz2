@@ -3153,3 +3153,50 @@ sensitivity. 70,293,704 B includes the trailing safety
 margin (32 B per block), 8,395,829 commands, 496,387
 →97,724 inspections counting hits, maximum 33 with jumps.
 No clock price inferred from these warm single probes.
+
+### AY · read all possible exteriors from four kinds of cut
+
+A row x is the boundary with L[x] just before it and
+F[x] just after. Let T_j = Ψ^j(union_a I(a^4)), 1≤j≤4.
+A point in T_j marks a cut having j letters of the
+five-position hazard to its left, 5−j to its right.
+Use the cyclic definition at first. To match the *finite*
+AS rule for one full marked cycle, remove starts LF^k(p)
+for k=1,2,3 (or simply use an empty set at n<4), and
+omit j=4 where Ψ^4(start)=p. This preserves an end
+quartet and has no outgoing edge across the primary.
+Positions near the end belonging to a shorter hazard
+remain protected by capping at word end.
+
+For a whole packet with source I and landing K, mark all
+internal quartet-and-count windows in its one spelling.
+Also guard a prefix of length max_{j:T_j meets K}(5−j)
+and suffix max_{j:T_j meets I} j, empty max 0. Cap
+both. These are exactly the positions affected in *any*
+of its occurrences on a full cycle. Indeed all cuts after
+the word are I, and all cuts before are K. Every member
+of both has a true occurrence by the invocation tiling.
+A hazard not wholly inside the word and touching it must
+cross one of those cuts. A larger word containing a
+known child has only a subset of the child's contexts.
+So the proof in AX goes through for this least
+occurrence-independent guard, even with minimum length.
+The law concerns this particular local five-position
+constraint. It doesn't assert the minimum guard for
+*accepted* edits or the globally optimal interpreter.
+Multiple cycles admit the cyclic conservative version
+and still require separate treatment of truncation.
+
+Compute the marks by histogram and the LF segments of
+L_a intersecting I_a. These self segments suffice for
+I(a^2), I(a^3), I(a^4) and Ψ^j, j≤3, in sorted order.
+The last Ψ step is an ordinary select on a, for which
+a final pass of all L runs in order can merge the queries.
+Try this from runs alone including finite exclusions.
+Validate against dense cyclic and marked views, every
+definition and every copy decision on all full pin blocks
+and hostile tiny cases. Count actual loss vs the per-pair
+AS mask, relative to the 6.09 MB wildcard penalty, measure
+segment reduction, queries, timing separately in VM. Seek
+loss <100k target bytes at min 16. Store the protected
+placements as the next cold input to a real clock test.
