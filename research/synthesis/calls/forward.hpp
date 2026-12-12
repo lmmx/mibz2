@@ -113,7 +113,7 @@ struct Builder {
 
         }
     }
-    void build(bool reverse=false) {
+    void build(bool reverse=false,int cut=0) {
         // Counting by width, prior to any lettering in the actual sweep.
         vector<vector<int>> bucket;
         int maxw=0;
@@ -130,10 +130,11 @@ struct Builder {
             v.last=j;
             bucket[a.w].push_back(k);
         }
-        for(int h=maxw;h>0;--h)if(!bucket[h].empty()){
+        for(int h=maxw;h>cut;--h)if(!bucket[h].empty()){
             if(reverse)std::reverse(bucket[h].begin(),bucket[h].end());
             layer(bucket[h]);
         }
+        if(cut>0){assert(b.calls==children.size()&&b.cross==b.heads);return;}
         assert(g[mark].span==col.n&&heads.back()==mark);
         assert(b.heads+b.links==col.e.size()&&b.calls==children.size()&&b.cross==b.heads);
     }
