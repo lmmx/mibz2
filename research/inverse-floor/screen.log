@@ -1,0 +1,4 @@
+kind=0 blocks=1724 header=124128 pool=838826228 ops=0 reserved=838826312
+kind=1 blocks=1724 header=124128 pool=30136672 ops=123743396 reserved=563094664
+kind=2 blocks=1724 header=124128 pool=156415692 ops=36053104 reserved=343789022
+reference generation and pre-RLE checks 11.324s

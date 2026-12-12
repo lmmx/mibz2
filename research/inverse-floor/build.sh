@@ -1,8 +1,12 @@
 #!/bin/bash
 set -eu
 cd "$(dirname "$0")"/../..
-cargo build --release --locked --lib
+# Expose the existing private in-place finish and no other change, in a scratch copy.
+mkdir -p target/floor
+cp -R src target/floor/
+echo 'pub fn finish_lap(v:&mut Vec<u8>,r:&mut Vec<(u32,u8,u8)>,s:&mut Vec<u8>,k:Kernels)->Result<u32,ErrorKind>{ rle::unrle_in_place(v,r,s,k) }' >>target/floor/src/lib.rs
+rustc --edition 2021 -O --crate-type rlib --crate-name mibz2 target/floor/src/lib.rs -o target/floor/libmibz2.rlib
 for file in "$@"; do
-  rustc --edition 2021 -O -C target-cpu=skylake -L dependency=target/release/deps \
-   --extern mibz2=target/release/libmibz2.rlib research/inverse-floor/"$file".rs -o target/"$file"
+  rustc --edition 2021 -O -C target-cpu=skylake \
+   --extern mibz2=target/floor/libmibz2.rlib research/inverse-floor/"$file".rs -o target/"$file"
 done

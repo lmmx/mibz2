@@ -89,3 +89,39 @@ failure. Seek ≤0.8 of the matched code control at equal scheduling and
 finish and report even if it fails. Check whether the best floor sits
 within 20% of the matched byte diagnostic. If so focus next on why
 materialisation/consumption dominate, else inspect command economics.
+
+B result · PASS. Raw [timings](screen.tsv) and [build sizes](screen.log).
+Run summary.py screen.tsv for paired ratios. Median paired ratios 0.593–0.711
+vs the return stream and 0.848–1.073 vs the supplied pre-RLE bytes. The
+fastest island cell (3 workers, separate finish) took 158.799 ms median
+on this VM, with a wide 136.817–220.164 ms range. Control takes 227.956 ms.
+The supplied *larger* source can lose. Every parity pass compares raw
+output at the ordered reader and all timed passes verify fold and CRC.
+The 300,628,108 bytes of logical input (plus 124,128 headers) occupy
+343,789,022 bytes capacity plus headers. The comparison prices commands,
+not the original production implementation. The shared control
+cuts just after a thin letter in forward order. No cycle tracking,
+MTF, construction, reordered segments or speculative scanning are paid.
+Reusing Vec allocations still pays resize initialization on growth.
+
+### C · change cache ownership, frozen before timing
+
+A single consumer needs a succession of **loans**, not necessarily a
+fixed OS thread. For a transferable, stateful synchronous consumer,
+pass exclusive state to the worker that owns the next block. Keep
+the *same ordered call* reading the entire block after block CRC. No
+commutative reduction, prefetch of subsequent consumer reads or shared
+output. A stateful fold is intentionally mobile. This does not support
+an arbitrary thread-affine caller and is not a drop-in BufRead. A fair
+fixed-reader counterfactual is in B and will run alongside it.
+Use the same full ×4 parity, timed fold and CRC requirements as B.
+Compare workers=3 + fixed consumer, workers=4 with mobile consumer,
+and mobile workers=3 (resource control). Compare all three
+representations with a separate finish, seven shuffled rounds using the
+same process. Fix one outgoing block per mobile worker. Test also
+whether a single buffer's cache reuse is worth absorbing the RLE1
+compaction overhead (in place, island arm). Restrict to valid streams.
+A paired median ratio ≤0.9 vs fixed using the same finish justifies
+further testing, otherwise quantify the obstruction. Report the 3-worker
+ratio to separate mobility and extra worker effects. Test a new schedule
+if ordered waiting dominates. VM only, all stops local.
