@@ -1,0 +1,60 @@
+3 ms open_sk 1234.040, tour_sk 1145.729, idle_sk 1107.506, all_sk 1195.418, high_sk 1215.303
+  tour_sk open_sk median 0.8308 range 0.7114..1.5331 below 7/10
+  idle_sk open_sk median 0.9418 range 0.7495..1.3889 below 7/10
+  all_sk open_sk median 0.8794 range 0.6298..1.3584 below 6/10
+  high_sk open_sk median 0.9580 range 0.8281..1.5052 below 5/10
+  idle_sk tour_sk median 1.0067 range 0.5603..1.6469 below 4/10
+  all_sk tour_sk median 1.0165 range 0.7907..1.1523 below 5/10
+  high_sk tour_sk median 1.1127 range 0.6201..1.2677 below 3/10
+  all_sk idle_sk median 1.0348 range 0.6064..1.7505 below 4/10
+  high_sk idle_sk median 1.0540 range 0.7573..1.5579 below 4/10
+3 cpu open_sk 3597.938, tour_sk 3297.900, idle_sk 3225.593, all_sk 3485.992, high_sk 3393.576
+  tour_sk open_sk median 0.8405 range 0.7542..1.4319 below 7/10
+  idle_sk open_sk median 0.9343 range 0.7650..1.3426 below 6/10
+  all_sk open_sk median 0.9056 range 0.6871..1.2599 below 6/10
+  high_sk open_sk median 0.9413 range 0.8315..1.3529 below 6/10
+  idle_sk tour_sk median 1.0246 range 0.6657..1.6138 below 4/10
+  all_sk tour_sk median 1.0444 range 0.8599..1.1347 below 3/10
+  high_sk tour_sk median 1.0622 range 0.7258..1.2847 below 3/10
+  all_sk idle_sk median 1.0105 range 0.6335..1.5269 below 5/10
+  high_sk idle_sk median 1.0239 range 0.7961..1.4194 below 5/10
+1 ms open_sk 1988.584, tour_sk 1882.945, idle_sk 1856.246, all_sk 2030.017, high_sk 1969.366
+  tour_sk open_sk median 0.9572 range 0.8558..1.2169 below 8/10
+  idle_sk open_sk median 0.9443 range 0.8604..1.0594 below 8/10
+  all_sk open_sk median 1.0382 range 0.9313..1.2356 below 3/10
+  high_sk open_sk median 1.0121 range 0.8807..1.1189 below 5/10
+  idle_sk tour_sk median 0.9868 range 0.8577..1.1110 below 6/10
+  all_sk tour_sk median 1.0899 range 0.9122..1.2977 below 3/10
+  high_sk tour_sk median 1.0425 range 0.7755..1.1628 below 2/10
+  all_sk idle_sk median 1.0800 range 0.9846..1.3016 below 1/10
+  high_sk idle_sk median 1.0487 range 0.9042..1.1638 below 2/10
+1 cpu open_sk 2097.812, tour_sk 2011.310, idle_sk 1994.835, all_sk 2146.618, high_sk 2101.149
+  tour_sk open_sk median 0.9568 range 0.8763..1.1105 below 6/10
+  idle_sk open_sk median 0.9582 range 0.8946..1.0703 below 8/10
+  all_sk open_sk median 1.0160 range 0.9352..1.2522 below 4/10
+  high_sk open_sk median 0.9884 range 0.8640..1.1220 below 5/10
+  idle_sk tour_sk median 1.0026 range 0.8671..1.1226 below 5/10
+  all_sk tour_sk median 1.0684 range 0.9187..1.2455 below 3/10
+  high_sk tour_sk median 1.0398 range 0.7780..1.1769 below 1/10
+  all_sk idle_sk median 1.0571 range 0.9848..1.2976 below 1/10
+  high_sk idle_sk median 1.0410 range 0.8973..1.1580 below 2/10
+9 ms open_sk 780.881, tour_sk 734.172, idle_sk 736.668, all_sk 750.630, high_sk 737.117
+  tour_sk open_sk median 0.9383 range 0.8453..1.1384 below 9/10
+  idle_sk open_sk median 0.9426 range 0.9091..0.9984 below 10/10
+  all_sk open_sk median 0.9580 range 0.8922..1.0470 below 8/10
+  high_sk open_sk median 0.9422 range 0.8539..0.9891 below 10/10
+  idle_sk tour_sk median 1.0034 range 0.8458..1.0909 below 5/10
+  all_sk tour_sk median 1.0312 range 0.8887..1.0688 below 2/10
+  high_sk tour_sk median 1.0091 range 0.8001..1.0410 below 2/10
+  all_sk idle_sk median 1.0210 range 0.9631..1.0822 below 3/10
+  high_sk idle_sk median 1.0012 range 0.9261..1.0223 below 5/10
+9 cpu open_sk 3027.758, tour_sk 2859.351, idle_sk 2879.905, all_sk 2944.163, high_sk 2881.964
+  tour_sk open_sk median 0.9317 range 0.8605..1.1033 below 9/10
+  idle_sk open_sk median 0.9456 range 0.8528..1.0574 below 9/10
+  all_sk open_sk median 0.9548 range 0.8783..1.0264 below 8/10
+  high_sk open_sk median 0.9394 range 0.8609..0.9896 below 10/10
+  idle_sk tour_sk median 1.0134 range 0.8696..1.1255 below 3/10
+  all_sk tour_sk median 1.0222 range 0.9303..1.0812 below 2/10
+  high_sk tour_sk median 1.0180 range 0.8437..1.0369 below 1/10
+  all_sk idle_sk median 1.0131 range 0.9026..1.0698 below 3/10
+  high_sk idle_sk median 1.0065 range 0.9213..1.0273 below 3/10
