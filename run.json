@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-11T17:15:04Z",
   "mode": "swarm",
-  "reason": "Blocked during Round 17 (~03:44Z): Antigravity environment restarted while the single authorised resumable Seat C peer was active (native state=unspecified, 0 clone processes). Completed and independently verified 11 consecutive turns (R6 c277548c0c4f, R7 26a1aa3bbe71, R8 19406e91f134, R9 56657ee1b52c, R10 0cb201c78dd1, R11 e006e4c4134e, R12 6b4a1f302f40, R13 19eb3fc7be9b, R14 b292a2add4cf, R15 b935179ec717, R16 0b4156d20873). Isolated clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c is clean and retained intact (depart --repo exit 0, HEAD at 0b4156d20873, 0 untracked/changed, 0 stashes, 1 worktree). Two live holds remain on origin from the stopped Round 17 turn: frontier hold decoder-composition--exchange-seat-c (34c74db241b4, expires 2026-12-12T11:14:16Z) and relay lease exchange/seat-c/lease (530bba98c2ab, ref 4e6444cbaa42, expires 2026-12-12T05:14:29Z); Round 17 open (done[seat-c]=null). Per SEAT.md/SWARM.md: no holds force-released, no replacement peer launched, peer not retired (unresolved departure). Incident persisted: swarm/incidents:2026-12-12T034600Z-7d43e5.md. Awaiting owner direction (e.g. hard takeover seat-c + fresh resumable peer authorisation). native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Closed cleanly under owner hard takeover seat-c (2026-12-12T08:01Z). Completed and verified 11 consecutive rounds (R6 c277548c0c4f through R16 0b4156d20873) before environment restart stopped the peer during R17 (incident swarm/incidents:2026-12-12T034600Z-7d43e5.md). Both stale Seat C holds CAS-released and verified on origin: frontier hold 34c74db241b4 -> 8c9658889bee (released=true), relay lease 530bba98c2ab -> 977169e91731 (state=released). Old isolated clone /home/antigravity/lmmx/peers/20261211T151504Z-7d43e5-seat-c verified clean (depart --repo exit 0, HEAD 0b4156d20, 0 clone processes) and retained intact on disk. Old peer individually physically retired (native inventory empty). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:15:04Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T03:46:16Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-12T08:01:16Z"
 }
