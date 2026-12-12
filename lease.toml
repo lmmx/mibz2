@@ -11,4 +11,4 @@ question = "Does the cost of deferring placement depend on the granularity of ac
 draws_on = ["eaa0193679f9d83b12a8ce5b03506c230e676258:research/inverse-floor/causality.md", "ef748afe115bd70fe87e23e260ae86cd69038ec6:research/inverse-floor/priority.cpp", "3acd4f7f594d89ae4105f8dbb266320b400c1ae8:research/composition-probes/island-loans-i9"]
 checkpoint = "research/deferred-placement-i9"
 base = "ece864ec2f2e1cb136b04d94f495bb9ad0d90455"
-released = false
+released = true
