@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Close the standing activation clock and keep the outstanding deferred-placement handoff mergeable at its exact registration pin. Journal only, no change of registration, rule or policy."
 checkpoint = "journal/seat-d-admission-returns"
 base = "5a8f36691796850d5b1a61431c61d304b0040b45"
-released = false
+released = true
