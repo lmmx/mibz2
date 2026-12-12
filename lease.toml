@@ -7,4 +7,4 @@ expires = "2026-12-12T07:40:41+00:00"
 owned_paths = ["src/open.rs", "src/lib.rs", "src/read.rs", "research/u10-one-thread-port-production/"]
 mechanisms = ["u10-one-thread-port-production"]
 base = "0cdde4240e076476d9f3967e044dfd2bd6f942e7"
-released = false
+released = true
