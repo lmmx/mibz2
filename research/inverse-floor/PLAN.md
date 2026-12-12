@@ -4656,3 +4656,31 @@ actual legal ambiguity, and render without the free order.
 The classification experiment may compute and throw away
 the order index, and thus learn the omitted data as a
 temporary. That is a price, not a claim of causality.
+
+BT census · every size passes the forty-bit screen on
+every large block. See blinds.cpp, blinds.tsv and
+blinds.txt. 50-code selector cells give at least 182 safe
+choices of window, median 280, and 76.51 to 123.72 bits
+of Cartesian capacity for the last 64, **before** requiring
+one loop or a particular CRC. 4-code cells give 85,045
+usable (min 120, median 324), all exactly binary. Every
+ambiguous class checked by reprojection from every member.
+The first implementation reads the true names for the
+aggregate filter. Its invariance on full simultaneous
+replacements still needs verification via actual projection,
+together with rendering and completing.
+
+Why K4? Let A,B,C be distinct initial touches. For the
+exit to agree after only one more move, it must be one
+of these three, and the other two names must retain their
+relative order. It may be last in neither order (positive
+moves). Only A,B can exchange. The last touch must be A
+or B. The actual gap between their starting MTF slots can
+be arbitrary under the bit-length restrictions. In one
+tree, let p<q be those incoming slot numbers. The first
+two move ranks must be (p,q) or (q,p+1), p≥1. A third
+rank ≥2 and fourth 1 or 2 complete the pattern. Flip
+the last rank also. In particular at q=p+1, both second
+ranks are q and only the first and last move code change.
+When their corresponding pairs are Huffman siblings the
+unresolved bit is just a common inversion of two last bits.
