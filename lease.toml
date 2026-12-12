@@ -11,4 +11,4 @@ question = "Can solitary-side substitution (db7b759f) be formulated in a closed 
 draws_on = ["db7b759fceecaff8300cf7c4653be33f90127058:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md", "13e405deff17bf2715dbf04cb3315a8a421fbe77:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md", "326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md"]
 checkpoint = "research/solitary-side-shared-spelling"
 base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
-released = false
+released = true
