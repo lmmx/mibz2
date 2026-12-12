@@ -1,0 +1,24 @@
+id = "scanner-local-finish"
+title = "Can the owner of the scan spend one more permission than there are workers?"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/parallel.rs", "research/composition-probes/scanner-local-finish/"]
+mechanisms = ["scanner-local-finish"]
+needs_louis = ""
+question = """
+Can doing the short blocked issue on the scanner itself pull delivery forward with worker notification held fixed? One paid C5 standing comparison, diagnostic only. Prepare two unmerged source revisions. Neither queue ownership nor a machine start follows from this build hold.
+"""
+why = """
+The previous unpinned test (#3131) exposed the weakness of holding service costs fixed. A separate replay at seven workers, eight permissions and sixteen tags changes what completing locally buys. It predicts a Send / Here wall ratio around 1.044–1.046 on the control traces, against effectively zero benefit when permissions equal servers. This is a question about placement and service order at fixed information. Keep worker signals in both arms. The less noisy ten-thread spread route has seven lazy workers.
+"""
+stop_test = """
+Freeze before source timing. Baseline 4a70787f8f479cb373a66b625b34d76399106121. Keep the standard decoder route, actual cap, slot bounds, scan, worker kernel, output, checks and wake on actionable insertion. In the ordinary 6, 7 and 8 worker configurations with four slots per worker and default cap add the same two limits as #3122, 16 tags and eight permissions using actual ready lengths. OLD Send always hands off. NEW Here does the very same job on the scanner if the next issue would block immediately after this issue and its symbol vector has length at most 1024. Otherwise hand off. No early size refund. No new unsafe. Preserve order, progress and cancellation. Validate route activation, valid and damaged inputs, local output and both exact green CI pins. Stop on failure, changed harness or ambiguity.
+One unchanged C5 bench-release-scaling comparison with both pins, Here then Send. Wikidata x1 with lbzip2, ten pairs, spread/spinner grid 1/2/4/8/10/12/16/20. One attempt, expect 15 min, cap 25 min. Verify receipts, SHA-256, metadata, workload, all 240 successful distinct rows of 209700196 bytes and a8830caee5c511a6 and the original ab summary. Require seven observed workers on every primary decoder child with the standard spread allocation. Only verdict is ab's printed paired 95% wall ratio Send / Here at 10 requested threads. Lower >1.025 supports pricing execution on the issuing site as an independent service opportunity. Upper <1.025 rejects a material benefit in this setting. Otherwise unresolved. This is the same scale of 5 ms per four 50 ms copies. Other cells, CPU and memory descriptive. No claim that this alone identifies why service changes. No retry, new benchmark, adoption or merge of lab source.
+"""
+done_when = """
+Prepare both exact non-merge source pins under one source hold, within two hours. Record validation, close the two drafts unmerged and retain branches. Only after passing hand the fixed rule and pins to one run card, retire this card and release the source hold. Acquire the ordinary queue separately if eligible. Respect releases and earlier executable work. Preserve failure or exact continuation if blocked.
+"""
+premises = ["docs/team/RULES.md", "research/composition-probes/permission-and-servers/README.md", "research/foundations/occasion/README.md", "research/composition-probes/scanner-permission-wake/README.md", "bench/release_scaling.py"]

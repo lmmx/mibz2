@@ -1,0 +1,6 @@
+H 20 one spare saves 12 two spare loses 6
+H 100 one spare saves 92 two spare loses 86
+H 1000000 one spare saves 999992 two spare loses 999986
+short cases 3645
+tag limit checked
+min gap ns 87239 pairs with all events identical 240
