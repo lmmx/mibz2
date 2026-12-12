@@ -11,4 +11,4 @@ question = "Can pressure measured on the worker walk predict the price paid by a
 draws_on = ["5ba9b1e5e4313f9ad10749f0871fe62abec3edc3:research/composition-probes/pool-thread-counters", "199156f1e3662b24cdad792d885efd62893df2f1:research/composition-probes/pool-contention-competitor", "298f8ee8c664c2653cb5a77dcd30815408debff1:research/composition-probes/pool-contention-combined"]
 checkpoint = "research/borrower-pressure"
 base = "dfba8ba0905975855413e41fffcb921639602b4f"
-released = false
+released = true
