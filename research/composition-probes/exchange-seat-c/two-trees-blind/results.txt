@@ -1,0 +1,30 @@
+[PASS] Suite 1 (König == brute-force OPT): 300/300 varied-length word lists exact
+[PASS] Suite 2 (Abstract nested partition trees): 4000/4000 EXACT OPT (batch & step, 0 misses; 491 provably non-word-realizable on L=1; greedy_width >1 on 24, worst=3/2 [1.5000]; buy-both worst=2 [2.0000]) [30.56s]
+[PASS] Suite 3 (Realizable word lists): 5085/5085 EXACT OPT (zero-regret invariant verified per round on 1235 instances; 0 misses!) [98.64s]
+  debruijn-factors  : n=   1, max_OPT=  63, DM=1.0000 (0 misses), greedy_width_worst=1       (  0 >1), buy_both_worst=10/9 (1.1111)
+  fibonacci-factors : n=   1, max_OPT=  54, DM=1.0000 (0 misses), greedy_width_worst=1       (  0 >1), buy_both_worst=29/27 (1.0741)
+  grids             : n=   9, max_OPT=  64, DM=1.0000 (0 misses), greedy_width_worst=1       (  0 >1), buy_both_worst=29/16 (1.8125)
+  heterogeneous     : n=1400, max_OPT= 440, DM=1.0000 (0 misses), greedy_width_worst=10/9    ( 31 >1), buy_both_worst=8/5 (1.6000)
+  shared-root       : n=  12, max_OPT=  84, DM=1.0000 (0 misses), greedy_width_worst=1       (  0 >1), buy_both_worst=61/32 (1.9062)
+  substring-traps   : n= 400, max_OPT=  97, DM=1.0000 (0 misses), greedy_width_worst=21/19   ( 91 >1), buy_both_worst=18/13 (1.3846)
+  two-stars         : n=  12, max_OPT= 174, DM=1.0000 (0 misses), greedy_width_worst=1       (  0 >1), buy_both_worst=160/81 (1.9753)
+  uniform           : n=3250, max_OPT= 479, DM=1.0000 (0 misses), greedy_width_worst=15/13   (352 >1), buy_both_worst=2 (2.0000)
+
+[PASS] Suite 4a (Unit-cost variable-stride / compacted-edge exact minimax):
+  k= 1 (L= 4): OPT= 2, exact_minimax= 3, ratio=3/2    = 1.500000
+  k= 2 (L= 7): OPT= 3, exact_minimax= 5, ratio=5/3    = 1.666667
+  k= 3 (L=10): OPT= 4, exact_minimax= 7, ratio=7/4    = 1.750000
+  k= 4 (L=13): OPT= 5, exact_minimax= 9, ratio=9/5    = 1.800000
+  k= 6 (L=19): OPT= 7, exact_minimax=13, ratio=13/7   = 1.857143
+  k= 8 (L=25): OPT= 9, exact_minimax=17, ratio=17/9   = 1.888889
+
+[PASS] Suite 4b (Revealed-weight unit-stride 1-word L=2 exact minimax):
+  M=   2: OPT=   3, exact_minimax=   4, ratio=4/3        = 1.333333
+  M=   5: OPT=   6, exact_minimax=  10, ratio=5/3        = 1.666667
+  M=  10: OPT=  11, exact_minimax=  20, ratio=20/11      = 1.818182
+  M= 100: OPT= 101, exact_minimax= 200, ratio=200/101    = 1.980198
+  M=1000: OPT=1001, exact_minimax=2000, ratio=2000/1001  = 1.998002
+
+[PASS] Suite 5 (Hidden-length realizable-pair probe): 804 pairs checked, best=1 (1.0000)
+
+ALL SUITES PASSED in 136.59s!
