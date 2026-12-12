@@ -11,4 +11,4 @@ question = "For the actual nine-worker pool anchor, what portion of earlier priv
 draws_on = ["3daa2cdaf5fca64a12abf8e06b532e2770366407:research/composition-probes/pool-delivery-delay"]
 checkpoint = "research/validated-prefix-slack"
 base = "afeaab9d0e5ac1d43b67e50e7b893578127cf3c1"
-released = false
+released = true
