@@ -1,0 +1,13 @@
+id = "decoder-composition--pulse-debt"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "7f7b92c99898"
+claimed_at = "2026-12-12T14:53:41+00:00"
+expires = "2026-12-12T22:53:41+00:00"
+owned_paths = ["research/composition-probes/pulse-debt/"]
+mechanisms = ["repeated-input-pulse-phase"]
+programmes = ["decoder-composition"]
+question = "When an i9 reader regains its rate after a measured scanner or emitter pulse, does it regain the lost positions? Use the x4 identical blocks to isolate persistent completion debt and test a finite-credit explanation."
+checkpoint = "pulse-debt"
+base = "aac9e5c6d196e2b6b2948a9d7568ec4029dc71dd"
+released = false
