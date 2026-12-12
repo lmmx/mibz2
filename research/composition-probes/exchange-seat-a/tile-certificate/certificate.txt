@@ -1,0 +1,5 @@
+word (width)                         Smart LTR   clairvoyant, Smart's parent   clairvoyant, maximal parent
+11000000                           ( 8)          6                             5                             5
+1111110001111000                   (16)         12                            11                            10
+11000001100111100011000000011100   (32)         25                            22                            20
+prefix 1110 x4 (16) with maximal parent: clairvoyant 8 (Smart LTR: 12, i.e. 3 per 4 sites)
