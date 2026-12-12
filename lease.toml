@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 14 exchange turn: resolve the consecutive double-skip mirror-prefix question (2026-12-12-0051-seat-c-mirror-one-skip-depth4#1)"
 base = "19eb3fc7be9b02996fcf2b24a8afc19ed74502de"
-released = false
+released = true
