@@ -4386,3 +4386,29 @@ the right to independently decode its selections. Retain
 the address, MTF, carry, LF rank and coverage grants of BP.
 No timing arithmetic. Use *one* block-local scratch, verify
 full reconstruction and a second direct scan of the cuts.
+
+BQ preflight · the declared count equality fails in 378
+blocks, which have 1–7 unused selectors. Charge all of them
+as promised, including for prediction, assign zero bits
+and zero width beyond EOB, skip them only when charging
+actual regions and lines. The whole rule takes the longest
+prefix of complete coalesced groups that fits the budget.
+
+BQ result · N meets the half-mass screen. At 250,613
+of 501,448 declared selectors (499,822 actually consumed)
+forward gives 4,269 bytes, reverse 7,118, random 1,943.
+H 47.167%, Hr 53.098%, N **59.681%**. N pays in
+40,839,003 selector bits of 93,636,008, touching 103,325
+of 183,216 payload lines, with 27,424 nonempty separated
+regions, 10,774 entering with a digit, 5,334 continuing
+an earlier digit's exponent. Covers 88.25% of non-primary
+links. 2,162,434 pieces hold 125,153,425 bytes, 24,643,809
+pieces remain including 13,750,915 singletons. Only 10,556
+raw prefix bytes attach to the actual primaries. All these
+counts aggregate one copy, no rule has true bit offsets or
+prefix state by virtue of its priority. N at 75% gives
+91.68%. The shortest actual selector first is far weaker
+(39.44% at half). The oracle widest first with fractions
+truncated per block reaches 80.88%. Endpoints and direct
+cut scan agree. See priority.tsv and priority.txt. No claim
+that a decoder can buy a successful schedule at this price.
