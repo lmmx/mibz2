@@ -2849,3 +2849,26 @@ paired median vs retained D on both or ≤1.10 on both
 with raw addresses and ≤60% of its supply to advance.
 Inspect interactions and service variation before drawing
 any conclusion. Real i9 and paid acquisition still open.
+
+Physical checkpoint · 14:01. I initially saw stale origin/evidence.
+The checkout tracks only master by default. Explicitly fetching
+the evidence ref resolves the discrepancy. The sentinel run
+finished on the i9 at 13:11:54 UTC. Verified the exact receipt,
+size and two matching SHA-256 references at 8ab109583, replayed
+the scorer from the exact pin in isolation. Output matches
+byte for byte. See physical-tour.py physical-tour.log. 9 byte
+validation children, 108 measurements. **Registered STOP**.
+Seq/W3 T/C 0.87842 / 0.87592, all 12 wins. D10 (actual eight
+lazy workers, 32 window) 156.4591 ms vs C 158.4235 ms and S
+158.7262, paired T/C 0.98711 [0.95773,1.00329] and T/S
+0.98823 [0.97204,1.01046], 8/12 each. RSS ratios T/C
+1.08993, T/S 1.10604. T/C process CPU 0.91078, all wins.
+Median paired worker-capacity residual ΔCPU−nΔwall 3.52
+worker-ms at 3 and 114.85 at 8, independently checked as in
+the physical researcher's readback #3075. This is an identity
+with non-worker time and idle capacity still confounded.
+Their branch handles the queue retirement. Do not rerun.
+The user question now includes whether the new formulation
+can make an actual *next usable prefix* earlier, and what
+must be in memory for its validation. All measured values
+on historical builds remain comparators only.
