@@ -2706,3 +2706,73 @@ that miss the primary. Also check the degenerate cursor at
 n=1. Include timed VM reference from actual runs through raw
 output for primary-only and to band dictionary for h=16.
 No end-to-end claim. Quantify extra work active at h0.
+
+AR result · exact and very far from paid success. 198,790
+pairs of small arbitrary marked inputs with and without
+singleton frames, 431 blocks, all short cases, large shift
+case, matched every h16 band on the pin. h0 writes
+209,706,557 bytes with 431 primary literals + 15,147,690
+literal discoveries + 5,413,900 nonoverlapping copies.
+Of the copies **1,531,952** at length ≥16 cover **181,246,280
+B**. Only 28,460,277 new or short bytes. No supplied
+spelling or order. Each source remembers only the range
+it created and the net translation. The h0 one-copy
+diagnostic on preformed maximal runs took **215 ms setup
+and 1,324 ms writing**, depth 2,661 with no singleton
+frames (165,090 without the elision). 24.85M directory
+lookups and an additional 105.51M linear advances, peak
+8,403,026 retained bytes in the working vectors for that
+reference; no time claim for a reader. The bad
+L=255 followed by n−1 zeroes, mark 0, did n−2 one-letter
+copies even though the warm jump always succeeds.
+See firstwrite.py, firstwrite.log and firstwrite.tsv.
+
+At h16 the very same algorithm wrote the **entire**
+12,075,808-byte reverse wire dictionary (one entry per
+band including its final thin byte and terminal singletons)
+with 755,025 first literals plus 829,895 copies besides
+the terminal letters. 200.78 ms creating the generic layout
+and 90.81 ms doing the actual induction and spelling, with
+counters; the second number is interesting relative to AO
+but the setup is slower than T's entire construction and
+there is no paid join in it. Need a matched implementation
+before comparison.
+
+### AS · send only the large placements from actual discovery
+
+The h0 output-only computation above induces a grammar-free
+programme at **first write**. Coalesce literal discoveries
+and small requests into a single literal seed, ordered
+as on the final raw tape. Keep only sufficiently long copies.
+Send one (fresh length to right, donor position, length)
+u64 per placement and one extra final fresh length. At 16,
+before RLE1, this costs ~40.72 MB. There is no proof of an
+economical acquisition yet. The question here is what its
+evaluation can actually buy. Do not duplicate a placement
+at the seam. Donors are disjoint and in the produced suffix.
+
+A way to absorb the last clock: exclude from copies only
+the five positions of a possible count (every quartet and
+the following position), in both receiver and donor.
+Normalize by clipping away contaminated pieces and merging
+adjacent fresh gaps. Every accepted count and all four
+letters that force it are now in the seed. Inside the seed
+put a dummy different from both neighbours only when two
+fresh pieces would otherwise join equal symbols. With all
+five true positions fresh, no old count is broken, and
+dummy separators prevent new ones. The ordinary RLE1 scan
+on the seed is sufficient. A donor's phase is the **number**
+of earlier true edits when it was written (counting from
+right). The phase is useful even if the count values are not
+available. Time an oracle with projected addresses and one
+using this small integer. Also study how to do without it.
+
+First export the unmodified first-write history from real
+maximal runs and primary, coalescing only dropped literals,
+recording exact direct source positions. Compare thresholds
+4,8,16,24,32,48,64. Audit all raw and expanded bytes and
+both CRCs. Check at every retained copy that no forbidden
+place reaches either endpoint. Count dummy separators and
+the actual number and maximum count phase. Seek a supply
+≤25% of raw with ≤2M independent placement decisions and
+≤18% new bytes. Price one-copy acquisition separately.
