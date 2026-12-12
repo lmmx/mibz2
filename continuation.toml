@@ -1,0 +1,11 @@
+action = "near-ci"
+by = "codex"
+claim = "scanner-edge"
+critical = false
+declared_at = 1797117852
+dep = "pr:3144@97c58e60f937e3482dc850f24a7a1c2a7d9f3674"
+independent = false
+key = "scanner-edge--near-ci"
+next = "Exact CI for near validation only under #3142. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
+priority = 1
+state = "waiting"
