@@ -9,3 +9,6 @@ key = "island-loans-i9-queue--integrate-admission-3076"
 next = "Independent integration of card-only admission PR #3076 via take-review, verify, exact-head merge and finish-review. Queue implementation requires a fresh ordinary lease. #3053 already independently reviewed at 3acd4f7f."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "539f5c828ce6"
+waiter_until = 1797086876
