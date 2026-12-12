@@ -1,0 +1,18 @@
+original5.tsv
+wall trial/control median 0.9412 range 0.8893..1.0629 below 1 4/5
+wall saving ms median 25.9142 range -27.5290..52.3461 below 0 1/5
+writer saving ms median 25.2495 range 11.4194..32.3883 below 0 0/5
+other saving ms median -3.5604 range -38.9484..19.9578 below 0 3/5
+writer ratio median 0.8083 range 0.7716..0.9131 below 1 5/5
+original15.tsv
+wall trial/control median 0.9404 range 0.8762..1.0407 below 1 13/15
+wall saving ms median 27.0265 range -17.9758..57.9794 below 0 2/15
+writer saving ms median 27.2555 range -9.6895..37.0267 below 0 1/15
+other saving ms median -2.4111 range -33.8142..20.9527 below 0 10/15
+writer ratio median 0.7965 range 0.7374..1.0720 below 1 14/15
+paid.tsv
+wall trial/control median 0.8906 range 0.8407..0.9642 below 1 5/5
+wall saving ms median 58.1383 range 20.5955..93.1735 below 0 0/5
+writer saving ms median 23.5550 range 15.7276..36.1337 below 0 0/5
+other saving ms median 25.4008 range 4.8679..57.0398 below 0 0/5
+writer ratio median 0.8413 range 0.7755..0.9080 below 1 5/5

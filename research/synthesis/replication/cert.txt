@@ -1,0 +1,16 @@
+open
+workers 1 blocks 1724 pool fallback false identical bytes 838800784
+workers 3 blocks 1724 pool fallback false identical bytes 838800784
+workers 9 blocks 1724 pool fallback false identical bytes 838800784
+tour
+workers 1 blocks 1724 pool fallback false identical bytes 838800784
+workers 3 blocks 1724 pool fallback false identical bytes 838800784
+workers 9 blocks 1724 pool fallback false identical bytes 838800784
+open_sk
+workers 1 blocks 1724 pool fallback false identical bytes 838800784
+workers 3 blocks 1724 pool fallback false identical bytes 838800784
+workers 9 blocks 1724 pool fallback false identical bytes 838800784
+tour_sk
+workers 1 blocks 1724 pool fallback false identical bytes 838800784
+workers 3 blocks 1724 pool fallback false identical bytes 838800784
+workers 9 blocks 1724 pool fallback false identical bytes 838800784

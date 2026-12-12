@@ -1,0 +1,12 @@
+3 False tour ms 866.77 794.96 paired 0.9091 range 0.6195..1.0199 below 15/16
+3 False tour cpu 2683.35 2471.50 paired 0.9108 range 0.6225..1.0181 below 15/16
+3 True tour ms 851.70 781.75 paired 0.9285 range 0.8913..1.0987 below 15/16
+3 True tour cpu 2624.14 2434.14 paired 0.9211 range 0.9056..1.0027 below 15/16
+1 True tour ms 2012.06 1849.90 paired 0.9343 range 0.6069..0.9981 below 8/8
+1 True tour cpu 2161.27 1977.45 paired 0.9401 range 0.6258..1.0559 below 7/8
+1 False tour ms 2038.75 1863.32 paired 0.8843 range 0.7132..0.9683 below 8/8
+1 False tour cpu 2154.12 1975.40 paired 0.8941 range 0.7212..0.9777 below 8/8
+9 False tour ms 786.37 757.18 paired 0.9632 range 0.7665..1.0944 below 5/8
+9 False tour cpu 3073.03 2873.61 paired 0.9249 range 0.7764..1.0704 below 6/8
+9 True tour ms 782.97 729.24 paired 0.9092 range 0.8701..1.0130 below 7/8
+9 True tour cpu 3022.17 2782.49 paired 0.9100 range 0.8719..1.0226 below 7/8
