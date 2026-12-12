@@ -11,4 +11,4 @@ question = "When a ready block must vacate its worker, what fraction of a measur
 draws_on = ["392771e38d849b5442dd2551858b40c79065a900:research/composition-probes/tour-release"]
 checkpoint = "research/paired-release-account"
 base = "fc99b663a71e9b334f239356074982ba522f8372"
-released = false
+released = true
