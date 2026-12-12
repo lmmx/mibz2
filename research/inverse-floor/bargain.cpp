@@ -2,6 +2,7 @@
 struct Screen:Clause{
     using Row=V<u>;
     std::set<Row> previous;
+    bool binary=false;
     u seed=33757;
     u rnd(){seed^=seed<<13;seed^=seed>>17;seed^=seed<<5;return seed;}
     void ask(V<double>&price,u strength,u maxout){
@@ -35,6 +36,46 @@ struct Screen:Clause{
                 if(!previous.contains(w.clause))newrows.emplace_back(val,std::move(w));
             }
         }
+        if(binary){
+            V<V<Part>> front(limit),back(limit);
+            for(u h=1;h<limit;h++){
+                front[h]=pick(p[h]);back[h]=pick(q[h]);
+            }
+            // Middle occurrence i. An incoming prefix of h edges
+            // cannot precede an outgoing suffix of L-h edges.
+            // Force two intervening strict inequalities for one key.
+            auto walk=[&](u a,u b,u h){
+                Witness v;
+                for(u j=h;j;j--){auto x=p[j][a];v.walk.push_back(x.edge);a=x.prior;}
+                std::reverse(v.walk.begin(),v.walk.end());
+                for(u j=limit-h;j;j--){auto x=q[j][b];v.walk.push_back(x.edge);b=x.prior;}
+                describe(v);return v;
+            };
+            for(u i=0;i<ident.size();i++){
+                u c=at[i];
+                if(cells[c].high-cells[c].low<3||z[c]<1e-7)continue;
+                for(u h=1;h+1<limit;h++){
+                    auto r=back[limit-h][c];u x=r.id;
+                    double sum=p[h][i].cost+r.cost;
+                    if(sum>=1||x==i)continue;
+                    for(u a=h+1;a<limit;a++){
+                        auto l=front[a][c];u y=l.id;
+                        if(y==x||y==i||l.cost+q[limit-a][i].cost>=1)continue;
+                        auto w=walk(i,x,h),v=walk(y,i,a);
+                        auto&out=w.clause;
+                        out.insert(out.end(),v.clause.begin(),v.clause.end());
+                        std::sort(out.begin(),out.end());out.erase(std::unique(out.begin(),out.end()),out.end());
+                        out.erase(std::remove(out.begin(),out.end(),c),out.end());assert(!out.empty());
+                        double cost=0;
+                        for(u elem:out)cost+=z[elem];
+                        if(cost>1.-1e-7||previous.contains(out))continue;
+                        lowest=std::min(cost,lowest);
+                        w.walk.insert(w.walk.end(),v.walk.begin(),v.walk.end());
+                        newrows.emplace_back(cost,std::move(w));
+                    }
+                }
+            }
+        }
         std::sort(newrows.begin(),newrows.end(),[](auto&x,auto&y){return x.first<y.first;});
         V<Witness> out;
         for(auto&[val,w]:newrows){
@@ -52,10 +93,10 @@ struct Screen:Clause{
     }
 };
 int main(int argc,char**argv){
-    assert(argc==4);
+    assert(argc==4||argc==5);
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
-    Screen g;g.init(argv[1],std::stoul(argv[2]),std::stoul(argv[3]));
+    Screen g;g.binary=argc==5;g.init(argv[1],std::stoul(argv[2]),std::stoul(argv[3]));
     std::cout<<g.cells.size()<<' '<<g.k<<'\n';
     for(auto c:g.cells)std::cout<<c.w<<' '<<c.n<<' '<<c.original<<'\n';
     std::cout.flush();

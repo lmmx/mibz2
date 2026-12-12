@@ -1,0 +1,2 @@
+marked11 rows 1244 weight 6085715969 cap 10000001 min 609 max 756
+common16 rows 690 weight 1944579564 cap 10000002 min 195 max 265

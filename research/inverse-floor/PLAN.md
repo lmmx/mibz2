@@ -8302,3 +8302,18 @@ Also seek how many EXAMPLES at the selected keys must
 actually deviate from a fixed assignment in the binary
 schedule. Can these exceptions be induced at zero
 declarations of additional types? No universal claim.
+
+CN g result · EXACTLY 48 keys at two options. See antichain.md.
+The 47-key freedom optimum cannot also give the binary optimum.
+356 integer witnesses, including two that force three different
+times unless another key is allowed to differ. All 31 leaves of
+the pricing tree require 48. A set of 48 reaches 16 with the
+earliest available level assigned at closure on every definition.
+Only 3,241 eligible and 79 late. With these exact 48, 77 forced
+high by local windows and two more by disjoint residual switches.
+63 changes with an arbitrary preferred slot per key was also
+feasible in assignment search, not an online result. Separate
+bounds at marked 11 require between 609 and 756 flexible
+keys with any number of slots, joint 16 needs 195 to 265.
+All certificates replayed (keycheck.py, bitcheck.py, bitdebt.py,
+bandproof.py). Optional search recipes in reprice.sh.

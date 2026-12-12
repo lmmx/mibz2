@@ -8,8 +8,8 @@ from scipy.optimize._highspy._core import _Highs as Highs, HighsStatus, HighsMod
 
 
 class Screen:
-    def __init__(self, mode=0, limit=16):
-        self.p=Popen(['../../target/bargain','../../target/floor/attributes.bin',str(mode),str(limit)],text=True,stdin=PIPE,stdout=PIPE)
+    def __init__(self, mode=0, limit=16,binary=False):
+        self.p=Popen(['../../target/bargain','../../target/floor/attributes.bin',str(mode),str(limit)]+(['binary'] if binary else []),text=True,stdin=PIPE,stdout=PIPE)
         self.size,self.keys=self.row()
         self.which=[self.row() for i in range(self.size)]
         self.limit=limit
@@ -24,8 +24,9 @@ class Screen:
         a=[]
         for i in range(int(n)):
             r=self.row()
-            assert r[-self.limit-1]==-1
-            a.append((r[:-self.limit-1],r[-self.limit:]))
+            j=r.index(-1)
+            assert len(r)-j-1 in (self.limit,2*self.limit)
+            a.append((r[:j],r[j+1:]))
         return float(v),a
     def check(self,quote):
         self.answer(0,quote)

@@ -1,0 +1,2 @@
+keys 38052 two options 48 height 16 eligible 3241 later 79
+lower 48 witnesses 356 three levels forced 2 leaves 31 depths [(3, 1), (4, 9), (5, 6), (6, 3), (7, 8), (8, 4)]
