@@ -1,12 +1,15 @@
 """Summarise AX. Nanoseconds are serial diagnostics, including setup separately."""
 import csv
+import gzip
+from pathlib import Path
 from collections import defaultdict, Counter
 
 
 def sums(file, key, keep):
     a = defaultdict(Counter)
     seen = defaultdict(set)
-    with open(file + ".tsv") as f:
+    name = Path(file + ".tsv")
+    with (name.open() if name.exists() else gzip.open(str(name) + ".gz", "rt")) as f:
         for row in csv.DictReader(f, delimiter="\t"):
             r = {k: int(x) for k, x in row.items()}
             sub = tuple(r[k] for k in key.split())

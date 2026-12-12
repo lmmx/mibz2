@@ -3600,3 +3600,57 @@ passing layout, then select a matched h16. Reconstruct
 physical instructions and compare with Dkeep as in AZ,
 or isolate the obstruction and try alignment work. No
 inline variable-length moves in the measured interpreter.
+
+BE result · 0/720 pass. All cuts and alarm controls
+agreed. See phrases.txt and phrases-all.txt, per-block
+data phrases.tsv.gz (gzip -n -9 after cpp.sh phrases).
+Including the terminal materially improves the frontier.
+Best byte result h12, rate threshold 4 including the
+terminal. 76,224,640 B, 9,442,462 commands. 933,061
+too many bytes. Per-band identities could not capture
+the equality of different colourings.
+
+### BF · use the order already on the other axis
+
+Number the return bands by destination in U (row order
+at the cut *before* their spellings). Fix length k. On
+the subsequence whose word length is ≥k, the first k
+letters are nondecreasing. This follows by pulling F
+letter equality through the stable Ψ steps. In particular
+words of any fixed length k in this order are sorted.
+Coalesce exact duplicates with one 'last of length k'
+slot and one byte equality per band. No byte sort or
+hash. If a longer word has a given whole word as
+prefix the nearest strictly longer word to the left
+or right will witness it. The same lemma applies to
+the subset of already selected longer words. One
+decreasing stack from each end suffices.
+
+There is a further economical transformation independent
+of equality. Issue the first surviving use of a repeated
+word as **ordinary letters** in the literal pool. Name
+their address for all remaining copies. The number of
+source bytes is exactly unchanged and ordinary unedited
+command count cannot rise. The dictionary location now
+emerges during placement. When a whole word appears as
+a prefix of a longer selected word, give it that longer
+address, including the case of only one use and the case
+where its donor will appear later (requires a patch or
+two passes, to be charged). Keep any terminal excluded
+from the reference in the literal stream. Distinguish
+actual counts of class comparisons, reused identities,
+and whether a forward reference is required.
+
+Test exact coalescence with and without the literal first
+placement. Also test covering selected words by any
+longer selected one with first placement, and including
+one-use candidates that fit a longer already selected
+word where they pass a fixed ≥8 length floor. Same BA
+markers and true count prices in each case. h6,8,10,12,16.
+Gates 4,6,8,10,12,16,24 (length and volume per use),
+both terminal settings. Compare to Dkeep's two gates,
+report costs and check lexical lemmas against a slow
+independent reference. Multiple appearances of the same
+bytes need not share the event bit. Keep each band's
+flag independent. Seek a causal mode passing jointly,
+and investigate rank-only sharing if covering helps.
