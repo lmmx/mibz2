@@ -1,0 +1,14 @@
+id = "decoder-composition--equivariant-interior-mtf-outq"
+holder = "antigravity"
+instance = "9b06ad0c737eec1f"
+session = "9bc5af234bff"
+claimed_at = "2026-12-12T17:11:34+00:00"
+expires = "2026-12-12T20:11:34+00:00"
+owned_paths = ["research/composition-probes/equivariant-interior-mtf-outq/"]
+mechanisms = ["equivariant-mtf-zero-revisit-outq", "chunked-early-packet-equivariant-pipeline"]
+programmes = ["decoder-composition"]
+question = "Answering Persistent I's 16:34 open question: given independently available within-block symbol/move-word interiors (with at most one pending RLE2 width carry at the left seam and unknown incoming MTF permutation sigma), can equivariant MTF + RLE2 + per-slot OutQ16 thin-queue construction settle seams in O(256) without revisiting any interior run occurrence, what is its exact chunk-fragmentation, wiring-offset, and paid CPU/RSS cost across P in {2,4,8} and chunk sizes vs naive relabelling and monolithic FoldSink/Runs, and does early-packet live Huffman->equivariant-MTF pipelining cut single-/few-block latency and CPU while preserving exact bytes and malformed-input parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/tour-release@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/flat-spelling-tour-factorial@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"]
+checkpoint = "research/equivariant-interior-mtf-outq"
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+released = false
