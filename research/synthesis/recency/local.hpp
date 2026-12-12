@@ -7,6 +7,7 @@ struct Raw {
     Bytes rank;
     vector<int> width;
     int n=0;
+    Raw()=default;
     explicit Raw(const Tape& t){
         int i=0;
         auto read=[&](){

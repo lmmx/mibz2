@@ -65,7 +65,7 @@ struct Tile {
     unsigned heavy=0;
     Names z;
     // Shape before names. Leave a heavy mark to a separate singleton.
-    void make(const Byte* ranks,const int* width,int size,int mark,bool& simd){
+    void make(const Byte* ranks,const int* width,int size,bool& simd){
         for(;k<std::min(size,16);k++){
             int w=width[k],a=w<=16?w:0;
             if(m+a>64)break;
@@ -81,7 +81,6 @@ struct Tile {
             if(_mm_testz_si128(deep,deep)){simd=true;z.vector(r);}
         }
         if(!simd)z.scalar(ranks,k);
-        (void)mark;
     }
     U sites(unsigned g)const{
         U s=_pext_u64(g,~U(heavy));
@@ -123,14 +122,14 @@ struct State {
     }
     template<bool Audit> void advance(const Byte* r,const int*w,int n,int target){
         bool vector;
-        Tile z;z.make(r,w,n,target-h.n,vector);
+        Tile z;z.make(r,w,n,vector);
         int k=z.k;
         ++b.tiles;b.events+=k;b.heavy+=pop(z.heavy);
         if(vector)b.vector+=k;else if(k==16)b.deep+=k;else if(n<16)b.tails+=k;else b.overflow+=k;
         if constexpr(Audit){
             Names ref;ref.scalar(r,k);assert(ref.same(z.z,k));
         }
-        // The three exceptional singletons of a split primary are dealt
+        // The singleton and adjacent sides of a split primary are dealt
         // with by forcing this event into its own call in run().
         bool mark=h.n<=target&&target<h.n+z.n;
         bool breaklong=mark&&k==1&&w[0]>16;
@@ -205,7 +204,8 @@ struct State {
         while(b.events<n){
             int i=b.events;
             int k=std::min(n-i,16);
-            // Only visits the marked packet when in the next 16 widths.
+            // Look ahead through widths up to the primary. If a heavy
+            // event contains it, end the packet before that event.
             if(h.n<=target){
                 int x=h.n;
                 for(int j=0;j<k;j++){
@@ -220,13 +220,16 @@ struct State {
         };
         for(U z:cold)finish(z);
         for(U u=live;u;u&=u-1)finish(old(ctz(u)));
+        seal(a.n);
+    }
+    void seal(int n){
         int sum=0;
         for(int i=0;i<256;i++){
             int t=h.counts[i];h.counts[i]=sum;sum+=t;
             h.at[i+1]+=h.at[i];
         }
         h.counts[256]=sum;
-        assert(b.marks==1&&h.root>=0&&h.m==b.projections&&sum==h.n&&h.n==a.n&&h.at.back()==h.m);
+        assert(b.marks==1&&h.root>=0&&h.m==b.projections&&sum==h.n&&h.n==n&&h.at.back()==h.m);
         for(int i=0;i<h.m;i+=64)h.origin.push_back(i);
         h.origin.push_back(h.m);
         auto& g=h.g;g.n=h.n;g.ports=h.m;
