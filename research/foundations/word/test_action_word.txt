@@ -1,0 +1,8 @@
+maps 2 10016
+maps 3 10729
+maps 4 75536
+jumps 2 10729
+jumps 3 14096
+jumps 4 25625
+jumps 5 56656
+prefix_images 51448896
