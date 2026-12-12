@@ -1,0 +1,7 @@
+{
+  "invalid_inputs_rejected": 6,
+  "minimal_mark_selected_checks": 39,
+  "abcd_adjacency_only_span": 3,
+  "abcd_labelled_chain_length": 1,
+  "abcd_true_lce": 0
+}
