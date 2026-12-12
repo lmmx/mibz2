@@ -11,4 +11,4 @@ question = "Does a higher sampled scanner CPU count recur in otherwise similar o
 draws_on = ["329e3c95c9ea80cb9bb8dc65578efbf7ea4ec090:research/composition-probes/scanner-local-finish/split.py", "02bce1e975a90faf16a4a0c005bfd12471731169:examples/ab.rs", "b1b74260b8a3616e52beeabc1030e292d2c087f3:release-scaling/"]
 checkpoint = "research/scanner-service-archive"
 base = "54d632758939fdcbd109e30093d9c5a4cf251979"
-released = false
+released = true
