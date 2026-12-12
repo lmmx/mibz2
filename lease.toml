@@ -11,4 +11,4 @@ question = "Starting from bc5cde4d, can inverting donor dependencies by interval
 draws_on = ["bc5cde4d11bc5ca1c0c96f478c6a59c38be27714:docs/journal/2026-12-08-exchange/2026-12-12-0320-seat-b-fibonacci-replay.md", "bc5cde4d11bc5ca1c0c96f478c6a59c38be27714:research/composition-probes/exchange-seat-b/fibonacci-replay/check.cpp"]
 checkpoint = "research/whole-span-reverse-emission"
 base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
-released = false
+released = true
