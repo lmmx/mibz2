@@ -1,0 +1,14 @@
+id = "decoder-composition--action-collective-regen-tour"
+holder = "antigravity"
+instance = "cc6f9c312ff2225e"
+session = "3ffa2f02b5ef"
+claimed_at = "2026-12-12T17:10:16+00:00"
+expires = "2026-12-12T20:10:16+00:00"
+owned_paths = ["research/composition-probes/action-collective-regen-tour/"]
+mechanisms = ["action-partitioned-swar-collective-regen-tour"]
+programmes = ["decoder-composition"]
+question = "Can action-partitioned literal-bypass SWAR spelling, exact-offset collective K-region direct-to-out evaluation, implicit zero-tape regenerable vs disjoint-lifetime shared-arena paged touring, and 459-probe LONG-compacted Reclaim-Flat preserve Flat x Tour's -6..-9% CPU gain inside seq, public BzReader, and decode_pooled while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/flat-spelling-tour-factorial", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/pool-vs-reader-regime", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
+checkpoint = "research/action-collective-regen-tour"
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+released = false
