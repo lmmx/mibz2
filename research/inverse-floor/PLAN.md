@@ -3382,3 +3382,45 @@ the serial VM cost of setup increased from 171 ms to
 249 ms for carry on ×1. It explicitly builds the diagonal
 before a dedicated annotation pass. Separate h0 writing
 is still over a second. Do not claim a speedup.
+
+### BB · identify the strict letters before the order
+
+Independent synthesis 81aa931ef shows the strict stack
+can elide a fresh equal-width call. A geometric criterion
+for all such calls follows by looking in the other
+direction. Use the same primary split, on a full cycle.
+Treat widths >1. For K put A=K. Pull the *whole interval*
+back by Ψ, using the LF images of the pieces as partition.
+
+* A intersects at least two images. K is strict.
+* A equals a complete image LF(J). K is non-strict,
+  with immediately preceding equal-width strip J.
+* A lies properly in one image. Apply its inverse
+  translation to A and repeat.
+
+No marked-order query. Proof. A non-strict arrival of
+width h must be inside a prior h-frame. Choose the last
+h-wide strip J on this path. Between J and K all h rows
+travel in single strips wider than h. On reversing, the
+first two cases are impossible there. The first equality
+therefore recovers J. Conversely any returned J advances
+all h rows up to K. Any nested wider frame must have
+closed by K since its width cannot fit in K. So on the
+first definition of J, K is necessarily entered at exactly
+h. A prior invocation of K by another path would consume a
+row twice. The full-cycle condition guarantees termination
+via the primary singleton. The equal-width predecessor
+edges are chains since a next equal-width passage, if any,
+is unique in both directions. Conceptually compress the
+chains, leaving their intervening excursions into wider
+words to pay for. No budget yet for finding the chains.
+
+Test independently against the forward writer, including
+exact *identity* of the prior h-strip, compare the number
+of immediate, delayed and obstructed pulls. Verify all
+small primitive marks. On the pin record the volumes
+through h0 and h16. A short chain can be expensive to
+prove. Seek a faster certificate starting from crossings.
+Compare a chain-aware address or instruction scheme to
+the present AR accounting if it reveals new structure.
+Keep the BA h16 evaluation on the list.
