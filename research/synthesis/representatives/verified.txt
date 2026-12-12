@@ -1,0 +1,2 @@
+16000 packet lists, 159981 prefix checks with arbitrary seeds, lengths 0..16383, all 9 literal widths
+233 blocks, 209700196 bytes with residuals verified. visits, packets, dictionary, literal bytes, packet bytes, header bytes [26567581, 6568581, 16030548, 21668071, 105097296, 2065160]
