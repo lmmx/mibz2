@@ -15,7 +15,7 @@ struct Span {
 // Make the command list in payload order in one tour over the *heads*.
 // Positions for the extreme witness use that same tour. Revisit nonempty
 // commands once to substitute the final offsets.
-inline bool demand(vector<Item>& v,int root,int n,int decoded,Bytes& out,Requests& s) {
+template<bool periodic> inline bool demand(vector<Item>& v,int root,int n,int decoded,Bytes& out,Requests& s) {
     int k=v.size(),j=root,total=0,rows=0;
     vector<Span> q;
     out.resize(decoded);
@@ -54,7 +54,9 @@ inline bool demand(vector<Item>& v,int root,int n,int decoded,Bytes& out,Request
         auto& e=q[i];bool full=!e.state;
         if(full){l=e.lo;h=e.hi;e.state=1;++s.main;}
         else{++s.nested;s.extra+=h-l;}
-        int a=l+e.dx,u=index[a>>shift];
+        int a=l+e.dx;
+        if constexpr(periodic) if(e.dx>0&&a<h)a=h;
+        int u=index[a>>shift];
         while(u<r&&q[u].hi<=a){++u;++s.checks;}
         stack.push_back({i,l,h,u,full});
         s.peak=std::max(s.peak,int(stack.size()));
@@ -65,12 +67,27 @@ inline bool demand(vector<Item>& v,int root,int n,int decoded,Bytes& out,Request
             auto& t=stack.back();
             auto& e=q[t.x];
             int a=t.lo+e.dx,b=t.hi+e.dx,i=t.cursor;
+            if constexpr(periodic) {
+                if(e.dx<0)b=std::min(b,t.lo);
+                else a=std::max(a,t.hi);
+            }
             if(i<r&&q[i].lo<b){
                 ++t.cursor;++s.edges;
                 if(q[i].state!=2)enter(i,std::max(a,q[i].lo),std::min(b,q[i].hi));
             } else {
-                if(a<t.hi&&t.lo<b)++s.both;
-                std::memmove(out.data()+t.lo,out.data()+a,t.hi-t.lo);
+                int len=t.hi-t.lo,d=std::abs(e.dx);
+                if(d<len)++s.both;
+                if(periodic&&d<len) {
+                    // If the source points left, [lo-d,lo) is ready.
+                    // If right, [hi,hi+d) is ready. Each fill doubles it.
+                    int sent=0;
+                    while(sent<len) {
+                        int take=std::min(len-sent,d+sent);
+                        if(e.dx<0)std::memcpy(out.data()+t.lo+sent,out.data()+t.lo-d,take);
+                        else std::memcpy(out.data()+t.hi-sent-take,out.data()+t.hi+d-take,take);
+                        sent+=take;
+                    }
+                } else std::memmove(out.data()+t.lo,out.data()+t.lo+e.dx,len);
                 if(t.whole)e.state=2;
                 stack.pop_back();
             }
@@ -78,7 +95,7 @@ inline bool demand(vector<Item>& v,int root,int n,int decoded,Bytes& out,Request
     }
     return s.main==r;
 }
-template<bool extreme=true> inline bool direct(const Column& c,Bytes& out,Stats& s,Requests& req) {
+template<bool extreme=true, bool periodic=false> inline bool direct(const Column& c,Bytes& out,Stats& s,Requests& req) {
     auto plan=project(c,counts(c));
     if(plan.unfinished)return false;
     vector<Item> items;
@@ -88,6 +105,6 @@ template<bool extreme=true> inline bool direct(const Column& c,Bytes& out,Stats&
         if(!trace.run(g))return false;
         items=std::move(trace.items);
     }
-    return demand(items,s.root,c.n,plan.output,out,req);
+    return demand<periodic>(items,s.root,c.n,plan.output,out,req);
 }
 }

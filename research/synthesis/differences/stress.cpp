@@ -2,11 +2,16 @@
 #include "../diagonal/test.hpp"
 #include <random>
 using namespace crossing;
+#ifdef PERIODIC
+constexpr bool wrap=true;
+#else
+constexpr bool wrap=false;
+#endif
 void check(const Column& c, int m=0) {
     Dense d(c);
     auto x=d.scalar(c.primary);
     crossing::Stats s;Requests q;Bytes y;
-    bool b=direct(c,y,s,q);
+    bool b=direct<true,wrap>(c,y,s,q);
     assert(b==(x.has_value()&&c.n==d.period)&&(!b||*x==y));
     if(m)std::cout<<m<<','<<c.n<<','<<c.runs.size()<<','<<s.chains<<','<<s.steps<<','<<q.main<<','<<q.nested<<','<<q.bytes<<','<<q.extra<<','<<q.peak<<'\n';
 }

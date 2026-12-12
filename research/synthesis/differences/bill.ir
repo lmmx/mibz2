@@ -1,0 +1,6 @@
+8,937,808,424 (100.0%)  PROGRAM TOTALS
+ 8,937,800,036 (100.0%)  bill.cpp:kernel(Column const&, std::vector<unsigned char, std::allocator<unsigned char> >&, crossing::Stats&, crossing::Requests&)
+ 4,325,592,929 (48.40%)  bill.cpp:contract(crossing::Segments&, crossing::Stats&)
+ 2,012,633,555 (22.52%)  bill.cpp:complete(std::vector<crossing::Item, std::allocator<crossing::Item> >&, crossing::Stats&, std::vector<unsigned char, std::allocator<unsigned char> >&, int, int, crossing::Requests&)
+ 1,819,022,295 (20.35%)  bill.cpp:wires(Column const&, diag::Plan const&, crossing::Stats&)
+   780,329,389 ( 8.73%)  bill.cpp:substitute(Column const&)
