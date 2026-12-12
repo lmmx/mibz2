@@ -1,0 +1,16 @@
+measure total max
+n 209706557 900000
+runs 15148086 179972
+diagonal 663939 9086
+flags 12030 1234
+before_groups 2384 38
+after_groups 3914 89
+before_extra 6 1
+after_extra 0 0
+before8 8472 1226
+after8 7107 1201
+before16 7184 1182
+after16 5954 1137
+derive_ns 101565772 5612984
+before_ns 34562394 613253
+after_ns 45954600 1385062

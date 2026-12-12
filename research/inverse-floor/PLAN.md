@@ -4023,3 +4023,34 @@ adjacent counts and overclaimed terminal errors.
 Count all extra barriers in the pin, include their
 costs even if repeated short-orbit events are ignored
 in a later optimized full-cycle variant.
+
+BL preflight refinement. The d=0 shortcut for the
+missing final count requires Ψ^n(p)=p. For a non-dividing
+short cycle, use D at the *actual* final row or E at its
+successor. In particular evaluate the finite text from
+Ψ(p) through Ψ^n(p) and test the alarm on Ψ^(n+1)(p).
+The emitted raw bytes can repeat even when the RLE state
+cannot. Check that case explicitly.
+
+BL result · AFTER chosen. The first independent check
+compared preceding letters starting one row too early
+(use L[x] itself as the one immediately before x).
+Corrected in the audit, no change to deriving D or E.
+All 31,854 small sets, 276,054 laps including 169,296
+nondividing short cycles, 13,414 terminal errors and
+every count byte passed. 10,004 errors if the shortcut
+tests primary for the final alarm in that generality.
+On pin D costs 2,384 marked strips and six extra splits,
+E 3,914 and **zero** extra splits. 7,107 additional
+terminals at h8, 5,954 at h16. All 12,030 candidates,
+12,029 accepted and the decoded bytes exact. See
+endtags.txt/log. AY with one extra merge sweep still
+costs 101.57 ms per copy on the VM in the reference,
+a real acquisition obligation. The zero-split fact
+might suggest a much simpler certificate. Test it
+before making any assertion of generality.
+
+Physical closure: readback #3090 merged under gates,
+queue row retired and hold released. Remote exact
+signal-retirement workflow 48994037127 dispatched
+after the repository's positive retirement check.
