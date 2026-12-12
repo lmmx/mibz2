@@ -638,3 +638,49 @@ independent and parallel reproduction. Before further variants of
 the mathematical programme, test this premise on an end-to-end
 unmodified-reader path. PR #3053 pin checks green and the independent
 continuation ready as of 09:55. No queue signal or i9 measurements.
+
+Checkpoint 10:32 UTC. The fully paid reader test is independently
+reviewable at #3061. The matched point 0.9126 on Seq repeats the
+direction. W3 and D8 inconclusive. The compact affine tape reduced
+peak backing storage to 469,824 B per worker but missed the speed rule.
+See a99cb348b on master and the trial branch. Both #3053 and #3061
+remain outside the workstation until review and the usual queue.
+The foundations contour result cb27b224f is especially relevant to
+lowering the number of requests. Here first settle the missing clock.
+
+### P · two clocks from one forward stream
+
+N supplied post-expansion length and addresses. Retain ONLY the raw
+plan. A record gives the fresh length, the subsequent earlier raw source
+and raw copy length, and one bit to discard a dummy before this fresh
+interval. Three 20-bit integers in one u64, plus terminal gap. Use the
+same raw N seed, including the dummies, with q=colex,k=4. No weighted
+locations or count positions supplied.
+
+Read events from the seed once. Maintain a sorted list in produced
+raw coordinates with the signed cumulative output shift *after* each
+count. To copy [s,s+l), locate the first event at least s and the
+cumulative shift immediately before it. That gives the post-expansion
+source. Translate the events in the interval forward in order. Every
+one is final and every nonfresh event is encountered once through this
+loop regardless of its copy depth. This gives both the new target shift
+and the copy's weight. The source is wholly in the past. Use a lazily
+filled directory at grain 256 storing the first event at or after page
+start. The page may still be empty when requested. Total work beyond
+seed scan and spelling O(G b + e + n/G) for b records, e events, G=256
+(or binary search in the indexed page). Storage O(e + n/G). Revisit
+the per-copy search if costly. Also test the full unweighted plan with
+an ordinary dense finish, and compact weighted spans (same u64 in
+decoded units with expanded seed, evaluating the actual expansion).
+
+Same N workload, thread schedules, reference parity, CRC and fold.
+Seven paired rounds ×4, distinguish CPU quota from i9. Modes 0 N
+weighted bursts, 1 D supplied cuts, 2 restored raw spans, 3 weighted
+spans, 4 unweighted dense finish, 5 restored raw spans with ordinary
+Vec extension instead of guarded bulk moves. Report sizes and event
+accounting. Seek <=1.10x 0 and <=0.95x 4 in paired wall medians on
+both schedules for either restored version, with <=35% encoded supply.
+Otherwise isolate span geometry from discovery expense and reconsider
+the need for any proportional search. Unit checks include long
+backward chains, boundary events, partial page coverage, growth and
+deletion, malformed seed and all count values. Preserve all attempts.
