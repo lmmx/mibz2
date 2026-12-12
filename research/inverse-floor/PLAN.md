@@ -7639,3 +7639,30 @@ each order as a diagnostic. Correct for the
 unpriced operand issue separately. Examine translated
 runs at layers. Full x1 line model first, independent
 of actual implementation.
+
+CM24 e · ./payload.sh waves && python3 waves.py >waves.txt.
+None of the on-line candidate orders fits 83.88ms here.
+Rank-order cap4 83.43, then depth, depth with direct
+A pairs, depth plus separate return A region, mixed
+return order, then mixed with separate pages for each
+transition of type at 84.71, 86.02, 84.80, 84.81, 84.83.
+Unspelled control only 80.55 to 80.94. A real streaming
+execution would change exposure and residency.
+
+CM24 f · Build immediately from the compressed runs. Store
+LF shift and end+letter once per run. A small directory
+at each 64th rank with the mask of run ends permits
+random location. Advance frontiers in increasing depth,
+emitting the completed permanent words immediately.
+Regular visits have their simultaneous predecessor names
+in the previous multiple-of-three layer. While dormant
+assign each anchor a direct pair at once. Test all
+oriented visits, CRC, output and cost. Account separately
+for run directory, frontiers, names, live peaks, return
+depths, and whole output table. Determine how much
+preparation (depth, translations, link stores) a single
+forward or branch-jumped reader needs before launch,
+even with confirmation of all addresses and ordering free.
+Question whether it is possible to eliminate the regular
+table entirely once the anchors are treated as the
+objects the computation is generating.
