@@ -5907,3 +5907,36 @@ sealed case, one and three workers, 15 warm pairs.
 If the joint price loses, investigate whether late
 scattering, workload amplification or ordering constraint
 behaves as predicted before leaving it.
+
+CJ structural result · PASS. ./grades.sh && python3 grades.py.
+All 15 stable schedules shifted exactly, 2,507,784 dependencies,
+149,810,023 requested copy bytes previously made by a copy, 22
+equal-length dependencies, maximum height 11. A 57-byte ordinary
+nonoverlap history where a copy takes only nine bytes from the
+preceding 24-byte copy gives the expected failure under sorting.
+1,015 equal-length cases and all group controls tested. On the
+pin width 32 fresh plus seven dyadic groups takes **46,264,235 B**
+and issues 304,950,972 B in each direction (1.454224x). Of the
+1,962,331 retained references 58,484 are variable (≥512 B);
+751,840 dependency pairs remain inside a bucket. 16-byte fresh
+also passes with 48,525,511 B and 1.354904x. For comparison
+a hybrid with groups at 8,16,32,64,96,128,160 (final variable)
+takes the same command bytes but 1.264209x and 1.164889x at
+32 and 16. Here the power-of-two choice changes the internal
+work without changing the number of operations. Includes 32
+guard bytes per reversed seed and four bytes per group end.
+One final 32-byte low guard at the output loan, saved/restored
+once per block, to be accounted for in replay. No obligation
+removed from the chronology control except orientation of
+literal storage, also priced at conversion.
+
+CJ timing choices. Primary dyadic seven groups (32 and 16)
+and hybrid seven groups at 32. Additional 16 hybrid, four
+groups (8,16,32,64), single chronological bucket with
+separate 32-bit fresh placement list, and unmodified CI
+u32-literal-gap chronology. Controls Dkeep, full fold,
+and diagnostics without a second CRC for chronological
+and dyadic/hybrid 32 (preflight always rechecks). Keep all
+rows including any scheduling spikes, charge the difference
+between padded and retained header prices. Record paired
+CPU ticks as well as time on the VM.
