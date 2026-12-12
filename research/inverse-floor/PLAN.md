@@ -4971,3 +4971,46 @@ one new boundary, 1,679,677 needing both a different
 strip and a different 64-row word. No need to repurchase
 a predecessor for every simple move. This alone gives
 no price in cycles. See address.txt.
+
+## BY · the type of an address costs no bitmap
+
+For x in a source, set B[x] if x is a start, B[n]=1.
+S[x]=B[x] & B[x+1] identifies exactly the singleton
+**row**. W[x]=B[x] & ~B[x+1] identifies every wide start.
+For y not in S, inclusive rank W at y minus one is its
+wide index. Else exclusive rank S is the single index.
+Store just 64 starts, one lookahead bit and two prefix
+counts per 64 rows in 16 B. Address both arrays with
+a single bitmap cell and one selected population count.
+The input is a weighted column partition from BW and
+the cuts. No itinerary, coordinates in the spelled
+output, learned closures or source spelling supplied.
+
+Try 4 B per singleton (including initial jump and
+letter), 24 B per wide, cold exceptions for non-ordinary
+singleton weights or terminal flags. Encode jumps as
+singleton ID, wide ID+offset or raw escape. Preserve
+raw mass, empty copies and unequal fills. Keep equal-width
+elision. Test a rank-only variant and direct bound
+jumps by the sorted cursors, with and without compressed
+caching of zero-offset landing addresses. Count actual
+peak working bytes and spills. Target <1.6 MB core
+without output & stack, <3 MB peak live including those,
+assuming block-local allocation. Include a prebinding
+variant from the very same rank data. No virtual padding
+without actual memory.
+
+Check on the complete file including both orders through
+the same rendered pieces. Tiny exhaustive offset/rank and
+width/call tests, overflow explicitly rejected. Then
+compare warm timings on the VM, same prepared partition,
+seven serial x1 rounds with rotating order. Price driver
+without CRC and delivery as a diagnostic for this
+subproblem (the real CRC, fold and byte checks must also
+run). Include converting from simple weighted sources as
+well as an already delivered operand timing. Matched BW
+baseline and raw/cursor/rank treatments. Screen relative
+time through rendering (seek ≤0.65× BW), cycles/use
+only if measured. Getting to the origin remains separate.
+Do not multiply by a hardware ratio or price the inverse
+as the sum of nonconcurrent parts.
