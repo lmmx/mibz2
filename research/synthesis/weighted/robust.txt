@@ -1,0 +1,3 @@
+valid 37 plus concatenation, flat bytes 17477250
+altered 225 success 3 error 222
+identical bytes or identical error display across 2 binaries

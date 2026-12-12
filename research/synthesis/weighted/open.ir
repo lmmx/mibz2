@@ -1,0 +1,34 @@
+--------------------------------------------------------------------------------
+Profile data file 'open.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1007335153
+Trigger: Program termination
+Profiled target:  ./open /tmp/pin/wiki.bz2 verify open.b (PID 45807, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+3,812,770,783 (100.0%)  PROGRAM TOTALS
+3,528,626,392 (92.55%)  ???:<mibz2::pooled::Pool>::worker [/tmp/weighted/open]
+2,359,181,301 (61.88%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/tmp/weighted/open]
+  935,867,277 (24.55%)  ???:<mibz2::open::Kernel>::walk [/tmp/weighted/open]
+  714,096,583 (18.73%)  ???:<mibz2::open::lanes::Walk>::run::<4> [/tmp/weighted/open]
+  678,221,257 (17.79%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/tmp/weighted/open]
+  505,513,695 (13.26%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/tmp/weighted/open]
+  456,811,153 (11.98%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/tmp/weighted/open]
+  448,872,073 (11.77%)  ???:mibz2::runs::front [/tmp/weighted/open]
+  371,589,093 ( 9.75%)  ???:mibz2::rle::unrle_in_place [/tmp/weighted/open]
+  347,703,785 ( 9.12%)  ???:mibz2::block::read_item_with_scratch [/tmp/weighted/open]
+   82,639,306 ( 2.17%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/tmp/weighted/open]
+   68,973,903 ( 1.81%)  ???:mibz2::open::take_thick [/tmp/weighted/open]
+   55,909,322 ( 1.47%)  ???:<mibz2::open::lanes::Walk>::run::<3> [/tmp/weighted/open]
+   53,334,657 ( 1.40%)  ???:<mibz2::open::lanes::Walk>::run::<1> [/tmp/weighted/open]
+   51,685,328 ( 1.36%)  ???:<mibz2::open::lanes::Walk>::run::<2> [/tmp/weighted/open]
+   34,176,166 ( 0.90%)  ???:<mibz2::open::lanes::Walk>::spill_word [/tmp/weighted/open]
