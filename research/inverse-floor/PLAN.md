@@ -4684,3 +4684,46 @@ the last rank also. In particular at q=p+1, both second
 ranks are q and only the first and last move code change.
 When their corresponding pairs are Huffman siblings the
 unresolved bit is just a common inversion of two last bits.
+
+## BU · can 193 blind pieces still need a choice?
+
+Concentrate on the analytically simple K4. Withhold exactly
+the **last 96** safe windows on every block having enough.
+Only two ports move, under the identical predicates of BT
+on all three positions. 193 pieces including the primary.
+This uses more binary windows than the BT 64-window
+capacity panel, same piece limit, one binary choice each.
+The region is disjoint per four aligned arrivals. No cut
+time, witness or CRC test for choosing the held set.
+Build actual canonical tape, header and disjoint vector of
+choices, re-derive every piece from this projection without
+consulting an order. Require correctness even if the
+canonical **completed** column would have many cycles.
+Find a second genuine decoder-accepted assignment in this
+same projection, keeping every transmitted length and CRC.
+Aim for at least 95% of the 233 large blocks, assess all.
+Also census the sibling subcase, differences in actual
+bits and compressed locations. Commit compact alternatives
+and independent replay.
+
+Search is separate proof work and allowed the true phase.
+For ≤21 pairs internal to each side of an interval cut in
+the **circular** original order, enumerate switches via
+Gray code; require one traversal in that side (contract
+the other side to one fixed arc). No other switches.
+Make [a,b) the inside, in linear order. A valid outside
+permutation can move the whole inside interval even past
+the primary, preserving its length. Evaluate outside CRC
+with the old inside, measure the length t of the **new**
+suffix after that atom. A proposed inside change from zero
+must match the outside change shifted BACK by t bytes
+to get the old CRC. Multiplication by x^8 is invertible
+since the polynomial is odd. Conventional half matching
+is the special case of an unmoved atom. Seek valid changes
+with true differing bytes, independent libbz2 and mibz2,
+piece equality and identical projection checked blindly.
+Test the linear first/last half strategy first; if misses
+let the second partition move. Report costs of projection
+and discrimination honestly, including temporary access
+to the deleted distinctions when forming the projection.
+No claim about cheap physical delivery.
