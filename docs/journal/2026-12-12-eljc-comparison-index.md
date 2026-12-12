@@ -1,5 +1,7 @@
 # Electronic Journal of Combinatorics — filed comparison index
 
+[Exposition handoff for Claude](2026-12-12-eljc-exposition-handoff.md) — detailed individual rationales for the 13 priorities, the 50 strong supporting papers, and the complete compact index of 243 conditional leads. Read after the existing ten-paper exposition batch; not a request to write up every retained candidate.
+
 12 December 2026. Owner-requested broad literature screen for mibz2, in descending issue order, starting at the [publisher archive](https://www.combinatorics.org/ojs/index.php/eljc/issue/archive). This is a comparison, not a research admission, a proof audit, an implementation, or a benchmark.
 
 ## Coverage
