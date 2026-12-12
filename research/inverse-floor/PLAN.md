@@ -1699,3 +1699,50 @@ largest normalized overrun and record the failure. Also pick the
 best direct-from-L arm by the same rule for a comparison. Charge
 acquisition, seams, checking and real ordering in the next step.
 Finite corpus census with checks on earlier recipe invariants.
+
+AC result · MISS. No nonliteral arm met the full structural gate.
+The minimum normalized maximum was 1.0489 at k8 q4 length 4,
+87,981,303 B, 10,220,346 executed commands with 180,112 possible
+count positions. 15.48 MB dictionary and 29.26 MB literals. The k0
+direct winner by rule is q16 length 4 with 125,844,668 B, 15,397,501
+commands, 6,240,809 possible count positions. The limiting normalized
+factor for every direct arm was visits 3.2287. See cutsets.py
+cutsets.tsv. No performance verdict. Try a shared ID per distinct
+chunk (the unique chunks of both literals and dictionary) and pay
+just two bytes per instruction plus the index where it fits.
+
+### AD · carry possible sites through the order construction
+
+The ~6.2M conservative head checks for k0 need not live in the
+program. Project Q3's possible **cyclic starts** (G=128 J=8192) as
+sparse marks at the same time as the primary. Initially position x
+is the first byte of the forward label arriving at rank x. If an old
+rank lands at a retained rank after delta LF steps, the original byte
+is at offset delta in the new *arriving* packet's forward spelling.
+This includes delta=0. An eliminated vertex can only reach the next
+retained position. Thus this is inside the packet and its delays add.
+
+At every projection use the ordinal lookup before deletion, one per
+mark, then join these ordinals to the sorted segment tags of AA.
+The transfer to the exiting vertex and its local offset are given by
+the same label interval after stable compaction. No dense rank array
+and no marked walk. At the final graph move forward four positions
+from each projected site. A label may end, so use the inverse of the
+FINAL small slot permutation for at most four transitions. This gives
+a possible count position in a program occurrence. It is all right
+if the step would cross the finite cut, since no count can occur
+among the first four ordinary positions of the linear answer. Verify
+true counts during the materialising walk. Include incomplete-tail
+test, mark inside a packet and arbitrary zero counts. Handle pinned
+singleton circuits via their actual period with no supplied counts.
+
+For k0 and k8 selected AC, check projection on every real candidate
+and all marks before and after each step, new occurrence position
+against an independent dense audit on the marked full lap, coverage
+of all 12,029 actual counts. Test all possible marks/ranks and their
+successors on binary columns through ten (possibly disconnected,
+verify each step in its own cycle). Include exact size of controls,
+alarms and index. Aim for fewer than 0.1% n alarms without a global
+text permutation. Use the AB interval tree even if it is slow, keep
+full separate diagnostic cost. Evaluate these forms in a subsequent
+×4 comparison. No hardware or acquisition win presumed.
