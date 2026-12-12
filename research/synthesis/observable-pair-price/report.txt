@@ -1,0 +1,3 @@
+initial columns 2114 comparisons 188400
+comparisons {'initial': 188400, 'trajectory': 8008} gaps {('height', 0): 3522, ('height', 1): 383, ('height', 2): 55, ('height', 3): 12, ('height', 4): 6, ('height', 5): 2, ('height', 6): 3, ('height', 7): 4, ('height', 8): 3, ('height', 9): 1, ('height', 11): 1, ('height', 14): 1, ('height', 15): 1, ('height', 16): 2, ('height', 17): 1, ('height', 18): 1, ('height', 20): 3, ('height', 21): 1, ('height', 25): 2, ('itin', 0): 192397, ('itin', 1): 7}
+witness ('L_25/full/round-7', 77, 40, 39)
