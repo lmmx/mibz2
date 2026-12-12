@@ -9,3 +9,6 @@ key = "tour-release-queue--read-i9-392771e3"
 next = "Check exact receipts, digest, validity and offline score from #3078 under tour-release-queue. Preserve failure or partial return, no retry. Retire only after valid readback, return physical implications to the open exchange."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "567f30d959e8"
+waiter_until = 1797092147
