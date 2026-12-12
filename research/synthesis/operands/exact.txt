@@ -1,0 +1,2 @@
+blocks 431 books 1606 tests 9200000 symbols 24979299 packets 1788622 ends 245675 escaped 57606 bytes 30583352
+control_pairs 4764928 table_slots 2454726 max_count_map 235 larger_than_128 839 max_rounded 256 remaining 154496

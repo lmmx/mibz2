@@ -1,0 +1,1 @@
+books 1606 steps 9200000 slots 462640 banks 2186 single 1606 impossible_at_one 0 single_escape 233342 bits 2356543
