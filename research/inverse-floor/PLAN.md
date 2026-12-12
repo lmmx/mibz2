@@ -8473,3 +8473,35 @@ complete passes correct. Flat8s/P8s .91668 and Flat8e/Flat8s
 .92086, both 7/7. Flat8e/D 1.03289 0/7. Prefetch alone
 5/7 versus identical wide stop. K2 again wins over K1
 with same cuts. No median wins over direct.
+
+## CP · How many *different observations* can one output require?
+
+The BN pin alternatives show one late distinction matters
+even given all widths and CRCs. To infer many compulsory
+observations, find many alternatives with pairwise disjoint
+**input** perturbations, every one changing most **outputs**.
+For an exact local writer on the pin, adaptive or otherwise,
+the probes for one output must meet all its witness supports.
+Work with explicit probe widths. A bit price is not a line
+price. An unrestricted reusable summary invalidates this
+argument as a per-output cost. No physical lower bound yet.
+
+CP a. First count the raw material. Swap any adjacent positive
+singleton moves with each other. Require both orders positive
+and no run merger, and both cuts safe in the actual raw
+word under both possible wirings (different adjacent and no
+pending count). In MTF the difference is an adjacent pair
+until the next use of one member, not necessarily nearby.
+The first such use toggles its rank by one and ends all
+effects. Require every code width unchanged. Many such
+outstanding differences can coexist if the two initial
+positions and that one repair do not intersect any other
+such triple of positions. Verify via full joint redecoding,
+no full-cycle promise in this census. Price supports by
+8, 32 and 64-byte aligned words using exact changed bits in
+the file, collect candidates inside half-spans in raw output
+order for later CRC reconnection. Count disjoint in code
+support, then in single line, no quantitative gate. Compare
+equal-lag crossings which would exchange two short words
+without shifting the entire gap. Do not manufacture pin
+speed estimates. All data here on 233 large blocks x1.
