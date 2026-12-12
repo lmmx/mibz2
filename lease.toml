@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Keep the already green deferred-placement handoff mergeable after a second journal collision. Restore the untouched proposal tail and record the condition for additions while the exact independent review is outstanding. Journal and checkpoint only."
 checkpoint = "journal/seat-d-review-tail"
 base = "0185f9c6760dd10514912b5b33359b51aa9b8cc1"
-released = false
+released = true
