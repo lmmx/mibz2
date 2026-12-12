@@ -2129,3 +2129,96 @@ result distinct. No i9 result yet. The journal's 7df885c1b,
 4ebde3435 and 6c1d8c047 sharpen the question. How can irregular
 labels share action without spending a separate pass and a
 recursive sequence of intermediate descriptions to group them?
+
+### AJ · ask for store offsets on an unexpanded byte clock
+
+A direction from the 7df885c1b journal. Instead of asking for
+the shortest repeating sentence a graph admits, ask for a common
+physical action that many nonrepeating sentences can authorize.
+In D's logical raw tape remove the count locations and merge
+source-adjacent spans. No comparison of bytes. A page ends before
+the first copy that would exceed 4095 ordinary bytes and before
+each count. For each command combine 20 source bits and 12 bits
+of raw destination **relative to the page**. No length field.
+Every action reads and writes exactly W bytes. Within a page
+these addresses are independent. Preserve program order as usual
+because the intentional overlaps are not commutative. No address
+depends on the preceding ordinary copy. The next page starts at
+the old base plus one supplied ordinary length plus the value of
+a possible count, read from the actual source at runtime. That
+value copies the preceding output byte even across a page break.
+A deletion adds zero. Each page has one u32 command end and one
+u32 with length and optional count location. A counterfactual
+stores lengths instead of relative addresses in those same bits.
+
+This is a different *physical action*, with an ordered oracle
+at the same cut as D, not a decoder. It can also apply to
+local programs. Relocation costs one extra group after each
+count or each ~4 KiB. A page compiler needs only one running
+ordinary length as it issues a sequence, with actual count values
+deferred. The final decoded offsets and every character are
+derived at runtime. Include source guards and loan buffer
+growth, verify no exposure of scratch, long pages, closure at
+all count values, valid arbitrary cuts. Detect all overflow
+outside the pinned 20-bit range explicitly. The compact format
+is not an untrusted wire format.
+
+Cross W=16,32,64,128 and addressed vs length in seven paired ×4
+rounds plus D, same 0 and 3 groups and reader. Also cross retained
+initialized capacity (a large safe destination whose reported
+valid end is independent of allocation) at W32 vs conventional
+resize, both actions. Require <=0.90 paired vs D either schedule
+with <=1.02 on the other and <=40% n logical supply. Look for a
+>=5% address effect at the same W (separately) before inferring
+anything about that recurrence. Price coalescing and compilation
+starting at ordinary D. Count logical copies and actual overwrite
+volume. No use of decoded payload in the compiler.
+
+AJ result · BOTH retained W32 ARMS ADVANCE on VM. See paged.py
+paged.tsv paged.log. 72.9103 ms ×4 median (70.41–80.11)
+and 24.45 ms median inside receives with 3 + reader, on a host
+with very large occasional outliers in the other arms. W32
+offsets paired vs D **0.8355 serial and 0.8190 parallel**, W32
+lengths 0.8309 and 0.8857, respectively. D 135.13 / 86.84 ms.
+8,838,849 copied chunks, 60,580 pages, 74,943,959 B logical
+per copy vs D 75,291,579 B. W64 uses 62,461,479 B and W128
+57,361,983 B at costs of 1.744 and 2.705 raw volumes in
+stores, slower than ordinary W32. W16 100,239,635 B.
+W32 command arrays plus source capacity **118,989,033 B**
+if charged the tested allocation, including excess guard.
+Cold recompile from D plus count offsets at W32 56 and 58 ms per
+copy. No economical origination yet.
+
+At W32 offset / length 1.053, 1.055 ordinary, 1.006 and 0.877
+retained; interaction ratios 0.899, 0.768. Other widths favor
+neither reliably. Under the variation here the evidence does
+not identify offsets as the gain. Grouping can make a tiny
+block truncate an entire initialized vector, followed by growth
+to the size of a full block. Charge and control that directly.
+
+### AK · let each loan remember how much of it is initialized
+
+Cross D, W32 AJ cursor and relative offsets, each with ordinary
+truncation and with a retained initialized buffer; same group
+choice as AJ. Count every byte of logical initialization and
+truncation on matched uninstrumented schedules by simulation on
+actual raw lengths and actual count values after verifying active
+ends; keep simulation out of timed work. Retained D must expand
+the exact same commands, receive a slice over the active prefix
+at CRC and consumption, and never expose stale bytes. Also test
+individual loans for D in both schedules. Interaction with the
+retained choice is pre-specified; fewer runts in a group does
+not automatically mean fewer initialization bytes.
+
+Use a new shuffle, 15 rounds ×4, both 0 and 3+reader, wall,
+CPU and guest steal ticks. Compare median paired elapsed
+ratios, full ranges and distribution of paired wins, exact
+two-sided 95% sign intervals for the median when independent
+pairs can be assumed (otherwise a descriptive order-statistic
+band). Desire <0.95 both and upper bound <1 for an AJ form
+vs matched D, or a saving due to retention with these tests
+on D itself. Count any change to capacity. If retention alone
+clears this bar in D, find the corresponding allocation in an
+actual paid construction and reader, subject to fresh claim
+and queue reviews for shared production experiments. Real
+thermal fitness and i9 performance remain open.
