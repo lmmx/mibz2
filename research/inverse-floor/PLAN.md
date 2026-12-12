@@ -3654,3 +3654,51 @@ independent reference. Multiple appearances of the same
 bytes need not share the event bit. Keep each band's
 flag independent. Seek a causal mode passing jointly,
 and investigate rank-only sharing if covering helps.
+
+BF result · **269/560** pass, see lexical.txt, lexical-all.txt.
+After cpp.sh lexical, gzip -n -9 lexical.tsv. Checked
+27,825,226 decisions with independent ordered full-string
+lookups. At h8 terminal-included, 533,141 non-singleton
+band words visit 22,757,400 bytes of comparison scratch
+before coalescence. One last-of-length slot gives the
+262,986 exact names with 489,057 comparisons (14,612,265
+B maximum requested). At rate 4, mode 1, 137,743 names
+ever issue a reference and 34,258,724 B suffice as the
+only source. **69,934,792 B** in all, 8,891,511 commands.
+No forward patches in this or any equality-only first-use
+arm. With prefix plus one-use borrowing (mode 3), 85,244
+root identities cover 60,775 others including 8,276 used
+just once. 29,564,209 B source and 8,955,666 commands,
+**65,496,897 B** total, with 263,752 references occurring
+before the chosen donor. Dictionary address and use
+order are the purchase. Lowest commands while meeting
+the byte gate, h6 rate24 mode2, 7,523,032 actions,
+74,815,472 B. Causal h6 rate16 mode1, 7,637,934 actions,
+74,928,510 B. No condition on byte equality can transfer
+another band's marked RLE bit.
+
+### BG · exercise the direct lexical programs
+
+Construct actual instruction arrays from the RLE column,
+with all BF stages and no raw text input. For mode 1 the
+first actual occurrence assigns its own address. For modes
+2/3 pay a preliminary location pass over ordered hits.
+Use the actual count offsets from the terminal marks, no
+scan of seed or output to recover edits. The interpreter
+receives only initial n, payload, normal instructions,
+count stops and compressed CRC metadata. No pre-expanded
+bytes. Build all direct arrays, including fully fixed
+guard space. No sharing across copies. Compare retained
+Dkeep in a single process to BF h8 rate4 modes 1 and 3,
+h6 rate16 mode1, h6 rate24 mode2, h16 rate8 mode1,
+h16 length16 mode2. Primary h8 mode1 and h6 mode1.
+Verify estimated counts from BF against actual bytes and
+operations. Warm byte check, actual expansion and CRC,
+retained output and fixed reader ×4 as AZ. Paired median,
+15 rounds, CPU and steal as context. Seek median <0.95
+in both organizations with order-statistic intervals
+below 1 in either. With a miss, identify at least one
+way to change *physical* evaluation, and a way of paying
+less to acquire the representation. Report the time for
+all constructor stages separately and do not credit an
+unread scratch array as a monetary saving.
