@@ -8,20 +8,27 @@ The broad comparison reviewed 1,983 papers across 34 issues (2026 back to volume
 
 A complementary [whole-archive screen](2026-12-12-eljc-whole-archive-screen.md) applies a narrower words/permutations/automata filter to older issues as well. Its first ten-paper table is the reference used here to identify overlap, not a verified inventory of Claude's live work or completed expositions. The broad 13 priorities include two from that table (perfectly clustering words and synchronising times for k-sets). Three other strong/secondary references overlap its ten (dendricity, phased multi de Bruijn sequences, de Bruijn shift rules); reuse these. The shuffle paper is a conditional lead here but among the ten there. The older simple-BWT, transducer-output, transformation-monoid and universal-cycle papers are already in the companion's queue and should not be recommissioned.
 
-**Exposition scope:** there are 11 additional priority papers relative to the companion's ten. I would organise those into five or six coherent expositions, with individually identified sections for each paper, rather than create an unrelated essay for each. Reuse the two existing priority expositions and strong references selectively. The 50 strong papers below are a supporting reading menu with a one-paragraph-or-shorter reason each; the 243 conditional papers are a compact topical navigation aid plus a complete citation index, not a reading assignment. The 208 reserve papers remain in the source ledger.
+**Exposition scope — owner correction.** The owner explicitly requires **one standalone exposition per paper, always. Never group multiple papers into a single exposition**, however closely related their mathematics. Cross-references are welcome; they do not replace individual treatments. The 13 priority papers overlap the companion's ten by two, so the requested continuation is **11 additional single-paper expositions**, for 21 distinct expositions across both selections (assuming the original ten are completed). Reuse the two overlapping single-paper expositions; supplement them individually if necessary. The 50 strong papers are supporting references and the 243 conditional papers a literature reservoir, not separate writing commissions. The 208 reserve papers remain in the source ledger.
 
-### Recommended order (flexible, not an instruction to allocate agents)
+### Individual exposition checklist
 
-| Exposition | Priority papers to explain | What the exposition must clarify |
-|---|---|---|
-| I. Closure as a constructible object | 33(4) P4.22; 29(3) P3.40; 28(4) P4.26 | Representations, exact recognition of their structural hypotheses, and compositional resolution |
-| II. Propagation and chronology | 32(2) P2.19 | How legal work can be grouped and released, distinct from knowing the terminal fixed point |
-| III. Insertion interfaces and partial words | 33(3) P3.26; 31(3) P3.3; 33(1) P1.40 | Finite boundary representations and distinguishing unknown entrances without enumerating them; the sparse-ruler paper can stand alone if the mathematical connection is too weak |
-| IV. Residual information and observation equivalence | 30(3) P3.29; 27(3) P3.51; reuse 29(3) P3.41 | Limits of merging representations, collisions/fibres, partial synchronisation versus equality of emitted observations |
-| V. Constrained arborescences and placement | 33(1) P1.34 | Matrix-tree coefficients for additive residual constraints; why CRC is a different order-sensitive obligation |
-| VI. Structured word boundaries | 31(1) P1.9; reuse 32(3) P3.8 | Automatic compatibility at separated boundaries and constructive clustered-word factorisations |
+| No. | Paper | Disposition |
+|---:|---|---|
+| 1 | [33(4) P4.22 — Translating Between the Representations of an Acyclic Convex Geometry of Bounded Degree](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p22) | One new standalone exposition |
+| 2 | [29(3) P3.40 — What Convex Geometries Tell About Shattering-Extremal Systems](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v29i3p40) | One new standalone exposition |
+| 3 | [28(4) P4.26 — Resolutions of Convex Geometries](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v28i4p26) | One new standalone exposition |
+| 4 | [32(2) P2.19 — New Structures and their Applications to Variants of Zero Forcing and Propagation Time](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v32i2p19) | One new standalone exposition |
+| 5 | [33(3) P3.26 — The Insertion Encoding of Cayley Permutations](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i3p26) | One new standalone exposition |
+| 6 | [31(3) P3.3 — Permutations Avoiding Bipartite Partially Ordered Patterns Have a Regular Insertion Encoding](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v31i3p3) | One new standalone exposition |
+| 7 | [33(1) P1.40 — A Connection Between Unbordered Partial Words and Sparse Rulers](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i1p40) | One new standalone exposition |
+| 8 | [30(3) P3.29 — Irreducible Subcube Partitions](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v30i3p29) | One new standalone exposition |
+| 9 | [29(3) P3.41 — Synchronizing Times for k-sets in Automata](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v29i3p41) | Reuse the existing single-paper exposition; no duplicate |
+| 10 | [27(3) P3.51 — Quantifying Noninvertibility in Discrete Dynamical Systems](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v27i3p51) | One new standalone exposition |
+| 11 | [33(1) P1.34 — Color-Constrained Arborescences in Edge-Colored Digraphs](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i1p34) | One new standalone exposition |
+| 12 | [32(3) P3.8 — Characterizations of Perfectly Clustering Words](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v32i3p8) | Reuse the existing single-paper exposition; no duplicate |
+| 13 | [31(1) P1.9 — On Extended Boundary Sequences of Morphic and Sturmian Words](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v31i1p9) | One new standalone exposition |
 
-If an existing exposition already covers a priority paper, link and supplement rather than rewrite. Do not infer that the five/six mathematical topics are independent research assignments. The priority writeups should explain definitions and statements from the paper, at least one worked example (preferably a small one that can be followed by hand), the main proof idea or algorithm, complexity assumptions and open limitations. Then distinguish the repository-specific proposed transfer, existing results and its cheapest falsifier. Explain the pure mathematics even if transfer turns out to fail. Do not turn all supporting citations into separate full-paper writeups. No new benchmark, frontier admission, preference swarm or production changes are authorised by this report.
+Each new exposition must stand on its own and focus on precisely one paper. Related papers may be cited to establish context, not combined into a thematic exposition or substituted for the primary paper. The priority writeups should explain definitions and statements from the paper, at least one worked example (preferably a small one that can be followed by hand), the main proof idea or algorithm, complexity assumptions and open limitations. Then distinguish the repository-specific proposed transfer, existing results and its cheapest falsifier. Explain the pure mathematics even if transfer turns out to fail. Do not turn all supporting citations into separate full-paper writeups. No new benchmark, frontier admission, preference swarm or production changes are authorised by this report.
 
 ## 2. Why these are the relevant questions for mibz2
 
@@ -69,7 +76,7 @@ Bogdan Chornomaz (2022). [DOI](https://doi.org/10.37236/10750). Abstract recheck
 
 **Transfer discriminator.** Choose one precisely defined family on small actual decoder instances: closed sets of the Horn system, complements of those closed sets, or feasible acquisitions in the ordered connection-core game. These are different objects; test each separately, with complete feasible sets on small instances. Look for the forbidden patterns and an explicit witness if the class fails. If it passes, ask whether projected local constraints yield a compact constructor, not just a recognition result. A shattering-extremal result alone does not imply acyclicity or bounded degree for P4.22.
 
-**Reading partners.** Defrain et al., Cantone et al., 27(4) P4.19 on lattice shattering, 27(3) P3.41 on ordered matroid convexity. Fold into the closure exposition, rather than launching a separate generic study of VC dimension.
+**Reading partners.** Defrain et al., Cantone et al., 27(4) P4.19 on lattice shattering, 27(3) P3.41 on ordered matroid convexity. Write a separate exposition of this paper; use the others as cross-references, not as grouped treatments.
 
 #### 3. [28(4) P4.26 — Resolutions of Convex Geometries](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v28i4p26) — 5/5
 
@@ -83,7 +90,7 @@ Domenico Cantone, Jean-Paul Doignon, Alfio Giarlotta, Stephen Watson (2021). [DO
 
 **Transfer discriminator.** Starting with the same small closure systems used for P3.40, look for a candidate partition into input tiles, gap connections or independently issued pieces. Compare the closed sets of the proposed resolution with the original system for every seed set. Count cross-fibre premises. If even one minimal cross-fibre obstruction cannot be represented, do not use the theorem to license compression. A successful equality plus a small, cheaply discoverable base/fibre description would be valuable; equality alone would not show a cost improvement.
 
-**Reading partners.** P4.22 and P3.40 are one research family. This supplies composition where the other two supply representation and recognition.
+**Reading partners.** P4.22 and P3.40 are one research family. This supplies composition where the other two supply representation and recognition; each receives its own exposition.
 
 #### 4. [32(2) P2.19 — New Structures and their Applications to Variants of Zero Forcing and Propagation Time](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v32i2p19) — 5/5
 
@@ -97,7 +104,7 @@ Leslie Hogben, Mark Hunnell, Kevin Liu, Houston Schuerger, Ben Small, Yaqi Zhang
 
 **Transfer discriminator.** Search only for the subset of actual free-closure or connection-core dependencies with an exact forcing interpretation. Compare legal parallel releases, not just identical terminal coloured sets. If the correspondence holds, compare depth, independent path width and constructor cost with the actual wake rule; next apply measured job-release costs from D. If it fails, the path-cover viewpoint may still be a useful negative model but is not an implementation theorem. The CPU/elapsed interaction is not by itself proof that this formalism applies.
 
-**Reading partners.** 26(2) P2.43 rigid linkages, 30(2) P2.46 and 25(3) P3.10 bootstrap depth, 28(4) P4.3 temporal branchings. This may deserve a separate exposition from convex geometry because the question is timing and release rather than representing the final closure.
+**Reading partners.** 26(2) P2.43 rigid linkages, 30(2) P2.46 and 25(3) P3.10 bootstrap depth, 28(4) P4.3 temporal branchings. This receives its own exposition: the question is timing and release rather than representing the final closure.
 
 ### B. Unknown entry states and partial observations
 
@@ -113,7 +120,7 @@ Christian Bean, Paul C. Bell, Abigail Ollson (2026). [DOI](https://doi.org/10.37
 
 **Transfer discriminator.** Define the rank object exactly (renormalised rank words, a stable-sort bijection, or an induced LF fragment); do not silently identify these. Measure the number of simultaneously active insertion slots and state descriptions on actual small and pinned inputs. If a large fraction can be encoded with a small local interface, test whether that interface is obtainable from compressed bits before the global MTF names and ordinals are acquired. Check relative spelling, length, position and CRC as separate observations; count all encoding and reconciliation work. Finite-state membership with a huge state constant or a dense pass is not a useful result.
 
-**Reading partners.** 31(3) P3.3, 30(1) P1.27, 26(4) P4.4 and 26(1) P1.41. This could be an integrated insertion-encoding exposition.
+**Reading partners.** 31(3) P3.3, 30(1) P1.27, 26(4) P4.4 and 26(1) P1.41. Give this paper its own exposition, cross-referencing the related insertion-encoding paper.
 
 #### 6. [31(3) P3.3 — Permutations Avoiding Bipartite Partially Ordered Patterns Have a Regular Insertion Encoding](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v31i3p3) — 5/5
 
@@ -127,7 +134,7 @@ Christian Bean, Émile Nadeau, Jay Pantone, Henning Ulfarsson (2024). [DOI](http
 
 **Transfer discriminator.** On the actual stable matching of ranks across a cut, screen a small set of candidate height-two POP restrictions, using exact occurrence witnesses rather than corpus averages. Require that any decomposition into avoiding fragments be discoverable before expensive full inversion, and charge boundaries and fallback cases. Check that a recognized class carries the action needed by the next decoder operation, not merely a count of possible permutations. If no meaningful restriction holds, record the obstruction; do not keep shrinking the problem until the theorem is vacuously applicable.
 
-**Reading partners.** P3.26 for repeated symbols and 30(1) P1.27 for tested bipartite POP families; 26(4) P4.4 for restricted-class juxtaposition. Same exposition family, separate hypotheses.
+**Reading partners.** P3.26 for repeated symbols and 30(1) P1.27 for tested bipartite POP families; 26(4) P4.4 for restricted-class juxtaposition. Separate single-paper exposition; cross-reference the related paper and distinguish its hypotheses.
 
 #### 7. [33(1) P1.40 — A Connection Between Unbordered Partial Words and Sparse Rulers](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i1p40) — 5/5
 
@@ -229,7 +236,7 @@ Michel Rigo, Manon Stipulanti, Markus A. Whiteland (2024). [DOI](https://doi.org
 
 **Transfer discriminator.** On an exact Sturmian or morphic toy input derive the boundary automaton/summary from the generator or available BWT description and account for building it. Compare query cost for compatibility with LF interval traversal or existing grammar summaries. A set of possible boundary words need not give a known occurrence, a count, a spelling or a CRC; test each proposed observable separately. Investigate localisation to ordinary decoder-derived fragments only if a finite-state structural premise is measured. A compact summary supplied by the generating morphism is still an oracle if the decoder must first recover that morphism expensively.
 
-**Reading partners.** Lapointe–Reutenauer, 28(3) P3.12 on affine transforms of Thue–Morse predicates, 31(3) P3.14 on power counts, 30(2) P2.10 on palindrome-definition blowup. This can extend Claude's existing structured-word exposition, or be an independent companion if that text is already complete.
+**Reading partners.** Lapointe–Reutenauer, 28(3) P3.12 on affine transforms of Thue–Morse predicates, 31(3) P3.14 on power counts, 30(2) P2.10 on palindrome-definition blowup. Give this paper a standalone exposition, regardless of the status of the related structured-word exposition.
 
 ## 4. Strong papers — supporting menu, not fifty expositions
 
