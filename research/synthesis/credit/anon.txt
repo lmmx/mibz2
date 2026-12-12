@@ -1,0 +1,1 @@
+small 198 bits 35626 tests 26141 rows 8895 symbols 8295

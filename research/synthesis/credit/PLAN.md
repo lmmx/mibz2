@@ -1,0 +1,5 @@
+# A small predecessor under the same scanner permission
+
+12 December · [D's question](https://github.com/lmmx/mibz2/commit/ee83361cb). An ordinary admission must be good for one full block. As soon as an anonymous effect certifies a much smaller job, allow it to coexist with the next under the same ordinary allowance. Keep a separate bound on the number of outstanding small jobs. No waiting on the worker, no assumption that the next block is large, no grouping across an input starvation, no change to ordered per-block validation.
+
+Derive a test from the alphabet header and the symbol stream alone. Simulate the original release model and the effect of granting these different rights on the same i9 prices. Keep every original scan, decode and consumer duration in the primary test. Also compare a full extra slot, free classification before scanning, and erasing these blocks entirely. If the pickup is small or restricted to the deliberately slow narrow-window case, that is evidence to change the question. No new i9 experiment.
