@@ -258,3 +258,19 @@ grouped schedule from D, using the same ×4. Measure the combined cells.
 Seek ≤0.85 paired median vs dense and ≤1.25 vs supplied in each schedule.
 Track sizes, copy counts, errors. The oracle still provides master,
 dictionary identity, use order, coverage directory and aliases.
+
+F result · PASS on the prospective structural and local median criteria.
+Maxima 135,378 and secondary heads 1,663,326 give 7,194,816 bytes,
+cutting the E directory by 21,975,580. Total 86,996,051 plus 62,064
+headers per source copy. Master scan recovers 100% of edits without
+their supply. See recover.tsv and ratio.py (modes 0 dense, 1 positions
+supplied, 2 recovered). Ratios vs dense 0.8341 (one thread), 0.8417
+(3 workers plus reader), vs supplied positions 1.2036 and 1.1060.
+These are medians of within-round ratios. The seven-round VM data
+include serious outliers (dense pool maximum 541.63 ms). Even the
+direction of the ratio of medians vs supplied in the pool disagrees
+with the median paired ratio. Treat as viability evidence only. No i9
+inference. Raw timing keeps comparison supplies allocated, including
+the unused positions in mode 2. Only mode 1 reads those positions.
+Group output grows in place. The scan reuses the existing AVX2 count
+finder via a scratch export, and all offsets and guards are checked.
