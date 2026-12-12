@@ -1,0 +1,11 @@
+id = "tour-release-queue"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "fcddee861aff"
+claimed_at = "2026-12-12T15:51:57+00:00"
+expires = "2026-12-12T16:51:57+00:00"
+owned_paths = []
+mechanisms = []
+base = "1eb989c38c69f2c0fe3571168bffc8046345f2c4"
+released = false
+purpose = "consolidation"
