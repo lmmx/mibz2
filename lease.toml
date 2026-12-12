@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "One Round 14 Seat B turn, pricing the sampled diagonal index on pinned inputs, subject to the current inbox and owner cutoff 2026-12-13T15:06:00Z"
 base = "19eb3fc7be9b02996fcf2b24a8afc19ed74502de"
-released = false
+released = true
