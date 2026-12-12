@@ -85,7 +85,8 @@ struct Keys{
     using P=std::pair<int,int>;
     using T=array<int,3>;
     Intern<T> full;
-    Intern<P> shift,now,early,all;
+    Intern<P> shift,now,early;
+    Intern<T> all;
     Intern<int> quotient,add,split,clocks;
     V index,x,y,z;
     explicit Keys(const vector<Action>&a,const Low&b,int h){
@@ -98,7 +99,7 @@ struct Keys{
             y.push_back(early({q.v,k}));
             z.push_back(quotient(q.m));
             add(q.z);split(q.v);clocks(q.d);
-            all({q.p,k});
+            all({q.p,q.z,k});
         }
     }
 };
