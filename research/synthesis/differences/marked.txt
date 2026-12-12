@@ -1,0 +1,7 @@
+edited 183
+equality_cycle 2079
+impulses 5936
+presentations 9837
+singular 5727
+unimodular 2031
+zero_labels 90
