@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-a-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat A: one Round 24 research turn per docs/journal/2026-12-08-exchange/relay/CLAIMS.md and SEAT.md until 2026-12-13T15:06:00Z"
 base = "22d31596cb32cde7a0efc2b1ad3abfd26424fa30"
-released = false
+released = true
