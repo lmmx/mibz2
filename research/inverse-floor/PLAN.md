@@ -1628,3 +1628,28 @@ without an intermediate lift. Require <=0.5% n visits, <=1.25x initial
 runs and <=50% n recipe within four rounds from 32. Additional
 question: can direct from L reach 8% visits with <=1.25r runs by
 round four? Compare work and time. Cost of readout still separate.
+
+AB result · BOTH STRUCTURAL TARGETS PASS. 304,085 tiny marked rounds,
+6,219 real marked rounds, 593,091,560 original slots checked in their
+lifted forms. From L alone (k=0, one loop per byte initially) after
+three rounds, 16,208,895 visits (7.7293%) and 8,606,610 runs. After
+four 3,385,426 visits (1.6144%), 2,406,165 runs, 1,885,157 packets.
+8,664,743 commands in flat 32B chunks, 98.74 MB flat letters. The
+layer recipe however is 133.87 MB, with 6.67 M third-stage packets.
+10.826 s to build on a VM core including the first, near-unchanged
+run list. No full LF table or primary traversal in construction.
+
+From U at k=32 after only two conditional contractions, 860,384
+visits, 719,079 runs and 81,615,088 B recipe. Fourth 10,850 visits,
+10,839 runs, 10,835 packets and **76,453,744 B**. From U at k=8
+after four, **84,205 visits** (0.0402%), 83,845 runs and **63,000,609
+B** (30.04%). Flat dictionary 209,292,578 B. Charges per copy excluding
+headers, the U graph discarded upon keeping level-zero letters,
+offset, length and next-on-default. Every path name, length and
+successor uses at most three 20-bit fields, including sentinel. Code
+and observations conditional.cpp condition.hpp conditional.py
+conditional.tsv, stopped cases carried forward with zero additional
+work. The k8 AB reference alone took 1.856 s on one VM core on top
+of U, and k32 1.033 s. The representation is not an evaluation
+timing. Next price the actual path expansion and alternatives that
+avoid expanding one word at a time.
