@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 13, one Seat B turn answering the independent late-histogram quartet intervention, owner cutoff 2026-12-13T15:06:00Z"
 base = "6b4a1f302f4033a118bc1d2b647885552a051752"
-released = false
+released = true
