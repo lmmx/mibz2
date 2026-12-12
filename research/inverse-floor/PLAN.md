@@ -6385,3 +6385,35 @@ and sensitivities. No timing or sample inference, an exact
 upper witness is the question. If unsuccessful try actual
 cost-aware dynamic repairs. Analyze the representation
 of the resulting pointers after this structural question.
+
+CM10 pilot 24 × 390 rules on the complete selected jobs.
+Best low40a, 4.93382 cycles/raw. low44a 4.94482. The full
+set is registered by taking first eight, first two per
+family and first four of the shorten-to-2 per signal type b,
+plus low64a and low32a. See align.choice. Earlier partial
+head was printed to a closed pipe. The pilot and its
+file-based reducer completed. The unaligned discontinuity
+test treats descending Ψ at a bucket edge as a break.
+
+CM11 · Dual of the dual. Use a current route to give an
+additive UPPER cost to each possible query. At each cache
+tier split the current accesses to a line into hit episodes.
+Charge 1 as a constant for any miss-led episode containing
+a later hit. Grant free access anywhere inside the occupied
+interval, and from job start for a preloaded hit. Charge
+1 per query elsewhere, including the isolated misses.
+A new route can delay the first miss of an episode until
+the first new query in it, or drop the miss if unused,
+and use bypass elsewhere. This is feasible. Bounds at
+different tiers need not use the same schedule because
+the new trace's optima are always nested. Add the base
+price of 4 to every candidate and combine with 8 and 24.
+This is tight on the generating set. Minimise this upper
+charge by the CM7 shortest path with maximum advance three.
+Inductively the actual service cannot increase. Inspect
+five passes from low40a, low64a, low16b, and regular
+right phase. Require explicit equality at the incumbent,
+predicted improvement, true replay, and all coverage.
+Ties use the earlier predecessor. Aim for a dense w3
+service witness below 83.88 at k10. Like CM before it
+has no producer and cannot by itself be a decoder floor.
