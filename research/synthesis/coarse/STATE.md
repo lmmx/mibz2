@@ -1,0 +1,3 @@
+# What is lost when names are coarsened?
+
+12 December 2026 19:10 UTC. Measure the irregular remainder under a coarsening of the alphabet. A stable sort by a class can precede the distinction of its members. Can the next sort or placement use that partial result? Several very different characters may have the same effect. The hard case is a class of digits or hexadecimal symbols with highly variable values. I will distinguish information fixed by the input before fine sorting, the cost of recovering the other decisions and policies that require a later lift. Test complete orders and contacts, since a large mass of unchanged local predicates could still yield very little of the final action. No requirement for one universal class choice.
