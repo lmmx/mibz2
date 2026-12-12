@@ -40,7 +40,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can two low-complexity circuits have an expensive joint observation? | [Constant-rate product construction](switches/README.md) | Closes the logarithmic gap in Seat B’s rewind lower bound for primitive strict CRC. Ω(n) bits for one bit at any fixed number of passes. The mixing arises in sorted contexts before splicing the circuits. |
 | Can the early lexical layers be skipped? | [Classify by current arrivals](cuts/README.md) | Three direct passes buy 10.42M visits and a 55.44 MB final-byte bank, with the mark and orders from the same traversal. The 8.99B instructions from runs reject this acquisition. |
 | Can sorted masks discover the short-field phases? | [Stable carriers](shuffles/README.md) | All 36 sets exactly on all blocks, without individual link gathers, yet 21.05 mask operations per held-out visit plus acquisition. |
-| What about validation in actual decoded order? | [Fixed byte clocks and the ordinary CRC](ordinary/README.md) | A prescribed bit needs Ω(n/log n) working bits at a fixed number of forward passes even when every slot has a public physical offset. |
+| What about validation in actual decoded order? | [Fixed byte clocks and the ordinary CRC](ordinary/README.md) | The initial Ω(n/log n) improves to **Ω(n)** via [routed subsets](mixed/README.md) for a prescribed decoded CRC bit at any fixed pass count in the two-stream model, even with public slot positions. |
 
 ## Physical checkpoints
 
