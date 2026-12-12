@@ -8,6 +8,8 @@ claim = "release-envelope-queue"
 critical = false
 declared_at = 1797092168
 dep = "pr:3099@dcb17a1af1057dbe2839666136bdd5572fb01c79"
+disposed_at = 1797096216
+disposition = "Verified fresh capacity 14/15 -> 15/15 under max_open_claims=15, card-only diff (frontier/claims/release-envelope-queue.toml), clean commit metadata, green checks and exact head dcb17a1af1057dbe2839666136bdd5572fb01c79; squash-merged PR #3099 as dfba8ba0905975855413e41fffcb921639602b4f, verified --merged ok:true. Verified integration reservation 8242ca83b204 released at 5ed39e51a and Seat D (codex, session 420329ed9891) acquired fresh ordinary release-envelope-queue hold at a11e0f73b."
 first_acquired_at = 1797096102
 independent = true
 key = "release-envelope-queue--integrate-admission-3099"
@@ -16,4 +18,4 @@ next = "Card only. Independent take-review release-envelope-queue --pr 3099 at e
 priority = 1
 ready_authoritative = 1797092256
 ready_observed = 1797092302
-state = "acquired"
+state = "done"
