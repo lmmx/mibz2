@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B round 26 only, published relay procedure through owner cutoff 2026-12-13T15:06:00Z"
 base = "75c886bad6f14c8ad8097218b0be8484c2b0226e"
-released = false
+released = true
