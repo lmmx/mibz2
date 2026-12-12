@@ -9,3 +9,6 @@ key = "scanner-local-finish--send-ci"
 next = "Exact CI for send validation only under #3132. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "d992b61405a4"
+waiter_until = 1797113789
