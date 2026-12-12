@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can the bits of a permanent step address do double duty as the address of its spelling? Compare a streaming split representation with III's four-head same-line name on both of the supplied rooted programs, through real reads and exact bytes. Local diagnostic, no i9 spend or decoder change."
 checkpoint = "research/shared-spelling-fields"
 base = "fc5336ce5aa3408eba2c32871bcaf447480eb6cb"
-released = false
+released = true
