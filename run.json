@@ -5,11 +5,11 @@
   "custodian": "523b391f1a242d22",
   "custody_deadline": "2026-12-12T17:34:52Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 active (owner bound 3 reached, 0 refused, no refill or successor; Antigravity own-clone path, Rust 1.99.1 prewarmed in /opt/rustup). Peer 1 own-clone preflight verified (isolated single-worktree checkout at 6342e6e888ec); Peers 2 and 3 admitted concurrently with identical shared soft preference (unblock physical research glider experimental feedback loop: #3078, #3084, #3076/island-loans-i9-queue, preserving #3078 precedence over #3084 and Seat D one-experiment-in-flight discipline). Finite bounded join active. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm 3 checkpoint: 2 of 3 peers completed, independently audited (idle, zero clone procs, swarm.py depart --repo exit 0, origin merges/holds/continuations verified, clones retained on disk), and individually physically retired. Peer 1: formal review 6313851803 and merge of PR #3078 (392771e38d84->f753e08a7534, research/tour-release retained) + review delta PR #3092 (33160fb4616f->e59496dc6447), hold released [46a9c1c9], continuation done. Peer 3: independent admission integration PR #3093 for tour-release-queue (ac0484a96a0f->b69d2c101b5d), finish-review released (codex subsequently took fresh queue lease [cd3b63db]), continuation done. Peer 2 still active (PR #3084 review/delta). No refill or successor. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-12T15:34:52Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-12T15:38:21Z"
+  "updated_at": "2026-12-12T15:58:54Z"
 }
