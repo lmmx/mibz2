@@ -6976,3 +6976,27 @@ run the program with the recovered fixed writer sequence.
 Tests from raw compressed file plus granted rank mask and
 existing CM16 full values for replay only. Measure VM
 construction and delivery throughput as diagnostics.
+
+CM21 a · Exact prefix read. ./early.sh, python3 early.py.
+Both first-use price profiles reproduced causally, first
+one in 1,945,428 steps (2.71%), second 4,186,993 (5.83%).
+Recovered lists and replays match all. Active universe
+given by rank mask. Conditional grouped information 5,799,754
+and 10,262,463 bits, realized streams 960,570 / 1,701,986 B
+including group counts, sizes and padding. One capacity
+dip (block 40 warm), no gap in monotone envelope upper
+certificate. File bf187431c3f5c333af0dff7116f70ac54e4d4befa2ccb26146462156725ec562.
+Instrumented x1 VM init 1.24s, fixed prefix screening 2.08s
+(includes dense-sized instrument setup), encoding 72.5ms,
+decoding 48.0ms. Opportunity for simplification is large.
+CM21 b · Replace optimal prices, output counting and per-
+step notices by a deterministic reservation: two stores
+per request guaranteed for program if available, additional
+capacity for every new line beyond first 512, 4096 in
+the fixed service. Give spare port to real output in
+FIFO, check drain and peak and placement. Use number
+of visited steps, then only number of new labels before
+each new one (fixed model). Cost, maximum inspected raw
+prefix and all timings. Recover all lists with at most
+one pass through actual L for Ψ. No chronology beyond
+the needed prefix. Optional direct directory of runs.
