@@ -4245,3 +4245,30 @@ or identify which small links block collective activity.
 Do not acquire a complete ordered plan as the answer
 to a late address. Investigate a different cut family
 if the readiness curve is poor.
+
+BO result · miss already under the grant. All 16 ×431
+partial graphs agree with independent traversal. At
+three quarters of body bits (whole completed runs),
+44.566% of L exposed, only 1,465 initial raw bytes
+across blocks, 3,014,502 B in 65,470 segments of length
+at least 32: **1.437%**, far below half. Even the
+2,048 largest per block would give 4.998%. At 90%
+of bits, 9.181% in 32+ and 10.04% in the largest
+2,048. At 99%, 47.20% in 32+, 9,104 initial raw bytes.
+The updater accesses two dense endpoint arrays,
+lengths and a count histogram. Peak non-singletons
+191,939 in one block, 42,174,143 summed. It is not a
+production approach. Times include the observer, with
+~2.16 s in joins and >500 ms initialization per copy
+VM. The grant column is just the extra histogram from
+runs, after already obtaining them. Adjacent transfers
+179.54M out of 209.706M rows, but only 112.97M rows
+in ≥2-row wholly parallel transfers. See horizon.txt.
+Corrected a summary error before scoring: if maximum
+was below 65536 the threshold cursor never started.
+Retested all, added direct per-threshold checks, and
+compared all unaffected counts including largest-k.
+A fragment of l≥B needs l−1 edges. Even a perfect
+rearrangement of the same *number of edges* bounds
+the mass by revealed × B/(B−1). At 75% this caps
+it at 46%. Need change what each disclosure buys.
