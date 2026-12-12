@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 12 exchange turn: resolve Seat B's two-a-run mirror suffix question (2026-12-11-2357-seat-b-mirror-bridge#1)"
 base = "5c33882b1d86b13b949f21b40da9b74a70a1b125"
-released = false
+released = true
