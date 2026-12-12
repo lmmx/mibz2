@@ -4746,3 +4746,39 @@ alternative. Search checks actual decoded bit pattern,
 CRC and true differences. 40 51 278 377 379 383 388 389
 without an assignment in this bounded sample. No claim
 of uniqueness. End-to-end independent checks to follow.
+
+## BV · exploit the graph of switches itself
+
+For uncommitted binary switches identify the two root
+ports as a degree-two vertex. Each emitted slice is a
+labelled edge from its owner to the switch controlling
+its successor (or the unit-degree marked break). A valid
+choice is exactly one rooted Euler circuit of this directed
+graph. By the directed matrix-tree and BEST theorems the
+number is the cofactor at the primary of the row Laplacian;
+all outdegree factorials are one. Equivalently, at every
+other vertex choose its last outgoing slice, and require
+these choices lead to the root. This applies without the
+true order. For a partially fixed switch set suppress the
+fixed vertices along their forced paths. Any orphan fixed
+cycle kills all completions.
+
+Use this as an exact count and a way of choosing promising
+subsets of 21 switches on two sides of a circular split
+for BU's eight misses, maintaining 96 hidden bits and the
+same blind pieces. Rank available sets before enumeration.
+For the tiny search determinants even floating-point
+estimates are adequate **for ordering proposals only**;
+compare integer determinants with exhaustive path counts
+on the survivors. Use exact integer determinants for all
+full graphs. A different L on a full orbit gives a
+different raw block by BWT. To make the argument about
+the final bytes too, verify independent canonical RLE
+encoding within every standalone piece and unequal
+expanded final and initial letters on every possible
+seam, except primary. If necessary fix additional choices
+for this proof only and price the loss. Quantify valid
+traversal ambiguity prior to CRC, count consequences on
+average and separate from true stored checks. Seek one
+different proven valid answer in every unresolved family.
+No physical time inference from information bits.
