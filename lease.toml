@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Record the owner-constituted asynchronous physical research seat, its existing evidence and its bounded handoffs in the exchange."
 checkpoint = "exchange/seat-d"
 base = "fc99b663a71e9b334f239356074982ba522f8372"
-released = false
+released = true
