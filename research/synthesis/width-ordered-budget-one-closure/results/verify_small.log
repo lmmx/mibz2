@@ -1,0 +1,5 @@
+PASS verify-small in 1.48s: prim_bin=4012, nonprim_bin=7218, prim_ter=9705, rand_prim=3410, rand_nonprim=1590
+K=2 NON-MONOTONICITY COUNTEREXAMPLE (minimal n=7):
+  L = [1, 1, 1, 0, 0, 0, 0], p = 4
+  narrow vertex = (4, 4, 3), wider vertex = (0, 0, 4)
+  detail: q=2 path starts at internal L-cut of narrow vertex (4,4,w=3) at t=1, crosses into strictly wider vertex (0,0,w=4) at t=1 (which is an F-cut), splitting 1 edge and cutting the w=4 vertex into widths (1, 3)

@@ -1,0 +1,47 @@
+Loaded 233 large Wikidata blocks (n >= 65536), schedule = Fifo
+ALL 233 BLOCKS VERIFIED BYTE-EXACT ACROSS ARMS E, L, AND S (0 failures)!
+
+--- ALL 233 WIKIDATA BLOCKS (w00..w11) (233 blocks, n = 209697662, initial_arcs = 15141618) ---
+Saturation geometry (verified identical across E/L/S): peel_rem = 14919315 (width-1 = 10679144), post_arcs = 222303, post_slots = 1925947
+Arm E (explicit): peel_prod = 29574842, fin_splits = 45289, fin_prod = 892358, total_prod = 30467200 (2.012x R)
+  E eval raw: rule_calls = 209697429, shared-copy eval: reach_rules = 30467200, copies = 9306470 (188536699 B), lits = 21160963, total_emit_ops = 30467433
+Arm L (lazy SLP treap): cat_push = 6822466, cat_apply = 5934283, cat_asm = 13855270, total_cats = 26612019 (1.758x R, -12.65% vs E)
+  L eval shared: reach_cats = 26612019, out_copies = 6978356 (190063766 B), lits = 19633896, total_emit_ops = 26612252
+Arm S (slice-forest treap): multi_member_edges = 2446506 (fwd 947169, rev 1499337), single_member = 12739876, fin_splits = 44997
+  S composes: identity = 21175921, nf_attach = 2188734, coalesced = 3458268, cat_push = 1842838, cat_apply = 5417470, cat_asm = 16656023, total_cats = 23916331 (1.580x R)
+  S zero-cat compose rate (coal+nf_attach): 43.75% (5647002 / 12907310); pushdown cats vs L: -72.99% (1842838 vs 6822466)
+  S eval HLD-tape: reach_cats = 23916331, reach_edges = 2446506, mat_chains = 1732956
+  S eval tape economics: scratch_tape = 31144153 B (14.85% of n), emitted_from_tape = 191145275 B (reuse 6.14x), zero_scratch_coverable = 22366620 B (71.8%)
+  S eval commands: tape_slice_copies = 9776021 (191145275 B), out_cat_copies = 176604 (7662926 B), lits = 10889461, total_emit_ops = 20842086 (10.06 B/op), inline_edge_steps = 0
+  S eval direct (unmaterialised): cat_visits = 173285414, edge_steps = 138046315
+Locator work (shared by L and S): splits = 37314946 (2.46/R), joins = 9309748 (0.61/R), pushes = 7356310 (0.49/R), b_probes = 38235006 (2.53/R), b_steps = 104961411 (6.93/R), parent_climbs = 27516494 (1.82/R)
+
+--- TRAIN 118 BLOCKS (w00..w05) (118 blocks, n = 106198817, initial_arcs = 7699320) ---
+Saturation geometry (verified identical across E/L/S): peel_rem = 7619202 (width-1 = 5533181), post_arcs = 80118, post_slots = 681366
+Arm E (explicit): peel_prod = 15075779, fin_splits = 10419, fin_prod = 320670, total_prod = 15396449 (2.000x R)
+  E eval raw: rule_calls = 106198699, shared-copy eval: reach_rules = 15396449, copies = 4673412 (95475662 B), lits = 10723155, total_emit_ops = 15396567
+Arm L (lazy SLP treap): cat_push = 3451759, cat_apply = 2987436, cat_asm = 7026118, total_cats = 13465313 (1.749x R, -12.54% vs E)
+  L eval shared: reach_cats = 13465313, out_copies = 3517648 (96251034 B), lits = 9947783, total_emit_ops = 13465431
+Arm S (slice-forest treap): multi_member_edges = 1226200 (fwd 474630, rev 751570), single_member = 6482883, fin_splits = 9881
+  S composes: identity = 10729280, nf_attach = 1126217, coalesced = 1724272, cat_push = 936677, cat_apply = 2751786, cat_asm = 8433337, total_cats = 12121800 (1.574x R)
+  S zero-cat compose rate (coal+nf_attach): 43.59% (2850489 / 6538952); pushdown cats vs L: -72.86% (936677 vs 3451759)
+  S eval HLD-tape: reach_cats = 12121800, reach_edges = 1226200, mat_chains = 874903
+  S eval tape economics: scratch_tape = 14861099 B (13.99% of n), emitted_from_tape = 96699736 B (reuse 6.51x), zero_scratch_coverable = 10724631 B (72.2%)
+  S eval commands: tape_slice_copies = 4986201 (96699736 B), out_cat_copies = 89742 (3895173 B), lits = 5603908, total_emit_ops = 10679851 (9.94 B/op), inline_edge_steps = 0
+  S eval direct (unmaterialised): cat_visits = 87803978, edge_steps = 69523956
+Locator work (shared by L and S): splits = 18846462 (2.45/R), joins = 4671959 (0.61/R), pushes = 3716941 (0.48/R), b_probes = 19311326 (2.51/R), b_steps = 52689114 (6.84/R), parent_climbs = 13848536 (1.80/R)
+
+--- HELD-OUT 115 BLOCKS (w06..w11) (115 blocks, n = 103498845, initial_arcs = 7442298) ---
+Saturation geometry (verified identical across E/L/S): peel_rem = 7300113 (width-1 = 5145963), post_arcs = 142185, post_slots = 1244581
+Arm E (explicit): peel_prod = 14499063, fin_splits = 34870, fin_prod = 571688, total_prod = 15070751 (2.025x R)
+  E eval raw: rule_calls = 103498730, shared-copy eval: reach_rules = 15070751, copies = 4633058 (93061037 B), lits = 10437808, total_emit_ops = 15070866
+Arm L (lazy SLP treap): cat_push = 3370707, cat_apply = 2946847, cat_asm = 6829152, total_cats = 13146706 (1.766x R, -12.77% vs E)
+  L eval shared: reach_cats = 13146706, out_copies = 3460708 (93812732 B), lits = 9686113, total_emit_ops = 13146821
+Arm S (slice-forest treap): multi_member_edges = 1220306 (fwd 472539, rev 747767), single_member = 6256993, fin_splits = 35116
+  S composes: identity = 10446641, nf_attach = 1062517, coalesced = 1733996, cat_push = 906161, cat_apply = 2665684, cat_asm = 8222686, total_cats = 11794531 (1.585x R)
+  S zero-cat compose rate (coal+nf_attach): 43.91% (2796513 / 6368358); pushdown cats vs L: -73.12% (906161 vs 3370707)
+  S eval HLD-tape: reach_cats = 11794531, reach_edges = 1220306, mat_chains = 858053
+  S eval tape economics: scratch_tape = 16283054 B (15.73% of n), emitted_from_tape = 94445539 B (reuse 5.80x), zero_scratch_coverable = 11641989 B (71.5%)
+  S eval commands: tape_slice_copies = 4789820 (94445539 B), out_cat_copies = 86862 (3767753 B), lits = 5285553, total_emit_ops = 10162235 (10.18 B/op), inline_edge_steps = 0
+  S eval direct (unmaterialised): cat_visits = 85481436, edge_steps = 68522359
+Locator work (shared by L and S): splits = 18468484 (2.48/R), joins = 4637789 (0.62/R), pushes = 3639369 (0.49/R), b_probes = 18923680 (2.54/R), b_steps = 52272297 (7.02/R), parent_climbs = 13667958 (1.84/R)
