@@ -1,0 +1,14 @@
+id = "decoder-composition--quantum-tag-shared-pool-tour"
+holder = "antigravity"
+instance = "d63d0103a85014e8"
+session = "cd09c531ec05"
+claimed_at = "2026-12-12T17:14:55+00:00"
+expires = "2026-12-12T21:14:55+00:00"
+owned_paths = ["research/composition-probes/quantum-tag-shared-pool-tour/"]
+mechanisms = ["quantum-tag-literal-coalesced-paged-tour", "disjoint-shared-pool-compacted-flat-long-dedup"]
+programmes = ["decoder-composition"]
+question = "Can a split-bitmap QuantumTag literal-coalesced paged tour (wide_mask + direct low_bytes literal-span copy bypassing inline16[0..256]) sharing one statically bounded <=512 KiB disjoint-lifetime pool with ephemeral Flat + LONG-only dictionary compaction (and split-regime short-zero-hash induction) preserve or exceed FT CPU gains inside public BzReader and decode_pooled while eliminating the 2.22 MB 96-Vec tape and Flat spelling bloat?"
+draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
+checkpoint = "research/quantum-tag-shared-pool-tour"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
