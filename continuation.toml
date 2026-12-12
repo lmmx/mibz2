@@ -1,0 +1,11 @@
+action = "take-ci"
+by = "codex"
+claim = "scanner-permission-wake"
+critical = false
+declared_at = 1797106759
+dep = "pr:3123@cb584ad7365414633f90d48e2f0b9651167f61ab"
+independent = false
+key = "scanner-permission-wake--take-ci"
+next = "Exact CI for the Take lab arm #3123 of #3122. Preserve its branch. Validate locally, close this draft unmerged and retain the same experiment for the worker notification arm. No production, signal or queue work from this pin alone."
+priority = 1
+state = "waiting"
