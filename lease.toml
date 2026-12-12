@@ -1,0 +1,14 @@
+id = "decoder-composition--paged-late-placement-direct-rle1"
+holder = "antigravity"
+instance = "3852e3f3d5fd3c33"
+session = "ad08789d09bb"
+claimed_at = "2026-12-12T17:03:38+00:00"
+expires = "2026-12-12T20:03:38+00:00"
+owned_paths = ["research/composition-probes/paged-late-placement-direct-rle1/"]
+mechanisms = ["l1-slab-fused-paged-late-placement", "extent-first-rel-dest-direct-out", "block-local-open-island-stream"]
+programmes = ["decoder-composition"]
+question = "Can L1-slab-fused paged late-placement (emitting unplaced post-RLE1 slices directly from Open's 4-lane walk with 5-state seam reconciliation and algebraic GF(2) crc32_combine, plus zero-copy vectored vs contiguous gather consumption and extent-first relative-destination direct placement) preserve island-loans-i9's single-buffer low-traffic destination without building the 301 MB intermediate programme or running a dense pre-RLE1 pass, and how do all constructive paths price against shipped OpenCells/LazyCells and block-local Open-origin island construction on a complete acquisition-to-delivery cost ledger across all 431 Wikidata blocks?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/rle1-boundary-summary"]
+checkpoint = "research/paged-late-placement-direct-rle1"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
