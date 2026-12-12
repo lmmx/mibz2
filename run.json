@@ -5,11 +5,11 @@
   "custodian": "4b67a7385ee74e92",
   "custody_deadline": "2026-12-12T10:32:44Z",
   "mode": "swarm",
-  "reason": "Peer 4 retired individually after independent audit: PR #3056 merged at f708827677c8 (head 4ebc9747f186, grothendieckian-synthesis--front-causal-horizon), hold released on origin [da69d962], depart --repo /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-4 exit 0 (departure: work preserved, 1 worktree, 0 stashes, 0 untracked/changed), 0 clone processes, native idle confirmed; clone retained intact on disk. Previously retired: Peer 1 (PR #3052 merged at 97d4788e8f53). Peers 2 and 3 remain active in bounded join; no refill or successor. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Peer 3 retired individually after independent audit: PR #3055 durably handed off on origin/research/bulk-write-inverse-design at exact head 72374e6ee953 (grothendieckian-synthesis--bulk-write-inverse-design; Class B runner cargo-clippy conflict on pre-commit all files, exact next action posted on PR), hold released on origin [b1b224d8], depart --repo /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-3 exit 0 (departure: work preserved, 1 worktree, 0 stashes, 0 untracked/changed), 0 clone processes, native idle confirmed; clone retained intact on disk. Previously retired: Peer 1 (PR #3052 merged at 97d4788e8f53), Peer 4 (PR #3056 merged at f708827677c8). Peer 2 remains active in bounded join; no refill or successor. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-12T08:32:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-12T09:16:34Z"
+  "updated_at": "2026-12-12T09:20:35Z"
 }
