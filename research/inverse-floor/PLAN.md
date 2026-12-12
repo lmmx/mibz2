@@ -6761,3 +6761,28 @@ finish at that rate in the tested swaps 411,428,117 cycles.
 The separate safe Rust receiver checks raw and decoded data,
 block and stream CRCs and fold. No economical implementation
 claim. See permutation.md for proof and pricing.
+
+CM17 · Can complete response construction coexist with the
+serial service certificate? Use an optimistic design with
+at most h independent table instances and completely free
+initial contents through all four copies. Any assignment,
+any order, no reset price. In a fixed word index count
+distinct demanded successors. Stronger relaxation: in each
+64-byte source line, and for every target **line** t, take
+the maximum multiplicity of t required by any one job.
+Sum these over t, subtract 16h, clamp at zero and sum over
+source lines. Even arbitrary within-line slot permutations
+and arbitrary unused data must create at least that many
+new numerical word values (including repeated instances
+for simultaneous equal requirements). A store of width
+≤32 bytes intersects ≤9 words even unaligned. Give every
+body one such store per cycle. Service is waived for no
+visits. Applies if each table is assembled before its job
+on the same clock as the service, with no overlap between
+that worker's assembly and service and common table bases
+relative to slot zero. Check h=0 zero base policy separately,
+1..32, 40, 64, 128, 256. Count the actual max multiplicities
+directly from L+grant by independent formula, compare file.
+Seek tighter bound using entire-group simultaneous demand
+and prefix or cache pressure. Explore escape via in-flight
+handover and quantify minimum fraction that must overlap.
