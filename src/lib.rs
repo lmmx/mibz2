@@ -531,6 +531,18 @@ pub fn decode_block<I: bwt::InverseBwt>(
     column(s, n, b.orig_ptr, b.crc, b.max_len, k, out)
 }
 
+/// Phases 2-5 of a block through `open::SeqRouted` (`R_rec_sym`): records the block's
+/// symbol-share pre-route on `s.inverse` before calling `decode_block`.
+pub(crate) fn decode_routed_block(
+    b: &block::Symbols,
+    k: Kernels,
+    s: &mut Scratch<open::SeqRouted>,
+    out: &mut Vec<u8>,
+) -> Result<u32, ErrorKind> {
+    s.inverse.route_block(b);
+    decode_block(b, k, s, out)
+}
+
 /// Research only (`mtf-fold`): `decode_owned`'s run route for a kernel that folds
 /// (`InverseBwt::folds`): the block inverted straight from its symbols, its first pass fed by
 /// the MTF/RLE2 front with no run records (`runs::fold`), then its RLE1 undone in place and its
@@ -955,10 +967,32 @@ fn finish(inverted: &[u8], stored: u32, k: Kernels, out: &mut Vec<u8>) -> Result
 }
 
 /// A whole .bz2 (its streams one after another) decoded on this thread, every block's and
-/// stream's CRC checked, with the fastest kernels this CPU has. Inversion uses Cells
-/// with its bounded admission and Segmented fallback.
+/// stream's CRC checked, with the fastest kernels this CPU has. Each block is routed per
+/// `R_rec_sym` to OpenCells or Cells (with Segmented fallback).
 pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
-    decode_with::<bwt::Cells>(data, Kernels::detect())
+    let k = Kernels::detect();
+    let mut sc = stream::Scanner::new(stream::SliceSource(data));
+    let mut out = Vec::new();
+    let mut s = Scratch::<open::SeqRouted>::default();
+    let mut syms = Vec::new();
+    loop {
+        match sc.next(syms)? {
+            stream::Event::Block {
+                index,
+                bit,
+                symbols,
+                ..
+            } => {
+                decode_routed_block(&symbols, k, &mut s, &mut out).map_err(|kind| Error {
+                    kind,
+                    block: Some(index),
+                    bit: Some(bit),
+                })?;
+                syms = symbols.syms;
+            }
+            stream::Event::Done => return Ok(out),
+        }
+    }
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
@@ -1048,7 +1082,8 @@ pub struct Range {
 /// stops there. For a reader that finds block boundaries itself and decodes ranges of
 /// blocks in parallel (the sweep reader's block-aligned segments, which today take
 /// `lbzip2 -n1` each): it can combine the returned CRCs (`combine`) to check its stream's.
-/// This calling-thread range API uses Cells with Segmented fallback.
+/// This calling-thread range API routes each block per `R_rec_sym` to OpenCells or Cells
+/// (with Segmented fallback).
 pub fn decode_blocks(
     data: &[u8],
     start_bit: u64,
@@ -1057,7 +1092,7 @@ pub fn decode_blocks(
     k: Kernels,
     out: &mut Vec<u8>,
 ) -> Result<Range, Error> {
-    let mut s = Scratch::<bwt::Cells>::default();
+    let mut s = Scratch::<open::SeqRouted>::default();
     let mut syms = Vec::new();
     let mut range = Range {
         end: start_bit,
@@ -1088,7 +1123,7 @@ pub fn decode_blocks(
                 if next > end_bit {
                     return Err(at(ErrorKind::RangeOvershoot));
                 }
-                let crc = decode_block(&b, k, &mut s, out).map_err(at)?;
+                let crc = decode_routed_block(&b, k, &mut s, out).map_err(at)?;
                 range.blocks.push((bit, next, crc));
                 syms = b.syms;
             }
@@ -1124,5 +1159,24 @@ impl<const V: u8, const F: bool> Scratch<bwt::CellsVariant<V, F>> {
     #[doc(hidden)]
     pub fn lazy_pool(&self) -> (usize, usize) {
         self.inverse.pool()
+    }
+}
+
+#[cfg(test)]
+impl Scratch<open::SeqRouted> {
+    pub(crate) fn cells_counts(&self) -> bwt::CellsCounts {
+        self.inverse.cells_counts()
+    }
+    pub(crate) fn open_blocks(&self) -> usize {
+        self.inverse.open_blocks
+    }
+    pub(crate) fn cells_blocks(&self) -> usize {
+        self.inverse.cells_blocks
+    }
+    pub(crate) fn open_opened(&self) -> usize {
+        self.inverse.open_opened()
+    }
+    pub(crate) fn open_capped(&self) -> usize {
+        self.inverse.open_capped()
     }
 }

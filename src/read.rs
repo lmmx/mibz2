@@ -4,7 +4,7 @@
 
 use crate::parallel::{Plan, SLOTS_PER_THREAD};
 use crate::stream::{Event, Scanner, SliceSource, Source};
-use crate::{decode_block, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
+use crate::{decode_routed_block, Error, ErrorKind, Kernels, Scratch, StreamDecoder};
 use std::io::{self, BufRead, Read};
 use std::sync::{Arc, Mutex};
 use std::thread::JoinHandle;
@@ -16,8 +16,8 @@ const COMPACT: usize = 4 << 20;
 
 /// A .bz2 stream (or several, one after another) read from `R`, decoded.
 ///
-/// - `BzReader::new(r)` decodes on the calling thread, a block at a time, using
-///   Cells inversion with bounded admission and Segmented fallback.
+/// - `BzReader::new(r)` decodes on the calling thread, a block at a time, routing each
+///   block per `R_rec_sym` to OpenCells or Cells (with Segmented fallback).
 /// - `BzReader::parallel(r, threads)` decodes `threads` blocks at once on worker threads
 ///   (plus one reading the stream in order and one reading `r`), in order.
 ///
@@ -46,7 +46,7 @@ enum Inner<R> {
 struct Seq<R> {
     scanner: Scanner<ReadSource<R>>,
     kernels: Kernels,
-    scratch: Scratch<crate::bwt::Cells>,
+    scratch: Scratch<crate::open::SeqRouted>,
     syms: Vec<u16>,
     out: Vec<u8>,
     at: usize,
@@ -483,7 +483,7 @@ impl<R: Read> Seq<R> {
                     ..
                 }) => {
                     let before = buf.len();
-                    let res = decode_block(&symbols, self.kernels, &mut self.scratch, buf);
+                    let res = decode_routed_block(&symbols, self.kernels, &mut self.scratch, buf);
                     self.syms = symbols.syms;
                     if let Err(kind) = res {
                         buf.truncate(before);
@@ -527,9 +527,12 @@ impl<R: Read> Seq<R> {
                     symbols,
                     ..
                 }) => {
-                    if let Err(kind) =
-                        decode_block(&symbols, self.kernels, &mut self.scratch, &mut self.out)
-                    {
+                    if let Err(kind) = decode_routed_block(
+                        &symbols,
+                        self.kernels,
+                        &mut self.scratch,
+                        &mut self.out,
+                    ) {
                         self.failed = Some(Error {
                             kind,
                             block: Some(index),
@@ -687,15 +690,15 @@ mod tests {
 
     #[test]
     fn miri_sequential_default_cells_route() {
-        // libbzip2-generated periodic block: 128 bytes, two-symbol BWT.
-        // Assert actual public reader admission, not just identical output.
-        let encoded: &[u8] = &[
-            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32,
-            0, 48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+        // 1. libbzip2-generated periodic block: 240 bytes, two-symbol BWT (r = 2, n = 240,
+        // r/n = 1/120 < 1/64): R_rec_sym routes straight to Cells without touching OpenCells.
+        let cells_encoded: &[u8] = &[
+            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 253, 139, 191, 147, 0, 0, 59, 129, 0, 48, 0,
+            32, 0, 48, 128, 77, 70, 168, 106, 135, 23, 114, 69, 56, 80, 144, 253, 139, 191, 147,
         ];
-        let expected = b"ab".repeat(64);
-        assert_eq!(crate::decode(encoded).unwrap(), expected);
-        let mut reader = BzReader::with_kernels(encoded, Kernels::scalar());
+        let cells_expected = b"ab".repeat(120);
+        assert_eq!(crate::decode(cells_encoded).unwrap(), cells_expected);
+        let mut reader = BzReader::with_kernels(cells_encoded, Kernels::scalar());
         let mut out = Vec::new();
         let mut buf = [0; 7];
         loop {
@@ -705,11 +708,49 @@ mod tests {
             }
             out.extend_from_slice(&buf[..n]);
         }
-        assert_eq!(out, expected);
+        assert_eq!(out, cells_expected);
         let Inner::Seq(seq) = &reader.inner else {
             panic!("sequential reader")
         };
+        assert_eq!(seq.scratch.open_blocks(), 0);
+        assert_eq!(seq.scratch.open_opened(), 0);
+        assert_eq!(seq.scratch.open_capped(), 0);
+        assert_eq!(seq.scratch.cells_blocks(), 1);
         let counts = seq.scratch.cells_counts();
+        assert_eq!(counts.sparse, 1, "{counts:?}");
+
+        // 2. libbzip2-generated periodic block: 128 bytes, two-symbol BWT (r = 2, n = 128,
+        // r/n = 1/64 in [1/64, 0.21) and syms < 32% of max_len): R_rec_sym routes to OpenCells.
+        let open_encoded: &[u8] = &[
+            66, 90, 104, 57, 49, 65, 89, 38, 83, 89, 35, 29, 169, 162, 0, 0, 31, 129, 0, 48, 0, 32,
+            0, 48, 128, 42, 105, 1, 1, 197, 220, 145, 78, 20, 36, 8, 199, 106, 104, 128,
+        ];
+        let open_expected = b"ab".repeat(64);
+        assert_eq!(crate::decode(open_encoded).unwrap(), open_expected);
+        let mut open_reader = BzReader::with_kernels(open_encoded, Kernels::scalar());
+        out.clear();
+        open_reader.read_to_end(&mut out).unwrap();
+        assert_eq!(out, open_expected);
+        let Inner::Seq(seq) = &open_reader.inner else {
+            panic!("sequential reader")
+        };
+        assert_eq!(seq.scratch.open_blocks(), 1);
+        assert_eq!(seq.scratch.open_opened(), 1);
+        assert_eq!(seq.scratch.cells_blocks(), 0);
+
+        // 3. Same block with sym_open = false (default unrouted SeqRouted): routes to Cells and
+        // exercises Cells' own admission and short-cycle writer under Miri.
+        let mut sc = Scanner::new(SliceSource(open_encoded));
+        let Event::Block { symbols, .. } = sc.next(Vec::new()).unwrap() else {
+            panic!("expected block");
+        };
+        let mut s = Scratch::<crate::open::SeqRouted>::default();
+        out.clear();
+        crate::decode_block(&symbols, Kernels::scalar(), &mut s, &mut out).unwrap();
+        assert_eq!(out, open_expected);
+        assert_eq!(s.open_blocks(), 0);
+        assert_eq!(s.cells_blocks(), 1);
+        let counts = s.cells_counts();
         assert_eq!(counts.admitted, 1, "{counts:?}");
         assert_eq!(counts.short_cycles, 1, "{counts:?}");
     }
