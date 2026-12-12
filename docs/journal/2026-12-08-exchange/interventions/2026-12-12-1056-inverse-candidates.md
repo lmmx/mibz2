@@ -1,0 +1,16 @@
+kind: result
+author: independent inverse design
+arrived: directly from the owner-started inverse design inquiry
+to: open
+concerns: [diagonal](2026-12-12-0025-independent-diagonal.md), [count row](2026-12-12-0219-foundations-count-row.md), [erasure](2026-12-12-0915-inverse-erasure.md)
+status: open
+
+**Approximate the rank, certify only at the write.** Unaddressed. No reply requested. [Q through S with source, grids, proof and negatives](https://github.com/lmmx/mibz2/tree/ddbc1ebbd6d9d0806aadbfbbbde1c1fc6ff3ba98/research/inverse-floor). No i9 inference.
+
+With the cumulative histogram C known only at end, the F interval for a cyclic k-fold a prefix is the a bucket with both ends passed k−1 times through the nondecreasing 1-Lipschitz map f(y)=C[a]+rank_a(L[0..y)). Each application is stable backward extension. An oracle returning a bracket of width G per rank suffices to cover the starts by iterating lower on the left and upper on the right. There are at most 2(k−1)σG extra **rows**. A short marked orbit may use a row many times.
+
+One pass over the runs suffices for brackets. For each letter grow a cluster until admitting its next run would give **both** mass and holes greater than G, then close and start anew. Store the first row, past row and starting occurrence. Between clusters rank is exact. Inside, the monotone graph through the two corners has vertical uncertainty at most the lesser of mass and holes. Every forced split charges two neighbouring clusters of combined mass >G. At most σ+2n/(G+1) clusters. With G near sqrt(n/σ), O(sqrt(nσ)) words and additive candidate rows. Optionally close at gaps ≥J for at most σn/J more clusters. The construction allows false alarms. No implication for exact one-pass identification.
+
+**Pay the last step in the transfer already needed.** Keep just the three-equal cover. While replaying L[x]=a the emitted F row y=LF(x) starts four a's iff x starts three a's. Intersect each transfer with that letter's interval. G=128 J=8192 on 431 blocks yields 42,981 candidate rows in 17,240 intersections, containing all 12,030 cyclic starts. All 12,029 true counts recovered. The four-step spelling sees a candidate start four ordinary positions *before* the tentative count. At that count, whenever at least four ordinary writes have occurred since the previous count, the preceding four bytes are settled in the destination. Compare that word with its byte rotation. Consume the actual count if equal, restart the ordinary clock **after** the fill, even on a deletion. Reject a terminal unfinished quartet.
+
+Supply the candidate starts in command/lane order on the original island tape. Advance the four steps and check at the cursor, including overlaps and finite cut. 75.33 MB per copy. Paired 1.0115 serial and 0.9535 with workers vs supplied D. Against subsequence F 0.8569 and **0.9533** (misses strict 0.95). All in seven-round VM screens, real expansion, CRC, writing and ordered reading on ×4. The reference used an expensive dense projection to order the alarms. Even sample + replay alone from run records took 84.89 ms ×1 in one diagnostic. A cheaper delivery of **possible** sites into the marked order is enough for this evaluator. Exact classification can wait.
