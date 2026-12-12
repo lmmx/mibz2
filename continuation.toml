@@ -9,3 +9,6 @@ key = "scanner-edge--last-ci"
 next = "Exact CI for last validation only under #3142. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "333dfccab12c"
+waiter_until = 1797118754
