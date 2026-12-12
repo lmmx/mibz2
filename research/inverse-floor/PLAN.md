@@ -8009,3 +8009,20 @@ H>=322022, greater than attainable 293689. At the H
 minimum C>=1676516, greater than attainable 1482239.
 14,474 exhaustive checks on small primitives. Similar
 conflict at 99.9%. See partition.md and returns.md.
+
+CM26 d · Once f_b(t) is known, all further applications
+take place inside the one F-letter bucket for b. Make
+the sparse diagonal records during the ordinary run-index
+build, including counts up to entry to each bucket. From
+the endpoints 0,n determine the active quartet letters
+and Dsize. Confirm the histogram certificate using the
+remaining steps only in diagonal sections of the index
+and the first a raw ranks of L for the uncomputed first
+step. When n=1 use [0,1) for the repeated cyclic
+candidate. The evaluator handles suppression at raw start.
+One t=8 construction from maximal L run records to whole
+return words, compressed links, primary start record
+and three u16 endpoints per block. Verify the earlier
+program hash, count grading, no chronological scan or
+count positions from an oracle. Repeat the direct limited
+rank iteration on arbitrary columns to challenge it.
