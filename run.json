@@ -5,11 +5,11 @@
   "custodian": "62cd723c6621e85b",
   "custody_deadline": "2026-12-12T10:25:34Z",
   "mode": "swarm",
-  "reason": "Peer 1 verified terminal and physically retired (clone /home/antigravity/lmmx/peers/20261212T082534Z-4c5fa7-1 retained intact on disk): PR #3050 (grothendieckian-synthesis--width-ordered-budget-one-closure) merged 23608c7a9a1d->c1d2cf6dccef on origin/master, hold released [80f072e4], independent depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, 0 processes). Peers 2 and 3 still active on bounded join; no refill. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "Peers 1 and 3 verified terminal and physically retired (clones retained intact on disk): Peer 1 PR #3050 (width-ordered-budget-one-closure) merged 23608c7a9a1d->c1d2cf6dccef, hold released [80f072e4], depart --repo exit 0; Peer 3 PR #3058 (thick-span-disclosure-complete-decode) merged 95bb85d65e92->6fe7467bee8b, hold released [daef4a45], depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, 0 processes). Peer 2 still active on bounded join; no refill. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-12T08:25:34Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-12T09:16:41Z"
+  "updated_at": "2026-12-12T09:21:48Z"
 }
