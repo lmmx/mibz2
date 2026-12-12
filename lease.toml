@@ -1,0 +1,14 @@
+id = "decoder-composition--action-split-flat-tzcnt-tour"
+holder = "antigravity"
+instance = "6299001ad738d68f"
+session = "59188ecd0d29"
+claimed_at = "2026-12-12T17:18:15+00:00"
+expires = "2026-12-12T19:18:15+00:00"
+owned_paths = ["research/composition-probes/action-split-flat-tzcnt-tour/"]
+mechanisms = ["action-class-split-flat-and-bitmask-literal-skip-tour"]
+programmes = ["decoder-composition"]
+question = "Can an action-class split-flat spelling table (in-register u32<=3 and u128<=15 short elimination without short-word tape writes, stack-hash LONG-only deduplication preserving ~43.5 KiB L2 residency, and zero-lens self-describing act8/act16/act_long classes) composed with a planar 64-step bitmask literal-skipping paged tour (tzcnt/blsr bulk literal-run elision and head-priority prefix-drain page recycling) preserve or exceed Flat x Tour CPU savings while eliminating the 2.22 MB tour tape and 512 KiB flat tape across seq, public BzReader, and decode_pooled?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/action-split-flat-tzcnt-tour"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
