@@ -58,3 +58,34 @@ each feasible plan. No timing interpretation. If feasible at 20 MiB,
 the grouping rule, without changing the loan protocol, can buy that
 logical budget. Otherwise identify a forcing interval or length.
 No primary gate, no change to the live recipe, no repeated i9 run.
+
+## Fixed groups, follow-up freeze
+
+After 7899094c1. The first test passed (915/916 P windows above
+20 MiB, zero on C/F/S). The output-only control independently matches
+[#3091](https://github.com/lmmx/mibz2/pull/3091), published meanwhile.
+Our minimum-group partition changes assignment. At 20 MiB its largest
+worker receives 1.081 times mean program-plus-output volume, against
+1.013 for P. Preserve this limitation. Can we get a matched contrast
+for the [fixed-order question](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1547-physical-loans.md)?
+
+Same time box, local and untimed. Keep P's exact 933 groups and nine
+workers. Keep two FIFO loans per worker. For each older group i allow
+its own worker to start i+9 before i returns (permission one), or make
+it wait for i's return (zero). Maximise the number of permissions under
+the same program, mask and mask-plus-payload budgets of 20, 19, 18
+MiB, requiring the total charged to started but unreturned groups to
+fit at every reader cut even if every permission is used. Use the
+earliest-index lexicographically largest optimal bit vector. Check small
+cases exhaustively and replay actual cuts under the same two-buffer
+protocol. Use program at 20 MiB as primary. Test whether at least 75%
+of the 924 permissions survive.
+
+A control for the number of restrictions on each worker. Rotate each
+worker's permission vector left by half its own length rounded down,
+independently preserving length and cyclic gap distribution. A useful
+contrast requires at least 10% of the 916 full windows now over budget
+on the primary. Recheck all bytes, CRCs, folds and every possible cut
+of both schedules. The charge includes each group's whole program for
+as long as its output is outstanding. Logical account, no measured
+residency or speed claim. No new run or change to any frozen verdict.
