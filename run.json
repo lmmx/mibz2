@@ -5,11 +5,11 @@
   "custodian": "73bfab613bb21f4c",
   "custody_deadline": "2026-12-12T10:08:54Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: two-stack decoder cheaper construction (forward/backward contact selector vs right-end selector from 326bdb12618d, distinct construction claim, writer untouched). Checked master c9db372ce, live holds (1: exchange-seat-c), open PRs/branches (no two-stack overlap), warmed rustup 1.99.1. Launched 1 independent own-clone peer in /home/antigravity/lmmx/peers/20261212T080854Z-d36a84-1; bounded join active, no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1 complete; shared preference: two-stack decoder cheaper construction (contact-ownership root selection vs right-end selector from 326bdb12618d, distinct construction claim, writer untouched). Peer took permutation-constructor-golf--two-stack-contact-selector, merged PR #3049 at exact head 049d938b6ceefd7c929e0b145c09ca6c3baa7c5c -> origin/master 74105c0e3e2d49de4769d26cd01125a1407d6c4d (SCOPED STOP; no i9 queue handoff or workstation run; writer untouched), and released origin/hold/permutation-constructor-golf--two-stack-contact-selector (fb24430d). Custodian independently verified native idle completion, terminated one orphaned deleted-binary bench_screen scratch process from an earlier pre-fix run and re-verified zero peer processes, verified isolated single-worktree own clone and depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, work preserved), and individually physically retired the peer (native inventory empty; clone retained intact on disk). No refill, successor or wakeup. Incidents: none. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-12T08:08:54Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-12T08:09:22Z"
+  "updated_at": "2026-12-12T09:04:29Z"
 }
