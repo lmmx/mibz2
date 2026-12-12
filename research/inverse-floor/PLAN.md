@@ -4547,3 +4547,57 @@ a simpler alphabet-dependent tagging certificate. Compare
 all block sizes and early N pieces (BQ). Seek exact counts
 and total correction for every piece without finding
 addresses. The issue of unproved marked orbits remains.
+
+BS result · **yes** including conflicts. View D as a
+subset of F cursors. The nearer previous eligible candidate,
+if within four steps, determines a chain, since being
+nearest in a line is injective in this sense. Any prior
+candidate beyond the break is harmless. Split at primary.
+All tests for legal positions and these arcs are direct
+queries in L via a run index, never a query for text time.
+Only when y=p is already excluded do we reuse that node
+for a possible missing final count. If valid, assign
+(k copies of L[y]) or (one F[y]) once to every vertex.
+Pieces are now ordinary words. For an unplaced piece
+retain raw length, output length, maximum prefix excess
+including zero, and CRC from zero. Compose excess by
+max(h_left, Δ_left + h_right), CRC by zero-advancing
+the left CRC by right output length and xoring the right.
+This accounts for changing length within a piece, without
+paying for incoming count state at *any* join. Full-lap
+promise, ordered validation still required.
+
+weighted_test.cpp: 159,847 full marks of primitive binary
+through 16, ternary through 9. Then 10,240 additional
+including every count byte. 57,642 trials with a near
+conflict, 13,992 malformed endings, longest chain 23.
+Cyclic E occupying whole L runs is special: valid raw
+0 0 0 0 0 1, p=0, L=1 0 0 0 0 0 has E={0,5}.
+A count zero after four zeroes is legal. E splits the run.
+
+./payload.sh weighted, python3 weighted.py. Pin, one
+copy. 84,203 LF queries besides the AY computation of D,
+two run indexes, no nearby conflicts, D[p] irrelevant,
+12,029 counts accepted, one suppressed. Form **all**
+24,643,809 BQ N pieces in descending root order. Give
+only selected edges, F and the sparse weighted correction
+table to that step. Do not give unobserved edges or the
+order. Relocate via one new select per piece, checking
+real bytes, CRC by composition, peak and order against
+the independent complete decode. Exactly 11,985 pieces
+contain a count and 11,522 change size. The 463 other
+pieces change spelling! 344 events at a piece's first
+byte; the tag determines the letter without its predecessor.
+Only 813 need temporary room, sum of extra 4,391 bytes.
+All block peaks total 2,905. These are logical excesses.
+1,013 counts in the 2,162,434 long pieces. Those
+125,153,425 raw bytes become 125,153,352 decoded bytes.
+
+This uses dense arrays of selected edges and a directory
+for testing, and full L to generate the sparse certificate,
+an expensive computation separate from the selected bits.
+No early delivery or speed result. A new potential cheap
+certificate is that all accepted counts have values below
+18, and all appearances of these values except 10 are
+accepted counts. 10 appears 15,730 times of which 111 are
+counts. Never assume that property of an unseen input.

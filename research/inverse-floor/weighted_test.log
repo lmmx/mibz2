@@ -1,0 +1,3 @@
+partial run at n=6 p=0 L 1 0 0 0 0 0 E 0 5 raw 0 0 0 0 0 1 accepted 1
+tested 160593 full 12302 starts 159847 errors 8868 viable conflicts 48918 alarm 17376 longest 12 columns with E split 5441 valid starts with E split 71850 accepted 101010 count values 3
+tested 170833 full 22542 starts 170087 errors 13992 viable conflicts 57642 alarm 22514 longest 23 columns with E split 14605 valid starts with E split 76648 accepted 144022 count values 256
