@@ -4126,3 +4126,44 @@ observations survive, including near-identical bit
 access with selective holes. Require independent
 native and reference validation of changed streams
 before treating them as witnesses.
+
+BM first census · exchanges.hpp, exchanges.txt.
+Reconstructed all 94,839,464 file bits including stream
+boundaries. Block CRCs and combined CRCs pass. Adjacent
+singletons alone give 6,678,974 potential triples.
+4,898,766 pass the seam and support checks. Stop each
+repair at 128 runs, 30,517 rejected with different
+remaining MTF state at cap. 3,098,103 others have the
+same total compressed length. Of those 1,286,347 keep
+even the width of *every individual code*. At most
+five ranks change for one triple (the three moves,
+then at most two more until the order is restored).
+After 75 percent payload, on 220/233 large blocks
+either half in isolation has at least 24 greedy
+disjoint balanced repairs. This is an opportunity
+count, not evidence of a CRC-preserving alternative.
+
+### BN · indistinguishability on the pinned input
+
+Use only triples preserving **every code width**
+and re-synchronising MTF within their private spans.
+Make 22 disjoint selections on each output half,
+starting as late as possible in entropy rank. A
+repair ending at EOB may leave the MTF state different.
+First test blocks 1 and 270, also a high-prefix case.
+For each of two sides enumerate the subset masks.
+Keep only reconnects with one path from left to right
+through every interval between cuts. These preserve
+length. The CRC effect from zero at the very end
+factors as XOR of the two effects translated by their
+unchanged suffix lengths. Meet on that syndrome.
+Try 20, 21, 22, then 23 as necessary. Do not assert
+that absence under one search proves uniqueness.
+Price the degree of freedom actually present after
+all conditions. Try to reach 90 percent of large
+blocks with a witness that changes the first tenth,
+late in at least half the coded payload. Seek a
+small observed support of changes. Verify every
+chosen witness with both decoders plus an exact
+symbol and position audit. Preserve controls where
+the test might fail. Generate files only in scratch.
