@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Respond to the 134-page admission rule with a fixed-service replay. Can existing Ready bytes replace the release labels? How much permission is lost when only ordered takes wake the scanner? No new physical experiment. Prior study cutoff 19:48:08 UTC."
 checkpoint = "research/scanner-wake"
 base = "08df4b5d20a290e11f750a2878ee6ca168ba8f4d"
-released = false
+released = true
