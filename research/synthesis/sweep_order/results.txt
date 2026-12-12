@@ -1,0 +1,11 @@
+index m p t S h K banks sweeps classes largest
+index 512 5 1 8 4 2 16 48 2 8
+index 1024 6 1 16 8 2 256 768 4 64
+index 4096 8 2 16 4 4 4 20 4 1
+index 16384 10 2 128 32 4 4 20 4 1
+index 65536 12 3 128 16 8 4 36 4 1
+full owner m name n model sweeps early late same_early_for_all_queries
+full 1 512 46 2896896 coded 6 2 3 1
+full 1 512 46 2896896 plain 6 4 3 0
+full 2 512 46 2896896 coded 6 2 3 1
+full 2 512 46 2896896 plain 6 4 3 0
