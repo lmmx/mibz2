@@ -8553,3 +8553,30 @@ Exact numbers of complete orders per side can be *one*
 or exceed two million. Median log2 product 33.49, only
 7,368 groups clear 34 bits. At m=24 median 37.14, still
 only 12,905/16,365 clear 34 bits. Need actual matches.
+
+CP c · Actual witness search plan. A pair of chords crossing in
+a single lap may be switched together, preserving a single
+lap. Record other crossings after performing both as a
+binary Schur update. Decompose all complete rewires by least
+chosen switch and its least *chosen* crossing neighbor. No
+open subproblem has a dead subtree. Verify theorem and
+enumerator against direct subsets and exact spanning trees.
+At each complete order, accumulate zero-seed CRC effect.
+Inner interval and outer including it as one atom have to
+agree after normalizing by the new suffix after that atom.
+For spatial groups try a growing earliest-ending selection
+as in CP b. At each score ≥20 check exact tree counts before
+deciding how many switches to test. Aim at least 2^34 pairs
+of valid circuits when available. Internal subsets/pruning,
+CPU limits and match policy to be fixed after a pilot. Public
+projection grants all unchanged bits. Use arbitrary precision
+bitset or small m. No performance claim for the search, which
+produces counterexamples to grant restrictions.
+
+Pilot zero-based large blocks 1,3,5,7,9 and 270 (if large).
+Can a few central moves and a few dozen toggles suffice in
+one spatial horizon? Check the enumeration with completely
+arbitrary tiny chord patterns, transmission identity through
+the parser and the unchanged CRC in the real selected pieces.
+Report nulls, group horizons, fraction of every width with
+changed values, and use timings only to set resource limits.
