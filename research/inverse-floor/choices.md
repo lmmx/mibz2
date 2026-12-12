@@ -107,3 +107,16 @@ python3 collision.py && python3 reverse_tag.py
 ./refine.sh && python3 refine.py
 ./routeidx.sh && python3 proofsets.py
 ```
+
+## Undo the order repairs
+
+The previous CM16 mask added a few observations because resolving whole groups stalled. Go back to the capacity-only choices, omitting those order repairs. The [new test](bare.txt) now sees 17 pending groups of the old one-step kind, but all individual dependencies using the group-exit rule are acyclic. Depths are six and five at powers one and two. We can omit **all** of the order repairs, saving just 62 visits per copy. There remain 71,778,467 visits. This does not remove the much larger mask grant, 26,213,421 B plus scratch framing, or its acquisition.
+
+A constructor need not build any graph. Initialize the positions arbitrarily within each live group. At each pass, assign every group from its current exit comparisons and the required digit, committing the new positions only after reading all groups. Prove by induction on dependency depth that after j passes every position with depth ≤ j is permanently correct. The least elements require no moving comparison. Every tied comparison of a depth-j element is resolved by positions of smaller depth. Within a group the new assignments are always distinct since the names are. This is why a **fixed number** of passes works on the two measured structures. An independently evaluated equality at the end checks that the resulting routing actually carries the requested digits.
+
+[Direct program](waveset.hpp). Using just L, primary and this mask, initialize by slot order, its reverse, or a deterministic mixed permutation chosen per group. All three agree. The square changes 392,778 / 15,390 / 1,164 / 89 / 8 positions over five passes and zero on the check. [VM diagnostic](waveset.txt), one copy, roughly 27.5 ms including the position check pass. Before that, selection used 1.758 s, line formatting and preparing the exit operands 1.087 s. Afterwards, binding the actual targets took another 857 ms. These cost centers overlap logically in another design, but were really paid here. The other initializations are additional tests outside these figures. Bytes, CRC, registers and consumption verified independently in [C++](waveset.log) and [Rust](wavesense2.log). Reproduce after the previous steps with the same scratch files.
+
+```sh
+./bare.sh && python3 bare.py
+./waveset.sh && python3 waveset.py && ./wavesense.sh
+```

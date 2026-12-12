@@ -17,6 +17,7 @@ fn unpack(
     start: [usize; 2],
     steps: usize,
     sense: usize,
+    power: usize,
     raw: &mut Vec<u8>,
 ) -> [usize; 4] {
     let mut counts = [0; 4];
@@ -24,17 +25,20 @@ fn unpack(
     raw.clear();
     let mut lane = start;
     for step in 0..steps {
-        let x = lane[step % 2];
+        let x = lane[step % power];
         assert!(!seen[x]);
         seen[x] = true;
         let base = 64 * (x >> 4);
         let line = &t[base..base + 64];
         let (word, count) = localized(line, x & 15, &mut counts, x >> 4, sense);
         raw.extend_from_slice(&word[..count]);
-        lane[step % 2] = (item(line, x & 15) & 0x3fffffff) as usize;
+        lane[step % power] = (item(line, x & 15) & 0x3fffffff) as usize;
+        if power == 1 && step == 0 {
+            assert_eq!(lane[0], start[1]);
+        }
     }
-    for j in 0..2 {
-        assert_eq!(lane[j], start[(j + steps) % 2]);
+    for j in 0..power {
+        assert_eq!(lane[j], start[(j + steps) % power]);
     }
     assert_eq!(raw.len(), n);
     counts
@@ -43,6 +47,10 @@ fn main() {
     let paths: Vec<_> = std::env::args().collect();
     let sense = paths.get(4).map_or(0, |s| s.parse::<usize>().unwrap());
     assert!(sense <= 2);
+    // Optional fifth argument selects a capacity-only mask and an
+    // explicit power. Its wire format includes both starts either way.
+    let power = paths.get(5).map_or(2, |s| s.parse::<usize>().unwrap());
+    assert!((1..=2).contains(&power));
     let data = std::fs::read(&paths[1]).unwrap();
     let expected = std::fs::read(&paths[2]).unwrap();
     let mut read = BufReader::new(File::open(&paths[3]).unwrap());
@@ -63,7 +71,7 @@ fn main() {
             assert_eq!(load(&mut read), blk.crc);
             buf.resize(n.div_ceil(16) * 64, 0);
             read.read_exact(&mut buf).unwrap();
-            let counts = unpack(&buf, n, start, steps, sense, &mut raw);
+            let counts = unpack(&buf, n, start, steps, sense, power, &mut raw);
             for i in 0..4 {
                 modes[i] += counts[i];
             }
@@ -91,7 +99,11 @@ fn main() {
     assert_eq!(total, 209700196);
     assert_eq!(read.read(&mut [0; 1]).unwrap(), 0);
     assert_eq!(fold.wrapping_mul(4), 2207528678264994632);
-    assert_eq!(modes.iter().sum::<usize>(), 71778529);
-    assert_eq!(modes[3], 556647);
+    if paths.len() > 5 {
+        assert_eq!(modes.iter().sum::<usize>(), 71778467);
+    } else {
+        assert_eq!(modes.iter().sum::<usize>(), 71778529);
+        assert_eq!(modes[3], 556647);
+    }
     println!("{blocks} blocks {} streams {total} expanded; exact words, checks, returns, modes {modes:?}, fold {}",streams.get(),fold.wrapping_mul(4));
 }
