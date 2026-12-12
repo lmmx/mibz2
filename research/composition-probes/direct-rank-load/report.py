@@ -12,7 +12,8 @@ ROUNDS = range(1, 7)
 FIELDS = ("bare", "masked", "supplied", "convert", "first", "combined")
 
 
-def summarize(path):
+def summarize(path, direct=False):
+    fields = ("setup", "write", "raw", "tail", "total") if direct else FIELDS
     totals = collections.Counter()
     grid = set()
     orders = {}
@@ -26,9 +27,13 @@ def summarize(path):
         assert jobs.setdefault(job, row["count"]) == row["count"] > 0
         assert orders.setdefault((r, pos), k) == k
         for clock in ("_ns", "_cpu_ns"):
-            assert row["combined" + clock] == row["convert" + clock] + row["first" + clock]
-            assert (row["convert" + clock] == 0) == (k == 1)
-            for f in FIELDS:
+            if direct:
+                assert row["total" + clock] == row["setup" + clock] + row["tail" + clock]
+                assert row["tail" + clock] == row["write" + clock] + row["raw" + clock]
+            else:
+                assert row["combined" + clock] == row["convert" + clock] + row["first" + clock]
+                assert (row["convert" + clock] == 0) == (k == 1)
+            for f in fields:
                 value = row[f + clock]
                 assert value >= 0
                 totals[clock, r, k, f] += value
@@ -38,13 +43,13 @@ def summarize(path):
 
     for clock, label in (("_ns", "Elapsed"), ("_cpu_ns", "Thread CPU")):
         print(label, "ms. One whole copy per row and width.")
-        print("round order k", *FIELDS)
+        print("round order k", *fields)
         for r in ROUNDS:
             for k in WIDTHS:
                 print(r, "".join(map(str, order[r-1])), k,
-                      *(f"{totals[clock,r,k,f] / 1e6:.3f}" for f in FIELDS))
+                      *(f"{totals[clock,r,k,f] / 1e6:.3f}" for f in fields))
         print("paired ratios    six orders    median")
-        for f in FIELDS:
+        for f in fields:
             for k in WIDTHS:
                 if f == "convert" or (k == 1 and f != "bare"):
                     continue
@@ -53,9 +58,17 @@ def summarize(path):
                 print(f"{f}{k}/{base}{b}", *(f"{x:.4f}" for x in v), f"  {median(v):.4f}")
                 if label == "Elapsed" and f in ("supplied", "combined") and k == 4:
                     print("clears 10%:", median(v) <= .90)
+        if direct:
+            savings = [
+                (totals[clock,r,1,"tail"] - totals[clock,r,2,"tail"]) / totals[clock,r,1,"raw"]
+                for r in ROUNDS
+            ]
+            print("saving / k1 raw", *(f"{x:.4f}" for x in savings), f"  {median(savings):.4f}")
+            if label == "Elapsed":
+                print("clears 10%:", median(savings) >= .10)
         if clock == "_ns":
             print()
 
 
 if __name__ == "__main__":
-    summarize(sys.argv[1])
+    summarize(sys.argv[1], direct=sys.argv[2:] == ["direct"])
