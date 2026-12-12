@@ -8467,3 +8467,9 @@ in the pages, whether reduced switching gives value and
 if deliberate stopping and prefetching reaches direct.
 Separate retained storage for each policy, same interleaving,
 real preflight, seven paired sums on VM. No price transfer.
+
+CO c result · [Dispatcher and layout](growing.md). All 120
+complete passes correct. Flat8s/P8s .91668 and Flat8e/Flat8s
+.92086, both 7/7. Flat8e/D 1.03289 0/7. Prefetch alone
+5/7 versus identical wide stop. K2 again wins over K1
+with same cuts. No median wins over direct.

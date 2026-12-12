@@ -45,3 +45,22 @@ Compare P at two lanes to one with identical cuts. Full ratio .97936, lower in 7
     ./growing.sh && python3 growing.py
     g++ -std=c++20 -O1 -g -fsanitize=address,undefined -fno-omit-frame-pointer -mpclmul -mavx2 -mbmi2 -Wall -Wextra -Werror -pedantic growtest.cpp -o ../../target/growtest
     ../../target/growtest
+
+## Separating the capacity effect from the switching policy
+
+CO c. Give the same dispatcher a separate, fully initialized 1 MiB window per lane. This diagnostic control reserves 8,388,624 B including the guard at eight lanes, so it may remove all page tests. It has no supplied lane lengths. At eight lanes, yield either after every step (s), on arriving at a wide name (w), there after a prefetch (p), or on meeting a conflict or finishing a path (e). The last option actually has **no** conflict and always completes the entire path. It uses separate output regions but no useful interleaving. Stride 256 throughout these comparisons.
+
+[Implementation](yielding.hpp) · [120 full checks](yielding.log) · [raw jobs](yielding.tsv.gz) · [reduction](yielding.txt). Same VM arrangement and accounting as above, in a fresh set of seven repetitions. The reducer compares rounds, waits and terminal counts across both storage treatments and checks that enabling prefetch does not change the schedule.
+
+| K=8 whole paired ratio | Median | Lower trials |
+|---|---:|---:|
+| Flat s / pages s | .91668 | 7/7 |
+| Flat w / flat s | .93666 | 7/7 |
+| Flat p / flat w | .98392 | 5/7 |
+| Flat e / flat s | .92086 | 7/7 |
+| Pages e / pages s | .94104 | 7/7 |
+| Flat e / direct | 1.03289 | 0/7 |
+
+Both the storage policy and the dispatch granularity have an effect in this harness. The prefetch alone is inconclusive. At two lanes switching each step again beats one at the same cuts in both storage treatments, on all seven whole sums, ratios .93818 paged and .97189 flat. No median beats direct. The improvement available from the large reservation is conditional on paying for the space. A very low count of data-dependent rounds says little about the work a single core can overlap.
+
+    ./yielding.sh && python3 yielding.py

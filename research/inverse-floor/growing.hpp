@@ -51,7 +51,7 @@ struct Direct:Basis{
         return {1,size,size,0,0,sizeof(*this)+bound_cost(),env.output.capacity()};
     }
 };
-template<bool Joint,u P=4096>struct Walk:Basis{
+template<bool Joint,u P=4096,class Storage=Pool<P>>struct Walk:Basis{
     // Keep 20 low bits of length and use its spare bits at
     // closure. Keep the old physical width undisturbed.
     static constexpr u busy=32767,done=32768,mask=(1u<<20)-1;
@@ -68,7 +68,7 @@ template<bool Joint,u P=4096>struct Walk:Basis{
     V<Path> path;
     V<u> jobs;
     V<Lane> lane;
-    Pool<P> pool;
+    Storage pool;
     u next=0,finished=0;
     const C&t=table<1>;
     void init(const Source&s,u k,u stride){
@@ -102,6 +102,7 @@ template<bool Joint,u P=4096>struct Walk:Basis{
         for(auto&q:lane){
             assert(q.stack.empty());
             q.edge={};q.k=q.x=q.h=q.raw=q.top=0;q.head=inf;q.w=1;q.effect={};
+            if constexpr(requires{pool.start(q.edge,0);})pool.start(q.edge,u(&q-lane.data()));
         }
         next=finished=0;
     }
