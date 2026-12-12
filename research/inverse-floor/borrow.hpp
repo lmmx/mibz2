@@ -38,8 +38,9 @@ struct Encode{
     u n=0,end=0;
     Counts c;
     static constexpr u shift=4,active=inf-1;
-    void arrange(const Input&s,const Segments&g,const Weigh&w,const V<Pair>&pairs){
-        c={};n=s.n;end=w.exact;output.resize(end);
+    void arrange(const Input&s,const Segments&g,const Weigh&w,const V<Pair>&pairs,bool allocate=true){
+        c={};n=s.n;end=w.exact;
+        if(allocate)output.resize(end);
         p.clear();open.clear();pages.clear();order.clear();
         order.emplace_back(s.p,0);
         for(u j=0;j<pairs.size();j++)for(u k=0;k<2;k++)order.emplace_back(pairs[j].x+k,2*j+k+1);

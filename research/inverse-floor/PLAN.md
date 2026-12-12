@@ -5586,3 +5586,84 @@ late material for every large block under a fixed-width
 pointer format, including all orders. Record misses. Accept
 no false extrapolation from an early check to a cheap
 decoder.
+
+CG result · verified without any early output loan, volume
+gate partially missed. ./position.sh, ./unwritten.sh, python3
+unwritten.py. 200,000 shifts and pairs of inverses, all 65,536
+repeat/letter combinations, 173,972 copied intervals and
+281,221 reorders in 18,000 synthetic programs (32,148,312 bytes
+of independent CRC). Pin, three modes, all paid before
+allocation in the *verifier* on maximal L runs and primary
+or on the expensive BV projection. Reference bytes belong
+to the external harness. Closing the block still requires
+the order. Both real streams pass on the same blind definition
+schedule, every opening's single switch inversion and a
+changed CRC rejected. Once subsequently emitted, all 4,291,204
+frame residues in **each** mode, every path, byte, CRC and
+fold agree. No second geometric walk.
+
+20,562,021 actual visits. 15,148,124 fresh one-byte
+representatives (3,670 with explicit multiplicities other
+than one), 5,413,897 packed u64 copies including one
+empty copy. Mark=8 bits of multiplicity plus literal rank.
+Copy=20 bits of absolute chronological fresh end, 20 of
+source offset and 20 of length. Absolute widths and
+addresses constrained to <2^20, holds on this pin. Stubs
+at provisional address, length and successor slot, 12 B
+each. 58,480,876 B primary only, 59,020,504 B including
+96 late order bits for each open block, **28.1452%** of
+decoded. Peak 60.0544% block 165. 31 large misses of 40%.
+Transport excludes common vector headers. The four-vector
+capacity in this reused diagnostic reaches 789,364 B.
+Beware retention after a large outlier.
+
+New CRC state up to 833,496 live bytes on blind visits with
+extra handover vectors, plus factor table 33,792 and scalar
+registers. Reserved extra reaches 1,379,344. The geometry
+alone retains up to 8.72 MB here. Expensive reference still
+takes ≈2.09 seconds x1 from entropy symbols through verification,
+excluding entropy scan, audit, alternative and projection.
+The checked scalar later renderer 166 ms primary-only or
+152/162 ms on blind using fresh vectors. No kinetic claim.
+This is the first constructive method here that can
+finish validation before asking for a loan and whose
+history doesn't assume a hidden existing copy of letters.
+
+## CH · when the verification effect is the spelling
+
+A word of length at most four has Z of degree below 32.
+Normalize a positioned difference by q^(-H0) and reduce modulo
+P. It is **exactly the word itself** as a big-endian integer.
+In memory on little-endian x86 the byte order is precisely
+chronological for the reverse construction. Length preserves
+leading zeros. For delayed use, store this same 32-bit
+residue at *every* closing frame. Advance at destination H
+instead of H−H0. Thus one register verifies any length,
+also furnishing all short spells during discovery without
+looking up any past bytes. The normalizer can use another
+pair of ten-bit tables. No independent short dictionary.
+For a longer horizon one can lift P to P² or P⁴ over GF(2)
+with constant term one and degrees 64 and 128. Position
+differences still work. A final reduction to P preserves
+the exact CRC. Test the economic benefit rather than
+assuming more proof width is better.
+
+First do P at four. Also charge only frames strictly wider
+than the caller (BX). Store the normalized 32-bit receipt
+in a word freed at closure of the existing translation.
+A closed non-singleton doesn't require cut, times or
+letter. Do not enlarge the main record. On the stack,
+keep 128-bit start snapshots only for strict frames. Derive
+a packed history for late emission. Remove zero and ≤4
+copies by appending their authenticated letters directly
+to the chronological fresh stream. Coalesce gaps until
+the next retained pair. Compare at threshold 0..4.
+First keep 64-bit late records. Then pack gap widths and
+copy widths up to a small cap with the source offset in
+32 bits, and pay separate spill records. Optimise a fixed
+format or allow a block-level format switch if its price
+is shown. Need exact reconstruction on every completion
+tested in CG. Check the 30% overall and 40% every-block
+volume targets. Reject if below 25% only by accounting
+tricks, and test if the larger-literal version is actually
+cheaper to replay.
