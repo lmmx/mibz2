@@ -1,0 +1,2 @@
+0 blocks 431 words 24979299 packets 1788622 cuts 245675 receipts 30583352 dictionary 6159128
+1 blocks 431 words 24979299 packets 1893329 cuts 419606 receipts 33650112 dictionary 4528920

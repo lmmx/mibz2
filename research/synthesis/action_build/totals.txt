@@ -1,0 +1,5 @@
+mode 0 ('bits', 93636008) ('words', 24979299) ('miss', 57606) ('slots', 37226) ('tables', 2402) ('keys', 518336) ('pairs', 9200000) ('atoms', 415259) ('patches', 35138)
+banks [(1, 1300), (2, 108), (3, 51), (4, 64), (5, 55), (6, 11), (7, 8), (8, 4), (9, 3), (10, 1), (11, 1)]
+other ceiling 0 excess table count 145
+mode 1 ('bits', 93636008) ('words', 24979299) ('miss', 233342) ('slots', 34181) ('tables', 1606) ('keys', 309856) ('pairs', 8063744) ('atoms', 353904) ('patches', 27096)
+banks [(1, 1606)]
