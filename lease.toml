@@ -11,4 +11,4 @@ question = "Starting from 326bdb12 (two-stacks) and reusing decoder-composition-
 draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md", "decoder-composition--two-stack-direct-output@1229a0eb3b7adf805937b685d409694a4788d917"]
 checkpoint = "research/two-stack-writer-economics"
 base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
-released = false
+released = true
