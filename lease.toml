@@ -1,0 +1,14 @@
+id = "decoder-composition--relative-segment-island-loans"
+holder = "antigravity"
+instance = "fe5b7be6ef2f058b"
+session = "7946b40705d8"
+claimed_at = "2026-12-12T17:00:08+00:00"
+expires = "2026-12-12T20:00:08+00:00"
+owned_paths = ["research/composition-probes/relative-segment-island-loans/"]
+mechanisms = ["five-state-rle1-coalescence-segment-loans", "in-walk-l1-rle1-crc-combine-delivery"]
+programmes = ["decoder-composition"]
+question = "Can joint multi-anchor relative-destination post-RLE1 segment emission (universal 5-state RLE1 coalescence prefix + in-walk L1d-hot zero-count fast-path/sparse RLE1 + streaming PCLMULQDQ CRC + GF(2) crc32_combine) constructively separate spelling, extent, CRC and placement without constructing the 301 MB supplied island programme or any dense pre-RLE1 buffer, and how do zero-copy ordered slice-loan delivery vs exact-extent contiguous gather compare against shipped Open+unrle+CRC and island-loans-i9 C on a complete acquisition-to-delivery cost ledger across all 431 Wikidata blocks?"
+draws_on = ["research/composition-probes/island-loans-i9@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/loan-residency@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/deferred-placement@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
+checkpoint = "research/relative-segment-island-loans"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
