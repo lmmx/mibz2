@@ -6220,3 +6220,26 @@ erased runs, on the marked linear path, lengths and adjacent
 pairs. A high price in separate pieces would make the witness
 a poor guide for a constructible schedule. It will motivate
 a constraint on how many runs a decoder can actually erase.
+
+CM4 result. Independent value and witness replay agree for
+all 1,724 jobs. ./corridor.sh && python3 corridor.py. See
+residency.md. 55,890,864 erased segments; 26,118,992 of
+length one. A specific witness does not give a necessity.
+
+CM5 · Does approaching the oracle require fragmentation?
+New theorem proposed before experiment. Fix CM3 rents
+at λ=16. Cost on any retained subset of a line is a monotone
+submodular coverage of intervals in occurrence order. A
+modular lower bound using the principal sequence can be
+sharp for every uniform price of a skip at once. Construct
+these weights by per-line DP and convex hull for m≤16.
+Check the coverage and every inequality on small cases
+and independently minimum violation on the pin. Then use
+path order and only these weights to lower bound the
+number of erased runs. Main test s ≤ floor(n/2), W within
+the 83.88 k=10 model, same 4/12/36 and unlimited L3.
+Count linear runs separately by block. Also 48,49,52,55,
+60,70,100%. Include an explicit cost per run as a separate
+model. If practical recover witnesses. An obstruction
+inside a priced family is useful even if a different
+decision variable escapes it. No physical inference.
