@@ -1,0 +1,14 @@
+id = "decoder-composition--idle-worker-speculative-entropy-helping"
+holder = "antigravity"
+instance = "d7d458f6af77db3d"
+session = "5f178f78ac7e"
+claimed_at = "2026-12-12T17:05:12+00:00"
+expires = "2026-12-12T20:05:12+00:00"
+owned_paths = ["research/composition-probes/idle-worker-speculative-entropy-helping/"]
+mechanisms = ["starvation-triggered-speculative-entropy-help", "two-stage-self-certified-end-bit-publication"]
+programmes = ["decoder-composition"]
+question = "Can starvation-triggered opportunistic speculative entropy helping by idle BzReader workers—using incremental streaming BLOCK_MAGIC discovery, cheap header pre-filtering, and two-stage self-certified early end-bit publication (24B EntropyDone certificate + zero-handover in-core BWT/RLE1/CRC)—eliminate BzReader's serial-scanner saturation and JobRecv starvation across {Stock C, Tour T, Flat+Tour FT} while preserving streaming impl-Read, bounded READY_BYTES RSS, trimmed BWT concurrency, and exact malformed-input parity without whole-file fallback?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/pool-vs-reader-regime", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/flat-spelling-tour-factorial", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/pooled-division"]
+checkpoint = "research/idle-worker-speculative-entropy-helping"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
