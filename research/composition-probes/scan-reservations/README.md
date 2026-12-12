@@ -60,6 +60,25 @@ Return to the two-cap model. Add **seven pages, 28 KiB**, to the output allowanc
 
 At eight the original allowance equals 7 × 220 + 1. The next scan must start full. Up to 15 predecessors can be untaken and form a contiguous interval. Every such interval in the census contains at most eight short jobs. At 7 × 220 + 8 pages any seven full charges including the new one can coexist with every discounted predecessor that the descriptor limit permits. Eight full charges require 1,760 pages. No further page below that threshold can change this particular test. The seventh extra page still mattered (paired 0.184 and 0.204 ms respectively). The eighth did nothing. This does not waive the independent symbol cap.
 
+## What does identifying the refunded job buy?
+
+[Follow-up registration](MATCHED.md) at `a69b6e0ddc19f0c64b28c76e7efb429a6da61f98`, [reducer](matched.py) and [all sixteen rows](matched.tsv). A secondary FIFO model of the same i9 observations. All rows now use **eight permissions and sixteen tags**, including rows priced from a wider measured window. Unlike the two-page-budget test above, there is no byte cap here.
+
+For scan j, let the last issue time be t. Start at the latest of t, the take of job j−16 if it exists and the take of the eighth most recent **unrefunded** job before j if it exists. The scanner needs one free tag and one free permission. At this point every earlier scan has finished, so only ordered takes can free either resource. This gives exactly the same earliest starts as checking every live promise. The model uses only past events. Peak counts refer to large jobs already issued but still untaken, observed at each new issue. A take at the same instant has released its job.
+
+Real labels A refund jobs with at most 1,024 entropy symbols, equivalent to one page of output on this pin. B distributes 198 refunds evenly in each 431 jobs, independent of their size. This **density is supplied** from the pin. D delays each real label by one job. All three preserve the full count of refunds. Count-only windows 8 and 16 bracket every simulated end.
+
+| Measured services | Count 8 | Count 16 | A | B | Paired B−A | Paired D−A | Peak large A / B / D |
+|---|---:|---:|---:|---:|---:|---:|---|
+| C8 | 304.192 | 179.508 | 190.915 | 192.303 | 1.388 | 4.398 | 8 / 9–11 / 9 |
+| T8 | 272.723 | 165.861 | 174.472 | 176.410 | 1.922 | 3.560 | 8 / 9–11 / 9 |
+| C32 | 312.022 | 183.966 | 196.144 | 196.809 | 1.031 | 4.136 | 8 / 10 / 9 |
+| T32 | 282.487 | 171.813 | 181.216 | 183.223 | 1.905 | 3.375 | 8 / 9 / 9 |
+
+Medians in ms over four traces per source. Each paired difference is formed before taking the median. A beat B in 16/16, but **zero** of the eight C contrasts reached 5 ms in either direction. No physical escalation. A also beat D in every trace. Some rotations were faster than A, up to 99 of 431 in one trace. There is no selection of a new schedule from those rotations. This model cannot say whether a blind refund would preserve actual service costs or memory traffic. B allows more large jobs to coexist. Counting jobs does not measure allocated bytes.
+
+Reuse `run` and `ext` below. Run `python3 -B "$p/matched.py" "$run" "$ext"` and compare stdout to `matched.tsv`. The script checks all 128 small cases, all takes in the controls and four shifts per trace against the previous reference algorithm, and exact earlier A endpoints for C8 and T8. The 6,896 cyclic rotations in fixed order have SHA-256 `ccf81d2b58af90fb0d0cb7e8df612afebd6884ce1cbd139d66aa8e6511284358` over cell, round, lag, finish ns and peak, tab-separated with line feeds.
+
 ## Reproduce
 
 Use Python 3.11+, the exact extracted release-envelope run in `run`, the repository root as cwd and [II's extent reproduction](../../foundations/address/README.md#reproducing-the-tests) to create `ext`. I built just the extent binary with Rust 1.99.1 offline on the prescribed private tree, checked both fixture digests and obtained CSV SHA-256 `0e366731a0000a78d3a999017d7e45d94b165cb6bc2d09c0072eabb6ed949f34`. See [the verified receipt and bundle](../../../frontier/deltas/2026-12-12-release-envelope-readback.md). The reducer checks the source pin, outcome, concatenated trace digest, both censuses and all block correspondences. No re-timing.
