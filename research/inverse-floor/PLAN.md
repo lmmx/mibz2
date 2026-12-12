@@ -8545,3 +8545,11 @@ complete orders in the proposed halves. Measure possible
 groups/block, require no single-lap or checksum success yet.
 Aim ≥45 candidate groups/block median at m=22. Then choose
 an actual bounded witness extraction. Report every failure.
+
+CP b result · ./payload.sh separate; gzip -cn9 separate.tsv
+>separate.tsv.gz; python3 separate.py. At m=22 there are
+17,842 disjoint groups in all, 48..317 per block median 65.
+Exact numbers of complete orders per side can be *one*
+or exceed two million. Median log2 product 33.49, only
+7,368 groups clear 34 bits. At m=24 median 37.14, still
+only 12,905/16,365 clear 34 bits. Need actual matches.
