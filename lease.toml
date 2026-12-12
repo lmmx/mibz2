@@ -11,4 +11,4 @@ question = "Can the not-yet-defined two-step destination itself hold the unresol
 draws_on = ["c400291cd9d68bccef6c2e481be2694bfeccc3ea:research/synthesis/arrival_bank/resident.hpp", "research/composition-probes/closure-addresses/lag.cpp@b0fc857558ac758ee70c3dea0d25e8d756f3e2d5", "d18a361c206c5a4f79ea8e4d2cac71b94afb1657:research/inverse-floor/fibre.md"]
 checkpoint = "research/middle-join"
 base = "b0fc857558ac758ee70c3dea0d25e8d756f3e2d5"
-released = false
+released = true
