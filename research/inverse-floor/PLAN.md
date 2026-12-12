@@ -7186,3 +7186,27 @@ Use the symmetry to turn the negative into another positive
 construction and quantity. A complex code chosen to exploit
 the factorial choices of routing can carry no more information
 than the image of its order map.
+
+CM23 d analytical, before the long census. A single exit
+smaller than all internal targets. Let p be the digit as
+a permutation listing target ranks by slot, starting at 0.
+Omitted target h is the path start. Close exit to h. Then
+the resulting permutation is rho_h p, with rho_h(0)=h,
+rho_h(i)=i−1 for 1…h and all others fixed. It must be
+one s-cycle. For i<j with p(i)=i+1 and p(j)=j no h works.
+The first impossible p at s≥3 from quick lexicographic
+search just swapped s−3 and s−2. More strongly I predict
+that the fraction of feasible digits tends to zero like
+1/log s. Conditional on one s-cycle at h, advancing h by
+d multiplies it by a cycle on an interval of d+1 slots.
+The chance of returning to one cycle is 2/(d+2) for
+even d and zero otherwise. Reducing the big cycle to
+relative cyclic order on that interval suffices. Earlier
+and later events are conditionally independent since their
+slots share just h. Thus successive solutions form a
+renewal process. If r_j is chance of no earlier solution
+within j given one, then sum_{i=0}^j u_i r_{j−i}=1 with
+the above u_i. The fraction of feasible digits equals
+mean r_0…r_{s−1}. Check fraction, full histograms and
+earliest counts for all s≤9 by permutation enumeration.
+Compare n≤16, bigger abstract s; report result even if false.
