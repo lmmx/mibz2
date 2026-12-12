@@ -1,0 +1,14 @@
+id = "decoder-composition--lexical-survivor-hybrid-islands"
+holder = "antigravity"
+instance = "1a81a2e0c255e558"
+session = "7f9d771ca307"
+claimed_at = "2026-12-12T17:02:08+00:00"
+expires = "2026-12-12T21:02:08+00:00"
+owned_paths = ["research/composition-probes/lexical-survivor-hybrid-islands/"]
+mechanisms = ["lexical-uorder-survivor-mask-acquisition", "compact-selective-hybrid-island-representation"]
+programmes = ["decoder-composition"]
+question = "Can zero-HashMap lexical U-order naming with inlined first-occurrence donors (1514-inverse-lexical), unlabelled survivor-mask edge-run rendezvous (1536-inverse-survivors), compact selective-(h,min) command representations that pull 9-worker grouped rotation residency under the 20 MiB L3 threshold (#3101), and hybrid Open-for-irregular / island-for-high-reuse routing achieve an economical, byte-exact constructive origin for the island and sparse-count evaluation destination (#3053/#3090) on a complete acquisition-to-delivery cost ledger across all 431 Wikidata blocks?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1514-inverse-lexical.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1536-inverse-survivors.md"]
+checkpoint = "research/lexical-survivor-hybrid-islands"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
