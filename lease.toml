@@ -1,14 +1,14 @@
-id = "decoder-composition--edge64-co-located-flat-walk"
+id = "decoder-composition--collective-fragment-verification"
 holder = "antigravity"
-instance = "f61f3e1fe7be1e59"
-session = "a60ef8f8b62f"
-claimed_at = "2026-12-12T17:24:03+00:00"
-expires = "2026-12-12T20:24:03+00:00"
-owned_paths = ["research/composition-probes/edge64-co-located-flat-walk/"]
-mechanisms = ["colocated-edge64-direct-payload-walk", "unified-u64-inline15-compact-long-flat"]
+instance = "3e1cbd42a86ad90f"
+session = "ad6d8beb985c"
+claimed_at = "2026-12-12T17:24:44+00:00"
+expires = "2026-12-12T19:24:44+00:00"
+owned_paths = ["research/composition-probes/collective-fragment-verification/"]
+mechanisms = ["bucketed-deferred-reduction-phys-crc", "streaming-monotonic-horner-digest-compose", "live-lane-64b-carry-fused-fold-crc"]
 programmes = ["decoder-composition"]
-question = "Can co-located 64-bit direct-payload transitions (Edge64: next_j + 1..=5 B direct inline payload + 6..=16 B (code,len) + direct LONG (start,wlen), zero lens[] lookups and zero inline16[] lookups on 1..=5 B and LONG words) unified with a single-buffer u64-backed u128 inline-15 compact-LONG Flat elimination (zero 512 KiB flat tape, zero 2.22 MB tour tape) rescue Flat on bounded-slab and micro-batched walks and preserve Flat x Tour CPU gains inside sequential, BzReader::parallel, and decode_pooled?"
-draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
-checkpoint = "research/edge64-co-located-flat-walk"
+question = "Can collective CRC verification mechanisms (bucketed deferred-reduction physical-order folding, pre-placement render-fused piece digests with streaming monotonic-window Horner composition, and continuous 4-lane 64B-carry streaming fused with Fold consumption) eliminate the 191.7M table-lookup and scatter costs on actual decoder-derived fragmented pieces (#3103 Priority-N 3.99M pieces and #3102 deferred-placement 12k pieces) while charging all acquisition/composition/memory traffic and preserving exact CRC-32/BZIP2 and Fold semantics?"
+draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@dfba8ba0905975855413e41fffcb921639602b4f", "research/composition-probes/deferred-placement/README.md@dfba8ba0905975855413e41fffcb921639602b4f", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@dfba8ba0905975855413e41fffcb921639602b4f", "src/crc.rs@dfba8ba0905975855413e41fffcb921639602b4f"]
+checkpoint = "research/collective-fragment-verification"
 base = "dfba8ba0905975855413e41fffcb921639602b4f"
 released = false
