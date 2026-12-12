@@ -1,0 +1,8 @@
+seed 1, all blocks
+neutral: first pair round with mu_t < 0.05: median 20, min 16, max 28
+neutral: first pair round with mu_t < 0.1: median 14, min 11, max 19
+neutral: first pair round with mu_t < 0.25: median 8, min 6, max 12
+neutral: share of pair rounds after mu_t first < 0.1: median 0.995, min 0.982
+mu*=0.05: switched rounds per block median 4 (min 2, max 6); gap before a switch median 21.0; removed fraction at a switch median 0.278; d_(t+1)/d_t at a switch median 1.204 (max 1.382); mu right after median 0.379 (min 0.220)
+mu*=0.1: switched rounds per block median 5 (min 3, max 6); gap before a switch median 14.0; removed fraction at a switch median 0.276; d_(t+1)/d_t at a switch median 1.166 (max 1.291); mu right after median 0.404 (min 0.247)
+mu*=0.25: switched rounds per block median 6 (min 4, max 8); gap before a switch median 7; removed fraction at a switch median 0.271; d_(t+1)/d_t at a switch median 1.070 (max 1.166); mu right after median 0.469 (min 0.313)
