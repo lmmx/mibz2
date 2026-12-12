@@ -1,8 +1,8 @@
 # Closing a checksum before asking for a byte loan
 
-[First-visit rule and observation model](pivot.md) · [Detailed experiment ledger](PLAN.md) CG–CH · [Timing and sizes](proof.txt).
+[Two-order observation model](pivot.md) · [Detailed experiment ledger](PLAN.md) CG–CH · [Timing and sizes](proof.txt).
 
-The question from the physical investigation was whether the first visit could finish verifying an output that would only be spelled just before use. The answer in a precise model is yes. It requires no second traversal of the inverse geometry. A single verification register can even supply the material needed to reproduce short, possibly unique words. The construction remains far too expensive to claim a speedup.
+The question from the physical investigation was whether the first visit could finish verifying an output that would only be spelled just before use. The answer in a precise model is yes. It requires no second traversal of the inverse geometry. A single verification register can even supply the material needed to reproduce short, possibly unique words. The current construction remains far too expensive to claim a speedup.
 
 ## What is being granted
 
@@ -19,7 +19,7 @@ Let P be the monic bzip2 generator with low part 0x04c11db7. Work over GF(2), q=
 1. A fresh weighted symbol (a,m) adds a(1+q+…+q^(m−1))q^H to S. The contribution is zero at m=0. Advance H by m.
 2. At the entrance of a first-use frame snapshot H₀ and S₀. At closure the length is H−H₀ and Δ=S xor S₀ equals Z(word)q^H₀. This is a difference of *effects*, independent of how many copies were used internally.
 3. At a later request with current H, add Δ q^(H−H₀). The exponent is the distance between the two copy ends. Advance H by the saved length. Equivalently store R=Δ q^(−H₀) mod P and add R q^H. The inverse exists because P has constant coefficient one.
-4. The same difference closes an entire path. If it belongs at right offset T in the final word, it contributes R q^T. Starting with the true total, subtract path lengths in the requested order to obtain each T. Verify coverage, the return to primary and every transmitted check. The block CRC is the bitwise complement of (seed q^N xor x³² Z) mod P with the all-ones seed and N expanded bytes.
+4. The same difference closes an entire path. If it belongs at right offset T in the final word, it contributes R q^T. Starting with the true total, subtract path lengths in the requested order to obtain each T. Verify coverage, the return to primary and the transmitted block check. The stream check is the usual rotate and xor of checked block values. The CG and CH drivers check stream values in the external parser. The block CRC is the bitwise complement of (seed q^N xor x³² Z) mod P with the all-ones seed and N expanded bytes.
 
 Induction on the first-use stack gives the ordinary message polynomial at all four steps. There is no need to read a copied byte. The consumer cannot be given a successful block before step 4. This validates the exact promised bytes under the correctness of the interpreter and memory. A fault occurring later in the output memory lies outside that check.
 
