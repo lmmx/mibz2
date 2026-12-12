@@ -5094,3 +5094,22 @@ interface seek <100k scalar lookups per copy, <1.3× the
 monolithic number of 128-bit chunk visits for the N+
 gaps case, and a material CRC price vs finishing each
 call. No throughput inference until actual composition.
+
+BZ protocol · 9 cyclic-order VM serial rounds x1. Actual
+CRC then independent byte fold after each block. No bytes
+lent before CRC. Compare an independent C++ port of the
+stock update-with formula at each span, the sequential
+one-lane polynomial, the ragged four lanes, local
+residue plus shift in logical order, then stored
+unreduced 16B polynomials before order using physical
+ends and logical IDs, reporting both computations and
+the latter's binding separately. All have a 15B guard.
+Capsule supplied. Measure the checksum problem with
+fixed physical layout only, no gathering contrast.
+Whole, 193 (both actual choices), N≥32 with full weighted
+boundaries and separately D's inward trim. For N store
+early pieces in descending root order followed by
+chronological late gaps. Aim <.9 paired median CRC
+against restarting the C++ port with second-to-eighth
+ratios below one on both N arrangements, while preserving
+the structural criteria. Compare fold as an interaction.
