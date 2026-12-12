@@ -5940,3 +5940,36 @@ and dyadic/hybrid 32 (preflight always rechecks). Keep all
 rows including any scheduling spikes, charge the difference
 between padded and retained header prices. Record paired
 CPU ticks as well as time on the VM.
+
+CJ timing result · MISS matched, PASS only for a sealed
+delivery interval. ./gradespay.sh && python3 gradespay.py,
+retained storage and controlled guard. D32 fixed dyadic x1
+1.454× bytes issued. H32 at 1.264× has substantially fewer
+requests per requested byte, 327,690 variable copies rather
+than 58,484. Both supply 46,264,235 B, common allocation
+416 B per block across all timed controls. All primary
+physical references here are VM x4 measurements with counters
+in gradespay.tsv. Also charge a 32-byte low loan guard
+read/write per block for every fresh-placement schedule.
+
+H32/Dkeep 1.03752 [.97454,1.11933] serial, 1.08885
+[1.00721,1.21903] pooled with actual recheck. H32/Chron
+.53360 [.51605,.56429], .73512 [.66121,.87422].
+SealedH32/Dkeep .69119 [.67481,.77467] and .88800
+[.80889,.97157]. SealedH32/SealedChron .43572
+[.40786,.51394], .76680 [.66988,.87618]. D32/Dkeep
+1.12270 / 1.28787 with recheck. SealedD32/Dkeep .77561
+and .94561. Thus no win at the same CRC boundary. The
+sealed cases rely on CI and move all fresh expansion,
+order construction and verification out of the late
+interval. They save no such work in a complete decoder.
+The effective price of keeping the check on the early
+side has to be measured with an actual implementation.
+CPU and wall results are confounded by large steal spikes.
+Replay with no extra issue pass is a next question.
+
+Actual x1 compiler for H32 between CG-style CI output and
+these arrays took 9.27 ms load and reverse, 28.84 ms parse
+into span vectors, 9.07 ms fresh program and 21.50 ms group
+formation. This is separate from building from runs. The
+length lemma allows direct issue at first traversal.
