@@ -7,7 +7,7 @@ struct Letter {int before,after,len,c,mark;};
 struct Stats {
     int runs=0,step=0,unit=0,open=0,prefix=0,suffix=0,join=0,close=0;
     int cap=0,left=0,right=0,split=0,rows=0,peak=0,live=0,maxlive=0;
-    int depth=0,closed=0,carry=0,maxword=0;
+    int depth=0,closed=0,maxword=0;
 };
 // Joining [i,i+k) to the corresponding [f,f+k). All active starts
 // are at or above i and all active ends below i. Slots are in F order.

@@ -7,8 +7,8 @@ struct End {int mate=-1,next=-1,width=0,id=0;};
 struct Head {int first=-1,last=-1,sign=0;};
 struct LooseStats {
     int live=0,peak=0,steps=0,split=0,bulk=0,loose=0,attach=0,joins=0,origin=0;
-    int one=0,pending=0,conflict=0,alt=0,touched=0,shorts=0,longest=0;
-    int span=0,literal=0,peakstack=0,shared=0,body=0,bare=0,high=0;
+    int one=0,pending=0,alt=0,shorts=0,longest=0;
+    int peakstack=0,body=0;
 };
 struct Ends {
     struct Part {int here=-1,id=0;bool free=false;};

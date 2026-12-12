@@ -1,0 +1,11 @@
+233 large blocks x1. GNU C++ 14.2.0, Valgrind 3.24.0, Callgrind Ir
+Program stdout
+233 209691304 4749165 30900327 9554761 1425716478
+Inclusive
+32,770,046,396 PROGRAM TOTALS
+   430,154,086 histogram
+ 8,078,993,714 acquire
+24,260,860,151 emit
+Valgrind reported a brk segment overflow during collection. Execution
+finished, with the expected totals and independently checked CRC fold.
+Run on 1732b1a91 with bill.cpp as here. Before minor dead-field removal.
