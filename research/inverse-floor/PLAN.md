@@ -7666,3 +7666,40 @@ even with confirmation of all addresses and ordering free.
 Question whether it is possible to eliminate the regular
 table entirely once the anchors are treated as the
 objects the computation is generating.
+
+CM24 f result · ./return.sh && python3 return.py >return.txt.
+Ordinary table direct from compressed run lengths, index
+using the same masked POPCNT navigation as other work.
+No oracle answers or phases. Program, words, links, expansion,
+CRC and fold matched. 23,216,251 translations, 7,739,181
+ordinary ranges and 571,540 resets. 0.100s index and
+1.093s constructor on VM ×1 plus untimed evaluation.
+Temp is a logical proxy for active and delivered interval
+records plus names (not reserved capacities). After first
+8 anchor answers on each path have all appeared, 93.925%
+of translations have already been processed. Under full-
+depth barriers this is an obstruction for an immediate
+forward reader. It does not rule out jumping across a path
+by means of a different representation.
+
+CM24 g · Whole return maps and their derived columns are
+established. Read prior frontier/atlas/products receipts
+2026-11-30-return-band-sparse-limits, 12-01-return-band-
+consumer-witness, 12-06-induction-band-correspondence,
+12-06-derived-column-routing and 12-06/07 wavefront
+constructor STOPs. Seek a *different* level operation.
+For low prefix A alone, every raw x has a nonempty
+string W(x) to first return or first hit, including
+the first outgoing letter. The intervals of equal W
+partition all ranks in lexicographic order, ties by
+arrival y in A. If one such string is a strict prefix
+of another, it sorts earlier by the same end-at-A
+argument as CM24 d. Count how much work is caused
+by preserving W along all translations, distinguishing
+that from just distinguishing A successor coordinates.
+What if the only information first propagated is a
+block ID in A, or a residue/reusable subword, and
+the order is recovered by stable refinement? Count
+distinct equal suffix words and the cost of peeling only
+until width 1,2,4,8. Then use the lost structure to
+look for a new way to treat the singleton stretches.
