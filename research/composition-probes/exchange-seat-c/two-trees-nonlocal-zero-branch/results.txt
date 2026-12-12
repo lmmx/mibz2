@@ -1,0 +1,45 @@
+=== CHECK 1: Theorem 1 — 1-Chain-Scout+PD Collapse (= inf) & Universal Edge-Driven ODE Equivalence (= 2) ===
+  [1A-ctrl] 1-Chain-Scout+PD cures W_chain^(2)(24, 100) to exact 226/226 = 1.0000x.
+  [1A-break] 1-Chain-Scout+PD blows up to T/K -> inf on W_comb_pad(K, T, delta):
+    K=8, T=24, delta=60 [OPT<=536]: 1-Chain-Scout+PD=1496 (2.791x -> T/K=3.0x!) | PD-Uniform= 813 (1.517x)
+    K=8, T=48, delta=60 [OPT<=584]: 1-Chain-Scout+PD=2984 (5.110x -> T/K=6.0x!) | PD-Uniform= 982 (1.682x)
+    K=8, T=72, delta=60 [OPT<=632]: 1-Chain-Scout+PD=4472 (7.076x -> T/K=9.0x!) | PD-Uniform=1020 (1.614x)
+  [1B] Universal ODE Equivalence on W_chain^(2)(24, 150) [OPT=326, PD-Uniform=546 (1.6748x)]:
+    Buchbinder-Naor MWU: dx/dt = deg*(x+0.05)         : 546 (1.6748x) == PD-Uniform [EXACT!]
+    Hedge edge-reweighted: (x+0.05)*sum exp(-2(x+y))  : 546 (1.6748x) == PD-Uniform [EXACT!]
+    Power-law potential: deg*(x+0.1)^2                : 546 (1.6748x) == PD-Uniform [EXACT!]
+    Neighbor-coupled decreasing: sum (1 - 0.8*x_w)    : 546 (1.6748x) == PD-Uniform [EXACT!]
+    Neighbor-coupled exponential: sum exp(2*x_w)      : 546 (1.6748x) == PD-Uniform [EXACT!]
+
+=== CHECK 2: Theorem 2 — Handle-Multiplicity-Weighted Multigraph-PD-Cap(theta) Still Hits >= max(1+1/theta, 1+theta) >= 2 ===
+  [2a-ctrl] Multigraph-PD-Cap(2.0) cures Round 20-23 killers: W_chain=436/326 (1.337x), W_pd^(2)=164/164 (1.000x), W_eq=304/304 (1.000x), 150 random worst=11/10 (1.1000x).
+  [2b] theta < 1 on W_chain^(2)(18, 120) [OPT=260]: Multigraph-PD-Cap(0.5) = 596 (2.292x > 2!).
+  [2c-xchk] Exact cross-check on W_len_stride(R=4, K=5, T=3, d=60): full-trie=677 == group-exact=677.
+  [2d] theta > 1 broken strictly > 2.0x on Length-Flooded Decaying-Stride Comb W_len_stride:
+    theta=2.0 (R=10, K=11, T=5, M0=10000, d=160000) [OPT<=2205066]: th=4486551 (2.035x! P=2945693, S=1540858) | th=1.0=3476168 (1.576x) [lim=3.00x]
+    theta=3.0 (R= 8, K= 9, T=5, M0= 4096, d=120000) [OPT<=1452028]: th=3216273 (2.215x! P=2412204, S=804069) | th=1.0=2221155 (1.530x) [lim=4.00x]
+    theta=5.0 (R= 6, K= 7, T=6, M0= 7776, d=200000) [OPT<=2243640]: th=5315939 (2.369x! P=4429949, S=885990) | th=1.0=3298588 (1.470x) [lim=6.00x]
+
+=== CHECK 3: Theorem 3 — Zero-Branching Trees (= 1), Convex Balanced-DM (-> 2 vs 2-Probe -> 1), and Exact Continuous C_6 (= 9/8) ===
+  [3A-i] Leaf Dominance verified exact 1.0000x on 200/200 random hidden-weight bipartite trees.
+  [3A-ii] Continuous Balanced-DM on zero-branching convex matrix d_{i,j} = p_{pi(i)} + p_{sigma(j)} vs 2-probe scout:
+    alpha=1 (K=50): Balanced-DM=1.5000x [exact limit 2*(1-2^-2)=1.5000x] | 2-probe scout <= 1.0400x (-> 1.0000x)
+    alpha=2 (K=50): Balanced-DM=1.7350x [exact limit 2*(1-2^-3)=1.7500x] | 2-probe scout <= 1.0594x (-> 1.0000x)
+    alpha=3 (K=50): Balanced-DM=1.8455x [exact limit 2*(1-2^-4)=1.8750x] | 2-probe scout <= 1.0784x (-> 1.0000x)
+    alpha=5 (K=50): Balanced-DM=1.9146x [exact limit 2*(1-2^-6)=1.9688x] | 2-probe scout <= 1.1153x (-> 1.0000x)
+  [3B] Exact zero-branching C_6 deterministic minimax across D = 1..5 (matches ceil(9D/2)/(4D) -> 9/8 = 1.1250):
+    D=1 (OPT= 4): exact minimax =  5/ 4 = 5/4 (1.2500x)
+    D=2 (OPT= 8): exact minimax =  9/ 8 = 9/8 (1.1250x)
+    D=3 (OPT=12): exact minimax = 14/12 = 7/6 (1.1667x)
+    D=4 (OPT=16): exact minimax = 18/16 = 9/8 (1.1250x)
+    D=5 (OPT=20): exact minimax = 23/20 = 23/20 (1.1500x)
+  [3B-extra] C_8 (d in {1,2}, OPT=5, 24 worlds): exact minimax = 6/5 (1.2000x) | K_{3,3} (OPT=4, 33 worlds): 1 (1.0000x).
+
+=== CHECK 4: Theorem 4 — New Best Universal Realizable Oblivious Yao Lower Bound = 13/12 (1.08333...) on 6-Word Zero-Branching C_6 ===
+  Exact Dinic word-realizability confirmed on all 3 opposite-pair C_6 worlds at D=2 (6 words, OPT = 2K + 4D = 14).
+  Zero-branching C_6 (3 opposite-pair worlds, D=1): exact Yao LB = 13/12 (1.08333) [13/12]
+  Zero-branching C_6 (3 opposite-pair worlds, D=2): exact Yao LB = 13/12 (1.08333) [26/24]
+  Zero-branching C_6 (3 opposite-pair worlds, D=3): exact Yao LB = 13/12 (1.08333) [39/36]
+  Zero-branching C_6 (3 opposite-pair worlds, D=4): exact Yao LB = 13/12 (1.08333) [52/48]
+
+ALL ROUND 24 CHECKS PASSED in 113.66s.
