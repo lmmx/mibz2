@@ -1,0 +1,17 @@
+case 5 0 11708 active 0
+case 5 2 15581 active 0
+case 5 5 23476 active 1
+case 5 9 32718 active 1
+case 18 0 11830 active 0
+case 18 2 18762 active 0
+case 18 5 32137 active 1
+case 18 9 45781 active 1
+case 54 0 11642 active 0
+case 54 2 22250 active 0
+case 54 5 39760 active 1
+case 54 9 58235 active 1
+case 89 0 11661 active 0
+case 89 2 23401 active 0
+case 89 5 42951 active 1
+case 89 9 62879 active 1
+altered on active stream 224 success 0 errors 224

@@ -1,0 +1,60 @@
+3 ms tour_sk 866.199, raw_sk 936.674, cursor_sk 928.394, ordinal_sk 917.267, chron_sk 960.172
+  raw_sk tour_sk median 1.0690 range 0.8942..1.1820 below 1/10
+  cursor_sk tour_sk median 1.0701 range 0.9153..1.2035 below 1/10
+  ordinal_sk tour_sk median 1.0722 range 0.9839..1.5245 below 1/10
+  chron_sk tour_sk median 1.0998 range 0.9661..1.7864 below 1/10
+  cursor_sk raw_sk median 1.0113 range 0.9393..1.0432 below 5/10
+  ordinal_sk raw_sk median 0.9998 range 0.9253..1.3245 below 5/10
+  chron_sk raw_sk median 1.0372 range 0.9805..1.5320 below 2/10
+  ordinal_sk cursor_sk median 0.9872 range 0.9546..1.3258 below 6/10
+  chron_sk cursor_sk median 1.0372 range 0.9900..1.4843 below 1/10
+3 cpu tour_sk 2649.189, raw_sk 2883.872, cursor_sk 2871.011, ordinal_sk 2836.185, chron_sk 2967.097
+  raw_sk tour_sk median 1.0677 range 0.9263..1.1687 below 1/10
+  cursor_sk tour_sk median 1.0831 range 0.9675..1.1741 below 1/10
+  ordinal_sk tour_sk median 1.0867 range 1.0011..1.3935 below 0/10
+  chron_sk tour_sk median 1.1086 range 0.9902..1.5605 below 1/10
+  cursor_sk raw_sk median 1.0242 range 0.9321..1.0445 below 3/10
+  ordinal_sk raw_sk median 1.0113 range 0.9209..1.3298 below 3/10
+  chron_sk raw_sk median 1.0371 range 0.9779..1.3690 below 1/10
+  ordinal_sk cursor_sk median 0.9888 range 0.9695..1.2875 below 6/10
+  chron_sk cursor_sk median 1.0292 range 0.9835..1.3292 below 1/10
+1 ms tour_sk 1886.674, raw_sk 2116.648, cursor_sk 2117.087, ordinal_sk 2241.306, chron_sk 2111.541
+  raw_sk tour_sk median 1.0985 range 0.9525..1.2619 below 3/10
+  cursor_sk tour_sk median 1.1032 range 0.9484..1.3177 below 1/10
+  ordinal_sk tour_sk median 1.1446 range 0.9316..1.6862 below 2/10
+  chron_sk tour_sk median 1.1608 range 0.9528..1.5419 below 3/10
+  cursor_sk raw_sk median 1.0671 range 0.8731..1.2671 below 4/10
+  ordinal_sk raw_sk median 1.0909 range 0.9360..1.4263 below 3/10
+  chron_sk raw_sk median 1.0199 range 0.9573..1.3042 below 4/10
+  ordinal_sk cursor_sk median 0.9981 range 0.7386..1.5265 below 5/10
+  chron_sk cursor_sk median 0.9790 range 0.7555..1.3959 below 5/10
+1 cpu tour_sk 1992.012, raw_sk 2241.590, cursor_sk 2247.977, ordinal_sk 2375.900, chron_sk 2275.466
+  raw_sk tour_sk median 1.0887 range 0.9878..1.2706 below 1/10
+  cursor_sk tour_sk median 1.1281 range 0.9542..1.2755 below 1/10
+  ordinal_sk tour_sk median 1.1552 range 0.9975..1.7022 below 1/10
+  chron_sk tour_sk median 1.1424 range 0.9741..1.5161 below 2/10
+  cursor_sk raw_sk median 1.0579 range 0.8874..1.2383 below 4/10
+  ordinal_sk raw_sk median 1.0750 range 0.9609..1.4440 below 3/10
+  chron_sk raw_sk median 1.0216 range 0.9464..1.2862 below 3/10
+  ordinal_sk cursor_sk median 1.0157 range 0.7889..1.5081 below 4/10
+  chron_sk cursor_sk median 0.9952 range 0.7704..1.3432 below 5/10
+9 ms tour_sk 912.111, raw_sk 945.694, cursor_sk 1073.107, ordinal_sk 942.975, chron_sk 978.326
+  raw_sk tour_sk median 1.0932 range 0.9218..1.3125 below 4/10
+  cursor_sk tour_sk median 1.1057 range 0.9163..1.5822 below 1/10
+  ordinal_sk tour_sk median 1.0941 range 0.8848..1.1251 below 2/10
+  chron_sk tour_sk median 1.1595 range 0.9132..1.3886 below 1/10
+  cursor_sk raw_sk median 1.0463 range 0.8251..1.4701 below 4/10
+  ordinal_sk raw_sk median 0.9742 range 0.8503..1.1665 below 6/10
+  chron_sk raw_sk median 1.0586 range 0.8787..1.3487 below 4/10
+  ordinal_sk cursor_sk median 0.9684 range 0.7075..1.0449 below 7/10
+  chron_sk cursor_sk median 1.0235 range 0.7452..1.2896 below 4/10
+9 cpu tour_sk 3367.988, raw_sk 3631.682, cursor_sk 4060.123, ordinal_sk 3631.562, chron_sk 3774.191
+  raw_sk tour_sk median 1.0807 range 0.9219..1.3650 below 3/10
+  cursor_sk tour_sk median 1.1253 range 0.9629..1.5544 below 2/10
+  ordinal_sk tour_sk median 1.0864 range 0.9540..1.2191 below 2/10
+  chron_sk tour_sk median 1.1682 range 0.9638..1.4333 below 1/10
+  cursor_sk raw_sk median 1.0390 range 0.7944..1.4360 below 3/10
+  ordinal_sk raw_sk median 1.0042 range 0.8493..1.1694 below 5/10
+  chron_sk raw_sk median 1.0567 range 0.8980..1.3287 below 2/10
+  ordinal_sk cursor_sk median 0.9808 range 0.7042..1.0857 below 8/10
+  chron_sk cursor_sk median 1.0161 range 0.7523..1.3219 below 5/10

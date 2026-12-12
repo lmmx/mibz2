@@ -1,0 +1,7 @@
+# Test the origin of a second operand
+
+12 December 2026. [Earlier rejection](../subtract/README.md). Replace the retained coordinates S by the ordinal coordinates T in which a band arrives. Keep *forward* time. The successor of an assignment will now be fetched at the ordinary loop index. Does the permutation move to an equally expensive write?
+
+Test a stronger version too. Let each earlier letter cursor mean not only a rank but *all words before this within-letter limit are ready to be used*. In chronological order this removes the reset, the need for a missing tag, and even the alphabet order restriction on the pair. Pay to invert the order of receiving the spelling bands. Both versions use the [real MTF log](../backwards/README.md), raw scanner, original tour with the [sparse grid](../subtract/README.md), a new dictionary, byte writer, RLE1, CRC and delivery. The idle versions of the two coordinates remove just the opportunity to subsume another visit in this manner. Keep the actual tour as the common target. Use the same pinned data and repetitions as the preceding study.
+
+If again we can both absorb different material and make the extra read sequential, but the combined bill still loses to the original construction, abandon increasing coverage under this model. The cost of giving *every individual retained row* a position with a successor would remain in every version. A cheaper criterion than relieving traversal may be required.

@@ -1,0 +1,2 @@
+ordinal {'m': 26567581, 'n': 6954196, 'same': 0, 'rise': 0, 'offered': 21667899, 'reads': 21667899, 'read_lines': 1463838, 'name_lines': 2177317, 'store_lines': 15170338, 'stale': 0, 'self': 0}
+chron {'m': 26567581, 'n': 7090382, 'same': 180289, 'rise': 0, 'offered': 21667899, 'reads': 11284600, 'read_lines': 777391, 'name_lines': 1660579, 'store_lines': 15057932, 'stale': 84108, 'self': 0}
