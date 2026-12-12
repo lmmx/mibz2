@@ -11,4 +11,4 @@ question = "Can active-stack multiplicity pay for last-use retirement with one c
 draws_on = ["e7a000538220a5ec56dc71e69ffb102b7f63d21b:research/inverse-floor"]
 checkpoint = "research/donor-retirement"
 base = "130d6b45e5f1284b9a383db4fce83fb6a6dfdeb2"
-released = false
+released = true
