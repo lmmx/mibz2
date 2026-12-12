@@ -98,8 +98,10 @@ struct Plan{
     Pin pin;
     u track=none,prev=none;
     Positions*many;
-    explicit Plan(const Net&n,Pin p,Positions* batch=nullptr):g(n),def(g.v.size(),none),depth(g.v.size()),map(g.v.size(),none),first(g.a.size(),none),pin(p),many(batch){
-        choose();reduce();stitch();
+    struct Ignore{void operator()(const Packet&,const Packet&,u,u)const{}};
+    template<class Notify=Ignore>
+    explicit Plan(const Net&n,Pin p,Positions* batch=nullptr,Notify note={}):g(n),def(g.v.size(),none),depth(g.v.size()),map(g.v.size(),none),first(g.a.size(),none),pin(p),many(batch){
+        choose();reduce();stitch(note);
         assert(h.r.size()<=bill.eruns+bill.switches);
         assert(h.a.size()<=bill.bands+bill.switches);
         assert(bill.slices<=bill.bands+2*bill.eruns);
@@ -200,7 +202,7 @@ struct Plan{
         bill.tree_peak=tree.peak;
         bill.memory=last.size()*4+frames.capacity()*sizeof(Anchor);
     }
-    void stitch(){
+    template<class Notify>void stitch(Notify&note){
         sort(log.begin(),log.end(),[](Record a,Record b){return a.first<b.first;});
         if(many)many->apply(log,map,depth,h);
         u rank=0;
@@ -213,7 +215,7 @@ struct Plan{
         }
         for(u j=0;j<g.v.size();j++)if(map[j]!=none){
             auto&x=g.v[j];auto&z=h.v[map[j]];
-            z.out=z.end=h.r.size();
+            z.out=z.end=h.r.size();u addr=z.base;
             for(u i=x.out;i<x.end;i++){
                 auto p=g.r[i];
                 if(p.id==def[j])continue;
@@ -222,9 +224,11 @@ struct Plan{
                     auto&r=log[cursor];
                     assert(r.width&&h.a[r.id].old==p.id);
                     u w=min(p.width,r.width);h.emit(z,r.id,w);
+                    note(g.a[p.id],h.a[r.id],addr,w);addr+=w;
                     r.width-=w;p.width-=w;if(!r.width)++cursor;
                 }
             }
+            assert(addr==z.base+z.width);
         }
         for(auto x:log)assert(x.width==0);
     }

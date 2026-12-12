@@ -1,0 +1,1 @@
+selfloop: selfloop.hpp:53: void chains::Observation::finish(const chains::Net&, const chains::Plan&): Assertion `arrival.slot<=x' failed.

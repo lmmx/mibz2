@@ -2008,3 +2008,45 @@ Check tags, following byte, two-level persistence and marked
 position for all tiny and real cases as in AG, full edited lengths.
 Retain raw comparison. If still a full scan of the new runs,
 seek how to acquire the result in a zip during issuance.
+
+AH audit correction before real data. The first tiny check
+failed an arrival-slot assertion (selfloop0.log). Packets are
+ordered inside each vertex, vertices themselves are visited
+in forest postorder when the arrivals are assigned. The colour
+zip must reset to that vertex's own incoming interval.
+
+AH result · PASS after correcting local arrival order. In the
+stitch of 17,379,465 pieces, 740,511 were self-origin. Coalescing
+gives 658,198 source spans S and 613,388 one-step spans D. Intersect
+D with inverse images of S, take the inverse image under D again,
+then colour by incoming packets. Two filters took 740,137 recorded
+advances/overlaps besides the two D scans, then 9,576 arrival or
+vertex advances, 978 predecessor steps, 2,359 groups. All 12,030
+starts, 12,029 edits, values and lengths recovered. The extra scans
+are on self spans. No additional complete scan of L or the 14.38M
+runs of this layer. Both span arrays logical 15.26 MB (max 211,680 B
+per block), plus the temporary intersection spans, values and
+projection state. This is not a claim of negligible overhead.
+Original empty graph with only one letter is handled directly,
+one pinned byte. All 39,758 marked tiny cases, 5,191 full projections,
+79,056 zero-delay checks at level two plus corpus. Counter
+'constant' sums lengths over the all-one-letter tiny mark cases.
+Times collected in the full validation binary in selfloop.tsv.
+VM ×1 first lift through stitch including observer 2.246 s, filtering
+and value assignment 7.76 ms, further contractions with projections
+9.132 s, final location and edits 56.45 ms. Audits and the initial
+construction of Net over the runs are excluded.
+
+Underlying proof. Let S(v) be the slots at v whose departure has
+old origin (a,a). D(v) is the part of S(v) sent back to v, as a
+stable partial map. D⁻¹(D⁻¹(S)) gives exactly the y3's. For any
+such y3 the next two LF transitions are real one-step a's, and
+then the first step of the outgoing word is a. Its F is a by the
+vertex. Conversely every aaaa has three surviving interior
+departures, forcing exactly these two D edges. All words in an
+arrival to y3 end with the same lifted vertex transition b→a in
+LF direction. Thus we see the count byte b. Two applications
+of this argument to the pure loop edge (discard the outside
+tests only when reasoning about survival) give consecutive
+prediction failures. They are always charged in a constructor
+that breaks every cycle, even for an otherwise isolated letter.
