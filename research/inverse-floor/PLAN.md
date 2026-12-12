@@ -4412,3 +4412,48 @@ prefix state by virtue of its priority. N at 75% gives
 truncated per block reaches 80.88%. Endpoints and direct
 cut scan agree. See priority.tsv and priority.txt. No claim
 that a decoder can buy a successful schedule at this price.
+
+## BR · paying for what enters the chosen cells
+
+Separate a sufficient observation at selected half cells
+from one way to produce it. Decompose the selector chain
+at changes of membership in N, whole or width (BQ). Bound
+each piece by padded clock origins. Compare against fixed
+K=1,8,32,128 selectors and the whole block. Use all declared
+groups to assign, then stop at real EOB. Each real region
+has first selector and count (u16 each), block-relative
+starting bit and L ordinal (u32 each), incoming digit power
+(u8). First selector known in BQ, other charges retained.
+Entry count can itself be eliminated by a chronological
+address array, don't claim an optimum. Histogram of used
+symbols after expansion, u32 per used in the block header,
+reconstructs F. Every distinct letter touched inside
+a region needs just *one* seed, the F ordinal (20 bits)
+of its first emitted L row, even if it starts mid-run.
+d touched letters always occupy the MTF prefix [0,d).
+On rank r>=d, take next seed, no incoming order needed.
+r<d is local. Digit uses rank zero without consuming an
+extra MTF move. Advance only the touched letter's current
+ordinal at each action. Verify exact LF for each incidence,
+letter and code, treating EOB, all padding and empty
+regions. This supplies no position in decoded order.
+
+To construct the seeds locally expand each region once
+in **formal** names starting with an empty active prefix.
+Record each fresh extraction r−d, total multiplicity
+vector, final active prefix, outgoing power and whether
+leading digits continue. A single prefix action removes
+those ranks in order from the residual incoming list and
+prepends the selected slots in final recency order, with
+positive counters; untouched suffix keeps its order.
+Unknown power P multiplies only the leading run contribution.
+Two streams of residues resolve the absolute F origins,
+one across regions and one across letters. Prove and
+test paid production from real received bits (no clock
+grant when decoded chronologically). Count active
+prefix reads, seed entries, influence on local widths,
+absolute and indexed bit accounting, partition effect.
+Keep selection by true width a separately priced control.
+Goals at half N <4 MiB of actual side information x1 and
+<10% of 15.148M runs as first touches in the two halves.
+A small state does not imply an economical builder.
