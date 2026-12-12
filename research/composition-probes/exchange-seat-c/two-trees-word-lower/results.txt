@@ -1,0 +1,70 @@
+=== Suite 1: Word-Realizable L-Layer K x K Adversary -> 3/2 (Theorem 1) ===
+  [OK] Exact König OPT == 2K + sum_t(K + 1 + c_t) verified on 20/20 multi-layer word lists (K=2..6, L=1..4)
+  K=2, L=1 (12 adaptive worlds, from depth 0): opts=[8, 9], exact_minimax=10/9 = 1.111111 (3271 states)
+  K=3, L=1 (42 adaptive worlds, from depth 1): opts=[11, 12, 13], exact_minimax=15/13 = 1.153846 (1319 states)
+  K=4, L=1 (88 adaptive worlds, from depth 1): opts=[15, 16, 17], exact_minimax=20/17 = 1.176471 (13379 states)
+  [OK] Depth-0 skip-penalty check passed on 6 configurations (skipping r* strictly raises total calls)
+  Closed-form universal word-realizable lower bound (2K + 3KL) / (2K + (2K + 1)L):
+    K=  3, L=  3: 11/9         = 1.222222
+    K=  4, L=  2: 16/13        = 1.230769
+    K=  7, L=  1: 35/29        = 1.206897
+    K=  4, L=  6: 40/31        = 1.290323
+    K=  8, L= 10: 128/93       = 1.376344
+    K= 10, L= 10: 32/23        = 1.391304
+    K= 12, L= 12: 38/27        = 1.407407
+    K= 20, L= 40: 61/42        = 1.452381
+    K=100, L=200: 301/202      = 1.490099
+[PASS] Suite 1: word-realizable hidden-length competitive ratio >= 3/2 verified
+
+=== Suite 2: Concatenation Rigidity Lemma (Theorem 2) ===
+  depth d=2, K=2..5: deficit-2 collapses u_{r*} to 1 child (row-first == OPT, ratio 1.0000); deficit-3 splits u_{r*} into K distinct children
+  depth d=3, K=2..5: deficit-2 collapses u_{r*} to 1 child (row-first == OPT, ratio 1.0000); deficit-3 splits u_{r*} into K distinct children
+  depth d=4, K=2..5: deficit-2 collapses u_{r*} to 1 child (row-first == OPT, ratio 1.0000); deficit-3 splits u_{r*} into K distinct children
+[PASS] Suite 2: Concatenation Rigidity verified for depths d=2..4, K=2..5
+
+=== Suite 3: Live Tournament & Exact Replay of 7 Schedulers vs Adversary (Theorem 3) ===
+  --- K= 4, L= 6 (N=  96 handles) ---
+    buy_both              : calls=  74, OPT=  50, ratio=37/25      = 1.4800 (trigger c_t=[2], replay exact)
+    dm_dr_maxw            : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+    dm_dr_gdeg_mindepth   : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+    dm_dr_mindepth_gdeg   : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+    dm_depth_over_deg     : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+    dm_depth_over_deg2    : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+    dm_gdeg_balanced_alt  : calls=  80, OPT=  62, ratio=40/31      = 1.2903 (trigger c_t=[4], replay exact)
+  --- K= 8, L=10 (N= 640 handles) ---
+    buy_both              : calls= 210, OPT= 126, ratio=5/3        = 1.6667 (trigger c_t=[2], replay exact)
+    dm_dr_maxw            : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+    dm_dr_gdeg_mindepth   : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+    dm_dr_mindepth_gdeg   : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+    dm_depth_over_deg     : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+    dm_depth_over_deg2    : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+    dm_gdeg_balanced_alt  : calls= 256, OPT= 186, ratio=128/93     = 1.3763 (trigger c_t=[8], replay exact)
+  --- K=12, L=12 (N=1728 handles) ---
+    buy_both              : calls= 358, OPT= 204, ratio=179/102    = 1.7549 (trigger c_t=[2], replay exact)
+    dm_dr_maxw            : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+    dm_dr_gdeg_mindepth   : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+    dm_dr_mindepth_gdeg   : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+    dm_depth_over_deg     : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+    dm_depth_over_deg2    : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+    dm_gdeg_balanced_alt  : calls= 456, OPT= 324, ratio=38/27      = 1.4074 (trigger c_t=[12], replay exact)
+[PASS] Suite 3: all 7 schedulers replayed identically on concrete realized word lists
+
+=== Suite 4: Waterfilling DM-on-G_all Traps & 1,500-List Stress Corpus (Theorem 4) ===
+  Trap                        OPT | dr_gdeg_mindep | dr_mindepth_gd | depth_over_deg | depth_over_deg
+  ---------------------------------------------------------------------------------------------------
+  2M-copy 4-cycle (D=50)      103 |   104 (1.0097) |   104 (1.0097) |   104 (1.0097) |   104 (1.0097)
+  5-word path (OPT=4)           4 |     4 (1.0000) |     5 (1.2500) |     5 (1.2500) |     4 (1.0000)
+  deg3-trap (M=60)            189 |   249 (1.3175) |   190 (1.0053) |   190 (1.0053) |   191 (1.0106)
+  4/3-trap (M=60)             185 |   185 (1.0000) |   244 (1.3189) |   225 (1.2162) |   211 (1.1405)
+  matched-K3 (M=60)           246 |   306 (1.2439) |   306 (1.2439) |   306 (1.2439) |   306 (1.2439)
+  6-word 4/3 trap (OPT=6)       6 |     6 (1.0000) |     8 (1.3333) |     8 (1.3333) |     6 (1.0000)
+  9/7-asym trap (M=40,A=60)   145 |   145 (1.0000) |   185 (1.2759) |   185 (1.2759) |   171 (1.1793)
+
+  Random realizable stress corpus (1500 instances, seed 20261212):
+    dm_dr_gdeg_mindepth   : losses=  15/1500, worst=8/7       = 1.1429
+    dm_dr_mindepth_gdeg   : losses=  87/1500, worst=5/4       = 1.2500
+    dm_depth_over_deg     : losses=  61/1500, worst=5/4       = 1.2500
+    dm_depth_over_deg2    : losses=  15/1500, worst=8/7       = 1.1429
+[PASS] Suite 4: waterfilling traps and 1,500-instance stress corpus verified
+
+ALL 4 SUITES PASSED in 88.50s
