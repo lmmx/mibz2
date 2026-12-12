@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Same credit study, extension to matched counts. Do 198 correct small jobs per Wikidata copy outperform the same number of evenly spaced or delayed allowances in the 16 existing schedules? Fixed service replay, original local cutoff, no new i9 authority."
 checkpoint = "research/scanner-information"
 base = "aaee483cbdde4f3ee735596f997fba8d3ab13b84"
-released = false
+released = true
