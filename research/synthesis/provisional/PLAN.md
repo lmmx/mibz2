@@ -1,0 +1,9 @@
+# When is order enough?
+
+After [the prescribed deadline result](../two_heads/README.md) and [D's half-line patches](https://github.com/lmmx/mibz2/tree/259ff95cb/research/composition-probes/provisional-rank-groups), 12 December 21:49 UTC.
+
+Keep the actual square, direct composition, two discarded top bits and ordinary address domain. Grant bound names, physical occupancy, headers, vacant words and relative order of each spelling group. Even a permutation-coded line can witness all spelling with a proper subset of genuine targets. Fill the holes minimally. Test the price in **stores preserving order even when advanced across requests**, without any extra marker or escape in the reader. If a supplied line rank needs unrevealed low address information, disclose it as an extra grant.
+
+In D's overlapping output model, the average service beyond first appearances 512 and 4096 gains 4 and then 12 free ticks per additional distinct line on the square, after a finite transient. Separate the cost of actually used operands from the unpaid extra native sources of eager publications. Once first 512 are gone, a request itself can pay one patch and the change of distinct count can fund its native prerequisite and final line. Use this to admit many simultaneous fields on a real store. Can a controller without a future list decide when to go eager? Keep the availability model separate from the unpriced acquisition of a store list.
+
+If weak physically or marginal in the larger construction, change the elementary unit again. Consider a word that can be used directly as an address of the missing operand, given the P(x) already accessible at first publication. It avoids a patch at the expense of a further load. Neither the native representation nor the extra read should become an uncharged input.
