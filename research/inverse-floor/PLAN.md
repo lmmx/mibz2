@@ -274,3 +274,67 @@ inference. Raw timing keeps comparison supplies allocated, including
 the unused positions in mode 2. Only mode 1 reads those positions.
 Group output grows in place. The scan reuses the existing AVX2 count
 finder via a scratch export, and all offsets and guards are checked.
+
+### G · ask the real constructor for the response
+
+No dense lap, spelling hash or count oracle. Export a borrowed view of
+the existing Open kernel's return dictionary and marked edges, constructed
+from the entropy reader and production MTF/RLE2 to Runs. One marked cycle
+repeated and capped as in the source. Each Open word already includes its
+trailing thin letter. Test h=8 and h=16 (the latter has a dedicated fast
+constructor). Verify the walk, expansion, block CRC, end CRC and decoded
+bytes. For each minimum 8,16,24,32,64 retain both guards, move the
+interior to a separate pool *once per code*, delete every use. Charge
+literal residual + one 32-bit residual offset / code per insertion if
+possible (20:12 field split, otherwise 64-bit), one 32-bit end per core,
+and every core byte. Test an alternate in-band way to carry the position
+(1 unused alphabet symbol plus 16-bit list). Record how often the
+trimmed payload per step exceeds a single overlapping 16-byte store.
+Prospective gate: at least one unmarked layout under 30% n, at most
+one insertion per 100 pre-RLE bytes, fewer than 1 out of 1000 steps too
+large for a 16-byte residual write. Prefer least supply volume among
+passing cells. Measure the scarcity of ambiguous boundaries too. This
+screen is structural. It does not establish the acquisition or copy wall.
+
+G result · PASS. h=8,min=8 is the sole passing cell. 51,848,295 bytes
+(24.724%) = 30,177,356 exterior + 13,864,711 cores + 127,414 ends
+and 1,824,143 sites at four bytes each. Include a further 4 bytes/block
+if storing the initial zero. All 20,398,894 visits can emit their entire
+trimmed residual with a single 16-byte overlapping write, including
+the 7,975 visits that have long enough words but no legal interior.
+At most 1,155 cores/block. Zero partial-word cases. Both h values use
+forward edges on every block. See actual.{rs,tsv,py}. This establishes
+a direct constructor, not the price of ordering or a cycle rate.
+
+### H · sparse insertion with two independent RLE parses
+
+At a legal cut a fresh symbol follows a singleton or a count. No run
+of four and its count can straddle that cut (the two preceding symbols
+differ). Each removed core thus parses independently and ends cleanly,
+even if its final c is itself a count. Expand each code once. Classify
+runs on the residual. Stop at each true event, interleaving all sites
+up to the run's first byte, then handle the run and continue. This
+needs no inverse, count-conditioned data or edited cursor for each site.
+No supplied final bytes. Supply all three arrays and ends from G.
+Test exhaustive splice equivalence on legal binary substrings and
+arbitrary counts, verify actual supply and bytes and CRCs on x4. Time:
+0, dense RLE after interleaving raw G, 1, recovered F as live reference,
+2, split-before-interleave using Vec appends, 3, bounded 32-byte
+overwrites for short gaps and short cores with a preallocated loan.
+Seven paired VM rounds in the two F schedules. Prefer the faster H arm
+by geometric mean of paired wall ratios. Advance the layout if <=0.95
+of F on both schedules, otherwise identify the costs. Keep the math
+and compact builder even if interleaving is slow. No physical claim.
+
+H result · FAIL. 51,850,019 bytes including initial zeros + 44,824
+Sheet headers. Only 680 core counts plus 5,258 exterior counts.
+All outputs and CRCs correct, including legal binary and adversarial
+splice tests. Median paired mode 3 / F was 1.5031 local, 1.3457 with
+3 workers + ordered reader. Mode 2 was worse. Even the dense interleave
+was competitive with the split. See interleave.{log,tsv}, ratio.py
+(reference 1 is F here). Two variable-size moves per site, a dependent
+pair of boundaries and an unpredictable tail survive. An unbranched
+evaluation and a small acquisition are separate challenges.
+
+windows.py reconstructs the pinned local input from the committed
+bench-data windows and uses Python bz2 for the independent reference.
