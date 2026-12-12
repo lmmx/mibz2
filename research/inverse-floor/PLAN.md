@@ -3464,3 +3464,59 @@ spelling, including how many unique bytes would be stored
 for entire chains. Need a price for finding, laying out
 and using them. A gapless island can loop, so require
 an explicit fallback outside the full-reachability domain.
+
+BC accounting before measurements. Let d_i count the
+occurrences of packet i as a child in all definitions
+(one per use) plus the **unit** direct entrances (sum
+widths of applications from the terminal layer). A chain
+join has d=1. A strictly entered packet of width at least
+2 has d≥2 by width conservation. Counting unweighted
+spellings l_i=1+sum_children l_j gives
+
+  thick volume = H + sum_i (d_i−1) l_i.
+
+Thus storing just one longest spelling per chain costs
+at most thick volume minus H, except for any singleton
+chains at unit width (handle by omission at h0). The
+first ordinary repeat of each strict packet in AR is
+the disjoint witness on an expanded full lap. This
+statement counts *unit* direct arrivals even when h16
+will actually pack them into a single band. Test exact
+identity and observed gap at h0, 4, 8, 16 and 32. Store
+per-chain letter strings and no completed grammar,
+and the nearest wider child list at current width only.
+
+BC result · exact. See descent.*. In cpp.sh descent,
+the forward sweep gives 6,876,560 probes at h0 and
+1,302,473 at h16, including every variable jump and
+closing inspection. Root band evaluation separate.
+All I→landing maps, all spellings and lengths match
+the unelided writer, 8,584,498 definitions at 5 cuts.
+For each definition independently re-expand the list of
+strictly wider children and ordinary equal joins. Check
+the usage identity and width on all positions grouped
+by strip. All 2,155 pin layouts. 249,144 smaller layouts,
+65,948 detected for fallback, all on short orbits. A
+failed sweep is a construction failure to be handled
+outside this test driver. See descent.txt. Spelling
+bytes once per strict chain, compared with naive full:
+
+| cut | chain B | full B | direct-probe work still external |
+|--|--:|--:|--|
+| 0 | 68,341,879 | 486,792,248 | terminal unit walk |
+| 4 | 22,984,723 | 152,293,647 | band evaluation |
+| 8 | 13,733,321 | 87,786,827 | band evaluation |
+| 16 | 6,879,727 | 43,068,092 | band evaluation |
+| 32 | 3,607,763 | 19,121,734 | band evaluation |
+
+One singleton byte in the h4 dictionary. 1,969,841
+heads at h0, 339,800 at h16. Maximum links written
+in one width class 11,632 and 984 respectively. The
+auxiliary capacities in descent.tsv are shared across
+cuts and do not include q.p or its directory. Serial VM
+×1 h16 processing 15.13 ms bucket setup plus 70.99 ms
+sweep and spelling after 149.68 ms Input→q setup.
+This is not a direct comparison with actual acquisition.
+The point is the absence of a need to decide an order
+or retain a complete grammar before spelling these
+independent dictionaries.
