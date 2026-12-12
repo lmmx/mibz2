@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--whole-span-reverse-emission"
+holder = "antigravity"
+instance = "d251245c567fc436"
+session = "28447c0e4c04"
+claimed_at = "2026-12-12T08:34:49+00:00"
+expires = "2026-12-12T10:34:49+00:00"
+owned_paths = ["research/synthesis/whole-span-reverse-emission/"]
+mechanisms = ["whole-span-reverse-donor-propagation"]
+programmes = ["grothendieckian-synthesis"]
+question = "Starting from bc5cde4d, can inverting donor dependencies by intervals rather than bytes eliminate per-byte dependency lookups on acyclic placed copy programs while preserving exact-once writes; what structural invariant governs span fragmentation and self-overlap periodic fills, what obstruction limits single-step span propagation on the Fibonacci family, and how do spans propagated, index probes, writes, and timing compare against bytewise reverse traversal, all-depth whole-copy replay, and matched Open across all 431 pinned Wikidata blocks?"
+draws_on = ["bc5cde4d11bc5ca1c0c96f478c6a59c38be27714:docs/journal/2026-12-08-exchange/2026-12-12-0320-seat-b-fibonacci-replay.md", "bc5cde4d11bc5ca1c0c96f478c6a59c38be27714:research/composition-probes/exchange-seat-b/fibonacci-replay/check.cpp"]
+checkpoint = "research/whole-span-reverse-emission"
+base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
+released = false
