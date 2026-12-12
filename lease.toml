@@ -7,4 +7,4 @@ expires = "2026-12-12T23:49:23+00:00"
 owned_paths = ["src/parallel.rs", "research/composition-probes/scanner-local-finish/"]
 mechanisms = ["scanner-local-finish"]
 base = "b39814378079a873e1017ae15cf0fdd4173117e5"
-released = false
+released = true
