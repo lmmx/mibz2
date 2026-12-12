@@ -7018,3 +7018,23 @@ service with finite retention? Investigate live producer
 sequences next. Maintain a second direction, an early
 prefix already serving output before the rest of a program
 is filled, not a replay before the real materialization.
+
+CM22 · Finite early storage. Partition the chronological
+first-use order into groups of g. Give away only the order
+of groups and use lexical order within each. Stage g lines
+to begin (two ticks each). Every time a pending resident
+is requested, spend two slots during that response to place
+one more item from the list. No future notices. Hold the
+g waiting lines plus one in-flight in a reserved part of
+both capacities. All first costs 4, subsequent hits use
+the remaining capacities and real interval test with no
+preload. Compare g=1,2,4,8,16,32,64,128,192,256,320,384,
+448,480,496,504,510,511, exact original B=11 dispatch
+and other consumer rates as separate test. Price conditional
+message for arbitrary assignments and actual allocated
+ranks. Check effective warm startup, allocation and terminal
+conditions, all output stores. Compare latency elasticity
+of partial supply. Later CM23 ask how choice of a power
+changes permission and issue deadlines. D's independent
+2026-physical-square read, including full acquisition data,
+also I's 2028 arms and 2036 last. No duplicate paid claim.
