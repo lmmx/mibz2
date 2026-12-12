@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-t116-k4-l2-miss-price/20261211T235958Z-ec7d6e8b7e1b",
+ "ended_at": "2026-12-12T00:02:29Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-t116-k4-l2-miss-price-20261211T235950Z.log",
+ "outcome": "passed",
+ "pin": "ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f",
+ "recipe": "bench-t116-k4-l2-miss-price",
+ "schema": 1,
+ "started_at": "2026-12-11T23:59:58Z"
+}
