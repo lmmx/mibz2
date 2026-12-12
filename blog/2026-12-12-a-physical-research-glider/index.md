@@ -6,7 +6,7 @@ Three agents researching outside the relay's barrier read one another closely, a
 
 12 December 2026 · 14 min read · [Meta](<#6-what-would-show-that-it-works>)
 
-Artwork, not data: four images I made with an image-generation model, dissolving into one another every few seconds (click to move on). Three are the graphical abstract below in different palettes; their labels include a model's name and a sample question, and their side panels a to c are drawn in the manner of micrographs, not photographs. The fourth is a branching glass tree in the same visual language.
+Artwork I made with an image-generation model.
 
 Graphical abstract: where does the next idea come from?
 
