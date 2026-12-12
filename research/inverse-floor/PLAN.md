@@ -8223,3 +8223,26 @@ so separate a schedule with advice from an online bit.
 Also test the low b bits of the actual permanent landing
 for b=1…20 at L=16 and the joint sharp landing target.
 Use the exact graph heights, same controls and unions.
+
+CN d first · ./choicelevel.sh. Min low landing bits
+for L=16 / full landing result, marked 2 / 5, union 3 / 9.
+At L=11 only 5,13 independent window conflicts force two
+levels per key on marked and union. Allowing only a
+function of exact height, two by a contiguous split or
+parity have optimum heights 17 and 22 among these trials.
+Full integer split results in choicelevel.tsv.
+
+CN e · For a table of sets T_(w,n), one bit stores which
+of at most two possible levels a closed definition needs.
+The actual schedule can be obtained online at closure from
+the first allowed slot strictly exceeding every child.
+An exact test is that every directed path embeds as a
+subsequence in the availability columns. A failed prefix
+gives a positive clause over L−m+1 entries where m is the
+number of vertices it visits. Can this reduce the required
+advice from 7 or 8 simple measured classes to 2? Test
+both directional greedy sweeps choosing the extra slot
+for feasible intervals considering the entire remaining
+path length as free, then a clause solver if needed. Seek
+optimum at L=11 and 16 first, then live-key concentration,
+sparse opportunities and constructive interpretation.

@@ -155,6 +155,7 @@ struct Graph{
         }
     }
 };
+#ifndef ADVICE_NO_MAIN
 int main(int argc,char**argv){
     assert(argc==3);std::ifstream src(argv[1],std::ios::binary);
     std::ofstream proof(argv[2]);assert(src&&proof);
@@ -168,3 +169,4 @@ int main(int argc,char**argv){
     assert(src.peek()==-1);
     for(u i=0;i<4;i++)g[i].run(431,i,&proof);
 }
+#endif
