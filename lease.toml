@@ -1,14 +1,14 @@
-id = "decoder-composition--action-split-flat-tzcnt-tour"
+id = "decoder-composition--fused-l1-tour-rle1-crc-inline3-flat"
 holder = "antigravity"
-instance = "6299001ad738d68f"
-session = "59188ecd0d29"
-claimed_at = "2026-12-12T17:18:15+00:00"
-expires = "2026-12-12T19:18:15+00:00"
-owned_paths = ["research/composition-probes/action-split-flat-tzcnt-tour/"]
-mechanisms = ["action-class-split-flat-and-bitmask-literal-skip-tour"]
+instance = "57d4d007895547d6"
+session = "d0e456b84a5a"
+claimed_at = "2026-12-12T17:18:44+00:00"
+expires = "2026-12-12T19:18:44+00:00"
+owned_paths = ["research/composition-probes/fused-l1-tour-rle1-crc-inline3-flat/"]
+mechanisms = ["l1-tiled-direct-final-tour-rle1-crc-inline3-compact-flat"]
 programmes = ["decoder-composition"]
-question = "Can an action-class split-flat spelling table (in-register u32<=3 and u128<=15 short elimination without short-word tape writes, stack-hash LONG-only deduplication preserving ~43.5 KiB L2 residency, and zero-lens self-describing act8/act16/act_long classes) composed with a planar 64-step bitmask literal-skipping paged tour (tzcnt/blsr bulk literal-run elision and head-priority prefix-drain page recycling) preserve or exceed Flat x Tour CPU savings while eliminating the 2.22 MB tour tape and 512 KiB flat tape across seq, public BzReader, and decode_pooled?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/action-split-flat-tzcnt-tour"
+question = "Can sequential absorbing-sentinel touring (in a single zero-ratchet flat paged pool sharing a lifetime-disjoint Inline3 register-packed LONG-compacted Flat scratch buffer) fuse L1-tiled zero-shift RLE1 expansion and L1-hot CRC32 directly into OpenCells sequential spelling (public BzReader and decode_pooled), preserving or exceeding Flat x Tour CPU gains while cutting tour/Flat per-worker RSS and eliminating whole-block RLE1/CRC re-read and copy_within traffic?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/fused-l1-tour-rle1-crc-inline3-flat"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
