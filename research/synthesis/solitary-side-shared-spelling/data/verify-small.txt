@@ -1,4 +1,0 @@
-=== Exhaustive Small-Column Verification ===
-Binary n<=10: 224 primitive columns, 1964 (col,p) pairs x 3 orders x 3 arms = 17676 exact checks, 0 failures (cat_from_push>0 pairs: 0)
-Ternary n<=7: 505 primitive columns, 3222 (col,p) pairs x 3 orders x 3 arms = 28998 exact checks, 0 failures (cat_from_push>0 pairs: 0)
-Heterogeneous-splice witness found: n=24 p=0 sched=Lifo L=[1, 1, 0, 3, 1, 0, 1, 1, 1, 3, 0, 2, 0, 0, 2, 0, 0, 3, 3, 2, 3, 2, 0, 0] | cat_from_push=1 coalesced=2 fwd_edges=0 rev_edges=5

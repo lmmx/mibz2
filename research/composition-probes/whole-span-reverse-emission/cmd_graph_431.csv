@@ -1,8 +1,0 @@
-431 CRC-checked blocks, corpus 82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915
-SYN_SCC,11807,42614,42,42572,101
-FIB_SCC,8,21,2,2,0,20,18
-FIB_SCC,16,987,2,2,0,986,984
-FIB_SCC,24,46368,2,2,0,46367,46365
-WIKI_431_WSM_MERGED_LIT,3337238,114400616,111063378,1756958824,20,28,117
-WIKI_431_CMD_GRAPH,cmds=3344746,edges=5992410,self_loops=54,zero_scc_blocks=196/431,kahn_cmds=2227505,kahn_bytes=21120022,scc_count=1811,scc_cmds=115268,scc_bytes=13501309,max_scc=1701,downstream_cmds=1001973,downstream_bytes=159928989
-WIKI_431_SCC_HYBRID,whole_copies=3229478,whole_bytes=181049011,scc_ws_queries=1259827,scc_ws_hits=1156424,scc_ws_nodes=12741977,scc_ws_bytes=13501309,scc_ws_closures=0
