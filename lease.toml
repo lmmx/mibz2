@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "At the same total supply and worker work, do local imbalances force exposed delays even with perfect scheduling? Test finite-window cuts on i9 real and replay timelines and derive an intervention for the sentinel reader."
 checkpoint = "glider-physical"
 base = "01734ea225adb7f47a5b11e3f9d1f9502dc4bfd4"
-released = false
+released = true
