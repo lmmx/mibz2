@@ -191,11 +191,19 @@ fn send(ops: &[u32], pool: &[u8], buf: &mut [u8], mut pos: usize) -> usize {
     }
     pos
 }
+#[cfg(crossing)]
+include!("cross.rs");
+#[cfg(crossing)]
+const MODES: usize = 9;
+#[cfg(not(crossing))]
+const MODES: usize = 4;
 #[derive(Clone)]
 struct Item {
     t: Tape,
     c: Cursor,
     s: Open,
+    #[cfg(crossing)]
+    programs: [Plan; 4],
     crc: u32,
     end: Option<u32>,
 }
@@ -216,6 +224,8 @@ fn prepare(data: &[u8], mut programs: &[u8]) -> Vec<Item> {
             assert_eq!(s.t.n, t.n);
             assert_eq!(s.c.stops.len(), c.stops.len());
             items.push(Item {
+                #[cfg(crossing)]
+                programs: Plan::four(&s, &t),
                 t,
                 c,
                 s,
@@ -272,8 +282,19 @@ impl Loan {
             let stop = match mode {
                 0 => keep::retained(&e.t, &e.c, out, from),
                 1 => e.s.write::<1>(out, from),
+                #[cfg(not(crossing))]
                 2 => e.s.write::<2>(out, from),
+                #[cfg(not(crossing))]
                 3 => e.s.write::<3>(out, from),
+                #[cfg(crossing)]
+                2 => e.s.write::<3>(out, from),
+                #[cfg(crossing)]
+                3..=6 => e.programs[mode - 3].run(out, from),
+                #[cfg(crossing)]
+                7..=8 => {
+                    let p = &e.programs[mode - 5];
+                    keep::retained(&p.t, &p.c, out, from)
+                }
                 _ => unreachable!(),
             };
             assert_eq!(mibz2::crc::crc32(&out[from..stop], k), e.crc);
@@ -308,20 +329,24 @@ fn main() {
     {
         let alt = prepare(&std::fs::read(&a[5]).unwrap(), &books);
         let decoded = std::fs::read(&a[6]).unwrap();
-        for mode in 0..4 {
+        for mode in 0..MODES {
             let (n, s, _, g) = Arena::new(3).run(&alt, mode, true, 3, Some(&decoded));
             assert_eq!((n, s, g), (838800784, 12245547841548739912u64, 933));
         }
-        eprintln!("all four alternative preflights verified, fold 12245547841548739912");
+        eprintln!("all {MODES} alternative preflights verified, fold 12245547841548739912");
     }
     let items = prepare(&data, &books);
     let mut jobs = vec![];
-    for mode in 0usize..4 {
+    for mode in 0usize..MODES {
         for w in [0, 3] {
             jobs.push((mode, w, Arena::new(w)));
         }
     }
-    let mut rng = 202612121753u64;
+    let mut rng = if cfg!(crossing) {
+        202612121758u64
+    } else {
+        202612121753u64
+    };
     let mut want = None;
     println!("round\tmode\tworkers\tms\tbytes\tfold\twait_ms\tgroups\tcpu_ticks\tsteal_ticks");
     let rounds: usize = a[3].parse().unwrap();

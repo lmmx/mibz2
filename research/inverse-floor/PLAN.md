@@ -5438,3 +5438,64 @@ without changing the program? Is the larger effect robust
 to the other layout? Expose the role of a placed dictionary
 in the registered result. Ask next what organisational change
 can retain the benefit without the same knowledge.
+
+CE result · ./cross.sh && python3 cross.py, cross.txt, same
+sail.bin. Every moved address inverted to the exact source
+position, both orderings commute, both assigned pools even
+match #3053 bytes. Both streams all nine checks. Headers 808
+bytes/block plus 722,672 B x1 range quadruples per layout.
+Much worse guest steal spikes (series maximum threaded guard
+364.86 ms). Keep every pair and do not use close differences
+or magnitudes on the pool for forecasting.
+
+Serial. OP/OO .92324 and CO/OO .91540. Neither single change
+from the unknown layout reaches 10%. CP/CO .86471 and CP/OP
+.88947. The more important of the two depends on the other.
+CP/OO .80904 [.76229,.83239] with CP*OO/(OP*CO) .93970
+[.89638,1.01032]. Combined advantage including the same virtual
+joins. CP/OO .87417 [.80401,.91676] threaded, 15/15 in each.
+FP/Dkeep 1.00513 serial and 1.08926 threaded. In serial OO/Side
+.99261 [.95238,1.02563], OO/Guard .94384 [.82186,.96077].
+All addresses granted in the crossing. Neither an attribution
+to memory alone nor a predicted wall gain from implementing
+an order pass is warranted.
+
+## CF · move destination coordinates instead of source bytes
+
+An economical operation could care about the order in which
+the machine reads the commands and touches the source. It has
+another variable. Given per-piece *raw mass* and the marked
+stops, resolve order while placing only the output addresses.
+In that pass check the actual compressed window and use its
+bit. Accumulate ordinary byte mass plus the count values
+actually read. The physical traversal of the commands can
+now be uninterrupted, dictionary still in physical first-use
+order. Emit a continuous output loan at the resolved addresses.
+Afterwards one normal block CRC and ordered call including
+the real fold. This buys the final location by a small
+binding loop. No checksum effect, expanded byte, final output
+address or location of a dictionary's true first use supplied.
+
+32-byte overlapping stores across separately placed ranges
+appear to require a per-instruction check. Instead preserve
+32 bytes at the *true end* of a range before beginning and
+restore them once after. The unguarded stores cannot damage
+lesser addresses, and their maximum excess is 31 bytes.
+Zero-length count actions cause no damage and growth or
+shrinkage at any count cannot send the spelling head back.
+This works even if one guard covers several complete other
+ranges or their positions are unresolved. Extra two 32-byte
+requests per range. One initialized guard at block end.
+
+Test real Side and Guard for original CD, displacement with
+raw length per path (primary comparison) and for diagnostic
+purposes the exact expanded mass from all early counts.
+Keep the full contiguous caller contract and Dkeep. Require
+real byte, CRC, count and all alternatives checked and
+adversarial overlapping tail tests. 15 VM rounds both
+schedules. Target Guard displacement ≤.90 of CD Guard and
+≤1.10 Dkeep. Remember the isolated serial and threaded
+arms can see different competition. Measure costs of
+deriving the length on live count data separately. Need
+answer also whether this price can be eliminated by
+changing the organisation of ownership.
