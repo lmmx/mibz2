@@ -1,0 +1,8 @@
+15,746,103,370 (100.0%)  PROGRAM TOTALS
+10,129,694,807 (64.33%)  bill.cpp:emit(masks::Outside&, masks::Solve const&, int) [/tmp/mask-bill]
+ 1,868,930,980 (11.87%)  bill.cpp:outside(Column const&, groups::Plan const&, masks::Graph const&, diag::Plan const&, masks::Outside&) [/tmp/mask-bill]
+ 1,697,359,629 (10.78%)  bill.cpp:solve_tree(masks::Graph&, masks::Solve&) [/tmp/mask-bill]
+   780,096,544 ( 4.95%)  bill.cpp:edits(Column const&) [/tmp/mask-bill]
+   724,261,973 ( 4.60%)  bill.cpp:groups_for(Column const&, int, diag::Plan const&) [/tmp/mask-bill]
+   545,318,389 ( 3.46%)  bill.cpp:make(groups::Plan&) [/tmp/mask-bill]
+233 209691304 807408 11133355 378508144 3036992 1425716478
