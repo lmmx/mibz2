@@ -1,14 +1,13 @@
-id = "decoder-composition--abel-estrin-anon-collective-crc"
-holder = "antigravity"
-instance = "736bcb9e063761e3"
-session = "231d3a11510c"
-claimed_at = "2026-12-12T17:35:34+00:00"
-expires = "2026-12-12T19:35:34+00:00"
-owned_paths = ["research/composition-probes/abel-estrin-anon-collective-crc/"]
-mechanisms = ["abel-seam-superposition-crc", "estrin-tree-monoid-compose", "anonymous-basis-deferred-crc", "diff-reloc-delta-verify"]
+id = "decoder-composition--scan-reservations"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "035315e1de7d"
+claimed_at = "2026-12-12T17:48:08+00:00"
+expires = "2026-12-12T19:48:08+00:00"
+owned_paths = ["research/composition-probes/scan-reservations/"]
+mechanisms = ["pay-before-scan"]
 programmes = ["decoder-composition"]
-question = "Can four algebraically distinct collective verification mechanisms—(1) F2 Abel summation-by-parts seam annihilation and XOR-superposition (CRC(E^L)=CRC(E)^CRC(L)) eliminating early-piece fragmentation via one contiguous pass plus late-gap delta, (2) placement-independent bottom-up 4-way SIMD Estrin-tree and multi-core parallel composition over Persistent III weighted-vertex monoids (raw_len,delta,h,crc) without global suffix offsets, (3) F2-linear anonymous-symbol basis CRC resolving exact checks even before MTF byte names are known (#3103 Q.I, #3102), and (4) differential relocation-delta CRC for dual-order streams (#3102)—defeat fragmented verification costs on actual Wikidata Priority-N (3.99M pieces), untrimmed weighted-vertex, and #3102 dual-order (12k pieces) outputs with all setup, metadata, and memory traffic paid?"
-draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@ffe2a7811a35b05b5576432f8c1deee1f7345950", "research/composition-probes/deferred-placement/README.md@ffe2a7811a35b05b5576432f8c1deee1f7345950", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@ffe2a7811a35b05b5576432f8c1deee1f7345950", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1658-physical-checks.md@ffe2a7811a35b05b5576432f8c1deee1f7345950", "src/crc.rs@ffe2a7811a35b05b5576432f8c1deee1f7345950"]
-checkpoint = "research/abel-estrin-anon-collective-crc"
-base = "ffe2a7811a35b05b5576432f8c1deee1f7345950"
+question = "Under equal peak output and symbol reservations, do the historical paid scanner traces need foreknowledge of a small neighbour or is settling the reservation at the end of the worker enough? Secondary model only, no queue."
+checkpoint = "research/scan-reservations"
+base = "bcedfebf69fab75197045f79d4fb25757a9ea1f3"
 released = false
