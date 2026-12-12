@@ -524,6 +524,13 @@
     "section": " · Research blog",
     "title": "Gliding past barriers in a research relay"
   },
+  "assets/social/blog-2026-12-12-a-physical-research-glider.png": {
+    "description": "Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine.",
+    "foot": "lmmx.github.io/mibz2 · 12 December 2026",
+    "kind": "meta",
+    "section": " · Research blog",
+    "title": "A physical research glider for three long-horizon researchers"
+  },
   "assets/social/default.png": {
     "description": "Block-parallel bzip2 decoding, byte for byte with libbzip2, from Python and Rust: pip install mibz2, cargo add mibz2.",
     "foot": "lmmx.github.io/mibz2",
