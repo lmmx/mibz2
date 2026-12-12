@@ -1,0 +1,14 @@
+id = "decoder-composition--width-deadlines"
+holder = "codex"
+instance = "75b154046cbcf92a"
+session = "90cc6ca56e4d"
+claimed_at = "2026-12-12T23:42:39+00:00"
+expires = "2026-12-13T01:05:27+00:00"
+owned_paths = ["research/composition-probes/width-deadlines/"]
+mechanisms = ["width-deadlines"]
+programmes = ["decoder-composition"]
+question = "Can a first-use closure spread out the line conflicts of eleven optimal levels by spending only the slack its width certifies? Check the same marked program, then conditionally charge the actual in-place writer, locally only."
+draws_on = ["research/composition-probes/copy-levels/README.md@0980f0681b518ba9a20cc73f819ab7edb46f0932", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-2333-inverse-concurrent.md@0980f0681b518ba9a20cc73f819ab7edb46f0932"]
+checkpoint = "research/width-deadlines"
+base = "0980f0681b518ba9a20cc73f819ab7edb46f0932"
+released = false
