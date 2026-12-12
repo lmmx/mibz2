@@ -11,4 +11,4 @@ question = "Discriminate why absorbing-sentinel ordering (Tour) and immediate fl
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1013-independent-tour.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1029-inverse-real-reader.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1037-independent-spelling.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"]
 checkpoint = "research/pool-vs-reader-regime"
 base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
-released = false
+released = true
