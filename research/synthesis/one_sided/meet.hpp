@@ -13,12 +13,12 @@ struct Meet {
     vector<int> recycled,head;
     int peak=0,live=0,high=0;
     struct Stats {
-        int expanded[2]{},sent=0,shrink=0,single=0,none=0,pure=0,solo=0,empty=0;
-        int at_most_one=0,found=0,cross=0,scans=0,joined=0,joins=0,bigbook=0;
-        int multi=0,maxslots=0,same=0,reads=0,turns=0,fast=0;
+        int expanded[2]{},sent=0,shrink=0,none=0,empty=0;
+        int at_most_one=0,cross=0,scans=0,joined=0,joins=0;
+        int multi=0,maxslots=0,reads=0,turns=0,fast=0;
         int steps()const{return expanded[0]+expanded[1];}
     } b;
-    int mass=0,cost=0,leaves=0,ready=0,span=0;
+    int mass=0,cost=0,leaves=0,ready=0;
     bool good=false;
     Spine s; // just a result grammar. No call to endpoint elimination.
     vector<std::pair<int,int>> order;
@@ -131,7 +131,7 @@ struct Meet {
             x=hi;
         }
         send(x,end);
-        b.fast+=!num&&full;b.same+=full;b.joined+=num>0;b.turns+=split>1;
+        b.fast+=!num&&full;b.joined+=num>0;b.turns+=split>1;
         b.cross+=num>1;
     }
     Meet(const Atlas& g){

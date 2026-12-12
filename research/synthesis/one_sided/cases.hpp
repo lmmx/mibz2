@@ -46,5 +46,5 @@ void synthetic(){
         z.erase(std::remove_if(z.begin(),z.end(),[&](auto){return gen()%5==0;}),z.end());
         attempt(build(n,z));
     }
-    std::cerr<<"covered "<<trials<<" synthetic examples, matched "<<co<<"\n";
+    std::cerr<<"covered "<<trials<<" synthetic runs, checksum "<<co<<"\n";
 }

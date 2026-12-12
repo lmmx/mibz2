@@ -45,3 +45,13 @@ for x in csv.DictReader(open('meet.csv')):
         v.update({k:int(t) for k,t in x.items() if k not in ('block','crc','peak','max_live')})
         for k in ('peak','max_live'):v[k]=max(v[k],int(x[k]))
 print('meet',v)
+for mode in (0,1):
+    v=collections.Counter()
+    for x in csv.DictReader(open('ends.csv')):
+        if int(x['n'])<500000 or int(x['tie'])!=mode:
+            continue
+        row=c[int(x['block'])]
+        assert (x['u'],x['v'])==((row['big2_u'],row['big2_v']) if mode else (row['big_u'],row['big_v']))
+        v.update({k:int(t) for k,t in x.items() if k not in ('block','crc','peak','tie','n','m','bands','wires','out')})
+        v['peak']=max(v['peak'],int(x['peak']))
+    print('ends',mode,v)

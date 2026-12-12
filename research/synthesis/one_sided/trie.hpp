@@ -29,7 +29,7 @@ struct Trie {
 };
 struct Term {int first,w;vector<int> p,q;};
 struct Choice {
-    int n=0,m=0,matched=0,volume=0,calls=0,full=0,wide=0,cells=0,lift=0,unary=0,middle=0,joins=0,types=0;
+    int n=0,m=0,matched=0,volume=0,wide=0,cells=0,lift=0,middle=0,joins=0,types=0;
     long long doubles=0;
     int ps=0,qs=0;
 };

@@ -1,0 +1,5 @@
+x1, 233 large blocks. g++ (Debian 14.2.0-19) 14.2.0. callgrind-3.24.0
+233 755021 816102 11244463 4581075 2668970
+2,116,767,157 PROGRAM TOTALS
+1,740,421,323 bill.cpp:ends(diag::Atlas const&)
+  376,340,708 bill.cpp:splice(diag::Atlas const&)
