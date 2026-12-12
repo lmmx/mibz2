@@ -1,14 +1,14 @@
-id = "decoder-composition--checkpoint-regenerable-tour-short-dict"
+id = "decoder-composition--subblock-interior-entropy-packets"
 holder = "antigravity"
-instance = "1205590a0033873e"
-session = "0c0df449350a"
-claimed_at = "2026-12-12T17:13:53+00:00"
-expires = "2026-12-12T20:13:53+00:00"
-owned_paths = ["research/composition-probes/checkpoint-regenerable-tour-short-dict/"]
-mechanisms = ["sparse-checkpoint-regenerable-collective-tour", "dag-preserving-short-dedup-bypass"]
+instance = "03dbcc2fa9d54391"
+session = "71930744c854"
+claimed_at = "2026-12-12T17:12:33+00:00"
+expires = "2026-12-12T19:14:05+00:00"
+owned_paths = ["research/composition-probes/subblock-interior-entropy-packets/"]
+mechanisms = ["streaming-subblock-prefix-pipelined-handoff", "within-block-interior-clock-vs-speculative-seam"]
 programmes = ["decoder-composition"]
-question = "Can a zero-tape (4-16 KiB L1d-resident) sparse-checkpoint regenerable collective tour (high-MLP pure-chase Pass A + fixed-quantum 8-lane cycle-order Pass B streaming directly into out with zero slabs/permute/tail-shift) composed with DAG-preserving short-word deduplication bypass (keeping Open's 43.5 KiB L2-resident LONG spelling and 39.2% LONG dedup) preserve Flat x Tour's CPU synergy while eliminating both the 2.22 MB/worker tour tape and 512 KiB flat bloat inside public BzReader and decode_pooled?"
-draws_on = ["e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/composition-probes/flat-spelling-tour-factorial", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/composition-probes/pool-vs-reader-regime", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
-checkpoint = "research/checkpoint-regenerable-tour-short-dict"
+question = "First fully paid native executable and SIMD pshufb pricing of zero-cut/bit-clock within-block interior certification (Persistent I's Z<=14 8-bit zero-cut ZC8 vs competing branchless fixed-byte FB8 and 480B L1d-resident nibble FN4 quotient monoids) plus exact sub-stage dissection of shipped Huffman acquisition and per-group usage-gated K-tier/SubLut-skipping table construction (GroupGatedBuild), charging quotient construction, table build, prefix scan, interior decode, reconciliation, Callgrind i9-L3 cache traffic, and malformed-input Error parity on canonical Wikidata and guards."
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1542-independent-zeroes.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1604-independent-loans.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1639-physical-pieces.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
+checkpoint = "research/subblock-interior-entropy-packets"
