@@ -11,4 +11,4 @@ question = "What information must be moved out of the dependent address in a thr
 draws_on = ["449b0deefee087446da0b9862e7392ef824b67b1:research/inverse-floor/three.md"]
 checkpoint = "research/direct-rank-load"
 base = "8dc2c88447a650e6e264db183f91878b9591a495"
-released = false
+released = true
