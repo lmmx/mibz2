@@ -1,0 +1,4 @@
+family	case	rows	equal	unequal	certified	alias_ts	alias_bs	alias_fresh	changed	changed_prev	changed_width	changed_word	changed_other
+exhaustive-2	8194	9	21508	12821	7310	2858	2653	0	5511	5511	3659	5092	4268
+exhaustive-3	6015	6	12545	3466	1640	914	912	0	1826	1826	1465	1768	1586
+deterministic	84	8192	57012	5329	5233	81	15	0	96	96	32	96	94
