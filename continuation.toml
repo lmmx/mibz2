@@ -9,3 +9,6 @@ key = "scanner-permission-wake--take-ci"
 next = "Exact CI for the Take lab arm #3123 of #3122. Preserve its branch. Validate locally, close this draft unmerged and retain the same experiment for the worker notification arm. No production, signal or queue work from this pin alone."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f9ffc46a3d91"
+waiter_until = 1797107673
