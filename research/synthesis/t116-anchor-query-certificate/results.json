@@ -1,0 +1,891 @@
+{
+  "changed_successors": 32,
+  "expected_successors": {
+    "8": "together",
+    "49160": "apart"
+  },
+  "general_policy_verdict": "UNSEPARATED",
+  "layouts": {
+    "0": {
+      "apart": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8449,
+            "refills": {
+              "edge": 4106,
+              "inline": 98
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4594,
+            "refills": {
+              "edge": 342,
+              "inline": 7
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8308,
+            "refills": {
+              "edge": 3965,
+              "inline": 98
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4498,
+            "refills": {
+              "edge": 245,
+              "inline": 8
+            }
+          }
+        },
+        "class_oracle": 4498,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 4498,
+          "refills": {
+            "edge": 245,
+            "inline": 8
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "1_then_0"
+      },
+      "together": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7843,
+            "refills": {
+              "edge": 3500,
+              "inline": 98
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 11896,
+            "refills": {
+              "edge": 7500,
+              "inline": 151
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7843,
+            "refills": {
+              "edge": 3500,
+              "inline": 98
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 11896,
+            "refills": {
+              "edge": 7500,
+              "inline": 151
+            }
+          }
+        },
+        "class_oracle": 7843,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 7843,
+          "refills": {
+            "edge": 3500,
+            "inline": 98
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "0_left"
+      }
+    },
+    "341": {
+      "apart": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7791,
+            "refills": {
+              "edge": 3538,
+              "inline": 8
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4905,
+            "refills": {
+              "edge": 652,
+              "inline": 8
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7591,
+            "refills": {
+              "edge": 3338,
+              "inline": 8
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4809,
+            "refills": {
+              "edge": 554,
+              "inline": 10
+            }
+          }
+        },
+        "class_oracle": 4809,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 4809,
+          "refills": {
+            "edge": 554,
+            "inline": 10
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "1_then_0"
+      },
+      "together": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8094,
+            "refills": {
+              "edge": 3842,
+              "inline": 7
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 12127,
+            "refills": {
+              "edge": 7874,
+              "inline": 8
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8094,
+            "refills": {
+              "edge": 3842,
+              "inline": 7
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 12127,
+            "refills": {
+              "edge": 7872,
+              "inline": 10
+            }
+          }
+        },
+        "class_oracle": 8094,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 8094,
+          "refills": {
+            "edge": 3842,
+            "inline": 7
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "0_left"
+      }
+    },
+    "683": {
+      "apart": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7773,
+            "refills": {
+              "edge": 3522,
+              "inline": 6
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4901,
+            "refills": {
+              "edge": 648,
+              "inline": 8
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 7573,
+            "refills": {
+              "edge": 3322,
+              "inline": 6
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 4814,
+            "refills": {
+              "edge": 558,
+              "inline": 11
+            }
+          }
+        },
+        "class_oracle": 4814,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 4814,
+          "refills": {
+            "edge": 558,
+            "inline": 11
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "1_then_0"
+      },
+      "together": {
+        "arms": {
+          "0_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8074,
+            "refills": {
+              "edge": 3823,
+              "inline": 6
+            }
+          },
+          "0_then_1": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 12124,
+            "refills": {
+              "edge": 7870,
+              "inline": 9
+            }
+          },
+          "1_left": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 8074,
+            "refills": {
+              "edge": 3823,
+              "inline": 6
+            }
+          },
+          "1_then_0": {
+            "compulsory": {
+              "edge": 4196,
+              "inline": 46,
+              "length": 3
+            },
+            "demands": {
+              "edge": 67213,
+              "inline": 67136,
+              "length": 67136
+            },
+            "events": {
+              "dictionary": 134272,
+              "dispatch": 67120,
+              "failed_issue": 13,
+              "lookahead": 16,
+              "refill_control": 16,
+              "startup": 16,
+              "tag_restore": 16,
+              "tag_set": 16
+            },
+            "fills": 12130,
+            "refills": {
+              "edge": 7871,
+              "inline": 14
+            }
+          }
+        },
+        "class_oracle": 8074,
+        "paid": {
+          "compulsory": {
+            "edge": 4196,
+            "inline": 46,
+            "length": 3
+          },
+          "demands": {
+            "edge": 67214,
+            "inline": 67136,
+            "length": 67136
+          },
+          "events": {
+            "dictionary": 134272,
+            "dispatch": 67120,
+            "failed_issue": 13,
+            "lookahead": 16,
+            "refill_control": 16,
+            "selector_query": 1,
+            "startup": 16,
+            "tag_restore": 16,
+            "tag_set": 16
+          },
+          "fills": 8074,
+          "refills": {
+            "edge": 3823,
+            "inline": 6
+          }
+        },
+        "paid_excess_over_class_oracle": 0,
+        "selected": "0_left"
+      }
+    }
+  },
+  "membership_certificate": {
+    "bwt_realizability_of_outsider": "not asserted",
+    "compulsory_edge_lines_at_least": 4192,
+    "model": "arbitrary retained single cycle, fixed segment row sets/start/first successor/end",
+    "outsider_cuts": [
+      1600,
+      0,
+      16
+    ],
+    "required_edge_queries_at_least": 67072,
+    "three_cut_checks": 330
+  },
+  "offline_table_comparisons": 67136,
+  "online_contract": "one edge query under externally supplied two-input promise",
+  "query_line": 985,
+  "query_row": 15772,
+  "zero_query_edge_minimax_regret": 2800
+}
