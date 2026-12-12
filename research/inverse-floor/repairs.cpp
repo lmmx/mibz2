@@ -2,11 +2,12 @@
 #include "spectrum.cpp"
 #undef main
 struct Interval{u lo,hi,edge;bool follows;};
+struct Extension{V<Interval> uncovered;V<u> fiction;};
 struct Measure{
     u suspect=0,enters=0,spans=0,forks=0,extra=0,dead=0,missing=0,examined=0;
     uint64_t work=0;
 };
-Measure trial(const Ranks&r,const Level&v,const Level&prev,const Strip&t,u W){
+Measure trial(const Ranks&r,const Level&v,const Level&prev,const Strip&t,u W,Extension* emit=nullptr){
     const u s=W-t.k,m=v.size();
     assert(s>0);
     V<u> deg(prev.size()),out(prev.size()),source(m),ordered(m);
@@ -76,13 +77,13 @@ Measure trial(const Ranks&r,const Level&v,const Level&prev,const Strip&t,u W){
     }
     z.examined=list.size();
     for(auto&e:list){
-        if(!e.follows)++z.missing;
+        if(!e.follows){++z.missing;if(emit)emit->uncovered.push_back(e);}
         else{assert(!found[e.edge]);found[e.edge]=true;}
         z.enters+=e.hi-e.lo;
     }
     assert(z.enters==z.spans);
     for(u e=0;e<m;e++)if(bad[e]&&full[e]&&!found[e]){
-        assert(risk[e]);z.dead++;
+        assert(risk[e]);z.dead++;if(emit)emit->fiction.push_back(t.origin[e]);
     }
     return z;
 }
@@ -117,6 +118,7 @@ void run_trial(const V<u>&input,u block){
     }
     assert(idx==score.size());
 }
+#ifndef REPAIR_LIBRARY
 int main(int argc,char**argv){
     for(u n=1;n<=10;n++) for(u i=0;i<(1u<<n);i++){
         V<u> input;
@@ -142,3 +144,4 @@ int main(int argc,char**argv){
     assert(block==431);
     cerr<<block<<" corpus blocks checked\n";
 }
+#endif

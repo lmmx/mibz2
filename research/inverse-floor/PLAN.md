@@ -1132,3 +1132,81 @@ compressed graph by total arcs and nodes relative to d_W. Require
 arcs <25% d_W and literal store <45% n. Report 12B per explicit
 interval and chain before/after adjacent displacement coalescing.
 No consumer timing. No construction by the mark.
+
+V2 result · PASS, conditional on the preceding lookup. All sizes and
+rank lookups check. From k=31 to 32 on 431 blocks the compressed graph
+has 1,764,361 vertices and 2,470,122 arcs (6.482% d_32). Euler splicing
+gives 59,527,288 B (28.386%). The additional interval + displacement
+tables cost 29,641,464 B direct or 27,471,600 B coalescing translations.
+But the old lookup at even 8 B per origin costs another **299,221,824 B**.
+See portals.cpp, portals.py portals.tsv. The literal store alone is a
+poor account of the price. Next consider a construction without old
+origin queries.
+
+### W · reset cuts and economic vertex potentials
+
+Use the graph U at k=16,18,24,28,32. A cut d_v in a k-context is legal
+if 2<=d<k and the two successive adjacent pairs ending at d differ
+within each pair. Even if the first byte is the last of a pending
+quartet, or the second is read as a count, no count can straddle the
+cut. The next byte starts a new token run. More generally allow 1 to
+3 identical preceding bytes with both flanks different. A boundary
+starts a fresh run (no incomplete quartet). The run state may be
+nonempty but cannot affect the suffix. Test this on arbitrary incoming
+states. For packet e:u->v along LF transfer B, re-time to
+                 (B u)[d_v .. len(B)+d_u).
+Require len(B)+d_u-d_v >= 0. In each occurrence this is the forward
+word between the chosen cuts. The k-overlap guarantees agreement up
+to the right cut. Total weighted length is invariant. With no legal
+cuts in some contexts, the arm is partial. Report unsupported mass,
+and price fallback at the full block. For a legal arc, independent
+expansion is correct on the closed cycle. Marked linearization needs
+actual incoming context at the start and final truncation check.
+Account separately for any split packet.
+
+First and last legal choices work by sliding the cut window to the
+right. A minimizer of a local score (minimum hash of the three bytes
+around a single-run cut, leftmost on ties) works by the same monotone
+argument. For the broader legal set, ensure a newly available cut
+cannot appear to the left in the overlap and that a cut left of an
+available older one could not persist right of an unavailable one.
+
+The minimum total *unweighted* packet length is a closure problem.
+The objective equals the old price plus the sum of
+(outdegree - indegree) * d_v. For decoded lengths replace the variable
+part of d_v with the actual decoded prefix length p_v(d) relative to
+the earliest cut at v. Expansion between successive legal cuts is
+independent. Telescoping it through the arc bounds gives exactly
+p_u(d_u)-p_v(d_v) on top of that arc's earliest length. A count token
+expands to 4+count decoded bytes when its quartet is included. Integer
+positions and the original raw-length constraints suffice. Encode
+each threshold d_v >= j on legal values, chain higher to lower, and
+imply d_u >= j-len(B) on each e and j. Charge the increments in d
+or p times the local degree imbalance. A minimum finite s-t cut gives
+the exact minimum for either price. The number of nonempty packets is
+a different objective, see ../foundations/retime.
+
+Measure first/last, local minimizer, raw and decoded closure. Check
+every retimed label against the actual unshifted path, weighted lengths,
+closed-loop telescoping, finite marked RLE1 output or failure and tiny
+brute optima. On binary last columns through ten and all marks at
+k=4,6,10 and 431 blocks on the above grid. Include homogeneous, short
+and disconnected cases. Report coverage of each rule and any misses,
+raw vs decoded price, visits with nonempty action, 32B chunks and
+metadata at 4 B per visit plus 8 B per packet and circuit bytes.
+Seek full closure coverage on >=99.9% of n with total price <=45% n
+including fallback, or make the residual obligations explicit. Select
+k=32 for evaluating a short ordering problem, and retain the least
+price as a structural control. No inference about speed from this test.
+
+A different exit from V2 for later investigation. Keep contexts special
+on either side. A maximal path between such junctions consists of
+distinct edges of identical weight. At the next depth only the first
+and last edge of each path can become junctions. Its internal material
+loses one boundary letter. Around each old junction construct exactly
+the realised pairs by an L histogram in each right extension. Rejoin
+1-in/1-out chains. Paths now carry disjoint material of total length
+d_(k+1), with at most 3 Delta_k paths. Eliminate the whole old-origin
+index, at the cost of retaining the right-special side until final
+layout. Check the exact rules and the cost of producing origins for
+the *requested* ranks.
