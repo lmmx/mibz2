@@ -5,11 +5,11 @@
   "custodian": "ff0fa9c01973adb0",
   "custody_deadline": "2026-12-11T04:28:13Z",
   "mode": "swarm",
-  "reason": "Parked for resume after round 17 at bc5cde4d11bc5ca1c0c96f478c6a59c38be27714. Native turn completed, origin releases and independent depart verified. Eligible three-seat rounds only, cutoff 15:06 UTC Dec 13. Native archives=0; verified terminal retirements=0; outstanding custody=1.",
+  "reason": "Same peer admitted for round 18 at d4ce7d0ea3f9ccfce842df6551b4f7b1ae5ea972. Native archives=0; verified terminal retirements=0; outstanding custody=1. Owner cutoff December 13 at 15:06 UTC.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T02:28:13Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-12T03:22:54Z"
+  "updated_at": "2026-12-12T09:06:38Z"
 }
