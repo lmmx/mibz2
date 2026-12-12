@@ -2943,3 +2943,77 @@ Aim ≤Dkeep input size with no more burst actions at 32 and
 ≤0.25M additional command inspections to restore the clock
 per copy. Investigate any miss before measuring. Budget
 only addresses earned from the real first-write plan.
+
+AU result · MISS. Keeping all original raw source intervals
+retains 69,930,543 B at minimum 16 and 63,912,600 even at 4.
+Coalescence at 16 gives 7,547,483 commands, 316,411 extra
+event inspections by the 256-entry sampling scheme, total
+101,228,043 B at width 32 and 5.4 ms to find the edits.
+The smallest W32 supply was 98,978,663 at minimum 8, also
+over D. The smaller arm lost because it puts too much
+previously copied material back into the seed. See
+coverage.py, all raw counts and verified edits in coverage.tsv.
+Rerunning after renaming the module to survivors.rs agreed
+on all 18,102 nontiming rows. Three tests OK.
+
+### AV · the active width is the whole future
+
+At threshold zero the AR assembly writes a list of raw
+positions, each a first literal or a range copied from
+positions to its right. View those point copies as a
+forest, directed to higher raw positions. Define
+M(x)=1+sum of M(y) over all y copying x directly. This
+counts x itself and all indirect beneficiaries. Neither
+future exact frequencies nor assembly order appear to be
+known to the online discovery.
+
+**Law.** At the very moment of writing x, M(x) equals
+the width W of the deepest active first-use packet definition.
+If writing the first literal of a packet, that packet
+itself is already active. For a copy it is the enclosing
+parent, not the sealed packet being reused. Take root 1
+if none active, including the initial marked letter.
+This assumes a full marked cycle, and no deliberate dropping,
+repositioning or clipping of copies. On a partial period
+replace W by the reachable mass of the active strip on one
+marked turn. Extra repetitions of that turn are outside
+the law.
+
+Proof. Every later direct copy sourcing the position x
+must copy a range that was open on the stack at its birth.
+A range that begins later cannot include x, and the earlier
+closed ones ended before x was created. Fully expand the
+tree of definitions including later calls to a closed
+packet. Occurrences of its first letter are exactly the
+rows of its strip, one invocation per such row, by the
+tiling in AQ. The paths through x are in bijection with
+the occurrences of the deepest active definition at this
+fixed relative offset. Each such occurrence reproduces x
+at that offset through a unique chain of copied ancestors
+(including the empty one). Conversely no chain can leave
+that relative offset, while a shorter source call that
+also contains x would have been deeper at birth. Width-one
+frame elision leaves this argument unchanged.
+
+Two corollaries. As a threshold rises, no definition of
+width ≥g changes after making every narrower piece terminal.
+All source intervals along its whole translations have at
+least that width. Keep the primary singleton and the same
+pieces of its split parent. Merge newly terminal gaps with
+care: a previously split landing can now be a gap, but no
+extra thick source is available. And the original S without
+clipping is just {M≥2} union literals. More generally
+{M≥g} union literals is an *online* decision, and every
+discarded position has a unique surviving representative.
+Compress addresses through the already known donor use.
+The positions reached through clipped-away or omitted small
+copies need not keep the original mass. The original W
+still supplies an upper bound on M after edge deletion.
+
+Audit all positions on both short arbitrary columns and
+the full pin (width vs reachable mass), true tiling and
+threshold stability. Compare first-write widths, actual
+residual mass and maximum depth when AS clips and drops
+short moves. No timing claim. Seek a meaningfully
+different supply-size/burst tradeoff on the AT and AU
+axes. First publish the law and all caveats if it holds.
