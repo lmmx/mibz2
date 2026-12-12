@@ -1,0 +1,11 @@
+action = "read-scaling"
+by = "codex"
+claim = "scanner-local-finish-queue"
+critical = false
+declared_at = 1797115496
+dep = "evidence:bench-release-scaling@02bce1e975a90faf16a4a0c005bfd12471731169"
+independent = false
+key = "scanner-local-finish-queue--read-scaling"
+next = "Reacquire queue card after return. Verify receipts, exact two sources, bundle and metadata, all 240 rows, seven-worker primary and printed wall interval under #3132. Record decision then remove only this row and retire only the exact ready tag. No repeat."
+priority = 1
+state = "waiting"
