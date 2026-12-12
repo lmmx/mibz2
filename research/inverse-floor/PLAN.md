@@ -684,3 +684,59 @@ Otherwise isolate span geometry from discovery expense and reconsider
 the need for any proportional search. Unit checks include long
 backward chains, boundary events, partial page coverage, growth and
 deletion, malformed seed and all count values. Preserve all attempts.
+
+P result · SIZE PASS / TIME FAIL. All events and bytes verified including
+all count values and marker propagation. 65,390,049 bytes per copy plus
+24,136 headers, peak occupied event and directory 29,980 B per block.
+4,917 seed hits and 7,112 copies. 2 vs 0 ratios 1.448 and 1.378, vs 4
+1.042 and 1.032. Even 3 vs 0 costs 1.198 and 1.129 and 2 vs 3 1.222
+and 1.248. Variable-length span interpretation and the recovery work
+both matter. Vec extension also misses. See clocks.tsv and clocks.log.
+The experiment still supplies the unweighted copy plan and fresh bytes.
+Recovering the clock is not enough when we need every old address.
+
+### Q · allow false alarms to beat the streaming diagonal obstruction
+
+What if **the cheap identifier of a candidate is its F rank at birth**?
+In L scan order the F rank of the emitted L byte is its occurrence
+number plus a letter-dependent shift revealed at the end. A prefix
+a^k occupies a single F interval even on a permutation with many cycles.
+Let f(y)=C[a]+rank_a(L[0..y)). Start with the F bucket and iterate f on
+both ends k-1 times. Membership is exact for cyclic k-equal starts by
+stability, using the order of the successor bijection on the bucket.
+The finite cut and RLE1 overlaps are still obligations.
+
+Record maximal L runs owning occurrence numbers 0,G,2G,... for each a,
+once per sampled run. Store (row, occurrence, length), already available
+at birth. A threshold hitting a record gives exact rank. In between, use
+the lower and upper bounds from the adjacent records, total, row gaps
+and the 1-Lipschitz condition. Rank uncertainty <= G-1 as an unsampled
+interval cannot contain G occurrences. Starting with the known F bucket,
+iterate the *lower* estimate on its left and the *upper* on its right.
+Each step can add at most G-1 to either endpoint error, since f itself
+is 1-Lipschitz. Thus all k-equal cyclic starts and at most
+2(k-1) sigma (G-1) extra candidate rows, for <= n/G + sigma records.
+For k fixed and G about sqrt(n/sigma) this yields a sublinear **cover**
+whenever the starts are sparse, despite obstacles to exact recovery.
+On a short marked cycle the row guarantee holds, but the same candidate
+may need to be inspected many times. No all-input sparsity claim.
+
+Use k=4. Project **only the set of flagged command ordinals**, no
+lane positions, onto A's 32-byte tape. For each, test candidate starts
+using the command and up to three following bytes. In command order
+advance a cursor past all accepted quartets and counts. At an accepted
+start require the count byte to exist in the finite block, even if the
+cyclic start is real. The evaluator knows no positions, weights,
+primary length, count values apart from the tape, or alias relation.
+The supplier pays, separately, for building the conservative intervals
+and for flagging occurrences and turning hits into sorted commands.
+No claim that alarm projection is free at Open's compressed handoff.
+
+First census G=1,4,16,32,64,128,256,512,1024,2048,4096. Verify exact
+prefixes, coverage, size bound and complete count images on every
+binary column through length 10, all marks and repeated cycles, plus
+all 431 input blocks. Charge 12B per sample plus alphabet offsets and
+4B per flagged command. Select the largest G giving <=5% commands
+flagged, <=5% n auxiliary work space (samples and flags), report
+issuance prices separately. If none, pick minimum sum and look at
+why. Use a second registered test before timing the evaluator.
