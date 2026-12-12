@@ -9,3 +9,6 @@ key = "release-envelope-queue--read-i9-5e3463ed"
 next = "Verify started, ended, receipt, exact branch and bundle with digest, reproduce PHYSICAL.md including credit mediation and trace controls, return costs to the exchange and retire only the completed row. No retry."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "9e5ae3af1a5a"
+waiter_until = 1797097287
