@@ -32,3 +32,42 @@ sum of peaks. Retain a candidate only if worst block improves at least
 per fragment with free retirement. No speed inference. The latter cannot
 rescue a miss. The frozen dense-count and 32 B physical tests count
 different things, so recompute the control at these same point cuts.
+
+## Width verdict
+
+All four histories per block balance, including the two different
+last-use tests. The 8 B screen fails for **every** sharing rule tested.
+Values in bytes are worst simultaneous costs over 431 blocks. Independent
+maxima in different columns need not occur together. Divergences count
+last direct lookups that still leave a positive payload debt.
+
+| g | Payload with tile debts | With 8 B locators | With 4 B locators | Divergences |
+|---|---:|---:|---:|---:|
+| 1 | 188,568 | 188,568 | 188,568 | 0 |
+| 8 | 162,648 | 208,844 | 182,560 | 37,104,667 |
+| 16 | 157,356 | 230,224 | 192,448 | 42,352,294 |
+| ∞ | 153,684 | 461,140 | 287,612 | 46,425,249 |
+
+Even at zero locator cost the 20% cut is out of reach for these three
+width gates. The limiting block also changes. At g=8 payload peaks at
+270, the joint bill at 165 (all IDs zero based). This is a statement
+about the unedited graph, 32-byte natural coordinates and these rules.
+Charging for a directory would require doing so on both sides.
+
+### Final question, frozen before the bound census
+
+Same history, unit prices, sampling cuts and local hour. Could *any*
+choice of copies to flatten (including a separate decision at each
+point) beat 80% of 188,568? For a lower bound keep only positions whose
+original direct credit is positive. Their original tile has to pay 36 B
+if one is fresh, otherwise at least min(36 B, 8 B × number of distinct
+birth copies among them). Either one position was retained in that tile,
+or all were redirected and each distinct birth needs at least one live
+descriptor within it. Give away any continued payload use by other
+tiles and all extra fragmentation. Also test the fresh-only floor with
+free lookup and count simultaneous distinct live lineages under full
+sharing, giving away even natural alignment. The latter counts one byte
+per first-letter instance with outstanding demand, with no merging of
+equal letters, rematerialisation, or address costs. If the largest
+per-cut lower bound crosses the threshold it rules out this descriptor
+format. A lower value is inconclusive. No search for favourable gates.
