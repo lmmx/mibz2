@@ -1,0 +1,14 @@
+id = "decoder-composition--freq-packed-capped-tour-flat"
+holder = "antigravity"
+instance = "bc18a3d377579e91"
+session = "fdffc66071ea"
+claimed_at = "2026-12-12T17:17:22+00:00"
+expires = "2026-12-12T21:17:22+00:00"
+owned_paths = ["research/composition-probes/freq-packed-capped-tour-flat/", "research/composition-probes/freq-packed-capped-tour-flat"]
+mechanisms = ["inline3-selective-long-compact-flat", "freq-ranked-bitmask-paged-capped-regenerable-tour"]
+programmes = ["decoder-composition"]
+question = "Can Inline-3 tagged Flat elimination with selective LONG compaction plus a frequency-ranked, bitmask-split / 12-bit L2-capped paged tour with regenerable overflow checkpoints preserve Flat x Tour CPU gains while cutting per-worker tour+spelling RSS by >=5x and eliminating tour L2/DRAM spill inside public BzReader and decode_pooled?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "frontier/freq-packed-capped-tour-flat"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
