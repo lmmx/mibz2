@@ -1,0 +1,59 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/fch.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 9783744586
+Trigger: Program termination
+Profiled target:  /tmp/chbill /tmp/pin/blocks 1 233 (PID 47798, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+37,378,877,769 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+74,757,755,538 (200.0%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+37,378,877,769 (100.0%)  bill.cpp:main
+37,378,877,769 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+37,378,877,769 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+37,340,122,812 (99.90%)  bill.cpp:main [/tmp/chbill]
+11,478,103,535 (30.71%)  bill.cpp:deliver(chords::Net const&, chords::Words const&, int) [/tmp/chbill]
+11,260,457,190 (30.13%)  bill.cpp:project(chords::Tree&) [/tmp/chbill]
+11,260,451,463 (30.13%)  path.hpp:project(chords::Tree&)
+ 9,888,886,676 (26.46%)  bill.cpp:choose(chords::Choice&, int) [/tmp/chbill]
+ 9,039,889,573 (24.18%)  choose.hpp:choose(chords::Choice&, int)
+ 8,700,207,579 (23.28%)  verify.hpp:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 6,620,570,082 (17.71%)  path.hpp:chords::Tree::pass_lists() [/tmp/chbill]
+ 5,602,790,045 (14.99%)  choose.hpp:chords::Choice::supplement(std::vector<signed char, std::allocator<signed char> > const&, int) [/tmp/chbill]
+ 4,639,875,654 (12.41%)  path.hpp:chords::Tree::prepare() [/tmp/chbill]
+ 3,434,317,502 ( 9.19%)  path.hpp:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 3,212,347,225 ( 8.59%)  bill.cpp:acquire(chords::Net&, Column const&) [/tmp/chbill]
+ 2,737,462,966 ( 7.32%)  /usr/include/c++/14/bits/stl_vector.h:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 2,308,338,628 ( 6.18%)  network.hpp:acquire(chords::Net&, Column const&)
+ 2,003,618,257 ( 5.36%)  network.hpp:chords::Choice::supplement(std::vector<signed char, std::allocator<signed char> > const&, int)
+ 1,960,252,535 ( 5.24%)  path.hpp:chords::Tree::pair(int, chords::List&, chords::List&, bool) [clone .constprop.0] [/tmp/chbill]
+ 1,890,992,627 ( 5.06%)  verify.hpp:deliver(chords::Net const&, chords::Words const&, int)
+ 1,526,161,775 ( 4.08%)  /usr/include/c++/14/bits/stl_vector.h:chords::Choice::supplement(std::vector<signed char, std::allocator<signed char> > const&, int)
+ 1,500,297,822 ( 4.01%)  /usr/include/c++/14/bits/stl_vector.h:rotate(chords::Resolve&) [/tmp/chbill]
+ 1,377,762,077 ( 3.69%)  ../chains/paths.hpp:paths::Order::load(Column const&)
+ 1,334,344,045 ( 3.57%)  /usr/include/c++/14/bits/stl_vector.h:chords::Tree::prepare()
+ 1,296,404,709 ( 3.47%)  network.hpp:chords::Tree::pass_lists()
+ 1,258,596,310 ( 3.37%)  /usr/include/c++/14/bits/vector.tcc:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 1,167,165,699 ( 3.12%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   778,185,516 ( 2.08%)  /usr/include/c++/14/bits/stl_vector.h:chords::Tree::pass_lists()
+   771,734,312 ( 2.06%)  /usr/include/c++/14/bits/stl_vector.h:choose(chords::Choice&, int)
+   696,088,750 ( 1.86%)  /usr/include/c++/14/bits/new_allocator.h:chords::final_word(chords::Net const&, chords::Words const&, int)
+   640,964,210 ( 1.71%)  ../chains/paths.hpp:paths::Order::load(Column const&) [/tmp/chbill]
+   629,087,826 ( 1.68%)  /usr/include/c++/14/bits/vector.tcc:deliver(chords::Net const&, chords::Words const&, int)
+   507,059,586 ( 1.36%)  network.hpp:rotate(chords::Resolve&)

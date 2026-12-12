@@ -1,0 +1,59 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/ch.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 9783747074
+Trigger: Program termination
+Profiled target:  /tmp/chbill /tmp/pin/blocks 1 233 (PID 47516, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+37,557,475,430 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+75,114,950,860 (200.0%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+37,557,475,430 (100.0%)  bill.cpp:main
+37,557,475,430 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+37,557,475,430 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+37,518,720,473 (99.90%)  bill.cpp:main [/tmp/chbill]
+11,478,103,535 (30.56%)  bill.cpp:deliver(chords::Net const&, chords::Words const&, int) [/tmp/chbill]
+11,260,457,190 (29.98%)  bill.cpp:project(chords::Tree&) [/tmp/chbill]
+11,260,451,463 (29.98%)  path.hpp:project(chords::Tree&)
+10,067,484,337 (26.81%)  choose.hpp:choose(chords::Choice&, int)
+10,067,453,793 (26.81%)  choose.hpp:choose(chords::Choice&, int) [/tmp/chbill]
+ 9,458,925,157 (25.19%)  /usr/include/c++/14/bits/stl_vector.h:chords::Choice::extend(bool) [/tmp/chbill]
+ 8,700,207,579 (23.17%)  verify.hpp:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 6,620,570,082 (17.63%)  path.hpp:chords::Tree::pass_lists() [/tmp/chbill]
+ 4,781,223,182 (12.73%)  choose.hpp:chords::Choice::extend(bool)
+ 4,639,875,654 (12.35%)  path.hpp:chords::Tree::prepare() [/tmp/chbill]
+ 3,434,317,502 ( 9.14%)  path.hpp:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 3,212,347,225 ( 8.55%)  bill.cpp:acquire(chords::Net&, Column const&) [/tmp/chbill]
+ 2,737,462,966 ( 7.29%)  /usr/include/c++/14/bits/stl_vector.h:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 2,308,338,628 ( 6.15%)  network.hpp:acquire(chords::Net&, Column const&)
+ 1,960,252,535 ( 5.22%)  path.hpp:chords::Tree::pair(int, chords::List&, chords::List&, bool) [clone .constprop.0] [/tmp/chbill]
+ 1,920,175,824 ( 5.11%)  network.hpp:chords::Choice::extend(bool)
+ 1,890,992,627 ( 5.03%)  verify.hpp:deliver(chords::Net const&, chords::Words const&, int)
+ 1,500,297,822 ( 3.99%)  /usr/include/c++/14/bits/stl_vector.h:rotate(chords::Resolve&) [/tmp/chbill]
+ 1,377,762,077 ( 3.67%)  ../chains/paths.hpp:paths::Order::load(Column const&)
+ 1,334,344,045 ( 3.55%)  /usr/include/c++/14/bits/stl_vector.h:chords::Tree::prepare()
+ 1,296,404,709 ( 3.45%)  network.hpp:chords::Tree::pass_lists()
+ 1,258,596,310 ( 3.35%)  /usr/include/c++/14/bits/vector.tcc:chords::final_word(chords::Net const&, chords::Words const&, int)
+ 1,167,165,699 ( 3.11%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   778,185,516 ( 2.07%)  /usr/include/c++/14/bits/stl_vector.h:chords::Tree::pass_lists()
+   696,088,750 ( 1.85%)  /usr/include/c++/14/bits/new_allocator.h:chords::final_word(chords::Net const&, chords::Words const&, int)
+   640,964,210 ( 1.71%)  ../chains/paths.hpp:paths::Order::load(Column const&) [/tmp/chbill]
+   629,087,826 ( 1.68%)  /usr/include/c++/14/bits/vector.tcc:deliver(chords::Net const&, chords::Words const&, int)
+   507,059,586 ( 1.35%)  network.hpp:rotate(chords::Resolve&)
+   487,712,203 ( 1.30%)  /usr/include/c++/14/bits/stl_vector.h:void std::vector<int, std::allocator<int> >::_M_realloc_append<int const&>(int const&) [/tmp/chbill]

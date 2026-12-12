@@ -1,0 +1,29 @@
+# What can be acquired before choosing a traversal?
+
+Working index, independent inquiry, 12 December 2026. This branch contains executable research. The relay continues separately. No seat or round is claimed.
+
+The physical question is how to go from 151.92 ms to 83.88 ms on the i9-10900K for pinned Wikidata ×4, paying the entire path from compressed input through verified delivery. I have no timing from that machine. The journal's [hybrid model](../../docs/journal) and the [ideal-parts experiments](../../docs/journal/2026-11-24-algorithm-level/ideal-parts/README.md) motivate attacking several dependencies together. The oracle at 79.26 ms leaves just 4.62 ms of room for acquisition on that particular trajectory. It is neither an attainable bound nor permission to add savings from other trajectories. Where instructions are discussed here they refer to actual executions on a development host and the scope beside the receipt. Counts are normally for **one copy**. No reuse between copies.
+
+## Where the idea has moved
+
+The useful part of the diagonal construction is that a consequence can have cheaper coordinates than the evidence defining it. A quartet can be found by an interval test. The count substitution is then an ordinary emission independent of parser history, provided the sparse conflicts and finite ends are settled. A history of rank moves can become two instructions on ordered ends. A return word can be named by endpoints in a tree before its itinerary is ever read. In each case the choice of which observations to make is as important as how to compute them. A fast evaluator that needs an expensive observation is a failed physical proposal.
+
+| Question | Construction and evidence | What changes next |
+|---|---|---|
+| Can we recover the effect of RLE1 independently of traversal? | [Diagonal equalities](diagonal/DIAGONAL.md), [late acquisition](primitive/README.md), [ordered words](diagonal/SEAMS.md) | Sparse changes are possible even after forgetting L. The paid consumer leaves most work in place. |
+| Can a boundary observation also determine positions, spelling and validity? | [Comparison trees and lifted equations](differences/README.md), [phase failure](phase/STATE.md) | Group differences cancel equal actions. Donor ranges can be recovered, yet long overlapping requests can be expensive. |
+| Which information is available before either endpoint is named? | [Anonymous moves](anonymous/README.md), [recency and erasure](recency/README.md), [history and future](one_sided/COVERS.md), [online meetings](one_sided/README.md) | A supplied cover can hide the very cost it saves. Measure acquisition on actual rank symbols. |
+| Can whole runs of ordered composition replace a walk? | [Pairing past and future](sew/README.md), [suffix sweeps](suffix/README.md), [plateaux](turns/README.md), [inherited keys](forest/README.md) | The order survives restriction, but carrying membership one way can be quadratic. |
+| How much is selecting the exterior worth? | [Exact surrogates](predict/README.md), [gap completion](dilate/README.md), [different cuts on the two sides](slice/README.md) | Selection alone has little headroom at fixed per-record prices. |
+| Can we construct just the observable at a cut? | [Static coordinates](frozen/FROZEN.md), [arbitrary exterior](exterior/README.md), [disclosure record law](insert/README.md), [batches](batch/README.md), [prior neighbours](nearest/README.md) | A common external action has many factorizations. Their charges differ even when the result is identical. |
+| Can we compute it straight from the input instructions? | [Two clocks](levels/README.md), [paid test](weighted/README.md) | The streams need no rank searches. A lower isolated instruction count did not buy a paid win. |
+| What can be eliminated for free in the shape of a problem? | [Solitary sides](junctions/README.md), [fixed-alphabet obstruction for every order](obstruction/README.md) | Almost all strips can go without subdivision. Touching each carried label can still cost n−1. |
+| Can all those labels receive a common action? | [Slices on paths](chains/README.md), [branching trees](trees/README.md), [projection onto chords](chords/README.md) | A single construction gives local order, word names, lengths and the protected cut. Its explicit graph is far too dear. |
+
+## Physical checkpoints
+
+* [Fixture recovery](diagonal/replay.sh) identifies the exact data revisions. The pinned stream has SHA-256 `82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915`. A copy delivers 209,700,196 bytes in 431 blocks. The 233 large blocks account for 209,697,662 encoded letters and 209,691,304 final bytes. On the small mathematical controls a marked lap can be short or an RLE1 token unfinished. See each local contract.
+* The independent [native diagonal paths](diagonal/NATIVE.md) exposed the cost of acquiring addresses. The subsequent [ordered-word trial](diagonal/SEAMS.md) and [two-clock trial](weighted/README.md) run through scratch archives of the paid decoder, with x4 certifications and generated and altered streams. The three-worker median trial/control ratios on a shared Xeon VM were 1.0302 and 1.141. These are rejections on their specified local screen. Neither is i9 evidence.
+* All new projection results are from [tested geometric constructions](chords/README.md). A complete one-word representation can be a bad economic choice. The current version has a sharper count of the information left than of the physical work required to expose it.
+
+The next unresolved distinction is between *computing the pairing* and *supplying all words on the paired paths*. Can a change of coordinates attach the payload only to unpaired endpoints, even before the new ordered incidences exist? In particular which payloads can use formal inverses, and when can real bytes replace the inverses?
