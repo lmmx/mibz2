@@ -7326,3 +7326,67 @@ is unnecessary for mode 1. Also test the two powers
 on masks before CM16's cycle changes. Can the
 variable-level construction eliminate empirical changes
 to the masks and fixed point search completely?
+
+CM23 h · ./variable.sh && python3 variable.py. Repaired
+mask, P² group paths: all choices work, ≤5 rounds (slightly
+higher volumes than the particular interval propagation).
+All first 14 powers work. Of 71,775,258 nonzero powers by
+large block, only 278 retain variable cycles, and one has
+a closed local orbit. Straight comparisons leave 14,682.
+5,000 independent small spectra checked. Before-cycle mask
+question remains open.
+
+CM23 i · Is a failure to resolve a real loss of universal
+capacity? Variable cycles need not be. If the observer
+receives a whole cell, counting its slots suffices for
+ranking another vertex even with all its names changing.
+Here is a candidate full criterion for ordinary comparisons
+of a permutation f, including inter-group cycles. Any fixed
+positions have singleton groups. Start with fibres B, the
+partition by group and successor group. Each S(B), the
+set of positions assigned to B, is known from the digits.
+While f(B) is a union of current cells split the original
+fibre B by the preimages of those cells. This identifies
+their position sets too. Iterate to stability.
+Claim: every choice of independent group digits can be
+implemented, uniquely, iff all cells reduce to singletons.
+For small examples enumerate *all* possibilities through
+n=8 at least. For every group size partition and permutation
+of n vertices, classify by the multiset of cyclic group
+words (the orbit under conjugation by group permutations).
+Count distinct digits observed per orbit. A full orbit has
+the full product of factorials distinct digits. Check both
+directions, including any counterexample. Any unresolved
+layout needs a constructive collision certificate.
+
+Proof attempt for the converse. Every surviving cell A
+is either mapped bijectively onto another such cell C,
+or a whole original fibre with image meeting another cell
+in a nonempty proper subset of that target. Draw these
+edges (all partial choices). Choose a shortest directed
+cycle. All bijections: transport a permutation commuting
+with their product around it. Otherwise contract each
+run of bijections, leaving partial injections with at least
+one vertex without predecessor at each stop. Select two
+vertices in each stop, exactly one with a predecessor,
+such that every selected vertex with a predecessor has
+that predecessor selected. On paths take a primary of
+longest remaining length, break ties by eventual endpoint.
+The longest incoming option is the image of the previous
+primary. Pair that incoming vertex with the primary if it
+has no predecessor, or with any start otherwise. On a
+closed orbit making one turn choose that orbit as primary;
+on a longer closed orbit a full turn rotates vertices
+inside their groups and commutes with f.
+
+Now exchange the two selected positions in each cell,
+lifting through the bijections. Each partial edge sees one
+moved vertex v, and the image z of the other selected
+source vertex. Place v, z, the moved vertex outside sight
+as a consecutive triple; swapping endpoints exchanges
+exactly the two target ranks. The third vertex cannot be
+one of the other movers by shortestness (a chord) and
+injectivity. No external predecessor observes a change.
+Thus two different assignments give exactly the same
+digits. Test the whole argument before extending to path
+names, where images across distances need not be disjoint.
