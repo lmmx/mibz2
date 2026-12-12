@@ -11,4 +11,4 @@ question = "Do shared-action Laws 2 (descriptor-attached terminal byte sharing a
 draws_on = ["1f7a547d533ac73fb84e9f828a551867108e0e19:research/synthesis/shared-path-interval-calculus", "6cc05c32c2e5d0dc95f436ad0beeac68f7afab25:research/synthesis/onsite", "0fd17c492740fb1ea2543d244810ddcab31744ec:research/synthesis/widths"]
 checkpoint = "research/open-four-lane-shared-actions"
 base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
-released = false
+released = true
