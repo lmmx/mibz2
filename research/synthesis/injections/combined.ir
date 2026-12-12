@@ -1,0 +1,64 @@
+--------------------------------------------------------------------------------
+Profile data file 'combined.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 930435735
+Trigger: Program termination
+Profiled target:  ./combined /tmp/pin/wiki.bz2 verify combined.b (PID 69918, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,733,371,276 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,522,947,154 (94.36%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,522,854,790 (94.36%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.island/combined]
+3,522,836,446 (94.36%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,449,168,082 (92.39%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/combined]
+3,449,166,532 (92.39%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.island/combined]
+3,449,166,505 (92.39%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.island/combined]
+2,548,970,840 (68.28%)  ???:mibz2::open::transport [/workspace/.island/combined]
+2,285,725,961 (61.22%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,393,949,252 (37.34%)  ???:<mibz2::open::Kernel>::construct_capped::<true, true> [/workspace/.island/combined]
+  686,062,361 (18.38%)  ???:mibz2::open::order::write [/workspace/.island/combined]
+  678,138,005 (18.16%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.island/combined]
+  505,454,792 (13.54%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.island/combined]
+  456,753,507 (12.23%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.island/combined]
+  448,877,461 (12.02%)  ???:mibz2::runs::front [/workspace/.island/combined]
+  448,856,013 (12.02%)  ???:mibz2::runs::front_avx2 [/workspace/.island/combined]
+  420,378,257 (11.26%)  ???:(below main) [/workspace/.island/combined]
+  347,841,331 ( 9.32%)  ???:mibz2::block::read_item_with_scratch [/workspace/.island/combined]
+  320,827,259 ( 8.59%)  ???:mibz2::open::order::trace [/workspace/.island/combined]
+  297,231,777 ( 7.96%)  ???:mibz2::block::decode_runs [/workspace/.island/combined]
+  297,216,692 ( 7.96%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.island/combined]
+  264,058,312 ( 7.07%)  ???:mibz2::open::order::read::<4> [/workspace/.island/combined]
+  253,808,962 ( 6.80%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,424,094 ( 5.64%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,188,947 ( 5.63%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,186,020 ( 5.63%)  ???:main [/workspace/.island/combined]
+  210,186,009 ( 5.63%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.island/combined]
+  210,096,666 ( 5.63%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,096,665 ( 5.63%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.island/combined]
+  210,096,659 ( 5.63%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.island/combined]
+  210,096,655 ( 5.63%)  ???:bench::main [/workspace/.island/combined]
+  120,037,248 ( 3.22%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  101,633,746 ( 2.72%)  ???:mibz2::crc::clmul_update [/workspace/.island/combined]
+   82,639,306 ( 2.21%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.island/combined]
+   73,668,340 ( 1.97%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/combined]
+   73,667,164 ( 1.97%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.island/combined]
+   68,915,863 ( 1.85%)  ???:mibz2::open::take_thick [/workspace/.island/combined]
+   46,531,837 ( 1.25%)  ???:mibz2::pooled::confirm [/workspace/.island/combined]
+   25,971,755 ( 0.70%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.island/combined]
+

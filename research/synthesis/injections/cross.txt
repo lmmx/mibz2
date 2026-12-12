@@ -1,0 +1,10 @@
+ms open median 1.0000 range 1.0000..1.0000 below 0
+ms seams median 0.9806 range 0.7527..1.3510 below 10
+ms sequential median 1.0026 range 0.8077..1.5365 below 7
+ms combined median 0.9646 range 0.7085..1.3317 below 11
+ms interaction median 0.9909 range 0.5760..1.7159 below 10
+cpu open median 1.0000 range 1.0000..1.0000 below 0
+cpu seams median 0.9727 range 0.7635..1.2428 below 11
+cpu sequential median 0.9968 range 0.8312..1.4103 below 9
+cpu combined median 0.9592 range 0.7188..1.2750 below 12
+cpu interaction median 0.9955 range 0.5811..1.6294 below 9

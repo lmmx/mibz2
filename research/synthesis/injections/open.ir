@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'open.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1010850021
+Trigger: Program termination
+Profiled target:  ./open /tmp/pin/wiki.bz2 verify open.b (PID 70117, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,816,297,697 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,605,867,308 (94.49%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,605,837,852 (94.49%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.island/open]
+3,605,819,173 (94.48%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,532,150,915 (92.55%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/open]
+3,532,149,365 (92.55%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.island/open]
+3,532,149,338 (92.55%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.island/open]
+2,362,761,093 (61.91%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.island/open]
+2,260,377,153 (59.23%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  935,865,973 (24.52%)  ???:<mibz2::open::Kernel>::walk [/workspace/.island/open]
+  714,090,256 (18.71%)  ???:<mibz2::open::lanes::Walk>::run::<4> [/workspace/.island/open]
+  678,206,577 (17.77%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.island/open]
+  505,513,455 (13.25%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.island/open]
+  501,948,024 (13.15%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  456,811,043 (11.97%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.island/open]
+  448,775,744 (11.76%)  ???:mibz2::runs::front [/workspace/.island/open]
+  448,754,296 (11.76%)  ???:mibz2::runs::front_avx2 [/workspace/.island/open]
+  420,392,599 (11.02%)  ???:(below main) [/workspace/.island/open]
+  371,598,390 ( 9.74%)  ???:mibz2::rle::unrle_in_place [/workspace/.island/open]
+  347,703,785 ( 9.11%)  ???:mibz2::block::read_item_with_scratch [/workspace/.island/open]
+  297,231,777 ( 7.79%)  ???:mibz2::block::decode_runs [/workspace/.island/open]
+  297,216,692 ( 7.79%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.island/open]
+  210,430,361 ( 5.51%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,196,118 ( 5.51%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,191,977 ( 5.51%)  ???:main [/workspace/.island/open]
+  210,191,966 ( 5.51%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.island/open]
+  210,098,258 ( 5.51%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,098,257 ( 5.51%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.island/open]
+  210,098,251 ( 5.51%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.island/open]
+  210,098,247 ( 5.51%)  ???:bench::main [/workspace/.island/open]
+  119,185,561 ( 3.12%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.68%)  ???:mibz2::crc::clmul_update [/workspace/.island/open]
+   88,505,430 ( 2.32%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.island/open]
+   85,615,163 ( 2.24%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.island/open]
+   82,639,306 ( 2.17%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.island/open]
+   73,668,234 ( 1.93%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/open]
+   73,667,058 ( 1.93%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.island/open]
+   68,973,834 ( 1.81%)  ???:mibz2::open::take_thick [/workspace/.island/open]
+   55,909,976 ( 1.47%)  ???:<mibz2::open::lanes::Walk>::run::<3> [/workspace/.island/open]
+   53,334,729 ( 1.40%)  ???:<mibz2::open::lanes::Walk>::run::<1> [/workspace/.island/open]
+   51,685,446 ( 1.35%)  ???:<mibz2::open::lanes::Walk>::run::<2> [/workspace/.island/open]

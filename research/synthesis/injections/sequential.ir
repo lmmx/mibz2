@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'sequential.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1083734185
+Trigger: Program termination
+Profiled target:  ./sequential /tmp/pin/wiki.bz2 verify sequential.b (PID 55388, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,881,534,086 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,671,108,953 (94.58%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,671,084,845 (94.58%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.island/sequential]
+3,671,066,727 (94.58%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,597,398,363 (92.68%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/sequential]
+3,597,396,813 (92.68%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.island/sequential]
+3,597,396,786 (92.68%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.island/sequential]
+2,428,020,838 (62.55%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.island/sequential]
+2,351,785,600 (60.59%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,008,331,048 (25.98%)  ???:<mibz2::open::Kernel>::walk [/workspace/.island/sequential]
+  686,062,056 (17.68%)  ???:mibz2::open::order::write [/workspace/.island/sequential]
+  678,222,857 (17.47%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.island/sequential]
+  505,489,277 (13.02%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.island/sequential]
+  456,786,222 (11.77%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.island/sequential]
+  448,789,727 (11.56%)  ???:mibz2::runs::front [/workspace/.island/sequential]
+  448,768,279 (11.56%)  ???:mibz2::runs::front_avx2 [/workspace/.island/sequential]
+  435,162,700 (11.21%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,383,073 (10.83%)  ???:(below main) [/workspace/.island/sequential]
+  371,590,773 ( 9.57%)  ???:mibz2::rle::unrle_in_place [/workspace/.island/sequential]
+  347,703,785 ( 8.96%)  ???:mibz2::block::read_item_with_scratch [/workspace/.island/sequential]
+  320,827,259 ( 8.27%)  ???:mibz2::open::order::trace [/workspace/.island/sequential]
+  297,231,777 ( 7.66%)  ???:mibz2::block::decode_runs [/workspace/.island/sequential]
+  297,216,692 ( 7.66%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.island/sequential]
+  264,058,312 ( 6.80%)  ???:mibz2::open::order::read::<4> [/workspace/.island/sequential]
+  210,425,105 ( 5.42%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,191,355 ( 5.42%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,187,761 ( 5.42%)  ???:main [/workspace/.island/sequential]
+  210,187,750 ( 5.42%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.island/sequential]
+  210,098,420 ( 5.41%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,098,419 ( 5.41%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.island/sequential]
+  210,098,413 ( 5.41%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.island/sequential]
+  210,098,409 ( 5.41%)  ???:bench::main [/workspace/.island/sequential]
+  105,795,290 ( 2.73%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.63%)  ???:mibz2::crc::clmul_update [/workspace/.island/sequential]
+   88,505,430 ( 2.28%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.island/sequential]
+   85,607,546 ( 2.21%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.island/sequential]
+   82,639,306 ( 2.13%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.island/sequential]
+   73,668,340 ( 1.90%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/sequential]
+   73,667,164 ( 1.90%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.island/sequential]
+   68,949,400 ( 1.78%)  ???:mibz2::open::take_thick [/workspace/.island/sequential]
+   46,531,837 ( 1.20%)  ???:mibz2::pooled::confirm [/workspace/.island/sequential]

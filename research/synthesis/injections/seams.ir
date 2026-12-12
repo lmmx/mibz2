@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'seams.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 839406899
+Trigger: Program termination
+Profiled target:  ./seams /tmp/pin/wiki.bz2 verify seams.b (PID 70116, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,648,546,139 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,438,122,095 (94.23%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,438,027,592 (94.23%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.island/seams]
+3,438,009,297 (94.23%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,364,340,933 (92.21%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/seams]
+3,364,339,383 (92.21%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.island/seams]
+3,364,339,356 (92.21%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.island/seams]
+2,464,148,574 (67.54%)  ???:mibz2::open::transport [/workspace/.island/seams]
+2,319,352,449 (63.57%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,383,140,325 (37.91%)  ???:<mibz2::open::Kernel>::construct_capped::<true, true> [/workspace/.island/seams]
+  714,052,681 (19.57%)  ???:<mibz2::open::lanes::Walk>::run::<4> [/workspace/.island/seams]
+  678,122,828 (18.59%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.island/seams]
+  505,489,409 (13.85%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.island/seams]
+  456,785,675 (12.52%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.island/seams]
+  448,837,316 (12.30%)  ???:mibz2::runs::front [/workspace/.island/seams]
+  448,815,868 (12.30%)  ???:mibz2::runs::front_avx2 [/workspace/.island/seams]
+  420,378,401 (11.52%)  ???:(below main) [/workspace/.island/seams]
+  347,846,503 ( 9.53%)  ???:mibz2::block::read_item_with_scratch [/workspace/.island/seams]
+  320,487,031 ( 8.78%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  297,231,777 ( 8.15%)  ???:mibz2::block::decode_runs [/workspace/.island/seams]
+  297,216,692 ( 8.15%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.island/seams]
+  210,424,016 ( 5.77%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,189,019 ( 5.76%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,186,092 ( 5.76%)  ???:main [/workspace/.island/seams]
+  210,186,081 ( 5.76%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.island/seams]
+  210,096,757 ( 5.76%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,096,756 ( 5.76%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.island/seams]
+  210,096,750 ( 5.76%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.island/seams]
+  210,096,746 ( 5.76%)  ???:bench::main [/workspace/.island/seams]
+  115,404,742 ( 3.16%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  101,633,746 ( 2.79%)  ???:mibz2::crc::clmul_update [/workspace/.island/seams]
+   82,639,306 ( 2.26%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.island/seams]
+   73,668,340 ( 2.02%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.island/seams]
+   73,667,164 ( 2.02%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.island/seams]
+   68,949,400 ( 1.89%)  ???:mibz2::open::take_thick [/workspace/.island/seams]
+   55,912,540 ( 1.53%)  ???:<mibz2::open::lanes::Walk>::run::<3> [/workspace/.island/seams]
+   53,330,719 ( 1.46%)  ???:<mibz2::open::lanes::Walk>::run::<1> [/workspace/.island/seams]
+   51,684,543 ( 1.42%)  ???:<mibz2::open::lanes::Walk>::run::<2> [/workspace/.island/seams]
+   46,531,837 ( 1.28%)  ???:mibz2::pooled::confirm [/workspace/.island/seams]
+   34,141,040 ( 0.94%)  ???:<mibz2::open::lanes::Walk>::spill_word [/workspace/.island/seams]
+
