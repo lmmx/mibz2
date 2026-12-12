@@ -6665,3 +6665,11 @@ Screen integer consumer bytes/cycle around threshold. Verify
 cap/precedence independently from a saved assignment including
 the tiny final job. Count each wait once only. No comparisons
 of isolated costs added to hardware.
+
+CM16 c · Exact **integer** consumer rates 7 and 14 via
+last.py reverse.py verify_reverse.py. Width four, zero
+waits, 9,588 / 340 cycles left. Proof, sensitivity, timing
+qualifications and exact receipts in delivery.md. The result
+belongs to the service vectors. A single different recurrence
+can invalidate either threshold. Next continue CM16 on
+permutation grants and obstruction from a cyclic component.

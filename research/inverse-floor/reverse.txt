@@ -1,0 +1,16 @@
+0 7 4 slack 9588 idle 0 spread 878 moves 25
+0 7 8 slack -3317287 idle 13138813 spread 355 moves 25
+0 7 12 slack -6186825 idle 44602594 spread 831 moves 28
+0 7 16 slack -11148249 idle 91852365 spread 631 moves 26
+0 7 24 slack -11992028 idle 109911317 spread 430 moves 25
+0 7 32 slack -14644994 idle 121032406 spread 423 moves 27
+0 7 64 slack -29022104 idle 235720703 spread 435 moves 27
+0 7 128 slack -35107048 idle 312490920 spread 186 moves 27
+1 14 4 slack 340 idle 0 spread 1151 moves 24
+1 14 8 slack -1820163 idle 4265779 spread 1258 moves 22
+1 14 12 slack -2339843 idle 11320174 spread 363 moves 22
+1 14 16 slack -6874029 idle 53007047 spread 368 moves 25
+1 14 24 slack -5649971 idle 36441063 spread 582 moves 26
+1 14 32 slack -13408516 idle 98884963 spread 346 moves 27
+1 14 64 slack -28126499 idle 247957939 spread 162 moves 28
+1 14 128 slack -36389875 idle 330898824 spread 195 moves 32
