@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 15 turn landed a603368728 (round/15 ref); acked mid-turn intervention b0b83eb58d (ack ref present); lease cc1bf1d55b14 released; hold released (session c3647d7e3616); peer idle, unpushed_work=false, depart 'work preserved'. Disclosed in turn: exact search OOM-killed, capped rerun hit its 1500s timeout; first publish BLOCKED for the unacked intervention (runner kept blocked ref, superseded), republished with --ack; one README rebase conflict merged. No custody incidents. PARKED at 02:12Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Round 16 open (start a603368728); seat-a may_begin, lease and hold released, peer idle with quota; resumed same Seat A peer for one Round 16 turn at 02:12Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T02:12:08Z"
+  "updated_at": "2026-12-12T02:12:30Z"
 }
