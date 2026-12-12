@@ -3200,3 +3200,29 @@ AS mask, relative to the 6.09 MB wildcard penalty, measure
 segment reduction, queries, timing separately in VM. Seek
 loss <100k target bytes at min 16. Store the protected
 placements as the next cold input to a real clock test.
+
+### AY addendum · two counters, one redirected unit
+
+The last-use question in 1428-physical-last-use has a
+simple answer even before sharpening the cut predicate.
+Keep every logical arrow of the original unedited graph.
+Write r(x) for the physical representative. At y→x,
+look up r(x) once and **always** debit the *locator* of x
+by W(y). Register W(y)−1 on the locator of y. If y is
+retained, debit the payload r(x) by W(y), credit the new
+payload y by W(y)−1. If flattened, set r(y)=r(x) and
+debit its payload by **1**. The W(y)−1 future units have
+stayed at r(x) even while x itself may retire. Proof by
+induction: at each payload, balance equals sum of all
+positive outstanding locator balances pointing to it.
+This is exact for jobs which consult the physical source
+for each original child event, even if that event is
+subsequently clipped to an explicit occurrence. It is
+not an exact interval for a consumer who consults only
+final addresses. These jobs need their own usage measure.
+For AY plus minimum plus gate, any *alias* y has the
+extra property that all its descendants are also aliases.
+Incoming mass is unchanged, and strictly decreases on
+each reverse edge. Thus its entire descendant group can
+be reserved to the same final address at first transfer.
+A fresh root after clipping need not have this property.
