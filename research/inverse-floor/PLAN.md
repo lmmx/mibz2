@@ -6458,3 +6458,50 @@ exception. Require exact expansion, CRC, consumed output
 and explicit accounting of the as yet supplied origin.
 Do not presume a dense record can carry an arbitrary
 spell, or a free physical latency for the other words.
+
+CM12 result · single starting rule and mandatory primary
+pass in this cost model. ./reflect.sh && python3 reflect.py.
+CM11 fwd correction only with primary 83.964302. Reverse
+upper too 83.734293. Four orientation cycle after twelve
+passes 83.681412. k10 FIFO ideal dispatch 84.015646 ms,
+instant ordered take peak 28 jobs. Longest-first alone
+84.14591, longest-first grouped in windows of 320 83.81943.
+The budget advantage must survive all other obligations
+including credit restrictions to have physical value.
+No i9 wall claim. Source for CM13 is the four-way rule,
+sha256 in reflect.log.
+
+CM13 initial pressure · ./pressure.sh && python3 pressure.py.
+6,710,412 active 64 B lines x1. 5,932,756 share one full
+triple of unexpanded cyclic letters across the selected ranks.
+6,598,938 share two initial letters. 2,730,067 lines need
+all 16 slots. Even an optimistic six-bit coding scheme tried
+as a diagnostic only overflows 672 lines; delta lengths
+drop to 78. This heuristic isn't the actual encoding.
+The pilot followed compile corrections for an ambiguous type
+and the unsigned argument to std::bit_width.
+
+CM13b · Exact four modes. 20-bit pointer, 2-bit length minus
+one in a single readable 32-bit word per selected rank.
+Recode low four address bits only, monotonically within line.
+The other 10 bits can be used by other slots on the same
+line. Mode in first word top two. M: common triple; D: full
+triple base and 8-bit differences; E: at most 10 pointers
+and the first letter each, two residual bytes behind each
+of those via ten remaining pairs; P: at most five distinct
+triples per line and a shared rise bitmap. E also works
+on a full 16 when each advance is one. Repair lines fitting
+none by activating the very next step of any longer action
+in that line. Primary fixed and all existing positions
+remain. Iterate to closure. No need for fallback since every
+repair strictly enlarges the selection and a full lap uses
+one-step actions only. Recompute the absolute addresses in
+their final within-line order. A producer from L, primary
+and selected *ranks* is required. Chronological selected
+bits from CM12 must be converted on the oracle side and
+excluded from that input. Actual materialiser receives
+only table, block length, start, normal checks and output.
+Pay the second lookups *inside* the line conceptually.
+Measure receiver membership and route misses separately
+from a VM combined implementation. Include consumption,
+no inference from apparent room in the latency budget.
