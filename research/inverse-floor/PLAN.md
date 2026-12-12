@@ -7297,3 +7297,32 @@ produced an expected short read. On both closed files the
 Rust reader agrees with the C++ materialization and all
 earlier checks. Mask grant charges 26,213,421 payload bytes,
 26,215,145 B including the scratch file's 431 u32 lengths.
+
+CM23 g · ./domains.sh && python3 domains.py. At P² all
+pending positions fixed in five rounds with group paths,
+at every strength. With ordinary comparisons, interval
+propagation leaves only three positions, all in the
+impossible group. It makes no false impossibility claim.
+Thus interval pruning is sufficient to solve every
+solvable case tested. But it uses the actual digits.
+
+CM23 h · A universal result is now testable. Draw a
+variable edge from x to every target in its unresolved
+comparison subset including its own target (only sets
+of size ≥2). If this is acyclic, the final slot of x is
+a function of settled positions alone, independently of
+the prescribed digits. At a given level only one
+permutation application per group is needed. Check all
+variables and account for the number of individual
+comparisons, chains and scheduling depths. Prove total
+factorial capacity and uniqueness wherever this succeeds.
+Run at every power of every large job, using only lag
+events. Begin with observations 0,1. For mode 1 an equal
+depth >0 event implies a whole sequence of internal
+direct ties terminating in an external tie. If no group
+self edge exists, variable ties coincide exactly between
+modes. If no ordinary group cycles at all, a second test
+is unnecessary for mode 1. Also test the two powers
+on masks before CM16's cycle changes. Can the
+variable-level construction eliminate empirical changes
+to the masks and fixed point search completely?
