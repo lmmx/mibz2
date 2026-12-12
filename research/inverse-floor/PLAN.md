@@ -2345,3 +2345,14 @@ New shuffle, seven complete shuffled paid ×1 runs at h16.
 Count length conversion separately but include it in the
 comparison of stage times. Same gate as AL, otherwise examine
 the number of memory-dependent observations and branches.
+
+AM result · STOP. All layouts agree, including the dense raw
+and all synthetic fill cases. The best stage pairing is
+dest512/T 0.950 (including preparation), order + this stage
+0.978, wall 0.9802 with 4/7 wins. Median wall even goes in
+the opposite direction. The in-band reverse list is more
+expensive at 1.386 on this stage. No credible qualifying
+change. In this run T spends about 200 ms on Open construction,
+44 ms on ordering and 75 ms on spelling ×1. The extra work
+of acquisition we can afford is limited even if fast spelling
+is already available. Reconsider the front of the computation.
