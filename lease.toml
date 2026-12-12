@@ -1,14 +1,14 @@
-id = "decoder-composition--streaming-parallel-entropy-reader"
+id = "decoder-composition--open-sparse-island-origin"
 holder = "antigravity"
-instance = "908be05be09bbcc2"
-session = "2f07c476d250"
-claimed_at = "2026-12-12T16:50:19+00:00"
-expires = "2026-12-12T20:50:19+00:00"
-owned_paths = ["research/composition-probes/streaming-parallel-entropy-reader/"]
-mechanisms = ["streaming-sliding-window-multiscan-reader", "streaming-fused-phase-gated-hybrid-pool"]
+instance = "d1b3ce5b3395e487"
+session = "620a6317b984"
+claimed_at = "2026-12-12T16:50:37+00:00"
+expires = "2026-12-12T20:50:37+00:00"
+owned_paths = ["research/composition-probes/open-sparse-island-origin/"]
+mechanisms = ["open-dict-quartet-direct-rle1", "open-to-island-direct-acquisition"]
 programmes = ["decoder-composition"]
-question = "How do paid streaming impl-Read parallel-discovery hybrid architectures (decoupled S=2 multi-scanner BzReader MS, sliding-window core-fused bounded pool SF, and phase-gated BWT-concurrency pool SFG, all with BLOCK_MAGIC-only F4 discovery, cheap header pre-filter, exact bit-chain reconciliation and exact serial malformed-input fallback) compare against shipped BzReader (BZ) and whole-slice pooled.rs (P) across {Stock C, Tour T, Flat+Tour FT} on paid CPU, discovery/reconciliation tax, worker starvation, handover traffic, and peak RSS?"
-draws_on = ["research/composition-probes/pool-vs-reader-regime@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/flat-spelling-tour-factorial@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/tour-release@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/parallel-bitstream-scan@ece864ec2f2e1cb136b04d94f495bb9ad0d90455"]
-checkpoint = "research/streaming-parallel-entropy-reader"
+question = "Can already-paid OpenCells (Pass 1 quartet-alphabet pruning + dictionary-code RLE1 summary + Tour/Open emission) economically acquire the island and sparse-count evaluation target (PR #3053/#3090) without dense LF, HashMap interning, or a 209.7 MB pre-RLE1 scan, and does joint direct-to-final-output sparse-count emission dominate materialising the 301 MB intermediate island programme on a complete acquisition-to-delivery cost ledger?"
+draws_on = ["research/composition-probes/island-loans-i9@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/loan-residency@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/flat-spelling-tour-factorial@ece864ec2f2e1cb136b04d94f495bb9ad0d90455"]
+checkpoint = "research/open-sparse-island-origin"
 base = "ece864ec2f2e1cb136b04d94f495bb9ad0d90455"
 released = false
