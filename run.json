@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 20 turn verified and peer PARKED FOR RESUME at 11:34Z: landed 6c4f03334c on master (round/20 ref); no acks owed; lease 7e167f927848 released; frontier hold session 68672830d237 released=true; peer idle, unpushed_work=false; depart 'work preserved'. Peer disclosed one non-essential site-6 branch hit its 1300 s limit, a pruning-floor correction (heuristic 10 -> provable 8, conclusions re-verified), one README rebase conflict merged. Round 20 waits on seat-c. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A peer resumed (same session) for Round 21 at 11:36Z; wake = open round start ae12aa9833; timeout policy not enabled; no acks owed at resume. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T11:34:06Z"
+  "updated_at": "2026-12-12T11:36:09Z"
 }
