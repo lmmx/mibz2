@@ -5212,3 +5212,60 @@ diagnostic. In particular no gain measured on a paid decoder.
 This algebra works even at a join that prevents an unaligned
 word read. A consumer demanding each complete word retains
 a distinct obstruction.
+
+## CB · what late work belongs to the measured object?
+
+I am putting the *exact* P representation under the two-order
+test of BV. Grant every compressed distinction except one bit
+per large block that selects which of its two valid payloads
+was received. Even grant both full possibilities. There are
+two distinct questions. Can I produce the actual *registered*
+arrays in fixed storage now? Can I obtain the same economical
+operation without fixing these arrays? I expect very different
+answers. The output itself is a useful diagnostic control.
+
+Fixed, disjoint arena per array, no aliasing or remapping or
+selectable view. Ignore headers, truncate to common prefixes.
+Any slot differing between A and B cannot be committed early.
+Allow arbitrary speculative writes. For the same physical
+address to differ between completions at least one branch
+must change it later. With stores touching intervals up to
+32 bytes, greedily cover the differences by starting at the
+first uncovered difference. No first interval can reach
+farther. Thus for ANY speculative state the sum of the two
+subsequent store counts is at least this cover. With free
+preparation it is sharp on the common prefixes, by preparing
+one branch on half the disjoint intervals and the other on
+the rest. Similarly count lines aligned to 64 (logical array
+origins) where a last write cannot be common. These are
+architectural conditional certificates, not DRAM counts.
+The original pin alone need not pay a single patch, since
+it can be guessed. The bound is worst-case and for fair
+choice. Also count changed operation and cursor entries.
+
+Use the exact Rust lap, tape and cursor modules from #3053.
+Require exact canonical parity even for load guards, counts
+and instructions in a C++ reconstruction before using a new
+representation. Compute all 431 blocks x1 both orders. Test
+whether >75% of the 32-byte writes to a full fresh P are kept
+in the **sum** lower bound, and whether the fraction differs
+by >10pp for the pool and the command arrays.
+
+Counterfactual. A BV opening is at the end of a singleton
+raw letter, hence at a thin letter. It cannot split or extend
+any wide sequence of the (8,8) rule. For both orders even the
+L widths on every emitted F incidence agree. Intern the
+dictionary and place the literals in open path order, splitting
+literal runs only at openings. This preserves exact pool size
+even though first uses generally change. Each new cut can add
+at most one literal command without count edits. For the
+actual stop rule, a run split can change chunk alignment and
+whether counts lie at edges. Count and prove the overhead.
+Store each path's commands, its stops and fall-through, leave
+only switches late. No final decoded bytes supplied. The
+dictionary already embodies the route *inside* every open
+path. Measure the size, delivery and cost of this dependency.
+See also the expensive direct method BG. First use the
+independent canonical dense extractor to establish the exact
+identity. Then pursue an origin in which an early physical
+operation already discovers these consequences.
