@@ -1,0 +1,13 @@
+power 1 mode 0
+[('k', 71778467), ('groups', 74360), ('old', 17), ('ties', 82322), ('arcs', 192502), ('blocked', 9), ('invalid', 0)] depth 6
+problem [(415, 9, 0)]
+power 1 mode 1
+[('k', 71778467), ('groups', 74360), ('old', 17), ('ties', 82279), ('arcs', 192387), ('blocked', 0), ('invalid', 0)] depth 6
+problem []
+power 2 mode 0
+[('k', 71778467), ('groups', 74360), ('old', 17), ('ties', 70097), ('arcs', 164642), ('blocked', 16), ('invalid', 0)] depth 5
+problem [(53, 2, 0), (54, 2, 0), (332, 8, 0), (376, 4, 0)]
+power 2 mode 1
+[('k', 71778467), ('groups', 74360), ('old', 17), ('ties', 69993), ('arcs', 164364), ('blocked', 0), ('invalid', 0)] depth 5
+problem []
+removed 62

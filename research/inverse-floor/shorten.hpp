@@ -156,7 +156,7 @@ struct Repair{
         if(good(r)){whole++;change(g,r);return true;}
         return false;
     }
-    void run(BlockPlan&p){
+    void run(BlockPlan&p,bool capacity_only=false){
         sweeps=cycles=one=two=prefix=whole=unpaid=terminal=0;
         seen.assign(p.L,0);
         for(;;){
@@ -170,7 +170,7 @@ struct Repair{
             }
             if(changes.empty()){
                 orders.solve(p,requested);
-                for(auto&v:orders.a)if(v.need&&!seen[v.line]){
+                if(!capacity_only)for(auto&v:orders.a)if(v.need&&!seen[v.line]){
                     seen[v.line]=1;cycles++;
                     if(!fix(p.list(v.line),true))stuck.push_back(v.line);
                 }

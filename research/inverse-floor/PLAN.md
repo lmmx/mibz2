@@ -7439,3 +7439,12 @@ test passes. Try compiling both programs by synchronous
 passes without any graph, facts about SCCs or search.
 Test convergence and independently verify the result, with
 the earlier expensive selection mask still granted.
+
+CM23 k · Before order-forced edits: 62 fewer visits ×1.
+P and P² with group exits have dependency depth 6 and
+5 and no unresolved position. Ordinary comparisons would
+have 9 and 16 unresolved. Try the graph-free synchronous
+construction with exactly that many rounds. Test identity,
+reverse and permuted initial slot assignments, verify
+agreement, full output, independent reader. Record real
+compiler time but no paired performance inference.
