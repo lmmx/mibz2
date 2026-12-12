@@ -3364,3 +3364,21 @@ extra visits in the long spells. Separately screen h16
 if either version survives. Aim at a priced use on the
 actual paid front, including split overhead. Test actual
 advance before proposing any new physical comparison.
+
+BA result · BOTH pass. 97 extra boundaries on 15,148,086
+maximal runs. See anchors.py and anchors.txt. Bare control
+matches AR every block. Carry 15,148,218 fresh letters,
+5,413,803 copies, **one** more long visit than AR. Just
+1,614 first exposures issue alarms and their 10,416
+translated images restore the full 12,030. 11,395
+annotated definitions and 9,591 positive copy requests.
+Fence adds 10,513 first exposures over bare, 21,273 copies
+and 7,015 long visits, 34,893 outer steps. Same sparse
+clock and end-to-end raw bytes. 277,858 smaller arbitrary
+marks, 248,219 with a short cycle, 11,110 terminal errors,
+683,276 marked non-edits including cyclic ones. Tested
+every count value, anchors.cpp in cpp.sh. In this build
+the serial VM cost of setup increased from 171 ms to
+249 ms for carry on ×1. It explicitly builds the diagonal
+before a dedicated annotation pass. Separate h0 writing
+is still over a second. Do not claim a speedup.
