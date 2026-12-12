@@ -23,7 +23,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | What can using actual turns save? | [Variable directions](directions/README.md), extending the [two-stack result](https://github.com/lmmx/mibz2/blob/326bdb126/research/foundations/two-stacks/README.md) | Choose forecasts by two-literal clauses or pivot one component at a time. The latter gives 25.51M first residual slots in one sweep. It still names every run. |
 | What if the predicted letter can be interrupted? | [Groups](groups/README.md) | At price 16 the compact contact graph has 567,286 vertices and 716,820 edges. Even a maximum forest still leaves 22.84M extra cuts. |
 | How are the holes placed? | [Two masks](masks/README.md) | In a partial network, knowing which cut positions reach another cut gives every internal ordered edge and its word. Interruptions never multiply under projection. At threshold 16 the full interpreter still spends 15.75B instructions after acquisition of the runs. |
-| Are the ranks in a lane genuinely arbitrary? | [Three lifts into BWT](ranks/README.md), [fixed diagonal](markers/README.md) | Even if the entire diagonal, histogram, primary and length agree, the increasing list of count offsets can specify any permutation. Packet-local ranks can be computed in linear work. |
+| Are the ranks in a lane genuinely arbitrary? | [Three lifts into BWT](ranks/README.md), [fixed diagonal](markers/README.md), [one deletion per lane](markers/SINGLE.md) | Even if the entire diagonal, histogram, primary, length, edit order and multiset of gap lengths agree, the increasing list of count offsets can specify any permutation. Packet-local ranks can be computed in linear work. |
 
 ## Physical checkpoints
 

@@ -1,5 +1,7 @@
 # Identical diagonal, arbitrary placement
 
+[Stronger result](SINGLE.md). One count per lane suffices even with fixed visit order and multiset of spacings.
+
 12 December. Finding a sparse edit and placing it are substantially different observations. Here is an explicit reduction from decoding a Lehmer code to *just the increasing list of positions of count edits*. There is no request for the identity of any count. A construction for the [whole order](../ranks/README.md) suggested trying to put the information in durations instead of letters.
 
 ## Statement
