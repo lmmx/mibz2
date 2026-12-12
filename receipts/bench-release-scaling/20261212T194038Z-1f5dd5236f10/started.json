@@ -1,0 +1,18 @@
+{
+ "args": "6b31a07f0af87cdd2af86a308d07a8a891824e70 1f5dd5236f10df18effff74220bad26d4a45be6b",
+ "attempt": "bench-release-scaling/20261212T194038Z-1f5dd5236f10",
+ "branch": "research/scanner-root-arity",
+ "eta": "2026-12-12T19:55:38Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-release-scaling-20261212T194029Z.log",
+ "overdue_at": "2026-12-12T20:10:38Z",
+ "overrun_factor": 2,
+ "pin": "1f5dd5236f10df18effff74220bad26d4a45be6b",
+ "recipe": "bench-release-scaling",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-12T19:40:38Z"
+}
