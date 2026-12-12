@@ -6873,3 +6873,17 @@ states and all 933 jobs. Compare B=11, no claim acquisition,
 letter work, CRC or consumer speed are physically realized.
 Consider how few early-granted lines could replace full
 lookahead. Quantify sorted-order preparation requirement.
+
+CM19 · Re-price an overlap which changes the service itself.
+On each line distinguish the first hit from later uses.
+If it arrives warmed with producer placement, first contact
+can have L1 service without requiring residence throughout
+the preceding history. Costs of intervals between consecutive
+real visits have the same optimum in CM (drop exactly
+max(0,distinct-cap) misses for each cache size). Compare
+4-cycle first contact, 6-cycle, and 0-cycle forwarding as
+a diagnostic, then charge only per fresh delivery. Constrain
+the order of the producer. Recheck what can be proved at
+w=2 under this altered assumption. Try deriving an exact
+bound or activated choice. Central question: can one
+actually acquire first-needed responses in this order?
