@@ -1,0 +1,9 @@
+# Let the first retained copy call for verification
+
+12 December · [The question](https://github.com/lmmx/mibz2/blob/fbaca47cf/docs/journal/2026-12-08-exchange/interventions/2026-12-12-1827-inverse-quotient.md) · [The compatibility](../representatives/README.md) · [Related lift](../width_choice/PLAN.md)
+
+Read the same strict, weighted, reverse walk. Keep the **true literal tape**. Every use of length through eight goes there literally. No verification arithmetic at any fresh issue or short request. A surviving longer request, or the end of an independently placed path, can be the *only* thing which makes an arithmetic demand for the pending suffix.
+
+While accumulating a gap, the only proof snapshots needed are openings and closes of frames which turn out long. A fresh opening need not be marked. Promote it when a long frame closes inside it (including itself), or at a long request inside it. At those points every as-yet-unpromoted frame on the active stack must be long. Promote outermost first. No long boundary could already be waiting after such a start. Thus all events arrive in chronological order. A short close takes its suffix from the literal stream and generates no event.
+
+Test three realizations. First keep an event list. Second write each waiting definition's two possible successor-event links and opening position in its own 64-bit field, free until its residue is normalized. Third relax the timing and compute at a long closure too, using no event queue at all. At a flush, ingest the pending literals as consecutive little-endian operands of up to eight bytes, snapshotting and normalizing only at marked events. This must include the very address which triggers the flush if it was acquired in this gap. See whether the same packed late words and verification of every definition survive, and price discovery in a paired test from the same weighted inputs.

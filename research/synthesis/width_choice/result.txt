@@ -1,0 +1,30 @@
+limit 8 mode 0 max logical verification storage 264 vs 146664 B
+frames 1969838 copies 5413897 depth 16 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 23070561 1962331 3670 2625044
+limit 8 mode 1 max logical verification storage 1000 vs 148168 B
+frames 1969838 copies 5413897 depth 14 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 23070561 1962331 3670 2623685
+limit 8 mode 2 max logical verification storage 1016 vs 148136 B
+frames 1969838 copies 5413897 depth 15 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 23070561 1962331 3670 2624414
+limit 16 mode 0 max logical verification storage 264 vs 293328 B
+frames 1969838 copies 5413897 depth 16 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 29264854 1481555 6 2181445
+limit 16 mode 1 max logical verification storage 1000 vs 296336 B
+frames 1969838 copies 5413897 depth 14 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 29264854 1481555 6 2181345
+limit 16 mode 2 max logical verification storage 1016 vs 296272 B
+frames 1969838 copies 5413897 depth 15 former flag patterns 0
+0..4,5..8,9..16,rest frames 1234310 171669 122550 441309
+0..4,5..8,9..16,rest copies 2908406 543160 480776 1481555
+fresh,refs,marks,packed u32s 29264854 1481555 6 2181164
