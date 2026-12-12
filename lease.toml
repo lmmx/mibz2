@@ -1,0 +1,14 @@
+id = "decoder-composition--speculative-entropy-assist"
+holder = "antigravity"
+instance = "971feee349e6f050"
+session = "376fcfb177b4"
+claimed_at = "2026-12-12T17:07:32+00:00"
+expires = "2026-12-12T21:07:32+00:00"
+owned_paths = ["research/composition-probes/speculative-entropy-assist/"]
+mechanisms = ["starvation-triggered-speculative-entropy-assist", "early-certificate-local-continuation"]
+programmes = ["decoder-composition"]
+question = "Can demand-driven, starvation-triggered speculative entropy work-stealing inside the streaming BzReader topology (lazy on-demand next-block BLOCK_MAGIC discovery with cheap header prefilter triggered only when the job queue empties or drops below a low watermark, zero extra scanner threads, zero upfront whole-file scan barrier, and exact O(1) bit-chain harvesting with seamless serial fallback) — comparing Symbol-Cache Assist (SA-Syms), Early Block-End Certificate with Local L2-Hot Continuation (SA-Cert), and Low-Watermark Proactive Assist (SA-Pro) against shipped BzReader and whole-slice pooled.rs across both Stock (C) and Flat+Tour (FT) worker kernels — eliminate scanner starvation and unlock the sentinel-tour wall-time saving without an oracle or pooled.rs memory/contention penalties, while preserving exact bytes and malformed-input error parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/composition-probes/flat-spelling-tour-factorial@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/parallel-bitstream-scan@e78dad843053b7cc7f9e03add59fc19fc8e70cb2"]
+checkpoint = "research/speculative-entropy-assist"
+base = "e78dad843053b7cc7f9e03add59fc19fc8e70cb2"
+released = false
