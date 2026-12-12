@@ -5734,3 +5734,76 @@ Later scalar uncompressed execution with fresh buffer
 79.81 / 75.72 / 63.04 ms x1. Interleaving all thresholds
 0..4 in the 5-arm audit version changes these times. No
 matched scheduling evidence yet.
+
+## CI · a short word is already in the literal stream
+
+There is a cheaper answer to CH's lift if the placement
+has the following property. For every repetition of length
+≤H use literals. At closure of any interval of length ≤H
+**all** its content is at the very end of the current
+chronological literal stream. Each constituent action is
+entirely contained. It cannot be a retained reference of
+length >H. This inductive claim works for any threshold
+in expanded bytes, holds at the instant of first encounter,
+and only needs that the weighted symbols be expanded in
+the actual seed. It does not require a labelled prefix for
+every frame, any knowledge of future uses, or the decision
+to use all short spellings in advance of the first use.
+It *does* require this specific policy for each already
+issued action. Zero multiplicities are allowed. It would
+fail at an arbitrary non-nested cut inside a retained copy.
+
+Further, suppose one register is 64 bits. Through 8 bytes
+it carries the exact word taken at that moment from the
+literal stream, also its unaugmented verification effect.
+For every longer word use I's idea (1816-independent-
+representative) of a free address field, but **obtain the
+address in the terminal reduction that already has to be
+paid**. No separately compiled register.
+
+Let D be any 64-bit dividend at the end of the positioned
+normalizer in CH. Write m for 32 bits of arbitrary desired
+copy command. Seek Y congruent to D with high half m.
+In the Barrett quotient use
+
+    Q = floor( (D xor (m << 32)) / P )
+    Y = D xor Q P.
+
+The high half of D alone determines the quotient and
+high(Y)=m. This costs *exactly* the same two final
+carryless multiplications as the ordinary remainder.
+The low-level change is an XOR into the dividend high
+half, a high placement and retaining the full result.
+This works with a reducible generator too. In particular
+the next use needs only the same single CLMUL by a
+power product of degree ≤62 whether the operand spells
+its own eight bytes or embeds the address to use.
+
+Proposed word. If length ≤8 take the entire spelling
+without a normalize. Otherwise at closure put the donor
+end and (length−8) in high ticket bits. Leave a zero
+gap and use length zero as an escape for larger spans.
+On later request use the unchanged 64-bit register for
+the check. Inline from the same register or output its
+high bits with gap inserted or an escape. A single visit
+prepares each actual 32-bit packed instruction and
+performs its verification. The final literal contents
+include genuine expansion from count and label during
+discovery. No occurrence of any retained long copy is
+materialised to discover another description. Delivery
+will have to spell them. Strict activation at all widths.
+
+Compare actual charged creation from prepared weighted
+strips with CH/4 and CH/8 under identical exposure. First
+check the Barrett identity on random dividends including
+arbitrary high halves, all 0 and all 1, and on fixed
+positions. Check all prior pin invariants, with no early
+output and normal control. Require exact identity with
+CH/8 after the real multiplicities have been deployed
+and the fresh positions advanced, including ordered and
+alternative CRC checks and the 32-bit packed stream at
+g6. Seek an actual late program below 17% of decoded,
+every large at most 35%, with no more new auxiliary live
+state than CH/4. Expose an obstruction or follow through
+to physically reviewable delivery measurements. Do not
+attribute a speed change to the algebra in isolation.
