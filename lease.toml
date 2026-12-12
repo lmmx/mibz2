@@ -1,0 +1,14 @@
+id = "decoder-composition--scanner-edge"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "6f199e89ebe3"
+claimed_at = "2026-12-12T23:14:26+00:00"
+expires = "2026-12-13T00:44:26+00:00"
+owned_paths = ["research/composition-probes/scanner-edge/"]
+mechanisms = ["scanner-edge"]
+programmes = ["decoder-composition"]
+question = "Can identical entropy and job release obligations in the paid decoder have materially different completion prices depending only on which of two adjacent logical CPUs may serve the scanner? Freeze one standing comparison after #3139 and #3141."
+draws_on = ["research/composition-probes/scanner-service-archive/README.md@b435dc1318b85dd73c918449de6e5ad2bd604175", "research/composition-probes/scanner-local-finish/README.md@b435dc1318b85dd73c918449de6e5ad2bd604175"]
+checkpoint = "research/scanner-edge-plan"
+base = "b435dc1318b85dd73c918449de6e5ad2bd604175"
+released = false
