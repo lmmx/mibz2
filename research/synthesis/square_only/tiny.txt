@@ -1,0 +1,1 @@
+families 13231 assignments 168124 primitive 35443 squares 168093 splits 1888 isolated 1888
