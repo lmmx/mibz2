@@ -1,0 +1,11 @@
+action = "read-scaling"
+by = "codex"
+claim = "scanner-permission-wake-queue"
+critical = false
+declared_at = 1797110472
+dep = "evidence:bench-release-scaling@eee377281ae2d7b8de12caaec230106cf7ff6a89"
+independent = false
+key = "scanner-permission-wake-queue--read-scaling"
+next = "One authorized C5 run #3122 #3128. On receipt for eee377281ae2d7b8de12caaec230106cf7ff6a89 verify end, exact pins, bundle hashes and population, run the frozen score, reacquire scanner-permission-wake-queue and publish result, dequeue and guarded retirement. No repeat. Do not resume while a watcher is still active."
+priority = 1
+state = "waiting"
