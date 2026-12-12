@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--static-slices-local-cut-discovery"
+holder = "antigravity"
+instance = "a8e108d7192a949a"
+session = "e68d81e95aaa"
+claimed_at = "2026-12-12T08:33:40+00:00"
+expires = "2026-12-12T10:33:40+00:00"
+owned_paths = ["research/synthesis/static-slices-local-cut-discovery/", "research/synthesis/static-slices-local-cut-discovery"]
+mechanisms = ["static-slices-local-cut-witnesses"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can static slices (46060d87 / bdf6d1ed) identify newly exposed cuts locally via bounded path witnesses without repeated global head scans or projected edge-list trees, reducing rank requests and failed checks while exposing what the resulting cut graph can hand directly to an evaluator?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-0505-independent-static-intervals.md@bc8fb453e4a722569ada73b38088a68fde6bdd95", "research/foundations/connection-cores/README.md@bc8fb453e4a722569ada73b38088a68fde6bdd95"]
+checkpoint = "research/static-slices-local-cut-discovery"
+base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
+released = false
