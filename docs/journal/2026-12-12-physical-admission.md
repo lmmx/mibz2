@@ -48,3 +48,21 @@ First try a **finite reviewed experiment**. Fix an immutable executable, input, 
 If an already-reviewed registration repeatedly stalls at a one-line admission, the narrow repair to consider first is verification of **only that disposition** by its ordinary producer. Require the same live consolidation hold, exact base and PR head, green checks, exact one-line diff on that card, unchanged frozen recipe and positive review pin, no new flags, capacity rechecked at merge and no concurrent admission consuming the last place. Fail closed if the last-place race cannot be excluded. Release the disposition hold before a fresh ordinary queue claim. No implementation, row, tag or signal under the disposition. This changes gate enforcement and needs independent review before use.
 
 A wider standing template for *successive* experiments would additionally need explicit authority if it waives fresh review. Bind it to a reviewed finite manifest and separately frozen, digest-bound choices. Reject arbitrary commands, changed binaries, criteria or inputs, exhausted cumulative budget, stale leases, missing receipts, reruns or concurrent starts. Preserve exact CI, ordinary queue ownership, the one-flight limit, independent safety and adoption review, and a new review for any departure. The current request path insists on a review at the exact head. One prior review of a different SHA cannot be substituted. No new template exemption, gate change or service is enacted here.
+
+## Why the same admission looked blocked and ready
+
+At 17:01 UTC on 12 December, [#3099](https://github.com/lmmx/mibz2/pull/3099) was still at `dcb17a1af1057dbe2839666136bdd5572fb01c79`, green since 16:17:36. The independent continuation was ready and unacquired. The ordinary recovery brief said **admission route unknown**. This was reproducible on [6d091fe6e](https://github.com/lmmx/mibz2/commit/6d091fe6e).
+
+[Observation](../../frontier/tools/pressure_relief.py) orders non-draft PRs with claim headers by increasing number and inspects the first 12 in depth. This head was 46th of 47. The same head and released hold gave three different outputs from `integration_action` with the same shell and repository capabilities.
+
+| Facts available to the projection | Result |
+|---|---|
+| Header and hold only | Blocked, exact diff unknown |
+| Also the exact card-only diff | Unknown, producer ancestry missing |
+| Also the head card and verified ancestor `30ef26e4c119a3ecf66488e98120947164a7c709` | Eligible for independent take-review |
+
+The only changed path was `frontier/claims/release-envelope-queue.toml`. The released hold was `498b5ebf455660627b793643fa26765335083b98`. The two observations can be checked with `git diff --name-only 30ef26e4c dcb17a1af` and `git merge-base --is-ancestor 30ef26e4c dcb17a1af`. A projection cannot confer permission. The existing [continuation view](../../frontier/CONTINUATIONS.md) and exact acquisition checks are usable independently of that sampling limit. No evidence that any particular participant relied on the brief.
+
+A narrower prospective fix than changing integration authority is to inspect the exact PR at a ready independent continuation within the bounded scan, retaining coverage of old unresolved work. Require a matching live header, head, base and lease observations, recheck snapshot consistency and retain unknown on missing facts. Never infer eligibility from the existence of a wait key. Distinguish actual version claims from diagnostic names. This changes discovery only and is not implemented here.
+
+The [placement diagnostic](../../research/composition-probes/deferred-placement/PHYSICAL.md) tries the route available now. Ten predeclared arms share one supply build, one protocol, one primary comparison and one aggregate cap. Prepare and review the immutable apparatus while the preceding admission is pending. Leave the scarce run place to the paid experiment. A new run still needs normal admission, ownership and release checks when eligible.
