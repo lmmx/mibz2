@@ -1,0 +1,7 @@
+# Native diagnostic protocol
+
+Use an archived copy of e5275876c83a0e3d7157a6d29cd988e7906657b8, opt-level 3 rustc 1.99.1 with pooled-division. Shadow the run branch in decode_owned, leaving every refusal on the normal path. Compare unmodified and trial pool binaries using the same toolchain and flags. Driver must verify the x1 bytes against all 431 libbzip2 outputs, and count accepted blocks in a diagnostic build. Time the concatenation x4 with the same in-order lent sum. Use three alternating pairs after a warmup at 1 and 3 workers with 4 threads requested in both (fallback only), then an oversubscribed 9-worker diagnostic with 10 requested. Report individual samples, no statistical or i9 inference. A result slower even in the median at three workers motivates a redesign, not a request for workstation time.
+
+## First Rust arm
+
+Use the real capped records as wires. The same proof tolerates subdividing a run, even when this changes colour. Scan once to project D and once for the patch mapping and collection of long wires. To avoid reaccessing count rows attach F[x] to the arrival x. If a hit overlaps a neighbouring hit the first native arm may decline. The primary arrives last, so prepend F[p] and suppress the final arrival. Build both sides, charge spelling and placement, keep all state local, and verify consumed lengths in both encoded and decoded coordinates. Safety by checked Rust only. Limit scratch via caps. Compare the coded block bytes after actual CRC verification in the pool.
