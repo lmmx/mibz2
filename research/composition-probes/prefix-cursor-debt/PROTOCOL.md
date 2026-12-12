@@ -90,3 +90,40 @@ evaluator. The two table loads must not depend on each other.
 One logical launch price even with two reads deliberately asks what
 the new launch would have to cost, not what machine time it takes.
 A pass invites a cost test. It cannot change any previous verdict.
+
+## Cursor result and final local discriminator before timing
+
+15-bit digit class misses the global rule. W16 meets it under both
+prices. At W16 allowing even the run digits to wait gives 26,130,844
+charges, 79.1167 ms median at unchanged average price. Only 6.02%
+more per launch would erase the margin. Must price the chain before
+considering a physical submission. Preserve this analytical result.
+
+Local VM screen of W16 length and EOB only. No i9 claim or request.
+Same local budget. Pinned x4, resident. Compile x86-64 native -O3
+C++17 and Rust. One fixed allowed CPU. One fresh process per arm,
+one untimed validation/warmup and one timed pass. Twelve complete
+paired rounds, three randomized four-round Williams groups with
+labels N, B, P, A, orders 0132 1203 2310 3021, Random(121253).
+No outlier rejection or unchanged retry. Include setup in the timed
+pass only where indicated. Require the exact output counts of the
+checked census and the same parsed packet digest for B and P. Compare
+the packets with the native reference before timing.
+
+* N unmodified sequential Scanner with SliceSource, stream framing,
+  headers, construction of native tables, full symbols. Reuse vector.
+* B supplied lengths, selector runs, canonical trees, payload offsets.
+  Rebuild split tables for the used dictionaries once per block, emit
+  the independent packet words and directory. No layer after the cut.
+* P as B, with split tables also supplied in advance for every block.
+* A as P, returning only the next bit addresses and counts, without
+  materialising packets. Retain the cursor recurrence and verify every
+  block end and total symbol count. Compare to separate price formation
+  from emission. None of these three pays for the packet evaluator.
+
+Retain a local lead only if median paired B/N ≤0.60 and tenth <0.70,
+guided by the earlier 83.88/145.50 tension. If even A/N median >0.70,
+change the dependency chain before working on setup or delivery. If A
+fits 0.60 and P misses, prioritise transfer and packing. If P fits and
+B misses, prioritise formation. Report ambiguity elsewhere. This is
+a deliberately favourable rejection screen, not a throughput forecast.
