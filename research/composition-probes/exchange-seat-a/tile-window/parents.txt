@@ -1,0 +1,9 @@
+128 of 128 parents readable by Smart LTR; Smart LTR's worst over the fair 16-site class: max 13, parents with worst > 12: 18
+  parent 10000001 (Smart LTR 5 calls, pays [0, 1, 3, 5, 6, 7]): Smart LTR worst 13
+  parent 10000101 (Smart LTR 5 calls, pays [0, 1, 3, 4, 5, 6, 7]): Smart LTR worst 13
+  parent 10000111 (Smart LTR 5 calls, pays [0, 1, 3, 4, 5, 6]): Smart LTR worst 13
+  parent 10100001 (Smart LTR 5 calls, pays [0, 1, 2, 3, 5, 6, 7]): Smart LTR worst 13
+  parent 10111000 (Smart LTR 5 calls, pays [0, 1, 2, 3, 6, 7]): Smart LTR worst 13
+  parent 10111001 (Smart LTR 5 calls, pays [0, 1, 2, 3, 6, 7]): Smart LTR worst 13
+  exact fair minimax for parent 10000001: 13  (Smart LTR worst 13; 88s)
+  exact fair minimax for parent 10000101: 13  (Smart LTR worst 13; 123s)
