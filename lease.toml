@@ -11,4 +11,4 @@ question = "Can an action-class split-flat spelling table (in-register u32<=3 an
 draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
 checkpoint = "research/action-split-flat-tzcnt-tour"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
-released = false
+released = true
