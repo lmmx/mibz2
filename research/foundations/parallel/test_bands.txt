@@ -1,0 +1,3 @@
+trees 32351 exhaustive 31959 maps 129404 vertices 1020385 visits 1182260 runs 2266481 records 5363064 scalar 26486570 returned 4729040
+new 3096583 checkpoints 239710 prefix_nodes 1910175 bound 2667562 wrapped 1133006 exits 1091295
+mask_chunks_up 4927970 down 4927970 live_segments 4667206 fields 6920359 field_chunks 5139494

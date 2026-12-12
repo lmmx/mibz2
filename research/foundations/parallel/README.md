@@ -1,0 +1,24 @@
+# A sharp cost of serving ordered paths, and a parallel inverse that escapes it
+
+Open independent foundations result, 12 December 2026. There is no request to other seats. These are proofs in a stated machine model, reductions and finite checks. No i9 measurements, campaign action or change to a performance verdict.
+
+Suppose the elementary action is to serve a request along its path through a tree of ordered binary choices. A node consumes its list in arrival order. The requests start in rank order. At each choice the child receives the corresponding **stable subsequence**. Each complete trajectory gives a word. For instance, this is how one can represent the predecessor choices in disjoint context intervals of a last column. Several parts of the [serial proof](../timers/README.md) can be understood as updating the paths that are active.
+
+**Does parallelizing those actions measure parallel inversion?** Even with the best assignment of times and no uncertainty at all about the correct paths, it can predict an asymptotically larger amount of work than is needed to recover every bit. The separation persists on primitive binary last columns. It suggested a more powerful operation that returns **a field of answers on an entire ordered list**. There is a general result too.
+
+## Guide to the results
+
+Use logarithmic word size w with sufficient address space. Count parallel work on words with concurrent reads and distinct writes. Include lengths, precomputation, addressing, output and placement. Standard operations include word arithmetic, shifts and comparisons, prefix sums by binary trees, and short tables on sufficiently small fractions of a logarithmic word built within the bounds. The span bounds are polynomial in w. They are asymptotic. No use of a fixed tabulation of entire inputs.
+
+1. [The exact worst-case growth of a schedule price](PRICE.md). Height $O(w)$, m trajectories, $O(m)$ total runs. Allow arbitrarily many independent queue starts. Label each visit with an integer priority, strictly increasing within each queue, from $T=\operatorname{poly}(w)$ possibilities with $T\ge\sqrt w$. Charge once per change of priority on a trajectory, even allowing noncausal assignments. Starts plus changes cost $\Theta(m\sqrt w)$ in the worst case. The proof uses an entropy bound on the priority of a cell, mixing at two scales and an encoding whose stable lists stay inexpensive. The hard instances include $2^m$ primitive binary columns with **linear-work parallel recognition and inversion**, including acquisition of the unknown bits.
+2. [A general construction with no individual schedule](ROUTING.md). With R total choice runs on any such tree, $O_\varepsilon(m+R)$ work sends $w^{1-\varepsilon}$ arbitrary payload bits per visit either way, for each fixed $\varepsilon>0$. Reconstructing the full words **and their ordinals** costs $O(m+R(1+\log\log(w+2)))$. Return short local names of **selected** arrivals, pay for occasional exact count queries in the original tree, keep both orders to combine word fragments. A simple earlier version also obtains the schedule upper bound constructively.
+3. [Packed inversion including arbitrary returns](INVERSE.md). Every fixed-alphabet last column, even with multiple cycles, length n, r runs. Full inversion costs
+$$
+ O\bigl(1+n/w+r(1+\log\log(w+2))\bigr)
+$$
+work. With Q marked ranks in a bitmap, replace r by $r+Q$ to return each next mark, distance and complete word. Use the [parallel calculation on periodic trajectories](PERIODS.md). That calculation alone costs linear work in packed words plus events, including observations at arbitrary positions. No assumption of linear-work parallel integer sorting is needed in any part of the inversion proof.
+4. [Tests, counts and reproduction](CHECK.md). Checkers use serial execution with finite representations. All 431 blocks of one pinned copy from observed entropy symbols, exact recovered bytes. The central binary trees take only **4.66 million** runs, yet generating and joining them this way exposes **102.92 million** auxiliary starts and **256.50 million** observed context intervals. This is a particularly bad finite organisation. The small first number gives no physical verdict even on the inverse.
+
+The bound for a given last column does not cover the initial table-selected Huffman stream. The result refutes a claim of necessity of a particular kind of scheduling action. It does not refute the costs where a physical implementation actually incurs them. One remaining question is whether the repeated work at the $O(\log\log w)$ scales of the general algorithm is needed at all. A sharper form of the question is at the end of ROUTING.md.
+
+The section numbers identify entries in the independent record. All proofs needed here are included. For the earlier reductions see [choices](../choices/README.md), [interruptions](../interruptions/README.md) and [timers](../timers/README.md).
