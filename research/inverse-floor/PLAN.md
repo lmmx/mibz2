@@ -6786,3 +6786,35 @@ directly from L+grant by independent formula, compare file.
 Seek tighter bound using entire-group simultaneous demand
 and prefix or cache pressure. Explore escape via in-flight
 handover and quantify minimum fraction that must overlap.
+
+CM17 a · ./compulsory.sh ; OPENBLAS_NUM_THREADS=1
+python3 compulsory.py. Across *all* four copies at least
+49,771,916 changed positions with h=20, any slot permutation
+and free initial values. 5,530,213 aggregate issue cycles
+at 9 each. For h through 30 even neglecting the reader
+this exceeds the 4,552,416 slack. The h=0 row in the table
+is an empty logical initial state, not a gift of zeros.
+Consider the first copy only. All supporting stores occur
+before release group 234 (0-based 233, incl following
+large if tiny block at boundary), hence before every
+price in the ten-job terminal charge by deadline. Insert
+these early costs into the last-job proof even if carried
+out by other workers. Compute necessary overlap curves.
+
+CM17 b · Even if all later issuance can overlap freely,
+is independent compilation before each job compatible with
+the minimal whole reader rate 11? A second cut at the
+beginning. Start without prefilled tables (even zeros can
+be gifted). Before j workers first start serving large
+jobs, at least ceil(j/4) different large programs must
+have been established. Give away simultaneous reuse of a
+repeated table. Count lower bound on compulsory stores
+for any subset of 1, 2 or 3 via job sizes and maximum
+overlap of line-target multisets. Divide by ten, round up.
+Charge resulting worker idle times in addition to the
+tail. Allow launch of any job including the last, absolute
+or per-worker deadlines, arbitrary interleaving of stores
+even under occupied service. For no cross-reuse charge j
+distinct tables too. Then explore partial acquisition in
+flight. Keep all assumptions explicit, including sharing
+across copies, number of store ports and physical identity.
