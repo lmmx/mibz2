@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B round 25 only: execute the published relay procedure, owner window through 2026-12-13T15:06:00Z"
 base = "a94238ce4cf34aa47af5b3035ab1014f6c2fc422"
-released = false
+released = true
