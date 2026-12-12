@@ -1,14 +1,14 @@
-id = "decoder-composition--two-stack-writer-economics"
+id = "grothendieckian-synthesis--evolving-inverse-run-formation"
 holder = "antigravity"
-instance = "d251245c567fc436"
-session = "3aab62b059c4"
-claimed_at = "2026-12-12T08:35:17+00:00"
-expires = "2026-12-12T10:35:17+00:00"
-owned_paths = ["research/composition-probes/two-stack-writer-economics/"]
-mechanisms = ["two-stack-writer-economics-2x2-bound"]
-programmes = ["decoder-composition"]
-question = "Starting from 326bdb12 (two-stacks) and reusing decoder-composition--two-stack-direct-output rather than duplicating it, quantify writer economics and evaluation headroom across a 2x2 matrix (real vs supplied two-stack grammar crossed with existing packed/scalar evaluation vs direct-span/idealised-direct evaluation) plus matched fully paid Open separately on pinned Wikidata blocks (k=0 and k=16). Start with the supplied-grammar direct-span bound to measure headroom, charging actual grammar delivery footprint, final ordering and placement, RLE1 expansion, CRC and delivery, labelling idealised arms strictly as bounds, decomposing rule calls, bytes moved, footprint and time to give the synthesis lane a measured break-even target and name what disappears vs moves/defers/shares."
-draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md", "decoder-composition--two-stack-direct-output@1229a0eb3b7adf805937b685d409694a4788d917"]
-checkpoint = "research/two-stack-writer-economics"
-base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
+instance = "ec5d3a8aa0d7fe26"
+session = "e6fcb0c249b9"
+claimed_at = "2026-12-12T08:43:08+00:00"
+expires = "2026-12-12T10:43:08+00:00"
+owned_paths = ["research/synthesis/evolving-inverse-run-formation/"]
+mechanisms = ["mtf-arrival-wavefront-signed-fifo-evolving-inverse"]
+programmes = ["grothendieckian-synthesis"]
+question = "Derive the evolving inverse BWT during Huffman interpretation, MTF/RLE2 and run formation: prove the exact online coordinate horizon (a0-closure vs late-arriving bucket-offset obstruction across EOB), construct the exact X-order 256-signed-FIFO-queue wavefront disclosure (eliminating sorting, predecessor search trees/bitmaps and Y-order materialization) and bucket-threaded direct two-stack round-0 acquisition, and measure exact join/contact/pass costs and adversarial scaling against widest-first disclosure and two-stacks on pinned bzip2 blocks."
+draws_on = ["research/foundations/two-stacks/README.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0535-independent-disclosure-order.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0721-independent-positive.md@879242b3f3d414a660fa505779161fd431ff9ce9", "research/fused-scan-mtf/README.md@879242b3f3d414a660fa505779161fd431ff9ce9"]
+checkpoint = "research/evolving-inverse-run-formation"
+base = "879242b3f3d414a660fa505779161fd431ff9ce9"
 released = false
