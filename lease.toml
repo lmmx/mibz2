@@ -1,0 +1,14 @@
+id = "decoder-composition--symbolic-vertical-collective-crc"
+holder = "antigravity"
+instance = "4bce024af3f60811"
+session = "d0eb7c82257c"
+claimed_at = "2026-12-12T17:30:03+00:00"
+expires = "2026-12-12T19:30:03+00:00"
+owned_paths = ["research/composition-probes/symbolic-vertical-collective-crc/"]
+mechanisms = ["memoized-pool-rle1-grammar-crc", "vertical-unreduced-clmul-collective", "phase-monoid-fused-crc-fold"]
+programmes = ["decoder-composition"]
+question = "Can pre-expansion symbolic grammar CRC with closed-form O(1) RLE1 run actions over reused pool words, 4-piece vertical unreduced 128-bit PCLMULQDQ evaluation with 3-tier O(1) factorized suffix-power accumulation, and an exact 8-lane Z/2^64Z phase-rotated Fold monoid eliminate the 191.7M table-lookup and scatter costs across actual decoder-derived fragmented pieces (#3103 Priority-N 3.99M pieces, #3102 two-order 12k pieces, and Persistent III weighted relocations) while charging all acquisition, memoization, and memory traffic and preserving exact CRC-32/BZIP2 and Fold semantics?"
+draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@77b19c28a840b7ca011271ae58872c08c62cb873", "research/composition-probes/deferred-placement/README.md@77b19c28a840b7ca011271ae58872c08c62cb873", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@77b19c28a840b7ca011271ae58872c08c62cb873", "src/crc.rs@77b19c28a840b7ca011271ae58872c08c62cb873"]
+checkpoint = "research/symbolic-vertical-collective-crc"
+base = "77b19c28a840b7ca011271ae58872c08c62cb873"
+released = false
