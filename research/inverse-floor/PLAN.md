@@ -2222,3 +2222,59 @@ clears this bar in D, find the corresponding allocation in an
 actual paid construction and reader, subject to fresh claim
 and queue reviews for shared production experiments. Real
 thermal fitness and i9 performance remain open.
+
+AK result · RETENTION ONLY, in this evaluator. All D, L, A
+grouped retention pairs improve in the descriptive intervals.
+D→Dkeep 0.8849 [0.8431,0.9337] serial and 0.8324
+[0.7238,0.8560] with three workers, 14/15 paired wins each.
+Dkeep median 110.49 ms and 74.12 ms. AJ offsets vs Dkeep
+1.0138 and 0.9895, AJ lengths 0.9985 and 0.9620. Every matched
+AJ v Dkeep interval covers 1. Akeep 71.91 ms, no evidence of an
+address benefit. Keep Dkeep as the economical control. See
+retained.py retained.tsv retained.log (100 CPU ticks/s). The
+central 4th..12th observations give nominal 96.484375% assuming
+independent pairs and a continuous common distribution. The VM
+scheduler need not satisfy these hypotheses.
+
+The exact last steady-state schedule initializes 680,433,650 and
+680,436,499 B by resize in grouped D, zero with retention,
+unchanged output capacity 1,799,952 and 10,800,480 B. Dsolo
+with workers initializes 217,867,582 B and DsoloKeep/Dsolo is
+0.972 [0.887,1.398]. Retention × grouping interaction 0.871
+[0.642,0.912]. This is logical initialization by the API,
+not actual DRAM or a count of retired memsets. The small
+blocks and deterministic assignment matter.
+
+Do **not** apply a discount to an actual reader. In the paid
+parallel path src/parallel.rs POOLED_FROM = 64 KiB, small blocks
+are intentionally denied a pooled output. In src/lib.rs the
+runs path preserves prior length. The older 2026-12-09
+open-slot-preparation and 2026-12-10-2145-seat-a-close-delimiter
+also distinguish this cost. The frozen #3053 multi-block
+direct arms clear each mixed loan explicitly and then resize.
+Their relationship to a stable-length implementation needs a
+separate interpretation; no change to the frozen test.
+
+### AK2 · count this confound for the registered layouts
+
+Replay the frozen 3acd4f7f job/loan routing from pinned exact
+block lengths and raw counts, count logical zero initialization
+only where the actual registered APIs request it in the inverse
+output or temp. Cross-check the simulation against all observed
+grouped and individual AK values. Include 12 post-warm rounds,
+no wall or traffic inference. Read production pool qualification.
+No change to physical recipes.
+
+AK2 result · QUALIFICATION. The registered 3acd4f7f layout
+has logical background initialization in all arms. In each of
+the 12 rounds after warm-up, R, B and I ask for 509,413,519 B
+in temp, G for 680,390,912 B in temp. C, P, F and S ask for
+309,667,883, 680,495,843, 681,395,170 and 681,396,842 B in
+the output, respectively. This model covers explicit resize
+zeroes, excluding actual emitted data and other allocation
+costs. The 16 matched AK simulation counters agree including
+per-worker rotation of loans. G and P are very close in volume
+despite different locations and timing. P vs C combines a large
+initialization change with grouping. No independent estimate
+of time per initialized byte, no sign prediction. This
+qualification should accompany the actual result.
