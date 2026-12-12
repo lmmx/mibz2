@@ -53,7 +53,7 @@ struct Tape {
 // Heavy means a maximal run of width > 16, except that the marked
 // occurrence is always thin. Only its owning chunk can need to be redone.
 struct Batch {
-    int tile;
+    int tile,prior;
     uint64_t bits;
 };
 inline uint64_t low(int n){return n==64?~uint64_t(0):(uint64_t(1)<<n)-1;}
@@ -88,13 +88,14 @@ struct Tab {
             if(len>0) heavy.push_back({n+off,j,p.width+off,len});
         };
         auto small=[&](int len) {
+            int q=p.thin;
             p.thin+=len;
             if(compact) {
                 while(len) {
                     int tile=m>>6, bit=m&63, take=std::min(len,64-bit);
-                    if(p.data.empty()||p.data.back().tile!=tile)p.data.push_back({tile,0});
+                    if(p.data.empty()||p.data.back().tile!=tile)p.data.push_back({tile,q,0});
                     p.data.back().bits|=low(take)<<bit;
-                    len-=take;m+=take;
+                    len-=take;m+=take;q+=take;
                 }
                 return;
             }
@@ -140,7 +141,7 @@ struct Sizes {
     int chunks=0,over=0,prefix=0,look=0,redo=0,serial=0,resolve=0,last=0;
     int clips=0,arcs=0,units=0,joins=0,rods=0;
 };
-struct Fragment {int base; vector<uint16_t> q; int first; vector<Batch> data;};
+struct Fragment {int base; vector<uint16_t> q; int first; vector<Batch> data; int prior,length;};
 struct Layout {
     Atlas g;
     int n=0,m=0,root=-1;
@@ -166,7 +167,7 @@ struct Layout {
                 s.large+=p.thin>255;
                 s.saved+=t.m<=256?p.thin:0;
                 at[b+1]+=p.thin;
-                queue[b].push_back({m,std::move(p.q),int(origin.size()),std::move(p.data)});
+                queue[b].push_back({m,std::move(p.q),int(origin.size()),std::move(p.data),at[b+1]-p.thin,p.thin});
             }
         }
         s.last+=pile.size();

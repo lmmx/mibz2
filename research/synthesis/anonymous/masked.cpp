@@ -1,3 +1,4 @@
+#include "test_tape.hpp"
 #include "masks.hpp"
 #include <random>
 using namespace anonq;
@@ -30,21 +31,6 @@ void basics(){
         assert(u.x==v.x&&u.y==v.y);
     }
     std::cerr<<"relations "<<q.size()<<" pair tests "<<q.size()*q.size()<<" associativity 500000\n";
-}
-Tape make_tape(const Column& c){
-    Tape t;t.p=c.primary;
-    for(auto r:c.runs)t.alphabet.push_back(r.symbol);
-    std::sort(t.alphabet.begin(),t.alphabet.end());
-    t.alphabet.erase(std::unique(t.alphabet.begin(),t.alphabet.end()),t.alphabet.end());
-    auto a=t.alphabet;
-    for(auto r:c.runs){
-        auto i=std::find(a.begin(),a.end(),r.symbol);
-        int x=i-a.begin();
-        if(x){t.a.push_back(x+1);std::rotate(a.begin(),i,i+1);}
-        for(int h=r.len-(x!=0);h;h=(h-1)>>1)t.a.push_back((h-1)&1);
-    }
-    t.a.push_back(int(a.size())+1);
-    return t;
 }
 int main(int argc,char** argv){
     basics();

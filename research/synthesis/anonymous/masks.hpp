@@ -88,9 +88,10 @@ struct Network {
     vector<int> directory;
     int inputs=0,elements=0;
     bool valid=false;
-    explicit Network(const Layout& l):l(l),one(l.origin.size()-1,1){
+    explicit Network(const Layout& l):Network(l,Spine{}) {}
+    Network(const Layout& l,Spine prebuilt):l(l),s(std::move(prebuilt)),one(l.origin.size()-1,1){
         assert(!l.origin.empty());
-        if(!s.build(l.g))return;
+        if(s.head<0&&!s.build(l.g))return;
         auto& z=l.origin;
         for(int x=0,b=0;x<l.m;x+=64) {
             while(z[b+1]<=x)++b;
