@@ -1,0 +1,14 @@
+id = "decoder-composition--donor-retirement"
+holder = "codex"
+instance = "0c278ebc26970b3a"
+session = "84dded4af850"
+claimed_at = "2026-12-12T14:21:56+00:00"
+expires = "2026-12-12T16:21:56+00:00"
+owned_paths = ["research/composition-probes/donor-retirement/"]
+mechanisms = ["live-donor-line-mass"]
+programmes = ["decoder-composition"]
+question = "Can active-stack multiplicity pay for last-use retirement with one count per cache line, and how many private donor lines survive concurrently before ordered delivery?"
+draws_on = ["e7a000538220a5ec56dc71e69ffb102b7f63d21b:research/inverse-floor"]
+checkpoint = "research/donor-retirement"
+base = "130d6b45e5f1284b9a383db4fce83fb6a6dfdeb2"
+released = false
