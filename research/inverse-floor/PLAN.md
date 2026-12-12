@@ -3057,3 +3057,53 @@ Whole census, read-only archive. Explore exact dominance
 and interactions. Aim <75.29 MB, ≤9.01M actions with
 ≤250k extra inspections. Investigate page size, width and
 affine coalescence if close. Keep a Pareto frontier.
+
+AW result · sharp split. See hierarchy.py hierarchy.tsv.
+42,669 layouts over the pin. Verify every action and count
+under new positions. The new address model brings the
+whole representation below Dkeep's size *and* burst count
+(e.g. minimum 16, gate 8 at 70,293,704 B, 8,395,829
+actions) but takes 496,387 page probes to recover the
+clock. Gate 16, 68,020,407 B, 8,967,293 actions and
+555,293 probes. Minimum 8, gate 12 gives 67,239,512 B
+and 9,783,197 actions. No full pass. The dense reference
+address compiler is itself slow, >3 s per copy in the
+three concurrent diagnostic shards. Keep as a size screen.
+All 15,516 block-by-minimum-by-width cases gave the same
+pool length, dummy count, action count and scans using
+the active width or the **actual** total after clipping.
+This despite at least 1.39M positions having reduced
+saturated masses in each minimum, 3.52M for minimum 16.
+
+A structural reason to try to prove this: before
+protecting counts, discarding copies shorter than L
+changes *no* mass of an occurrence that remains a copy.
+Any later range reusing such a position is an ancestor
+and therefore contains that entire occurrence, so cannot
+be shorter than L. This says nothing yet about clipping a
+different occurrence's context. Check the pointwise version
+instead of relying on coincident totals.
+
+### AX · pass through the unrelated commands in one instruction
+
+The seed page lookup in AW inspects many unrelated aliases.
+A count can only have an identity occurrence. The first
+anchor of the page is an identity-containing command.
+Every command has 20 source bits and 6 true-length bits,
+leaving 6 for a conservative jump towards the next
+identity-containing command (maximum 63). Skip only
+commands known to have **no** identity positions. One
+lookup may land on another alias if the gap is large.
+Within a maximal increasing address run, identity is a
+prefix, because an alias always points to a surviving
+position to its right. The next identity cannot sit at the
+immediately following address of an alias. This also
+protects the page directory construction of AW.
+
+Test the page × jump rule including 64/128/256/512/1024
+spacing and original control. Independently audit pointwise
+post-clip mass over all positions that remain copies,
+and check **every** cut pattern in short adversarial
+constructions. Seek an explicit exception around a count
+and a repair valid without looking ahead past the edit.
+Carry any progressing schedule to the clock comparison.
