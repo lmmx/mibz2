@@ -1,0 +1,29 @@
+
+running 4 tests
+test keep::tests::regrow ... ok
+test sealroute::tests::byte_counts_and_missing ... ok
+test sealroute::tests::tails ... ok
+test sealroute::tests::all_short ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+
+D B 75291579, mixed header 312 x 431
+wire 70283300 supplied [70297092, 70294506, 87698550, 87699412] all preparations together 44.077726ms
+usage 4 0 933 0 0 1799952 1799952
+usage 5 0 933 0 0 1799952 1799952
+usage 3 3 933 0 0 10800480 1800188
+usage 1 3 933 0 0 10800480 1800188
+usage 1 0 933 0 0 1799952 1799952
+usage 0 3 933 0 0 10800480 1800188
+usage 7 0 933 0 0 1799952 1799952
+usage 2 3 933 0 0 10800480 1800188
+usage 6 0 933 0 0 1799952 1799952
+usage 4 3 933 0 0 10800480 1800188
+usage 6 3 933 0 0 10800480 1800188
+usage 7 3 933 0 0 10800480 1800188
+usage 8 0 933 0 0 1799952 1799952
+usage 3 0 933 0 0 1799952 1799952
+usage 0 0 933 0 0 1799952 1799952
+usage 8 3 933 0 0 10800480 1800188
+usage 5 3 933 0 0 10800480 1800188
+usage 2 0 933 0 0 1799952 1799952

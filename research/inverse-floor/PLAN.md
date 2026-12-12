@@ -8066,3 +8066,33 @@ P² and independent start, paying the same unroll in
 a one-lane control 8. Compare to 0 Dkeep. Check if
 any arm beats 0 in both. Retry observations trading
 setup and resolution only if supported by evidence.
+
+CM26 e result · MISS. ./sealread.sh && python3 sealread.py
+>sealread.txt. Single-cycle and primary assertions, raw
+and decoded matches every block, CRCs, combined, bytes and
+ordered consumer fold. The synthetic test caught a final
+closure check that incorrectly swapped square lanes again
+on odd sizes, fixed before the workload. All eight lose
+to Dkeep in every pair. Direct 4B and intervals with
+guard at 2.621 and 1.943 times Dkeep, supplying an extra
+bit did little. More important, in both VM schedules,
+converting 4B to 8B and reading the new wider values inside
+the clock beats getting those values directly in advance
+(.7660, .7660). Some of the work we excise for an oracle
+may actually help. P² vs P with the same level of unroll
+at .779 and .797. Steal ticks and scheduler material.
+
+CM26 f · Is recent use sufficient? Fully paid within the
+evaluator, a read-only 64B stride across all needed link
+lines just before use, a real copy to the same reusable
+local Vec used by the conversion, and a separate compact
+P to fresh P² version. Keep guard, unroll and count
+checks. Map versus supplied and copied values, no
+subtraction of phase costs. Against Dkeep and same
+.2/.3-style comparisons as e. Seven paired VM rounds,
+one full correctness round, 0 and 3 workers. Independent
+residency recency via a reversed refill starting from
+the last link line. Same downstream code function for
+all versions using wide, another for all using square.
+For the major tests, require corresponding signs for
+both schedules, retaining all data.
