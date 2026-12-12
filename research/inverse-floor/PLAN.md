@@ -3556,3 +3556,47 @@ classification from raw. Screen ≤75,291,579 bytes and
 separate evidence before claiming a price for acquisition.
 If a close arm exists, carry its actual unsimplified output
 through validation, delivery and consumption in the VM.
+
+BD result · gate MISS. All h, all ordinary and marked
+runs checked. See meridian.{cpp,py,tsv,txt,log}. Added
+10,024 / 9,349 / 8,249 / 6,833 terminals. All 12,029
+edits obtained on the thin letters alone. At 16 the
+original 831,049 bands become 834,217 with 622,653
+packet references for 8,199,136 ordered visits. At 8,
+L=8, 80,302,613 B and 9,157,848 actions, lean price
+78,561,560 B. No passing row at either price. Most
+deficit vs D is the extra 4.55 MB of literals at this
+cell. Even the bare count has expensive proof accesses.
+At h16 the marked order with term creation alone is
+512 ms ×1 on VM. The claim here is the exact constructive
+link, not a timing floor.
+
+### BE · group by actual width of the whole placement
+
+The unit that can be addressed at one stroke is the
+entire ordered list of direct chain visits in a band.
+In BD its bytes are already derivable before permutation
+order. Test paying for each such concatenation once,
+even if equal to another spelling. Compare including
+the terminal letter in the reusable phrase vs keeping it
+in literals. Always inline one-use and pure singletons
+in the main comparison. In raw lengths and absent edits,
+inlining a sole reference keeps byte cost and cannot
+raise the number of fixed-size actions. For a word of
+length L chosen w times at most 2w additional actions
+arise by separating from both literal neighbours. This
+gives a sufficient threshold (w−1)L≥2wλ at action
+valuation λ. A lighter rule uses half that threshold.
+Include actual cursor charges for the screen regardless.
+No claim about the optimality of a threshold.
+
+h=4,5,6,7,8,9,10,12,14,16,24,32. Evaluate thresholds
+1,2,3,4,5,6,7,8,9,10,12,16,20,24,32 both by literal
+length and by saved volume per occurrence (w−1)L/w.
+Full BD preflight with exact marks, raw bytes, **both**
+censuses. Require ≤75,291,579 B and ≤9,022,856 actions.
+Select least B among passing, and the least-action
+passing layout, then select a matched h16. Reconstruct
+physical instructions and compare with Dkeep as in AZ,
+or isolate the obstruction and try alignment work. No
+inline variable-length moves in the measured interpreter.
