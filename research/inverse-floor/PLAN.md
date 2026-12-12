@@ -5690,3 +5690,47 @@ occupying that field. Keep the geometry fixed. Test
 all k on the pin and on synthetic words. For k>1
 compare also the limit using the full recovery horizon.
 Pass the same gates on each, without post hoc omissions.
+
+CH results · PASS structural. ./lift.sh && ./proof.sh && python3
+proof.py. Every short width recovered in the 90,000 synthetic cases
+per channel count (1,712 / 3,497 / 8,394 within the indicated
+horizons). Identity updates on all 65,536 repeat pairs included.
+In the pin all three inputs to the constructor (known, projection
+in both physical orders), both real output orders, all scripts
+checked after symbolic validation. Every normalized register checked
+against the corresponding final word including direct unpacking
+where applicable. Nine 32-bit formats g=2..10, fixed across blocks.
+20 bits of donor, g-bit fresh gap, (12−g)-bit length less threshold
+with zero escaping to one or two full words. Each compact script
+was unpacked against the original 64-bit actions. Payload includes
+4 B final size, 12 B per slot, 12 B per large block for the open
+choices, and all gap exceptions, excludes vector headers. See
+proof.txt. Packed execution not timed by this step.
+
+Unchanged 20,562,021 visits. Omit the equal frames leaving
+1,969,838 strict definitions. At k=1 their verification belongs
+in an existing cut field. The extra active registers including
+path checks peak at **260 B** primary only (16 deep plus one
+check), 996 B open ascending, 1,012 B descending. Additional
+constants 67,584 B shared. Larger working geometry still present.
+Open ascending k1, threshold 4. 2,908,406 copy actions recovered
+from proof residues, 4,753,239 extra literal bytes, 2,505,491
+references left. 40,506,495 B with fixed 64-bit references,
+32,827,947 at g4, maximum 32.1287%. At threshold 3,
+32,562,995 B, max 32.1127%. Even zero with g4 just reached
+the structural goal at 39,011,736 B, max 38.70956%. At k2
+threshold 8, 1,962,331 references and 33,953,273 B at g6.
+At k4 threshold 16, 1,481,555 references, 38,257,396 B.
+k2 / k4 cost 148,168 / 296,336 B extra active storage in the
+open ascending trial. The affine gain from reducing strict
+frames is independent of the algebraic lift.
+
+Serial diagnostic from placed weighted strips, open ascending.
+One timed observation per mode per block with reference controls
+still allocated. K1,K2,K4 compile only 1112/1135/1213 ms x1.
+Order+CRC bind 0.94/1.05/1.32 ms. Only the bind moved from
+CG's tens of ms due to normalized positions and factor tables.
+Later scalar uncompressed execution with fresh buffer
+79.81 / 75.72 / 63.04 ms x1. Interleaving all thresholds
+0..4 in the 5-arm audit version changes these times. No
+matched scheduling evidence yet.
