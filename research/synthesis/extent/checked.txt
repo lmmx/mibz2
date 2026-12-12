@@ -1,0 +1,13 @@
+common aligned observation (0, 5, ((((3, 2), (6, 2)), '10'), (((2, 2), (5, 2), (8, 2)), ''), (((2, 7), (5, 2), (8, 2)), ''), (((1, 1), (4, 2), (7, 2)), '0'), (((1, 2), (4, 2), (7, 2)), '0'), (((1, 2), (4, 2), (7, 2)), '0'), (((1, 7), (4, 2), (7, 2)), '0')))
+tile histogram and exit ranks ((2, 5, 6, 7, 2, 2), (0, 3, 2, 1, 4, 5))
+payload origin 273 primary 434 crc 0x177f0682
+a 3629354 264 7566bcaadc245f0576cb0a71b2125202551bc2b1a83df23897fdb9a44f001b73
+histogram (146, 143, 50, 144, 51, 50) exit order (3, 5, 2, 0, 4, 1) raw 584 expanded 872
+counts (raw index, row, expanded index, repeated, value) [(25, 566, 25, 0, 127), (129, 427, 255, 0, 17), (271, 359, 413, 3, 17), (280, 18, 438, 3, 0), (377, 521, 534, 17, 63), (402, 103, 621, 17, 0), (451, 324, 669, 0, 7), (479, 532, 703, 3, 63), (490, 243, 776, 17, 3)]
+output 1922f3dbfa2dce3e96d7d43bda8b585e09504afb6dcf440714e9012a62832142
+b 3504075 264 c6ed03bbf4d207c0e7888d170a70c835855ab2814c294d6effe66bb6c19902f2
+histogram (146, 143, 50, 144, 51, 50) exit order (3, 5, 2, 0, 4, 1) raw 584 expanded 813
+counts (raw index, row, expanded index, repeated, value) [(26, 477, 26, 3, 17), (92, 463, 108, 0, 17), (266, 103, 298, 17, 0), (277, 324, 308, 0, 7), (344, 521, 381, 17, 63), (378, 149, 477, 3, 3), (488, 580, 589, 0, 127), (495, 222, 722, 17, 3)]
+output 5433854cd1e8be0c24d4dd425146b33fa8230f4c2a31476a6d26d6f6b4890acd
+different aligned bytes 48
+one 12-block stream, bytes 3008 expanded 10110 vectors 64 combined 0xa2f2e2ac

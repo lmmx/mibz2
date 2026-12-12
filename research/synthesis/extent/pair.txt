@@ -1,0 +1,7 @@
+size 23 n 584 point 434 crc 394200706 index 2513549 primitive 4116 valid 2368504 edits 2368504
+prefix 210 189 82 171 102 221
+suffix 141 91 171 203 57 181
+first 3629354 len 872 count 25 hits 9
+second 3504075 len 813 count 26 hits 8
+hist 146 143 50 144 51 50
+exit 3 5 2 0 4 1
