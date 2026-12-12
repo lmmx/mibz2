@@ -1,0 +1,14 @@
+id = "decoder-composition--kraft-jump-scout-certificates"
+holder = "antigravity"
+instance = "f96f583bc78b4ac2"
+session = "254d97bd418d"
+claimed_at = "2026-12-12T17:10:32+00:00"
+expires = "2026-12-12T20:10:32+00:00"
+owned_paths = ["research/composition-probes/kraft-jump-scout-certificates/"]
+mechanisms = ["kraft-header-jump-boundary-scout", "preparsed-cert-inline-pull-decoder"]
+programmes = ["decoder-composition"]
+question = "Can header-only Kraft-expected-length jump discovery (JumpScout: parsing block headers once to predict next_block_bit = header_end + E_kraft and running bounded bidirectional outward F4 probes with cheap header pre-validation, online ratio calibration, and exact bit-chain speculative rollback) discover independent compressed block boundaries by inspecting <5% of Wikidata bytes (vs 100% in F4/AVX2), and when composed with inline on-demand pre-parsed BlockCert publication (eliminating header re-parsing and Vec<u16> handover), runt-block coalescing, and bounded streaming/slice pull workers across Stock and Flat+Tour, reduce boundary-discovery traffic, worker starvation, CPU, and RSS vs shipped BzReader and pooled.rs while preserving byte-exact and malformed-input parity?"
+draws_on = ["e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/composition-probes/pool-vs-reader-regime", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/composition-probes/flat-spelling-tour-factorial", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/parallel-bitstream-scan", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:research/pooled-division"]
+checkpoint = "research/kraft-jump-scout-certificates"
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+released = false
