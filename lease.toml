@@ -11,4 +11,4 @@ question = "Test whether two-stack paired spans (326bdb12618d252330d3ecc4d7080ab
 draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md"]
 checkpoint = "research/two-stack-direct-output"
 base = "c9db372ceeb9cd22243159718700b5cec4397d7a"
-released = false
+released = true
