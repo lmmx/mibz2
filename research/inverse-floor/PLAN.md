@@ -5519,3 +5519,70 @@ paired CPU .89189, GuardRaw/Dkeep 1.30843 [.94117,2.23134].
 No robust pool inference. The opportunity is a physical address
 change without the full late construction shown in CB. This has
 not established equivalence of the resulting costs.
+
+## CG · verify at the first visit with no output loan at all
+
+Take D's distinction between a decision and its byte lifetime
+seriously. In BW the first occurrence of an interval immediately
+emits all the bytes so that later uses can copy. Can we close
+the verification obligation at that first occurrence and **only
+then** ask for the loan to spell into? Avoid a second geometric
+walk. This also revisits AS, where the short copies had already
+been materialised even to record the history.
+
+Read the raw orbit backwards as in BW. Let H be the number
+of expanded bytes scheduled so far, counted from the *right*
+in the provisional physical concatenation. Maintain any
+degree <128 representative S of the global unaugmented
+polynomial modulo P. The next weighted letter a repeated m
+times contributes
+
+    a (1 + q + ... + q^(m−1)) q^H         q=x^8.
+
+On opening a wide frame remember H0 and S0. On closing it
+the contribution of the whole definition is Δ=S xor S0, at
+physical offset H0. At a later repetition with current H add
+
+    Δ q^(H−H0).
+
+No inverse shift per donor. H−H0 is already the distance
+between the two copy ends. A donor may itself have used any
+number of such repetitions. No scan or spelling of that word
+was needed. Save Δ in the displacement handover. The checksum
+clock need never be fed a replayed byte. The same operation
+closes an entire open path. After order is known (the block
+check cannot finish before that), the path with physical
+offset H0 and final right offset T contributes Δ q^(T−H0),
+allowing signed exponents. Accumulate, add the seed at the
+full expanded length, multiply by x^32 and reduce once. If
+there is only the primary no relocation is needed. This is
+a genuine validation effect only for a correctly functioning
+emitter. It cannot catch memory faults like a check on the
+returned buffer. No production validation contract change.
+
+Pay polynomial advancement by two factors for offsets
+<2^20. Split H into high and low ten bits. For a single
+byte multiply the two reduced 32-bit factors, giving at
+most 63 bits, then by the letter (or its weighted effect).
+For a full representative multiply the upper half by a
+factor whose low-table exponent includes another eight
+bytes. Four PCLMUL in all. Elide singleton saved registers.
+Larger displacements use slower powers. Test the identities
+and cancellation on synthetic expressions before the pin.
+
+Issue chronological fresh symbols, special repeat markers,
+and back references at this first visit. No late output
+loan even allocated until all checks pass. Test both
+physical orders for BV and primary-only on the pin. Assert
+all first-visit counts, verification of both inputs from
+one emission schedule, no dense order or expansion in
+the verifying construction after weighted grants, CRC of
+every individual path independently at replay, byte and
+ordered fold identity. Measure the extra live storage,
+the price of later spelling with no second walk and
+asymmetry of the clocks. Consider program sizes with and
+without packing. Target ≤30% of decoded volume and ≤40%
+late material for every large block under a fixed-width
+pointer format, including all orders. Record misses. Accept
+no false extrapolation from an early check to a cheap
+decoder.
