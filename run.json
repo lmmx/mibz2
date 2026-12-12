@@ -5,11 +5,11 @@
   "custodian": "a9e41f9fe65e4b42",
   "custody_deadline": "2026-12-12T18:39:51Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 16; shared preference: complementary mathematical/architectural constructions preserving Flat spelling and absorbing-sentinel touring gains while reducing physical costs (PRs #3070/#3072/#3073, 2026-12-12-1607-physical-issue.md). Rust toolchain 1.99.1 pre-warmed. Peer 1 launched for own-clone preflight. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 16; shared preference: complementary mathematical/architectural constructions preserving Flat spelling and absorbing-sentinel touring gains while reducing physical costs (PRs #3070/#3072/#3073, 2026-12-12-1607-physical-issue.md). Peer 1 own-clone preflight verified (isolated single-worktree clone and live atomic hold on origin); remaining 15 own-clone peers admitted concurrently (16 started, 0 refused). Bounded join active; no refill. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=16",
   "requested": 16,
-  "started": 1,
+  "started": 16,
   "started_at": "2026-12-12T16:39:51Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T16:40:12Z"
+  "state": "active",
+  "unarchived": 16,
+  "updated_at": "2026-12-12T16:48:43Z"
 }
