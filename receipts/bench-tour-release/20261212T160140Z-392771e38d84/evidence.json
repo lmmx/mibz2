@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-tour-release/20261212T160140Z-392771e38d84",
+ "bundle": "tour-release/run-20261212T160144Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "240ee0d85d84517199fa0687b6573dbf6630fa7c",
+ "head": "",
+ "outcome": "{",
+ "repo": "lmmx/mibz2",
+ "run": "tour-release/run-20261212T160144Z",
+ "schema": 1,
+ "sha256": "d9db3244b66931835b03069e240dab565d3945310d3ba8fb3fb31b738de63ca5",
+ "size": 2828044
+}
