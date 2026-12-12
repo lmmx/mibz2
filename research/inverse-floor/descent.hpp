@@ -31,8 +31,16 @@ struct Descent {
         links.assign(q.p.size(),{0,0,inf});
         pool.clear();
     }
+    struct Silent{
+        void skip(u,u,u){}
+        void seal(u,u,u){}
+    };
     template<bool SPELL>
     bool compile(Ink&q){
+        Silent nop;return compile<SPELL>(q,nop);
+    }
+    template<bool SPELL,class Observer>
+    bool compile(Ink&q,Observer&observer){
         u rendered=0,total=0;
         for(u w=hi;w>=lo;w--){
             u count=offset[w]-offset[w-1];
@@ -66,6 +74,7 @@ struct Descent {
                     assert(z.len&&z.w>w);
                     children.push_back(k);++c.wide;total+=w;
                     x=z.to+dx;
+                    observer.skip(k,x,w);
                 }
                 r.end=children.size();
                 c.max_fan=std::max(c.max_fan,r.end-r.begin);
@@ -92,6 +101,7 @@ struct Descent {
                     if constexpr(SPELL)pool.push_back(b(t.a));
                     rendered++;t.to=landing;t.start=base;t.len=rendered-base;
                     ++c.done;c.full+=t.len;
+                    if(r.prior==inf)observer.seal(j,landing,w);
                     j=r.prior;
                 }
                 c.chain=std::max(c.chain,words);

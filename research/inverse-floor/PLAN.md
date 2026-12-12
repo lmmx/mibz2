@@ -3856,3 +3856,51 @@ in a head with zero residue need no events after the
 fact. A head containing no other active landing needs
 only *one* weighted event anywhere inside its image.
 Classify which holes in F can affect any name order at all.
+
+BI result · order exact, expensive dense derivative.
+233,343 small layouts and 6,465 pin layouts (five
+cutoffs, three backends). 118,002,585 stable matches
+and 138,879,571 active dictionary bytes independently
+compared. At k=1 the full-landing scheme issues
+13,071,404 endpoint updates, 7,252,641 distinct, 6,117,473
+noncancelling, 4,046,776 positive intervals in raw rank
+order. At k16, 2,816,742 updates and 952,257 intervals.
+Matches I's coalesced run counts 2,627,758 and 469,371
+before equal-name compression, and all intermediate
+cuts. See difference.txt. Slabs compact used addresses,
+not reserved memory. All three use dense vector capacity
+for the names. Full gathering still ~185 ms at k1,
+84 ms at k16 in this reference, with placement later.
+
+### BJ · collapse all labels to one shared coordinate system
+
+The positions surviving in F are **the very same original
+row ranks** as in L. A surviving invocation at x lands at
+the source y of the next survivor. Mark the *source* slots
+paid by all proper calls and equal joins, without names,
+by one toggle at each end. They are disjoint by tiling.
+The bits for neighbouring intervals cancel. A prefix XOR
+across all bits gives a mask of surviving rows. Build
+its exclusive rank R. Then every source survivor x at
+offset d in head H issues one link, with both ends known,
+
+  R(x) → R(B_H.start+d).
+
+For a narrow letter use ordinary LF(x). There is no need
+to produce a list of F names to match, collect receipts
+or sort any of them. On each consecutive surviving range
+within H the destination rows are also consecutive, so
+only one rank probe is needed per range. The computation
+pays two bit writes per proper call at the moment of
+containment. Equal members can be omitted in an L sweep,
+or charged two more toggles. A 900,000-row bitmap fits
+112,504 B. Test 64- and 512-row rank sampling, all
+cutoffs and the full raw lap, exact same identities and
+ordered matches as BI. Count touched words, all probes,
+fragmentation and memory including the rank directory.
+Retain only the bitmap and width totals if useful. A
+further version may avoid one rank query per narrow
+letter by using the already grouped narrow LF entrances.
+For an inactive head no offset queries are required. A
+head with all its slots free needs one. Count the
+genuinely partial remainder explicitly.
