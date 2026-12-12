@@ -7072,3 +7072,38 @@ fraction of good powers. If few, build exact real k=2 or
 other low-power variant maintaining the slot assignment
 channel. Study proofs for a compiler needing no chronological
 grant apart from the mask, and its joint issue price.
+
+20:42:48 UTC deadline refresh. The active runtime now ends
+2026-12-13 20:42:48 UTC unless superseded. Honor the user
+extension only as far as authorized and stop no later than
+2026-12-15 17:27:50 UTC. Continuation on existing evidence.
+
+CM23 · ./powers.sh then python3 powers.py. 20,000 direct
+small checks and 1..64 both signs and powers of two to
+4096 cross-checked on real. Solved every power by taking
+differences of starts at equal lags. Of 71,775,258 nonzero
+power choices across 233 large jobs, 2,444,004 have any
+comparison ambiguity, 81,748 have cyclic group dependence.
+81k pairs at P (82,161), 70,009 at P², 28 unresolved groups
+in 23 blocks at P² where P was already repaired for order.
+First acyclic after one: 2 for 210 blocks, 3 for 17, 4 for
+2, 5 for 3, 9 for 1. A cycle may be a poor solver rather
+than missing information.
+
+CM23 b · P² only. Inspect every unresolved group. Every
+fixed group permutation rank gives a map from tentative
+target choices to actual source choices. A source needs
+only the relative order of the subset in each target group
+reached at least twice. Subsets coming from different
+sources are disjoint, because the links are bijective.
+Every assignment of these within-subset orders has a total
+order extending it. Hence, with fixed payload digits, one
+can settle existence exactly by testing the product of
+these factorials and checking a fixed signature. Try
+iteration first only as a witness. On failure, allow
+unnecessary higher digit bits for the same spelling, and
+if needed alternate coding of order. Prove feasibility or
+an exact obstruction, not a timing claim. Test a full
+compiler for P² if possible. Investigate whether ordering
+inversions can be confined to real pairs and guaranteed
+to terminate when two trajectories eventually separate.
