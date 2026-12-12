@@ -1,0 +1,14 @@
+id = "decoder-composition--two-stack-direct-output"
+holder = "antigravity"
+instance = "9108ebe77fe60a6c"
+session = "0d2a8c4538cf"
+claimed_at = "2026-12-12T08:13:34+00:00"
+expires = "2026-12-12T10:13:34+00:00"
+owned_paths = ["research/composition-probes/two-stack-direct-output/"]
+mechanisms = ["two-stack-span-direct-output"]
+programmes = ["decoder-composition"]
+question = "Test whether two-stack paired spans (326bdb12618d252330d3ecc4d7080ab5060f3c8b, direction selector fixed) can write final bytes directly without building a separate phrase list; measure construction, emission, delivery, and temporary bytes vs unchanged two-stack writer and (if promising) fully paid Wikidata x4 vs Open."
+draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md"]
+checkpoint = "research/two-stack-direct-output"
+base = "c9db372ceeb9cd22243159718700b5cec4397d7a"
+released = false
