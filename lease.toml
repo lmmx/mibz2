@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 15, one Seat B turn on state for the independent ordered-queues count-position intervention, cutoff 2026-12-13T15:06:00Z"
 base = "eeb8a60e5f5e06850fcd94912b506052d0cce3fc"
-released = false
+released = true
