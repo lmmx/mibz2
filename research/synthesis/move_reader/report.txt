@@ -1,0 +1,60 @@
+3 ms open_sk 927.826, tour_sk 844.874, fold_sk 844.524, wide_sk 886.581, slim_sk 872.445
+  tour_sk open_sk median 0.9073 range 0.6165..1.1793 below 9/10
+  fold_sk open_sk median 0.9349 range 0.7275..1.0132 below 9/10
+  wide_sk open_sk median 0.9216 range 0.7253..1.1870 below 8/10
+  slim_sk open_sk median 0.9363 range 0.7920..1.0049 below 9/10
+  fold_sk tour_sk median 1.0085 range 0.7941..1.2824 below 4/10
+  wide_sk tour_sk median 1.0738 range 0.8090..1.2302 below 3/10
+  slim_sk tour_sk median 1.0297 range 0.8242..1.5352 below 4/10
+  wide_sk fold_sk median 1.0326 range 0.9027..1.2348 below 4/10
+  slim_sk fold_sk median 1.0573 range 0.8383..1.1971 below 4/10
+3 cpu open_sk 2821.437, tour_sk 2616.980, fold_sk 2577.502, wide_sk 2687.156, slim_sk 2680.569
+  tour_sk open_sk median 0.9195 range 0.6206..1.1396 below 9/10
+  fold_sk open_sk median 0.9304 range 0.7308..1.0501 below 9/10
+  wide_sk open_sk median 0.9255 range 0.7266..1.1308 below 8/10
+  slim_sk open_sk median 0.9348 range 0.7966..1.0087 below 9/10
+  fold_sk tour_sk median 1.0182 range 0.8258..1.2860 below 3/10
+  wide_sk tour_sk median 1.0685 range 0.8395..1.1959 below 3/10
+  slim_sk tour_sk median 1.0289 range 0.8514..1.5149 below 4/10
+  wide_sk fold_sk median 1.0274 range 0.9031..1.1789 below 4/10
+  slim_sk fold_sk median 1.0604 range 0.8502..1.1780 below 4/10
+1 ms open_sk 1885.105, tour_sk 1865.170, fold_sk 1826.160, wide_sk 1923.704, slim_sk 1946.914
+  tour_sk open_sk median 0.9809 range 0.8854..1.4863 below 7/10
+  fold_sk open_sk median 0.9788 range 0.8450..1.1021 below 6/10
+  wide_sk open_sk median 1.0150 range 0.8527..1.3640 below 4/10
+  slim_sk open_sk median 1.0011 range 0.9040..1.5603 below 5/10
+  fold_sk tour_sk median 0.9772 range 0.6111..1.0963 below 5/10
+  wide_sk tour_sk median 1.0139 range 0.7878..1.0771 below 4/10
+  slim_sk tour_sk median 1.0340 range 0.7299..1.1891 below 4/10
+  wide_sk fold_sk median 1.0284 range 0.8617..1.4161 below 2/10
+  slim_sk fold_sk median 1.0806 range 0.8696..1.5479 below 3/10
+1 cpu open_sk 2012.335, tour_sk 1979.573, fold_sk 1924.624, wide_sk 2017.744, slim_sk 2056.881
+  tour_sk open_sk median 0.9850 range 0.8842..1.4892 below 7/10
+  fold_sk open_sk median 0.9619 range 0.8380..1.1085 below 7/10
+  wide_sk open_sk median 0.9983 range 0.8754..1.3425 below 5/10
+  slim_sk open_sk median 0.9985 range 0.9016..1.5912 below 5/10
+  fold_sk tour_sk median 0.9816 range 0.6094..1.0728 below 5/10
+  wide_sk tour_sk median 1.0177 range 0.8043..1.0682 below 4/10
+  slim_sk tour_sk median 1.0425 range 0.7207..1.2010 below 3/10
+  wide_sk fold_sk median 1.0447 range 0.8915..1.3986 below 2/10
+  slim_sk fold_sk median 1.0806 range 0.8513..1.5228 below 2/10
+9 ms open_sk 1515.179, tour_sk 1447.507, fold_sk 1353.464, wide_sk 1524.871, slim_sk 1424.697
+  tour_sk open_sk median 0.9805 range 0.6124..1.5505 below 5/10
+  fold_sk open_sk median 0.9608 range 0.6489..1.1125 below 9/10
+  wide_sk open_sk median 0.9915 range 0.7963..1.9711 below 5/10
+  slim_sk open_sk median 0.8964 range 0.7012..1.1021 below 7/10
+  fold_sk tour_sk median 0.9337 range 0.6225..1.0596 below 7/10
+  wide_sk tour_sk median 1.0518 range 0.9160..1.3003 below 2/10
+  slim_sk tour_sk median 0.9692 range 0.6355..1.1450 below 5/10
+  wide_sk fold_sk median 1.1198 range 0.9982..2.0421 below 1/10
+  slim_sk fold_sk median 1.0606 range 0.8953..1.1198 below 3/10
+9 cpu open_sk 5915.960, tour_sk 5459.589, fold_sk 5137.828, wide_sk 5762.829, slim_sk 5369.688
+  tour_sk open_sk median 0.9259 range 0.6132..1.3727 below 6/10
+  fold_sk open_sk median 0.9417 range 0.6489..1.1162 below 9/10
+  wide_sk open_sk median 0.9765 range 0.7733..1.9183 below 6/10
+  slim_sk open_sk median 0.9181 range 0.6906..1.1233 below 7/10
+  fold_sk tour_sk median 0.9450 range 0.6855..1.0757 below 6/10
+  wide_sk tour_sk median 1.0696 range 0.9030..1.3974 below 3/10
+  slim_sk tour_sk median 0.9965 range 0.6960..1.1313 below 5/10
+  wide_sk fold_sk median 1.1128 range 0.9950..2.0384 below 1/10
+  slim_sk fold_sk median 1.0351 range 0.9163..1.1034 below 2/10
