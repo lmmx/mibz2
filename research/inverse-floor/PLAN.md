@@ -5113,3 +5113,46 @@ chronological late gaps. Aim <.9 paired median CRC
 against restarting the C++ port with second-to-eighth
 ratios below one on both N arrangements, while preserving
 the structural criteria. Compare fold as an interaction.
+
+BZ results · **no per-byte CRC tables needed**. See
+ragged.cpp, ragged.hpp, ragged.txt and ragged.log.
+First preflight plus nine rounds. C++ comparator ports the
+Rust stock formulas, including 16/8 tables and the full
+64B table finish. No measurement of Rust vs C++. The
+Barrett quotient for degree <64 uses
+high32( high32(v) · floor(x^64/P) ), where · is
+binary polynomial multiplication and P has degree 32.
+First advance the 128-bit residue by four bytes then
+reduce the high ≤31 bits with x^64 mod P. Four carryless
+products for the final reduction after any lane close.
+85,962 synthetic partitions with 713,993 prefix checks.
+Absolute position and all scatter geometry granted for
+this verification experiment. Covers every block including
+both 193-piece orders with identical physical rendering,
+N 32+ and gaps, and D-trim 32+ and gaps. Orders, CRCs and
+folds match in every mode at every replay.
+
+D's exact census reproduced: 3,992,660 calls, 191,735,268
+stock table lookups versus 28,004 with 431 calls. With
+ragged four lanes: 15,169,558 chunks vs 13,106,446,
+15.741% more (correcting a preliminary 15.76%). Extra
+loaded bytes incl tails 33,012,732. Logical ragged
+CLMUL 30,343,426. 15B guard per block. The alternative
+deferred case adds 127,765,120 B of physical-order
+residue writes+reads and 31,943,004 B of physical ends
+and indices in addition to 31,941,280 B of schedule.
+The deferred calc may prepare without order, later bind
+by powers of the actual next span length. Factor powers
+by radix 64 so only 4,160 constant bytes plus masks.
+
+Serial VM x1 trimmed N, same early storage and late gaps,
+paired medians vs finishing the control at every call.
+Ragged .4074 [.3870,.4678] CRC, .6158 [.5817,.6472]
+including byte consumer. Deferred .3023 [.2881,.3179],
+.5503 [.5433,.6009]. Deferred CRC median 51.35 ms,
+with its two subintervals 38.16 and 14.02 ms. Do not sum
+medians. Untrimmed N ratios .4065 / .2980 CRC. No
+comparably large effect in the 193-slice case, and
+nothing suggests beating a full contiguous check.
+The ordered byte fold is now often larger than CRC
+itself at N. That affects the next question.
