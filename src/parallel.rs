@@ -1183,9 +1183,50 @@ impl Source for ChannelSource<'_> {
     }
 }
 
+// Lab only, #3142. The private scanner is the only thread constrained here.
+// At this call site it has no children and has not issued any work.
+#[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+fn place_lab_scanner() -> bool {
+    use crate::scan_oracle as pin;
+    const INNER: bool = false;
+    // Even concurrent ordinary decodes must not race over the research selector.
+    static SELECTOR: Mutex<()> = Mutex::new(());
+    let _guard = SELECTOR.lock().unwrap_or_else(|e| e.into_inner());
+    if pin::mode() != pin::Mode::Scan || pin::scanner_pin_ok().is_some() {
+        pin::place_scanner();
+        return pin::scanner_pin_ok() != Some(false);
+    }
+    let cpus = std::fs::read_to_string("/proc/thread-self/status")
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))
+                .and_then(cpu_list)
+        });
+    let Some(allowed) = cpus else {
+        return false;
+    };
+    let Some(&cpu) = allowed
+        .iter()
+        .rev()
+        .nth(usize::from(INNER))
+        .or_else(|| allowed.last())
+    else {
+        return false;
+    };
+    pin::set_scanner_cpu(Some(cpu));
+    pin::place_scanner();
+    let verified = pin::scanner_pin_ok() == Some(true);
+    pin::set_scanner_cpu(None);
+    verified
+}
+
 fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+    let placed = place_lab_scanner();
     #[cfg(feature = "scan-oracle")]
     {
+        #[cfg(any(not(target_os = "linux"), miri))]
         crate::scan_oracle::place_scanner();
         if crate::scan_oracle::mode() == crate::scan_oracle::Mode::Replay {
             return replay_scanner(shared, rx, jobs);
@@ -1216,6 +1257,12 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         drop(st);
         shared.cv.notify_one();
     };
+    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+    if !placed {
+        return finish(Some(Error::new(ErrorKind::Internal(
+            "scanner placement failed".into(),
+        ))));
+    }
     loop {
         // a slot first, and a symbols buffer to reuse
         mark!(SlotWait);
