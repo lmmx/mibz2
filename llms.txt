@@ -31,6 +31,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ## Optional
 
 - [Blog](<https://lmmx.github.io/mibz2/blog/index.md>): What mibz2's experiments are finding, and where they go next.
+- [A physical research glider](<https://lmmx.github.io/mibz2/blog/2026-12-12-a-physical-research-glider/index.md>): Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine.
 - [Gliding past barriers in a research relay](<https://lmmx.github.io/mibz2/blog/2026-12-11-sequencing-research-turns/index.md>): How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum.
 - [A band cap cannot guarantee progress](<https://lmmx.github.io/mibz2/blog/2026-12-09-bounded-bands-and-progress/index.md>): A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts.
 - [The return boundary](<https://lmmx.github.io/mibz2/blog/2026-12-08-the-return-boundary/index.md>): Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree.
