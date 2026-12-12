@@ -1,0 +1,3 @@
+D anchor B 75291579, combined parse and reference linear compile (including raw and all quartet parity) [[47.446911ms, 735.869833ms], [43.91562ms, 598.598808ms]]
+k0 then k8 linear pool bytes, ops, alarms count [[27970728, 15397878, 42980], [44755639, 10220454, 42954]]
+actual harness header including D, direct and indirect graph, both linear controls 688 x 431

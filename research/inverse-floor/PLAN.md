@@ -1795,3 +1795,46 @@ and inline validation vs dense. Include the true one-copy generation
 cost from runs and mark; no paid decoder verdict from supplied
 programs. Measure alternative loop shapes if code shows a specific
 defect, preserving this pass.
+
+AE result · STOP at this layout. See programs.{tsv,py,log} and
+programmed.{tsv,py,log}. Both binary spellings fit even the 16-bit
+address space throughout the corpus. k0 uses 96,733,312 B direct,
+93,295,816 indirect. k8 86,766,047 and **78,061,721** B respectively.
+These include 36 B frames on the mixed scratch format (one length
+can be omitted if saving only direct), controls, guards, tiny
+rotations and alarms, plus separate expected CRC and stream metadata
+as always. A single unoptimized dual-form export is 208,739,275 B
+for both k and u32 use IDs. Cold parsing and conversion to both timed
+variants 47/44 ms ×1, reference linearization including hard audits
+736/599 ms. No parse in the timings. Each timed replica is distinct.
+Starting at maximal L runs and primary only, per-block single VM
+diagnostic sums, k0 and k8 respectively, shared Q3 111 ms, U 83 ms
+and 5.73 s, projecting U 1 and 434 ms, Book 11.90 s and 2.89 s, local
+program compilation 965 and 330 ms. No cost assigned zero by
+virtue of being outside a timed replay.
+
+All 1,724 blocks agree, 42,980 and 42,954 local possible counts
+(the remainder are frozen tiny periods with ordinary RLE1). Seven
+shuffled VM rounds in milliseconds, serial then 3+reader.
+
+|k|program|ms|paired / D|
+|--:|:--|:--|:--|
+| |D|137.28 / 89.61|1 / 1|
+|0|preordered|208.11 / 123.80|1.550 / 1.355|
+|0|direct|704.74 / 374.86|4.675 / 3.437|
+|0|indirect|683.50 / 296.01|4.921 / 3.331|
+|0|dense finish|750.74 / 356.04|5.614 / 3.658|
+|8|preordered|185.76 / 111.26|1.366 / 1.223|
+|8|direct|269.59 / 143.16|1.966 / 1.576|
+|8|indirect|255.04 / 150.24|1.839 / 1.528|
+|8|dense finish|348.81 / 188.81|2.507 / 1.966|
+
+Ratios, especially outlier ranges, do not sustain a close
+ranking. k8 direct/linear 1.450 and 1.289 despite just 84,205
+links per copy. k8 indirect/direct 1.019 and 1.032. k8 dense/direct
+1.409 and 1.247, k0 dense/direct 1.054 and 0.961. Reducing the
+role of the per-byte scan changes the price of the order. The
+linear control simultaneously removes piece bookkeeping, supplies
+order, splits the seam and makes the command stream sequential.
+Separate those interventions before pricing a residual ordering
+problem.
