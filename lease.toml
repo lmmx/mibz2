@@ -1,0 +1,14 @@
+id = "decoder-composition--priority-ring-tour-split-flat"
+holder = "antigravity"
+instance = "8f6572b3f4edc187"
+session = "1dcd1e97e004"
+claimed_at = "2026-12-12T17:12:20+00:00"
+expires = "2026-12-12T19:12:20+00:00"
+owned_paths = ["research/composition-probes/priority-ring-tour-split-flat/"]
+mechanisms = ["priority-follower-regenerable-ring-tour", "dual-domain-split-flat-shared-workspace"]
+programmes = ["decoder-composition"]
+question = "Can a priority-follower incremental-retirement absorbing-sentinel tour over a strictly bounded L2-resident page ring (guided by B_max(L)=1-1/L-ln(L)/L, testing u16 vs branchless 12-bit packed pages and exact evict-and-regenerate vs adaptive-lane caps) combined with dual-domain SplitFlat (u128 short words + flat LONG-only scratch sharing the same bounded workspace + compacted deduped ~44 KiB LONG spelling) preserve Flat x Tour's -7..-10% CPU win over stock while collapsing per-worker RSS delta from +2.58 MiB to <= +128 KiB across seq, public BzReader, and decode_pooled?"
+draws_on = ["research/composition-probes/pool-vs-reader-regime/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/priority-ring-tour-split-flat"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
