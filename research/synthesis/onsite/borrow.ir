@@ -1,0 +1,63 @@
+--------------------------------------------------------------------------------
+Profile data file 'borrow.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1012700736
+Trigger: Program termination
+Profiled target:  ./borrow /tmp/pin/wiki.bz2 verify borrow.b (PID 118589, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,605,373,278 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,394,947,362 (94.16%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,394,884,514 (94.16%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.onsite/borrow]
+3,394,866,749 (94.16%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,321,198,279 (92.12%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.onsite/borrow]
+3,321,196,729 (92.12%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.onsite/borrow]
+3,321,196,702 (92.12%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.onsite/borrow]
+2,151,739,596 (59.68%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.onsite/borrow]
+1,868,775,615 (51.83%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  918,792,589 (25.48%)  ???:<mibz2::open::onsite::Book>::render [/workspace/.onsite/borrow]
+  505,488,579 (14.02%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.onsite/borrow]
+  485,122,397 (13.46%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  477,053,234 (13.23%)  ???:<mibz2::open::Kernel>::induced [/workspace/.onsite/borrow]
+  456,787,750 (12.67%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.onsite/borrow]
+  448,812,023 (12.45%)  ???:mibz2::runs::front [/workspace/.onsite/borrow]
+  448,790,575 (12.45%)  ???:mibz2::runs::front_avx2 [/workspace/.onsite/borrow]
+  420,387,421 (11.66%)  ???:(below main) [/workspace/.onsite/borrow]
+  371,600,460 (10.31%)  ???:mibz2::rle::unrle_in_place [/workspace/.onsite/borrow]
+  347,698,613 ( 9.64%)  ???:mibz2::block::read_item_with_scratch [/workspace/.onsite/borrow]
+  297,231,777 ( 8.24%)  ???:mibz2::block::decode_runs [/workspace/.onsite/borrow]
+  297,216,692 ( 8.24%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.onsite/borrow]
+  210,425,888 ( 5.84%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,193,529 ( 5.83%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,190,012 ( 5.83%)  ???:main [/workspace/.onsite/borrow]
+  210,190,001 ( 5.83%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.onsite/borrow]
+  210,096,260 ( 5.83%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,096,259 ( 5.83%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.onsite/borrow]
+  210,096,253 ( 5.83%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.onsite/borrow]
+  210,096,249 ( 5.83%)  ???:bench::main [/workspace/.onsite/borrow]
+  113,160,690 ( 3.14%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.83%)  ???:mibz2::crc::clmul_update [/workspace/.onsite/borrow]
+   88,505,430 ( 2.45%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.onsite/borrow]
+   85,617,233 ( 2.37%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.onsite/borrow]
+   82,639,306 ( 2.29%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.onsite/borrow]
+   73,668,446 ( 2.04%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.onsite/borrow]
+   73,667,270 ( 2.04%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.onsite/borrow]
+   68,949,406 ( 1.91%)  ???:mibz2::open::take_thick [/workspace/.onsite/borrow]
+   46,531,943 ( 1.29%)  ???:mibz2::pooled::confirm [/workspace/.onsite/borrow]
+   25,972,077 ( 0.72%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.onsite/borrow]

@@ -1,0 +1,65 @@
+--------------------------------------------------------------------------------
+Profile data file 'tour.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1061789316
+Trigger: Program termination
+Profiled target:  ./tour /tmp/pin/wiki.bz2 verify tour.b (PID 118566, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,892,997,520 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,682,574,403 (94.59%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,682,509,949 (94.59%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.onsite/tour]
+3,682,492,151 (94.59%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,608,823,681 (92.70%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.onsite/tour]
+3,608,822,131 (92.70%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.onsite/tour]
+3,608,822,104 (92.70%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.onsite/tour]
+2,439,214,782 (62.66%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.onsite/tour]
+2,416,020,123 (62.06%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,016,877,822 (26.12%)  ???:<mibz2::open::Kernel>::walk [/workspace/.onsite/tour]
+  680,579,620 (17.48%)  ???:<mibz2::open::tour::Segments>::direct [/workspace/.onsite/tour]
+  678,181,087 (17.42%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.onsite/tour]
+  505,440,528 (12.98%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.onsite/tour]
+  456,738,196 (11.73%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.onsite/tour]
+  448,831,103 (11.53%)  ???:mibz2::runs::front [/workspace/.onsite/tour]
+  448,809,655 (11.53%)  ???:mibz2::runs::front_avx2 [/workspace/.onsite/tour]
+  438,242,679 (11.26%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,379,327 (10.80%)  ???:(below main) [/workspace/.onsite/tour]
+  371,590,422 ( 9.55%)  ???:mibz2::rle::unrle_in_place [/workspace/.onsite/tour]
+  347,846,503 ( 8.94%)  ???:mibz2::block::read_item_with_scratch [/workspace/.onsite/tour]
+  336,274,203 ( 8.64%)  ???:<mibz2::open::tour::Segments>::build [/workspace/.onsite/tour]
+  297,231,777 ( 7.64%)  ???:mibz2::block::decode_runs [/workspace/.onsite/tour]
+  297,216,692 ( 7.63%)  ???:mibz2::block::decode_runs_bmi2 [/workspace/.onsite/tour]
+  210,423,089 ( 5.41%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,189,482 ( 5.40%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,185,793 ( 5.40%)  ???:main [/workspace/.onsite/tour]
+  210,185,782 ( 5.40%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.onsite/tour]
+  210,096,447 ( 5.40%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,096,446 ( 5.40%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.onsite/tour]
+  210,096,440 ( 5.40%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.onsite/tour]
+  210,096,436 ( 5.40%)  ???:bench::main [/workspace/.onsite/tour]
+  107,180,129 ( 2.75%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  102,117,096 ( 2.62%)  ???:mibz2::crc::clmul_update [/workspace/.onsite/tour]
+   88,505,430 ( 2.27%)  ???:mibz2::rle::unrle_in_place::{closure#0} [/workspace/.onsite/tour]
+   85,607,195 ( 2.20%)  ???:mibz2::rle::find_runs_avx2 [/workspace/.onsite/tour]
+   82,639,306 ( 2.12%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.onsite/tour]
+   73,668,446 ( 1.89%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.onsite/tour]
+   73,667,270 ( 1.89%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::block_magics::{closure#1}::{closure#0}::{closure#0}, alloc::vec::Vec<u64>> [/workspace/.onsite/tour]
+   68,899,511 ( 1.77%)  ???:mibz2::open::take_thick [/workspace/.onsite/tour]
+   46,531,943 ( 1.20%)  ???:mibz2::pooled::confirm [/workspace/.onsite/tour]
+   25,971,670 ( 0.67%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.onsite/tour]
