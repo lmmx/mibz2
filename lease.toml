@@ -1,0 +1,14 @@
+id = "decoder-composition--flat-spelling-tour-factorial"
+holder = "antigravity"
+instance = "75a8f614d836a342"
+session = "7b869188f2ba"
+claimed_at = "2026-12-12T12:15:49+00:00"
+expires = "2026-12-12T14:15:49+00:00"
+owned_paths = ["research/composition-probes/flat-spelling-tour-factorial/"]
+mechanisms = ["open-flat-spelling-sentinel-tour-factorial"]
+programmes = ["decoder-composition"]
+question = "Measure the matched 2x2 factorial of immediate flat spelling (Flat) and absorbing-sentinel batched ordering (Tour) across real public BzReader and archived decode_pooled, charging construction, output-buffer traffic, retained capacity, RSS, validation and delivery, and discriminate the pooled vs BzReader parallel discrepancy."
+draws_on = ["0fd17c492740fb1ea2543d244810ddcab31744ec:research/synthesis/widths", "8f1419c90f98c65706196ce15c6250258fa03d82:research/synthesis/replication", "6c65738016f404c58a8fcaa6a8a9b575f0e73739:research/composition-probes/sentinel-tour-paid"]
+checkpoint = "research/flat-spelling-tour-factorial"
+base = "905876bbf3588682038162f0fb302b6064f940c0"
+released = false
