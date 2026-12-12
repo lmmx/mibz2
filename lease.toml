@@ -1,0 +1,13 @@
+id = "decoder-composition--affix-flat-direct-chunk-nostitch"
+holder = "antigravity"
+instance = "e88181d25ca5bb2d"
+session = "9390083507dd"
+claimed_at = "2026-12-12T17:28:00+00:00"
+expires = "2026-12-13T01:28:00+00:00"
+owned_paths = ["research/composition-probes/affix-flat-direct-chunk-nostitch/"]
+mechanisms = ["affix-suffix9-shared-action-flat", "direct-slice-in-out-zero-stitch-rle1-tour"]
+programmes = ["decoder-composition"]
+question = "Can (1) AffixFlat—a zero-DAG, zero-512KiB-arena elimination that keeps short words (<=15B) inline in u128 registers and shares LONG base actions via a 16-byte (base_ptr, base_len, suffix_len, suffix[9]) descriptor with LONG-only L2-resident dedup—composed with (2) Direct-Slice-in-Out Zero-Stitch Touring—8-lane absorbing-sentinel Q-step stack-batch chasing that spells one lane at a time into continuous recycled variable-fill slices directly inside out (0B tour tape, 0B lane slabs, 0B tails, 0B chunk permute/tail-shift) consumed directly in cycle order by streaming RLE1+CRC—preserve Flat x Tour's super-additive CPU gains inside sequential, public BzReader, and decode_pooled decoders at <=1.01x stock RSS?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@5b3d6d36009b13a728900d8555b0ea34cb255431", "research/composition-probes/pool-vs-reader-regime/README.md@5b3d6d36009b13a728900d8555b0ea34cb255431", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@5b3d6d36009b13a728900d8555b0ea34cb255431"]
+base = "5b3d6d36009b13a728900d8555b0ea34cb255431"
+released = false
