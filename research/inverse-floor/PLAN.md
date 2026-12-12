@@ -8505,3 +8505,15 @@ support, then in single line, no quantitative gate. Compare
 equal-lag crossings which would exchange two short words
 without shifting the entire gap. Do not manufacture pin
 speed estimates. All data here on 233 large blocks x1.
+
+CP a result · ./payload.sh twins && python3 twins.py. Every
+candidate preserves individual widths. 2,736,724 candidates
+across all 233 large blocks, up to 55,335 per block. In first
+run order greedily independent 1,384,599, including 1,229,454
+wholly in one file-aligned 64 B input line. 677,680 in one
+line with both endpoints in one raw half. Every joint change
+reparsed, all widths and run boundaries intact for all five
+orders. This alone does not ensure a single lap or CRC. 20,391
+pairs of equal raw lag crossing chords within those accepted
+in first order. Only 3,204 exchange words at most 128 raw
+bytes long. Pursue actual CRC-preserving influence first.
