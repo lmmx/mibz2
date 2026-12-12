@@ -6078,3 +6078,48 @@ hardware lower bound. 4,12,36 cycles and above for a sensitivity
 screen, 4/10/24 as a favorable case. Use 4.905 GHz, 5.3 GHz
 sensitivity; k=5,7,9,10,18,20. 81 ns chase and failed PMU
 qualification must not be used as mandatory hit prices.
+
+CL result · the route misses are substantial; this test cannot
+exclude 83.88 ms at five chains. ./trace.sh, ./intervals.sh
+and python3 intervals.py. Both layouts reproduce all primary
+outputs and 20,562,021 actions. Grant all failed boundary tests,
+zero-displacement revisits, intermediate scans, crossing lines,
+metadata, updates and the root. Charge one first line for each
+admitted decision and one directory dependency on page routes
+or uncached point queries. Optional accesses may refresh lines
+for free at their precise trace positions. Perfect removes
+the point queries too. This is a specified serial primitive
+model with aligned distinct arrays. Every removed restriction
+requires reconsidering the conclusion.
+
+×1 serial events and optimal private misses (512,4096 lines)
+Page 39,703,746 / 16,396,845 / 5,159,575
+Cached 25,161,922 / 11,457,653 / 2,575,469
+Perfect 19,851,873 / 9,381,128 / 1,734,910.
+72,289 tiny optimal prefix profiles by exhaustive resident
+subsets. 271,303 independent checks of lifetime bounds.
+At 4/12/36 and 4905 MHz, T≥67.494,41.447,31.983 ms
+×4, k=5. At k=10 the bounds halve. At 4/10/24, 5300 MHz
+even Page at 5 requires only a conditional lower 49.725.
+Across every test a shared occupancy price of zero wins
+the stated relaxation, though fixed partitions do incur
+additional misses at very high concurrency. Short reuses
+and free reobservations matter. No shared contention claim.
+
+CM · Inverse cut budget (before experiment).
+Move to a class where every retained position costs one
+serialized, aligned, 4-byte dense packed successor. Independent
+preloaded cache contents per job, all other costs free.
+Real forward and backward marked order at the pin, 431 blocks.
+Grant perfect suppression of arbitrary positions at no obligation
+to rejoin; first let even a suppressed demand refresh its line.
+Exact break-even numbers of suppressed positions under the
+private models above (unlimited LLC). Use nested offline
+optima, not uniform averages. Then disallow refresh from
+suppressed events. Test the conjectured equivalence between
+the Lagrangian relaxation and a unit-capacity recurrent
+cache interval network. Prove every bound and check tiny
+cases. Include a fixed 20 MiB/k partition as a secondary
+observation only if needed. Seek a specific condition for
+inaccessibility, plus a useful escape, rather than a claim
+about unconstrained decompression or a nominal machine.
