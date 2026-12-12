@@ -12,13 +12,16 @@ struct Bin11{
     }
     static bool fit(const Group&g){
         if(!g.k||g.a[g.k-1].d!=1)return false;
-        return g.a[0].high(1)/11==g.a[g.k-1].high(1)/11;
+        auto x=g.a[0].high(1),y=g.a[g.k-1].high(1);
+        return x/11==y/11||(x>=32&&y<=42);
     }
     static void write(const Group&g,Slot&line){
         assert(fit(g));u a=g.a[0].high(1)/11,rank=0;
+        if(g.a[g.k-1].high(1)/11!=a)a=24;
+        u origin=a==24?32:11*a;
         for(u j=0;j<16;j++){
             auto v=g.a[std::min(j,g.k-1)].high(1);
-            assert(v/11==a);rank+=choose(j+v%11,j+1);
+            assert(v>=origin&&v<origin+11);rank+=choose(j+v-origin,j+1);
         }
         assert(rank<values);
         u code=a*values+rank;
@@ -34,11 +37,11 @@ struct Bin11{
         for(u i=16;i;i--){
             while(choose(v,i)>rank)v--;
             rank-=choose(v,i);
-            if(i==j+1){u word=11*bucket+v-j;assert(word<256);return {j,1,word<<16};}
+            if(i==j+1){u word=(bucket==24?32:11*bucket)+v-j;assert(word<256);return {j,1,word<<16};}
             v--;
         }
         std::abort();
     }
 };
-static_assert(Bin11::choose(26,16)==Bin11::values&&Bin11::values*24<(1u<<27));
+static_assert(Bin11::choose(26,16)==Bin11::values&&Bin11::values*25<(1u<<27));
 }

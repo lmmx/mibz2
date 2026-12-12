@@ -6741,3 +6741,10 @@ reduced additions from 63,467 to 27,315, a large difference.
 Keep the failed data under firstbin/ and add one overlapping
 25th bin starting at ASCII space. The existing capacity fits
 it with room to spare. Check recurrence and all costs again.
+
+CM16 g · Corrected ./tight.sh closes both on the selection
+test. 27,315 extra steps under saving, maximum four sweeps
+and eight slot-order levels. 35,310 permutation lines after
+repair. Aggregate 83.787188 ms. Check actual program from
+L plus primary plus the rank mask e1bf8aa5164365344d347d486bbbb6622e886bf01285b1845cc54dd1809ab79b.
+Rerun the two-loan test on the verified service vector.
