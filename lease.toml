@@ -1,14 +1,14 @@
-id = "decoder-composition--slack-elastic-hybrid-scan"
+id = "decoder-composition--psi-tagged-stateless-rle1"
 holder = "antigravity"
-instance = "cf149941501abace"
-session = "401a18dcfecb"
-claimed_at = "2026-12-12T17:06:10+00:00"
-expires = "2026-12-12T19:06:10+00:00"
-owned_paths = ["research/composition-probes/slack-elastic-hybrid-scan/"]
-mechanisms = ["slack-only-elastic-jump-hybrid-reader", "feeder-early-block-cert-discovery"]
+instance = "ebcb46cb287e9886"
+session = "a58bf874dbd7"
+claimed_at = "2026-12-12T17:07:19+00:00"
+expires = "2026-12-12T20:07:19+00:00"
+owned_paths = ["research/composition-probes/psi-tagged-stateless-rle1/"]
+mechanisms = ["psi-tvector-bit30-stateless-rle1-segments", "psi-tagged-direct-rle1-crc-combine-delivery"]
 programmes = ["decoder-composition"]
-question = "Can a paid streaming impl-Read Slack-Only Elastic Hybrid Reader (serial scanner + idle-worker empty-queue stealing with Policy A jump-ahead, feeder-offloaded zero-copy Arc<Chunk> early header-validated work-certificate discovery, async OnceLock chunk 0, and exact deferred bit-chain reconciliation / serial malformed-input fallback) capture PR #3097's scanner-bound worker starvation under both Stock OpenCells and Flat+Tour across W=1..8 while avoiding below-knee scan tax and decode_pooled's above-knee CPU/RSS blowup?"
-draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/pool-vs-reader-regime@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/flat-spelling-tour-factorial@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-11-27-explore/slack-hybrid-scan-feasibility.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
-checkpoint = "research/slack-elastic-hybrid-scan"
-base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+question = "Can tagging exact accepted RLE1 count vertices directly in bit 30 of bwt::build's Psi TVector (via zero-index T7 backward-extension acquisition and Persistent III's 16:52 vertex-replacement theorem, 0 B extra table) turn 32-lane room_segments into a stateless context-free direct post-RLE1 and L1-hot GF(2)-CRC emitter (zero pre-RLE1 buffer, zero seam reconciliation, zero second-pass rle::unrle, exact pre-walk output extent and RunUnfinished detection), and how does its complete acquisition-to-delivery cost ledger (contiguous vs zero-gather slice delivery) compare against shipped Segmented+unrle, shipped OpenCells+unrle, and island-loans-i9 across Wikidata, irregular non-Open corpora (records.bz2, random.bz2), and high-RLE1 streams?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/count-candidate-route", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement"]
+checkpoint = "research/psi-tagged-stateless-rle1"
+base = "e78dad843053b7cc7f9e03add59fc19fc8e70cb2"
 released = false
