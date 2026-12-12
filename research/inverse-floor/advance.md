@@ -58,3 +58,21 @@ After [origin](origin.md), with the same files. The launcher reads the registere
 ./early.sh && python3 early.py
 ./reserve.sh && python3 reserve.py
 ```
+
+## A finite reservation for lines awaiting first use
+
+[CM22 replay](waiting.cpp) uses first-use batches of g distinct lines, in their chronological batch order but numerically sorted within each. Charge 2g slots to place the first batch, reducing g on blocks with fewer active lines. When the first use of a line starts, spend two slots of that response to place the next waiting line if any. No future identity need be announced. This time the writer needs an indication that this line has its first use now. Within the previous batch it receives all the credits to prepare the next one. Every first answer can therefore be warm with at most g+1 reserved lines including the one in flight.
+
+Charge that reservation to **both** private capacities and retain the optimal interval rule only on the reduced spaces of 512−g−1 and 4096−g−1. For repeated observations start the intervals at the previous actual demand. One store per tick pays for the new program lines first, with ordered output stores on the remaining slots. Each response releases output only at its end. The model still grants fully associative residence, free accesses to a store's source, all final contents, immediate visibility after the last slot, obliviousness to all other traffic, zero instruction cost and backing storage for all addressed lines of a block. Actual copying and exact byte, CRC and fold checks are performed in the replay.
+
+With m distinct labels and g initially placed, position j in the first-use sequence must be among the first min(m,g+j−1) delivered labels. Therefore at most g^(m−g) g! different such sequences can share one delivery list. The minimax cost below is log₂(m! / (g^(m−g) g!)), summed over blocks. This lower bound concerns arbitrary orders under this delivery rule, given active labels. The simple batches have conditional cost log₂(m! / ∏ size_of_batch!). Both are real-valued ideal lengths without coding or framing. A batch list now requires first-use information to the end of the block, unlike the shorter prefix result above.
+
+| g | Conditional lower / batch, MB ×1 | Aggregate service with lead and drain, ms ×4 | B = 11, ms ×4 | B = 3, ms ×4 |
+|---:|---:|---:|---:|---:|
+| 1 | 11.232 / 11.232 | 68.2411 | 68.5178 | 68.9678 |
+| 32 | 7.035 / 8.145 | 68.8232 | 69.0992 | 69.5366 |
+| 128 | 5.360 / 6.536 | 70.8389 | 71.0978 | 71.5081 |
+| 384 | 4.040 / 5.227 | 80.0568 | 80.3069 | 80.6808 |
+| 448 | 3.856 / 5.042 | 84.4899 | 84.8852 | 85.2423 |
+
+[All eighteen reservations](waiting.txt). Same 933 groups, fixed ten-clock assignment from the earlier B = 11 result, two loans per worker, separate ordered reader priced at B bytes per tick. B = 2 would need at least 419,400,392 ticks for the bytes alone, exceeding the 411,431,400 deadline. Thus B = 3 is sharp in whole units at all tested g through 384. At 448 the aggregate service itself already misses that deadline within this reservation policy. This cost of even a generous warm first response depends on the area it occupies. None of these values is an i9 time. Reproduce with `./waiting.sh && python3 waiting.py` after the earlier files.
