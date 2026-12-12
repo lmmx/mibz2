@@ -1,0 +1,2 @@
+parent site 6 branch 1 (0, 1, 5, 6); early child query site 12 (legal: [0, 11, 12]) outcome (0, 1, 11, 12) (16384 children; 4 outcomes): parent-first continuation fits 16? False  (103s)
+exit 0

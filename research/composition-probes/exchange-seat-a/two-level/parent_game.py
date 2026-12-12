@@ -29,6 +29,7 @@ import os
 FAIR = os.environ.get("FAIR") == "1"  # 1: parent site 0 unknown too (256 words), the fair class
 HALF = os.environ.get("HALF")  # "0" or "1": restrict the fair class to parents with p[0] = HALF (a sub-class: lower bound)
 PARENTS = [p for p in product((0, 1), repeat=8) if (FAIR or p[0] == 1) and (HALF is None or p[0] == int(HALF))]
+CHILD_START = (None, 0, frozenset())  # (child pool, child paid, child successors) at the leaves; set by callers
 STATS = {"leaves": 0, "leaf_time": 0.0}
 
 
@@ -49,7 +50,7 @@ def leaf(i, paid, succ, budget):
     if budget < CHILD_FLOOR:
         return False
     t = time.time()
-    ok = J["solve"](PARENTS[i], budget, paid, succ)
+    ok = J["solve"](PARENTS[i], budget, paid, succ, *CHILD_START)
     STATS["leaves"] += 1
     STATS["leaf_time"] += time.time() - t
     return ok
