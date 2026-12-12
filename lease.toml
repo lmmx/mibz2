@@ -11,4 +11,4 @@ question = "Can collective AVX2 nibble-shiftmask 48-bit BLOCK_MAGIC discovery (<
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
 checkpoint = "research/mixed-width-interleaved-entropy"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
-released = false
+released = true
