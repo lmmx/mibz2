@@ -266,10 +266,20 @@ impl Path {
         base: usize,
         paid: Option<&[u64]>,
     ) -> Option<usize> {
-        let mut pen = Pen::new(out, base, self.n);
         let src = paid.unwrap_or(if SQUARE { &self.square } else { &self.wide });
+        self.invoke::<OVER, PAIR, SQUARE>(src, self.second, out, base)
+    }
+    #[inline(never)]
+    fn invoke<const OVER: bool, const PAIR: bool, const SQUARE: bool>(
+        &self,
+        src: &[u64],
+        second: usize,
+        out: &mut Vec<u8>,
+        base: usize,
+    ) -> Option<usize> {
+        let mut pen = Pen::new(out, base, self.n);
         let mut x = self.start;
-        let mut y = self.second;
+        let mut y = second;
         let head = src[x];
         let alarm = head as u32 >> 31 != 0;
         let mut len = src.len();
@@ -309,12 +319,57 @@ impl Path {
         }
         assert_eq!(x, self.start);
         if SQUARE {
-            assert_eq!(y, self.second);
+            assert_eq!(y, second);
         }
         if self.skip != 0 {
             pen.write::<OVER>(&self.words, p, self.skip, alarm);
         }
         pen.end(self.n, alarm && self.skip == 0)
+    }
+
+    pub fn stage(
+        &self,
+        m: usize,
+        out: &mut Vec<u8>,
+        base: usize,
+        buf: &mut Vec<u64>,
+    ) -> Option<usize> {
+        let square = m > 5;
+        let link = if square { &self.square } else { &self.wide };
+        let mut v = &link[..];
+        let mut second = self.second;
+        let mut sum = 0u64;
+        match (m - 1) % 5 {
+            0 => (),
+            1 => {
+                for i in (0..v.len()).step_by(8) {
+                    sum = sum.wrapping_add(v[i]);
+                }
+                std::hint::black_box(sum.wrapping_add(*v.last().unwrap()));
+            }
+            2 => {
+                for i in (0..v.len()).rev().step_by(8) {
+                    sum = sum.wrapping_add(v[i]);
+                }
+                std::hint::black_box(sum.wrapping_add(v[0]));
+            }
+            3 => {
+                buf.clear();
+                buf.extend_from_slice(v);
+                v = buf;
+            }
+            4 => {
+                self.records(buf, square);
+                v = buf;
+                second = usize::from(self.edge[self.start] as u16);
+            }
+            _ => unreachable!(),
+        }
+        if square {
+            self.invoke::<true, true, true>(v, second, out, base)
+        } else {
+            self.invoke::<true, true, false>(v, second, out, base)
+        }
     }
     pub fn play(
         &self,
@@ -400,8 +455,12 @@ mod tests {
         let m = expected(d);
         let mut out = vec![231; 2];
         let mut buf = vec![];
-        for mode in 1..=8 {
-            let size = path.play(mode, &mut out, 2, &mut buf);
+        for mode in 1..=18 {
+            let size = if mode <= 8 {
+                path.play(mode, &mut out, 2, &mut buf)
+            } else {
+                path.stage(mode - 8, &mut out, 2, &mut buf)
+            };
             assert_eq!(
                 size.map(|z| &out[2..z]),
                 m.as_deref(),

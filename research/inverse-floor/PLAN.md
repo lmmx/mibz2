@@ -8096,3 +8096,11 @@ the last link line. Same downstream code function for
 all versions using wide, another for all using square.
 For the major tests, require corresponding signs for
 both schedules, retaining all data.
+
+CM26 f result · PASS limited to first power. ./sealstage.sh
+&& python3 sealstage.py >sealstage.txt. 64B stride forward
+.658 and .748, backward .662 and .778, copy .660 and
+.704 versus supplied 8B P (7/7 in all six pairs).
+P²/P .752 .789 without touch, .911 .919 with, .980
+1.093 when actually building from 4B compact links at
+use. Dkeep wins throughout. Full proof in fibre.md.
