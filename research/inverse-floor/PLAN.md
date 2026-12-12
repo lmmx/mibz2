@@ -7605,3 +7605,37 @@ and interval structure (#colour runs, #transports,
 claims on arbitrary primitive circles in a small
 exhaustive range. Investigate whether either sorting
 operation is necessary for a joint computation.
+
+CM24 d result · ./payload.sh inherit && python3 inherit.py
+>inherit.txt. 484,227 primitive checks with all byte
+extremes (alphabet 0,255 or 0,254,255). Raw positions,
+selection, ordering and emitted raw word stream exact.
+Forward spacing has zero interruptions, but 32.95m
+translated intervals vs 21.69m backward. Backward with
+primary 7,012,394 identical-letter runs in the new
+column, just 164,228 interruptions of their destinations.
+327,834 runs of low-start d values. 83.434 vs 84.324ms
+sum basis in the same line model. No expansion timing.
+The frontier suggests a stronger question than sorting.
+
+CM24 e · Make a depth a naming event. Every x that is
+not a reset and is selected at depth t from A points
+back to a y of depth t−3, including A itself for t=3.
+When a path stops in A it points to a y already known,
+provided A members are named in advance. Thus an
+on-line construction without the column sort by W
+looks possible. How much does giving the physical
+addresses to x in that order cost? Compare to cap4
+in rank order, then cap4 in (depth,x), then cap4 for
+non-resets and fixed direct pairs in A locating the
+spell by low 3 bits in a special page region (8 per
+line). Try improved case: assign permanent cap4
+addresses to A in *order of return* to A, patch
+answers going to A. Compare to just allocating
+cap4 in arrival order and every page halted by special
+A versus ordinary. Measure also the unconstrained
+1-answer mapping with 16 entries, no header, in
+each order as a diagnostic. Correct for the
+unpriced operand issue separately. Examine translated
+runs at layers. Full x1 line model first, independent
+of actual implementation.
