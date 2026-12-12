@@ -17,6 +17,7 @@ struct Field{
 struct Tie{
     u a=0,b=0;
     V<u> target;
+    u depth=0;
 };
 struct Square{
     V<GroupPower> groups;
@@ -25,7 +26,7 @@ struct Square{
     V<int> owner;
     V<Tie> tie,unknown;
     V<u> stack,deferred,open;
-    u power=0;
+    u power=0,observation=0;
     wide size=0;
     void init(const Delivery&d,u step){
         power=step;
@@ -58,19 +59,37 @@ struct Square{
         }
         connect();
     }
+    PathKey path(u x)const{
+        PathKey a;
+        a.target=to[x];
+        while(observation&&(x>>4)==(a.target>>4)){
+            int i=owner[a.target];
+            if(observation==1&&i!=owner[x])break;
+            u tag=i<0?a.target:groups[i].start;
+            assert(a.depth<15);a.depth++;a.shape=a.shape*16+(tag&15);
+            a.target=to[a.target];
+        }
+        return a;
+    }
     void connect(){
         tie.clear();unknown.clear();stack.clear();deferred.clear();open.clear();
         for(u j=0;j<groups.size();j++){
-            auto&g=groups[j];auto a=g.start,b=a+g.width;
-            for(u x=a;x<b;x++){
-                auto t=owner[to[x]];if(t<0)continue;
+            auto&g=groups[j];auto a=g.start;
+            PathKey key[16];
+            for(u x=0;x<g.width;x++)key[x]=path(a+x);
+            for(u x=0;x<g.width;x++){
+                auto t=owner[key[x].target];if(t<0)continue;
+                auto same=[&](u i){
+                    return key[i].depth==key[x].depth&&key[i].shape==key[x].shape&&owner[key[i].target]==t;
+                };
                 bool earlier=false;
-                for(u z=a;z<x;z++)earlier|=owner[to[z]]==t;
+                for(u z=0;z<x;z++)earlier|=same(z);
                 if(earlier)continue;
-                Tie e{j,u(t),{}};
-                for(u z=x;z<b;z++)if(owner[to[z]]==t)e.target.push_back(to[z]);
+                Tie e{j,u(t),{},key[x].depth};
+                for(u z=x;z<g.width;z++)if(same(z))e.target.push_back(key[z].target);
                 if(e.target.size()<2)continue;
                 std::sort(e.target.begin(),e.target.end());
+                assert(std::adjacent_find(e.target.begin(),e.target.end())==e.target.end());
                 tie.push_back(e);groups[e.b].release.push_back(j);g.need++;
             }
             if(!g.need)stack.push_back(j);
@@ -87,6 +106,16 @@ struct Square{
         size=1;
         for(auto&e:tie)if(groups[e.b].pending){
             assert(groups[e.a].pending);
+            if(e.depth){
+                // A comparison after following a shared internal shape
+                // is part of the direct comparison of its last group.
+                bool found=false;
+                for(auto&f:tie)if(f.depth==0&&f.b==e.b&&
+                    std::includes(f.target.begin(),f.target.end(),e.target.begin(),e.target.end()))
+                        found=true;
+                assert(found);
+                continue;
+            }
             auto r=fact(e.target.size());
             if(size>~wide(0)/r)size=~wide(0);
             else size*=r;
@@ -114,10 +143,11 @@ struct Square{
         assert(!x);
     }
     void assign(u j,const V<u>&ref){
-        auto&g=groups[j];u ord[16];
+        auto&g=groups[j];u ord[16];PathKey key[16];
         for(u k=0;k<g.width;k++){
             auto x=g.start+k;u z=k;
-            while(z&&ref[to[ord[z-1]]]>ref[to[x]]){ord[z]=ord[z-1];z--;}
+            key[k]=path(x);key[k].target=ref[key[k].target];
+            while(z&&key[ord[z-1]-g.start]>key[k]){ord[z]=ord[z-1];z--;}
             ord[z]=x;
         }
         permute(ord,g.width,g.digit);
@@ -160,7 +190,7 @@ struct Square{
         // Freeze the target order, even for a self dependency.
         for(auto h:deferred){
             auto&g=groups[h];
-            for(u x=g.start;x<g.start+g.width;x++)reference[to[x]]=id[to[x]];
+            for(u x=g.start;x<g.start+g.width;x++){auto t=path(x).target;reference[t]=id[t];}
         }
         for(auto h:deferred)assign(h,reference);
         return signature()==v;

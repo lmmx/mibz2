@@ -17,6 +17,14 @@ struct Tape{
         return x;
     }
 };
+// Observation 0 uses straight comparisons. 1 exposes paths in one
+// equal-spelling group. 2 permits paths through the full spelling line.
+struct PathKey{
+    u depth=0;
+    wide shape=0;
+    u target=0;
+    auto operator<=>(const PathKey&)const=default;
+};
 struct Hidden:factor::Alphabet{
     u prefix=0,c=0;
     u triangular(u a)const{return a*(2*t+3-a)/2;}
@@ -65,7 +73,33 @@ struct Hidden:factor::Alphabet{
         }
         return rank;
     }
-    void unpack(u head,const Slot&s){
+    PathKey path(const Slot&s,u at,u start,u end,u h,u mode)const{
+        PathKey r;
+        r.target=s.a[at]&address;
+        while((r.target>>4)==h){
+            auto pos=r.target&15;
+            if(mode==1&&(pos<start||pos>=end))break;
+            assert(pos<k&&r.depth<15);
+            u a=0;while(pos>=offset[a+1])a++;
+            r.depth++;r.shape=r.shape*16+offset[a];
+            r.target=s.a[pos]&address;
+        }
+        return r;
+    }
+    wide pathrank(const Slot&s,u begin,u end,u h,u mode)const{
+        if(!mode)return rank(s,begin,end);
+        PathKey key[16];wide v=0;
+        for(u j=begin;j<end;j++)key[j]=path(s,j,begin,end,h,mode);
+        for(u i=begin;i<end;i++){
+            u z=0;
+            for(u j=i+1;j<end;j++){
+                assert(key[i]!=key[j]);z+=key[j]<key[i];
+            }
+            v=v*(end-i)+z;
+        }
+        return v;
+    }
+    void unpack(u head,const Slot&s,u h=0,u mode=0){
         Tape tape;tape.put((head>>8<<3)|(head&7),27);
         k=tape.pull(1)?u(tape.pull(4)):16;
         assert(k>=10&&k<=16);
@@ -91,7 +125,7 @@ struct Hidden:factor::Alphabet{
         for(u j=0;j<t;j++){
             len[j]=1+(j>=a)+(j>=a+num[2]);
             assert(offset[j]<offset[j+1]);
-            extra+=rank(s,offset[j],offset[j+1])*variants;
+            extra+=pathrank(s,offset[j],offset[j+1],h,mode)*variants;
             variants*=fact(offset[j+1]-offset[j]);
         }
         // If no spill was needed, the new slot order was unrestricted.
@@ -113,10 +147,10 @@ struct Hidden:factor::Alphabet{
         return {slot,len[i],literal[i]<<(8*(3-len[i]))};
     }
 };
-inline Unit decode(const Slot&s,u j){
+inline Unit decode(const Slot&s,u j,u line=0,u mode=0){
     auto h=s.header(),tag=h&255;
     if(tag>=248){
-        Hidden g;g.unpack(h,s);return g.answer(j);
+        Hidden g;g.unpack(h,s,line,mode);return g.answer(j);
     }
     auto key=Bin11::key(tag);
     if(key>=0)return Bin11::read(u(key),h,j);

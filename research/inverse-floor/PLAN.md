@@ -7253,3 +7253,33 @@ a subset and still carry the full digit? In particular
 an address choice can alter which of several local rules
 a remote receiver chooses. Bound possible reductions and
 retain explicit obstructions.
+
+CM23 e · ./pathsense.sh then python3 pathsense.py. Both
+versions recover all 5040 digits, no matter which digit,
+on the seven-node obstruction. Of 74,323 groups, 54 have
+any internal link on P², only 88 such links, longest
+additional look-through two. Both path versions reduce
+the remaining cycles to four blocks with two nodes each,
+each solved in at most three orbit trials incl. the test
+of the actual solution. No whole-group exchange needed.
+Compile the simpler version and verify it and the control.
+Also check the full-line extension, even though it does
+not further reduce pending groups on this particular pin.
+
+CM23 g · Are the four cycles even ambiguous? For a fixed
+digit the relative rank demanded of the target of each
+slot is fixed, hence also the slot *set* for each tie.
+Only the order within it varies with the external names.
+Propagate constraints smaller than groups. First replace
+each group by the individual subsets whose members' final
+slots depend on the same incoming comparison (equal path
+shape and same target group). A dependency through a
+group may arrive at other slots than those of its own
+dependencies. Remove fixed singletons. Then propagate the
+intervals of allowed positions. Even for variable targets,
+if ranks among an incoming subset are known (disjoint
+hulls of possible slots), the needed comparison is already
+decided. Conversely cyclic pairs may need nonmonotone
+exact state. Inspect all remaining cases on the P² and
+original P graphs, and ask if this can remove the need
+for changing any masks to fix cycles earlier in CM16.
