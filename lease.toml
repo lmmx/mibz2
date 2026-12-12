@@ -11,4 +11,4 @@ question = "Can one spelling in a row-indexed loan serve both late permutations 
 draws_on = ["eaa0193679f9d83b12a8ce5b03506c230e676258:research/inverse-floor/causality.md", "3acd4f7f594d89ae4105f8dbb266320b400c1ae8:research/composition-probes/island-loans-i9"]
 checkpoint = "research/deferred-placement"
 base = "30ef26e4c119a3ecf66488e98120947164a7c709"
-released = false
+released = true
