@@ -98,3 +98,8 @@ impl View<'_> {
         }
     }
 }
+impl Supply {
+    pub fn links(&mut self) -> &mut [u32] {
+        &mut self.kernel.edges[..self.m]
+    }
+}

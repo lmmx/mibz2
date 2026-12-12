@@ -338,3 +338,47 @@ evaluation and a small acquisition are separate challenges.
 
 windows.py reconstructs the pinned local input from the committed
 bench-data windows and uses Python bz2 for the independent reference.
+
+### I · restore acquisition and measure end to end
+
+Price the productive path even after H failed. Use the real serial
+entropy reader, real Runs, h=8 or 16 Open, paid order, paid trimmed
+dictionary, paid exterior and sites, H3, CRC, lend and ordered fold on
+a single thread. Compare matched Open.walk + dense finish at both h.
+Allow the original constructor's normal scratch reuse. Also a control
+that emits original words directly from the same new ordering, and
+a 16-wide slot diagnostic checking only pre-RLE placement in untimed
+validation. Five paired warm rounds per one-copy lap. Stage means
+are explanatory, full paired walls decisive, VM only. Every block and
+end CRC, folded value, compare all bytes to bz2 on validation. The
+path must cover the full lap. Make no claim about general inputs.
+If paying for a sheet exceeds 1.05x matched Open *through evaluation*
+in either cut, do not pursue a production fork. Price the price of
+ordering and distinguish it from the residual fill. Report viability
+even when an expensive old constructor remains.
+
+Use a self-linked sentinel at each fragment entry. A lane starts with
+its saved first edge. On reaching any entry the lane emits only sentinels
+until the next boundary check. Eight lanes can therefore advance 32 steps
+without a barrier test, then compactly append every live prefix. Assemble
+the cycle by fragment successor. Related prior: cycle-tape V2 (tested
+tags within each group), AOS4, multi-anchor studies. A bounded spill
+branch only for too few rows, unsupported layouts or short laps. For the
+fast path precompute each slot and use one 16-byte residual store plus
+one potentially dead 32-bit site store per step. No hash or count oracle.
+
+I result · WITHIN the 1.05x criterion at matched h. At h=8, ordered
+20,394,397 visits in 23,620,608 lane advances. 254 sheet blocks,
+remaining 4,497 visits via unaltered Open. Median of paired full walls
+(mode2/mode0) 1.0061 at 8, 0.9371 at 16. But 8 is 1.2534x Open-16.
+The cheaper tape that directly emits unchanged Open words is still
+better at 16 (0.8906x). Representative stage medians for h=16 sheet:
+47.72 ms order, 6.74 trim, 69.28 produce, 48.68 finish, 15.48 CRC +
+fold. See paid.tsv, paid.log, paid.py. One thread, one copy VM with
+visible noise; acquisition restoration, no hardware inference. Cost
+of 8 confounds the cut and the fact that 16 has a specialized first
+pass. No production proposal: replacing whole words with sites in this
+way does not eliminate the one action per retained row. The advantage
+of the tiny dictionary is spent already before evaluation begins.
+Clarification: split columns in paid.py are stage medians, read these
+as explanatory; full paired wall statistic is the registered decision.
