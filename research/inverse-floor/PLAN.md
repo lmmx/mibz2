@@ -7576,3 +7576,32 @@ from L far too slow here. See rootline.txt for individual
 phases in ns x1. Correct final tail in generic verifier,
 formerly hard-coded for the 20-visit last job. The old
 witness still verifies with unchanged transcript.
+
+CM24 c result · ./payload.sh frontiers && python3 frontiers.py
+>frontiers.txt. Carrying exactly equal depths, 21,691,557
+translated intervals vs 58,001,950 with separate paths,
+15,148,086 L runs. Peak 6,704 live, 998 levels. 4,642,174
+of 11,517,839 nonzero colour differences propagated. Dense
+access to interval endpoints charged separately later.
+
+CM24 d · Compare two ways to inherit token order directly.
+Both use A=[0,ceil(n/40)) on the rank circle. No forced
+primary, represent as start within a word and follow its
+suffix then whole words then its prefix, d−1 saved in a
+register. Backward spacing 3 from A leaves short tokens
+at low starts. A short token can interrupt other prefix
+orders. Supply d of each start in A and sort the
+words separately by length, stably on ties. Forward
+spacing leaves short tokens at low ends, so EVERY
+shorter prefix sorts before the longer. Thus ordinary
+stable lexicographic ordering of the words in selected
+y order exactly recovers x order with no interruption
+label. Try also the backward low40a rule with forced
+primary, giving just its selected index and d beyond the
+other low labels. Check stable permutation, whole output
+and interval structure (#colour runs, #transports,
+#token runs in y order, contiguity in x and y,
+#exterior d runs) and cap4 case cost on each. Verify
+claims on arbitrary primitive circles in a small
+exhaustive range. Investigate whether either sorting
+operation is necessary for a joint computation.
