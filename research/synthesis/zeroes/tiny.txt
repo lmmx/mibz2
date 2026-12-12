@@ -1,0 +1,1 @@
+trees 65 maxstates 3 inputs 4292340 situations 8782788 bits 139311194 random_symbols 394762
