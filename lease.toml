@@ -1,0 +1,10 @@
+id = "scanner-local-finish"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "9354abd2fa90"
+claimed_at = "2026-12-12T21:59:35+00:00"
+expires = "2026-12-12T23:49:23+00:00"
+owned_paths = ["src/parallel.rs", "research/composition-probes/scanner-local-finish/"]
+mechanisms = ["scanner-local-finish"]
+base = "b39814378079a873e1017ae15cf0fdd4173117e5"
+released = false
