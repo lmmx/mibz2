@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 26 turn 6294dfefc2 verified (round/26 kind turn; no acks owed; lease released; hold released=true; peer idle, unpushed_work=false; depart work preserved; all capped runs finished under 900 s); PARKED FOR RESUME at 17:09Z; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A resumed for Round 27 (start 6294dfefc2) at 17:09Z; no acks owed; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T17:09:18Z"
+  "updated_at": "2026-12-12T17:09:45Z"
 }
