@@ -1,0 +1,50 @@
+0 209697662 209691304 3398801 961203 1973744 1973746 24291495 43932799 366.98 5298.24 134.16 117.03
+8 209697662 209691304 2486483 735052 1403713 1403719 32124792 46301276 7015.18 1158.18 51.2 90.04
+w3 open 776.8 261.5 95168.0
+w3 tour 719.61 242.5 99266.0
+w3 edit 720.12 247.0 99826.0
+w3 zero 333.77 88.0 259634.0
+w3 order8 360.71 90.0 267772.0
+w3 early 347.23 65.0 255854.0
+w3 tour open wall 0.9435 [0.5280,1.3792] lower 8/12 cpu 0.9239
+w3 edit open wall 0.8909 [0.5310,1.4488] lower 9/12 cpu 0.9045
+w3 zero open wall 0.4313 [0.2173,0.6303] lower 12/12 cpu 0.3399
+w3 zero tour wall 0.4949 [0.3526,0.6442] lower 12/12 cpu 0.3770
+w3 zero edit wall 0.4543 [0.3321,0.5834] lower 12/12 cpu 0.3499
+w3 order8 edit wall 0.4829 [0.3347,1.2186] lower 11/12 cpu 0.3641
+w3 order8 zero wall 1.0840 [0.7231,2.8354] lower 4/12 cpu 1.0241
+w3 early zero wall 0.9911 [0.8751,2.3632] lower 6/12 cpu 0.7029
+w3 early edit wall 0.4583 [0.3080,0.9673] lower 12/12 cpu 0.2647
+w3 early open wall 0.4413 [0.3444,0.6696] lower 12/12 cpu 0.2500
+seq open 1873.81 186.5 54090.0
+seq tour 1805.89 179.5 55698.0
+seq edit 1774.14 176.5 53836.0
+seq zero 627.86 62.5 222048.0
+seq order8 625.34 62.5 231520.0
+seq early 426.36 42.5 221332.0
+seq tour open wall 0.9579 [0.8752,1.2692] lower 9/12 cpu 0.9546
+seq edit open wall 0.9432 [0.8957,1.3151] lower 8/12 cpu 0.9389
+seq zero open wall 0.3375 [0.2992,0.3555] lower 12/12 cpu 0.3377
+seq zero tour wall 0.3470 [0.2661,0.3724] lower 12/12 cpu 0.3469
+seq zero edit wall 0.3337 [0.2479,0.3879] lower 12/12 cpu 0.3362
+seq order8 edit wall 0.3431 [0.2539,0.4447] lower 12/12 cpu 0.3450
+seq order8 zero wall 1.0155 [0.8448,1.4157] lower 5/12 cpu 1.0075
+seq early zero wall 0.6892 [0.6322,0.7766] lower 12/12 cpu 0.6858
+seq early edit wall 0.2399 [0.1730,0.2595] lower 12/12 cpu 0.2406
+seq early open wall 0.2270 [0.2169,0.2620] lower 12/12 cpu 0.2275
+d10 open 665.19 261.0 133288.0
+d10 tour 693.0 264.0 147058.0
+d10 edit 626.86 239.5 147634.0
+d10 zero 340.76 92.0 272450.0
+d10 order8 356.12 88.0 284574.0
+d10 early 343.96 63.0 264164.0
+d10 tour open wall 1.0467 [0.7466,1.4235] lower 3/12 cpu 0.9961
+d10 edit open wall 0.9574 [0.6639,1.6395] lower 9/12 cpu 0.9235
+d10 zero open wall 0.4955 [0.3459,1.0624] lower 11/12 cpu 0.3490
+d10 zero tour wall 0.4853 [0.2887,0.8641] lower 12/12 cpu 0.3578
+d10 zero edit wall 0.5140 [0.3292,1.1701] lower 11/12 cpu 0.3848
+d10 order8 edit wall 0.5158 [0.3364,1.3496] lower 11/12 cpu 0.3623
+d10 order8 zero wall 1.0760 [0.4996,1.5125] lower 3/12 cpu 0.9947
+d10 early zero wall 1.0286 [0.4943,2.3902] lower 6/12 cpu 0.6703
+d10 early edit wall 0.5570 [0.2607,0.9696] lower 12/12 cpu 0.2614
+d10 early open wall 0.5152 [0.3694,0.9987] lower 12/12 cpu 0.2350
