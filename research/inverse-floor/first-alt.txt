@@ -1,0 +1,5 @@
+altered file bytes 11854933 sha256 e7903927178dbe9806e41b7c8fdf1542859e6ea8afb1721e26dc198b8acbf44f
+libbz2 12 complete streams 209700196 bytes 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+libbz2 12 complete streams 209700196 bytes 3cefcebe255f21856fc7f78a2c34813fff0c59967b18b01bb812fe570592a85c
+changed blocks 3 payload bits 420 decoded positions 2254813 all boundaries and counts verified
+BzReader sequential and parallel(4) agree on all 209700196 bytes

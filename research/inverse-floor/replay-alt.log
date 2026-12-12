@@ -1,0 +1,8 @@
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+replayed 233 full-block lists
+../../target/floor/alternatives.bz2: OK
+altered file bytes 11854933 sha256 36b906f22da1eb63722d65b34c20126907a56d0bf548b7ea499bb89b7d7b7b19
+libbz2 12 complete streams 209700196 bytes 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+libbz2 12 complete streams 209700196 bytes cec04edc6833d029ff2b9f41420d74b60aa26897784be417dbd367450802dc33
+changed blocks 233 payload bits 34096 decoded positions 177426234 all boundaries and counts verified
+BzReader sequential and parallel(4) agree on all 209700196 bytes

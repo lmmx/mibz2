@@ -4167,3 +4167,29 @@ small observed support of changes. Verify every
 chosen witness with both decoders plus an exact
 symbol and position audit. Preserve controls where
 the test might fail. Generate files only in scratch.
+
+BN result · exact on ALL 233 large blocks. See causality.md.
+The 20+20 subset grid found 5,501 CRC matches after the
+one-path test, minimum four per block. No need to expand
+the grid. Simultaneous whole-file SHA-256 36b906f22da1eb63722d65b34c20126907a56d0bf548b7ea499bb89b7d7b7b19.
+Independent libbz2 and both BzReader decodes agree on all
+209,700,196 bytes. No header, run width or actual
+entropy-code boundary changed. 229 blocks witness a
+difference in the first tenth despite at least 66.44
+percent of each body being exactly the same. The late
+events involve 11,835 incoming singleton edges. Their
+12,068 intervening strings have *identical* spelling,
+both before and after RLE1, while 186,263,580 bytes
+move and 177,426,234 change value at fixed positions.
+All original thick geometry survives. A single common
+prefix cannot identify the tiny witness partition.
+
+Initial screen with arguments '20 1 1 0 1 270 379'
+reconnect.cpp and differentials in first-alt.*.
+Full witnesses and adjudication: alternatives.sh,
+replay-alt.sh. The independent loan-size pair 75c886bad
+was seen after this search was launched. A distinct
+proof fixes all bit actions in a small family and
+changes the loan size. This programme fixes the size,
+changes position on pin, and does not demand equality
+on other incoming Huffman states.
