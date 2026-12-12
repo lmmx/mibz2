@@ -9,3 +9,6 @@ key = "scanner-root-arity--read-scaling"
 next = "One atomic diagnostic #3114. Read receipts on evidence, exact branch, args, pins, SHA and sidecar, all 240 rows and reproduce ab summary per research/root-arity-readback@1a28db75d. Never repeat or merge #3116. Return the outcome to the exchange, dequeue and guard retirement."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "56404bf1e4d4"
+waiter_until = 1797105310
