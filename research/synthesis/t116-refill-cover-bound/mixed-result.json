@@ -1,0 +1,87 @@
+{
+  "address_operations": 48,
+  "complete_traffic_claim": false,
+  "compulsory": 12,
+  "old_refill_floor": 4,
+  "refill_floor": 6,
+  "requests_by_kind": {
+    "dictionary": 24,
+    "edge": 12,
+    "refill_control": 3,
+    "retry": 3,
+    "startup": 3,
+    "tag": 3
+  },
+  "sets": [
+    {
+      "compulsory": 12,
+      "dual_refills": "6",
+      "old_refill_floor": 4,
+      "refill_floor": 6,
+      "set": 0,
+      "single_refills": [
+        4,
+        4,
+        4
+      ],
+      "weights": [
+        "1/2",
+        "1/2",
+        "1/2"
+      ]
+    },
+    {
+      "compulsory": 0,
+      "dual_refills": "0",
+      "old_refill_floor": 0,
+      "refill_floor": 0,
+      "set": 1,
+      "single_refills": [
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "compulsory": 0,
+      "dual_refills": "0",
+      "old_refill_floor": 0,
+      "refill_floor": 0,
+      "set": 2,
+      "single_refills": [
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        "1",
+        "1",
+        "1"
+      ]
+    },
+    {
+      "compulsory": 0,
+      "dual_refills": "0",
+      "old_refill_floor": 0,
+      "refill_floor": 0,
+      "set": 3,
+      "single_refills": [
+        0,
+        0,
+        0
+      ],
+      "weights": [
+        "1",
+        "1",
+        "1"
+      ]
+    }
+  ],
+  "total_requests": 48,
+  "verdict": "CACHE LOWER BOUND; DEPENDENT COST UNSEPARATED"
+}
