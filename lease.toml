@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: execute relay/CLAIMS.md and SEAT.md for round 16 until 2026-12-13T15:06:00Z"
 base = "a6033687287b9ca0b3ab480540550c382b3eec56"
-released = false
+released = true
