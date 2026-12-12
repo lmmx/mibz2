@@ -1,0 +1,14 @@
+per-copy payload [75291579, 40850871, 40850871, 40850871, 60638523, 48079299, 42891275, 48079287], compiler ns [453611070, 107036492], mixed Item 312 bytes per block
+
+thread '<unnamed>' panicked at place.rs:149:22:
+called `Option::unwrap()` on a `None` value
+note: run with `RUST_BACKTRACE=1` environment variable to display a backtrace
+
+thread 'main' panicked at service.rs:104:34:
+called `Result::unwrap()` on an `Err` value: SendError { .. }
+
+thread '<unnamed>' panicked at service.rs:91:53:
+called `Result::unwrap()` on an `Err` value: RecvError
+
+thread '<unnamed>' panicked at service.rs:93:42:
+called `Result::unwrap()` on an `Err` value: SendError { .. }

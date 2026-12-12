@@ -2872,3 +2872,74 @@ The user question now includes whether the new formulation
 can make an actual *next usable prefix* earlier, and what
 must be in memory for its validation. All measured values
 on historical builds remain comparators only.
+
+AT result · earlier address availability doesn't save time
+by itself. See placements.py placements.tsv. First validation
+stopped before timing because the terminal record has
+length zero and no donor, yet the phase interpreter attempted
+to shift its placeholder zero by a negative total (see
+placements-preflight.log). Skip the nonexistent translation.
+A new regression with 1,800 consecutive zero-count deletions
+and all 5 tests pass. All timings are after this correction.
+11 shuffled rounds VM ×4. Dkeep 114.13 / 70.56 ms serial and
+3 workers + reader. Paired ratios weighted 1.740 / 1.467,
+phase 1.913 / 1.563, raw dense 2.502 / 2.125. Phase/dense
+0.766 / 0.768. Ordinary weights help, but the same weights
+on 64B bursts take just 0.707 / 0.817 times the variable
+pair wall. Best fixed width 32 at 136.31 / 82.11 ms, ratio
+1.167 / 1.164. No wins over Dkeep in any cell. Compiler
+from the recording including protection 470 ms for one
+copy plus 116 ms for creating all seven executable layouts.
+Per-block test harness header **312 B** covering all layouts,
+common values, pointers, lengths and capacities. The
+per-layout payloads in placements.log exclude these headers.
+For the most compact scheme 40.85 MB logical, 54.26% of D.
+These results provide a negative time gate and a positive
+representation result.
+
+### AU · delete destinations instead of moving the dictionary
+
+Given the *actual* protected earlier-copy plan from AS, keep
+in place every original fresh position AND every position
+used as a donor by any copy. Delete the rest. Any surviving
+hole is the intersection of a copied target with the
+complement of this set S. Its source is one contiguous
+interval in S. Hence the receiver need not read a single
+byte of its output. The request that proved the existence
+of a placement can also be eliminated if the position has
+to be retained for somebody else. Does this keep too much?
+
+Store S once in original order, inserting a dummy only at
+new joins with equal neighbours. Every true count still
+has its four letters in S. No deleted or copied position
+can be a member of a possible encoded count. The seed
+parser is exact and the only uses of any count are its
+identity requests in S order. There is no phase arithmetic,
+no post-expansion address, no separate donor staging.
+Every W-byte copy is from one flat **raw** source,
+expanded only at the affected destination.
+
+Two representations. Fixed AS cuts, identical logical
+group sizes but every read served from S. Coalesced identity
+spans and gaps, retaining each byte of S only where it
+belongs. For the coalesced form order identity spans by S,
+and for each page of the source store the command preceding
+or containing its first byte in the identity subsequence.
+Use this to project actual *freshly recognized* count events
+to a small list of (command,lane) by local scans on only
+touched pages. An earlier alias never matches such a position.
+Admit a source-free prefix: forward materialisation begins
+at the first command after the seed is known, subject to
+checksum validation for release. Attribute #3075 as a reason
+to measure the difference from a backward release schedule.
+
+Count S, density, candidates, dummy tokens, total burst
+addresses, event-list scans, size, compilation and actual
+clock recovery on the 431-block pin at LF thresholds
+4,8,16,24,32,48,64 and widths 16,32,64. Verify acceptance
+and all edits including arbitrary count values at broken
+boundaries, identity-prefix and final partial pages.
+Aim ≤Dkeep input size with no more burst actions at 32 and
+≤0.25M additional command inspections to restore the clock
+per copy. Investigate any miss before measuring. Budget
+only addresses earned from the real first-write plan.
