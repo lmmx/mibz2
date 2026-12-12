@@ -3226,3 +3226,55 @@ Incoming mass is unchanged, and strictly decreases on
 each reverse edge. Thus its entire descendant group can
 be reserved to the same final address at first transfer.
 A fresh root after clipping need not have this property.
+
+AY result · exact, **zero** penalty. The diagonal
+self-segments are just 663,939 of 15,148,086 maximal
+runs, 3,736,745 rows. 12,030 cyclic hazards. One crosses
+the primary illegally, no trailing quadruple needs its
+last cut removed. Compare to 12,029 actual edits.
+Immediate guard agreement was checked on all 4,291,207
+sealed words over 198,849,643 invocations, via the
+two fringes in the dense finite order. Verify full mass
+on all surviving arrows at minima 4,8,16. There were
+1,632 / 647 / 261 appearances needing a nonempty exterior.
+No retained fragments differed from AS. This is specific
+to the corpus. 159,847 small full marks (includes invalid
+RLE1, all marks of primitive binary inputs through 16 and
+ternary through 9) and cyclic mark checks on nonprimitive
+columns. 52,133 candidate deletions by the finite split.
+See exteriors.py, exteriors.log, exteriors.tsv. shape.bin
+is an uncommitted AR-shaped diary containing only the
+AY-approved fragments of length ≥4 in the LF orientation,
+with raw spelling to check. g++ as cpp.sh, extra argument
+../../target/floor/shape.bin. The deliberately separate
+C++ diagnostic is expensive, 76.64 ms to mark and 129.54
+ms to query all seals, VM ×1. Includes repeated histogram,
+pass over runs and the allocation of a dense answer table.
+It is evidence for the mathematical condition only.
+
+### AZ · the evaluator pays the clock it infers
+
+Use the cold AY diary and clipped mass export of AV
+(saturated original width, with the surviving equality).
+For gate 8, L=16, G=256 price reconstruction as follows.
+A single forward sequence of 20+6+6 command words, source
+position, conservative step to next identity, true length.
+Move 32 bytes at every whole action under a checked
+overrun guard, advancing by its true length. Compare
+supplied (command index, offset) count locations, real
+scan plus old linear search, real scan plus skips. For
+sensitivity real skips at gates 6,16. Current incumbent
+Dkeep has the count positions supplied. No specific cycle
+time assumption. Target paired median under Dkeep, with
+fourth/twelfth order statistics, CPU, group wait and
+full-obligation controls as AK. Report paired cost of
+count discovery, not a subtraction of phase timings. Use
+15 seeded, shuffled post-correctness rounds ×4 on VM,
+serial and three workers plus one ordered consumer.
+No full-reader claim, as in AK. Confirm every byte in
+the warmup, actual block and combined CRC, fold and
+length every round. Stress arbitrary counts including
+zero, collisions, multiple edits in one word and across
+a page boundary. Establish costs to prepare and deliver
+the oracle separately. Test further if the real floor
+wins or an interaction dominates.
