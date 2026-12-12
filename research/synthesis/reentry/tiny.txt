@@ -1,0 +1,1 @@
+full 13543 arbitrary 1000 trials 124887 checks 218946 joins 21128 variable 26836 rounds 6
