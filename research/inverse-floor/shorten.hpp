@@ -1,9 +1,10 @@
 #pragma once
-#include "factor.hpp"
+#include "bin11.hpp"
 namespace shorten{
 using namespace factor;
 enum Type:u{Common,Order,TooMany};
-inline Type select(const Group&ordered,bool unlinked=false){
+inline Type select(const Group&ordered,bool unlinked=false,bool bins=false){
+    if(bins&&Bin11::fit(ordered))return Common;
     Code f;if(f.fit(ordered))return Common;
     factor::Alphabet d;d.read(ordered);
     auto payload=d.explicit_bits(d.t==2?0:f.prefix);
@@ -97,6 +98,7 @@ struct Orders{
     }
 };
 struct Repair{
+    bool bins=false,saving=false;
     u sweeps=0,cycles=0,one=0,two=0,prefix=0,whole=0,unpaid=0,terminal=0;
     V<u> requested,bad,stuck;
     Bytes seen;
@@ -107,7 +109,7 @@ struct Repair{
             changes.push_back({g.a[j].id,r.a[j].d});
     }
     bool fix(Group g,bool independent){
-        auto good=[&](Group r){r.order();return select(r,independent)!=TooMany;};
+        auto good=[&](Group r){r.order();return select(r,independent,bins)!=TooMany;};
         Group r=g;
         for(u j=0;j<g.k;j++){
             for(u d=g.a[j].d;--d;){
@@ -127,6 +129,23 @@ struct Repair{
             }
             r.a[j]=g.a[j];
         }
+        if(saving){
+            u best=17;
+            Group stored;
+            for(u keep=0;keep<g.k;keep++)for(u other=0;other<=keep;other++){
+                for(u limit:{2,1}){
+                    u cost=0;Group option=g;
+                    auto same=[&](Unit v,Unit w){return v.d==w.d&&v.high(v.d)==w.high(w.d);};
+                    for(u j=0;j<g.k;j++){
+                        auto&x=option.a[j];
+                        if(x.d<=limit||same(x,g.a[keep])||same(x,g.a[other]))continue;
+                        x.d=limit;cost++;
+                    }
+                    if(cost&&cost<best&&good(option)){stored=option;best=cost;}
+                }
+            }
+            if(best<=16){change(g,stored);prefix++;return true;}
+        }
         u v,c=g.common(v);
         if(c){
             assert(c<=2);
@@ -144,7 +163,7 @@ struct Repair{
             sweeps++;changes.clear();requested.clear();stuck.clear();
             for(u i=0;i<p.L;i++){
                 auto g=p.list(i);if(!g.k)continue;
-                auto r=g;r.order();auto tag=select(r);
+                auto r=g;r.order();auto tag=select(r,false,bins);
                 if(tag==Common)continue;
                 if(tag==Order)requested.push_back(i);
                 else if(!fix(g,false))stuck.push_back(i);

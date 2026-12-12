@@ -1,10 +1,11 @@
 #include "shorten.hpp"
 using namespace shorten;
 int main(int argc,char**argv){
-    assert(argc==4);
+    assert(argc==4||argc==5);
     std::ifstream source(argv[1],std::ios::binary),phase(argv[2],std::ios::binary);
     std::ofstream grant(argv[3],std::ios::binary);
     Phase p;factor::Source base;BlockPlan plan;Repair repair;Paths model;
+    if(argc==5){repair.bins=true;repair.saving=argv[4][0]=='s';}
     std::cout<<"i\tn\tinitial\tk\tadded\tsweeps\tone\ttwo\tprefix\twhole\tcycles\tbad\tterminal\torders\tdepth\tm1\tm2\twork\n";
     for(u i=0;i<431;i++){
         p.load(phase);base.load(source,i);plan.load(p,base);

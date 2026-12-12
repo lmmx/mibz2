@@ -6734,3 +6734,10 @@ resorting to prefix clamping. All local candidates tested
 directly for fit. Report full cascade and both service prices,
 no comparison of timings. Implement exact codec for the
 cheaper feasible construction and check final order.
+
+CM16 f · ./tight.sh first run. Missed on line 355 of block
+5. Sorted 32,33,34 spans the bin boundary at 33. Saving
+reduced additions from 63,467 to 27,315, a large difference.
+Keep the failed data under firstbin/ and add one overlapping
+25th bin starting at ASCII space. The existing capacity fits
+it with room to spare. Check recurrence and all costs again.
