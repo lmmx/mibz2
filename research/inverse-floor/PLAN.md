@@ -3930,3 +3930,21 @@ The observer currently toggles *every* incidence and
 carries one remaining count per piece. Counts simplify
 whole and absent decisions, unnecessary for correctness.
 See rendezvous.txt. Do not charge just the bitmap.
+
+### BK · physical island readback
+
+Exact registration #3053 and independent review 6312887068,
+green at 3acd4f7f594d89ae4105f8dbb266320b400c1ae8.
+Admission #3076, ready signal 48992616225, queue-only
+#3088. No previous attempt found. One atomic attempt.
+Use the original frozen scorer verbatim. Separately
+compute the per-invocation complement of reader wait
+and pair gains in wait vs its complement. These are
+diagnostics only. Report per-direction idle-corrected
+IMC readings conditional on a valid optional panel.
+Compare source inventory and output volume only to
+calibrate which complete physical transfers are
+possible. Do not add timings, infer that every wait is
+useful work, substitute B, change the primary contrast,
+or assume transfer counters from a separate repetition
+measure the wall panel itself.
