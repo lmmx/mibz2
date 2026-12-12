@@ -1210,3 +1210,27 @@ d_(k+1), with at most 3 Delta_k paths. Eliminate the whole old-origin
 index, at the cost of retaining the right-special side until final
 layout. Check the exact rules and the cost of producing origins for
 the *requested* ranks.
+
+W result · PASS. All broad and even single-run choices available in
+every tested active context on the pinned data. Across the small cases
+453,210 incoming-state tests, 5,940 independent brute assignments,
+276,510 marked cases including 23,326 active retimings. The remaining
+small cases included missing cuts or frozen cycles. Independent full
+ranks in U and marked seam, weighted lengths and decoded telescoping in
+W, all pass (potentials.log). See potentials.py potentials.tsv.
+
+At k=32 both optima here give 37,047,027 B raw, 37,045,805 B decoded
+dictionary, 14,381 B in 466 seam fragments with the 197 frozen blocks
+handled separately. 79,835,899 B including the prescribed charges
+(38.07%). Earliest costs 96,938,250 B. However minimizing bytes does
+little for number of nonempty occurrences, 8,457,973 of 8,654,498.
+Minimizing the three-byte hash locally costs 98,807,539 B but leaves
+4,411,169 nonempty occurrences, or 8,654,389 32B copies compared to
+11,766,337 for minimum bytes. The coincident size of the former with
+the ordering is not an identity. k=16,18,24,28 closure charges fall
+from 92.27 to 80.22 MB. General min-area retiming and threshold
+encoding are established tools. The useful specialization here is
+legal RLE cuts with linear decoded prices and stable lexical packets.
+VM sums for the selection part alone 452.13 ms ×1 decoded flow vs
+1.36 ms local hash, both **after** constructing the legal lists, graph
+and label context. Do not confuse that choice with the delivery cost.
