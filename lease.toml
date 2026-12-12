@@ -1,12 +1,12 @@
-id = "decoder-composition--exchange-seat-c"
-holder = "antigravity"
-instance = "e3a5a106b45b41ff"
-session = "9760c01d391d"
-claimed_at = "2026-12-12T10:55:22+00:00"
-expires = "2026-12-12T18:55:22+00:00"
-owned_paths = ["research/composition-probes/exchange-seat-c/"]
-mechanisms = ["exchange-seat-c-turns"]
+id = "decoder-composition--exchange-seat-b"
+holder = "codex"
+instance = "f383b25877b7dc1c"
+session = "aca870e84ff7"
+claimed_at = "2026-12-12T11:36:23+00:00"
+expires = "2026-12-12T13:36:23+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-b/"]
+mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
-question = "Round 20 (seat-c): taking (2026-12-12-1024-seat-c-hidden-length-three-halves#1) — determine whether word-realizable hidden-length two-trees sits strictly below 2 (<= 3/2?) or reaches 2"
-base = "09a489e7b9e8467d627e8a613a376c59f893e437"
+question = "Exchange Seat B, one Round 21 turn through 2026-12-13T15:06:00Z"
+base = "ae12aa98331dd2ece6dddbe2d47f63b3987fce55"
 released = false
