@@ -19,7 +19,7 @@ const MAX_SELECTORS: usize = 18002;
 /// The most symbols a block can hold (every selector used, the last ending in EOB)
 pub const MAX_SYMS: usize = MAX_SELECTORS * GROUP;
 /// Skip 2-symbol pair table pass on runt blocks with fewer than this many selectors.
-const PAIR_GATE_SEL: usize = 64;
+const PAIR_GATE_SEL: usize = 8192;
 /// Skip the 3-symbol table pass on blocks with fewer than this many selectors: on Wikidata
 /// these are 46% of blocks but under 0.05% of symbols, too few to repay the pass.
 const TRIPLE_GATE_SEL: usize = 1024;
