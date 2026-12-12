@@ -9,3 +9,6 @@ key = "decoder-composition--sentinel-tour-paid--review-6c657380"
 next = "Independent substantive exact-head review of #3061 at 6c657380. Check trial, controls, safety, route and memory, then ordinary green merge if clear. No adoption. Any workstation use needs the separate queue path."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "7a9cb975f8c4"
+waiter_until = 1797072447
