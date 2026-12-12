@@ -33,6 +33,9 @@ struct Ink{
         }
     }
 #endif
+#ifdef RECORD_STRICT
+    V<u> prior,delta;
+#endif
     V<Place> p;
     V<Stack> stack;
     V<Band> bands;
@@ -87,6 +90,9 @@ struct Ink{
             i+=w;
         }
         assert(i==n&&mark<m);
+#ifdef RECORD_STRICT
+        prior.assign(p.size(),inf);delta.assign(p.size(),0u);
+#endif
         u j=0;
         for(u z=0;z<n;z+=16){
             while(z>=p[j].from+p[j].w)j++;
@@ -153,6 +159,12 @@ struct Ink{
                     assert(dx==0&&inner<=1);
                     c.leaves++;x=t.to;
                 }else{
+#ifdef RECORD_STRICT
+                    if(inner==t.w){
+                        assert(dx==0&&prior[id]==inf);
+                        prior[id]=stack.back().id;delta[id]=stack.back().end-end;
+                    }
+#endif
                     stack.push_back({id,dx,end});
                     c.definitions++;c.depth=std::max(c.depth,u(stack.size()));
                     inner=t.w;x=t.to;

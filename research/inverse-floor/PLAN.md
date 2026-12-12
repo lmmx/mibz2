@@ -3424,3 +3424,43 @@ prove. Seek a faster certificate starting from crossings.
 Compare a chain-aware address or instruction scheme to
 the present AR accounting if it reveals new structure.
 Keep the BA h16 evaluation on the list.
+
+BB result · exact. strict.cpp in cpp.sh. 283,701 short
+full layouts. 862 pin layouts, 5,046,232 decisions.
+At h0 the 2,321,366 equal joins include 693,554 with
+wider words between. 562,462 of 1,969,841 strict are
+also delayed. All 4,291,207 predecessor IDs or absence,
+and exact prior spans agree before writing. Every join
+satisfies start(J)=start(K), to(J)=to(K) on sealing,
+len(J)=len(K)+delay. Longest chain 2,659. Naive inverse
+needs 43,483,275 probes, 3,608,261 at h16. Dense location
+used for counting those, never a paid price. See strict.txt.
+
+### BC · a width sweep rather than the inverse row search
+
+There is a much cheaper way to find **all** these
+links and the displacements themselves. Run by width
+descending. At h, for each K of width h start at LF(K).
+If inside a **strictly wider** source, jump its completed
+C and repeat. A complete h-source J gives next[K]=J.
+A split or terminal gives the landing of this chain.
+Stop in either case. No descending calls. The chain
+predecessor of J is K in the former, all non-targeted
+vertices strict. Scanning each chain once backwards from
+its end supplies final landing and spelling length of
+every suffix. Their spellings are prefixes of one
+forward string. One probe per child plus one final probe
+per strict vertex, since every equal join is a child
+use and only the chain end needs the closing inspection.
+All widths at least 2 in h0 should cost just 6,876,560
+probes by the root/child count, far below 43.48M.
+Root evaluation not included. Apply also at h16 with
+the above caveat about primary shoulders of width 1.
+
+Each width class has independent traversals once larger
+ones are prepared. No recursion and no request order.
+Compare precomputed spectra with both motions and true
+spelling, including how many unique bytes would be stored
+for entire chains. Need a price for finding, laying out
+and using them. A gapless island can loop, so require
+an explicit fallback outside the full-reachability domain.
