@@ -1,0 +1,5 @@
+# Use the unfinished ticket as the return buffer
+
+12 December after [calls](../closing/README.md). First physical check. At opening the anonymous interval is already part of the final route. Put an unfinished list link and a word number in its first cell. Splitting creates a new interval in the same storage. A final write fills the interval, preserving the word number and making the low field real for the reader. Assemble from L runs in both orders, pay actual movement and capacity, test multiple arena widths. Track the cost of obtaining graph versus closing versus later visits, including the complete final output and checks. On failure to fit, reject the candidate for that block. Keep the arbitrary-input contract of [the wide algorithm](../closing/README.md) as reference.
+
+Also record service of the **first** requests actually available. A ready program may have worked on every other word before the one at primary. If release is poor, try an order supplied by demand or a different direction and measure acquisition again. Make a decision on the direction after those prices.
