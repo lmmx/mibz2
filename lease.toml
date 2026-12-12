@@ -11,4 +11,4 @@ question = "Can constructive separation of spelling, RLE1 expansion, and final p
 draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/adaptive-limit-slab-stitch-open"]
 checkpoint = "research/relative-unplaced-island-delivery"
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
-released = false
+released = true
