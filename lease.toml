@@ -1,0 +1,10 @@
+id = "scanner-permission-wake"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "f9ffc46a3d91"
+claimed_at = "2026-12-12T20:17:35+00:00"
+expires = "2026-12-12T21:53:35+00:00"
+owned_paths = ["src/parallel.rs", "research/composition-probes/scanner-permission-wake/"]
+mechanisms = ["scanner-permission-wake"]
+base = "86be0208c1aff7df816af4700cd0c93bbb40164a"
+released = false
