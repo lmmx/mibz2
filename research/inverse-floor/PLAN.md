@@ -2489,3 +2489,123 @@ component may exist on arbitrary L.
 The bulk of this cost is the common interval induction.
 For a new destination we must reconsider its result rather
 than putting cheaper names immediately above and below it.
+
+AO prior art note · Earlier OpenLF experiments including
+[inverse LF](../composition-probes/inverse-lf-open-wiring/PROTOCOL.md)
+already reverse the cycle **in U**, as B⁻¹A⁻¹, including a
+stream through retained records after induction. The AN
+construction in V uses A⁻¹B⁻¹, pre-naming targets and
+copying whole spans instead. No priority claim for reversal.
+
+### AP · the displacement that advances several steps
+
+The November Open ledger at h16 has H=755,025 thick strips,
+831,049 bands and U=11,244,759 applications of a thick
+translation if we trace the leftmost row of each band.
+183,130,176 thick positions. 2,669,180 elimination steps
+and 1,647,748 rules. One application on each future word
+occurrence would be much worse. Could we obtain a burst
+of labels **and** the whole routing effect of a burst in a
+bounded number of reads? No generic predecessor search,
+trace memoization or Rauzy step charged free.
+
+For an input row x in a thick strip J follow LF at most W
+times, stopping on a gap. A list of source strips and final
+strip or gap specifies a *single* subinterval of J: pull the
+target intervals back by the running displacements and
+intersect. In it LF advances by a known constant, and
+every step spells a known byte. One hit on [lo,hi)
+advances W bytes or exits, and reduces the band's running
+slack to min(slack,hi−x). A miss only takes a scalar step.
+An exact cache can keep a slice of a spelling that was
+already paid. These are routing certificates, not hashes
+or predictions allowed to change the answer.
+
+Test whole-strip successors and the length of chains of
+those, central row for W in 2,4,8,16,32, greedily widest
+successor at each step, and the widest exact joint class.
+Only use complete classes, so the original band count
+and lengths are invariant. An upper control picks the class
+with the most reference band visits. Compare unbounded W
+via one suffix per strip (last, first, and a perfect cache).
+Build these profiles outside timing by coalescing consecutive
+bands in **strip** order by their actual remaining path IDs.
+Count visits under the induced traversal policy (skip
+future visits after a hit), not just marginal hit rates.
+Require ≤3M inspections (including misses) at h16 using
+at most one entry per strip to pursue a fixed-size
+implementation; study structural causes of any deficit.
+No pricing inference until an actual constructive method
+is charged. Run h8 and h16, all 431 blocks. Verify against
+all n pre-RLE bytes, count unique heights and bound missing
+mass before using the observer. This profile assumes a full
+cycle, while the interval law itself does not.
+
+AP result · a large structural separation. All AP counts use
+the exact marked spine and checked all pre-RLE bytes. See
+burst.py burst.tsv. h16. An unbounded suffix cache on **all**
+5,442,550 suffix classes would still inspect 5,617,746 steps,
+one-slot last 6,965,068. Centre 16 takes 3,026,838, widest
+joint 3,060,180, trained by visits 2,915,206. By contrast
+taking only a prefix **common to the entire source strip**
+up to length 16 needs 2,203,345 inspections, length 32
+1,651,923, unlimited 931,151. At h8 same unlimited policy
+1,407,361 from 22,287,295. These are probes *after* the
+jumps are known and visits still include one per forced
+scalar move. Naively materializing all whole prefixes
+would take 42,651,563 bytes at h16 (87,094,594 at h8). To
+advance we must find them cheaply and represent them sparsely.
+
+Independent audit trick. Inside a strip, sort its incoming
+traced band visits by their current x. Check this tiles it.
+Two adjacent visits with the same next part are still adjacent
+when translated. Thus from the terminal gap backwards a
+single integer per visit gives the remaining agreements to
+its right, infinity if forever. Cutting at values <W gives
+the exact W classes. This uses knowledge of the solved bands
+only to count, unavailable to the next construction.
+
+### AQ · close over the source of the last uncertain translation
+
+Take **one more step** at every endpoint that splits. The
+last translated strip may render the next part indeterminate
+while still emitting one common letter with common delta.
+For a thick source J let C(J) be its longest prefix whose
+**sources** are each contained in one thick strip. Always
+at least one. The final image can now hit many pieces.
+Only source slack need be taken on a lookup for C(J) because
+every smaller translation in this packet has already been
+proved total on J. A partial terminal gap needs no extra
+step. Reach a gap by an ordinary lookup.
+
+There is a constructive recurrence with no known band as
+input. Start at LF(J). While it sits in one thick strip K,
+append C(K) and apply its whole displacement. When this
+becomes false, stop. A packet of K may end before J needs
+to stop, never after. If it has already been computed,
+this is a jump. Otherwise do it recursively. Width cannot
+decrease on the active stack. A revisit there implies
+equal widths, so exact alignment and an isolated thick
+cycle, harmless on a primary orbit. A separate guard
+bounds looping over a sliding subinterval, and stack
+depth must not cost native recursion on unbounded inputs.
+
+Also, the images of whole prefixes inside one strip form a
+**laminar** family. For LF^p(J), LF^q(K) meeting there and
+p≤q, undo p steps using injectivity. If both are still
+contained at their respective times, LF^(q−p)(K) meets J
+and lies in a single strip, hence in J. Pulling forward,
+the second image is contained in the first. This concerns
+whole motion only, not its final split. Does it limit the
+number of jumps needed to build all C?
+
+Compute both eager and lazy stacks with no oracle, compare
+all passages, slack and endpoints to the dense trace.
+Store each packet as first letter and sequence of already
+completed auxiliary packets. Price probes, incidences,
+bytes and realized path lengths for h8,16, all blocks,
+and distinguish a 64-row page directory from a direct
+per-byte map. Bound claims need proof. Seek ≤3M combined
+thick construction and thick evaluation inspections at
+h16, recording terminal probes separately. Analyze adversarial
+sliding cycles and closed islands before any reader claim.
