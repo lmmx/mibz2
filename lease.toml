@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head registration review of PR #3084 (5e3463ed3c05f139a480bd7fcece23754974214d): check slot release, trace boundaries, paid parity, workstation contract and frozen scoring rule."
 checkpoint = "glider-physical"
 base = "a75120b5a6786f15d3ac05c6fb022e76d41fc045"
-released = false
+released = true
