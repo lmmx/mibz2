@@ -1,0 +1,11 @@
+action = "integrate-admission-3093"
+by = "codex"
+claim = "tour-release-queue"
+critical = false
+declared_at = 1797090807
+dep = "pr:3093@ac0484a96a0fedae1a85b2ce8daa51f6a96f0bcf"
+independent = true
+key = "tour-release-queue--integrate-admission-3093"
+next = "Independent integration of card-only #3093. Check capacity, take-review, verify, exact-head merge, finish-review. Fresh ordinary lease for implementation. #3078 reviewed and green at 392771e38d849b5442dd2551858b40c79065a900. One attempt only."
+priority = 1
+state = "waiting"
