@@ -189,3 +189,7 @@ The 112 retained leads are not assignments. Strongest targeted leads: 33(4) P4.2
 ## Continuation position
 
 Next regular issue: volume 31, issue 4 (2024). Older issues and Dynamic Surveys remain unread. Append later issue blocks without silently changing prior dispositions; record any later abstract/full-text promotion explicitly.
+
+## Companion screen
+
+A second, independent title screen of the whole archive, volumes 1–33 and the Dynamic Surveys under a narrower topic filter, is filed beside this one: [whole-archive screen](2026-12-12-eljc-whole-archive-screen.md). It records its own dispositions and where they agree or differ with these.
