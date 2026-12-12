@@ -1097,3 +1097,38 @@ vertex potentials. Minimum closure may price the difference between
 carrying a byte once and duplicating it. For an economical local rule
 consider earliest or sliding minimisers of legal cuts. Endpoints cannot
 reverse order when the selector shifts. Check marked seams explicitly.
+
+V result · EXTENSION PASS / SIMPLE PRICE FAIL. All identities check.
+For k=31 only 1,032,025 roots and 1,737,786 final extension classes
+(4.560%) need inspection. Of 18,916 exposed windows that contain a
+merge then fork, 10,551 were actually fictitious in this trail order.
+1,416,103 missing windows (705,761 growth + 699,791 seams + 10,551).
+Buying all separately gives 103,711,754 B (49.456%). No simultaneous
+pass. At k=16 exposure already 68.24% and patch cost >4 times n.
+See repairs.py repairs.tsv. The selectable all-phase criterion is
+weaker, so this is not a lower bound against deficit-based repairs.
+
+### V2 · splice only endpoints when lifting the spectrum by one
+
+Take k=31. W=k+1. Existing trail adjacencies are distinct putative W
+edges. Preserve the ones that exist, obtainable by V. Split at each
+trail start and end, on both sides of any fictitious adjacency, and
+at both k-vertex endpoints of every missing W edge. In old strip
+order put one chain arc between consecutive surviving cut points p,q
+on a trail unless p→q was cut. Its first-letter label is simply the
+contiguous old slice [p,q). Missing edges have unit-length labels from
+their prefix positions. Euler decompose this much smaller graph, copy
+the head slices and append the terminal k-word to each trail. Internal
+chain vertices were balanced, so the flat charge is the exact full T
+charge without opening each W spelling separately.
+
+Map W ranks by testing the sorted missing intervals first. Otherwise
+take the old k-origin and translate by the constant displacement of
+the chain containing it. No shifted rank or d_W table needed. The old
+k lookup and its acquisition still count. Test all k=1..9 and W=k+1
+on binary columns through ten. Verify W spellings and origins at every
+real rank independently, compare widths, trail count to T. Price
+compressed graph by total arcs and nodes relative to d_W. Require
+arcs <25% d_W and literal store <45% n. Report 12B per explicit
+interval and chain before/after adjacent displacement coalescing.
+No consumer timing. No construction by the mark.

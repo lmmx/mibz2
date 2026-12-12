@@ -272,4 +272,5 @@ int main(int argc,char**argv){
     }
     assert(nblocks==431&&truth.peek()==EOF);
     cerr<<nblocks<<" blocks checked\n";
+    return 0;
 }
