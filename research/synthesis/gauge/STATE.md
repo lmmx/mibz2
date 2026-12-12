@@ -1,0 +1,7 @@
+# When do inverse letters disappear?
+
+12 December, 07:10 UTC. The [chord construction](../chords/README.md) named every word using two endpoints. Pushing labels by a vertex potential would mean computing and attaching real bytes before the new pairing even existed. Can we do this without signed letters? See [question](https://github.com/lmmx/mibz2/commit/4ff5eb3b9045b3fd59679a3f82c621d4a9c7a6a8).
+
+At vertex u of a strongly connected graph let gauge G(u) be a word in the free group, empty at root p. Require every transformed arc u→v to have positive label G(u) W G(v)⁻¹, permitting the empty word. The product on every rooted walk then agrees for its whole closed part. On the actual orbit this is the full spelling at the required origin. Orders of the ports are unused in this condition.
+
+For a path from p to u with original label A and new label B, G(u)=B⁻¹A. For a path back with labels C,D, G(u)=D C⁻¹. The two reduced forms force G(u) pure positive or pure inverse. Thus G(u) must be a suffix common to **all** arrivals from p, or the inverse of a common prefix on **all** departures to p. Call the maximum lengths b(u) and a(u) respectively. Given the signed length h(u) in [−a(u),b(u)] the gauge is forced. Claim that nonnegativity |W|+h(u)−h(v)≥0 on every edge is then sufficient. This changes a problem about symbolic group elements to a polytope on vertices. Orthogonal questions are how to choose h, how to form the surviving literal words without materializing all gauges and how to route across all zero-length moves without executing them.

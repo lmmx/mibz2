@@ -19,6 +19,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can we compute it straight from the input instructions? | [Two clocks](levels/README.md), [paid test](weighted/README.md) | The streams need no rank searches. A lower isolated instruction count did not buy a paid win. |
 | What can be eliminated for free in the shape of a problem? | [Solitary sides](junctions/README.md), [fixed-alphabet obstruction for every order](obstruction/README.md) | Almost all strips can go without subdivision. Touching each carried label can still cost n−1. |
 | Can all those labels receive a common action? | [Slices on paths](chains/README.md), [branching trees](trees/README.md), [projection onto chords](chords/README.md) | A single construction gives local order, word names, lengths and the protected cut. Its explicit graph is far too dear. |
+| Can all remaining payloads be positive before pairing? | [Complete vertex potential characterization](gauge/README.md) | Even allowing rotations, one replacement per overlap valid by local cancellation costs at least 30.32M nonempty emissions. Use the orders to exclude impossible walks. |
 
 ## Physical checkpoints
 
@@ -26,4 +27,4 @@ The useful part of the diagonal construction is that a consequence can have chea
 * The independent [native diagonal paths](diagonal/NATIVE.md) exposed the cost of acquiring addresses. The subsequent [ordered-word trial](diagonal/SEAMS.md) and [two-clock trial](weighted/README.md) run through scratch archives of the paid decoder, with x4 certifications and generated and altered streams. The three-worker median trial/control ratios on a shared Xeon VM were 1.0302 and 1.141. These are rejections on their specified local screen. Neither is i9 evidence.
 * All new projection results are from [tested geometric constructions](chords/README.md). A complete one-word representation can be a bad economic choice. The current version has a sharper count of the information left than of the physical work required to expose it.
 
-The next unresolved distinction is between *computing the pairing* and *supplying all words on the paired paths*. Can a change of coordinates attach the payload only to unpaired endpoints, even before the new ordered incidences exist? In particular which payloads can use formal inverses, and when can real bytes replace the inverses?
+A recent [two-stack result](https://github.com/lmmx/mibz2/blob/326bdb126/research/foundations/two-stacks/README.md) chooses two directions by the first contact end. The next test lets the order decide where positive transfers begin and end. Can the choice of directions itself compute a cheap order before the new paths are known?
