@@ -84,6 +84,42 @@ struct Arena {
     work: Vec<Work>,
     buf: Vec<Vec<u8>>,
 }
+fn mobile<F: FnMut(&Tape, u32, &[u8]) + Send>(
+    arena: &mut Arena,
+    ts: &[Tape],
+    inplace: bool,
+    w: usize,
+    k: Kernels,
+    consume: F,
+) {
+    // Pass the *only* callable along a ring, after each in-order visit.
+    assert!(ts.len() >= w);
+    let (mut tx, mut rx): (Vec<_>, Vec<_>) = (0..w).map(|_| sync_channel::<F>(1)).unzip();
+    tx[0].send(consume).ok().unwrap();
+    tx.rotate_left(1);
+    std::thread::scope(|s| {
+        for (id, ((work, out), (send, take))) in arena
+            .work
+            .iter_mut()
+            .zip(&mut arena.buf)
+            .zip(tx.into_iter().zip(rx.drain(..)))
+            .enumerate()
+        {
+            s.spawn(move || {
+                for i in (id..ts.len()).step_by(w) {
+                    let t = &ts[i];
+                    let crc = work.render(t, inplace, out, k);
+                    let mut call = take.recv().unwrap();
+                    call(t, crc, out);
+                    if i + 1 < ts.len() {
+                        send.send(call).ok().unwrap();
+                    }
+                }
+            });
+        }
+    });
+}
+
 impl Arena {
     fn new(w: usize) -> Self {
         Self {
@@ -116,7 +152,9 @@ impl Arena {
             total += bytes.len();
             sum = fold(sum, std::hint::black_box(bytes));
         };
-        if w == 0 {
+        if w >= 10 {
+            mobile(self, ts, inplace, w - 10, k, consume);
+        } else if w == 0 {
             for t in ts {
                 let out = &mut self.buf[0];
                 let crc = self.work[0].render(t, inplace, out, k);
@@ -181,8 +219,12 @@ fn main() {
     let mut jobs = vec![];
     for i in 0..3 {
         for ip in [true, false] {
-            for w in [0, 3] {
-                jobs.push((i, ip, w, Arena::new(w)));
+            let cell = args.get(5).is_some_and(|x| x == "mobile");
+            if cell && ip && i != 2 {
+                continue;
+            }
+            for &w in if cell { &[3, 13, 14][..] } else { &[0, 3][..] } {
+                jobs.push((i, ip, w, Arena::new(w % 10)));
             }
         }
     }

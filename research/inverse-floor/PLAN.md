@@ -125,3 +125,36 @@ A paired median ratio ≤0.9 vs fixed using the same finish justifies
 further testing, otherwise quantify the obstruction. Report the 3-worker
 ratio to separate mobility and extra worker effects. Test a new schedule
 if ordered waiting dominates. VM only, all stops local.
+
+C result · STOP on mobile single buffer for the island evaluator.
+In mobile.tsv 3 = fixed plus three workers, 13/14 = mobile with three/four.
+Median paired ratios for islands (13 then 14) 0.977 and 1.073 separate,
+1.238 and 0.979 in place. The large byte diagnostic alone reaches
+0.874 on 14. This is compatible with the cost of losing the second
+outstanding loan as well as with cache differences. It does not identify
+a cause. Each lap must now wait for the whole preceding callback before
+its worker can start a new one. The unmodified controls and 198 small
+blocks invite a different schedule. The preceding criterion does not
+support prescribing mobility.
+
+### D · certified count cursor, frozen before timing
+
+If an earlier computation recognises quartet counts, supply only their
+locations in the tape. Carry the actual count byte in that tape and read
+the repeated byte from the most recent write. Replace just the count with
+that many copies. No full output staging, rerotation, length prefix or
+replay. RLE1 classification is supplied, expansion and CRC are paid.
+Use the ordered parser to supply the cursors now. The diagonal result
+gives a separate route on certified single laps. No inference about its
+price. Pay a fixed source range per cursor plus any additional commands.
+Compare the same (8,8) representation with dense finish in B. Include
+a single reused buffer in the one-thread case and paired fixed reader
+plus three workers. Test replacing the worker→reader loan of a whole
+900k block by batches of consecutive blocks with total encoded size near
+900k, including runts. Require strict order, materialisation, same fold,
+byte and CRC checks on the full ×4, seven shuffled rounds. Advance a
+transformation on median paired ratio ≤0.9 vs separate finish with
+individual loans. Price any interaction directly. Time generation
+separately. Print occupancy in bytes. Inspect the fixed reader's
+waiting time using a clock around each receive. This changes scheduling
+and overhead, so rerun the baseline in the same instrument.
