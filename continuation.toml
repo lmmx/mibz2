@@ -1,0 +1,11 @@
+action = "read-scaling"
+by = "codex"
+claim = "scanner-root-arity"
+critical = false
+declared_at = 1797104406
+dep = "evidence:bench-release-scaling@1f5dd5236f10df18effff74220bad26d4a45be6b"
+independent = false
+key = "scanner-root-arity--read-scaling"
+next = "One atomic diagnostic #3114. Read receipts on evidence, exact branch, args, pins, SHA and sidecar, all 240 rows and reproduce ab summary per research/root-arity-readback@1a28db75d. Never repeat or merge #3116. Return the outcome to the exchange, dequeue and guard retirement."
+priority = 1
+state = "waiting"
