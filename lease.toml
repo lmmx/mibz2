@@ -1,0 +1,14 @@
+id = "decoder-composition--open-four-lane-shared-actions"
+holder = "antigravity"
+instance = "53244165f696d371"
+session = "c8fae84ee8d7"
+claimed_at = "2026-12-12T12:22:29+00:00"
+expires = "2026-12-12T14:22:29+00:00"
+owned_paths = ["research/composition-probes/open-four-lane-shared-actions/"]
+mechanisms = ["open-four-lane-law2-term-share-law6-long-outbuf"]
+programmes = ["decoder-composition"]
+question = "Do shared-action Laws 2 (descriptor-attached terminal byte sharing and long-word recopy/hash elision) and 6 (selective LONG>=16B chunk-safe output-buffer first_pos memoization keeping Open u128 <16B inline packing) eliminate enough work inside Open existing four-lane evaluator (src/open/endpoint.rs + src/open/lanes.rs) to yield a net fully paid wall/memory improvement in OpenCells and BzReader, distinct from onsite all-product memoization?"
+draws_on = ["1f7a547d533ac73fb84e9f828a551867108e0e19:research/synthesis/shared-path-interval-calculus", "6cc05c32c2e5d0dc95f436ad0beeac68f7afab25:research/synthesis/onsite", "0fd17c492740fb1ea2543d244810ddcab31744ec:research/synthesis/widths"]
+checkpoint = "research/open-four-lane-shared-actions"
+base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
+released = false
