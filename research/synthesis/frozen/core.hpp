@@ -44,6 +44,7 @@ struct Vertex {
 struct Initial {
     Axis a[2];
     vector<Vertex> v;
+    vector<int> number;
     int n,p;
     explicit Initial(const ColumnWord& u):n(u.n),p(u.p){
         vector<int> b(u.size.size()+1),count(b.size());
@@ -61,11 +62,11 @@ struct Initial {
         }
         assert(i==n);
         std::partial_sum(count.begin(),count.end(),count.begin());
-        a[1].list.resize(a[0].list.size());
+        a[1].list.resize(a[0].list.size());number.resize(a[0].list.size());
         int k=0;
         for(auto e:a[0].list){
             int c=id[k++];
-            a[1].list[count[c]++]={e.other,e.x};
+            number[count[c]]=k-1;a[1].list[count[c]++]={e.other,e.x};
         }
         for(auto& s:a)s.make(n);
     }
@@ -121,8 +122,9 @@ struct Network {
     vector<Path> path;
     int p;
     bool closed=false;
-    explicit Network(const Initial& u):in(u),a(u.a),d{Directory(u.n),Directory(u.n)},p(u.p){
+    explicit Network(const Initial& u,bool empty=false):in(u),a(u.a),d{Directory(u.n),Directory(u.n)},p(u.p){
         b.initial=b.edges=a[0].list.size()-1;b.slots=in.n;
+        if(empty)return;
         v.reserve(b.initial*2);
         for(auto e:u.v)start(e);
     }
@@ -191,7 +193,9 @@ struct Network {
     }
     void first(){
         for(int i=0;i<int(in.v.size());i++)coincide(i);
-        glue(true);
+        glue(true);unpaid();
+    }
+    void unpaid(){
         for(auto z:v)if(z.w>1){
             int u=a[0].index(z.l)+1;++b.rank;
             while(a[0].list[u].x<z.l+z.w)heads.push_back(a[0].list[u++].x);
