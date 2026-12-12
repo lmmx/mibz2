@@ -1,0 +1,14 @@
+id = "decoder-composition--unreduced-clmul-homomorphic-verify"
+holder = "antigravity"
+instance = "f5d13e26b2127230"
+session = "237069dc03df"
+claimed_at = "2026-12-12T17:30:24+00:00"
+expires = "2026-12-12T19:30:24+00:00"
+owned_paths = ["research/composition-probes/unreduced-clmul-homomorphic-verify/"]
+mechanisms = ["four-piece-interleaved-unreduced-clmul", "preplacement-affine-crc-fold-homomorphism", "weighted-vertex-run-poly-crc"]
+programmes = ["decoder-composition"]
+question = "Can register-direct 4-piece-interleaved unreduced PCLMULQDQ folding (two-factor L1 shift-power inner product, zero table lookups, zero per-piece Barrett/buckets), order-invariant joint (CRC-128, 8-lane byte-residue Fold) pre-placement homomorphisms, and Persistent III weighted-vertex run-polynomial injection eliminate the 191.7M table-lookup and scatter penalties on real decoder-derived fragmented pieces (#3103 Priority-N 3.99M pieces, #3102 deferred-placement 12k pieces in two orders, and untrimmed weighted-vertex raw pieces) while charging all acquisition/setup/memory traffic and preserving exact CRC-32/BZIP2 and Fold semantics?"
+draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@77b19c28a840b7ca011271ae58872c08c62cb873", "research/composition-probes/deferred-placement/README.md@77b19c28a840b7ca011271ae58872c08c62cb873", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@77b19c28a840b7ca011271ae58872c08c62cb873", "src/crc.rs@77b19c28a840b7ca011271ae58872c08c62cb873"]
+checkpoint = "research/unreduced-clmul-homomorphic-verify"
+base = "77b19c28a840b7ca011271ae58872c08c62cb873"
+released = false
