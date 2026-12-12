@@ -2,7 +2,7 @@
 #include "avoidance.hpp"
 namespace membrane{
 using namespace avoidance;
-struct Dual {
+template<u unit>struct ScaledDual {
     static constexpr u nil=~0u;
     struct Node {
         u child=nil,parent=nil; // reverse implication, unbounded
@@ -54,7 +54,7 @@ struct Dual {
         last=nil;
         auto discover=[this](u x,u t){
             auto&r=row[x];r.depth=t;r.cursor=0;list.push_back(x);
-            if(!r.used)last=t;
+            if(r.used<unit)last=t;
         };
         for(u x:sources)if(unpaid(x))discover(x,1);
         for(u j=0;j<list.size();j++){
@@ -70,8 +70,8 @@ struct Dual {
     u send(u x,u amount){
         auto&r=row[x];
         if(r.depth==last){
-            if(r.used)return 0;
-            r.used=1;return 1;
+            auto give=std::min(amount,unit-r.used);
+            r.used+=give;return give;
         }
         u used=0;
         for(auto&k=r.cursor;k<4;k++){
@@ -121,7 +121,7 @@ struct Dual {
                 assert(!r.fall&&!r.feed&&!r.used&&!r.side);continue;
             }
             u budget=(left&&w.budget[x-1]<=h)+(right&&w.budget[x+1]<=h);
-            assert(r.feed<=price*budget&&r.used<=1);
+            assert(r.feed<=price*budget&&r.used<=unit);
             if(r.child!=nil)assert(psi[r.child]==x&&r.child>=a&&w.budget[r.child]>h);
             else assert(!r.fall);
             assert(std::abs(r.side)<=int(price));
@@ -131,8 +131,9 @@ struct Dual {
             assert(!net);
             value+=r.feed;used+=r.used;
         }
-        assert(mass==v.count&&value==used&&value==v.cost&&v.cost==v.removed+price*cuts);
+        assert(mass==v.count&&value==used&&value==v.cost&&v.cost==unit*v.removed+price*cuts);
         v.cuts=cuts;
     }
 };
+using Dual=ScaledDual<1>;
 }

@@ -7974,3 +7974,13 @@ per-block choices. Large-run memory, residual letter
 work, routing within the issue and interference remain
 additional. Contrast amount of splitting accepted by
 each of the two rules.
+
+CM25 f second · ./sandwich.sh && ./pricecut.sh &&
+python3 roundcut.py >roundcut.txt && ./roundcheck.sh.
+Exact 2,451,633 splits at 99.9% and 1,482,239 at 99%.
+Crossover 7/2. Whole-block ties missed by one split.
+Adding six removed ranks in block 32 reaches it. An
+independent eligibility construction and unabridged
+flow at capacities 2 and 7 certify 2*removed + 7*splits
+>= 14,056,968. Original full-rank placement rechecks
+every actual dependency, bound and changed adjacency.
