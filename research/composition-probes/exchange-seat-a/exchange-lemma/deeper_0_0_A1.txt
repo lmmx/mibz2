@@ -1,0 +1,5 @@
+RESULT 0 0 1 0 -1 0 False | parent 0->(0, 0, 0, 0), 1->(0, 0, 1, 1) (64 parents); no child query; targets [0, 2]; fits 16? False (558s)
+RESULT 0 0 1 0 0 0 False | parent 0->(0, 0, 0, 0), 1->(0, 0, 1, 1) (64 parents); child 0 -> (0, 0, 0, 0); targets [0, 2]; fits 15? False (167s)
+RESULT 0 0 1 0 0 1 False | parent 0->(0, 0, 0, 0), 1->(0, 0, 1, 1) (64 parents); child 0 -> (1, 0, 0, 1); targets [0, 2]; fits 15? False (127s)
+RESULT 0 0 1 0 0 2 False | parent 0->(0, 0, 0, 0), 1->(0, 0, 1, 1) (64 parents); child 0 -> (1, 1, 0, 0); targets [0, 2]; fits 15? False (206s)
+exit 124

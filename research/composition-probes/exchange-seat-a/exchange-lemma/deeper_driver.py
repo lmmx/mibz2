@@ -19,7 +19,7 @@ G = run_path(str(HERE.parent / "two-level" / "parent_game.py"), run_name="lib")
 OBSERVE = G["J"]["OBSERVE"]
 PARENTS, pobs = G["PARENTS"], G["pobs"]
 FIRST, K = int(sys.argv[1]), int(sys.argv[2])
-EX = ThreadPoolExecutor(4)
+EX = ThreadPoolExecutor(int(os.environ.get("THREADS", "4")))
 CHILDREN = list(product((0, 1), repeat=16))
 
 
