@@ -1,0 +1,4 @@
+take issues 431 waits 146 signals 0 at least eight ahead before issue 369 max before 15
+wake issues 431 waits 179 signals 186 at least eight ahead before issue 323 max before 15
+take issues 431 waits 148 signals 0 at least eight ahead before issue 373 max before 15
+wake issues 431 waits 198 signals 196 at least eight ahead before issue 376 max before 15
