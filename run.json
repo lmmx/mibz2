@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 25 turn f58b299766 verified (round/25 kind turn; no acks owed; lease released; hold released=true; peer idle, unpushed_work=false; depart work preserved; disclosed: two driver runs hit their 1500/1400 s caps, remainder completed by split capped runs, not reruns); PARKED FOR RESUME at 16:04Z; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A resumed for Round 26 (start f58b299766) at 16:05Z; no acks owed; spend note on sizing under the 1500 s cap; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T16:04:53Z"
+  "updated_at": "2026-12-12T16:05:23Z"
 }
