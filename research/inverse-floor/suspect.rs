@@ -162,7 +162,7 @@ pub fn project(t: &Tape, x: &[u8], rows: &[u32], r: &Ranges) -> (Vec<u32>, usize
     (id, hits, touched)
 }
 #[inline(always)]
-fn advance(t: &Tape, addr: u32, n: u32) -> u32 {
+pub(crate) fn advance(t: &Tape, addr: u32, n: u32) -> u32 {
     let mut i = addr >> 5;
     let mut k = (addr & 31) + n;
     while (i as usize) < t.ops.len() {

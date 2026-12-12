@@ -885,3 +885,25 @@ versions still need the equality test. Same seven rounds, parity,
 fold and CRC. Require 3 <=1.10x 1 and <0.95x 0 on both, report the
 other cells even on a miss. Check all binary split cases up through
 length ten and synthetic counts with all alarms and every byte value.
+
+S result · PARTIAL / misses second bar. 42,981 u32 start alarms, plus
+the unchanged 75,157,027 B A tape = 75,328,951 bytes plus 41,376 headers.
+38,531 coarse flags in R. 42,979 tentative finite counts. 12,029 true
+counts. Parity passes including all split tests. Paired vs supplied D
+1.0115 serial and 0.9535 workers. Versus F 0.8569 and **0.9533** so
+workers miss the separate strict 0.95 test. Mode 3 medians 143.31 ms
+and 95.15 ms. The 3-worker range 83.96–129.51 is wide. Within rounding
+distance of the second gate is still a miss. See alert.tsv, alert.log.
+Single x1 sample and replay 84.89 ms from already formed maximal runs,
+dense position construction another 519 ms, map using it 1.36 ms,
+separate reference 13.59 s. These diagnostics do not supply a paid
+decoder. All input ranks, ordinal projection and order still supplied.
+
+Interpretation. Timing the same kind of recognition at a different
+causal moment made a large difference here. Earlier repeated bytes
+are already settled at the point the count can change the answer.
+Recognition can be a read of our *own most recently written* word.
+The protected barrier is essential when count 0 makes previously
+separated runs appear adjacent. A role for order is to schedule when
+the consequence of an earlier action can be observed. It may not be
+necessary to permute entire symbols to expose such an observation.
