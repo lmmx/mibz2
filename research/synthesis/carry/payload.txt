@@ -1,0 +1,1 @@
+trees 1606 internal 128456 merged 92387 unequalDepth 86923 state_byte 32884736 inherited 23651072 first 23651072 changed 23651072 later 38429505 none 0

@@ -1,0 +1,1 @@
+trees 4706 comparisons 717516 evaluations 18381924 widthEqual 31452 flagEqual 143684

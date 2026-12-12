@@ -1,0 +1,4 @@
+prefix 0 final 12 leaves 2 end 0 suffixes 256
+prefix 1 final 13 leaves 2 end 0 suffixes 256
+delay prefix 0 end hits at 4 0 at 5 2
+delay prefix 1 end hits at 4 0 at 5 0
