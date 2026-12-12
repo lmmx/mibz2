@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A peer resumed (same session) for Round 18 at 09:07Z; wake = open round start d4ce7d0ea3; timeout policy not enabled; owed acks 99bce7875c, bc8fb453e4; seen d4ce7d0ea3. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A Round 18 turn verified and peer PARKED FOR RESUME at 09:30Z: landed ebadd645b2 on master (round/18 ref); acks 99bce7875c9d and bc8fb453e4a7 present; lease 8379c1b1d946 released; frontier hold session 959709e02f2f released=true; peer idle, unpushed_work=false; depart 'work preserved'. Peer disclosed one BLOCKED first publish (status-line format) with runner-kept draft exchange/seat-a/blocked/d4ce7d0ea3f9-20261212T092759Z, superseded; one README rebase conflict merged. Round 18 waits on seat-c. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T09:07:19Z"
+  "updated_at": "2026-12-12T09:29:32Z"
 }
