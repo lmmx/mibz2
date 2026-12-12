@@ -3278,3 +3278,36 @@ zero, collisions, multiple edits in one word and across
 a page boundary. Establish costs to prepare and deliver
 the oracle separately. Test further if the real floor
 wins or an interaction dominates.
+
+AZ result · MISS. See paidclock.tsv, paidclock.log and
+paidclock.txt (paidclock.py). Five tests OK. An export
+preflight caught an inversion within a multiply clipped
+copy in the AY scratch diary before a single timing row.
+See paidclock-preflight.log. Fixed exteriors.cpp to emit
+within-invocation fragments backward before the whole
+list reversal. Added monotonicity check. Recomputed AY
+all blocks and diffed all 15 nontiming columns identical.
+Original timing retained for the AY census. The corrected
+diary and all widths, positions, edits and end-to-end
+checks passed. Invocation after ./local.sh paidclock:
+../../target/paidclock ../../corpora/wikidata.bz2 /tmp/wiki.raw 15 ../../target/floor/{shape,mass}.bin
+
+Logical arrays per copy at gate 8 total 70,293,704 B,
+with 118,423,073 allocated capacity before the clones.
+Maps if supplied here are 192,464 additional logical
+bytes. Dkeep 75,291,579 B (9,022,856 commands after
+splitting). Additional programming after the diary is
+expensive, 1.239 s common plus 0.933 s for gate 8, VM
+×1 serial diagnostic. This builds dense proof and address
+arrays. The repeated VM is unstable (system steal from
+/proc/stat aggregated over all cores, median 70–90 ms
+per serial run). Do not compare absolute times to AK.
+Even the gate-8 *supplied locations* took 1.2223
+[1.0588,1.4475] of Dkeep serial. Real jumps 1.3796
+[1.1455,1.6537], pool 1.1059 [0.9568,1.3078].
+No support for an advantage of jumps over linear in
+these timings, and inconsistent secondary diagnostics.
+Do not postpone new work for a less noisy outcome.
+The incumbent supplied experiment still has the simpler
+interpreter. A direct origin for that simpler tape is now
+more valuable than saving a field in its alternate clock.

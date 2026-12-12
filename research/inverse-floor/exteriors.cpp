@@ -132,7 +132,11 @@ struct Verify {
             auto j=after[z.src+z.len-1];assert(j!=inf);
             auto t=a.p[j];assert(t.start==z.src&&t.len==z.len);
             auto c=e[j];
+            u at=plain.size();
             u regular=feed(z,{},true),common=feed(z,c,false);
+            // Within each invocation the fragments were emitted forwards.
+            // Keep them in backward order until the whole archive reverses.
+            if(out)reverse(plain.begin()+at,plain.end());
             assert(regular>=common);
             as+=regular;paid+=common;changed+=regular!=common;
             events+=(c.prefix||c.suffix);
@@ -146,6 +150,8 @@ struct Verify {
         }
         if(out){
             reverse(plain.begin(),plain.end());
+            u end=0;
+            for(auto z:plain){assert(end<=z.dst&&z.len>=m);end=z.dst+z.len;}
             put(*out,s.n);put(*out,plain.size());
             out->write(reinterpret_cast<char*>(raw.data()),s.n);
             static_assert(sizeof(Ink::Copy)==12);
