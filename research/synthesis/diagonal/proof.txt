@@ -1,0 +1,2 @@
+exhaustive Ledger { sections: 141764, multi: 121877, full_lap_marks: 67917, unfinished: 3136, eligible: 64781, with_count: 13696, zero_words: 2048, hits: 161327, across: 157661, long: 0 }
+including long chains Ledger { sections: 144032, multi: 121877, full_lap_marks: 91444, unfinished: 8234, eligible: 83210, with_count: 32125, zero_words: 25483, hits: 202340, across: 178076, long: 730 }
