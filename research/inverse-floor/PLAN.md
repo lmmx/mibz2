@@ -7842,3 +7842,48 @@ of equality. Test compressed interning, output, entry,
 CRC and costs versus flat routes. Investigate if the
 residual bytes can be placed and expanded into their
 eventual addresses instead of writing the dictionary.
+
+CM25 e result · ./joinwords.sh && python3 joinwords.py
+>joinwords.txt. All five yield the identical 70,280,714
+byte program. h=1 zero repeated prefix bytes, seven
+mixed suffixes explain the 223 bytes. Multiplicity equations
+hold everywhere. h=8 8,579,261 repeated, 5,884,227
+additionally shared suffix bytes. VM diagnostics concurrent
+with max-flow work. h=1,2,4,8,16 take respectively
+973,897,826,820,910 ms ×1 from run records through
+the complete program (ordering of x, not traversal).
+Every raw position, spelling, order, expansion, CRC,
+fold and marked wrap exact.
+
+CM26 · New boundary family. For each possible preceding
+letter b choose a head or tail in the y-ranks with L[y]=b.
+Put a boundary at y iff it is in that set. At a strict
+prefix comparison the final letter of the shorter spelling
+is b in BOTH rotations at this seam. Thus its
+continuation always sorts first for the chosen head,
+last for a tail. A lexicographic trie with a local
+end position per last letter suffices for all first-hit
+words including those from non-anchor starts. The
+projection of all continuing b occurrences from a parent
+interval is still contiguous under LF, as is the root
+set in each fibre.
+
+Physical use: take the head H(b) no larger than C(b),
+so all boundaries are strictly descending letters.
+No quartet crosses. Also limit H(b) to the earliest y
+after four equal b's in the circle, if any. Thus no
+count can be pending at a boundary on any valid parse.
+Every dictionary spelling has its own RLE1 action
+independent of its occurrence, except at primary where
+two truncated words are evaluated explicitly. Test
+the weaker head H=q, min(q,C), and the certified
+min(q,C,first) for q=ceil(n/40); analogous tail at
+ceiling. If no admissible anchor, fall back to one
+whole raw block as a diagnostic, counted separately.
+Investigate less restrictive choices to keep the economic
+origin, including row conditional head or tail selected
+for each b. First prove and exhaustively test, census
+volumes in the semantic order, then build from runs.
+No assumed W, rank lap, command stream, end labels,
+count positions or preexpanded spelling. Time real
+reader against island Dkeep with matched obligations.
