@@ -1234,3 +1234,71 @@ legal RLE cuts with linear decoded prices and stable lexical packets.
 VM sums for the selection part alone 452.13 ms ×1 decoded flow vs
 1.36 ms local hash, both **after** constructing the legal lists, graph
 and label context. Do not confuse that choice with the delivery cost.
+
+### X · measure the packet evaluator with the order and wiring restored
+
+Select k=32 decoded closure and hash3. Export *only* arc spellings B'
+in arc order, the first arrival slot and width per arc, L fragments
+(width, arc), the projected marked slot and signed shift. Frozen ring
+material comes from the unary graph with phase, not from the reference
+decoded bytes. Test single-lap pinned blocks here. Check the lap while
+constructing every paid order. General multi-lap and unsupported arms
+remain on W's general audit and would need fallback. All modes on the
+same grouped ordered-reader service as S with D direct as mode 0.
+
+Factor the following six cells for each retiming. In the first
+diagnostic supply a precompiled sequence of raw 32B slices including
+the positions of accepted counts as D does. Obtain it by projecting the
+packet seam and traversing the graph. Execute the expansions for real.
+For all further cells supply no count decisions. Store one delimiter
+different from both adjacent letters between arbitrary packet spellings.
+Scan that **whole dictionary** once for RLE1 counts. The guard protects
+both words and is never a count. Redirect only dirty labels to genuine
+expansions, without charging their CRC in advance. Reparse both finite
+seam fragments, reading the projected shift. The phase in forward order
+is (shift - d_v) mod n on a full circuit.
+
+Measure (i) a supplied ordered list of u16 arc IDs skipping zeros,
+(ii) the list including zeros, (iii) supplied packed u32 links ordered
+by a single walk, (iv) the same ordered by self-stopping parallel
+lanes, (v) real link formation by depositing arc numbers into fragment
+slots and advancing stable per-arc cursors, then the self-stopping
+walk. Include guard, index, weight and metadata charges by arm and
+price supply separately. The one-thread and 3-worker + reader ×4
+experiment has seven warm shuffled rounds after full parity, all
+bytes, CRC, combined, fold. Require supplied sliced hash3 <=0.95x D
+on either schedule to call it an advance at equivalent obligations.
+Require a real-count restored-order arm <=1.25x D on both to continue
+the direct packet evaluator. Preserve the algebra if it misses. Seek
+which term to eliminate next. All VM only.
+
+X result · FAIL for both thresholds. See candidate.py candidate.tsv
+and candidate.log. Paired hash3 precompiled vs D 1.263 serial and 1.176
+workers. Absolute medians respectively 209.45/108.23 ms vs 158.12/92.11.
+Precompiled closure 185.40/101.02 ms. Fewer nonempty visits did not
+pay for a larger randomly addressed source. Over the two valuations
+the ordered-ID vs supplied-slice double ratio was 0.921/0.864.
+After restoring real classification, the fastest full order was
+1.990x D with workers and 2.377x serial (closure parallel). Full
+wiring, ordering and evaluation from 55,330,918 B or 74,302,598 B of
+graph records cost 227.07 and 231.79 ms with workers. D uses 75,291,579
+B. Prices exclude small headers and capacity, include guards for
+dictionary scans. All fold and CRC checks passed. Single illustrative
+VM acquisition at ×1 with no order or reference from maximal runs and
+primary: 6.271 s shared U builder, 1.437 s legal options and material,
+1.011 s closure plus export or 0.227 s hash3 plus export. These include
+export serialization, exclude entropy, run formation and supply parse.
+X timing setup also includes a reference check of the supplied tape.
+None is a plausible full acquisition price for a new decoder yet.
+
+### X2 · test an implementation disadvantage before leaving direct packets
+
+In X, appending the front partial to out required truncation before
+resize. This zeroes the full output even for an empty front, unlike D.
+Use an auxiliary prefix buffer, resize on the *existing* length and
+copy it in. This removes one bulk write. Compare paired to unmodified
+X in one binary, on the closure order and wire arms, and the hash3
+live-ID, parallel order and wire arms with D matched. Seven rounds as
+X. If either parallel arm now passes 1.25x D on both schedules,
+reconsider the conclusion. Also report the actual paired effect.
+This is a sensitivity test, not a new structural claim.

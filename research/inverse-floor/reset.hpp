@@ -87,13 +87,15 @@ struct Route {
     // LF steps for a final ordering control. Label is a packet index.
     V<Cell> table;
     V<u> dest;
-    explicit Route(const Builder&b){
+    explicit Route(const Builder&b,bool wire=true){
         const auto&g=b.g;
-        table.resize(g.mass);dest.resize(g.arc.size(),none);
+        if(wire)table.resize(g.mass);
+        dest.resize(g.arc.size(),none);
         array<Cell,256> label{};
         for(u i=0;i<g.node.size();i++){
             auto&v=g.node[i];
             for(u j=v.in;j<v.past;j++)dest[g.incoming[j]]=i;
+            if(!wire)continue;
             for(u j=v.begin;j<v.end;j++){
                 auto&e=g.arc[j];label[e.a]={e.slot,j};
             }
