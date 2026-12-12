@@ -11,4 +11,4 @@ question = "Measure the matched 2x2 factorial of immediate flat spelling (Flat) 
 draws_on = ["0fd17c492740fb1ea2543d244810ddcab31744ec:research/synthesis/widths", "8f1419c90f98c65706196ce15c6250258fa03d82:research/synthesis/replication", "6c65738016f404c58a8fcaa6a8a9b575f0e73739:research/composition-probes/sentinel-tour-paid"]
 checkpoint = "research/flat-spelling-tour-factorial"
 base = "905876bbf3588682038162f0fb302b6064f940c0"
-released = false
+released = true
