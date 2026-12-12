@@ -6636,3 +6636,17 @@ full set, subject to encoding *which* symbols own which
 pointers. Account for that cost. Preserve line identity.
 Identify strong cyclic obstructions or construct. Separately
 close the split dispatch bound with work-neutral pair moves.
+
+CM16 (dispatch) · python3 dispatch.py. Transfers and pair
+exchanges give a 160-span witness below target for each of
+CM13 and CM15. But 109 and 95 live loans respectively even
+at instantaneous consumption. Try actual workload grouping
+(stop after 450k decoded in a group), two loans per worker
+and ordered release recurrence. Keep prescribed cyclic
+lanes as one control, use greedy and local swaps as separate
+oracle policies. Queries with a consumer occupying 1 cycle
+per 64, 32, 16, 8, 4, 3 and 2 bytes serve as sensitivity to
+bursts and loan reuse, assuming unlimited execution on one
+additional lane. The trial is about the cap on delivery
+work with these fixed service vectors. It does not model
+CRC or claim a bandwidth rate on any physical processor.
