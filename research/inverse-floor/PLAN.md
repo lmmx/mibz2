@@ -7927,3 +7927,28 @@ are a union of full F letter groups or even a single low
 prefix. What information does a reader need if the next
 anchor already identifies that the first raw symbol is
 a count? Seek certification without the dense order.
+
+CM26 b · ./countsets.sh && python3 countsets.py >countsets.txt.
+A pin result. D = ranks immediately after a cyclic quartet.
+All 12,030 land in A on all 431 blocks. One wrap suppressed
+in a one-byte block, all 12,029 remaining have distinct
+ordinary execution. 417 blocks have D a prefix. The other
+14 have exactly two runs of ranks. The first interval
+contains 11,993 accepted counts, the second 36. Only
+newline has mixed membership within F classes (111 counts).
+No F letter above 17 occurs as an accepted count.
+Counts of values below 32 other than 10 are always used.
+
+CM26 c · Let f_b(t)=C_b+occ_b(L[0:t)). The number of
+cyclic candidates before t equals R(t)=sum_b(f_b^4(t)
+−f_b^4(0)). Test exhaustively including multicycles.
+Try guessing a certificate from histogram and the single
+number Dsize. d = Dsize less the frequency of control
+bytes other than newline. Guess [0,C10+d) union
+[C11,C32). Treat n<5 separately. Check whether all D
+are covered exactly using only R at these endpoints. If
+there is disagreement, seek the true two-interval
+certificate by rank inversion or a better rule derived
+from the readings. A decoder still has to test acceptance
+and reject an unmatched tail. Preserve all these
+obligations for a later reader.
