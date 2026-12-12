@@ -7806,3 +7806,39 @@ really requires. For h=1,2,4,8,16 measure structurally
 and time controls. The free decoder projection in the
 dual does not assert the original width still available
 after every such partial deletion.
+
+CM25 d result · ./confluent.sh && python3 confluent.py >confluent.txt.
+At h=1, of 6,166,257 nodes, 5,798,049 are unary,
+covering 160,356,812 positions. Only 108,280 nodes see a
+letter in two different runs. Rearrange exactly this
+18,037,687 mass, with two arrays size |A|. At a child
+with actual terminal positions emit its reversed path
+as one shared spelling, all corresponding links to y
+using only token number and y. Other ranks handled by
+direct LF of the residual restricted column with terminal
+holes already filled. 147,194,691 B ×1. Checked every
+landing, message, expansion, fold and CRC for all five
+thresholds. Sole VM observation 797ms x1 from runs,
+556.6ms at h=16 (larger program), measured concurrently
+with three max-flow shards. No physical comparisons.
+
+CM25 e · At h=1, 25,641,524 residual positions plus
+20,086,851 dictionary bytes represent almost exactly the
+full return dictionary of 45,728,598. Explain and prove
+this conservation, including the discrepancy of 223.
+Every completed early word belongs to a contiguous
+subset of A. All positions stopping at B share one
+suffix word for that terminal group, reached by a path
+from a unique unresolved start. Equal whole words enter
+the very same B group, or end early together. A group
+of m arrivals with k distinct residual paths pays for
+each such prefix with its multiplicity, plus just one
+suffix (possibly already an early word). This should
+enable exact *continuation* of the computation. Price
+a new intermediate step upon producing the shared word:
+collect a whole direct answer at each anchor, using
+only the remaining dense paths and lexical adjacency
+of equality. Test compressed interning, output, entry,
+CRC and costs versus flat routes. Investigate if the
+residual bytes can be placed and expanded into their
+eventual addresses instead of writing the dictionary.
