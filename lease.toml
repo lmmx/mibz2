@@ -11,4 +11,4 @@ question = "With two FIFO loans per worker, do whole rotations of distinct refer
 draws_on = ["3acd4f7f594d89ae4105f8dbb266320b400c1ae8:research/composition-probes/island-loans-i9"]
 checkpoint = "research/loan-residency"
 base = "31ff444f9801c894d71d5b44c735f5403bee4027"
-released = false
+released = true
