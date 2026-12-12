@@ -1,0 +1,76 @@
+Loaded 431 blocks from wikidata.bz2
+
+=== EXACT VERIFICATION SUMMARY (ALL 431 BLOCKS) ===
+All 431 blocks byte-exact + CRC-exact; total decoded bytes = 209700196
+Large blocks (n >= 500k): 233, total n = 209697662, total L-runs = 15141602
+Final budget histogram (large): k=3:79, k=4:146, k=5:8
+K=5 blocks: [5, 17, 106, 145, 221, 237, 371, 409]
+
+=== STAGE 1 COMPARISON (233 LARGE BLOCKS): Frozen-1 vs WOC-1 ===
+  initial_strips    : Frozen-1 =     15143105 | WOC-1 =     15143105
+  1-core vertices   : Frozen-1 =      2206573 | WOC-1 =      2206573
+  1-core edges      : Frozen-1 =      4559595 | WOC-1 =      4559595
+  1-core mass       : Frozen-1 =    104085023 | WOC-1 =    104085023
+  budget-1 cuts     : Frozen-1 =     12769550 | WOC-1 =     12769550
+  budget-1 products : Frozen-1 =     10583510 | WOC-1 =     10583510
+  rank calls        : Frozen-1 =     69176376 | WOC-1 =            0 (-100.0%)
+  match proposals   : Frozen-1 =     20123928 | WOC-1 =            0 (-100.0%)
+  duplicate offers  : Frozen-1 =      9540418 | WOC-1 =            0 (-100.0%)
+  boundary scans    : Frozen-1 =     20528760 | WOC-1 =     20528760 (+0.00%)
+    - init bucket scans = 18287480, cuts = 11787523
+    - chain scans       = 2241280, cuts = 982027
+  chains contracted : 1797828 (max_len=197, scanned=725294, skipped_scan=1072534, direct_to_core=238139)
+  peak working mem  : Frozen-1 = 12.73 MiB | WOC-1 = 9.34 MiB (1.36x smaller)
+
+=== FULL K=1..5 COMPARISON (233 LARGE BLOCKS): Frozen-1..5 vs WOC-1 + Frozen-2..5 ===
+  total products    : Frozen =     16600420 | WOC+F25 =     16589615
+  total rank calls  : Frozen =    110426856 | WOC+F25 =     39593705 (-64.14%)
+  total proposals   : Frozen =     29932507 | WOC+F25 =      9788166 (-67.30%)
+  total duplicates  : Frozen =     13332087 | WOC+F25 =      3782061 (-71.63%)
+  K>=2 finds/probes : Frozen = 27168344/60579330 | WOC+F25 = 24383112/52660752
+
+=== WIDTH-STRATIFIED ANATOMY OF WOC-1 (233 LARGE BLOCKS) ===
+      band  init_strips       chains     products  chain_scans   chain_cuts   core_verts    core_mass
+       w=1     10852838       771058      8168377            0            0       985469       985469
+    w=2..3      2093415       627915      1226485       544062       530737       543650      1263822
+    w=4..7       797620       142696       446122       154141       121204       230716      1150568
+   w=8..15       605237        94288       353895       103077        69856       154502      1677475
+  w=16..63       524745       102287       259456       170609        85539       176481      5384398
+     w>=64       269250        59584       129175      1269391       174691       115755     93623291
+
+=== TRUNCATION SWEEP WOC-1(w >= w_min) + DIRECT EVALUATOR (233 LARGE BLOCKS) ===
+ w_min    products        cuts  core_verts   core_edges   walk_steps bytes/step max_graph_KiB
+     1    10583510    12769550     2206573      4559595    104085023      2.015      846.4
+     2     2415133    12769550    10374950     12727972    112253400      1.868     4441.1
+     4     1188648    12238813    11070698     13954457    114969603      1.824     4559.7
+     8      742526    12117609    11395616     14400579    117160736      1.790     4559.0
+    16      388631    12047753    11679655     14754474    120894262      1.735     4558.2
+
+=== DIRECT 1-CORE EVALUATOR ANATOMY (w_min=1, 233 LARGE BLOCKS) ===
+  walk_steps       = 104085023 (vs raw n = 209697662, 50.36% reduction, 2.015 B/step)
+  deg1_steps       = 24104705 (23.2%)
+  linear_steps     = 61235576 (58.8%)
+  bsearch_steps    = 18744742 (18.0%)
+  avg strip probes = 2.454 / step (total 255430441)
+  slp_pops         = 245195670 (1.169 / emitted byte)
+  max graph_bytes  = 846.4 KiB | max flat_dict_bytes = 244.0 KiB
+
+=== PAIRED ALTERNATING SINGLE-THREAD VM TIMINGS (5 rounds, 233 large blocks, from Symbols) ===
+Arm                                                       median_ms     min_ms    vs_Open  vs_Frozen
+1. Open (mibz2 decode_block: MTF+C+walk+RLE1+CRC)             545.6      517.6      1.00x          -
+2. Frozen-1 stage-1 only (MTF+runs+Axis+Frozen-1)            3693.3     3568.1      6.77x  1.000x F1
+3. WOC-1 stage-1 only (MTF+runs+Refined+WOC-1)               2079.6     2055.1      3.81x  0.563x F1
+4. WOC-1(w>=2) stage-1 only (shared phrases only)            1537.6     1478.3      2.82x  0.416x F1
+5. Frozen-1..5 full decode (+SLP emit+RLE1+CRC)              7751.4     7415.9     14.21x 1.000x F15
+6. WOC-1 + Frozen-2..5 full decode (+SLP+RLE1+CRC)           8623.6     6413.4     15.81x 1.113x F15
+7. WOC-1 + CoreEval(flat) full decode (+RLE1+CRC)            5582.9     4835.0     10.23x 0.720x F15
+8. WOC-1(w>=2) + CoreEval(flat) full decode (+RLE1+CRC)      4916.3     4884.1      9.01x 0.634x F15
+Raw round ms:
+  [1] 1. Open (mibz2 decode_block: MTF+C+walk+RLE1+CRC): ["554.3", "523.1", "517.6", "545.6", "549.9"]
+  [2] 2. Frozen-1 stage-1 only (MTF+runs+Axis+Frozen-1): ["3712.9", "3613.5", "3568.1", "4292.3", "3693.3"]
+  [3] 3. WOC-1 stage-1 only (MTF+runs+Refined+WOC-1): ["2064.8", "2055.1", "3212.9", "3376.4", "2079.6"]
+  [4] 4. WOC-1(w>=2) stage-1 only (shared phrases only): ["1519.6", "1478.3", "2322.8", "3199.9", "1537.6"]
+  [5] 5. Frozen-1..5 full decode (+SLP emit+RLE1+CRC): ["7709.2", "7415.9", "12185.4", "12478.1", "7751.4"]
+  [6] 6. WOC-1 + Frozen-2..5 full decode (+SLP+RLE1+CRC): ["6795.0", "6413.4", "10626.4", "11120.7", "8623.6"]
+  [7] 7. WOC-1 + CoreEval(flat) full decode (+RLE1+CRC): ["4984.3", "4835.0", "5582.9", "5696.4", "10511.5"]
+  [8] 8. WOC-1(w>=2) + CoreEval(flat) full decode (+RLE1+CRC): ["4891.6", "4884.1", "4916.3", "5005.4", "8516.0"]
