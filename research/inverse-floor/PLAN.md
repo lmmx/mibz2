@@ -174,3 +174,53 @@ dense lap is a dead end. On one copy, dense reference with MTF 8.316 s,
 recording tape 458 ms, classifying counts 205 ms, attaching stops 20.6 ms,
 outside timed replay. These are single diagnostic observations, exclude
 scan and do not predict a different construction.
+
+### E · a subsequence on which RLE1 commutes, before data
+
+Question left by D: must the supplier know any accepted count positions?
+Within each maximal wide spell choose an interior [i,j) of length ≥8.
+At a cut require adjacent changes x≠a | b≠a, where x,a are just before
+and b just after. Apply at both cuts and also require a≠d for the first
+letter d following j. Choose the longest such interior (earliest on ties).
+No inspection of quartet status inside is necessary. Number equal
+interiors by exact bytes. **Leave the first copy in place. Delete all
+later copies.** Nothing else moves relative to anything retained.
+
+After consuming x,a, parser state is idle or one a or possibly one a
+after x was a count. It cannot be pending. The next different letter
+started from this state acts as if from idle. Thus the two cuts in the
+original and the joined cut after deletion are safe. The conditions are
+local to one spell. At least two letters remain on the left and one on
+the right, so simultaneous deletions cannot erase each other's guards.
+In particular the shorter string has exactly the same accepted count
+status on retained positions, and every deleted count is an image of
+one that remains. This includes counts 0, 255 and competing quartets,
+with identical unfinished-tail status. No claim for arbitrary cuts.
+
+Give each retained source segment (interior or literal gap) its list of
+uses, in units of output commands. Segment length s costs ceil(s/32)
+commands per use. The k-th raw byte of a segment, zero based, has a
+trivial inverse at *every use*: add k/32 rounded down to the use's
+first command and take lane k mod 32. So expanding just the shorter
+string's sparse count list suffices even if a quartet crosses many
+command boundaries. The sum of fanouts paid is exactly the number of
+true full-output count bytes. Look up only these positions. Never
+gather a dependent word per step to test seams. The receiver pays for
+the directory and the sparse join. This responds to the selective
+contraction obstruction with a bulk residual, and differs from precompiled
+five-state RLE1 actions or requiring the physical BWT row of a count.
+
+Test all binary words to length 14, every legal single cut including
+unsuccessful parses at the ends, and stress multi-cut, periodic and
+adversarial counts, then compare the complete ordered count list on
+all 431 pinned blocks and outputs against libbzip2. Structural target:
+shorter string ≤25% of n, logical commands + directory + source ≤50%
+of n using 32-bit coordinates (include tail guard, report headers).
+If missed, keep the theorem and identify the dominant expense.
+No timed comparison yet.
+
+Physical preparation separate from this attempt: PR #3053 at
+3acd4f7f594d89ae4105f8dbb266320b400c1ae8 passed full local smoke.
+Continuation decoder-composition--island-loans-i9--review-3acd4f7f
+declared for independent review. Lease released for independent work.
+There is no queue row, signal or evidence yet.
