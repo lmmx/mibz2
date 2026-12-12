@@ -1,0 +1,12 @@
+gapless h=3 test 0 n 10 primary 5 L 255,255,255,0,0,0,0,0,0,0, min 35 closed 38
+0 w 4 span 1 d 0 parents -1,1,
+1 w 3 span 2 d 1 parents 2,-1,
+2 w 2 span 3 d 1 parents -1,
+0 visits 10 bill 40
+1 visits 10 bill 40
+2 visits 7 bill 38
+3 visits 7 bill 38
+4 visits 6 bill 35
+5 visits 6 bill 35
+6 visits 5 bill 41
+7 visits 5 bill 41

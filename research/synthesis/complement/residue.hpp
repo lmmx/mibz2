@@ -20,6 +20,8 @@ struct Residual {
     vector<Part> parts;
     Counts q;
     int mark=-1,z=0;
+    vector<Byte> selection;
+    bool built(int j)const{return selection.empty()?u.width(j)>k:selection[j]!=0;}
     const Order& all()const{return u.col;}
     Residual(const Builder& b,int cut):u(b),k(cut),c(b.g.size()){}
     void head(int j){
@@ -62,16 +64,17 @@ struct Residual {
         assert(p.n==u.width(j)-x+y);
     }
     void build(){
-        for(int j:u.heads)head(j);
+        for(int j:u.heads)if(built(j))head(j);
         for(int j:all().L) {
             auto& p=c[j];auto& a=u.g[j];
             int w=u.width(j);
-            if(w<=k){
+            if(!built(j)){
                 ++q.leaves;q.narrow+=w;p.n=w;
             }else {
                 if(a.prev<0)p.n=w;
                 for(int i=0;i<a.count;++i){
                     auto h=u.children[a.begin+i];
+                    assert(built(h.id));
                     int down=i+1==a.count?p.head:-1;
                     if(down>=0){
                         assert(u.g[down].end==u.g[h.id].end+h.delta&&u.width(down)==w);
@@ -96,7 +99,7 @@ struct Residual {
             p.base=q.n;
             if(j==u.mark)mark=q.n;
             q.n+=p.n;
-            if(u.width(j)>k&&p.n){
+            if(built(j)&&p.n){
                 q.mass+=p.n*u.g[j].span;
                 ++q.active;
                 q.whole+=p.n==u.width(j);
@@ -105,10 +108,10 @@ struct Residual {
         // The entire F order is defined by unowned gaps in the
         // nested landing lists. No query at a narrow coordinate.
         for(int j:all().F) {
-            if(u.width(j)<=k)append(j,0,u.width(j));
+            if(!built(j))append(j,0,u.width(j));
             else if(c[j].root>=0)project(c[j].root,1);
         }
-        for(int j:u.heads){
+        for(int j:u.heads)if(built(j)){
             auto& p=c[j];
             assert(p.level);
             q.multi+=p.frags>1;
@@ -116,7 +119,7 @@ struct Residual {
             q.edge+=p.frags;
         }
         assert(z==q.n&&q.narrow+q.mass==all().n&&mark>=0);
-        assert(q.nested+q.root==int(u.heads.size()));
+        assert(q.nested+q.root==q.inner);
     }
     // Independent audit of both orders. mark the domain left at L,
     // induce by the actual point map and check the expanded spellings.
@@ -128,8 +131,9 @@ struct Residual {
             auto& a=all().e[j];
             for(int r=0;r<a.w;r++){
                 lf[a.l+r]=a.f+r;src[a.l+r]=j;
-                if(u.g[j].prev>=0)covered[a.l+r]=1;
+                if(built(j)&&u.g[j].prev>=0)covered[a.l+r]=1;
             }
+            if(!built(j))continue;
             for(int t=0;t<u.g[j].count;t++){
                 auto h=u.children[u.g[j].begin+t];
                 for(int r=0;r<a.w;r++)assert(!covered[u.lower(h.id)+h.delta+r]++);
@@ -147,7 +151,7 @@ struct Residual {
             }
         }
         vector<vector<int>> bank(u.g.size());
-        for(int j:u.heads){
+        for(int j:u.heads)if(built(j)){
             auto& v=bank[j];
             for(int a=j;a>=0;a=u.g[a].next){
                 v.push_back(a);
@@ -165,7 +169,7 @@ struct Residual {
             auto step=[&](int k){
                 assert(src[real]==k);real=lf[real];
             };
-            if(u.width(j)<=k)step(j);
+            if(!built(j))step(j);
             else for(int id:bank[j])step(id);
             y=perm[y];assert(indices[real]==y);
             assert((y==mark)==(i+1==q.n));

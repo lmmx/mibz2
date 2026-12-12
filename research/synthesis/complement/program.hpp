@@ -9,7 +9,7 @@ struct Program {
     int mark;
     int sources=0,distinct=0,private_count=0;
     size_t local=0,increment=0,raw=0,used=0;
-    void build(const Residual& r,bool share) {
+    void build(const Residual& r,bool share,bool direct=false) {
         const auto& u=r.u;
         int size=u.g.size();
         vector<int> names(size);
@@ -17,7 +17,7 @@ struct Program {
         vector<Bytes> spell(size);
         std::map<Bytes,int> intern;
         for(int j=0;j<256;++j){book.push_back({Byte(j)});if(share)intern[book.back()]=j;}
-        for(int j:u.heads){
+        for(int j:u.heads)if(r.built(j)){
             auto& v=spell[j];
             v.reserve(u.g[j].span);
             for(int a=j;a>=0;a=u.g[a].next) {
@@ -30,6 +30,7 @@ struct Program {
             assert(int(v.size())==u.g[j].span);
             increment+=v.size();
             if(!r.c[j].n)continue;
+            if(direct&&v.size()==1)continue;
             local+=v.size();
             Bytes t(v.rbegin(),v.rend());
             int id=book.size();

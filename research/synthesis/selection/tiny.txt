@@ -1,0 +1,2 @@
+inputs 51110 eligible 16541 closed 261323 reader 5448 occurrence comparisons 66164 strict 16 priced subsets 1216756
+ordered example full 116 partial 112
