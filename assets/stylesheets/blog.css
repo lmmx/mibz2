@@ -1490,29 +1490,46 @@
   .md-typeset .bf-wrap table:not([class]) td { min-width: 0; padding: 0.6em 0.7em; white-space: normal; }
 }
 
-/* Research-flow forms: who works, who waits and how a result passes between them.
-   Lanes are rounded strokes of work in progress, beads are publications, a dotted wait is a
-   participant idle or blocked, a barrier is a round every lane must reach, a run is an
-   experiment on hardware and a pass is a result taken up elsewhere. Lobes and cells are the
-   rounded, cell-like forms of one inquiry. Colour comes from a modifier, bf-rf-1 to bf-rf-4,
-   matching the vz palette; the glow is kept to a pixel or two so the lines stay crisp. */
+/* Research-flow forms, drawn as glass: who works, who waits and how a result passes on.
+   A lane is a glass tube with a highlight along its top, a bead is a publication, a dotted
+   wait is a participant idle or blocked, a barrier is a capsule every lane must reach, a run
+   is an experiment on hardware, a pass is a tube bending from one lane to another and a
+   sprig ends in the bulbs of feedback. Lobes, cells, veins and rays are the cell-like forms
+   of one inquiry. Colour comes from a modifier, bf-rf-1 to bf-rf-4 (the vz palette); the
+   gradients themselves live in each SVG (docs/scripts/figures_research_flow.py) and take
+   their colours from the stop classes here, so they follow the light and dark schemes. */
 .bf-fig .bf-rf-1 { --bf-rf: var(--bf-vz-1); }
 .bf-fig .bf-rf-2 { --bf-rf: var(--bf-vz-2); }
 .bf-fig .bf-rf-3 { --bf-rf: var(--bf-vz-3); }
 .bf-fig .bf-rf-4 { --bf-rf: var(--bf-vz-4); }
-.bf-fig .bf-rf-lane { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 7; stroke-linecap: round; fill: none; opacity: 0.88; filter: drop-shadow(0 0 1.5px var(--bf-rf, transparent)); }
-.bf-fig .bf-rf-head { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
-.bf-fig .bf-rf-wait { stroke: var(--bf-muted); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
-.bf-fig .bf-rf-bead { fill: var(--bf-surface); stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2.4; }
-.bf-fig .bf-rf-glint { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.5; }
-.bf-fig .bf-rf-pass { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2; fill: none; }
-.bf-fig .bf-rf-barrier { fill: var(--bf-surface); stroke: var(--bf-ink); stroke-width: 1.6; }
-.bf-fig .bf-rf-run { fill: var(--bf-rf, var(--bf-ink)); fill-opacity: 0.14; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.8; }
-.bf-fig .bf-rf-tick { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.6; }
-.bf-fig .bf-rf-lobe { fill: var(--bf-rf, var(--bf-ink)); fill-opacity: 0.16; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.6; }
-.bf-fig .bf-rf-cell { fill: none; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1; opacity: 0.7; }
-.bf-fig .bf-rf-chip { fill: var(--bf-surface); stroke: var(--bf-vz-axis); stroke-width: 1; }
+.bf-fig { --bf-rf-hl: white; }
+[data-md-color-scheme="slate"] .bf-fig { --bf-rf-hl: #e8f0ff; }
+.bf-fig .bf-rf-stop { stop-color: var(--bf-rf, var(--bf-ink)); }
+.bf-fig .bf-rf-stop-hl { stop-color: var(--bf-rf-hl); }
+.bf-fig .bf-rf-stop-ink { stop-color: var(--bf-ink); }
+.bf-fig .bf-rf-lane { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 0.8; stroke-opacity: 0.7; filter: drop-shadow(0 0 2px var(--bf-rf, transparent)); }
+.bf-fig .bf-rf-sheen { fill: var(--bf-rf-hl); opacity: 0.7; }
+.bf-fig .bf-rf-sheen-line { stroke: var(--bf-rf-hl); stroke-width: 1.6; stroke-linecap: round; fill: none; opacity: 0.8; }
+.bf-fig .bf-rf-head { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2.2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bf-fig .bf-rf-wait { stroke: var(--bf-muted); stroke-width: 2; stroke-dasharray: 1 6; stroke-linecap: round; fill: none; }
+.bf-fig .bf-rf-bead { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.2; filter: drop-shadow(0 0 2.5px var(--bf-rf, transparent)); }
+.bf-fig .bf-rf-glint { fill: var(--bf-rf-hl); opacity: 0.9; }
+.bf-fig .bf-rf-pass { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 4; stroke-linecap: round; fill: none; opacity: 0.55; }
+.bf-fig .bf-rf-pass-sheen { stroke: var(--bf-rf-hl); stroke-width: 1.1; stroke-linecap: round; fill: none; opacity: 0.75; }
+.bf-fig .bf-rf-barrier { stroke: var(--bf-ink); stroke-width: 1.1; stroke-opacity: 0.55; }
+.bf-fig .bf-rf-run { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.6; filter: drop-shadow(0 0 3px var(--bf-rf, transparent)); }
+.bf-fig .bf-rf-tick { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.7; }
+.bf-fig .bf-rf-lobe { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.4; stroke-opacity: 0.8; }
+.bf-fig .bf-rf-vein { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1; fill: none; opacity: 0.6; }
+.bf-fig .bf-rf-ray { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1; opacity: 0.45; }
+.bf-fig .bf-rf-glow { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.25; filter: blur(3px); }
+.bf-fig .bf-rf-sprig { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2; stroke-linecap: round; fill: none; opacity: 0.85; }
+.bf-fig .bf-rf-halo { paint-order: stroke; stroke: var(--bf-surface); stroke-width: 4px; stroke-linejoin: round; stroke-opacity: 0.85; }
+.bf-fig .bf-rf-chip-base { fill: var(--bf-surface); }
+[data-md-color-scheme="slate"] .bf-fig .bf-rf-chip { fill-opacity: 0.3; }
+.bf-fig .bf-rf-chip { stroke: var(--bf-vz-axis); stroke-width: 1; }
 .bf-fig .bf-rf-chip-hi { stroke: var(--bf-rf); }
+.bf-fig .bf-rf-axis { stroke: var(--bf-vz-axis); stroke-width: 1.2; }
 
 /* An art plate that dissolves slowly from one image to the next (blog.js cycles .is-on).
    Each frame holds its image whole (contain) over a blurred, enlarged copy of itself, so
@@ -1527,22 +1544,3 @@
 .md-typeset .bf-morph .bf-morph-art { inset: 0; width: 100%; height: 100%; object-fit: contain; }
 @media (prefers-reduced-motion: reduce) { .md-typeset .bf-morph-frame { transition: none; } }
 
-/* A wash behind a figure that drifts through a set of hues, after the background of
-   spin.systems. The hues are the glider artworks' rose, olive, steel blue, sage and amber. */
-@keyframes bf-wash {
-  0%, 100% { background-color: hsla(95, 35%, 78%, 0.30); }
-  20% { background-color: hsla(330, 60%, 82%, 0.30); }
-  40% { background-color: hsla(75, 45%, 70%, 0.30); }
-  60% { background-color: hsla(205, 55%, 78%, 0.30); }
-  80% { background-color: hsla(40, 70%, 78%, 0.30); }
-}
-@keyframes bf-wash-dark {
-  0%, 100% { background-color: hsla(95, 30%, 30%, 0.22); }
-  20% { background-color: hsla(330, 45%, 32%, 0.22); }
-  40% { background-color: hsla(75, 40%, 28%, 0.22); }
-  60% { background-color: hsla(205, 45%, 32%, 0.22); }
-  80% { background-color: hsla(40, 55%, 30%, 0.22); }
-}
-.md-typeset .bf-fig.bf-wash { animation: bf-wash 48s ease-in-out infinite; }
-[data-md-color-scheme="slate"] .md-typeset .bf-fig.bf-wash { animation-name: bf-wash-dark; }
-@media (prefers-reduced-motion: reduce) { .md-typeset .bf-fig.bf-wash { animation: none; } }
