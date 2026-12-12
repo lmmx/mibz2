@@ -7703,3 +7703,30 @@ the order is recovered by stable refinement? Count
 distinct equal suffix words and the cost of peeling only
 until width 1,2,4,8. Then use the lost structure to
 look for a new way to treat the singleton stretches.
+
+CM24 g result · ./suffixes.sh && python3 suffixes.py >suffixes.txt.
+Low prefix only. Of 34,917,486 interval translations for
+complete exact suffix sharing, 25,641,524 disappear by
+stopping at the first singleton continuation. Covers
+184,065,033 raw positions, 644,628 disjoint residual paths.
+At threshold 8 reaches 170,464,502 in 5,142,143 translations.
+Full return dictionary 45.73 MB, including 37.51 MB one-use.
+This reproduces the earlier sparse prefix volume at a
+slightly different boundary (no forced primary).
+
+CM25 a · Exact subproblem after a one-sided stopping rule.
+Let U be the processed ranks (all low anchors A as
+sources, plus the non-A groups larger than threshold).
+Every x in U outside A has Psi(x) in U. On S=U^c the
+residual column is L restricted to S. It acts by stable
+sorting onto D=LF(S) = unresolved starts in A followed by
+S minus the stopped seeds B. D and S have equal size,
+their increasing orders suffice, and the residual is a
+collection of paths from the unresolved starts to B, with
+no cycles on the one-lap pin. Check its exact size, runs,
+holes, order, XOR and length of paths for thresholds
+1,2,4,8,16. Does the complement compress further? Explore
+second induction on an additional prefix of S, or a
+representation directly on this smaller column. Compare
+cost of delivering the two subproblems to ruling out
+this acquisition by its explicit minimum obligations.
