@@ -1,0 +1,14 @@
+id = "decoder-composition--edge64-co-located-flat-walk"
+holder = "antigravity"
+instance = "f61f3e1fe7be1e59"
+session = "a60ef8f8b62f"
+claimed_at = "2026-12-12T17:24:03+00:00"
+expires = "2026-12-12T20:24:03+00:00"
+owned_paths = ["research/composition-probes/edge64-co-located-flat-walk/"]
+mechanisms = ["colocated-edge64-direct-payload-walk", "unified-u64-inline15-compact-long-flat"]
+programmes = ["decoder-composition"]
+question = "Can co-located 64-bit direct-payload transitions (Edge64: next_j + 1..=5 B direct inline payload + 6..=16 B (code,len) + direct LONG (start,wlen), zero lens[] lookups and zero inline16[] lookups on 1..=5 B and LONG words) unified with a single-buffer u64-backed u128 inline-15 compact-LONG Flat elimination (zero 512 KiB flat tape, zero 2.22 MB tour tape) rescue Flat on bounded-slab and micro-batched walks and preserve Flat x Tour CPU gains inside sequential, BzReader::parallel, and decode_pooled?"
+draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
+checkpoint = "research/edge64-co-located-flat-walk"
+base = "dfba8ba0905975855413e41fffcb921639602b4f"
+released = false
