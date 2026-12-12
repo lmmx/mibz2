@@ -791,6 +791,13 @@ technique, and point to the section where it is worked by hand.
     `bf-t`, `bf-tm`, `bf-t-strong` and `bf-ttiny`. The shapes are `bf-card`, `bf-card-hi`,
     `bf-cell-hi`, `bf-slot`, `bf-pill-ready` and `bf-track`. The lines are `bf-arrow`,
     `bf-rule` and `bf-cut`.
+  - **Research-flow forms** draw who works, who waits and how a result passes on: `bf-rf-lane`
+    (work in progress), `bf-rf-bead` with `bf-rf-glint` (a publication), `bf-rf-wait` (idle or
+    blocked), `bf-rf-barrier`, `bf-rf-run` (an experiment on hardware), `bf-rf-pass` (a result
+    taken up elsewhere), `bf-rf-lobe` and `bf-rf-cell` (one inquiry's cell-like forms) and
+    `bf-rf-chip` (a label), each coloured by a modifier `bf-rf-1` to `bf-rf-4`. The Python
+    helpers are in `docs/scripts/figures_research_flow.py`; the physical research glider post's
+    graphical abstract is the worked example.
   - **Width:** the figure is 720 units wide and scales down on a phone. Keep labels few,
     and not much smaller than 11 px.
   - **Draw the real mechanism,** with the decoder's own names and numbers.

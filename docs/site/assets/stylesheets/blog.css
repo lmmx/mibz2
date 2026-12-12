@@ -1489,3 +1489,27 @@
   .md-typeset .bf-wrap table:not([class]) th,
   .md-typeset .bf-wrap table:not([class]) td { min-width: 0; padding: 0.6em 0.7em; white-space: normal; }
 }
+
+/* Research-flow forms: who works, who waits and how a result passes between them.
+   Lanes are rounded strokes of work in progress, beads are publications, a dotted wait is a
+   participant idle or blocked, a barrier is a round every lane must reach, a run is an
+   experiment on hardware and a pass is a result taken up elsewhere. Lobes and cells are the
+   rounded, cell-like forms of one inquiry. Colour comes from a modifier, bf-rf-1 to bf-rf-4,
+   matching the vz palette; the glow is kept to a pixel or two so the lines stay crisp. */
+.bf-fig .bf-rf-1 { --bf-rf: var(--bf-vz-1); }
+.bf-fig .bf-rf-2 { --bf-rf: var(--bf-vz-2); }
+.bf-fig .bf-rf-3 { --bf-rf: var(--bf-vz-3); }
+.bf-fig .bf-rf-4 { --bf-rf: var(--bf-vz-4); }
+.bf-fig .bf-rf-lane { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 7; stroke-linecap: round; fill: none; opacity: 0.88; filter: drop-shadow(0 0 1.5px var(--bf-rf, transparent)); }
+.bf-fig .bf-rf-head { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bf-fig .bf-rf-wait { stroke: var(--bf-muted); stroke-width: 2; stroke-dasharray: 1 5; stroke-linecap: round; fill: none; }
+.bf-fig .bf-rf-bead { fill: var(--bf-surface); stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2.4; }
+.bf-fig .bf-rf-glint { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.5; }
+.bf-fig .bf-rf-pass { stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 2; fill: none; }
+.bf-fig .bf-rf-barrier { fill: var(--bf-surface); stroke: var(--bf-ink); stroke-width: 1.6; }
+.bf-fig .bf-rf-run { fill: var(--bf-rf, var(--bf-ink)); fill-opacity: 0.14; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.8; }
+.bf-fig .bf-rf-tick { fill: var(--bf-rf, var(--bf-ink)); opacity: 0.6; }
+.bf-fig .bf-rf-lobe { fill: var(--bf-rf, var(--bf-ink)); fill-opacity: 0.16; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1.6; }
+.bf-fig .bf-rf-cell { fill: none; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1; opacity: 0.7; }
+.bf-fig .bf-rf-chip { fill: var(--bf-surface); stroke: var(--bf-vz-axis); stroke-width: 1; }
+.bf-fig .bf-rf-chip-hi { stroke: var(--bf-rf); }
