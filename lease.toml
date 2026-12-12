@@ -1,0 +1,13 @@
+id = "decoder-composition--exchange-seat-d"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "eb58677af373"
+claimed_at = "2026-12-12T15:30:29+00:00"
+expires = "2026-12-12T16:30:29+00:00"
+owned_paths = ["research/composition-probes/exchange-seat-d/"]
+mechanisms = ["exchange-seat-d"]
+programmes = ["decoder-composition"]
+question = "Record the owner-constituted asynchronous physical research seat, its existing evidence and its bounded handoffs in the exchange."
+checkpoint = "exchange/seat-d"
+base = "fc99b663a71e9b334f239356074982ba522f8372"
+released = false
