@@ -7051,3 +7051,24 @@ lower allowing more general displacements than batches
 7.035 and 5.360 MB. Requires full first-use order access,
 one job-wide table in backing storage, port, knowledge of
 which are first contacts. No timing or economy claim.
+
+CM23 · D's square and the price of a comparison. Keep the
+verified CM16 selection, three-spell group partition and
+payload bits. Mark as live those equal-spelling groups with
+>=2 members on a line needing permutation overflow. Require
+P^k instead of P in the pointer fields, with k rotating
+starts. Because groups occupy contiguous slots, exactly
+the comparisons landing in one live target group need its
+choice. For any lag d in cycle coordinates let H_d count
+ordered live pairs at that difference. Then over all powers
+the number of such comparisons equals sum_d H_d² / 2.
+Count including power zero, check brute force and k ↔ −k.
+Compute #pairs, graph arcs, unresolved groups and depth
+for positive powers 1..64 then powers of two to 4096,
+and their negatives. Find the first tie-free and first
+cycle-free positive power after one, and mean number of
+collisions (exclude k=0), and a rigorous bound on the
+fraction of good powers. If few, build exact real k=2 or
+other low-power variant maintaining the slot assignment
+channel. Study proofs for a compiler needing no chronological
+grant apart from the mask, and its joint issue price.
