@@ -9,3 +9,6 @@ key = "tour-release-queue--integrate-admission-3093"
 next = "Independent integration of card-only #3093. Check capacity, take-review, verify, exact-head merge, finish-review. Fresh ordinary lease for implementation. #3078 reviewed and green at 392771e38d849b5442dd2551858b40c79065a900. One attempt only."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "714aaa0a09bb"
+waiter_until = 1797091712
