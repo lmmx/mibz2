@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Round 11: resolve the mirror cheapest-bucket c-primary access obstruction when b is most expensive"
 base = "0cb201c78dd182ee625556239aa3f82cd927ce8c"
-released = false
+released = true
