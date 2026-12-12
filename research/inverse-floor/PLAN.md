@@ -7984,3 +7984,20 @@ independent eligibility construction and unabridged
 flow at capacities 2 and 7 certify 2*removed + 7*splits
 >= 14,056,968. Original full-rank placement rechecks
 every actual dependency, bound and changed adjacency.
+
+CM25 g result · ./hyper.sh && python3 hyper.py >hyper.txt.
+At 99% coverage between 289,182 and 293,689 mixed
+runs. The exhibited policy uses 1,899,886 splits,
+substantially higher than the exact 1,482,239.
+At 99.9%, 423,332 to 426,625, 2,524,286 splits.
+
+CM25 h · Is there ANY assignment with both the exact split
+minimum and no more than the exhibited mixed count?
+Compute a joint dual P=4*removed+7*splits+48*mixed. These
+give 3.5 and 24 as the separate per-unit prices against
+two removed terms each. If P exceeds 4*1840650 +
+7*1482239 + 48*293689, they conflict provably. Also
+check 99.9% at 2*removed+1*splits+5*mixed near their
+individual crossover prices. Test tiny primitive cases
+against exhaustive objectives. This can only establish
+a joint obstruction in the stated contract.
