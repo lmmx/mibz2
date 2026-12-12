@@ -11,4 +11,4 @@ question = "Can collective AVX2 nibble-bloom 48-bit BLOCK_MAGIC discovery (zero-
 draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/notebook/2026-12-02-scanner-u16-two-lane/README.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/parallel-bitstream-scan/INVESTIGATION.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/pool-vs-reader-regime"]
 checkpoint = "research/collective-simd-multilane-entropy"
 base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
-released = false
+released = true
