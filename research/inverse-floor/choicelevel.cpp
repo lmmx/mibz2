@@ -147,6 +147,7 @@ struct In:Graph{
         for(u l=worst;l<=16;l++)windows(m,l);
     }
 };
+#ifndef CHOICE_NO_MAIN
 int main(int argc,char**argv){
     assert(argc==2);
     std::ifstream src(argv[1],std::ios::binary);In g[4],b;
@@ -158,3 +159,4 @@ int main(int argc,char**argv){
     std::cout<<"mode\tkind\tslots\tchoice\theight\tclasses\tchanges\n";
     for(u i=0;i<4;i++)g[i].solve(i);
 }
+#endif

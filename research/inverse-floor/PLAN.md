@@ -8246,3 +8246,29 @@ for feasible intervals considering the entire remaining
 path length as free, then a clause solver if needed. Seek
 optimum at L=11 and 16 first, then live-key concentration,
 sparse opportunities and constructive interpretation.
+
+CN e result · Exact two options for every layout, even at
+11 stages shared by the union, vs best fixed 27. No SAT
+needed for existence. ./twoslots.sh && python3 twoslots.py
+>twoslots.txt. Tables of one or two levels per (width,n).
+In the chosen example 9,811 keys actually need both
+levels and the less common assignments affect 82,809
+definitions. Marked alone at 11 levels, 14,493 and
+32,942. The full exact-launch decision uses the maximum
+among physical dependencies, as soon as a source closes.
+The table itself is advice prepared offline.
+
+CN f · Can this advice be concentrated? Unify all declarations
+sharing (w,n), except at selected keys allowed arbitrary
+levels. Every path of L strict edges that uses some
+identifications is a positive clause on the keys whose
+identifications it uses. Multiple disjoint such clauses
+give a lower bound on the number of keys needing freedom.
+Preregister marked L=16 first. Measure critical support.
+Attempt exact minimum including a recheckable certificate
+against every smaller solution. Inspect L=11 then union.
+Compare unrestricted number of levels at each free key
+with two, and the physical cost of holding only bits of
+resolved definitions as opposed to a whole dictionary.
+Use exact qualification for whichever instances are
+solved, and separate broader witnesses from time prices.
