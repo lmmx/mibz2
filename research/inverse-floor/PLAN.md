@@ -7107,3 +7107,30 @@ an exact obstruction, not a timing claim. Test a full
 compiler for P² if possible. Investigate whether ordering
 inversions can be confined to real pairs and guaranteed
 to terminate when two trajectories eventually separate.
+
+CM23 b · ./signature.sh and ./cycle.sh exact cyclic cases.
+22 of the 23 problems at k=2 have exactly one consistent
+choice, including an exhaustive test of 518,400 signatures
+in block 3. Block 376, line 27278, 7-slot group, four
+internal targets. Neither 387,799,319 nor 1,461,541,143
+has any consistent order (the latter is the only other
+legal rank giving the same 30 payload bits). See both
+maps in cycle.tsv. Holding the current labels, placement
+ranges, convention and these bit assignments fixed, this
+program really cannot be acquired at all.
+CM23 c · Is it enough to make a different global choice
+of numbering? Reverse the numeric comparison of targets
+for every permutation (no extra bit), or rank the low
+payload after a reversible fixed map e.g. complement, Gray,
+rotate by one. Keep all label groups and starts untouched.
+An even weaker relaxation: the two-length-three-group
+case always has the same low three header bits, allowing
+one unused header tag to select a different comparison.
+Can a generic assignment rule avoid requiring a new
+convention specific to this one exception? Try changing
+the successor assignment to reverse address order
+throughout or by line and composing it with each of the
+two admissible ranks. Test and report each. If a whole
+solution, build the two-chains from L plus mask independent
+of truth order. Investigate an analytical no-solution
+certificate for a family of such self-couplings.

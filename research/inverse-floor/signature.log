@@ -1,0 +1,56 @@
+block 3 field 107 key 240670990 variants 1828915200 bits 30 choices 2
+block 3 field 110 key 240703822 variants 1307674368000 bits 30 choices 1218
+  241 (9) -> 248 (15) 6
+  248 (15) -> 241 (9) 6
+block 12 field 11 key 797572 variants 58060800 bits 21 choices 28
+block 12 field 126 key 425434393 variants 2612736000 bits 30 choices 3
+  30 (8) -> 268 (6) 4
+  268 (6) -> 30 (8) 2
+block 27 field 8 key 1 variants 5806080 bits 2 choices 1451520
+  22 (4) -> 22 (4) 2
+block 38 field 119 key 387796375 variants 4790016000 bits 30 choices 5
+  298 (11) -> 298 (11) 2
+block 53 field 95 key 387799319 variants 1307674368000 bits 30 choices 1218
+  206 (15) -> 206 (15) 2
+block 54 field 110 key 387799319 variants 37362124800 bits 30 choices 35
+  244 (13) -> 244 (13) 2
+block 173 field 14 key 912676 variants 52254720 bits 21 choices 25
+  44 (4) -> 44 (4) 2
+block 184 field 63 key 390635351 variants 174356582400 bits 30 choices 163
+  137 (14) -> 137 (14) 4
+block 192 field 76 key 5 variants 87178291200 bits 4 choices 5448643200
+  162 (14) -> 162 (14) 5
+block 206 field 98 key 425252953 variants 11496038400 bits 30 choices 11
+  192 (12) -> 192 (12) 2
+block 210 field 111 key 425236249 variants 2612736000 bits 30 choices 3
+block 210 field 114 key 193406732 variants 1916006400 bits 29 choices 4
+  227 (10) -> 227 (10) 2
+  235 (12) -> 227 (10) 2
+block 216 field 96 key 424515737 variants 174356582400 bits 30 choices 162
+  188 (14) -> 188 (14) 2
+block 278 field 108 key 822379 variants 21772800 bits 21 choices 10
+  252 (7) -> 252 (7) 3
+block 285 field 119 key 420220121 variants 4790016000 bits 30 choices 5
+block 285 field 120 key 420223321 variants 174356582400 bits 30 choices 162
+  272 (5) -> 275 (14) 2
+  275 (14) -> 272 (5) 4
+block 287 field 35 key 912644 variants 29030400 bits 21 choices 14
+  91 (8) -> 91 (8) 2
+block 295 field 12 key 692010 variants 58060800 bits 21 choices 28
+block 295 field 14 key 904484 variants 261273600 bits 21 choices 125
+  26 (8) -> 32 (6) 3
+  32 (6) -> 26 (8) 3
+block 303 field 88 key 1514840 variants 11496038400 bits 22 choices 2741
+  202 (12) -> 202 (12) 5
+block 313 field 126 key 420223321 variants 1307674368000 bits 30 choices 1218
+  274 (15) -> 274 (15) 2
+block 332 field 2 key 24678 variants 967680 bits 17 choices 8
+  5 (8) -> 5 (8) 4
+block 376 field 125 key 387799319 variants 1828915200 bits 30 choices 2
+  276 (7) -> 276 (7) 4
+block 405 field 102 key 1 variants 958003200 bits 2 choices 239500800
+  230 (12) -> 230 (12) 3
+block 411 field 26 key 136125576 variants 37362124800 bits 30 choices 35
+  73 (13) -> 73 (13) 3
+block 425 field 107 key 424564825 variants 1307674368000 bits 30 choices 1218
+  227 (15) -> 227 (15) 2
