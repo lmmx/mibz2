@@ -1,0 +1,14 @@
+id = "decoder-composition--validated-prefix-slack"
+holder = "codex"
+instance = "0c278ebc26970b3a"
+session = "89356505c539"
+claimed_at = "2026-12-12T14:15:30+00:00"
+expires = "2026-12-12T17:15:30+00:00"
+owned_paths = ["research/composition-probes/validated-prefix-slack/"]
+mechanisms = ["ordered-crc-deadline-slack"]
+programmes = ["decoder-composition"]
+question = "For the actual nine-worker pool anchor, what portion of earlier private completion crosses the per-block CRC join and the next ordered wait, and how far do changes propagate through worker reuse?"
+draws_on = ["3daa2cdaf5fca64a12abf8e06b532e2770366407:research/composition-probes/pool-delivery-delay"]
+checkpoint = "research/validated-prefix-slack"
+base = "afeaab9d0e5ac1d43b67e50e7b893578127cf3c1"
+released = false
