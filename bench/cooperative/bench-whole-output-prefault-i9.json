@@ -1,0 +1,64 @@
+{
+  "schema": 2,
+  "purpose": "comparative-development",
+  "investigation": "decode-parallel-prefault-output",
+  "investigation_budget_seconds": 2400,
+  "roles": {
+    "candidate": "9320eb2c9bedfee16f50b061e5f3b9455d101e2c"
+  },
+  "note": "Frozen before data (research/decode-parallel-prefault-output/README.md, Registration): decode_parallel with the whole-output first-touch helper (src/whole.rs, arm mibz2-whole) against master be7f618736's append assembly reproduced through the public API (examples/ab.rs whole_append, arm mibz2-whole-append) in one executable built at the pin, at 4 and 10 threads with --spread, on Wikidata x1 and the text and random guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid by the README's frozen rule (STOP above 0.98 paired median on Wikidata at 10 threads). Transfer screen before merge (PERFORMANCE-POLICY 2c); the non-temporal-copy arm is not built here.",
+  "batches": 2,
+  "rounds_per_batch": 8,
+  "warmups": 1,
+  "batch_seconds": 600,
+  "budget_seconds": 1200,
+  "measure": {
+    "ab": "target/release/examples/ab",
+    "prepare": [
+      "cargo",
+      "build",
+      "--release",
+      "--example",
+      "ab"
+    ],
+    "arms": [
+      "mibz2-whole-append",
+      "mibz2-whole"
+    ],
+    "threads": [
+      4,
+      10
+    ],
+    "files": {
+      "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+      "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+      "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+    },
+    "args": [
+      "--settle",
+      "2",
+      "--spread",
+      "--prespin-ms",
+      "100",
+      "--sysfs-state"
+    ],
+    "settle": {
+      "seconds": 60,
+      "interval": 1
+    },
+    "telemetry": false,
+    "regime": {
+      "equal": [
+        "env.cpus_allowed",
+        "env.cores",
+        "env.core_cpus",
+        "env.cpu_quota.state",
+        "env.cpu_quota.cpus",
+        "env.machine.cpufreq_driver",
+        "env.machine.governor",
+        "env.machine.epp",
+        "env.machine.turbo"
+      ]
+    }
+  }
+}

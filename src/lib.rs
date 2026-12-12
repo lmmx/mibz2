@@ -141,6 +141,7 @@ pub mod scan_oracle;
 #[cfg(test)]
 mod run_fed;
 pub mod stream;
+mod whole;
 // (the `trace` feature's; compiled for the tests too, which check its footprint ledger)
 #[cfg(any(test, feature = "trace"))]
 pub mod trace;
@@ -962,14 +963,24 @@ pub fn decode(data: &[u8]) -> Result<Vec<u8>, Error> {
 }
 
 /// A whole .bz2 decoded on `threads` threads (at least 1), in order, spent as
-/// `StreamDecoder::new` plans them
+/// `StreamDecoder::new` plans them. The output is assembled on the calling thread while a
+/// helper thread first-touches it ahead of the copies (`whole`)
 pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
+    decode_parallel_shaped(data, threads, whole::Shape::for_input(data.len()))
+}
+
+/// `decode_parallel` with the assembly's epoch and touch policy `shape` (the tests' tiny
+/// shapes cross every boundary on small streams)
+pub(crate) fn decode_parallel_shaped(
+    data: &[u8],
+    threads: usize,
+    shape: whole::Shape,
+) -> Result<Vec<u8>, Error> {
     let dec = StreamDecoder::new(
         threads,
         parallel::SLOTS_PER_THREAD * threads.max(1),
         Kernels::detect(),
     );
-    let mut out = Vec::with_capacity(data.len().saturating_mul(4));
     std::thread::scope(|s| {
         s.spawn(|| {
             for c in data.chunks(4 << 20) {
@@ -983,22 +994,11 @@ pub fn decode_parallel(data: &[u8], threads: usize) -> Result<Vec<u8>, Error> {
             }
             dec.close();
         });
-        // each block appended as it comes, whole, its buffer given back for the next
-        let mut spent = Vec::new();
-        let res = loop {
-            match dec.read_block(spent) {
-                Ok(None) => break Ok(()),
-                Ok(Some(b)) => {
-                    out.extend_from_slice(&b);
-                    spent = b;
-                }
-                Err(e) => break Err(e),
-            }
-        };
+        // each block copied in as it comes, whole, its buffer given back for the next
+        let res = whole::assemble(shape, |spent| dec.read_block(spent).transpose());
         dec.cancel();
         res
-    })?;
-    Ok(out)
+    })
 }
 
 /// `decode` with the kernels `k` and the inverse-BWT kernel `I`: `bwt::Cells` is
