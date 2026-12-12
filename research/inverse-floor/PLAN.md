@@ -5840,3 +5840,70 @@ address field, median paired build ratios .98735 / .99853 /
 1.00999 by mode (rotated per block). The address can share
 an operand. The time to obtain that operand is the live issue.
 All construction from earlier payload obligations remains to pay.
+
+## CJ · the byte length itself can schedule the machine
+
+An additional consequence of CI. Use H to measure from the
+right, in the chronology of first discovery. For retained
+copy j its donor interval I_j was written at a frame opening
+through closure. Both are **boundaries between actions**.
+If any prior positive-length copy i writes even one position
+of I_j, it writes a subset of I_j. There is no partial
+intersection. In particular n_i ≤ n_j. This condition
+distinguishes the present construction from arbitrary
+nonoverlapping earlier copies. In general the intersection
+can be a single byte of a much longer writing action.
+
+Deposit all fresh bytes at their true positions first.
+Append each retained copy at discovery to any one bucket
+chosen by a nondecreasing function of its length. Replay
+buckets in increasing order with **no further sorting**
+and preserve issue order within a bucket. Every read is
+ready by the containment lemma and disjoint writes. Exact
+for arbitrary stationary thresholds, including zero-weight
+relocation and unknown order between paths. A dyadic bucket
+[w,2w) permits two w-byte loads and stores at opposite
+ends, within the bounds of the action. No overlap between
+donor and target even when two writes overlap each other.
+The true order between *adjacent* lengths inside a bucket
+does not matter provided dependencies keep their original
+chronology. If there are effectively no costly dependencies,
+even shorter clocks might be chosen.
+
+First interrogate CI's already issued script. Parse the
+real packed data and measure actual dependencies. Verify
+containment mechanically against every interval by both
+endpoints and by a complete direct ownership array.
+Reconstruct all output bytes by lending a ready output
+and executing length groups. No independent commands for
+interior spelling. Count unavoidable requested bytes for
+various physical profiles. One u32 per 32-byte fresh
+write (destination and consumed length, next seed position
+implicit), guard 32 bytes. Stable grouping on power of
+two lengths. Charge u64 per retained copy including both
+addresses and the true length, plus actual group headers.
+Compare a further partition by fixed 32-byte increments,
+overpaint or exact head+tail. Seek ≤25% of output in
+late control and source before common headers, ≤1.65×
+logical bytes each requested direction, at most seven
+groups including a variable long group. Use the actual
+width and stores of each option. Check a counterexample
+outside the domain, small valid heterogeneous cases and
+all primary pin schedules.
+
+If feasible, evaluate against the exact Dkeep and the
+same CI chronological control (all four copies in
+memory). The real weighted expansion of fresh symbols,
+the true marks and the first-visit checks have already
+been charged at creation in CI. Distinguish this
+service boundary. Require a matched replay including
+block CRC from actual output, combined CRC and ordered
+consumption. Also give late-only diagnostics without
+the additional CRC for scripts with verified producer.
+Compare gap schedules and body width. Price the actual
+conversion as currently organised. Aim ≤1.0 paired median
+of Dkeep with output recheck and ≤.9 in the separately
+sealed case, one and three workers, 15 warm pairs.
+If the joint price loses, investigate whether late
+scattering, workload amplification or ordering constraint
+behaves as predicted before leaving it.
