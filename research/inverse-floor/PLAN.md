@@ -8628,3 +8628,22 @@ obligations conspicuously. These are conditional clock
 conversions and not target measurements. No conclusion about
 payments for repeating identical data within one invocation
 without a no-reuse premise.
+
+CP d replay details, search in progress. In addition to
+the fixed groups compute 4 KiB and whole blocks as reuse
+controls. Separate the subsets preserving all three exact P
+lengths. Otherwise compare pinned tile values including their
+defined suffix if the other array ends earlier, never charge
+its excess beyond the pin. For a lower bound even without
+fixed tiles, require only that the committed value of each
+pinned byte has a set of sufficient payload probes on that
+transcript, and that a single probe can cover at most b
+such bytes. Assign each differing byte to a probe intersecting
+the corresponding witness. At least sum of ceilings of the
+differing byte counts divided by b probes. For this version
+conservatively use only common positions. Sufficient sets
+can overlap without limit other than b. The model can also
+cover adaptive independent emitters with a maximum output
+size and no retraction. Arbitrary pin-dependent advice is
+a very different question. No separate component timing
+can be added to a converted clock bound.
