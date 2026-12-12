@@ -7,4 +7,4 @@ expires = "2026-12-12T22:13:14+00:00"
 owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-permission-wake/"]
 mechanisms = ["workstation-queue", "scanner-permission-wake"]
 base = "1d42a4c27f45d069ce9b70b1117f93fd20bb7b73"
-released = false
+released = true
