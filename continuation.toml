@@ -1,0 +1,11 @@
+action = "review-recipe-2d5a3fce"
+by = "antigravity"
+claim = "u10-one-thread-port-production"
+critical = false
+declared_at = 1797034163
+dep = "pr:3047@2d5a3fcee6e17df2e84f879d815e4a6194ac1b75"
+independent = true
+key = "u10-one-thread-port-production--review-recipe-2d5a3fce"
+next = "Independent C6 review of PR #3047 at 2d5a3fcee6e17df2e84f879d815e4a6194ac1b75 (ADOPTION.md, score.py, child.sh, bench/cooperative/bench-u10-one-thread-adopt-i9.json, src candidate d1c9d4d80ec96b15cd98d9672d78ee43201b0deb); if approved and CI green, queue bench-u10-one-thread-adopt-i9 on master bench/workstation-queue.txt and set ready/bench-u10-one-thread-adopt-i9 at 2d5a3fcee6e17df2e84f879d815e4a6194ac1b75; do not merge src/ before i9 PASS readback and RELEASING.md release-gate clearance"
+priority = 1
+state = "waiting"
