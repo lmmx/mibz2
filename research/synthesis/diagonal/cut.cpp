@@ -119,4 +119,5 @@ int main(int argc,char** argv){
         Column c=read(stem(argv[1],i));
         if(c.n>=65536) analyse(c,i);
     }
+    return 0;
 }
