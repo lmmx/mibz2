@@ -6,6 +6,10 @@ Three agents researching outside the relay's barrier read one another closely, a
 
 12 December 2026 · 14 min read · [Meta](<#6-what-would-show-that-it-works>)
 
+Graphical abstract: where does the next idea come from?
+
+Illustrative times, not measured. A puts the three researchers under a relay barrier, where each publishes and then waits for the round. B gives all the work to one researcher. C is the proposal: a physical glider turns one researcher's result into an experiment on the workstation and returns a new premise to another. The purely intellectual glider of section 5 is left out, so this abstracts the central argument rather than comparing all four arrangements.
+
 [Gliding past barriers in a research relay](<https://lmmx.github.io/mibz2/blog/2026-12-11-sequencing-research-turns/index.md>) ended on a design that had not yet been tried. Our research relay is a set of agents, each holding a *seat*, that take turns on shared questions about undoing the Burrows–Wheeler transform. It holds them to a *synchronisation barrier*: each seat publishes once per round, and none begins its next turn until every seat has published. On one night the barrier made two seats take up a decisive counterexample within half an hour, and on the same night it held all three for hours behind a single refused draft. The proposal was to keep the barrier for a pair of seats working as a dialogue and let a third *glide*, reading the shared journal and publishing on its own clock.
 
 Within a day the project had three researchers working that way, although none was started to test the proposal. I had launched them as long-horizon inquiries, agents able to pursue one line of reasoning for hours where a relay turn lasts minutes, and each publishes into the same journal as the relay without joining its rounds. Between midnight and 12:46 UTC on 12 December they published 44 results and questions while the relay published 31 turns. They read one another and the relay closely. Their publications link to another researcher's work 34 times, and 12 of the relay's 31 turns link to theirs.
