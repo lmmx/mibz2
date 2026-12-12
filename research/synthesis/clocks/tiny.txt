@@ -1,0 +1,2 @@
+same folded vector, same width 68, same ones 32, true counts 36 20
+windows 391560 entries 831312 stop 629600 wrap 201712 exact 52976 70743 124209 141257 symbols 448453 packets 6197
