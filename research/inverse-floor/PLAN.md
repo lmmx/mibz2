@@ -6123,3 +6123,36 @@ cases. Include a fixed 20 MiB/k partition as a secondary
 observation only if needed. Seek a specific condition for
 inaccessibility, plus a useful escape, rather than a claim
 about unconstrained decompression or a nominal machine.
+
+CM first result. ./densecut.sh and python3 densecut.py.
+Four nested miss streams checked on forward, reversed, and
+reverse shifted to the primary on all 431 blocks. Exact
+direction invariance in this class, change at most 1 per
+block on a rotated terminal, actual 65 and 104 x1 at 512
+and 4096. Worst challenge is favorable 576/4672 at 20 full
+chains and 5.3 GHz, single 4-byte dependent edge per raw
+position, unlimited LLC. 107.044 ms conditional bound before
+any other work. 12.1963% oracle skips required at 83.88.
+Main case 4/12/36 4905 MHz 10 chains takes at least 331.667
+ms and requires 40.2479% skip; even granting free refresh
+at every skip. Proof and limitations in residency.md.
+The no-refresh dual follows in a second part.
+
+CN · Can the promise occupy its own future output?
+D asked about storage ownership before an address is known.
+Every delayed operation in CK G owns ≥9 as-yet unwritten
+bytes in the chosen destination. At creation write a 64-bit
+command there, including its displacement to the next hole.
+Patch only the preceding node of its own length group. Start
+each group with one retained end. Use right-relative coordinates,
+so the eventual length is not needed. Chronological fresh
+overpainting never reaches an earlier command. Stable length
+order sees every source entirely produced and overwrites only
+its own command. No cost for allocating a second script or a
+separate dictionary. How expensive is the dependence? Test
+grouped chains vs single, CK G vs immediate and preferably
+a method for multiple independent chains with no speculative
+route. Cross-check payload, explicitly reserve storage and
+account touches, integrated time, both orders, adversarial
+tests. No claim that reserving storage or checking completion
+has disappeared. Revisit this after the no-refresh CM screen.
