@@ -1,0 +1,37 @@
+1 10 wall CPU occupancy wins r 1.0152 1.0152 1.0 4 1.0
+2 10 wall CPU occupancy wins r 0.9971 1.001 0.996 4 0.92
+4 10 wall CPU occupancy wins r 1.0035 0.9995 1.004 4 0.402
+8 10 wall CPU occupancy wins r 1.0138 1.0038 1.01 8 0.657
+10 10 wall CPU occupancy wins r 0.9908 0.9979 0.9929 3 0.929
+12 10 wall CPU occupancy wins r 1.1188 1.0407 1.075 10 0.881
+Wall advantage ms -5.3 7.8 11.4 18.7 9.9 2.8 8.6 5.0 14.7 8.9
+Occupancy ratio 1.004 1.093 1.107 1.028 1.032 1.053 1.103 1.144 1.125 1.069
+Take median CPU/wall 5.267 max runq ms 0.2
+Wake median CPU/wall 5.66 max runq ms 0.2
+16 10 wall CPU occupancy wins r 1.0711 1.0134 1.0569 10 0.982
+Wall advantage ms 11.7 -3.8 3.3 6.1 12.7 27.8 -3.6 -3.4 -10.1 7.7
+Occupancy ratio 1.102 1.016 1.039 1.058 1.051 1.074 1.034 1.104 1.066 1.029
+Take median CPU/wall 5.415 max runq ms 0.1
+Wake median CPU/wall 5.666 max runq ms 0.1
+20 10 wall CPU occupancy wins r 1.0322 0.9812 1.052 7 0.888
+Wall advantage ms 1.1 3.0 -19.2 1.6 -1.0 18.6 10.0 -7.5 11.4 5.7
+Occupancy ratio 1.136 1.135 0.969 1.045 1.02 1.018 1.099 0.98 1.143 0.995
+Take median CPU/wall 5.41 max runq ms 0.2
+Wake median CPU/wall 5.776 max runq ms 0.2
+Same route 30 wall CPU occupancy wins r 1.0734 1.0115 1.0613 27 0.932
+Take first 15 wall CPU occupancy wins r 1.0903 1.0334 1.0551 13 0.935
+Wake first 15 wall CPU occupancy wins r 1.0568 0.99 1.0675 14 0.947
+Within-round geometric means, 12/16/20 requested
+0 1.0373 0.9612 1.0792
+1 1.0294 0.9529 1.0803
+2 0.9888 0.9538 1.0367
+3 1.1194 1.0726 1.0436
+4 1.102 1.0654 1.0343
+5 1.2402 1.1831 1.0482
+6 1.0754 0.9974 1.0781
+7 0.9707 0.9041 1.0737
+8 1.0847 0.9762 1.1111
+9 1.1107 1.078 1.0304
+Wake later 8 also more CPU 8
+20 round 2 Wake minus Take, ms wall and CPU 19.2 97.3
+20 round 5 Wake minus Take, ms wall and CPU -18.6 -92.1
