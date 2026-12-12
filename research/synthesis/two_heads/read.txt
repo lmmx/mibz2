@@ -1,0 +1,8 @@
+arm 0 wrong moved trials swaps 19491 173244 2 1
+arm 1 wrong moved trials swaps 19491 173244 2 1
+arm 2 wrong moved trials swaps 33249 383727 0 0
+arm 3 wrong moved trials swaps 30482 322438 0 0
+0 ms 1917.924 /S 1.0000 second 1.0000 seventh 1.0000 /Z 0.9938
+1 ms 1948.324 /S 1.0063 second 0.9971 seventh 1.0179 /Z 1.0000
+2 ms 2127.834 /S 1.1177 second 1.0779 seventh 1.1302 /Z 1.1011
+3 ms 2130.315 /S 1.1230 second 1.0883 seventh 1.1265 /Z 1.1034

@@ -1,0 +1,1 @@
+trials 12000 plans 8190000 admissible 4660176 timelines 8682 different 11000 frontier 4

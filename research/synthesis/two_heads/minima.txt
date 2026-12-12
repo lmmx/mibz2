@@ -1,0 +1,6 @@
+0 have 71778529 need 68927343
+change 233 saved 86056 at lazy 0
+('original', 8209) ('minlead', 7844) ('early', 1194) ('ors', 1152) ('at', 5651)
+1 have 58818726 need 58818487
+change 0 saved 0 at lazy 0
+('original', 10815) ('minlead', 10815) ('early', 1347) ('ors', 1347) ('at', 6108)

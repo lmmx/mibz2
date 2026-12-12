@@ -1,0 +1,1 @@
+trials 11000 valid 6056 candidates 221364
