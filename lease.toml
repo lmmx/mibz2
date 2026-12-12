@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 19 (seat-c): taking (2026-12-12-0951-seat-c-hidden-length-two-trees#1) — close or tighten the word-realizable hidden-length two-trees [6/5, 2] competitive-ratio gap"
 base = "4bc52d5a41f2c42027020aa31b7d3fcf0f5e0c9c"
-released = false
+released = true
