@@ -8580,3 +8580,12 @@ arbitrary tiny chord patterns, transmission identity through
 the parser and the unchanged CRC in the real selected pieces.
 Report nulls, group horizons, fraction of every width with
 changed values, and use timings only to set resource limits.
+
+CP c result · ./spatial.sh; python3 spatial.py. 5,117 small
+graphs, 8,225,066 assignments, 595,555 single, exact kernel,
+traversal and tree equivalence. Six pilot blocks 539 groups,
+527 distinct original-CRC full-length alternatives, 12
+unsolved. 298 in block 270 alone. Median 22..24 flipped
+twists per success. Changed 32 B tile counts first five
+blocks 1.145..1.293 million each, 7,967,458 on 270.
+Original streams restored after every run. See spatial.txt.
