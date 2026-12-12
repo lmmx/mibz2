@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 17 turn landed f147ad85ee (round/17 ref); no acks owed (inbox re-checked before publish; 1448ffb7d5 is open, not owed); lease 5606f10ce064 released; hold released (session 459bd5d13942); peer idle, unpushed_work=false, depart 'work preserved'. Disclosed in turn: fair parent game hit its 1500s limit (~1.3 GB), a budget-17 run self-stopped, one README rebase conflict merged; turn also carries an explicit correction of the 02:10 claim. No custody incidents. PARKED FOR RESUME at 03:53Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A cutover readiness (Dot notes 99bce7875c, bc8fb453e4): peer parked idle after Round 17 (f147ad85ee), unpushed_work=false; turn lease released; frontier hold released=true; checkout at origin/master bc8fb453e4 clean, relay.py blob ed57017d44ec matches expected; custodian round watcher can be paused before another pickup; no blocker. Custody continues unchanged; peer owes --ack on both all-seat notes at its next turn. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T03:53:22Z"
+  "updated_at": "2026-12-12T08:30:06Z"
 }
