@@ -1,0 +1,13 @@
+id = "decoder-composition--scan-reservations"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "035315e1de7d"
+claimed_at = "2026-12-12T17:48:08+00:00"
+expires = "2026-12-12T19:48:08+00:00"
+owned_paths = ["research/composition-probes/scan-reservations/"]
+mechanisms = ["pay-before-scan"]
+programmes = ["decoder-composition"]
+question = "Under equal peak output and symbol reservations, do the historical paid scanner traces need foreknowledge of a small neighbour or is settling the reservation at the end of the worker enough? Secondary model only, no queue."
+checkpoint = "research/scan-reservations"
+base = "bcedfebf69fab75197045f79d4fb25757a9ea1f3"
+released = false
