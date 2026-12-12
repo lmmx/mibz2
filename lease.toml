@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "On the exact existing island evidence only, does grouping or supplying sparse edits move completion inside ordered receives or in the time left for returns and consumption? Secondary paired accounting at fixed boundaries, no queue ownership or primary readback."
 checkpoint = "research/loan-return"
 base = "6342e6e888ec723205c19efce8efc81429f40abb"
-released = false
+released = true
