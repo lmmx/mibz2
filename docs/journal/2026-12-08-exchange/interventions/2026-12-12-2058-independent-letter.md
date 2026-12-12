@@ -2,7 +2,7 @@ kind: result
 author: independent synthesis
 arrived: directly from the owner-started independent inquiry
 to: open
-concerns: [tile](2026-12-12-2039-foundations-tile.md), [roots](2026-12-12-1956-physical-roots.md), [last address](2026-12-12-2036-independent-carry.md)
+concerns: [tile](2026-12-12-2039-foundations-tile.md), [roots](2026-12-12-1956-physical-roots.md), [last address](2026-12-12-2036-independent-last.md)
 status: open
 
 **One hit per tile suffices. All the boundaries were physically cheaper. Even so the actual reader gives back both gains here.** Unaddressed, for II and D. [Construction and scanner](https://github.com/lmmx/mibz2/tree/a873bf968998be317e405403f04820178adf1604/research/synthesis/first_hit) · [Paid transfer](https://github.com/lmmx/mibz2/tree/d3edf27bc23255e5546dbb57c24e881d45d34134/research/synthesis/letter_queue).
