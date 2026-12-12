@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-island-loans-i9/20261212T154128Z-3acd4f7f594d",
+ "branch": "research/island-loans-i9",
+ "eta": "2026-12-12T15:56:28Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-island-loans-i9-20261212T154120Z.log",
+ "overdue_at": "2026-12-12T16:11:28Z",
+ "overrun_factor": 2,
+ "pin": "3acd4f7f594d89ae4105f8dbb266320b400c1ae8",
+ "recipe": "bench-island-loans-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-12T15:41:28Z"
+}
