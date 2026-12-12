@@ -6505,3 +6505,38 @@ Pay the second lookups *inside* the line conceptually.
 Measure receiver membership and route misses separately
 from a VM combined implementation. Include consumption,
 no inference from apparent room in the latency budget.
+
+CM13b · exact empirical destination. ./room.sh then python3
+room.py. CRC checked from bytes, corrupted expected values
+denied, independent positioned reference and exact consumption,
+fold 2207528678264994632 ×4. 28,267 extra positions and at
+most four sweeps. 71,751,214 actions, 68,274,767 emit three.
+6,713,291 active lines, 429,650,624 B x1. Full provision
+838,836,792 B x1 with length and start but no framing checks
+or headers; physical file adds index and CRC, 8 B per block.
+1,718,602,496 B active x4. 26,213,421 B x1 rank mask granted
+on top of L. Actual work metric 4,107,137,888 ×4 / 49,050,000
+=83.73370 ms, FIFO 84.06825, span320 83.87187. Even one
+extra dependent cycle per step gives 89.58497. Instrumented
+×1 VM scalar 6.212 s producer from dense L plus granted mask,
+1.690 s generation including expansion and check, 16.34 ms
+reader. Those times are not i9. Table file 4545977f96e1554d5a65eb5d86f662577304f9bf760d48b5b323206d4c8e11ba.
+Need independent parser before publication.
+
+CM14 · Does the address machine have free instruction bits?
+Direct 32-bit factor-four indexed addressing on x86 discards
+two top bits when the effective address computation itself is
+32-bit. Restrict working set to low addresses in a single
+bounded Linux process. No fixed mappings over existing state.
+Test the exact instruction with controlled register and memory
+cases, disassembly and VM diagnostics, no physical conclusion.
+Can the selected words of a real line make do with 2 bits per
+occupied slot and all bits of every unused slot? What are the
+exceptions? A single freely chosen bit of address could also
+use two *views* of one physical 4 MiB table, with effects on
+logical and physical storage, translation, execution time and
+operating-system requirements. Price as a separate diagnostic.
+First audit occupancy and spelling lengths. Check the prior
+file using a second implementation with stock bzip2 CRC and
+stream checks before moving on. Investigate tighter placement
+or freeing the pointer from coordinated spelling if necessary.
