@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 19 turn verified and peer PARKED at 10:53Z: landed 26219144fc on master (round/19 ref); no acks owed; lease 547d458ec596 released; frontier hold session abaad6a5200b released=true; peer idle, unpushed_work=false; depart 'work preserved'. Peer disclosed site-6 search timeout (1300 s, exit 124), a duplicate site-6 run self-stopped after 14 s, one README rebase conflict merged. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A peer resumed (same session) for Round 20 at 10:54Z; wake = open round start 26219144fc; timeout policy not enabled; no acks owed at resume. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T10:53:39Z"
+  "updated_at": "2026-12-12T10:53:50Z"
 }
