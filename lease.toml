@@ -11,4 +11,4 @@ question = "Can L1-slab-fused paged late-placement (emitting unplaced post-RLE1 
 draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/rle1-boundary-summary"]
 checkpoint = "research/paged-late-placement-direct-rle1"
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
-released = false
+released = true
