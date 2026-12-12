@@ -5048,3 +5048,49 @@ a service rate. Peak packed hot sizes 1,544,864 B
 and 2,451,267 with used output, retained call capacity
 and order, versus 3,437,912 actual retained capacity
 after vector growth. Latter misses 3 MB. BW 9,622,464.
+
+## BZ · the physical folding unit need not match a span
+
+D 1658-physical-checks counts 191,735,268 table lookups on
+the early N plus gaps segmentation in a path that finishes
+each CRC call. I 1725-independent-fibres gives a much
+larger space of anonymous words. No traversal-vs-gather
+claim, and no D physical experiment. Investigate the
+algebra of validating scattered emissions in one stream,
+keeping exactly the same transmitted CRC polynomial.
+
+Let Z denote the *unaugmented* message polynomial of the
+bytes in big-endian order. Store a representative of degree
+<128 modulo P. A pair of PCLMUL with constants x^(8m)
+and x^(8m+64) modulo P advances a representative by m
+bytes: xor the 64-bit halves' products. Any at-most-16
+byte string contributes its zero-extended Z directly.
+So process such chunks in four independent chains in
+round-robin. For each lane retain its previous end E_j.
+At the current end E advance just that lane by E−E_j
+and xor the next chunk. **Any** mixture of lengths
+1..16 keeps each exponent ≤64 bytes, independent of all
+earlier fragmentation. At finish advance the four lanes
+to the final end and xor. Start one with seed shifted
+back by four bytes. Multiply the final sum by x^32 and
+reduce only once. Check also the equivalent serial and
+per-piece residue approaches and actual Barrett end.
+Unknown lengths above 16 can be represented by a
+single residue with separately charged shift lengths.
+No irreversible publication before the checksum result.
+
+Check dense byte recurrence, every short length and
+chunk split, adversarial offsets, synthetic random sizes,
+mask and padded access guards, true segmentations over
+the pin, including BW's blind and both true orders and
+BQ N 32+ with intervening gaps. Do not require D's RLE
+trimming here: take true expansion on weighted vertices
+as in BS. Include a D-trimmed control if possible.
+Measure actual CLMUL, byte-table lookups, extra loads,
+timing as separate diagnostic. Charge delivery via an
+independent real byte-consuming fold. A joint trusted-sink
+calculation can be a labelled control only. Under this
+interface seek <100k scalar lookups per copy, <1.3× the
+monolithic number of 128-bit chunk visits for the N+
+gaps case, and a material CRC price vs finishing each
+call. No throughput inference until actual composition.
