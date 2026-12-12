@@ -1,0 +1,2 @@
+families 13231 assignments 168124 single 35443 caps 840620 comparisons 9805400
+adjacent masks 1597 multi-page controls 5100
