@@ -7781,3 +7781,28 @@ price at any eligible width. Explore implications of
 pricing only mixed runs (each may split arbitrarily) if
 this changes the conclusion about indivisibility. Avoid
 confusing this exact tradeoff with a decoder timing bound.
+
+CM25 d · While the dual is computing, quantify a constructive
+alternative. Propagate the names of terminal anchors only
+when a parent receives two different next letters. A split
+at the single low boundary can keep two adjacent subranges
+of a common reduction. In a unary parent nothing has to
+reorder. Can processing on the compressed rows determine
+the identities of all next stops and their spellings? Track
+total branching mass, unary mass, split length, largest
+children and their complements, changes in order for
+classification vs reusing a subrange, and actual dense
+permutation by stable distribution. The total number of
+non-largest child moves with ties resolved consistently
+is at most a floor(log2 a) per block. Even that cost can
+be lower by not moving any order-preserving child.
+Keep one temporary array recycled throughout and one
+modified array of original ordinals. Produce and compare
+exactly every arrival y, letter to it, raw length and
+stop at A or B, all residual paths. Can complete material
+be formed on emission of the final extension? Make the
+acquisition price explicit and test what order the residual
+really requires. For h=1,2,4,8,16 measure structurally
+and time controls. The free decoder projection in the
+dual does not assert the original width still available
+after every such partial deletion.
