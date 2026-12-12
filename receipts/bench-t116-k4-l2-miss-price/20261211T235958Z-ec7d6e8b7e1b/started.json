@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-t116-k4-l2-miss-price/20261211T235958Z-ec7d6e8b7e1b",
+ "branch": "research/t116-k4-l2-miss-price-recipe",
+ "eta": "2026-12-12T00:19:58Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-t116-k4-l2-miss-price-20261211T235950Z.log",
+ "overdue_at": "2026-12-12T00:39:58Z",
+ "overrun_factor": 2,
+ "pin": "ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f",
+ "recipe": "bench-t116-k4-l2-miss-price",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-11T23:59:58Z"
+}
