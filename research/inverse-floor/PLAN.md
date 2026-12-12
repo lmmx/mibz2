@@ -4328,3 +4328,37 @@ No implication of independent Huffman starts. Test the
 DP against brute force before full scoring. If useful,
 seek a certificate tight enough to decide between
 interleaving observations and going strictly forward.
+
+BP result · the opposite ends almost separate.
+12,000 small exhaustive tests of the DP for four
+widths, and tested bound against each attained point
+at all fees, 46 multipliers from 0.5 to 3,145,728.
+Use B=32. 209,704,820 raw bytes lie in sufficiently
+long blocks. One copy. Include only groups with a
+non-primary link in budget fractions, denominators
+and all non-paying counts in toll.txt. File-relative
+64-byte lines pool across adjacent blocks. One group
+of 50 is one selector cell; the raw incidences of a
+zero digit have width (1+digit)×2^weight.
+
+Only **0.768%** of informative maximal runs suffice
+to expose half of this mass in intervals ≥32, using
+width ≥256 after removing the primary. At 4.582%
+(width ≥19) reach 75%. At 7.098% reach 80%. This
+uses the actual widths. The complete revelation rule
+is needed for the paid inverse. Even perfect arbitrary
+choices require ≥43.32% of runs to reach 99% by edge
+count alone, ≥76.19% by the disjoint interval bound,
+≥90.04% to reach all. No price or search for a solution
+in those statements. With actual entropy symbols the
+corresponding latter two certificates are 83.06% and
+91.46%. With selectors 82.13%, 90.87%. With file lines
+81.16%, 90.25%. All of these grant true origins and
+immediate arbitrary choice. At **half** the actual
+selector groups chosen widest-first the mass is at
+least 82.10%, and no schedule in this model can exceed
+93.05%. Lines 83.89% and 93.62%. The upper endpoint
+called actual_high in toll.txt is merely the cost of
+buying the *whole next tie class*, not a result at that
+budget. This computation has no measured time claim.
+A general constructor might use different semantics.
