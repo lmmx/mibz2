@@ -2356,3 +2356,107 @@ change. In this run T spends about 200 ms on Open construction,
 44 ms on ordering and 75 ms on spelling ×1. The extra work
 of acquisition we can afford is limited even if fast spelling
 is already available. Reconsider the front of the computation.
+
+### AN · name the range before it exists
+
+Let U be retained rows in L order, and V=LF(U) in sorted
+row order. The stable unshuffle of the retained letters is
+A: V→U, taking the kth occurrence of a to its U rank. Write
+B: U→V for walking Ψ over the eliminated strips up to but
+excluding one final thin step A. These are *all* the factors
+of the first return even for a marked singleton retained
+inside an eliminated run. The paid induction already gives
+B⁻¹ as disjoint interval translations in V order. Each
+band carries exactly the forward word for B⁻¹(v), including
+the final thin letter. The shipped wire computes AB and
+stores the word at the source u.
+
+Move to the **other end** of this word. Pre-name each u by
+R[u]=addr(A⁻¹(u)) as its run is born. Then
+
+    E[addr(v)] = (R[B⁻¹(v)], word(B⁻¹(v))).
+
+Walking E from R[mark] gives *previous* words, starting with
+the last. Reverse the order of whole codes on one marked
+cycle, retain their internal byte order, repeat and take n
+bytes. On a full cycle reverse the order and the content
+of segments of a lane tour. A short marked cycle need not
+divide the block length or even end on a word boundary at n.
+Do not reverse a truncated suffix. The arrows cover all U
+including unreachable cycles. No assumption of a primitive
+or even valid BWT is required.
+
+Even the target address on the arrow above is available
+without the future histogram. Use one growable list of
+K-slot slabs per letter with permanent physical offsets,
+lease a new slab when the retained run won't fit. Mint
+the w consecutive names at u by a single ramp store,
+overwriting its harmless lookahead later. Thus the alphabet
+buckets move from U ranks in queues to addresses in a
+shared arena. Pay a flat u32 name list, slab tails, predication
+and a sequential copy with OR per intersection of a slab
+and a band. The remaining scatter is per slab. For comparison
+use packed (local ordinal, byte) and add starts at copy time
+to achieve a hole-free V control. The method does **not**
+remove the second pass, return traversal or induction.
+It changes the direction, address representation and the
+accesses that remain dependent. A useful secondary property
+is that R is available at the MTF/RLE2 boundary in flat
+rank order even before a single spelling exists.
+
+Verify all arrows and n-byte output against dense inverses
+on short binary and ternary columns over all rotations and
+five limits plus deliberate capped runs and periodic cases.
+Check against shipped bands and real pinned output for all
+431 blocks at h8,16. Count active and physical addresses,
+slab splits, fragments, extra bits and tails at K in
+32,64,128,256,512,1024 before timing. This is an exact
+representation and traffic audit, not a paid speed claim.
+
+AN result · exact. Run `./dual.sh names` then
+`../../target/names-test --nocapture`, and run the binary
+on the bz2 and /tmp/wiki.raw. 92,170 binary and 106,620
+ternary (column,mark,h) cases verify 662,130 + 621,330
+arrows with expected words and three layouts, plus 750
+deliberate cases. The existing backward dense reference
+in lap.rs fills a suffix on a short cycle, contradicting
+the reader e.g. on an n=3 cycle of period 2. The test caught
+this distinction immediately. An independent stable sort
+and forward Ψ prefix is the correct reference. Every pinned
+block at both h8 and h16 has a full marked *retained* cycle.
+All 6,034 complete layouts agree on the raw bytes, followed by
+one RLE1, CRC and consumption check per block for each h
+(consumption on the second; identical decoded bytes on both).
+
+For h16 there are 14,393,074 thin runs, 26,576,381 names
+and just 831,049 bands. K128 requires 28,825,088 slots
+(+8.46% including internal tails of 371,939); 1,010,927
+contiguous fragments, 87.67% of names in spans ≥16.
+K256 trades that for 15.67%, 917,418 and 88.81%. No
+spill to wide codes anywhere, even reserving 96 labels
+per block, including the 13-row ones. H counts address
+space; tails need no write *unless* initializing an allocation.
+See names.py, names.tsv.
+
+### AO · buy the permanent names
+
+Charge real entropy, run decoding, formation of R and strips,
+image and endpoint induction, wiring, order, spelling, RLE1,
+both CRCs and consumer. Compare shipped construction + T,
+per-letter packed ordinal names + dense V (D0), and K64,
+128,256,512 physical V in a safe scratch build, h=16.
+Shuffled per round serial ×1, nine measured warm rounds.
+Single tour algorithm except in V pay 96 permanent stop
+loops after H. An anchor stolen at R[(mark+i m/96)%m]
+now holds the sentinel and the index H+i, so a lane
+arriving there can saturate and recover i without a reverse
+table or div. Use the exact same U cuts as T. A short
+marked cycle takes a checked whole-cycle fallback. No
+slow or wide fallback may be hidden. First experiment
+budgets R in a separate high-water vector and leaves
+the common raw production path alone. Price resident
+length. Measure first / induce / wire and total through
+consumer, require ≥8% construction decrease and ≥3% wall
+decrease by paired median to advance; no i9 inference.
+Then reason again about the actual number of actions,
+holes, inlining, and the dominant sub-stage.
