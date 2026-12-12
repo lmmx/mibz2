@@ -11,4 +11,4 @@ question = "Can zero-allocation co-resident touring (out-tail linked pages with 
 draws_on = ["e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/pool-vs-reader-regime", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/flat-spelling-tour-factorial", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
 checkpoint = "research/coresident-tour-value-flat"
 base = "6294dfefc2d3d8d1d357a646565c9ee2b1e62961"
-released = false
+released = true
