@@ -1,13 +1,14 @@
-id = "decoder-composition--exact-offset-srflat-tour"
+id = "decoder-composition--mixed-width-interleaved-entropy"
 holder = "antigravity"
-instance = "6202214812b90042"
-session = "43084072db0e"
-claimed_at = "2026-12-12T17:13:08+00:00"
-expires = "2026-12-12T21:13:08+00:00"
-owned_paths = ["research/composition-probes/exact-offset-srflat-tour/", "research/composition-probes/exact-offset-srflat-tour"]
-mechanisms = ["open-exact-offset-collective-tour", "open-selective-residency-flat-action-codes"]
+instance = "cf149941501abace"
+session = "c9bdec459843"
+claimed_at = "2026-12-12T17:13:27+00:00"
+expires = "2026-12-12T19:13:27+00:00"
+owned_paths = ["research/composition-probes/mixed-width-interleaved-entropy/"]
+mechanisms = ["adaptive-mixed-width-l1d-multilane-huff", "avx2-nibble-shiftmask-magic-discovery"]
 programmes = ["decoder-composition"]
-question = "Can an exact-offset additive-length homomorphism (zero-tape collective direct-to-out region evaluation and bounded L2-cache chunk-chain with per-fragment regeneration) composed with selective-residency Flat (LONG-only dedup/compaction to 43.5 KiB L2 spelling + action-partitioned codes) preserve Flat x Tour CPU gains inside public BzReader and decode_pooled while eliminating 88-100% of tour heap and 81% of Flat spelling heap?"
-checkpoint = "research/exact-offset-srflat-tour"
+question = "Can collective AVX2 nibble-shiftmask 48-bit BLOCK_MAGIC discovery (<0.5% inline tax, zero L1d table loads) composed with an adaptive L1d-budgeted mixed-width (B in {8,9,10} packed into <=14 KiB/lane from read_selectors weights and min_len) multi-lane interleaved Huffman scanner cut single-core paid entropy acquisition CPU across both Wikidata and 6-table Text/Random/Records/Runs (solving dead-end #81/#96's 48 KiB L1d overflow and +3.5-6.6% scalar finder tax) and shrink BzReader's serial scanner floor under Stock OpenCells and Flat+Tour with exact symbol/byte/malformed-input parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/mixed-width-interleaved-entropy"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
