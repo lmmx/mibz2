@@ -1,0 +1,14 @@
+id = "decoder-composition--first-use-strip-island-origin"
+holder = "antigravity"
+instance = "5861047141b8ab5e"
+session = "2e264e1b6c03"
+claimed_at = "2026-12-12T17:00:52+00:00"
+expires = "2026-12-12T21:00:52+00:00"
+owned_paths = ["research/composition-probes/first-use-strip-island-origin/"]
+mechanisms = ["first-use-strip-memo-direct-output", "first-use-relative-donor-settlement"]
+programmes = ["decoder-composition"]
+question = "Can compact first-use whole-strip memoization directly from paid MTF L-runs (eliminating endpoint.rs interval-exchange elimination, HashMap interning, and the 301 MB intermediate island programme) economically achieve self-referring output-as-dictionary inversion, relative-destination sparse-count settlement, or hybrid block-routed composition against paid OpenCells and supplied island evaluation on a complete acquisition-to-delivery cost ledger?"
+draws_on = ["research/composition-probes/island-loans-i9@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/loan-residency@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1411-inverse-placements.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1544-inverse-i9.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
+checkpoint = "research/first-use-strip-island-origin"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
