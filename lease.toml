@@ -11,4 +11,4 @@ question = "At a given powered visit, how small can the set of authoritative des
 draws_on = ["58b3dd62af321b10d33039d67f5ce67a62084d43:research/composition-probes/rank-issue-lead", "66f0cfee457fcaff02a7b3f97b667fb1f362cebb:research/inverse-floor/choices.md"]
 checkpoint = "research/provisional-rank-groups"
 base = "1d42a4c27f45d069ce9b70b1117f93fd20bb7b73"
-released = false
+released = true
