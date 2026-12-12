@@ -158,3 +158,19 @@ individual loans. Price any interaction directly. Time generation
 separately. Print occupancy in bytes. Inspect the fixed reader's
 waiting time using a clock around each receive. This changes scheduling
 and overhead, so rerun the baseline in the same instrument.
+
+D result · PASS. Ordered, grouped, real count expansion from supplied
+cursors cost 91.765 ms (median seven, three workers and one fixed reader,
+VM), with 33.740 ms median inside receives. Individual loans 100.620 ms,
+dense individual loans 208.198 ms. Median paired ratios to the latter
+0.507 and 0.529. Grouping alone 0.807. The non-wait portion is not all
+consumer compute, and the wait term is not all useful worker compute.
+Serial individual 135.493 vs 234.945 ms, ratio 0.606. See ownership.tsv
+and diagnose.py. The direct arm has 36,091,424 four-byte commands, a
+156,415,692-byte source (including guard), 48,116 eight-byte cursors
+and 165,504 bytes of headers. Capacity and output allocations are in
+ownership.log and the TSV. Building this tape by first obtaining the
+dense lap is a dead end. On one copy, dense reference with MTF 8.316 s,
+recording tape 458 ms, classifying counts 205 ms, attaching stops 20.6 ms,
+outside timed replay. These are single diagnostic observations, exclude
+scan and do not predict a different construction.

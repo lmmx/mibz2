@@ -1,0 +1,3 @@
+x1 supply diagnostic dense=8.316118665s tape=458.084745ms scalar_classify=204.977196ms split=20.640932ms
+arm=0 headers=165504 pool=156415692 ops=36053104 cursors=0 capacity=300628108
+arm=1 headers=165504 pool=156415692 ops=36091424 cursors=48116 capacity=319351922
