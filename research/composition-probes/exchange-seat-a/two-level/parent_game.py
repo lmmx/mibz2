@@ -1,6 +1,7 @@
 """The parent game (2026-12-12-0240-seat-a-deferred-payments#1).
 
-With FAIR=1 the parent class is all 256 words (site 0 unknown as well): with p[0] = 1 fixed,
+With HALF=0 the class is the 128 parents with p[0] = 0. A sub-class of the fair class, so if
+no strategy fits 18 there, none fits the fair class either. With FAIR=1 the parent class is all 256 words (site 0 unknown as well): with p[0] = 1 fixed,
 the reader is told site 0 and saves the call that reading it costs (the 00:50 boundary effect).
 
 Readers that first identify the 8-site parent p (p[0] = 1, 128 words, 1110 grandparent fully
@@ -26,7 +27,8 @@ J = run_path(str(HERE / "joint.py"))
 GP = frozenset({j for j in range(9) if int("1110"[(j // 2) % 4]) == j % 2} | {0})
 import os
 FAIR = os.environ.get("FAIR") == "1"  # 1: parent site 0 unknown too (256 words), the fair class
-PARENTS = [p for p in product((0, 1), repeat=8) if FAIR or p[0] == 1]
+HALF = os.environ.get("HALF")  # "0" or "1": restrict the fair class to parents with p[0] = HALF (a sub-class: lower bound)
+PARENTS = [p for p in product((0, 1), repeat=8) if (FAIR or p[0] == 1) and (HALF is None or p[0] == int(HALF))]
 STATS = {"leaves": 0, "leaf_time": 0.0}
 
 
