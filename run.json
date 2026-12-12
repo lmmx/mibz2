@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-12T10:01:20Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner authorised hard takeover seat-c + pref swarm 1: resumable exchange seat C (Antigravity, fresh isolated clone /home/antigravity/lmmx/peers/20261212T080120Z-d7e587-seat-c) with custody and publication deadline 2026-12-13T15:06:00Z; three-seat sync barrier and timeout settings unchanged. Predecessor run 20261211T151504Z-7d43e5 stopped and retired (old clone preserved intact); stale Seat C holds CAS-released (frontier hold 8c9658889bee, relay lease 977169e91731). Round 17 open (start 0b4156d20873, record a81f081614da, seat-a and seat-b done, seat-c may_begin=true). native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 1,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-12T08:01:20Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-12T08:01:20Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-12T08:01:40Z"
 }
