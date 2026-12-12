@@ -382,3 +382,50 @@ way does not eliminate the one action per retained row. The advantage
 of the tiny dictionary is spent already before evaluation begins.
 Clarification: split columns in paid.py are stage medians, read these
 as explanatory; full paired wall statistic is the registered decision.
+
+### J · deal an address set to each code
+
+Interleaving bytes does not require interleaving actions. For every
+site, supply a decoded-coordinate destination to the list of that
+core. For a consecutive gap supply pairs (source,destination) at offsets
+0,32,... before its end. First write each such 32-byte burst in
+increasing destination order. It can overwrite any later byte, nothing
+earlier. Then fill *only* the actual ranges of all insertions, in any
+order. For a length l in [w,2w), copying its first w and last w in
+that order covers it exactly, even with overlap. Dispatch by length once
+per distinct code and reuse those same two words at all destinations.
+This turns varying counts of bytes into varying counts of destinations.
+Threat: cache pressure of dirty out-of-order lines, scatter costs.
+An important simplification is that for a primitive lap the size of each
+destination list already follows from the multiplicity of its Open
+code (sum of band widths). The missing coordinate is a weighted prefix
+at that occurrence. Compare against the strict placement obstruction
+and the right-end placement construction on the journal.
+
+Pay real RLE recognition/expansion on the **encoded** residual and each
+**encoded** core. The address oracle supplies the consequences on
+positions and lengths, including expanded gap coordinates, never decoded
+payload bytes. Price this explicitly; obtain the supplied geometry from
+the same input by parsing the separated streams in the constructor.
+Outside timing verify all decoded words, map and bytes and CRC. Measure
+0 = recovered F, 1 = sequential 32B bursts on a single concatenation of
+independently decoded streams (also supplied geometry), 2 = fanout using
+slice copies, 3 = fanout using the constant ends. In all cases supply
+separate copies and charge CRC, materialisation, grouped delivery and
+full ordered reads. Same seven VM rounds. Is the best grouped scatter
+by geometric paired ratio at least 10% cheaper than 1 in both schedules,
+with <=40% of n supplied? Which arm is fastest vs F? Keep the result if
+neither wins. Test splices, overlap, growth, malformed tail and all 431
+blocks. Next, ask if weighted addresses can be removed from the pattern.
+
+J result · SIZE PASS, TIME FAIL. 44,553,447 encoded bytes including
+boundaries, plus 25,917,504 placements in bytes. Header cost 68,960
+(plus CRC/stream-end metadata). 2,263,694 gap bursts, 1,824,143
+addresses, 127,845 cumulative counts. Serial 1 has 8,788,335 ops
+(79,706,787 with raw bytes, plus headers). Paired medians 3/1 were
+1.0658 and 1.0723 on 0 and 3 workers, 3/F were 1.2580 and 1.0948.
+All checks passed. Sequential 1 is still slower than F in this run.
+No proof that scattering itself explains the loss: both 1 and 3 also
+expand the residual and many dictionary entries instead of expanding
+only at events. See deal.{log,tsv}. Layout diagnostics coexist in RAM
+throughout. The receipt for J is a cost for weighted geometry supplied.
