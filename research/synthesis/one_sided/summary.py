@@ -21,3 +21,19 @@ for mode in (0,1):
         if int(x['n'])>=500000 and int(x['mode'])==mode:
             a.update({k:int(v) for k,v in x.items() if k not in ('block','mode')})
     print('names',mode,a)
+res=collections.defaultdict(collections.Counter)
+c={int(x['block']):x for x in csv.DictReader(open('cover.csv'))}
+for x in csv.DictReader(open('descend.csv')):
+    v=c[int(x['block'])]
+    if int(x['n'])>=500000:
+        arm=int(x['shift']),int(x['tie'])
+        if arm==(-1,0):
+            assert (x['u'],x['v'])==(v['big_u'],v['big_v'])
+        if arm==(-1,1):
+            assert (x['u'],x['v'])==(v['big2_u'],v['big2_v'])
+        if arm==(5,0):
+            assert x['u']==v['u']
+        assert int(x['selected'])>=int(v['opt'])
+        res[arm].update({k:int(t) for k,t in x.items() if k not in ('block','shift','tie','m','n','wires','bands','maxlen','peak')})
+        res[arm]['peak']=max(res[arm]['peak'],int(x['peak']))
+for k,v in res.items():print(k,v)
