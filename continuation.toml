@@ -1,0 +1,11 @@
+action = "read-evidence"
+by = "antigravity"
+claim = "t116-k4-l2-miss-price-queue"
+critical = true
+declared_at = 1797033622
+dep = "evidence:bench-t116-k4-l2-miss-price@ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f"
+independent = false
+key = "t116-k4-l2-miss-price-queue--read-evidence"
+next = "Read back the returned bench-t116-k4-l2-miss-price bundle for exact pin ec7d6e8b7e1b0d8f591cd1e3486df61acfebb29f on origin/evidence, verify SHA-256, reproduce score.json/rounds.csv/outcome.txt offline via score.py, record the frozen T120/T124 verdict in a delta, and close t116-k4-l2-miss-price-queue (or record a precise failed/partial handoff)."
+priority = 1
+state = "waiting"
