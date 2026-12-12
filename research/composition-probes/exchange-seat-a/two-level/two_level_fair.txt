@@ -1,0 +1,9 @@
+parents: 256; parent words the tile rule cannot read: 0; child words it cannot read (all parents): 0
+Smart LTR two-level worst total c8 + child-worst over the class: 19  (3/4 x 24 = 18)
+distribution of per-parent totals: {16: 40, 17: 124, 18: 84, 19: 8}
+(parent calls, child worst): count  -> {(4, 12): 16, (5, 11): 24, (5, 12): 120, (5, 13): 48, (6, 11): 4, (6, 12): 36, (6, 13): 8}
+  parent 01000001: parent 6 calls (pays [0, 1, 2, 3, 5, 6, 7]), child worst 13, total 19
+  parent 01000101: parent 6 calls (pays [0, 1, 2, 3, 4, 5, 6, 7]), child worst 13, total 19
+  parent 01000111: parent 6 calls (pays [0, 1, 2, 3, 4, 5, 6]), child worst 13, total 19
+  parent 01100001: parent 6 calls (pays [0, 1, 2, 3, 5, 6, 7]), child worst 13, total 19
+  parent 01100101: parent 6 calls (pays [0, 1, 2, 3, 4, 5, 6, 7]), child worst 13, total 19

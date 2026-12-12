@@ -39,7 +39,8 @@ def per_parent(p):
 
 
 if __name__ == "__main__":
-    parents = [p for p in product((0, 1), repeat=8) if p[0] == 1]
+    import os
+    parents = [p for p in product((0, 1), repeat=8) if os.environ.get("FAIR") == "1" or p[0] == 1]
     with Pool() as pool:
         rows = pool.map(per_parent, parents)
     bad = [r for r in rows if r[1] is None]
