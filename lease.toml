@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 20 (seat-c): taking (2026-12-12-1024-seat-c-hidden-length-three-halves#1) — determine whether word-realizable hidden-length two-trees sits strictly below 2 (<= 3/2?) or reaches 2"
 base = "09a489e7b9e8467d627e8a613a376c59f893e437"
-released = false
+released = true
