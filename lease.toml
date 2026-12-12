@@ -1,14 +1,13 @@
-id = "decoder-composition--diag-counts-anchor-islands"
+id = "decoder-composition--diagonal-psi4-count-and-island-origin"
 holder = "antigravity"
-instance = "09981ad100f26e96"
-session = "8b275e30325e"
-claimed_at = "2026-12-12T16:57:08+00:00"
-expires = "2026-12-12T19:57:08+00:00"
-owned_paths = ["research/composition-probes/diag-counts-anchor-islands/"]
-mechanisms = ["diagonal-run-quartet-count-acquisition", "anchor-rooted-island-contraction"]
+instance = "518f325efba3dbd2"
+session = "2a14383f1683"
+claimed_at = "2026-12-12T16:57:15+00:00"
+expires = "2026-12-13T00:57:15+00:00"
+owned_paths = ["research/composition-probes/diagonal-psi4-count-and-island-origin/", "research/composition-probes/diagonal-psi4-count-origin/"]
+mechanisms = ["diagonal-self-bucket-psi4-sparse-count-origin"]
 programmes = ["decoder-composition"]
-question = "Can diagonal-only run indexing (L==F runs + F-bucket offsets from already-paid MTF Runs, no 15M-run index or dense Psi) certify exact block output extent and acquire all sparse RLE1 count sites before BWT inversion, and can anchor-rooted multi-lane contraction of Open's retained graph directly construct L2-hot literal islands and a ~10x smaller reduced cycle for direct post-RLE1 emission + CRC without enumerating the full inverse geometry or materialising the 301 MB supplied programme?"
-draws_on = ["research/composition-probes/island-loans-i9@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/loan-residency@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/count-candidate-route@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
-checkpoint = "research/diag-counts-anchor-islands"
+question = "Can diagonal self-bucket L-run algebra (I(aaaa) -> Psi^4(Q)) acquire exact expanded output extents, hazard certificates, and all sparse RLE1 count-byte BWT rows directly from L-runs without scanning pre-RLE1 bytes or 256-way binary rank splits, and how do (a) direct run-exchange island-tape construction and (b) zero-tape Psi^4-tagged direct-to-output emission price on a complete acquisition-to-delivery cost ledger against island-loans-i9 and shipped mibz2?"
+draws_on = ["research/composition-probes/island-loans-i9@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/loan-residency@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
 released = false
