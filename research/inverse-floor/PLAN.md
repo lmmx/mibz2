@@ -4945,3 +4945,29 @@ Investigate on the complete weighted pin:
   emissions. Charge bitmap and directory sizes as well
   as hot records per live block. Reconsider actual loader
   if feasibility is good, not an i9 price.
+
+BX result · structural pass. 120,000 small arbitrary
+interval exchanges, 69,715 covering every cycle with
+a unit. Compared original and three random rewirings
+of the unit images plus openings and schedules on each
+success, 16,123,484 visits. Equal tiling at every address
+and all the same dynamic bins and wide histories
+(address_test.cpp). On the pin blind weighted source,
+let S be width one and W wider. Cursor binding covers
+all fresh moves. S→S 7,985,179, S→W 2,871,741, W→S
+722,079 and W→W 3,569,125. Advances 15,102,735.
+508,617 initial offsets ≥256. The maximum hot address
+cost using a u32 per S, 24 B per W or overflow 256-row
+chunk, and one 16 B rank cell per 64 rows would be
+1,589,324 B. This estimate excludes the output, frames,
+conversions, side registers and cold setup.
+
+Drop 2,321,366 equal frames. Actual newly discovered
+landing attempts 7,383,735 including 1,969,838 at
+displacement zero, **exactly one per frame** by tiling.
+5,413,897 positive offsets, 4,778,930 different landing
+strip from the saved base, 2,621,398 crossing more than
+one new boundary, 1,679,677 needing both a different
+strip and a different 64-row word. No need to repurchase
+a predecessor for every simple move. This alone gives
+no price in cycles. See address.txt.
