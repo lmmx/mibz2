@@ -2609,3 +2609,100 @@ per-byte map. Bound claims need proof. Seek ≤3M combined
 thick construction and thick evaluation inspections at
 h16, recording terminal probes separately. Analyze adversarial
 sliding cycles and closed islands before any reader claim.
+
+AQ before data · a stronger accounting identity. Assume
+every thick row can be reached from an entrance (as on
+the full pin). Expand all the traced packets as grammar
+trees, weighting each band by its width. A visit to a
+thick row in K is the first letter of **exactly** one
+invocation of C(K). Hence each K is used. Its invocations
+as roots plus the invocations through each parent in
+the constructed grammar account for all K. Writing c_JK
+for the multiplicity of children K in J and r_K for
+width of direct arrivals during the band evaluation,
+
+    w_K = r_K + sum_J w_J c_JK.
+
+The inbound dependency graph is acyclic and can be folded
+from parent to child. Every call to a packet is a
+translation over its incoming interval, including nested
+calls. The actual subintervals inside K issued by parents
+and by traced roots partition K. One can also see why a
+properly nested arrival cannot issue a duplicate call:
+when the narrower path passes through the wider source it
+either starts the wider packet or crosses inside an earlier
+packet that itself sits wholly in that source. In both cases
+it must consume at least as much of the future as that wider
+packet would. A moving interval can still use a large
+1-step packet many times at different offsets. No universal
+O(H) invocation bound follows. Verify the partition, not
+just total mass.
+
+AQ result · PASS. Iterative lazy and eager versions agree on
+the pin. Eager is for a full reachable domain only. No dense
+map during actual construction. A 64-row directory is built
+from original pieces, and cases used the input generated from
+maximal runs and the primary. See whole.cpp whole.py and
+whole.tsv. 311,430 arbitrary short marked cases including
+multiple cycles verified with the lazy algorithm. Independent
+raw forward spellings, full strip sequences, order, widths
+and *all* usage tilings checked on 431 files, both limits.
+
+|h|definitions|child uses|direct uses|final construction gap|terminal band|
+|--:|--:|--:|--:|--:|--:|
+|8|1,285,970|1,664,110|923,700|878,479|1,243,213|
+|16|755,025|962,673|622,247|518,424|831,049|
+
+h16 initial + evaluation probes **3,170,994**, including
+**1,821,521 thick** and 1,349,473 gap, plus 3,264,182
+scalar page advances. Eager and lazy have identical counts.
+3,276,910 pages written. Deepest explicit stack on any
+block 654, max 12 children in a definition, zero consecutive
+equal children at h16. Max jump length 8,692. Direct visits
+only touch 293,710 distinct definitions totaling 6,355,839
+letters out of 43,068,092 over all definitions. Direct
+visits own 8,183,843 rows, parent calls own 174,946,333.
+Even those 6.36 MB need not be separately stored.
+
+### AR · the first demand is both the definition and its address
+
+A cost was left in AQ. It built a word grammar and checked
+against the known band shapes. Discard it completely.
+
+Trace the entrance in LF order. On first need for a thick
+jump write its literal to a growing array. **Define** the
+jump by following its whole-width image recursively *in the
+very same append stream*, in the exact order required.
+On completion retain just the final displacement and the
+range of bytes already written. Each subsequent visit
+appends a nonoverlapping copy. The initial invocation is
+never paid again. Thus one source lookup enters a packet,
+discovers its steps, spells the answer and pays for all
+future use of those bytes. No known path template or word
+ID. A local stack, the original static coordinate directory
+and one saved displacement and range per thick source suffice.
+Any marked strip skipped as unreachable need not have a
+definition. If starts are the V intervals, this writes the
+band spelling pool and discovers placement edges. At threshold
+**zero** the sole terminal is the primary, V is a singleton.
+Begin the array with L[p]. Writing **backwards** puts the
+whole marked rotation into the actual raw output. For a
+short marked cycle, repeat its forward prefix to n from its
+true beginning. There is no return table or permutation
+traversal separate from writing this output. RLE1 and CRC
+still have to be paid. This is a different formulation from
+first-use spelling with an earlier DAG.
+
+Use a depth-bounded-by-n explicit stack and audit every
+range against dense bytes. No full-row lookup table in the
+constructor. At h=0 elide singleton headers after the first
+check: a width-one packet can only be entered at one offset
+and cannot be reused on a marked simple cycle. Tail the
+width-one continuation in its parent. Measure counts,
+coverage and memory on all blocks and arbitrary columns,
+including a direct test of the worst-case shift. Prove
+what remains correct for several marked cycles and cycles
+that miss the primary. Also check the degenerate cursor at
+n=1. Include timed VM reference from actual runs through raw
+output for primary-only and to band dictionary for h=16.
+No end-to-end claim. Quantify extra work active at h0.
