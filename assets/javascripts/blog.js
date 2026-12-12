@@ -17,6 +17,10 @@
 //   scanner's and a worker's service times; the bound, the knee k* = w/s and the read-outs follow
 //   them, and the measured points stay put. Without JavaScript the figure shows the measured values.
 //
+// - .bf-morph: an art plate that dissolves from one image to the next every data-hold
+//   milliseconds (default 7000); a click moves on at once. With reduced motion, or a hidden tab,
+//   it holds still; without JavaScript it shows the first image.
+//
 // - .post-meta a and .post-card-date: the post's kind, read from its label (the text after the
 //   last "·") and set as data-kind, which blog.css colours. The labels and their kinds are
 //   KINDS below; docs/scripts/check_site.py keeps the posts to them.
@@ -675,6 +679,27 @@
       document.querySelectorAll(".md-typeset .post-companion").forEach((p) => (p.dataset.kind = KINDS[label]));
   };
 
+  const morph = (fig) => {
+    if (fig.dataset.ready) return;
+    fig.dataset.ready = "1";
+    const frames = [...fig.querySelectorAll(".bf-morph-frame")];
+    if (frames.length < 2) return;
+    let at = 0;
+    frames[0].classList.add("is-on");
+    const show = (i) => {
+      frames[at].classList.remove("is-on");
+      at = (i + frames.length) % frames.length;
+      frames[at].classList.add("is-on");
+    };
+    fig.addEventListener("click", () => show(at + 1));
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const hold = Number(fig.dataset.hold) || 7000;
+    const timer = setInterval(() => {
+      if (!fig.isConnected) return clearInterval(timer);
+      if (!document.hidden) show(at + 1);
+    }, hold);
+  };
+
   const init = () => {
     document.querySelectorAll(".md-typeset .post-meta a, .post-card-date").forEach(kind);
     document.querySelectorAll(".bf-chain").forEach(chain);
@@ -683,6 +708,7 @@
     document.querySelectorAll(".bf-stepper").forEach(stepper);
     document.querySelectorAll(".bf-l3fill").forEach(l3fill);
     document.querySelectorAll(".bf-twostation").forEach(twostation);
+    document.querySelectorAll(".bf-morph").forEach(morph);
   };
   if (window.document$ && typeof window.document$.subscribe === "function") window.document$.subscribe(init);
   else if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
