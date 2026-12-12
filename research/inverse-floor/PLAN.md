@@ -7528,3 +7528,39 @@ ceil(n/15) headers, so count all pointers and that minimum.
 The key virtue of F grouping is the physical address can
 be acquired by a single forward advancement across y
 even before arriving at its own predecessor.
+
+CM24 a2 · ./rack.sh && python3 rack.py. Greedy choices
+1 to 4 in F order under low40a cost 85.37/84.13/83.64/
+83.43ms x4, at 317,133,376B ×1 for cap 4 (3,464,548
+empty). Low40a now fits without oracle edits. Independent
+addresses assigned before a line fills by using ascending
+headers and descending link slots. Other controls complete.
+Earlier bare d-ordered full-then-tail achieves 81.37ms,
+with much more laborious marking. No schedule yet.
+
+CM24 b first real source · Construct cap4 F-order low40a
+(no bare or dense oracle) from L and primary. Start by
+obtaining the colours c(x)=0 at A={x:40x<n} union primary,
+else 1+c(Psi x) mod3. This marks c=0 endpoints with gaps
+1…3. Calculate by multiple backward paths from the anchors,
+L and ordinary LF only. Each path may stop at the first
+anchor previously or subsequently processed, never crossing
+it. Write fragment metadata along the way and obtain
+addresses in increasing rank order. P and P² as direct
+applications, independent register verification, expansion
+including counts, CRC, consumption. Separate this control
+from the following alternative constructions. No selection
+grant. Establish size and VM price. Compare schedules
+including 933 jobs, ten workers and two loans at B=3…11
+to the sharp earlier test.
+
+CM24 c · Can the mask be the consequence of intervening
+range work? Propagate backward the *whole* anchor intervals
+on L translations at once. Measure no-merge transported
+pieces vs those merged by exact depth. Compare to runs of
+three colours, ternary differences and marker runs.
+Planned successor proof: if neighbouring L letters coincide
+and their two LF images are not anchors, the difference of
+their colours is preserved exactly. Explore implications
+for charging acquisition to where the low endpoints,
+spelling or its necessary differences are observed.
