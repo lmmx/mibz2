@@ -1,0 +1,15 @@
+RESULT 5 2 0 0 -1 0 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); no child query; targets [0, 11, 12]; fits 16? False (163s)
+RESULT 5 2 0 0 0 0 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 0 -> (0, 0, 0, 0); targets [0, 11, 12]; fits 15? False (68s)
+RESULT 5 2 0 0 0 1 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 0 -> (1, 0, 0, 1); targets [0, 11, 12]; fits 15? False (44s)
+RESULT 5 2 0 0 0 2 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 0 -> (1, 1, 0, 0); targets [0, 11, 12]; fits 15? False (63s)
+RESULT 5 2 0 0 11 0 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 11 -> (0, 0, 11, 11); targets [0, 11, 12]; fits 15? False (50s)
+RESULT 5 2 0 0 11 1 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 11 -> (0, 1, 10, 11); targets [0, 11, 12]; fits 15? False (45s)
+RESULT 5 2 0 0 11 2 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 11 -> (1, 0, 11, 12); targets [0, 11, 12]; fits 15? False (45s)
+RESULT 5 2 0 0 11 3 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 11 -> (1, 1, 11, 11); targets [0, 11, 12]; fits 15? False (45s)
+RESULT 5 2 0 0 12 0 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 12 -> (0, 0, 12, 12); targets [0, 11, 12]; fits 15? False (59s)
+RESULT 5 2 0 0 12 1 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 12 -> (0, 1, 11, 12); targets [0, 11, 12]; fits 15? False (44s)
+RESULT 5 2 0 0 12 2 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 12 -> (1, 0, 12, 13); targets [0, 11, 12]; fits 15? False (15s)
+RESULT 5 2 0 0 12 3 False | parent 5->(1, 0, 5, 6), 0->(0, 0, 0, 0) (32 parents); child 12 -> (1, 1, 12, 12); targets [0, 11, 12]; fits 15? False (16s)
+SECOND MOVE 0: refuted at outcome (0, 0, 0, 0)
+BRANCH 5 2: every second parent move refuted (with or without one child query): True
+exit 0
