@@ -59,6 +59,30 @@ def main(d):
                 "drop count alone" if hi < 1.150 else "unresolved"
             )
     print("primary 10 threads:", decision)
+    # Accounting, descriptive only. The thread split is in coarse sampler ticks.
+    print("T arm workers   mean wall_ms cpu_ms mean_runq_ms cpu/wall*   scan_ms:count")
+    for t, workers in ((4, 3), (8, 6), (10, 7), (12, 8), (16, 8), (20, 8)):
+        for label, arm in zip(("packed", "single"), ("mibz2", other)):
+            v = [x for x in rows if x["threads"] == t and x["arm"] == arm]
+            scan = []
+            for x in v:
+                if t <= 10:
+                    assert x["cpus"] == ",".join(map(str, range(t)))
+                    spin = x["held_spinner"]
+                    assert spin["auto"] and spin["cpu"] == 19
+                    assert spin["overlap"] == (t == 10)
+                else:
+                    assert x["cpus"] == "all"
+                names = x["observed_threads"].split()
+                assert sum(n.startswith("mibz2-") and n[-1].isdigit() for n in names) == workers
+                split = dict(z.split("=") for z in x["thread_cpu"].split())
+                scan.append(round(1000 * float(split["mibz2-scan"])))
+            wall, cpu, wait = [statistics.mean(x[key] * 1000 for x in v)
+                               for key in ("wall", "cpu", "runq_s")]
+            print(t, label, workers, f"{wall:.2f} {cpu:.2f} {wait:.2f} {cpu/wall:.2f}",
+                  " ".join(f"{i}:{scan.count(i)}" for i in sorted(set(scan))))
+    print("* ratio of means")
+
 
 
 if __name__ == "__main__":
