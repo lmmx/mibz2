@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c"]
 programmes = ["decoder-composition"]
 question = "Round 25 exchange seat C: taking (2026-12-12-1500-seat-c-nonlocal-zero-branch#1) — attack the unrestricted realizable lower-bound frontier ([3/2, 2] deterministic & [13/12, 2] oblivious Yao) via multi-stage zero-branching maximal-matching graphs and deficit-r / non-biclique adaptive word lifts"
 base = "91abb8956a86c32fc19db2d757531285f0c09ea1"
-released = false
+released = true
