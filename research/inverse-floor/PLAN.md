@@ -4852,3 +4852,41 @@ or learned call visits, <1% cost in extra visits for blind
 rendition. This is a test of the inverse, not a new i9
 comparison. Expansion must appear in the first and only
 rendering, no subsequent edits or dense discovered order.
+
+BW result · pass structurally, large physical debt. See
+borrow.cpp, borrow.txt. Both real streams' full bytes, CRC
+and folds agree. Each loan is written only once and the
+reader carries 0..7 bytes at each seam, flushing at block
+boundaries. The ports are processed in ascending or
+descending row order, every path following LF in both.
+On all 233 large blocks the canonical assignment has
+multiple cycles, up to 18. Both valid assignments consume
+the same weighted rendering. Just three additional splits
+for homogeneous weights, 35 for peeling primary. Intervals
+of weight zero are allowed and there is one learned copy
+with empty output. One copy, 15,148,124 first emissions
+(15,147,450 literal bytes) and 5,413,897 copies for
+194,552,746 bytes. Total 20,562,021, 9.8051% of raw.
+4,291,204 definitions. 24,853,225 predecessor calls and
+105,514,000 extra comparisons within pages. **Exactly
+the same counts** as the primary-only true column in both
+blind arms. Stack peak can change. Every one of those
+published per-block counts agrees under the two processing
+orders. No claim of equal elapsed time.
+
+VM x1 single diagnostic, one read per mode per block.
+Ordinary known symbols→runs 328 ms, weight certificate
+152 ms, setup 275 ms, first-spelling loan 1100 ms, scalar
+CRC actions 750 ms, fold 15 ms (stream includes CRC
+composition). Canonicalisation alone in the two blind
+arms 1749 / 1630 ms. These times exclude entropy, the
+other simultaneous checks and control and cannot be
+added into a throughput forecast. Capacity in the
+renderer alone (pages, output, wide index, etc., not
+the weight or projection builder) up to 9.62 MB.
+Expensive uncompressed proof machinery remains.
+
+Reproduce after pivot.sh with
+g++ -std=c++20 -O3 -Wall -Wextra -pedantic borrow.cpp -o ../../target/borrow
+../../target/borrow ../../corpora/wikidata.bz2 ../../target/floor/pivot.bz2 >borrow.tsv 2>borrow.log
+python3 borrow.py

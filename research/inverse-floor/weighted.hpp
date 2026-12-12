@@ -54,7 +54,7 @@ struct Weigh{
         if(it==nodes.end()||it->y!=y)return inf;
         return it-nodes.begin();
     }
-    void build(const Input&s,const Segments&g){
+    bool certify(const Input&s,const Segments&g){
         valid=true;alarm=inf;
         consult=arcs=starts=active=ignored=chains=maxchain=0;
         halo.build(s,false);nodes.clear();
@@ -102,7 +102,10 @@ struct Weigh{
             }
             maxchain=std::max(run,maxchain);
         }
-        assert(starts+ignored==nodes.size()+(alarm!=inf)&&starts==arcs+chains);
+        return starts+ignored==nodes.size()+(alarm!=inf)&&starts==arcs+chains;
+    }
+    void build(const Input&s,const Segments&g){
+        assert(certify(s,g));
     }
 };
 struct Shifter{
