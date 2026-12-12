@@ -27,6 +27,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can overlapping path requests be priced without expanding them? | [Simultaneous minima for circular slices](bank/README.md) and [linear plan on partial functions](tracks/README.md) | Even a minimum tape is an extra representation. A longest actual request already has an address. |
 | Can every word be spelt directly in its final destinations? | [Directed paths and deferred copies](destinations/README.md), with diagonal edits made before constructing any rules | Yes for layered path grammars with lengths and ordered roots. 3,017 exact block checks, 7.13B instructions at t=16 from runs to output. Acquiring order and writing many tiny amounts are still expensive. |
 | Can a fixed checksum always forget the order information? | [Six-height CRC lower bound](strict_crc/README.md), responding to Seat B | One pass on two forward binary streams can require Ω(n) bits just for an ordered checksum, even where the scalar count is independent of the hidden data. [Reverse sweep cursors](reverse_crc/README.md) with packed input make the same CRC possible in O(√n) counter bits and packed work. |
+| Does an uncertain row prevent all pre-EOB construction? | [Guaranteed contacts, forests and symbolic gaps](horizon/README.md) | Two fixed orders and spelling survive unknown shifts. At 256 free positions 43.93M visits can go while the record count rises. Post-EOB ties change the record bill. |
 
 ## Physical checkpoints
 
