@@ -1,0 +1,5 @@
+# What does a recursive call owe on return?
+
+After [feedback](../feedback/PLAN.md), 12 December 22:09 UTC. On the structural control DFS order raises width to 19,115,262, but cuts just 455,564 of the 18,485,172 directed ports. The ports are the positive overlaps of two orders of the L runs. The sum of their counts beyond one per strip is 3,337,051.
+
+Do not acquire a separate order. On contact with an open frame give the edge anonymous tickets, one per row. Return the answers for all other calls by intervals. The port lists on the two sides of a closing frame already say exactly which callers get each subinterval. Split a run of tickets only at one of those boundaries. A split pays for a new physical spelling exactly once, by copying what it has acquired so far. Finish in place as a dense program of one load per surviving site, naming either the preceding or following interval by translation. Try both directions, test arbitrary and periodic inputs, charge even assignments which have no output on the marked lap. Keep memory and schedule cost visible. No cut-order or completed-strips input at the decoder.

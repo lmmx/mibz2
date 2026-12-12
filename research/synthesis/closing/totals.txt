@@ -1,0 +1,10 @@
+with LF
+totals n=209706557 r=15148121 arc=18485172 cuts=454789 live=19051907 words=2339896 split=1885107 add=28426820 copy=10215886 cap=53441065 self=26 repeat=1227443 rings=0
+maxima r=179972 arc=203913 depth=14038 cuts=5174 live=104099 words=22034 maxlen=154 peak=13690 chain=2145
+all packed? 431
+store 124209918
+against LF
+totals n=209706557 r=15148121 arc=18485172 cuts=1318946 live=21062627 words=2942970 split=1624024 add=30547666 copy=9325588 cap=52729219 self=26 repeat=1248272 rings=0
+maxima r=179972 arc=203913 depth=14963 cuts=13514 live=109366 words=28142 maxlen=186 peak=15902 chain=2229
+all packed? 431
+store 135895642
