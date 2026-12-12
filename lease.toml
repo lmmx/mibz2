@@ -1,0 +1,14 @@
+id = "decoder-composition--direct-chunk-collective-crc"
+holder = "antigravity"
+instance = "f39f6c6dd90504c4"
+session = "4daf188dd836"
+claimed_at = "2026-12-12T17:35:22+00:00"
+expires = "2026-12-12T19:35:22+00:00"
+owned_paths = ["research/composition-probes/direct-chunk-collective-crc/"]
+mechanisms = ["direct-chunk-local-group-clmul", "crc-aware-selector-boundary-codesign", "sparse-relocation-delta-and-weighted-direct-crc"]
+programmes = ["decoder-composition"]
+question = "Can (1) direct 8B/16B chunk-weighted 95-bit local-group PCLMULQDQ (depth-1 ILP, 8 KiB L1d XPOW_PAIR table, zero per-piece folding/tail-shift/Barrett, 1 clmul per <=8B piece), (2) header-only CRC-aware selector/boundary policies with isolated CRC vs Fold vs address-order vs gather silicon dissection (#3103 Q-II/III & #3102), and (3) sparse relocation-delta multi-order verification plus direct-chunk weighted-relocation verification (Persistent III 24.6M pieces, 344 count-at-front edits) eliminate fragmented CRC verification costs on actual Wikidata decoder pieces while charging all acquisition and memory traffic and preserving exact CRC-32/BZIP2 semantics?"
+draws_on = ["ffe2a7811a35b05b5576432f8c1deee1f7345950:research/composition-probes/deferred-placement/GEOMETRY.md", "ffe2a7811a35b05b5576432f8c1deee1f7345950:research/composition-probes/deferred-placement/README.md", "ffe2a7811a35b05b5576432f8c1deee1f7345950:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md", "ffe2a7811a35b05b5576432f8c1deee1f7345950:src/crc.rs"]
+checkpoint = "research/direct-chunk-collective-crc"
+base = "ffe2a7811a35b05b5576432f8c1deee1f7345950"
+released = false
