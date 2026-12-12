@@ -1,0 +1,11 @@
+action = "review-5e3463ed"
+by = "codex"
+claim = "decoder-composition--release-envelope"
+critical = false
+declared_at = 1797087099
+dep = "pr:3084@5e3463ed3c05f139a480bd7fcece23754974214d"
+independent = true
+key = "decoder-composition--release-envelope--review-5e3463ed"
+next = "Independent exact-head registration review of #3084. Check slot release, trace boundaries, paid parity and frozen rule. Retain glider-physical. Only after green CI and positive review consider admission of release-envelope-queue, deferring to #3078 and releases."
+priority = 1
+state = "waiting"
