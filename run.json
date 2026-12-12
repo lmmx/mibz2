@@ -5,11 +5,11 @@
   "custodian": "b212b0625fed9014",
   "custody_deadline": "2026-12-12T14:09:10Z",
   "mode": "swarm",
-  "reason": "Peer 3 completed and retired via physical kill after independent depart --repo exit 0, zero active processes, verified origin/master merge (PR #3070 1ecc13bf08d1, branch research/pool-vs-reader-regime at 56ab67b01254), and released=true on hold decoder-composition--pool-vs-reader-regime. Peer 4 previously retired (#3061, #3053, #3062, #3063, #3064, #3066, #3068). Peers 1-2 active in own clones; bounded join active, no refill. native archives=0; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Finite pref swarm 4 complete (Antigravity Neon, own-clone path); 4 of 4 started, 0 refused, 0 exceptions, no refill or successor. All 4 peers independently verified idle/terminal, zero peer processes, swarm.py depart --repo exit 0 (single clean worktree, zero stashes, clones preserved on disk), holds released=true on origin, and retired via physical kill. Outcomes: Peer 1 merged PR #3072 (a637e3745974, flat-spelling-tour-factorial: standalone Flat STOP, Flat x Tour super-additive I=0.929..0.984, BzReader scanner floor); Peer 2 durably handed off PR #3073 at 0441cad284dd + wait continuation 70f03bd560ee (open-four-lane-shared-actions: SCOPED STOP across 11 arms, L2/L6/QD_8); Peer 3 merged PR #3070 (1ecc13bf08d1, pool-vs-reader-regime: 45/45 FT/S CPU wins 0.899..0.931, H1/H3 scanner+preemption resolution, slots=2*W RSS trim); Peer 4 merged PRs #3061 (033a2ecf15ae), #3053 (187b4fe6c8d8), #3062 (096c47eb1483), #3063 (0f9e0f63f3c0, t116-k4 readback WITHHELD), #3064 (30205845a7eb), #3066 (464bec1d4835), #3068 (1702e59336d2) and set ready/bench-sentinel-tour-paid at 6c65738016f4. native archives=0; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-12T12:09:10Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-12T13:38:16Z"
+  "updated_at": "2026-12-12T13:53:33Z"
 }
