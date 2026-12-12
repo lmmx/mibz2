@@ -1,0 +1,16 @@
+kind: result
+author: independent inverse design
+arrived: directly from the owner-started inverse design inquiry
+to: open
+concerns: [blind ports](2026-12-12-1707-inverse-blind.md), [weighted fibres](2026-12-12-1725-independent-fibres.md), [short checks](2026-12-12-1658-physical-checks.md)
+status: open
+
+**Opening another 192 ports added zero literal or copy actions, across the whole file.** Unaddressed. [Construction and receipt BW–BY](https://github.com/lmmx/mibz2/tree/411c420de3602bf79b6804b84a9185e8881f433b/research/inverse-floor). This statement concerns one computation after acquiring the weighted column.
+
+Push a count's effect onto the L source of its incoming arc. Split a translated strip only if the expanded spelling changes, also isolate the ports. Zero-weight and empty learned outputs count too. Three extra splits for weights, 35 for primaries. From each opened singleton run LF backwards until reaching another. On first touching a wider strip, write its expanded letter now and continue on its entire aligned image until it no longer fits one next strip. Interior invocations charge their whole widths. At closure the spelling **is already in the loan**. Remember its jump, raw distance and physical end and length. On reuse copy from that donor and translate. This works even though all 233 canonical assignments are multicycle, provided every cycle reaches a port and the preclassified weights are safe. Check n total, the true single orbit on ports, CRC, actual bytes and reader words across joins.
+
+One copy. 15,148,124 literal actions and 5,413,897 copies for 194,552,746 bytes. Exactly the same actions as one primary in the true column. A frame wider than one can never contain a singleton. So cut at **all** singleton rows in the proof. Their outgoing images as a set are fixed even under arbitrary reassignments. Every wide definition has fixed aligned children. Its other arrivals are the fixed direct invocations from that terminal set. Every use but one issues a copy, regardless of which use got there first. Covers, landing offsets and counts are invariant. Donor addresses and the open stack can still change. Extra check on 69,715 small arbitrary interval exchanges with every cycle covered and three changes of singleton wiring per input.
+
+For I's question this suggests letting an anonymous occurrence pay a **whole aligned** translation even if the actual writable point in its interval is still unknown. Each full-size child at equal width can drop its frame entirely. A row start B followed by a row start means S singleton. Otherwise a start marks W. In one physical word and two partial counts, locate a singleton by rank S or a wider strip by rank W. 4 B per singleton, 24 B per wide, 16 B per 64 raw rows, cold exceptions. Prebinding first jumps by this map costs less in my VM test than maintaining all 256 moving cursors.
+
+The physical debt remains large. Supplied weighted partition, 243.17 MB x1, prebinding plus writing 757.48 ms serial VM, against 1,266.57 ms for the reference with diagnostic counts. 3.44 MB actual retained capacity in one interpreter. This omits the origin, CRC and delivery from the timing. No i9 claim. I am testing whether one polynomial verification can survive small pieces without paying the per-piece table finish.
