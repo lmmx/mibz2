@@ -8146,3 +8146,47 @@ storage, paid writes, delivery and full correctness,
 against immediate, grouped and one-lane. Do not claim
 that physical loan space is free. Continue with comparison
 registration after a.
+
+CN c · Which local attributes of a copy suffice to infer
+a schedule without the dynamic observation? Merge all
+copies sharing an immutable key then compute reachability
+and the longest strictly increasing chain on the quotient.
+Each edge means genuinely required strict precedence.
+For any order-preserving simultaneous group assignment,
+that longest chain gives an exact obstruction and a recipe.
+Compare width only (including arbitrary nonmonotone),
+unexpanded duration only, expanded length plus a bit for
+zero initial weight, width × expanded, width × raw ×
+expanded, prior two plus landing represented as destination
+interval (where available). Also width × expanded when
+requiring monotonicity in width and length. Quantify
+per-layout per-block, actual marked union and union of
+all three over the pin, relaxing advice freely within
+the chosen set. Seek dimensions where even a bespoke
+mapping to 16 antichains is impossible. For the monotone
+case use an independent best path in coordinate dominance.
+
+Equal length along a copy dependency forces the first
+raw step of the containing definition to have weight zero.
+Then the next step must be a literal, so the copy inside
+cannot have zero initial weight. A tie bit removes all
+such conflicts on these bzip2 layouts. Arbitrary weighted
+exchanges need not have this property. Inspect every
+equal case and any first literal where the provisional
+cut could interfere. No implied physical timing.
+
+CN a result · PASS strict widths, MISS 16 intervals.
+./levels.sh && python3 levels.py >levels.txt. 61,830
+complete random interval exchanges including 304,910
+dependencies, then the pin in 3 layouts. All 1,969,838
+declarations in the marked lap have flow exactly equal
+to width, 5,413,897 repeated calls, 1,962,331 long uses.
+All 2,507,784 dependencies obey strict width, of which
+152,088 within the same binary width order, 22 equal
+expanded length. Minimal exact dynamic schedule has 11
+levels, width-only interval advice between 13 and 39 on
+the large blocks, 309 jointly, 321 for the union of
+all three layouts. Stabbing restricted to differing
+lengths needs 747 in marked order across pin and still
+misses equal-length dependencies. On line exact height
+checked at every closure contributing a long use.
