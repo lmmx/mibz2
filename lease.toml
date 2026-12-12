@@ -1,0 +1,14 @@
+id = "decoder-composition--prefix-action-freq-flat-tour"
+holder = "antigravity"
+instance = "bc18a3d377579e91"
+session = "45322c10057f"
+claimed_at = "2026-12-12T17:20:14+00:00"
+expires = "2026-12-12T21:20:14+00:00"
+owned_paths = ["research/composition-probes/prefix-action-freq-flat-tour/", "research/composition-probes/prefix-action-freq-flat-tour"]
+mechanisms = ["inline3-prefix-action-freq-flat", "freq-ranked-byte-tour-vs-l1-micro-slab-qd"]
+programmes = ["decoder-composition"]
+question = "Can Inline-3 register-concatenation Flat elimination with selective LONG compaction, prefix-subsumption 16B action-sharing (folding len into action codes to eliminate widths[]), and exact cycle-frequency hot-prefix remapping rescue L1-resident micro-slab quantum-decoupled 8-lane evaluation (<=40 KiB, zero tape) or beat FT with a single-byte-dominated frequency-ranked flat-paged tour inside public BzReader and decode_pooled?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "frontier/prefix-action-freq-flat-tour"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
