@@ -7038,3 +7038,16 @@ of partial supply. Later CM23 ask how choice of a power
 changes permission and issue deadlines. D's independent
 2026-physical-square read, including full acquisition data,
 also I's 2028 arms and 2036 last. No duplicate paid claim.
+
+CM22 · ./waiting.sh then python3 waiting.py. 2 waiting slots
+total (g=1) 68.51778ms at B=11 and same two-loan assignment,
+34 lines would cost more, g=32 69.0992ms, g=128 71.0978ms,
+384 80.31ms, 448 already too slow in aggregate at 84.4899.
+All through 384 fit at B=3, B=2 excluded by full reader
+price. Finite controlled replacement and one credit per
+first use change the trade: g=32 groups ~8.145MB/1,
+g=128 6.536MB, vs 11.232MB conditional at g=1. Counting
+lower allowing more general displacements than batches
+7.035 and 5.360 MB. Requires full first-use order access,
+one job-wide table in backing storage, port, knowledge of
+which are first contacts. No timing or economy claim.
