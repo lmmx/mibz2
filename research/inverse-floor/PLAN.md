@@ -8190,3 +8190,36 @@ all three layouts. Stabbing restricted to differing
 lengths needs 747 in marked order across pin and still
 misses equal-length dependencies. On line exact height
 checked at every closure contributing a long use.
+
+CN c result · PASS separation already on the marked lap.
+./attributes.sh && ./advice.sh && python3 advice.py
+>advice.txt. Keys (width,raw,expanded) require 21 levels
+across all 431 blocks, even with arbitrary matching advice
+on identical keys. All three orderings together need 27.
+Monotone width and expanded needs 46 then 50. Adding
+the exact landing brings these optima (arbitrary map)
+to 11 and 14. At most 16 monotone needed per individual
+block with no price for bespoke advice. All 52 distinct
+definition-level equal-length arcs across three layouts
+have a parent beginning with zero and dependency beginning
+with positive literal. Exact graphs and witnesses checked,
+including independent rolling grid for all four unions.
+
+CN d · What would suffice between full landing and none?
+Assign 11 or 16 ordered antichains. A free dictionary
+from only width and expanded length permits one fixed
+level per key. With a variable bit per definition we can
+allow two. Seek exact minimum max number of possible
+levels per key. Lower bound per key from disjoint feasible
+windows [longest path ending at v, L+1−longest starting
+at v], strict inequality for successive levels.
+Sufficient by partitioning the exact dynamic height by
+all contiguous cut patterns and residue classes, looking
+for a fixed grouping. If necessary optimize the levels
+adaptively using windows. Estimate overall number of
+extra decisions if only a few entries need freedom.
+Per-definition advice can depend on the whole graph,
+so separate a schedule with advice from an online bit.
+Also test the low b bits of the actual permanent landing
+for b=1…20 at L=16 and the joint sharp landing target.
+Use the exact graph heights, same controls and unions.
