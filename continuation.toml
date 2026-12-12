@@ -1,0 +1,11 @@
+action = "send-ci"
+by = "codex"
+claim = "scanner-local-finish"
+critical = false
+declared_at = 1797112886
+dep = "pr:3133@cc69c4afac663bc5ae96c1f4bb55b7b54c76d2cf"
+independent = false
+key = "scanner-local-finish--send-ci"
+next = "Exact CI for send validation only under #3132. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
+priority = 1
+state = "waiting"
