@@ -1,0 +1,25 @@
+id = "scanner-permission-wake"
+title = "Does the scanner need an occasion to see a permission return?"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/parallel.rs", "research/composition-probes/scanner-permission-wake/"]
+mechanisms = ["scanner-permission-wake"]
+needs_louis = ""
+question = """
+When a completed small job ceases to occupy one of eight permissions before ordered take, does notifying the blocked scanner materially advance the last byte? Compare only worker notification in the same real reader. No production use. Build two lab pins without reserving a queue place. A single separate run disposition is conditional on eligibility.
+"""
+why = """
+The paid tour runs exposed a large difference between CPU and wall work. A replay of sixteen of those i9 traces puts a median 15.68 ms per four copies on the difference between returning space at completion and observing it only at take (C8). The mathematical alternative of moving a short job onto the scanner nearly removes that observation debt in replay. First discriminate actual paid external observation from passive discovery. Neither is the shipped wide-window control.
+"""
+stop_test = """
+Frozen 12 December before data. One unchanged C5 standing bench-release-scaling comparison on the i9. Lab source from 80daa32f4d69c08b97687e4490dd3ed344973bc9. In the ordinary eight-worker, 32-slot, default-cap decoder both keep the existing slot and cap tests, additionally require fewer than 16 issued but untaken, and fewer than eight unfinished plus floor(ready bytes / 897025). Take keeps reader notification only. Wake also notifies a waiting scanner under the existing state lock after worker insertion when issue is permitted. No other decoder difference. Pin both by full commit before execution. NEW/reference Wake, OLD Take. Local parity, damaged streams, progress, route checks, both green exact heads, free recipe and ordinary queue ownership required. Invalid or incomplete means stop. No lab merge.
+One attempt, unchanged ten paired rounds and default spread/spinner grid 1/2/4/8/10/12/16/20, Wikidata x1 and lbzip2. Expect 15 min (last receipt 658 s), cap 25 min, no retries or extension. Verify exact input, receipts, branches, pins, hash/sidecar and 240 unique successful rows of 209700196 bytes and a8830caee5c511a6. Require eight workers observed in both readers in every primary round and the expected stock route at the pin. Sole decision is printed ab summary paired wall Take / Wake at 20 requested threads (unpinned). If lower 95% bound >1.025, prioritise recovering a return at the next operation itself. If upper <1.025, set external observation alone aside in this regime. Else unresolved. A 2.5% difference on a 50 ms copy corresponds to the 5 ms per four screen. Other cells, CPU and memory descriptive. No claim of general policy benefit, promotion, altered gate or retune.
+"""
+done_when = """
+Prepare and validate the exact unmerged branches and record their evidence. Close drafts, retain pins, release source ownership. Only if both qualify, pass this unchanged stop test to one run card under normal capacity and acquire that queue hold separately. No new harness, statistic, production or authority change. Defer to pending release or earlier eligible work.
+"""
+premises = ["docs/team/RULES.md", "research/composition-probes/scan-reservations/WAKE.md", "research/foundations/occasion/README.md", "frontier/deltas/2026-12-12-scanner-root-arity-readback.md", "bench/release_scaling.py"]
+links = ["https://github.com/lmmx/mibz2/pull/3117", "https://github.com/lmmx/mibz2/pull/3120"]
