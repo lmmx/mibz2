@@ -11,4 +11,4 @@ question = "Can demand-driven, starvation-triggered speculative entropy work-ste
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/composition-probes/flat-spelling-tour-factorial@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/parallel-bitstream-scan@e78dad843053b7cc7f9e03add59fc19fc8e70cb2"]
 checkpoint = "research/speculative-entropy-assist"
 base = "e78dad843053b7cc7f9e03add59fc19fc8e70cb2"
-released = false
+released = true
