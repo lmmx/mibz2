@@ -367,6 +367,8 @@ struct Shared {
     /// mirror of `State::ready.bytes` updated under `state`, for lock-free worker fast-path
     ready_bytes: AtomicUsize,
     slots: u64,
+    /// Lab only (#3132). The only difference between the two experimental pins.
+    finish_here: bool,
     /// the ready blocks' cap, if the decoder has one (the plain workers')
     cap: Option<Cap>,
     /// the pipelined teams' counts (`StreamDecoder::pipeline_counts`): jobs taken by a
@@ -387,6 +389,7 @@ impl Shared {
             worker_cv: Condvar::new(),
             stopped: AtomicBool::new(false),
             ready_bytes: AtomicUsize::new(0),
+            finish_here: false,
             slots,
             cap,
             overlapped: AtomicU64::new(0),
@@ -432,6 +435,9 @@ impl Shared {
         {
             st.ready_bytes_hwm = st.ready_bytes_hwm.max(st.ready.bytes);
         }
+        if st.scanner_waiting && self.permission_trial() && !self.full(st) {
+            self.scan_cv.notify_one();
+        }
         st.reader_waiting && place == st.taken
     }
 
@@ -472,8 +478,9 @@ impl Shared {
 
     /// Wait before decoding `place` while unread decoded bytes are at or above `cap.bytes`
     /// and `place` lies past the guaranteed-progress floor `taken + cap.floor`. Because
-    /// `Jobs` is strict FIFO in `place`, `taken` was popped before any `place >= taken + floor`
-    /// and never blocks here, so forward progress is guaranteed. Returns `false` if cancelled.
+    /// the handed-off places are FIFO and the scanner completes a local place before
+    /// issuing again, all places before a waiting one have been sent or completed.
+    /// The earliest untaken place never blocks here. Returns `false` if cancelled.
     #[cold]
     #[inline(never)]
     fn wait_worker_cap(&self, place: u64, cap: Cap) -> bool {
@@ -490,11 +497,25 @@ impl Shared {
         !st.cancelled
     }
 
+    // Lab only. Keep the actual cap and slot ring at all three widths.
+    // Unfinished blocks retain a permission. On Wikidata, among any sixteen
+    // completions, the excess after one unit per large output cannot add to
+    // another unit. For other inputs the quotient can only overcharge.
+    fn permission_trial(&self) -> bool {
+        self.cap.is_some_and(|c| {
+            (8..=10).contains(&c.floor) && self.slots == 4 * (c.floor - 2) && c.bytes == READY_BYTES
+        })
+    }
+
     /// Whether the scanner must wait before it issues another block: the window full, or
     /// the cap's bytes ready and unread with the cap's floor of blocks in flight
     fn full(&self, st: &State) -> bool {
         let ahead = st.issued - st.taken;
-        ahead >= self.slots
+        (self.permission_trial()
+            && (ahead >= 16
+                || ahead.saturating_sub(st.ready.len as u64) + (st.ready.bytes / 897_025) as u64
+                    >= 8))
+            || ahead >= self.slots
             || self
                 .cap
                 .is_some_and(|c| st.ready.bytes >= c.bytes && ahead >= c.floor)
@@ -780,9 +801,23 @@ impl StreamDecoder {
             bytes: cap,
             floor: threads as u64 + 2,
         };
-        let mut dec = Self::launch(threads, slots, Some(cap), move |shared, jobs| {
-            worker::<I>(shared, jobs, k)
-        });
+        let mut local = None;
+        let mut dec = Self::launch(
+            threads,
+            slots,
+            Some(cap),
+            move |shared, jobs| worker::<I>(shared, jobs, k),
+            move |shared, job| {
+                // Same kernel and panic boundary as the workers. This scratch is
+                // private to the scanner, first allocated on an actual local issue.
+                finish_job(
+                    shared,
+                    k,
+                    local.get_or_insert_with(Scratch::<I>::default),
+                    job,
+                );
+            },
+        );
         dec.kernel = std::any::type_name::<I>();
         dec
     }
@@ -795,11 +830,17 @@ impl StreamDecoder {
     #[doc(hidden)]
     pub fn pipelined(teams: usize, k: usize, slots: usize, kernels: Kernels) -> StreamDecoder {
         let (teams, team_k) = (teams.max(1), k.max(2));
-        let mut dec = Self::launch(teams, slots, None, move |shared, jobs| {
-            pipelined_worker::<false, false, { super::coop::BARRIER_SPINS }>(
-                shared, jobs, kernels, team_k,
-            )
-        });
+        let mut dec = Self::launch(
+            teams,
+            slots,
+            None,
+            move |shared, jobs| {
+                pipelined_worker::<false, false, { super::coop::BARRIER_SPINS }>(
+                    shared, jobs, kernels, team_k,
+                )
+            },
+            no_local,
+        );
         dec.threads = teams * team_k;
         dec.pipelined = true;
         dec
@@ -820,9 +861,15 @@ impl StreamDecoder {
         let (teams, team_k) = (teams.max(1), k.max(2));
         macro_rules! launch {
             ($park:literal, $small:literal, $spin:ident) => {
-                Self::launch(teams, slots, None, move |shared, jobs| {
-                    pipelined_worker::<$park, $small, $spin>(shared, jobs, kernels, team_k)
-                })
+                Self::launch(
+                    teams,
+                    slots,
+                    None,
+                    move |shared, jobs| {
+                        pipelined_worker::<$park, $small, $spin>(shared, jobs, kernels, team_k)
+                    },
+                    no_local,
+                )
             };
         }
         let mut dec = match (levers.park, levers.small, levers.spin2k) {
@@ -853,7 +900,13 @@ impl StreamDecoder {
 
     /// The scanner, and `threads` workers each running `work`, with the ready blocks' `cap`
     /// if any
-    fn launch<W>(threads: usize, slots: usize, cap: Option<Cap>, work: W) -> StreamDecoder
+    fn launch<W>(
+        threads: usize,
+        slots: usize,
+        cap: Option<Cap>,
+        work: W,
+        local: impl FnMut(&Shared, Job) + Send + 'static,
+    ) -> StreamDecoder
     where
         W: Fn(&Shared, &Jobs) + Clone + Send + 'static,
     {
@@ -877,7 +930,7 @@ impl StreamDecoder {
         handles.push(
             std::thread::Builder::new()
                 .name("mibz2-scan".into())
-                .spawn(move || scanner(&sh, in_rx, job_tx))
+                .spawn(move || scanner(&sh, in_rx, job_tx, local))
                 .expect("spawn the bz2 scanner"),
         );
         StreamDecoder {
@@ -1183,7 +1236,12 @@ impl Source for ChannelSource<'_> {
     }
 }
 
-fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+fn scanner(
+    shared: &Shared,
+    rx: Receiver<Vec<u8>>,
+    jobs: impl JobSink,
+    mut local: impl FnMut(&Shared, Job),
+) {
     #[cfg(feature = "scan-oracle")]
     {
         crate::scan_oracle::place_scanner();
@@ -1256,6 +1314,12 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                 let mut st = shared.lock();
                 let place = st.issued;
                 st.issued += 1;
+                // Reserve normally. The symbol count chooses a site only. A small
+                // list can expand to a large output, so never refund on this test.
+                let here = shared.finish_here
+                    && shared.permission_trial()
+                    && symbols.syms.len() <= 1_024
+                    && shared.full(&st);
                 drop(st);
                 mark!(
                     Issued,
@@ -1264,10 +1328,15 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
                     symbols.syms.capacity() * std::mem::size_of::<u16>()
                 );
                 debug_assert_eq!(place, index);
-                if !jobs.send_job((place, bit, symbols)) {
-                    return finish(None);
+                let job = (place, bit, symbols);
+                if here {
+                    local(shared, job);
+                } else {
+                    if !jobs.send_job(job) {
+                        return finish(None);
+                    }
+                    mark!(Enqueued, place);
                 }
-                mark!(Enqueued, place);
             }
             Ok(Event::Done) => return finish(None),
             Err(e) => return finish(Some(e)),
@@ -1347,12 +1416,11 @@ fn replay_scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
 
 fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
     let mut scratch = Scratch::<I>::default();
-    let slots = shared.slots as usize;
     loop {
         mark!(JobLock);
         mark!(JobRecv);
         let job = jobs.recv();
-        let Some((place, bit, mut symbols)) = job else {
+        let Some(job) = job else {
             // (its buffers' high-water marks, for the footprint ledger)
             #[cfg(feature = "trace")]
             if crate::trace::level() > 0 {
@@ -1361,80 +1429,94 @@ fn worker<I: super::bwt::InverseBwt>(shared: &Shared, jobs: &Jobs, k: Kernels) {
             }
             return;
         };
-        mark!(JobGot, place);
-        if shared.stopped.load(Ordering::Acquire) {
-            continue; // (drain the queue, so the scanner never waits on it)
+        finish_job(shared, k, &mut scratch, job);
+    }
+}
+
+// Pipelined and service decoders have no cap and cannot enter the lab trial.
+fn no_local(_: &Shared, _: Job) {
+    unreachable!("local completion requires the plain workers' cap");
+}
+
+fn finish_job<I: super::bwt::InverseBwt>(
+    shared: &Shared,
+    k: Kernels,
+    scratch: &mut Scratch<I>,
+    (place, bit, mut symbols): Job,
+) {
+    let slots = shared.slots as usize;
+    mark!(JobGot, place);
+    if shared.stopped.load(Ordering::Acquire) {
+        return; // (drain the queue, so the scanner never waits on it)
+    }
+    if let Some(cap) = shared.cap {
+        if shared.ready_bytes.load(Ordering::Acquire) >= cap.bytes
+            && !shared.wait_worker_cap(place, cap)
+        {
+            return; // (cancelled while waiting behind the ready cap)
         }
-        if let Some(cap) = shared.cap {
-            if shared.ready_bytes.load(Ordering::Acquire) >= cap.bytes
-                && !shared.wait_worker_cap(place, cap)
-            {
-                continue; // (cancelled while waiting behind the ready cap)
+    }
+    mark!(DecodeStart, place);
+    // (research only, `phase-counters`: the worker's whole-decode scope, the block's
+    // decode_block)
+    #[cfg(feature = "phase-counters")]
+    crate::phase::whole_begin();
+    // the block's symbols go back to the pool once its rows are known (nothing reads
+    // them after), in the same lock as its output buffer is taken: from the pool for a
+    // block of `POOLED_FROM` rows or more, its own for a smaller one
+    let res = catch_unwind(AssertUnwindSafe(|| {
+        #[cfg(any(
+            feature = "scan-oracle",
+            feature = "ideal-construction",
+            feature = "ideal-mtf",
+            feature = "ideal-rle1",
+        ))]
+        let _ideal_block = crate::ideal::enter_block(place);
+        super::decode_owned(&mut symbols, k, scratch, |n, syms| {
+            let mut st = shared.lock();
+            if syms.capacity() > 0 && st.free_syms.len() < slots {
+                st.free_syms.push(syms);
             }
-        }
-        mark!(DecodeStart, place);
-        // (research only, `phase-counters`: the worker's whole-decode scope, the block's
-        // decode_block)
-        #[cfg(feature = "phase-counters")]
-        crate::phase::whole_begin();
-        // the block's symbols go back to the pool once its rows are known (nothing reads
-        // them after), in the same lock as its output buffer is taken: from the pool for a
-        // block of `POOLED_FROM` rows or more, its own for a smaller one
-        let res = catch_unwind(AssertUnwindSafe(|| {
-            #[cfg(any(
-                feature = "scan-oracle",
-                feature = "ideal-construction",
-                feature = "ideal-mtf",
-                feature = "ideal-rle1",
-            ))]
-            let _ideal_block = crate::ideal::enter_block(place);
-            super::decode_owned(&mut symbols, k, &mut scratch, |n, syms| {
-                let mut st = shared.lock();
-                if syms.capacity() > 0 && st.free_syms.len() < slots {
-                    st.free_syms.push(syms);
-                }
-                if n >= POOLED_FROM {
-                    Shared::pop_free_out(&mut st)
-                        .unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
-                } else {
-                    Vec::new()
-                }
-            })
-        }));
-        #[cfg(feature = "phase-counters")]
-        crate::phase::whole_end();
-        mark!(
-            DecodeEnd,
-            place,
-            res.as_ref().map_or(0, |r| r.as_ref().map_or(0, Vec::len)),
-            res.as_ref()
-                .map_or(0, |r| r.as_ref().map_or(0, Vec::capacity))
-        );
-        let res = match res {
-            Ok(r) => r,
-            Err(p) => {
-                scratch = Scratch::default();
-                Err(ErrorKind::Internal(panic_message(p)))
+            if n >= POOLED_FROM {
+                Shared::pop_free_out(&mut st).unwrap_or_else(|| Vec::with_capacity(n + n / 16 + 64))
+            } else {
+                Vec::new()
             }
+        })
+    }));
+    #[cfg(feature = "phase-counters")]
+    crate::phase::whole_end();
+    mark!(
+        DecodeEnd,
+        place,
+        res.as_ref().map_or(0, |r| r.as_ref().map_or(0, Vec::len)),
+        res.as_ref()
+            .map_or(0, |r| r.as_ref().map_or(0, Vec::capacity))
+    );
+    let res = match res {
+        Ok(r) => r,
+        Err(p) => {
+            *scratch = Scratch::default();
+            Err(ErrorKind::Internal(panic_message(p)))
         }
-        .map_err(|kind| Error {
-            kind,
-            block: Some(place),
-            bit: Some(bit),
-        });
-        let mut st = shared.lock();
-        let wake = shared.insert_locked(&mut st, place, res);
-        #[cfg(feature = "trace")]
-        let ready_bytes = st.ready.bytes;
-        // (the symbols, where the block failed before its rows were known)
-        if symbols.syms.capacity() > 0 && st.free_syms.len() < slots {
-            st.free_syms.push(std::mem::take(&mut symbols.syms));
-        }
-        drop(st);
-        mark!(Ready, place, ready_bytes, 0);
-        if wake {
-            shared.cv.notify_one();
-        }
+    }
+    .map_err(|kind| Error {
+        kind,
+        block: Some(place),
+        bit: Some(bit),
+    });
+    let mut st = shared.lock();
+    let wake = shared.insert_locked(&mut st, place, res);
+    #[cfg(feature = "trace")]
+    let ready_bytes = st.ready.bytes;
+    // (the symbols, where the block failed before its rows were known)
+    if symbols.syms.capacity() > 0 && st.free_syms.len() < slots {
+        st.free_syms.push(std::mem::take(&mut symbols.syms));
+    }
+    drop(st);
+    mark!(Ready, place, ready_bytes, 0);
+    if wake {
+        shared.cv.notify_one();
     }
 }
 
@@ -2585,7 +2667,7 @@ impl StreamDecoder {
         let sh = shared.clone();
         handles.push(spawn(
             "mibz2-scan".into(),
-            Box::new(move || scanner(&sh, in_rx, job_tx)),
+            Box::new(move || scanner(&sh, in_rx, job_tx, no_local)),
         ));
         StreamDecoder {
             input: Mutex::new(Some(in_tx)),
