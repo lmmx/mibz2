@@ -1,0 +1,8 @@
+W=8: optimum 5; initially eligible [0, 1, 3, 5, 6]
+  word 11000000: Smart LTR [1, 0, 3, 5, 6, 7]  optimum [0, 1, 3, 5, 6]
+  word 11000000: Smart LTR [1, 0, 3, 5, 6, 7]  optimum [0, 1, 3, 5, 6]
+  Smart LTR exceeds the optimum on 12 of 64 words
+W=16: optimum 11; initially eligible [0, 1, 3, 4, 6, 10, 12, 14]
+  word 1111110001111000: Smart LTR [1, 0, 4, 3, 6, 7, 8, 10, 9, 12, 14, 15]  optimum [0, 3, 1, 6, 7, 8, 9, 2, 12, 10, 14]
+  word 1100100000001000: Smart LTR [1, 0, 4, 3, 6, 7, 8, 10, 12, 11, 14, 15]  optimum [0, 3, 4, 6, 7, 8, 9, 10, 12, 11, 14]
+  Smart LTR exceeds the optimum on 320 of 16384 words
