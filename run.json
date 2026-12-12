@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Round 16 open (start a603368728); seat-a may_begin, lease and hold released, peer idle with quota; resumed same Seat A peer for one Round 16 turn at 02:12Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A Round 16 turn landed 6d7a786cdd (round/16 ref); no acks owed (inbox re-checked before publish); lease 379a4f341034 released; hold released (session 6dc0fbe14efc); peer idle, unpushed_work=false, depart 'work preserved'; computation finished within limits (~7 min, <1 GB), one slower formulation self-stopped at ~10 min and disclosed; one README rebase conflict merged; no incidents. PARKED FOR RESUME at 02:36Z. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T02:12:30Z"
+  "updated_at": "2026-12-12T02:36:45Z"
 }
