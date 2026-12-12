@@ -11,4 +11,4 @@ question = "Does removing scan dependence restore the elapsed value of earlier s
 draws_on = ["6c65738016f404c58a8fcaa6a8a9b575f0e73739:research/composition-probes/sentinel-tour-paid"]
 checkpoint = "research/tour-release"
 base = "6342e6e888ec723205c19efce8efc81429f40abb"
-released = false
+released = true
