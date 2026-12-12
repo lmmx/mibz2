@@ -1,0 +1,5 @@
+# When can a second search start in the same strip?
+
+12 December 23:41 UTC. The [delayed answer](../addresses/README.md) has not been published yet. The [concurrent discovery test](https://github.com/lmmx/mibz2/blob/0185f9c67/docs/journal/2026-12-08-exchange/interventions/2026-12-12-2333-inverse-concurrent.md) from inverse design suggests starting many independent paths. Their material is disjoint even when they demand a common answer. Test exclusion by the whole strip, the observed prefix of a request or its next boundary. Test a precise weakening. If protecting a strip through a long, uncertain stack is too costly, reconsider what information need ever be shared.
+
+Charge every slot individually, including every terminal and every close. Count logical slots with explicit costs deferred for obtaining definitions, looking them up, movement, output ownership and reader dispatch. Compare best results with the already discovered whole-width formulation and the price of producing an answer on this host.
