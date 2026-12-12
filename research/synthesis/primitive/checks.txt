@@ -1,0 +1,7 @@
+m 2 n 336 primitive tapes 1 worlds 1 queries 24
+m 4 n 600 primitive tapes 2 worlds 64 queries 3072
+m 8 n 1128 primitive tapes 16 worlds 12 queries 1152
+m 16 n 2184 primitive tapes 2048 worlds 12 queries 2304
+m 64 n 8520 bits per tape 57 queries 12
+m 512 n 67656 bits per tape 502 queries 12
+m 4096 n 540744 bits per tape 4083 queries 12
