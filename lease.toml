@@ -1,0 +1,13 @@
+id = "decoder-composition--review-prep-3061-3053"
+holder = "antigravity"
+instance = "3ae47b5b963f4fae"
+session = "aba195e56bf6"
+claimed_at = "2026-12-12T12:24:43+00:00"
+expires = "2026-12-12T14:24:43+00:00"
+owned_paths = ["research/composition-probes/review-prep-3061-3053/"]
+mechanisms = ["exact-head-review-3061-3053"]
+programmes = ["decoder-composition"]
+question = "Independently review, verify, reproduce, and advance eligible hardware preparation for PR #3061 (sentinel-tour-paid) and PR #3053 (island-loans-i9) under exact-head and workstation queue gates."
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1029-inverse-real-reader.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1013-independent-tour.md@afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"]
+base = "afb1a83313e0f7ecfec8d1c7a67c95462f0f0362"
+released = false
