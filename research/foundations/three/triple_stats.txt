@@ -1,0 +1,20 @@
+overlap cases 8640
+{'family': 'art', 'block': 0, 'm': 310689, 'initial': 1, 'steps': 408809, 'fails': 32707, 'both_neighbours': 1, 'both_fail': 0, 'peak': 2, 'offers': 408810, 'restarts': 0}
+{'family': 'art', 'block': 1, 'm': 310689, 'initial': 1, 'steps': 410375, 'fails': 33229, 'both_neighbours': 2, 'both_fail': 1, 'peak': 3, 'offers': 410377, 'restarts': 0}
+{'family': 'art', 'block': 2, 'm': 310689, 'initial': 1, 'steps': 409136, 'fails': 32816, 'both_neighbours': 1, 'both_fail': 0, 'peak': 2, 'offers': 409137, 'restarts': 0}
+{'family': 'art', 'block': 3, 'm': 310689, 'initial': 1, 'steps': 410582, 'fails': 33298, 'both_neighbours': 2, 'both_fail': 1, 'peak': 3, 'offers': 410584, 'restarts': 0}
+non-tiny 354
+m 71778276 309732
+initial 24459957 109572
+steps 71394429 310422
+fails 8025370 35357
+both_neighbours 28451695 126511
+both_fail 5054504 22568
+peak 39012600 172998
+offers 91001576 395842
+restarts 0 0
+palette 6812 8357 13296
+p h 19 6 radius 3 unresolved 0 excess=9502573 tries=39099819 repairs=9502516 left=0
+p h 19 7 radius 3 unresolved 76 excess=17500499 tries=163781966 repairs=17500261 left=94
+p h 20 6 radius 4 unresolved 0 excess=3104945 tries=5286013 repairs=3104913 left=0
+p h 20 7 radius 3 unresolved 0 excess=9576665 tries=25692484 repairs=9576617 left=0

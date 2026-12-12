@@ -1,0 +1,9 @@
+p k h 19 1 2 totals and maxima excess=15231/111 moves=15098/107 retries=0/0 reads=430671174/1858392 pages=120607/512 lines=6390194/27710
+p k h 19 2 2 totals and maxima excess=15683/114 moves=15505/114 retries=0/0 reads=430671174/1858392 pages=120564/512 lines=6389941/27648
+p k h 19 2 4 totals and maxima excess=1324297/6021 moves=1193021/5428 retries=0/0 reads=215335587/929196 pages=121478/512 lines=7427805/31955
+p k h 19 4 2 totals and maxima excess=15286/126 moves=15113/124 retries=0/0 reads=430671174/1858392 pages=120583/512 lines=6389672/27661
+p k h 19 8 2 totals and maxima excess=15441/105 moves=15266/105 retries=0/0 reads=430671174/1858392 pages=120556/512 lines=6388574/27634
+p k h 19 16 2 totals and maxima excess=15014/107 moves=14841/105 retries=0/0 reads=430671174/1858392 pages=120525/512 lines=6389060/27648
+p k h 20 2 2 totals and maxima excess=0/0 moves=0/0 retries=0/0 reads=502449703/2168124 pages=157209/702 lines=7244234/31310
+scale, totals and maxima ('block', 92665, 430) ('m', 71778529, 309732) ('p', 8620, 20) ('trials', 0, 0) ('peak', 5919, 29) ('used', 7637347, 32768) ('pages', 241530, 1024) ('lines', 14539503, 62550) ('narrowpeak', 9143, 47) ('narrowviolations', 15837, 106)
+narrow failed 233
