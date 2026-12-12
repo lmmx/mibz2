@@ -1,0 +1,22 @@
+crc_ranks 32 32
+dimension 1 slots 60 chunk 14 raw 840 compressed 967 symbols 835 header 966
+primary 780 crc 00000000 output 97 x_first 7188 cut 7444 y_last 7556
+files 4 sha256 d2f58e17d56e9ab322e93870f682e850ee972df737b9d2c1660a987a55fdf885
+dimension 2 slots 108 chunk 12 raw 1296 compressed 1422 symbols 1289 header 975
+primary 1188 crc 00000000 output 155 x_first 10445 cut 10957 y_last 11197
+files 16 sha256 222a6be9d3d38199e22972a227e563aef6ae7e669bb21b124e1293f45270bfcc
+dimension 3 slots 156 chunk 12 raw 1872 compressed 1859 symbols 1725 header 984
+primary 1716 crc 00000000 output 227 x_first 13558 cut 14326 y_last 14694
+files 64 sha256 f5a8c329e6182ce7035fd5ba4194fd22dbcf617c76c6399c0e66c78d56657303
+dimension 4 slots 204 chunk 12 raw 2448 compressed 2384 symbols 2248 header 994
+primary 2244 crc 00000000 output 299 x_first 17368 cut 18392 y_last 18888
+files 256 sha256 ed89a68e0ca8975066d14f70e1cc4a3f786a68b8586719a038d6298ba3c34e85
+dimension 17 slots 828 chunk 11 raw 9108 compressed 8444 symbols 8293 header 1115
+primary 8280 crc 00000000 output 1132 x_first 60857 cut 65209 y_last 67369
+files 5 sha256 f66588fba3ef24d0413718a34f5159d41f5214a18c52375026706b1031598069
+dimension 128 slots 6156 chunk 11 raw 67716 compressed 61887 symbols 61603 header 2182
+primary 61560 crc 00000000 output 8458 x_first 445780 cut 478548 y_last 494916
+files 5 sha256 f5a0e9eb399d7043965185e406ad5886e1f6c43327e4d4e5d9a535360ef0294a
+dimension 1562 slots 74988 chunk 12 raw 899856 compressed 831534 symbols 829331 header 17536
+primary 824868 crc 00000000 output 112475 x_first 6052302 cut 6452174 y_last 6652094
+files 5 sha256 f8516146aeec2d3b13edfb987d0f604a4bfefb33c4feafe9bca6a682f0f3a442
