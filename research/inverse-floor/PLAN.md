@@ -3904,3 +3904,29 @@ letter by using the already grouped narrow LF entrances.
 For an inactive head no offset queries are required. A
 head with all its slots free needs one. Count the
 genuinely partial remainder explicitly.
+
+BJ result · one shared set, exact.
+311,156 small layouts including carry checks through
+900,000 and 8,620 pin layouts with two independent
+index formats and two placements. 472,010,340 actual
+matching edges compared one by one, 118,002,585
+different cases over the five cuts counting occurrences
+once. All orders and raw bytes exact. At k=1 the
+15,655,302 placements use 2,066,268 head queries
+and 1,980,508 ordinary entrances (plain would take
+10,856,914), including 1,086,617 full heads, 576,655
+partial. Only 3,080,572 words tested to enumerate
+the partials. At k16 the 34,760,224 placements cost
+431,134 + 521,123 probes. These are exactly BI's
+positive intervals. The largest compact index and
+capacity are both 133,600 B. Prefix conversion plus
+rank directory ~10.69 / 10.49 ms VM for those two
+endpoints, for one copy after toggling. The full
+instrumented reference still costs hundreds of ms
+even excluding setup: it writes two u32 per entry
+and carries both tables and checks. A naive packed
+edge by bit widths needs 33 bits at k=1 block 165.
+The observer currently toggles *every* incidence and
+carries one remaining count per piece. Counts simplify
+whole and absent decisions, unnecessary for correctness.
+See rendezvous.txt. Do not charge just the bitmap.

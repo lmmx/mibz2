@@ -68,6 +68,8 @@ struct Descent {
                         assert(!dx);
                         if(links[k].prior!=inf)return false;
                         links[k].prior=id;
+                        if constexpr(requires {observer.join(k,x,w);})
+                            observer.join(k,x,w);
                         c.equal++;total+=w;
                         break;
                     }
