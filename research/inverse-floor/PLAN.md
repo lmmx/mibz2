@@ -5014,3 +5014,37 @@ time through rendering (seek ≤0.65× BW), cycles/use
 only if measured. Getting to the origin remains separate.
 Do not multiply by a hardware ratio or price the inverse
 as the sum of nonconcurrent parts.
+
+BY result · PASS price screen, distinguish peak and
+retention. C++20 via ./single.sh 7 after pivot.sh.
+single_test.cpp covers 260,108,395 addresses in 132,098
+partitions, three explicit overflow refusals, 98,732 tiny
+weighted layouts. All 431 pin blocks through every arm,
+ordered true and alternate bytes, checks, folds at preflight.
+When closing onto S the needed raw coordinate survived
+in the preceding W operation, since S cannot be taken
+with an active frame. No inverse singleton address.
+Escapes at displacement ≥172, 587,994. See single.txt.
+
+×1 VM serial, weighted partition grant 243,172,664 B.
+Median paired time for actual setup through rendering
+relative to the BW detailed audit code, seven rounds,
+second to sixth order statistics. Every movement via
+rank .67963 [.65354,.68797], 256 forward cursors .67211
+[.65827,.69822], bound by rank .59933 [.58487,.61570],
+also cache displacement zero .57861 [.55567,.62494].
+A direct cache / bound comparison was 1.00781
+[.94120,1.13042], no evidence favouring it. Cursor
+lost its render saving against raw to setup (.99967
+combined). Bound / raw .88604. The interesting absolute
+is still **468.655 ms** of rendering alone for bound
+and 757.477 including setup. Much too slow. The BW
+reference includes its routine counters, safety tests
+and cycle tally. An outside consumer reads the output
+after each interval; the timers exclude it, the new
+preflight's CRC and real fold, building the entire
+weighted supply, and all entropy. This is **not**
+a service rate. Peak packed hot sizes 1,544,864 B
+and 2,451,267 with used output, retained call capacity
+and order, versus 3,437,912 actual retained capacity
+after vector growth. Latter misses 3 MB. BW 9,622,464.
