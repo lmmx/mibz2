@@ -5,11 +5,11 @@
   "custodian": "4b67a7385ee74e92",
   "custody_deadline": "2026-12-12T10:32:44Z",
   "mode": "swarm",
-  "reason": "Peer 3 retired individually after independent audit: PR #3055 durably handed off on origin/research/bulk-write-inverse-design at exact head 72374e6ee953 (grothendieckian-synthesis--bulk-write-inverse-design; Class B runner cargo-clippy conflict on pre-commit all files, exact next action posted on PR), hold released on origin [b1b224d8], depart --repo /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-3 exit 0 (departure: work preserved, 1 worktree, 0 stashes, 0 untracked/changed), 0 clone processes, native idle confirmed; clone retained intact on disk. Previously retired: Peer 1 (PR #3052 merged at 97d4788e8f53), Peer 4 (PR #3056 merged at f708827677c8). Peer 2 remains active in bounded join; no refill or successor. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1",
+  "reason": "Finite pref swarm 4 complete (outside relay; no refill, no successor, no wakeup armed). All 4 own-clone peers completed independently, passed custodian read-only depart --repo exit 0 (departure: work preserved, 1 worktree, 0 stashes, 0 untracked/changed), zero clone processes, origin holds released, and were individually retired via native kill with clones retained intact on disk (/home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-{1..4}); native inventory empty. Outcomes: Peer 1 merged PR #3052 at 97d4788e8f53 (head 5721f2c7fdc9, grothendieckian-synthesis--evolving-inverse-run-formation, hold released [e643eb73]); Peer 2 merged PR #3060 at 61d823e5f5d6 (head 3dd9071642f1, grothendieckian-synthesis--shared-path-interval-calculus, hold released [ccfd5578]); Peer 3 durably handed off PR #3055 on origin/research/bulk-write-inverse-design at exact head 72374e6ee953 (grothendieckian-synthesis--bulk-write-inverse-design, hold released [b1b224d8]; Class B runner cargo-clippy conflict on pre-commit all files with exact next action posted on PR); Peer 4 merged PR #3056 at f708827677c8 (head 4ebc9747f186, grothendieckian-synthesis--front-causal-horizon, hold released [da69d962]). Incidents: none. native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-12T08:32:44Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 4,
-  "updated_at": "2026-12-12T09:20:35Z"
+  "updated_at": "2026-12-12T09:31:30Z"
 }
