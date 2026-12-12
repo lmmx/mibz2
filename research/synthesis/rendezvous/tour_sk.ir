@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file 'tour_sk.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1064327520
+Trigger: Program termination
+Profiled target:  ./tour_sk /tmp/pin/wiki.bz2 verify check (PID 176871, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,653,561,707 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,443,138,214 (94.24%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,443,069,598 (94.24%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.rv/tour_sk]
+3,443,051,836 (94.24%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,384,830,512 (92.64%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.rv/tour_sk]
+3,384,828,959 (92.64%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.rv/tour_sk]
+3,384,828,932 (92.64%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.rv/tour_sk]
+2,401,630,718 (65.73%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+2,245,912,740 (61.47%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.rv/tour_sk]
+  919,500,724 (25.17%)  ???:<mibz2::open::Kernel>::walk [/workspace/.rv/tour_sk]
+  680,579,655 (18.63%)  ???:<mibz2::open::tour::Segments>::direct [/workspace/.rv/tour_sk]
+  660,149,788 (18.07%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.rv/tour_sk]
+  448,090,199 (12.26%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.rv/tour_sk]
+  447,568,637 (12.25%)  ???:mibz2::runs::front [/workspace/.rv/tour_sk]
+  438,242,203 (11.99%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,379,575 (11.51%)  ???:(below main) [/workspace/.rv/tour_sk]
+  404,451,207 (11.07%)  ???:mibz2::open::process_chunk_slot8::<true, true> [/workspace/.rv/tour_sk]
+  358,449,809 ( 9.81%)  ???:mibz2::rle::unrle_in_place [/workspace/.rv/tour_sk]
+  331,755,491 ( 9.08%)  ???:mibz2::block::read_item_with_scratch [/workspace/.rv/tour_sk]
+  285,410,410 ( 7.81%)  ???:mibz2::block::decode_runs [/workspace/.rv/tour_sk]
+  238,896,837 ( 6.54%)  ???:<mibz2::open::tour::Segments>::build [/workspace/.rv/tour_sk]
+  210,423,465 ( 5.76%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,189,606 ( 5.75%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,186,300 ( 5.75%)  ???:main [/workspace/.rv/tour_sk]
+  210,186,289 ( 5.75%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.rv/tour_sk]
+  210,094,959 ( 5.75%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,094,958 ( 5.75%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.rv/tour_sk]
+  210,094,952 ( 5.75%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.rv/tour_sk]
+  210,094,948 ( 5.75%)  ???:bench::main [/workspace/.rv/tour_sk]
+  110,714,249 ( 3.03%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   89,206,227 ( 2.44%)  ???:mibz2::crc::update_with [/workspace/.rv/tour_sk]

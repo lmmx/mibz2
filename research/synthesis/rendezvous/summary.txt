@@ -1,0 +1,10 @@
+(256, 1) {'page': 59648, 'original': 233, 'block': 50016, 'n': 209697662, 'live': 26567581, 'events': 15141602, 'heavy': 755021, 'hot': 13388642, 'wide': 1222510, 'deep': 334316, 'flush': 196022, 'pages': 141946, 'epochs': 649, 'extent': 36338176}
+utilization 0.73112 max extent 313344 max epochs 5 bits [(17, 89), (18, 136), (19, 8)]
+(256, 0) {'page': 59648, 'original': 0, 'block': 50016, 'n': 209697662, 'live': 26567581, 'events': 15141602, 'heavy': 755021, 'hot': 13400184, 'wide': 1222510, 'deep': 334316, 'flush': 184480, 'pages': 135300, 'epochs': 602, 'extent': 34636800}
+utilization 0.76703 max extent 305920 max epochs 5 bits [(17, 129), (18, 99), (19, 5)]
+(128, 0) {'page': 29824, 'original': 0, 'block': 50016, 'n': 209697662, 'live': 26567581, 'events': 15141602, 'heavy': 755021, 'hot': 13213014, 'wide': 1222510, 'deep': 334316, 'flush': 371650, 'pages': 237789, 'epochs': 547, 'extent': 30436992}
+utilization 0.87287 max extent 260224 max epochs 4 bits [(17, 172), (18, 61)]
+(64, 0) {'page': 14912, 'original': 0, 'block': 50016, 'n': 209697662, 'live': 26567581, 'events': 15141602, 'heavy': 755021, 'hot': 12834266, 'wide': 1222510, 'deep': 334316, 'flush': 750398, 'pages': 453189, 'epochs': 536, 'extent': 29004096}
+utilization 0.91599 max extent 249920 max epochs 4 bits [(17, 180), (18, 53)]
+(32, 0) {'page': 7456, 'original': 0, 'block': 50016, 'n': 209697662, 'live': 26567581, 'events': 15141602, 'heavy': 755021, 'hot': 12066656, 'wide': 1222510, 'deep': 334316, 'flush': 1518008, 'pages': 906896, 'epochs': 539, 'extent': 29020672}
+utilization 0.91547 max extent 249344 max epochs 4 bits [(17, 178), (18, 55)]

@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file 'large_sk.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1074513050
+Trigger: Program termination
+Profiled target:  ./large_sk /tmp/pin/wiki.bz2 verify check (PID 176893, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,659,938,527 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,449,516,294 (94.25%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,449,448,977 (94.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.rv/large_sk]
+3,449,430,635 (94.25%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,391,209,417 (92.66%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.rv/large_sk]
+3,391,207,864 (92.66%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.rv/large_sk]
+3,391,207,837 (92.66%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.rv/large_sk]
+2,098,193,733 (57.33%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,802,208,463 (49.24%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.rv/large_sk]
+1,801,727,502 (49.23%)  ???:<mibz2::open::pages::Pages>::invert [/workspace/.rv/large_sk]
+  897,639,336 (24.53%)  ???:mibz2::runs::front [/workspace/.rv/large_sk]
+  877,888,766 (23.99%)  ???:<mibz2::open::pages::Pages>::acquire [/workspace/.rv/large_sk]
+  744,319,794 (20.34%)  ???:<mibz2::open::tour::Segments>::backwards [/workspace/.rv/large_sk]
+  660,139,181 (18.04%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.rv/large_sk]
+  470,980,852 (12.87%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,375,755 (11.49%)  ???:(below main) [/workspace/.rv/large_sk]
+  358,449,826 ( 9.79%)  ???:mibz2::rle::unrle_in_place [/workspace/.rv/large_sk]
+  331,760,663 ( 9.06%)  ???:mibz2::block::read_item_with_scratch [/workspace/.rv/large_sk]
+  285,410,410 ( 7.80%)  ???:mibz2::block::decode_runs [/workspace/.rv/large_sk]
+  239,094,418 ( 6.53%)  ???:<mibz2::open::tour::Segments>::sparse [/workspace/.rv/large_sk]
+  210,422,205 ( 5.75%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,187,696 ( 5.74%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,184,315 ( 5.74%)  ???:main [/workspace/.rv/large_sk]
+  210,184,304 ( 5.74%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.rv/large_sk]
+  210,094,957 ( 5.74%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,094,956 ( 5.74%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.rv/large_sk]
+  210,094,950 ( 5.74%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.rv/large_sk]
+  210,094,946 ( 5.74%)  ???:bench::main [/workspace/.rv/large_sk]
+  162,252,619 ( 4.43%)  ???:<mibz2::open::pages::Pages>::event [/workspace/.rv/large_sk]
+  132,826,537 ( 3.63%)  ???:<mibz2::open::pages::Pages>::wire [/workspace/.rv/large_sk]
+  109,434,466 ( 2.99%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
