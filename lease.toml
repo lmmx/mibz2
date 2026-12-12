@@ -1,0 +1,14 @@
+id = "decoder-composition--provisional-rank-groups"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "47945cf34c1f"
+claimed_at = "2026-12-12T21:24:07+00:00"
+expires = "2026-12-12T22:33:07+00:00"
+owned_paths = ["research/composition-probes/provisional-rank-groups/"]
+mechanisms = ["provisional-powered-operand-groups"]
+programmes = ["decoder-composition"]
+question = "At a given powered visit, how small can the set of authoritative destinations be before patch stores and earlier prerequisites cost more than completing a line? Local replay on the existing program only."
+draws_on = ["58b3dd62af321b10d33039d67f5ce67a62084d43:research/composition-probes/rank-issue-lead", "66f0cfee457fcaff02a7b3f97b667fb1f362cebb:research/inverse-floor/choices.md"]
+checkpoint = "research/provisional-rank-groups"
+base = "1d42a4c27f45d069ce9b70b1117f93fd20bb7b73"
+released = false
