@@ -7000,3 +7000,21 @@ each new one (fixed model). Cost, maximum inspected raw
 prefix and all timings. Recover all lists with at most
 one pass through actual L for Ψ. No chronology beyond
 the needed prefix. Optional direct directory of runs.
+
+CM21 b · ./reserve.sh then python3 reserve.py. All lists
+give the exact same clocks and claimed issuance, including
+the peak of four operations and 19 pending bytes, because
+two dedicated slots plus further available time cover
+demand. Once table fills all new output stays in order.
+Rule with visit count and number new only, no knowledge of
+later reuse or spelling, needed 2,134,415 steps / 6,238,654
+raw, ~2.975%. Message 1,112,903 B. New-line count alone
+2,399,144 / 7,011,684 raw, 1,297,063 B. Warm ignoring all
+misses needed 19,630,567 raw and 2,233,441 B. VM time to
+derive the first two lists after Ψ fell to 268/253 ms x1.
+Script precomputation and spare resources remain major
+obstacles. New question: can deposition itself buy warm
+service with finite retention? Investigate live producer
+sequences next. Maintain a second direction, an early
+prefix already serving output before the rest of a program
+is filled, not a replay before the real materialization.
