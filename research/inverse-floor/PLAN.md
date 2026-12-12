@@ -1516,3 +1516,69 @@ investigate a recursion on the exception graph. For any fixed e the
 survivors arriving at the same exit still form a contiguous interval
 in the exception order of that vertex. Thus (e,exit) may itself be a
 new stable packet. Count seams by the first default-vs-event split.
+
+Z2 result · STRICT MISS. 12,700 brute prices for 11,228 closure
+optima, 199,888 small marked tests with legal domains. 431 x3x4
+real cells, all suffix inclusions, weighted telescoping, preliminary
+and expanded finite words pass. See event_prices.py event_prices.tsv.
+At 32 under independent event cuts the longest requested decoded
+dictionary shrinks to 51,601,565 B, yielding 84,135,507 B (40.1206%;
+raw 40.1212%). 8,395,688 copies. The longest exit changes on 713
+packets. Tying cuts per vertex only costs 271,461 B more. Setup
+and selection VM ×1 event 807/2392 ms, tied 567/729 ms, after the
+old supply. The hash rule gives 7,710,637 copies but over 101 MB total.
+Do not move a threshold post hoc. Try making routing itself cheaper.
+
+### AA · a recursive decoder of exceptions using only intervals
+
+Generalize from lexical packets. Each vertex has a linear order of
+slots, a run list of outgoing packets, and an incoming list. Each
+packet sends all its departures, stably, to one **contiguous** interval
+at its target, and has an arbitrary positive word. This category is
+closed under Z prediction. At every old vertex keep just its event
+slots, in order. A packet e makes one new packet for each next-event
+vertex z among its arrivals. At every successive default step its
+survivors are contiguous at the receiving vertex (stable deletion).
+Their projection on the event positions at z is again contiguous.
+Its word is the old e followed in LF order by the default path to z.
+
+No occurrence expansion is required. Use Z's postorder removal digits
+in runs on the implicit sequence of arriving event packets. Keep the
+surviving **ordinal intervals** of each as one global sequence under
+rank erase. For each deletion remove a range and record every resulting
+original subinterval tagged by (e,z); append or extend this one packet
+in the incoming list at z. At most two splits per deletion, at most
+one internal split leaving *both* old sides. Thus at most number
+of event packets plus twice number of deletions fragments overall.
+Sort these tagged intervals in ordinal order and consume a prefix
+from each e for each old departure run of e to form new local orders.
+A single mark queries an ordinal at the vertex before its deletions,
+then lands at that ordinal's eventual removal site with the depth
+difference. Event labels need just the earlier e, total length and
+default forest. Retain as a path recipe. Never traverse words to
+decide order. The proof admits O((R+E+V) log n) deterministic time
+per level by balanced trees, linear input-sized storage; an executable
+version may use a different structure. Scan the final order only
+after all levels. Repeated all-default loops are cut as events; this
+version need not converge rapidly or at all on a single self-loop.
+
+Sharper bound: adjacent old occurrences in a run of an exceptional
+packet that acquire different next vertices first separate at a
+default vs event switch while still adjacent inside a surviving band.
+Charge them injectively to these switches. Therefore R' <= R_E + B,
+exceptional runs plus number of switches, at most R + R_D. Also
+E' <= E_E + B, charging a first separation to each excess exit of e.
+These control descriptions, not number of distinct bytes.
+
+Test from actual U at 1,4,8,16,32 on all 431 at up to eight rounds
+(or stop at unchanged mass). All ranks of binary columns through ten
+and ternary through seven at 0,1,4,8. At each step verify every
+induced successor, words, structural bounds, projected marked answer
+and frozen circuits. At k=32 verify the first prediction against Z.
+Seek <=0.5% n visits within four steps from k=32, no run explosion
+over 1.25x input run count and retained recipe e.g. 8 B per
+starting arc plus letters, 8 per new packet, 8 per last slot plus
+frozen <=0.5n. Measure trims, joins, peak temporary and time. No
+credit for order unless real spelling variant also checked. If it
+fails, test the hypothesis that vertex count, not events, is the
+residual bottleneck. Consider moving vertex boundaries.
