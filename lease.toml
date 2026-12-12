@@ -1,0 +1,14 @@
+id = "decoder-composition--simd-cert-adaptive-two-lane-entropy"
+holder = "antigravity"
+instance = "382c104973db7d3d"
+session = "cd71fe720f83"
+claimed_at = "2026-12-12T17:07:48+00:00"
+expires = "2026-12-12T19:37:48+00:00"
+owned_paths = ["research/composition-probes/simd-cert-adaptive-two-lane-entropy/"]
+mechanisms = ["avx2-vpshufb-exact-shiftmask-discovery", "early-header-cert-adaptive-two-lane-pool"]
+programmes = ["decoder-composition"]
+question = "Can exact 8-shift AVX2 vpshufb 2-byte/3-byte BLOCK_MAGIC discovery (incremental stripe emission + cheap header pre-certification + runt-block coalescing, vs zero-unsafe SWAR/F4 and shipped pooled.rs) composed with L1d-budgeted adaptive two-lane interleaved Huffman entropy (gating paired decoding on active_tables(A)+active_tables(B) <= 7 to resolve dead-end #96 without L1d thrashing on 6-table text) and a caller-assisting bounded-window certificate pool cut discovery cost, per-core entropy CPU, worker starvation, and RSS across {Stock C, Flat+Tour FT} on wikidata x4, text, random, runs, and multistream with exact byte and malformed-input parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/composition-probes/pool-vs-reader-regime@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/composition-probes/flat-spelling-tour-factorial@e78dad843053b7cc7f9e03add59fc19fc8e70cb2", "research/parallel-bitstream-scan@e78dad843053b7cc7f9e03add59fc19fc8e70cb2"]
+checkpoint = "research/simd-cert-adaptive-two-lane-entropy"
+base = "e78dad843053b7cc7f9e03add59fc19fc8e70cb2"
+released = false
