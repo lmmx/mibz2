@@ -4601,3 +4601,58 @@ certificate is that all accepted counts have values below
 18, and all appearances of these values except 10 are
 accepted counts. 10 appears 15,730 times of which 111 are
 counts. Never assume that property of an unseen input.
+
+## BT · blind cuts from local recodings
+
+Read D's 1639-physical-pieces. The BN proof found cuts by
+knowing another *complete valid order*. Ask whether a
+projection on **fixed entropy windows** can supply them
+without learning a BWT phase, a text position, or a
+particular completion. Hold an identical anonymous action
+on every input MTF stack, and an identical bit length for
+every code, but leave the first three consecutive singleton
+letters unordered within selected windows.
+
+Use K=4,5,6,8,12,16,24,32,50 codes, left-aligned disjoint
+whole windows. At window start require four non-digit
+moves (keeps the third a singleton), first three touch
+different slots. Decode the window over numbered incoming
+slots. Try all six orders of the triple, same subsequent
+letters, moves strictly positive, digits identical, code
+lengths at every position preserved. Retain the class with
+the same exiting MTF order. The class can be computed by
+local action before looking at incoming names. No arbitrary
+search for windows around a witness. A canonical element
+can stand for the class. Reapplying projection to any member
+must select the identical class and window. Same action
+on every incoming alphabet, same widths and local
+multiplicities implies an identical set of L positions,
+letters and LF origins for the unordered triple. Elsewhere
+the LF graph is fixed.
+
+Further require the three rows have a common F letter
+distinct from all three left letters, exclude the primary
+from the rows and verify that none can need an incoming
+count. Use the canonical L runs and no text-phase test
+for this. To see sufficiency, adjoining letters across any
+unresolved cut differ. A quartet straddling any cut is
+impossible. Four just before a cut can be tested via its
+incoming port, unchanged as a set. Thus the same independent
+RLE parsing inside every piece is valid for every full
+reconnection. Resolve rejected windows normally. If a
+canonical column has extra cycles do **not** trust a
+traversal of this completion as proof of anything about
+the marked order. Leave every selected port open.
+
+Census each fixed window size on all 431 blocks and add
+a blind cap of 64 windows per large block, retaining the
+last opportunities in the entropy sequence, on the most
+promising size. Record ambiguous windows and multiplicity,
+post-filter capacity before CRC and lap constraints. Aim
+≥40 independent choice bits at ≥95% of large blocks, with
+≤193 loose pieces per marked block. Require invariance
+under recoding. Next test whether this space contains
+actual legal ambiguity, and render without the free order.
+The classification experiment may compute and throw away
+the order index, and thus learn the omitted data as a
+temporary. That is a price, not a claim of causality.
