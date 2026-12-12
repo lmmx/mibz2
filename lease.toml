@@ -1,14 +1,14 @@
-id = "decoder-composition--coresident-tour-value-flat"
+id = "decoder-composition--budgeted-multilane-entropy"
 holder = "antigravity"
-instance = "05b334e5d70a2413"
-session = "80c38d36cf35"
-claimed_at = "2026-12-12T17:08:11+00:00"
-expires = "2026-12-13T01:08:11+00:00"
-owned_paths = ["research/composition-probes/coresident-tour-value-flat/"]
-mechanisms = ["coresident-out-tail-dead-edges-tour", "frontier-draining-l2-bounded-tour", "inline15-value-flat-tiered-dict"]
+instance = "42f7f690cf830f91"
+session = "36697383f947"
+claimed_at = "2026-12-12T17:08:24+00:00"
+expires = "2026-12-12T19:08:24+00:00"
+owned_paths = ["research/composition-probes/budgeted-multilane-entropy/"]
+mechanisms = ["l1d-budgeted-multilane-huff-scan", "avx2-nibble-magic-discovery"]
 programmes = ["decoder-composition"]
-question = "Can zero-allocation co-resident touring (out-tail linked pages with single-shot dead-edges evacuation) and incremental frontier-draining L2-bounded touring, composed with register-inline u128 flat elimination and tiered L1/L2 dictionary residency (LONG-only vs 1-probe u128 short dedup), preserve or exceed Flat+Tour CPU synergy while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat across seq, public BzReader (w1..w8), and decode_pooled?"
-draws_on = ["e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/pool-vs-reader-regime", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/flat-spelling-tour-factorial", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
-checkpoint = "research/coresident-tour-value-flat"
-base = "6294dfefc2d3d8d1d357a646565c9ee2b1e62961"
+question = "Can heterogeneous per-table L1d-budgeted multi-lane interleaved Huffman acquisition (assigning B in {10,9,8} from header selector counts so 2-3 blocks fit in <=28 KiB L1d on both Wikidata and 6-table text, with zero-u16 u8 staging) combined with AVX2 vectorised 48-bit BLOCK_MAGIC discovery cut paid per-core entropy CPU (A2+A3+discovery+reconcile) and shift the BzReader scanner-starvation crossover W* without L1d thrashing or helper-thread overhead?"
+draws_on = ["e78dad843053b7cc7f9e03add59fc19fc8e70cb2:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/parallel-bitstream-scan/INVESTIGATION.md", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:research/composition-probes/pool-vs-reader-regime/README.md", "e78dad843053b7cc7f9e03add59fc19fc8e70cb2:src/huff.rs"]
+checkpoint = "research/budgeted-multilane-entropy"
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
 released = false
