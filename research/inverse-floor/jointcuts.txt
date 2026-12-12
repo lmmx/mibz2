@@ -1,0 +1,8 @@
+price 2 1 5 limit 184065 sum_minima_upper 4952888 minimum 4986577 excess 33689
+loss 108856 splits 2551320 mixed 443509
+at fewest splits >= mixed 433363
+at fewest mixed >= splits 2485322
+price 4 7 48 limit 1840650 sum_minima_upper 31835345 minimum 33195282 excess 1359937
+loss 1781030 splits 1600294 mixed 309773
+at fewest splits >= mixed 322022
+at fewest mixed >= splits 1676516

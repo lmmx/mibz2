@@ -8001,3 +8001,11 @@ check 99.9% at 2*removed+1*splits+5*mixed near their
 individual crossover prices. Test tiny primitive cases
 against exhaustive objectives. This can only establish
 a joint obstruction in the stated contract.
+
+CM25 h result · ./jointcuts.sh && python3 jointcuts.py
+>jointcuts.txt. Both conflicts proved. At 99%, simultaneous
+bound 4M+7C+48H >= 33,195,282. Any split minimum has
+H>=322022, greater than attainable 293689. At the H
+minimum C>=1676516, greater than attainable 1482239.
+14,474 exhaustive checks on small primitives. Similar
+conflict at 99.9%. See partition.md and returns.md.
