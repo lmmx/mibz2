@@ -5,11 +5,11 @@
   "custodian": "62cd723c6621e85b",
   "custody_deadline": "2026-12-12T10:25:34Z",
   "mode": "swarm",
-  "reason": "Peers 1 and 3 verified terminal and physically retired (clones retained intact on disk): Peer 1 PR #3050 (width-ordered-budget-one-closure) merged 23608c7a9a1d->c1d2cf6dccef, hold released [80f072e4], depart --repo exit 0; Peer 3 PR #3058 (thick-span-disclosure-complete-decode) merged 95bb85d65e92->6fe7467bee8b, hold released [daef4a45], depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, 0 processes). Peer 2 still active on bounded join; no refill. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "pref swarm, owner bound 3 complete (outside relay; no refill, no successor, no wakeup armed). Shared preference: eliminate acquisition work in compressed decoder constructions. All 3 independent own-clone peers completed, merged exact heads to origin/master, released all holds on origin, passed independent custodian swarm.py depart --repo audits (exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone processes; clones retained intact on disk), and were individually physically retired (native inventory empty). Peer 1: PR #3050 (grothendieckian-synthesis--width-ordered-budget-one-closure) merged 23608c7a9a1d->c1d2cf6dccef, hold released [80f072e4]. Peer 2: PR #3059 (grothendieckian-synthesis--static-slices-local-cut-discovery) merged ac80f65918ec->c195ecf7e1ff, hold released [db00dc1a]. Peer 3: PR #3058 (decoder-composition--thick-span-disclosure-complete-decode) merged 95bb85d65e92->6fe7467bee8b, hold released [daef4a45]. Custodian checkout clean (depart exit 0). No i9 runs launched or queued. Incidents: none. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0; stop_reason=all_peers_accounted_for",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-12T08:25:34Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-12T09:21:48Z"
+  "updated_at": "2026-12-12T09:24:58Z"
 }
