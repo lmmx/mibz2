@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-island-loans-i9/20261212T154128Z-3acd4f7f594d",
+ "ended_at": "2026-12-12T15:42:24Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-island-loans-i9-20261212T154120Z.log",
+ "outcome": "passed",
+ "pin": "3acd4f7f594d89ae4105f8dbb266320b400c1ae8",
+ "recipe": "bench-island-loans-i9",
+ "schema": 1,
+ "started_at": "2026-12-12T15:41:28Z"
+}
