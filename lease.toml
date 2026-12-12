@@ -1,0 +1,14 @@
+id = "decoder-composition--copy-levels"
+holder = "codex"
+instance = "75b154046cbcf92a"
+session = "6e48277c5458"
+claimed_at = "2026-12-12T23:20:00+00:00"
+expires = "2026-12-13T00:50:00+00:00"
+owned_paths = ["research/composition-probes/copy-levels/"]
+mechanisms = ["copy-levels"]
+programmes = ["decoder-composition"]
+question = "When 11 dynamic levels and 21 fixed levels certify the same long copies, which effect survives as physical work: fewer launches, homogeneity inside a level, or the need to give one worker each written line? Local supplied-program screen and conflict bounds only. No queue."
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-2315-inverse-levels.md@b7ed4016a33842553b3185d043e7ec2e5b18cfeb", "research/composition-probes/bounded-copy-order/README.md@b7ed4016a33842553b3185d043e7ec2e5b18cfeb"]
+checkpoint = "research/copy-levels"
+base = "b7ed4016a33842553b3185d043e7ec2e5b18cfeb"
+released = false
