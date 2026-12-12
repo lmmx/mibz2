@@ -1,0 +1,14 @@
+id = "decoder-composition--action-paged-varcode-tour"
+holder = "antigravity"
+instance = "57d4d007895547d6"
+session = "5cd5fe9a8f9b"
+claimed_at = "2026-12-12T17:14:28+00:00"
+expires = "2026-12-12T19:14:28+00:00"
+owned_paths = ["research/composition-probes/action-paged-varcode-tour/"]
+mechanisms = ["action-partitioned-1b2b-paged-tour-inline3-compact-flat"]
+programmes = ["decoder-composition"]
+question = "Does exact-frequency action-partitioned 1B/2B paged touring (top-T guaranteed-short hot codes in 1B with SWAR fast-path, cold short + LONG in 2B inside a single fixed-page pool) fused with lifetime-disjoint Inline3 register-packed LONG-deduplicated compact Flat spelling preserve or exceed Flat x Tour CPU gain inside public BzReader and decode_pooled while cutting tour/Flat per-worker RSS and L2/L3 traffic?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/action-paged-varcode-tour"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
