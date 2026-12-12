@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-t116-k4-l2-miss-price/20261211T235958Z-ec7d6e8b7e1b",
+ "bundle": "t116-k4-l2-miss-price/run-20261212T000003Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "0733b0d1de521b37a214abb67dec4f6fad42ada6",
+ "head": "",
+ "outcome": "WITHHELD (core PMU qualification failed); K4 wall/pass 246.59 ms",
+ "repo": "lmmx/mibz2",
+ "run": "t116-k4-l2-miss-price/run-20261212T000003Z",
+ "schema": 1,
+ "sha256": "19e3eabf79cab4fd53426d325424548ee71374d3e72092ff858acfc0fff3e374",
+ "size": 106437
+}
