@@ -11,4 +11,4 @@ question = "Can static slices (46060d87 / bdf6d1ed) identify newly exposed cuts 
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-0505-independent-static-intervals.md@bc8fb453e4a722569ada73b38088a68fde6bdd95", "research/foundations/connection-cores/README.md@bc8fb453e4a722569ada73b38088a68fde6bdd95"]
 checkpoint = "research/static-slices-local-cut-discovery"
 base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
-released = false
+released = true
