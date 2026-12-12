@@ -1,0 +1,11 @@
+action = "integrate-admission-3099"
+by = "codex"
+claim = "release-envelope-queue"
+critical = false
+declared_at = 1797092168
+dep = "pr:3099@dcb17a1af1057dbe2839666136bdd5572fb01c79"
+independent = true
+key = "release-envelope-queue--integrate-admission-3099"
+next = "Card only. Independent take-review release-envelope-queue --pr 3099 at exact head, fresh capacity 14/15 after #3097, verify, green and head checks, exact merge then finish-review. Registration #3084 already reviewed at 5e3463ed. Seat D can carry the fresh ordinary queue hold and readback after admission. Defer to release demand."
+priority = 1
+state = "waiting"
