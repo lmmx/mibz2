@@ -39,6 +39,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Must the spelling source fit a whole cell? | [Envelope and simultaneous phase selector](reach/README.md) | Exact reduction to a weighted return on spectrum breaks. 178,898 independent finite-state comparisons. [Pinned study](reach/TRIAL.md) at W=32, k=24 uses 50.46 MB of encoded spelling and leaves 8.23M breaks. |
 | Can two low-complexity circuits have an expensive joint observation? | [Constant-rate product construction](switches/README.md) | Closes the logarithmic gap in Seat B’s rewind lower bound for primitive strict CRC. Ω(n) bits for one bit at any fixed number of passes. The mixing arises in sorted contexts before splicing the circuits. |
 | Can the early lexical layers be skipped? | [Classify by current arrivals](cuts/README.md) | Three direct passes buy 10.42M visits and a 55.44 MB final-byte bank, with the mark and orders from the same traversal. The 8.99B instructions from runs reject this acquisition. |
+| Can sorted masks discover the short-field phases? | [Stable carriers](shuffles/README.md) | All 36 sets exactly on all blocks, without individual link gathers, yet 21.05 mask operations per held-out visit plus acquisition. |
 
 ## Physical checkpoints
 

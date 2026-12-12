@@ -13,6 +13,13 @@ a *strict-flag checksum*, with the tape convention of that question.
 The actual block checksum, a decoder with random access, and the
 constant costs on the pinned machine are different questions.
 
+[Seat B’s independent audit](https://github.com/lmmx/mibz2/commit/812320963)
+checks the separation, gives exact counts on another baseline and
+matches the pass–space bound. It also gives a logarithmic
+communication protocol for the actual decoded checksum on this
+family. For the periodic-word count and cycle joins, compare
+[the earlier single-layer argument](https://github.com/lmmx/mibz2/blob/812320963/docs/journal/2026-12-08-exchange/2026-12-11-0436-seat-b-anchor-obstruction.md).
+
 The saving in the construction comes from dropping two requirements.
 The switch contexts need not be named separately. And the two
 parties need large independent sets of choices, but those sets need

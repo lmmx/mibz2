@@ -1,0 +1,10 @@
+all 431
+n 209706557 dollars 221815 fields 220894 vs 7945561 bands 906324 setup 15149798 ports 76436948 groups 42934534 records 5433113 single 1747658 forward 15085 backward 6221 extract 74226226 deposit 94247764 edges 1062249855 src 28513388 dst 28644634
+reverse blocks 223 steps / visit 21.204
+large 233
+n 209697662 dollars 221809 fields 220891 vs 7945453 bands 906284 setup 15143089 ports 76433654 groups 42932647 records 5432130 single 1747182 forward 8155 backward 6196 extract 74223124 deposit 94232750 edges 1062222057 src 28509012 dst 28640108
+reverse blocks 220 steps / visit 21.202
+held 116
+n 104398845 dollars 106770 fields 106394 vs 3826925 bands 442430 setup 7509456 ports 37791439 groups 20989965 records 2678966 single 856469 forward 4060 backward 2823 extract 34168440 deposit 46397158 edges 494032875 src 13427240 dst 13508319
+reverse blocks 106 steps / visit 21.052
+all held-out columns agree
