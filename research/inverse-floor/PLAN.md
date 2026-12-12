@@ -809,3 +809,40 @@ of this new step. With 42 alternatives, record number of intersected
 runs, repeated offsets and the candidate count. Choose fewest flags
 among simultaneous passes or minimum sum otherwise. Compare against
 both earlier choices in an economic test next.
+
+Q3 result · PASS. 17 cells meet both declared criteria. G=128 J=8192,
+750,403 clusters, 42,981 candidate rows in 17,240 actual run intersections,
+38,531 flagged commands, 979,815 raw bytes in those commands (plus
+lookahead), 4.8319% cumulative logical auxiliary, peak 73,960 B
+allocated with reusable arrays. As in Q and Q2 the replay histogram is
+already present in the transfer. The standalone implementation keeps
+an extra 1,028 B copy on stack (can reuse the spent cumulative counts).
+If charged for all 431 blocks separately this raises auxiliary to
+5.043%, so also screen the conservative G=128 J=32768 winner with
+45,303 candidates in 18,037 wires and 40,710 flags at 4.446% before
+that extra charge. See replay.tsv and enclosure.py. Binary 516,152
+checks and corpus parity pass. The figures exclude validation and
+the dense assignment oracle. Storage is logical, with the input,
+underlying rank transfer, actual F-to-output geometry and answer extra.
+
+### R · economic test of coarse alarms
+
+Deliver A's unchanged tape with the sorted list of candidate **command
+ordinals only**. No intra-command mask, event positions, thresholds,
+count classification, finite cuts, precompiled weights or expansion.
+Scan the indicated commands and up to three subsequent bytes, require
+the count and advance past it even across command boundaries. Apply
+the actual edits in the ordinary fixed burst loop. Time seven paired
+rounds on the full ×4 under both original schedules with real CRC,
+loans and ordered fold, warm buffers, reference parity. Arms 0 F,
+1 D supplied positions (splitting), 2 Q G=64, 3 Q2 G=64 J=8192, 4 Q3
+G=128 J=8192, 5 Q3 G=128 J=32768, 6 exact *cyclic* hits collapsed to
+command numbers. For 4 test <=1.10x D and <0.95x F median paired walls
+on both schedules. Report all arms. Separately record one-time VM cost
+of constructing the winning candidate transfers (Q3 chosen above)
+from existing (u8,u32) maximal runs and dense positioning per copy
+on all 431 blocks. Do not infer a full speed or add times. The reference
+build and absolute assignment cost cannot be silently dropped.
+
+CI checkpoint 10:48 UTC: #3061 rust job still active at watch timeout,
+exact head unchanged, continuation intact. No independent review yet.
