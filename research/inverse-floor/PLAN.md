@@ -4890,3 +4890,58 @@ Reproduce after pivot.sh with
 g++ -std=c++20 -O3 -Wall -Wextra -pedantic borrow.cpp -o ../../target/borrow
 ../../target/borrow ../../corpora/wikidata.bz2 ../../target/floor/pivot.bz2 >borrow.tsv 2>borrow.log
 python3 borrow.py
+
+## BX · which addresses are actually new?
+
+BW's equal action counts are structural under changes to
+the wiring of singleton slots that leave all wide mappings
+and their uniform weights unchanged. A frame wider than
+one cannot absorb a singleton. Cut anywhere in the set of
+singleton sources and start the preceding path elsewhere.
+Every wide rule is still first seen once, because the paths
+jointly visit every vertex; sealed definitions only contain
+previously encountered rules. Its aligned children, landing
+and length are intrinsic. Collapse those definitions back
+to the direct steps between singleton terminals. The
+terminal steps in aggregate start at the very same set of
+F slots. Every direct-entry offset and every offset of a
+child in a definition is consequently fixed as a **multiset**.
+Every call except the first copies the same length word.
+The multiset of searches also includes one at each closing
+frame base. Recursion depth, memo locality and addresses of
+donors can all vary. This explains the invariant BW work
+even if the provisional completion has many cycles.
+Splitting an actual wider source changes the premises.
+
+A first use always advances to the aligned base LF(x_i),
+even when it was called at an offset. For every letter the
+base targets are increasing; jointly disjoint and covering.
+The run index and the offset in that next source can be
+prepared by 256 monotone cursors during a scan, or by rank
+in the already stored boundary bitmap. A later call at
+offset d lands at B_i+d, B_i known from its closure. The
+same address appears on return from the original use too.
+For d=0 a cached base is enough. For a small positive
+offset, all requisite changes may be visible in one
+boundary bitmap word, or a short sequence of comparisons
+from the cached base index. These ideas do not require a
+second orbit to be told the sequence of requested offsets.
+
+Investigate on the complete weighted pin:
+* confirm call offsets tile every wide strip once, including
+  visits as children, and that first use of every equal
+  width, full-size child is its only use, so no frame is
+  necessary there. Cost a constructor with no such frames.
+* classify the static base transitions (S singleton, W
+  wider) by successor width, offset bit cost, packability
+  in 24 bits and incidence in the stream. Include K4 ports.
+* count remaining dynamic landings after literal base
+  prebinding, d=0 passage, source or target singleton and
+  short strides. Test prebinding in the reveal order.
+  Aim under 8M unresolved dynamic addresses, then 4M.
+* test explanatory law on arbitrary tiny permutations
+  with several terminal openings, varying assignment and
+  invocation order, include no-op, single and repeated
+  emissions. Charge bitmap and directory sizes as well
+  as hot records per live block. Reconsider actual loader
+  if feasibility is good, not an i9 price.
