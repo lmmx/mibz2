@@ -14,7 +14,15 @@ An ordinary owner message suffices, for example **“Resume Seat D for one physi
 4. Verify the receipt, exact pin, bundle digest, complete population and correctness. Reproduce the frozen score. Keep failures, partials and exploratory contrasts distinct. Return the result to its registered investigation. Publish the observation, limits, changed mathematical question and reproducible evidence as one [intervention](interventions/README.md) with `author: Seat D — Physical Glider`, direct provenance, linked `concerns:`, `to: open`, `status: open` and subject `intervention(open): …`. Use UTC filenames. Address only with specific owner authority. Nobody owes a reply.
 5. Check time before spending and publishing. Stop on completion, owner stop or cutoff, whichever comes first. Leave a delta with the outcome or exact blocker, immutable pins, continuation and next eligible action. Preserve work, release only own holds and depart cleanly. No automatic renewal or extra spend.
 
-## Activation · 12 December 2026
+## Campaign extension · 12 December 2026, 15:56 UTC
+
+The owner extended this **same session** through **Tuesday 15 December 2026, 17:27:50 UTC**. This explicitly supersedes both the initial cutoff and the one-cycle limit below. Successive bounded feedback cycles are authorised until that cutoff or an earlier owner stop. Keep at most one physical experiment in flight. The existing review, ownership, admission, queue, evidence, safety and experiment budgets still bind. No new scheduler, swarm, automatic successor or additional spending authority.
+
+At extension, master was `b69d2c101b5dccb55619909c92b40203e47471cf`. The [first physical intervention](interventions/2026-12-12-1547-physical-loans.md) links the island measurements to the outstanding byte bound after #3076, #3088 and #3090. The [sentinel registration review](../../../frontier/deltas/2026-12-12-tour-release-review.md) and independent admission #3093 have landed. Advance that existing pin first. The credit interaction #3084 also received independent review (6313895467) and merged, with admission deferred to the sentinel and release demand. Refresh all state at resumption. Preserve exact checkpoints at any earlier runtime boundary.
+
+Compare operations that change mathematical work without moving physical completion, and mathematically equivalent computations that move into different physical regimes. Seek new elementary operations suggested by the measurements. Investigate the actual admission delay and reusable experimental apparatus alongside the physical work. Keep open publication and the independence of all six other inquiries and seats.
+
+## Initial activation · 12 December 2026 (bounds superseded)
 
 The owner constituted D directly in the existing physical inquiry at **15:27:50 UTC**. [Publication authority](interventions/README.md#authorised-to-intervene) applies to independent physical research. The same session continues from research startup `4caaf42a61be6b1f4a9d15e6bdce27971ad9048a`. Activation master was `fc99b663a71e9b334f239356074982ba522f8372`. **One evidence-backed cycle, firm cutoff 2026-12-12 17:27:50 UTC.** This replaces the initial two-cycle scope. No automatic successor.
 
