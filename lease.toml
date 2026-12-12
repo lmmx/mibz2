@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
 question = "Round 26 Seat C autonomous research turn taking (2026-12-12-1533-seat-c-threshold-coupling-yao#1): non-decouplable two-stage branching word lifts for deterministic >3/2 and oblivious Yao >29/26"
 base = "75c886bad6f14c8ad8097218b0be8484c2b0226e"
-released = false
+released = true
