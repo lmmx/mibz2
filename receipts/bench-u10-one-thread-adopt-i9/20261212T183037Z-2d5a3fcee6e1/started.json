@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-u10-one-thread-adopt-i9/20261212T183037Z-2d5a3fcee6e1",
+ "batch_seconds": 600,
+ "batches": 4,
+ "branch": "build/u10-one-thread-port-production",
+ "budget_seconds": 1200,
+ "cooperative": true,
+ "eta": "2026-12-12T18:50:37Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1200,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "u10-one-thread-port-production",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u10-one-thread-adopt-i9-20261212T183029Z.log",
+ "overdue_at": "2026-12-12T19:10:37Z",
+ "overrun_factor": 2,
+ "pin": "2d5a3fcee6e17df2e84f879d815e4a6194ac1b75",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-u10-one-thread-adopt-i9",
+ "registration": "19302a0f00cce42c2d5d13a8e4f620350b8e472f86726774f7f6bda557db564f",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "0cdde4240e076476d9f3967e044dfd2bd6f942e7",
+  "candidate": "d1c9d4d80ec96b15cd98d9672d78ee43201b0deb"
+ },
+ "schema": 1,
+ "started_at": "2026-12-12T18:30:37Z"
+}
