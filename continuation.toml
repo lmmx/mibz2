@@ -9,3 +9,6 @@ key = "decoder-composition--tour-release--review-392771e3"
 next = "Independent physical registration review of #3078 at exact pin including parity, intervention, trace and measurement isolation. Preserve research/tour-release; after positive review and green CI admit tour-release-queue under ordinary ownership."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "c65b25ff6830"
+waiter_until = 1797086864
