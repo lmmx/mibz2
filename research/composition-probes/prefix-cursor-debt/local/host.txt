@@ -1,0 +1,8 @@
+Local CPU 0
+model name	: Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+rustc 1.90.0 (1159e78c4 2025-09-14)
+g++ (Debian 14.2.0-19) 14.2.0
+Python 3.12.14
+scan ebdc5917d38e0d60d919c48c8db824ac9062a2a097d2df350166d766cd718705
+screen 754fb1a96e22436b57830b597f7d39eb27fedacc27a8e511ab80e03806091c3a
+events 10260b77e2a74745ff2f0732e43af79e9a7a5c28fd24adec8240b9289431a289
