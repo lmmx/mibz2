@@ -77,3 +77,33 @@ There is a small surprise about more informative keys. Take the groups and permu
 This is one cycle. Ordinary comparison permits all 3! × 4! = 144 vectors. In the third group only vertex 7 is reached directly from its own group. Sort first by whether this is true of the source, then by target slot. The bit is already visible from those pointers. Only **136** vectors can be read, with multiplicities one for 128 of them and two for eight. Two orders of vertices by slot, (0,2,1,3,5,6,4,7) and (0,3,1,2,4,6,5,7), both read (0,1,0,2,0,2,1,3). [Executable example](reverse_tag.txt).
 
 The original fibre {4,5,7} saw all of {1,2,3}. In particular it saw both 2 and 3, whose individual positions were unknown. Separating vertex 7 forces {4,5} to compare only 3 against 1. Meanwhile {2,3} sees 5 and 6. This creates a partial intersection in both directions. Through size seven a universally realizable ordinary layout always passed even the individual dependency test. Refining a key by a tag can only remove edges in that weaker graph. Thus eight is minimal for such a reversal, even allowing arbitrary fixed vertex tags before the comparison. There is no loss merely from *having* additional information. It is the decision to make it a primary ordering key that changes the channel.
+
+## How often the obstruction occurs on the pin
+
+Apply it at every nonzero power, one independent observation per (large block, power). Retain the same live groups as [before](coupled.md). A fixed vertex outside a live group is a singleton. Use physical slot number at the **immediate target**. As an optional immutable tag take distance to exit the current group, distance since entering it, or the pair. Here zero distance indicates the vertex immediately adjacent to the boundary. Give closed cycles a sentinel. All of this is observable within a group. There are 71,775,258 cases. A key refinement can only remove individual dependencies, so the 14,682 unresolved by the ordinary individual test are the only ones requiring further investigation.
+
+| Key before target | Individual cycles | Exact failure of universal capacity | Failures with explicit indistinguishable assignments |
+|---|---:|---:|---:|
+| None | 14,682 | 14,674 | 14,674 |
+| Distance to exit | 300 | 288 | 288 |
+| Distance from entry | 258 | 243 | 243 |
+| Both | 257 | 243 | 243 |
+
+[All cases](refine.tsv), [counts and powers](refine.txt). The last two totals agree. This is evidence about the repaired mask at fixed slot ranges and arbitrary full digits. Some of these failures may be immaterial to the actual text. In particular at p = 2 the ordinary version is deficient on three blocks though actual spelling fails on just one under the original short digits. All first fourteen powers pass for the tagged versions. The minimal reversal above occurs on a different input. One real case passes the exit test and loses that universal capacity when entry is added. Adding an immutable tag is not a monotone operation on this encoding.
+
+[Independent verifier](proofsets.py). Export the marked order and physical positions from the one-step program. For each of the unresolved cases rediscover the ties directly, without the equal-difference index. Keep every source involved in a tie and every destination of such a source. Fill unused incoming and outgoing ends with distinct singleton vertices. The omitted sources have no moving comparisons, while the inserted destinations cannot enter any tie. Thus these are the same nonsingleton cells as in the full problem. Check their total size against the C++ results. After constructing each collision, map both assignments back to actual slot addresses and recalculate every rank in every original group with any tie, including all its untied slots, under each assignment. [Receipts](proofsets.txt) and [sample witnesses](proofsets_sample.txt). Thus actual indistinguishability was directly verified for every reported obstruction. Two per convention used bijections, the others used triples. No assumption of random addresses or random digits.
+
+## Reproduce
+
+After the [square](coupled.md) on the same Linux x86-64 setup, retaining its scratch files. Complete the paired binaries before starting the readers.
+
+```sh
+./pathsense.sh && python3 pathsense.py
+./walkpair.sh && python3 walkpair.py && ./walkread.sh
+./domains.sh && python3 domains.py
+./variable.sh && python3 variable.py
+python3 orbitals.py 9
+python3 collision.py && python3 reverse_tag.py
+./refine.sh && python3 refine.py
+./routeidx.sh && python3 proofsets.py
+```

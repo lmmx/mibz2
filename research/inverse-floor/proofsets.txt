@@ -1,0 +1,10 @@
+through 41
+through 87
+through 137
+through 182
+through 233
+through 277
+through 325
+through 373
+through 413
+[((0, 'bijection'), 2), ((0, 'full'), 8), ((0, 'triple'), 14672), ((1, 'bijection'), 2), ((1, 'full'), 14394), ((1, 'triple'), 286), ((2, 'bijection'), 2), ((2, 'full'), 14439), ((2, 'triple'), 241), ((3, 'bijection'), 2), ((3, 'full'), 14439), ((3, 'triple'), 241)] largest [(0, 3), (1, 5), (2, 5), (3, 5)] 5614a1f0a2b1717a58b1d9ed948e27fd80a3c400a59f6254dc5c0ff6d89361c5

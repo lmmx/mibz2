@@ -7419,3 +7419,23 @@ arbitrary digits. Try to find the smallest concrete
 reversal, even for a single true successor cycle, and
 compare both directions. No change to attention to the
 earlier masks.
+
+CM23 j · All counts and proof in choices.md. Real reversal
+of adding entry after exit on one case. Reordered reader
+first loses abstract capacity at size eight under a more
+refined key, demonstrated by a single cycle. Every real
+negative witnessed on original target addresses for all
+four alternatives. No shared hardware used.
+
+CM23 k · Return to CM16 before its 17 order repairs.
+Turn them off at the source. Apply the independent
+group-exit test to P and P². Separately ask if the reader
+can be sufficient to make assembly *not even require*
+the graph. Starting from arbitrary identity assignments,
+one round assigns all groups in any order, consistently
+within a group, by current physical targets. At most the
+dependency depth rounds are sufficient when the individual
+test passes. Try compiling both programs by synchronous
+passes without any graph, facts about SCCs or search.
+Test convergence and independently verify the result, with
+the earlier expensive selection mask still granted.

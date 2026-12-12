@@ -4,9 +4,9 @@ from itertools import permutations
 from random import Random
 from orbitals import classify, necklaces, sizes, digit
 
-def refine(g,f):
+def refine(g,f,tags=None):
     buckets=defaultdict(list)
-    for x,z in enumerate(g):buckets[z,g[f[x]]].append(x)
+    for x,z in enumerate(g):buckets[z,g[f[x]],tags[x] if tags else 0].append(x)
     fibres=list(map(frozenset,buckets.values()))
     cells=fibres
     while True:
@@ -50,8 +50,8 @@ def shortest(edges):
                     q.append(p+[b])
     return best
 
-def collision(g,f):
-    edges=refine(g,f)
+def collision(g,f,tags=None):
+    edges=refine(g,f,tags)
     if not edges:return None
     c=shortest(edges)
     n=len(c);assert n
