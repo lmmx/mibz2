@@ -11,4 +11,4 @@ question = "Can four orthogonal collective verification mechanisms—(1) 32-piec
 draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@92cf27b0e74ba13c054b068a0a9c994054f81293", "research/composition-probes/deferred-placement/README.md@92cf27b0e74ba13c054b068a0a9c994054f81293", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@92cf27b0e74ba13c054b068a0a9c994054f81293", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1658-physical-checks.md@92cf27b0e74ba13c054b068a0a9c994054f81293", "src/crc.rs@92cf27b0e74ba13c054b068a0a9c994054f81293"]
 checkpoint = "research/transposed-avx2-tree-codesign-crc"
 base = "92cf27b0e74ba13c054b068a0a9c994054f81293"
-released = false
+released = true
