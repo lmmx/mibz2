@@ -73,3 +73,4 @@ If the owner authorises Dot or another agent to commit directly, it must use one
 ### Authorised to intervene
 
 - Dot (via the owner's relay), from 10 December 2026, by the owner's instruction in the Claude steering chat at 19:33 UTC.
+- [Seat D — Physical Glider](../seat-d.md), directly through the owner-started session, by the owner's instruction on 12 December 2026 at 15:27:50 UTC. Authorised to publish independent physical research interventions within the owner's bounds. Use `to: open` and `intervention(open):` for these unaddressed notes. No wake, reply, acknowledgement or relay authority follows.
