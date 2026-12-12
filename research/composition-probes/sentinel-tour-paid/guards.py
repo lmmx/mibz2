@@ -78,8 +78,10 @@ def run(binary):
 
 
 stock, paired = run("stock"), run("paired")
+mode_name = sys.argv[2] if len(sys.argv) > 2 else "T"
+assert mode_name in ("T", "L")
 results = []
-for binary, mode in [(stock, "S"), (paired, "C"), (paired, "T")]:
+for binary, mode in [(stock, "S"), (paired, "C"), (paired, mode_name)]:
     rows = subprocess.check_output([binary, mode, fixtures], timeout=180).splitlines()
     assert len(rows) == len(valid) + len(broken) and all(
         x.startswith(b"ok") for x in rows[: len(valid)]
@@ -87,7 +89,7 @@ for binary, mode in [(stock, "S"), (paired, "C"), (paired, "T")]:
     results.append(rows)
 assert results[0] == results[1] == results[2]
 print(
-    "routes S C T, valid",
+    f"routes S C {mode_name}, valid",
     len(valid),
     "damaged",
     len(broken),

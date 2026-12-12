@@ -46,9 +46,9 @@ def child(mode, route, verify=False):
     )
     if mode == "C":
         assert row["tours"] == "0"
-    if mode in ("C", "T") and route in ("seq", "w3"):
+    if mode in ("C", "T", "L") and route in ("seq", "w3"):
         assert int(row["calls"]) > 0
-    if mode == "T" and int(row["calls"]) > 0:
+    if mode in ("T", "L") and int(row["calls"]) > 0:
         assert int(row["visits"]) > 0
     return row
 

@@ -91,8 +91,9 @@ fn run(data: Source, route: &str, check: Option<&[u8]>) -> Delivery {
 fn configure(mode: &str) {
     #[cfg(overlay)]
     {
-        assert!(matches!(mode, "T" | "C"));
-        mibz2::configure(mode == "T");
+        let variant = if cfg!(lean) { "L" } else { "T" };
+        assert!(mode == "C" || mode == variant);
+        mibz2::configure(mode == variant);
     }
     #[cfg(not(overlay))]
     assert!(mode == "S");

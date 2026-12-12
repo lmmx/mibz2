@@ -9,6 +9,9 @@ p = Path(__file__).resolve().parent
 root = p.parents[2]
 base = root / "target" / "sentinel-tour"
 base.mkdir(parents=True, exist_ok=True)
+lean = "--lean" in sys.argv
+if lean:
+    sys.argv.remove("--lean")
 flags = [
     "--edition=2021",
     "-Copt-level=3",
@@ -52,6 +55,7 @@ def build(target):
             base / target,
         ]
         + (["--cfg", "overlay"] if target == "paired" else [])
+        + (["--cfg", "lean"] if lean and target == "paired" else [])
     )
 
 
@@ -81,7 +85,7 @@ swap(
 )
 with (src / "open.rs").open("a") as f:
     f.write("\npub mod sentinel;\n")
-shutil.copy(p / "sentinel.rs", src / "open" / "sentinel.rs")
+shutil.copy(p / ("lean.rs" if lean else "sentinel.rs"), src / "open" / "sentinel.rs")
 with (src / "lib.rs").open("a") as f:
     f.write("\npub use open::sentinel::{configure,stats};\n")
 build("paired")

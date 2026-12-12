@@ -4,7 +4,7 @@ use std::io::{Cursor, Read};
 fn main() {
     let a: Vec<_> = std::env::args().collect();
     #[cfg(overlay)]
-    mibz2::configure(a[1] == "T");
+    mibz2::configure(a[1] == "T" || a[1] == "L");
     let b = std::fs::read(&a[2]).unwrap();
     let mut i = 0;
     let k = Kernels::detect();

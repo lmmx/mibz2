@@ -6,6 +6,7 @@ fn long_word<'a>(slot: &[u8; INLINE], s: &'a [u8]) -> &'a [u8] {
     let b = u32::from_le_bytes(slot[4..8].try_into().unwrap()) as usize;
     &s[a..b]
 }
+#[cfg_attr(lean, path = "lean.rs")]
 mod sentinel;
 use sentinel::Arena;
 fn rng(s: &mut u64) -> usize {
@@ -94,4 +95,62 @@ fn segments() {
         "verified {cases} marked tours plus refusals, stats {:?}",
         sentinel::stats()
     );
+}
+
+// Deliberately drain the last stage to a single lane. Other fixtures stop
+// subsets of lanes at each of the eight transitions, including exact quanta.
+#[test]
+fn drain() {
+    sentinel::configure(true);
+    let mut work = Arena::default();
+    for shape in 0..4 {
+        let mut lens = [1; 96];
+        for (i, v) in lens.iter_mut().enumerate() {
+            *v = match shape {
+                0 if i == 95 => 241729,
+                1 if i >= 88 => 32 * (96 - i),
+                2 => 32,
+                3 => [31, 32, 33, 63, 64, 65][i % 6],
+                _ => 1,
+            };
+        }
+        let m: usize = lens.iter().sum();
+        let bits = usize::BITS - (m - 1).leading_zeros();
+        let root = m - 17;
+        let anchors: [usize; 96] = std::array::from_fn(|i| (root + i * m / 96) % m);
+        let mut blocked = vec![false; m];
+        for a in anchors {
+            blocked[a] = true;
+        }
+        let mut free = (0..m).filter(|&x| !blocked[x]);
+        let mut order = Vec::with_capacity(m);
+        for (a, n) in anchors.into_iter().zip(lens) {
+            order.push(a);
+            order.extend((&mut free).take(n - 1));
+        }
+        assert_eq!(order.len(), m);
+        let mut edges = vec![0; m];
+        let slots: [[u8; 16]; 23] = std::array::from_fn(|i| [i as u8; 16]);
+        let mut raw = vec![];
+        for (i, &j) in order.iter().enumerate() {
+            let id = (j * 3 + i) % 23;
+            edges[j] = ((id as u32) << bits) | order[(i + 1) % m] as u32;
+            raw.push(id as u8);
+        }
+        let initial = edges.clone();
+        let mut out = vec![];
+        assert!(work.try_walk(
+            &mut edges,
+            true,
+            root as u32,
+            bits,
+            &slots,
+            &[1u8; 23],
+            &[],
+            m,
+            &mut out
+        ));
+        assert_eq!(edges, initial);
+        assert!(out == raw);
+    }
 }
