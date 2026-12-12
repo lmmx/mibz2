@@ -2050,3 +2050,82 @@ of this argument to the pure loop edge (discard the outside
 tests only when reasoning about survival) give consecutive
 prediction failures. They are always charged in a constructor
 that breaks every cycle, even for an otherwise isolated letter.
+
+### AI · can small conditional recipes themselves afford to spell?
+
+Supply a literal first layer and the compact conditional grammar.
+One u64 per label stores 20-bit start, length and next
+(no construction widths). Layer zero has a start in a guarded
+byte pool, each later start names a word one layer below. Final
+packed u16 next and u16 label, u32 cumulative endpoint of start
+tags for each occurrence, marked slot and cut. Tags are AG's
+**potential** quartet starts, each a local offset and two bytes
+in one u64. No sorted word order or decoded address is supplied.
+Derive ordering and edits from the sparse values at runtime,
+including the truncated tail and exact count consumption from
+the actual recipe. Use backwards emission into the final buffer
+with a 32 B source guard. Divide just the seam word, including
+arbitrary cuts within a leaf. CRC after every exact expansion
+and same consumer. Tiny rings retained as actual rotations.
+
+Recursively supply the frontier one level lower in the evaluator:
+pre-spell through 0,1,2,3 at k8. Keep full prices, including cold
+spelling cost and size, each time. At depth 3 this is nearly
+all the raw answer and serves only as a **diagnostic** for
+the final interpreter and output. Cross depth zero with dense
+finish as well as sparse, and compare D as the main anchor.
+Deep k0 remains a structural control (≥209M terminal visits per
+copy irrespective of the early reductions without frontier
+lowering). Do not use any supplied terminal output as a candidate.
+
+Test full one-copy structural expansion, parity of unordered
+positioned candidates and counts vs actual raw answer, all blocks,
+all valued tiny synthetic seams including deletion and malformed
+tails. Seven warm ×4 rounds on schedules 0 and 3. Measure all
+the work at and below each lowering point, delivered size, actual
+execution, consumption, wait and crossed effects, retaining raw.
+Seek any setting below 45% of encoded material and 1.15× D in
+both schedules. If missed use the gap to determine the necessary
+extent of collective action on *unrepeated* words and which
+construction facts might authorize it.
+
+AI result · STOP. The directly packed representation is real.
+No precomputed terminal order. At depth zero all layers plus
+the first spelling store, starts, rotation, 8 B per final link
+and framing take **63,122,037 bytes** (30.10%). Base body
+26,185,737 B including guards and frozen circuits, 4,518,678
+labels. 12,028 start tags at run time, two others handled by
+retired periods. All branches agree with raw and libbzip2.
+See leaves.py leaves.tsv and recite.py recite.tsv.
+
+|frontier supplied|bytes|terminal visits|whole labels read|serial / D|3+reader / D|
+|--:|--:|--:|--:|--:|--:|
+|0, dense finish|same scratch|26,015,142|34,811,589|8.008|5.553|
+|0|63,122,037|26,015,142|34,811,589|7.095|6.405|
+|1|71,595,766|6,048,892|8,796,447|3.775|2.777|
+|2|127,169,368|2,042,722|2,747,555|2.594|1.920|
+|3, diagnostic|194,275,270|620,672|704,854|2.058|1.656|
+
+Logical whole labels count one visit per instance, excluding
+revisiting the seam and the additional top-level length accesses.
+VM medians D 141.67 / 97.36 ms. Even the very expensive diagnostic
+supply, more than 92% of raw, misses. Sparse/dense ratio 0.865
+and 1.110. Largest lowering effect is level 0→1, 0.521 and 0.481.
+The prices for the supplied frontiers are not negligible. At
+runs + primary, per-copy non-audit times U 4.45 s, tag 6.93 ms,
+late 238 ms, conditional 2.49 s, header 3.17 ms. Additional
+literal lowering 48.7, 115.4, 248.1 and 403.2 ms respectively,
+before serialization and parsing. The untimed scratch export is
+456,162,441 B across four distinct frontiers. Parse times in
+recite.log. This closes a gap in the earlier purely structural
+30% forecast. Compactness by itself does not implement a cheap
+reader or an economical compiler.
+
+Shared checkpoint 13:00. Both #3061 and #3053 independently
+reviewed with local parity and merged (033a2ecf1, 187b4fe6c).
+The peer handling #3064 and #3066 has the queue claim for the
+paid tour. 15/15 slots. Keep registration, queue, signal and
+result distinct. No i9 result yet. The journal's 7df885c1b,
+4ebde3435 and 6c1d8c047 sharpen the question. How can irregular
+labels share action without spending a separate pass and a
+recursive sequence of intermediate descriptions to group them?
