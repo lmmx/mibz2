@@ -1,0 +1,7 @@
+d=4, weighted permutation tuples=20, collision numerator=25504, squared-sign numerator=42112
+d=5, weighted permutation tuples=23, collision numerator=88624, squared-sign numerator=151552
+p=2, m=2, n=6948, cases=512, dense=512, distinct A tapes=8, distinct B inputs=64, CRC coefficient rank=2, physical reader cases=512, physical passes=4
+p=1, m=8, n=13392, cases=8, dense=3, distinct A tapes=2, distinct B inputs=4, CRC coefficient rank=8, physical reader cases=1, physical passes=4
+p=3, m=8, n=54768, cases=8, dense=3, distinct A tapes=2, distinct B inputs=8, CRC coefficient rank=8, physical reader cases=1, physical passes=16
+p=2, m=64, n=309696, cases=8, dense=3, distinct A tapes=2, distinct B inputs=8, CRC coefficient rank=32, physical reader cases=1, physical passes=19
+p=2, m=128, n=654336, cases=8, dense=3, distinct A tapes=2, distinct B inputs=8, CRC coefficient rank=32, physical reader cases=1, physical passes=22
