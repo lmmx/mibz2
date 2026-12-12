@@ -3738,3 +3738,41 @@ a thin rank table. No reader claim. This is the first
 program here that addresses such a small immutable
 pool by simple forward commands generated from runs
 without a full lap of the bytes or any scan for counts.
+
+### BH · bulk restores the damage of the short writes
+
+New physical evaluator. Keep exactly the source, order
+and count locations of Dkeep, C6 or P8. Split the ordinary
+clock just before each count and after at most 4,095
+unexpanded ordinary bytes. Merge adjacent source spans.
+Within each page peel disjoint **exact** blocks of the
+chosen bulk widths from each span, then use overlapping
+fixed small copies on the remainder. A four-byte command
+holds a 20-bit source coordinate and 12-bit page-relative
+destination. Issue small copies first in ordinary order,
+then all peeled groups, separately by fixed width in any
+order. A small store can only overpaint larger destination
+addresses; later small copies restore those regions, or
+one of the exact bulk jobs restores them. No bulk write
+damages any other position. Pages execute in order. An
+eight-byte page header suffices including up to three
+bulk group counts and a possible source of a count. All
+final lengths are derived by reading the count bytes.
+No decoded-address oracle. The stores into the last
+partial tail have a 32-byte guard. This keeps the overlap
+economy while avoiding any per-word size branch inside
+the bulk classes.
+
+Screen sizes and replay order, including hostile counts,
+all three inputs. Small 16 or 32 and up to three larger
+exact spans. Charge every rounded read and write in terms
+of requested bytes even when two stores will share a
+line. Screen ≤60 MB and ≤6M total instructions, no more
+than W32 Dkeep traffic (9,022,856 ×32) for a candidate.
+Test at least two useful bulk splits on P8, compare
+with no grouping and unmodified Dkeep/C6/P8, serial
+and full three-worker service. Try validation at bounded
+intervals in an additional interaction test. Prefer paired
+median ≤0.9 in either organization and <1.02 in the other
+vs the same base program, preserving all obligations.
+No forecast from the command count in isolation.
