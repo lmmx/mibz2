@@ -487,3 +487,17 @@ after removing holes. Also measure how much of the useful overlap is
 available if reset words are never joined. When stretching across
 meetings matters, try an order-free intervention at a meeting rather
 than attributing savings to a supplied text order.
+
+L result · The incoming rank is indeed free. All 4,751,418 meeting ranks
+and 209,706,557 inherited widths verified. At threshold 8, an optimistic
+two-ended residual is just **13,122,616**. Adjacent rotation prefix
+alone leaves 74,676,868; ideal prefix leaves 73,643,856; ideal suffix
+36,762,977. Holes cause a loss for 74,578 words. For 16 and 32, even
+the two-ended residuals are just 16,408,618 and 23,456,052. This is
+free-reference *coverage*, allowing overlap and no dictionary charge.
+Guarded width >8 spells confined inside hubs cost 57,388,131 bytes;
+allowing 1,279,082 interior seams to disappear costs 52,713,947 bytes.
+Contrast K. The major loss was using term multiplicity in place of
+the run's mass **before** fragmentation. Width is known at each
+letter birth. No hash-free algorithm for merging the inherited pieces
+in that comparison is implied. See ranks.tsv, observe.py.

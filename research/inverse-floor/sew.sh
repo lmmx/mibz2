@@ -9,7 +9,13 @@ for path in sew/{loose,scan} recency/local anonymous/tape diagonal/{test,exchang
    mkdir -p "$src/${path%/*}"
    git show "$h:research/synthesis/$path.hpp" >"$src/$path.hpp"
 done
+if [[ ${1:-} == ranks ]]; then
+    python3 research/inverse-floor/observe.py "$src/sew/loose.hpp"
+    opt=-DRANK_AUDIT
+else
+    opt=
+fi
 inc=docs/journal/2026-12-08-routing-and-spelling/bwt_surface_and_output_cuts/grammar
 git show "$h:$inc/bzip_column.hpp" >"$src/bzip_column.hpp"
-g++ -O3 -march=skylake -std=c++17 -I"$src" -I"$inc" research/inverse-floor/encounter.cpp -o target/encounter
+g++ $opt -O3 -march=skylake -std=c++17 -I"$src" -I"$inc" research/inverse-floor/encounter.cpp -o target/encounter
 rustc --edition 2021 -O --extern mibz2=target/floor/libmibz2.rlib research/foundations/connection-halving/entropy.rs -o target/entropy

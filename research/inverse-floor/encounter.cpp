@@ -41,6 +41,11 @@ int main(int argc,char**argv){
         put(out,v.crc);put(out,r.n);put(out,s.root);put(out,s.hubs.size());put(out,s.terms.size());
         for(auto u:s.hubs){put(out,u.pre);put(out,u.body);put(out,u.post);put(out,u.to);}
         for(auto q:s.terms){put(out,q.x);put(out,q.y);put(out,q.n);put(out,q.c);}
+#ifdef RANK_AUDIT
+        assert(s.rows.size()==s.hubs.size()&&s.widths.size()==s.terms.size());
+        for(auto [pos,idx]:s.rows){put(out,pos);put(out,idx);}
+        for(auto value:s.widths)put(out,value);
+#endif
         blocks++;
     }
     out.close();
