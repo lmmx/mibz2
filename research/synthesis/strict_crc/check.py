@@ -142,12 +142,11 @@ def small(top):
         test.report()
 
 
-def big():
+def big_inputs():
     # Construct two balanced BWTs of aperiodic necklaces by sorting
     # cyclic rotations via doubling, at a legal block length.
     rng = Random(219311)
     m = 29032
-    test = Test(m)
     n = 2*m
     for _ in range(2):
         s = [0]*m+[1]*m
@@ -166,7 +165,15 @@ def big():
                 break
             width *= 2
         assert r == n-1
-        test.run(bytes(s[i-1] for i in order), [0,1,m//2,m-1,m])
+        yield m, bytes(s[i-1] for i in order), [0,1,m//2,m-1,m]
+
+
+def big():
+    test = None
+    for m, data, selectors in big_inputs():
+        if test is None:
+            test = Test(m)
+        test.run(data, selectors)
     test.report()
 
 
