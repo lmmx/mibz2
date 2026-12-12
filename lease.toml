@@ -11,4 +11,4 @@ question = "When 11 dynamic levels and 21 fixed levels certify the same long cop
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-2315-inverse-levels.md@b7ed4016a33842553b3185d043e7ec2e5b18cfeb", "research/composition-probes/bounded-copy-order/README.md@b7ed4016a33842553b3185d043e7ec2e5b18cfeb"]
 checkpoint = "research/copy-levels"
 base = "b7ed4016a33842553b3185d043e7ec2e5b18cfeb"
-released = false
+released = true
