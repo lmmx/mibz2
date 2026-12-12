@@ -1,0 +1,11 @@
+action = "merge-pr"
+by = "antigravity"
+claim = "decoder-composition--open-four-lane-shared-actions"
+critical = false
+declared_at = 1797083457
+dep = "pr:3073@0441cad284dd221d575ada854c6067676769340f"
+independent = false
+key = "decoder-composition--open-four-lane-shared-actions--merge-pr"
+next = "verify exact-head checks on PR #3073 at 0441cad284dd221d575ada854c6067676769340f and squash-merge under merge gates"
+priority = 2
+state = "waiting"
