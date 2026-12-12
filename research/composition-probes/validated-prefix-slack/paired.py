@@ -41,6 +41,7 @@ class Job:
     taken: int
     fold: int = 0
     post: int | None = None
+    received: int | None = None
 
 
 @dataclass
@@ -169,6 +170,7 @@ def unpack(events, tour):
                 takes[i],
                 ends[i] - folds[i] if tour else 0,
                 post,
+                received[i],
             )
         )
     require(not tour or sum(j.post is not None for j in jobs) == 932, "marked set size")
@@ -189,6 +191,46 @@ class Node:
     def delta(self):
         """Return the observed change in timestamp."""
         return self.x - self.y
+
+
+def rank_weights(lines, rank):
+    """Allocate the positive part of a descending order statistic.
+
+    Lines are (x,y) offsets from issue at the two endpoints. For each
+    distinct line, sweep from y to x through crossings with the others,
+    maintaining the number strictly above. Equal lines share their time.
+    Everything left over belongs to issue, including persistent zero.
+    """
+    require(rank > 0, "rank")
+    groups = defaultdict(list)
+    for i, (x, y) in enumerate(lines):
+        if max(x, y) > 0:
+            groups[x, y].append(i)
+    weights = [0.0] * len(lines)
+    if sum(map(len, groups.values())) < rank:
+        return weights
+    for (x, y), group in groups.items():
+        left = -y / (x - y) if y < 0 else 0.0
+        right = y / (y - x) if x < 0 else 1.0
+        crossings = []
+        above = 0
+        for (a, b), other in groups.items():
+            u, v = a - x, b - y
+            n = len(other)
+            if v > 0 or (v == 0 and u > 0):
+                above += n
+            if u * v < 0:
+                crossings.append((v / (v - u), n if u > 0 else -n))
+        length = last = 0.0
+        for t, change in sorted(crossings) + [(1.0, 0)]:
+            if above < rank <= above + len(group):
+                length += max(0.0, min(right, t) - max(left, last))
+            above += change
+            last = t
+        for i in group:
+            weights[i] = length / len(group)
+    require(0 <= sum(weights) <= 1 + 1e-12, "rank shares")
+    return weights
 
 
 class Graph:
@@ -226,6 +268,19 @@ class Graph:
             w = (max(u, 0) - max(v, 0)) / (u - v)
         require(0 <= w <= 1, "join slope")
         return self.add(Node(max(a.x, b.x), max(a.y, b.y), ((p, w), (q, 1 - w)), {}))
+
+    def capacity(self, issue, pubs, rank):
+        """No earlier receipt than issue and the rank-th latest older completion."""
+        clock = self.nodes[issue]
+        lines = [(self.nodes[p].x - clock.x, self.nodes[p].y - clock.y) for p in pubs]
+        weights = rank_weights(lines, rank)
+        shares = [(p, w) for p, w in zip(pubs, weights, strict=True) if w > 0]
+        shares.append((issue, max(0.0, 1.0 - sum(weights))))
+        x, y = clock.x, clock.y
+        if len(pubs) >= rank:
+            x += max(0, sorted(a for a, b in lines)[-rank])
+            y += max(0, sorted(b for a, b in lines)[-rank])
+        return self.add(Node(x, y, tuple(shares), {}))
 
     def free(self, p, q):
         """A different predecessor is a change in assignment, not service."""
@@ -299,7 +354,7 @@ class Graph:
         )
 
 
-def graph(x, y, window=W):
+def graph(x, y, window=W, capacity=None):
     """Use the two observed schedules, preserving each predecessor identity."""
     require(window > 0 and x.jobs and len(x.jobs) == len(y.jobs), "dimensions")
     g = Graph()
@@ -321,8 +376,15 @@ def graph(x, y, window=W):
             scan=(a.issue - a.slot - a.inp, b.issue - b.slot - b.inp),
         )
         p, q = (pubs[j.prev] if j.prev is not None else 0 for j in (a, b))
-        receive = g.join(issue, g.free(p, q))
+        if capacity is None:
+            receive = g.join(issue, g.free(p, q))
+        else:
+            receive = g.capacity(issue, pubs[max(0, i - window + 1) :], capacity)
+        # Neither the assigned predecessor nor rank has to be later than
+        # the other. Both are necessary before the recorded FIFO receipt.
         first = g.nodes[receive]
+        for job, gate in ((a, first.x), (b, first.y)):
+            require(job.received is None or gate <= job.received <= job.start, "receipt order")
         pub = g.move(
             receive,
             a.publish,
@@ -363,10 +425,10 @@ def turn(g, take, x, y, a, b):
     return g.move(take, x, y, fold=(f, h), turn=(x - last.x - f, y - last.y - h))
 
 
-def paired(a, b):
+def paired(a, b, capacity=None):
     """Check direction invariance before reporting the forward pair."""
-    x = graph(a, b).account()
-    y = graph(b, a).account()
+    x = graph(a, b, capacity=capacity).account()
+    y = graph(b, a, capacity=capacity).account()
 
     def opposite(u, v):
         require(abs(u + v) < 1 / MS, "pair reversal")
@@ -401,7 +463,40 @@ def summary(rows):
     return dict(widths=widths, pairs=rows)
 
 
-def calibrate(path):
+def comparison(pairs, fifo, marked):
+    """Report a capacity sensitivity separately, keeping the original account."""
+
+    def run(capacity):
+        return [dict(round=r, **paired(a, b, capacity)) for r, a, b in pairs]
+
+    rows = run(None)
+    if not fifo:
+        result = summary(rows)
+        if not marked:
+            del result["widths"]["post"]
+        return result
+    other = run(8)
+    components = {"scan": ("scan",), "service": ("other", "post")}
+    if marked:
+        components["post"] = ("post",)
+    stability = {}
+    for label, keys in components.items():
+        diff = [
+            abs(sum(a["terminal_ms"][k] - b["terminal_ms"][k] for k in keys))
+            for a, b in zip(rows, other, strict=True)
+        ]
+        n = sum(x < 5 for x in diff)
+        stability[label] = dict(
+            median_abs_ms=median(diff),
+            below_5ms=n,
+            stable=median(diff) < 5 and n >= {12: 8, 4: 3}[len(rows)],
+        )
+    for row in other:
+        del row["bands"], row["switches"]
+    return dict(stability=stability, pairs=other)
+
+
+def calibrate(path, fifo=False):
     """Read only the pinned archive, without extracting any paths."""
     require(hashlib.sha256(path.read_bytes()).hexdigest() == HISTORY, "archive SHA-256")
     grid = {}
@@ -422,10 +517,8 @@ def calibrate(path):
             )
             grid[key] = unpack(historic(c["timeline"]), False)
     require(len(grid) == 24, "round count")
-    rows = [dict(round=r, **paired(grid[r, "Ca0nLt"], grid[r, "SCa0nLt"])) for r in range(12)]
-    result = summary(rows)
-    del result["widths"]["post"]
-    return result
+    pairs = [(r, grid[r, "Ca0nLt"], grid[r, "SCa0nLt"]) for r in range(12)]
+    return comparison(pairs, fifo, False)
 
 
 def symbol(path, r):
@@ -438,10 +531,10 @@ def symbol(path, r):
         sets.add(tuple(i for i, j in enumerate(tr.jobs) if j.post is not None))
         by[cell] = tr
     require(len(sets) == 1, "marked set")
-    return {mode: dict(round=r, **paired(by[mode + "C"], by[mode + "T"])) for mode in ("L", "R")}
+    return {mode: (r, by[mode + "C"], by[mode + "T"]) for mode in ("L", "R")}
 
 
-def tour(path):
+def tour(path, fifo=False):
     """Use only after verifying the receipt, archive and exact frozen rescore."""
     require((path / "commit.txt").read_text().strip() == TOUR, "pin")
     score = json.loads((path / "outcome.txt").read_text())
@@ -453,17 +546,27 @@ def tour(path):
         "trace gate",
     )
     rows = [symbol(path, r) for r in range(13, 17)]
-    return {k: summary([row[k] for row in rows]) for k in ("L", "R")}
+    require(
+        len(
+            {tuple(i for i, j in enumerate(row["L"][1].jobs) if j.post is not None) for row in rows}
+        )
+        == 1,
+        "marked set across rounds",
+    )
+    return {k: comparison([row[k] for row in rows], fifo, True) for k in ("L", "R")}
 
 
 if __name__ == "__main__":
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("mode", choices=["calibrate", "tour", "rehearse"])
     ap.add_argument("source", type=Path)
+    ap.add_argument("--fifo", action="store_true", help="compare the FIFO capacity account")
     args = ap.parse_args()
     if args.mode == "rehearse":
-        symbol(args.source, 13)
+        for _, a, b in symbol(args.source, 13).values():
+            paired(a, b)
+            paired(a, b, 8)
         print("rehearsal schema and identities OK")
     else:
-        result = (tour if args.mode == "tour" else calibrate)(args.source)
+        result = (tour if args.mode == "tour" else calibrate)(args.source, args.fifo)
         print(json.dumps(result, sort_keys=True, indent=2, allow_nan=False))

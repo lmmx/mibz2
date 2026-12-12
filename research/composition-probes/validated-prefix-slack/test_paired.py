@@ -2,11 +2,13 @@
 
 import itertools
 import json
+import random
 import tempfile
 import unittest
+from fractions import Fraction
 from pathlib import Path
 
-from paired import MS, TOUR, Graph, Job, Trace, graph, paired, tour
+from paired import MS, TOUR, Graph, Job, Trace, graph, paired, rank_weights, tour
 
 
 def toy(span):
@@ -20,6 +22,26 @@ def toy(span):
         p + 20,
         p + 20,
     )
+
+
+def partition(lines, rank):
+    """Exact rational reference, sorting all inputs between every crossing."""
+    cuts = {Fraction(0), Fraction(1)}
+    for (x, y), (u, v) in itertools.combinations([*lines, (0, 0)], 2):
+        if (x - u) * (y - v) < 0:
+            cuts.add(Fraction(y - v, y - v - x + u))
+    ordered = sorted(cuts)
+    result = [Fraction(0)] * len(lines)
+    if rank > len(lines):
+        return result
+    for a, b in itertools.pairwise(ordered):
+        values = [y + (x - y) * (a + b) / 2 for x, y in lines]
+        r = sorted(values)[-rank]
+        if r > 0:
+            for i, v in enumerate(values):
+                if v == r:
+                    result[i] += (b - a) / values.count(r)
+    return result
 
 
 class Account(unittest.TestCase):
@@ -103,6 +125,39 @@ class Account(unittest.TestCase):
                 graph(a, toy(5))
         with self.assertRaises(ValueError):
             graph(toy(10), toy(5), window=1)
+
+    def test_rank(self):
+        """Compare interval sweeps with exact rational partitions, including ties."""
+        cases = itertools.product(list(itertools.product(range(-1, 2), repeat=2)), repeat=3)
+        rng = random.Random(672)
+        samples = [
+            [tuple(rng.randrange(-100, 100) for _ in range(2)) for _ in range(6)]
+            for _ in range(100)
+        ]
+        for lines in itertools.chain(cases, samples):
+            for rank in range(1, len(lines) + 2):
+                actual = rank_weights(lines, rank)
+                expected = partition(lines, rank)
+                for a, b in zip(actual, expected, strict=True):
+                    self.assertAlmostEqual(a, float(b), places=12)
+
+    def test_gate_order(self):
+        """An idle worker alone cannot receive the third FIFO job immediately."""
+        tr = Trace(
+            [
+                Job(0, 0, 0, 1, None, 1, 10, 10, 1, 10, received=1),
+                Job(1, 1, 0, 2, 0, 10, 40, 40, 10, 40, received=10),
+                Job(2, 2, 0, 3, None, 100, 110, 110, 40, 110, received=100),
+            ],
+            110,
+            110,
+        )
+        for capacity in (None, 2):
+            self.assertEqual(graph(tr, tr, capacity=capacity).account()["endpoint_ms"], 0)
+        tr.jobs[2].received = 5
+        graph(tr, tr)
+        with self.assertRaisesRegex(ValueError, "receipt order"):
+            graph(tr, tr, capacity=2)
 
     def test_frozen_gate(self):
         """Withhold secondary readings when the primary diagnostic fails."""

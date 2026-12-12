@@ -1,0 +1,556 @@
+{
+  "pairs": [
+    {
+      "early_with_reuse": 831,
+      "endpoint_ms": 69.321577,
+      "local_ms": {
+        "dispatch": 59.300241,
+        "fold": 0.0,
+        "input": 1.224327,
+        "other": -49.126556,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.664974,
+        "send_gap": 0.816868,
+        "slot_extra": -3.459274,
+        "tail": 0.0,
+        "take_extra": 1.745343,
+        "turn": -11.869287
+      },
+      "round": 0,
+      "routes": {
+        "caller": {
+          "mass": 18.956571300707047,
+          "post_ms": 0.0,
+          "service_ms": -1.7098397408692263
+        },
+        "reuse": {
+          "mass": 35.8026153454194,
+          "post_ms": 0.0,
+          "service_ms": -0.9239098459583822
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8708997907912648,
+        "fold": 0.0,
+        "input": 1.2176625614855956,
+        "other": -2.633749586827609,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.37680269749312,
+        "send_gap": 0.41742203027681773,
+        "slot_extra": -1.6623616602045488,
+        "tail": 0.0,
+        "take_extra": 0.037358607332411496,
+        "turn": -2.302457440346946
+      }
+    },
+    {
+      "early_with_reuse": 844,
+      "endpoint_ms": 69.803796,
+      "local_ms": {
+        "dispatch": 59.420152,
+        "fold": 0.0,
+        "input": 1.167717,
+        "other": -34.087241,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.419517,
+        "send_gap": 0.291274,
+        "slot_extra": -5.615535,
+        "tail": 0.0,
+        "take_extra": 2.311808,
+        "turn": -7.980058
+      },
+      "round": 1,
+      "routes": {
+        "caller": {
+          "mass": 18.450765046370876,
+          "post_ms": 0.0,
+          "service_ms": -1.0171562244833352
+        },
+        "reuse": {
+          "mass": 36.38812653739378,
+          "post_ms": 0.0,
+          "service_ms": -0.518032629120379
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.7973259698876005,
+        "fold": 0.0,
+        "input": 1.162324615309279,
+        "other": -1.5351888536037135,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 73.00772647441441,
+        "send_gap": 0.03497898210734903,
+        "slot_extra": -2.694435110219894,
+        "tail": 0.0,
+        "take_extra": 0.07822780997207528,
+        "turn": -2.047163887866962
+      }
+    },
+    {
+      "early_with_reuse": 836,
+      "endpoint_ms": 70.083747,
+      "local_ms": {
+        "dispatch": 60.191694,
+        "fold": 0.0,
+        "input": 1.292511,
+        "other": -41.888952,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.337128,
+        "send_gap": 0.7685,
+        "slot_extra": -3.529201,
+        "tail": 0.0,
+        "take_extra": 2.357322,
+        "turn": -9.403272
+      },
+      "round": 2,
+      "routes": {
+        "caller": {
+          "mass": 18.761352097928295,
+          "post_ms": 0.0,
+          "service_ms": -1.3567563040426536
+        },
+        "reuse": {
+          "mass": 37.04604645453741,
+          "post_ms": 0.0,
+          "service_ms": -0.7009516265428608
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8557556077205373,
+        "fold": 0.0,
+        "input": 1.286045072463246,
+        "other": -2.057707930585516,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.48198710458456,
+        "send_gap": 0.41598677584992977,
+        "slot_extra": -1.6828641962798494,
+        "tail": 0.0,
+        "take_extra": 0.07532775684982926,
+        "turn": -2.2907831906028377
+      }
+    },
+    {
+      "early_with_reuse": 850,
+      "endpoint_ms": 70.086756,
+      "local_ms": {
+        "dispatch": 59.779809,
+        "fold": 0.0,
+        "input": 1.185072,
+        "other": -39.422762,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.910322,
+        "send_gap": 0.778099,
+        "slot_extra": -3.478307,
+        "tail": 0.0,
+        "take_extra": 2.091283,
+        "turn": -9.37494
+      },
+      "round": 3,
+      "routes": {
+        "caller": {
+          "mass": 18.70478647780497,
+          "post_ms": 0.0,
+          "service_ms": -1.3127975534702299
+        },
+        "reuse": {
+          "mass": 37.71592450671979,
+          "post_ms": 0.0,
+          "service_ms": -0.6984151619728527
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.9350545851370526,
+        "fold": 0.0,
+        "input": 1.1802722869098297,
+        "other": -2.0112127154430817,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.2946420566282,
+        "send_gap": 0.4089046337154376,
+        "slot_extra": -1.67384782641566,
+        "tail": 0.0,
+        "take_extra": 0.07848754578069915,
+        "turn": -2.125544566312455
+      }
+    },
+    {
+      "early_with_reuse": 873,
+      "endpoint_ms": 75.53502,
+      "local_ms": {
+        "dispatch": 59.282768,
+        "fold": 0.0,
+        "input": 1.011752,
+        "other": -27.230719,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 146.667445,
+        "send_gap": 0.725593,
+        "slot_extra": -4.692866,
+        "tail": 0.0,
+        "take_extra": 2.624024,
+        "turn": -8.130573
+      },
+      "round": 4,
+      "routes": {
+        "caller": {
+          "mass": 18.38204725674102,
+          "post_ms": 0.0,
+          "service_ms": -1.072626572913355
+        },
+        "reuse": {
+          "mass": 35.70002515696699,
+          "post_ms": 0.0,
+          "service_ms": -0.34268313710872766
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.7667766589120273,
+        "fold": 0.0,
+        "input": 1.006107507435597,
+        "other": -1.4153097100220833,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 76.3956466353365,
+        "send_gap": 0.456210154103096,
+        "slot_extra": -2.3676875406312647,
+        "tail": 0.0,
+        "take_extra": 0.04635358762616319,
+        "turn": -0.35307729275992633
+      }
+    },
+    {
+      "early_with_reuse": 832,
+      "endpoint_ms": 70.218757,
+      "local_ms": {
+        "dispatch": 59.047088,
+        "fold": 0.0,
+        "input": 1.183512,
+        "other": -36.763627,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.046786,
+        "send_gap": 0.582971,
+        "slot_extra": -3.416748,
+        "tail": 0.0,
+        "take_extra": 2.120463,
+        "turn": -10.8254
+      },
+      "round": 5,
+      "routes": {
+        "caller": {
+          "mass": 18.82969406134358,
+          "post_ms": 0.0,
+          "service_ms": -1.2467525768995444
+        },
+        "reuse": {
+          "mass": 36.17310600831664,
+          "post_ms": 0.0,
+          "service_ms": -0.6401122764462818
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8630912978466907,
+        "fold": 0.0,
+        "input": 1.1773322284509078,
+        "other": -1.8868648533458254,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.50663348132252,
+        "send_gap": 0.2357058376234518,
+        "slot_extra": -1.6410223454470865,
+        "tail": 0.0,
+        "take_extra": 0.0763594706936641,
+        "turn": -2.1124781171444384
+      }
+    },
+    {
+      "early_with_reuse": 844,
+      "endpoint_ms": 68.881619,
+      "local_ms": {
+        "dispatch": 57.959852,
+        "fold": 0.0,
+        "input": 0.928047,
+        "other": -47.164633,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.92543,
+        "send_gap": 0.790042,
+        "slot_extra": -3.581478,
+        "tail": 0.0,
+        "take_extra": 1.890711,
+        "turn": -9.507419
+      },
+      "round": 6,
+      "routes": {
+        "caller": {
+          "mass": 18.888071369140143,
+          "post_ms": 0.0,
+          "service_ms": -1.5050941420282031
+        },
+        "reuse": {
+          "mass": 38.19773007330832,
+          "post_ms": 0.0,
+          "service_ms": -0.9810671162685816
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8646864760481348,
+        "fold": 0.0,
+        "input": 0.9227845165756916,
+        "other": -2.4861612582967862,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.5859892788288,
+        "send_gap": 0.45099099630117634,
+        "slot_extra": -1.703524224126589,
+        "tail": 0.0,
+        "take_extra": 0.06348294301496832,
+        "turn": -1.8166297283455806
+      }
+    },
+    {
+      "early_with_reuse": 848,
+      "endpoint_ms": 70.05747,
+      "local_ms": {
+        "dispatch": 58.125206,
+        "fold": 0.0,
+        "input": 1.161424,
+        "other": -33.483539,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.979059,
+        "send_gap": 0.742493,
+        "slot_extra": -3.360468,
+        "tail": 0.0,
+        "take_extra": 2.010003,
+        "turn": -8.248236
+      },
+      "round": 7,
+      "routes": {
+        "caller": {
+          "mass": 18.842666348115173,
+          "post_ms": 0.0,
+          "service_ms": -1.2011303736680103
+        },
+        "reuse": {
+          "mass": 36.15030848805491,
+          "post_ms": 0.0,
+          "service_ms": -0.4812331879377806
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8148504586901486,
+        "fold": 0.0,
+        "input": 1.1545078869395278,
+        "other": -1.6823635616057913,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.18205803025386,
+        "send_gap": 0.39710120593701176,
+        "slot_extra": -1.618829062333482,
+        "tail": 0.0,
+        "take_extra": 0.04165239115791184,
+        "turn": -2.2315073490391777
+      }
+    },
+    {
+      "early_with_reuse": 862,
+      "endpoint_ms": 70.866557,
+      "local_ms": {
+        "dispatch": 59.85707,
+        "fold": 0.0,
+        "input": 1.163165,
+        "other": -21.7192,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.397026,
+        "send_gap": 0.785085,
+        "slot_extra": -3.463429,
+        "tail": 0.0,
+        "take_extra": 1.788464,
+        "turn": -8.150867
+      },
+      "round": 8,
+      "routes": {
+        "caller": {
+          "mass": 18.66841392628173,
+          "post_ms": 0.0,
+          "service_ms": -0.6185804769764135
+        },
+        "reuse": {
+          "mass": 38.0848249327396,
+          "post_ms": 0.0,
+          "service_ms": -0.2352194163176198
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.9545874144424022,
+        "fold": 0.0,
+        "input": 1.1564400168800364,
+        "other": -0.853799893294033,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.9857757675219,
+        "send_gap": 0.44180131141501955,
+        "slot_extra": -1.642984769182359,
+        "tail": 0.0,
+        "take_extra": 0.07255664219337182,
+        "turn": -2.2478194899763753
+      }
+    },
+    {
+      "early_with_reuse": 849,
+      "endpoint_ms": 71.424626,
+      "local_ms": {
+        "dispatch": 58.335024,
+        "fold": 0.0,
+        "input": 1.129722,
+        "other": -31.673614,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.239579,
+        "send_gap": 0.688581,
+        "slot_extra": -3.592872,
+        "tail": 0.0,
+        "take_extra": 1.842512,
+        "turn": -8.58874
+      },
+      "round": 9,
+      "routes": {
+        "caller": {
+          "mass": 18.666328256967326,
+          "post_ms": 0.0,
+          "service_ms": -0.9688941307984329
+        },
+        "reuse": {
+          "mass": 36.56082617577993,
+          "post_ms": 0.0,
+          "service_ms": -0.48078707824865224
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8383232409854238,
+        "fold": 0.0,
+        "input": 1.1233094166860107,
+        "other": -1.4496812090470843,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 73.24667720367066,
+        "send_gap": 0.3286037175072051,
+        "slot_extra": -1.7277019359377104,
+        "tail": 0.0,
+        "take_extra": 0.0668067456705556,
+        "turn": -2.0017111795350537
+      }
+    },
+    {
+      "early_with_reuse": 850,
+      "endpoint_ms": 71.135075,
+      "local_ms": {
+        "dispatch": 59.191302,
+        "fold": 0.0,
+        "input": 1.25488,
+        "other": -31.375602,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.466524,
+        "send_gap": 0.578437,
+        "slot_extra": -3.663325,
+        "tail": 0.0,
+        "take_extra": 1.600271,
+        "turn": -9.859803
+      },
+      "round": 10,
+      "routes": {
+        "caller": {
+          "mass": 18.724593898864043,
+          "post_ms": 0.0,
+          "service_ms": -0.8767486864860198
+        },
+        "reuse": {
+          "mass": 35.52378631357566,
+          "post_ms": 0.0,
+          "service_ms": -0.4240531907478182
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.8600368956616058,
+        "fold": 0.0,
+        "input": 1.2487688674904558,
+        "other": -1.3008018772338374,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 73.02159641422129,
+        "send_gap": 0.2868236370381035,
+        "slot_extra": -1.7730759987354592,
+        "tail": 0.0,
+        "take_extra": 0.040346565440590516,
+        "turn": -2.248619503882691
+      }
+    },
+    {
+      "early_with_reuse": 847,
+      "endpoint_ms": 71.2464,
+      "local_ms": {
+        "dispatch": 56.522341,
+        "fold": 0.0,
+        "input": 1.098872,
+        "other": -29.30944,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.067286,
+        "send_gap": 0.817495,
+        "slot_extra": -3.515606,
+        "tail": 0.0,
+        "take_extra": 2.109323,
+        "turn": -9.873478
+      },
+      "round": 11,
+      "routes": {
+        "caller": {
+          "mass": 18.69638656471215,
+          "post_ms": 0.0,
+          "service_ms": -0.9183152657526645
+        },
+        "reuse": {
+          "mass": 35.78654852527508,
+          "post_ms": 0.0,
+          "service_ms": -0.3823690812395056
+        }
+      },
+      "terminal_ms": {
+        "dispatch": 1.7943819835398205,
+        "fold": 0.0,
+        "input": 1.0925614434783883,
+        "other": -1.3006843469921698,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 73.08245038495508,
+        "send_gap": 0.4542429628492915,
+        "slot_extra": -1.7003367915453753,
+        "tail": 0.0,
+        "take_extra": 0.08407104472386606,
+        "turn": -2.260286681009016
+      }
+    }
+  ],
+  "stability": {
+    "scan": {
+      "below_5ms": 12,
+      "median_abs_ms": 1.5474149614088901,
+      "stable": true
+    },
+    "service": {
+      "below_5ms": 12,
+      "median_abs_ms": 0.06306111397530234,
+      "stable": true
+    }
+  }
+}
