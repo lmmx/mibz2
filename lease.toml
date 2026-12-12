@@ -1,0 +1,14 @@
+id = "decoder-composition--selective-thin-island-elimination"
+holder = "antigravity"
+instance = "4e916f47dc7829bb"
+session = "bcbe2810a2d8"
+claimed_at = "2026-12-12T17:04:30+00:00"
+expires = "2026-12-12T20:04:30+00:00"
+owned_paths = ["research/composition-probes/selective-thin-island-elimination/"]
+mechanisms = ["zero-split-thin-strip-elimination", "budgeted-thin-promotion-island-ledger"]
+programmes = ["decoder-composition"]
+question = "Can topology-selective (zero-split, non-shattering, or split-budgeted) thin-strip elimination inside OpenCells's interval exchange directly construct literal islands and longer return words at construction time—without enumerating the full inverse cycle, dense LF, HashMap interning, or the 301 MB supplied island programme—and what exact conservation law governs retained-row elimination vs interval-exchange construction cost and end-to-end acquisition-to-delivery performance (paired with both dense and direct post-RLE1 evaluation) across all 431 Wikidata blocks?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement"]
+checkpoint = "research/selective-thin-island-elimination"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
