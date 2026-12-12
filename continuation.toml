@@ -9,3 +9,6 @@ key = "scanner-root-arity--check-lab"
 next = "Diagnostic only, never merge #3116. Verify the C5 standing template, exact lab pin, prior spent tag retirement, route, tests, parity and ordinary ownership before requesting the two slots frozen in #3114. Check the single-flight limit and handoff first."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "e6617bc1ab59"
+waiter_until = 1797104131
