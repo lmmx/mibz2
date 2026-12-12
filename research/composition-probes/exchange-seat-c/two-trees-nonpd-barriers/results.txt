@@ -1,0 +1,54 @@
+=== CHECK 1: Theorem 1 — Fixed-Width Biclique-Exempt PD-Star-Free(r_0) Still Has Ratio >= 2 ===
+  Exact Dinic OPT confirmed on W_pd^(2)(4,3)=26 and W_pd^(3)(5,2)=26.
+  Control: PD-Star-Free(1) cures W_pd^(1)(12,12) (180/180 = 1.0000x, 24 exemptions vs PD-DM-Star 312/180 = 1.7333x) and W_comb(3,12,100) (139/139 = 1.0000x).
+  Random stress: 300/300 realizable lists passed (0 violations of <= 2*OPT, worst = 9/8 = 1.1250).
+  Break PD-Star-Free(r0=1) on W_pd^(2)(K= 8, L= 8) [OPT= 96]: dm_star=uniform=144 (1.5000x -> 2.0000; late post-waste exemptions dm=8, un=8)
+  Break PD-Star-Free(r0=1) on W_pd^(2)(K=12, L=12) [OPT=192]: dm_star=uniform=312 (1.6250x -> 2.0000; late post-waste exemptions dm=12, un=12)
+  Break PD-Star-Free(r0=1) on W_pd^(2)(K=16, L=12) [OPT=248]: dm_star=uniform=416 (1.6774x -> 2.0000; late post-waste exemptions dm=12, un=12)
+  Break PD-Star-Free(r0=2) on W_pd^(3)(K=16, L=12) [OPT=260]: dm_star=uniform=416 (1.6000x -> 2.0000; late post-waste exemptions dm=24, un=24)
+
+=== CHECK 2: Theorem 2 — Sharp Minimax Optimality of theta = 1 Across PD-Cap(theta) ===
+  [2A] theta < 1 on static L-layer (r-1 short + 1 long) x K bicliques (r = theta*K) -> 1 + 1/theta > 2:
+    theta=0.25, r= 5, K=20, L=16 [OPT=136]: uniform=440 (3.235x!) | dm_star=440 (3.235x!) | theta=1.0 control=136 (1.000x) [limit 1+1/th=5.00x]
+    theta=0.50, r=10, K=20, L=16 [OPT=216]: uniform=520 (2.407x!) | dm_star=520 (2.407x!) | theta=1.0 control=216 (1.000x) [limit 1+1/th=3.00x]
+    theta=0.75, r=15, K=20, L=24 [OPT=424]: uniform=880 (2.075x!) | dm_star=880 (2.075x!) | theta=1.0 control=424 (1.000x) [limit 1+1/th=2.33x]
+  [2B] theta > 1 & theta = inf (`uniform`) on Stride-2 Equal-Degree Spine-Comb W_eq(K, D) -> 1 + theta (and K-1 -> inf):
+    theta=1.5, W_eq(K=22, D=36) [OPT<=556]: uniform(th)=1116 (2.007x!) | uniform(1.0)=896 (1.612x) [limit 1+th=2.50x]
+    theta=2.0, W_eq(K=16, D=36) [OPT<=328]: uniform(th)= 720 (2.195x!) | uniform(1.0)=496 (1.512x) [limit 1+th=3.00x]
+    theta=3.0, W_eq(K=16, D=52) [OPT<=360]: uniform(th)= 962 (2.672x!) | uniform(1.0)=528 (1.467x) [limit 1+th=4.00x]
+    theta=inf (Uniform-DM), W_eq(K= 8, D=60) [OPT<=184]: uniform(inf)= 848 (4.609x!) | uniform(1.0)=314 (1.707x) [limit K-1=7x]
+    theta=inf (Uniform-DM), W_eq(K=12, D=80) [OPT<=304]: uniform(inf)=1772 (5.829x!) | uniform(1.0)=513 (1.688x) [limit K-1=11x]
+  [2C] theta > 1 (`dm_star`) on Unsplit Padded Degree-Ladder W_lad^clean(K, delta) -> 1 + theta:
+    W_lad^clean(K=12, delta= 60) [OPT<= 862]: th=1.0: 1344(1.559x) | th=1.5: 1574(1.826x) | th=2.0: 1768(2.051x) | th=3.0: 2063(2.393x) | th=5.0: 2439(2.829x)
+    W_lad^clean(K=16, delta=100) [OPT<=1854]: th=1.0: 3059(1.650x) | th=1.5: 3651(1.969x) | th=2.0: 4187(2.258x) | th=3.0: 5094(2.748x) | th=5.0: 6369(3.435x)
+    W_lad^clean(K=20, delta=120) [OPT<=2798]: th=1.0: 4680(1.673x) | th=1.5: 5624(2.010x) | th=2.0: 6519(2.330x) | th=3.0: 8119(2.902x) | th=5.0:10568(3.777x)
+
+=== CHECK 3: Theorem 3 — Global-Balance-DM(lambda) Faces Exact max(1 + 1/lambda, 1 + lambda) >= 2 Wall ===
+  [3A] Static asymmetric star-chain W_asym(K=20, D=200) [OPT=220] -> 1 + 1/lambda:
+    lambda=0.5: tot= 545 (P=183, S=362) ratio=2.477x [limit 1+1/lam=3.000x]
+    lambda=1.0: tot= 382 (P=192, S=190) ratio=1.736x [limit 1+1/lam=2.000x]
+    lambda=1.5: tot= 324 (P=195, S=129) ratio=1.473x [limit 1+1/lam=1.667x]
+    lambda=2.0: tot= 295 (P=197, S= 98) ratio=1.341x [limit 1+1/lam=1.500x]
+  [3B] Credit-poisoning disjoint union W_bank(3, M) + W_comb(3, B, D) -> 1 + lambda:
+    lambda=1.000 (M=200, B=12, D=20) [OPT<=262]: tot= 462 (P= 232, S=230) ratio=1.763x [limit 1+lam=2.000x]
+    lambda=1.500 (M=250, B=16, D=26) [OPT<=330]: tot= 700 (P= 420, S=280) ratio=2.121x [limit 1+lam=2.500x]
+    lambda=1.618 (M=250, B=18, D=26) [OPT<=336]: tot= 748 (P= 462, S=286) ratio=2.226x [limit 1+lam=2.618x]
+    lambda=2.000 (M=300, B=22, D=30) [OPT<=402]: tot= 999 (P= 666, S=333) ratio=2.485x [limit 1+lam=3.000x]
+    lambda=3.000 (M=300, B=32, D=32) [OPT<=434]: tot=1361 (P=1021, S=340) ratio=3.136x [limit 1+lam=4.000x]
+
+=== CHECK 4: Theorem 4 — Rand-PD(F, uniform) Exact <= 2 & Sharp = 2 Fluid Barrier vs Correlated Randomization ===
+  [4A] 150 random realizable word lists (5 MC trials each) — worst 5-trial mean ratio: U[0,1]:1.123x, U[0.5,1]:1.117x, Exp(1):1.240x
+  [4B] Fluid-limit barrier G(v)=G(u) -> 2.000x on L-layer K x K short-word bicliques {(a_i, c_t, b_j)}:
+    K=12, L=10: U[0,1]: 207.6/144 (1.442x, layer=1.530x) | U[0.5,1]: 210.4/144 (1.461x, layer=1.553x) | Exp(1): 227.2/144 (1.578x, layer=1.693x)
+    K=24, L=10: U[0,1]: 449.8/288 (1.562x, layer=1.674x) | U[0.5,1]: 442.4/288 (1.536x, layer=1.643x) | Exp(1): 476.6/288 (1.655x, layer=1.786x)
+    K=40, L= 8: U[0,1]: 629.2/400 (1.573x, layer=1.716x) | U[0.5,1]: 614.2/400 (1.536x, layer=1.669x) | Exp(1): 668.2/400 (1.671x, layer=1.838x)
+    Asymmetric M=80 x K=6, L=8: Exp(1) layer=2.635x (-> 2.000x!) vs U[0.5,1] layer=1.000x (skips rows at y < 0.5)
+  [4C] Correlated side-level randomization separation (exact + live Monte Carlo):
+    Round 18 abstract K= 4 x  4: side-coin exact=23/20=1.1500 (MC=1.1521, limit 5/4=1.2500 vs det 2.0000)
+    Round 18 abstract K=16 x 16: side-coin exact=83/68=1.2206 (MC=1.2191, limit 5/4=1.2500 vs det 2.0000)
+    Round 18 abstract K=64 x 64: side-coin exact=323/260=1.2423 (MC=1.2417, limit 5/4=1.2500 vs det 2.0000)
+    Symmetric realizable A^pm(K= 4): side-coin exact=13/12=1.0833 (MC=1.0831, limit 9/8=1.1250 vs det >= 3/2)
+    Symmetric realizable A^pm(K=16): side-coin exact=49/44=1.1136 (MC=1.1106, limit 9/8=1.1250 vs det >= 3/2)
+    Symmetric realizable A^pm(K=64): side-coin exact=193/172=1.1221 (MC=1.1233, limit 9/8=1.1250 vs det >= 3/2)
+
+ALL ROUND 22 CHECKS PASSED in 312.35s.
