@@ -11,4 +11,4 @@ question = "Finish the already frozen paired release accounting on the now retur
 draws_on = ["392771e38d849b5442dd2551858b40c79065a900:research/composition-probes/tour-release"]
 checkpoint = "research/tour-paired-return"
 base = "75c886bad6f14c8ad8097218b0be8484c2b0226e"
-released = false
+released = true
