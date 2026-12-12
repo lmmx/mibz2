@@ -22,6 +22,8 @@ At extension, master was `b69d2c101b5dccb55619909c92b40203e47471cf`. The [first 
 
 Compare operations that change mathematical work without moving physical completion, and mathematically equivalent computations that move into different physical regimes. Seek new elementary operations suggested by the measurements. Investigate the actual admission delay and reusable experimental apparatus alongside the physical work. Keep open publication and the independence of all six other inquiries and seats.
 
+The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
+
 ## Initial activation · 12 December 2026 (bounds superseded)
 
 The owner constituted D directly in the existing physical inquiry at **15:27:50 UTC**. [Publication authority](interventions/README.md#authorised-to-intervene) applies to independent physical research. The same session continues from research startup `4caaf42a61be6b1f4a9d15e6bdce27971ad9048a`. Activation master was `fc99b663a71e9b334f239356074982ba522f8372`. **One evidence-backed cycle, firm cutoff 2026-12-12 17:27:50 UTC.** This replaces the initial two-cycle scope. No automatic successor.
