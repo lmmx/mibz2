@@ -1,0 +1,78 @@
+#include "chain_read.hpp"
+#include <fstream>
+#include <chrono>
+using namespace chains;
+using namespace std;
+using Clock=chrono::steady_clock;
+uint64_t checks=0,turns=0;
+u read32(istream&f){u x;f.read((char*)&x,4);assert(f);return x;}
+void test(const Builder&b,u block,u mark,const Bytes&truth){
+    Net g(b);
+    Text t(b,g);
+    Link link(g);Pin at=pin(b,mark);
+    if(at.at==none){
+        Ready x(b);assert(x.decode(b,mark)==truth);
+    }else assert(link.answer(g,t,at,b.n)==truth);
+    u words=t.lf.size(),frozen=b.n-u(b.stats.back().weighted);
+    uint64_t ledger=words+frozen+8*g.a.size(),defaults=0;
+    u prev=g.mass;
+    for(u i=1;i<=8;i++){
+        auto then=Clock::now();
+        Plan p(g,at);
+        auto ns=chrono::duration_cast<chrono::nanoseconds>(Clock::now()-then).count();
+        auto&h=p.h;
+        Link next(h);
+        link.check(p,next,at);
+        then=Clock::now();
+        Text w(t,p);
+        auto spell=chrono::duration_cast<chrono::nanoseconds>(Clock::now()-then).count();
+        if(p.pin.at!=none)assert(next.answer(h,w,p.pin,b.n)==truth);
+        checks++;turns+=g.mass;
+        auto x=p.bill;
+        u total=0,chunks=0;
+        for(auto&e:h.a){total+=e.len*e.width;chunks+=((e.len+31)/32)*e.width;}
+        assert(total+frozen==b.n);
+        ledger+=8*h.a.size();
+        defaults+=4*g.v.size();
+        if(block)cout<<block<<'\t'<<b.n<<'\t'<<b.k<<'\t'<<i<<'\t'<<b.g.mass<<'\t'<<b.stats.back().runs<<'\t'<<h.v.size()<<'\t'<<h.a.size()<<'\t'<<h.r.size()<<'\t'<<h.mass<<'\t'<<x.tax<<'\t'<<x.cycles<<'\t'<<x.bands<<'\t'<<x.eruns<<'\t'<<x.switches<<'\t'<<x.slices<<'\t'<<x.tree_peak<<'\t'<<x.width_peak<<'\t'<<x.searches<<'\t'<<x.maxpath<<'\t'<<x.memory<<'\t'<<g.bytes()+h.bytes()<<'\t'<<w.lf.size()<<'\t'<<chunks<<'\t'<<ledger+8*h.mass<<'\t'<<defaults<<'\t'<<ns<<'\t'<<spell<<'\n';
+        if(h.mass==prev)break;
+        prev=h.mass;g=move(h);at=p.pin;t=move(w);link=move(next);
+    }
+}
+void tiny(u sigma,u end){
+    for(u n=1,max=sigma;n<=end;n++,max*=sigma)for(u value=0;value<max;value++){
+        V<u> input;u x=value;
+        for(u i=0;i<n;i++){
+            byte_t a=x%sigma;x/=sigma;
+            if(input.size()&&byte_t(input.back())==a)input.back()+=256;
+            else input.push_back(256+a);
+        }
+        Truth t(input,false);Builder b(input);
+        for(u k:{0,1,4,8}){
+            while(b.k<k)b.advance();
+            for(u p=0;p<n;p++)test(b,0,p,t.answer(p));
+        }
+    }
+}
+int main(int argc,char**argv){
+    tiny(2,10);tiny(3,7);
+    cerr<<checks<<" marked rounds, "<<turns<<" early slots tiny\n";
+    if(argc==1)return 0;
+    assert(argc==3||argc==4);
+    ifstream in(argv[1],ios::binary),raw(argv[2],ios::binary);assert(in&&raw);
+    u block=0;checks=turns=0;
+    cout<<"block\tn\tk\tstep\tm0\tr0\tv\tarcs\truns\tm\ttax\tcycles\tbands\teruns\tswitches\tslices\tpeak\tstack\tsearch\tmaxpath\ttmp\tgraphs\tspell\tchunks\tledger\tdefaults\tbuild_ns\tspell_ns\n";
+    while(in.peek()!=EOF){
+        ++block;u r=read32(in);
+        V<u>input(r);in.read((char*)input.data(),4*r);assert(in);
+        Builder b(input);u mark=read32(raw);
+        Bytes ref(b.n);raw.read((char*)ref.data(),b.n);assert(raw);
+        for(u k:{1,4,8,16,32}){
+            while(b.k<k)b.advance();
+            test(b,block,mark,ref);
+        }
+        if(argc==4&&block==u(atoi(argv[3])))break;
+    }
+    if(argc==3)assert(block==431&&raw.peek()==EOF);
+    cerr<<block<<" real blocks, "<<checks<<" marked rounds, "<<turns<<" early slots checked\n";
+}

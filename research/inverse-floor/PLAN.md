@@ -1582,3 +1582,49 @@ frozen <=0.5n. Measure trims, joins, peak temporary and time. No
 credit for order unless real spelling variant also checked. If it
 fails, test the hypothesis that vertex count, not events, is the
 residual bottleneck. Consider moving vertex boundaries.
+
+AA result · FOUR-ROUND MISS. The AVL sequence kept ordinal intervals
+only. 192,632 tiny marked rounds. 11,054 real marked rounds and
+1,172,754,897 prior slots fully verified. Z matched at round one.
+At k32 fourth, 1,420,794 slots (0.6775%), 1,083,960 runs (47.8% of
+input runs of this U graph), 683,648 packets and a 99,131,648 B
+ledger. At eighth 989,284 slots (0.4717%), 116,006,304 B and 146.90
+MB for a *flat* dictionary. Neither is a complete pass. The ledger
+can fit 8 B per level packet on this domain by retaining (<2^20)
+previous ID, byte length and next-on-default ID. Level zero uses a
+flat offset in place of the previous ID. 8 B per final control plus
+frozen and material. The defaults column prices an additional per-
+vertex table if the next default is not directly packed. The stored
+verification graphs and scanner arrays are larger. Per-block inputs,
+raw rows, pricing and counters in layers.py layers.tsv. One illustrative
+VM sum from U, 1.392 s at k32 through fourth, 2.179 through eighth,
+before final evaluation. k1 after eighth still 77.106 M visits: too
+few states for a sharp prediction. The cycle tax is small at k32.
+
+### AB · predict the next packet given this one, then discard the lift
+
+Lift a stable packet graph by making each *arriving packet* a vertex,
+in rank order, and taking realized consecutive packet pairs as new
+arcs. Split the outgoing run list at incoming boundaries, collect
+equal departing IDs f only inside an arriving packet e. They reach
+one subinterval of f. This is a new stable packet graph in O(R+E)
+with at most R+E−V runs. All slots at identical numeric addresses.
+New labels alias the old departing packet f. Apply AA, choosing a
+widest next f for each e and breaking cycles as before. Default
+successors are now a partial function **on old packet IDs**. A new
+exception label needs only the old f and a length, continuing on
+that shared function. The much larger lifted graph can disappear
+from the recipe. Count aliases by (old f, realized length), without
+assuming they retain the same next default at the following level.
+
+This changes boundaries *to improve prediction*. It can also enter
+at order zero with one vertex and a loop per L symbol, using no
+lexical levels of U. Compare the original grid 0,4,8,16,32 through
+four lifts or no change. Same tiny cases as AA, every transfer
+including the interim lift, direct old-packet recipe execution,
+finite marked answer and frozen cases. Price 8 B per old and new
+packet as above plus level zero spelling, final 8 B per control,
+without an intermediate lift. Require <=0.5% n visits, <=1.25x initial
+runs and <=50% n recipe within four rounds from 32. Additional
+question: can direct from L reach 8% visits with <=1.25r runs by
+round four? Compare work and time. Cost of readout still separate.
