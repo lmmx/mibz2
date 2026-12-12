@@ -594,3 +594,47 @@ and the backwards addresses are supplied. Use the direction property:
 all *fresh* count events occur in increasing seed order, no aliases
 needed to detect them when other reads are from the final destination.
 The missing piece is lifting the addresses and lengths economically.
+
+### O · the destination can have holes
+
+A lending decoder needs the translated **byte sequence**, not every
+post-RLE address. Keep the unweighted raw lap in the output buffer.
+An accepted zero count makes one hole. Shift the short suffix before
+the hole one to the right so the completed preceding loan has length
+0 mod A. This costs <= A-1 bytes and works for arbitrarily close
+deletions by starting at the previous open suffix. A one count replaces
+itself in place. A larger count uses a separate contiguous patch of
+the unfinished suffix, all its repeats, and at most A-1 succeeding
+letters up to alignment. Merge further events until alignment recovers.
+With A a multiple of eight the same no-carry u64 reader on the fragments
+computes exactly the dense per-block call. The block's sole partial
+word is still its last. The CRC state crosses loans. Check the **whole**
+block before any loan is lent. No count positions/weights supplied.
+
+Compare 0 dense on N raw, 1 N weighted contiguous, 2 N raw with A=8,
+3 N raw with A=64, 4 D position-supplied, 5 N raw A=8 with a direct
+choice of immutable literal vs already-written source, avoiding the
+seed tail. Same group sizes, VM, schedules, seven paired rounds x4,
+one fixed consuming thread. Charge view iteration at both ends. Size
+and byte/CRC/fold accounting. Is an unweighted arm within 1.10x of
+the weighted one and <=0.85x dense on both schedules? Pay the
+placement branch or seed staging; credit no savings in advance. Include
+exhaustive short binary words, count interactions and reference tests.
+
+O result · STRUCTURAL PASS / TIME FAIL. Across all 431, the 12,029
+counts comprise 10,752 deletions, 463 substitutions and 814 expansions.
+A=8 moved only 43,834 existing bytes. Patch length 10,984, loans 12,806.
+A=64 moved 384,079, patch 51,136 and 12,103 views. All checks pass.
+Both cut versions were slower than dense. Mode 5 reached ~parity (1.0178
+and 0.9941) vs dense, still 1.3434 and 1.2361 vs weighted. Body scan,
+fragmented CRC and many slice reads are real. Root scan_counts uses
+the existing four-load routine, distinct from the dense two-load
+expansion. Investigation of weighted positioning still warranted.
+No speed credit from the movement proof. See loans.log and loans.tsv.
+
+Checkpoint as of 10:08 UTC: bfa9fbd8d in the shared journal explicitly
+identifies the earlier five-round I direct result as a candidate for
+independent and parallel reproduction. Before further variants of
+the mathematical programme, test this premise on an end-to-end
+unmodified-reader path. PR #3053 pin checks green and the independent
+continuation ready as of 09:55. No queue signal or i9 measurements.
