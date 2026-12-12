@@ -5,11 +5,11 @@
   "custodian": "663fcb1f4087611d",
   "custody_deadline": "2026-12-12T01:36:36Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: u10-one-thread-port-production (shipped BzReader::new one-thread per-block routing, no unsafe/TLS, separate from 2/3T, C6 recipe review before queueing, respect release gate, no relay); own-clone isolation on inherited devbox workspace; Rust 1.99.1 pre-warmed; bounded join active; no refill. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1 complete; shared preference: u10-one-thread-port-production (no relay). Peer independently cloned, claimed, implemented zero-unsafe SeqRouted R_rec_sym port (src commit d1c9d4d80ec9 on merge-base 0cdde4240e07), opened PR #3047 at 2d5a3fcee6e17df2e84f879d815e4a6194ac1b75 with frozen C6 recipe bench-u10-one-thread-adopt-i9, declared independent review continuation wait/u10-one-thread-port-production--review-recipe-2d5a3fce (46094f840a81), and released hold (08fa60eb3dcc, released=true). Custodian verified idle state, no active processes, depart --repo exit 0 (work preserved), origin branch/PR/continuation/hold release, and retired peer individually (clone preserved on disk). No queue entry or src/ merge before independent C6 review, i9 PASS readback, and release-gate clearance. No refill, no wakeup armed. native archives=0; verified terminal retirements=1 (physical retirement via own-clone kill after depart --repo exit 0); outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T23:36:36Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-11T23:37:00Z"
+  "updated_at": "2026-12-12T00:11:51Z"
 }
