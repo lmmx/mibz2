@@ -1,0 +1,14 @@
+id = "decoder-composition--side1-covering-guarded-pool"
+holder = "antigravity"
+instance = "378ddc7cec7cf671"
+session = "7e614bd60e4f"
+claimed_at = "2026-12-12T17:05:05+00:00"
+expires = "2026-12-12T20:35:05+00:00"
+owned_paths = ["research/composition-probes/side1-covering-guarded-pool/"]
+mechanisms = ["endpoint-side1-covering-pool", "flat-cover-guarded32-eval"]
+programmes = ["decoder-composition"]
+question = "Can zero-hash Side-1 U-order monotone-stack equality and prefix-covering deduplication fused into OpenCells endpoint.rs (assign_bottom sweep) replace ExprStore hashing and HashMap excursion interning, shrink Flat spelling below ExprStore, and drive a compact 32-byte guarded covered-pool evaluator (with and without sparse RLE1 count stops) on a complete acquisition-to-delivery cost ledger across all 431 Wikidata blocks?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/flat-spelling-tour-factorial", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1514-inverse-lexical.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1544-inverse-i9.md"]
+checkpoint = "research/side1-covering-guarded-pool"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
