@@ -7498,3 +7498,33 @@ rank. Investigate alternatives that do not buy a full
 mask or a preparatory traversal, and what joint ordering
 can actually be inferred. Distinguish paid passes, unknown
 content of locations, late choices and immutable metadata.
+
+CM24 a · ./shelf.sh && python3 shelf.py. Control prices
+agree with prior per-block fixed and low40a. Bare selection,
+free letter 4B compact 78.434ms, bare rank 83.787ms. Actual
+jointly spellable (one d,word per 64B line) 83.11ms,
+403.196 MB ×1, including 90.88 MB padding, packed roles.
+Compatible prefixes, carrying length in incoming address,
+82.88ms and 395.634 MB. Low40a still 84.89ms, fixed 94.24.
+8-slot shared words cost fewer bytes but more service in
+every rule. No paid admission or speed inference.
+
+CM24 a2 · One address can use two different words. Let
+the high bits dropped on the link path index one of 1…4
+descriptors at the front of a 64B line, each (d,W) in
+four bytes. Read it independently from the incoming name.
+Each additional descriptor takes one of sixteen positions
+from links, so a full single-word line still carries
+fifteen. Compare greedy maximal prefixes with 1,2,3,4
+classes in selected F order (including interleaved d),
+in d then F order, and the latter after separating all
+full constant runs into their own 15s and keeping the
+residues in d,F order. Measure all three selection rules,
+within-line collisions, padding and active capacity,
+header changes, single service charge. Check the known
+controls. In a separate case compare a lower count:
+each answer class with n occurrences requires at least
+ceil(n/15) headers, so count all pointers and that minimum.
+The key virtue of F grouping is the physical address can
+be acquired by a single forward advancement across y
+even before arriving at its own predecessor.
