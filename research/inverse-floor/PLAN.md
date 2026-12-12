@@ -8361,3 +8361,42 @@ graded queues. 0.5448 write-phase ratio vs one head local,
 2/7 lower. No overall improvement over both controls. 84
 complete passes and checked edge cases. Further work should
 attack the dependency of the **production** of the holes.
+
+## CO · concurrent discovery without a completed graph
+
+Can independent paths issue first visits together, sharing
+the same in-progress translations? Unfold the grammar with
+a strict width test **before** consulting the memo. A step
+that exactly fits a whole strip of the same width is always
+a primitive. Calls go to strictly greater widths. A blocked
+stack must point to an owner with greater current width,
+so cycles are impossible. Need a proof justifying this new
+equality rule independently of the order of first service.
+Proposed proof via the acyclic precedence of equal aligned
+strips along paths avoiding a cut. Then an owner holds the
+entire physical first appearance, possibly in a different
+lane. At closure normalize effects in that lane. No prior
+knowledge of output order or path lengths.
+
+CO a structural preregistration. Singletons, counting in L
+order starting with zero, every s = 1,4,16,64,256,1024,
+4096 plus primary. Ascending cut order, lanes take a new
+path as soon as free. K = 2,4,8,16,32,64 slots, conflicts
+serialized in lane order. Every round at most one action
+per live slot. One action to start a cut, primitive or
+first-open at a fresh strip, use a sealed translation,
+close one frame or detect a terminal. If already busy
+at a required wider strip, count a lost slot even on the
+first such probe. Recheck in subsequent rounds. Separately
+charge inactive tail. Seek the fewest extra cuts allowing
+>=90% of the ideal K-way throughput of these actions,
+relative to a **single cut**, on summed pin rounds. Give
+no credit here for suppressed memory accesses or exponent
+operations, price costs of cuts in later embodiments.
+Measure maximum, empty and full calls, lane payload skew,
+other-lane donors and dependence stalls. Require fresh,
+sealed, scalar work, all translations, raw and expanded
+length, counts and order identical to sequential single
+cut. Validate path equality against direct walk. Also
+try irregular schedules on arbitrary small exchanges with
+several cycles and zero weights. No timing inference.
