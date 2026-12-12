@@ -1,0 +1,11 @@
+action = "last-ci"
+by = "codex"
+claim = "scanner-edge"
+critical = false
+declared_at = 1797117852
+dep = "pr:3143@cc9e9a9817d6ba4f26a9e2b1df105acff6182a8b"
+independent = false
+key = "scanner-edge--last-ci"
+next = "Exact CI for last validation only under #3142. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
+priority = 1
+state = "waiting"
