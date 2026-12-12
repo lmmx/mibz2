@@ -8400,3 +8400,13 @@ length, counts and order identical to sequential single
 cut. Validate path equality against direct walk. Also
 try irregular schedules on arbitrary small exchanges with
 several cycles and zero weights. No timing inference.
+
+CO a result · [Concurrent discovery](convergence.md).
+Coverage + strict width controls equality and excludes cycles.
+All 42 parameter cells per block matched exact translations
+and lengths. Small tests 111,111 random interleavings.
+For K=2,4,8,16, s=4096,1024,256,64 largest tested strides
+at ≥90% of 22,532,290/(K * rounds). 32 and 64 below. No
+cycle price. K8 s256 put 75.02% of all long calls on a
+different lane from the source. Over 144.55 MB in all such
+reuses. Stalls only 2.81% yet a single wait of 4,194 rounds.
