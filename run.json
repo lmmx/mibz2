@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 21 PASS verified and peer PARKED at 12:23Z: round/21 ref bec6cb1e02 (kind pass); no acks owed; lease 04f070b34522 released; frontier hold session acc78f9af065 released=true; peer idle, unpushed_work=false; depart 'work preserved'. Pass reason: interleaved exact searches timed out (four bounded, memory-capped exit-124 runs, disclosed); unfinished scratch kept outside repo. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A peer resumed (same session) for Round 22 at 12:24Z; wake = open round start 852252e194; timeout policy not enabled; no acks owed at resume; spend note given against repeating the timed-out 1140#1 search. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T12:23:19Z"
+  "updated_at": "2026-12-12T12:23:30Z"
 }
