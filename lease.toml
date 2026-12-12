@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--width-ordered-budget-one-closure"
+holder = "antigravity"
+instance = "6d52f4551d4b0973"
+session = "de2438260369"
+claimed_at = "2026-12-12T08:32:06+00:00"
+expires = "2026-12-12T10:32:06+00:00"
+owned_paths = ["research/synthesis/width-ordered-budget-one-closure/"]
+mechanisms = ["width-ordered-budget-one-closure"]
+programmes = ["grothendieckian-synthesis"]
+question = "Can width-ordered closure at budget one replace dynamic cut discovery with a mathematical invariant (exposing new cuts only at strictly smaller widths), eliminate rank/bitmap/duplicate-offer work, and expose a directly evaluable or composable 1-core representation?"
+draws_on = ["research/foundations/connection-cores/README.md@bc8fb453e4a722569ada73b38088a68fde6bdd95", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0505-independent-static-intervals.md@bc8fb453e4a722569ada73b38088a68fde6bdd95", "docs/journal/2026-12-12-swarm-choices-after-persistent.md@bc8fb453e4a722569ada73b38088a68fde6bdd95"]
+checkpoint = "research/width-ordered-budget-one-closure"
+base = "bc8fb453e4a722569ada73b38088a68fde6bdd95"
+released = false
