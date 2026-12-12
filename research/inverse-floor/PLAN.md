@@ -7904,3 +7904,26 @@ threshold requires a rational penalty, refine only the
 graph still undetermined by the two bracketing cuts.
 Explore conditions permitting simple unit changes or
 the stronger requirement that every mixed run pay once.
+
+CM25 f first · ./extremes.sh && python3 extremes.py >extremes.txt.
+Price 1 brackets the 0.1% removal budget with optimal
+solutions, ambiguity SCC size ≤2. For 1%, maximal removal
+at price 3 is 1,704,159 and minimal at price 4 is
+2,036,522. This leaves only 332,363 eligible choices
+in the bracket. Continue by constructing the restriction,
+rational slope search and integral attainment if possible.
+
+CM26 first · ./fibre.sh && python3 fibre.py >fibre.txt.
+64,822 distinct choices, 63,902 nonempty, 16,314 safe
+profiles. All lexical assertions hold. Safe head and tail
+both give independent word parses. ONE one-byte fallback
+on each only. Unexpected: all 12,030 cyclic candidates
+of the original low reset are AT a boundary, zero
+interior. 12,029 at descending cuts and zero interior.
+Certified head excludes pending counts by moving nearly
+a million boundaries, from a 70.28 MB product to 76.89 MB.
+Before choosing it, test whether all actual count positions
+are a union of full F letter groups or even a single low
+prefix. What information does a reader need if the next
+anchor already identifies that the first raw symbol is
+a count? Seek certification without the dense order.
