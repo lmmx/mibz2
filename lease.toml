@@ -1,14 +1,14 @@
-id = "decoder-composition--mixed-width-interleaved-entropy"
+id = "decoder-composition--compound-mtf-collective-front"
 holder = "antigravity"
-instance = "cf149941501abace"
-session = "c9bdec459843"
-claimed_at = "2026-12-12T17:13:27+00:00"
-expires = "2026-12-12T19:13:27+00:00"
-owned_paths = ["research/composition-probes/mixed-width-interleaved-entropy/"]
-mechanisms = ["adaptive-mixed-width-l1d-multilane-huff", "avx2-nibble-shiftmask-magic-discovery"]
+instance = "92c2b7e5eff54335"
+session = "597df3d8f8b0"
+claimed_at = "2026-12-12T17:13:40+00:00"
+expires = "2026-12-12T20:13:40+00:00"
+owned_paths = ["research/composition-probes/compound-mtf-collective-front/"]
+mechanisms = ["compound-pair16-triple8-mtf-permutation", "single-pass-regbitmap-mtf-front", "two-chain-equivariant-avx2-mtf"]
 programmes = ["decoder-composition"]
-question = "Can collective AVX2 nibble-shiftmask 48-bit BLOCK_MAGIC discovery (<0.5% inline tax, zero L1d table loads) composed with an adaptive L1d-budgeted mixed-width (B in {8,9,10} packed into <=14 KiB/lane from read_selectors weights and min_len) multi-lane interleaved Huffman scanner cut single-core paid entropy acquisition CPU across both Wikidata and 6-table Text/Random/Records/Runs (solving dead-end #81/#96's 48 KiB L1d overflow and +3.5-6.6% scalar finder tax) and shrink BzReader's serial scanner floor under Stock OpenCells and Flat+Tour with exact symbol/byte/malformed-input parity?"
-draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/notebook/2026-12-02-scanner-u16-two-lane/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/mixed-width-interleaved-entropy"
+question = "Can collective compound MTF permutation actions (PAIR16 4 KiB 2-moves-in-1-vpshufb, TRIPLE8 8 KiB 3-moves-in-1-vpshufb, and STEP16 f1-bypass) combined with single-pass register-only 64-symbol bitmaps (zero heap lit/one passes), compact u8 SymBuf consumption, direct Open FoldSink emission, and two-chain equivariant AVX2 MTF interleaving cut paid MTF+RLE2 front CPU, instruction count, and memory traffic across Wikidata, text, random, records, and runs while preserving exact bytes and malformed-input parity?"
+draws_on = ["e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-12-lowest-measured-decoding-floors.md", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:src/runs.rs", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:src/mtf.rs"]
+checkpoint = "research/compound-mtf-collective-front"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
