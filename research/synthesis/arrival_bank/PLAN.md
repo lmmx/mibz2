@@ -1,0 +1,3 @@
+# Can the spelling bank use the address supplied by closure?
+
+After [pull](../pull/README.md) and [D's two uses for address bits](https://github.com/lmmx/mibz2/commit/069ced902), 12 December. None of the large pull cases fit 17+15. New interval names are granted before letters have been accumulated. Use the *returned* target bank at publication. A single completed interval can cross a bank boundary only once per boundary globally because the returned addresses partition the slot universe. Contrast with bucketing by request addresses, which also works at closure, and test distributing the work across banks using both endpoints. Leave the problem of the cost of the underlying activation and excess slot count visible.

@@ -70,7 +70,7 @@ struct Engine{
         z.cuts++;
         z.event++;
     }
-    void execute(int v){
+    template<class Writer> void execute(int v,Writer &writer){
         assert(!done[v]);
         done[v]=1;
         order.push_back(v);
@@ -79,7 +79,7 @@ struct Engine{
         z.event++;
         g.each(p.out,[&](Port h,int k){
             auto &u=wire[k];
-            if(u.first<0){assert(!done[h.head]||v==h.head);bind(k);}
+            if(u.first<0){assert(!done[h.head]||v==h.head);bind(k);writer.reserve(u.ticket,h.len);}
             z.event++;
             if(start<0)start=u.first;
             else word[tail].next=u.first;
@@ -117,6 +117,7 @@ struct Engine{
                         assert(route[at+r].target<0);
                         route[at+r]={b,to+r};
                     }
+                    writer.emit(at,take,to,block.text);
                     z.writes+=take;z.closed++;z.active--;
                     z.sum+=take*block.text.size();
                     z.largetext=max(z.largetext,int(block.text.size()));
@@ -131,7 +132,8 @@ struct Engine{
     }
     // No oracle of strip order. At a miss it suffices to know which node
     // is waiting for a whole interval of tickets including the requested one.
-    Bytes run(){
+    template<class Writer> Bytes run(Writer& writer){
+        writer.reserve(0,1);
         int key=0,at=0;
         Bytes out;out.reserve(g.n);
         while(at<g.n){
@@ -142,7 +144,7 @@ struct Engine{
                 assert(s.base==p&&s.waiting>=0&&p<=key&&key<p+s.width);
                 z.nonhead+=p!=key;
                 z.queries++;
-                execute(s.waiting);work++;
+                execute(s.waiting,writer);work++;
                 assert(key<int(route.size()));
             }
             if(!z.pulls){z.first=work;z.initial=z.event;}
@@ -150,6 +152,7 @@ struct Engine{
             z.pulls++;z.waiting+=work>0;
             z.longest=max(z.longest,work);
             auto &r=route[key];auto &t=word[r.id].text;
+            writer.request(key,r.target,t);
             assert(!t.empty()&&word[r.id].waiting<0);
             int d=min(int(t.size()),g.n-at);
             out.insert(out.end(),t.begin(),t.begin()+d);
@@ -157,13 +160,19 @@ struct Engine{
         }
         z.ready=order.size();
         // Finish all unused components for the structural controls.
-        for(int i=0;i<g.r;i++)if(!done[i])execute(i);
+        for(int i=0;i<g.r;i++)if(!done[i])execute(i,writer);
         assert(!z.active&&z.sum==g.n&&z.writes==int(route.size()));
         assert(z.closed==int(word.size())&&z.cuts+z.splits==z.closed);
         assert(z.splits<=int(g.arcs.size())-g.r);
         assert(z.updates+z.copies==z.bytes);
         return out;
     }
+    struct Empty{
+        void reserve(int,int){}
+        void emit(int,int,int,const Bytes&){}
+        void request(int,int,const Bytes&){}
+    };
+    Bytes run(){Empty x;return run(x);}
     void verify(const Column&c,const Bytes&actual)const{
         diag::Dense ref(c);
         VI which(c.n);
