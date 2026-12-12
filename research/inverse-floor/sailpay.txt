@@ -1,0 +1,27 @@
+w arm ms min max wait cpu_ms steal_ms
+0 Dkeep 113.261 111.042 153.36 0.0 120.0 10.0
+0 Side 149.106 146.287 209.928 0.0 150.0 10.0
+0 Bit 157.115 150.369 240.166 0.0 160.0 10.0
+0 Guard 157.537 149.94 169.976 0.0 160.0 10.0
+3 Dkeep 74.556 69.96 131.309 23.079 230.0 20.0
+3 Side 85.135 78.524 167.306 36.861 260.0 30.0
+3 Bit 88.633 82.459 195.084 39.233 280.0 20.0
+3 Guard 88.134 80.889 116.105 37.214 260.0 30.0
+nominal median coverage 0.96484375
+test workers paired_wall lo hi wins paired_cpu
+Side/Dkeep 0 1.31389 1.29382 1.34491 0 1.36364
+Side/Dkeep 3 1.13693 1.03152 1.22419 3 1.08696
+Bit/Dkeep 0 1.38055 1.34981 1.43397 0 1.41667
+Bit/Dkeep 3 1.16601 1.08854 1.21108 1 1.17391
+Guard/Dkeep 0 1.37683 1.3282 1.42509 0 1.36364
+Guard/Dkeep 3 1.22462 1.04541 1.28907 1 1.13043
+Bit/Side 0 1.06183 1.02791 1.127 1 1.06667
+Bit/Side 3 1.03958 0.88537 1.07205 4 1.03846
+Guard/Side 0 1.03708 1.02153 1.10146 2 1.0
+Guard/Side 3 1.00341 0.97354 1.10308 6 1.0
+Guard/Bit 0 0.97408 0.93444 1.00953 10 0.9375
+Guard/Bit 3 1.00677 0.95401 1.10997 7 0.96296
+logical x1 arrays w/o common headers
+Side arrays 75729075 payload if kept 0 control requested bytes incl headers 901616
+Bit arrays 75813375 payload if kept 11707701 control requested bytes incl headers 946352
+Guard arrays 76260735 payload if kept 11707701 control requested bytes incl headers 1975280

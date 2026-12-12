@@ -5383,3 +5383,58 @@ preflight and fold. Measure original. Require paired median
 and classify any additional price even on a miss. Do not
 price construction by adding time to the evaluator. No
 claim of a physical i9 result from these arms.
+
+CD result · MISS. ./sailpack.sh && ./sailpay.sh && python3 sailpay.py.
+371,233 of 93,636,008 payload bits in 22,368 unresolved windows,
+max 33 bits in a window, 11 extending beyond four whole bytes.
+Only 22,368 probes needed in the restricted fibre. Reading
+a packed 64-bit window from its first byte and paying both
+comparisons checks *all* unsettled bits (inside the projection).
+Exhaustive one-bit corruptions on every two-way alternative against
+the expected result at each ending. 7 B guard per block.
+Per-copy arrays 75,813,375 B bit, 76,260,735 B guard, plus
+11,707,701 B original payload slices and guards. Actual control
+requests, 44,736 exits and 90,334 end records. Logical totals
+946,352 B and 1,975,280 B. Header storage shared by all arms,
+328 B per block. The projection recognizes canonical permutations
+using a full expensive decode. Do not confuse elimination of
+probes for the evaluator with a cheaper projection.
+
+Both original and alternative byte, CRC and fold checks pass
+at ×4, exact same projected program. Guard/Dkeep paired medians
+1.37683 [1.32820,1.42509] serial, 1.22462 [1.04541,1.28907]
+at three workers. Bit 1.38055 / 1.16601. Even Side takes 1.31389
+and 1.13693. Guard/Side 1.03708 / 1.00341. CPU and wait differ
+in the same direction on the pool run. Surprising given the
+very small symbolic price. Need distinguish *discovery of order*
+from *physical address order* in the materialised program.
+
+## CE · a controlled crossing of layout and routing
+
+Take the **same** 45,167 ranges from CD. Form the first-use
+bijection on source positions, considering both ordinary and
+cursor loads, and reorder the pool by this bijection. Each
+command still spans consecutive positions. It is part of a
+complete appearance of a dictionary body, or a literal. The
+first appearance deposits the whole body in order. Count stops
+visit the removed positions too. Cross original versus moved
+pool with original versus logically ordered ranges of commands,
+preserving every range boundary, width and all bytes. Supply
+logical order as contiguous range quadruples (4 u32 per
+piece). All four use one common machine code. Keep Dkeep,
+the actual CD Side and Guard, and both moved-command arms
+with the ranges entirely forgotten through keep::retained.
+These last six controls including the layout crossing price
+a grant of final order. No cheap availability assumed.
+
+Require every fixed command and count address in the relocated
+layout to map back identically, every byte/CRC/fold, ×4.
+Same VM 15 pairs. Assess paired ratios for reversing *one*
+grant at a time and multiplicative interaction, bound the
+residual in the actual charged run beyond perfect layout.
+Primary question. Does ordering either range or checksum
+source positions ahead of time buy at least 10% in serial
+without changing the program? Is the larger effect robust
+to the other layout? Expose the role of a placed dictionary
+in the registered result. Ask next what organisational change
+can retain the benefit without the same knowledge.
