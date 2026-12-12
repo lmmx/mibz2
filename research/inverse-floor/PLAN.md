@@ -6586,3 +6586,22 @@ steps to one inside the line only if the new budget fits.
 Keep comparison with deliberately redundant metadata load
 inside line as well as coordinated next address. Later
 test physical schedule feasibility or reject on evidence.
+
+CM14 b · ./locate.sh && python3 locate.py. Disassembly exact
+67 8b 04 87 repeated for the addr32 response. Low private
+reservation 8 MiB, two MAP_SHARED mappings of the same
+anonymous memfd-sized 4 MiB object inside that reservation.
+All installed views and computed addresses checked, exact
+terminal word compared after unrolled runs over every block.
+8 KiB permuted cycle checked at every prefix then repeated.
+VM median matched ratio for index plain, index32 plain,
+addr32 with carrier bits populated, view chosen by CM13 low
+length bit, pseudorandom view, masked CM13, absolute byte
+pointer: 1, .996, .982, 1.013, 1.048, 1.054, 1.013 for large
+pin jobs, 1, .991, 1.018, 1.019, 1.052, 1.179, 1.210 on tiny
+artificial. Noisy. Larger evidence is in the addresses,
+203,163 page touches counted once per 4 KiB page per block
+with single view; 307,410 for length, 403,906 for hash.
+View2 used only 1,405,802 times on length, still half again
+as many translations. Cache model needs a translation price.
+No physical claim or integrated output in these controls.

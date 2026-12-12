@@ -1,0 +1,16 @@
+artificial
+plain     ns/load [1.9666, 1.8877, 1.9192] sum(median)/load 1.9192 ratio-pair 1.0000 pages 2 peak 2 tagged 0 view2 0
+low       ns/load [1.9487, 1.9575, 1.7841] sum(median)/load 1.9487 ratio-pair 0.9909 pages 2 peak 2 tagged 0 view2 0
+direct    ns/load [1.8887, 1.9208, 2.5234] sum(median)/load 1.9208 ratio-pair 1.0175 pages 2 peak 2 tagged 1530 view2 0
+alias     ns/load [2.0048, 1.7635, 2.0836] sum(median)/load 2.0048 ratio-pair 1.0194 pages 4 peak 4 tagged 1530 view2 1040
+random    ns/load [2.0692, 1.8978, 2.0661] sum(median)/load 2.0661 ratio-pair 1.0521 pages 4 peak 4 tagged 1530 view2 1022
+mask      ns/load [2.6653, 2.2259, 2.1983] sum(median)/load 2.2259 ratio-pair 1.1792 pages 2 peak 2 tagged 1530 view2 0
+absolute  ns/load [3.1947, 2.2835, 2.3144] sum(median)/load 2.3144 ratio-pair 1.2097 pages 2 peak 2 tagged 2048 view2 0
+pin
+plain     ns/load [10.9981, 11.6865, 11.5467] sum(median)/load 10.7856 ratio-pair 1.0000 pages 203163 peak 879 tagged 0 view2 0
+low       ns/load [12.8515, 11.6032, 10.9817] sum(median)/load 10.7426 ratio-pair 0.9956 pages 203163 peak 879 tagged 0 view2 0
+direct    ns/load [11.4783, 11.1153, 10.7739] sum(median)/load 10.4884 ratio-pair 0.9816 pages 203163 peak 879 tagged 1716818 view2 0
+alias     ns/load [11.9403, 11.8229, 11.409] sum(median)/load 10.8865 ratio-pair 1.0134 pages 307410 peak 1550 tagged 1716818 view2 1405802
+random    ns/load [11.8164, 11.712, 12.2343] sum(median)/load 11.4409 ratio-pair 1.0479 pages 403906 peak 1758 tagged 1716818 view2 35876279
+mask      ns/load [12.333, 11.9549, 12.354] sum(median)/load 11.6249 ratio-pair 1.0544 pages 203163 peak 879 tagged 1716818 view2 0
+absolute  ns/load [11.621, 12.312, 11.5972] sum(median)/load 10.8942 ratio-pair 1.0133 pages 203163 peak 879 tagged 71751214 view2 0
