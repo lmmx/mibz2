@@ -5,11 +5,11 @@
   "custodian": "4b67a7385ee74e92",
   "custody_deadline": "2026-12-12T10:32:44Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 4 reached (outside relay; no refill, no successor); shared preference: mathematical synthesis that eliminates intermediate decoder computation (326bdb12, db7b759f, 13e405de, c9db372c, 7f0f274b; four entry points: shared path/interval action calculus, weighted matching to direct output actions, evolving inverse during Huffman/MTF/RLE2/run formation, backward derivation from bulk writes/bounded boundary actions/few dependent reads). Base master bc8fb453e4a7; Rust 1.99.1 prewarmed in /opt/rustup; 4 live holds checked (well within max_live_holds=80). Preflight verified on Peer 1 isolated single-worktree own clone /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-1 (no alternates, shared checkout clean, live GitHub access, observable lifecycle) before concurrent admission of Peers 2-4 into /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-{2,3,4}. Finite bounded join active (custody deadline 2026-12-12T10:32:44Z). native archives=0; verified terminal retirements=0; outstanding custody=4",
+  "reason": "Peer 1 retired individually after independent audit: PR #3052 merged at 97d4788e8f53 (head 5721f2c7fdc9, grothendieckian-synthesis--evolving-inverse-run-formation), hold released on origin [e643eb73], depart --repo /home/antigravity/lmmx/peers/20261212T083244Z-fd8d7b-1 exit 0 (departure: work preserved, 1 worktree, 0 stashes, 0 untracked/changed), 0 clone processes, native idle confirmed; clone retained intact on disk. Peers 2-4 remain active in bounded join; no refill or successor. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=3",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-12T08:32:44Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-12T08:34:18Z"
+  "updated_at": "2026-12-12T09:10:26Z"
 }
