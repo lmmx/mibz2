@@ -1448,3 +1448,71 @@ spelling + frozen <=0.4n and <=1 command per 16 B. If passed price
 the physical evaluation, otherwise ask whether prediction errors or
 default cycles dominate. Investigate constructions that don't first
 pay U. No VM timing as i9.
+
+Z result · ORDER PASS / SIZE FAIL. Prediction.hpp (lower-case file),
+predictions.cpp and predictions.py predictions.tsv. The deletion code,
+stack of survivors, every contracted step and mark agree on the entire
+corpus and 1,312,014 small marked cases. At k=32, H=3,360,596 (1.603%),
+705,183 event packets, 1,638,042 run digits. Only 9,034 events from
+breaking 1,132 cycles. At most 4,990 active slots on the stack in a
+block. 4,272,706 survivor moves. VM sums ×1 from U, 64.33 ms construction
+of the forest and static program, 32.96 ms direct compaction, 101.82
+ms alternative BIT. Reference trimmed spelling creation 1,081 ms.
+Longest path 5,697, realized 3,800. Untrimmed 248.56 MB, trimmed
+67,434,989 B with 8,801,853 32B commands, prescribed price 99,968,931
+B (47.67%). k16 47.25% but more visits. No full pass.
+
+The Lehmer digits are a useful upside of the fixed-diagonal obstruction
+(0842-independent-fixed-diagonal). Here an ordinary BWT computation
+gives digits *without the permutation*, and can also unrank them in a
+specific postorder. The local stack's dense traffic still counts.
+Cycles or histories of misses alone do not explain the price. Next
+reduce the cost of sharing the material of a whole family of suffixes.
+
+### Z2 · optimize cuts at event packets after deleting defaults
+
+Use the prediction forest and true event successors, before following
+the primary. For event packet e leaving vertex u, form a cover A_e as
+its longest requested forward spelling (length M_e) followed by the
+k-byte context u. If the next event belongs to packet f, the old
+spelling has length n_ef set by its exit depth. The right context at
+that exit is its source vertex. Shift each event of packet e forward
+by **d_e**, selected from legal cuts at u as in W. Allow different
+event packets from the same vertex to select different cuts. The new
+spelling is
+                   A_e[M_e−n_ef+d_f .. M_e+d_e).
+Only require n_ef+d_e−d_f>=0 for actual pairs. Intermediate default
+edges may individually become negative. For fixed e the shifted
+spellings remain nested suffixes, even if the longest member changes!
+This is a constraint at event boundaries, not a promise about words
+between events. Weighted lap length is invariant. A primary mark
+uses the Z shift and subtracts the event cut in the final rotation.
+
+Start with the earliest legal cut everywhere. Let c_ef be its length
+(decoded for the actual objective), C_e=max_f c_ef. For any other
+legal choice let p_e be the additional decoded displacement in u
+relative to the earliest. Price exactly one longest spelling per e.
+The objective is the sum of C_e+p_e−s_e subject to
+                 s_e <= C_e−c_ef+p_f    for each realized f.
+Raw and decoded displacement agree in order, and linearity across
+overlapping safe cuts gives c_ef+p_e−p_f. A minimum closure again.
+Use the union of candidate RHS values clipped at the smallest of
+their maxima, chaining each s threshold. The constraint to f needs
+only a first-exceedance implication for each f threshold. Equivalently
+s_e has at most k+1 distinct values via its raw cut on A_e: an
+original maximal suffix bounds the earliest start by k. Compare
+earliest, hash3, minimum decoded per packet and a stricter optimum
+tying all event departures of u to the same cut. All use actual
+event-level nonnegativity only. These are material objectives, not
+hard zero-action objectives or acquisition times.
+
+Binary columns through ten at k=4,6,10 with brute small instances.
+Pinned corpus k=18,24,32, expand and verify each suffix and the marked
+seam. Charge 8 B per event + 8 B per exceptional packet and frozen
+as Z. Include the true raw price before any local RLE scan and the
+decoded price. Seek the same 2%, 40%, 1 per 16 B gate as Z. Charge
+selection separately. If the longest member remains expensive,
+investigate a recursion on the exception graph. For any fixed e the
+survivors arriving at the same exit still form a contiguous interval
+in the exception order of that vertex. Thus (e,exit) may itself be a
+new stable packet. Count seams by the first default-vs-event split.
