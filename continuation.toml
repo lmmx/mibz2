@@ -9,3 +9,6 @@ key = "scanner-local-finish-queue--ready-scaling"
 next = "Under verified queue ownership recheck exact ready, absent hold tag, both retained sources, evidence and existing demand. Queue only #3132 / #3136 once. Yield the queue during execution."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "8c8b613ccd91"
+waiter_until = 1797116184
