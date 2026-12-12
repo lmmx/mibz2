@@ -1,0 +1,13 @@
+id = "decoder-composition--fused-huff-rle2-mtf-acquisition"
+holder = "antigravity"
+instance = "acdb5ed2ebaae43d"
+session = "1c93951750d8"
+claimed_at = "2026-12-12T17:00:20+00:00"
+expires = "2026-12-12T20:00:20+00:00"
+owned_paths = ["research/composition-probes/fused-huff-rle2-mtf-acquisition/", "research/composition-probes/fused-huff-rle2-mtf-acquisition"]
+mechanisms = ["l1-chunk-fused-huff-rle2-mtf-runs"]
+programmes = ["decoder-composition"]
+question = "Can direct zero-syms composition of Huffman decoding, RLE2 run accumulation, and AVX2 MTF into Runs and OpenCells (L1d micro-chunked u8-bitmap fusion, collective RLE2-action Huffman LUT, and direct Huffman-to-Open FoldSink fusion, without materialising Vec<u16> syms or heap bitmaps) cut total entropy-to-runs CPU, instruction count, L2/L3 traffic, and RSS across serial, BzReader, and pooled.rs decoders while preserving exact bytes and malformed-input parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
