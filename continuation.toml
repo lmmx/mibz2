@@ -9,3 +9,6 @@ key = "decoder-composition--release-envelope--review-5e3463ed"
 next = "Independent exact-head registration review of #3084. Check slot release, trace boundaries, paid parity and frozen rule. Retain glider-physical. Only after green CI and positive review consider admission of release-envelope-queue, deferring to #3078 and releases."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "60fd5978175f"
+waiter_until = 1797088807
