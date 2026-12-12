@@ -6322,3 +6322,38 @@ fits the target at w=2,3,4 and at the other presets. If
 so, need a rounding obstruction or a construction using
 the corresponding uniform phase. Audit a one-sided bound
 from the direction of the Lagrangian before optimizing it.
+
+CM8 decisive obstruction to the *method*. ./capacity.sh and
+python3 capacity.py. At w=3 the full trace with 1536 and
+12288 line caches costs 2,836,594,356 cycles x1. Divide by
+three, multiply by four, k10 at 4905 MHz gives 77.10756 ms.
+Price cells and full demands can each be taken at weight
+1/3. Every full consecutive 3-window has fractional coverage
+one. This bounds from above even nonnegative tolls plus
+arbitrary separate window multipliers, and all modular
+supports derived at fixed tolls (each of the three phases is
+feasible, so use their mean as a comparison). At w=2 the
+same ceiling is 134.84865. A stronger obstruction at w=3
+needs more than independent prices and fractional constraints.
+The first generated capacity.sh omitted a quote. Corrected
+before producing data.
+
+CM9 · Does synchronizing the phase across repeated substrings
+recover enough of this fractional allowance? Scan a marked
+rotation in reverse. Force primary and every chosen reset as
+an anchor. At all other positions include each w-th predecessor
+of the most recent anchor. Each monochromatic F interval can
+then share the same phase through nearby copies. Compare fixed
+and content-based phases w=3, plus 2 and 4 as checks. Resets
+from an F letter, an LF letter change, a local strict inequality,
+rare k-prefix hash thresholds, and a local minimum of the
+actual rank. F and hash only use bounded forward context.
+A single primary cuts every full lap. Price the exact
+private service on dense current-rank and compact selected-
+rank addresses. Give away the formation and ability to spell
+everything beyond those steps. Dense is the main test.
+Compact rewrites all links, changes the conditional problem,
+and its success will motivate paying for the ordered rank
+translation separately. Do not confuse these cases. Identify
+whether any legal w=3 witness fits on either layout. Explore
+stronger rounding tests if necessary.
