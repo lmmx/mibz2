@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A cutover readiness (Dot notes 99bce7875c, bc8fb453e4): peer parked idle after Round 17 (f147ad85ee), unpushed_work=false; turn lease released; frontier hold released=true; checkout at origin/master bc8fb453e4 clean, relay.py blob ed57017d44ec matches expected; custodian round watcher can be paused before another pickup; no blocker. Custody continues unchanged; peer owes --ack on both all-seat notes at its next turn. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A peer resumed (same session) for Round 18 at 09:07Z; wake = open round start d4ce7d0ea3; timeout policy not enabled; owed acks 99bce7875c, bc8fb453e4; seen d4ce7d0ea3. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T08:30:06Z"
+  "updated_at": "2026-12-12T09:07:19Z"
 }
