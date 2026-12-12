@@ -1,0 +1,67 @@
+GCC 14.2.0, objdump -Cd on first executable, excerpt.
+SHA-256 e8cefeeda1156aa1c805e4f01f070a3b8e28c80a0da61352811ed61ef8537329
+Rotate source at timing SHA-256 2aeba992d47993e72bee0cb97656e9f9428de4bf10a00fbcf6a30bc6bd29f7ab
+
+One masked link
+  405fa0:	8b 04 85 40 d3 40 00 	mov    0x40d340(,%rax,4),%eax
+  405fa7:	83 c2 01             	add    $0x1,%edx
+  405faa:	25 ff ff 0f 00       	and    $0xfffff,%eax
+  405faf:	39 d6                	cmp    %edx,%esi
+  405fb1:	75 ed                	jne    405fa0
+
+One bare link
+  405fd0:	83 c2 01             	add    $0x1,%edx
+  405fd3:	8b 04 85 40 d3 40 00 	mov    0x40d340(,%rax,4),%eax
+  405fda:	39 d6                	cmp    %edx,%esi
+  405fdc:	75 f2                	jne    405fd0
+
+Two words then both masks
+  4061ea:	45 8b 04 03          	mov    (%r11,%rax,1),%r8d
+  4061ee:	42 8d 04 a5 00 00 00 	lea    0x0(,%r12,4),%eax
+  4061f5:	00
+  4061f6:	41 83 e2 0f          	and    $0xf,%r10d
+  4061fa:	c1 e9 04             	shr    $0x4,%ecx
+  4061fd:	41 8b 3c 03          	mov    (%r11,%rax,1),%edi
+  406201:	48 c1 e1 06          	shl    $0x6,%rcx
+  406205:	44 89 c3             	mov    %r8d,%ebx
+  406208:	4c 01 d9             	add    %r11,%rcx
+  40620b:	41 89 fc             	mov    %edi,%r12d
+  40620e:	81 e3 ff ff 0f 00    	and    $0xfffff,%ebx
+  406214:	8b 31                	mov    (%rcx),%esi
+  406216:	41 81 e4 ff ff 0f 00 	and    $0xfffff,%r12d
+
+Four words and stack storage
+  407c25:	c5 f9 6f 44 24 20    	vmovdqa 0x20(%rsp),%xmm0
+  407c2b:	45 31 c0             	xor    %r8d,%r8d
+  407c2e:	44 89 64 24 10       	mov    %r12d,0x10(%rsp)
+  407c33:	c5 f9 7e c0          	vmovd  %xmm0,%eax
+  407c37:	c5 f9 7f 44 24 30    	vmovdqa %xmm0,0x30(%rsp)
+  407c3d:	8d 04 85 00 00 00 00 	lea    0x0(,%rax,4),%eax
+  407c44:	41 8b 04 02          	mov    (%r10,%rax,1),%eax
+  407c48:	89 44 24 40          	mov    %eax,0x40(%rsp)
+  407c4c:	25 ff ff 0f 00       	and    $0xfffff,%eax
+  407c51:	89 44 24 20          	mov    %eax,0x20(%rsp)
+  407c55:	8b 44 24 34          	mov    0x34(%rsp),%eax
+  407c59:	8d 04 85 00 00 00 00 	lea    0x0(,%rax,4),%eax
+  407c60:	41 8b 04 02          	mov    (%r10,%rax,1),%eax
+  407c64:	89 44 24 44          	mov    %eax,0x44(%rsp)
+  407c68:	25 ff ff 0f 00       	and    $0xfffff,%eax
+  407c6d:	89 44 24 24          	mov    %eax,0x24(%rsp)
+  407c71:	8b 44 24 38          	mov    0x38(%rsp),%eax
+  407c75:	8d 04 85 00 00 00 00 	lea    0x0(,%rax,4),%eax
+  407c7c:	41 8b 04 02          	mov    (%r10,%rax,1),%eax
+  407c80:	89 44 24 48          	mov    %eax,0x48(%rsp)
+  407c84:	25 ff ff 0f 00       	and    $0xfffff,%eax
+  407c89:	89 44 24 28          	mov    %eax,0x28(%rsp)
+  407c8d:	42 8d 04 9d 00 00 00 	lea    0x0(,%r11,4),%eax
+  407c94:	00
+  407c95:	45 8b 1c 02          	mov    (%r10,%rax,1),%r11d
+  407c99:	44 89 5c 24 4c       	mov    %r11d,0x4c(%rsp)
+  407c9e:	41 81 e3 ff ff 0f 00 	and    $0xfffff,%r11d
+  407ca5:	44 89 5c 24 0c       	mov    %r11d,0xc(%rsp)
+  407caa:	46 8b 1c 03          	mov    (%rbx,%r8,1),%r11d
+  407cae:	46 8b 64 05 00       	mov    0x0(%rbp,%r8,1),%r12d
+
+Inner spelling loop back edge
+  407d91:	49 83 f8 10          	cmp    $0x10,%r8
+  407d95:	0f 85 0f ff ff ff    	jne    407caa

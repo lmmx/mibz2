@@ -20,10 +20,12 @@ cp corpora/wikidata.bz2 "$y/corpora/"
 )
 python3 -B "$p/producer.py" "$f" > "$y/producer.hpp"
 flags=(-std=c++20 -O3 -Wall -Wextra -Werror -pedantic -mavx2 -mbmi2 -mpopcnt -fno-pie -no-pie -I"$f")
-g++ "${flags[@]}" "$p/rotate.cpp" -o "$y/rotate"
+sed '/^#ifndef BUILD_FROM_RANKS$/d; $d; s/occupancy total_lines/occupancy active_lines/' "$p/rotate.cpp" > "$y/rotate.cpp"
+echo "2aeba992d47993e72bee0cb97656e9f9428de4bf10a00fbcf6a30bc6bd29f7ab  $y/rotate.cpp" | sha256sum -c -
+g++ "${flags[@]}" "$y/rotate.cpp" -o "$y/rotate"
 g++ "${flags[@]}" -I"$y" "$p/direct.cpp" -o "$y/direct"
 taskset -c "${1:-2}" "$y/rotate" "$y/target/floor/"{room,phase}.bin > "$y/first.tsv" 2> "$y/first.log"
-cmp "$p/census.txt" "$y/first.log"
+sed '1s/active_lines/total_lines/' "$y/first.log" | cmp "$p/census.txt" -
 python3 -B "$p/report.py" "$y/first.tsv" > "$y/rotation.txt"
 taskset -c "${1:-2}" "$y/direct" "$y/corpora/wikidata.bz2" "$y/target/floor/" > "$y/direct.tsv" 2> "$y/direct.log"
 tail -n+2 "$y/direct.log" | cmp "$p/census.txt" -
