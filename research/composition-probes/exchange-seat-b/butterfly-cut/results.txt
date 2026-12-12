@@ -1,0 +1,22 @@
+From the repository root, with Python 3:
+
+python3 -B research/composition-probes/exchange-seat-b/butterfly-cut/check_bound.py
+exact band width=3, side=0, worlds=16, arcs=64, joint-path checks=100, relative cycle range=4..8
+exact band width=3, side=1, worlds=16, arcs=64, joint-path checks=100, relative cycle range=4..8
+exact band width=4, side=0, worlds=4096, arcs=256, joint-path checks=100, relative cycle range=5..16
+exact band width=4, side=1, worlds=4096, arcs=256, joint-path checks=100, relative cycle range=5..16
+sample band width=5, n=32, relative cycles min/median/max=11/16/23
+sample band width=7, n=128, relative cycles min/median/max=31/41/53
+sample band width=9, n=512, relative cycles min/median/max=71/89/109
+literal M=8 one-digit cut: forward halves separated in all 8 settings; full early half changed with late private choice in 3/4 comparisons
+
+python3 -B research/composition-probes/exchange-seat-b/butterfly-cut/side_info.py
+public inverse words outside consecutive private interval: 116 placements, M=8..256
+literal inverse outside missing interval: all 6 gap placements at M=8, all lane copies
+forward elimination: 156 exact recoveries at M=4,8; 252 representative changes
+
+python3 -B research/composition-probes/exchange-seat-b/butterfly-cut/check_inverse.py
+long-index residue and full field basis checks=75, through 101 high bits
+weighted separation N=8, central M=2048, dense query checks=16, source-flag residue method matched every 32-bit weight; symbolic layout
+weighted separation N=32, central M=8192, dense query checks=16, source-flag residue method matched every 32-bit weight; symbolic layout
+weighted separation N=2, central M=512, dense query checks=2, source-flag residue method matched every 32-bit weight; literal one-pass reader and direct four-CRC check, decoded rows=12705792
