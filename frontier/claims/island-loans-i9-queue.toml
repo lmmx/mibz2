@@ -1,0 +1,22 @@
+id = "island-loans-i9-queue"
+title = "Queue the supplied island and count cursor lending diagnostic"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Can the i9 deliver one valid atomic bench-island-loans-i9 diagnostic from research/island-loans-i9? The registered comparison belongs to decoder-composition--island-loans-i9.
+"""
+why = """
+Test whether supplying ordered literal islands and sparse RLE1 count locations lowers the evaluation floor with actual materialisation, CRC and full ordered reading. This determines whether to prioritise acquiring the representation or revisiting delivery.
+"""
+stop_test = """
+Only after independent exact-head review, applicable green checks, ordinary queue ownership, verify, history, flags, tag and evidence checks. One attempt, expect=15m, no same-pin retry. Apply research/composition-probes/island-loans-i9/README.md without alteration. Never treat a signal as evidence.
+"""
+done_when = """
+Read the exact-pin receipt and bundle, validate SHA-256, reproduce the offline score and publish the bounded result, or preserve a precise resumption for external blockage. Retire a completed queue row by normal procedure.
+"""
