@@ -1,0 +1,14 @@
+id = "decoder-composition--diag-counts-anchor-islands"
+holder = "antigravity"
+instance = "09981ad100f26e96"
+session = "8b275e30325e"
+claimed_at = "2026-12-12T16:57:08+00:00"
+expires = "2026-12-12T19:57:08+00:00"
+owned_paths = ["research/composition-probes/diag-counts-anchor-islands/"]
+mechanisms = ["diagonal-run-quartet-count-acquisition", "anchor-rooted-island-contraction"]
+programmes = ["decoder-composition"]
+question = "Can diagonal-only run indexing (L==F runs + F-bucket offsets from already-paid MTF Runs, no 15M-run index or dense Psi) certify exact block output extent and acquire all sparse RLE1 count sites before BWT inversion, and can anchor-rooted multi-lane contraction of Open's retained graph directly construct L2-hot literal islands and a ~10x smaller reduced cycle for direct post-RLE1 emission + CRC without enumerating the full inverse geometry or materialising the 301 MB supplied programme?"
+draws_on = ["research/composition-probes/island-loans-i9@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/loan-residency@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/count-candidate-route@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
+checkpoint = "research/diag-counts-anchor-islands"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
