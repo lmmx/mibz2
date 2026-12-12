@@ -7448,3 +7448,53 @@ construction with exactly that many rounds. Test identity,
 reverse and permuted initial slot assignments, verify
 agreement, full output, independent reader. Record real
 compiler time but no paired performance inference.
+
+CM24 · Stop preserving the old rank lines. In 2106-physical-
+issue D showed the liability of requiring a complete
+line at first use. Four address chains even lost on the VM.
+Keep the idea of naming by destination, change what the
+arrival of a pointer means. Let a line have a homogeneous
+answer. At its head reserve one 32-bit word spelling the
+actual one-to-three bytes and their length. Other words
+are links. The header and the current link suffice for
+emission and issue. No requirement on any later link.
+These two operands can have very different origins. No
+transaction for unpacking a line permission.
+
+CM24 a · Compare the ordinary 16-slot F layout of CM23k,
+an eight-byte record per selected slot, aligned batches of
+2,4,8,16 slots, reserving the first for the descriptor and
+running following handles in the other slots. Compare:
+one class per (d,word) in each block, sorted by d then
+lexical by word, preserving F order inside each. Also
+prefix-compatible in F order with local tagged lengths in
+the incoming pointers (greedy compatible prefixes) and no
+need to sort by d. Include dense selected F-index ordinary
+4B and 8B controls. Time prices single dependent chain only
+as a service diagnostic: 4/12/36 labeled intervals at 512
+and 4096, perfect preload and bypass, 4.905 GHz x10.
+Active and allocated bytes, padding, classes, chronologically
+distinct lines, revisits, mandatory word writes and service
+in one test. Start with CM23k bare grant vs reset at 40x<n,
+fixed right stride3, compare before taking a cheaper selected
+order. First question: does a regular noninterfering code
+ever win under 83.88 in the same single-chain calculation?
+Can the economics of selection reverse? No P^k or timings
+in initial screen. Full reader, RLE, actual clocks and
+delivery to be addressed after.
+
+CM24 b idea before measurements · x selected, y=P x, W the
+d-letter answer. Within one spelling class the x order
+is exactly the y order because the same d-character
+backward extension by W is increasing. On a scan through
+L each position y first exposes LF y by a counter indexed
+by a=L[y]. Within each a these images x are in exact
+rank order. A second independent cursor on L[x], plus
+a counter for (b,a), gives the letter and LF² y, etc.
+Ranges of L run observations split at real discontinuities
+only. Potentially write the actual destination at the
+next position of W without computing the last inverse
+rank. Investigate alternatives that do not buy a full
+mask or a preparatory traversal, and what joint ordering
+can actually be inferred. Distinguish paid passes, unknown
+content of locations, late choices and immutable metadata.
