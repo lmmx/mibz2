@@ -6156,3 +6156,19 @@ route. Cross-check payload, explicitly reserve storage and
 account touches, integrated time, both orders, adversarial
 tests. No claim that reserving storage or checking completion
 has disappeared. Revisit this after the no-refresh CM screen.
+
+CM2 · no hidden refresh, first screen registered.
+At one private tier C, charge d for a miss and 1 for suppression.
+Miss-led runs have to retain an actual first occurrence.
+Relax the occupancy constraints at each boundary by integral
+tolls. Theory predicts a capped-token recurrence, sharp by a
+single-tier min-cost flow dual. First try deterministic equal
+spacings, d=1..8 at both capacities, several geometric steps,
+unit tolls only. Check d=1 never exceeds the previously measured
+optimum. Exhaust all short inputs including subsequences. Add a
+feasible no-refresh upper witness from deleting complete episodes
+of full optimal nested hit histories. Do not assume simultaneous
+sharpness of independent lower curves. Compute bounds for every
+CM target. If informative, investigate a tighter adaptive price
+or a joint-tier programme. The cap-free and the fixed private
+model are mathematical devices. No hardware price.
