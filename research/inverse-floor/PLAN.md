@@ -6955,3 +6955,24 @@ Characterize what information is needed to price remaining
 placement occasions. Do not use final ciphertext labels
 as a grant of arbitrary identities. Explore a real codec
 for the limited permutation and job setup causality.
+
+CM21 a · Use ascending finish-time acceptance of intervals
+with range min-slack and decrement, plus first observation
+as interval from time zero unless warm granted. Compare
+every returned price to CM20. Construct the activation
+prefix *directly* from L, primary and full granted rank mask.
+Terminate when s+A >=2m without waiting for another new
+line. Record exact chronology length, separately from
+disclosure of a full selection. Reverse batching pays
+factorial encoder cost and compare to its monotone
+capacity-envelope upper certificate. Where needed solve
+the residual partition DP. Actual dissemination as absolute
+line addresses in Elias-Fano groups (use the first member
+of each temporal group as a deadline, display sorted labels).
+Send total groups and group sizes. Last group implicit
+complement on active lines, whose identities are obtainable
+from the original mask. Count whole bytes. Encode, decode,
+run the program with the recovered fixed writer sequence.
+Tests from raw compressed file plus granted rank mask and
+existing CM16 full values for replay only. Measure VM
+construction and delivery throughput as diagnostics.
