@@ -1,0 +1,2 @@
+child 0 -> (0, 0, 0, 0) (of 3); child 1 -> (0, 0, 1, 1) (of 3); child 2 -> (0, 0, 2, 2) (of 3); child 3 -> (0, 0, 3, 3) (of 3); child 4 -> (0, 0, 4, 4) (of 3); then parent site 3 branch 1 (0, 1, 2, 3): 2048 children, floor 6; parent-first continuation fits 12? False  (16s)
+exit 0
