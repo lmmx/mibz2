@@ -8517,3 +8517,31 @@ orders. This alone does not ensure a single lap or CRC. 20,391
 pairs of equal raw lag crossing chords within those accepted
 in first order. Only 3,204 exchange words at most 128 raw
 bytes long. Pursue actual CRC-preserving influence first.
+
+CP b · Seek spatially separated supports in the real body.
+Price contiguous probes up to 32 bytes, any alignment. For
+each successive intervention require the first changed byte
+at least 32 file bytes past the preceding last changed byte.
+All other coded bits are public, as are headers, selectors,
+widths, run boundaries, both CRCs and all other blocks.
+Use exact changes, including remote MTF repairs. Count
+affected output tiles of 1, 8, 16, 32, 64 and 256 B relative
+to each block, last clipped. A fresh independent tile
+procedure then needs at least the number of witnesses that
+change its bytes, even adaptively, on the real input. A
+shared answer invalidates that direct sum. Report also
+per-tile quantiles and affected prefix. One group probing
+once may affect many outputs. No actual chip timing.
+
+First spatial screen before the expensive CRC matching.
+Take earliest-ending compatible twists in file byte order,
+allowing crossing alphabet lifetimes. Choose a decoded
+partition into one interval and its circular complement,
+m switches within each. A window of half of the endpoints
+gives equal counts on both sides. Find a dense one. End the
+support when the two budgets allow m=20,22,24 pairs each.
+Check m binary switches against an exact tree count of
+complete orders in the proposed halves. Measure possible
+groups/block, require no single-lap or checksum success yet.
+Aim ≥45 candidate groups/block median at m=22. Then choose
+an actual bounded witness extraction. Report every failure.
