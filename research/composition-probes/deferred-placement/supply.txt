@@ -1,0 +1,6 @@
+blocks=431 max_pieces=22218 Totals { selectors: 501448, picked: 250613, links: 185062748, mass: 125153425, spans: 2162434, paid: 125151562, kept: 2162394, pieces: 3992660, tails: 13933764, trimmed: 244, crc_short: 3810930, short_bytes: 176028951 }
+withheld short=4136 mass=49260 table=3953892
+supply=0 pieces=15970640 pool=156415692 ops=36091424 stops=48116 bytes=397182620
+supply=1 pieces=15970640 pool=292472640 ops=36458744 stops=48116 bytes=534708848
+supply=2 pieces=15970640 pool=484816268 ops=36548156 stops=48116 bytes=727410124
+supply=3 pieces=180668 pool=156415692 ops=36050388 stops=48116 bytes=302278644

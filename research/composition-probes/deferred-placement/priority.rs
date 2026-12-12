@@ -92,7 +92,7 @@ pub fn scan(data: &[u8], mut accept: impl FnMut(&Symbols, &[bool]), mut end: imp
 
 // For each text boundary return its row and whether its incoming link
 // is among those bought by the selector mask. Ignore the primary link.
-fn path(b: &Symbols, active: &[bool], raw: &[u8]) -> Vec<(u32, bool)> {
+pub(crate) fn path(b: &Symbols, active: &[bool], raw: &[u8]) -> Vec<(u32, bool)> {
     let mut l = Vec::new();
     let mut counts = [0; 256];
     mibz2::mtf::mtf(b, &mut l, &mut counts, Kernels::detect()).unwrap();
