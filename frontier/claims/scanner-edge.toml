@@ -1,0 +1,24 @@
+id = "scanner-edge"
+title = "Price the same serial release on adjacent allowed scanner CPUs"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-edge/"]
+mechanisms = ["scanner-edge"]
+needs_louis = ""
+question = """
+Can identical entropy and job release obligations in the paid decoder have materially different completion prices depending only on which of two adjacent logical CPUs may serve the scanner? Freeze one standing comparison after #3139 and #3141.
+"""
+why = """
+The higher scanner samples in #3139 separated the slow children exactly. They failed to predict the earlier mixed cells in #3141. At ten requested threads one allowed CPU shares a physical core with the normal held spinner. At eight none does. Separate the price of the issuing site from the amount of work issued, on the ordinary paid decoder. This is an experiment about the physical unit of service, with no production proposal.
+"""
+stop_test = """
+Freeze before timing at b435dc1318b85dd73c918449de6e5ad2bd604175. In both unmerged lab builds enable the existing research scan-oracle feature in Scan mode. Same full decoder, private Linux scanner constrained with the existing verified safe pin interface to the last (OLD End) or penultimate (NEW Inner) permitted CPU, same for singleton. One selector differs. No new unsafe or harness change. Verify placement, failure, valid and damaged output, progress and both exact green CI pins. Stop on failure or ambiguity.
+One unchanged C5 bench-release-scaling comparison, Inner then End, Wikidata x1 with lbzip2, ten paired rounds, ordinary spread and spinner grid 1/2/4/8/10/12/16/20. One attempt, expect 15 min, cap 25 min. Verify receipts, digest, metadata, CPU siblings i and i+10, workload, all 240 successful distinct rows of 209700196 bytes and a8830caee5c511a6, and original ab summary. Require scanner, reader, seven and six observed workers at ten and eight respectively, pinned 0..9 and 0..7, spinner 19 sharing only at ten. Use only ab's printed paired 95% End / Inner wall ratio at ten. Lower >1.050 supports a material endpoint cost, upper <1.050 rejects that much cost here, else unresolved. The eight-thread control interval wholly inside [0.950,1.050] is a descriptive check of specificity. Other widths, resource use and sampled counts descriptive. No attribution to past runs, no retry, no merge of lab source or adoption.
+"""
+done_when = """
+One source hold up to two hours, two validation-only drafts. Close both unmerged after exact validation and retain refs. Retire this build as the unchanged fixed run is admitted, then release. Acquire the normal queue separately only if eligible with no earlier executable work or release due. Preserve blockers and exact continuation.
+"""
+premises = ["docs/team/RULES.md", "research/composition-probes/scanner-edge/PLAN.md", "research/composition-probes/scanner-service-archive/README.md", "src/scan_oracle.rs", "frontier/deltas/2026-11-29-explore-preflight-10t-spinner.md"]
