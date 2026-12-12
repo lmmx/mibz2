@@ -6357,3 +6357,31 @@ and its success will motivate paying for the ordered rank
 translation separately. Do not confuse these cases. Identify
 whether any legal w=3 witness fits on either layout. Explore
 stronger rounding tests if necessary.
+
+CM9 results · ./phase.sh and python3 phase.py. Controls use
+the right endpoint as phase origin, plus the primary. This
+differs from CM7 left phase on lengths not divisible by w.
+First check that compared them literally caught this. Counts
+must still agree. Left fixed w3 119.1334; right fixed 119.1320.
+Compact fixed 88.8551. At all x<n/64 force an observation,
+then take every third predecessor backward. Dense 85.4981,
+compact 79.7414. Density .339175 with 5,296,229 maximal
+selected rank segments x1 instead of 46,341,775 and
+6,329,000 active 64B lines instead of 13,025,214.
+Best w3 compact F=P 78.6120, dense 87.3734. No w3 dense
+witness fits yet. At w4 low32 58.4653 dense, 54.4406
+compact. All conditional. Access to the actual ranks and
+positions in this census is expensive.
+
+CM10 · Synchronise near divergence. Test (1) changes to
+the low-rank window, full anchors vs only shortening 3
+to 2; (2) reset a rank class where Ψ expansion or a single
+translated discontinuity separates close ranks; (3) short
+natural content resets and minima. Use a deterministic
+pilot, one in 10 large blocks by ordinal, for broad choices.
+Then test top fixed rules on all blocks, including guards
+for primary and fully marked small jobs. Keep complete grid
+and sensitivities. No timing or sample inference, an exact
+upper witness is the question. If unsuccessful try actual
+cost-aware dynamic repairs. Analyze the representation
+of the resulting pointers after this structural question.
