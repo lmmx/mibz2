@@ -4457,3 +4457,58 @@ Keep selection by true width a separately priced control.
 Goals at half N <4 MiB of actual side information x1 and
 <10% of 15.148M runs as first touches in the two halves.
 A small state does not imply an economical builder.
+
+BR result · one entry point per region, one F address
+per touched slot. The deletion action is an application of
+earlier symbolic MTF, including
+https://github.com/lmmx/mibz2/tree/713ea1f733203ad028290357babd9671580eb77c/research/synthesis/anonymous
+read alongside this work. The variant here needs **no
+lookahead or ownership of a subsequent region's digits**.
+Independent regions beginning with arbitrarily many pure
+digit pieces are fine. A leading digit counts as touching
+the incoming top. The first name receives lead×2^power,
+with power becoming tail plus the old power if no move.
+Final prefix comes from the recency action. For a new
+name, the F origin includes all contributions at earlier
+sites. A physical lookup recovers the letter by upper_bound
+on cumulative totals, incrementing the F cursor on every
+occurrence. No true incoming name lookup during the
+independent local replay. See ingress.hpp and ingress.cpp.
+Local names may be provisionally discharged but global
+addresses currently wait for the histogram.
+
+Actual encoded side: entries of 17 bytes (13 above plus
+u32 seed pointer for arbitrary access), block u16 count
+plus 4B histogram per used symbol, flat 20-bit seeds padded
+at block end. Header subset, block beginnings and actual
+coding tables still needed. Per-side tables have their own
+histogram. Combined table shares. The descriptor knows
+the declared interval including surplus selectors when a
+piece hits EOB. Decode actual Huffman from first payload bit
+in serial order to produce, then reverse region order on
+each side to read, no true offsets or events for the reader.
+Independent assertions recheck file bits, all true symbols
+and offsets, every letter, every target, coverage of L,
+full laps, CRC and combined stream checks from the dense
+control. LF construction and receipt only. Double decode
+here is real, and no ordered output is obtained from the
+side alone. ingress_test.cpp additionally checks 736,846
+synthetic small and wide (σ through 256) cases at 3,318,341
+seams vs ordinary MTF, incl empty and pure-digit fragments.
+
+N early actual side 2,038,081 bytes x1 with 590,633 seeds,
+27,424 descriptors. N together 3,969,043 bytes, 1,178,815
+seeds (7.78% as many as maximal runs). Two digit-only
+pieces, 10,511 inside chains. The early leading figure
+10,775 includes the block-initial digit omitted by BQ.
+A simple deletion implementation shifts 79,529,814 bytes
+of alphabet plus 3,645,907 tail, besides **all** symbols
+and local active motions. It would be an error to count
+only the shifts. Both size screens pass. The comparable
+joint side for wholly coalesced H is 5.95 MB and for the
+widest clairvoyant 7.88 MB. At fixed K1,8,32,128 cells
+the charges are 24.76, 4.95, 1.72, .66 MB. One-region
+.16 MB only reflects the intentionally retained histograms
+and seeds even when predictable. See ingress.tsv. Small
+ingress and extraordinarily expensive initiation can
+coexist. This cannot yet produce BQ before reading EOB.
