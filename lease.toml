@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Record the owner extension of the current physical glider activation through 15 December, the initial evidence and independent handoffs. No relay changes."
 checkpoint = "seat-d/campaign"
 base = "b69d2c101b5dccb55619909c92b40203e47471cf"
-released = false
+released = true
