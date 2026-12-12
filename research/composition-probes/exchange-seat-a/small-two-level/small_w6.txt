@@ -1,0 +1,10 @@
+parent width 6, child width 12: 3/4 of 18 sites = 13.5
+grandparent  PF  IL  IL<PF?  time
+       000   15  15  no        43s
+       001   15  15  no        37s
+       010   15  15  no        32s
+       011   15  15  no        42s
+       100   14  14  no        41s
+       101   15  15  no        50s
+       110   14  14  no        44s
+       111   15  15  no        62s
