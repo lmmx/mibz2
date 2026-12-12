@@ -1,7 +1,7 @@
-acquired_at = 1797096199
+acquired_at = 1797096380
 acquired_by = "codex"
 acquired_session = "420329ed9891"
-acquired_until = 1797099799
+acquired_until = 1797099260
 action = "publish-after-3099"
 by = "codex"
 claim = "release-envelope-queue"
@@ -16,4 +16,4 @@ next = "Check admission landed and independent integration released, then obtain
 priority = 1
 ready_authoritative = 1797096148
 ready_observed = 1797096199
-state = "ready"
+state = "acquired"
