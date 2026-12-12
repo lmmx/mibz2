@@ -6925,3 +6925,33 @@ priority, actual labels choose lexical inside each group.
 No future notices. Also investigate a fixed speed reserve
 for table acquisition and alignment, and a producer with
 only an ordinal bound on an early prefix.
+
+CM20 · ./front.sh && python3 front.py. At s=2 no missed
+deadlines, peak startup universally 2. Independent replay
+uses fixed list and output priority, check all bytes,
+counts, CRC and first-use, no notices. Under the fixed
+service 1,942,296 steps (2.706%) precede the last nontrivial
+deadline, 980,135 lines. Warm slightly harder 4,178,513 steps,
+1,784,209 lines. The nominal log message of greedy groups
+about 1.06 / 1.60 MB x1. Uniformly arbitrary assignments
+of the profile to active labels give minimax lower
+0.370591 / 0.779014 MB and random cover ≤0.371142 / 0.779565
+MB without constructing lookup machinery. The profile is
+granted. Tighter message and constructive relationship next.
+
+CM21 · The forward greedy may unnecessarily include
+unconstrained labels. Grow the largest last batch backwards
+instead. Compute exact optimal message among contiguous
+batches, proving greedy where slack allows, correcting where
+needed. Need actual serialization including group sizes
+and identifying selected ranks, clean generation from rank
+mask and only chronology of a *short prefix*. Check whether
+unknown future expenses in Belady prices affect the prefix.
+Important hypothesis: online interval maintenance (take
+earliest next hits) may need the future to choose current
+hit latency, whereas prefix-optimal *counts* have a causal
+schedule of increments even though residency is offline.
+Characterize what information is needed to price remaining
+placement occasions. Do not use final ciphertext labels
+as a grant of arbitrary identities. Explore a real codec
+for the limited permutation and job setup causality.
