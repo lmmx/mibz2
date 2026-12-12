@@ -1513,3 +1513,36 @@
 .bf-fig .bf-rf-cell { fill: none; stroke: var(--bf-rf, var(--bf-ink)); stroke-width: 1; opacity: 0.7; }
 .bf-fig .bf-rf-chip { fill: var(--bf-surface); stroke: var(--bf-vz-axis); stroke-width: 1; }
 .bf-fig .bf-rf-chip-hi { stroke: var(--bf-rf); }
+
+/* An art plate that dissolves slowly from one image to the next (blog.js cycles .is-on).
+   Each frame holds its image whole (contain) over a blurred, enlarged copy of itself, so
+   pictures of different shapes share one plate. Without JavaScript, or with reduced motion,
+   the first image stays. Set the plate's shape with --bf-morph-ratio. */
+.md-typeset .bf-morph { position: relative; aspect-ratio: var(--bf-morph-ratio, 3 / 2); overflow: hidden; border-radius: 0.4rem; background: var(--bf-track); cursor: pointer; margin: 0; }
+.md-typeset .bf-morph-frame { position: absolute; inset: 0; opacity: 0; transition: opacity 2.6s ease-in-out; }
+.md-typeset .bf-morph-frame.is-on,
+.md-typeset .bf-morph:not([data-ready]) .bf-morph-frame:first-child { opacity: 1; }
+.md-typeset .bf-morph img { position: absolute; max-width: none; margin: 0; }
+.md-typeset .bf-morph .bf-morph-fill { inset: -10%; width: 120%; height: 120%; object-fit: cover; filter: blur(24px) saturate(1.15); opacity: 0.9; }
+.md-typeset .bf-morph .bf-morph-art { inset: 0; width: 100%; height: 100%; object-fit: contain; }
+@media (prefers-reduced-motion: reduce) { .md-typeset .bf-morph-frame { transition: none; } }
+
+/* A wash behind a figure that drifts through a set of hues, after the background of
+   spin.systems. The hues are the glider artworks' rose, olive, steel blue, sage and amber. */
+@keyframes bf-wash {
+  0%, 100% { background-color: hsla(95, 35%, 78%, 0.30); }
+  20% { background-color: hsla(330, 60%, 82%, 0.30); }
+  40% { background-color: hsla(75, 45%, 70%, 0.30); }
+  60% { background-color: hsla(205, 55%, 78%, 0.30); }
+  80% { background-color: hsla(40, 70%, 78%, 0.30); }
+}
+@keyframes bf-wash-dark {
+  0%, 100% { background-color: hsla(95, 30%, 30%, 0.22); }
+  20% { background-color: hsla(330, 45%, 32%, 0.22); }
+  40% { background-color: hsla(75, 40%, 28%, 0.22); }
+  60% { background-color: hsla(205, 45%, 32%, 0.22); }
+  80% { background-color: hsla(40, 55%, 30%, 0.22); }
+}
+.md-typeset .bf-fig.bf-wash { animation: bf-wash 48s ease-in-out infinite; }
+[data-md-color-scheme="slate"] .md-typeset .bf-fig.bf-wash { animation-name: bf-wash-dark; }
+@media (prefers-reduced-motion: reduce) { .md-typeset .bf-fig.bf-wash { animation: none; } }
