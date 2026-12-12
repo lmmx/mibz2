@@ -1,5 +1,7 @@
 # Electronic Journal of Combinatorics: filed comparison with mibz2
 
+[Comparison index](2026-12-12-eljc-comparison-index.md) — all broad-screen installments, coverage counts, priority groups, and continuation cursor.
+
 12 December 2026. Owner-directed literature triage, newest issue first. Source: [journal archive](https://www.combinatorics.org/ojs/index.php/eljc/issue/archive). This is a filed comparison, not research admission, a benchmark registration, a proof audit or a production result. It extends the [3 December mathematical-paper triage](2026-12-03-mathematical-research-triage.md).
 
 ## Coverage and method
