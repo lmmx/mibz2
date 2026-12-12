@@ -1,14 +1,14 @@
-id = "decoder-composition--lexical-survivor-hybrid-islands"
+id = "decoder-composition--out-tail-packed-tour-inline-flat"
 holder = "antigravity"
-instance = "1a81a2e0c255e558"
-session = "7f9d771ca307"
-claimed_at = "2026-12-12T17:02:08+00:00"
-expires = "2026-12-12T21:02:08+00:00"
-owned_paths = ["research/composition-probes/lexical-survivor-hybrid-islands/"]
-mechanisms = ["lexical-uorder-survivor-mask-acquisition", "compact-selective-hybrid-island-representation"]
+instance = "8775b8f01e0ab8fb"
+session = "066d2b254c48"
+claimed_at = "2026-12-12T17:02:37+00:00"
+expires = "2026-12-12T20:02:37+00:00"
+owned_paths = ["research/composition-probes/out-tail-packed-tour-inline-flat/", "research/composition-probes/out-tail-packed-tour-inline-flat"]
+mechanisms = ["out-tail-paged-packed-tour-rank-inline-flat"]
 programmes = ["decoder-composition"]
-question = "Can zero-HashMap lexical U-order naming with inlined first-occurrence donors (1514-inverse-lexical), unlabelled survivor-mask edge-run rendezvous (1536-inverse-survivors), compact selective-(h,min) command representations that pull 9-worker grouped rotation residency under the 20 MiB L3 threshold (#3101), and hybrid Open-for-irregular / island-for-high-reuse routing achieve an economical, byte-exact constructive origin for the island and sparse-count evaluation destination (#3053/#3090) on a complete acquisition-to-delivery cost ledger across all 431 Wikidata blocks?"
-draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1514-inverse-lexical.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1536-inverse-survivors.md"]
-checkpoint = "research/lexical-survivor-hybrid-islands"
+question = "Can an out-tail paged tour (reusing out[n-T..n] with zero retained tour tape; testing u16, branchless 12-bit, and frequency-ranked branchless 1B/2B varint codes) composed with inline-short u128 Flat elimination (zero short/dead spelling writes, L2-resident LONG spelling) preserve Flat x Tour's -6..-9% CPU gain inside public BzReader, seq, and decode_pooled while keeping RSS <= 1.00x stock and cutting tape working set by >=10x?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
+checkpoint = "research/out-tail-packed-tour-inline-flat"
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
 released = false
