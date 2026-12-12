@@ -3980,3 +3980,46 @@ Exact receipts and replay: physical-island.py/log, evidence
 twice from the exact bytes. The evidence receipt's outcome
 is the first line of outcome.txt, with pin in the started
 and ended receipts plus commit.txt, host and complete.
+
+### BL · make the obligation the boundary
+
+After BK it is worth paying for order and the actual
+greedy classifier in the *evaluator*. Seek a new object
+supplied in lexical order, with no cursor destinations,
+edited bytes, auxiliary order, cut lengths from the
+decoded text, restart templates or CRC summaries.
+
+A boundary x in row space has F[x] on the right. Let
+Q be the union of I(aaaa), and put D=Ψ^4 Q. Then D
+is exactly the set of cursors **before** every possible
+count in cyclic order. We can put that count **last**
+in a segment by retaining E=Ψ D instead. It requires
+one additional sparse projected select (the first four
+are AY). Make every member of E thin and a segment
+boundary, including the original primary as usual.
+These events are then on segments themselves and no
+offset crosses or annotates any segment. The compression
+has supplied the row membership and not which count
+to accept. The segment with flag ends at raw letter
+index d, starting at zero.
+
+The entire RLE state is one integer e, initially 4.
+Ignore a candidate at d<e. At a later candidate use
+the *last byte itself* as c, overwrite it by c copies
+of the previous output letter, and set e=d+5. Even
+a zero count needs no search. A flagged d=0 tests a
+different obligation at end of input: if n≥e then the
+last four bytes needed a count that was missing. The
+other three wrapping cases disappear. This restates
+the greedy rule exactly, including a false positive
+caused by an earlier count. An alternative retaining
+D consumes its first byte at an outgoing flag. Test
+both until one dominates. Separate the sparse phase
+from the raw lap. Avoid a dense rank/select table,
+use the AY diagonal and the sorted points themselves.
+Test full and short marked cycles (no orbit proof by
+assumption), binary/ternary smalls, all count bytes,
+adjacent counts and overclaimed terminal errors.
+Count all extra barriers in the pin, include their
+costs even if repeated short-orbit events are ignored
+in a later optimized full-cycle variant.
