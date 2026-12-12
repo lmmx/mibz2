@@ -432,6 +432,9 @@ impl Shared {
         {
             st.ready_bytes_hwm = st.ready_bytes_hwm.max(st.ready.bytes);
         }
+        if st.scanner_waiting && self.permission_trial() && !self.full(st) {
+            self.scan_cv.notify_one();
+        }
         st.reader_waiting && place == st.taken
     }
 
