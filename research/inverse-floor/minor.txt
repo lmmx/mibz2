@@ -1,0 +1,12 @@
+0 16 cells 5141 candidates 3641 nodes 55969 edges 32364 longest 21 clause 13 min 7
+method 0 packed 24 324 mass 11=1 12=5 13=6 14=5 15=7
+method 1 packed 28 301 mass 7=1 8=3 9=5 10=3 11=7 12=3 13=2 14=4
+0 11 cells 18549 candidates 10936 nodes 208136 edges 164611 longest 21 clause 8 min 1
+method 0 packed 309 2107 mass 1=2 2=6 3=15 4=25 5=28 6=46 7=65 8=53 9=37 10=32
+method 1 packed 16 27 mass 1=5 2=11
+3 16 cells 14094 candidates 13697 nodes 428935 edges 300150 longest 27 clause 15 min 6
+method 0 packed 85 1118 mass 9=1 10=3 11=9 12=13 13=22 14=17 15=20
+method 1 packed 9 60 mass 6=3 7=6
+3 11 cells 27416 candidates 27028 nodes 792904 edges 756558 longest 27 clause 10 min 1
+method 0 packed 652 4593 mass 1=1 2=8 3=17 4=37 5=51 6=113 7=154 8=133 9=78 10=60
+method 1 packed 4 4 mass 1=4

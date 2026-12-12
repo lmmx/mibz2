@@ -1,0 +1,5 @@
+nodes edges 563859 800190
+upper 47 16 hist [(1, 38005), (2, 3), (4, 5), (5, 7), (6, 5), (7, 5), (8, 3), (9, 5), (10, 4), (11, 5), (12, 3), (13, 2)] changed 1779
+pivot (10, 66)
+branch 0 witnesses 101 weight 3058 load 66 bound 47
+branch 1 witnesses 99 weight 1088 load 24 bound 47

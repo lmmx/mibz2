@@ -8272,3 +8272,33 @@ with two, and the physical cost of holding only bits of
 resolved definitions as opposed to a whole dictionary.
 Use exact qualification for whichever instances are
 solved, and separate broader witnesses from time prices.
+
+CN f marked L16 result · EXACTLY 47 of 38,052 keys
+must be permitted to vary. ./minor.sh ./paths.sh
+./greedy.sh then ./bargain.sh. Python bargain.py,
+integral.py and forkproof.py on the marked target as
+in the coming proof note. Replay with python3 keycheck.py.
+1,229,929,047 violating chains of length 16 when all
+keys are fixed. A 47-key solution and integer lower
+certificate. If key (10,66) fixed, 101 forced path
+clauses total weight 3058, max per other key 66. If
+flexible, 99 clauses total 1088, max per other key
+24. Both force ≥47. This is for arbitrary flexibility
+at each exception. python3 restricted.py shows at
+least three disjoint time windows on three specific
+keys if restricted to the exhibited 47.
+
+CN g · Seek the exact ONE-BIT exception count at L16.
+For any key k and definitions x y z of it, combine a
+path out of x, into y, out of y and into z. Assume
+their other key identifications. If x must occur strictly
+earlier than y, and y strictly earlier than z, k needs
+three levels. Thus for binary choices the union of
+the other forced identifications is a new positive path
+clause. Generate these when necessary, seeking a feasible
+47. If windows suffice but the basic solver stalls, try
+solving the remaining choice problem by direct assignment.
+Also seek how many EXAMPLES at the selected keys must
+actually deviate from a fixed assignment in the binary
+schedule. Can these exceptions be induced at zero
+declarations of additional types? No universal claim.
