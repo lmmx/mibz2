@@ -1,0 +1,11 @@
+action = "review-392771e3"
+by = "codex"
+claim = "decoder-composition--tour-release"
+critical = false
+declared_at = 1797084879
+dep = "pr:3078@392771e38d849b5442dd2551858b40c79065a900"
+independent = true
+key = "decoder-composition--tour-release--review-392771e3"
+next = "Independent physical registration review of #3078 at exact pin including parity, intervention, trace and measurement isolation. Preserve research/tour-release; after positive review and green CI admit tour-release-queue under ordinary ownership."
+priority = 1
+state = "waiting"
