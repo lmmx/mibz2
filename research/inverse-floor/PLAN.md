@@ -8449,3 +8449,21 @@ schedule counters, raw and decoded checks, small tests
 including 40k raw mass and empty outputs. P2s / P1s .97936
 7/7, P8s / P1s 1.04546 0/7, J8s / P8s 1.02006 1/7. Best
 median vs D 1.17237, none wins. No physical claim.
+
+CO c · Isolate cost of two choices in CO b before timing.
+Same BY grant, scan CRC, ordered read, direct and 4 KiB
+pages versus fixed flat lane buffers in the same dispatcher.
+Flat is a diagnostic reservation of 1 MiB per lane (guard
+after the pool), fully initialized before timed repetitions.
+No per-block advice or page splits. K1 single cut and K1,
+K2 and K8 every 256th singleton. Check all round counts.
+Second intervention K8 with both storage policies. Yield
+on *arrival at next wide name* rather than after each
+action, optionally prefetch its 24 B record, or keep going
+until the path ends or a conflict arises. For this last
+policy allow others to run at terminal even without a wait.
+Seek whether the high apparent lane cost lives entirely
+in the pages, whether reduced switching gives value and
+if deliberate stopping and prefetching reaches direct.
+Separate retained storage for each policy, same interleaving,
+real preflight, seven paired sums on VM. No price transfer.
