@@ -5,11 +5,11 @@
   "custodian": "523b391f1a242d22",
   "custody_deadline": "2026-12-12T17:34:52Z",
   "mode": "swarm",
-  "reason": "pref swarm 3 (owner bound 3, Antigravity own-clone path, base master fc99b663a71e, Rust 1.99.1 prewarmed in /opt/rustup). Shared preference: unblock physical research glider experimental feedback loop via independent review, integration, and eligible workstation preparation of Seat D physical investigations (#3078, #3084, #3076; preserving #3078 precedence over #3084 and one-experiment-in-flight discipline). Peer 1 launched for own-clone preflight; Peers 2-3 pending preflight verification. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm 3 active (owner bound 3 reached, 0 refused, no refill or successor; Antigravity own-clone path, Rust 1.99.1 prewarmed in /opt/rustup). Peer 1 own-clone preflight verified (isolated single-worktree checkout at 6342e6e888ec); Peers 2 and 3 admitted concurrently with identical shared soft preference (unblock physical research glider experimental feedback loop: #3078, #3084, #3076/island-loans-i9-queue, preserving #3078 precedence over #3084 and Seat D one-experiment-in-flight discipline). Finite bounded join active. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-12T15:34:52Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T15:35:25Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-12T15:38:21Z"
 }
