@@ -1,14 +1,14 @@
-id = "decoder-composition--caller-participative-streaming-reader"
+id = "decoder-composition--swct-reclaim-flat"
 holder = "antigravity"
-instance = "9f0c1bc92506f37e"
-session = "0999a9e3b36c"
-claimed_at = "2026-12-12T17:15:47+00:00"
-expires = "2026-12-12T19:45:47+00:00"
-owned_paths = ["research/composition-probes/caller-participative-streaming-reader/"]
-mechanisms = ["caller-participative-zero-extra-thread-reader", "stage-yielding-caller-work-helping"]
+instance = "bfee12fbbd2a6f93"
+session = "0dc7ea2caee1"
+claimed_at = "2026-12-12T17:16:06+00:00"
+expires = "2026-12-12T20:16:06+00:00"
+owned_paths = ["research/composition-probes/swct-reclaim-flat/"]
+mechanisms = ["bitmask-split-sparse-word-tour", "unique-owner-reclaiming-compact-flat"]
 programmes = ["decoder-composition"]
-question = "Can a caller-participative zero-extra-thread streaming impl-Read architecture (exactly T total OS threads = 1 active compute+refill+verify+deliver caller + T-1 workers; zero feeder thread, zero scanner thread, zero cross-core syms channel; recycled Arc<Chunk> ring with in-ring non-rewinding exact serial fallback; comparing CP-BaseOnly, CP-FullHelp, and interruptible stage-yielding CP-StagedHelp under window=2*T vs 4*T) eliminate BzReader's serial-scanner starvation wall and W+3 preemption/minflt/RSS tax AND pooled.rs's idle-caller core loss and whole-file requirement, unlocking full Flat+Tour wall transfer without an oracle while preserving exact bytes and malformed-input parity?"
-draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:src/pooled.rs"]
-checkpoint = "research/caller-participative-streaming-reader"
+question = "Can an escape-free u64-bitmask split-stream Sparse-Word Compressed Tour (SWCT: contiguous u8 literal runs + sparse non-literal u16 stream in a single hard-capped paged pool, collapsing Phase 2 to tzcnt literal-run bulk copies and action-class dispatch without inline16[0..256]) composed with Unique-Ownership LIFO+Live-Compacting L2-Resident Flat elimination (RC-Flat) preserve or exceed Flat x Tour's CPU gain across seq, public BzReader, and decode_pooled while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/swct-reclaim-flat"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
