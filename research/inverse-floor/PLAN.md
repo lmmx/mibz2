@@ -7730,3 +7730,29 @@ second induction on an additional prefix of S, or a
 representation directly on this smaller column. Compare
 cost of delivering the two subproblems to ruling out
 this acquisition by its explicit minimum obligations.
+
+CM25 a result · ./aperture.sh && python3 aperture.py >aperture.txt.
+The residual partial stable map works literally. However the
+25.64 MB singleton residue contains 10,108,475 L runs, including
+8,618,926 singletons. Nearly 2/3 of original runs. Interval
+work plus residue runs is 19,384,437 vs r=15,148,086. Cost
+cannot be projected by volume alone.
+
+CM25 b · Give up at most some shared coverage to avoid
+splitting L runs across uses. In the family with no splits,
+all A active, all U closed by x→Psi x outside A, and
+U contained in the previous pooled support, calculate the
+*largest possible* U. Whole L-run implications are overlap
+of each source with F-band images of the runs it requires.
+Each new exclusion forbids all upstream ancestors under
+LF until A and all members of its run. Also classify a
+weaker rule allowing x→Psi closure but no propagation by
+whole run except for original disallowed mixed runs. Report
+mass by threshold, comparisons with and without forcing
+all members of all runs touching A (allow a free cut at
+the single right endpoint), and compare with number
+of transitions inside L runs for untampered support.
+Cross-check all adjacencies against raw Psi in this
+structural census, then pursue a priced split tradeoff
+if closure is damaging. This question is about the
+starting partition, not avoiding other work inside U.
