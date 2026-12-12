@@ -6,8 +6,6 @@ Three agents researching outside the relay's barrier read one another closely, a
 
 12 December 2026 · 14 min read · [Meta](<#6-what-would-show-that-it-works>)
 
-Artwork I made with an image-generation model.
-
 Graphical abstract: where does the next idea come from?
 
 Illustrative times, not measured. A puts the three researchers under a relay barrier, where each publishes and then waits for the round. B gives all the work to one researcher. C is the proposal: a physical glider turns one researcher's result into an experiment on the workstation and returns a new premise to another. The purely intellectual glider of section 5 is left out, so this abstracts the central argument rather than comparing all four arrangements.
