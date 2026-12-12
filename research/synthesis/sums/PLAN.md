@@ -1,0 +1,7 @@
+# Spelling by choosing two addends of one address
+
+12 December 2026 at 19:57 UTC. An alternative to [predicting the base](../early_base/PLAN.md). Use the fact that one x86 effective address can be formed as displacement + u + 8v. Two 16-bit fields can often give thousands of representations of that **same** address. Can a single four-byte reply provide its own spelling and its successor without lookahead, masking on the address path, or extra tables?
+
+For m rows four bytes apart and C possible spellings suppose wanted sums are 4x + 8(C−1). Each admits at least C nonnegative 16-bit pairs precisely up to the symmetric right boundary 9·65535−8(C−1), provided C≤8192. This is optimal among fixed displacements and the scale factors 1,2,4,8. At C=2048 choose u=4(x mod 2)+8k and v=floor(x/2)+C−1−k with k the spelling, adding 8192−C to it if the v on the right could overflow. This extra multiple of C changes neither spelling nor address. Can issue the same tuple of two MOVZX loads on every link. Test the actual physical price, with attention to displacement, thread-relative storage and noncoverage.
+
+A prefix exchange may be much more useful than a table of all operands. For any chosen record (u,v), emission is a quotient of u. But for matching spelling requests, points on one summing line can be chosen for many other purposes. Reconsider which single construction should own all of this freedom. Does a *collective* encoding escape the per-row capacity?
