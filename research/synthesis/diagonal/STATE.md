@@ -11,3 +11,11 @@ Freeze. Check all binary columns through length 10 and ternary through 7, every 
 ## 00:21 UTC · Correction before data
 
 Reject the one-interval shortcut as stated. In cyclic abbbba, the row at the last b starts ba, outside bbb, but leads to a count. LF(x) in aaa instead tests one byte before and two from x. Compute I4 on the first row and project via three monotone selects inside the diagonal. The image is a list, possibly with holes. Scan the original runs to attach each fourth row to its count x. The four path vertices plus x suffice to resolve every conflict and every finite-cut issue on a full orbit. The proposed test and refusal criteria stand.
+
+## 00:27 UTC · Experiment 2
+
+Projection passed the full-lap checker. Published the late histogram question as exchange intervention 92c81a5e8. No relay controls touched.
+
+Change the section. Colour each maximal wire short or long by width. Remove coordinates incident only to short wires from the long problem, and remove coordinates incident only to long wires from the short problem. They have common boundary ports of opposite colours. Evaluate once on each side. In contrast to the delimiter forest, the rare-letter side now has fixed one-byte outputs except sparse edits, and the long side can use interval composition. The final reader should use just one port per alternating pair. Refuse a one-sided marked cycle or add an explicit seam. Charge the short paths as well as the reader. Does the long problem shrink, and are short paths concentrated enough to hold inline?
+
+Freeze the geometric census from maximal runs at widths 1, 2, 4, 8, 16, 32 and 64. Reject all discrepancies in flow balance. Compare port count with maximal runs and with colon (10,152,696 over 233 large blocks). Report short path lengths, mass beyond eight and sixteen, long support, number of intervals, and maxima. No measured time or inference of sub-run work from final port count. Continue with an exact paid-from-runs prototype for a promising representation or revise if the costs move intact.
