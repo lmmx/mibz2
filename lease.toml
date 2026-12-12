@@ -11,4 +11,4 @@ question = "Can a demand-driven speculative-assisted ordered streaming reader (S
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/tour-release@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/pool-vs-reader-regime@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/composition-probes/flat-spelling-tour-factorial@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "research/parallel-bitstream-scan@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"]
 checkpoint = "research/speculative-early-cert-ordered-reader"
 base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
-released = false
+released = true
