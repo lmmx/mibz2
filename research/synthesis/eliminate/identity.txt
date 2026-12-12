@@ -1,0 +1,4 @@
+H live=673 contact=548 extra=125 chains=3337051 rings=0 hits=16875198 split=85 cyclic=0 period=209706557 single 353
+S live=8162807 contact=548 extra=8162259 chains=3337051 rings=0 hits=17089932 split=1016870 cyclic=0 period=209706557 single 54
+L live=2337546 contact=548 extra=2336998 chains=3337051 rings=0 hits=17415749 split=342573 cyclic=0 period=209706557 single 104
+F live=19115684 contact=19115684 extra=0 chains=3337051 rings=0 hits=8832772 split=1885468 cyclic=0 period=209706557 single 9
