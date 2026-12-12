@@ -5326,3 +5326,60 @@ every physical extra read the path indirection causes.
 Examine true gap profiles, switch-local jumps and instruction
 deltas before counts, also vary chunk size 8..64 after the
 surprising CB asymmetry. Avoid inference on other inputs.
+
+CC result · ./sail.sh && python3 sail.py. Supplied P except for
+switch vector under both 431-block inputs. A single construction from
+the canonical symbols plus the same openings deduced again without
+real choices, no final order and no expanded content. All 1,908,665
+uses of 122,643 names reproduced in both orders. Dictionary 13,756,884,
+literal 25,333,247, guards 13,792 B, **unchanged**. +16,454 operations
+on original (+18,184 on other) with 44,414 literal cuts. Only 204
+counts in the affected literals. 9,039,310 operations. 45,167
+pieces incl small blocks. 8 B per piece end (absolute operation
+end, cursor end and next slot), zero per-block sentinel, 4 B
+primary index and 12 B switch vector per block. 371,680 B total
+metadata. 75,729,075 B incl switches and arrays + 24 B vector header
+per block if retained. +0.5811% before headers. Execution requests
+two end entries per piece and 44,736 decisions (a second visit to
+each switch). Also +526,528 B logical 32B requests each direction.
+Passed all spelling, color, mark and dictionary identities, CRC,
+full bytes and ordered folds for both orders.
+
+The asymmetry is from a very specific geometry of literal gaps,
+not the edits. Original has 3,753 more gaps of length 39,
+1,713 more at 40, 390 more at 38. Instruction difference at
+any width w is the sum over k≥1 of Δ#{gaps>kw}. At w32
++2,227 at 32 and −487 at 64, −10 above, total +1,730
+before stops and unchanged afterwards. Width 35 reduced
+on every block under the alternative. Width 14 increased on
+every block. Any inference from this signal must manage
+dependence on the format and the chosen word size.
+
+## CD · issue from late payload bits, measure the cost of joint selection
+
+Watch the scope. In BV a projected observation includes the
+positions and meanings of all code slots except for the bits
+of unresolved windows. Construct the open program without
+them. Their bit addresses are known from the preserved lengths.
+For an admissible completion the codes of the first symbol
+in each window must differ between its two choices, so pick
+one discriminating bit by leading xor. Charge the probe
+during *both* executions of the switch. In a stronger guard,
+extract all four codewords together and check membership
+in the two allowed bit strings, pay for this before issuing
+each decision. No count, cursor, command or placed dictionary
+depends on the unresolved choice. The first probe addresses
+valid alternatives in the fibre only, the second proves the
+whole missing substring. Both are expensive projection
+oracles elsewhere. Track physical size separately.
+
+Compare Dkeep, 96 late bits packed per block, 96 packed
+bit addresses applied directly to the actual payload, and
+the stronger full-window guard. Actual ×4 byte parity,
+real expansion and CRC, same service.rs, 0 and 3 workers,
+15 paired warm VM rounds. Include original and alternative
+preflight and fold. Measure original. Require paired median
+≤1.10 of Dkeep under both schedules with no discrepancy,
+and classify any additional price even on a miss. Do not
+price construction by adding time to the evaluator. No
+claim of a physical i9 result from these arms.
