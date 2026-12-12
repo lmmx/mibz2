@@ -1,0 +1,6 @@
+tour 715.9 240.0 100194.0
+broad 2450.305 765.5 115454.0
+reverse 2109.754 669.5 117334.0
+broad/tour wall 3.4686 range 2.3931..3.8749 faster 0/6 ticks 3.1977 hwm 1.1711
+reverse/tour wall 2.8620 range 2.6640..3.6359 faster 0/6 ticks 2.7845 hwm 1.1694
+reverse/broad wall 0.8793 range 0.7616..1.1587 faster 5/6 ticks 0.8871 hwm 1.0133
