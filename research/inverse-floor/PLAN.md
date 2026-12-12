@@ -6673,3 +6673,22 @@ qualifications and exact receipts in delivery.md. The result
 belongs to the service vectors. A single different recurrence
 can invalidate either threshold. Next continue CM16 on
 permutation grants and obstruction from a cyclic component.
+
+CM16 d · Exact permutation screen. Sort each old split line
+by length, then spelling. Form t maximal identical groups.
+Code t=2 by 0, t=3 by 10, higher by 11 plus four bits.
+Then rank the composition of k into t positive sizes and
+the nondecreasing list of t lengths in one alphabet of
+binom(k-1,t-1) binom(t+2,2). The first three unused bits
+above tag 248 are payload. k=16 takes one bit, smaller takes
+five. Residual including slot permutations
+floor(log2(product size!)) bits. In the t=2 case just put
+literal group spellings. k=16 has 26-8=18 bits plus at least
+30 permission bits (8! squared), which suffices even for
+two independent triples. For t≥3 screen the shortest common-
+prefix encoding with fixed bytes and compare to a sorted
+combination rank after removing the prefix. Keep targets
+with same destination line and phase fixed when measuring
+a conservative second budget. Check all dependencies on the
+actual input. If this solves most cases implement exact
+same-line codec and address remaining exceptions separately.
