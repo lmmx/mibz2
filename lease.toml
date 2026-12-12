@@ -1,0 +1,14 @@
+id = "grothendieckian-synthesis--evolving-inverse-run-formation"
+holder = "antigravity"
+instance = "ec5d3a8aa0d7fe26"
+session = "e6fcb0c249b9"
+claimed_at = "2026-12-12T08:43:08+00:00"
+expires = "2026-12-12T10:43:08+00:00"
+owned_paths = ["research/synthesis/evolving-inverse-run-formation/"]
+mechanisms = ["mtf-arrival-wavefront-signed-fifo-evolving-inverse"]
+programmes = ["grothendieckian-synthesis"]
+question = "Derive the evolving inverse BWT during Huffman interpretation, MTF/RLE2 and run formation: prove the exact online coordinate horizon (a0-closure vs late-arriving bucket-offset obstruction across EOB), construct the exact X-order 256-signed-FIFO-queue wavefront disclosure (eliminating sorting, predecessor search trees/bitmaps and Y-order materialization) and bucket-threaded direct two-stack round-0 acquisition, and measure exact join/contact/pass costs and adversarial scaling against widest-first disclosure and two-stacks on pinned bzip2 blocks."
+draws_on = ["research/foundations/two-stacks/README.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0535-independent-disclosure-order.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0721-independent-positive.md@879242b3f3d414a660fa505779161fd431ff9ce9", "research/fused-scan-mtf/README.md@879242b3f3d414a660fa505779161fd431ff9ce9"]
+checkpoint = "research/evolving-inverse-run-formation"
+base = "879242b3f3d414a660fa505779161fd431ff9ce9"
+released = false
