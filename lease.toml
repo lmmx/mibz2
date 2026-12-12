@@ -11,4 +11,4 @@ question = "Can a paid streaming impl-Read Slack-Only Elastic Hybrid Reader (ser
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/pool-vs-reader-regime@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "research/composition-probes/flat-spelling-tour-factorial@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-11-27-explore/slack-hybrid-scan-feasibility.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
 checkpoint = "research/slack-elastic-hybrid-scan"
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
-released = false
+released = true
