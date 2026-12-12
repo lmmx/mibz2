@@ -4512,3 +4512,38 @@ the charges are 24.76, 4.95, 1.72, .66 MB. One-region
 and seeds even when predictable. See ingress.tsv. Small
 ingress and extraordinarily expensive initiation can
 coexist. This cannot yet produce BQ before reading EOB.
+
+## BS · can unfinished components know their true sizes and letters?
+
+D asks for the contribution carried by a tag across a
+relocation. Read 1624-physical-extent, 1634-independent-carry,
+1638-foundations-address. Keep the full marked orbit
+promise explicit. For any cyclic candidate y in D from BL,
+the count k is F[y], the character to emit is L[y].
+At that exact vertex in Ψ order replace F[y] by k copies
+of L[y] iff this event is accepted. A zero contributes
+nothing, a one can still change the letter. To find out
+without global order, omit events for which p is one of
+y,LF y,LF² y,LF³ y or n<5. Introduce a virtual event at
+the end if D contains p and n≥4. Link each remaining event
+to its nearest remaining predecessor within four LF steps,
+staying on the marked side of the seam. For the terminal
+apply LF from p likewise. No cross-primary wrapping. Now
+independently of the order of the resulting chains, first
+event accepted, others accepted on accumulating distance ≥5
+from the last accepted one. Accepted virtual means error.
+A simple-path proof requires a full lap. D is only 12,030.
+A local result over the **observed graph** must not use a
+dense oracle to look up a letter or get through a gap.
+
+Produce the sparse tags from L runs, compare weighted
+vertices and a relocated concatenation of arbitrary pieces
+including signed changes, real bytes, peak prefix, CRC,
+nearby alarm chains, all count values, malformed terminal,
+whole-run savings vs E (check the zero-split conjecture),
+adversarial primitive binary and ternary columns. For the
+pin, also examine if the actual bytes themselves provide
+a simpler alphabet-dependent tagging certificate. Compare
+all block sizes and early N pieces (BQ). Seek exact counts
+and total correction for every piece without finding
+addresses. The issue of unproved marked orbits remains.
