@@ -6716,3 +6716,21 @@ new positions and resulting prices. No fallback to splitting
 in this original address test. Preserve all corrections,
 including any irreducible overflow. Try optimizing repair
 counts after inspecting the costs.
+
+CM16 e · ./shorten.sh then python3 shorten.py. 63,467 extra
+positions, 5 sweeps. 19 irreducible lines (one due to
+dependency, 18 due to capacity). Each entirely length-one
+and inside one consecutive bin of size 11. Proposed extension
+to all bytes: nondecreasing values of length 16 in an 11-byte
+bin give binom(26,16)=5,311,735 possibilities, with 24 bins
+under 2^27. Pad short lines with their final observation.
+Six otherwise unused singleton mixed-mode tags plus 243
+and 244 give eight high patterns. Apply as independent
+ordinary mode. Keep a strict rerun and a second repaired
+choice deleting as few jumps as found. In that second try
+keeping up to two original identical groups and clipping
+the others to a common length (1 or 2) where possible before
+resorting to prefix clamping. All local candidates tested
+directly for fit. Report full cascade and both service prices,
+no comparison of timings. Implement exact codec for the
+cheaper feasible construction and check final order.
