@@ -40,7 +40,7 @@ def main():
     code += original[
         original.index("#[derive(Default)]\nstruct Loan") : original.index("fn main()")
     ]
-    code = code.replace("group: bool,", "cuts: &[usize],")
+    code = code.replace("group: bool,", "cuts: &[usize], flags: &[u8],")
     start = code.index("        let mut i = 0;", code.index("let mut groups"))
     stop = code.index("        let (mut total", start)
     code = (
@@ -57,6 +57,41 @@ def main():
     """
         + code[stop:]
     )
+    # The two loan queues and the worker assignment remain exactly as in P.
+    code = (
+        code.replace(
+            "let mut channels = vec![];",
+            """
+                    let mut channels = vec![];
+                    let mut gates = vec![];
+    """,
+        )
+        .replace(
+            "let work = groups.iter()",
+            """
+                    let gate = std::sync::Arc::new(Returns::default());
+                    gates.push(gate.clone());
+                    let work = groups.iter()""",
+        )
+        .replace(
+            "for &batch in work {",
+            """
+                        for (ordinal, &batch) in work.enumerate() {
+                            if !flags.is_empty() && ordinal>0 {
+                                gate.before(ordinal,flags[id+(ordinal-1)*w]);
+                            }
+    """,
+        )
+        .replace(
+            "give.send(b).unwrap();",
+            """
+                    give.send(b).unwrap();
+                    if !flags.is_empty() {gates[i%w].returned();}
+    """,
+        )
+    )
+    if code.count("gate.before(") != 1 or code.count(".returned();") != 1:
+        raise ValueError("permission hooks")
     (OUT / "main.rs").write_text(code + (HERE / "driver.rs").read_text())
     subprocess.run(["cargo", "build", "--release", "--locked", "--lib", "--offline"], check=True)
     subprocess.run(

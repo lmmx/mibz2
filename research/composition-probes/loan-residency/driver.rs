@@ -73,6 +73,24 @@ fn supplies(data: &[u8], reference: &[u8], census: bool) -> Vec<Item> {
     items
 }
 
+// This is a correctness replay only. Both cut controls use the same checks.
+#[derive(Default)]
+struct Returns {
+    count: std::sync::Mutex<usize>,
+    notify: std::sync::Condvar,
+}
+impl Returns {
+    fn before(&self, ordinal: usize, flag: u8) {
+        let need = ordinal - usize::from(flag == b'1');
+        let n = self.count.lock().unwrap();
+        drop(self.notify.wait_while(n, |num| *num < need).unwrap());
+    }
+    fn returned(&self) {
+        *self.count.lock().unwrap() += 1;
+        self.notify.notify_one();
+    }
+}
+
 fn main() {
     let args: Vec<_> = std::env::args().collect();
     let data = std::fs::read(&args[1]).unwrap();
@@ -86,12 +104,22 @@ fn main() {
     }
     // Replay the complete loan protocol with the proposed group ends.
     for line in std::fs::read_to_string(&args[3]).unwrap().lines() {
-        let mut fields = line.split_whitespace();
+        let mut fields = line.split_whitespace().peekable();
         let name = fields.next().unwrap();
         let workers: usize = fields.next().unwrap().parse().unwrap();
+        let flags = if fields.peek().unwrap().starts_with('@') {
+            fields.next().unwrap()[1..].as_bytes()
+        } else {
+            &[]
+        };
         let cuts: Vec<usize> = fields.map(|s| s.parse().unwrap()).collect();
+        if !flags.is_empty() {
+            assert_eq!(flags.len() + workers, cuts.len());
+            assert!(flags.iter().all(|&x| x == b'0' || x == b'1'));
+        }
         let mut arena = Arena::new(workers);
-        let (n, checksum, _, groups) = arena.run(&items, true, &cuts, workers, Some(&reference));
+        let (n, checksum, _, groups) =
+            arena.run(&items, true, &cuts, flags, workers, Some(&reference));
         assert_eq!(
             (n, checksum, groups),
             (838800784, 2207528678264994632, cuts.len())
