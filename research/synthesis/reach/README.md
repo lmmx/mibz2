@@ -116,8 +116,8 @@ this sparse action and the cell origins cheaply is open.
 
 For example at W=4,k=3 breaks every three bytes give a deficit
 of just one per step, yet are impossible. Breaks with cyclic gaps
-3,3,5 have the same worst local pair and do work. With a single
-gap 3 followed by enough gaps 4 the debt need not be paid locally.
+3,3,6 have the same worst local pair and do work. With a single
+gap 3, arbitrarily many gaps 4 and one gap 5 the debt can be paid arbitrarily late.
 Average spacing alone does not suffice either. Gaps 3,3,3,7 have
 average 4 but need three units of E and allow only two. All such
 examples are tests of *certified intervals*, without assuming
