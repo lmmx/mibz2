@@ -3311,3 +3311,56 @@ Do not postpone new work for a less noisy outcome.
 The incumbent supplied experiment still has the simpler
 interpreter. A direct origin for that simpler tape is now
 more valuable than saving a field in its alternate clock.
+
+### BA · annotate the landing, or refuse to swallow it
+
+AY answered a more general question than the evaluator
+asked. One can acquire the entire sparse clock during
+ordering, without computing four sets of cuts or testing
+the exteriors of any definition.
+
+Let D_a be I(aaaa). On the marked orbit the step
+x→LF(x) emits a=L[x]. Annotate the letter itself if its
+landing LF(x) belongs to D_a. Thus the position is a
+cyclic quartet start. In L order, among the occurrences
+of a, the marked set is just ONE ordinal interval.
+Refine the original L pieces at its two boundaries, with
+no change at all to LF. Over the block add ≤2σ pieces
+before isolating the primary. The membership is now
+constant on the source of every step of a whole word,
+including the final displacing step. It is already the
+same on all repetitions, regardless of exterior.
+
+Two constructive plans. In one, transport the marks with
+the definitions. A completed word has no marks, or it
+has a contiguous sublist of the marks seen while writing
+that word. Reuse by translating that sublist, exact even
+for a first or last letter. No marker chase on literals
+and no per-byte scan in a long word. In the other, refuse
+an annotated source while discovering a whole word,
+exactly as at the terminal, then cross it explicitly
+at the outermost level. It may not be swallowed by *any*
+definition, including a width-one one. Keep ordinary
+successor LF. This makes every possible quartet start a
+literal on the root trace. Pay all extra root moves. Both
+plans work with the marked step itself annotated. Small
+marked orbits repeat the event stream just like the
+letters. Delete starts with fewer than four remaining
+letters in the finite output. Traverse events in forward
+order, accepting i only if i≥the last accepted i+5. An
+accepted i must have i+4<n, otherwise fail. This accounts
+for arbitrary count values and false positives.
+
+Get D from diagonal segments, or ordinary prefix rank
+iterations from L. Compare direct annotations and fences
+on the same first-use LF motions. Verify all candidates,
+accepted events or terminal error against dense marked
+outputs including short cycles and hostile count bytes.
+Measure all changes to the movements, fresh letters,
+positions reused, clock copying, polling and action
+coverage, on every pin block. Screen for <2% increase
+in unannotated h0 first exposures and copies, <100k
+extra visits in the long spells. Separately screen h16
+if either version survives. Aim at a priced use on the
+actual paid front, including split overhead. Test actual
+advance before proposing any new physical comparison.
