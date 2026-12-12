@@ -5,11 +5,11 @@
   "custodian": "62cd723c6621e85b",
   "custody_deadline": "2026-12-12T10:25:34Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3 reached (outside relay; no refill, no successor); shared preference: eliminate acquisition work in compressed decoder constructions (width-ordered closure, thick-span disclosure 7f0f274b, static slices 46060d87; batched disclosure / long-short composition next; defer chord selector and sampled rank tuning). Preflight verified on Peer 1 own clone /home/antigravity/lmmx/peers/20261212T082534Z-4c5fa7-1 (single worktree at 200186fd0, shared checkout clean, Rust 1.99.1 prewarmed, live GitHub push verified). Peers 2 and 3 admitted concurrently into /home/antigravity/lmmx/peers/20261212T082534Z-4c5fa7-2 and -3. Finite bounded join active. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "Peer 1 verified terminal and physically retired (clone /home/antigravity/lmmx/peers/20261212T082534Z-4c5fa7-1 retained intact on disk): PR #3050 (grothendieckian-synthesis--width-ordered-budget-one-closure) merged 23608c7a9a1d->c1d2cf6dccef on origin/master, hold released [80f072e4], independent depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, 0 processes). Peers 2 and 3 still active on bounded join; no refill. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-12T08:25:34Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-12T08:27:15Z"
+  "updated_at": "2026-12-12T09:16:41Z"
 }
