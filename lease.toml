@@ -1,14 +1,14 @@
-id = "decoder-composition--unpermuted-action-phase-split"
+id = "decoder-composition--edge64-co-located-flat-walk"
 holder = "antigravity"
-instance = "6299001ad738d68f"
-session = "529a4fd2f0a8"
-claimed_at = "2026-12-12T17:23:14+00:00"
-expires = "2026-12-12T19:23:14+00:00"
-owned_paths = ["research/composition-probes/unpermuted-action-phase-split/"]
-mechanisms = ["width-bucketed-action-flat-and-unpermuted-avx2-rle-phase-split"]
+instance = "f61f3e1fe7be1e59"
+session = "a60ef8f8b62f"
+claimed_at = "2026-12-12T17:24:03+00:00"
+expires = "2026-12-12T20:24:03+00:00"
+owned_paths = ["research/composition-probes/edge64-co-located-flat-walk/"]
+mechanisms = ["colocated-edge64-direct-payload-walk", "unified-u64-inline15-compact-long-flat"]
 programmes = ["decoder-composition"]
-question = "Can width-bucketed fixed-action split-flat tables (u32<=3 and u128<=15 short elimination, shared-base stack-hash LONG dedup preserving ~43.5 KiB L2 residency, and constant-advance 0B/2B/4B/8B/16B action classes without lens[]) rescue standalone Flat on 4-lane lanes::walk, and when composed with a zero-tape 8-lane absorbing-sentinel unpermuted linked-slab phase split feeding cycle-order crate-internal 1-pass AVX2 RLE1+CRC32 (plus an L2-capped m-threshold hybrid), preserve Flat x Tour CPU gains across seq, public BzReader, and decode_pooled while eliminating the 2.22 MB tour tape, 512 KiB flat tape, chunk permutation, and backward tail shift?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/adaptive-limit-slab-stitch-open/REPORT.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/unpermuted-action-phase-split"
-base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+question = "Can co-located 64-bit direct-payload transitions (Edge64: next_j + 1..=5 B direct inline payload + 6..=16 B (code,len) + direct LONG (start,wlen), zero lens[] lookups and zero inline16[] lookups on 1..=5 B and LONG words) unified with a single-buffer u64-backed u128 inline-15 compact-LONG Flat elimination (zero 512 KiB flat tape, zero 2.22 MB tour tape) rescue Flat on bounded-slab and micro-batched walks and preserve Flat x Tour CPU gains inside sequential, BzReader::parallel, and decode_pooled?"
+draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
+checkpoint = "research/edge64-co-located-flat-walk"
+base = "dfba8ba0905975855413e41fffcb921639602b4f"
 released = false
