@@ -1,0 +1,11 @@
+action = "check-lab"
+by = "codex"
+claim = "scanner-root-arity"
+critical = false
+declared_at = 1797103228
+dep = "pr:3116@1f5dd5236f10df18effff74220bad26d4a45be6b"
+independent = false
+key = "scanner-root-arity--check-lab"
+next = "Diagnostic only, never merge #3116. Verify the C5 standing template, exact lab pin, prior spent tag retirement, route, tests, parity and ordinary ownership before requesting the two slots frozen in #3114. Check the single-flight limit and handoff first."
+priority = 1
+state = "waiting"
