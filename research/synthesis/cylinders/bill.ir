@@ -1,0 +1,50 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/prices.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 2742429576
+Trigger: Program termination
+Profiled target:  /tmp/prices_bill /tmp/pin/blocks 1 (PID 209357, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,396,967,354 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+6,793,934,708 (200.0%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,396,967,354 (100.0%)  /workspace/evaluation/research/synthesis/cylinders/prices.cpp:main
+3,396,967,354 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+3,396,967,354 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,396,967,354 (100.0%)  prices.cpp:main [/tmp/prices_bill]
+3,396,967,354 (100.0%)  prices.cpp:void price<Arm<10, 3, (cyl::Policy)0>, Arm<10, 3, (cyl::Policy)1>, Arm<10, 3, (cyl::Policy)2>, Arm<10, 3, (cyl::Policy)3>, Arm<10, 4, (cyl::Policy)0>, Arm<10, 4, (cyl::Policy)2>, Arm<9, 4, (cyl::Policy)2>, Arm<11, 4, (cyl::Policy)2> >(Input&, int, int, Arm<10, 3, (cyl::Policy)0>, Arm<10, 3, (cyl::Policy)1>, Arm<10, 3, (cyl::Policy)2>, Arm<10, 3, (cyl::Policy)3>, Arm<10, 4, (cyl::Policy)0>, Arm<10, 4, (cyl::Policy)2>, Arm<9, 4, (cyl::Policy)2>, Arm<11, 4, (cyl::Policy)2>) [/tmp/prices_bill]
+  566,460,263 (16.68%)  prices.cpp:Arm<11, 4, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  566,450,761 (16.68%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<11, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*)
+  511,409,017 (15.05%)  pack.hpp:std::pair<int, int> cyl::Decoder<11, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*) [/tmp/prices_bill]
+  447,202,787 (13.16%)  prices.cpp:Arm<10, 3, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  447,193,285 (13.16%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<10, 3, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*)
+  446,085,728 (13.13%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:Arm<10, 4, (cyl::Policy)2>::run(Input&)
+  446,085,287 (13.13%)  prices.cpp:Arm<10, 4, (cyl::Policy)2>::run(Input&)
+  446,076,226 (13.13%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<10, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*)
+  418,986,005 (12.33%)  pack.hpp:std::pair<int, int> cyl::Decoder<10, 3, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*) [/tmp/prices_bill]
+  416,845,637 (12.27%)  pack.hpp:std::pair<int, int> cyl::Decoder<10, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*) [/tmp/prices_bill]
+  414,350,755 (12.20%)  prices.cpp:Arm<10, 3, (cyl::Policy)1>::run(Input&) [/tmp/prices_bill]
+  414,341,253 (12.20%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<10, 3, (cyl::Policy)1>::run<false>(codeword::Block const&, unsigned char*)
+  407,735,654 (12.00%)  prices.cpp:Arm<9, 4, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  407,726,152 (12.00%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<9, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*)
+  391,050,054 (11.51%)  pack.hpp:std::pair<int, int> cyl::Decoder<9, 4, (cyl::Policy)2>::run<false>(codeword::Block const&, unsigned char*) [/tmp/prices_bill]
+  382,979,255 (11.27%)  prices.cpp:Arm<10, 4, (cyl::Policy)0>::run(Input&) [/tmp/prices_bill]
+  382,969,753 (11.27%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<10, 4, (cyl::Policy)0>::run<false>(codeword::Block const&, unsigned char*)
+  377,992,226 (11.13%)  prices.cpp:Arm<10, 3, (cyl::Policy)3>::run(Input&) [/tmp/prices_bill]
+  377,982,724 (11.13%)  /workspace/evaluation/research/synthesis/cylinders/pack.hpp:std::pair<int, int> cyl::Decoder<10, 3, (cyl::Policy)3>::run<false>(codeword::Block const&, unsigned char*)

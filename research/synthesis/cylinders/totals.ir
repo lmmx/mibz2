@@ -1,0 +1,8 @@
+  566,460,263 (16.68%)  prices.cpp:Arm<11, 4, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  447,202,787 (13.16%)  prices.cpp:Arm<10, 3, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  446,085,287 (13.13%)  prices.cpp:Arm<10, 4, (cyl::Policy)2>::run(Input&)
+  414,350,755 (12.20%)  prices.cpp:Arm<10, 3, (cyl::Policy)1>::run(Input&) [/tmp/prices_bill]
+  407,735,654 (12.00%)  prices.cpp:Arm<9, 4, (cyl::Policy)2>::run(Input&) [/tmp/prices_bill]
+  382,979,255 (11.27%)  prices.cpp:Arm<10, 4, (cyl::Policy)0>::run(Input&) [/tmp/prices_bill]
+  377,992,226 (11.13%)  prices.cpp:Arm<10, 3, (cyl::Policy)3>::run(Input&) [/tmp/prices_bill]
+  354,160,566 (10.43%)  prices.cpp:Arm<10, 3, (cyl::Policy)0>::run(Input&) [/tmp/prices_bill]
