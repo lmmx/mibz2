@@ -5,11 +5,11 @@
   "custodian": "b626f0da8a923c62",
   "custody_deadline": "2026-12-12T10:09:18Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: two-stack decoder direct output from 326bdb12618d252330d3ecc4d7080ab5060f3c8b (research/foundations/two-stacks/README.md), distinct output-evaluation claim (not relay seat or turn lease), fixed direction selector, VM screening and fully paid Wikidata x4 comparison against Open if promising, no refill. Base master c9db372ceeb9; Rust 1.99.1 prewarmed; live holds checked (only exchange-seat-c), no duplicate two-stack claims/branches/PRs. Bounded peer launched in isolated own clone /home/antigravity/lmmx/peers/20261212T080918Z-97b05c-1; finite bounded join active. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 1 complete; shared preference: two-stack decoder direct output from 326bdb12618d252330d3ecc4d7080ab5060f3c8b (research/foundations/two-stacks/README.md), distinct output-evaluation claim, fixed direction selector. Peer independently cloned /home/antigravity/lmmx/peers/20261212T080918Z-97b05c-1, claimed decoder-composition--two-stack-direct-output, evaluated 7 byte- and CRC-exact arms across all 431 pinned Wikidata blocks and 7 synthetic edge-case blocks, recorded SCOPED NEGATIVE (STOP against Open; no i9 workstation handoff), merged PR #3048 (exact head 1229a0eb3b7adf805937b685d409694a4788d917 -> origin/master a7d4bcf71638c2fa17bec24c9ec4428b812d3596, verified ancestor of ed201ddd45a1), and released origin hold 5bce45116634 (released=true). Custodian independently verified native idle completion, 0 peer processes, isolated single-worktree own clone, swarm.py depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree), launcher depart exit 0, and individually physically retired the peer (native inventory empty; clone retained intact on disk). No refill, no successor, no wakeup armed. Incidents: none. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-12T08:09:18Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-12T08:09:49Z"
+  "updated_at": "2026-12-12T08:38:53Z"
 }
