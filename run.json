@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "5b202da0f5a03a86",
   "custody_deadline": "2026-12-12T18:39:52Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preflight peer 1 launched (target 16, own-clone path, Rust 1.99.1 prewarmed in /opt/rustup). Shared preference: fundamentally cheaper entropy acquisition and earlier availability of independently executable decoder work (sentinel experiment, PR #3097, #3070/#3072, Persistent I results without duplicating intra-selector bit composition / pending-word seam work). native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 16,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-12T16:39:52Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-12T16:39:52Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-12T16:40:19Z"
 }
