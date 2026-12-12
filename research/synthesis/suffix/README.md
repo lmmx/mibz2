@@ -1,0 +1,57 @@
+# Ordering by the position of a cut
+
+12 December 2026 · [Question and revisions](STATE.md) · [Next experiment](../turns/STATE.md)
+
+Let P send a row to its forward successor, F the ordered letters, LF the inverse, and L the incoming letters. A cut is an edge x → P(x). Keep its **target**. Each retained row emits through the next cut, inclusive of that cut's source. On untrusted permutations every cycle must either have a cut or be separately accounted for. Neither a dictionary size nor a correct marked cycle certifies coverage.
+
+## A sufficient condition for getting the next alphabet for free
+
+Suppose the cut sources in each F bucket form a suffix of that bucket. Write S(i) for the whole word from i up to and including its first cut source. Even at unretained i these words occur in order of **increasing lexicographic rank with a high terminator**. At the first difference the F order decides. When one is a proper prefix its last site is cut. The corresponding site in the other word is lower in the same F bucket, since it continues. In either case propagate backwards by strict increase of P on each F bucket. Equal terms preserve exit order by the same argument. Thus the inherited order restricted to retained rows sorts the words and stable ranking their arrivals gives LF of their return map, including ties. A prefix of cuts instead gives a low terminator. This extends the one-section [interval order](../../../docs/journal/2026-12-05-algebra-of-computational-structures/interval-return-words-and-occurrence-queues.md) in a particular direction. General [incoming words](../../../docs/journal/2026-12-05-algebra-of-computational-structures/recovering-open-returns-from-incoming-words.md) need not admit any total order of their bare types.
+
+P(x)−x never decreases inside a bucket. Choose P(x)≥x as cuts. There is at least one per orbit, and all internal steps decrease the rank. In the first sweep the [rising quartet exclusion](../sew/README.md) would certify arbitrary subfamilies of these strictly rising cuts on the pinned inputs. The checkers here reconstruct the finite word and apply scalar RLE1.
+
+[Sweep](sweep.hpp). Visit physical ranks in order. The suffix at i either ends here, or follows an already available tail from a lower rank. Earlier occurrences of L=a with a later LF destination queue their suffixes for F=a. If the queue is empty when an a slot comes, this slot must be terminal. Its successor has not yet been read. Otherwise prepend a to the next tail. Compare just the tail name with the previous tail within this F bucket. The order lemma makes this a complete classifier. Send the result to the LF destination if later. Otherwise retain the row and increase that word's multiplicity.
+
+The construction carries the terminal ordinal t along with a suffix. All complete words are stored in packets at the corresponding t. The stop subsequence of L is the ordered list of incoming last letters. Take one packet at a time in terminal order per letter and zip into that list. This last step is a further bill, even though no sorting or comparison dictionary was needed. The terminal containing the marked row carries its suffix length. Subtract that length from the word length and add the old offset. After the first level we may reverse the row and letter orders to eliminate the larger side. Reversal conjugates the permutation and changes no bytes in a letter's payload.
+
+[Checks](sweep.cpp) compare the full permutation and every factor at every level independently. 50,110 synthetic marks, 142,305 levels, 13,741 single laps. All 431 pinned blocks collapse to one word, correct bytes and CRC. The [counts](sweep.csv) below sum over the 233 large blocks once.
+
+| Quantity | First sweep | Entire recursion |
+|---|---:|---:|
+| Incoming runs | 15,141,602 | 38,269,577 |
+| Queue and bucket steps | 17,980,843 | 48,533,357 |
+| Different suffixes | 1,216,768 | 18,628,069 |
+| Retained rows | 103,515,496 | 183,640,114 |
+| Retained letter types | 1,042,795 | 10,037,809 |
+| Stop runs | 6,222,720 | 16,377,392 |
+| Zip steps | 9,551,057 | 25,684,402 |
+
+## Evaluate all depths in physical order
+
+[Second construction](stack.hpp). Use one name per interface. Before any restriction i has entering key LF(i) and leaving key i. Bypassing a row retains the outer keys of the product. The same direction of sweep is used until the chosen depth K. In the resulting streaming evaluation a waiting record has a death depth, a leaving key and a word. A shadow at a still unclaimed key records the first depth at which its eventual row can die.
+
+Here is the derivation. Consider one sweep as reading the remaining rows in increasing physical order. If the entering key is still unoffered the row must wait at it. Otherwise that row survives this sweep. An offered outgoing key whose recipient already waits here concatenates that recipient's payload on the right. An outgoing key not yet claimed gets offered. If it meets its own input the component has collapsed.
+
+Now feed survivors immediately to the next sweep, also in increasing physical order. For one event with entering key x read the consecutive offers starting at level zero, say d, capped by K. The row survives all d, then waits at d unless all K were paid or the row has closed. Its successive outgoing keys have a simple invariant. On first encountering a key t at level e, every lower level has already had its use of t. If an earlier row waits at t at depth h, then h≥e. The current row sees no waiting recipient at levels e through h−1. It uses that recipient at h if h≤d, reaching a new leaving key whose next waiting depth, if any, is strictly higher. If h>d it leaves t exposed at the required depth. If t is unclaimed the current event offers it through d, extending the consecutive prefix of offers. No other surviving row can offer the same key at the same level because each level is a permutation. This proves the increasing-depth invariant by induction in row order. A cycle closing early is a fixed point at all remaining levels. A recipient already published at K needs no further shadow. Thus each ingested event creates at most one waiting record, popped at most once. The levels cost no separate columns.
+
+The [dense audit](stack.cpp) verifies inherited keys, endpoints, mark, lengths and finite hashes against synchronous cuts. 294,660 synthetic cases. The [interval version](ranges.hpp) charges every product and checks **every letter**, independent of the hash. It splits at a change of register, at the mark and at overlapping keys. No upper bound on this interval work follows from the dense amortisation. A missing shadow for a published port was exposed by the tiny column 100. [Tests](ranges.cpp) total 198,440 synthetic cases and check all 431 pinned outputs and CRCs. [Full collapse](ranges.csv) on the 233 large blocks took 26,363,130 packet events, of which 20,327,950 were singletons. 55,591,210 products, 90,279,534 interval reads and 7,225,731 interior reads are a very expensive replacement for explicit recursion. The reference uses an ordered map.
+
+## Change direction
+
+[Third construction](order.hpp). As in the independent [two-colour-return method with four colours](https://github.com/lmmx/mibz2/blob/1448ffb7d/research/foundations/connection-halving/README.md), work directly on two orders of translated strips. Here take targets of increasing P steps, then targets of decreasing returns, always retaining fixed points. If neighbours x and P(x) in a nontrivial orbit both survived, the step x → P(x) would still be an increasing step in the first restriction and hence its target would be removed by the second. Consequently on a primitive input larger than one, at most half the rows remain. Along any open gap connection (a path of neighbouring pairs transported within unbroken strips) two consecutive gap positions cannot survive together. The pairs that survive therefore number at most the ceiling of half the path length. Keep inherited boundaries when using that guarantee.
+
+A packet has two list positions, in the order of terminal strips and in the queue for a descending strip. When splitting, divide the same slot in both lists. Allocate just one slot per final strip, without one slot per terminal rank or a predecessor search. After the first pair, bypass exact matches and fold self-overlapping translations into powers. [Verification](order.cpp) covers 17,540 synthetic single orbits, both induced maps, gap tests and all 431 pinned outputs with CRC. The large-block [results](order.csv) have 44,459,033 steps including 25,710,644 carries, plus 6,096,337 exact bypasses. There are 31,806,995 binary products. Long carries can survive almost unchanged by the two auxiliary operations.
+
+## A primitive obstruction to the carry implementation
+
+The [first staircase](stair.cpp) has several cycles in many cases. Here is a [single-orbit family](forced.hpp) that costs Ω(m²) carries even given exact bypass and self-overlap folding **before** the first sweep. The obstruction concerns this implementation which never coalesces its terminal slots. There is a cheaper [quotient](../turns/STATE.md).
+
+Use L = (10)^m followed by groups 1^k 0, one at each q=m,m−1,…,1. For q≥12 take k either ceil(2q/3) or one more. For smaller q take 1 or 2, always 1 at q=1. Hence 4m runs. Within F=0 the first m forward arrows are i → 2i+1. They form m paths from even entries 2i to different leaves m+h(i). The next m forward arrows land on the terminal zeroes of the groups. In F=1 the first m occurrences of L=1 have introduced tokens for the m even rows. Each group rotates that queue k times then removes the front. Its terminal zero thus leads by decreasing P steps to the selected even row. The derived zero-row map joins leaf m+(m−q) to that row.
+
+At q>1 either of two different tokens can be selected. There is at most one token in the same partial path as this free leaf, so take an option avoiding it. Only the final join closes a cycle. Every one-row is covered, as all one-bucket P steps decrease. This gives a single lap for all m≥12.
+
+In coordinates starting at the one bucket, let s be the start of group q. Its one-strip has image starting at s and source starting at s+q. For q≥14, s+q lies strictly inside the next one-image since 1≤q−k−1<k(next). Therefore its source cannot be an exact match. Its image cannot match a source either. The first two images start among the initial m unit sources and have length greater than one. Subsequent images here begin strictly inside an earlier nonunit source, by the same inequalities applied to the preceding two groups. Up through the source in question, only a single initial unit source in the one bucket can disappear by exact matching, at the first group-ending zero. Deleting the zero bucket affects both ranks equally. Thus the remaining displacement is at least q−1>k, preventing power folding. All remaining earlier starts of fresh packets have unit width. Every operation that carries a slot on these strips has width one. This proves at least the sum of ceil(2q/3) over q≥14 carries. The [case m=1024](forced.csv) has n=353,248, one cycle and 350,167 carries, with just 4,096 initial strips.
+
+## Reproduce
+
+From the repository root run `bash research/synthesis/suffix/replay.sh "$w"` with w prepared by [the diagonal replay](../diagonal/replay.sh). Trusted fixture readers and research oracles only. No measured speed claim.
