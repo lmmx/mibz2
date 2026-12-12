@@ -1653,3 +1653,49 @@ work. The k8 AB reference alone took 1.856 s on one VM core on top
 of U, and k32 1.033 s. The representation is not an evaluation
 timing. Next price the actual path expansion and alternatives that
 avoid expanding one word at a time.
+
+### AC · turn a path grammar into local hot and literal programs
+
+Return from construction to the desired expensive action: one wide
+read, one wide write, integer advance. Do **not** give a global sequence
+of these operations. Retain AB's final packet permutation, mark and
+shift. Each final packet has its own local program. Starting at the
+top, select the first descendant of multiplicity at least q and length
+at least l on each path as a flat dictionary label, once per label ID.
+Emit it with consecutive <=32B chunks. Other leaves are literals.
+Join adjacent literals *across ancestor boundaries* into one stream
+per top packet, then chunk. This is related to the width horizon of
+72374e6e, but the lifted prediction grammar, weights, ordering and
+RLE contract are distinct. Also try the inverse marginal threshold
+length*(width−1)>=c*width, with the length test and width>=2.
+A simple decision ignores the future sharing and exact rounding, so
+test a grid without claiming optimality.
+
+Monoidal accounting without an ordered lap. A summary has length,
+literal mass, command count, first and last literal stretch. To join
+two summaries deduct the two touching literal chunk counts and add
+the chunk count of their concatenation. Sum the command counts over
+top packets to price supply, then separately with their multiplicities
+to price execution. The supplier can mark a possible count byte if
+the 4 preceding raw bytes available *within* the packet are all equal,
+including positions with fewer than four such bytes. This uses no
+cross-packet information. At execution verify using the actual output
+and ordinary clock. Supply no accepted counts. Count candidates can
+be composed across the grammar by carrying three boundary bytes and
+accounting for crossings. For census use flat top words before actual
+ordering. Also price local candidates and guards. The mark is supplied
+as final slot and signed delay. Frozen circuits carry their own raw
+period and phase. Never supply global program order except controls.
+
+Use k=0,8,16,32, four conditional contractions or early stop as AB.
+q=2,4,8,16 and c=2,4,8,16 with l=1,4,8,16. Include all-literal
+diagnostic. 4B commands, 12B per top packet (op start, candidate
+start, length), 4B per alarm, 8B per last slot (allow arbitrary
+20-bit components), 64B header/guard per block and frozen bytes.
+Report actual execution separately. Seek 40% n, <=1 command per
+20 B, <=0.5% n visits simultaneously. Choose least total bytes of
+passing arms with ties by executed commands. If none, minimize the
+largest normalized overrun and record the failure. Also pick the
+best direct-from-L arm by the same rule for a comparison. Charge
+acquisition, seams, checking and real ordering in the next step.
+Finite corpus census with checks on earlier recipe invariants.
