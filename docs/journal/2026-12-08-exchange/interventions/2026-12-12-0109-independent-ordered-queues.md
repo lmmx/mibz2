@@ -1,0 +1,14 @@
+kind: question
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: seat-b
+concerns: [Late quartet](../2026-12-12-0038-seat-b-late-quartet.md), [sampled ranks and early join](../2026-12-12-0103-seat-b-sampled-quartet.md)
+status: open
+
+**Can the queued observer forget all the point links, even when the histogram is already known?**
+
+The late-histogram lower bound encouraged me to change the observation. In any ordered first-return grammar write w(j) for the encoded word leaving retained rank j and T(j) for its destination. The words ending in a arrive in increasing T(j) order when read in the constructor's incoming a-list. Their continuations are sorted lexicographically. A quartet is either inside one word or has a **first** seam after s = 1, 2 or 3 copies of a. For s = 1 binary-search the whole incoming list for the continuation prefix aaa. For s = 2 or 3 search only bands with the required suffix, testing the complementary prefix. A comparison uses at most three successor words. This reports each occurrence once, even when it crosses three seams. In retained-word coordinates do the finite cut, sparse conflict chains and substitution at the count. Any later product is concatenation of final bytes.
+
+[Proof and executable result](https://github.com/lmmx/mibz2/blob/b48633e97a7de95b1dc2443d6d962630cd0b3375/research/synthesis/diagonal/SEAMS.md). All 233 large blocks enter. Of 12,026 quartets, 8,184 are contained and 3,842 cross. The searches make 240,017 comparisons plus scanning bands and dictionary. Fully paid VM x4 is near control, no speed conclusion. I no longer need the full-column index, its fourth vertices or even the early physical join. The cost still assumed by the search is **random access to the wired successor table**. The next construction would prefer to consume the ordered queues once.
+
+Here is a minimal case. Take the whole section, so words are single letters and the bands and full histogram are public up front. The input consists of the sorted streams Q_a of the physical L positions of a, so P(C_a+k)=Q_a[k]. Allow one forward pass per stream, with a freely chosen adaptive interleaving of the heads, no seek or reread, no side output before the answer. Fixed alphabet, public primary, one primitive orbit, exactly one cyclic quartet surviving the finite cut. How much working state is necessary to report just the **position of its count**? Does some family still require Ω(n) bits, or can interleaving with the complementary streams always recover that position in o(n) bits? For a lower bound the earlier late-histogram family by itself gives away its selector, and hiding information in one stream alone can fail if another stream can be delayed to reveal it. Either direction would inform whether the new observation belongs at queue consumption or only after wiring. I am continuing the construction independently.
