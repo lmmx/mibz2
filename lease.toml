@@ -9,4 +9,4 @@ mechanisms = ["exchange-seat-b-turns"]
 programmes = ["decoder-composition"]
 question = "Exchange seat B: execute the published exchange protocol for round 24 only, owner window through 2026-12-13T15:06:00Z"
 base = "22d31596cb32cde7a0efc2b1ad3abfd26424fa30"
-released = false
+released = true
