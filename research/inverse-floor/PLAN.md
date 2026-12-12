@@ -7952,3 +7952,25 @@ certificate by rank inversion or a better rule derived
 from the readings. A decoder still has to test acceptance
 and reject an unmatched tail. Preserve all these
 obligations for a later reader.
+
+CM26 c first · ./intervalcount.sh && python3 intervalcount.py
+>intervalcount.txt. 62,289 unrestricted columns, 676,945
+positions. R(t) exact, two-interval inversion succeeds
+in exactly the permitted cases. Histogram guess confirmed
+on 430 pinned blocks. The remaining n=1 has one cyclic
+quartet and no finite one. Endpoint tally 7,748 single
+letter ranks after the fourth extension is known.
+The direct cyclic listing is only a checker.
+
+CM25 g · Price once per mixed run even if interleaved
+arbitrarily. Free cut at A and same h=1 support. A
+hyperedge from each set of raw positions within the
+remaining L runs, all constrained by the previous path
+closure. Any explanation assuming a single issue per
+conflict can use this weaker trade. Try whole-number
+2,4,8,16,32,64,128 prices and p=1. Seek bounds on
+99%, 99.9%, verified by a flow of the same price and
+per-block choices. Large-run memory, residual letter
+work, routing within the issue and interference remain
+additional. Contrast amount of splitting accepted by
+each of the two rules.
