@@ -1,10 +1,14 @@
-id = "release-envelope-queue"
-holder = "codex"
-instance = "5d6878c2419a84e1"
-session = "420329ed9891"
-claimed_at = "2026-12-12T17:22:54+00:00"
-expires = "2026-12-12T18:22:54+00:00"
-owned_paths = ["bench/workstation-queue.txt"]
-mechanisms = ["workstation-queue"]
-base = "dfba8ba0905975855413e41fffcb921639602b4f"
+id = "decoder-composition--unpermuted-action-phase-split"
+holder = "antigravity"
+instance = "6299001ad738d68f"
+session = "529a4fd2f0a8"
+claimed_at = "2026-12-12T17:23:14+00:00"
+expires = "2026-12-12T19:23:14+00:00"
+owned_paths = ["research/composition-probes/unpermuted-action-phase-split/"]
+mechanisms = ["width-bucketed-action-flat-and-unpermuted-avx2-rle-phase-split"]
+programmes = ["decoder-composition"]
+question = "Can width-bucketed fixed-action split-flat tables (u32<=3 and u128<=15 short elimination, shared-base stack-hash LONG dedup preserving ~43.5 KiB L2 residency, and constant-advance 0B/2B/4B/8B/16B action classes without lens[]) rescue standalone Flat on 4-lane lanes::walk, and when composed with a zero-tape 8-lane absorbing-sentinel unpermuted linked-slab phase split feeding cycle-order crate-internal 1-pass AVX2 RLE1+CRC32 (plus an L2-capped m-threshold hybrid), preserve Flat x Tour CPU gains across seq, public BzReader, and decode_pooled while eliminating the 2.22 MB tour tape, 512 KiB flat tape, chunk permutation, and backward tail shift?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/adaptive-limit-slab-stitch-open/REPORT.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/unpermuted-action-phase-split"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
