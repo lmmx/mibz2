@@ -1,0 +1,14 @@
+id = "decoder-composition--compound-mtf-collective-front"
+holder = "antigravity"
+instance = "92c2b7e5eff54335"
+session = "597df3d8f8b0"
+claimed_at = "2026-12-12T17:13:40+00:00"
+expires = "2026-12-12T20:13:40+00:00"
+owned_paths = ["research/composition-probes/compound-mtf-collective-front/"]
+mechanisms = ["compound-pair16-triple8-mtf-permutation", "single-pass-regbitmap-mtf-front", "two-chain-equivariant-avx2-mtf"]
+programmes = ["decoder-composition"]
+question = "Can collective compound MTF permutation actions (PAIR16 4 KiB 2-moves-in-1-vpshufb, TRIPLE8 8 KiB 3-moves-in-1-vpshufb, and STEP16 f1-bypass) combined with single-pass register-only 64-symbol bitmaps (zero heap lit/one passes), compact u8 SymBuf consumption, direct Open FoldSink emission, and two-chain equivariant AVX2 MTF interleaving cut paid MTF+RLE2 front CPU, instruction count, and memory traffic across Wikidata, text, random, records, and runs while preserving exact bytes and malformed-input parity?"
+draws_on = ["e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-12-lowest-measured-decoding-floors.md", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:src/runs.rs", "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d:src/mtf.rs"]
+checkpoint = "research/compound-mtf-collective-front"
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
