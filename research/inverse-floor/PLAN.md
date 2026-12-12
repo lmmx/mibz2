@@ -4054,3 +4054,75 @@ Physical closure: readback #3090 merged under gates,
 queue row retired and hold released. Remote exact
 signal-retirement workflow 48994037127 dispatched
 after the repository's positive retirement check.
+
+Seat D 949c959a2 and the programme problematisation.
+Read the critique and Glider alongside the verified
+44.1778 ms threshold result. Workflow 48994037127
+succeeded and the exact tag is absent, branch preserved.
+Seat D's live window distinguishes C and P while the
+reserved capacities would give the opposite order.
+Do not duplicate its timing model. The owner extended
+the campaign to 15 December 17:27:50 UTC. Maintain
+continuity up to the actual session stop, currently
+13 December 08:42:47 UTC, with a precise resumption.
+
+**Falsification question.** A smaller completed wire
+object is insufficient evidence of an accessible
+destination. A short evaluator may be fast exactly
+because the producer already executed the difficult
+decisions. Abandon a fixed order of irreversible
+commitments if a legal completion can overturn them.
+Abandon the need to construct the whole island object
+even if its evaluation is cheap if the paid coupled
+motion beats it, or if an unavoidable communication
+or delay cut for *that interface* is prohibitive.
+Evidence about a conditional observation model will
+not be promoted to a universal i9 lower bound.
+
+### BM · is the first irreversible byte a late consequence?
+
+A stringent obstruction would attach to *the actual
+payload*, not merely an adversarial different shape.
+Produce an alternative legal bzip2 payload, with
+identical header including CRC, selector schedule,
+primary, histogram, number of raw and decoded bytes,
+run widths, bit length and following stream. A decoder
+that has observed only their common prefix, even with
+the listed side information, cannot commit the first
+differing output at its final location. The same holds
+for any individual final address that changes. This
+tests the semantics of prefix acquisition only. Work
+on stable substrings, reader lookahead, a different
+query order or reversible provisional writes is allowed.
+
+Take three singleton L rows whose attached predecessors
+may be rotated while all other LF edges stay fixed.
+Initially try consecutive rows, all letters different,
+no merges with neighbours, all three right initial
+letters equal and distinct from all three left ones.
+Disallow cyclic D at each cut. Order them by *time*
+at the cursor before the next forward output. Pass
+the old edge ending at cut i to cut i+1 cyclically.
+This interchanges the two intervening strings in a
+single lap. Their external joins have unequal letters
+and no outstanding four-letter count dependency.
+The proof applies also to a family of reconnects if
+the new traversal remains one cycle. Every item of
+letter, raw length and decoded length is conserved.
+A single rotation is unlikely to preserve CRC. Use
+compositions, with a search respecting exact CRC and
+payload length. Constructing a witness can be expensive.
+
+First screen actual opportunities and round-trip the
+unchanged entropy streams. Count MTF repair spans,
+sets with separately restored Huffman bit length,
+and disjoint compressed regions on disjoint output
+halves. Explore additional small alphabet relabellings
+if needed. Seek first any pin witness with a common
+prefix over half of its coded payload and first
+difference in the first tenth of its output. Then
+measure coverage, how late and how many common
+observations survive, including near-identical bit
+access with selective holes. Require independent
+native and reference validation of changed streams
+before treating them as witnesses.
