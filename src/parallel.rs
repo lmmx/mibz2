@@ -389,7 +389,7 @@ impl Shared {
             worker_cv: Condvar::new(),
             stopped: AtomicBool::new(false),
             ready_bytes: AtomicUsize::new(0),
-            finish_here: false,
+            finish_here: true,
             slots,
             cap,
             overlapped: AtomicU64::new(0),
