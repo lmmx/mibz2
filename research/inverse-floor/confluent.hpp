@@ -75,7 +75,10 @@ struct Build {
     State work;
     u n=0,a=0,p=0,search=~0u,owner=0,dist=0;
     void prepare(const V<layers::Input>&runs,u mark,Route&dest){
-        work={};idx.set(runs);n=idx.n;p=mark;a=(n+39)/40;
+        idx.set(runs);init(mark,dest);
+    }
+    void init(u mark,Route&dest){
+        work={};n=idx.n;p=mark;a=(n+39)/40;
         search=~0u;owner=p;dist=0;
         keep.begin(n);
         names.resize(a);std::iota(names.begin(),names.end(),0u);tmp.resize(a);

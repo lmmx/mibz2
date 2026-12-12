@@ -8026,3 +8026,43 @@ and three u16 endpoints per block. Verify the earlier
 program hash, count grading, no chronological scan or
 count positions from an oracle. Repeat the direct limited
 rank iteration on arbitrary columns to challenge it.
+
+CM26 d result · ./seal.sh && python3 seal.py >seal.txt.
+739,234 small prefix values, 11,909 accepted covers.
+Recreated earlier wire exactly plus 2,586 bytes of
+certificates. Diagonal records 663,939 including partial
+pieces, 3,736,745 cells; endpoints require 2,397 further
+run examinations. Additional receiver check needed.
+VM ~798ms from runs including building the whole index,
+148.7ms in that preparation with histogram and diagonal.
+Final endpoint certification alone 0.416ms, not a price
+for obtaining the inputs it needs.
+
+CM26 e · Safe Rust independent checker and economic run
+for the 70,280,714 B + six-byte certificates. 32B
+red zones per dictionary and logical output extent.
+Fully pay expansions via raw count at the start of
+a word, link traversal, materialisation, CRC and
+ordered consumption. Eagerly grow initialized space only
+when needed. Unused guard copies always overwritten.
+Probe actual raw and decoded messages independently.
+For arbitrary supplied words with complete candidate
+coverage, reject missing final count. Include synthetic
+all binary inputs through length 12, all count values,
+interior primary, short cycles. For the fair reference
+Dkeep: same retained-buffer convention, original
+initialized loan sizes, all actions once per job.
+Seven paired rounds after correctness round with
+full ×4, warm 0 (serial),3 worker fixed-reader with
+two loans and 933 groups. Measures VM only. Compare
+arm 1 supplied direct 4B labels, intervals and exact
+copy. 2 as 1 with 32B overlaps. 3 as 2 prelabel
+one bit in each actual descriptor. 4 & 5 use expanded
+8B link-length-offset records instead of indirection,
+prelabeled, exact & overlapped. 6 as 5 with actual
+conversion from supplied 4B/intervals inside the clock.
+7 control decompose traversal into two lanes using
+P² and independent start, paying the same unroll in
+a one-lane control 8. Compare to 0 Dkeep. Check if
+any arm beats 0 in both. Retry observations trading
+setup and resolution only if supported by evidence.

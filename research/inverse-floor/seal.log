@@ -1,0 +1,4 @@
+739234 independent prefix tests, 11909 accepted covers
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+d093a410a5d94abc779568603c8e63664a19f46491cc282db0084c32f08b2732  ../../target/floor/sealed.bin
+b9cccb866c9008663994964fa8323535eeba539f153cdfa2c3cd0144a1a9d79e  ../../target/floor/counts.bin
