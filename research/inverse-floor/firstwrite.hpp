@@ -20,6 +20,19 @@ struct Ink{
         u symbols=0,leaves=0,definitions=0,copies=0,short_copies=0,
           short_bytes=0,long_bytes=0,max_copy=0,depth=0,look=0,search=0;
     };
+#ifdef TRACE_MASS
+    // Audit only. Read the stack at the instant of writing, without
+    // using any future calls, closure record, final byte or label.
+    V<u> producer,donor;
+    void charge(u x,u len,u src){
+        u owner=stack.empty()?inf:stack.back().id;
+        for(u j=0;j<len;j++){
+            assert(producer[x+j]==inf&&donor[x+j]==inf);
+            producer[x+j]=owner;
+            if(src!=inf)donor[x+j]=src+j;
+        }
+    }
+#endif
     V<Place> p;
     V<Stack> stack;
     V<Band> bands;
@@ -91,6 +104,9 @@ struct Ink{
 #ifdef RECORD_AR
         if(len>=4)diary.push_back({end,from,len});
 #endif
+#ifdef TRACE_MASS
+        charge(end,len,from);
+#endif
         std::memcpy(output.data()+end,output.data()+from,len);
         c.copies++;
         if(len<16){c.short_copies++;c.short_bytes+=len;}else c.long_bytes+=len;
@@ -103,6 +119,9 @@ struct Ink{
         const u head=end;
         assert(end&&stack.empty());
         output[--end]=b(a);
+#ifdef TRACE_MASS
+        charge(end,1,inf);
+#endif
         u inner=0;
         for(;;){
             u id=find(x);
@@ -135,6 +154,9 @@ struct Ink{
                     inner=t.w;x=t.to;
                 }
                 output[--end]=b(t.a);
+#ifdef TRACE_MASS
+                charge(end,1,inf);
+#endif
             }
         }
     }

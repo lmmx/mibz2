@@ -3017,3 +3017,43 @@ residual mass and maximum depth when AS clips and drops
 short moves. No timing claim. Seek a meaningfully
 different supply-size/burst tradeoff on the AT and AU
 axes. First publish the law and all caveats if it holds.
+
+AV result · exact. 62,286 small marked inputs, of which
+55,049 have a short marked cycle. The reachable-mass
+version agreed on all 294,948 positions of one turn, with
+24,644 strict disagreements if using full width. 154,884
+pieces have no visit. On the pin all 209,706,557 positions
+meet the full-width law. Summing the predicted weights of
+the 15,148,121 literals alone exactly gives that total.
+50,716,456 raw positions have M>1. Largest M=29,665.
+Longest ancestry of an actual point copy in the first-use
+assembly only **13** despite 2,661 simultaneously open
+definitions. Same displacement, forward spelling and length
+on 8,412,642 appearances of surviving packets with h in
+1,4,8,16,64. The auxiliary export stores saturated widths
+min(255,W) after checking the unsaturated identity. See
+mass.cpp mass.tsv. This is an invariance of the defined
+computation, not an acquisition speedup.
+
+### AW · select one set of surviving instructions at birth
+
+From AS choose any subset of copied positions to retain.
+Fresh always survives. A non-survivor takes its donor's
+flat source address. The donor is already available in the
+backward assembly. A survivor appends one raw source position,
+with the same dummy condition on the join as AU. There is
+no need to chase the whole dependency chain: flatten it by
+one pull from the just issued donor-address stream. Then
+coalesce consecutive increasing addresses and break them
+into 32s. The construction is allowed to read all its own
+placements. The consumer reads only the compiled source,
+a packed action tape and an identity page table.
+
+Compare keeping active widths ≥t for t in 2,3,4,6,8,12,16,
+24,32,48,64,128 or literals only, after dropping copies
+shorter than 4,8,16. Compare after-the-fact actual mass
+thresholds and distance-from-leaf thresholds as controls.
+Whole census, read-only archive. Explore exact dominance
+and interactions. Aim <75.29 MB, ≤9.01M actions with
+≤250k extra inspections. Investigate page size, width and
+affine coalescence if close. Keep a Pareto frontier.
