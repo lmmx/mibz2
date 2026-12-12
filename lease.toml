@@ -1,14 +1,13 @@
-id = "decoder-composition--priority-ring-tour-split-flat"
+id = "decoder-composition--subblock-interior-entropy-packets"
 holder = "antigravity"
-instance = "8f6572b3f4edc187"
-session = "1dcd1e97e004"
-claimed_at = "2026-12-12T17:12:20+00:00"
-expires = "2026-12-12T19:12:20+00:00"
-owned_paths = ["research/composition-probes/priority-ring-tour-split-flat/"]
-mechanisms = ["priority-follower-regenerable-ring-tour", "dual-domain-split-flat-shared-workspace"]
+instance = "03dbcc2fa9d54391"
+session = "71930744c854"
+claimed_at = "2026-12-12T17:12:33+00:00"
+expires = "2026-12-12T19:12:33+00:00"
+owned_paths = ["research/composition-probes/subblock-interior-entropy-packets/"]
+mechanisms = ["streaming-subblock-prefix-pipelined-handoff", "within-block-interior-clock-vs-speculative-seam"]
 programmes = ["decoder-composition"]
-question = "Can a priority-follower incremental-retirement absorbing-sentinel tour over a strictly bounded L2-resident page ring (guided by B_max(L)=1-1/L-ln(L)/L, testing u16 vs branchless 12-bit packed pages and exact evict-and-regenerate vs adaptive-lane caps) combined with dual-domain SplitFlat (u128 short words + flat LONG-only scratch sharing the same bounded workspace + compacted deduped ~44 KiB LONG spelling) preserve Flat x Tour's -7..-10% CPU win over stock while collapsing per-worker RSS delta from +2.58 MiB to <= +128 KiB across seq, public BzReader, and decode_pooled?"
-draws_on = ["research/composition-probes/pool-vs-reader-regime/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/priority-ring-tour-split-flat"
+question = "When cross-block magic parallelism is unavailable or insufficient (single-block/few-block streams, head-of-line stragglers, or zero-speculation streaming Read), can (A) streaming sub-block early publication (BlockHeaderCert + L1/L2-hot 4 KiB u8+pos256 chunk ring overlapping Huffman with MTF+RLE2+Runs on the same block), (B) a fully paid native executable realisation of zero-cut/bit-clock interior certification (16-byte state-map composition + equivariant Runs-level MTF + pending-word seam), or (C) header-predicted bounded speculative interior decoding inside long same-table selector runs with exact reconciliation cut paid single-block wall latency, L3 handover traffic, or total CPU versus shipped whole-block scanning while preserving 100% byte-exact output and malformed-input Error parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1542-independent-zeroes.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1604-independent-loans.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1639-physical-pieces.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
