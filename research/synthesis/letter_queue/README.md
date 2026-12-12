@@ -1,0 +1,22 @@
+# Do the letters fit in the spare worker time?
+
+[Design](PLAN.md) · [Actual letter corrections](../first_hit/README.md) · [Prior trial and unmodified reader driver](../reader/README.md) · [Audit by route](verified.csv) · [Times](prices.csv) · [Paired summary](paired.txt)
+
+**No evidence of a gain on the VM.** This is a paid decode of the pinned workload, from original bytes through ordered consumption and checksum verification. It takes a real front improvement and a real worker improvement and spends the combined gain. It does not test the target i9 or the target's scanner contention. CPU time is a process tick count at 100 Hz, including startup and shutdown of the active pipeline, excluding the untimed warm pipeline. Peak KiB includes both runs.
+
+## Ownership
+
+[Job](ticket.cpp), [adapter](adapt.py). The scanner performs the same stream and block header work and takes [the original clock](https://github.com/lmmx/mibz2/commit/eac80ebf4), bounding both input and mask space. For every coalesced selector run it writes an id. Six length lists, a descriptor, the masks and a **real copy** of the compressed payload with up to four prior bytes and eight subsequent bytes travel to the worker. Escape widths travel in the masks as in the clock. The copy is required for this interface since the reader is allowed to release the input before the worker takes the job. Write all of this into the existing returnable u16 symbol allocation. The worker detects the private marker and assembles the actual u16 vector in the same allocation, using space beyond both live regions for the byte pass. The eight independently addressed calculations of [variant B](../first_hit/letter.hpp) produce the symbols. No sharp claim about minimum storage. On a refusal to acquire the mask representation the regular reader supplies ordinary symbols.
+
+The control Tour is the paid [segmented tour](../replication/README.md). Letter changes only this transfer and recovery in a second archive of that tour. It retains MTF, Open, tour, fallback, expanded output, real CRC and public ordered read. Open is the stock build. Same driver, compiler rustc 1.99.1 with fat LTO and controls as [before](../reader/build.sh), separate binaries. C++20 g++ 14 with Skylake instructions for the experimental front. All on a shared Xeon 8573C VM, four CPUs of quota and five visible, eight randomized paired rounds per route. The label d10 is the **real reader's** default ten here, w3 the explicit three-worker route.
+
+| Route | Letter / Tour wall | Second to seventh | Wins | Process ticks ratio | Peak KiB ratio | Letter / Open wall |
+|---|---:|---:|---:|---:|---:|---:|
+| w3 | 1.0465 | .9073–1.2640 | 4/8 | 1.0074 | 1.0576 | 1.0432 |
+| d10 | 1.0772 | .9175–1.1307 | 2/8 | 1.1010 | 1.0846 | 1.0228 |
+
+The verification runs separately compare **all 838,800,784 bytes** with the external decode. All timed deliveries have the same full count and sum. Audit, separate build, [three](tickets_w3.csv), [ten](tickets_d10.csv). In both, 1,724 jobs carrying 99,917,196 symbols by **105,241,696 bytes** of tickets, largest ticket 240,962 bytes. Thus no hidden reliance on the ordinary front to handle hard blocks. The payload sent is just .527 of the former symbol bytes. The capacity of the slot did not change. Extra live scratch includes per-thread clock arrays and worker state. Smaller messages did not mean smaller peaks. Timing variation is substantial. I would not infer a specific loss of a few percent. There is little justification here for any further refinement of this particular transfer without changing what is represented.
+
+A more promising question is whether the same physical byte that chooses the next clock state can be an input operand for **the first symbol after that cut**, while the current raw window supplies the entire remainder. That could replace extracting arbitrary lengths from the bitstream on the worker.
+
+Run `bash research/synthesis/letter_queue/replay.sh "$scratch" "$data"` with rustc 1.99.1, a fresh absolute directory and the [fixture directory](../diagonal/replay.sh) with gold from libbzip2. Uses the two archived controls. As with the clock this research transformation is exclusively for the checked pin, on the indicated parallel routes. Do not deploy it as a general reader or invoke its private scanner in isolation. No malformed input equivalence or support for the sequential route is claimed.

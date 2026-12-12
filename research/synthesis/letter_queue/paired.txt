@@ -1,0 +1,14 @@
+w3
+open ms 756.332 ticks 258.5 hwm 94356.0
+tour ms 721.208 ticks 242.0 hwm 98798.0
+letter ms 783.350 ticks 252.5 hwm 104620.0
+tour/open ms 0.9384 second 0.8430 seventh 1.0398 wins 5/8 ticks 0.9182 hwm 1.0614
+letter/open ms 1.0432 second 0.7671 seventh 1.1485 wins 3/8 ticks 1.0034 hwm 1.1086
+letter/tour ms 1.0465 second 0.9073 seventh 1.2640 wins 4/8 ticks 1.0074 hwm 1.0576
+d10
+open ms 671.578 ticks 261.0 hwm 133860.0
+tour ms 626.176 ticks 244.5 hwm 143728.0
+letter ms 674.503 ticks 266.5 hwm 157936.0
+tour/open ms 0.9422 second 0.8938 seventh 1.0546 wins 6/8 ticks 0.9352 hwm 1.0761
+letter/open ms 1.0228 second 0.9676 seventh 1.0534 wins 2/8 ticks 1.0288 hwm 1.1790
+letter/tour ms 1.0772 second 0.9175 seventh 1.1307 wins 2/8 ticks 1.1010 hwm 1.0846
