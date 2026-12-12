@@ -1746,3 +1746,52 @@ alarms and index. Aim for fewer than 0.1% n alarms without a global
 text permutation. Use the AB interval tree even if it is slow, keep
 full separate diagnostic cost. Evaluate these forms in a subsequent
 ×4 comparison. No hardware or acquisition win presumed.
+
+AD result · PROJECTION PASS. Every step agrees through all real
+contractions, small and disconnected. 163,440 small active projection
+checks and 29,408 frozen, then 429,604 active real checks and 28 frozen
+across both. All 42,981 projected alarms per arm (0.02050%) contain
+12,030 cyclic starts, 12,029 accepted counts. In k0, 7,369 four-byte
+advances cross at least one boundary. k8 only 331. Largest k0 block
+30,013 slots and 25,945 programs. k8 at most 670 of each. Delay
+inside the single arriving packet is verified. In k8 it can be as
+large as 113,808 B. See projections.py projections.tsv. Timings for
+the early U bridge join and AA projection are diagnostics: they
+include acquisition and extra audit scaffolding, not pairwise
+marginal prices. Much more expensive than the final small inverse
+at k8 (2.62 ms ×1). Use a packed occurrence with two u16 IDs and
+two u16 indices for its alarms. Keep the actual size counts in AE.
+
+### AE · read only ordered local programs from an unordered graph
+
+Compile the selected AC program for each top label using raw grammar
+references, for k0 q16 length 4 and k8 q4 length 4, depth four.
+Supply: byte pool with red zone; local raw copy programs per packet;
+u32 program starts; eight-byte (next,id,alarm begin,alarm end) per
+occurrence; Q3 possible count sites in program coordinates from AD;
+projected primary slot and split in its incoming word. One contiguous
+body for each literal island, one register-sized op per <=32B
+subspan, one stored spelling per selected label. Compare direct u32
+ops vs an indirect u16 index selecting a unique u32 descriptor per
+chunk, including literal chunks. Count any wider fallback. The worker
+must find the marked ordering. For a full lap the projected shift
+lies *within* its first forward word. Emit the suffix, all others,
+and then the prefix. Don't issue the split command twice for the
+same bytes. Check alarms at the output cursor. Complete CRC, loan,
+combined and ordered fold. Tiny frozen periods have no order left;
+supply unrotated period from their actual grammar and phase, and
+rotate and expand those at runtime.
+
+Control groups are D, and (for each AC arm) preordered single program
+with actual Q3 tests, local direct with real order and tests, indirect
+with real order and tests, and local direct with dense unsupplied RLE
+scan via in-place finish. Count parity including every candidate,
+actual block bytes and CRC, all 1,724 blocks. Seven shuffled warm
+rounds of fixed service 0,3 as before. Seek <=0.95 of D on either
+schedule, record how much of D's service cost is recovered even if
+missed. Require <=1.15 of D on **both** to proceed with physical
+candidate review. Report paired interaction of order/control size,
+and inline validation vs dense. Include the true one-copy generation
+cost from runs and mark; no paid decoder verdict from supplied
+programs. Measure alternative loop shapes if code shows a specific
+defect, preserving this pass.

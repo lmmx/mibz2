@@ -64,6 +64,15 @@ struct Lift{
         for(auto&x:h.r)x.id=id[x.id];
         extra=(site.size()+id.size())*4+temp.size()*sizeof(Packet);
     }
+    void locate(const Net&g,Pin&p)const{
+        auto&v=g.v[p.at];
+        u target=v.base+p.pos;
+        auto it=upper_bound(g.a.begin()+v.in,g.a.begin()+v.past,target,[](u x,const Packet&e){return x<e.slot;});
+        assert(it!=g.a.begin()+v.in);
+        --it;
+        assert(target<it->slot+it->width);
+        p.at=site[it-g.a.begin()];p.pos=target-it->slot;
+    }
     V<u> fold(const Plan&p)const{
         V<u> next(site.size(),none);
         for(u i=0;i<site.size();++i){

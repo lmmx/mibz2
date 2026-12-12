@@ -22,7 +22,7 @@ struct Book{
     Pin mark;
     Bytes lf;
     u n,shut=0,rounds=0;
-    explicit Book(const Builder&b,u primary,u limit):graph(b),mark(pin(b,primary)),n(b.n){
+    explicit Book(const Builder&b,u primary,u limit,V<Pin>*probes=nullptr):graph(b),mark(pin(b,primary)),n(b.n){
         layers.emplace_back();
         if(mark.at==none){
             Position p{primary,0};for(u i=0;i<b.k;i++)p=b.move_mark(i,p);
@@ -39,7 +39,11 @@ struct Book{
             b.emit_lf(e.old,lf);
         }
         for(u i=0;i<limit;i++){
-            Lift lift(graph,mark);Plan p(lift.h,lift.pin);
+            Lift lift(graph,mark);
+            V<Pin> empty;
+            if(probes)for(auto&p:*probes)lift.locate(graph,p);
+            Positions extra(probes?*probes:empty);
+            Plan p(lift.h,lift.pin,probes?&extra:nullptr);
             auto follows=lift.fold(p);
             for(u j=0;j<follows.size();j++)layers.back().cell[j].next=follows[j];
             lift.discard(p.h);

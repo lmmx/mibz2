@@ -43,6 +43,47 @@ struct Net{
 struct Pin{u at=none,pos=0;uint64_t shift=0;};
 struct Record{u first,width,id;};
 struct Anchor{u at,start,next,p;};
+struct Positions{
+    struct Query{u place,index;};
+    V<Pin>& input;
+    V<Query> in,removal;
+    explicit Positions(V<Pin>&p):input(p){
+        for(u i=0;i<p.size();++i)in.push_back({p[i].at,i});
+        order(in);
+    }
+    static void order(V<Query>&x){
+        sort(x.begin(),x.end(),[](Query a,Query b){return a.place<b.place;});
+    }
+    void defer(u v,u base,const AVL&tree){
+        auto it=lower_bound(in.begin(),in.end(),v,[](Query x,u j){return x.place<j;});
+        for(;it!=in.end()&&it->place==v;it++){
+            auto&p=input[it->index];
+            removal.push_back({tree.lookup(base+p.pos),it->index});
+        }
+    }
+    void apply(const V<Record>&records,const V<u>&map,const V<u>&depth,const Net&h){
+        assert(removal.size()==input.size());
+        order(removal);
+        V<u> inverse(h.v.size()),count(h.a.size());
+        for(u i=0;i<map.size();++i)if(map[i]!=none)inverse[map[i]]=i;
+        u j=0;
+        for(auto r:records){
+            auto&e=h.a[r.id];
+            while(j<removal.size()&&removal[j].place<r.first+r.width){
+                auto t=removal[j++];assert(t.place>=r.first);
+                auto&p=input[t.index];
+                u after=inverse[e.to];
+                assert(depth[p.at]>=depth[after]);
+                auto shift=p.shift+depth[p.at]-depth[after];
+                u slot=e.slot+count[r.id]+t.place-r.first;
+                p={e.to,slot-h.v[e.to].base,shift};
+                assert(p.pos<h.v[p.at].width);
+            }
+            count[r.id]+=r.width;
+        }
+        assert(j==removal.size());
+    }
+};
 struct Charge{
     u tax=0,cycles=0,bands=0,eruns=0,switches=0,slices=0,tree_peak=0,width_peak=0,searches=0,maxpath=0;
     size_t memory=0;
@@ -56,7 +97,8 @@ struct Plan{
     Charge bill;
     Pin pin;
     u track=none,prev=none;
-    explicit Plan(const Net&n,Pin p):g(n),def(g.v.size(),none),depth(g.v.size()),map(g.v.size(),none),first(g.a.size(),none),pin(p){
+    Positions*many;
+    explicit Plan(const Net&n,Pin p,Positions* batch=nullptr):g(n),def(g.v.size(),none),depth(g.v.size()),map(g.v.size(),none),first(g.a.size(),none),pin(p),many(batch){
         choose();reduce();stitch();
         assert(h.r.size()<=bill.eruns+bill.switches);
         assert(h.a.size()<=bill.bands+bill.switches);
@@ -115,6 +157,7 @@ struct Plan{
                 }
                 assert(tree.count()==f.p&&f.p==f.start+v.width);
                 bill.width_peak=max(bill.width_peak,f.p);
+                if(many)many->defer(f.at,f.start,tree);
                 if(f.at==wanted)track=tree.lookup(f.start+pin.pos);
                 u j=map[f.at];
                 if(j==none){frames.pop_back();continue;}
@@ -159,6 +202,7 @@ struct Plan{
     }
     void stitch(){
         sort(log.begin(),log.end(),[](Record a,Record b){return a.first<b.first;});
+        if(many)many->apply(log,map,depth,h);
         u rank=0;
         for(auto x:log){assert(x.first==rank);rank+=x.width;}
         assert(rank==h.mass);
