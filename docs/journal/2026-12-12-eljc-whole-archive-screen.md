@@ -41,7 +41,7 @@ These were not opened. All are 2 / T unless marked; only the Walnut paper is yet
 
 ## Where the two screens agree and differ
 
-They agree on the three abstract-level leads both reached: perfectly clustering words (32(3) P3.8), dendricity (32(1) P1.51) and phased multi de Bruijn sequences (33(2) P2.2), with the same caveats. The filed comparison retains far more from 2023–2026 because its scope is wider: closure translation, insertion encodings, matchings and treewidth, none of which this screen's filter admits. This screen's additions come from coverage, not judgement: Simpson and Puglisi (2008) is the strongest paper before the filed comparison's cursor, followed by the older synchronisation and transformation-monoid papers. Behague and Johnson (2022), found independently by both screens, is the lead they rate most highly in common (4 / A here, 5 / A there).
+They agree on the four abstract-level leads both reached: perfectly clustering words (32(3) P3.8), dendricity (32(1) P1.51), phased multi de Bruijn sequences (33(2) P2.2) and synchronising times for k-sets (29(3) P3.41), with the same caveats. The filed comparison retains far more from 2022–2026 because its scope is wider: closure translation, insertion encodings, matchings and treewidth, none of which this screen's filter admits. This screen's additions come from coverage, not judgement: Simpson and Puglisi (2008) is the strongest paper before the filed comparison's cursor, followed by the older synchronisation and transformation-monoid papers. Of the shared leads, Behague and Johnson (2022) is the one both rate highest (4 / A here, 5 / A there).
 
 ## Continuation position
 
