@@ -5,11 +5,11 @@
   "custodian": "3d66b85c02296d9a",
   "custody_deadline": "2026-12-12T10:01:20Z",
   "mode": "swarm",
-  "reason": "Round 26 verified on origin (78394db1776a, exchange/seat-c/round/26, frontier hold d42b779a950a released=true, relay lease 6cf8abcdfc1f released, clone depart exit 0, 0 clone processes, peer idle); peer parked awaiting Round 27 barrier; native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Round 27 opened (start 6294dfefc2d3); pre-resume checks passed (settings open, frontier hold d42b779a950a released=true, relay lease 6cf8abcdfc1f released, clone depart exit 0, peer idle); resumed parked Seat C peer for Round 27 (cutoff 2026-12-13T15:06:00Z); native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-12T08:01:20Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-12T16:49:07Z"
+  "updated_at": "2026-12-12T17:10:27Z"
 }
