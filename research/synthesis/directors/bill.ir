@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/md.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 4005648786
+Trigger: Program termination
+Profiled target:  /tmp/md-bill /tmp/pin/blocks 1 (PID 215426, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+4,013,711,948 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+8,027,423,896 (200.0%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+4,013,711,948 (100.0%)  /workspace/evaluation/research/synthesis/directors/check.cpp:main
+4,013,711,948 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+4,013,711,948 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+4,013,711,948 (100.0%)  check.cpp:main [/tmp/md-bill]
+4,013,711,948 (100.0%)  check.cpp:void run<Bench<direct::Bitmap<10> >, Bench<direct::Pack<10> >, Bench<direct::Bitmap<9> >, Bench<direct::Pack<9> >, Bench<direct::Narrow<10, true> >, Bench<direct::Narrow<9, true> > >(Inputs&, int, Bench<direct::Bitmap<10> >, Bench<direct::Pack<10> >, Bench<direct::Bitmap<9> >, Bench<direct::Pack<9> >, Bench<direct::Narrow<10, true> >, Bench<direct::Narrow<9, true> >) [/tmp/md-bill]
+  754,179,701 (18.79%)  check.cpp:Bench<direct::Narrow<10, true> >::run(Inputs&) [/tmp/md-bill]
+  754,170,194 (18.79%)  /workspace/evaluation/research/synthesis/directors/narrow.hpp:direct::Result direct::Narrow<10, true>::run<false>(codeword::Block const&, unsigned int*)
+  700,670,024 (17.46%)  check.cpp:Bench<direct::Pack<10> >::run(Inputs&) [/tmp/md-bill]
+  683,592,506 (17.03%)  check.cpp:Bench<direct::Narrow<9, true> >::run(Inputs&) [/tmp/md-bill]
+  683,582,999 (17.03%)  /workspace/evaluation/research/synthesis/directors/narrow.hpp:direct::Result direct::Narrow<9, true>::run<false>(codeword::Block const&, unsigned int*)
+  641,561,182 (15.98%)  check.cpp:Bench<direct::Pack<9> >::run(Inputs&) [/tmp/md-bill]
+  631,590,110 (15.74%)  check.cpp:Bench<direct::Bitmap<10> >::run(Inputs&) [/tmp/md-bill]
+  602,118,335 (15.00%)  check.cpp:Bench<direct::Bitmap<9> >::run(Inputs&) [/tmp/md-bill]
+  551,924,036 (13.75%)  bitmap.hpp:direct::convert(unsigned char const*, int, unsigned int*) [/tmp/md-bill]
+  520,885,053 (12.98%)  entry.hpp:Bench<direct::Pack<10> >::run(Inputs&)
+  511,031,519 (12.73%)  entry.hpp:Bench<direct::Pack<9> >::run(Inputs&)
+  451,806,063 (11.26%)  narrow.hpp:direct::Result direct::Narrow<10, true>::run<false>(codeword::Block const&, unsigned int*) [/tmp/md-bill]
+  449,316,788 (11.19%)  narrow.hpp:direct::Result direct::Narrow<9, true>::run<false>(codeword::Block const&, unsigned int*) [/tmp/md-bill]
+  327,301,377 ( 8.15%)  ../cylinders/pack.hpp:Bench<direct::Bitmap<10> >::run(Inputs&)
+  309,699,678 ( 7.72%)  ../cylinders/pack.hpp:Bench<direct::Bitmap<9> >::run(Inputs&)
+  275,965,466 ( 6.88%)  bitmap.hpp:Bench<direct::Bitmap<10> >::run(Inputs&)
+  275,965,466 ( 6.88%)  bitmap.hpp:Bench<direct::Bitmap<9> >::run(Inputs&)
+  146,883,914 ( 3.66%)  entry.hpp:direct::Result direct::Narrow<10, true>::run<false>(codeword::Block const&, unsigned int*)
+  129,710,181 ( 3.23%)  entry.hpp:direct::Result direct::Narrow<9, true>::run<false>(codeword::Block const&, unsigned int*)
+  128,202,410 ( 3.19%)  ../cylinders/pack.hpp:Bench<direct::Pack<10> >::run(Inputs&)
+  127,070,066 ( 3.17%)  ../cylinders/pack.hpp:direct::Result direct::Narrow<10, true>::run<false>(codeword::Block const&, unsigned int*)
+   88,320,229 ( 2.20%)  ../cylinders/pack.hpp:Bench<direct::Pack<9> >::run(Inputs&)
+   88,042,149 ( 2.19%)  ../cylinders/pack.hpp:direct::Result direct::Narrow<9, true>::run<false>(codeword::Block const&, unsigned int*)
+   30,297,032 ( 0.75%)  /usr/lib/gcc/x86_64-linux-gnu/14/include/bmi2intrin.h:direct::convert(unsigned char const*, int, unsigned int*)
