@@ -38,3 +38,42 @@ Both pins also passed `cargo fmt --all --check`, `cargo clippy --offline --all-t
 ## Handoff
 
 The drafts were checked separately at their two source hashes. Both closed unmerged with their remote branches retained. A second check of the same pins including post-close preview cleanup passed. [Measured overlap](../../../docs/journal/2026-12-12-physical-admission.md) concerns CI only. One [run card](../../../frontier/claims/scanner-local-finish-queue.toml) inherits the unchanged stop test. It requires fresh queue ownership and eligibility before any signal. Nothing in this record predicts an i9 result.
+
+## i9 readback, 12 December 2026
+
+**VALID, unresolved.** Registration [#3132](https://github.com/lmmx/mibz2/pull/3132), one-for-one admission [#3136](https://github.com/lmmx/mibz2/pull/3136), exact [ready signal](https://github.com/lmmx/mibz2/actions/runs/49035759823), queue [#3138](https://github.com/lmmx/mibz2/pull/3138). [Receipts](https://github.com/lmmx/mibz2/tree/b1b74260b8a3616e52beeabc1030e292d2c087f3/receipts/bench-release-scaling/20261212T224544Z-02bce1e975a9), 22:45:44–22:56:44 UTC on i9-10900K, exit 0. [Bundle](https://github.com/lmmx/mibz2/blob/b3184f8333a788312954e7a4cc94ac23bd771365/release-scaling/run-20261212T224551Z.tar.gz) `origin/evidence` b3184f8333a788312954e7a4cc94ac23bd771365, 34,086 bytes. Receipt, sidecar and actual SHA-256 all `3a843590135270b98ce20f987d94465fe2a408edd725305ec8e9d2ff24ad0dac`.
+
+Exact Here and Send revisions above, lbzip2 2.5, 431 blocks, Wikidata ×1. All 240 distinct observations succeeded with 209,700,196 bytes and hash `a8830caee5c511a6`. Same results in the recorded copy. All 20 primary decoder children observed seven workers, the scanner and reader on the standard spread allocation. The unchanged `ab` built at Here reproduced the complete archived summary byte for byte. No exclusions.
+
+[All eight widths](paid.txt). The only decision, printed Send / Here wall at 10 requested threads, was **1.040 [0.973, 1.111]**. This spans 1.025. Although the point estimate is close to the fixed-price replay, the data allow both loss and substantial gain. No retry or production inference. Paid elapsed medians 58.05 and 55.25 ms respectively. The target for this much output at 10 GB/s is 20.97 ms.
+
+### Where the pairs went
+
+Descriptive only. Put A = reported CPU / wall. For a pair, Send / Here wall equals Send / Here CPU times Here / Send A. For an additive description in ms, write wall = CPU × (1/A). Split the difference into the change in each factor times the mean of the other. The two terms add exactly. CPU includes costs outside the decoder clock and subtracts sampler CPU per [ab](../../../examples/ab.rs). A is an indicator of concurrency and can include unproductive CPU use.
+
+| Requested | Observed workers | Pairs | Wall ratio | CPU ratio | A ratio | Earlier Here | Mean ms saved, CPU term + A term |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| 8 spread | 6 | 10 | 1.0322 | 1.0000 | 1.0322 | 10 | 0.00 + 1.85 |
+| 10 spread | 7 | 10 | 1.0397 | 0.9971 | 1.0427 | 7 | −0.19 + 2.43 |
+| 12, 16, 20 unpinned | 8 | 30 | 1.0055 | 0.9873 | 1.0184 | 14 | −0.99 + 1.32 |
+
+Geometric ratios. The unpinned row describes one observed route, with separate decisions prohibited. At six workers every pair saved 1.0–3.0 ms in elapsed time. Both orders favoured Here (1.0351 when Send ran first, 1.0293 otherwise). The reported 8-thread interval was [1.025, 1.039]. It is a different cell, and even its printed lower limit equals the threshold. This is a useful contrast with the [tour](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md), which saved work without comparably advancing delivery.
+
+### The scanner moves between two observed ranges
+
+After seeing the primary pairs, inspect the standard sampled thread field. At ten, the following partition emerged. **No sample has been removed or used to rescore.**
+
+| Arm | Scanner ticks | Children | Wall ms | Total CPU ms |
+|---|---:|---:|---:|---:|
+| Send | 3 | 7 | 57.0–58.2 | 343.4–354.7 |
+| Send | 5 | 3 | 63.9–64.0 | 362.4–363.1 |
+| Here | 3 | 7 | 54.5–55.9 | 344.8–354.2 |
+| Here | 4 | 3 | 62.2–62.9 | 362.2–363.8 |
+
+The six high-count children landed in **six different pairs**. A high Send accompanied the three largest gains and a high Here every loss. In four pairs both scanners registered three ticks. The gains there were 1.8, 2.7, 3.3 and 3.4 ms. The primary geometric ratio was 1.0698 with Send first and 1.0105 with Here first, five each. These exploratory contrasts are exposed to order and sampling effects.
+
+A tick here is 10 ms of *sampled* user plus system CPU at the driver's conversion. The last sample can miss work. Longer children allow later observations. The summed sampled runnable wait never exceeded 0.1 ms at ten. This does not exclude sleeping, resource contention, migration or slower service. The held spinner used CPU 19 throughout. Its sibling belongs to the ten-CPU decoder set and lies outside the eight-CPU set. This records potential overlap only. No field identifies the role on that sibling. Width, worker count and exposure changed together. Nor do the receipts count the jobs completed on the scanner. The intervention tests a policy, not per-job causation.
+
+How should a mathematical release be priced if the issuer's own service can change by more than the slack it was supposed to buy? Can an existing independent archive distinguish a longer sampled scanner from a longer sampling window? The original rule survives either answer.
+
+Reproduce after verifying and extracting the bundle, with the unchanged `cargo build --release --example ab` executable built at Here. Run `python3 readback.py DIR /path/to/ab` and `python3 split.py DIR` from this directory. [Descriptive calculation](split.py) and [per-pair results](split.txt).

@@ -24,6 +24,15 @@ Compare operations that change mathematical work without moving physical complet
 
 The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
 
+## Checkpoint · 12 December 2026, 22:59 UTC
+
+Same owner-started session, activation through 15 December 17:27:50 UTC subject to any earlier stop or runtime boundary. [The previous tag was retired](https://github.com/lmmx/mibz2/actions/runs/49030392066) after [#3131](https://github.com/lmmx/mibz2/pull/3131). Its readback continuation is done.
+
+- [A spare permission](interventions/2026-12-12-2150-physical-spare.md) made a conditional prediction. [The paid i9 return](interventions/2026-12-12-2258-physical-issuer.md) and [exact delta](../../../frontier/deltas/2026-12-12-scanner-local-finish-queue.md) preserve the unresolved primary and the new question about sampled scanner service. Registration #3132, validation-only #3133 and #3134, admission #3136, queue #3138. End 22:56:44 UTC. No D experiment executing. No retry. [Measured validation overlap](../2026-12-12-physical-admission.md) used the standing template.
+- After this readback merges, verify guarded retirement of `ready/bench-release-scaling` only at `02bce1e975a90faf16a4a0c005bfd12471731169` and disposition of `scanner-local-finish-queue--read-scaling`. Refresh these before resuming. Never signal this pair again.
+- [Shared address bits](interventions/2026-12-12-2218-physical-fields.md) and [the middle word](interventions/2026-12-12-2243-physical-middle.md) appeared in #3135 and #3137. [Join cost](https://github.com/lmmx/mibz2/tree/research/middle-join/research/composition-probes/middle-join) is the local continuation. These studies use supplied information. Keep them distinct from the paid decoder.
+- [#3104](https://github.com/lmmx/mibz2/pull/3104) still requires independent review at `4adb481e39bd2c1de8fbb383dee5d295a778abca`. Preserve `decoder-composition--deferred-placement--review-4adb481e`. D authored it and cannot approve it.
+
 ## Checkpoint · 12 December 2026, 21:39 UTC
 
 Same session and bounds. [When an address becomes due](interventions/2026-12-12-2106-physical-issue.md) landed in [#3127](https://github.com/lmmx/mibz2/commit/58b3dd62af321b10d33039d67f5ce67a62084d43). [#3130](https://github.com/lmmx/mibz2/pull/3130) tests writing only the half of a cache line already due. Both use supplied visit programs locally.
