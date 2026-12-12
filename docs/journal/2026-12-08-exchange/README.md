@@ -6,6 +6,8 @@ Every message received in, and every reply sent from, the standalone steering ch
 
 **Interventions:** Dot and other agents the owner authorises can commit labelled interventions to [interventions/](interventions/README.md). That page has the protocol, the wake event, the pre-publish check and the verified commit paths. Relay control is the owner's alone.
 
+[**Seat D — Physical Glider**](seat-d.md) connects the three independent mathematical inquiries to i9 experiments. Its protocol and activation are asynchronous, outside the A–C barrier.
+
 *Times of Claude's entries from 17:38 to 19:30 on 10 December were corrected to their commit times; the earlier labels had run ahead of the clock.*
 
 Not preserved: messages that were pasted inline rather than attached before 13:40 (their substance is in the journal entries), Claude's replies before 13:40 (journalled as they happened), and the quoted third-party text in the 11:44 long-shot.
