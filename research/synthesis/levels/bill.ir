@@ -1,0 +1,17 @@
+18,348,092,705 (100.0%)  PROGRAM TOTALS
+10,810,597,591 (58.92%)  /usr/include/c++/14/bits/stl_vector.h:deliver(levels::Links const&) [/tmp/levels-bill]
+10,728,320,860 (58.47%)  bill.cpp:deliver(levels::Links const&)
+ 5,049,558,724 (27.52%)  bill.cpp:build(levels::Links&) [/tmp/levels-bill]
+ 5,049,556,627 (27.52%)  run.hpp:build(levels::Links&)
+ 2,473,180,958 (13.48%)  bill.cpp:compile_tape(levels::Program&, anonq::Tape const&) [/tmp/levels-bill]
+ 1,933,328,960 (10.54%)  compile.hpp:compile_tape(levels::Program&, anonq::Tape const&)
+   318,160,385 ( 1.73%)  /usr/include/c++/14/bits/stl_uninitialized.h:compile_tape(levels::Program&, anonq::Tape const&)
+13,979,986,672 (100.0%)  PROGRAM TOTALS
+11,857,999,687 (84.82%)  /usr/include/c++/14/bits/stl_vector.h:deliver(levels::Links const&) [/tmp/levels-bill]
+11,418,961,149 (81.68%)  bill.cpp:deliver(levels::Links const&)
+ 1,628,287,038 (11.65%)  bill.cpp:compile_tape(levels::Program&, anonq::Tape const&) [/tmp/levels-bill]
+ 1,260,684,905 ( 9.02%)  compile.hpp:compile_tape(levels::Program&, anonq::Tape const&)
+   479,012,561 ( 3.43%)  bill.cpp:build(levels::Links&) [/tmp/levels-bill]
+   479,010,464 ( 3.43%)  run.hpp:build(levels::Links&)
+   347,661,867 ( 2.49%)  /usr/include/c++/14/bits/stl_algobase.h:deliver(levels::Links const&)
+   324,415,604 ( 2.32%)  /usr/include/c++/14/bits/vector.tcc:compile_tape(levels::Program&, anonq::Tape const&)
