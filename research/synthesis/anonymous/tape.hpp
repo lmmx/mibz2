@@ -52,13 +52,21 @@ struct Tape {
 // Thin queue entries carry local positions in the thin clock only.
 // Heavy means a maximal run of width > 16, except that the marked
 // occurrence is always thin. Only its owning chunk can need to be redone.
+struct Batch {
+    int tile;
+    uint64_t bits;
+};
+inline uint64_t low(int n){return n==64?~uint64_t(0):(uint64_t(1)<<n)-1;}
 struct Port {
     int select=0, width=0, byte=-1, base=-1;
     vector<uint16_t> q;
+    vector<Batch> data;
+    int thin=0;
 };
 struct Rod {int l,name,k,w;};
 struct Tab {
     int n=0,m=0,runs=0,prefix=0,look=0,root=-1,moves=0;
+    bool compact=false;
     vector<Port> ports;
     vector<int> active;
     vector<Rod> heavy;
@@ -80,6 +88,16 @@ struct Tab {
             if(len>0) heavy.push_back({n+off,j,p.width+off,len});
         };
         auto small=[&](int len) {
+            p.thin+=len;
+            if(compact) {
+                while(len) {
+                    int tile=m>>6, bit=m&63, take=std::min(len,64-bit);
+                    if(p.data.empty()||p.data.back().tile!=tile)p.data.push_back({tile,0});
+                    p.data.back().bits|=low(take)<<bit;
+                    len-=take;m+=take;
+                }
+                return;
+            }
             for(int i=0;i<len;i++){
                 if(m>=65536)throw std::overflow_error("local index");
                 p.q.push_back(m++);
@@ -94,7 +112,7 @@ struct Tab {
         } else rod(0,w);
         p.width+=w;n+=w;
     }
-    Tab(const vector<int>& a,int begin,int end,int mark=-1) {
+    Tab(const vector<int>& a,int begin,int end,int mark=-1,bool masks=false):compact(masks) {
         // Virtual rank-zero run belongs to the first chunk. Every literal
         // owns all following digits. No assignment depends on their byte.
         int i=begin;
@@ -122,12 +140,13 @@ struct Sizes {
     int chunks=0,over=0,prefix=0,look=0,redo=0,serial=0,resolve=0,last=0;
     int clips=0,arcs=0,units=0,joins=0,rods=0;
 };
-struct Fragment {int base; vector<uint16_t> q;};
+struct Fragment {int base; vector<uint16_t> q; int first; vector<Batch> data;};
 struct Layout {
     Atlas g;
     int n=0,m=0,root=-1;
     std::array<vector<Fragment>,256> queue;
     Cuts at{},counts{};
+    vector<int> origin;
     // The binding stage touches port headers and heavy strips. A move of
     // a vector transfers ownership without visiting its individual slots.
     void bind(Tab& t,Bytes& pile,Sizes& s) {
@@ -142,12 +161,12 @@ struct Layout {
             s.resolve+=int(pile.size())-k-1;
             pile.erase(pile.begin()+k);
             p.byte=b;p.base=counts[b];counts[b]+=p.width;
-            if(!p.q.empty()) {
-                ++s.live;s.maxq=std::max(s.maxq,int(p.q.size()));
-                s.large+=p.q.size()>255;
-                s.saved+=t.m<=256?int(p.q.size()):0;
-                at[b+1]+=p.q.size();
-                queue[b].push_back({m,std::move(p.q)});
+            if(p.thin) {
+                ++s.live;s.maxq=std::max(s.maxq,p.thin);
+                s.large+=p.thin>255;
+                s.saved+=t.m<=256?p.thin:0;
+                at[b+1]+=p.thin;
+                queue[b].push_back({m,std::move(p.q),int(origin.size()),std::move(p.data)});
             }
         }
         s.last+=pile.size();
@@ -158,21 +177,23 @@ struct Layout {
             auto& p=t.ports[h.name];
             g.thick.push_back({n+h.l,p.base+h.k,h.w,p.byte});
         }
+        if(t.compact)for(int x=0;x<t.m;x+=64)origin.push_back(m+x);
         n+=t.n;m+=t.m;
     }
-    Layout(const Tape& t,int limit,Sizes& s) {
+    Layout(const Tape& t,int limit,Sizes& s,bool masks=false) {
         Bytes pile=t.alphabet;
         int end=int(t.a.size())-1;
         if(limit>4096)throw std::invalid_argument("chunk");
         for(int lo=0;lo<end;lo+=limit){
             int hi=std::min(end,lo+limit);
-            Tab b(t.a,lo,hi);
+            Tab b(t.a,lo,hi,-1,masks);
             if(n<=t.p && t.p<n+b.n){
                 s.redo+=b.runs;
-                b=Tab(t.a,lo,hi,t.p-n);
+                b=Tab(t.a,lo,hi,t.p-n,masks);
             }
             bind(b,pile,s);
         }
+        if(masks)origin.push_back(m);
         assert(root>=0&&root<m&&s.look==s.prefix&&n<=900000);
         int sum=0;
         for(int b=0;b<256;b++){
