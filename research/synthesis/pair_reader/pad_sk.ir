@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file 'pad_sk.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1163360965
+Trigger: Program termination
+Profiled target:  ./pad_sk /tmp/pin/wiki.bz2 verify check (PID 192737, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+4,839,251,267 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+4,628,828,744 (95.65%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+4,628,771,572 (95.65%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.pair/pad_sk]
+4,628,753,727 (95.65%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+4,570,532,403 (94.45%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.pair/pad_sk]
+4,570,530,850 (94.45%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.pair/pad_sk]
+4,570,530,823 (94.45%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.pair/pad_sk]
+3,431,582,609 (70.91%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.pair/pad_sk]
+3,171,024,055 (65.53%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+1,331,470,636 (27.51%)  ???:<mibz2::open::Kernel>::walk [/workspace/.pair/pad_sk]
+1,331,459,685 (27.51%)  ???:<mibz2::open::pairs::Pairs>::spell [/workspace/.pair/pad_sk]
+1,091,535,126 (22.56%)  ???:<mibz2::open::pairs::Pairs>::spell::{closure#0} [/workspace/.pair/pad_sk]
+  660,141,681 (13.64%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.pair/pad_sk]
+  535,968,577 (11.08%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.pair/pad_sk]
+  512,416,617 (10.59%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.pair/pad_sk]
+  447,603,630 ( 9.25%)  ???:mibz2::runs::front [/workspace/.pair/pad_sk]
+  440,311,739 ( 9.10%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,374,959 ( 8.69%)  ???:(below main) [/workspace/.pair/pad_sk]
+  358,439,234 ( 7.41%)  ???:mibz2::rle::unrle_in_place [/workspace/.pair/pad_sk]
+  331,760,663 ( 6.86%)  ???:mibz2::block::read_item_with_scratch [/workspace/.pair/pad_sk]
+  312,229,581 ( 6.45%)  ???:<mibz2::open::pairs::Pairs>::deliver::<1008, 1024> [/workspace/.pair/pad_sk]
+  285,410,410 ( 5.90%)  ???:mibz2::block::decode_runs [/workspace/.pair/pad_sk]
+  236,749,017 ( 4.89%)  ???:<mibz2::open::pairs::Pairs>::trace [/workspace/.pair/pad_sk]
+  216,728,978 ( 4.48%)  ???:<mibz2::open::pairs::Pairs>::name [/workspace/.pair/pad_sk]
+  210,422,495 ( 4.35%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,187,298 ( 4.34%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,183,880 ( 4.34%)  ???:main [/workspace/.pair/pad_sk]
+  210,183,869 ( 4.34%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.pair/pad_sk]
+  210,094,522 ( 4.34%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,094,521 ( 4.34%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.pair/pad_sk]
+  210,094,515 ( 4.34%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.pair/pad_sk]

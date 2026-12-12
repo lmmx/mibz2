@@ -1,7 +1,7 @@
 # A pair of consecutive output tokens can be the address of the next token
 
 12 December. [Hypothesis](PLAN.md) · [First revision](conditional.md)
-· [Second revision](prewire.md) · [Paid test](../pair_reader/PLAN.md)
+· [Second revision](prewire.md) · [Paid test](../pair_reader/README.md)
 
 Which part of an address can be acquired without matching a single
 occurrence? There is a useful factorization through a small projection
@@ -135,7 +135,7 @@ from the occupancy. Reserved transition space **alone** is 1.1494
 or 2.2989 times dense at four or eight regions. The reader also
 needs its names, pending ranges and tapes. Addresses in different
 p may contend for the same cache sets. No claim on traffic or cache
-misses from this accounting. The [reader trial](../pair_reader/PLAN.md)
+misses from this accounting. The [reader trial](../pair_reader/README.md)
 must charge the construction and the different lookup pattern too.
 
 [First capacity](price.txt) · [Reverse lines](screen.txt)

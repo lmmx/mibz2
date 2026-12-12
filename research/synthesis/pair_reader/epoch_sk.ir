@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file 'epoch_sk.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 1092317823
+Trigger: Program termination
+Profiled target:  ./epoch_sk /tmp/pin/wiki.bz2 verify check (PID 192691, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+3,790,974,328 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                      file:function
+--------------------------------------------------------------------------------
+3,580,551,379 (94.45%)  ???:0x0000000000092620 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+3,580,490,453 (94.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/sys/thread/unix.rs:<std::sys::thread::unix::Thread>::new::thread_start [/workspace/.pair/epoch_sk]
+3,580,472,610 (94.45%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/alloc/src/boxed.rs:<std::sys::thread::unix::Thread>::new::thread_start
+3,522,251,286 (92.91%)  ???:<std::thread::lifecycle::spawn_unchecked<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()>::{closure#1} as core::ops::function::FnOnce<()>>::call_once::{shim:vtable#0} [/workspace/.pair/epoch_sk]
+3,522,249,733 (92.91%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<mibz2::pooled::pooled<bench::main::{closure#0}>::{closure#2}::{closure#0}, ()> [/workspace/.pair/epoch_sk]
+3,522,249,706 (92.91%)  ???:<mibz2::pooled::Pool>::worker [/workspace/.pair/epoch_sk]
+2,383,329,331 (62.87%)  ???:<mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs [/workspace/.pair/epoch_sk]
+2,105,911,607 (55.55%)  ???:0x0000000000092620'2 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  919,560,263 (24.26%)  ???:<mibz2::open::Kernel>::walk [/workspace/.pair/epoch_sk]
+  680,579,304 (17.95%)  ???:<mibz2::open::tour::Segments>::direct [/workspace/.pair/epoch_sk]
+  660,135,313 (17.41%)  ???:<mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow> [/workspace/.pair/epoch_sk]
+  535,953,538 (14.14%)  ???:<mibz2::open::Kernel>::construct_first_slot8 [/workspace/.pair/epoch_sk]
+  512,400,295 (13.52%)  ???:mibz2::open::process_chunk_slot8::<true, false> [/workspace/.pair/epoch_sk]
+  447,570,486 (11.81%)  ???:mibz2::runs::front [/workspace/.pair/epoch_sk]
+  440,002,857 (11.61%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  420,376,721 (11.09%)  ???:(below main) [/workspace/.pair/epoch_sk]
+  358,450,021 ( 9.46%)  ???:mibz2::rle::unrle_in_place [/workspace/.pair/epoch_sk]
+  331,755,491 ( 8.75%)  ???:mibz2::block::read_item_with_scratch [/workspace/.pair/epoch_sk]
+  285,410,410 ( 7.53%)  ???:mibz2::block::decode_runs [/workspace/.pair/epoch_sk]
+  238,956,727 ( 6.30%)  ???:<mibz2::open::tour::Segments>::build [/workspace/.pair/epoch_sk]
+  210,422,921 ( 5.55%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+  210,188,179 ( 5.54%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  210,184,644 ( 5.54%)  ???:main [/workspace/.pair/epoch_sk]
+  210,184,633 ( 5.54%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/std/src/rt.rs:std::rt::lang_start_internal [/workspace/.pair/epoch_sk]
+  210,093,310 ( 5.54%)  /rustc/58cf8f9c35b355199727627d07ae34a4e2846d67/library/core/src/ops/function.rs:std::rt::lang_start_internal
+  210,093,309 ( 5.54%)  ???:std::rt::lang_start::<()>::{closure#0} [/workspace/.pair/epoch_sk]
+  210,093,303 ( 5.54%)  ???:std::sys::backtrace::__rust_begin_short_backtrace::<fn(), ()> [/workspace/.pair/epoch_sk]
+  210,093,299 ( 5.54%)  ???:bench::main [/workspace/.pair/epoch_sk]
+  117,981,030 ( 3.11%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+  111,445,438 ( 2.94%)  ???:mibz2::open::wire_fwd_edges::<1008, 1024> [/workspace/.pair/epoch_sk]
