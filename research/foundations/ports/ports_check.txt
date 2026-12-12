@@ -1,0 +1,33 @@
+crc columns 320
+h b rep form 7 6 0 size 5185 start 434 output 10240 messages 32 width 6 copies 1
+h b rep form 8 6 0 size 11617 start 690 output 23040 messages 96 width 6 copies 1
+h b rep form 8 7 0 size 11617 start 690 output 23040 messages 64 width 7 copies 1
+h b rep form 9 6 0 size 25768 start 1254 output 51200 messages 224 width 6 copies 1
+h b rep form 9 7 0 size 25768 start 1254 output 51200 messages 192 width 7 copies 1
+h b rep form 9 8 0 size 25768 start 1254 output 51200 messages 128 width 8 copies 1
+h b rep form 9 8 1 size 25768 start 1254 output 51200 messages 4 width 2 copies 21
+h b rep form 10 6 0 size 56641 start 2482 output 112640 messages 480 width 6 copies 1
+h b rep form 10 7 0 size 56641 start 2482 output 112640 messages 448 width 7 copies 1
+h b rep form 10 8 0 size 56641 start 2482 output 112640 messages 384 width 8 copies 1
+h b rep form 10 8 1 size 56641 start 2482 output 112640 messages 8 width 2 copies 17
+h b rep form 10 9 0 size 56641 start 2482 output 112640 messages 256 width 9 copies 1
+h b rep form 10 9 1 size 56641 start 2482 output 112640 messages 8 width 3 copies 17
+h b rep form 11 6 0 size 123534 start 5145 output 245760 messages 992 width 6 copies 1
+h b rep form 11 7 0 size 123534 start 5145 output 245760 messages 960 width 7 copies 1
+h b rep form 11 8 0 size 123534 start 5145 output 245760 messages 896 width 8 copies 1
+h b rep form 11 8 1 size 123534 start 5145 output 245760 messages 16 width 2 copies 17
+h b rep form 11 9 0 size 123534 start 5145 output 245760 messages 768 width 9 copies 1
+h b rep form 11 9 1 size 123534 start 5145 output 245760 messages 16 width 3 copies 17
+h b rep form 11 10 0 size 123534 start 5145 output 245760 messages 512 width 10 copies 1
+h b rep form 11 10 1 size 123534 start 5145 output 245760 messages 16 width 4 copies 17
+h b rep form 12 6 0 size 267611 start 10879 output 532480 messages 2016 width 6 copies 1
+h b rep form 12 7 0 size 267611 start 10879 output 532480 messages 1984 width 7 copies 1
+h b rep form 12 8 0 size 267611 start 10879 output 532480 messages 1920 width 8 copies 1
+h b rep form 12 8 1 size 267611 start 10879 output 532480 messages 32 width 2 copies 19
+h b rep form 12 9 0 size 267611 start 10879 output 532480 messages 1792 width 9 copies 1
+h b rep form 12 9 1 size 267611 start 10879 output 532480 messages 32 width 3 copies 19
+h b rep form 12 10 0 size 267611 start 10879 output 532480 messages 1536 width 10 copies 1
+h b rep form 12 10 1 size 267611 start 10879 output 532480 messages 32 width 4 copies 19
+h b rep form 12 11 0 size 267611 start 10879 output 532480 messages 1024 width 11 copies 1
+h b rep form 12 11 1 size 267611 start 10879 output 532480 messages 32 width 5 copies 19
+files 82 decoded 22743040 message bits 267136 affine 20 1d36a5c555bce2eeebd5bfea7d74d5d881b7126b19eeb553ab2c3fab05d84b1a
