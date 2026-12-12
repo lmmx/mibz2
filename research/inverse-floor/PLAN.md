@@ -580,3 +580,17 @@ payload. Price recognition and positioning separately next. If both
 miss, test economics of weaker geometry and the effect of artificial
 fresh-byte staging. Cover overlapping backfills, short cuts, pending
 tails, growth and deletion, arbitrary orders and both orientations.
+
+N result · PARTIAL / MISS against supplied D. The q=99,k=4 weighted
+version in the output buffer cost 0.9531 local and 0.9485 with workers
+compared with recovered F, but 1.2529 and 1.2014 against D. 53,478,449
+fresh encoded bytes including 12,636 dummies. 4,917 fresh count events.
+7,853,564 bursts, total 84,892,705 bytes plus 31,032 headers. q=0,k=2
+is 95,368,556 + headers. Staging in the tail beat the disjoint
+allocation of the same bytes in this screen. All tests pass, including
+all count bytes, 4,096 small word sets and full reference parity.
+See nest.log, nest.tsv and ratio.py. The movement is real, the weights
+and the backwards addresses are supplied. Use the direction property:
+all *fresh* count events occur in increasing seed order, no aliases
+needed to detect them when other reads are from the final destination.
+The missing piece is lifting the addresses and lengths economically.
