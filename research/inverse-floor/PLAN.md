@@ -5807,3 +5807,36 @@ every large at most 35%, with no more new auxiliary live
 state than CH/4. Expose an obstruction or follow through
 to physically reviewable delivery measurements. Do not
 attribute a speed change to the algebra in isolation.
+
+CI result · structural PASS, no robust speed finding. ./badge.sh,
+./joined.sh, python3 joined.py. One million independent long
+divisions and positioned controls. GCC 14 at the given flags
+emits 2 carryless multiplies for either last operation, one more
+XOR for the chosen field, 9 for each full normalization.
+No assertion about instruction scheduling on the i9.
+
+On all three placements 1,405,979 of 1,969,838 strict definitions
+obtain their actual eight-byte-or-shorter word directly from
+the seed at closure. 563,859 longer words require a normalizer.
+Identical 64-bit object used for verification of every copy
+and for supplying its literal content or high-half instruction.
+Check all against CH/8, including after deploying the first
+multiplicities and adjusting the chronological seed ends.
+True CRCs and both byte orders on both orientations with the
+same placements. Late packed interpreter exercised for real.
+Separate address control generates identical bytes.
+
+Primary 33,380,967 B including its guard and stubs. Open ascending
+33,941,355 B (16.18566%), maximum 32.1355%. 23,073,335 B
+seed incl 3,448 guard, 1,962,331 length>8 references in
+2,580,374 u32 words, 186,630,309 B only promised until delivery.
+New live registers max 996 B ascending excluding shared table
+and ordinary geometry. Retained decision capacity 553,840 B
+in this diagnostic. Extra array headers excluded from the
+transport. Actual block checksum binding x1 ~0.90 ms on this
+VM from these ready registers. Earlier geometry walk through
+weighted strips ~1.06 seconds open. Comparison with a separate
+address field, median paired build ratios .98735 / .99853 /
+1.00999 by mode (rotated per block). The address can share
+an operand. The time to obtain that operand is the live issue.
+All construction from earlier payload obligations remains to pay.

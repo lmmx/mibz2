@@ -70,3 +70,20 @@ python3 proof.py
 ```
 
 The first analysis also checks every visit count against [the earlier traversal](borrow.tsv). The second checks both the per-threshold scripts and separate four-byte build. [Initial audits](position_test.log) · [lifted audits](lift_test.log) · [verifier](unwritten.txt) · [normalized results](proof.txt).
+
+## An eight-byte register without lifting
+
+[CI results](joined.txt) · [code](joined.hpp) · [disassembly](badge.s). There is a cheaper way to obtain the eight-byte horizon if actual short repetitions are to go into the chronological literal stream. Every use of at most eight expanded bytes is issued as literals. On closure of a word of at most eight bytes, **the word is already a suffix of that stream**. A retained longer copy cannot be inside because each nested action is wholly contained. This inductive argument applies to any threshold. It requires real weighted insertion and that every already consumed short word had this policy. Arbitrary cuts through a longer copy break the argument.
+
+Take a 64-bit register. For a word of up to eight bytes put those suffix bytes directly into the register. For a longer word suppose the ordinary normalizer is at its final 64-bit polynomial D. Choose a desired 32-bit field M. The last step need only compute
+
+    Q = quotient of (D xor M x^32) by P
+    Y = D xor Q P.
+
+The quotient uses only the high half of the dividend. By the degree bound on the remainder, Y has high half M and is congruent to D. Keeping the monic bit in the final product matters. This is a way to make the [representative suggested by independent synthesis](https://github.com/lmmx/mibz2/tree/59b1cc7d2fbfb690ba9904e3743dac9bbf1d8328/research/synthesis/representatives) in the ordinary reduction. The terminal kernel in the checked build has one extra XOR and the same two carryless multiplies. The full normalizers each have nine. One million independent long divisions and position tests pass.
+
+At closure choose M for the already determined donor offset and provisional length code. A short register or a long one can now use the very same multiplication by the two-factor power product at the destination. A long copy emits the upper 32-bit command with its eventual fresh gap inserted or escaped. The register requires no later recovery of a dictionary identity, location or normalized polynomial operand. In the 32-bit case at CH the new evidence was itself a spelling. Here the growing spelling supplies evidence for short words, and a single representation simultaneously supplies a future operation and the evidence for long words.
+
+On all layouts 1,405,979 short definitions bypass the normalization altogether. 563,859 longer ones need the chosen quotient. Every verification register, address, spelling and packed command agrees with the independent two-channel control after materialising the literal multiplicities. Open ascending holds **33,941,355 bytes** of logical decisions including choices. The 23,073,335 bytes of seed include 3,448 bytes of guards. 186,630,309 expanded bytes remain unmaterialised. The changed construction made almost no stable difference in the VM paired with a separate address field. Building through prepared weighted strips remains over a second for one copy in this diagnostic. The result establishes compatibility of the two operations. It does not establish cheap acquisition.
+
+Replay with `./badge.sh`, `./joined.sh` then `python3 joined.py`. The standalone payload written locally by the second script is for the primary-only delivery test. It is excluded from version control.

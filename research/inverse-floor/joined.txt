@@ -1,0 +1,54 @@
+mode 0
+frames 1969838 18292
+tiny 1405979 13294
+long 563859 5063
+issued 1962331 16688
+seed 23073335 220645
+words 2575184 18712
+ports 431 1
+long_body 186630309 832245
+bytes 33380967 286885
+transport 33380967 286885
+reserved 223231974 553840
+new 42300 260
+fractions 0.1591842 (0.3187678406544138, 270) pass True late reference ms 72.36
+four init build bind ms 273.455 1071.593 0.451 joint/build median ratio 0.9783 wins 129
+eight init build bind ms 261.162 1097.333 0.618 joint/build median ratio 0.97849 wins 134
+joint init build bind ms 257.307 1095.759 0.79 joint/build median ratio 1.0 wins 0
+split init build bind ms 260.753 1103.266 0.439 joint/build median ratio 0.98735 wins 120
+mode 1
+frames 1969838 18292
+tiny 1405979 13294
+long 563859 5063
+issued 1962331 16688
+seed 23073335 220645
+words 2580374 18744
+ports 45167 193
+long_body 186630309 832245
+bytes 33938559 289201
+transport 33941355 289213
+reserved 223234278 553840
+new 221612 996
+fractions 0.1618566 (0.32135456192964074, 270) pass True late reference ms 66.7
+four init build bind ms 222.437 1072.294 0.951 joint/build median ratio 0.98644 wins 127
+eight init build bind ms 233.202 1127.919 1.142 joint/build median ratio 0.97389 wins 141
+joint init build bind ms 232.229 1061.695 0.899 joint/build median ratio 1.0 wins 0
+split init build bind ms 221.033 1070.579 1.045 joint/build median ratio 0.99853 wins 120
+mode 2
+frames 1969838 18292
+tiny 1405979 13294
+long 563859 5063
+issued 1962331 16688
+seed 23073335 220645
+words 2580071 18742
+ports 45167 193
+long_body 186630309 832245
+bytes 33937347 289193
+transport 33940143 289205
+reserved 223234278 553840
+new 220876 1012
+fractions 0.1618508 (0.32134567285309357, 270) pass True late reference ms 63.12
+four init build bind ms 225.866 1176.944 0.907 joint/build median ratio 0.97706 wins 137
+eight init build bind ms 214.593 1114.374 0.912 joint/build median ratio 0.96237 wins 147
+joint init build bind ms 221.407 1074.613 1.063 joint/build median ratio 1.0 wins 0
+split init build bind ms 213.423 1065.242 0.965 joint/build median ratio 1.00999 wins 112
