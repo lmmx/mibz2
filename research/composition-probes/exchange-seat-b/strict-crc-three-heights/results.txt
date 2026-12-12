@@ -1,0 +1,11 @@
+two-height reader: 3169 primitive columns through n=15, 1751 with gaps, 3055 with height zero
+CRC-32/BZIP2 check vector fc891918, adjacent delta d6d8dc6b, 32 consecutive two-byte shifts have GF(2) rank 32
+m=1: 1 primitive inner columns, 1 selector worlds, 0 equal-pair-count comparisons
+m=2: 1 primitive inner columns, 2 selector worlds, 0 equal-pair-count comparisons
+m=3: 3 primitive inner columns, 9 selector worlds, 0 equal-pair-count comparisons
+m=4: 8 primitive inner columns, 32 selector worlds, 1 equal-pair-count comparisons
+m=5: 25 primitive inner columns, 125 selector worlds, 6 equal-pair-count comparisons
+m=6: 75 primitive inner columns, 450 selector worlds, 32 equal-pair-count comparisons
+m=7: 245 primitive inner columns, 1715 selector worlds, 158 equal-pair-count comparisons
+m=8: 800 primitive inner columns, 6400 selector worlds, 895 equal-pair-count comparisons
+large primitive check: n=899988, selectors 1, 37499, 74999
