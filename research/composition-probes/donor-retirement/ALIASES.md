@@ -71,3 +71,61 @@ per first-letter instance with outstanding demand, with no merging of
 equal letters, rematerialisation, or address costs. If the largest
 per-cut lower bound crosses the threshold it rules out this descriptor
 format. A lower value is inconclusive. No search for favourable gates.
+
+### One cut excludes the entire family
+
+On block 270 immediately after writing position 384,956, inspect every
+source y ≥ 384,956 of a future copy at x < 384,956. Group these y's
+by original tile. 4,087 tiles contain a still-needed first letter.
+Of the others, 856 have one original birth copy, 244 have two, 41
+have three, 4 have four and 4 have at least five. The rest are free.
+Every redirection policy in this format must simultaneously pay at least
+
+    36 (4087 + 4) + 8 (856 + 2·244 + 3·41 + 4·4) = 159,140 B.
+
+That exceeds 150,854 B. **Stop for this descriptor family**, including
+an omniscient pointwise chooser. This uses only the requirement that a
+directly needed address has either its natural tile or a descriptor
+confined to its original birth copy and tile. Coalescing across those
+boundaries, re-deriving addresses, or changing the set of original reads
+moves outside the proof. It does not reject sharing in general.
+
+The worst fresh-only floor is 148,032 B on block 41, inconclusive by
+itself. At most 117,598 distinct addresses are needed for later direct
+reads. Group them by the first letter reached along original arrows and
+the maximum number of distinct roots is **15,151** (block 268).
+These are maxima over different cuts. Under full sharing each such
+root can supply one stored byte and all its outstanding descendants.
+This figure gives away the entire mapping, which is precisely the
+problem. Distinct roots may spell the same byte. It is no entropy bound.
+
+### Audit and reproduction
+
+Use the [original pins and preparation](README.md#repeat), assertions
+enabled. From repo root, after inputs.sh and the initial run.sh have
+made record.hpp, runs and ref, execute
+
+```sh
+P=research/composition-probes/donor-retirement
+D=target/donor-retirement
+for name in aliases floor; do
+  g++ -std=c++17 -O2 -Wall -Wextra -fsanitize=undefined -fno-sanitize-recover=all \
+    -I "$D" "$P/$name.cpp" -o "$D/$name"
+  "$D/$name" "$D/runs" "$D/ref" > "$D/$name.tsv"
+  cmp "$D/$name.tsv" "$P/$name.tsv"
+done
+python3 "$P/alias_report.py"
+```
+
+aliases.cpp checks the representative's value and both credit ledgers
+against last reads at every original edge. The payload payment on a
+redirected copy is one, while the address payment is its entire width.
+Counts fit in 32 bits by the original birth identity. A fragment has
+constant birth width and cannot be read during its own construction.
+gate 4294967295 denotes full sharing. fragments includes pieces with
+zero future demand, records counts only live pieces. floor.cpp uses
+direct read counts independently of the width ledger and checks the
+maximising cut per nonempty history from scratch. An empty history of
+demand has cut 4294967295. The paired report checks direct peaks against
+both computations. All 431 blocks checked under UBSan. The oracle
+arrays are outside the priced layouts. No cache or throughput inference.
