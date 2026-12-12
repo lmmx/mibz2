@@ -1,0 +1,14 @@
+id = "decoder-composition--streaming-parallel-entropy-reader"
+holder = "antigravity"
+instance = "908be05be09bbcc2"
+session = "2f07c476d250"
+claimed_at = "2026-12-12T16:50:19+00:00"
+expires = "2026-12-12T20:50:19+00:00"
+owned_paths = ["research/composition-probes/streaming-parallel-entropy-reader/"]
+mechanisms = ["streaming-sliding-window-multiscan-reader", "streaming-fused-phase-gated-hybrid-pool"]
+programmes = ["decoder-composition"]
+question = "How do paid streaming impl-Read parallel-discovery hybrid architectures (decoupled S=2 multi-scanner BzReader MS, sliding-window core-fused bounded pool SF, and phase-gated BWT-concurrency pool SFG, all with BLOCK_MAGIC-only F4 discovery, cheap header pre-filter, exact bit-chain reconciliation and exact serial malformed-input fallback) compare against shipped BzReader (BZ) and whole-slice pooled.rs (P) across {Stock C, Tour T, Flat+Tour FT} on paid CPU, discovery/reconciliation tax, worker starvation, handover traffic, and peak RSS?"
+draws_on = ["research/composition-probes/pool-vs-reader-regime@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/flat-spelling-tour-factorial@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/composition-probes/tour-release@ece864ec2f2e1cb136b04d94f495bb9ad0d90455", "research/parallel-bitstream-scan@ece864ec2f2e1cb136b04d94f495bb9ad0d90455"]
+checkpoint = "research/streaming-parallel-entropy-reader"
+base = "ece864ec2f2e1cb136b04d94f495bb9ad0d90455"
+released = false
