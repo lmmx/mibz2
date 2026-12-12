@@ -1,13 +1,14 @@
-id = "decoder-composition--action64-macrowindow-flat"
+id = "decoder-composition--action-split-flat-tzcnt-tour"
 holder = "antigravity"
-instance = "6202214812b90042"
-session = "9d857e9dff78"
-claimed_at = "2026-12-12T17:17:48+00:00"
-expires = "2026-12-12T21:17:48+00:00"
-owned_paths = ["research/composition-probes/action64-macrowindow-flat/", "research/composition-probes/action64-macrowindow-flat"]
-mechanisms = ["open-action64-regflat7", "open-macrowindow-phase-boundary"]
+instance = "6299001ad738d68f"
+session = "59188ecd0d29"
+claimed_at = "2026-12-12T17:18:15+00:00"
+expires = "2026-12-12T19:18:15+00:00"
+owned_paths = ["research/composition-probes/action-split-flat-tzcnt-tour/"]
+mechanisms = ["action-class-split-flat-and-bitmask-literal-skip-tour"]
 programmes = ["decoder-composition"]
-question = "Can a unified 64-bit self-describing action table (Action64: 8 B/code replacing both inline16 and lens, sign-bit dispatch between <=7 B inline u64 stores and >=8 B slice descriptors) paired with 64-bit register-only short elimination + selective >=8 B dedup/compaction (RegFlat7) and macro-window phase-boundary decoupling (W in 512..4096 steps/lane into a fixed 8-64 KiB buffer with lane-serialized 1-slab-at-a-time emission) rescue standalone Flat on stock 4-lane lanes::walk and preserve Flat x Tour CPU gains across seq, public BzReader, and decode_pooled while eliminating Tour's 2.22 MB tape and Flat's 512 KiB spelling bloat?"
-checkpoint = "research/action64-macrowindow-flat"
+question = "Can an action-class split-flat spelling table (in-register u32<=3 and u128<=15 short elimination without short-word tape writes, stack-hash LONG-only deduplication preserving ~43.5 KiB L2 residency, and zero-lens self-describing act8/act16/act_long classes) composed with a planar 64-step bitmask literal-skipping paged tour (tzcnt/blsr bulk literal-run elision and head-priority prefix-drain page recycling) preserve or exceed Flat x Tour CPU savings while eliminating the 2.22 MB tour tape and 512 KiB flat tape across seq, public BzReader, and decode_pooled?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/action-split-flat-tzcnt-tour"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
