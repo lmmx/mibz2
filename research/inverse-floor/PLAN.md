@@ -7210,3 +7210,46 @@ the above u_i. The fraction of feasible digits equals
 mean r_0…r_{s−1}. Check fraction, full histograms and
 earliest counts for all s≤9 by permutation enumeration.
 Compare n≤16, bigger abstract s; report result even if false.
+
+CM23 d · python3 exits.py checked every size through nine,
+all 7! digits at the three exits of 376, full independent
+enumeration. Predicted renewal law holds. 3,780 reachable
+of 5,040 there. Even allowing both ranks, 929,220,747 of
+2^30 possible low bit strings in the isolated line under
+this digit convention. It is a marginal alphabet count,
+not a distribution of real text. Next ask about the
+choice of observation itself.
+
+CM23 e · The terminal targets used in the proof identify
+real vertices. An actual reader can see which target slots
+in the current group were hit. It can also follow adjacent
+edges within its 64 bytes. Order distinct vertices x first
+by distance to an edge leaving the group and then by the
+actual external target of that edge. A permutation of slots
+always expresses the prescribed order of these names,
+because the names do not depend on their slots. With
+external observers fixed this restores all s!, no local
+cycle. Test all 7! for the failure. More generally follow
+links up to the line edge (not just group), recording
+the groups traversed, and rank by path length, sequence
+of group ids, terminal slot. The only moving comparisons
+are with identical shapes and targets in one moving group
+in another line. Compare incidence, ties, SCCs, every
+assignment orbit and obstruction for both conventions.
+Try using a global receiver rule (no line tag) or, if
+a prescribed local rule recognizable from the raw line
+suffices, a fast selective solution triggered only by
+an in-group address. Keep spelled order canonical and
+the two-step policy. Validate independently at full scale.
+
+CM23 f question · If a cycle remains between different
+lines, consider the observable subsets of destination slots.
+A source assigned in s! orders can choose any digit after
+the targets are fixed. But the target knows the external
+slot *subset* each source would observe even though those
+sources do not know who else is arriving. Can a code
+chosen in advance protect payload from the ordering of
+a subset and still carry the full digit? In particular
+an address choice can alter which of several local rules
+a remote receiver chooses. Bound possible reductions and
+retain explicit obstructions.
