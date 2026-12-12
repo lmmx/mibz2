@@ -1,0 +1,65 @@
+B=64  blocks=431  starts=12029
+  checkpoint groups / source bytes / payload bytes / peak payload / peak reserved: 236516 83956336 84902400 899840 5793544
+  fourth: queries / run reads / independent run reads / directory word reads: 107141 1899775 3389683 1106247
+  count: queries / run reads / independent run reads / directory word reads: 12029 12536 73658 112334
+  fourth: priced / baseline = 203680124 / 242369104 = 0.8404; wins / ties / losses 359 7 65
+    233 large wins: 233
+    max ratio: block=169 n=185 r=129 17480/2064=8.469
+    max extra bytes: block=167 n=1185 r=471 42852/7536=5.686
+    max large ratio: block=166 n=900000 r=72776 1107352/1164416=0.951
+    cost ratios at 4/8/12/16 bytes per run: 2.985 1.555 1.079 0.840
+    break-even bytes per directory word read with a 16-byte run: 38.97
+  fourth + count: priced / baseline = 204330036 / 484642896 = 0.4216; wins / ties / losses 359 7 65
+    233 large wins: 233
+    max ratio: block=169 n=185 r=129 17480/2064=8.469
+    max extra bytes: block=167 n=1185 r=471 42892/15072=2.846
+    max large ratio: block=166 n=900000 r=72776 1157976/2328832=0.497
+    cost ratios at 4/8/12/16 bytes per run: 1.497 0.780 0.541 0.422
+    break-even bytes per directory word read with a 16-byte run: 234.03
+  early physical count join: 2397 runs, worst 38 on block 268
+  sampled fourth + early join versus full scan + early join: 203718476/242407456 = 0.8404
+  same hybrid, full scan when r <= 512, with sunk checkpoints: 203484060/242407456 = 0.8394
+
+B=256  blocks=431  starts=12029
+  checkpoint groups / source bytes / payload bytes / peak payload / peak reserved: 59040 20959324 21195484 224960 1448180
+  fourth: queries / run reads / independent run reads / directory word reads: 107141 6833295 13248350 890690
+  count: queries / run reads / independent run reads / directory word reads: 12029 12536 73658 88278
+  fourth: priced / baseline = 155050288 / 242369104 = 0.6397; wins / ties / losses 359 7 65
+    233 large wins: 233
+    max ratio: block=117 n=234 r=157 48336/2512=19.242
+    max extra bytes: block=167 n=1185 r=471 141476/7536=18.773
+    max large ratio: block=425 n=900000 r=52708 692696/843328=0.821
+    cost ratios at 4/8/12/16 bytes per run: 1.206 0.828 0.703 0.640
+    break-even bytes per directory word read with a 16-byte run: 102.04
+  fourth + count: priced / baseline = 155603976 / 484642896 = 0.3211; wins / ties / losses 359 7 65
+    233 large wins: 233
+    max ratio: block=117 n=234 r=157 48336/2512=19.242
+    max extra bytes: block=167 n=1185 r=471 141500/15072=9.388
+    max large ratio: block=425 n=900000 r=52708 698876/1686656=0.414
+    cost ratios at 4/8/12/16 bytes per run: 0.606 0.416 0.353 0.321
+    break-even bytes per directory word read with a 16-byte run: 340.11
+  early physical count join: 2397 runs, worst 38 on block 268
+  sampled fourth + early join versus full scan + early join: 155088640/242407456 = 0.6398
+  same hybrid, full scan when r <= 512, with sunk checkpoints: 154543376/242407456 = 0.6375
+
+B=1024  blocks=431  starts=12029
+  checkpoint groups / source bytes / payload bytes / peak payload / peak reserved: 14664 5206004 5264660 56000 361736
+  fourth: queries / run reads / independent run reads / directory word reads: 107141 24450851 51784832 671546
+  count: queries / run reads / independent run reads / directory word reads: 12029 12536 73658 64304
+  fourth: priced / baseline = 404370464 / 242369104 = 1.6684; wins / ties / losses 129 7 295
+    233 large wins: 3
+    max ratio: block=167 n=1185 r=471 238768/7536=31.684
+    max extra bytes: block=229 n=900000 r=50257 1923380/804112=2.392
+    max large ratio: block=229 n=900000 r=50257 1923380/804112=2.392
+    cost ratios at 4/8/12/16 bytes per run: 1.831 1.723 1.687 1.668
+    break-even bytes per directory word read with a 16-byte run: -237.24
+  fourth + count: priced / baseline = 404828256 / 484642896 = 0.8353; wins / ties / losses 301 7 123
+    233 large wins: 175
+    max ratio: block=117 n=234 r=157 48336/2512=19.242
+    max extra bytes: block=229 n=900000 r=50257 1924584/1608224=1.197
+    max large ratio: block=229 n=900000 r=50257 1924584/1608224=1.197
+    cost ratios at 4/8/12/16 bytes per run: 0.918 0.863 0.845 0.835
+    break-even bytes per directory word read with a 16-byte run: 112.47
+  early physical count join: 2397 runs, worst 38 on block 268
+  sampled fourth + early join versus full scan + early join: 404408816/242407456 = 1.6683
+  same hybrid, full scan when r <= 512, with sunk checkpoints: 403765776/242407456 = 1.6656
