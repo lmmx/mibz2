@@ -84,13 +84,13 @@ inline bool evaluate(vector<Item>& v,int root,int n,int decoded,Bytes& out,Stats
     }
     return done==s.copied;
 }
-inline bool solve(const Column& c,bool change,Bytes& out,Stats& s) {
+template<bool extreme=false> inline bool solve(const Column& c,bool change,Bytes& out,Stats& s) {
     auto plan=project(c,counts(c));
     if(plan.unfinished)return false;
     vector<Item> items;
     {
         Segments g(c,plan,change,s);
-        Trace trace(s);
+        Transport<extreme> trace(s);
         if(!trace.run(g))return false;
         items=std::move(trace.items);
     }

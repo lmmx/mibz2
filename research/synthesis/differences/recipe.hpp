@@ -93,22 +93,30 @@ struct Item {
 // Marks always belong to the rightmost lane. Store adjacent offsets as
 // differences so a join patches at most one link.
 struct Mark {int next=-1,delta=0;};
-struct Value {
+struct Basic {
     int begin=-1,end=-1,len=0;
+};
+struct Listed : Basic {
     int first=-1,last=-1,lo=0,hi=0;
 };
+struct Extreme : Basic {
+    int slack=1000000000, witness=-1, depth=-1;
+};
+// Both operands are aligned on their rightmost lanes. The same minimizer
+// certifies every retained lane because their slacks all have slope one.
+template<bool extreme=false> struct Transport {
+    using Value=std::conditional_t<extreme,Extreme,Listed>;
 struct Arc {
     int width;
     int prev[2]={-1,-1},next[2]={-1,-1};
     Value v;
 };
-struct Trace {
     vector<Arc> a;
     vector<Mark> marks;
     vector<Item> items;
     int top[2]={-1,-1},tail[2]={-1,-1};
     Stats& stats;
-    explicit Trace(Stats& s):marks(s.chains),items(s.chains),stats(s){}
+    explicit Transport(Stats& s):marks(extreme?0:s.chains),items(s.chains),stats(s){}
     int make(int w,int dur,int begin=-1,int end=-1){
         int i=a.size();a.push_back({w,{-1,-1},{-1,-1},{begin,end,dur}});
         return i;
@@ -138,7 +146,11 @@ struct Trace {
     }
     Value concat(Value x,const Value& y){
         assert(x.end<0&&y.begin<0);
-        if(y.first>=0){
+        if constexpr(extreme){
+            if(y.slack<x.slack) {
+                x.slack=y.slack;x.witness=y.witness;x.depth=x.len+y.depth;
+            }
+        } else if(y.first>=0){
             if(x.last<0){x.first=y.first;x.lo=x.len+y.lo;}
             else {marks[x.last]={y.first,x.len+y.lo-x.hi};++stats.lists;}
             x.last=y.last;x.hi=x.len+y.hi;
@@ -149,11 +161,18 @@ struct Trace {
         assert(v.begin>=0 && v.end>=0 && v.len>=1 && items[v.begin].next<0);
         auto& t=items[v.begin];
         t.next=v.end;t.width=v.len-1;
+        if constexpr(extreme){
+            if (t.width) {
+                assert(v.witness>=0&&v.slack>0&&v.depth>=1&&v.depth<=t.width);
+                t.donor=v.witness;t.add=-v.depth;
+            }
+        } else {
         int o=v.lo;
         for(int j=v.first;j>=0;j=marks[j].next){
             assert(items[j].donor<0&&o<v.len);
             items[j].donor=v.begin;items[j].add=o;
             o+=marks[j].delta;
+        }
         }
     }
     // Domain = 0 in F order, image = 1 in L order. As in gap contraction,
@@ -164,7 +183,7 @@ struct Trace {
         for(auto& t:g.r){
             if(t.head>=0){
                 items[t.head].label=t.label;items[t.head].height=t.height;
-                if(t.l>0){
+                if constexpr(!extreme)if(t.l>0){
                     assert(last>=0);
                     auto& v=a[last].v;v.first=v.last=t.head;
                 }
@@ -172,7 +191,13 @@ struct Trace {
                 t.leave=make(1,0,-1,t.head);
             }
             int w=t.w-(t.head>=0);
-            if(w){last=t.body=make(w,1);++stats.intervals;}
+            if(w){
+                last=t.body=make(w,1);++stats.intervals;
+                if constexpr(extreme) {
+                    assert(t.head>=0&&t.height==1&&t.label==t.a);
+                    auto& v=a[last].v;v.slack=w;v.witness=t.head;v.depth=0;
+                }
+            }
         }
         int j=0;
         for(int k:g.order){
@@ -212,7 +237,10 @@ struct Trace {
                 int s=u<v?1:0,i=u<v?x:y,k=u<v?y:x;
                 remove(s,i);insert(s,k,i);
                 a[k].width-=a[i].width;
-                a[k].v.first=a[k].v.last=-1;
+                if constexpr(extreme) {
+                    auto& v=a[k].v;v.slack-=a[i].width;
+                    assert(v.slack>=a[k].width);
+                } else a[k].v.first=a[k].v.last=-1;
                 a[i].v=joined;
             }
         }
@@ -220,4 +248,6 @@ struct Trace {
         return true;
     }
 };
+using Trace=Transport<false>;
+using Extremal=Transport<true>;
 }
