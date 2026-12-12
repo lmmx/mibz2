@@ -1,0 +1,2 @@
+one x1 n,guarded raw,ops,F,D,flags Q Q2 Q3 Q3b exact,runs,headers,capacity Q3,counts [209706557, 39103923, 9013276, 86996051, 75291579, 472541, 280488, 38531, 40710, 11610, 15148086, 41376, 118562397, 12029]
+single diagnostic sums from maximal runs and L: dense reference, tape, reverse ranks, Q3 transfer, map via dense reverse and sort [15.270980915s, 595.881972ms, 593.309792ms, 93.395501ms, 2.224719ms]

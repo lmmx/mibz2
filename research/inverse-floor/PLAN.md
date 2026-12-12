@@ -846,3 +846,42 @@ build and absolute assignment cost cannot be silently dropped.
 
 CI checkpoint 10:48 UTC: #3061 rust job still active at watch timeout,
 exact head unchanged, continuation intact. No independent review yet.
+
+R result · FAIL. Q3 paired 1.298 and 1.161 vs D, 0.942 and 0.962
+vs F. The true cyclic command diagnostic also costs 1.073 vs D. See
+alarms.tsv, alarms.log. Large outliers, especially on 2 and 5.
+Single x1 VM diagnostic sums 93.40 ms for Q3 sample and replay from
+15,148,086 already formed runs, 2.22 ms map via a dense reverse array
+after 593.31 ms for constructing that array, and a separate 15.27 s
+dense reference. These are illustrations of missing costs, not addends.
+At 10:51 both preparation PRs have green checks at the pin, pending
+independent review. No signals.
+
+### S · the position that observes a quartet is already a write cursor
+
+Deliver false alarms in **command/lane coordinates of starts**, one u32
+each. Circular hits crossing the tail need no new storage. During
+emission advance by four raw positions to the tentative count. At
+the latter, the preceding four bytes are *already* in order at the
+destination if at least four ordinary bytes have been emitted since
+the last count. Equality is then a single 32-bit word test against
+its one-byte rotation. On success fill using the actual count byte
+and restart the ordinary-byte clock. No lookup of later words, prefix
+states, masks of accepted counts or second scan. Consecutive starts
+may point inside a rejected overlap or the same command. Check the
+final four ordinary bytes for a missing count, including when the
+fourth is the last byte of a short repeated cycle. This works even
+if earlier expansions end in many identical bytes. A guard must
+exclude them. All coverage on arbitrary valid supplied tapes. No
+proof by CRC, no assumption that the lap is full for the consumer.
+
+Compare prices on the same schedules. 0 F, 1 D, 2 R original Q3
+coarse command flags, 3 Q3 candidate starts with +4 paid during
+emission, 4 Q3 rolled forward by four during the *supplied* ordering
+pass, 5 unsplit A with exact accepted positions in command/lane
+coordinates (diagnostic), 6 Q3 at G=1024 unbounded J with start
+coordinates for a cheaper rank cover, as a sensitivity. All candidate
+versions still need the equality test. Same seven rounds, parity,
+fold and CRC. Require 3 <=1.10x 1 and <0.95x 0 on both, report the
+other cells even on a miss. Check all binary split cases up through
+length ten and synthetic counts with all alarms and every byte value.
