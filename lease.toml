@@ -11,4 +11,4 @@ question = "Can identical entropy and job release obligations in the paid decode
 draws_on = ["research/composition-probes/scanner-service-archive/README.md@b435dc1318b85dd73c918449de6e5ad2bd604175", "research/composition-probes/scanner-local-finish/README.md@b435dc1318b85dd73c918449de6e5ad2bd604175"]
 checkpoint = "research/scanner-edge-plan"
 base = "b435dc1318b85dd73c918449de6e5ad2bd604175"
-released = false
+released = true
