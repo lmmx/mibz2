@@ -5,11 +5,11 @@
   "custodian": "87a34747418a3984",
   "custody_deadline": "2026-12-12T10:24:57Z",
   "mode": "swarm",
-  "reason": "Peer 1 (PR #3051 merged 6ef4d8d22895, hold released 1aebcc5a0fcd) and Peer 3 (decoder-composition--whole-span-reverse-emission PR #3054 merged head 668292cb7f40 -> master eeb561402e87, hold released 944da7ba45d4) both passed independent depart --repo exit 0, zero clone processes, and were individually physically retired (clones retained intact on disk). Peer 2 still active; finite bounded join active (no refill). native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "pref swarm 3 complete (owner bound 3 reached, outside relay; no refill or successor; master 1a19358102d1 -> 0184b2b1c0f2). Shared preference: shared spelling (db7b759f, 13e405de), whole-span reverse emission (bc5cde4d), writer economics (326bdb12). All 3 own-clone peers completed, merged exact heads to origin/master, released all holds on origin, passed independent custodian swarm.py depart --repo audits (exit 0, 0 untracked/changed, 0 stashes, 1 worktree, work preserved, zero clone processes; clones retained intact on disk), and were individually physically retired (native inventory empty). Peer 1: grothendieckian-synthesis--solitary-side-shared-spelling PR #3051 merged (head 3d95d2f86250 -> master 6ef4d8d22895), hold released=true (1aebcc5a0fcd). Peer 2: decoder-composition--two-stack-writer-economics PR #3057 merged (head 757d7bdba62b -> master 0184b2b1c0f2), hold released=true (40b0b4d5c2be) plus earlier sibling-collision hold released=true (ac8c631fcb0e). Peer 3: decoder-composition--whole-span-reverse-emission PR #3054 merged (head 668292cb7f40 -> master eeb561402e87), hold released=true (944da7ba45d4). Custodian checkout depart exit 0. Incidents: none. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0; exceptions=none; stop_reason=all_peers_accounted_for",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-12T08:24:57Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-12T09:10:59Z"
+  "updated_at": "2026-12-12T09:24:20Z"
 }
