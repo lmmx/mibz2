@@ -1,0 +1,14 @@
+id = "decoder-composition--sparse-seed-hungry-entropy"
+holder = "antigravity"
+instance = "31fa9d232ae8bd88"
+session = "06970454d590"
+claimed_at = "2026-12-12T17:05:28+00:00"
+expires = "2026-12-12T20:05:28+00:00"
+owned_paths = ["research/composition-probes/sparse-seed-hungry-entropy/"]
+mechanisms = ["sparse-seed-chain-boundary-discovery", "hungry-worker-speculative-entropy-stealing", "bounded-seed-pool-targeted-wake"]
+programmes = ["decoder-composition"]
+question = "Can sparse stripe-seeded bit-chaining (probing ~3% of compressed bytes + cheap header pre-validation + level-agnostic bit-chain reconciliation) composed with demand-driven hungry-worker speculative entropy stealing (HungryScan-Whole and HungryScan-Entropy) or a zero-prepass targeted-wake SeedPool eliminate BzReader's serial scanner ceiling and pooled.rs's above-knee CPU/RSS bloat, unlocking Flat+Tour worker gains with a fully paid live scanner and exact malformed-input parity?"
+draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/pool-vs-reader-regime", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/flat-spelling-tour-factorial", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/pooled-division"]
+checkpoint = "research/sparse-seed-hungry-entropy"
+base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+released = false
