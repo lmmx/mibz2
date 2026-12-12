@@ -1,0 +1,11 @@
+action = "ready-scaling"
+by = "codex"
+claim = "scanner-local-finish-queue"
+critical = false
+declared_at = 1797115281
+dep = "ref:refs/tags/ready/bench-release-scaling@02bce1e975a90faf16a4a0c005bfd12471731169"
+independent = false
+key = "scanner-local-finish-queue--ready-scaling"
+next = "Under verified queue ownership recheck exact ready, absent hold tag, both retained sources, evidence and existing demand. Queue only #3132 / #3136 once. Yield the queue during execution."
+priority = 1
+state = "waiting"
