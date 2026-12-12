@@ -951,3 +951,80 @@ disconnected cases, then every rank of all 431 pinned blocks against
 independent P steps and mark/corpus equality. Acquire without using P,
 the mark or the expected answer. Capture single VM construction totals
 separate from validation. No speed or practical all-input memory claim.
+
+T result · RAW PASS / TABLE FAIL. The run-only sweep in assembly.md
+(5 December context census) is the underlying interval enumeration.
+Extending it by the trail cover and joint origin construction, every
+rank checks for all binary columns through ten and every actual block.
+All marked strings checked to full answer by P with real CRC in export.
+d_16=25,557,033 and b=861,595. Universal 16B strip store 38,480,958 B,
+18.350% n. d_32=38,108,489, b=690,929, universal 32B strips 59,527,288 B
+(28.386%). For 16+16, 121,669,348 starts have a unique second half given
+the first, but 88,037,209 are on just 1,606,396 ambiguous first halves.
+64,316,058 have the correct continuation contiguous in this particular
+16B trail order. A literal 12B pair table plus the half store is 495.78 MB
+(236.4%). All levels from maximal runs 13.60 s on this VM before
+validation. This supplies no cheap origin map. See spectrum.tsv and
+spectrum.py. Although a linear literal spectrum is possible, most work
+buys spellings that an aligned schedule need never ask for.
+
+### U · refine only the unforced part, retire whole contexts irreversibly
+
+The starting point is the 5 December assembly.md left-extension
+test, with a new order recurrence. At depth k retain exactly those
+F intervals of length-k contexts U whose L slice has >1 distinct
+letter. All others have a forced predecessor. In the LF direction
+one outgoing packet per (U,a) includes **every** occurrence of L
+letter a at this source. Project these slots in their relative order
+onto a single contiguous arrival interval in an active V. Prepend
+the same spelling B (last LF letter first) to each. Carry a residual
+T with
+                       B U = V T,    |T|=|B|>=1.
+The initial graph is the empty context, one loop per letter, B=T=a.
+Handle a unary component separately once no active state remains in it.
+
+At the next refinement, every arrival packet carries its own right
+extension c=head(T). Incoming intervals in rank order group by c. This
+is the true refinement, because context intervals are lexical and
+the arrival spells Vc. Split the origin U into children Ud by the same
+rule at its incoming list. Restrict its L slice and split every outgoing
+packet stably by the children d where it occurs. Its arrival interval
+breaks in the same order. Each part still has B, and
+                       B Ud = Vc (tail(T) d).
+The new packet never crosses a target child. Remove a monochromatic
+child, whose entire mass has exactly one outgoing packet. Substitute
+its ordered incoming list where that packet used to be. For a route
+e then f both products concatenate in order f,e. Thus a complete
+incoming forest can be pruned by one visit per arc. A cycle of unary
+children is isolated by weight balance. Freeze it. Children of an
+already retired class can never become active again.
+
+Crucial accounting. Delta_k = d_(k+1)-d_k is the sum of degree minus
+one over all k-classes. Skipped classes contribute zero. At most Delta_k
+active vertices and 2 Delta_k packets. The next children of active
+vertices number at most the old packet count; their total outgoing
+parts are their number plus Delta_(k+1). Summed over k, the number of
+packets, cut arcs and incoming substitutions is O(d_(K+1)), rather
+than a charge for all distinct words at every depth. At fixed K fitting
+a few words, retain just the first K bytes of B and U to answer later
+cuts. Alternatively pop/append T, with an immutable concatenation node
+at each unary substitution for full spelling. L slice subdivision still
+costs: scan all but a largest child, keeping its histogram by subtraction.
+Every internal boundary scanned in a non-largest child at most log2 n
+times. Charge non-internal visits to the child. This gives
+O(r log n + d_(K+1)) descriptor work plus bounded-width label operations
+for fixed K, O(r + d_(K+1)) words, no ordering by the mark required
+to build this graph. Check these claims and identify qualifications.
+
+Test through K=32 on every binary column through length ten, all
+ranks and disconnected cycles, periodic and homogeneous classes, then
+the real corpus from runs alone. Verify packet invariant, spelling,
+stable slot transport and cumulative accounting, compare T counts, and
+restore marked parity. Price occupied activation mass m, L runs still
+needed, distinct packets, storage of spells, contacts and a simple
+direct 4-byte control per retained occurrence before paying lookup.
+Seek some k with m<=0.08n, spellings plus controls <=0.45n, and no full
+orbit in construction. If missed ask whether all ambiguous visits need
+to be active. If passed test both representation evaluation and whether
+refinement work can be avoided. No prior commitment to this form as a
+decoder. Build time on VM diagnostic only, no extrapolation.
