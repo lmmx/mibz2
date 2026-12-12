@@ -3520,3 +3520,39 @@ This is not a direct comparison with actual acquisition.
 The point is the absence of a need to decide an order
 or retain a complete grammar before spelling these
 independent dictionaries.
+
+### BD · make the alarm an entrance, then place the chains
+
+Alternate to carrying the sparse list through the strict
+dictionary. At any terminal cutoff keep **every marked
+source** as a terminal too. The added mass is at most
+the number of possible starts. Now on the V side
+(sorted by LF image), all the events of one letter are a
+single interval, a genuine entrance. No event can be
+hidden in a whole thick translation. Each ordered return
+word contains at most one event, on the last letter.
+Preserve that bit on the band. Every other byte of a
+return is already a piece of an independent chain-head
+spelling. Indeed a non-head consumed all its rows inside
+a predecessor, and cannot be requested directly.
+
+Build the above in C++ entirely from the RLE column,
+plus a matched ordinary count of bands in the same
+implementation. Keep the primary selection on the original
+run before cutting. Compare h=4,8,16,32. Pay all wider
+chains, even those never used directly. Evaluate the
+marks while following the permutation from the primary.
+Check the full string, alarm start positions, count validity
+and values. Short cycles or exhausted sweep budgets must
+be guarded. This study uses the full pin only. Measure
+layout if only words of length at least L in 1,4,8,16,24,
+32,64 stay as occurrences of chain addresses. Copy other
+words into the same literal pool as the thin spelling.
+Distinguish the retained dictionary bytes and the cheaper
+hypothetical compacted direct-only supply. Include all
+guards and prepare Dkeep-style count stops, with no
+classification from raw. Screen ≤75,291,579 bytes and
+≤9,022,856 commands together under either price. Require
+separate evidence before claiming a price for acquisition.
+If a close arm exists, carry its actual unsimplified output
+through validation, delivery and consumption in the VM.
