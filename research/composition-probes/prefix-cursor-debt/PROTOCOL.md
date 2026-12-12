@@ -49,3 +49,44 @@ timing or production proposal.
   at one byte per entry for six tables as context. Even a fit owes
   construction, residuals, delivery, codebook handling and contention.
   Never infer the cause of the sentinel interaction from this run.
+
+## First result and changed mechanism before a new count
+
+Native 48,055,025, W10 geometry 40,309,948. W10 missed in both
+reductions and W15 first fits in both. Direct 15-bit, one byte per
+entry for six dictionaries, costs 192 KiB just for the roots. Of
+732,882 payload lines, 717,722 contain a deferred bit at W10. A
+second fetch pass is unattractive. Can two parallel, overlapping
+reads cross the useful width in the current 24 KiB root budget?
+
+Within the same local period. Change the product to a **cursor
+certificate**. Release a bounded interval of complete codes for
+separate evaluation by giving the next bit position and selector
+count. Emit a view of the original bits for each interval. Layout
+and letters now both follow the cursor. No free claim of early
+geometry. Check all intervals and their complete independent symbol
+reconstruction against the native reader. Fixed split with low
+eight bits. For width W of 15 or 16 use an eleven-bit high index.
+Read each of the two tables once independently per launch. High
+byte carries displacement and code count up to the first boundary at
+or beyond W−8. Low 64-bit word contains one byte per possible suffix
+start, each with displacement ≤15 and count ≤8. Charge an extra lookup
+whenever no progress can be made or a one-symbol tail is required.
+An incomplete crossing can stop early. No speculation into another
+selector. Explicitly report cold events and truncated launches. No
+per-symbol offsets given to the launch routine. Check a conservative
+geometry tag (length and digit class or EOB) and a length-and-EOB
+tag which leaves even the digits to the evaluator. They answer
+different questions. Branch-only, valid input. Output CRC, input
+validation, table building, queueing, consumption and scheduling
+remain unpriced by the projected time.
+
+Test all four combinations on all blocks. Retain as a *compact
+cursor candidate* if one meets the same global price rule, is
+correct, and uses ≤24 KiB across six pairs of tables. Report both
+price models again, first-passing width for each tag, actual room
+for extra cost per launch, and the rate of bits exposed to the
+evaluator. The two table loads must not depend on each other.
+One logical launch price even with two reads deliberately asks what
+the new launch would have to cost, not what machine time it takes.
+A pass invites a cost test. It cannot change any previous verdict.
