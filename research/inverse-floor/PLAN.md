@@ -5194,3 +5194,21 @@ under 0.85 combined for same verification contract.
 Nine cyclic rounds plus preflight x1 VM, [2,8], also
 every tail and rotation on irregular synthetic spans.
 Keep any price of preparing 3.99M pieces separate.
+
+CA results · observe.hpp, observe_test.cpp and ./observe.sh 9 then
+python3 observe.py. 207,632 synthetic cases, 46,237,648 bytes in
+1,806,912 spans incl all-255 and random. All 250 pin replays
+correct over 431 blocks including the alternative order.
+
+Both gates passed on short N. Trim W32/Carry .3932 [.3663,.4492]
+fold, .6212 [.5634,.6692] including the same deferred BZ CRC.
+Untrimmed .4130 and .6157. Trim W16 .4268, .6595. Trim W8
+.5668, .6959. Extra bytes read at most 72,249,528 / 33,012,088 /
+13,977,696 respectively due to short chunks, initialized after
+block end where necessary. No comparable effect on either BV
+stream or whole. W32 fold on whole 1.3113 [1.0266,1.7858].
+Joint trusted sink .4868 [.4581,.5381] trim total, only a
+diagnostic. In particular no gain measured on a paid decoder.
+This algebra works even at a join that prevents an unaligned
+word read. A consumer demanding each complete word retains
+a distinct obstruction.

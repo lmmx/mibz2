@@ -223,6 +223,7 @@ struct Work{
     }
 };
 }
+#ifndef RAGGED_NO_MAIN
 int main(int argc,char**argv){
     using namespace experiment;
     assert(argc==4);Work w;
@@ -231,3 +232,4 @@ int main(int argc,char**argv){
     each(argv[1],[&](u,const Block&z,const Lap&l,const Bytes&){w.add(z,l,alt);});
     w.run(std::stoul(argv[3]));
 }
+#endif
