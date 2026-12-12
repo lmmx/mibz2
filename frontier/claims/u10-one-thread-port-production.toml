@@ -10,6 +10,7 @@ owned_paths = [
   "src/lib.rs",
   "src/read.rs",
   "research/u10-one-thread-port-production/",
+  "bench/cooperative/bench-u10-one-thread-adopt-i9.json",
 ]
 mechanisms = ["u10-one-thread-port-production"]
 needs_louis = "Production only. PERFORMANCE-POLICY §2 requires a decision on #3047 records/2 CI +11.57% [−7.22%, +34.18%]. Recommend deferring through the release gate and considering a scoped exception for 2d5a3fce under unchanged inputs. The one-thread i9 PASS (Wikidata wall −11.75%, median peak RSS −40.52%) cannot clear the two-thread guard. See frontier/deltas/2026-12-12-u10-one-thread-port-production-c6.md. No experimental action needed."
