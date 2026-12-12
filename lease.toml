@@ -11,4 +11,4 @@ question = "Test whether choosing forward/backward contact ownership via subtree
 draws_on = ["326bdb12618d252330d3ecc4d7080ab5060f3c8b:research/foundations/two-stacks/README.md", "c9db372ceeb9cd22243159718700b5cec4397d7a:docs/journal/2026-12-08-exchange/interventions/2026-12-12-0721-independent-positive.md"]
 checkpoint = "research/two-stack-contact-selector"
 base = "c9db372ceeb9cd22243159718700b5cec4397d7a"
-released = false
+released = true
