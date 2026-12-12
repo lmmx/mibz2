@@ -6902,3 +6902,26 @@ Check exact profiles with an independent implementation.
 Investigate how to remove all future-address notices, and
 the critical distinction between first-charge supply and
 knowledge of discovery order. No machine time inferred.
+
+CM20 · How much advance information is really needed? Fix
+CM18 output priority instead of table notice. In the canonical
+no-stall route, at first request for line j (numbered by
+first use), A(j) free store slots have passed after honoring
+every available output store greedily. Start s slots early.
+A fixed global list of lines can be deposited with no notice,
+no induced miss or wait iff its rank for every j (1-based)
+is <=D(j)=floor((s+A(j))/2). Consider fixed and first-warm
+latency. Measure s in 2,4,8,16,32,64,128. Open 1 interval
+from j through min(D(j),m) with arbitrary order within,
+repeat on suffix, monotonicity suggests minimum number
+of consecutive groups. Price classification by these group
+labels and actual worst completion. Also count compatible
+permutations exactly and derive a minimax message lower and
+upper under arbitrary assignment of this prescribed profile
+to fixed line labels. Explicit distinction from pin entropy.
+Account for first prefix needed to determine this order,
+miss conditions and source. Independent replay of output
+priority, actual labels choose lexical inside each group.
+No future notices. Also investigate a fixed speed reserve
+for table acquisition and alignment, and a producer with
+only an ordinal bound on an early prefix.
