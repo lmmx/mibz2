@@ -11,4 +11,4 @@ question = "Can constructive separation of spelling, L1-hot slab-fused RLE1+CRC,
 draws_on = ["6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/island-loans-i9", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/loan-residency", "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e:research/composition-probes/deferred-placement"]
 checkpoint = "research/unplaced-rle1-placement"
 base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
-released = false
+released = true
