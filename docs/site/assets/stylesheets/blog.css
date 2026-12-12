@@ -1481,3 +1481,11 @@
   .md-typeset .bf-fig svg.bf-wide-only { display: none; }
   .md-typeset .bf-fig svg.bf-narrow-only { display: block; width: 100%; max-width: 26rem; height: auto; margin: 0 auto; }
 }
+
+/* Text tables that wrap to the column on a phone instead of scrolling sideways. */
+@media screen and (max-width: 44.9375em) {
+  .md-typeset .bf-wrap .md-typeset__table { display: block; width: 100%; }
+  .md-typeset .bf-wrap table:not([class]) { display: table; width: 100%; }
+  .md-typeset .bf-wrap table:not([class]) th,
+  .md-typeset .bf-wrap table:not([class]) td { min-width: 0; padding: 0.6em 0.7em; white-space: normal; }
+}
