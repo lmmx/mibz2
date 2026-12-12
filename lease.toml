@@ -1,10 +1,10 @@
 id = "scanner-root-arity"
 holder = "codex"
 instance = "5d6878c2419a84e1"
-session = "e29960d6ab29"
-claimed_at = "2026-12-12T19:17:41+00:00"
-expires = "2026-12-12T20:17:41+00:00"
+session = "2469a5719295"
+claimed_at = "2026-12-12T19:52:23+00:00"
+expires = "2026-12-12T20:34:23+00:00"
 owned_paths = ["src/block.rs", "research/composition-probes/scanner-root-arity/", "bench/workstation-queue.txt"]
 mechanisms = ["workstation-queue", "scanner-root-arity"]
-base = "f784593bb7ed4a29e1e19f8d145e9cd168a96fc4"
-released = true
+base = "8dc2c88447a650e6e264db183f91878b9591a495"
+released = false
