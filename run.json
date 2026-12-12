@@ -5,11 +5,11 @@
   "custodian": "87a34747418a3984",
   "custody_deadline": "2026-12-12T10:24:57Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3 (outside relay); shared preference: shared spelling (db7b759f, 13e405de), whole-span reverse emission (bc5cde4d), writer economics (326bdb12). Base master 1a19358102d1; Rust 1.99.1 prewarmed; 3 existing live holds checked (exchange-seat-c, two-stack-direct-output, two-stack-contact-selector); starting peer 1 in /home/antigravity/lmmx/peers/20261212T082457Z-04dc01-1 for own-clone preflight before admitting peers 2-3. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "pref swarm, owner bound 3 reached (outside relay; no refill or successor); shared preference: shared spelling first (db7b759f, 13e405de), whole-span reverse emission (bc5cde4d), writer economics (326bdb12). Base master 1a19358102d1 (fast-forwarded to 200186fd0234); Rust 1.99.1 prewarmed; 3 existing holds checked (exchange-seat-c, two-stack-direct-output, two-stack-contact-selector); peer 1 isolated single-worktree own clone verified before concurrent admission of peers 2 and 3 in /home/antigravity/lmmx/peers/20261212T082457Z-04dc01-{1,2,3}; finite bounded join active (custody deadline 2026-12-12T10:24:57Z). native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
-  "started": 1,
+  "started": 3,
   "started_at": "2026-12-12T08:24:57Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-12T08:25:16Z"
+  "state": "active",
+  "unarchived": 3,
+  "updated_at": "2026-12-12T08:27:24Z"
 }
