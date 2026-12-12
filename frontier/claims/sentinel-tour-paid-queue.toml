@@ -1,0 +1,22 @@
+id = "sentinel-tour-paid-queue"
+title = "Queue the fixed-quantum sentinel walk in the real reader"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does the i9 retain the paid serial gain in the whole ten-request reader? One atomic diagnostic bench-sentinel-tour-paid from research/sentinel-tour-paid for decoder-composition--sentinel-tour-paid.
+"""
+why = """
+A significant serial VM gain and an unresolved parallel result against Open make this a bounded scaling question. Measure fully paid wall and peak memory.
+"""
+stop_test = """
+Only after independent exact-head review, applicable green checks, ordinary queue ownership, verify, history, flags, tag and evidence checks. One attempt, expect=15m, execution cap 20m. Apply research/composition-probes/sentinel-tour-paid/README.md unchanged. No repeat on a partial result and no verdict from the signal alone.
+"""
+done_when = """
+Read exact-pin receipt and bundle, verify SHA-256 and offline score, and publish a bounded verdict, or preserve a precise resumption for external blockage. Retire a completed queue line normally.
+"""

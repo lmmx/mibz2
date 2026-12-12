@@ -1,0 +1,3 @@
+guard calls tours visits peak [243, 0, 0, 0]
+guard calls tours visits peak [243, 234, 26657455, 2219776]
+routes S C T, valid 12 damaged 146 errors 146
