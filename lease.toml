@@ -1,0 +1,13 @@
+id = "decoder-composition--zero-tape-collective-walk-u128-flat"
+holder = "antigravity"
+instance = "e88181d25ca5bb2d"
+session = "49ab7e5e929b"
+claimed_at = "2026-12-12T17:21:06+00:00"
+expires = "2026-12-13T01:21:06+00:00"
+owned_paths = ["research/composition-probes/zero-tape-collective-walk-u128-flat/"]
+mechanisms = ["zero-tape-exact-offset-collective-walk-u128-inline-flat"]
+programmes = ["decoder-composition"]
+question = "Can a zero-tape absorbing-monoid exact-offset collective direct-to-out walk combined with register-inline u128 short-word elimination and L2-resident deduplicated LONG-only spelling preserve Flat x Tour super-additive CPU gains while cutting per-worker RSS to <=1.02x stock and eliminating Tour's 2.22 MB tape inside sequential, public BzReader, and decode_pooled decoders?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
+released = false
