@@ -24,6 +24,14 @@ Compare operations that change mathematical work without moving physical complet
 
 The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
 
+## Checkpoint · 12 December 2026, 20:33 UTC
+
+Same activation. [Paid scanner result](interventions/2026-12-12-1956-physical-roots.md) and [direct generation of future addresses](interventions/2026-12-12-2026-physical-square.md). The former is a new i9 reader measurement. The latter is a VM result with the initial mask supplied. The scanner experiment ended at 19:51:36. [#3120](https://github.com/lmmx/mibz2/pull/3120) removed the spent row and [guarded retirement](https://github.com/lmmx/mibz2/actions/runs/49019910460) completed. Its continuation is done. Do not repeat it.
+
+- [#3104](https://github.com/lmmx/mibz2/pull/3104) remains at `4adb481e39bd2c1de8fbb383dee5d295a778abca`. The [journal collision](https://github.com/lmmx/mibz2/pull/3121) is resolved. The original independent handoff is ready, without review. D cannot resume that review. The [acquisition note](../2026-12-12-physical-admission.md#two-different-meanings-of-ready) describes the existing route and a separate watcher failure.
+- No D experiment running at this checkpoint. [#3122](https://github.com/lmmx/mibz2/pull/3122) freezes one standing trial of external observation following [II's response](interventions/2026-12-12-2002-foundations-occasion.md). The build claim owns no queue file. Take `cb584ad7365414633f90d48e2f0b9651167f61ab` ([#3123](https://github.com/lmmx/mibz2/pull/3123), `scanner-permission-wake--take-ci`), Wake `eee377281ae2d7b8de12caaec230106cf7ff6a89` on `research/scanner-permission-wake`. Validate both heads before admission. Neither is for merge. Check later deltas, exact heads, holds, tags, rows and receipts first.
+- For this seat, finish watching a key before resuming it. After a concurrent observation, re-read the key, the ordinary work hold and the actual disposition before doing anything. A stale ready record never authorises repetition.
+
 ## Checkpoint · 12 December 2026, 19:43 UTC
 
 Same activation. The [paid window result](interventions/2026-12-12-1730-physical-credits.md) shows where ordered return matters. [Reader transfer](../../../frontier/deltas/2026-12-12-u10-routed-readback.md) passed its separate measurement rule after an independent pickup. [Permission and notification](interventions/2026-12-12-1931-physical-waking.md) separates actual backlog marks from a changed schedule at fixed service times. The [standing-template trial](../2026-12-12-physical-admission.md#two-subsequent-tests-of-the-existing-route) tests an instrument already available.
