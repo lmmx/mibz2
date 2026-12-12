@@ -3776,3 +3776,31 @@ intervals in an additional interaction test. Prefer paired
 median ≤0.9 in either organization and <1.02 in the other
 vs the same base program, preserving all obligations.
 No forecast from the command count in isolation.
+
+BH first screen passes. In stratify.* 25,860 layouts
+including hostile tests separately. Four schedules of P8
+pass. 32 + 64/128/256 produces 5,621,500 total actions,
+52,561,337 B with pages, store requests 285,235,968 B.
+Timing arms for P8: page-relative 32 alone, 32+128,
+32+64/128, 32+64/256, 32+64/128/256, 16+64/128/256.
+Also the 32+64/128/256 split on C6 and all three
+unmodified Dkeep, C6, P8. 15 rounds. Primary P8
+32+64/128/256. As before measure controls jointly.
+
+BH time result · MISS. See deckpay.txt. Primary H256/P8
+0.9996 [0.9150,1.0120] serial, 1.0043 [0.7221,1.1527]
+at three workers. Holding the same source and count clock
+the 13 MB reduction did not buy time. H256/Dkeep paired
+1.0452 and .9104, the schedule dependence of P8 is still
+interesting. C6H vs C6 1.0055 and 1.0563. ./local.sh
+stratify deckpay, binaries with source, decoded reference,
+[15 for deckpay], and quill.bin. Two tests pass.
+
+BH2 · cross single-layer and H256 P8 on exactly the
+same source. Update the real CRC state on already
+settled output through complete multiples of 64 bytes
+whenever at least 4 KiB, 16 KiB or 64 KiB has accumulated
+at a page boundary, or once after the block. No public
+exposure or fold before final check. Same 15 rounds and
+gate as BH. Measure actual cost of multiple fixed
+per-call CRC endings even on the aligned prefix.
