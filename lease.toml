@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can a zero-tape absorbing-monoid exact-offset collective direct-to-out walk combined with register-inline u128 short-word elimination and L2-resident deduplicated LONG-only spelling preserve Flat x Tour super-additive CPU gains while cutting per-worker RSS to <=1.02x stock and eliminating Tour's 2.22 MB tape inside sequential, public BzReader, and decode_pooled decoders?"
 draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
-released = false
+released = true
