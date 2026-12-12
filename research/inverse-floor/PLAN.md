@@ -1907,3 +1907,104 @@ second copy of the whole pool. No claimed speed of this
 constructor. The serious error was to regard the low
 number of visits as an automatic price for evaluating the
 long hidden labels. Use it to **choose an order of work**.
+
+### AG · a sparse clock at a fixed point of lexical refinement
+
+The earlier [diagonal](../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-0025-independent-diagonal.md)
+already gets exact positions by intersecting equal-letter wires.
+Another possibility starts from a different earlier obligation. If
+order 4 of U is ever reached, is the **entire run-length clock**
+already observable at that contact? Avoid an extra scan of all
+wires, an approximate rank index, or walking new grammar paths
+just to determine the local weights.
+
+A nonconstant cycle containing aaaa has both a and a different
+letter before aaa. The same holds for a and aa. Thus the context
+aaa survives to order 3. The outgoing packet a there must arrive
+immediately back in aaa, since it prepends a. Its target interval
+is exactly the four-equal starts. At the U split into children aaab
+the widths going into this packet are *already* the ordered lengths
+of the intervals aaaab. Read its part list even if the child is about
+to retire. For constant cycles the same argument holds whenever aaa
+survives. If aaa does not survive but starts exist, every member of
+those starts has a constant cycle. These are precisely the old
+retired period-one circuits of this letter, at their original ranks.
+Take old retirements only. New retirements in this very split can
+include the aaaa child, duplicating its constant cycles.
+
+With sorted access to the retained contexts, this costs at most
+sigma searches and sigma² part visits beyond U, plus inspecting old
+period-one circuits. A crossing interval supplies (row range, a, b)
+for potential **starts** without finding the count row. Carry the
+marks in AD to the short permutation. Evaluate its byte offsets once
+and sort only the resulting sparse records by marked position.
+Greedily accept a start at distance ≥5 from the preceding accepted
+start if five bytes remain. Fewer than four remaining means a false
+cyclic crossing. Exactly four at an eligible start is malformed.
+Every marked position and output length is now determined, before
+any expansion or spelling in the grammar. This still has to be
+realized and priced.
+
+Check exact coverage and values against F and Psi on all binary
+columns to length 10 and ternary to length 7, all marks and cycles.
+Check every projected offset against the actual dense single-lap
+position on full-lap tiny columns and the corpus at k8 after four
+rounds, compare all greedily accepted edits and lengths, including
+repeated, overlapping and truncated cases, all count values. Count
+the physical price and additional work of extracting the clock
+from the already produced split. Require ≤0.1% n tags, no extra
+walk or scan of L and full edit parity. Keep acquisition separate.
+If available, price this alongside unsupplied evaluation of the
+actual packed grammar. No cost credit for merely exposing a value.
+
+AG result · PASS. At U3→4, scan 14,495 outgoing arcs after
+797,902 binary-search comparisons. 1,939 groups, 12,030 starts,
+12,029 greedy accepts and exactly 209,700,196 output bytes, 84,205
+links at k8×4. All 39,758 tiny marked cases checked, 5,191
+full cycles also projected. 524,288 all-value hand cases.
+One-copy diagnostic sums in scars.tsv. Search, grouping and
+expansion to individual tags 8.93 ms at this contact, after
+3.704 s to reach it. Another 1.730 s to k8, 282 ms for late
+projection through bridges, 3.129 s for the four contractions
+including marks, 3.80 ms on final graph to resolve all positions.
+The earlier trial after this contact was approximate. This one
+has no quartet overcoverage or count value uncertainty. Neither
+case is evidence of affordable delivery yet.
+
+### AH · a surviving witness, even without contexts
+
+Use k0 and the first conditional contraction. Its lifted vertices
+are F buckets. A self transition s=(a,a) CANNOT be a default in
+any acyclic predictor. If chosen it forms its own cycle. Therefore
+all slots with L=F survive as error events, including all three
+interior slots y1,y2,y3 of aaaa b in forward order y0..y4.
+Let d be the new packet for s stopping at a. It has length one.
+Indeed an acyclic default path starting at a cannot end at a
+after a positive number of steps. The two links y3→y2→y1
+are both d. In particular y2 has incoming and outgoing d, so
+it too is an error in the second lift. **The converse requires
+care.** Two d's give only three a's. The departure at y1 must
+also originate at s, whatever its eventual stop. Obtain b as
+the last predecessor vertex on the path into y3. Every packet
+entering a has this colour even if it traversed many defaults.
+
+Intersect ordered compressed departures of d with their own
+arrival interval, and with the image/preimage of the two outside
+conditions. No need for the original diagonal list. The middle
+y2 is a surviving rank with zero shift through two levels. Mark
+it and subtract two **cyclically after** finding its coordinate.
+This is an acquisition for clocks inside an actual short-order
+constructor. General invariant: k consecutive copies of any loop
+packet guarantee k-1 consecutive retained slots and k-2 copies
+of its length-preserving distinguished loop on the next graph.
+After d passes at least k-2d+1 such slots survive for k≥2d.
+The length-preserving step is guaranteed only between successive
+self events. The case of an isolated constant cycle is included.
+
+Use only the first graph, old-event and last-predecessor tags
+on new packets. Count visits to compressed departures and actual
+intersections vs the size of the whole graph and diagonal.
+Check tags, following byte, two-level persistence and marked
+position for all tiny and real cases as in AG, full edited lengths.
+Retain raw comparison. If still a full scan of the new runs,
+seek how to acquire the result in a zip during issuance.
