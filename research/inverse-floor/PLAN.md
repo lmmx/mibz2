@@ -5156,3 +5156,41 @@ comparably large effect in the 193-slice case, and
 nothing suggests beating a full contiguous check.
 The ordered byte fold is now often larger than CRC
 itself at N. That affects the next question.
+
+BZ hygiene · GCC 14 with -mpclmul warned about vector
+stores inside libstdc++ next_permutation on a three-byte
+array when specialising the six-way BT audit. Replace
+that call with the six explicit permutations in the
+same lexical order. Both blind and CRC drivers then
+build with -Werror. All 3,879 BT rows compare identical.
+
+## CA · does the actual byte consumer need to assemble joins?
+
+The specified little-endian sum on complete groups of
+eight, plus byte tails, is a sum of individual bytes
+with weights 256^((p+i) mod 8) until the last incomplete
+group, where all weights are one. On an arbitrary full
+8-byte load at logical offset p, rotating the integer
+LEFT by 8(p mod 8) gives exactly that contribution.
+Zero-pad a short load and mask it before rotating. This
+is a rotation of **each word**, not of the accumulated
+sum, which would lose carry information. Apply also
+with pshufb on 16 and 32 bytes and an endpoint mask.
+The real reader still visits every slice in order. No
+prepaid summaries, physical reordering or early use.
+
+Reuse the exact BZ partition supply including both actual
+193-slice inputs. Provide initialized guard up to 31B.
+Compare the carry reader to 8,16,32 rotation, timed after
+the actual deferred-polynomial CRC on every block and
+actual all-byte consumption. Cross with whole and short
+partitions. Include diagnostics with an explicitly
+different single trusted traversal, where the running
+polynomial and fold are both obtained from a 16B load
+before the checksum commits the result. It may not
+release any byte early. No equivalence with a separate
+caller. Aim under 0.7 in fold time on both N layouts,
+under 0.85 combined for same verification contract.
+Nine cyclic rounds plus preflight x1 VM, [2,8], also
+every tail and rotation on irregular synthetic spans.
+Keep any price of preparing 3.99M pieces separate.

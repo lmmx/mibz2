@@ -28,7 +28,13 @@ struct Choice{
         Triple orig{names[0],names[1],names[2]};
         Triple t=orig;std::sort(t.begin(),t.end());
         assert(t[0]<t[1]&&t[1]<t[2]);
-        do{
+        // Avoid the generic vectorised reverse inside next_permutation
+        // on a three-byte array (GCC 14 warns of invalid wide stores).
+        const Triple ascending=t;
+        static constexpr b order[6][3]={{0,1,2},{0,2,1},{1,0,2},
+                                         {1,2,0},{2,0,1},{2,1,0}};
+        for(auto&ix:order){
+            t={ascending[ix[0]],ascending[ix[1]],ascending[ix[2]]};
             if(!t[0]||t[2]==names[3])continue;
             std::array<u,50> seq;
             Front candidate=identity;
@@ -47,7 +53,7 @@ struct Choice{
                 if(t==orig)actual=items.size();
                 items.push_back({t,Tape(seq.begin(),seq.begin()+v.size())});
             }
-        }while(std::next_permutation(t.begin(),t.end()));
+        }
         assert(items.size()&&items[actual].order==orig);
         assert(std::equal(v.begin(),v.end(),items[actual].words.begin()));
     }
