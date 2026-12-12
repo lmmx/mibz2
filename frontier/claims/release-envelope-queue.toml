@@ -1,0 +1,22 @@
+id = "release-envelope-queue"
+title = "Measure the slot limit by worker ordering interaction"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does earlier paid completion advance a later scan with eight rather than 32 credits? One atomic bench-release-envelope diagnostic on glider-physical for decoder-composition--release-envelope.
+"""
+why = """
+The verified earlier supplied-order traces suggest worker savings can disappear even with fixed service prices. The paid window intervention tests that prediction at fixed scanner and worker count.
+"""
+stop_test = """
+Require independent exact-head review, green checks, normal queue ownership and verification, history, evidence, flag and tag checks. Defer to release work and the existing tour-release interaction. No duplicate. One attempt, expect=5m, cap 10m. Apply research/composition-probes/release-envelope/PHYSICAL.md unchanged.
+"""
+done_when = """
+Verify receipts, exact pin, archive and digest, reproduce the offline verdict, publish limitations and retire a completed row. Preserve a precise handoff on blockage. No same-pin retry.
+"""

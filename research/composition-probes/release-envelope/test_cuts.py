@@ -17,8 +17,8 @@ class TestCuts(unittest.TestCase):
             for i in range(n):
                 a = max(issued[-1] if i else 0, taken[i - w] if i >= w else 0) + s[i]
                 issued.append(a)
-                demand = max(issued[j] + sum(d[j:i+1]) / k for j in range(i+1))
-                t = max(demand, a + d[i], taken[-1] + r[i-1] if i else 0)
+                demand = max(issued[j] + sum(d[j : i + 1]) / k for j in range(i + 1))
+                t = max(demand, a + d[i], taken[-1] + r[i - 1] if i else 0)
                 taken.append(t)
                 self.assertEqual(lo[i], t + r[i])
                 if w <= k:

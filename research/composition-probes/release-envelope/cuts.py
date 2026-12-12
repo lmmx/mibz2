@@ -20,7 +20,7 @@ def check(ok):
         raise ValueError("inconsistent timeline")
 
 
-def prices(child):
+def prices(child, width=32):
     """Return scan, worker and reader durations, and actual reader endpoints."""
     events = defaultdict(dict)
     slots, requests = [], []
@@ -47,8 +47,8 @@ def prices(child):
         check(slots[i] <= a <= b <= c <= d and requests[i] <= d <= requests[i + 1])
         if i:
             check(events["Issued"][i - 1] <= slots[i])
-        if i >= 32:
-            check(events["Taken"][i - 32] <= slots[i])
+        if i >= width:
+            check(events["Taken"][i - width] <= slots[i])
         scan.append(a - slots[i])
         decode.append(c - b)
         read.append(requests[i + 1] - d)
@@ -86,7 +86,9 @@ def evaluate(child):
     ):
         for width in WIDTHS:
             for variant, work, turn in (
-                ("base", d, r), ("fast", [x * 0.875 for x in d], r), ("free", d, [0] * N)
+                ("base", d, r),
+                ("fast", [x * 0.875 for x in d], r),
+                ("free", d, [0] * N),
             ):
                 lo, hi = schedule(supply, work, turn, width)
                 if mode == "observed" and width == 32 and variant == "base":

@@ -49,3 +49,19 @@ Report decode spans, reader turnaround, scanner active spans, scheduler
 wait and fixed-price bounds separately. Differences in worker service,
 buffer reuse, locking and traffic remain possible. No DRAM inference
 from RSS. The old verdict remains binding irrespective of this test.
+
+## Reproduce
+
+From the repository root with the pinned corpus installed, set
+`p=research/composition-probes/release-envelope`. Run
+`(cd "$p" && python3 -B -m unittest)`, then
+`python3 -B "$p/physical.py" smoke target/credit-smoke` in a fresh
+output directory. Smoke uses the same worker counts, checks both
+binaries and the four ledgers once and has no verdict. After building,
+`python3 -B research/composition-probes/sentinel-tour-paid/guards.py corpora/wikidata.bz2`
+checks the unmodified stock and overlay libraries. The separately
+authorised workstation run uses `just bench-release-envelope` through
+the queue. Compare `python3 -B "$p/physical.py" score EXTRACTED` with
+outcome.txt and verify the head against the receipt. A missing or
+invalid trace cannot establish mediation. The worker wait fields
+are summed schedstat runnable waits, not time blocked on a receive.
