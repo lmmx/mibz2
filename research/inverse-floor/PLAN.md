@@ -7887,3 +7887,20 @@ volumes in the semantic order, then build from runs.
 No assumed W, rank lap, command stream, end labels,
 count positions or preexpanded spelling. Time real
 reader against island Dkeep with matched obligations.
+
+CM25 c result · ./membrane.sh && python3 membrane.py
+>membrane.txt && python3 frontier_cost.py >frontier_cost.txt.
+166,112 exact finite checks, all 6,896 pin certificates.
+Under h=1 and eligibility unchanged, 99% coverage requires
+at least 1,477,482 cuts in L, exhibited in 1,499,550.
+Under h=8 at least 1,186,187, exhibited in 1,194,199.
+Bounds concern the exposed partition, not cycles or CPU.
+
+CM25 f (following c) · Seek exact attainment of a global
+fraction with adjustable penalties. Examine h=1 at p=1
+and p=2,3,4 for 99.9% and 99%, including maximum removal
+sets among minimizers. If an exact tradeoff at the
+threshold requires a rational penalty, refine only the
+graph still undetermined by the two bracketing cuts.
+Explore conditions permitting simple unit changes or
+the stronger requirement that every mixed run pay once.
