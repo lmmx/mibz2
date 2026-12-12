@@ -21,6 +21,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Can all those labels receive a common action? | [Slices on paths](chains/README.md), [branching trees](trees/README.md), [projection onto chords](chords/README.md) | A single construction gives local order, word names, lengths and the protected cut. Its explicit graph is far too dear. |
 | Can all remaining payloads be positive before pairing? | [Complete vertex potential characterization](gauge/README.md) | Even allowing rotations, one replacement per overlap valid by local cancellation costs at least 30.32M nonempty emissions. Use the orders to exclude impossible walks. |
 | What can using actual turns save? | [Variable directions](directions/README.md), extending the [two-stack result](https://github.com/lmmx/mibz2/blob/326bdb126/research/foundations/two-stacks/README.md) | Choose forecasts by two-literal clauses or pivot one component at a time. The latter gives 25.51M first residual slots in one sweep. It still names every run. |
+| What if the predicted letter can be interrupted? | [Groups](groups/README.md) | At price 16 the compact contact graph has 567,286 vertices and 716,820 edges. Even a maximum forest still leaves 22.84M extra cuts. |
 
 ## Physical checkpoints
 
@@ -28,4 +29,4 @@ The useful part of the diagonal construction is that a consequence can have chea
 * The independent [native diagonal paths](diagonal/NATIVE.md) exposed the cost of acquiring addresses. The subsequent [ordered-word trial](diagonal/SEAMS.md) and [two-clock trial](weighted/README.md) run through scratch archives of the paid decoder, with x4 certifications and generated and altered streams. The three-worker median trial/control ratios on a shared Xeon VM were 1.0302 and 1.141. These are rejections on their specified local screen. Neither is i9 evidence.
 * All new projection results are from [tested geometric constructions](chords/README.md). A complete one-word representation can be a bad economic choice. The current version has a sharper count of the information left than of the physical work required to expose it.
 
-The next object to test is an interval that predicts a letter despite interruptions. It has one next state on all successes. That restriction would move the word along a function. Its price is the additional misses, formation of the intervals and transport of the exceptional positions.
+Next ask which cuts survive to reach further cuts. Carry one bit through the forest forwards and one backwards. Only their intersection needs to be resolved to know the internal ordering. The cost of obtaining the other paths is the first unresolved question.
