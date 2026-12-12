@@ -1,0 +1,14 @@
+id = "decoder-composition--collective-fragment-verification"
+holder = "antigravity"
+instance = "3e1cbd42a86ad90f"
+session = "ad6d8beb985c"
+claimed_at = "2026-12-12T17:24:44+00:00"
+expires = "2026-12-12T19:24:44+00:00"
+owned_paths = ["research/composition-probes/collective-fragment-verification/"]
+mechanisms = ["bucketed-deferred-reduction-phys-crc", "streaming-monotonic-horner-digest-compose", "live-lane-64b-carry-fused-fold-crc"]
+programmes = ["decoder-composition"]
+question = "Can collective CRC verification mechanisms (bucketed deferred-reduction physical-order folding, pre-placement render-fused piece digests with streaming monotonic-window Horner composition, and continuous 4-lane 64B-carry streaming fused with Fold consumption) eliminate the 191.7M table-lookup and scatter costs on actual decoder-derived fragmented pieces (#3103 Priority-N 3.99M pieces and #3102 deferred-placement 12k pieces) while charging all acquisition/composition/memory traffic and preserving exact CRC-32/BZIP2 and Fold semantics?"
+draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@dfba8ba0905975855413e41fffcb921639602b4f", "research/composition-probes/deferred-placement/README.md@dfba8ba0905975855413e41fffcb921639602b4f", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@dfba8ba0905975855413e41fffcb921639602b4f", "src/crc.rs@dfba8ba0905975855413e41fffcb921639602b4f"]
+checkpoint = "research/collective-fragment-verification"
+base = "dfba8ba0905975855413e41fffcb921639602b4f"
+released = false
