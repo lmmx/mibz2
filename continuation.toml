@@ -9,3 +9,6 @@ key = "scanner-permission-wake--wake-ci"
 next = "Exact CI of #3126 Wake. After positive checks close only this draft unmerged and retain branch. Under #3122 after both exact green capture source validation 64a123be2 and admit the frozen queue card only if capacity allows. Separate queue ownership and free tag required."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "f9ffc46a3d91"
+waiter_until = 1797109403
