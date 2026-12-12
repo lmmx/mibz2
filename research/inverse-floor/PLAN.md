@@ -6887,3 +6887,18 @@ the order of the producer. Recheck what can be proved at
 w=2 under this altered assumption. Try deriving an exact
 bound or activated choice. Central question: can one
 actually acquire first-needed responses in this order?
+
+CM18 / CM19 · ./just.sh then python3 just.py. B=11, original
+span2 dispatch, receipt 411,428,800 ticks, slack 2,600 with
+one issue lead. Serialized late materialization and all
+output stores priced at shared 32B port. Peak live data queue
+19 B / 4 operations including count bursts. Active table
+53,740,616 and output 560,086,168 stores x4. Under the separate
+instant first hit hypothesis the same assignment completes
+in 68.481146 ms. Even per-block best cyclic lexical rotation
+in either direction needs at least 47,530 original model
+ticks lead per full block if a single one-store producer.
+Check exact profiles with an independent implementation.
+Investigate how to remove all future-address notices, and
+the critical distinction between first-charge supply and
+knowledge of discovery order. No machine time inferred.
