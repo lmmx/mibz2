@@ -5499,3 +5499,23 @@ arms can see different competition. Measure costs of
 deriving the length on live count data separately. Need
 answer also whether this price can be eliminated by
 changing the organisation of ownership.
+
+CF result · partial. Gate MISS. ./displace.sh && python3 displace.py,
+see displace.txt. 772,196 synthetic ranges incl 0..33, arbitrary
+orders, zero and large repeats, pre-existing guard bytes. All exact
+on both actual orders. Raw mass supplied 180,668 B x1 (can be counted
+during discovery, here derived anew before timing). 361,336 B of
+address pairs written then read, 1,445,344 B read and written at
+overlap guards. Paid arm additionally rereads 96,232 B of cursors
+and 12,029 count bytes. Housing diagnostic full masses cost another
+180,668 B. Mixed headers 376 B per block.
+
+Serial paired GuardRaw/Guard .78802 [.75076,.82759], but GuardRaw/
+Dkeep 1.15702 [1.11902,1.22930]. SideRaw/Dkeep 1.06286. Granting
+the full masses did not reliably buy time on this trial. Host
+variation now severe with hundreds of ms of guest steal in the
+noisiest arms. Three-worker GuardRaw/Guard .92704 [.68097,1.31735]
+paired CPU .89189, GuardRaw/Dkeep 1.30843 [.94117,2.23134].
+No robust pool inference. The opportunity is a physical address
+change without the full late construction shown in CB. This has
+not established equivalence of the resulting costs.

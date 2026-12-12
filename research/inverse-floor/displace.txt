@@ -1,0 +1,56 @@
+w arm ms min max wait cpu_ms steal_ms
+0 Dkeep 128.964 109.871 243.11 0.0 120.0 20.0
+0 Side 159.235 147.561 462.861 0.0 160.0 20.0
+0 Guard 186.989 158.704 361.417 0.0 190.0 40.0
+0 SideRaw 129.033 116.721 302.93 0.0 130.0 20.0
+0 SideFull 130.807 113.657 340.386 0.0 130.0 20.0
+0 GuardRaw 141.629 128.893 296.589 0.0 140.0 20.0
+0 GuardFull 146.218 127.767 333.095 0.0 140.0 20.0
+3 Dkeep 107.908 71.855 200.057 60.448 250.0 50.0
+3 Side 156.306 83.637 296.975 100.237 300.0 110.0
+3 Guard 137.646 89.591 539.819 87.429 300.0 90.0
+3 SideRaw 129.493 70.082 390.025 74.601 270.0 90.0
+3 SideFull 147.75 74.367 391.6 90.683 280.0 150.0
+3 GuardRaw 154.339 80.78 476.565 98.812 270.0 160.0
+3 GuardFull 115.569 75.349 555.604 61.638 260.0 50.0
+nominal median coverage 0.96484375
+test workers paired_wall lo hi wins paired_cpu
+Side/Dkeep 0 1.35598 1.20602 1.47103 0 1.36364
+Side/Dkeep 3 1.3908 1.16723 2.07586 3 1.2
+Guard/Dkeep 0 1.46265 1.40007 1.53198 1 1.54545
+Guard/Dkeep 3 1.3821 1.13835 1.79165 2 1.21429
+SideRaw/Side 0 0.791 0.75073 0.80484 14 0.77778
+SideRaw/Side 3 0.90125 0.56575 1.3568 8 0.86667
+SideFull/Side 0 0.81571 0.73539 0.84102 15 0.8125
+SideFull/Side 3 1.1374 0.61159 1.70557 6 1.0
+GuardRaw/Guard 0 0.78802 0.75076 0.82759 13 0.78947
+GuardRaw/Guard 3 0.92704 0.68097 1.31735 9 0.89189
+GuardFull/Guard 0 0.76601 0.71352 0.89574 13 0.7619
+GuardFull/Guard 3 0.84103 0.56862 1.02924 11 0.86207
+GuardRaw/Dkeep 0 1.15702 1.11902 1.2293 2 1.16667
+GuardRaw/Dkeep 3 1.30843 0.94117 2.23134 4 1.125
+GuardFull/Dkeep 0 1.17351 1.02664 1.2728 1 1.16667
+GuardFull/Dkeep 3 0.99242 0.89092 2.01286 8 1.08
+SideRaw/Dkeep 0 1.06286 1.03235 1.1342 3 1.08333
+SideRaw/Dkeep 3 1.21324 0.88514 1.87847 4 1.04348
+SideFull/Dkeep 0 1.06307 0.97002 1.24189 4 1.08333
+SideFull/Dkeep 3 1.38167 1.02141 2.04733 3 1.12
+GuardRaw/SideRaw 0 1.08121 1.0086 1.14544 3 1.08333
+GuardRaw/SideRaw 3 1.11748 0.80337 1.80362 7 1.08696
+GuardFull/SideFull 0 1.1036 0.99591 1.20016 4 1.07692
+GuardFull/SideFull 3 0.86601 0.58645 1.08423 10 0.92308
+GuardRaw/GuardFull 0 0.97438 0.8904 1.09386 9 1.0
+GuardRaw/GuardFull 3 1.10603 1.00186 1.97339 3 1.04
+SideRaw/SideFull 0 0.97111 0.88996 1.02696 10 0.92308
+SideRaw/SideFull 3 0.91381 0.67474 1.06404 9 0.96429
+raw appended bytes 180668 slots each way 361336 guard save/read each 1445344 re-read cursors 96232 counts 12029
+w 0 ms paid mass minus granted mass; GuardRaw minus Guard and Dkeep
+GuardRaw GuardFull -3.6696 -17.9116 12.3825
+SideRaw SideFull -3.749 -21.8346 3.064
+GuardRaw Guard -38.8212 -55.0276 -29.5251
+GuardRaw Dkeep 18.8618 15.3489 53.4793
+w 3 ms paid mass minus granted mass; GuardRaw minus Guard and Dkeep
+GuardRaw GuardFull 7.9891 0.1498 121.4058
+SideRaw SideFull -17.9036 -35.8236 10.6108
+GuardRaw Guard -9.0323 -37.9768 32.2743
+GuardRaw Dkeep 46.704 -5.0668 116.9668

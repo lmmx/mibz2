@@ -193,15 +193,19 @@ fn send(ops: &[u32], pool: &[u8], buf: &mut [u8], mut pos: usize) -> usize {
 }
 #[cfg(crossing)]
 include!("cross.rs");
+#[cfg(displace)]
+include!("displace.rs");
 #[cfg(crossing)]
 const MODES: usize = 9;
-#[cfg(not(crossing))]
+#[cfg(not(any(crossing, displace)))]
 const MODES: usize = 4;
 #[derive(Clone)]
 struct Item {
     t: Tape,
     c: Cursor,
     s: Open,
+    #[cfg(displace)]
+    mass: Mass,
     #[cfg(crossing)]
     programs: [Plan; 4],
     crc: u32,
@@ -224,6 +228,8 @@ fn prepare(data: &[u8], mut programs: &[u8]) -> Vec<Item> {
             assert_eq!(s.t.n, t.n);
             assert_eq!(s.c.stops.len(), c.stops.len());
             items.push(Item {
+                #[cfg(displace)]
+                mass: Mass::measure(&s),
                 #[cfg(crossing)]
                 programs: Plan::four(&s, &t),
                 t,
@@ -266,6 +272,7 @@ fn prepare(data: &[u8], mut programs: &[u8]) -> Vec<Item> {
     }
     items
 }
+#[cfg(not(displace))]
 #[derive(Default)]
 struct Scratch;
 #[derive(Default)]
@@ -282,9 +289,9 @@ impl Loan {
             let stop = match mode {
                 0 => keep::retained(&e.t, &e.c, out, from),
                 1 => e.s.write::<1>(out, from),
-                #[cfg(not(crossing))]
+                #[cfg(not(any(crossing, displace)))]
                 2 => e.s.write::<2>(out, from),
-                #[cfg(not(crossing))]
+                #[cfg(not(any(crossing, displace)))]
                 3 => e.s.write::<3>(out, from),
                 #[cfg(crossing)]
                 2 => e.s.write::<3>(out, from),
@@ -295,6 +302,16 @@ impl Loan {
                     let p = &e.programs[mode - 5];
                     keep::retained(&p.t, &p.c, out, from)
                 }
+                #[cfg(displace)]
+                2 => e.s.write::<3>(out, from),
+                #[cfg(displace)]
+                3 => _tmp.run::<1, false>(&e.s, &e.mass, out, from),
+                #[cfg(displace)]
+                4 => _tmp.run::<1, true>(&e.s, &e.mass, out, from),
+                #[cfg(displace)]
+                5 => _tmp.run::<3, false>(&e.s, &e.mass, out, from),
+                #[cfg(displace)]
+                6 => _tmp.run::<3, true>(&e.s, &e.mass, out, from),
                 _ => unreachable!(),
             };
             assert_eq!(mibz2::crc::crc32(&out[from..stop], k), e.crc);
@@ -342,7 +359,9 @@ fn main() {
             jobs.push((mode, w, Arena::new(w)));
         }
     }
-    let mut rng = if cfg!(crossing) {
+    let mut rng = if cfg!(displace) {
+        202612121801u64
+    } else if cfg!(crossing) {
         202612121758u64
     } else {
         202612121753u64
