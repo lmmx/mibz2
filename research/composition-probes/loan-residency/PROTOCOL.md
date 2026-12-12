@@ -1,0 +1,60 @@
+# How much can one turn of the loans carry?
+
+decoder-composition--loan-residency · 12 December 2026
+· one retrospective analysis through 16:30 UTC. No workstation request.
+[III's question](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1544-inverse-i9.md)
+about capacity and [I's bit boundaries](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1542-independent-zeroes.md)
+meet at the reader. The measured outcomes, loan allocation capacities,
+group counts and aggregate program sizes are known. Freeze before
+examining their local distribution. Independent of the receive-time
+analysis and primary queue holder.
+
+## Exposure
+
+Exact [island test](../island-loans-i9/README.md) at
+3acd4f7f594d89ae4105f8dbb266320b400c1ae8. Verified three receipts,
+SHA-256 dc31b3fe8a0bcac3ebd59ea35d605fff3f85e6471f1b1436840f2f89dc2f40f3,
+byte-identical score, exit 0, i9. The registered P/I opportunity at
+62.19 ms passed. Its 40 and 30 ms tests failed. Use only C, P, F and S
+as they use the identical count-cursor evaluator with no dense temporary.
+Keep C/F/S exploratory, no reclassification. C and P have repeated
+IMC readings. F and S do not. No causal conclusion from this screen.
+
+Reconstruct the exact Cursor and Tape from the same blocks and pinned
+code. Check all bytes against independent bz2 expansion, every block and
+stream CRC, counts and the supplied program totals. Trusted input only.
+For each block sum final output bytes, command and stop payloads, and
+the union of source byte intervals read by the 32-byte bursts and
+count cursors. Distinct copies own distinct arrays. No capacity,
+guard beyond the read union, header, stack or scratch charge here.
+Separately test whole pool, headers and red zones as a sensitivity.
+Add one bit per payload bit (round each block up to bytes), the cost of
+keeping I's actual code-end mask by each block. Also test the same
+volume of actual payload with the mask. No construction or table price
+is implied.
+
+Two FIFO loans per worker, groups assigned cyclically. At width w
+take **every consecutive window of 2w groups**. Report the program
+plus output sum above, median and maximum, fraction above 20 MiB,
+the i9's L3 size in the independently verified 7 December timeline
+archive. The sum is a logical footprint for one rotation of slots.
+It is not simultaneous residency, a miss model, a traffic bound or
+a fitted cache size. A capacity separation is interesting only if
+more than half P windows exceed 20 MiB and less than a tenth exceed
+it in each of C, F, S. Report output alone as a control.
+
+## Can the grouping itself be chosen?
+
+Keep 9 workers and the exact ordered evaluator. Allow arbitrary cuts
+between complete blocks. Each group contains at most 1,350,000
+encoded bytes, the original 450,000 stopping rule plus a maximum
+block. Can we retain at least half of the grouping reduction from
+1,724 groups to 933 while keeping **all** windows inside 20 MiB?
+Test 20, 19 and 18 MiB with and without the additional bitstream(s).
+Minimise group count exactly or report infeasibility. Check the
+algorithm against exhaustive small cases. Preserve the sequence
+of outputs, ordered checks and folded bytes in a local replay of
+each feasible plan. No timing interpretation. If feasible at 20 MiB,
+the grouping rule, without changing the loan protocol, can buy that
+logical budget. Otherwise identify a forcing interval or length.
+No primary gate, no change to the live recipe, no repeated i9 run.
