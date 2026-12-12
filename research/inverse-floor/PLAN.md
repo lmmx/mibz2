@@ -1028,3 +1028,40 @@ orbit in construction. If missed ask whether all ambiguous visits need
 to be active. If passed test both representation evaluation and whether
 refinement work can be avoided. No prior commitment to this form as a
 decoder. Build time on VM diagnostic only, no extrapolation.
+
+U result · STRUCTURAL PASS. Every k from 16 through 32 passes. d and
+packet relations check, including all T spectra. 608,322 binary and
+703,692 ternary full marked-output checks across the 33 depths,
+disconnected cycles included. Every packet occurrence at k=4,8,16,32
+matches original LF slots, all emitted bytes and the marked answer on
+431 blocks. Cycles of forced cells freeze separately (197 at 32 in
+7,710 bytes). The graph constructor never receives the mark. A bridge
+for each removed unary child sends all its ranks by one translation
+to the next active cell or frozen ring and records the spelling delay.
+Project just the mark through these maps, charge the shift in the final
+rotation. The audit retains every such map. With an initial mark it
+suffices to update one pair while eliminating each layer.
+
+At 32, 8,654,498 final visits (4.127% n) and 1,020,549 packets on
+316,498 active contexts. 2,269,066 L fragments survive, 54,117,402 B
+of unshared packet spelling, longest packet 2,074 B. With 4 B per
+visit and frozen coverage 88,743,104 B before views, addresses and
+headers. Minimum charge at k=18, 86,525,172 B. The 4B charge is an
+initial valuation, not a claim the addresses fit in a single control.
+The expensive part is at levels 3 and 4. Over the entire 32-depth
+construction 69,483,612 subpackets, 56,695,045 scanned run pieces and
+18,392,606 concatenations, 7.17 s by single illustrative VM sums.
+The reference uses 44B per rope node (32-byte lookahead), 68B per
+state, 24B per packet and 16B per late-mark witness, up to 9.44 MB
+of occupied dictionary and 2.77 MB of witnesses for a block, with
+temporary arrays and excess capacity additional. No acquisition win.
+See branch.hpp, inspect.hpp, frontier_active.cpp and active.py active.tsv.
+
+The head update uses the equivalent direct lookup of byte k of B U.
+We never need to append then re-materialise T. Storing k bytes of U
+pays O(K) per label for arbitrary K, constant for bounded depth. The
+run-scan cost is bounded by one external fragment per non-largest
+child plus the number of its internal run boundaries, each scanned
+at most log2 n times. A more precise fixed-grid count includes every
+multiplicity and addresses separately. Follow up on both price and
+the possibility of skipping early contexts.
