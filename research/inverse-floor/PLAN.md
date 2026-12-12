@@ -6043,3 +6043,38 @@ is dispensable; its decisions, storage and placement are
 only moved or reformulated. 1.06–1.18 seconds of first walk
 per copy after preparing weighted strips dominates questions
 about the late schedule here.
+
+CL · Is the serial origin intrinsically dear on a given cache?
+Preregister a conditional obstruction and relaxation. Compare the
+actual primary page→strip route family (CI/CK unbound) to BY's
+already-bound Cached. No prices for spelling, check, consumer,
+binding, construction, scan or receipt. Distinct line spaces
+across concurrent jobs, 64-byte aligned arrays, at most k serial
+chains active, one per job. Demand only, no value prediction,
+future prefetch, advance binding, speculation across the route
+or interleaving that refreshes arbitrary lines. Explicit known
+free refreshes in the trace, arbitrary initial placement at
+each job's start. A line may bypass every cache. One fully
+serialized opening per charged address, no cycles for using
+its value. Question whether such a class can meet 83.88, 44.1778
+and 30 ms at all. Count every possible escape from the model.
+
+Optimise private misses offline in inclusive relaxed unions at
+512 and 4096 lines per active chain. Check variant 576/4672
+giving extra buffers and noninclusive union. For shared space
+do **not** divide capacity by workers in the main screen.
+Build intervals between the previous possible observation of
+a line and this demand, including first uses from job start.
+Each short-of-DRAM response needs residence between those
+events. Its occupancy in line cycles is at least the serial
+work separating the events. Grant flexible unequal allocations,
+charge either the extra latency or that minimum occupancy with
+a common shadow price. Bound the resulting wall for all such
+schedules. Include union variant with 20 MiB plus private
+spaces and a no-shared-cap limit. Compare a segregated cache
+as a separate restriction only. Audit exact integer quantities
+by tiny exhaustive search. Assumed latency tiers, never a
+hardware lower bound. 4,12,36 cycles and above for a sensitivity
+screen, 4/10/24 as a favorable case. Use 4.905 GHz, 5.3 GHz
+sensitivity; k=5,7,9,10,18,20. 81 ns chase and failed PMU
+qualification must not be used as mandatory hit prices.
