@@ -1,0 +1,23 @@
+id = "scanner-permission-wake-queue"
+title = "Return a scanner permission on worker insertion or wait for ordered take"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-permission-wake/"]
+mechanisms = ["workstation-queue", "scanner-permission-wake"]
+needs_louis = ""
+question = """
+Does the time a real scanner learns of a returned permission change delivery under identical occupancy limits? One standing release-scaling attempt under C5. Pass NEW Wake eee377281ae2d7b8de12caaec230106cf7ff6a89 (research/scanner-permission-wake, #3126) and OLD Take cb584ad7365414633f90d48e2f0b9651167f61ab (research/scanner-permission-take, #3123) in that order. Preserve the separate roles of the supplied model and paid comparison.
+"""
+why = """
+The two lab heads were validated separately without holding the queue. See the build record scanner-permission-wake and research/composition-probes/scanner-permission-wake/README.md. #3122 froze this comparison on master before data. No new spending, executable or permission.
+"""
+stop_test = """
+Frozen 12 December before data. One unchanged C5 standing bench-release-scaling comparison on the i9. Lab source from 80daa32f4d69c08b97687e4490dd3ed344973bc9. In the ordinary eight-worker, 32-slot, default-cap decoder both keep the existing slot and cap tests, additionally require fewer than 16 issued but untaken, and fewer than eight unfinished plus floor(ready bytes / 897025). Take keeps reader notification only. Wake also notifies a waiting scanner under the existing state lock after worker insertion when issue is permitted. No other decoder difference. Pin both by full commit before execution. NEW/reference Wake, OLD Take. Local parity, damaged streams, progress, route checks, both green exact heads, free recipe and ordinary queue ownership required. Invalid or incomplete means stop. No lab merge.
+One attempt, unchanged ten paired rounds and default spread/spinner grid 1/2/4/8/10/12/16/20, Wikidata x1 and lbzip2. Expect 15 min (last receipt 658 s), cap 25 min, no retries or extension. Verify exact input, receipts, branches, pins, hash/sidecar and 240 unique successful rows of 209700196 bytes and a8830caee5c511a6. Require eight workers observed in both readers in every primary round and the expected stock route at the pin. Sole decision is printed ab summary paired wall Take / Wake at 20 requested threads (unpinned). If lower 95% bound >1.025, prioritise recovering a return at the next operation itself. If upper <1.025, set external observation alone aside in this regime. Else unresolved. A 2.5% difference on a 50 ms copy corresponds to the 5 ms per four screen. Other cells, CPU and memory descriptive. No claim of general policy benefit, promotion, altered gate or retune.
+"""
+done_when = """
+At one live ordinary queue hold check both unmerged pins, validation, tag availability, exact prior evidence and queue before signalling. Defer to releases and earlier eligible work. Enqueue the single unchanged comparison on bench-release-scaling. Release the queue while waiting and reacquire for readback. Verify receipts, archive, every arm, worker regime and reproduced ab score. Return the frozen disposition, remove only this row and retire the exact ready tag under the normal guard. Stop on failure without a repeat. No adoption.
+"""
