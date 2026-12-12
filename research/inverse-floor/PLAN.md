@@ -7756,3 +7756,28 @@ Cross-check all adjacencies against raw Psi in this
 structural census, then pursue a priced split tradeoff
 if closure is damaging. This question is about the
 starting partition, not avoiding other work inside U.
+
+CM25 b · ./avoidance.sh && python3 avoidance.py >avoidance.txt.
+With one free cut and h=1, 184,065,033 originally pooling
+positions become at most 63,140,071 on avoiding the mixed
+runs, then 22,963,946 allowing splits after exclusions,
+19,178,434 permitting none. 2,635,698 internal changes
+in the original rule, in only 513,443 runs. Without a free
+cut, only 193 blocks have a feasible full closure including
+all anchors. Initial width array must label unvisited
+continuations as one (fixed after an assertion with zeros).
+
+CM25 c · Maximum-flow certificate for a trade. Grant every
+eligible position its own choice within the pooled support
+U0 for h=1 or h=8. Require A included, a free split at
+its boundary and x in U outside A implies Psi(x) in U.
+For price p minimize |U0 minus U| + p times the number
+of splits inside L runs. Start at p=1,2,... powers
+of two to 128. For every p verify a simultaneous directed
+flow of that amount using only capacities at positions.
+Check tiny primitive cycles, all low prefixes and small
+subsets against exhaustive optimization. Prove the p=1
+price at any eligible width. Explore implications of
+pricing only mixed runs (each may split arbitrarily) if
+this changes the conclusion about indivisibility. Avoid
+confusing this exact tradeoff with a decoder timing bound.
