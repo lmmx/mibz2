@@ -6692,3 +6692,27 @@ with same destination line and phase fixed when measuring
 a conservative second budget. Check all dependencies on the
 actual input. If this solves most cases implement exact
 same-line codec and address remaining exceptions separately.
+
+CM16 d · ./factor.sh then python3 factor.py. 19,253 split
+lines with t=2 all fit *if* all factorial bits available.
+114,288 spelling groups across 38,518 lines. 25,135 repeated
+target groups but just 19 unsolved after topological removal.
+Raw payload still misses on 10,228 lines. Sorted combination
+rank estimate saves 929 more, with substantial code burden.
+Tied permissions by destination high rank alone would miss
+on 33,689. Test an actual direct codec with exact raw rates.
+
+CM16 e · Monotone local repair. Start with room.bin plus
+L and primary (i.e. the room choice of starts). Keep ordinary
+CM15 where possible. Next use exact permutation including
+the full target. Where still insufficient, try changing d of
+just one observation to a shorter value, then any two, then
+reduce to a common prefix if possible and finally all length
+ones. A shorter advance always adds a new marked position,
+which may invalidate another line. Test to fixed point. A
+cyclic group uses no permissions if that fits and otherwise
+forces local repairs. First test total overflow, number of
+new positions and resulting prices. No fallback to splitting
+in this original address test. Preserve all corrections,
+including any irreducible overflow. Try optimizing repair
+counts after inspecting the costs.
