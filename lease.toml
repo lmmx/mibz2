@@ -1,14 +1,14 @@
-id = "decoder-composition--swct-reclaim-flat"
+id = "decoder-composition--collective-entropy-reader-topology"
 holder = "antigravity"
-instance = "bfee12fbbd2a6f93"
-session = "0dc7ea2caee1"
-claimed_at = "2026-12-12T17:16:06+00:00"
-expires = "2026-12-12T20:16:06+00:00"
-owned_paths = ["research/composition-probes/swct-reclaim-flat/"]
-mechanisms = ["bitmask-split-sparse-word-tour", "unique-owner-reclaiming-compact-flat"]
+instance = "971feee349e6f050"
+session = "b5b1462d91dc"
+claimed_at = "2026-12-12T17:16:31+00:00"
+expires = "2026-12-12T21:16:31+00:00"
+owned_paths = ["research/composition-probes/collective-entropy-reader-topology/"]
+mechanisms = ["collective-zerostreak-tail-huff-entropy", "zero-feeder-caller-scanner-reader-topology"]
 programmes = ["decoder-composition"]
-question = "Can an escape-free u64-bitmask split-stream Sparse-Word Compressed Tour (SWCT: contiguous u8 literal runs + sparse non-literal u16 stream in a single hard-capped paged pool, collapsing Phase 2 to tzcnt literal-run bulk copies and action-class dispatch without inline16[0..256]) composed with Unique-Ownership LIFO+Live-Compacting L2-Resident Flat elimination (RC-Flat) preserve or exceed Flat x Tour's CPU gain across seq, public BzReader, and decode_pooled while eliminating the 2.22 MB/worker tour tape and 512 KiB spelling bloat?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
-checkpoint = "research/swct-reclaim-flat"
+question = "Can (1) collective canonical Huffman entropy actions—lut[0] 1-bit ZERO_STREAK lzcnt decoding, per-table selector-count-gated single-write K=3 table construction, cross-run persistent Reg with 1-refill 50-symbol tail, 4-step overlapped K=1 refill, and inline SubLut, all 100% safe Rust—composed with (2) alternative scanner/worker/ordered-reader thread-and-slot organisations (W+2 Zero-Feeder Direct-Read Scanner with 2*W slots and W+1 Caller-Is-Scanner eliminating both feeder and dedicated scanner threads vs shipped W+3 BzReader and whole-slice pooled.rs) across both Stock (C) and Flat+Tour (FT) worker kernels cut per-core entropy CPU, OS runqueue preemption, kernel CPU, minor page faults, and peak RSS while preserving exact streaming impl-Read bytes and malformed-input error parity?"
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/pool-vs-reader-regime@cfcee379725c8af1d0a185522785f54496b1ec8e", "research/composition-probes/flat-spelling-tour-factorial@cfcee379725c8af1d0a185522785f54496b1ec8e", "docs/notebook/2026-11-28-explore-post-a3-u8-scanner.md@cfcee379725c8af1d0a185522785f54496b1ec8e"]
+checkpoint = "research/collective-entropy-reader-topology"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
 released = false
