@@ -1,0 +1,56 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/ad-bill.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 4155226664
+Trigger: Program termination
+Profiled target:  /tmp/ad-bill /tmp/pin/blocks 16 (PID 52995, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+7,125,336,520 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+14,250,673,040 (200.0%)  ???:(below main) [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 7,125,336,520 (100.0%)  /workspace/evaluation/research/synthesis/destinations/bill.cpp:main
+ 7,125,336,520 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+ 7,125,336,520 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 7,125,330,928 (100.0%)  bill.cpp:main [/tmp/ad-bill]
+ 2,759,239,152 (38.72%)  bill.cpp:evaluate(address::Writer<false, false>&) [/tmp/ad-bill]
+ 2,675,255,278 (37.55%)  /workspace/evaluation/research/synthesis/destinations/input.hpp:address::Input::Input(Column const&, int)
+ 1,774,026,425 (24.90%)  input.hpp:address::Input::Input(Column const&, int) [/tmp/ad-bill]
+ 1,705,930,269 (23.94%)  place.hpp:evaluate(address::Writer<false, false>&)
+ 1,690,828,809 (23.73%)  bill.cpp:initial(address::Input&) [/tmp/ad-bill]
+ 1,690,828,576 (23.73%)  /workspace/evaluation/research/synthesis/destinations/input.hpp:address::Input::solve()
+ 1,020,813,474 (14.33%)  /tmp/research/foundations/two-stacks/pair.hpp:address::Input::solve()
+   734,580,201 (10.31%)  /tmp/research/foundations/two-stacks/pair.hpp:stacks::Stream::tree(int, bool) [/tmp/ad-bill]
+   685,232,036 ( 9.62%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   658,528,286 ( 9.24%)  /workspace/evaluation/research/synthesis/destinations/../diagonal/projection.hpp:diag::project(Column const&, std::array<int, 257ul> const&)
+   579,124,884 ( 8.13%)  input.hpp:address::Input::solve() [/tmp/ad-bill]
+   579,105,268 ( 8.13%)  /tmp/research/foundations/two-stacks/pair.hpp:stacks::Round::next() [/tmp/ad-bill]
+   562,231,798 ( 7.89%)  /usr/include/c++/14/bits/stl_vector.h:evaluate(address::Writer<false, false>&)
+   510,568,285 ( 7.17%)  ../diagonal/projection.hpp:diag::project(Column const&, std::array<int, 257ul> const&) [/tmp/ad-bill]
+   494,928,262 ( 6.95%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   381,971,500 ( 5.36%)  /usr/include/c++/14/bits/vector.tcc:address::Input::Input(Column const&, int)
+   306,889,698 ( 4.31%)  /usr/include/c++/14/bits/stl_vector.h:address::Input::Input(Column const&, int)
+   221,705,610 ( 3.11%)  /tmp/research/foundations/two-stacks/pair.hpp:evaluate(address::Writer<false, false>&)
+   214,656,844 ( 3.01%)  /usr/include/c++/14/bits/stl_vector.h:void std::vector<address::Piece, std::allocator<address::Piece> >::_M_realloc_append<address::Piece>(address::Piece&&) [/tmp/ad-bill]
+   209,854,050 ( 2.95%)  /usr/include/c++/14/bits/vector.tcc:std::vector<unsigned char, std::allocator<unsigned char> >::_M_default_append(unsigned long) [/tmp/ad-bill]
+   209,697,595 ( 2.94%)  /usr/include/c++/14/bits/stl_algobase.h:std::vector<unsigned char, std::allocator<unsigned char> >::_M_default_append(unsigned long)
+   191,498,699 ( 2.69%)  /usr/include/c++/14/bits/stl_vector.h:stacks::Stream::tree(int, bool)
+   163,795,551 ( 2.30%)  /usr/include/c++/14/bits/stl_uninitialized.h:void std::vector<address::Piece, std::allocator<address::Piece> >::_M_realloc_append<address::Piece>(address::Piece&&)
+   151,642,569 ( 2.13%)  /usr/include/c++/14/bits/vector.tcc:evaluate(address::Writer<false, false>&)
+   132,928,546 ( 1.87%)  /usr/include/c++/14/bits/vector.tcc:std::vector<address::Edge, std::allocator<address::Edge> >::_M_default_append(unsigned long) [/tmp/ad-bill]
+   132,839,070 ( 1.86%)  /usr/include/c++/14/bits/stl_algobase.h:std::vector<address::Edge, std::allocator<address::Edge> >::_M_default_append(unsigned long)

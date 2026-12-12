@@ -1,0 +1,4 @@
+block,n,t,bytes,edit,states,rules,report,visits,needed,pieces,requested,states_sent,bytes_req,literals,bytes_lit,empty,cycles,lap,split,longest,rule,rule_bytes,rule_short,rule_long,path,path_bytes,path_short,path_long,ring,ring_bytes,ring_short,ring_long
+-1,899859,0,899859,0,4648,1959,1,1,1959,3915,901817,5376,1799718,3418,3418,0,33,9,24,1,0,0,0,0,3904,896432,1981,1829,9,9,9,0
+-1,899859,1,899859,0,4383,2920,1461,1959,2920,4377,537280,4381,1070179,2922,2922,0,0,0,0,0,498,364038,0,498,2917,532899,1493,1330,0,0,0,0
+-1,899859,16,899859,0,4383,2920,1461,1959,2920,4377,537280,4381,1070179,2922,2922,0,0,0,0,0,498,364038,0,498,2917,532899,1493,1330,0,0,0,0

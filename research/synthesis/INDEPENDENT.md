@@ -24,6 +24,8 @@ The useful part of the diagonal construction is that a consequence can have chea
 | What if the predicted letter can be interrupted? | [Groups](groups/README.md) | At price 16 the compact contact graph has 567,286 vertices and 716,820 edges. Even a maximum forest still leaves 22.84M extra cuts. |
 | How are the holes placed? | [Two masks](masks/README.md) | In a partial network, knowing which cut positions reach another cut gives every internal ordered edge and its word. Interruptions never multiply under projection. At threshold 16 the full interpreter still spends 15.75B instructions after acquisition of the runs. |
 | Are the ranks in a lane genuinely arbitrary? | [Three lifts into BWT](ranks/README.md), [fixed diagonal](markers/README.md), [one deletion per lane](markers/SINGLE.md) | Even if the entire diagonal, histogram, primary, length, edit order and multiset of gap lengths agree, the increasing list of count offsets can specify any permutation. Packet-local ranks can be computed in linear work. |
+| Can overlapping path requests be priced without expanding them? | [Simultaneous minima for circular slices](bank/README.md) and [linear plan on partial functions](tracks/README.md) | Even a minimum tape is an extra representation. A longest actual request already has an address. |
+| Can every word be spelt directly in its final destinations? | [Directed paths and deferred copies](destinations/README.md), with diagonal edits made before constructing any rules | Yes for layered path grammars with lengths and ordered roots. 3,017 exact block checks, 7.13B instructions at t=16 from runs to output. Acquiring order and writing many tiny amounts are still expensive. |
 
 ## Physical checkpoints
 
