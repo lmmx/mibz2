@@ -4272,3 +4272,59 @@ A fragment of l≥B needs l−1 edges. Even a perfect
 rearrangement of the same *number of edges* bounds
 the mass by revealed × B/(B−1). At 75% this caps
 it at 46%. Need change what each disclosure buys.
+
+### BP · a certificate for every disclosure schedule of a given class
+
+Use a graph disclosure model. Inputs are paid groups
+of identified links. A group gives all its edges, all
+origins and all necessary F letters at once, even if
+a real entropy decoder would need extra reads. A
+retained byte needs its **identified row path**.
+Permit arbitrary reordering and choice after complete
+knowledge of the answer. Permit unbounded parallelism,
+fragment storage and free joining. Forbid inferring a
+missing edge or substituting a word with different
+row provenance. This last assumption limits any bound
+to this class, important in view of the geometric work.
+
+An eligible segment [i,j) with j−i≥B needs every
+interior edge. Give edge r an arbitrary nonnegative
+charge d_r. The total charge per group must be ≤λ,
+where a group costs one. With P[k]=sum_{r=1}^k d_r,
+let V[j] be the largest total excess of length over
+charge for disjoint eligible segments in the first j
+raw positions, ignoring payment. It obeys the exact
+recursion
+
+V[j] = max(V[j−1],
+           j−P[j−1]+max_{0≤i≤j−B}(V[i]−i+P[i])).
+
+Empty candidate set gives just V[j−1]. Maintain
+the inner maximum incrementally. For **any** K bought
+groups, the mass available in such segments is ≤
+λK + V[n], since disjoint segments can charge
+a paid incidence only once. In particular evaluate
+this for evenly divided λ on each group's interior
+edges (omit the primary). Use downward fixed-point
+rounding or tighter exact remainder distribution.
+Compare the actual achieved mass by always paying
+the widest groups first. For early 32-byte emission
+seek a rule giving half the mass within half the
+observations, then 80 percent by the same point.
+Also publish the group fraction provably necessary
+for 25, 50, 75, 90, 95, 99 and 100 percent, and
+the achievable counts. Use a global budget over all
+blocks and distinguish disjoint scheduling per block
+from the oracle's optimal inter-block allocation.
+For λ choose geometric powers of two plus half-steps
+from 1/2 to above maximum raw group size. Coupon
+unit: (a) maximal L run, (b) actual Huffman move or
+RUNA/B digit, (c) one native selector group of 50,
+(d) 512-bit physical payload line, charging all
+complete transitions at their final bit. Count any
+short residual terminal and file-level overlap.
+All sectors use a histogram grant and actual starts.
+No implication of independent Huffman starts. Test the
+DP against brute force before full scoring. If useful,
+seek a certificate tight enough to decide between
+interleaving observations and going strictly forward.
