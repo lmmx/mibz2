@@ -1,0 +1,8 @@
+
+=== Paired Block-Interleaved Timing (3 rounds, 233 large blocks, median ms) ===
+arm,init_ms,k1_ms,k2p_ms,construct_ms,spell_rle1_crc_ms,total_ms
+B0_frozen,1373.11,3615.71,2196.22,7214.13,5268.68,12482.81
+A1_local_watch,1458.78,4663.44,2862.89,9082.10,5142.37,14224.47
+A2_cached_global,1156.81,2650.01,1864.98,5581.98,5495.19,11077.16
+A5_fwatch_dense,1441.42,3633.94,2528.49,7700.72,5298.93,12998.81
+A6_fwatch_sparse,1156.74,3638.04,3243.64,8002.78,5330.90,13306.51
