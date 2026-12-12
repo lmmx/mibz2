@@ -4193,3 +4193,55 @@ proof fixes all bit actions in a small family and
 changes the loan size. This programme fixes the size,
 changes position on pin, and does not demand equality
 on other incoming Huffman states.
+
+### BO · the constructive dual of BN
+
+Grant a fixed histogram, obtained from all labels
+and charged as a separate pass. Given only a prefix
+of completed L runs, F already supplies one outgoing
+letter at **every** cursor. Assigning L[x]=a establishes
+the connection from the next a-cursor y in F to x.
+Maintain one fragment from each unseen x and the
+finite primary to an unassigned y. Keep the primary
+incoming incidence withheld. At each arrival connect
+the fragment ending at y to the one starting at x.
+For a full orbit there is no self-join. Only the two
+outer addresses, a length and any carried state
+survive. At a cut, its fragments spell **all n**
+raw bytes exactly once, in a physical order that need
+not be the output order. Unknown incidence decisions
+can move pieces or concatenate them. They cannot
+break them. No access to the choice of BN witnesses.
+This is a model with local links. The prefix here
+does not know the identities of the remaining L
+labels. It knows the histogram, an expensive grant.
+
+How large are the units that could already be final
+storage under these observations? Freeze at completed
+runs after actual coded-bit fractions 0, 1/10, 1/4,
+1/2, 3/5, 7/10, 3/4, 4/5, 17/20, 9/10, 19/20, 98%,
+99%, 99.5%, 99.9% and all. Wait for the next nonzero
+code or EOB to be certain an entire run ended.
+This underclaims a partially known run. Compute number
+and mass of maximal fragments of length ≥4,8,16,32,
+64,256,4096,65536. Charge the early consumer a new
+location at each remaining cut. Measure how much is
+already available as an *ordered prefix*, how much in
+large movable pieces. Compare the ideal volume reached
+within a budget of the largest 32,128,512,2048,8192
+individual spans per block. An upper bound for a user
+of the known edges only, carrying row identities. It
+does not exclude additional inference or flat replays.
+Track peak active non-singleton fragments, time and
+number of joins and degree of consecutive transfer.
+Check the partial graph from scratch using an independent
+forward orbit. No hardware implication.
+
+The grant becomes useful for materialising bytes only
+if the packet can eliminate unknown incoming RLE state
+and offer a usable early extent. Test separately.
+Hope for ≥50% in ≥32-byte pieces by 75% of coded payload,
+or identify which small links block collective activity.
+Do not acquire a complete ordered plan as the answer
+to a late address. Investigate a different cut family
+if the readiness curve is poor.
