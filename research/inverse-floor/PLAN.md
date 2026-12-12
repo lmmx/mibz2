@@ -7134,3 +7134,12 @@ two admissible ranks. Test and report each. If a whole
 solution, build the two-chains from L plus mask independent
 of truth order. Investigate an analytical no-solution
 certificate for a family of such self-couplings.
+
+CM23 c, before any trials · Better fit within the existing
+code. In the t=2, both d=3 case, literal values are sent
+in full. The receiver never requires ascending spelling
+between these two groups. Exchange the two entire groups
+on any failing line, recomputing lengths, header and rank
+digits. The boundary is explicit. This is a different
+spelling assignment within its old convention, without
+a reader or capacity change.
