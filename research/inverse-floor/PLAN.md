@@ -8441,3 +8441,11 @@ arms, exercise page, zero width of output and weight extremes
 with small artificial exchanges and run sanitizers. No
 extrapolation to demand or CPU cost. Time occupancy on the
 tested VM only.
+
+CO b result · [Bounded joint loan](growing.md).
+P8s real peak allocation 930,716 bytes incl guard and links
+for stream containing 900,000 B loans. All 104 folds, all
+schedule counters, raw and decoded checks, small tests
+including 40k raw mass and empty outputs. P2s / P1s .97936
+7/7, P8s / P1s 1.04546 0/7, J8s / P8s 1.02006 1/7. Best
+median vs D 1.17237, none wins. No physical claim.

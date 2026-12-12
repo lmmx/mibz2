@@ -107,12 +107,13 @@ struct Machine{
     // On a wide move preserve the raw destination until its memo
     // closes. A singleton need not carry this coordinate since it
     // cannot be executed until all wider frames have closed.
-    template<Method M>bool bind(const Source&s,Encode&e){
+    template<Method M>bool bind(const Source&s,Encode&e,bool resize=true){
         n=s.n;end=s.size;paid=escapes=0;frames.clear();
         map.build(s);
         if(map.ones>=base||map.wides>=65536||n>=1u<<20)return false;
         narrow.resize(map.ones);widecode.resize(map.wides);tails.clear();
-        e.output.resize(s.size);e.order=s.order;e.slots.assign(s.order.size(),{});
+        if(resize)e.output.resize(s.size);
+        e.order=s.order;e.slots.assign(s.order.size(),{});
         e.leaves.resize(e.order.size());
         u j=0;
         for(auto&t:s.v){
