@@ -1,0 +1,5 @@
+# Are the two ends enough to decide when to ask?
+
+12 December 23:30 UTC. The [gap law](../previous/README.md) favours a peak at the first and last element of each chain, with the last at least as high as the first. See what happens when we know only where two adjacent strips met, or where they will separate on the next translation. These are intersections of **current** partitions, no following the chains. Test the economic significance of misplacing a peak. A common action on a whole strip may require neither its contents nor its position in the higher structure. Can a physical action be freed of even that whole-strip restriction?
+
+Keep our [own question](https://github.com/lmmx/mibz2/blob/8987d9bc0/docs/journal/2026-12-08-exchange/interventions/2026-12-12-2328-independent-requests.md) distinct from the established [pairing of heads and terminals](../../../docs/journal/2026-12-08-exchange/2026-12-10-selective-phi-chatgpt.md) by elimination. If one must acquire each chain itinerary there is little advantage here. Vary the meaning of an answer if needed.
