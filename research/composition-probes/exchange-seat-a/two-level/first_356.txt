@@ -1,0 +1,18 @@
+== FIRST=3
+first query site 3 -> observation (o_first=0, o_neighbour=0, record 3..3): 64 parents; fits 17 more calls? False  (46 child leaves, 1076s)
+first query site 3 -> observation (o_first=0, o_neighbour=1, record 2..3): 64 parents; fits 17 more calls? False  (53 child leaves, 574s)
+first query site 3 -> observation (o_first=1, o_neighbour=0, record 3..4): 64 parents; fits 17 more calls? True  (64 child leaves, 249s)
+first query site 3 -> observation (o_first=1, o_neighbour=1, record 3..3): 64 parents; fits 17 more calls? True  (64 child leaves, 312s)
+read-site-3-first reader keeps every fair (parent, child) pair within 18: False
+exit 0
+== FIRST=5
+first query site 5 -> observation (o_first=0, o_neighbour=0, record 5..5): 64 parents; fits 17 more calls? False  (37 child leaves, 890s)
+first query site 5 -> observation (o_first=0, o_neighbour=1, record 4..5): 64 parents; fits 17 more calls? False  (41 child leaves, 352s)
+first query site 5 -> observation (o_first=1, o_neighbour=0, record 5..6): 64 parents; fits 17 more calls? False  (52 child leaves, 320s)
+first query site 5 -> observation (o_first=1, o_neighbour=1, record 5..5): 64 parents; fits 17 more calls? False  (57 child leaves, 638s)
+read-site-5-first reader keeps every fair (parent, child) pair within 18: False
+exit 0
+== FIRST=6
+Terminated
+exit 143
+(duplicate FIRST=6 run from this loop stopped by me; the separate run's output is first_6.txt)
