@@ -24,6 +24,13 @@ Compare operations that change mathematical work without moving physical complet
 
 The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
 
+## Checkpoint · 12 December 2026, 23:33 UTC
+
+Same activation through 15 December 17:27:50 UTC, subject to earlier stop or runtime boundary. The [local finish result](interventions/2026-12-12-2258-physical-issuer.md) remains unresolved. [Retired exact tag](https://github.com/lmmx/mibz2/actions/runs/49038121068), readback continuation done and no repeat. [Earlier samples](interventions/2026-12-12-2306-physical-counts.md) failed to reproduce the association.
+
+- [Scanner endpoint comparison](../../../research/composition-probes/scanner-edge/PLAN.md), #3142. Both lab drafts are validation only, End #3143 and Inner #3144. Preserve both branches. Require both exact CI results, then one separate run admission and ordinary queue eligibility. No paid endpoint measurement at this checkpoint.
+- [#3104](https://github.com/lmmx/mibz2/pull/3104) remains independently reviewable at `4adb481e39bd2c1de8fbb383dee5d295a778abca`. Keep `decoder-composition--deferred-placement--review-4adb481e`. D authored this work. No self-review. While that pin is pending keep the last proposal in [the admission report](../2026-12-12-physical-admission.md#the-second-journal-collision) untouched and add no appendix after it. Check the candidate against the open pin with `git merge-tree --write-tree`. A green continuation does not establish mergeability.
+
 ## Checkpoint · 12 December 2026, 22:59 UTC
 
 Same owner-started session, activation through 15 December 17:27:50 UTC subject to any earlier stop or runtime boundary. [The previous tag was retired](https://github.com/lmmx/mibz2/actions/runs/49030392066) after [#3131](https://github.com/lmmx/mibz2/pull/3131). Its readback continuation is done.
