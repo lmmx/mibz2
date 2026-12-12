@@ -6417,3 +6417,44 @@ predicted improvement, true replay, and all coverage.
 Ties use the earlier predecessor. Aim for a dense w3
 service witness below 83.88 at k10. Like CM before it
 has no producer and cannot by itself be a decoder floor.
+
+CM10 full result · see align_full.txt. Low40a at n/40
+84.88935, low44a 85.01497, low16b 85.10035. Per-job
+oracle picking among all 20 rules 84.62436. The aligned
+line-divergence signals and unaligned Ψ breaks were poor.
+CM11 joint upper result. ./incumbent.sh and python3
+incumbent.py. 196,324 tiny all-subset upper checks. Low40
+84.88935 to 83.96385 after the first, 83.90716 after five.
+Mixed initial rule at each job **83.84510**, so there
+exists a dense radius-three *total-work* witness. Other
+costs and wall not claimed. The test harness allocates
+room for at least seven mock line names on short cases;
+original real line count does not change.
+
+CM12 · Can a single initial rule satisfy the work budget?
+Use the reversal theorem for the UPPER schedules. Make an
+independent choice of orientation for L1 and L2 and alternate
+shortest-path corrections. Main cycle both forward, both
+backward, smaller forward, larger forward, repeat three times
+or until fixed for all four. Compare to paired alternative
+both forward then both backward. Require the primary query.
+Full spelling will require servicing a terminal as well.
+Separate admissions, select one consistent rule, and test
+how well nonpreemptive assignment to ten equal workers
+can approach the full work bound. No legal producer yet.
+Always compare full marked outputs.
+
+CM13 · Can one real 64-byte response actually answer it?
+Deliver real 20-bit next addresses and the necessary 1–3
+raw letters in the **same line** as the current 4-byte rank.
+One 64 B line per 16 original ranks. Freely recode the slot
+number if necessary, never the line. Unused slots and the
+prefix shared by neighboring rotations are both available.
+No extra dependent fetch of a spelling dictionary in the
+target representation. First measure actual line occupancies,
+distinct spellings and pressure. Try keeping each 32-bit
+pointer independently readable. Track payload bits and every
+exception. Require exact expansion, CRC, consumed output
+and explicit accounting of the as yet supplied origin.
+Do not presume a dense record can carry an arbitrary
+spell, or a free physical latency for the other words.
