@@ -13,7 +13,9 @@ for arm in ('open',trial,'audit'):
     assert dest.read_bytes()==gold
     if arm=='audit':
         rows=[int(x.split()[1]) for x in r.stderr.splitlines() if x.startswith(b'admit ')]
-        assert len(rows)==len(r.stderr.splitlines())
+        extra=[x for x in r.stderr.splitlines() if not x.startswith(b'admit ')]
+        assert all(x.startswith(b'lift ') for x in extra),extra
+        if extra: (work/'lift.log').write_bytes(b'\n'.join(extra)+b'\n')
         print('admit',len(rows),sum(rows),file=sys.stderr)
         expected=[int(r['n']) for r in csv.DictReader(open('projection.csv')) if int(r['n'])>=65536]
         print('unaccounted',Counter(expected)-Counter(rows),file=sys.stderr)
