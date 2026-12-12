@@ -4782,3 +4782,22 @@ traversal ambiguity prior to CRC, count consequences on
 average and separate from true stored checks. Seek one
 different proven valid answer in every unresolved family.
 No physical time inference from information bits.
+
+BV result · **all 233**. Full construction, distinction
+between the selected CRC and information calculations,
+receipts and exact formula in pivot.md. The first try
+on six, second on 383, fourth on 379, every guided
+determinant agreed with the actual permutation counts.
+A graph audit accidentally started as the render export
+was still incomplete, aborted at its row-size assertion;
+reran on the complete 233 graphs. Exact local re-encoding
+and every expanded seam test passed. log2 of the count
+before CRC at least 72.1219 for each 96 binary switches.
+The sum is 20,509.8888 bits. Projection-first rendering
+actually from the known tape. Both candidate streams tested
+with libbz2 and both BzReader paths. True checks, 26,662
+changed bits, 183,717,548 differing decoded values. This
+demonstrates a small *order distinction* after an expensive
+observation, and says very little about the price of
+getting the pieces. It supplies no excuse for forgetting
+the ordered consumer's fold alignment across slices.

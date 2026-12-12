@@ -1,0 +1,7 @@
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+5563e3a2a76e15132cb5f3568d2119f086cd121eb4001f2c3afd19741ab4c0a4  ../../target/floor/pivot.bz2
+altered file bytes 11854933 sha256 5563e3a2a76e15132cb5f3568d2119f086cd121eb4001f2c3afd19741ab4c0a4
+libbz2 12 complete streams 209700196 bytes 3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf
+libbz2 12 complete streams 209700196 bytes 254ef2ffe1353a4d2a41fc75d746cd68ed0d03569b4c4291a2bbaa8dca88a32b
+changed blocks 233 payload bits 26662 decoded positions 183717548 all boundaries and counts verified
+BzReader sequential and parallel(4) agree on all 209700196 bytes
