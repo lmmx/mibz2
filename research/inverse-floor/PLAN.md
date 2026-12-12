@@ -6172,3 +6172,29 @@ sharpness of independent lower curves. Compute bounds for every
 CM target. If informative, investigate a tighter adaptive price
 or a joint-tier programme. The cap-free and the fixed private
 model are mathematical devices. No hardware price.
+
+CM2 first result · PASS. See residency.md last section and
+toll_limits.tsv. Periodic tolls already raise ten-chain 4/12/36
+at 83.88 from 40.24785% to 46.61372%, whole episodes give a
+52.49021% upper. 5 chains 62.24651…70.33717. More favorable
+20-chain case exact by isolated episodes. These are minima to
+fit total serialized work with no cost for the erased answers.
+The single-tier optimum theorem was checked against every
+subsequence in the tiny tests. No optimality claim for the
+tested pin tolls or combining separate tiers.
+
+CM3 · Price the two simultaneous obligations (before measured
+screen). For penalty per erasure at least the second response
+latency, an erased event will never hold the line afterwards
+in any optimal priced history. Both last-post-observation hold
+state costs collapse. Can a joint recurrence give a sharp
+certificate, and can the choices implicit in the certificate
+also construct a feasible suppression schedule? Primary 4/12/36
+unlimited L3, prices 12,13,14,15,16,17,18,20. Divide time into
+256-observation bins. Toll integer units of 1/1024 cycle at
+the starts. Try projected updates and retain the best bound.
+Charge actual misses on the surviving subsequence independently.
+If the upper and lower approach within 2 percentage points at
+83.88 ms k=10 this may be a useful diagnostic for comparing
+new layouts. This is a search for rigorous bounds, no inference
+from wall or repeated testing.
