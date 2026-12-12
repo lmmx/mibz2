@@ -3,7 +3,7 @@ import csv,sys
 from heapq import heappop,heappush
 D=411431400
 for z in csv.DictReader(open("reverse.tsv" if len(sys.argv)==1 else sys.argv[1]),delimiter="\t"):
-    v=int(z["v"]);rate=int(z["B"]);arm=["room","carrier","reorder"][v]
+    v=int(z["v"]);rate=int(z["B"]);arm=["room","carrier","reorder","rootservice"][v]
     by=list(csv.DictReader(open(arm+".tsv"),delimiter="\t"))
     groups=[];w=0;raw=0;n=0
     for i,r in enumerate(by*4):
@@ -12,7 +12,7 @@ for z in csv.DictReader(open("reverse.tsv" if len(sys.argv)==1 else sys.argv[1])
         if raw>=450000 or i==4*431-1:
             groups.append((w,n));n=w=raw=0
     assert len(groups)==len(z["assignment"])==933
-    assert groups[-1]==(80,60)
+    assert groups[-1]==(84 if v==3 else 80,60)
     per=[[] for _ in range(10)]
     for i,j in enumerate(z["assignment"]):per[int(j)].append(i)
     ends=[0]*10;credit=[2]*10;running=[False]*10
@@ -41,6 +41,9 @@ for z in csv.DictReader(open("reverse.tsv" if len(sys.argv)==1 else sys.argv[1])
             heappush(events,(now+(groups[q][1]+rate-1)//rate,q,True))
     assert q==933 and all(x==2 for x in credit)
     assert (last,max(ends),idle)==tuple(int(z[k]) for k in ["done","send","idle"])
+    if v==3 and rate==3 and int(z["width"])==2:
+        assert idle==0 and last<=D and (sum(n for _,n in groups)+1)//2>D
+        print(arm,rate,"B/tick, done",last,"slack",D-last,"ms",last/4905000)
     if (v<2 and int(z["width"])==4) or (v==2 and int(z["width"])==2 and rate==11):
         assert idle==0 and last<=D
         print(arm,rate,"B/tick, done",last,"slack",D-last,"ms",last/4905000)

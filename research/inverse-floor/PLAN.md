@@ -7564,3 +7564,15 @@ and their two LF images are not anchors, the difference of
 their colours is preserved exactly. Explore implications
 for charging acquisition to where the low endpoints,
 spelling or its necessary differences are observed.
+
+CM24 b · ./rootline.sh && python3 rootline.py >rootline.txt
+&& python3 verify_reverse.py rootdispatch.tsv >rootverify.txt
+&& ./rootread.sh. Same 71,819,967 visits and 4,955,209
+lines, both input streams and all expanded output checked.
+Two independent readers for both P and P². Single-chain
+model without paid creation, 83.43377ms (sum basis) and
+feasible at B=3 in 83.77069ms. Actual literal construction
+from L far too slow here. See rootline.txt for individual
+phases in ns x1. Correct final tail in generic verifier,
+formerly hard-coded for the 20-visit last job. The old
+witness still verifies with unchanged transcript.

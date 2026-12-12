@@ -1,0 +1,2 @@
+rootservice 3 B/tick, done 410895223 slack 536177 ms 83.7706876656473
+all interval, ordering and credit conditions satisfied
