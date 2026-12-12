@@ -2278,3 +2278,70 @@ despite different locations and timing. P vs C combines a large
 initialization change with grouping. No independent estimate
 of time per initialized byte, no sign prediction. This
 qualification should accompany the actual result.
+
+### AL · change the unit of irregularity in the actual tour
+
+On a successful paid sentinel tour the ordinary code of a
+single byte is its value, on both cuts. Extract lows for a
+whole group, identify nonzero highs, then use one speculative
+full-width vector store per gap up to a high code. Execute
+only high codes as dictionary words. In each group, low-byte
+lookahead never leaks through a high word. No compilation
+into a new per-byte representation, no supplied order or cuts.
+This is an application of overlapping writes to unequal values
+that already travelled together. A failure will quantify the
+value of scalar recognition versus the extra work per exception
+and identify whether arbitrary word lengths remain the issue.
+
+Compare 0 Open and 1 T from I, then width 16 unconditional and
+skip-empty, width 32 both policies. A seventh skips the vector
+path when 8 or more of 32 are high. Full serial entropy scan
+to CRC and consumer, h in 8 and 16, seven shuffled warm rounds
+×1 with stage times like I, count singles, long words and gaps
+on the real ordered codes in validation, guard overreads, check
+all word lengths, all fragment ends, tails and parity. Safe
+Rust. Require a ≥10% reduction in production of the raw buffer
+and ≥2% in end-to-end median vs T at matched h=16 before
+proposing real reader validation. This is a route screen on
+the VM, no physical or public reader result. If it loses, ask
+whether the geometry of the action can be identified one step
+earlier than decoding the high bits.
+
+AL result · NEGATIVE. 21,677,139 literal codes of 26,571,866
+on the ordered h16 path. Only 75,093 complete pure groups of
+819,445 at width 32. 4,894,727 exceptions, 1,708,133 long.
+At 32, 3,020,822 nonempty gaps inside full groups. Unconditional
+32 produces in 0.993 of T's time (1.020 wall), 16 in 1.085.
+Skipping empty gaps or switching high-density groups to direct
+both lost. See plain.py plain.tsv and plain.log. 6 tests. The
+structural advantage in literal instruction count is real but
+insufficient.
+
+### AM · the physical destination can be its own description
+
+Instead of choosing a literal action before each word, write
+**exactly** the same 16B slot for every code, advancing by the
+true length. A long slot already contains its two u32 source
+endpoints. Since its advance exceeds 16 all sixteen bytes are
+owned permanently by the same word, unaffected by future
+overwrites. Leave this description in place until the end of a
+small tile, then realize it. It is never read by CRC or consumer.
+
+Try a 128-visit append array (store every position, advance if
+long), same with ID to avoid reading back the descriptor, and
+an intrusive reverse list in the long slots' unused upper half
+with a branchless select on each word. Also try 32 and 512 in
+the smallest external form, and an immediate version using the
+same paid u32 lengths derived once per dictionary code. No new
+global per-visit buffer. This is related to the deferred-hole
+schedules in the 10 Dec fold placement exchange, here applied
+inside a paid online raw spelling with the words' own metadata
+and without cross-segment donors. Test safety of reads after
+speculative writes by parity with the full raw T and standard
+bytes over all blocks plus small synthetic layouts. Use ordinary
+T plus seven variants as described (one further control can
+place a 64-bit range and destination in the log where they fit).
+New shuffle, seven complete shuffled paid ×1 runs at h16.
+Count length conversion separately but include it in the
+comparison of stage times. Same gate as AL, otherwise examine
+the number of memory-dependent observations and branches.
