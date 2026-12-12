@@ -129,3 +129,6 @@ python3 ../diagonal/robust.py "$w"/{open,open_sk,tour,tour_sk}
 python3 parallel.py "$w" "$data" > "$w/parallel.csv"
 python3 parallel.py "$w/parallel.csv"
 ~~~
+
+[Cross with the diagonal substitution](COMBINATION.md) in a separate
+four-way test. The joint change took 0.893 of Open at three workers.

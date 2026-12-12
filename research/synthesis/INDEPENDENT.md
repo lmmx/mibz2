@@ -30,6 +30,7 @@ The useful part of the diagonal construction is that a consequence can have chea
 | Does an uncertain row prevent all pre-EOB construction? | [Guaranteed contacts, forests and symbolic gaps](horizon/README.md) | Two fixed orders and spelling survive unknown shifts. At 256 free positions 43.93M visits can go while the record count rises. Post-EOB ties change the record bill. |
 | What does order cost when no words are placed? | [Paid retained-order and substitution experiment](injections/PROFILE.md) | 321M instructions just for order. Whole release, 16 balanced trials with both substitutions and tiled order, median 0.9646 of Open at three workers on the VM, range 0.709–1.332. No reliable crossing. |
 | Which writer should set the local comparison? | [Independent reproduction of the inverse-design tour](replication/README.md), [sharing in the residual](islands/README.md) | About 6% on the other serial driver. The pooled 3-worker VM x4 trial won 15/16 with either build, ratios 0.9091 and 0.9285. The unchanged writer structure still needs every visit, and there is no i9 reading. |
+| Can the two changes coexist? | [Full paired four-arm cross](replication/COMBINATION.md) | Median 0.893 of Open, 0.964 of the tour alone on the VM at three workers, with all visits still required. |
 
 ## Physical checkpoints
 
