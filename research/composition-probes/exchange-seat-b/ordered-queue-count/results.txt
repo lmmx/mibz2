@@ -1,0 +1,7 @@
+primitive alphabet=2 through n=13: {'columns': 802, 'multiple_cyclic': 476, 'marks': 3834}, {'up': 1917, 'down': 1917}
+primitive alphabet=3 through n=10: {'columns': 1764, 'multiple_cyclic': 570, 'marks': 7968}, {'up': 3984, 'down': 3984}
+adaptive family m=1 n=36: unique exact paths=48, single-orbit=0, orbit count range=2..5
+adaptive family m=2 n=54: unique exact paths=768, single-orbit=88, orbit count range=1..6
+adaptive family m=3 n=72: unique exact paths=9216, single-orbit=1060, orbit count range=1..9
+primitive binary n=63987 target=1: count=24544 cells=2239 stored exact ranks=121
+primitive binary n=63987 target=0: count=39442 cells=2240 stored exact ranks=0
