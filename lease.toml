@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Record the actual loss of a readback acquisition, test a protective condition on an isolated copy, and distinguish the ordinary investigation review path from the missing-card projection. Journal only, no change to operational tools."
 checkpoint = "journal/seat-d-acquisition"
 base = "022dd3f569d317f40a5a45cb9b8fcc7eb13e2288"
-released = false
+released = true
