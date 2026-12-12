@@ -794,10 +794,14 @@ technique, and point to the section where it is worked by hand.
   - **Research-flow forms** draw who works, who waits and how a result passes on: `bf-rf-lane`
     (work in progress), `bf-rf-bead` with `bf-rf-glint` (a publication), `bf-rf-wait` (idle or
     blocked), `bf-rf-barrier`, `bf-rf-run` (an experiment on hardware), `bf-rf-pass` (a result
-    taken up elsewhere), `bf-rf-lobe` and `bf-rf-cell` (one inquiry's cell-like forms) and
-    `bf-rf-chip` (a label), each coloured by a modifier `bf-rf-1` to `bf-rf-4`. The Python
-    helpers are in `docs/scripts/figures_research_flow.py`; the physical research glider post's
-    graphical abstract is the worked example.
+    taken up elsewhere), `bf-rf-lobe` with `bf-rf-vein`, `bf-rf-ray` and small cells (one
+    inquiry's stages), `bf-rf-sprig` (feedback that changes an inquiry) and `bf-rf-chip` (a
+    label), each coloured by a modifier `bf-rf-1` to `bf-rf-4`. They are drawn as glass: tubes,
+    beads and lobes filled with per-colour gradients whose stops take `bf-rf-stop` classes, with
+    a sheen and a slight glow, in the visual language of the post's artworks. Use the `Glass`
+    class in `docs/scripts/figures_research_flow.py` for the gradients and shapes rather than
+    flat fills; the physical research glider post's graphical abstract is the worked example.
+    Don't tint a figure's background to make it look richer.
   - **Width:** the figure is 720 units wide and scales down on a phone. Keep labels few,
     and not much smaller than 11 px.
   - **Draw the real mechanism,** with the decoder's own names and numbers.
