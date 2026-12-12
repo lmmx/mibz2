@@ -1,0 +1,64 @@
+s   bad blocks   bad banks   worst bank  descriptors
+13 0 0 1922 2164312
+14 0 0 3082 2160018
+15 0 0 4018 2157991
+16 0 0 5461 2156852
+17 18 18 9551 2156397
+18 132 132 15362 2156164
+19 169 169 15831 2155933
+visits, same-line count, descriptors, Stride and Group spelling lines, last used +1
+sum 71819967 4955209 2156852 453254 135466 7247593 7687710
+max 310202 21702 15835 2731 993 43682 33283
+link lines 4488969 physical lines touched in the final tables 4955209 4942223 4624435
+CPU 1 median elapsed ms in assignment, linking, programming, walk, deliver, total
+1 Line 180.638 55.26 236.025 614.215 24.076 877.145
+1 Stride 73.952 43.561 116.461 589.844 24.09 728.989
+1 Group 89.916 42.609 132.57 571.642 23.615 727.519
+1 Stride/Line program median 0.4924 all 0.488 0.5183 0.4893 0.5081 0.4822 0.4954
+1 Group/Line program median 0.5648 all 0.5682 0.5699 0.5569 0.5914 0.555 0.5614
+1 Stride/Group program median 0.8737 all 0.8589 0.9094 0.8785 0.8592 0.8688 0.8824
+1 Stride/Line walk median 0.967 all 0.9426 0.9742 0.9567 0.9851 0.9648 0.9692
+1 Group/Line walk median 0.9459 all 0.9517 0.9583 0.94 0.9534 0.92 0.9218
+1 Stride/Group walk median 1.0255 all 0.9905 1.0166 1.0177 1.0333 1.0487 1.0514
+1 Stride/Line total median 0.8398 all 0.821 0.851 0.8258 0.8575 0.8339 0.8457
+1 Group/Line total median 0.8401 all 0.8482 0.8558 0.8319 0.8571 0.8221 0.8256
+1 Stride/Group total median 0.9974 all 0.9679 0.9945 0.9926 1.0004 1.0143 1.0243
+2 Line 177.154 56.268 232.64 371.983 23.746 639.602
+2 Stride 72.45 43.996 117.042 360.078 23.386 501.346
+2 Group 90.449 44.033 133.771 350.526 23.933 507.127
+2 Stride/Line program median 0.5041 all 0.5043 0.5095 0.5039 0.4939 0.464 0.5076
+2 Group/Line program median 0.5783 all 0.5779 0.5906 0.5615 0.5796 0.5695 0.5787
+2 Stride/Group program median 0.8677 all 0.8728 0.8627 0.8974 0.8521 0.8147 0.8771
+2 Stride/Line walk median 0.9703 all 0.9767 0.9949 0.9441 0.9638 0.9816 0.9214
+2 Group/Line walk median 0.9485 all 0.9539 0.9736 0.9178 0.9484 0.9486 0.8867
+2 Stride/Group walk median 1.0263 all 1.0239 1.0218 1.0286 1.0162 1.0348 1.039
+2 Stride/Line total median 0.784 all 0.803 0.8141 0.7824 0.7856 0.7809 0.7799
+2 Group/Line total median 0.8057 all 0.8179 0.8322 0.7907 0.8084 0.803 0.7829
+2 Stride/Group total median 0.98 all 0.9818 0.9782 0.9896 0.9718 0.9724 0.9963
+CPU 3 median elapsed ms in assignment, linking, programming, walk, deliver, total
+1 Line 171.428 54.664 226.07 576.658 23.041 825.588
+1 Stride 69.687 42.13 111.865 561.081 23.646 695.641
+1 Group 86.913 43.343 130.196 554.268 22.96 707.033
+1 Stride/Line program median 0.4925 all 0.4925 0.4924 0.4909 0.4906 0.5908 0.5025
+1 Group/Line program median 0.574 all 0.5565 0.5775 0.574 0.568 0.574 0.5894
+1 Stride/Group program median 0.8595 all 0.885 0.8527 0.8553 0.8638 1.0293 0.8527
+1 Stride/Line walk median 0.9674 all 0.9817 0.9845 0.9732 0.9616 0.9421 0.9601
+1 Group/Line walk median 0.9598 all 0.9506 0.9673 0.9753 0.9457 0.9687 0.9523
+1 Stride/Group walk median 1.0125 all 1.0327 1.0178 0.9978 1.0168 0.9726 1.0082
+1 Stride/Line total median 0.8454 all 0.849 0.8502 0.8419 0.8352 0.8521 0.8368
+1 Group/Line total median 0.8573 all 0.8441 0.8599 0.8661 0.8443 0.8646 0.8548
+1 Stride/Group total median 0.9871 all 1.0057 0.9887 0.972 0.9892 0.9855 0.979
+2 Line 168.293 55.743 224.134 355.343 22.834 603.512
+2 Stride 69.591 42.541 112.517 342.421 23.39 479.419
+2 Group 86.912 43.975 131.183 340.011 22.767 494.236
+2 Stride/Line program median 0.5012 all 0.4958 0.509 0.4915 0.496 0.5278 0.5065
+2 Group/Line program median 0.5794 all 0.563 0.5931 0.5788 0.5753 0.5994 0.58
+2 Stride/Group program median 0.8677 all 0.8806 0.8582 0.8492 0.8622 0.8804 0.8732
+2 Stride/Line walk median 0.9618 all 0.953 0.961 0.9586 0.9691 0.9769 0.9627
+2 Group/Line walk median 0.9531 all 0.9534 0.9508 0.948 0.9615 0.9789 0.9528
+2 Stride/Group walk median 1.0091 all 0.9996 1.0107 1.0112 1.0079 0.998 1.0104
+2 Stride/Line total median 0.7952 all 0.7851 0.7968 0.7866 0.7937 0.8132 0.7969
+2 Group/Line total median 0.818 all 0.8094 0.8212 0.8112 0.8192 0.84 0.8169
+2 Stride/Group total median 0.9698 all 0.9699 0.9703 0.9697 0.9689 0.968 0.9756
+P2 continue Stride
+P2 same names, costlier at 1.10 or more on both CPUs ['program 2/1']
