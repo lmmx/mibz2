@@ -102,7 +102,11 @@ struct Ink{
         assert(from>=end&&from+len<=n&&len<=end);
         end-=len;
 #ifdef RECORD_AR
+#ifdef INCLUDE_TINY_COPIES
+        diary.push_back({end,from,len});
+#else
         if(len>=4)diary.push_back({end,from,len});
+#endif
 #endif
 #ifdef TRACE_MASS
         charge(end,len,from);

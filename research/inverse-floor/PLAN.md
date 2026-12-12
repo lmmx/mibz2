@@ -3107,3 +3107,49 @@ and check **every** cut pattern in short adversarial
 constructions. Seek an explicit exception around a count
 and a repair valid without looking ahead past the edit.
 Carry any progressing schedule to the clock comparison.
+
+AX safety amendment before testing. An arbitrary future
+context could bring a count into a copied position near
+the edge of a sealed word. Guarding that *actual* occurrence
+as AS does is not clearly hereditary on the nesting tree.
+Instead guard the relative positions that could belong to
+a quartet and its count under **any** continuation of both
+ends of the sealed word. For a length-five interval meeting
+it, mark the intersection whenever the known part of the
+first four letters is constant (also vacuously). Both
+ends require examining at most 4 new starts. This is
+computed once per definition independent of a receiver.
+For an internal subword, a position safe in the subword
+is still safe in the larger word: its possible exterior
+completions only shrink. Every later parent placement
+contains the entire selected safe fragment, hence passes
+the same minimum length. Thus its incoming arrows survive
+and the true mass of **every residual copy target** equals
+birth width exactly. Test against AS, search honest small
+columns for the proposed separation. Width still needn't
+predict the mass of a literal after clipping.
+
+Possible sharpening. Four exterior letters on a true
+occurrence are also accessible through the ends of its
+two intervals in lexical space. Can actual exterior
+possibilities over all invocations be used without any
+knowledge of the marked order?
+
+AX result · see heredity.log, heredity.tsv, skips.txt. On
+all pin positions remaining aliases, all three minima 4,
+8,16, the two-ended actual guard matched the unclipped
+birth mass. It does not generalise. Among valid marked
+primitive inputs over two symbols through n=18 there are
+32,338 conflicting layouts for minima 1..8. Example
+L=1110000000111000, mark 0, raw=0000110001100011,
+min 4. Position 9 stays a copy, its mass is 1 at W=2.
+All 490,442 valid binary and 86,013 ternary (through n=10)
+marks passed the wildcard law. Its expense at L=16 is
+6,089,424 fewer retained target bytes across one copy.
+All 25 packings passed map equality on every pin block,
+20 pass all three screening thresholds. Use W=32 with
+L=16, gate 8 and G=256 as main, gates 6 and 16 for
+sensitivity. 70,293,704 B includes the trailing safety
+margin (32 B per block), 8,395,829 commands, 496,387
+→97,724 inspections counting hits, maximum 33 with jumps.
+No clock price inferred from these warm single probes.
