@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Can an exact-offset additive-length homomorphism (zero-tape collective direct-to-out region evaluation and bounded L2-cache chunk-chain with per-fragment regeneration) composed with selective-residency Flat (LONG-only dedup/compaction to 43.5 KiB L2 spelling + action-partitioned codes) preserve Flat x Tour CPU gains inside public BzReader and decode_pooled while eliminating 88-100% of tour heap and 81% of Flat spelling heap?"
 checkpoint = "research/exact-offset-srflat-tour"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
-released = false
+released = true
