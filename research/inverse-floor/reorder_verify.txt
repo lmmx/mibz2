@@ -1,0 +1,4 @@
+reorder 11 B/tick, done 411428117 slack 3283 ms 83.87933068297656
+reorder 10 work 4109761504 allowed 4552496 tail 4950077 min 411471159 min_ms 83.88810581039755 margin -39759
+reorder 11 work 4109761504 allowed 4552496 tail 4500079 min 411426159 min_ms 83.87893149847095 margin 5241
+all interval, ordering and credit conditions satisfied

@@ -6748,3 +6748,16 @@ and eight slot-order levels. 35,310 permutation lines after
 repair. Aggregate 83.787188 ms. Check actual program from
 L plus primary plus the rank mask e1bf8aa5164365344d347d486bbbb6622e886bf01285b1845cc54dd1809ab79b.
 Rerun the two-loan test on the verified service vector.
+
+CM16 h · ./reorder.sh, python3 reorder.py, python3
+verify_reverse.py reorder_dispatch.tsv, ./permread.sh.
+Full program fits. Every instructed group permutation
+verified, 815,608 payload bits in the order of distinct
+pointers. 35,310 physical lines use the convention, 556,647
+visits. 17 cyclic group repairs. 77 use 11-value bins.
+The service work 4,109,761,584 cycles x4 fits and 11 B/cy
+is necessary and sufficient with 2 loans. Earliest certified
+finish at that rate in the tested swaps 411,428,117 cycles.
+The separate safe Rust receiver checks raw and decoded data,
+block and stream CRCs and fold. No economical implementation
+claim. See permutation.md for proof and pricing.

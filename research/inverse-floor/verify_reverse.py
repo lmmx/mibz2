@@ -1,9 +1,9 @@
 """Rebuild actual intervals by event order. No helper from either solver."""
-import csv
+import csv,sys
 from heapq import heappop,heappush
 D=411431400
-for z in csv.DictReader(open("reverse.tsv"),delimiter="\t"):
-    v=int(z["v"]);rate=int(z["B"]);arm=["room","carrier"][v]
+for z in csv.DictReader(open("reverse.tsv" if len(sys.argv)==1 else sys.argv[1]),delimiter="\t"):
+    v=int(z["v"]);rate=int(z["B"]);arm=["room","carrier","reorder"][v]
     by=list(csv.DictReader(open(arm+".tsv"),delimiter="\t"))
     groups=[];w=0;raw=0;n=0
     for i,r in enumerate(by*4):
@@ -41,7 +41,7 @@ for z in csv.DictReader(open("reverse.tsv"),delimiter="\t"):
             heappush(events,(now+(groups[q][1]+rate-1)//rate,q,True))
     assert q==933 and all(x==2 for x in credit)
     assert (last,max(ends),idle)==tuple(int(z[k]) for k in ["done","send","idle"])
-    if int(z["width"])==4:
+    if (v<2 and int(z["width"])==4) or (v==2 and int(z["width"])==2 and rate==11):
         assert idle==0 and last<=D
         print(arm,rate,"B/tick, done",last,"slack",D-last,"ms",last/4905000)
         # Direct certificate for the ten last substantial groups.
