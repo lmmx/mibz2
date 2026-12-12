@@ -1,0 +1,7 @@
+# Give each arrival an address consequence for the step after the next
+
+12 December 2026, 19:51 UTC. Independent extension of [two steps](../between/PLAN.md) after the grouped transfer failed and [III's line service](https://github.com/lmmx/mibz2/commit/61ccc46cb). How much can the processor ignore about a loaded address?
+
+For a tour F on at most 2²⁰ items use 32-bit records. At x store low 16 bits of y=F(x) and high four bits of z=F(y), together with a 12-bit word. Prime with full x and high(y). At a visit, two loads from the same slot can run together. MOVZX of a 16-bit value directly gives the index into the next group. An independent load gives a spelling and can form the base for the following index, with a whole load latency in hand. A single x86 memory operand combines the two. No mask or arithmetic on the low recurrence. The base recurrence can still be slower, and multi-register addressing may lengthen a load. Measure both. One extra global transfer during construction would be expensive. Look for a physical arrangement which writes this consequence while constructing the first steps.
+
+Start with independent constructors from supplied letters and return bands. Test against ordinary packed, separate and wider records, compare both construction and actual chasing. Seek opportunities for direct construction in either direction, and for same-line spells on original sorted ranks. Do not confuse available time on one chain with spare issue capacity on many interleaved chains. The point is not to build a faster isolated chase at any price.
