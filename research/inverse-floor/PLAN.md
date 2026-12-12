@@ -778,3 +778,34 @@ flags among passing cells (break ties by auxiliary total); otherwise
 keep the minimum sum and compare the best attainable Pareto cells.
 Test G=0 and small gaps in unit checks. Time the earlier Q choice
 and this distinct mechanism separately in the next evaluation.
+
+Q2 result · NEGATIVE. No simultaneous pass. At the minimum sum,
+G=64 J=8192, 1,095,749 clusters, 360,591 candidates, 280,488 flagged
+commands (3.112%) and 13,863,488 B auxiliary (6.611%). Peak retained
+allocation including headers and flags 111,272 B. At G=128 J=32768
+the auxiliary minimum was still 5.631%. See enclosure.tsv and
+enclosure.py. All 516,152 binary column/mark/parameter combinations
+and event parity checks passed.
+
+### Q3 · defer one rank step to the replay
+
+The Q2 records need only cover *three* equal starts. At the inevitable
+run transfer L[x]=a sends x to y=C[a]+rank_a(x). y begins four equal
+letters exactly if x begins three a's. Thus intersect each L run of a
+with its approximate triple interval. Flag the corresponding relative
+offsets of this very transfer. The test is one interval intersection
+per run, no sampling or search at individual visits. By monotonicity
+the candidate y's again form an interval for each a. Total excess is
+bounded by 4 sigma G rows and in practice only counts occurrences of
+a in the two uncertain borders. Every false alarm pays a *known input
+letter*. In particular even a large empty bracket costs nothing there.
+No new global pass if attached to rank transfer, but the test,
+sampling, obtaining the candidate output commands and actual
+integration must all be accounted for.
+
+Repeat Q2 grid and criteria unchanged, including all allocated bytes
+reports and exactness guards. On corpus use an explicit run replay
+of this new step. With 42 alternatives, record number of intersected
+runs, repeated offsets and the candidate count. Choose fewest flags
+among simultaneous passes or minimum sum otherwise. Compare against
+both earlier choices in an economic test next.
