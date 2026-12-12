@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Locate the obstruction in #3053, #3076 and #3078 and document the shortest existing reviewed execution paths for Seat D, with no gate, tooling or authority changes."
 checkpoint = "journal/physical-admission"
 base = "30ef26e4c119a3ecf66488e98120947164a7c709"
-released = false
+released = true
