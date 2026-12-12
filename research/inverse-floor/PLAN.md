@@ -6298,3 +6298,27 @@ A phased requirement and permutation stride with gcd(w,n)>1
 need closing controls explicitly outside this test. No claim
 of pointer construction. Relate any threshold to the amount
 of spelling available in a charged record.
+
+CM7 result · ./radius.sh and python3 radius.py. A variable
+jump of maximum four gives a legitimate work witness at
+78.8054 ms (k=10 total service converted to wall by perfect
+balance), beating 89.9727 best fixed phase per block and
+90.0222 phase0. Its 53,255,691 demands x1 exceed the fixed
+52,426,724, yet cost 18.146 vs 21.056 cycles each. At w=3
+the bound is 60.0537 and the witness 106.109. At two the
+same bound rules out the goal at 105.1768. The special
+case w=1 has exact optimum from CM. This says nothing about
+a cheap producer or output. Try to resolve w=3 before using
+or rejecting it as a target.
+
+CM8 · Can all interval rent certificates possibly answer w=3?
+Grant arbitrary nonnegative private tolls, even independently
+priced covering constraints for every full 3-window. This
+class may have an exact finite barrier. Assign every query
+and every ideal cache interval 1/w of the full trace,
+allowing w times the ordinary private capacities on that
+trace. Test whether this valid fractional relaxation already
+fits the target at w=2,3,4 and at the other presets. If
+so, need a rounding obstruction or a construction using
+the corresponding uniform phase. Audit a one-sided bound
+from the direction of the Lagrangian before optimizing it.

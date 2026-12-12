@@ -108,3 +108,53 @@ This follows by subtracting the cheapest exit from the cost of the best retained
 [Reproduction](together.sh) with `python3 together.py` · [witness IDs](together_limits_choices.tsv) · [bounds](together_limits.tsv). For 4/12/36, ten chains, 4.905 GHz and 83.88 ms, the total budget is 4,114,314,000 cycles. Joint pricing at λ=16 certifies J = 10,784,692,757,852 / 1024 cycles. Thus s ≥ 401,100,783. A selected set of 410,559,120 erasures gives W = 4,114,239,280 cycles. The range is **47.81691% to 48.94448%** of raw positions. At 5 and 7 chains the ranges are 65.54280–67.51066% and 57.80539–58.80409%. These are work budgets under a hypothetical model, not a wall prediction.
 
 [Audit](corridor.cpp), `./corridor.sh` and `python3 corridor.py`. Reconstruct the primary coupons, check the lower price with separate held states and compute the upper on retained line addresses with a second solver that charges first sightings separately. All 1,724 selected rows agree. Private misses are 195,621,172 and 34,841,728. But the erasures form **55,890,864 separate runs**. 26,118,992 have length one. The largest covers 2,954 positions. To turn this witness into an economical proposal one must explain both the missing answers and the 55.89M potential resumptions. The calculation thus far deliberately gives them away.
+
+## A price on each position, before choosing the subsequence
+
+CM5–6. The preceding result certified the amount suppressed. To test the *shape* of those absences, a single total is insufficient. Here is a way to give every position an individual price valid under every possible choice of which addresses to keep.
+
+Freeze the CM3 nonnegative boundary tolls at the λ=16 certificate. On one cache line number the occurrences 1 through m in time order, using 0 for prefill. For retained occurrences a and b with none kept in between, let u,v be the accumulated inner and outer tolls on that interval. Put
+
+    g(a,b) = min(L3−L1, v + min(L2−L1, u)).
+
+A retained hit at b can have obtained its line at a. All choices about the line after arriving at b can start over. The optimum priced work for any set X of retained occurrences is
+
+    F(X) = L1 |X| + sum of g(a,b) over b in X, with a its predecessor or 0.
+
+This time there is **no** refresh at an erasure. Add the costs for all lines, then subtract the capacities times total tolls once. The result is a lower bound on every feasible work schedule with those retained positions. We will select X only after coupling the different lines in their true order.
+
+First, F is an interval coverage function plus the linear term. For l ≤ r define
+
+    z(l,r) = g(l−1,r) − g(l,r)
+    weight(l,r) = z(l,r) − z(l,r+1), with z(l,m+1)=0.
+
+These weights are nonnegative. The marginal from adding a fixed earlier pair of increments to u,v decreases as u and v increase. This follows first for the inner cap, then for the outer cap since both its remaining headroom and the uncapped marginal are nonincreasing. On selecting b after a, the newly covered intervals have a < l ≤ b ≤ r. Their weights telescope twice to g(a,b). This proves the identity including b=l. It implies monotonicity and submodularity by ordinary weighted coverage.
+
+Second, let f(k) be the minimum of F on sets of size k. This is a small shortest-path problem on each line. Take the lower convex hull of (k,f(k)). At consecutive **strict vertices** a<b the minimizing sets are nested. Indeed each strict vertex uniquely minimizes the cardinality objective for an open range of linear prices λ. At two different prices λ<μ, any minimizers X,Y of F(A)−price·|A| obey X⊆Y by comparing X to X∩Y and Y to X∪Y, adding and invoking submodularity. At a single strict vertex one can take two prices from its open range, proving uniqueness of the minimizing set itself.
+
+Give the occurrences added between the vertices the price p=(f(b)−f(a))/(b−a). For **every** subset Z,
+
+    sum of pᵢ on Z ≤ F(Z).
+
+For the step X⊂Y in this chain, the increase on adding Z∩(Y∖X) to X must cover its assigned price by optimality of X at the breakpoint. Adding it to just Z∩X can only increase this marginal. Sum along the chain. Conversely for a uniform penalty for omission this lower certificate is attained, by choosing the relevant hull vertex. Thus a position price vector can simultaneously reproduce every uniform penalty on the line.
+
+On the pin m≤16, so prices are exact in units 1/(720720·1024) cycle. For each line we independently looked for the most violated inequality by an unconstrained shortest path with the pᵢ subtracted. All passed. Across one copy there are 43,233,717 hull steps, of which 31,371,516 add several occurrences. The CM3 bound is recovered exactly. We round **down** to 1/1024 cycle per position for the next test. The average loss is below 0.00039 cycles per address. [Code](pricing.hpp) · [tests](pricing_test.log) · [results](pricing.tsv).
+
+## What does it take to resume?
+
+For a price λ per omitted position and γ per linear omitted run, use the original text order again. Compute the largest sum of pᵢ−λ on a union of intervals minus γ for each interval. The two-state recurrence is just the better of closing a previous interval and staying open, or opening a new one. Subtract this maximum from the total position prices, then subtract the rent allowance. This certifies a lower bound D on W + λs + γr simultaneously for every layout with W service, s erasures and r runs. Thus imposing a maximum s and a work budget also imposes a minimum r. The two endpoints are kept distinct. A gap reaching the last position counts once, even if no new address is needed. There are at most 1,724 terminal gaps, which one can subtract if only actual resumptions count.
+
+| Limit on positions erased | At least this many gaps | A feasible witness uses |
+|---|---:|---:|
+| 48% | 17,872,709 | None found in this family |
+| 49% | 1,308,009 | 52,924,362 |
+| 50% | 559,603 | 21,094,052 |
+| 52% | 176,495 | 2,045,916 |
+| 55% | 0 | 645,779 |
+| 60% | 0 | 226,100 |
+
+Same ten-chain service budget as above. These are bounds of markedly different sharpness. A direct 16-cycle serial charge for each run would require at least 48.85456% erased. There is a feasible schedule at 51.77661%. An extra 512 cycles per run gives 52.1348% and 57.1743%. Such charges are conditional. A calculation on a different path or in parallel with the chain does not qualify.
+
+For the witnesses use the selected path from the price recurrence and recompute both miss counts on the retained subsequence. Also include the earlier CM4 choices, keeping everything, and omitting a whole job. Search a fractional mixture, then assign **whole** jobs and check the resulting integers. The optimizer is used to find witnesses only. None of these operation lists are claimed to be constructible for free.
+
+Run `./pricing.sh`, `./islands_bound.sh`, `python3 islands_bound.py`, `./pathpick.sh` and `python3 pathpick.py`. These additionally use OpenMP, AVX2, NumPy and SciPy. [Prices and lower bounds](islands_bound.txt) · [work and choices](pathpick.txt) · [whole schedule](pathpick_choices.tsv).
