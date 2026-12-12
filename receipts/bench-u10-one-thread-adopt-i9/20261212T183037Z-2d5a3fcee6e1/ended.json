@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-u10-one-thread-adopt-i9/20261212T183037Z-2d5a3fcee6e1",
+ "ended_at": "2026-12-12T18:35:47Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-u10-one-thread-adopt-i9-20261212T183452Z.log",
+ "outcome": "passed",
+ "pin": "2d5a3fcee6e17df2e84f879d815e4a6194ac1b75",
+ "recipe": "bench-u10-one-thread-adopt-i9",
+ "schema": 1,
+ "started_at": "2026-12-12T18:30:37Z"
+}
