@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Under equal peak output and symbol reservations, do the historical paid scanner traces need foreknowledge of a small neighbour or is settling the reservation at the end of the worker enough? Secondary model only, no queue."
 checkpoint = "research/scan-reservations"
 base = "bcedfebf69fab75197045f79d4fb25757a9ea1f3"
-released = false
+released = true
