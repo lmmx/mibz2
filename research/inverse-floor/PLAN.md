@@ -6266,3 +6266,35 @@ at s caps 48%,49%,50%,52%,55%,60%,70%,100% and the primary
 ten-chain work budget. Include any failed targets and verify
 integer witnesses exactly. Use also work + γg at selected γ.
 Results give feasible patterns, not minimum counts in general.
+
+CM6 result · ./pathpick.sh and python3 pathpick.py. All 56
+priced path optimum sums matched the independent vector
+sweep. Private optima recalculated on the kept positions.
+No 48% witness in the pool. 49% 52,924,362 erasure runs.
+50% 21,094,052. 52% 2,045,916. 55% 645,779. 60% 226,100.
+With 100% cap, omitting entire blocks is cheap and this is
+an uninteresting solution (660 runs). 16 cycles per rejoin
+has a witness at 51.77661% and 8,043,367 runs. All figures
+concern granted omissions. Earlier minima bound some of
+these witnesses loosely. Summary and all whole choices in
+pathpick.txt and pathpick_choices.tsv.
+
+CM7 · If every pointer is magical, how far must it reach?
+Grant arbitrary holes, but force an address at least every
+w raw positions on the marked linear order, w=1..8,12,16,32.
+No restriction on which positions (including first),
+each answer names all suppressed positions at no cost,
+free re-entry. Precommit two questions. First, can the
+universal position prices from the ten-chain optimisation
+rule out a particular maximum w? Secondly does the
+price-minimising position set meet the service budget under
+actual offline misses? Evaluate also strict phases starting
+at the primary (every w positions) and best separate phase
+per block as references. Charge one dense address per retained
+position, unchanging dense 4-byte line layout with arbitrary
+content. Same private capacities, unlimited L3 and zero price
+for acquiring anything, successful operation or output.
+A phased requirement and permutation stride with gcd(w,n)>1
+need closing controls explicitly outside this test. No claim
+of pointer construction. Relate any threshold to the amount
+of spelling available in a charged record.
