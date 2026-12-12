@@ -5,11 +5,11 @@
   "custodian": "71e768ccf936771c",
   "custody_deadline": "2026-12-11T17:09:56Z",
   "mode": "swarm",
-  "reason": "Seat A Round 22 turn verified and peer PARKED FOR RESUME at 12:28Z: landed 58b0a8bdf2 on master (round/22 ref); no acks owed; lease 4aa48e4cc25f released; frontier hold session b2880a1ff2e9 released=true; peer idle, unpushed_work=false; depart 'work preserved'. Method changed per spend note (smaller exact instances, 32-62 s per process); no incidents. Round 22 waits on seat-b and seat-c. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Seat A resumed for Round 23 (start fe376248d3) at 13:08Z; no acks owed; native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-11T15:09:56Z",
   "state": "active",
   "unarchived": 0,
-  "updated_at": "2026-12-12T12:27:56Z"
+  "updated_at": "2026-12-12T13:08:31Z"
 }
