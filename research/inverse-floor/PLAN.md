@@ -2460,3 +2460,32 @@ consumer, require ≥8% construction decrease and ≥3% wall
 decrease by paired median to advance; no i9 inference.
 Then reason again about the actual number of actions,
 holes, inlining, and the dominant sub-stage.
+
+AO result · NO. See back.tsv, back.log, back.py. The
+9 shuffled serial VM paid runs (trusted streams, no pool)
+have medians for baseline T of 63.71 / 105.12 / 23.42 ms
+in first / induce / wire, total wall 452.31 ms ×1.
+Dense ordinal is closest at 0.986 acquisition and 1.0165
+wall by median paired ratio, even the fastest slab K512
+1.052 and 1.034. Reverse spelling lost every trial against
+forward T, ~9–13% more time despite valid exact reversal.
+The 1,010,927 ribbons at K128 still took 31.74 ms, despite
+nearly all rows supporting wide stores. Address ownership
+alone didn't change this calculation. The stand-alone name
+vector holds 1,056,848–1,089,584 allocated bytes including
+metadata per context, plus the extra slots in the shared
+edge arena. The 'resident' column is live length at stream
+end, 'allocated' the retained capacity. Names have their
+own vector instead of using the stock resize of 'buffer'.
+7 tests including restoration under short and multiple
+cycles. Zero declines on the corpus, zero short fallbacks
+at m≥96, same 26,571,866 ordered occurrences as T, nominal
+lane steps 30,744,320 vs 30,814,208 from the other end.
+The checked slow path repeats the entire marked code cycle
+on a short block. Failure of the tour's covered length also
+takes it, even if all U are reachable. A disjoint thick
+component may exist on arbitrary L.
+
+The bulk of this cost is the common interval induction.
+For a new destination we must reconsider its result rather
+than putting cheaper names immediately above and below it.
