@@ -26,7 +26,7 @@ struct Net {
         int i=order();v.emplace_back();return i;
     }
     int add(int i,int j,int w,int label){
-        assert(w>0&&label>0);
+        assert(w>0&&label>=0); // allow empty connector words
         int t=size();e.push_back({{i,j},w,label});n+=w;v[j].w+=w;return t;
     }
     void append(List& a,List b,int s){

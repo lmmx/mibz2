@@ -27,6 +27,7 @@ struct Words {
         stack.push_back(w);
         while(!stack.empty()){
             int j=stack.back();stack.pop_back();
+            if(j==0)continue;
             if(j<=256){assert(j>0);output.push_back(Byte(j-1));continue;}
             auto x=names[j];stack.push_back(x.d);
             if(x.a<0){
