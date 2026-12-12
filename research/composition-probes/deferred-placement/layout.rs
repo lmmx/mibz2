@@ -5,8 +5,8 @@ use mibz2::{block::Symbols, Kernels};
 use std::ops::Range;
 
 pub struct Pieces {
-    // Physical intervals, in increasing row order.
-    spans: Vec<Range<usize>>,
+    // Physical intervals. Witnesses use increasing row order.
+    pub(crate) spans: Vec<Range<usize>>,
     pub order: [Vec<u16>; 2],
 }
 
