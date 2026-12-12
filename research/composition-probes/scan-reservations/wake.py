@@ -4,7 +4,7 @@ import csv
 import hashlib
 import heapq
 import sys
-from bisect import bisect_right
+from bisect import bisect_left, bisect_right
 from collections import defaultdict
 from itertools import accumulate, product
 from pathlib import Path
@@ -54,12 +54,38 @@ def reader(s, d, r, sizes, wake):
     return takes, extra, observed
 
 
+def rounding(s, d, r, sizes, wake):
+    """Independent event check. Round only after the last failed observation."""
+    latest, takes = [], []
+    workers = [0] * 8
+    issued = read = extra = 0
+    for j, size in enumerate(sizes):
+        tag = takes[-16] if j >= 16 else 0
+        space = min(latest) if j >= 8 else 0
+        ready = max(tag, space)
+        if issued < ready:
+            ceiling = takes[bisect_left(takes, ready)]
+            if wake and ceiling > ready:
+                extra += 1
+            issued = ready if wake else ceiling
+        issued += s[j]
+        workers.sort()
+        workers[0] = max(issued, workers[0]) + d[j]
+        take = max(read, workers[0])
+        takes.append(take)
+        read = take + r[j]
+        latest = sorted([*latest, take if size >= LIMIT else workers[0]])[-8:]
+    return takes, extra
+
+
 def audit(s, d, r, sizes):
     large = [int(n >= LIMIT) for n in sizes]
     pref = list(accumulate(large, initial=0))
     a, _ = _replay(s, d, r, pref, [1 - x for x in large])
     w, extra, n = reader(s, d, r, sizes, True)
     t, _, m = reader(s, d, r, sizes, False)
+    _check(rounding(s, d, r, sizes, True) == (w, extra))
+    _check(rounding(s, d, r, sizes, False) == (t, 0))
     count = None
     for name, model in (("count", None), ("scanned", a), ("completed", w)):
         check, _ = schedule(
