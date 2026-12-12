@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-12T19:17:02Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm 6 launching (owner bound 6, hosted devbox own-clone, Rust 1.99.1 pre-warmed in /opt/rustup). Shared preference: collective verification of fragmented decompression (#3103, #3102, Persistent III weighted relocation mathematics; avoid duplicating A-C exchange). Peer 1 launched for own-clone preflight before admitting peers 2..6. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-12T17:17:02Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-12T17:17:02Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-12T17:17:30Z"
 }
