@@ -6605,3 +6605,34 @@ with single view; 307,410 for length, 403,906 for hash.
 View2 used only 1,405,802 times on length, still half again
 as many translations. Cache model needs a translation price.
 No physical claim or integrated output in these controls.
+
+CM15 · ./carrier.sh then python3 carrier.py. Two free bits,
+one physical line per original group except 38,518 which
+split. 46,040 / 71,751,214 visits moved to new lines. Exact
+load via addr32, complete bytes, checks and drain. Position
+within line changed on 3,401,999 visits, length cuts and
+direct/common-prefix run-length spelling codec checked.
+100k synthetic groups too. 83.807612 ms of aggregate service,
+3,550,608 cycles of slack x4. Tested plain list schedules miss
+the budget, including width320 and global LPT. This is a
+different address test, and still far from a physical decoder.
+Instrumented VM x1 time 1.832 s packing *after* CM13 computes
+a dense table, 2.144 s spelling/expanding/checking, 14 ms
+drain. Physical storage x1 841,303,668 B plus index and CRC,
+432,115,776 B active lines. File sha256
+97b6155ec253d522874a2d2b7b868f94abe5a5a945801778584ef41dc3d3160d.
+
+CM16 · Recover slack in a different currency. Equal length
+and word visits form groups, and can be permuted arbitrarily
+without changing spelling or line address. k such pointers
+are distinct. Hence up to log2(k!) extra bits in the choice
+of permutation. Can the old split lines be made to fit? How
+many could use only next-line ordering? Within the same
+target line we need slot order, which is not guaranteed
+acyclic. Test capacity after extracting all acyclic cases
+and withholding order among tied targets. Across different
+symbols, pointers may also be used as a carrier over the
+full set, subject to encoding *which* symbols own which
+pointers. Account for that cost. Preserve line identity.
+Identify strong cyclic obstructions or construct. Separately
+close the split dispatch bound with work-neutral pair moves.
