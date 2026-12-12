@@ -6540,3 +6540,49 @@ First audit occupancy and spelling lengths. Check the prior
 file using a second implementation with stock bzip2 CRC and
 stream checks before moving on. Investigate tighter placement
 or freeing the pointer from coordinated spelling if necessary.
+
+CM14 a · The independent receipt, including a second
+bit-addressing implementation, is in singleline.log (see
+three.md). Journal 61ccc46cb. ./credit.sh counts the CM13
+physical lines and their simplest word budgets. This is a
+screen, without a joint decoder assigning the modes. Among
+2,730,350 full lines 2,607,375 have a unique word and length.
+1,432,400 of the 2,353,835 visits beyond the basic packing
+budget have one usable word and various lengths at k=16.
+This immediately suggests moving the lengths onto the slot
+number. For any full or padded line of a common word there
+are only 153 pairs of cuts into consecutive groups 1,2,3.
+One byte suffices. Scatter this byte and a common 24-bit word
+in the 32 discarded bits across the sixteen words.
+
+CM14 b · Check x86-64 addr32 actual. CM13 trace comparisons
+for pointer alone with normalized plain, addr32 plain,
+top two bits arbitrary, top two and one view arbitrary, and
+CM13 needing a mask. No emission for any of these diagnostic
+controls. Disassemble, assert equal final pointers, all
+addresses. Use a short repeated all-L1 synthetic control.
+Three repetitions on same VM with randomized within-block
+variant order. Inspect time, page occupancy and control. A
+different path to 4-cycle addressing is to use a 32-bit
+absolute low-address byte pointer, prebiasing at build and
+getting rid of both a base register and multiplication.
+No top bits then. If effective address generation has
+latency ≥5 for the other forms at L1 the tight packing may
+not help at all. Keep this as a separate diagnostic.
+
+CM15 · Try an actual zero-alias construction with two spare
+bits. The line has 32 bits independent of occupancy, then
+30 bits per vacant slot. Keep length groups and monotone
+spell within each. Measure redundant requests and price of
+**splitting** lines in two for the exceptional cases as a
+diagnostic, where the original address test is relaxed but
+identity of every old line otherwise preserved. Seek a
+second solution: choose which address to turn on or off,
+subject to the same three-step rule, so the old line
+identity survives, and price exceptions and orientation
+jointly. Can also allow one extra bit via aliases, test
+direct access, and handle a rare overflow by reducing all
+steps to one inside the line only if the new budget fits.
+Keep comparison with deliberately redundant metadata load
+inside line as well as coordinated next address. Later
+test physical schedule feasibility or reject on evidence.
