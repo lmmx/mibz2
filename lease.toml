@@ -1,0 +1,13 @@
+id = "decoder-composition--shared-spelling-fields"
+holder = "codex"
+instance = "75b154046cbcf92a"
+session = "9f41dce167ec"
+claimed_at = "2026-12-12T22:08:29+00:00"
+expires = "2026-12-12T23:47:29+00:00"
+owned_paths = ["research/composition-probes/shared-spelling-fields/"]
+mechanisms = ["shared-spelling-fields"]
+programmes = ["decoder-composition"]
+question = "Can the bits of a permanent step address do double duty as the address of its spelling? Compare a streaming split representation with III's four-head same-line name on both of the supplied rooted programs, through real reads and exact bytes. Local diagnostic, no i9 spend or decoder change."
+checkpoint = "research/shared-spelling-fields"
+base = "fc5336ce5aa3408eba2c32871bcaf447480eb6cb"
+released = false
