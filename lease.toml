@@ -1,0 +1,14 @@
+id = "decoder-composition--tour-release"
+holder = "codex"
+instance = "0c278ebc26970b3a"
+session = "01a3d2a79f47"
+claimed_at = "2026-12-12T14:02:27+00:00"
+expires = "2026-12-12T18:02:27+00:00"
+owned_paths = ["research/composition-probes/tour-release/"]
+mechanisms = ["tour-symbol-availability-interaction"]
+programmes = ["decoder-composition"]
+question = "Does removing scan dependence restore the elapsed value of earlier sentinel completion at D10, and where do released worker intervals land relative to ordered consumption?"
+draws_on = ["6c65738016f404c58a8fcaa6a8a9b575f0e73739:research/composition-probes/sentinel-tour-paid"]
+checkpoint = "research/tour-release"
+base = "22d31596cb32cde7a0efc2b1ad3abfd26424fa30"
+released = false
