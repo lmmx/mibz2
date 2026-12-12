@@ -1,0 +1,6 @@
+first failure False category 0 b 1 words ('00', '01', '1') maxima (3, 3, 3, 4)
+first failure False category 1 b 1 words ('00', '01', '1') maxima (3, 3, 3, 4)
+first failure False category 2 b 1 words ('00', '01', '1') maxima (3, 3, 3, 4)
+first failure True category 2 b 2 words ('00', '01', '10', '11') maxima (4, 4, 6, 6)
+cases False 5970
+cases True 390
