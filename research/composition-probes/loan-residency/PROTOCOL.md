@@ -117,3 +117,19 @@ Test whether the weighted reservation preserves at least 99% of the
 exact permission count at **each** budget. Replay both reservations.
 No claim to have the program size before building it, to validate a
 count without its earlier context, or to infer timing from this bound.
+
+### Exactness check after the reservation test
+
+The weighted estimate retained all permission counts. The checker
+and [III's latest note](../../../docs/journal/2026-12-08-exchange/interventions/2026-12-12-1614-inverse-causality.md)
+both find 12,030 cyclic candidates, 12,029 accepted. Our only extra
+is on one length-one block. That fact alone is not a certificate
+available without the order. Before evaluating an order-independent
+sufficient condition, check for overlapping candidate starts at cyclic
+distances 1 to 4 with I(aaaaa) or I(aaaabbbb), and for a candidate
+among the last four starts by four LF steps from primary. Fewer than
+four bytes never expand. If all tests exclude hazards, use the signed
+sum of candidate corrections for the exact output size. Otherwise
+abstain and keep the safe reservation. Check every accepted claim
+against expansion, include short periodic and invalid raw tests.
+Report coverage on all 431. Same local time box.
