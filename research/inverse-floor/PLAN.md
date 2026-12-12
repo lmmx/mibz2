@@ -740,3 +740,41 @@ all 431 input blocks. Charge 12B per sample plus alphabet offsets and
 flagged, <=5% n auxiliary work space (samples and flags), report
 issuance prices separately. If none, pick minimum sum and look at
 why. Use a second registered test before timing the evaluator.
+
+Q census · NEGATIVE. All marked binary columns (18,434 mark choices)
+and all splits of binary words through length 10 check out. 12,030
+true cyclic starts, 11,610 flagged commands in the exact construction.
+G=64 minimises sum of flagged fraction and auxiliary fraction, at
+5.243% and 8.114%, missing both. 929,193 retained runs give 662,059
+candidate starts and 472,541 flagged commands. G=32 2.80% / 11.01%.
+All 431 output event lists exact even with coarser grids. See cover.tsv,
+cover.py. These are structural costs, with dense projection and extra
+verification outside the score.
+
+### Q2 · enclose holes as well as letters
+
+A region of a letter's occurrence graph with width W, mass H has
+uncertainty at a rank query of at most min(H, W-H). Greedily extend a
+cluster of complete same-letter runs as long as this minimum is <=G
+and the gap to the preceding same-letter run is <J. Close it *before*
+a run that would violate either test. Store a single u64 triple
+(start row, past row, first occurrence number) per cluster. Its mass
+follows from the next record or total. Outside every cluster including
+the gaps the rank is exact. Inside, the first and last letters are
+known and both endpoint constraints apply. Singletons and uniform
+regions are exact no matter how long. A G-trigger requires adjacent
+clusters of combined mass >G, so <=2n/(G+1) such splits. Each pair
+is disjoint from all but its two neighbours. A J-trigger charges a
+disjoint gap of at least J for that symbol, at most sigma n/J splits.
+Thus <= sigma+2n/(G+1)+sigma n/J, or sigma+2n/(G+1) without gap
+limit. The Q over-coverage bound holds with G in place of G-1.
+
+Use Q census and tests. Grid G=32,64,128,256,512,1024,2048;
+J=128,512,2048,8192,32768,unbounded. Charge actual 8B per cluster,
+all vector, alphabet and interval headers, and 4B per flag. Distinguish
+logical occupied bytes from allocated; working memory reused among
+blocks. Keep the old <=5% simultaneous criteria. Select the fewest
+flags among passing cells (break ties by auxiliary total); otherwise
+keep the minimum sum and compare the best attainable Pareto cells.
+Test G=0 and small gaps in unit checks. Time the earlier Q choice
+and this distinct mechanism separately in the next evaluation.
