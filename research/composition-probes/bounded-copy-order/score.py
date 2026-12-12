@@ -52,5 +52,21 @@ def screen(path):
     return earned
 
 
+def charge(path):
+    """Apply the compact-history comparison after the bounded replay earns it."""
+    rows = panel(path, "NB")
+    med = statistics.median
+    for a in "NB":
+        print(f"{a} median {med(r[a] for r in rows):.4f} ms")
+    delta = med(r["N"] - r["B"] for r in rows)
+    ratio = med(r["B"] / r["N"] for r in rows)
+    wins = sum(r["B"] < r["N"] for r in rows)
+    print(f"N-B {delta:+.4f} ms, positive {wins}/12, median B/N {ratio:.5f}")
+    print("Compact history reduction", "supported" if wins >= 10 and ratio <= 0.95 else "stop")
+
+
 if __name__ == "__main__":
-    screen(sys.argv[1])
+    proceed = screen(sys.argv[1])
+    if len(sys.argv) == 3:
+        check(proceed)
+        charge(sys.argv[2])

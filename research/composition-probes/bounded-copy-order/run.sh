@@ -22,7 +22,12 @@ printf 'untrusted fixture\n' > "$d/negative"
 if check_fixture "$d/negative" "$d/raw" 2>/dev/null; then exit 1; fi
 if check_fixture "$d/joined.bin" "$d/negative" 2>/dev/null; then exit 1; fi
 opt=(--edition 2021 -O -C target-cpu=skylake)
-rustc "${opt[@]}" --test "$p/replay.rs" -o "$d/check"
+unit=replay
+if [[ ${2:-screen} == charge ]]; then
+    python3 -B "$p/score.py" "$p/screen.tsv" | grep -Fx "Bounded construction earned" >&2
+    unit=charge
+fi
+rustc "${opt[@]}" --test "$p/$unit.rs" -o "$d/check"
 "$d/check" >&2
-rustc "${opt[@]}" "$p/replay.rs" -o "$d/replay"
-"$d/replay" "$d/joined.bin" "$d/raw"
+rustc "${opt[@]}" "$p/$unit.rs" -o "$d/$unit"
+"$d/$unit" "$d/joined.bin" "$d/raw"
