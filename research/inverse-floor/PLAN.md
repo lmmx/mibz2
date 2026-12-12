@@ -6650,3 +6650,18 @@ bursts and loan reuse, assuming unlimited execution on one
 additional lane. The trial is about the cap on delivery
 work with these fixed service vectors. It does not model
 CRC or claim a bandwidth rate on any physical processor.
+
+CM16 b · ./handoff.sh initial 933 jobs x4, two loan credits per
+lane, group release after ordered consumer, ten worker clocks.
+Immediate success with 3 swaps from FIFO for both, CM15
+tolerates 32 B/cy but missed with 16 B/cy. Motivation to
+isolate exact threshold. For any subset J of jobs, completion
+time D leaves at least sum of the k smallest consumer suffix
+lengths on J unused between every lane's last job of J and
+D. Occupancy lower certificate follows even with unlimited
+loans. Maximize efficiently via top-k suffix. Test reverse
+scheduling from terminal consumption using this certificate.
+Screen integer consumer bytes/cycle around threshold. Verify
+cap/precedence independently from a saved assignment including
+the tiny final job. Count each wait once only. No comparisons
+of isolated costs added to hardware.
