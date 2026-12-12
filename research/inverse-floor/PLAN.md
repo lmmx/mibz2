@@ -6002,3 +6002,44 @@ Separately check every occurrence by exact comparison and
 CRC on output at the audit boundary. No i9 claim. Explore
 whether the direct method dominates CI end to end, and how
 much late work one can remove at what *measured* joint cost.
+
+CK result · all three controls pass, no robust joint wall gain.
+Run ./arising.sh && python3 arising.py. A premature secondary
+reader was separately tried while the file was still being
+written and rejected the partial record. Completed reader
+e9bcf45a… passed. All 23,069,887 seed bytes, 1,867,029
+gap commands and 1,962,331 requests equal CJ in Rust.
+W writes 229,390,279 bytes including 19,690,083 deliberate
+extra stores from 8-byte short inlining. G deposits 42,759,970
+including the same overpaint, then holds 15,712,440 B and an
+early loan. The 32-byte low pad and eight-byte high tail are
+private, and the high read shifts out. A fresh donor can never
+contain a hole by the short-containment lemma. A mixed partial
+donor would invalidate the construction. Additional explicit
+loan resize in this schedule 170,085,038 B across the primary
+episodes and zero in the open modes immediately reusing their
+sizes. All early requests including resize are wasted on
+check failure. These are logical requests, not DRAM totals.
+
+Largest occupied scratch (script with per-worker vector
+capacity plus loan capacity, primary) 1,453,840 C, 1,545,732
+S, 1,197,572 G, 902,660 W. Add up to 5,984,188 actual hot
+strip bytes including page and active verification charges
+but excluding allocator slack, weights, ownership, parser
+and harness. W has 0 primary script bytes; an open W still
+has 542,424 logical bytes x1 of nontrivial paths and switches.
+The latter price omits the trivial port in each small case.
+C 33,375,795 B primary is the 8-byte guard convention,
+plus 24 B/block for the 32-byte reversed CJ version.
+
+Instrumented VM serial paired block medians S,G,W to C
+from prepared weights through delivery (independent order
+consumer and audits separate), primary 1.02778 1.01556
+1.02447, open ascending 1.02933 .99611 1.01571, descending
+1.02933 .98133 .99793. No reason to infer a robust gain.
+Prior CK inference of an execution policy from a recursion
+invariant survives. The compiler as an independent phase
+is dispensable; its decisions, storage and placement are
+only moved or reformulated. 1.06–1.18 seconds of first walk
+per copy after preparing weighted strips dominates questions
+about the late schedule here.

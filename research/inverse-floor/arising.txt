@@ -1,0 +1,63 @@
+mode 0
+C fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 0 0 0 0 33374071 33375795 170084998 0
+   peaks reserved capacity held strips active 553840 900000 1453840 5984188 7438028
+   ms init build bind emit total 278.944 1075.011 0.484 75.466 1429.905
+   build paired q25 med q75 wins 1.0 1.0 1.0 0
+   total paired q25 med q75 wins 1.0 1.0 1.0 0
+S fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 281706 0 59744928 46262511 46264235 170085038 0
+   peaks reserved capacity held strips active 645692 900040 1545732 5984188 7529920
+   ms init build bind emit total 275.611 1180.482 0.51 45.193 1501.795
+   build paired q25 med q75 wins 0.98498 1.06147 1.177 69
+   total paired q25 med q75 wins 0.94791 1.02778 1.11528 92
+G fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 42759970 0 15710716 15712440 170085038 212845008
+   peaks reserved capacity held strips active 297532 900040 1197572 5984188 7181760
+   ms init build bind emit total 286.523 1152.677 0.513 32.608 1472.321
+   build paired q25 med q75 wins 0.96288 1.05912 1.17158 72
+   total paired q25 med q75 wins 0.92717 1.01556 1.11377 97
+W fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 229390279 0 0 0 170085038 399475317
+   peaks reserved capacity held strips active 2620 900040 902660 5984188 6886848
+   ms init build bind emit total 287.915 1151.565 0.491 0.017 1439.987
+   build paired q25 med q75 wins 0.98785 1.09617 1.17925 63
+   total paired q25 med q75 wins 0.92137 1.02447 1.10952 100
+mode 1
+C fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 0 0 0 0 33394831 33938979 0 0
+   peaks reserved capacity held strips active 553840 900000 1453840 5984956 7438796
+   ms init build bind emit total 238.066 1105.352 1.12 62.509 1407.048
+   build paired q25 med q75 wins 1.0 1.0 1.0 0
+   total paired q25 med q75 wins 1.0 1.0 1.0 0
+S fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 0 59549728 46238111 46782259 0 0
+   peaks reserved capacity held strips active 645692 900040 1545732 5984956 7530688
+   ms init build bind emit total 222.168 1110.228 1.028 49.795 1383.219
+   build paired q25 med q75 wins 0.96109 1.04757 1.13244 77
+   total paired q25 med q75 wins 0.95274 1.02933 1.10322 89
+G fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 42759970 0 15710716 16254864 0 42759970
+   peaks reserved capacity held strips active 297532 900040 1197572 5984956 7182528
+   ms init build bind emit total 223.743 1085.698 1.151 25.722 1336.314
+   build paired q25 med q75 wins 0.91977 1.03159 1.1198 97
+   total paired q25 med q75 wins 0.90264 0.99611 1.07922 122
+W fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 229390279 0 0 542424 0 229390279
+   peaks reserved capacity held strips active 2620 900040 902660 5984956 6887616
+   ms init build bind emit total 224.877 1122.019 1.005 0.015 1347.917
+   build paired q25 med q75 wins 0.96933 1.08162 1.14267 77
+   total paired q25 med q75 wins 0.92529 1.01571 1.08115 103
+mode 2
+C fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 0 0 0 0 33393619 33937767 0 0
+   peaks reserved capacity held strips active 553840 900000 1453840 5985036 7438876
+   ms init build bind emit total 231.861 1058.49 0.904 60.018 1351.274
+   build paired q25 med q75 wins 1.0 1.0 1.0 0
+   total paired q25 med q75 wins 1.0 1.0 1.0 0
+S fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 0 59525152 46235039 46779187 0 0
+   peaks reserved capacity held strips active 645692 900040 1545732 5985036 7530768
+   ms init build bind emit total 221.975 1107.086 0.92 42.832 1372.814
+   build paired q25 med q75 wins 0.98405 1.0603 1.13804 70
+   total paired q25 med q75 wins 0.95287 1.02933 1.11276 92
+G fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 42759970 0 15710716 16254864 0 42759970
+   peaks reserved capacity held strips active 297532 900040 1197572 5985036 7182608
+   ms init build bind emit total 226.435 1128.549 1.0 21.403 1377.387
+   build paired q25 med q75 wins 0.93531 1.02341 1.09668 96
+   total paired q25 med q75 wins 0.92001 0.98133 1.05791 136
+W fresh refs stray grow early deposit deferred late resize before_check 23069887 1962331 19690083 0 229390279 0 0 542424 0 229390279
+   peaks reserved capacity held strips active 2620 900040 902660 5985036 6887696
+   ms init build bind emit total 217.752 1129.195 0.868 0.015 1347.829
+   build paired q25 med q75 wins 0.98566 1.07659 1.14345 62
+   total paired q25 med q75 wins 0.92942 0.99793 1.06952 117

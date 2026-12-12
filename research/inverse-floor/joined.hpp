@@ -92,10 +92,10 @@ struct Late{
     wide bytes()const{return 4+ops.size()*4+seed.size()+seg.size()*12;}
     wide held()const{return sizeof(Late)+ops.capacity()*4+seed.capacity()+seg.capacity()*12;}
 };
-template<bool Joint>struct Compiler{
+template<bool Joint,class Policy=Late>struct Compiler{
     using C=lift::Channels<1>;
     using Stripe=Encode::Stripe;
-    Encode env;Late late;
+    Encode env;Policy late;
     V<Reg> frames;V<u> proof;
     C::States s;u h=0,recovered=0,folded=0,issued=0;
     const C&t=lift::table<1>;
@@ -118,7 +118,12 @@ template<bool Joint>struct Compiler{
             w=late.recent(v.length);recovered++;
         }else{
             auto diff=plus(s.z[0],before);
-            if constexpr(Joint)w=badge::normal(diff,origin,Ticket::base(origin,v.length));
+            if constexpr(Joint){
+                u tag;
+                if constexpr(requires{late.address(origin,v.length);})tag=late.address(origin,v.length);
+                else tag=Ticket::base(origin,v.length);
+                w=badge::normal(diff,origin,tag);
+            }
             else w=wide(origin)<<32|t.norm({{diff}},origin)[0];
             folded++;
         }
