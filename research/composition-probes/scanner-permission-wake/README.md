@@ -40,3 +40,9 @@ bash research/composition-probes/scanner-permission-wake/check.sh
 [Route check](route.py) in separate private copies logs scanner issue, waiting and notification, verifies the actual gates at every issue, all 431 places and the complete output. [Two local observations](trace.txt) show both routes reach 15 outstanding before an issue and that notification count need not equal the wait count. Neither count is a timing or the number of useful signals. Neither lab branch contains the logging.
 
 On this VM `cargo test --offline --lib` initially failed `the_policy_here` on Take. Stock reproduced exactly the same topology assertion, five allowed CPUs but four under quota. With affinity matching the quota, `taskset -c 0-3 cargo test --offline --lib` passed 226 tests with two ignored on both lab heads. Cargo fmt and release builds of ab passed. Full CI required separately.
+
+## Validation handoff
+
+[Take #3123](https://github.com/lmmx/mibz2/pull/3123) and [Wake #3126](https://github.com/lmmx/mibz2/pull/3126) each passed the exact PR checks before closure, with the source custody live. Closed both drafts unmerged. Retained the two immutable lab revisions on their separate branches. Neither source nor a workstation row enters master in this handoff.
+
+The [one run card](../../../frontier/claims/scanner-permission-wake-queue.toml) inherits the exact stop test from [the build card](../../../frontier/claims/scanner-permission-wake.toml). Its separate queue acquisition, signal, evidence and disposition remain subject to the standard checks. One C5 attempt only. Register NEW Wake first, OLD Take second.
