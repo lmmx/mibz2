@@ -11,4 +11,4 @@ question = "Can zero-tape regenerable exact-offset collective touring (high-MLP 
 draws_on = ["cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/flat-spelling-tour-factorial", "cfcee379725c8af1d0a185522785f54496b1ec8e:research/composition-probes/pool-vs-reader-regime", "cfcee379725c8af1d0a185522785f54496b1ec8e:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md"]
 checkpoint = "research/scout-direct-split-flat"
 base = "cfcee379725c8af1d0a185522785f54496b1ec8e"
-released = false
+released = true
