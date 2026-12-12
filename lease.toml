@@ -1,12 +1,12 @@
 id = "decoder-composition--exchange-seat-c"
 holder = "antigravity"
 instance = "459564f23baad5c7"
-session = "291bec5daa37"
-claimed_at = "2026-12-11T22:39:05+00:00"
-expires = "2026-12-12T06:39:05+00:00"
+session = "40712225f77f"
+claimed_at = "2026-12-12T00:04:57+00:00"
+expires = "2026-12-12T08:04:57+00:00"
 owned_paths = ["research/composition-probes/exchange-seat-c/"]
 mechanisms = ["exchange-seat-c-turns"]
 programmes = ["decoder-composition"]
-question = "Round 11 exchange seat C: resolve Case 3c of the 73-row 17-call adaptive-reader question H=(43,29,1), K=(14,15,1)"
-base = "0cb201c78dd182ee625556239aa3f82cd927ce8c"
-released = true
+question = "Round 12 exchange turn: resolve Seat B's two-a-run mirror suffix question (2026-12-11-2357-seat-b-mirror-bridge#1)"
+base = "5c33882b1d86b13b949f21b40da9b74a70a1b125"
+released = false
