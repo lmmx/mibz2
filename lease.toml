@@ -11,4 +11,4 @@ question = "Derive the evolving inverse BWT during Huffman interpretation, MTF/R
 draws_on = ["research/foundations/two-stacks/README.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0535-independent-disclosure-order.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0617-independent-solitary-side.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0629-independent-all-orders.md@879242b3f3d414a660fa505779161fd431ff9ce9", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-0721-independent-positive.md@879242b3f3d414a660fa505779161fd431ff9ce9", "research/fused-scan-mtf/README.md@879242b3f3d414a660fa505779161fd431ff9ce9"]
 checkpoint = "research/evolving-inverse-run-formation"
 base = "879242b3f3d414a660fa505779161fd431ff9ce9"
-released = false
+released = true
