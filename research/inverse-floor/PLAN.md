@@ -1838,3 +1838,72 @@ linear control simultaneously removes piece bookkeeping, supplies
 order, splits the seam and makes the command stream sequential.
 Separate those interventions before pricing a residual ordering
 problem.
+
+### AF · split the physical order from the information in it
+
+Eight k8 direct layouts in the same randomized service, D and k8
+linear as repeat controls. Cross three binary interventions.
+
+* Oracle the short itinerary alone (same slot values in an array,
+  skip link chasing and reversal, no cut changes).
+* Lay out unique *command lists* by first use, retain IDs, all
+  aliases and local cuts. No other field can infer the order for
+  free. Each occurrence still has its own alarms.
+* Lay out unique *source chunks* by first use, without changing any
+  copied byte or length, including length of the guard.
+
+The latter two are explicitly supplied WYSIWYG layouts. Report their
+initialization costs separately. If merely ordering slots buys <10%
+paired in the original and in the fully repacked case, look away
+from the residual graph as an explanatory variable in the evaluator.
+Otherwise revisit it. If either layout change is worth ≥10%, seek a
+constructor that fuses or approximates first-use order without
+writing everything twice. Check interactions by ratios of paired
+ratios. Same seven rounds and parity gate as AE.
+
+AF result · no support for attacking the last 84,205 links in
+isolation. Skipping them gave 1.024, 1.007 paired in the original
+and 1.091, 1.008 in the repacked layout. Changing source layout
+alone gave **0.871 and 0.695**. Changing list layout alone 0.997,
+0.961. Both jointly 0.760, 0.900. Enough to investigate source
+layout. The 3-way multiplicative interaction ranges 0.53–6.22
+and 0.42–3.91. D itself has 135–257 and 85–183 ms ranges.
+The variation is too large to assign the interaction a sign.
+One-time preparation of the four carts, 11, 21, 133, 81 ms
+per copy including cloning and construction of oracle ready queue.
+The non-reordered list here has the same ID space. Reorder lists
+and the IDs change to keep the same two-entry bound lookup.
+
+### AF2 · stability under a different shuffle
+
+Repeat AF unchanged except for shuffle seed and 11 rounds. Add
+a diagnostic for whole-process user + system time via /proc/self/stat
+outside the wall interval (centisecond ticks here). Also read guest
+steal deltas from /proc/stat for diagnosis. No trimming. Require both
+source-only ratios <0.90 again for a persistent signal, report
+interaction ranges. Timing is specific to this VM.
+
+AF2 result · PARTIAL SIGNAL. Source-only 0.8574 and 0.9111
+(process CPU ratios 0.857 and 0.906) narrowly misses the second
+threshold. Every serial ratio below one, range 0.800–0.922.
+Links alone 1.078 and 0.867 (CPU 1.083 and 0.971). Both
+layouts with real order have medians 179.0, 104.33 against
+original 224.98, 133.56 and D 132.5, 102.01. Interactions
+remain too wide for confident interpretation. Steal5 is the
+increment in reported guest-wide steal ticks in ms over the
+interval for all five CPUs. Do not subtract that from the
+wall time. Variation cannot be removed by inspection.
+
+A practical improvement follows even from the partial signal.
+Once all event pairs are constructed, walk only the small
+final links. Visit each distinct packet in order of first
+use and run the compiler then. Allocate hot chunks on first
+use and stream literals at this visit. The compiler may visit
+the within-packet pieces backwards (LF order), so literal
+islands may be stored in opposite physical order within a
+word. A reverse stack per long label or a pre-count of
+space can buy exact forward order. Neither layout needs a
+second copy of the whole pool. No claimed speed of this
+constructor. The serious error was to regard the low
+number of visits as an automatic price for evaluating the
+long hidden labels. Use it to **choose an order of work**.
