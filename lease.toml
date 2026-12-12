@@ -11,4 +11,4 @@ question = "Does the independent width-16 result at cacaa467e survive a paid dir
 draws_on = ["cacaa467e5db6ec8cebf5ded62169f05468dc330:research/inverse-floor"]
 checkpoint = "research/sentinel-tour-paid"
 base = "bfa9fbd8dcdc1e260275d4ea355049e5497411dd"
-released = false
+released = true
