@@ -58,6 +58,7 @@ nav = [
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "A physical research glider" = "blog/2026-12-12-a-physical-research-glider.md" },
     { "Gliding past barriers in a research relay" = "blog/2026-12-11-sequencing-research-turns.md" },
     { "A band cap cannot guarantee progress" = "blog/2026-12-09-bounded-bands-and-progress.md" },
     { "The return boundary" = "blog/2026-12-08-the-return-boundary.md" },
@@ -324,6 +325,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-12-a-physical-research-glider.md" = "Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine." },
   { "blog/2026-12-11-sequencing-research-turns.md" = "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum." },
   { "blog/2026-12-09-bounded-bands-and-progress.md" = "A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts." },
   { "blog/2026-12-08-the-return-boundary.md" = "Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree." },
