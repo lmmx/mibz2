@@ -39,9 +39,14 @@ def pobs(p, j):
     return (o(j), o(nb), min(rec), max(rec))
 
 
+# Pruning floor. The original value 10 was a heuristic. SOUND_FLOOR=1 uses 8, which is provable:
+# each child query discloses at most 2 of the 16 child sites and identification needs all 16.
+CHILD_FLOOR = 8 if os.environ.get("SOUND_FLOOR") == "1" else 10
+
+
 @lru_cache(maxsize=None)
 def leaf(i, paid, succ, budget):
-    if budget < 10:
+    if budget < CHILD_FLOOR:
         return False
     t = time.time()
     ok = J["solve"](PARENTS[i], budget, paid, succ)
@@ -72,7 +77,7 @@ def fits(pool, paid, succ, budget):
     idx = [i for i in range(len(PARENTS)) if pool >> i & 1]
     if len(idx) == 1:
         return leaf(idx[0], paid, succ, budget)
-    if budget <= 10:
+    if budget <= CHILD_FLOOR:
         return False
     for j in order(idx, paid, succ):
         groups = {}

@@ -1,0 +1,2 @@
+first query site 6 -> observation (o_first=1, o_neighbour=0, record 6..7): 64 parents; fits 17 more calls? True  (64 child leaves, 225s)
+exit 0
