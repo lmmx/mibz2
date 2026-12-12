@@ -6198,3 +6198,25 @@ If the upper and lower approach within 2 percentage points at
 83.88 ms k=10 this may be a useful diagnostic for comparing
 new layouts. This is a search for rigorous bounds, no inference
 from wall or repeated testing.
+
+CM3 result. ./together.sh && python3 together.py. PASS
+predeclared proximity at ten chains. Per-candidate lower and
+upper gaps .117–.268 cycles/position. λ=16 yields ≥401,100,783
+deletions and the choice list obtains service 4,114,239,280
+cycles (71,720 below its total budget) on retained addresses
+after 410,559,120 deletions. Interval 47.81691…48.94448%.
+These are work bounds in the CM3 model. The selected subsequence
+is allowed to cross a hole of any length for free. Additional
+checks included unrestricted temporal prices in short cases,
+all subsequences compared with a full recurrence, and the
+12-block pilot recompiled after exposing arbitrary bin size.
+The initial header used literal 256. No parameter or arithmetic
+change on the pin.
+
+CM4 · independently recover all 1,724 choices of the primary
+ten-chain target and the dual calculation at λ=16, using a
+second cache optimizer and separate dual. Count maximal
+erased runs, on the marked linear path, lengths and adjacent
+pairs. A high price in separate pieces would make the witness
+a poor guide for a constructible schedule. It will motivate
+a constraint on how many runs a decoder can actually erase.
