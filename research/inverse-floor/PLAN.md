@@ -7283,3 +7283,17 @@ decided. Conversely cyclic pairs may need nonmonotone
 exact state. Inspect all remaining cases on the P² and
 original P graphs, and ask if this can remove the need
 for changing any masks to fix cycles earlier in CM16.
+
+CM23 e · ./walkpair.sh then python3 walkpair.py and ./walkread.sh.
+Both local path conventions succeed with the shorter digits,
+the same headers and the original spelling order. Direct
+compilation also converges within three map tests including
+the witness. Its starting positions are the F-rank positions
+before local sorting, hence different iteration counts
+from the power study that starts with the already-permuted
+one-step positions. Same solution counts. Running the
+second reader while the file was still growing first
+produced an expected short read. On both closed files the
+Rust reader agrees with the C++ materialization and all
+earlier checks. Mask grant charges 26,213,421 payload bytes,
+26,215,145 B including the scratch file's 431 u32 lengths.

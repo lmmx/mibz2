@@ -11,7 +11,14 @@ use std::{
 };
 mod perms;
 use perms::*;
-fn unpack(t: &[u8], n: usize, start: [usize; 2], steps: usize, raw: &mut Vec<u8>) -> [usize; 4] {
+fn unpack(
+    t: &[u8],
+    n: usize,
+    start: [usize; 2],
+    steps: usize,
+    sense: usize,
+    raw: &mut Vec<u8>,
+) -> [usize; 4] {
     let mut counts = [0; 4];
     let mut seen = vec![false; n];
     raw.clear();
@@ -22,7 +29,7 @@ fn unpack(t: &[u8], n: usize, start: [usize; 2], steps: usize, raw: &mut Vec<u8>
         seen[x] = true;
         let base = 64 * (x >> 4);
         let line = &t[base..base + 64];
-        let (word, count) = message(line, x & 15, &mut counts);
+        let (word, count) = localized(line, x & 15, &mut counts, x >> 4, sense);
         raw.extend_from_slice(&word[..count]);
         lane[step % 2] = (item(line, x & 15) & 0x3fffffff) as usize;
     }
@@ -34,6 +41,8 @@ fn unpack(t: &[u8], n: usize, start: [usize; 2], steps: usize, raw: &mut Vec<u8>
 }
 fn main() {
     let paths: Vec<_> = std::env::args().collect();
+    let sense = paths.get(4).map_or(0, |s| s.parse::<usize>().unwrap());
+    assert!(sense <= 2);
     let data = std::fs::read(&paths[1]).unwrap();
     let expected = std::fs::read(&paths[2]).unwrap();
     let mut read = BufReader::new(File::open(&paths[3]).unwrap());
@@ -54,7 +63,7 @@ fn main() {
             assert_eq!(load(&mut read), blk.crc);
             buf.resize(n.div_ceil(16) * 64, 0);
             read.read_exact(&mut buf).unwrap();
-            let counts = unpack(&buf, n, start, steps, &mut raw);
+            let counts = unpack(&buf, n, start, steps, sense, &mut raw);
             for i in 0..4 {
                 modes[i] += counts[i];
             }

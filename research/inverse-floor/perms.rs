@@ -34,18 +34,36 @@ fn cuts(mut r: usize, n: usize) -> (usize, usize) {
 }
 // Ties in each length group are resolved with the low bits of
 // actual target slots. No look through a target is necessary.
-fn rank(line: &[u8], a: usize, b: usize) -> usize {
-    let mut ord = [0u32; 16];
+fn rank(line: &[u8], a: usize, b: usize, split: &[usize], base: usize, mode: usize) -> usize {
+    let key = |i: usize| {
+        let mut shape = [0u8; 16];
+        let mut next = (item(line, i) & 0xfffff) as usize;
+        let mut len = 0;
+        while mode != 0 && next / 16 == base {
+            let pos = next % 16;
+            if mode == 1 && !(a..b).contains(&pos) {
+                break;
+            }
+            let idx = split.partition_point(|&end| end <= pos);
+            assert!(idx < split.len() && len < 15);
+            // Group ordinal instead of the C++ group start. They give
+            // the same lexicographic order for equal-length paths.
+            shape[len] = idx as u8;
+            len += 1;
+            next = (item(line, pos) & 0xfffff) as usize;
+        }
+        (len, shape, next)
+    };
+    let mut ord = [(0, [0u8; 16], 0); 16];
     for i in a..b {
-        ord[i - a] = item(line, i) & 0xfffff;
+        ord[i - a] = key(i);
     }
     let n = b - a;
     ord[..n].sort_unstable();
+    assert!(ord[..n].windows(2).all(|w| w[0] < w[1]));
     let mut total = 0;
     for i in a..b {
-        let j = ord[..b - i]
-            .binary_search(&(item(line, i) & 0xfffff))
-            .unwrap();
+        let j = ord[..b - i].binary_search(&key(i)).unwrap();
         total += j * fact(b - i - 1);
         ord.copy_within(j + 1..b - i, j);
     }
@@ -90,7 +108,7 @@ fn bytes(v: usize, n: usize) -> ([u8; 3], usize) {
     assert!(v <= 0xffffff && (1..=3).contains(&n));
     ([(v >> 16) as u8, (v >> 8) as u8, v as u8], n)
 }
-fn hidden(line: &[u8], h: usize, j: usize) -> ([u8; 3], usize) {
+fn hidden(line: &[u8], h: usize, j: usize, line_id: usize, mode: usize) -> ([u8; 3], usize) {
     let mut b = Bits::default();
     b.append(h, 3);
     b.append(h >> 8, 24);
@@ -119,7 +137,7 @@ fn hidden(line: &[u8], h: usize, j: usize) -> ([u8; 3], usize) {
     for i in (0..t).rev() {
         let begin = if i > 0 { split[i - 1] } else { 0 };
         let end = split[i];
-        extra = extra * fact(end - begin) + rank(line, begin, end);
+        extra = extra * fact(end - begin) + rank(line, begin, end, &split[..t], line_id, mode);
         combinations *= fact(end - begin);
     }
     b.append(extra, combinations.ilog2() as usize);
@@ -135,6 +153,15 @@ fn hidden(line: &[u8], h: usize, j: usize) -> ([u8; 3], usize) {
     unreachable!()
 }
 pub(crate) fn message(line: &[u8], j: usize, counts: &mut [usize; 4]) -> ([u8; 3], usize) {
+    localized(line, j, counts, 0, 0)
+}
+pub(crate) fn localized(
+    line: &[u8],
+    j: usize,
+    counts: &mut [usize; 4],
+    line_id: usize,
+    sense: usize,
+) -> ([u8; 3], usize) {
     let mut h = 0usize;
     for i in (0..16).rev() {
         h = (h << 2) + ((item(line, i) >> 30) as usize);
@@ -147,7 +174,7 @@ pub(crate) fn message(line: &[u8], j: usize, counts: &mut [usize; 4]) -> ([u8; 3
     }
     if tag >= 248 {
         counts[3] += 1;
-        return hidden(line, h, j);
+        return hidden(line, h, j, line_id, sense);
     }
     if let Some(q) = [153, 168, 183, 198, 213, 228, 243, 244]
         .iter()

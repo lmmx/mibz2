@@ -23,14 +23,14 @@ struct Low{
 };
 struct Emitter:Low{
     std::array<u,2> start{};
-    u n=0,k=0;
+    u n=0,k=0,observation=0;
     Bytes raw,v;
     bool run(u expected){
         raw.clear();v.clear();
         u crc=~0u,a=256,same=0;
         auto spell=[&](u cur){
             u h=cur&address;assert(h<n);
-            auto z=decode(s[h>>4],h&15);
+            auto z=decode(s[h>>4],h&15,h>>4,observation);
             for(u j=0;j<z.d;j++){
                 u x=b(z.word>>16);z.word<<=8;raw.push_back(b(x));
                 if(same==4){
@@ -97,7 +97,12 @@ struct Bench{
     }
 };
 int main(int argc,char**argv){
-    assert(argc==4);Bench b;b.mask.open(argv[2],std::ios::binary);b.program.open(argv[3],std::ios::binary);
+    assert(argc==4||argc==5);Bench b;
+    if(argc==5){
+        auto mode=std::stoi(argv[4]);assert(mode==1||mode==2);
+        b.m.sq.observation=b.e.observation=u(mode);
+    }
+    b.mask.open(argv[2],std::ios::binary);b.program.open(argv[3],std::ios::binary);
     std::cout<<"i\tn\tdecoded\tk\todd\tactive\tgroups\tedges\tunknown\trounds\ttrials\tretries\tflips\tspace\tinit\tpack\temit\tread\n";
     each(argv[1],[&](u i,const Block&z,const Lap&l,const Bytes&){b.run(i,z,l);});
     assert(b.mask.peek()==EOF&&4*b.sum==2207528678264994632ULL);

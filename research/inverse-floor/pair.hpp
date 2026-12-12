@@ -119,12 +119,14 @@ struct Machine{
     void verify(const Slot*table)const{
         for(auto&g:sq.groups){
             auto j=g.start&15;
-            assert(reorder::Hidden::rank(table[g.h],j,j+g.width)==g.digit);
+            auto&line=table[g.h];
+            reorder::Hidden f;f.unpack(line.header(),line,g.h,sq.observation);
+            assert(f.pathrank(line,j,j+g.width,g.h,sq.observation)==g.digit);
         }
         Bytes visited(p.n,0);
         for(u x=0;x<p.n;x++)if(p.d[x]){
             auto a=id(x);assert(!visited[a]);visited[a]=1;
-            auto s=decode(table[a>>4],a&15);
+            auto s=decode(table[a>>4],a&15,a>>4,sq.observation);
             assert(s.d==p.d[x]&&s.high(s.d)==p.spell[x]>>(8*(3-s.d)));
             assert((table[a>>4].a[a&15]&0x3fffffff)==id(jump(x)));
         }
