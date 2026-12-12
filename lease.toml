@@ -1,0 +1,14 @@
+id = "decoder-composition--elastic-simd-boundary-stealing"
+holder = "antigravity"
+instance = "b80d61dc232eeb50"
+session = "8d8cb9977ac5"
+claimed_at = "2026-12-12T17:08:36+00:00"
+expires = "2026-12-12T19:08:36+00:00"
+owned_paths = ["research/composition-probes/elastic-simd-boundary-stealing/"]
+mechanisms = ["exact-shift-simd-block-discovery", "elastic-output-cap-symu8-stealing"]
+programmes = ["decoder-composition"]
+question = "Can exact-shift AVX2 vpshufb 3-byte BLOCK_MAGIC discovery plus compact SymU8 entropy packets and an elastic dual-tier work-stealing scheduler (tight L3 output window W+2 converting head-of-line output stalls into opportunistic SymU8 entropy stealing, with streaming impl-Read sliding compressed window, exact bit-chain reconciliation and exact serial malformed-input fallback) eliminate both BzReader serial-scanner starvation and pooled.rs 50ms discovery tax and 36-slot L3/RSS bloat across Stock C and Flat+Tour FT?"
+draws_on = ["frontier/deltas/2026-12-12-tour-release-readback.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "frontier/deltas/2026-12-12-pool-vs-reader-regime.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "frontier/deltas/2026-12-12-flat-spelling-tour-factorial.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "frontier/deltas/2026-12-11-pool-contention-combined-readback.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"]
+checkpoint = "research/elastic-simd-boundary-stealing"
+base = "e0a024fd5c41d76ceeba93619af1cecf7bfdaf2d"
+released = false
