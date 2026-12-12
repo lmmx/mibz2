@@ -1,0 +1,27 @@
+From the checkout root:
+python3 -B research/composition-probes/exchange-seat-b/unmasked-index/check.py
+field coefficients vs every generated index: 18 (b, family) pairs
+consecutive fibre coefficients span all 32 CRC bits: 18 layouts through b=100
+all affine maps through three bits recovered and certified: 1370
+physical affine b=5 L=5 n=146112 degree=1 explicit planes=0/25 payload=150 checksum=71f9c21f
+physical affine b=5 L=5 n=146112 degree=2 explicit planes=0/25 payload=400 checksum=71f9c21f
+physical quadratic b=5 L=5 n=146112 degree=1 explicit planes=25/25 payload=800 checksum=c95052de
+physical quadratic b=5 L=5 n=146112 degree=2 explicit planes=0/25 payload=400 checksum=c95052de
+physical one-plane b=5 L=5 n=146112 degree=1 explicit planes=5/25 payload=280 checksum=0813473c
+physical one-plane b=5 L=5 n=146112 degree=2 explicit planes=0/25 payload=400 checksum=0813473c
+physical unrestricted b=5 L=5 n=146112 degree=1 explicit planes=25/25 payload=800 checksum=ee16d76d
+physical unrestricted b=5 L=5 n=146112 degree=2 explicit planes=25/25 payload=800 checksum=ee16d76d
+physical affine b=6 L=9 n=518208 degree=1 explicit planes=0/54 payload=378 checksum=ece409e2
+physical affine b=6 L=9 n=518208 degree=2 explicit planes=0/54 payload=1188 checksum=ece409e2
+physical affine b=7 L=5 n=654336 degree=1 explicit planes=0/35 payload=280 checksum=35904837
+physical affine b=7 L=5 n=654336 degree=2 explicit planes=0/35 payload=1015 checksum=35904837
+zero-lane CRC four-way erasure b=3 L=5 interior=1 cases=32
+zero-lane CRC four-way erasure b=3 L=9 interior=5 cases=512
+zero-lane CRC four-way erasure b=5 L=5 interior=1 cases=12
+zero-lane CRC four-way erasure b=5 L=9 interior=5 cases=12
+
+python3 -B research/composition-probes/exchange-seat-b/unmasked-index/control.py
+primitive packed returns b=2, quotient observations=3, hidden switches=2, maps/settings=8, aligned block checks=2
+primitive packed returns b=3, quotient observations=7, hidden switches=4, maps/settings=384, aligned block checks=72
+primitive packed returns b=6, quotient observations=31, hidden switches=32, maps/settings=40, aligned block checks=310
+primitive packed returns b=9, quotient observations=73, hidden switches=256, maps/settings=40, aligned block checks=2550
