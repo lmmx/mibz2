@@ -1,0 +1,55 @@
+--------------------------------------------------------------------------------
+Profile data file '/tmp/cutsbill/bill.cg' (creator: callgrind-3.24.0)
+--------------------------------------------------------------------------------
+I1 cache:
+D1 cache:
+LL cache:
+Timerange: Basic block 0 - 4050015423
+Trigger: Program termination
+Profiled target:  /tmp/cutsbill/bill /tmp/pin/blocks 3 (PID 140315, part 1)
+Events recorded:  Ir
+Events shown:     Ir
+Event sort order: Ir
+Thresholds:       99
+Include dirs:
+User annotated:
+Auto-annotation:  off
+
+--------------------------------------------------------------------------------
+Ir
+--------------------------------------------------------------------------------
+8,992,222,940 (100.0%)  PROGRAM TOTALS
+
+--------------------------------------------------------------------------------
+Ir                       file:function
+--------------------------------------------------------------------------------
+17,984,445,880 (200.0%)  ???:(below main) [/tmp/cutsbill/bill]
+ 8,992,222,940 (100.0%)  /workspace/evaluation/research/synthesis/cuts/bill.cpp:main
+ 8,992,222,940 (100.0%)  ???:0x000000000001d2c0 [/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2]
+ 8,992,222,940 (100.0%)  ???:0x0000000000029c30 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+ 8,992,222,940 (100.0%)  bill.cpp:main [/tmp/cutsbill/bill]
+ 5,539,777,100 (61.61%)  bill.cpp:shrink(cuts::State&, cuts::State&, cuts::Work&, int) [/tmp/cutsbill/bill]
+ 5,539,743,082 (61.61%)  /workspace/evaluation/research/synthesis/cuts/reduce.hpp:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&)
+ 2,415,017,471 (26.86%)  reduce.hpp:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&) [/tmp/cutsbill/bill]
+ 2,309,029,267 (25.68%)  /usr/include/c++/14/bits/stl_vector.h:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&)
+ 1,832,291,339 (20.38%)  /usr/include/c++/14/bits/vector.tcc:void std::vector<unsigned char, std::allocator<unsigned char> >::_M_range_insert<__gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > > >(__gnu_cxx::__normal_iterator<unsigned char*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, std::forward_iterator_tag) [clone .isra.0] [/tmp/cutsbill/bill]
+ 1,594,322,797 (17.73%)  bill.cpp:init(cuts::State&, Column const&, diag::Plan const&) [/tmp/cutsbill/bill]
+ 1,594,322,331 (17.73%)  /workspace/evaluation/research/synthesis/cuts/reduce.hpp:cuts::State::first(Column const&, std::vector<diag::Patch, std::allocator<diag::Patch> > const&)
+ 1,077,895,736 (11.99%)  /usr/include/c++/14/bits/stl_vector.h:emit(cuts::State const&, std::vector<unsigned char, std::allocator<unsigned char> >&) [/tmp/cutsbill/bill]
+   969,378,601 (10.78%)  reduce.hpp:cuts::State::first(Column const&, std::vector<diag::Patch, std::allocator<diag::Patch> > const&) [/tmp/cutsbill/bill]
+   780,218,453 ( 8.68%)  bill.cpp:edits(Column const&) [/tmp/cutsbill/bill]
+   658,751,282 ( 7.33%)  /workspace/evaluation/research/synthesis/cuts/../diagonal/projection.hpp:diag::project(Column const&, std::array<int, 257ul> const&)
+   578,750,016 ( 6.44%)  /usr/include/c++/14/bits/stl_algobase.h:void std::vector<unsigned char, std::allocator<unsigned char> >::_M_range_insert<__gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > > >(__gnu_cxx::__normal_iterator<unsigned char*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, std::forward_iterator_tag) [clone .isra.0]
+   510,568,285 ( 5.68%)  ../diagonal/projection.hpp:diag::project(Column const&, std::array<int, 257ul> const&) [/tmp/cutsbill/bill]
+   318,181,566 ( 3.54%)  /usr/include/c++/14/bits/stl_vector.h:cuts::State::first(Column const&, std::vector<diag::Patch, std::allocator<diag::Patch> > const&)
+   295,585,956 ( 3.29%)  ???:0x0000000000162880 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   285,201,334 ( 3.17%)  ???:0x0000000000163280 [/usr/lib/x86_64-linux-gnu/libc.so.6]
+   273,942,726 ( 3.05%)  /usr/include/c++/14/bits/stl_algobase.h:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&)
+   271,430,983 ( 3.02%)  /usr/include/c++/14/bits/vector.tcc:std::vector<unsigned char, std::allocator<unsigned char> >::_M_default_append(unsigned long) [/tmp/cutsbill/bill]
+   237,962,649 ( 2.65%)  /usr/include/c++/14/bits/vector.tcc:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&)
+   172,743,880 ( 1.92%)  /usr/include/c++/14/bits/stl_iterator.h:cuts::Work::apply(cuts::State const&, cuts::State&, cuts::Counters&)
+   160,705,104 ( 1.79%)  /usr/include/c++/14/bits/stl_iterator.h:void std::vector<unsigned char, std::allocator<unsigned char> >::_M_range_insert<__gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > > >(__gnu_cxx::__normal_iterator<unsigned char*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, __gnu_cxx::__normal_iterator<unsigned char const*, std::vector<unsigned char, std::allocator<unsigned char> > >, std::forward_iterator_tag) [clone .isra.0]
+   121,175,511 ( 1.35%)  /usr/include/c++/14/bits/stl_algobase.h:cuts::State::first(Column const&, std::vector<diag::Patch, std::allocator<diag::Patch> > const&)
+   120,834,085 ( 1.34%)  /usr/include/c++/14/bits/stl_algobase.h:emit(cuts::State const&, std::vector<unsigned char, std::allocator<unsigned char> >&)
+   115,963,899 ( 1.29%)  /usr/include/c++/14/bits/stl_algobase.h:diag::project(Column const&, std::array<int, 257ul> const&)
+   115,919,708 ( 1.29%)  reduce.hpp:emit(cuts::State const&, std::vector<unsigned char, std::allocator<unsigned char> >&)
