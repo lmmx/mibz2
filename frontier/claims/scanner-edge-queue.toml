@@ -1,0 +1,24 @@
+id = "scanner-edge-queue"
+title = "One paid endpoint comparison for the real scanner"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-edge/"]
+mechanisms = ["workstation-queue", "scanner-edge"]
+needs_louis = ""
+question = """
+Does the same real issue cost at least 5% more at one endpoint of the allowed set? C5's unchanged bench-release-scaling template, one diagnostic attempt. NEW Inner 97c58e60f937e3482dc850f24a7a1c2a7d9f3674 (research/scanner-edge-inner, #3144), OLD End cc9e9a9817d6ba4f26a9e2b1df105acff6182a8b (research/scanner-edge-end, #3143). Keep the original ordering of these two arguments. No new or repeat authority.
+"""
+why = """
+Build scanner-edge (#3142) froze the test before source timing. See research/composition-probes/scanner-edge/README.md for exact checks and roles. No placement follows from earlier counts. Both unmerged lab arms acquire the real stream. Only the placement of the scanner differs, with the same verified safe API.
+"""
+stop_test = """
+Freeze before timing at b435dc1318b85dd73c918449de6e5ad2bd604175. In both unmerged lab builds enable the existing research scan-oracle feature in Scan mode. Same full decoder, private Linux scanner constrained with the existing verified safe pin interface to the last (OLD End) or penultimate (NEW Inner) permitted CPU, same for singleton. One selector differs. No new unsafe or harness change. Verify placement, failure, valid and damaged output, progress and both exact green CI pins. Stop on failure or ambiguity.
+One unchanged C5 bench-release-scaling comparison, Inner then End, Wikidata x1 with lbzip2, ten paired rounds, ordinary spread and spinner grid 1/2/4/8/10/12/16/20. One attempt, expect 15 min, cap 25 min. Verify receipts, digest, metadata, CPU siblings i and i+10, workload, all 240 successful distinct rows of 209700196 bytes and a8830caee5c511a6, and original ab summary. Require scanner, reader, seven and six observed workers at ten and eight respectively, pinned 0..9 and 0..7, spinner 19 sharing only at ten. Use only ab's printed paired 95% End / Inner wall ratio at ten. Lower >1.050 supports a material endpoint cost, upper <1.050 rejects that much cost here, else unresolved. The eight-thread control interval wholly inside [0.950,1.050] is a descriptive check of specificity. Other widths, resource use and sampled counts descriptive. No attribution to past runs, no retry, no merge of lab source or adoption.
+"""
+done_when = """
+Recheck both retained pins and successful validation, holds, queue and history, evidence, release precedence and ready tags before acting under ordinary queue ownership. Only one attempt. Yield the queue during execution. Reacquire for readback, verify receipts, complete bundle and score, return the frozen decision and its limits, dequeue only this row, then retire only its exact ready tag under the ordinary guard. Preserve failure or uncertainty. No retry, promotion or new method.
+"""
+premises = ["docs/team/RULES.md", "frontier/claims/scanner-edge.toml", "research/composition-probes/scanner-edge/README.md", "bench/release_scaling.py"]
