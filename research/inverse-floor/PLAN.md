@@ -907,3 +907,47 @@ The protected barrier is essential when count 0 makes previously
 separated runs appear adjacent. A role for order is to schedule when
 the consequence of an earlier action can be observed. It may not be
 necessary to permute entire symbols to expose such an observation.
+
+### T · every alignment before recovering the marked order
+
+Respond to 9ca55362e (contacts and window origins), as sketched in
+09a489e7b. Separate from pricing another fixed-width evaluator.
+On a single cyclic word build the edge-centric de Bruijn graph of
+the distinct k-windows. Vertices are distinct (k−1)-windows, one
+directed edge per distinct k-window, regardless of multiplicities.
+Every weak component contains a covering closed walk supplied by the
+existence of the word. Write d_j for these distinct counts. Balance
+positive and negative degree defects and cut open the added edges.
+For one component b=max(1,sum of positive excesses) trails suffice and
+are necessary, hence **d_k+(k−1)b** bytes of flat strips if every
+distinct k-window is represented exactly once. More generally sum
+the component bounds. A lower bound allowing duplication is d_k+k−1.
+At k=1 a single empty vertex suffices. Every vertex has positive
+outdegree and indegree. Distinct left extensions in each lexical
+interval charge disjoint internal boundaries of L runs after the first.
+Thus b <= max(1,d_k−d_{k−1}) <= r for one component.
+
+Acquire from the run list alone with no mark. Sweep the (k−1)-intervals
+with the L runs, accumulating same-letter intersections in one vertex
+as one edge. Its target is the vertex. Its source contains its stable
+first rank. Alternate these refinements in increasing depth, charging
+O(k(r+sigma)+sum d_j) word operations through level k, no ordered
+spelling pass before emitting edges and terminal continuations.
+A trail spells its first bytes plus k−1 first bytes from *any* outgoing
+continuation. Joint two-slice mapping at 2k: the first origin is from
+interval containment; the second is inherited from suffix links along
+the levels from k. Count each d_2k interval. No table constant on rank
+intervals with one fixed slice pair per interval can use fewer than
+d_2k entries, since equal slice pairs imply identical spelling. This
+says nothing about a program deriving offsets by other means.
+
+Build k=4,8,16,32. Compute dense lower and actual strip bytes, intervals,
+imbalance, all-phase two-slice assignment and predictable origins for
+16+16. Test whether the k=16 raw strip store is <=35% n and the same
+plus 12 bytes per joint interval is <=50% n. If joint addresses dominate,
+price forced continuations and look for an alternative to tables at all
+ranks. Validate on arbitrary binary columns through length ten including
+disconnected cases, then every rank of all 431 pinned blocks against
+independent P steps and mark/corpus equality. Acquire without using P,
+the mark or the expected answer. Capture single VM construction totals
+separate from validation. No speed or practical all-input memory claim.
