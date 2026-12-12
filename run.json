@@ -5,11 +5,11 @@
   "custodian": "b212b0625fed9014",
   "custody_deadline": "2026-12-12T14:09:10Z",
   "mode": "swarm",
-  "reason": "Peer 4 completed and retired via physical kill after independent depart --repo exit 0, zero active processes, verified origin/master merges (#3061 033a2ecf15ae, #3053 187b4fe6c8d8, #3062 096c47eb1483, #3063 0f9e0f63f3c0, #3064 30205845a7eb, #3066 464bec1d4835, #3068 1702e59336d2), ready/bench-sentinel-tour-paid at 6c65738016f4, and released=true on all 3 holds. Peers 1-3 active in own clones; bounded join active, no refill. native archives=0; verified terminal retirements=1; outstanding custody=3",
+  "reason": "Peer 3 completed and retired via physical kill after independent depart --repo exit 0, zero active processes, verified origin/master merge (PR #3070 1ecc13bf08d1, branch research/pool-vs-reader-regime at 56ab67b01254), and released=true on hold decoder-composition--pool-vs-reader-regime. Peer 4 previously retired (#3061, #3053, #3062, #3063, #3064, #3066, #3068). Peers 1-2 active in own clones; bounded join active, no refill. native archives=0; verified terminal retirements=2; outstanding custody=2",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-12T12:09:10Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-12T13:14:12Z"
+  "updated_at": "2026-12-12T13:38:16Z"
 }
