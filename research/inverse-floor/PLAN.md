@@ -59,3 +59,33 @@ represents ≤45% of pre-RLE1 volume with ≤1 independent chunk per 13
 bytes and ≤25% literal bytes. Select least bytes among passing arms.
 Otherwise state which inequality fails, reconsider the valuation.
 No wall inference. One census, repeat for correction or verification.
+
+A result · PASS. The selected (8,8) gives 75,157,027 B, of which
+25,333,247 literal, 13,756,884 reused pool and 9,013,276 four-byte
+commands plus guards. The output is 209,706,557 pre-RLE1 bytes. At
+1,909,096 pairs including terminal fragments there is room to make the
+long copies implicit. The count obtained by charging max of the two
+chunk counts is only a statistic. Executing such pairs alternately
+would interleave the two words incorrectly. Keep independent chunks.
+
+### B · supplied lap, frozen before timing
+
+VM diagnostics, not a forecast. Use four distinct copies, all 1,724
+blocks, no sharing across copies, verify against libbzip2 outside timing.
+Use safe Rust, root scan and MTF then dense reference for the supply.
+Charge every chunk, RLE1, block and combined CRC, ordered materialisation
+and same wrapping eight-byte consumer as 4203df92. Time a repeated warm
+process with reused buffers, including worker launch/join for pools.
+Use one thread locally and three workers plus the caller (4 CPU quota).
+Compare independent chunks with a one-step-per-return supplied code
+control (h=16, no island folding, independent 32 byte splits of long
+words), also pre-expanded pre-RLE1 bytes as an explicit diagnostic.
+This is a matched local reference, not reconstruction of the physical
+decoder. Form both words by the same cut convention. Alternate a full
+per-block RLE1 buffer and a direct output with dense RLE1 scan in
+place. Seven randomised rounds after parity pass per cell. Compare
+paired medians and report all values. Invalid on any parity or fold
+failure. Seek ≤0.8 of the matched code control at equal scheduling and
+finish and report even if it fails. Check whether the best floor sits
+within 20% of the matched byte diagnostic. If so focus next on why
+materialisation/consumption dominate, else inspect command economics.
