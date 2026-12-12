@@ -1,8 +1,0 @@
-Part 1: excess per pair (Q - 3m/4)/m on valid columns (16 tiles)
-family            pairs  Smart LTR  C(L)-greedy
-tiled 49/128       1024   +0.00781     -0.09473
-1110/1100          1024   -0.00391     -0.12598
-all-zero           1024   -0.09375     -0.04199
-A climbed 2048     2048   +0.01025     -0.09814
-random 0           1024   -0.10547     -0.11914
-random 1           1024   -0.11230     -0.10938

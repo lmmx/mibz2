@@ -1,5 +1,0 @@
-E_bytecum_native rc=132
-C_native rc=132
-A_base rc=0
-B_popcnt rc=0
-D_bytecum rc=0

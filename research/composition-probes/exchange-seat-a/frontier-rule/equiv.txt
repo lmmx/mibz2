@@ -1,4 +1,0 @@
-window-256-1.txt         MMMMBBMBMMBMBBMBBMMBMMMMBMBMMBBM  differs on 13 of 92 tapes; cost difference range -1..+1
-window-256-2.txt         MMMMMBMMMMBBBBBMMBBBBBMMMMMMBBMB  differs on 15 of 92 tapes; cost difference range -1..+1
-window-256-frontier.txt  MMMMBBMBMBBBBBMBBBBBBBBBBBBBBBBB  differs on 13 of 92 tapes; cost difference range -1..+1
-window-256-smart.txt     MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM  differs on 0 of 92 tapes; cost difference range +0..+0

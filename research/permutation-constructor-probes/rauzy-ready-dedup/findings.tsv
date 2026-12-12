@@ -1,4 +1,0 @@
-kind	statement	evidence	assumptions
-operation	Passing an evaluated Ev to step removes repeat evaluation; per-move endpoint dedup uses a seven-entry stack set and retains exact emitted bytes.	src/candidate.rs; data/tests.log; data/tests-wake-audit.log	Safe sequential g2 constructor; tested column/marker/lane contract, not identical dedup schedule.
-observation	Dedup observed median paired C+E ratios 0.8065/0.8157/0.5879/0.7716/0.7785 on text/runs/pattern/random/records; general verdict unresolved because text/runs reference controls fail.	data/summary.json; PROTOCOL.md	Shared Xeon VM only; all cost charged, no i9 or production inference.
-observation	Fresh-process text peak RSS is 81888/81836/89620 KiB for reference/eval/dedup; lower terminal capacity does not establish lower peak memory.	data/rss-text-reference.log; data/rss-text-eval.log; data/rss-text-dedup.log	One child per arm with identical input/oracle retention; no memory qualification.

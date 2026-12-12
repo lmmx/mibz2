@@ -1,5 +1,0 @@
-8 {'direct': 40, 'not direct': 23, 'path 2': 40, 'path 3': 21, 'path 4': 2}
-10 {'direct': 168, 'not direct': 87, 'path 2': 168, 'path 3': 80, 'path 4': 7}
-12 {'direct': 699, 'not direct': 324, 'path 2': 699, 'path 3': 302, 'path 4': 22}
-14 {'direct': 2877, 'not direct': 1218, 'path 2': 2877, 'path 3': 1151, 'path 4': 67}
-16 {'direct': 11757, 'not direct': 4626, 'path 2': 11757, 'path 3': 4417, 'path 4': 209}

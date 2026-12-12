@@ -1,6 +1,0 @@
-T bfadaeafcd L fdedfacaba, primary 3, table [(1, 'ad'), (2, 'ae'), (4, 'af'), (0, 'bf'), (3, 'cd')]
-m=1 primitive=9 marks=18 m<r=9
-m=2 primitive=72 marks=144 m<r=72
-m=3 primitive=720 marks=1440 m<r=612
-m=4 primitive=6480 marks=12960 m<r=5616
-m=5 primitive=59040 marks=118080 m<r=50760

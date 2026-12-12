@@ -1,3 +1,0 @@
-alphabet 2 up to length 10: {'columns': 2046, 't1': 69380, 't1_fail': 0, 't2': 165246, 't2_fail': 0}
-alphabet 3 up to length 7: {'columns': 5325, 't1': 229932, 't1_fail': 0, 't2': 507804, 't2_fail': 0}
-T1 PASS T2 PASS

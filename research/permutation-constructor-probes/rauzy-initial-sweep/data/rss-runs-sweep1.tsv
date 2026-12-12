@@ -1,2 +1,0 @@
-round	block	n	arm	construct_ns	emit_ns	total_ns	steps	paid	ticks	period	grammar_capacity_bytes	terminal_capacity_bytes	sweep_steps	sweep_scans	exact
-0	0	254432	sweep1	59048866	6933573	65982863	124686	45668	33947	254432	1048680	11506686	6250	1	true

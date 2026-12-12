@@ -1,4 +1,0 @@
-=== default ===
-VERIFY_PASS: 0 mismatches across 11 corpora (220 checks)
-=== jcc32 ===
-VERIFY_PASS: 0 mismatches across 11 corpora (220 checks)

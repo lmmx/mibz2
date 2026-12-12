@@ -1,6 +1,0 @@
-EXHAUSTIVE_PASS binary_cases=18432 ternary_cases=21321 total=39753 elapsed_ms=912
-WITNESS_A_LARGE_KAPPA n=2005 d=4 elem_steps=2003 elem_wreads=2012 elem_swrites=6014 m1_phases=3 m1_max_kappa=1998 m1_wreads=115 m1_swrites=74 m1_recipe=7 m2_phases=2000 m2_stop_mark=2000 flat_wreads=28 flat_swrites=27
-WITNESS_B_PARTIAL_SCAN k=64 n=257 d=70 elem_steps=163 m1_phases=3 m1_max_v=62 elem_wreads=304 m1_search_wreads=159 m1_total_wreads=2447 flat_wreads=353 elem_swrites=560 m1_swrites=1672 flat_swrites=356
-WITNESS_B_PARTIAL_SCAN k=256 n=1025 d=520 elem_steps=897 m1_phases=5 m1_max_v=246 elem_wreads=1938 m1_search_wreads=1082 m1_total_wreads=40901 flat_wreads=2347 elem_swrites=3212 m1_swrites=27238 flat_swrites=2356
-WITNESS_B_PARTIAL_SCAN k=1024 n=4097 d=2062 elem_steps=3585 m1_phases=11 m1_max_v=942 elem_wreads=7710 m1_search_wreads=4264 m1_total_wreads=198029 flat_wreads=9295 elem_swrites=12818 m1_swrites=133279 flat_swrites=9322
-WITNESS_C_TWIN_ADVERSARY k_bands=100 L1_first_phase_steps=100 L1_kappa=1 L2_first_phase_steps=99 L2_kappa=0 front_ra_eq=true front_rb_eq=true

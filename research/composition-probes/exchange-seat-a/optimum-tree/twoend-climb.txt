@@ -1,4 +1,0 @@
-
-Climb (one/two-bit moves, 40 steps/site, 4 seeds x 2 starts): best raw / valid excess over 3m/4
-m= 128  smart:  +1.0/ -1.0  V1: +12.0/ +8.0  V2:  +1.0/ -1.0  V3:  +1.0/ +0.0  V4:  +3.0/ +3.0  V5: +13.0/ +4.0
-m= 256  smart:  +1.0/ +0.0  V1:  +6.0/ +4.0  V2:  +1.0/ -1.0  V3:  +3.0/ +0.0  V4:  +6.0/ +6.0  V5:  +8.0/ +6.0

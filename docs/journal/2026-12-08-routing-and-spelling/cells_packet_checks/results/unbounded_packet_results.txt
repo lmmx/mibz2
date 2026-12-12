@@ -1,7 +1,0 @@
-10382 primitive maximal-group/scalar comparisons
-json whole {'merges': 24763, 'members relabelled by merges': 24955, 'batches': 458, 'eliminated': 2469, 'max batch': 267, 'elementary cuts': 49483}
-json partial {'width probes for partial suffix': 32850, 'merges': 15117, 'members relabelled by merges': 18494, 'members relabelled by splits': 10581, 'batches': 1393, 'eliminated': 12115, 'max batch': 369, 'elementary cuts': 49483}
-jsonl whole {'merges': 7271, 'members relabelled by merges': 7279, 'batches': 115, 'eliminated': 446, 'max batch': 61, 'elementary cuts': 18990}
-jsonl partial {'width probes for partial suffix': 11664, 'members relabelled by splits': 3103, 'batches': 468, 'eliminated': 3196, 'max batch': 169, 'merges': 4521, 'members relabelled by merges': 4904, 'elementary cuts': 18990}
-Rust whole {'merges': 59508, 'members relabelled by merges': 59646, 'batches': 420, 'eliminated': 1712, 'max batch': 69, 'elementary cuts': 102264}
-Rust partial {'width probes for partial suffix': 89086, 'merges': 42824, 'members relabelled by merges': 52494, 'members relabelled by splits': 21094, 'batches': 4830, 'eliminated': 18396, 'max batch': 105, 'elementary cuts': 102264}

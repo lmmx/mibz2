@@ -1,6 +1,0 @@
-finding	value	scope	evidence
-verdict	VALID REPLICATES, BUDGET g (residual faster in 9/9 pairs)	i9-10900K, 10T unpinned, Wikidata x4, ideal construction in Replay, unchanged #2616 harness	receipts/bench-interval-cut-consumer-i9/20261207T014324Z-45516a123565/; origin/evidence ab86ea43 interval-cut-consumer-i9/run-20261207T014329Z.tar.gz sha256 cea94d6d186a571780e8f5ce52cfc36925db83aded25128c340c062395025182
-g_per_block_us	151.2 (summed worker walk; 140.91 ms over 932 blocks; 25% of Open-table walk 540.7 us/block)	same	same
-wall_effect_ms	median paired wall difference 1.28 of 153 ms (<1%): walk saving not on the critical path at 10T	same	same
-c0_per_block_us	660.9 (Open construction, Record pass, median over A processes)	same	same
-builder_budget_per_block_us	812.1 (C0 + g); about 8.2 ns per strip visit after Open construction on D at Open's rate	same; derived from census counts (76.5k strip visits, 32.6k kept D rows per block)	same; research/synthesis/interval-cut-emitter-consumer/README.md

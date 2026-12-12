@@ -1,8 +1,0 @@
-Seat C's exact potential table and raw-oracle 256 x 2 x 4 local wall check pass.
-Every translated four-site interval in the 64-site period meets at most one protected set.
-Orders 9..18: 4072 triples; target coordinates, margins and multiplicities pass.
-Global lengths 5..130: 17010 query branches, 14280 branches with two long children, all dirty.
-Both cell widths/all offsets: 3172 clean transitions across length 5,
-  of which 240 meet the protected interior. Every one extinguishes its global long interval.
-New excess 3/41943040 = 7.15255737305e-08; factor over previous 32,175,923,263.68.
-Leading lower bound 0.300000071526.

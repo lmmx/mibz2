@@ -1,1 +1,0 @@
-exhaustive_cases=39758 deterministic_cases=156 arms=3 exact=true root_equal=true allocation_equal=true invalid_rejected=2

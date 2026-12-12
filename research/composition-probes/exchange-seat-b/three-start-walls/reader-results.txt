@@ -1,9 +1,0 @@
-   4 pairs: all     4 tapes, maximum 3 paid calls.
-   8 pairs: all    64 tapes, maximum 7 paid calls.
-  16 pairs: all 16384 tapes, maximum 14 paid calls.
-  32 pairs: 160 seeded tapes, maximum 26 paid calls.
-  64 pairs: 160 seeded tapes, maximum 50 paid calls.
- 128 pairs: 160 seeded tapes, maximum 100 paid calls.
- 256 pairs: 160 seeded tapes, maximum 199 paid calls.
- 512 pairs: 160 seeded tapes, maximum 392 paid calls.
-1024 pairs: 160 seeded tapes, maximum 783 paid calls.

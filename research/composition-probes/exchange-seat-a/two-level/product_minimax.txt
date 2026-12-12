@@ -1,2 +1,0 @@
-exit 124
-(first run, unbounded cache: killed by the kernel for memory; second run, CACHE=300000: stopped by its 1,500 s timeout, exit 124, no answer)

@@ -1,6 +1,0 @@
-order rows columns distinct_budget_primary_transcripts passive_bits_needed extra_c_start_calls
-2 16 1 1 0 4
-3 48 2 1 1 8
-4 160 16 1 4 16
-5 576 2048 1 11 32
-primitive ternary prefix-c columns through nine, b most expensive (ties included): 732

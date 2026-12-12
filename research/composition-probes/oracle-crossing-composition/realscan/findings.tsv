@@ -1,6 +1,0 @@
-arm	median_wall_ms	ratio_vs_SCa0nL	ci_lo	ci_hi	rounds_le_83.88	median_dram_GB_per_decode	median_temp_c
-SCa0nL	78.52	1.0	1.0	1.0	11	1.279	33.5
-Ca0nL	149.87	1.8956	1.868	1.9235	0	0.998	34.0
-# Ca0nL/SCa0nL 1.8956 [1.8680, 1.9235]; median cost 71.35 ms; DRAM -0.282 GB [-0.331, -0.232]; SCAN-COSTS
-# rounds: SCa0nL 77.8-84.7 ms (11 of 12 under 83.88); Ca0nL 149.3-150.8 ms (0 of 12)
-# source: evidence branch oracle-crossing-realscan/run-20261207T082411Z.tar.gz sha256 c5875361cbdb659d4a6f304d86e7c0777e65f8957d2b44e9e5bae696316ceb56; pin c5ebbad4; ready-tagged before Test and Miri finished (owner, 08:21), void if either fails; scorer reproduces outcome.txt

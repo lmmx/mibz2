@@ -1,2 +1,0 @@
-10 b-primary classes with a final-a candidate 192 by excess {0: 190, 1: 2} worst (1, ('aaaabbbbbc', (2, 3, 1), 4, 33)) 0s
-14 b-primary classes with a final-a candidate 662 by excess {0: 619, 1: 43} worst (1, ('aaaaaaaabbbbbc', (3, 2, 1), 12, 69)) 0s

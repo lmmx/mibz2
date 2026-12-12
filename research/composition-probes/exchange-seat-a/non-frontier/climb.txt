@@ -1,6 +1,0 @@
-Part 2: climb (one/two-bit moves, 4 seeds x 2 starts, 40 steps/site): best raw / valid joined excess over 3m/4
-C(L)-greedy  m=  128  raw   +8.0  joined   -3.0
-Smart LTR    m=  128  raw   +1.0  joined   -2.0
-C(L)-greedy  m=  256  raw  +16.0  joined  +10.0
-Smart LTR    m=  256  raw   +2.0  joined   -1.0
-(The 512-pair row was stopped by the session's background time limit before completion.)

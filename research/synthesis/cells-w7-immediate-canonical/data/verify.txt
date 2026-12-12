@@ -1,3 +1,0 @@
-Exhaustive small BWT verification PASSED: 39758 (L, p) cases (34567 short-period) x 13 arms = 516854 checks, 0 mismatches.
-Loaded 431 real Wikidata blocks for full parity check...
-Wikidata parity PASSED: 431/431 forced exact across all 13 arms (eager admitted: 196, lazy admitted: 228).

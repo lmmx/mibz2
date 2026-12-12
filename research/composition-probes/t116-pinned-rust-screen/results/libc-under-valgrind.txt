@@ -1,9 +1,0 @@
-==23288== Nulgrind, the minimal Valgrind tool
-==23288== Copyright (C) 2002-2024, and GNU GPL'd, by Nicholas Nethercote et al.
-==23288== Using Valgrind-3.24.0 and LibVEX; rerun with -h for copyright info
-==23288== Command: target/t116-tools/resolve
-==23288== 
-memcpy /lib/x86_64-linux-gnu/libc.so.6 offset 0x162880
-memmove /lib/x86_64-linux-gnu/libc.so.6 offset 0x162880
-memset /lib/x86_64-linux-gnu/libc.so.6 offset 0x163280
-==23288== 

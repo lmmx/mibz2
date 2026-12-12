@@ -1,3 +1,0 @@
-ms wire 10.0513 walk1 128.73 walk4+stitch 170.286 control1 138.782 control4 180.338 | forward 28.6388 reverse 84.2162 placement 112.855
-ms wire 9.94969 walk1 128.729 walk4+stitch 167.918 control1 138.678 control4 177.868 | forward 28.6887 reverse 81.9775 placement 110.666
-ms wire 9.82461 walk1 126.063 walk4+stitch 154.318 control1 135.888 control4 164.143 | forward 26.4302 reverse 73.579 placement 100.009

@@ -1,0 +1,4 @@
+seat = "seat-a"
+round = "21"
+session = "04f070b34522"
+note = "No result this round: interleaved exact search (parent and child queries in any order) on the failing branches site-6/1 and site-1/2 timed out twice at 1,300 s, with and without a sound disclosure bou"

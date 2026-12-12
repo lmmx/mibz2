@@ -1,6 +1,0 @@
-/target/
-/target-jcc32/
-*.out
-callgrind.out.*
-
-target_jcc32/

@@ -1,4 +1,0 @@
-kind	statement	evidence	assumptions
-operation	Ordered live endpoints and bulk heap construction preserve exact g2 issue traces and labelled products	src/lib.rs; README.md	Same sweep count, comparator and wake rule; 79516 exhaustive cases plus deterministic guards
-observation	No overall bootstrap C+E gain established by the frozen five-family screen	data/summary.tsv; PROTOCOL.md	Shared Xeon VM CPU3; seven of ten cells exceed control-spread bound; no i9 inference
-observation	Pattern one-sweep handoff passes its local rule at median ratio 0.936508	data/pattern.tsv; data/summary.tsv	22 checked-in pattern blocks only; does not satisfy whole-suite gate

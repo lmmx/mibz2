@@ -1,8 +1,0 @@
-{
-  "title": "The backlog hasn’t shrunk yet",
-  "milestones": [
-    ["MERGED", "#2253 cleared the queue-file hold; its claim still says ‘review.’"],
-    ["ALSO MERGED", "T121 (#3013) landed as research evidence, not a speedup."],
-    ["UNDERWAY", "Five peers confirmed started; two newer runs registered separately."]
-  ]
-}

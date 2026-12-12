@@ -1,2 +1,0 @@
-exact sigma=2 max=12 cases=8190 lanes=1,4,8,16 all_columns=true
-exact sigma=3 max=8 cases=9840 lanes=1,4,8,16 all_columns=true

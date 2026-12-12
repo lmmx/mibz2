@@ -1,7 +1,0 @@
-BENCH wikidata-233-open (n=15): tot ctl=136.02 ms cnd=127.30 ms | ratio med=0.9384x gm=0.9151x 95%CI=[0.8873, 0.9439] wins=15/15 | front 67.66->60.74 ms (0.8977x) | slots 68.62->66.49 ms (0.9690x)
-BENCH wikidata-383-all-runs (n=15): tot ctl=136.63 ms cnd=126.69 ms | ratio med=0.9316x gm=0.9351x 95%CI=[0.9222, 0.9482] wins=15/15 | front 67.37->60.39 ms (0.8965x) | slots 68.94->66.78 ms (0.9687x)
-BENCH guard-text.bz2 (n=15): tot ctl=7.47 ms cnd=8.21 ms | ratio med=1.1013x gm=1.1132x 95%CI=[1.0740, 1.1539] wins=0/15 | front 6.67->6.19 ms (0.9284x) | slots 0.79->2.09 ms (2.6605x)
-BENCH guard-runs.bz2 (n=15): tot ctl=0.12 ms cnd=0.13 ms | ratio med=1.0862x gm=1.1331x 95%CI=[1.0503, 1.2224] wins=1/15 | front 0.10->0.10 ms (0.9790x) | slots 0.02->0.03 ms (1.6845x)
-BENCH guard-pattern.bz2 (n=15): tot ctl=0.05 ms cnd=0.13 ms | ratio med=2.7122x gm=2.7896x 95%CI=[2.3641, 3.2916] wins=0/15 | front 0.05->0.05 ms (1.0097x) | slots 0.00->0.08 ms (365.9005x)
-BENCH guard-records.bz2: 0 blocks (skipped)
-BENCH guard-random.bz2: 0 blocks (skipped)

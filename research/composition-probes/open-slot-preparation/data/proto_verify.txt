@@ -1,7 +1,0 @@
-PASS verify wikidata-431: total_blocks=431 runs_route=383 open_exact=233 fallback_exact=150 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify text.bz2: total_blocks=8 runs_route=8 open_exact=0 fallback_exact=8 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify runs.bz2: total_blocks=1 runs_route=1 open_exact=0 fallback_exact=1 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify pattern.bz2: total_blocks=6 runs_route=6 open_exact=0 fallback_exact=6 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify records.bz2: total_blocks=3 runs_route=0 open_exact=0 fallback_exact=0 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify random.bz2: total_blocks=3 runs_route=0 open_exact=0 fallback_exact=0 (100% identical records, slots, primary mark, edges, OutQ16, route, counts)
-PASS verify synthetic edge cases: 4/4 (non-injective s2u, max_len overflow, missing EOB, zeroed unused s2u tail)

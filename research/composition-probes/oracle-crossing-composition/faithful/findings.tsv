@@ -1,8 +1,0 @@
-arm	median_wall_ms	ratio_vs_SCa0L	ci_lo	ci_hi	rounds_le_83.88	median_dram_GB_per_decode	median_temp_c
-SCa0L	82.28	1.0	1.0	1.0	11	1.263	33.5
-SCa0nL	78.39	0.9569	0.9425	0.9714	12	1.284	33.0
-SCMa0L	62.19	0.7627	0.7423	0.7836	12	0.997	33.5
-# SCa0nL/SCa0L 0.9569 [0.9425, 0.9714]; saved 3.89 ms; DRAM -0.004 GB [-0.093, 0.085]; COUNT-INFLATES
-# faithful real MTF/RLE2 under lending: SCa0nL/SCMa0L 1.2546 [1.2187, 1.2916]; 16.20 ms median
-# crossing: SCa0L crosses (margin 1.60 ms); SCa0nL crosses (margin 5.49 ms); SCMa0L crosses (margin 21.69 ms)
-# source: evidence branch oracle-crossing-faithful/run-20261207T063427Z.tar.gz sha256 0798f4bfdc97e3f2cc2f2a737dd69504219a282f89138bac5c0a5a17d9b5d98b; pin 4203df92; scorer reproduces outcome.txt

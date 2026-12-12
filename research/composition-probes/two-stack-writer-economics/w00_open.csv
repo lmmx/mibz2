@@ -1,9 +1,0 @@
-arm,clock,median_ms,min_ms,max_ms,scan_ms,construct_ms,walk_ms,rle_crc_deliver_ms,open_store_bytes,notes
-mibz2_decode_cells_1t,thread_cpu,64.84,61.51,76.84,0,0,0,0,0,shipped 1T decode (EagerCells)
-mibz2_open_1t_full,thread_cpu,58.29,57.03,58.74,0,37.59,29.21,0,10132622,1T decode_with::<OpenCells> (admitted=22 refused=0 lanes=22 fb=0; construct/walk=min-wall)
-mibz2_open_1t_scan_only,thread_cpu,5.67,5.60,5.76,5.67,0,0,0,0,Scanner::next (Huffman+headers, 37 blocks)
-mibz2_open_1t_mtf_runs_only,thread_cpu,7.57,7.55,7.65,0,0,0,0,0,runs::mtf_runs (AVX2 MTF/RLE2 -> runs)
-mibz2_open_1t_rle_crc_only,thread_cpu,5.26,5.24,5.48,0,0,0,5.26,0,AVX2 RLE1 + PCLMUL CRC + fold only
-mibz2_open_1t_post_mtf_cpu,thread_cpu,45.05,45.05,45.05,0,37.59,29.21,5.26,10132622,Open1T full minus Scan minus MTF (apples-to-apples with two-stack Real)
-mibz2_open_1t_eval_only_est,thread_cpu,34.47,34.47,34.47,0,0,29.21,5.26,10132622,Open1T walk(min-wall) + AVX2_RLE1 + PCLMUL_CRC (apples-to-apples with two-stack Supplied)
-mibz2_decode_par2_all_real,wall,84.82,71.70,118.85,0,0,0,0,0,decode_parallel(2) wall time (2-vCPU context)

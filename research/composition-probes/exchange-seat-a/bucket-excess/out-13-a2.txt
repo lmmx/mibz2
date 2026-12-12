@@ -1,3 +1,0 @@
-excess 1 ('aabbccccccccc', (1, 1, 2), 7, 'cccaaccccccbb', 'cccbbccccccaa', 3, 2)
-excess 2 ('aabbbbbbbcccc', (2, 4, 2), 0, 'baccbbabbccbb', 'babbccabbccbb', 6, 4)
-n 13 best (2, ('aabbbbbbbcccc', (2, 4, 2), 0, 'baccbbabbccbb', 'babbccabbccbb', 6, 4))

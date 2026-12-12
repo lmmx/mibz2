@@ -1,5 +1,0 @@
-total_blocks: 431
-total_decoded_bytes: 209700196
-routes: open_outright=198 (178198940 rows), open_lazy_dense=30 (26998854 rows), open_dense_band=5 (4499868 rows), seg_runs_fallback=150 (8430 rows), col_fallback=48 (465 rows)
-open_totals: blocks=233 rows=209697662 records=16320934 maximal_runs=15141602 merged_recs=1179332 (7.226% of recs) thin_runs=14386587 (95.01%) thick_runs=755015 (4.99%) retained_m=26567581
-out_resize_zero_bytes: recycled_1w=911277 (3.82 KiB/blk, 0.435% of cleared) cleared=209701390 (878.91 KiB/blk)

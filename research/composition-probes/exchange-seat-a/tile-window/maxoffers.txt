@@ -1,2 +1,0 @@
-parent 10000001, all 8 parent pairs paid: exact fair 16-site minimax 12 (3W/4 = 12; 185s)
-parent 10000101, all 8 parent pairs paid: exact fair 16-site minimax 12 (3W/4 = 12; 170s)

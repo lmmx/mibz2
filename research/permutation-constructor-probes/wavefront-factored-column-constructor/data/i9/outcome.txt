@@ -1,1 +1,0 @@
-OUTCOME: STOP (G1 fails in at least one valid cell); valid cells 4/4

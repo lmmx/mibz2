@@ -1,4 +1,0 @@
-v6/v8 parity: 4310 exact output, edge-table, and complete product-metric comparisons
-v6/v8 parity: 80 exact output, edge-table, and complete product-metric comparisons
-v6/v8 parity: 80 exact output, edge-table, and complete product-metric comparisons
-v6/v8 parity: 80 exact output, edge-table, and complete product-metric comparisons

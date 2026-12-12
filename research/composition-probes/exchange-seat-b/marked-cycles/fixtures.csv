@@ -1,8 +1,0 @@
-fixture,encoded_rows,retained,period,excluded_retained,excluded_cycles,decoded
-single-byte,1765,1,1765,0,0,90000
-two-byte,90000,1,2,0,0,90000
-banana,90000,1,6,0,0,90000
-count,77100,1,6,0,0,89950
-cross-seam,84000,5,84000,0,0,84000
-eight-retained-cycles,65592,65592,8199,57393,7,65600
-broken-period,90001,2,90001,0,0,90001

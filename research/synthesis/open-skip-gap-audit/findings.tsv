@@ -1,5 +1,0 @@
-kind	statement	evidence	assumptions
-observation	The 12:21 histogram assigns each jump's first source age to every skipped visit; exact individual source ages change the 16-text-anchor near fraction from 96.514014% to 96.870441%.	results.txt; README.md	233 canonical Wikidata whole blocks; unchanged historical decisions; age at the common jump clock, not cache misses
-operation	For uninterrupted source runs, source_timestamp_j = source_timestamp_0 + j, so the first-age histogram upper-bounds far-source visits for every threshold.	audit.py; README.md	Historical retained_skip_gap.cpp source-run reset semantics; all 6,861,053 skipped visits pass
-counterexample	Rank-adjacent packed u32 edges can cross a 64-byte line; 5000 unique rank visits can introduce only 313 distinct lines.	audit.py; README.md	Explicit aligned base witness; no measured cache hit/miss claim
-unknown	Actual Open cross-segment skipped costly visits remain unknown; software lanes share a worker core, while other physical cores do not warm its private L2.	README.md; src/open/lanes.rs	Actual T115 address/schedule model and matched T113 physical costs required

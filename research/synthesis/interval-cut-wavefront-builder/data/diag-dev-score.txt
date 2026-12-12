@@ -1,5 +1,0 @@
-fast: per-process r [8.086, 6.603]; median r 7.344 -> STOP
-  builder per block (median of process medians) 12123.8 us; Open C per block same passes 1613.5 us
-wave-l1: per-process r [3.81, 4.111]; median r 3.961 -> STOP
-  builder per block (median of process medians) 4992.4 us; Open C per block same passes 1228.9 us
-none (context): Open C per block, median of passes 1249.6 us

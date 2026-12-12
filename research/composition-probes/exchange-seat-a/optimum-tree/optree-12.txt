@@ -1,6 +1,0 @@
-m=12: optimum 8; Smart LTR pays more on 2 of 1024 tapes
-  first divergence (step, Smart's rank, optimum's rank): count
-    (4, 6, 10): 2
-  examples: tape | step | known bits before it | Smart's rank | optimum's rank | eligible ranks
-    111000000011 4 111000?????1 6 10 [0, 1, 2, 3, 4, 5, 6, 10, 12, 23]
-    111000000111 4 111000?????1 6 10 [0, 1, 2, 3, 4, 5, 6, 10, 12, 23]

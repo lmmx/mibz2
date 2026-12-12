@@ -1,1 +1,0 @@
-runs (3,6,3), common b orders 100 cases {'direct bound': 3878, 'unsat': 1172}

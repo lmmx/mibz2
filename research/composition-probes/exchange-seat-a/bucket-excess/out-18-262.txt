@@ -1,2 +1,0 @@
-columns 0
-done aabbbbbbbbbbcccccc (2, 6, 2) best excess 0

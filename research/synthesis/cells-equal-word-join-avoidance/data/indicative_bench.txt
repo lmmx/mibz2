@@ -1,6 +1,0 @@
-
-=== INDICATIVE CONTAINER TIMING ONLY (7 alternating rounds, 233 Wikidata blocks, pure safe Rust) ===
-  A_baseline        : induce=4836.55 ms (+0.00%), slots+induce+write=6859.51 ms (+0.00%)
-  B_s1a_arena       : induce=4607.65 ms (-4.73%), slots+induce+write=6680.90 ms (-2.60%)
-  C_defer_streak    : induce=4847.96 ms (+0.24%), slots+induce+write=6943.19 ms (+1.22%)
-  D_s1a_plus_defer  : induce=4494.64 ms (-7.07%), slots+induce+write=6551.62 ms (-4.49%)

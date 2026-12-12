@@ -1,3 +1,0 @@
-The first RSS wrapper could not start because /usr/bin/time is absent.
-No child measurement ran; pattern-bench.csv was already complete and was not repeated.
-RSS was then collected with os.wait4 in run.py, one fresh child per arm/corpus.

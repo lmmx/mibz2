@@ -1,7 +1,0 @@
-arm	median_wall_ms	ratio_vs_SCM	ci_lo	ci_hi	rounds_le_83.88	summed_walk_ms	summed_edge_copy_ms	edge_copy_bytes	median_dram_GB_per_decode
-SCM	89.86	1.0	1.0	1.0	0	542.5	48.5	425081296	1.612
-SCMa	89.23	1.0327	0.96	1.1109	2	463.6	82.7	425081296	2.477
-SCMa0	64.74	0.7121	0.6951	0.7296	12	379.3	4.5	0	1.097
-# copy price SCMa0/SCMa wall 0.6896 [0.6420, 0.7407]; DRAM bytes SCMa0-SCMa -1.578 GB [-1.876, -1.280]; COPY-WALL-AND-BYTES
-# codes without copy SCMa0/SCM wall 0.7121 [0.6951, 0.7296]; DRAM bytes SCMa0-SCM -0.547 GB [-0.616, -0.477]; CODES-HELP; crosses True
-# source: evidence branch oracle-crossing-nocopy/run-20261207T011001Z.tar.gz sha256 cf48dc696039756997d9a6f7dd07433026bd836de970a1ee6a57d307ac5c291a; pin c0c818ef; IMC preflight ok (perf_event_paranoid 0)

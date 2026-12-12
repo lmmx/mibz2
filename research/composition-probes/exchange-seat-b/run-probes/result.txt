@@ -1,2 +1,0 @@
-binary four-run pair and second interval probe checked for every n=6..256
-primitive ternary columns through n=9 checked for p=1,2,3,4: [3502, 3502, 3502, 3502]

@@ -1,6 +1,0 @@
-parent 11000001 known: two-level total <= 17 achievable by some reader? True  (3s)
-parent 11000001 known: two-level total <= 18 achievable by some reader? True  (3s)
-parent 11100001 known: two-level total <= 17 achievable by some reader? True  (3s)
-parent 11100001 known: two-level total <= 18 achievable by some reader? True  (3s)
-parent 10000001 known: two-level total <= 17 achievable by some reader? True  (3s)
-parent 10000001 known: two-level total <= 18 achievable by some reader? True  (3s)

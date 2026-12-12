@@ -1,8 +1,0 @@
-[package]
-name = "mtf-permutation-chunks"
-version = "0.1.0"
-edition = "2021"
-publish = false
-
-[dependencies]
-mibz2 = { path = "../../../.." }

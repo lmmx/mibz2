@@ -1,6 +1,0 @@
-8 P >= n_a columns by entry distance {0: 28, 1: 13, 2: 2} worst (2, 'baacabaa')
-10 P >= n_a columns by entry distance {0: 136, 1: 58, 2: 7} worst (2, 'baacaaabaa')
-12 P >= n_a columns by entry distance {0: 616, 1: 242, 2: 22} worst (2, 'baacaaaaabaa')
-14 P >= n_a columns by entry distance {0: 2677, 1: 977, 2: 65} worst (2, 'baacaaaaaaabaa')
-16 P >= n_a columns by entry distance {0: 11329, 1: 3870, 2: 198} worst (2, 'baacaaaaaaaaabaa')
-18 P >= n_a columns by entry distance {0: 47121, 1: 15202, 2: 629} worst (2, 'baacaaaaaaaaaaabaa')

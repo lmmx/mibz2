@@ -1,5 +1,0 @@
-9 classes 2601 bound holds; positive and tight 11
-10 classes 4440 bound holds; positive and tight 23
-11 classes 7557 bound holds; positive and tight 41
-12 classes 10956 bound holds; positive and tight 79
-13 classes 16718 bound holds; positive and tight 140

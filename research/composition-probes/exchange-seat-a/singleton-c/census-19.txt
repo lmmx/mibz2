@@ -1,1 +1,0 @@
-19 columns 262142 classes 5282 by excess {0: 4373, 1: 909} worst (1, ('aaaaaaaaaaaaaaaabbc', (3, 2, 1), 'a', 0, 100)) 97s

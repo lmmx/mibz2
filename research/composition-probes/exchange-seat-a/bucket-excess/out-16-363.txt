@@ -1,2 +1,0 @@
-columns 726
-done aaabbbbbbbbccccc (3, 6, 3) best excess 0

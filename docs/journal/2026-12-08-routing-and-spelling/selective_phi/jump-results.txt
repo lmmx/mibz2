@@ -1,3 +1,0 @@
-m=5 N=630 r=49 primary=616 y=617 jump=624 variant_jump=621 length=105 min_variant_length=99 disjoint_triples=4
-m=25 N=3150 r=225 primary=3136 y=3137 jump=3144 variant_jump=3141 length=525 min_variant_length=458 disjoint_triples=24
-m=125 N=15750 r=1099 primary=15736 y=15737 jump=15744 variant_jump=15741 length=2625 min_variant_length=2398 disjoint_triples=124

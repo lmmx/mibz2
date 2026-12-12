@@ -1,7 +1,0 @@
-SCREEN (VM: no verdict)
-cand (open-lanes8): SCREEN (VM: no verdict)
-  wikidata/1: cand/base 1.0334 [0.9931, 1.0753] base 1.2528s cand 1.2771s rss +4 KiB
-  text/1: cand/base 1.0617 [0.9931, 1.1351] base 0.1841s cand 0.2155s rss +8 KiB
-candu (open-lanes8 open-lanes-unrolled): SCREEN (VM: no verdict)
-  wikidata/1: candu/base 1.0220 [0.9800, 1.0658] base 1.2528s candu 1.2767s rss +20 KiB
-  text/1: candu/base 1.0879 [1.0070, 1.1754] base 0.1841s candu 0.2233s rss +12 KiB

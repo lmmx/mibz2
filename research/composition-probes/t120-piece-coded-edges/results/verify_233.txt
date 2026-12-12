@@ -1,4 +1,0 @@
-arm=all blocks=233 m=26567581 decoded=209691304 pieces=14356590 (0.5404 of m)
-visits: plain=26567581 h7=26567581 psep=26567581 pip=26567581 pip_avx=26567581 pint=26567581 ph7=26567581 ph7_avx=26567581
-escapes: h7=655373 (0.0247 of m) ph7=489346 (0.0341 of pieces, max_block=4354) ph7_avx=489346
-bytes: plain=106270324 h7=63354106 piece_sep=62409180 piece_inter=64070120 piece_h7=39756764

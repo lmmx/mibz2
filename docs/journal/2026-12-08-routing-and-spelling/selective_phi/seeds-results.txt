@@ -1,2 +1,0 @@
-primitive anchored threshold cases 11704
-AAq first destinations, candidates, required seeds, two-cycles 16 16 17 16
