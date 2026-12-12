@@ -1,0 +1,11 @@
+id = "release-envelope-queue"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "912bb4b059d2"
+claimed_at = "2026-12-12T16:15:28+00:00"
+expires = "2026-12-12T17:15:28+00:00"
+owned_paths = []
+mechanisms = []
+base = "30ef26e4c119a3ecf66488e98120947164a7c709"
+released = false
+purpose = "consolidation"
