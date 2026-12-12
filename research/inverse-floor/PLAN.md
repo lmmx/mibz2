@@ -3702,3 +3702,39 @@ way to change *physical* evaluation, and a way of paying
 less to acquire the representation. Report the time for
 all constructor stages separately and do not credit an
 unread scratch array as a monetary saving.
+
+BG result · all programs realised. See quill.py, quill.txt,
+quill.log, quill.tsv, quillpay.tsv and quillpay.log.
+g++ as cpp.sh with third argument ../../target/floor/quill.bin.
+./local.sh quillpay and ../../target/quillpay-test.
+../../target/quillpay ../../corpora/wikidata.bz2 /tmp/wiki.raw 15 ../../target/floor/quill.bin
+
+Sizes, actions, forward debts agree at every block. Only
+programs and the necessary count addresses reach timed
+evaluation, same keep.rs kernel as Dkeep and exactly
+reserved arrays for all. Headers in this comparison
+688 B per block shared over the seven arms, operands
+disjoint. All array sizes match BF. 2,586 generated
+programs, preflight, CRCs and ordered checks including
+full fold. 15 paired warm VM rounds ×4. C8/Dkeep 1.0075
+[.9624,1.0629] serial, .9361 [.8854,1.0267] threaded.
+C6/Dkeep .9601 [.9416,1.0050], .9390 [.9016,.9930].
+The latter is the smaller instruction count without
+patching. Strict two-organization gate missed. P8 has a
+more interesting *reversal*, 1.0399 [1.0080,1.0748] vs
+.9204 [.8922,.9929]. The form using 65.50 MB thus pays
+for its different access pattern. 120.11 vs 75.06 ms
+median on this guest, never scale these to physical i9.
+
+The C8 reference constructor after maximal runs pays
+1,175 ms ×1 on a single guest thread: setup 397, sweep
+148, wiring 118, names 45, order 273, placement 193 ms.
+The P8 common construction plus measured branch costs
+sum to 1,210 ms in this instrument. Same first stages
+shared over each pair, timed only once. For both it is
+the actual change of domain that needs work: order is a
+scalar chase and setup explicitly forms the diagonal and
+a thin rank table. No reader claim. This is the first
+program here that addresses such a small immutable
+pool by simple forward commands generated from runs
+without a full lap of the bytes or any scan for counts.

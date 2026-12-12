@@ -22,7 +22,7 @@ struct Lexical {
         return {reinterpret_cast<const char*>(pool.data()+z.at),z.n};
     }
     // Materialised comparison strings are construction scratch only.
-    void prepare(const Meridian&b,bool terminal,bool verify){
+    void prepare(const Meridian&b,bool terminal,bool verify,bool class_only=false){
         seen=compare=checked=maybe=0;
         pool.clear();word.clear();hits.clear();last.clear();rep.assign(b.bands.size(),inf);
         u i=0;
@@ -54,6 +54,7 @@ struct Lexical {
             else word[k].copies+=t.width;
             rep[id]=k;
         }
+        if(class_only)return;
         u pos=0,x=b.q.mark;
         for(u j=0;j<b.q.m;j++){
             auto t=b.perm[x];x=t.next;
