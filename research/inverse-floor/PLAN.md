@@ -8757,3 +8757,39 @@ change, P requires ≥258,893,151 probes x1 on shared positions.
 One per four ticks per worker on ten 4.905 GHz clocks makes
 84.45037 ms ×4 if no reuse across invocations. Throughput
 cap of two per tick makes only 10.5563 ms. Conditional.
+
+CP h · ./viewgrid.sh 3, ./viewproof.sh, python3 -B viewproof.py.
+Initial replay added an extra full-word annotation check
+to the promise and failed on block 93. Differences exactly
+bit 8, the thick test inside the literal region, not the
+classification it induces. Retain observations and require
+explicitly that both starts are literal and each difference
+lies beyond promised depth. Also report the stronger subset
+preserving every full-word flag. Never add across depths.
+
+CQ a · How much local spelling would actually suffice?
+Consider only raw cyclic words with all (d+1)-grams given as
+a multiset, all rotations sorted, and a common primary.
+Drop external header, checks and expansion conditions for
+this converse. If at least one edge type (d+1)-gram is unique,
+choose one fixed such occurrence as *last*. Vertex types are
+d-grams, visits increasing toward this cut. Conjecture an exact
+criterion for a unique cyclic spelling. All but each vertex's
+last exit must have a common type. Whenever a vertex has
+multiple exit types, no vertex visited strictly between its
+first and last visits can have a later visit after that last.
+Compare with all binary necklaces through 15 and ternary
+through 10 and every permitted anchor. Independently implement
+the final-exit tree exchange test. Treat no-anchor cases as
+out of scope unless covered separately. No timings.
+
+CQ b · Use this to search for the shortest unique window on
+every pinned block, binary search from the first unique edge
+up to distinct rotations. Retain the obstruction at the
+preceding length when available. Compare to longest pair
+overlap and CP h grants. Check by constructing a different
+complete cyclic order with the same prefix multiset at the
+preceding length and decode back by the changed BWT using
+that same primary. This last check concerns unrestricted raw
+words only. It need not be legal under the compressed header.
+Seek a direct converse constructor without supplied order.
