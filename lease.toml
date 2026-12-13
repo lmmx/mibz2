@@ -11,4 +11,4 @@ question = "Can L1-resident bounded-epoch direct-to-out touring (ET) and single-
 draws_on = ["4a327771ec1e6b077b34280c8f324b43fb503606:research/composition-probes/bounded-epoch-tour-compact-flat/PROTOCOL.md", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/bounded-epoch-tour-compact-flat"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
