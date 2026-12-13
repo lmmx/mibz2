@@ -1,0 +1,45 @@
+{
+  "reviewed_head": "833c03ba835ee8cec167d55d2c4134bbab7dad09",
+  "journal_head": "f5a6a26855acb0006303d4200a27974bb1fdd95b",
+  "original_manifest_entries_verified": 24,
+  "compiler": "g++ (Debian 14.2.0-19) 14.2.0",
+  "python": "3.12.14",
+  "comparisons": [
+    {
+      "reference": "fourway-aligned",
+      "policy_rows": 699,
+      "original_columns": 52,
+      "all_original_columns_equal_after_path_normalization": true,
+      "all_original_summary_keys_equal": true,
+      "new_columns": [
+        "control_misses",
+        "control_refs",
+        "control_set_misses"
+      ]
+    },
+    {
+      "reference": "fourway-offset60",
+      "policy_rows": 699,
+      "original_columns": 52,
+      "all_original_columns_equal_after_path_normalization": true,
+      "all_original_summary_keys_equal": true,
+      "new_columns": [
+        "control_misses",
+        "control_refs",
+        "control_set_misses"
+      ]
+    },
+    {
+      "reference": "source-control-aligned",
+      "policy_rows": 699,
+      "original_columns": 55,
+      "all_original_columns_equal_after_path_normalization": true,
+      "all_original_summary_keys_equal": true,
+      "new_columns": []
+    }
+  ],
+  "source_control_summary_byte_equal": true,
+  "trace_receipt_byte_equal": true,
+  "small_check_receipt_byte_equal": true,
+  "small_checks": "stack_touches=100000 set_cache_touches=100000 primitive_policy_cases=778560 audited_jobs=96856 source_control_cases=778560 source_control_jobs=97000"
+}

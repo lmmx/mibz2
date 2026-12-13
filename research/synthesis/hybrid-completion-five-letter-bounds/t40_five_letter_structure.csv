@@ -1,0 +1,6 @@
+k,Z,n,sqrt_n,alphabet_size,d0,r2_floor,internal_corners,merged_final_singleton,conn_count,min_tier_visits_per_conn,neutral_half_R,neutral_half_R_over_k,neutral_half_max_d,neutral_half_blocks
+6,143,974,31.209,5,13,24,0,False,12,11,4,0.6667,13,0
+10,239,2564,50.636,5,21,40,0,False,20,11,6,0.6,21,0
+14,335,4906,70.043,5,28,54,0,True,27,11,8,0.5714,28,0
+26,623,16444,128.234,5,52,102,0,True,51,11,14,0.5385,52,0
+34,815,27896,167.021,5,69,136,0,False,68,11,18,0.5294,69,0

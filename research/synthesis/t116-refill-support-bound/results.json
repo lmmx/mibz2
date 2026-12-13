@@ -1,0 +1,139 @@
+{
+  "binary_dp_checks": 1022,
+  "fixed_layout_mixed": {
+    "1": {
+      "by_kind": {
+        "dictionary_length": {
+          "compulsory": 2,
+          "refills": 0,
+          "requests": 20
+        },
+        "dictionary_payload": {
+          "compulsory": 2,
+          "refills": 18,
+          "requests": 20
+        },
+        "edge": {
+          "compulsory": 8,
+          "refills": 10,
+          "requests": 20
+        },
+        "lane_refill": {
+          "refills": 2,
+          "requests": 2
+        },
+        "retry": {
+          "refills": 0,
+          "requests": 2
+        },
+        "slab_write_allocate": {
+          "compulsory": 2,
+          "refills": 0,
+          "requests": 20
+        },
+        "startup": {
+          "refills": 1,
+          "requests": 2
+        },
+        "tag_restore": {
+          "refills": 1,
+          "requests": 2
+        },
+        "tag_setup": {
+          "compulsory": 2,
+          "requests": 2
+        }
+      },
+      "certified_edge_refills": 2,
+      "compulsory": 16,
+      "edge_family_refills": 14,
+      "lane_serial_cost_H_plus_M": {
+        "0": {
+          "hits": 21,
+          "misses": 22
+        },
+        "1": {
+          "hits": 20,
+          "misses": 23
+        }
+      },
+      "refills": 32,
+      "requests": 90
+    },
+    "2": {
+      "by_kind": {
+        "dictionary_length": {
+          "compulsory": 2,
+          "refills": 18,
+          "requests": 20
+        },
+        "dictionary_payload": {
+          "compulsory": 2,
+          "refills": 8,
+          "requests": 20
+        },
+        "edge": {
+          "compulsory": 8,
+          "refills": 10,
+          "requests": 20
+        },
+        "lane_refill": {
+          "refills": 2,
+          "requests": 2
+        },
+        "retry": {
+          "refills": 2,
+          "requests": 2
+        },
+        "slab_write_allocate": {
+          "compulsory": 2,
+          "refills": 0,
+          "requests": 20
+        },
+        "startup": {
+          "refills": 0,
+          "requests": 2
+        },
+        "tag_restore": {
+          "refills": 0,
+          "requests": 2
+        },
+        "tag_setup": {
+          "compulsory": 2,
+          "requests": 2
+        }
+      },
+      "certified_edge_refills": 2,
+      "compulsory": 16,
+      "edge_family_refills": 14,
+      "lane_serial_cost_H_plus_M": {
+        "0": {
+          "hits": 11,
+          "misses": 32
+        },
+        "1": {
+          "hits": 21,
+          "misses": 22
+        }
+      },
+      "refills": 40,
+      "requests": 90
+    }
+  },
+  "four_way_witness": {
+    "compulsory": 10,
+    "interleavings": 184756,
+    "new_refill_floor": 2,
+    "old_refill_floor": 1,
+    "optimal_fills_histogram": {
+      "12": 92,
+      "13": 2622,
+      "14": 44450,
+      "15": 74088,
+      "16": 63504
+    }
+  },
+  "small_merge_dp_checks": 14580,
+  "ternary_dp_checks": 6560,
+  "verdict": "CERTIFIED-REFILL-BOUND; runtime UNSEPARATED"
+}

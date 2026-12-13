@@ -1,0 +1,12 @@
+claim: grothendieckian-synthesis--itinerary-block-compounding
+by: antigravity
+outcome: done
+evidence: PR #2918; research/synthesis/itinerary-block-compounding/README.md; research/synthesis/itinerary-block-compounding/check.py; research/synthesis/itinerary-block-compounding/results.json; research/synthesis/itinerary-block-compounding/SHA256SUMS
+
+**What was asked:** Adversarial review and recovery of PR #2918 (`grothendieckian-synthesis--itinerary-block-compounding`, journal T24), which failed `pre-commit (all files)` on stale base `c3f6f0b5` and had unreviewed finite-search code.
+**What I found:** The `c^9 b^36 a^35` witness (3 -> 7 bands) and its max-mass search (158 states, max 4 bands) are sound: independent step-by-step replay confirms exact `lab == geometric` band equality, non-chaining, exact price `d' = d + sum(1 - c) - T` (`T = 0`), band neutrality `d' <= d`, zero dead ends, and zero interior-stretch cutoff ties across all 158 max-mass states. Adversarial audit found a real double-counting defect in `search_small()` at `99a834b7`: its `(3, 7)` loop enumerated all 117 two-symbol single-cycle words over `{0,1,2}` (39 verbatim `{0,1}` duplicates of `(2, 9)` plus 78 order-isomorphic `{0,2}`/`{1,2}` relabellings, inflating the reported count by `3 x 1,154 = 3,462` redundant states, from 513/36,346 to 630/39,808). Also fixed 7 `ruff` D103 docstring lints and merged `origin/master` (`f3ac8fd4`, bringing in `.just/quality.just`'s journal-exchange whitespace exclusion).
+**What changed:** Merged `origin/master` into `research/itinerary-block-compounding`; updated `check.py` to deduplicate exact-alphabet columns (asserting every skipped 2-symbol word has identical `(perm, labels)` to a covered binary word) and assert exact band equality, non-chaining, exact price, band neutrality, zero dead ends, and interior cutoff tie counts; regenerated `results.json`, `SHA256SUMS`, `README.md`, and `findings.tsv`. No production or performance changes.
+**What's next:** Integrating PR #2918 under the exact-head merge gates once CI is green, then releasing the investigation lease.
+**Caveats:** Finite mathematical falsifier and bounded small-column search only; does not bound globally maximum-mass selection on arbitrary inputs or price decoder runtime.
+**Incidents:** none
+**Utility:** 3 | Verified the T24 counterexample independently, caught and fixed a 117-column / 3,462-state double-counting bug in `search_small()`, strengthened exact-price and dead-end invariants, and unblocked PR #2918's CI failure.

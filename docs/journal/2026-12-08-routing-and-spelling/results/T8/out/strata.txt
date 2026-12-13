@@ -1,0 +1,7 @@
+with byte-10 counts 37 blocks; weighted count letters other than 10: median 5 mean 4.54
+without byte-10 counts 196 blocks; weighted count letters other than 10: median 1.0 mean 1.45
+letters other than 1 and 10 (4 means 4+): [blocks, obstructed] without byte-10 counts | with
+1 [137, 41] [1, 1]
+2 [38, 23] [8, 3]
+3 [15, 11] [5, 1]
+4 [6, 5] [23, 18]

@@ -1,0 +1,138 @@
+{
+  "4097_repeated_other_line_visits_evict": false,
+  "alignment_offset_to_split_pair_first_rank": {
+    "0": 15,
+    "12": 12,
+    "16": 11,
+    "20": 10,
+    "24": 9,
+    "28": 8,
+    "32": 7,
+    "36": 6,
+    "4": 14,
+    "40": 5,
+    "44": 4,
+    "48": 3,
+    "52": 2,
+    "56": 1,
+    "60": 0,
+    "8": 13
+  },
+  "certified_copy_prefix": {
+    "added_access_misses": 0,
+    "baseline_misses": 9,
+    "baseline_pattern": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "candidate_misses": 6,
+    "candidate_pattern": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1,
+      0
+    ],
+    "net_misses_removed": 3,
+    "ranks": [
+      0,
+      16384,
+      32768,
+      49152,
+      65536,
+      81920,
+      1,
+      16385,
+      32769
+    ],
+    "retained_miss_change": 1,
+    "skipped_baseline_misses": 2
+  },
+  "exhaustive_deletion_cases": 167961,
+  "first_touch_moves": {
+    "added_access_misses": 0,
+    "baseline_misses": 1,
+    "baseline_pattern": [
+      1,
+      0
+    ],
+    "candidate_misses": 1,
+    "candidate_pattern": [
+      1
+    ],
+    "net_misses_removed": 0,
+    "retained_miss_change": -1,
+    "skipped_baseline_misses": 1
+  },
+  "four_same_set_intervening_visits_evict": true,
+  "inserted_access_cases": 1215,
+  "private_core_touch_misses": [
+    1,
+    1
+  ],
+  "probe_interference": {
+    "added_access_misses": 1,
+    "baseline_misses": 1,
+    "baseline_pattern": [
+      1,
+      0
+    ],
+    "candidate_misses": 3,
+    "candidate_pattern": [
+      1,
+      1,
+      1
+    ],
+    "net_misses_removed": -2,
+    "retained_miss_change": -1,
+    "skipped_baseline_misses": 0
+  },
+  "same_core_touch_misses": [
+    1,
+    0
+  ],
+  "skipped_hit_causes_miss": {
+    "added_access_misses": 0,
+    "baseline_misses": 5,
+    "baseline_pattern": [
+      1,
+      1,
+      1,
+      1,
+      0,
+      1,
+      0
+    ],
+    "candidate_misses": 6,
+    "candidate_pattern": [
+      1,
+      1,
+      1,
+      1,
+      1,
+      1
+    ],
+    "net_misses_removed": -1,
+    "ranks": [
+      0,
+      16384,
+      32768,
+      49152,
+      1,
+      65536,
+      2
+    ],
+    "retained_miss_change": -1,
+    "skipped_baseline_misses": 0
+  },
+  "verdict": "EXACT-ACCOUNTING; ADJACENCY-AND-SELECTION-INSUFFICIENT"
+}
