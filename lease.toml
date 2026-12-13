@@ -1,7 +1,7 @@
 id = "release-swarm-scope"
 holder = "claude-code"
 instance = "8696ce9e103c9583"
-session = "9ee27bb50c22"
+session = "868205035e6b"
 claimed_at = "2026-12-13T16:06:30+00:00"
 expires = "2026-12-14T03:31:28+00:00"
 owned_paths = ["frontier/tools/release_scope.py", "tests/test_release_scope.py"]
@@ -9,7 +9,7 @@ mechanisms = ["release-swarm-scope", "swarm-admission"]
 base = "75fecd9c11d5c7e3bd4be7269824ff867c88af6c"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 3223
 pr_head = "eb57fd99562f0bdb2e4d5356a7a3bbae7857e90d"
 producer_instance = "09fdb2cdcb98dabb"
