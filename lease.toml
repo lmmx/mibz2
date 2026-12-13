@@ -1,12 +1,13 @@
 id = "grothendieckian-synthesis--fused-four-colour-guarded-hybrid"
-holder = "antigravity"
-instance = "b7c9ae6853b9ec8d"
-session = "a4e44db0495e"
-claimed_at = "2026-12-08T20:25:08+00:00"
-expires = "2026-12-09T04:25:08+00:00"
+holder = "claude-code"
+instance = "f79c45aebcfba300"
+session = "b998249b1eef"
+claimed_at = "2026-12-13T23:42:57+00:00"
+expires = "2026-12-14T03:42:57+00:00"
 owned_paths = ["research/synthesis/fused-four-colour-guarded-hybrid/"]
 mechanisms = ["four-colour-fused-two-threshold-guard"]
 programmes = ["grothendieckian-synthesis"]
-question = "T46 and T49: does the 19:43Z 4-colour fused round (3-degenerate peeling, 6 colour cuts, original-order eligible components with 2K+ell<=2d_t, powers then pair pass) achieve exact per-row removal rate eps/3 within budget ceil(eps*d_t) and pair with the two-threshold deterministic guard (trying the hybrid proposal first, F<=6s vs F>6s) to enforce F<=8s and d_t<=5d_0 on every state while improving or matching hybrid R, W, peak d_t/d_0 and productions across tiers (standard and adversarial all-P), obstructions, corpus, derivation-token vs coalesced bands, and all 1,315 ternary columns through length 8?"
-base = "590969aa173a1a499cf98af97e744691816692d9"
-released = true
+question = "Terminal disposition of PR #2936: integrate its completed record into master via the 13 December CODE RED closure consolidation, then close the PR at its verified head; no new research"
+checkpoint = "claude/sweet-bohr-bhut9r"
+base = "52f4963e397f33f5478c9e3a273e92fe6ab4e977"
+released = false
