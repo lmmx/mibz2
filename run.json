@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fce39e7b52dec837",
   "custody_deadline": "2026-12-14T00:37:24Z",
   "mode": "swarm",
-  "reason": "regulatory swarm, bound 11 from swarm.py regulate. Two peers departed without work after losing every eligible action (one take-review #3220 refused for path overlap with a live hold on frontier/tools/frontier.py), both archived with unpushed_work=false. native archives=2; verified terminal retirements=2; outstanding custody=9. Deadline 00:37:38Z; no refill.",
+  "reason": "regulatory swarm, bound 11 from swarm.py regulate. Three peers departed without work after losing every eligible action (path overlap and acquisition races); one handed off PR #3228 parked via yield-review for independent take-review. All four archived with unpushed_work=false. Seven still working or waiting on CI. native archives=4; verified terminal retirements=4; outstanding custody=7. Deadline 00:37:38Z; no refill.",
   "requested": 11,
   "started": 11,
   "started_at": "2026-12-13T22:37:24Z",
   "state": "active",
-  "unarchived": 9,
-  "updated_at": "2026-12-13T22:44:46Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-13T22:52:25Z"
 }
