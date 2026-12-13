@@ -99,3 +99,131 @@ Dev-split + guard-corpus measurements and Callgrind revealed a sharp two-regime 
 On dev split (`wikidata dev`, `text`), the `arena_A + arena_B > 8192` solo-fallback gate regressed `wikidata dev` from `0.8788×` (`s2_b10_2l`) to `1.0331×` (`m8_regime_2l`) and `text` from `0.9876×` to `1.0319×`, because `lane_b`'s LUT build had already evicted `lane_a` from L1d and `finish_solo_bmi2` invokes per-run tail transitions. Removing the solo detour (keeping pure width selection: `B=10` on `multi`, `B=9` on `!multi` with `n_active >= 4`, full 2-lane paired execution throughout) is frozen below for the single held-out confirmation run across `BASE` and `JCC-32B`, Callgrind, and Axis C.
 
 
+---
+
+## 3. Held-Out Confirmation, Callgrind Dissection, Axis C Pipeline & Frozen-Rule Verdict
+
+All measurements below were collected at frozen confirmation pin `8a3734f793dfe3a67ec45b8c6be472e7388ca53f` on the local 2-vCPU Intel Xeon @ 2.30 GHz VM (`rustc 1.99.1`, `cargo 1.99.1`, Linux x86_64; VM diagnostic only, **not** physical i9-10900K target evidence). Both `BASE` (`target-cpu=x86-64`, `+bmi1,+bmi2,+avx2` via safe `#[target_feature]` leaf dispatch) and `JCC-32B` (`-C llvm-args=-x86-align-branch-boundary=32 -C llvm-args=-x86-align-branch=jcc+fused+jmp`) binaries were built and checked.
+
+### 3.1 Rule 0 Verification & Disassembly Audit (`BASE` and `JCC-32B`)
+- **Exactness (`verify`):** **PASS** on both `BASE` and `JCC-32B`:
+  - `20,738` exhaustive finder proofs (`F0_ref == F4_scalar == F_avx2_5n == F_avx2_5n_64b == F_avx2_6n == F_avx2_6n_64b`, plus 256 KiB random stress and disjoint stripe splits).
+  - `3,920` block-arm checks (`383,237,776` decoded symbols) across all 7 corpora (`wikidata` 431 blocks, `text` 15, `runs` 1, `records` 11, `random` 9, `pattern` 22, `onebyte` 1) with `0` mismatches.
+  - `11` synthetic/malformed/edge cases (truncated stream, bad magic, randomised bit, bad `orig_ptr`, bad selector, bad code length, oversubscribed Huffman tree, selector overrun, bad block CRC, bad stream CRC, trailing garbage) match `mibz2::Error { kind, block, bit }` identically.
+  - Planted interior false-positive `BLOCK_MAGIC` rejection: `5` interior fake magics discarded, `37/37` real blocks reconciled.
+- **Disassembly & `vzeroupper` audit (`objdump -dC`):**
+  - **Non-finder `vzeroupper` count:** `0` in `BASE`, `0` in `JCC-32B` (`vzeroupper` appears strictly inside `finder::find_avx2_*_inner`).
+  - Zero-call `#![forbid(unsafe_code)]` BMI2 leaf span functions:
+    - `span_2lane_multi_const_bmi2::<{54,55}, {54,55}>`: `237` insns (`BASE`) / `263` (`JCC-32B`), `0` calls, `36` prologue/epilogue `%rsp` refs (0 hot-loop stack spills), `0` `vzeroupper`.
+    - `span_2lane_multi_var_bmi2`: `246` / `258` insns, `0` calls, `0` `vzeroupper`.
+    - `span_2lane_single_bmi2`: `284` / `316` insns, `0` calls, `0` `vzeroupper`.
+
+### 3.2 Corpus LUT Census (`census`)
+| Corpus | Split | Blocks | Mean Active Tables | Top-2 Share | `u10` Entries | `b14k` Entries (`-red%`) | `b12k` Entries (`-red%`) |
+|---|---|---:|---:|---:|---:|---:|---:|
+| `wikidata` | `dev` | 215 | 3.73 | 49.8% | 820,224 | 522,752 (`-36.3%`) | 462,848 (`-43.6%`) |
+| `wikidata` | `heldout` | 216 | 3.73 | 50.6% | 824,320 | 524,800 (`-36.3%`) | 464,896 (`-43.6%`) |
+| `text` | `all` | 15 | 6.00 | 42.6% | 92,160 | 53,760 (`-41.7%`) | 46,080 (`-50.0%`) |
+| `runs` | `all` | 1 | 6.00 | 50.3% | 6,144 | 3,584 (`-41.7%`) | 3,072 (`-50.0%`) |
+| `records` | `all` | 11 | 6.00 | 43.8% | 67,584 | 39,424 (`-41.7%`) | 33,792 (`-50.0%`) |
+| `random` | `all` | 9 | 6.00 | 65.7% | 55,296 | 32,256 (`-41.7%`) | 27,648 (`-50.0%`) |
+| `pattern` | `all` | 22 | 1.00 | 100.0% | 22,528 | 22,528 (`0.0%`) | 22,528 (`0.0%`) |
+
+### 3.3 Axis A: AVX2 Stride-2 Nibble Discovery (`bench-finder --rounds 11`)
+| Corpus | Cache | Build | `F4_scalar` (GB/s) | `F_avx2_5n` (GB/s / vs F4 / wins) | `F_avx2_5n_64b` (GB/s / vs F4 / wins) | `F_avx2_6n` (GB/s / vs F4) |
+|---|---|---|---:|---:|---:|---:|
+| `wikidata` | warm | `BASE` | 3.43 (`3.457 ms`) | **7.16** (`0.4763×` = 2.10×, 11/11) | 7.06 (`0.4900×` = 2.04×, 11/11) | 6.64 (`0.5134×`) |
+| `wikidata` | warm | `JCC-32B` | 3.49 (`3.398 ms`) | 6.53 (`0.5343×` = 1.87×, 11/11) | **6.60** (`0.5255×` = 1.90×, 11/11) | 6.24 (`0.5592×`) |
+| `wikidata` | cold32m | `BASE` | 3.32 (`3.573 ms`) | **5.66** (`0.5855×` = 1.71×, 11/11) | 5.59 (`0.5894×` = 1.70×, 11/11) | 5.20 (`0.6417×`) |
+| `wikidata` | cold32m | `JCC-32B` | 3.30 (`3.597 ms`) | **5.51** (`0.5941×` = 1.68×, 11/11) | **5.51** (`0.5949×` = 1.68×, 11/11) | 5.26 (`0.6272×`) |
+| `text` | warm | `BASE` | 3.63 (`0.654 ms`) | 7.91 (`0.4590×` = 2.18×, 11/11) | **8.28** (`0.4347×` = 2.30×, 11/11) | 8.03 (`0.4614×`) |
+| `text` | warm | `JCC-32B` | 3.60 (`0.660 ms`) | 8.28 (`0.4370×` = 2.29×, 11/11) | **8.61** (`0.4173×` = 2.40×, 11/11) | 7.77 (`0.4763×`) |
+| `text` | cold32m | `BASE` | 3.47 (`0.686 ms`) | **5.50** (`0.6269×` = 1.60×, 11/11) | 5.38 (`0.6251×` = 1.60×, 11/11) | 5.14 (`0.6917×`) |
+| `text` | cold32m | `JCC-32B` | 3.30 (`0.720 ms`) | 5.60 (`0.6045×` = 1.65×, 11/11) | **5.82** (`0.5773×` = 1.73×, 11/11) | 5.09 (`0.6145×`) |
+| `random` | warm | `BASE` | 3.54 (`2.005 ms`) | 7.30 (`0.4811×` = 2.08×, 11/11) | **7.82** (`0.4479×` = 2.23×, 11/11) | 7.34 (`0.4928×`) |
+| `random` | warm | `JCC-32B` | 3.52 (`2.015 ms`) | **8.16** (`0.4359×` = 2.29×, 11/11) | 8.00 (`0.4454×` = 2.25×, 11/11) | 7.00 (`0.5017×`) |
+
+- **Inline discovery CPU share (full `wikidata`, `1T_S0 = 73.50 ms`):** `F4_scalar` `3.457 ms` (`4.70%`) -> `F_avx2_5n_64b` `1.678 ms` warm (`2.28%`) / `2.121 ms` cold (`2.89%`). On `text` (`15.98 ms`): `0.654 ms` (`4.09%`) -> `0.287 ms` (`1.80%`).
+- **Rule 1 Verdict (PARTIAL / MISS):** `F_avx2_5n` / `F_avx2_5n_64b` wins `11/11` everywhere and clears `>= 2.0×` warm on `text` (`2.30–2.40×`), `random` (`2.23–2.29×`), and `wikidata` BASE (`2.04–2.10×`, `1.90×` JCC), but cold DRAM read bandwidth on this VM (~`5.5–5.8 GB/s`) caps cold speedup at `1.60–1.73×` and leaves inline discovery share at `~2.3%` warm (`~2.9%` cold) vs the frozen `<= 1.2%` gate. It remains a genuine **~1.7×–2.4×** drop-in improvement over `F4_scalar` that cuts inline discovery tax roughly in half.
+
+### 3.4 Axis B: Held-Out Confirmation & Guard Suite (`n = 11` paired alternating rounds)
+
+#### Held-Out `wikidata` (`blocks[215..431]`, 216 blocks, `12,648,183` syms)
+| Arm | `BASE` warm (`ms` / vs S0 / vs S1 / wins S0) | `BASE` cold32m (`ms` / vs S0 / vs S1) | `JCC-32B` warm (`ms` / vs S0 / vs S1 / wins S0) |
+|---|---:|---:|---:|
+| `s0_u16` | `36.942` (`1.0000×` / `0.9884×`) | `36.938` (`1.0000×` / `1.0192×`) | `36.554` (`1.0000×` / `1.0027×`) |
+| `s1_u8` | `37.398` (`1.0117×` / `1.0000×`, 3/11) | `36.356` (`0.9812×` / `1.0000×`) | `36.603` (`0.9973×` / `1.0000×`, 6/11) |
+| `s2_b10_2l` | `33.892` (`0.9153×` / `0.9096×`, 11/11) | `33.067` (`0.8941×` / `0.9094×`) | `32.030` (`0.8799×` / `0.8924×`, 11/11) |
+| `s2_b10_2l_paid` | `34.281` (`0.9245×` / `0.9175×`, 11/11) | `34.200` (`0.9222×` / `0.9408×`) | `33.123` (`0.9155×` / `0.9289×`, 11/11) |
+| `s3_b9_2l` | `35.998` (`0.9768×` / `0.9655×`, 11/11) | `36.010` (`0.9747×` / `0.9923×`) | `35.295` (`0.9691×` / `0.9750×`, 9/11) |
+| `m1_b14k_2l` | `37.121` (`1.0061×` / `0.9932×`, 4/11) | `36.995` (`1.0024×` / `1.0182×`) | `36.076` (`1.0026×` / `1.0009×`, 5/11) |
+| `m2_b12k_2l` | `37.841` (`1.0254×` / `1.0113×`, 0/11) | — | `36.871` (`1.0151×` / `1.0264×`, 2/11) |
+| `m3_b14k_2l_paid` | `38.103` (`1.0348×` / `1.0191×`, 0/11) | `38.177` (`1.0309×` / `1.0520×`) | `37.430` (`1.0282×` / `1.0370×`, 1/11) |
+| `m4_b12k_2l_paid` | `39.158` (`1.0617×` / `1.0422×`, 0/11) | — | `38.999` (`1.0576×` / `1.0655×`, 0/11) |
+| `m5_b8k_3l_paid` | `58.094` (`1.5746×` / `1.5589×`, 0/11) | — | `57.324` (`1.5967×` / `1.5835×`, 0/11) |
+| `m6_ma14k_2l_paid` | `38.469` (`1.0424×` / `1.0290×`, 0/11) | — | `38.444` (`1.0457×` / `1.0549×`, 0/11) |
+| `m7_b14k_2l_f4_paid` | `38.931` (`1.0540×` / `1.0383×`, 0/11) | — | `37.744` (`1.0434×` / `1.0603×`, 0/11) |
+| `m8_regime_2l` | **`33.059` (`0.8958×` / `0.8854×`, 10/11)** | `33.119` (`0.8963×` / `0.9135×`) | **`32.131` (`0.8870×` / `0.8833×`, 11/11)** |
+| **`m8_regime_2l_paid`** | **`34.351` (`0.9286×` / `0.9169×`, 11/11)** | `34.444` (`0.9317×` / `0.9443×`) | **`33.063` (`0.9068×` / `0.9159×`, 11/11)** |
+
+#### `text` (15 blocks, 6.00 active tables/block, all `multi`) & Guard Corpora (`n = 11`, warm)
+| Corpus (Regime) | Arm | `BASE` (`ms` / vs S0 / vs S1 / wins S0) | `JCC-32B` (`ms` / vs S0 / vs S1 / wins S0) |
+|---|---|---:|---:|
+| `text` (6 tbl, `multi`) | `s0_u16` / `s1_u8` | `15.979` / `15.605` (`0.9789×`) | `15.658` / `15.449` (`0.9891×`) |
+| `text` | `s2_b10_2l` / `s2_b10_2l_paid` | `15.867` (`0.9883×`) / `15.957` (`1.0003×`) | `15.104` (`0.9661×`, 11/11) / `15.481` (`0.9862×`) |
+| `text` | `s3_b9_2l` / `m1_b14k_2l` | `18.102` (`1.1306×`) / `18.187` (`1.1422×`) | `18.056` (`1.1344×`) / `17.828` (`1.1386×`) |
+| `text` | `m3_b14k_2l_paid` / `m5_b8k_3l_paid` | `18.768` (`1.1671×`) / `28.920` (`1.8098×`) | `18.180` (`1.1489×`) / `28.797` (`1.8529×`) |
+| `text` | `m8_regime_2l` / `m8_regime_2l_paid` | `15.808` (`0.9828×`) / `16.295` (`1.0166×` / `1.0444×` vs S1) | `15.225` (`0.9689×`) / `15.579` (`0.9946×` / `1.0054×` vs S1) |
+| `records` (6 tbl, `!multi`) | `s2_b10_2l` / `s2_b10_2l_paid` | `40.976` (`0.8720×`) / `43.074` (`0.9074×`) | `41.103` (`0.8680×`) / `43.024` (`0.9076×`) |
+| `records` | `m3_b14k_2l_paid` | `40.812` (`0.8626×` / `0.8808×`, 11/11) | `41.446` (`0.8740×` / `0.8952×`, 10/11) |
+| `records` | **`m8_regime_2l` / `m8_regime_2l_paid`** | **`38.748` (`0.8224×`) / `40.326` (`0.8496×` / `0.8677×`, 11/11)** | **`39.197` (`0.8234×`) / `40.940` (`0.8618×` / `0.8788×`, 11/11)** |
+| `random` (6 tbl, `!multi`) | `s2_b10_2l` / `s2_b10_2l_paid` | `28.688` (`0.7619×`) / `29.543` (`0.7841×`) | `29.481` (`0.7675×`) / `30.330` (`0.7879×`) |
+| `random` | **`m8_regime_2l` / `m8_regime_2l_paid`** | **`28.145` (`0.7502×`) / `29.505` (`0.7845×` / `0.7987×`, 11/11)** | **`29.355` (`0.7620×`) / `30.554` (`0.7927×` / `0.8144×`, 11/11)** |
+| `runs` (1 blk, 6 tbl, `multi`) | `m3_b14k_2l_paid` / `m8_regime_2l_paid` | `0.344` (`1.4192×`) / `0.246` (`1.0535×` / `1.0205×` vs S1) | `0.322` (`1.3553×`) / `0.257` (`1.0946×` / `1.0984×` vs S1) |
+| `pattern` (22 blks, 1 tbl) | `m8_regime_2l_paid` | `0.021` (`0.8579×` / `0.8558×`, 10/11) | `0.022` (`0.8699×` / `0.8711×`, 10/11) |
+| `onebyte` (1 blk, 41 syms) | `m8_regime_2l_paid` | `0.002` (`1.0829×` / `1.0731×`, 2 us timer floor) | `0.002` (`1.0832×` / `1.0534×`, 2 us timer floor) |
+
+### 3.5 Deterministic Callgrind Proof of the Two-Regime Pareto Law
+Simulated with `valgrind --tool=callgrind --cache-sim=yes --I1=32768,8,64 --D1=32768,8,64 --LL=20971520,20,64` (inclusive `run_scan_arm`; `D1` is exact `32 KiB 8-way`; Valgrind uses host L3 for LL):
+
+| Corpus (Regime) | Arm | `Ir` | `Dr` | `Dw` | `D1mr` (`32 KiB`) | `D1mw` | Delta vs `s2_b10_2l` |
+|---|---|---:|---:|---:|---:|---:|---|
+| `wikidata:heldout` | `s0_u16` | 191,881,643 | 30,081,755 | 17,879,857 | 339,771 | 452,110 | — |
+| `wikidata:heldout` | `s1_u8` | 184,858,775 | 28,034,160 | 16,168,886 | 262,627 | 247,132 | `-45.3% D1mw` vs S0 |
+| `wikidata:heldout` | `s2_b10_2l` | 211,239,361 | 43,718,309 | 24,796,784 | 899,994 | 282,093 | baseline 2-lane (`0.88–0.92×` time) |
+| `wikidata:heldout` | `m1_b14k_2l` | 227,710,120 | 48,666,831 | 27,561,706 | **464,454** | 251,503 | **`-48.4% D1mr`, `+7.8% Ir (+16.47M)` -> LOSES (`1.00×`)** |
+| `wikidata:heldout` | `m8_regime_2l` | 211,245,092 | 43,719,713 | 24,796,784 | 899,994 | 282,093 | matches `s2_b10_2l` (`0.89–0.90×` time) |
+| `wikidata:heldout` | `m8_regime_2l_paid` | 215,715,518 | 44,315,941 | 24,812,998 | 994,480 | 282,602 | `+2.1% Ir` for `F_avx2_5n_64b` + reconcile (`0.91–0.93×`) |
+| `text:all` (`multi`) | `s0_u16` | 79,653,507 | 12,931,026 | 8,026,213 | 168,901 | 176,301 | — |
+| `text:all` (`multi`) | `s1_u8` | 76,539,102 | 11,929,092 | 7,218,621 | 128,232 | 91,755 | — |
+| `text:all` (`multi`) | `s2_b10_2l` | 93,923,573 | 20,715,020 | 12,521,825 | 557,675 | 113,696 | `48 KiB > 32 KiB L1d` (`0.97–0.99×` time) |
+| `text:all` (`multi`) | `m1_b14k_2l` | 107,687,279 | 24,563,381 | 15,197,839 | **246,368** | 108,278 | **`-55.8% D1mr (-311k)`, `+14.7% Ir (+13.76M)` -> LOSES (`1.14×`)** |
+| `text:all` (`multi`) | `m8_regime_2l_paid` | 95,676,802 | 20,947,331 | 12,526,208 | 594,228 | 113,637 | `+1.9% Ir` paid (`0.995–1.017×` time) |
+| `records:all` (`!multi`) | `s1_u8` | 222,896,678 | 28,163,954 | 16,879,229 | 308,311 | 168,961 | — |
+| `records:all` (`!multi`) | `s2_b10_2l` | 253,025,913 | 56,652,212 | 30,304,803 | 3,196,448 | 284,833 | `48 KiB > 32 KiB L1d` (`0.87×` time) |
+| `records:all` (`!multi`) | `m8_regime_2l` | 258,502,230 | 58,725,484 | 32,001,678 | **711,872** | 223,467 | **`-77.7% D1mr (-2.48M)`, `+2.2% Ir (+5.48M)` -> WINS (`0.82×`)** |
+
+**Causal mechanism:** Shrinking LUT width `B=10 -> B=9/8` genuinely achieves its intended L1d residency effect (`-48.4%` `D1mr` on `wikidata`, `-55.8%` on `text`, `-77.7%` on `records`). However, the instruction-vs-miss exchange ratio splits sharply by `multi` packing:
+- On **`!multi` (`K=1`) 6-table corpora** (`records`), `B=9` sacrifices zero multi-symbol packing (`+2.16% Ir`) while eliminating `2.48M` L1d read misses (`0.45` L1d misses saved per added instruction), producing a decisive **`-5.0 pp` speedup over `B=10` 2-lane** (`0.822×` unpaid / `0.850–0.862×` fully paid vs `S0`).
+- On **skewed `multi` (`K<=3`) corpora** (`text`, `wikidata`, `runs`), shrinking even the lower-frequency tables from `B=10 -> B=9/8` collapses `K=2/K=3` packing and spills 9–10-bit codes into `SubLut`, costing `+13.76M` extra instructions on `text` for only `311k` saved L1d misses (`0.022` misses saved per added instruction — `20×` worse exchange ratio), guaranteeing a net CPU loss (`+14%..+18%` on `text`, `+10%..+15%` on `wikidata`, `+30%..+42%` on `runs`).
+- **3-lane (`M5_budget8k_3L_paid`):** Clear loss (`1.57–1.85×`) from `B=8` lookup/SubLut explosion combined with x86-64 15-GPR register pressure.
+
+### 3.6 Axis C: Parallel Scan & End-to-End Byte-Exact Decode (`bench-pipeline --rounds 7`, `BASE`, VM 2-vCPU Diagnostic)
+Full paid pipeline (`F_avx2_5n_64b` discovery + parallel scan + exact `reconcile_receipts` + full `OpenCells` decode byte-exact parity against `mibz2::decode`; `VmHWM = 461,732 KiB`, dominated by the `2 × 209.7 MB` reference & decoded verification buffers):
+
+| Corpus (`decoded_bytes`, parity) | `1T_S0` CPU | `1T_M8_regime_paid` CPU (vs `1T_S0`) | `2T_S1_paid` CPU (`wall`) | `2T_M8_regime_paid` CPU (vs `2T_S1` CPU) |
+|---|---:|---:|---:|---:|
+| `wikidata` (`209,700,196 B`, EXACT) | `73.50 ms` | **`67.88 ms` (`0.9236×`)** | `74.08 ms` (`117.13 ms`) | **`67.49 ms` (`0.9110×`)** (`wall 108.44 ms`, `0.9258×`) |
+| `text` (`15,875,364 B`, EXACT) | `16.35 ms` | `16.44 ms` (`1.0053×`) | `16.50 ms` (`33.32 ms`) | `17.05 ms` (`1.0333×`) (`wall 33.54 ms`, `1.0065×`) |
+| `records` (`9,600,000 B`, EXACT) | `47.62 ms` | **`40.13 ms` (`0.8427×`)** | `48.37 ms` (`97.70 ms`) | **`41.53 ms` (`0.8584×`)** (`wall 71.99 ms`, `0.7369×`) |
+| `random` (`8,000,000 B`, EXACT) | `38.28 ms` | **`29.73 ms` (`0.7768×`)** | `38.61 ms` (`71.51 ms`) | **`30.89 ms` (`0.8001×`)** (`wall 62.65 ms`, `0.8761×`) |
+
+*(Note: `2T` wall > `1T` wall on this 2-vCPU cloud VM reflects hypervisor vCPU scheduling/contention and is a VM diagnostic only, never an i9-10900K wall measurement. The CPU-time column isolates real per-core scan work and shows `2T_M8_regime_paid` saving `8.9%` scan CPU on `wikidata`, `14.2%` on `records`, and `20.0%` on `random` in a parallel-discovery setting where boundary discovery is already paid for multi-core splitting.)*
+
+### 3.7 Honest Frozen-Rule Verdict & Reconsideration Against #3173 / #3183
+- **Rule 0 (Exactness & Safety):** **PASS** (`3,920` block-arm checks, `383.2M` syms, `20,738` finder proofs, `11` malformed cases, `5` planted false magics, `0` non-finder `vzeroupper`, `#![forbid(unsafe_code)]` decoder core).
+- **Rule 1 (`avx2-nibble-magic-discovery`):** **PARTIAL / MISS** on the frozen `>= 2.0×` cold + `<= 1.2%` share bar (`2.04–2.40×` warm on `wikidata` BASE / `text` / `random`, `1.60–1.73×` cold at VM DRAM bandwidth limit, `~2.3%` inline share on full `wikidata`). Reusable **~1.7×–2.4×** improvement over `F4_scalar`.
+- **Rule 2 (`l1d-budgeted-multilane-huff-scan` & `M8_regime_2l_paid`):** **SCOPED STOP**.
+  1. **Primary mechanism (`B<10` heterogeneous L1d budgeting on skewed `multi` tables, `M1`–`M7`) fails cleanly:** Despite cutting L1d read misses `-48.4%` (`wikidata`) and `-55.8%` (`text`), losing `K=2/K=3` packing inflates dynamic instructions `+7.8%..+14.7%` and regresses CPU across all skewed corpora (`1.03–1.06×` paid `wikidata`, `1.15–1.19×` paid `text`, `1.36–1.42×` `runs`).
+  2. **Prospective rescue (`M8_regime_2l_paid`) confirms the two-regime Pareto law but does not clear the strict combined Rule 2 gate:** It achieves `0.9068×` (`JCC-32B`) / `0.9286×` (`BASE`) vs `S0` (`0.9159–0.9169×` vs `S1`, `11/11` wins) on held-out `wikidata`, `0.850–0.862×` on `records`, and `0.785–0.793×` on `random`, while holding neutral on `text` (`0.995×` JCC / `1.017×` BASE vs `S0`, `1.005–1.044×` vs `S1`) and `runs` (`1.021–1.098×` vs `S1` on a 0.24 ms single block). It therefore misses the `<= 0.920×` BASE `wikidata`, `<= 0.940×` `text`, and `<= 1.020×` guard gates.
+- **Reconsideration against #3173 (`validation-swarm-handoff`) & #3183 (`implementation-swarm-handoff`):** Unlike boundary-only speculation (`tile-mask-through-worker`, `1.074×` loss) or scheduler-side detours (`entrant-threads` `3.28×`, `width-deadline`, `line-rendezvous`), direct 2-lane `M8_regime` interleaved decoding performs zero redundant passes and cuts real per-core scan CPU by `-7%..-9%` on `wikidata` (`-8.9%` in 2T parallel scan where discovery is already amortized by parallel splitting) and `-14%..-22%` on uniform `!multi` corpora (`records`, `random`). However, because `B<10` shrinking cannot breach the 32 KiB L1d Pareto wall on 6-table `multi` `text` and Rule 2 stops cleanly here, **no i9-10900K workstation run is queued and no production files are edited**. Any future physical parallel-scanner adoption (e.g. a multi-core discovery-pool reader that already pays block discovery) can directly reuse `F_avx2_5n_64b` and the zero-call safe BMI2 2-lane `RegimeAware` leaf (`span_2lane_multi_const_bmi2`) as a per-core multiplier.
