@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "Regulatory swarm launched: 14 of bound 14 started, 0 refused; each told only 'take one within regulation'. No refill, successor or allocation. Separate custody from run 20261213T142533Z-574978. Custody deadline 17:56Z. native archives=0; verified terminal retirements=0; outstanding custody=14",
+  "reason": "16:05Z checkpoint: all 14 peers running, none complete. admission-completion-deadlock acquired by a peer (hold cd48c556); 12 regulatory holds live. Custody deadline 17:56Z. native archives=0; verified terminal retirements=0; outstanding custody=14",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
   "unarchived": 14,
-  "updated_at": "2026-12-13T15:58:11Z"
+  "updated_at": "2026-12-13T16:04:42Z"
 }
