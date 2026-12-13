@@ -1,11 +1,11 @@
 id = "research-intent-pressure"
 holder = "claude-code"
-instance = "30577eb8ad9a32d3"
-session = "47618b45a46f"
-claimed_at = "2026-12-13T22:42:08+00:00"
-expires = "2026-12-14T06:42:08+00:00"
+instance = "13728e91eac6c6ef"
+session = "0f9d4699157c"
+claimed_at = "2026-12-13T22:43:26+00:00"
+expires = "2026-12-14T06:43:26+00:00"
 owned_paths = []
 mechanisms = []
 base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
-released = true
+released = false
 purpose = "consolidation"
