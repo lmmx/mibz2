@@ -1,0 +1,9 @@
+{
+  "hostname": "devbox",
+  "machine": "x86_64",
+  "cpus": 2,
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+  "git_head": "cfcee379725c8af1d0a185522785f54496b1ec8e",
+  "wikidata_bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "wikidata_raw_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf"
+}
