@@ -1,4 +1,4 @@
-/tmp/claude-0/s/250765474193/scratchpad/wiki4.bz2: 1724 blocks, 47.4 MB -> 838.8 MB (17.69x); c/B of output at 2.1 GHz, decode order, each stage's fastest of 5 passes
+wiki4.bz2: 1724 blocks, 47.4 MB -> 838.8 MB (17.69x); c/B of output at 2.1 GHz, decode order, each stage's fastest of 5 passes
   scanner (headers, Huffman)     0.53 c/B    6.0%
   MTF + RLE2                     1.15 c/B   13.1%
   T-vector build                 1.12 c/B   12.8%
