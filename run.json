@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "f063d8b0edc18069",
   "custody_deadline": "2026-12-13T11:01:35Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; native Claude cloud siblings; no refill, flux, pulse or successor; custody deadline 2026-12-13T11:01:35Z, owner cutoff 11:30Z). Peer archived after verified completion: #3177 merged (width-deadline execution, hold released on origin, unpushed_work=false). Others working or awaiting CI (#3174 #3175 #3179). native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; native Claude cloud siblings; no refill, flux, pulse or successor; custody deadline 2026-12-13T11:01:35Z, owner cutoff 11:30Z). Archived after verified completion (holds released on origin, unpushed_work=false): #3177 width-deadline execution, #3175 strip absence under acquisition. #3174 deferred-placement queue merged, its peer awaiting workstation readback; #3179 open. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T09:01:35Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-13T09:32:43Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-13T09:33:08Z"
 }
