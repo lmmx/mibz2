@@ -11,4 +11,4 @@ question = "Does a from-definitions reimplementation (not tiles.hpp/carry.hpp) t
 draws_on = ["306c40e4d54b5a2d414ea602cc607017ee825783:research/composition-probes/origin-tiles/README.md", "5eb1f214317b78aaefbffaeea15f84f11d90efe0:research/inverse-floor/observations.md"]
 checkpoint = "research/split-lines-independent"
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
-released = false
+released = true
