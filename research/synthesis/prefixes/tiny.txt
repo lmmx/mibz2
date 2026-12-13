@@ -1,0 +1,1 @@
+necessary 2, random 8192, assigned 139385, inputs 6545739
