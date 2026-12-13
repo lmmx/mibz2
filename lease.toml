@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Does out-scratch-flat, on the shipped default decoder (no research features), keep a primary wall gain with no primary loss and bounded guards on the i9 at representative thread counts, so it can be proposed as the production default under PERFORMANCE-POLICY §1-2?"
 checkpoint = "work"
 base = "b29a26864d673576e2fb406e9ed7c48aa4d46307"
-released = false
+released = true
