@@ -83,3 +83,32 @@ records rows present at the window start with `blocked = "present before the win
 unobservable"`: listed, never credited. A row added (or re-added) inside the window is credited as
 before. This was decided from record counts only; no held-out forecast, actual gap or score had been
 computed. The decision rules above are unchanged.
+
+## Amendment, 13 December 2026: prospective record and readback (frozen before any readback)
+
+Stop test (5) asks for the actual shadow and its later observed outcome, persisted with exact
+evidence. The protocol, fixed here before any prospective record had been read back:
+
+- **Record.** After fetching `origin/master` and `origin/evidence`, `research_flow.py record >
+  frontier/flow/prospective/<at>.json` (`<at>` as `YYYYMMDDTHHMMSSZ`; schema `research-flow-prospective/1`) stores the shadow
+  forecast exactly as `brief` computes it at `at`: the same snapshot, the same runnable queue
+  projection, per horizon its state, coverage gap, one-run gap, reactive signal, supply with pins,
+  and the evidence and master pins with the input digest. An unknown queue state is recorded as an
+  unknown forecast with its reason. A recorder commits every record it makes and makes it without
+  regard to its forecast; a record is never edited, replaced or withheld after its value is seen.
+- **Readback.** `research_flow.py readback FILE...` reads receipts from a freshly fetched
+  `origin/evidence`. A window `[at, at+H)` is `pending` until `READBACK_GRACE` = 60 minutes after it
+  closes (receipts are pushed after the fact), `censored` if a run overlapping it has no recorded
+  end, and otherwise `observed`, with the actual uncovered minutes computed as in the held-out replay.
+  Readback writes nothing into a record; its output goes in a separate readback file citing the
+  record's digest and the evidence pin it read.
+- **Scoring.** Records are taken earliest first, skipping any less than `SPACING` = 90 minutes after
+  the last one kept, so scored windows are disjoint at both horizons; every record is counted. The
+  verdict is the held-out rule above, applied per horizon to observed windows with state `ok`
+  (unknown counts against condition (c)). Fewer than 10 scored windows is INSUFFICIENT.
+- **What it decides.** Exactly what the held-out verdict decides: whether a Stage 2 projection may
+  be proposed, never a live change by itself. The two independent adversarial records remain required.
+
+The only readback run before this was frozen was a mechanical check of the code on one synthetic
+record at 2026-12-12T12:00:00Z (outside any record set); it is not a prospective record and is not
+scored.

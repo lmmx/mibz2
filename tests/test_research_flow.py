@@ -249,5 +249,66 @@ class LiveParity(unittest.TestCase):
         self.assertTrue(lines[0].startswith("- unknown:"))
 
 
+
+class Prospective(unittest.TestCase):
+    """Stop test (5): a shadow forecast recorded at t is read back only from receipts after
+    t + H + grace, with censoring, and scored by the frozen verdict over disjoint windows."""
+
+    STATE = {"state": "starved", "runnable": []}
+
+    def raw(self, runs, cutoff):
+        return snap(HISTORY + list(runs), cutoff=cutoff)
+
+    def test_record_matches_shadow_forecast_and_is_deterministic(self):
+        raw = self.raw([], T)
+        a, b = rf.prospective(raw, self.STATE), rf.prospective(copy.deepcopy(raw), self.STATE)
+        self.assertEqual(rf.canonical(a), rf.canonical(b))
+        live = rf.normalise(rf.with_live_supply(raw, self.STATE))
+        for row in a["forecasts"]:
+            self.assertEqual(row["coverage_gap"], rf.forecast(live, rf.ts(T), row["H"])["gap"])
+        self.assertEqual(a["at"], T)
+
+    def test_unknown_queue_state_is_recorded_unknown_not_dropped(self):
+        rec = rf.prospective(self.raw([], T), {"state": "unknown", "reason": "fetch failed"})
+        self.assertEqual({f["state"] for f in rec["forecasts"]}, {"unknown"})
+        self.assertIsNone(rec["input_sha256"])
+
+    def test_window_is_pending_until_grace_has_passed(self):
+        rec = rf.prospective(self.raw([], T), self.STATE)
+        early = rf.iso(rf.ts(T) + (90 + rf.READBACK_GRACE) * 60 - 60)
+        back = rf.readback(rec, self.raw([], early))
+        self.assertEqual({w["H"]: w["readback"] for w in back["windows"]}, {60: "observed", 90: "pending"})
+
+    def test_actual_gap_and_censoring(self):
+        rec = rf.prospective(self.raw([], T), self.STATE)
+        later = "2026-12-01T14:00:00Z"
+        ran = run("r", "2026-12-01T10:20:00Z", "2026-12-01T10:50:00Z", "p5")
+        back = rf.readback(rec, self.raw([ran], later))
+        self.assertEqual({w["H"]: w["actual"] for w in back["windows"]}, {60: 30.0, 90: 60.0})
+        open_run = run("r", "2026-12-01T10:20:00Z", None, "p6")
+        back = rf.readback(rec, self.raw([open_run], later))
+        self.assertEqual({w["readback"] for w in back["windows"]}, {"censored"})
+
+    def test_readback_cannot_change_the_record(self):
+        rec = rf.prospective(self.raw([], T), self.STATE)
+        frozen = rf.canonical(rec)
+        rf.readback(rec, self.raw([run("r", "2026-12-01T10:05:00Z", "2026-12-01T10:35:00Z", "p7")],
+                                  "2026-12-01T14:00:00Z"))
+        self.assertEqual(rf.canonical(rec), frozen)
+
+    def test_score_keeps_disjoint_windows_and_counts_all(self):
+        later = "2026-12-02T12:00:00Z"
+        backs = []
+        for minute in (0, 30, 95, 200):  # 10:30 is within 90 min of 10:00 and is skipped
+            at = rf.iso(rf.ts(T) + minute * 60)
+            backs.append(rf.readback(rf.prospective(self.raw([], at), self.STATE), self.raw([], later)))
+        res = {s["H"]: s for s in rf.score(backs)["summary"]}
+        self.assertEqual((res[90]["records"], res[90]["spaced"], res[90]["scored"]), (4, 3, 3))
+        self.assertEqual(res[90]["verdict"], "INSUFFICIENT")  # fewer than 10 scored
+
+    def test_refuses_foreign_record(self):
+        with self.assertRaises(rf.SnapshotError):
+            rf.readback({"schema": rf.SCHEMA}, self.raw([], T))
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

@@ -589,6 +589,106 @@ def shadow_lines(cwd, now=None, lookback_days=10, horizons=HORIZONS, queue_state
     return lines
 
 
+# ---------------------------------------------------------------- prospective record and readback
+
+PROSPECTIVE = "research-flow-prospective/1"
+READBACK_GRACE = 60  # minutes after a window closes before its receipts are trusted as complete
+SPACING = 90  # minutes between records scored together (no two scored windows overlap at H=90)
+
+
+def _forecast_row(snap, t, h):
+    f = forecast(snap, t, h)
+    row = {"H": h, "state": f["state"], "coverage_gap": f["gap"], "coverage": f["coverage"],
+           "reactive": f["reactive"], "availability": f["availability"], "reasons": f["reasons"],
+           "supply": [[i["recipe"], i["kind"], i["pin"], i["service"]] for i in f["supply"]]}
+    if f["state"] == "ok":
+        cur = [i for i in f["supply"] if i["kind"] == "running"]
+        row["one_run_gap"] = _r(max(0.0, h - sum(i["service"] for i in cur)))
+    return row
+
+
+def prospective(raw, queue_state, horizons=HORIZONS):
+    """A prospective record of the shadow forecast at the snapshot's cutoff, from `raw` (a
+    from_repository snapshot) and the brief's queue state. Unknown queue state is recorded as an
+    unknown forecast with its reason, never as supply and never dropped (frontier/flow/RULES.md)."""
+    t = ts(raw["cutoff"])
+    src = dict(raw.get("source") or {})
+    try:
+        snap = normalise(with_live_supply(raw, queue_state))
+        rows = [_forecast_row(snap, t, h) for h in horizons]
+        src = snap["source"]
+        sha = digest(snapshot_canonical(snap))
+    except SnapshotError as e:
+        rows = [{"H": h, "state": "unknown", "coverage_gap": None, "coverage": None,
+                 "reactive": None, "availability": None, "reasons": [str(e)[:160]], "supply": []}
+                for h in horizons]
+        sha = None
+    return {"schema": PROSPECTIVE, "at": raw["cutoff"], "source": src, "input_sha256": sha,
+            "forecasts": rows}
+
+
+def readback(record, raw, horizons=None):
+    """Score one prospective record against `raw`, a later from_repository snapshot whose cutoff is
+    the readback time. A window is `pending` until READBACK_GRACE minutes after it closes;
+    a run overlapping it without a recorded end is `censored`. Nothing else is inferred."""
+    if not isinstance(record, dict) or record.get("schema") != PROSPECTIVE:
+        raise SnapshotError(f"not a {PROSPECTIVE} record")
+    t = ts(record.get("at"))
+    snap = normalise(raw)
+    rows = []
+    for f in record.get("forecasts") or ():
+        h = f.get("H")
+        if not isinstance(h, int) or h <= 0 or (horizons and h not in horizons):
+            continue
+        out = {"H": h, "state": f.get("state"), "coverage_gap": f.get("coverage_gap"),
+               "one_run_gap": f.get("one_run_gap"), "reactive": f.get("reactive")}
+        if t + (h + READBACK_GRACE) * 60 > snap["cutoff_s"]:
+            out["actual"], out["readback"] = None, "pending"
+        else:
+            actual, censored = _actual(snap, t, h)
+            out["actual"] = _r(actual)
+            out["readback"] = "censored" if censored else "observed"
+        rows.append(out)
+    return {"schema": PROSPECTIVE + "/readback", "at": record["at"],
+            "record_sha256": digest(record), "source": snap["source"],
+            "read_at": iso(snap["cutoff_s"]), "windows": rows}
+
+
+def score(readbacks, horizons=HORIZONS, threshold=THRESHOLD, spacing=SPACING):
+    """The frozen verdict of RULES.md over prospective readbacks. Records are taken earliest first,
+    skipping any less than `spacing` minutes after the last one kept, so scored windows are
+    disjoint; every record, kept or skipped, is counted."""
+    ordered = sorted(readbacks, key=lambda b: (ts(b["at"]), b.get("record_sha256", "")))
+    kept, last = [], None
+    for b in ordered:
+        if last is None or ts(b["at"]) - last >= spacing * 60:
+            kept.append(b)
+            last = ts(b["at"])
+    summary = []
+    for h in horizons:
+        rows = [w for b in kept for w in b["windows"] if w["H"] == h]
+        counts = {"records": len(ordered), "spaced": len(kept),
+                  "pending": sum(w["readback"] == "pending" for w in rows),
+                  "censored": sum(w["readback"] == "censored" for w in rows)}
+        seen = [w for w in rows if w["readback"] == "observed"]
+        scored = [w for w in seen if w["state"] == "ok"]
+        res = {"H": h, "points": len(seen), "scored": len(scored), **counts,
+               "unknown": len(seen) - len(scored)}
+        if scored:
+            res["actual_mean"] = _r(statistics.mean(w["actual"] for w in scored))
+            for k in ("one_run_gap", "coverage_gap"):
+                err = [w[k] - w["actual"] for w in scored]
+                res[k] = {"mae": _r(statistics.mean(abs(e) for e in err)),
+                          "bias": _r(statistics.mean(err)),
+                          **_binary([(w[k] >= threshold, w["actual"] >= threshold) for w in scored])}
+            res["reactive"] = _binary([(w["reactive"], w["actual"] >= threshold) for w in scored])
+            res["constant"] = _binary([(True, w["actual"] >= threshold) for w in scored])
+        res["verdict"] = verdict(res) if scored else "INSUFFICIENT"
+        summary.append(res)
+    return {"schema": PROSPECTIVE + "/score", "threshold": threshold, "spacing": spacing,
+            "summary": summary}
+
+
 # ---------------------------------------------------------------- CLI
 
 
@@ -609,6 +709,9 @@ def main(argv=None):
     s.add_argument("--since", required=True)
     s.add_argument("--cutoff", required=True)
     sub.add_parser("shadow", help="the brief's read-only shadow lines, now")
+    sub.add_parser("record", help="a prospective record of the shadow forecast, now (stdout)")
+    b = sub.add_parser("readback", help="score prospective record files against receipts, now")
+    b.add_argument("files", nargs="+")
     a = p.parse_args(argv)
     repo = str(pathlib.Path(__file__).resolve().parents[2])
     try:
@@ -623,6 +726,20 @@ def main(argv=None):
             out = forecast(snap, ts(a.at), a.horizon, cands)
         elif a.cmd == "snapshot":
             out = from_repository(repo, a.since, a.cutoff)
+        elif a.cmd == "record":
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import frontier  # noqa: PLC0415 (only the CLI needs the live queue projection)
+
+            now_s = int(dt.datetime.now(dt.timezone.utc).timestamp())
+            raw = from_repository(repo, iso(now_s - 10 * 86400), iso(now_s))
+            out = prospective(raw, frontier.read_workstation_queue_state(fetch=False))
+        elif a.cmd == "readback":
+            records = [json.loads(pathlib.Path(x).read_text()) for x in a.files]
+            now_s = int(dt.datetime.now(dt.timezone.utc).timestamp())
+            first = min(ts(r.get("at")) for r in records)
+            raw = from_repository(repo, iso(first - 10 * 86400), iso(now_s))
+            backs = [readback(r, raw) for r in records]
+            out = {"readbacks": backs, "score": score(backs)}
         else:
             sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
             import frontier  # noqa: PLC0415 (only the CLI needs the live queue projection)
