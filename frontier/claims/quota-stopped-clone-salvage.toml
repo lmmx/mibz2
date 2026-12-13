@@ -4,11 +4,12 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write", "antigravity-devbox"]
 priority = 3
-status = "idea"
+status = "dropped"
+merged_into = "stopped-run-disposition-supersession"
 owned_paths = []
 mechanisms = ["quota-stopped-salvage"]
 regulates = ["custody", "preservation"]
-needs_louis = "Authorise or decline salvage of local unpushed work from 50 own-clone peers in four Antigravity preference swarms stopped by account quota on 12 December (incidents 2026-12-12T174215Z-fef7c5, 2026-12-13T120000Z-b6e122, 2026-12-13T120200Z-e16abd, 2026-12-13T121000Z-fc222c). All of their holds have expired, and depart --repo reports work NOT preserved on every clone. Recommended: authorise the same custodian to push each clone's untracked and local-only commits unchanged to a preservation branch, research/salvage/<run>-<peer>, with no new claims, merges, reruns or reactivation. Each preserved prototype then stays an ordinary unadmitted investigation. Alternative: decline. The clones expire with the devbox, and the four incidents record the loss."
+needs_louis = ""
 question = """
 Owner decision first (needs_louis). Afterwards, only the hosted devbox that holds the clones can act.
 Runs and clone roots: 20261212T163952Z-fef7c5 (16 clones), 20261212T171702Z-b6e122 (6),
@@ -16,6 +17,18 @@ Runs and clone roots: 20261212T163952Z-fef7c5 (16 clones), 20261212T171702Z-b6e1
 commits). The incidents list each clone root. Each run is closed as stopped with outstanding custody.
 Preserve without rewriting, re-run, interpreting or claiming results. Record one delta that lists the
 preserved branches. Retire custody only when each clone passes `swarm.py depart --repo`.
+Discharged by the owner, 13 December 2026 (docs/journal/decisions.md; delta
+2026-12-13-quota-stopped-clone-salvage-discharge.md): the salvage request is obsolete. The four
+interrupted swarms were subsequently preserved and continued under owner-authorised recovery runs
+20261213T122305Z-21bb5a (fef7c5), 20261213T122109Z-c85eb3 (e16abd), 20261213T121633Z-7d6e7f
+(b6e122) and 20261213T121858Z-af92db (fc222c), whose run records give the exact origin refs.
+No further salvage or research follows from this card. Preservation is not retirement: those
+records report the 16 fef7c5 handles physically retired, but the original e16abd (16), b6e122 (6)
+and fc222c (12) native handles as unretired, unspecified or unkilled, with their work durably
+preserved. They are not declared retired here. Nor is preservation scientific completion: several
+preserved investigations remain unfinished on origin. Correcting current-state sensing so later
+disposition records supersede these stopped-run snapshots moved to
+stopped-run-disposition-supersession.
 """
 why = """
 Four incidents record unpushed prototypes (PROTOCOL.md files, Rust drivers, partial verification
@@ -32,4 +45,4 @@ are published, and the four runs' custody is closed. Under decline, the decline 
 card and the card is dropped.
 """
 premises = ["frontier/SWARM.md"]
-links = []
+links = ["frontier/deltas/2026-12-13-quota-stopped-clone-salvage-discharge.md", "frontier/claims/stopped-run-disposition-supersession.toml"]
