@@ -17331,7 +17331,7 @@ mibz2's development is recorded in dated entries in [docs/journal/](<https://git
 
 Every work the [development journal](<https://lmmx.github.io/mibz2/background/journals/index.md>) cites, generated from [docs/journal/](<https://github.com/lmmx/mibz2/tree/master/docs/journal>) on each build of this site. A work is found by its arXiv number, DOI, Electronic Journal of Combinatorics article or publisher record, and by author and year where a curated record names it. Titles, authors and years come from the journal's own text and inventories, from the identifier (an arXiv number's year, an EJC volume's), or from the curated records in [bibliography.toml](<https://github.com/lmmx/mibz2/blob/master/docs/journal/bibliography.toml>), which say where each was checked. Nothing else is filled in.
 
-200 works cited and 528 screened, from 57 journal entries.
+203 works cited and 528 screened, from 58 journal entries.
 
 ## What the research used
 
@@ -17374,6 +17374,8 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-08-exchange](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-exchange>), [2026-12-08-routing-and-spelling](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-08-routing-and-spelling>).  
   Led to: Implemented, Obstruction established.  
   One marked-orbit pass gives the run-boundary suffix-array samples; ordered-boundary phase jumps. The phase jump carries over exactly to Cells ([\#2950](<https://github.com/lmmx/mibz2/pull/2950>)) but loses on Wikidata because ties must be kept: only 55 of 2,598,750 phases rotate more than once ([\#2957](<https://github.com/lmmx/mibz2/pull/2957>); the splay-tree version is 6.7–11.7× slower). The samples are exactly the certificate selective chain acquisition needs, yet even free that route stays above OpenCells, 0.155n against 0.130n operations, with spelling the binding term (long-chain certificate result, 6 December). Open: orbit information as a by-product of decoding work already done, not cheaper suffix-array sampling.
+- **Online Computation of the Longest Repeating Suffix and Smallest Suffixient Sets via Incremental Run-Length BWT-based Indexes**. (2026). arXiv preprint. [arXiv:2607.05004](<https://arxiv.org/abs/2607.05004>)  
+  Cited in [2026-12-13-suffixient-sets](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-13-suffixient-sets.md>).
 - **Order symmetry and orthogonality of trajectories in discrete interval exchange transformations**. Sébastien S. Ferenczi, Luca Q. Zamboni (2026). arXiv preprint. [arXiv:2607.03785](<https://arxiv.org/abs/2607.03785>)  
   Cited in [2026-12-05-algebra-of-computational-structures](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-05-algebra-of-computational-structures>).
 - **Patching leaky tunnels in BWTs**. P. Bonizzoni, D. Cozzi, T. Gagie, Y. Gao, … (2026).  
@@ -17386,8 +17388,12 @@ Works the journal reads, discusses or relies on, newest first.
   Cited in [2026-12-03-agent-management-science](<https://github.com/lmmx/mibz2/tree/master/docs/journal/2026-12-03-agent-management-science>).
 - **Simple linear time algorithm for sorting strings in omega-order with applications**. Ruixi Luo, Taikun Zhu, Kai Jin (2026). Acta Informatica. [doi:10.1007/s00236-026-00530-5](<https://doi.org/10.1007/s00236-026-00530-5>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **Smallest suffixient set maintenance in near-real-time**. (2026). arXiv preprint. [arXiv:2604.27548](<https://arxiv.org/abs/2604.27548>)  
+  Cited in [2026-12-13-suffixient-sets](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-13-suffixient-sets.md>).
 - **Some Fast Algorithms for Curves in Surfaces**. Marc Lackenby (2026). Discrete &amp; Computational Geometry. [doi:10.1007/s00454-026-00845-7](<https://doi.org/10.1007/s00454-026-00845-7>)  
   Cited in [monodromy](<https://github.com/lmmx/mibz2/tree/master/docs/journal/monodromy>).
+- **String Representation Based on Substring Equation Systems — Shibata and Bannai, October 2026**. (2026). arXiv preprint. [arXiv:2604.04377](<https://arxiv.org/abs/2604.04377>)  
+  Cited in [2026-12-13-suffixient-sets](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-13-suffixient-sets.md>).
 - **Ternary Data Categorization for Evaluating the Impact of Data Transforms on Image Compressibility**. A. Samofalov, L. Polak (2026).  
   Cited in [2026-10-27-bwt-inversion-literature](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-bwt-inversion-literature.md>), [2026-10-27-literature-triage](<https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-10-27-literature-triage.md>).
 - **The Anatomy of Piecewise-Linear Learned Indexes**. Yue Chen, Yong Zhang (2026). arXiv preprint. [arXiv:2611.32049](<https://arxiv.org/abs/2611.32049>)  
