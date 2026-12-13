@@ -399,6 +399,11 @@ def run(out: Path, *, smoke: bool, root: Path = base.ROOT) -> int:
         raise InvalidRun("HEAD moved during the build")
     imc = imc_preflight()
     print(f"memory-controller counters: {imc}", flush=True)
+    if not smoke and not imc["ok"]:
+        # the rule needs memory-controller bytes: no attempt is spent without them
+        raise InvalidRun(f"memory-controller counters unavailable: {imc['why']}")
+    if bin_info["real-flat"]["sha256"] == bin_info["real-pin"]["sha256"]:
+        raise InvalidRun("the candidate and control children are the same binary")
     with tempfile.TemporaryDirectory(prefix="mibz2-compact-flat-port-") as tmp_s:
         tmp = Path(tmp_s)
         wiki = (
@@ -553,6 +558,11 @@ def validate(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -
             )
         if c.get("copied_bytes") != 0:
             problems.append(f"round {r} {a}: reader copied {c.get('copied_bytes')} B, expected 0")
+    bins = prov.get("binaries", {})
+    if bins.get("real-flat", {}).get("sha256") == bins.get("real-pin", {}).get("sha256"):
+        problems.append("the candidate and control children are the same binary")
+    if not smoke and not (prov.get("imc") or {}).get("ok"):
+        problems.append("memory-controller counters unavailable")
     if not smoke and any(row.get("temp_c_before") is None for row in rows):
         problems.append("package temperature unreadable: the matched-temperature check is unmet")
     for b, p in plans.items():
@@ -598,7 +608,8 @@ def verdict(
     if (
         ratio[1] > 1
         or primary_loss
-        or any(r[0] > SECONDARY_STOP for r in secondary)
+        # a secondary loss counts only past the limit and beyond noise (a one-block guard)
+        or any(r[0] > SECONDARY_STOP and r[1] > 1 for r in secondary)
         or not memory_ok(ratio, rss, rss_growth_mb)
     ):
         return "STOP"

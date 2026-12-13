@@ -127,7 +127,7 @@ Guards: `research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2` (ef63d
 
 ## Frozen decision rule (`physical.py score`)
 
-**VOID** on an incomplete grid; a failed or timed-out child; output different from libbzip2 on any
+**VOID** (INVALID before measuring where it can be known then) on missing memory-controller counters; candidate and control children that are the same binary; an incomplete grid; a failed or timed-out child; output different from libbzip2 on any
 corpus; an invalid wall or missing timed peak; an arm built from the wrong source; a pool arm whose
 timed path is not its registered worker count; on Wikidata, a pool arm whose candidates are not
 exactly the blocks; differing decoder plans within one build and thread count; arms disagreeing on
@@ -140,7 +140,7 @@ primary corpus; runs and records are secondary):
 
 - **STOP** if the primary interval is wholly above 1; or text is slower beyond noise
   (`PFL-text/PRL-text` interval wholly above 1); or a secondary guard's point estimate exceeds
-  1.10; or the timed peak resident set ratio (medians) exceeds 1.10 and is not traded by policy
+  1.10 with its interval wholly above 1 (a one-block guard can pass 1.10 on noise alone); or the timed peak resident set ratio (medians) exceeds 1.10 and is not traded by policy
   rule 4 (a wall gain of at least 5% supported by the whole primary interval, growth at most twice
   that gain, and at most 64 MB). Record a scoped row in `frontier/dead-ends.tsv`.
 - **ADVANCE** (an adoption candidate: write its adoption registration next) if not STOP and the
