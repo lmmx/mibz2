@@ -1,0 +1,13 @@
+id = "decoder-composition--strip-absence-acquisition"
+holder = "claude-code"
+instance = "fc33215ca6430ef7"
+session = "16d3dd4ab82b"
+claimed_at = "2026-12-13T09:05:59+00:00"
+expires = "2026-12-13T17:05:59+00:00"
+owned_paths = ["research/composition-probes/strip-absence-acquisition/"]
+mechanisms = ["strip-absence-paid-serial-bound"]
+programmes = ["decoder-composition"]
+question = "Does #3149 Ever strip-absence raw-inversion saving survive charging run-column acquisition, against the stock one-thread decode of the same 431 Wikidata blocks on the same CPU?"
+draws_on = ["research/composition-probes/strip-absence@e6e8552c700780c3a0354843383782328544eafa"]
+base = "e6e8552c700780c3a0354843383782328544eafa"
+released = false
