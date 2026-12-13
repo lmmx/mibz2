@@ -16,7 +16,8 @@ set -euo pipefail
 BASE=b29a26864d673576e2fb406e9ed7c48aa4d46307
 here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo="$(git -C "$here" rev-parse --show-toplevel)"
-work="$here/target"
+# under the repository's own target/, the only place a housed (Podman) run may write
+work="$repo/target/osf-adopt"
 
 build() { # build NAME COMMIT -> prints the ab path
   local name=$1 commit=$2 dir="$work/$1" want
@@ -25,7 +26,9 @@ build() { # build NAME COMMIT -> prints the ab path
   fi
   want="$commit $(cd "$repo" && rustc --version)"
   if [[ ! -x "$dir/target/release/examples/ab" || ! -f "$dir/built-at" || "$(cat "$dir/built-at")" != "$want" ]]; then
-    rm -rf "$dir/src-tree"
+    # a fresh target too: git archive stamps files with the commit time, so cargo could
+    # otherwise judge an older build fresh
+    rm -rf "$dir/src-tree" "$dir/target"
     mkdir -p "$dir/src-tree"
     git -C "$repo" archive "$commit" | tar -x -C "$dir/src-tree"
     (
