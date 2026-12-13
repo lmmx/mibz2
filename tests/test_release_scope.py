@@ -183,5 +183,27 @@ class ReleaseScopeTests(unittest.TestCase):
         self.assertFalse(rs.is_version_release(card("release-swarm-scope", kind="ops")))
 
 
+class SwarmReleaseCommand(unittest.TestCase):
+    """`swarm.py release` is the documented launcher entry; it only forwards to this module."""
+
+    def test_forwards_flags_to_the_projection(self):
+        with mock.patch.object(rs, "main", return_value=7) as main:
+            with mock.patch.object(swarm, "_tool", return_value=rs):
+                rc = swarm.main(["swarm.py", "release", "--arrivals", "0", "--headroom", "2",
+                                 "--can", "shell"])
+        self.assertEqual(rc, 7)
+        main.assert_called_once_with(["--arrivals", "0", "--headroom", "2", "--can", "shell"])
+
+    def test_unknown_arrivals_refuse_through_the_command(self):
+        with mock.patch.object(swarm, "fetch_master", return_value=None), \
+                mock.patch.object(swarm, "settings", return_value=({}, [])), \
+                mock.patch.object(swarm, "tempo", return_value=("open", "")), \
+                mock.patch.object(swarm, "drained", return_value=None), \
+                mock.patch.object(rs, "_sense") as sense:
+            rc = rs.main([])
+        self.assertEqual(rc, 1)
+        sense.assert_not_called()
+
+
 if __name__ == "__main__":
     unittest.main()

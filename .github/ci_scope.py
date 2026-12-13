@@ -62,6 +62,7 @@ FRONTIER_TESTS = {
     "tests/test_ledger.py",
     "tests/test_workstation_receipts.py",
     "tests/test_health.py",
+    "tests/test_release_scope.py",
 }
 
 # Read only by Test's submit job (and the workstation itself). bench.yml and
