@@ -1,0 +1,29 @@
+witnesses 341 blocks 175
+spans per witness min median max 29 49 73
+8 totals full=38361129 changed=32496610 one=29708588 fixed=4391046 best=9652637 shift=32482479 seam=14131 tail=1035
+8 one min median max 0.633234 0.914932 0.980624
+8 fixed min median max 0.000240 0.121572 0.968496
+8 best min median max 0.170521 0.303511 0.968496
+8 shift min median max 0.983862 0.999577 0.999775
+16 totals full=19180486 changed=16265221 one=13602880 fixed=1108101 best=3910479 shift=16250143 seam=15078 tail=2291
+16 one min median max 0.435586 0.834557 0.976960
+16 fixed min median max 0.000000 0.055991 0.957097
+16 best min median max 0.123917 0.238724 0.957097
+16 shift min median max 0.974474 0.999097 0.999513
+32 totals full=9590133 changed=8144667 one=5761836 fixed=287419 best=1667543 shift=8129102 seam=15565 tail=5811
+32 one min median max 0.230643 0.701673 0.979832
+32 fixed min median max 0.000000 0.021143 0.954622
+32 best min median max 0.103773 0.204236 0.954622
+32 shift min median max 0.960707 0.998127 0.999027
+64 totals full=4795024 tail=8531 changed=4081453 one=2093158 fixed=77857 best=766705 shift=4065641 seam=15812
+64 one min median max 0.119266 0.502944 0.789959
+64 fixed min median max 0.000000 0.004935 0.541927
+64 best min median max 0.087076 0.189882 0.747007
+64 shift min median max 0.949068 0.996217 0.998056
+primary False
+both cuts in same block 2
+4096 totals full=74679 tail=1004883 changed=65723 best=10373 shift=52032 seam=13691 one=15 fixed=15
+4096 one min median max 0.000000 0.000000 0.015060
+4096 fixed min median max 0.000000 0.000000 0.015060
+4096 best min median max 0.046875 0.148515 0.695187
+4096 shift min median max 0.421875 0.795681 0.876190
