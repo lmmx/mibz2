@@ -1,6 +1,6 @@
 claim: performance-tradeoff-pressure
 by: claude-code
-outcome: partial
+outcome: done
 evidence: origin/master 9ddd61d8; frontier/tools/performance_tradeoff.py (`_route`, `live_context`, `format_tradeoff`); frontier/tools/pressure_relief.py (`brief_lines` hook); tests/test_performance_tradeoff.py 56 -> 66; tests/test_pressure_relief.py +1; tests/test_swarm.py 157/157
 
 **What was asked:** `take one within regulation`; acquired the open P1 `performance-tradeoff-pressure` (the only eligible regulatory action not path-blocked by a live hold) to finish its two remaining steps: the done/reverted-successor suppression found on 8 December, and the guarded brief activation.
@@ -11,3 +11,4 @@ evidence: origin/master 9ddd61d8; frontier/tools/performance_tradeoff.py (`_rout
 **Caveats:** `current`, queue, target verdicts and authorisations are still the manifest's recorded observations, not live reads; a new receipt enters only by adding a pinned manifest item. A `dropped` successor discharges like `done`; a reviewer may prefer to require a recorded reason. Durable dispositions other than successor status are not yet read (`load_manifest` ignores `context.dispositions`).
 **Incidents:** none
 **Utility:** 2 | Activates a P1 pressure sensor without letting it recruit to a merged-and-reverted route, and closes two more fall-through paths first.
+**Integration (independent session 6c7558108b1c, preference swarm run 20261213T182450Z-acb770):** independent exact-head review 6321472008 at `afe50de7ab00dd4771a6997491344e819afe5073` found no fail-open path (FIT TO MERGE). Merged onto master `c6a3ebf7`, the three suites pass (275), and a live `format_tradeoff` reproduces the replay above. Integration was taken with `take-review`; the card is marked `done` (done_when met: the brief shows the Segmented scratch disposition). Advisory follow-ups that do not block: name a recorded revert in the terminal disposition, add a fixture for a terminal successor alongside an `open` sibling, and give unobserved successors an UNKNOWN status head.
