@@ -8870,3 +8870,19 @@ from overlapping triples and strict crossings among
 adjacent gap chords weighted by rotation LCP. Test on the
 pin against CQ b, construct minimal witnesses as changes
 to the actual L. No claim on a fixed compressed header yet.
+
+CQ e scope correction · The first local peak checker also
+demanded a bypass on disconnected supports. Binary 010111010
+at d=3 has one isolated constant cycle and two ways to join
+the other two. No one-lap completion, hence no such bypass.
+Check that support is connected as it must be on a path
+between one-lap completions. Retain this exception.
+
+CQ e additional checks · For each maximal gap witness choose
+overlap first if tied with a strict crossing. Check the old
+versus new raw word at the actual primary, all changed L
+cells, all run boundaries. If the boundaries agree, measure
+how many also retain every coded width when re-encoding with
+the real MTF and books. Any failed obligations disqualify
+direct use as a compressed alternative. Require no changed
+input or magic bit in this raw existence study.
