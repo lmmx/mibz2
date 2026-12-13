@@ -103,11 +103,14 @@ SMOKE_ROUNDS = 2
 DECODED_BYTES = 838_800_784
 TEMP_VOID_C = 5.0
 MEASUREMENT_CAP_S = 2400.0
-# the frozen rule's limits (README.md, Frozen decision rule)
-RSS_ADVANCE = 1.03
-RSS_STOP = 1.05
-DRAM_ADVANCE = 0.02
-GUARD_ADVANCE = 1.01
+# the frozen rule's limits (README.md, Frozen decision rule; PERFORMANCE-POLICY.md section 2)
+PRIMARY_GUARDS = ("text",)  # the policy's primary class; runs and records are secondary
+SECONDARY_ADVANCE = 1.05  # point estimate, wall (rule 3)
+SECONDARY_STOP = 1.10  # point estimate, wall (rule 3: beyond this needs the owner)
+RSS_LINE = 1.10  # rule 4's trigger, timed peak resident set (medians)
+RSS_TRADE_GAIN = 0.05  # rule 4 by rule: a wall gain of at least 5% beyond noise
+RSS_TRADE_MB = 64.0  # rule 4 by rule: at most 64 MB more peak resident set
+DRAM_ADVANCE = 0.02  # memory-controller bytes: upper bound at most +2% of the control's
 
 
 class InvalidRun(RuntimeError):
@@ -573,26 +576,36 @@ def score_dir(out: Path, *, smoke: bool = False) -> int:
     return 0
 
 
+def memory_ok(ratio: tuple[float, float, float], rss: float, rss_growth_mb: float) -> bool:
+    """PERFORMANCE-POLICY.md rule 4 on the timed peak: within 10%, or traded by rule."""
+    if rss <= RSS_LINE:
+        return True
+    gain = 1 - ratio[2]  # the gain the whole interval supports
+    return gain >= RSS_TRADE_GAIN and (rss - 1) <= 2 * gain and rss_growth_mb <= RSS_TRADE_MB
+
+
 def verdict(
     ratio: tuple[float, float, float],
     rss: float,
+    rss_growth_mb: float,
     dram: tuple[float, float, float] | None,
     control_dram: float | None,
     guards: dict[str, tuple[float, float, float]],
 ) -> str:
     """The frozen decision rule (README.md): ADVANCE, STOP or UNRESOLVED."""
-    stop = ratio[1] > 1 or rss > RSS_STOP or any(g[1] > GUARD_ADVANCE for g in guards.values())
-    if stop:
+    primary_loss = any(guards[g][1] > 1 for g in PRIMARY_GUARDS)
+    secondary = [r for g, r in guards.items() if g not in PRIMARY_GUARDS]
+    if (
+        ratio[1] > 1
+        or primary_loss
+        or any(r[0] > SECONDARY_STOP for r in secondary)
+        or not memory_ok(ratio, rss, rss_growth_mb)
+    ):
         return "STOP"
     dram_ok = (
         dram is not None and control_dram is not None and dram[2] <= DRAM_ADVANCE * control_dram
     )
-    advance = (
-        ratio[2] < 1
-        and rss <= RSS_ADVANCE
-        and dram_ok
-        and all(g[2] <= GUARD_ADVANCE for g in guards.values())
-    )
+    advance = ratio[2] < 1 and dram_ok and all(r[0] <= SECONDARY_ADVANCE for r in secondary)
     return "ADVANCE" if advance else "UNRESOLVED"
 
 
@@ -669,6 +682,8 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
     v = verdict(
         summary["wall_ratios"][key(a, b)],
         summary["timed_hwm_ratios"][key(a, b)],
+        (summary["arms"][a]["median_timed_hwm_kib"] - summary["arms"][b]["median_timed_hwm_kib"])
+        / 1024,
         dram,
         summary["arms"][b]["median_decode_bytes"],
         guards,

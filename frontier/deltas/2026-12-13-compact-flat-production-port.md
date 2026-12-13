@@ -1,6 +1,6 @@
 claim: decoder-composition--compact-flat-production-port
 by: claude-code
-outcome: handoff
+outcome: partial
 evidence: research/composition-probes/compact-flat-production-port/{README.md,physical.py,physical.sh,real/,real-flat/}, src/open/endpoint/compact_flat.rs (feature compact-flat), .just/bench.just bench-compact-flat-pshl-i9
 verdict: Registered, not yet run. The Flat half common to every VM-winning Flat/Tour composition (#3203 CompactFlat) is ported into src behind the non-default `compact-flat` feature with the overlays' internal-contract failures resolved; the full stock suite passes with and without it. Physical recipe frozen before data; it needs an independent exact-head review, green CI and a ready tag before it is queued.
 

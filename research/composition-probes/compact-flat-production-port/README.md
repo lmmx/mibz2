@@ -125,15 +125,25 @@ exactly the blocks; differing decoder plans within one build and thread count; a
 a corpus's block count; a reader copy-out; an unreadable package temperature; or an arm whose
 median package temperature differs from `PRL`'s by more than 5 C.
 
-**Primary, `PFL` against `PRL`** (paired ratio of walls, 95% interval, `bench/mtf_fold.py`):
+**Primary, `PFL` against `PRL`** (paired ratio of walls, 95% interval, `bench/mtf_fold.py`), with
+the guards and memory judged as `docs/team/PERFORMANCE-POLICY.md` section 2 judges them (text is a
+primary corpus; runs and records are secondary):
 
-- **ADVANCE** (an adoption candidate: write its adoption registration next) only if the interval
-  is wholly below 1, the timed peak resident set ratio (medians) is at most 1.03, the paired
-  memory-controller difference's upper bound is at most +2% of `PRL`'s median bytes per decode,
-  and every guard's `PFL-g/PRL-g` interval upper bound is at most 1.01.
-- **STOP** if the interval is wholly above 1, the timed peak ratio exceeds 1.05, or any guard's
-  interval lower bound exceeds 1.01. Record a scoped row in `frontier/dead-ends.tsv`.
+- **STOP** if the primary interval is wholly above 1; or text is slower beyond noise
+  (`PFL-text/PRL-text` interval wholly above 1); or a secondary guard's point estimate exceeds
+  1.10; or the timed peak resident set ratio (medians) exceeds 1.10 and is not traded by policy
+  rule 4 (a wall gain of at least 5% supported by the whole primary interval, growth at most twice
+  that gain, and at most 64 MB). Record a scoped row in `frontier/dead-ends.tsv`.
+- **ADVANCE** (an adoption candidate: write its adoption registration next) if not STOP and the
+  primary interval is wholly below 1, the paired memory-controller difference's upper bound is at
+  most +2% of `PRL`'s median bytes per decode, and each secondary guard's point estimate is at most
+  1.05.
 - Otherwise **UNRESOLVED**: no repeat of this exact recipe; a distinct justified rescue only.
+
+The guards are small (text 8 blocks, runs 1, records 3), so they bound losses rather than measure
+gains; their intervals are reported. (Before any data, the guard and memory limits were aligned
+with the performance policy instead of a tighter first draft, which tiny guards could not have
+passed on noise alone.)
 
 **Reported, never a verdict:** every arm's median wall, GB/s, process CPU, peak resident sets and
 bytes per decode; paired wall and process-CPU ratios for `PFL/PRL`, `PFL5/PRL5`, `PFL2/PRL2`
