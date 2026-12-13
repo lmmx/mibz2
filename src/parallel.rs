@@ -1215,7 +1215,7 @@ enum LabRole {
 #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
 fn place_lab_role(role: LabRole) -> bool {
     use crate::scan_oracle as pin;
-    const ISSUER_AT_END: bool = true;
+    const ISSUER_AT_END: bool = false;
     // The selector is global, the kernel mask is per thread. Neither selected
     // thread starts children. Release the lock before waiting or accepting jobs.
     static SELECTOR: Mutex<()> = Mutex::new(());
