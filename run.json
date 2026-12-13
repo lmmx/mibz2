@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "b0a966ca4d65d99b",
   "custody_deadline": "2026-12-13T14:18:58Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Owner-authorised recovery preference swarm (batch size 6, halved from 12 to respect 2-vCPU/7.8GiB host and quota headroom; no refill). All 12 interrupted clones from stopped run 20261212T164059Z-fc222c durably committed and pushed to origin/research/* without force and verified depart --repo exit 0 (earlier 12 unspecified handles left unkilled, accounted for truthfully). Shared preference: continue and complete recovered island/sparse-count constructive origin investigations, reconsidering premises after #3173/#3183. Peer 1 launched for own-clone preflight before admitting peers 2..6. native archives=0; verified terminal retirements=0; outstanding custody=1 (prior stopped run 20261212T164059Z-fc222c retains 12 unresolved native handles with preserved clones)",
   "requested": 6,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-13T12:18:58Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-13T12:18:58Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-13T12:20:16Z"
 }
