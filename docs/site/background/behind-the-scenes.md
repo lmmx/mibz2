@@ -31,3 +31,7 @@ page opens, and everything shown comes from the same version. The page looks aga
 five minutes while it is open. GitHub allows sixty unauthenticated requests an hour from one
 address. If it turns the page away, the page shows nothing rather than risk mixing two
 versions, and links to the account on GitHub instead.
+
+The Observer's record says what the team was doing and why. Whether the mechanisms the team
+regulates itself with are working is a separate question, answered live on
+[Swarm health](../health/index.md).

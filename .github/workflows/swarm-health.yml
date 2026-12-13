@@ -1,0 +1,78 @@
+# The swarm health observatory (frontier/tools/health.py): observes the six regulatory
+# mechanisms read-only and publishes one versioned snapshot to the data-only branch
+# observatory/health. The documentation site (docs/site/health/), the README badges and any
+# external observer read that branch at viewing time, so fresh observations never wait for a
+# Pages build, and a stalled site deployment cannot hold them back.
+#
+# No self-triggering: this workflow runs only on its schedule and on dispatch, and pushes
+# only to observatory/health, which carries no workflows. Pushes made with the workflow's
+# token start no other workflow. Nothing in the swarm reads what this publishes.
+#
+# Cost: one ubuntu job of about a minute every half hour, and one small commit to the data
+# branch per observation (JSON that delta-compresses against the previous one).
+name: Swarm health
+
+on:
+  schedule:
+    - cron: "7,37 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: swarm-health
+  cancel-in-progress: false
+
+jobs:
+  observe:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # observatory/health only
+      pull-requests: read
+      checks: read
+    steps:
+      # Blobless: every commit (the sensors read history), contents fetched on demand
+      - uses: actions/checkout@v6
+        with:
+          ref: master
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.13"
+      - name: Observe
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python3 frontier/tools/health.py --json > "$RUNNER_TEMP/snapshot.json"
+          python3 -c "import json,sys; s=json.load(open(sys.argv[1])); print(s['overall']['state'], '-', s['overall']['summary']); print('sensor seconds:', s['source'].get('sensor_seconds'))" "$RUNNER_TEMP/snapshot.json"
+      - name: Publish to observatory/health
+        run: |
+          set -euo pipefail
+          publish() {
+            rm -rf .health
+            git worktree prune
+            if git fetch -q origin "+refs/heads/observatory/health:refs/remotes/origin/observatory/health" 2>/dev/null; then
+              git worktree add -q --detach .health origin/observatory/health
+            else
+              git worktree add -q --orphan -b observatory/health .health
+            fi
+            python3 frontier/tools/health.py --from "$RUNNER_TEMP/snapshot.json" --out .health
+            git -C .health add -A
+            state=$(python3 -c "import json; print(json.load(open('.health/current/health.json'))['overall']['state'])")
+            master=$(git rev-parse --short=12 origin/master)
+            git -C .health commit -qm "observe: ${state} at master ${master}"
+            git -C .health push -q origin "HEAD:refs/heads/observatory/health"
+          }
+          # One writer at a time (concurrency group); a moved branch is re-read and the same
+          # snapshot re-applied to its history, never merged over it.
+          for try in 1 2 3; do
+            publish && exit 0
+            sleep $((try * 5))
+          done
+          exit 1
