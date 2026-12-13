@@ -1,0 +1,23 @@
+{
+ "active_ended_at": "2026-12-13T22:09:43Z",
+ "active_started_at": "2026-12-13T22:09:26Z",
+ "attempt": "bench-osf-adopt-i9-pattern/20261213T220918Z-2c853c448b33",
+ "batch_seconds": 600,
+ "bundle": "bench-osf-adopt-i9-pattern/20261213T220918Z-2c853c448b33-batch-0000.tar.gz",
+ "completeness": "partial",
+ "effort_seconds": 16.455909749958664,
+ "event": "batch-0000",
+ "evidence_commit": "31c68389cce3b5b3638dd78541d66f5caf5f3f91",
+ "head": "2c853c448b332fdeefef815a452dcf110ced5d92",
+ "index": 0,
+ "occupancy_seconds": 4.6,
+ "outcome": "PARTIAL balanced batch; no acceptance verdict",
+ "overran": false,
+ "published_at": "2026-12-13T22:09:47Z",
+ "registration": "2117b3b497587f6947fef36914d17b6658d564310878d78717c0b4ec86b5b105",
+ "repo": "lmmx/mibz2",
+ "run": "bench-osf-adopt-i9-pattern/20261213T220918Z-2c853c448b33-batch-0000",
+ "schema": 1,
+ "sha256": "73e4216000b270629ceffab2b8eb7becb2e4553af04a13e68c8e5d77c0ccbe52",
+ "size": 3246
+}
