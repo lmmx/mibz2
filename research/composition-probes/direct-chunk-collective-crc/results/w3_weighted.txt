@@ -1,0 +1,16 @@
+W3_WEIGHTED_CENSUS	blocks=431	n=209706557	decoded=209700196	pieces=24643809	mean_B=8.51	max_blk_pcs=186672	accept=12029	edited=11985	atfront=344	one=463	zero=10752	lf_probes=84203	slack=4391	needs=813	shipped_lookups=204743012	whole_lookups=28004	total_atoms=24663493
+W3_EXACT	431/431_blocks	12/12_streams	9/9_arms_exact
+
+=== W3 PERSISTENT III WEIGHTED RELOCATION (209.70 MB, 431 blocks, 24,643,809 pieces, mean 8.51 B, N=7) ===
+arm	median_ms	iqr_ms	min_ms	eff_GBs	ratio_vs_A0	speedup_vs_A1	speedup_vs_A2	speedup_vs_Shifter
+A0_whole_crc	26.098	1.895	25.540	8.035	1.000x	32.189x	32.244x	82.903x
+A1_shipped_expanded_log	840.070	13.631	835.461	0.250	32.189x	1.000x	1.002x	2.576x
+A2_short16_barrett_expanded_log	841.507	24.194	828.422	0.249	32.244x	0.998x	1.000x	2.571x
+A3_gather_clmul_expanded	607.550	19.934	595.689	0.345	23.280x	1.383x	1.385x	3.561x
+C_shifter_combine_only	1675.959	74.088	1659.949	0.125	64.218x	0.501x	0.502x	1.291x
+C_shifter_full_crc_plus_combine	2163.608	60.667	2124.830	0.097	82.903x	0.388x	0.389x	1.000x
+M1a_direct_chunk_expanded_log	426.378	23.009	421.890	0.492	16.338x	1.970x	1.974x	5.074x
+M1b_direct_chunk_expanded_phys	331.216	10.663	327.913	0.633	12.691x	2.536x	2.541x	6.532x
+M3b_raw_weighted_atoms_log	355.482	19.664	352.319	0.590	13.621x	2.363x	2.367x	6.086x
+M3b_raw_weighted_charged_build_log	768.038	57.235	761.448	0.273	29.429x	1.094x	1.096x	2.817x
+M3b_raw_weighted_phys	370.313	36.799	366.098	0.566	14.189x	2.269x	2.272x	5.843x
