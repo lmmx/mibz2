@@ -14,7 +14,7 @@ Append-only investigation record, `decoder-composition--entrant-threads`, 13 Dec
 * A lane that meets an open body spins with `pause` on an acquire load.
 * A reuse is a `memcpy` of the published bytes from the output itself.
 
-Memo resets and a barrier at each of the 431 blocks are charged too. Arm **N** is the plain serial walk from the primary. **E1, E2, E4** are the lane machine at stride 256 on 1, 2 and 4 threads.
+Memo resets and a barrier at each of the 431 blocks are charged too. Arm **N** is the plain serial walk from the primary. **E1, E2, E4** are the lane machine at stride 256 on 1, 2 and 4 threads. Attempts 2 and 3 add **IK**, **MtxK** and **QtxK** (below) to the same file.
 
 **Correctness.** Whole-output SHA-256 equals the pinned answer `3f075e30…cdaf` for N, E4 and the diagnostic B4. In every timed decode, every block CRC was recomputed from the output. The threaded run performed 1,969,838 opens and 5,413,897 reuses, exactly the one-cut model's closes and reuses. So real interleavings called the same set of bodies, as the theorem says they must. A ThreadSanitizer build of E4 is reported [below](#threadsanitizer).
 
@@ -63,14 +63,65 @@ The host delivers about 94% of four lanes when they share nothing. Memory bandwi
 
 ## ThreadSanitizer
 
-<!-- filled from tsan.txt -->
+A `-fsanitize=thread -O1` build ran E4 on the whole pin: no report, exit 0, every block CRC exact, the same 1,969,838 opens and 5,413,897 reuses ([tsan.txt](tsan.txt)). One run under one set of interleavings; not a proof of race freedom. The memo fields are plain stores published by the release store of the state byte and read only after an acquire load that sees it.
+
+## Attempt 2 · interleaved lanes on one thread
+
+Frozen in [PLAN.md](PLAN.md) at `76a105d4a9` before its timing, as a distinct rescue aimed at the per-action cost that attempt 1's diagnosis exposed. One thread runs K lanes in the model's own lockstep rounds. Each action is two phases: load `strip_of[x]` and prefetch the strip record and memo, then act. Waiting is one lost round. This is the model executed literally, on one core, with its rounds used to hide memory latency (the trick the production Cells kernel uses). Strip records are packed into 16 bytes with the cut flag folded in, and one-byte words are stored directly. [Raw](run2.txt), [readout](run2-stats.txt):
+
+| Arm | Median wall | vs E1, median [3rd, 10th] |
+| --- | ---: | --- |
+| E1 | 1,643 ms | |
+| I1 | 1,548 ms | 0.957 [0.918, 0.972] |
+| **I8** | **686 ms** | **0.421 [0.409, 0.430]** |
+| I16 | 691 ms | 0.416 [0.396, 0.433] |
+
+**Frozen verdict: GAIN.** Eight interleaved lanes take 42% of E1's time on one thread. Packing alone (I1) gives 4%, so nearly all the gain is memory-level parallelism across the lanes. Sixteen lanes are no better than eight. As unpaired context ([stock-context2.txt](stock-context2.txt)), the stock decoder's *entire* one-thread pipeline from compressed input took 553–633 ms. With strips supplied, I8 now costs about what the stock decoder pays for everything, down from 2.8 times as much.
+
+## Attempt 3 · threads × interleaved lanes
+
+Frozen at `a994198c13` before its timing. **M4x8**: four threads each run eight interleaved lanes on the *same* block. A lane meeting any open body yields one round instead of spinning, and a thread with nothing to do executes one `pause`. **Q4x8**: four threads each run I8 on *whole* blocks, sharing nothing inside a block. Model: R₈/R₃₂ = 2.7227. [Raw](run3.txt), [readout](run3-stats.txt):
+
+| Arm | Median wall |
+| --- | ---: |
+| I8 (one thread) | 685 ms |
+| M4x4 | 308 ms |
+| **M4x8** | **285 ms** |
+| **Q4x8** | **183 ms** |
+
+| Contrast | Median | 3rd / 10th |
+| --- | ---: | --- |
+| **M4x8/Q4x8** | **1.565** | 1.510 / 1.612 |
+| ρ = (I8/M4x8)/(R₈/R₃₂) | 0.886 | 0.855 / 0.924 |
+| M4x4/Q4x8 | 1.719 | 1.662 / 1.801 |
+| Q4x8/I8 | 0.263 | 0.253 / 0.272 |
+
+**Frozen verdicts. Primary: LOSES. Secondary: REALISED.** With waits made non-blocking, 32 real lanes on four threads achieve 89% of the model's speedup over eight lanes, against 72% for four spinning lanes in attempt 1. Spinning, not the model's equal-cost slots, carried most of attempt 1's loss. But sharing a block still costs 1.56 times as much as handing each thread its own blocks. Q4x8 reaches 3.8 times I8 on four vCPUs. As unpaired context ([stock-context3.txt](stock-context3.txt)), the stock `bzcat 4` whole pipeline took 215–235 ms here, against Q4x8's 183 ms for expansion alone with strips supplied.
 
 ## Conclusion and handoff
 
-The theorem's structural promises carry into real threads. The same bodies are called, nothing deadlocks, and the output is exact. Of the model's speedup, 72% survives at four lanes and 82% at two on this VM. Most of the loss comes from synchronisation and cost imbalance inside the block, not from host contention. Block-level parallelism over the same work reaches 3.7× here, so on a 431-block input concurrent first discovery would pay only where there are fewer blocks than lanes, or where a single block's latency is critical.
+The theorem's structural promises carry into real threads. Every interleaving called the same bodies, nothing deadlocked, and the output was exact. How much of the model's speedup survives depends on how lanes wait:
 
-Three next questions, none started:
+* **Spinning** lanes realise 72% of it at four lanes.
+* **Yielding** lanes, interleaved for memory-level parallelism, realise 89% at 32 lanes on four threads.
 
-1. Asynchronous waiting. A lane that finds a body open could take another path instead of spinning. The model forbids this, but it would test whether the waits or the cost imbalance carry the loss.
-2. A tuned per-action kernel: run-length primitives batched per strip, and strip lookup by rank interval.
-3. The physical issuer question from the reference record. No i9 run is justified until (2) brings E1 near the stock decoder's per-byte cost.
+Interleaving matters more than either. Eight lockstep lanes on one core cut the per-action cost 2.4 times, to about the stock decoder's whole one-thread cost.
+
+On this 431-block input, block-level parallelism of the same kernel is still 1.56 times faster than sharing a block across threads, because sharing pays CAS, publication, barriers and the model's own extra slots. Concurrent first discovery's distinctive use is therefore not throughput on many blocks. It is the lockstep, latency-hiding single-core schedule it implies, and it matters where blocks are fewer than cores or one block's latency binds. None of these figures pays for the strips: about 18 s of untimed preparation here (entropy decoding, inverse BWT and strip derivation through the reference's slow front end) stands in for an issuer that would have to produce them during acquisition. That is the open question that decides whether any of this is a decoder.
+
+Handoff (nothing started, no hold kept):
+
+1. **The decisive acquisition question.** Can the weighted strips (runs of L split by translation and emitted word) be produced from the MTF/RLE2 output at a cost comparable to building the stock decoder's LF table? Until that is priced, Q4x8's 183 ms is not comparable to the stock decoder's 226 ms.
+2. **Interleaved lanes as a kernel idea in their own right.** I8 expands with eight lockstep lanes per core over strips rather than rows: 22.5 M actions in place of 190 M row steps. This could be compared, on one block at a time, against the production Cells inverse given the same supplied L column, which is a cheaper and more direct test than the full issuer.
+3. No i9 run is justified by these VM figures alone.
+
+## Reproduce
+
+From the repository root, with `corpora/wikidata.bz2` built and checked as in [the reference record](../entrant-independent-reference/README.md#reproduce). This container had no `lbzip2`, so a `bzip2 -dc FILE` shim stood in for that one cross-check, and the corpus SHA-256 matched the pin. The final `threads.cpp` builds every arm. Attempts 1 and 2 ran on builds of the same file frozen at `1a7cf85252` and `76a105d4a9`, and their kernels are unchanged since.
+
+    g++ -std=c++20 -O2 -march=native -pthread -o target/entrant-threads research/composition-probes/entrant-threads/threads.cpp
+    target/entrant-threads corpora/wikidata.bz2 dump E4 /tmp/e4 && sha256sum /tmp/e4   # 3f075e30…cdaf
+    target/entrant-threads corpora/wikidata.bz2 model 4 256
+    target/entrant-threads corpora/wikidata.bz2 time 12 1213 N,E1,E2,E4     # attempt 1; stats.py run1.txt
+    target/entrant-threads corpora/wikidata.bz2 time 12 1215 E1,I1,I8,I16   # attempt 2; stats2.py run2.txt E1
+    target/entrant-threads corpora/wikidata.bz2 time 12 1216 I8,M4x8,M4x4,Q4x8  # attempt 3
