@@ -1,0 +1,14 @@
+id = "decoder-composition--entrant-independent-reference"
+holder = "claude-code"
+instance = "d73a6ffbd0b59eb4"
+session = "d4c48c9ae8f3"
+claimed_at = "2026-12-13T01:50:08+00:00"
+expires = "2026-12-13T04:50:08+00:00"
+owned_paths = ["research/composition-probes/entrant-independent-reference/"]
+mechanisms = ["entrant-independent-reference"]
+programmes = ["decoder-composition"]
+question = "Does an implementation written only from convergence.md (9988f73a), not from entrant.hpp, on independently derived strips reproduce its theorem (each strip issued once as primitive, called width-w bodies occur exactly w times, no cyclic wait, termination) and its one-cut action counts and slot table? Local, no machine spend."
+draws_on = ["9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/convergence.md"]
+checkpoint = "work"
+base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
+released = false
