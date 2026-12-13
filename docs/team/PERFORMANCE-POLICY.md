@@ -252,9 +252,11 @@ valid paired evidence on the named machine:
 - the effect on every other corpus and thread count, including any cell where CPU rises
   without a matching wall-time gain.
 
-The gain must be disproportionate to the cost: the relative elapsed-time reduction clearly
-exceeds the relative CPU increase where both occur, and the CPU cost is not widespread across
-cells that show no wall-time benefit. The integrating author records the weighing in the PR
+The gain must be disproportionate to the cost, judged on the paired intervals: at the cells
+where both occur, the conservative end of the relative elapsed-time reduction (one minus the
+upper bound of the wall ratio) clearly exceeds the conservative end of the relative CPU
+increase (the upper bound of the CPU ratio, minus one), and the CPU cost is not widespread
+across cells that show no wall-time benefit. The integrating author records the weighing in the PR
 and delta and owns it, as for the memory trade in §2 rule 4. There is no fixed exchange rate
 and no new numerical CPU limit. A large CPU increase for a marginal wall gain, or a CPU
 increase concentrated where the decoder gains nothing, is a reason to defer or narrow the
@@ -269,11 +271,21 @@ separate ordinary production admission, not a re-scoring of the old registration
 applies prospectively, from 13 December 2026.
 
 **Motivating example.** Whole-output first-touch (`decode-parallel-prefault-output`, candidate
-`0a276e1a`): the r1 i9 readback (#3255) found Wikidata at 10 threads 0.818× the base wall time
-[0.807, 0.828], about 22% more throughput, for 1.0285× the CPU time [1.021, 1.036] against a
-registered 1.02 bound, with VmHWM within +12.7 MiB; the largest loss elsewhere is `random`
-at 10 threads, 3.2% slower in wall time, inside §2 rule 3. The r1 verdict stands; the candidate proceeds to production validation under this
-section and §2b.
+`0a276e1a`). The r1 i9 readback (#3255; paired geometric-mean ratios, candidate over base, with
+95% intervals) found Wikidata at 10 threads 0.818× the base wall time [0.807, 0.828], about 22%
+more throughput, for 1.0285× the CPU time [1.021, 1.036] against a registered 1.02 bound, with
+VmHWM within +12.7 MiB. On the conservative ends that is a 17.2% wall reduction against a 3.6%
+CPU increase. The same table also shows CPU rising where wall time does not improve, which a
+production assessment must weigh and may answer by narrowing the route (the readback names a
+size threshold):
+
+- text, 4 threads: CPU 1.053 [1.031, 1.076], wall 1.016 [0.995, 1.037];
+- `random`, 4 threads: CPU 1.031 [1.018, 1.044], wall 1.016 [1.007, 1.026];
+- `random`, 10 threads: CPU 1.025 [1.003, 1.047], wall 1.024 [1.011, 1.037].
+
+The `random` wall losses lie inside §2 rule 3; Wikidata at 4 threads is neutral (wall 1.008,
+CPU 1.008). The r1 verdict stands. The candidate proceeds to production validation under this
+section and §2b, which does not presume that it clears this section.
 
 ## 3. Statistical tests
 
