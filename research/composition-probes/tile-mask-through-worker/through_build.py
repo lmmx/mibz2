@@ -35,8 +35,8 @@ s = (
     }
     let eob = (alpha - 1) as u16;
     syms.clear();
-    if syms.capacity() < MAX_SYMS {
-        syms.reserve(MAX_SYMS);
+    if syms.capacity() < MAX_SYMS + 16 {
+        syms.reserve(MAX_SYMS + 16);
     }
     let mut next = 0u64;
     // Checked complete pin only: stream trailer after EOB, whole buffer, single caller.

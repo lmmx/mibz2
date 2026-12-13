@@ -25,3 +25,11 @@ This Linux VM has 4 CPUs (AVX2, BMI2). One binary, `taskset -c 2`, order `NRnr` 
 * Otherwise unresolved.
 
 The scan-only r/n is descriptive. No exclusions, retries or other deciding statistics. One sample. A rebuild sample may be reported as descriptive only. Budget is under 10 CPU-minutes of timing. No queue, i9 or workstation spend. The result does not address parallel transfer to another thread, malformed input, partial buffers or production.
+
+## Attempt 2 · frozen before its timing (after attempt 1's recorded loss)
+
+This is a distinct rescue, not a retry. Attempt 1's receiver spent about 2.4 ns per word, using per-receipt variable bit loops followed by a dependent length-indexed canonical map. [recover2.hpp](recover2.hpp) instead uses the independence the masks provide. Each selector run's word starts are flattened to an array, with eight unconditional stores per round. Words are then mapped eight at a time by AVX2 gathers: a 4-byte gather at the start, a byte reversal, a variable shift, and a gather through a 10-bit peek table built from the canonical code. Codes longer than 10 bits are flagged and mapped by attempt 1's canonical rule. Peek tables are rebuilt per block and charged. M, the receipts and every later stage are unchanged.
+
+* Correctness gate, untimed: identical ×4 symbol content `114ca0e286648df8`. Single-copy and ×4 output are identical to N and to `3f075e30…cdaf`. Attempt 1's receiver also still passes in the same binary. **Passed before this freeze.**
+* Same host, CPU and binary type. Order `NSns` (warm, discarded) followed by `NSSNnssn` ×15, giving 30 pairs. The readout is `stats.py --arms SNsn`.
+* **Primary:** median paired S/N whole-decode wall ratio with the 10th/21st order statistics. Upper < 1.000 means retained, lower > 1.000 means loss, otherwise unresolved. s/n is descriptive. One sample, no exclusions or retries. If this also loses, the record stops at two receivers; a third requires a new distinct justification. Budget is under 10 CPU-minutes. No queue spend.
