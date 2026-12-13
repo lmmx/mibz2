@@ -8924,3 +8924,18 @@ bound on possible free gaps on each of 431 blocks. No
 unconditional cost follows. Classification cost of discovering
 the partition is free. Do not infer one physical action per
 interval. No clocks.
+
+CR a result · [Selective rank information](uncross.md).
+./uncrosstest.sh, ./payload.sh uncross, python3 -B uncross.py.
+All 389,213 partition cases checked, 67,130 closed and
+30,405 closed and unique. Pin 431. At most 76,152,244 free
+gaps. At least 133,554,313 intervals and 14,115,309 fixed
+L-run boundaries if these closed histograms alone determine
+order. The objective is a conditional description count.
+No cost per interval, no actual timing and no claim of
+tightness. This completes the preregistered CR a check.
+
+Owner-requested overnight pause received 2026-12-13 00:40 UTC.
+No follow-on cycle started. See README.md for the exact
+resumption point, validation priorities and readback status.
+Wait for explicit owner resumption.
