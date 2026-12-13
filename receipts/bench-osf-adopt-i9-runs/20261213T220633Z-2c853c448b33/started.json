@@ -1,0 +1,30 @@
+{
+ "args": "",
+ "attempt": "bench-osf-adopt-i9-runs/20261213T220633Z-2c853c448b33",
+ "batch_seconds": 600,
+ "batches": 3,
+ "branch": "research/osf-adopt",
+ "budget_seconds": 450,
+ "cooperative": true,
+ "eta": "2026-12-13T22:16:33Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 600,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--osf-production-port",
+ "investigation_budget_seconds": 3600,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-osf-adopt-i9-runs-20261213T220625Z.log",
+ "overdue_at": "2026-12-13T22:26:33Z",
+ "overrun_factor": 2,
+ "pin": "2c853c448b332fdeefef815a452dcf110ced5d92",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-osf-adopt-i9-runs",
+ "registration": "1dcec148daf3d4b73cb98670a59a01043c751a42b0446d62c7a676f685637984",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "baseline": "b29a26864d673576e2fb406e9ed7c48aa4d46307",
+  "candidate": "a3b9f3e2a0c1d1c9ad08c7eab0dbb99d2b4af525"
+ },
+ "schema": 1,
+ "started_at": "2026-12-13T22:06:33Z"
+}
