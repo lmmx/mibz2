@@ -5,11 +5,11 @@
   "custodian": "b0a966ca4d65d99b",
   "custody_deadline": "2026-12-13T14:18:58Z",
   "mode": "swarm",
-  "reason": "Owner-authorised recovery preference swarm (batch size 6, requested 6, started 6, refused 0; halved from 12 for 2-vCPU/7.8GiB host and quota headroom; no refill or successor; custody deadline 2026-12-13T14:18:58Z). All 12 interrupted clones from stopped run 20261212T164059Z-fc222c durably preserved to origin/research/* without force (depart --repo exit 0 on all 12): open-sparse-island-origin@88b0940205d9, lexical-survivor-hybrid-islands@a334aec677fe, selective-thin-island-elimination@1cf627bd2a0b, count-seam-relative-fragments@5ea1f1719330, diag-counts-anchor-islands@a718eb86a6f4, diagonal-psi4-count-and-island-origin@84498e4d2e1a, side1-covering-guarded-pool@31a2a9865228, relative-island-hybrid-origin@5d8fb1b87064, inline-bytecode-and-priority-origin@e53bbd104ccd, relative-segment-island-loans@5d5af65effea, first-use-strip-island-origin@415df15994dd, psi-tagged-stateless-rle1@51fc54543f23. Recovery Peer 1 own-clone preflight passed at a61c0637 (full history, single worktree, Rust 1.99.1 warm) before admitting peers 2..6 concurrently with identical recovery preference brief (reconsidering premises after #3173/#3183). Bounded join active. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6 (prior stopped run 20261212T164059Z-fc222c retains 12 unresolved unspecified native handles with clones intact and preserved)",
+  "reason": "Recovery Peer 1 retired cleanly after independent audit (idle, 0 processes, depart --repo exit 0, PR #3187 relative-segment-island-loans merged 3ebfe29071ee->1e019d75c219, hold released=true; clone retained intact on disk). Peers 2..6 active (bounded join, custody deadline 2026-12-13T14:18:58Z, no refill). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:18:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T12:22:03Z"
+  "updated_at": "2026-12-13T12:59:06Z"
 }
