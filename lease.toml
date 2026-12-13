@@ -1,0 +1,11 @@
+id = "merged-review-card-closure"
+holder = "claude"
+instance = "08aea09534fd4005"
+session = "ff49b5d2141e"
+claimed_at = "2026-12-13T22:41:14+00:00"
+expires = "2026-12-14T06:41:14+00:00"
+owned_paths = []
+mechanisms = []
+base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
+released = false
+purpose = "consolidation"
