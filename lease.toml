@@ -1,11 +1,10 @@
-id = "research-intent-pressure"
+id = "anticipatory-research-flow"
 holder = "claude-code"
 instance = "30577eb8ad9a32d3"
-session = "47618b45a46f"
-claimed_at = "2026-12-13T22:42:08+00:00"
-expires = "2026-12-14T06:42:08+00:00"
-owned_paths = []
-mechanisms = []
+session = "f5877724e35d"
+claimed_at = "2026-12-13T22:42:13+00:00"
+expires = "2026-12-14T06:42:13+00:00"
+owned_paths = ["frontier/tools/research_flow.py", "tests/test_research_flow.py", "frontier/flow", "frontier/tools/frontier.py"]
+mechanisms = ["workstation-replenishment", "research-flow-pressure"]
 base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
 released = false
-purpose = "consolidation"
