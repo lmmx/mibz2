@@ -7,4 +7,4 @@ expires = "2026-12-14T05:39:52+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["pressure-relief-investigation-integration"]
 base = "4aad9eab547890ce8eb237ec4eebef1a25b15aba"
-released = false
+released = true
