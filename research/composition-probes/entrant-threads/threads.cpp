@@ -287,6 +287,102 @@ static u64 interleaved_block(const Plan& P, const Rec* rec, PMemo* memo, std::ve
     return rounds;
 }
 
+// ---------------------------------------------------------------- attempt 3: threads x interleaved lanes
+// As interleaved_block, but lanes of several threads share one block: paths from an atomic counter,
+// bodies opened by CAS and published by a release store; a lane meeting an open body yields one round.
+static void interleaved_mt(const Plan& P, const Rec* rec, AMemo* memo, std::vector<ILane>& L, std::atomic<u32>& next,
+                           Out o, u64& idle_rounds) {
+    const u32* strip_of = P.S->strip_of.data();
+    const u32 np = (u32)P.cuts.size();
+    const int K = (int)L.size();
+    for (auto& ln : L) ln.busy = 0;
+    bool more = true;
+    for (;;) {
+        int busy = 0, acted = 0;
+        for (int i = 0; i < K; i++) {
+            ILane& ln = L[i];
+            if (!ln.busy) {
+                if (!more) continue;
+                u32 p = next.fetch_add(1, std::memory_order_relaxed);
+                if (p >= np) {
+                    more = false;
+                    continue;
+                }
+                u32 c = P.cuts[p];
+                const Rec& r = rec[strip_of[c]];
+                ln.w = P.off[p];
+                emit(o, ln.w, r.ml);
+                ln.x = (u32)((i64)c + r.delta);
+                ln.wd = 1;
+                ln.stk.clear();
+                ln.busy = 1;
+                ln.phase = 0;
+                busy++, acted++;
+                __builtin_prefetch(&strip_of[ln.x]);
+                continue;
+            }
+            busy++;
+            if (ln.phase == 0) {
+                ln.s = strip_of[ln.x];
+                __builtin_prefetch(&rec[ln.s]);
+                __builtin_prefetch(&memo[ln.s]);
+                ln.phase = 1;
+                acted++;
+                continue;
+            }
+            const Rec r = rec[ln.s];
+            const u32 x = ln.x;
+            if ((u64)x + ln.wd > (u64)r.start + r.width) {  // close
+                TFrame f = ln.stk.back();
+                ln.stk.pop_back();
+                AMemo& m = memo[f.D];
+                m.exit = x;
+                m.woff = f.bstart;
+                m.len = (u32)(ln.w - f.bstart);
+                m.st.store(2, std::memory_order_release);
+                ln.x = x + f.disp;
+                ln.wd = f.w;
+            } else if (r.ml & 256) {  // terminal
+                ln.busy = 0;
+                acted++;
+                continue;
+            } else if (r.width == ln.wd) {  // primitive
+                emit(o, ln.w, r.ml);
+                ln.x = (u32)((i64)x + r.delta);
+            } else {
+                AMemo& m = memo[ln.s];
+                u8 st = m.st.load(std::memory_order_acquire);
+                if (st == 0) {
+                    u8 z = 0;
+                    if (m.st.compare_exchange_strong(z, 1, std::memory_order_acq_rel, std::memory_order_acquire)) {
+                        ln.stk.push_back({ln.s, x - r.start, ln.wd, ln.w});
+                        ln.wd = r.width;
+                        emit(o, ln.w, r.ml);
+                        ln.x = (u32)((i64)r.start + r.delta);
+                        ln.phase = 0;
+                        acted++;
+                        __builtin_prefetch(&strip_of[ln.x]);
+                        continue;
+                    }
+                    st = z;
+                }
+                if (st == 1) continue;  // open elsewhere: yield one round
+                o.copy(ln.w, m.woff, m.len);  // ready: reuse
+                ln.w += m.len;
+                ln.x = m.exit + (x - r.start);
+            }
+            ln.phase = 0;
+            acted++;
+            __builtin_prefetch(&strip_of[ln.x]);
+        }
+        if (!busy && !more) return;
+        if (!acted) {
+            idle_rounds++;
+            _mm_pause();
+        }
+    }
+}
+
 struct Runner {
     std::vector<Plan>& plans;
     std::vector<std::vector<u8>> iscut;
@@ -313,6 +409,49 @@ struct Runner {
         auto t0 = std::chrono::steady_clock::now();
         if (k == 0) {
             for (auto& P : plans) naive_block(P, Out{out.data() + P.out0, P.S->expanded});
+        } else if (k > 100000) {  // attempt 3: MtxK (same block shared) or QtxK (whole blocks per thread), t threads x K lanes
+            bool shared = (k / 100000) == 1;
+            int nt = (k / 1000) % 100, K = k % 1000;
+            std::vector<AMemo> memo(shared ? maxstrips : 0);
+            std::atomic<u32> next{0};
+            std::atomic<size_t> nb{0};
+            size_t b = 0;
+            std::vector<u64> idle(nt, 0);
+            std::barrier sync(nt, [&]() noexcept {
+                b++;
+                if (b < plans.size()) {
+                    memset((void*)memo.data(), 0, sizeof(AMemo) * plans[b].S->start.size());
+                    next.store(0, std::memory_order_relaxed);
+                }
+            });
+            if (shared) memset((void*)memo.data(), 0, sizeof(AMemo) * plans[0].S->start.size());
+            auto body = [&](int li) {
+                std::vector<ILane> L(K);
+                if (shared) {
+                    for (;;) {
+                        size_t mine = b;
+                        if (mine >= plans.size()) return;
+                        const Plan& P = plans[mine];
+                        interleaved_mt(P, recs[mine].data(), memo.data(), L, next, Out{out.data() + P.out0, P.S->expanded}, idle[li]);
+                        sync.arrive_and_wait();
+                    }
+                } else {
+                    std::vector<PMemo> pm(maxstrips);
+                    for (;;) {
+                        size_t bb = nb.fetch_add(1, std::memory_order_relaxed);
+                        if (bb >= plans.size()) return;
+                        const Plan& P = plans[bb];
+                        memset((void*)pm.data(), 0, sizeof(PMemo) * P.S->start.size());
+                        interleaved_block(P, recs[bb].data(), pm.data(), L, Out{out.data() + P.out0, P.S->expanded});
+                    }
+                }
+            };
+            std::vector<std::thread> th;
+            for (int li = 1; li < nt; li++) th.emplace_back(body, li);
+            body(0);
+            for (auto& t : th) t.join();
+            tot.spins = 0;
+            for (u64 v : idle) tot.spins += v;
         } else if (k > 1000) {  // attempt 2, IK: K interleaved lanes on one thread
             std::vector<PMemo> memo(maxstrips);
             std::vector<ILane> L(k - 1000);
@@ -394,6 +533,10 @@ static int arm_k(const std::string& a) {
     if (a == "N") return 0;
     if (a.size() >= 2 && a[0] == 'B') return -atoi(a.c_str() + 1);
     if (a.size() >= 2 && a[0] == 'I') return 1000 + atoi(a.c_str() + 1);
+    if (a.size() >= 4 && (a[0] == 'M' || a[0] == 'Q')) {  // M4x8: 4 threads x 8 lanes on one block; Q4x8: whole blocks
+        int t = atoi(a.c_str() + 1), K = atoi(strchr(a.c_str(), 'x') + 1);
+        return (a[0] == 'M' ? 100000 : 200000) + t * 1000 + K;
+    }
     CHECK(a.size() >= 2 && a[0] == 'E', "arm");
     return atoi(a.c_str() + 1);
 }

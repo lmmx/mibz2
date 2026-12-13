@@ -35,3 +35,15 @@ Added after attempt 1's frozen PARTIAL and its diagnosis, which put E1 at about 
 * Arms: E1 (unchanged), I1, I8, I16. 12 rounds, shuffled by seed 1215, one untimed warm-up per arm, every block CRC checked after every decode.
 * **Primary: I8/E1** per round. **GAIN** if the 10th smallest of 12 < 0.60. **NO GAIN** if the 3rd smallest > 0.90. Otherwise **MARGINAL**.
 * Reported without a verdict: I1/E1 (packing and stores alone), I16/E1, and I8 against the stock decoder's whole pipeline on one thread. The stock figure is unpaired context, measured in 6 separate process runs right after the rounds.
+
+## Attempt 3 · threads × interleaved lanes (frozen before its timing)
+
+This composes attempt 2's GAIN with attempt 1's threads, and asks whether sharing a block across threads competes with giving each thread its own blocks.
+
+* **MtxK:** t threads, each running K interleaved lanes, all on the same block, with a barrier per block. Paths come from an atomic counter. Bodies are opened by CAS and published by a release store. A lane that meets an open body owned by any lane **yields one round** instead of spinning, and a thread with no lane able to act executes one `pause`. **QtxK:** t threads, each running attempt 2's IK on whole blocks taken from a counter, sharing nothing inside a block. Records, output placement, contract and checks are unchanged.
+* Exploratory untimed dumps before this freeze, each byte-exact: M4x8 358 ms, Q4x8 194 ms, M4x4 312 ms.
+* Model rounds at stride 256, appended to [model.txt](model.txt) before timing: R₈ = 3,095,364, R₁₆ = 1,758,587, R₃₂ = 1,136,851. R₈/R₃₂ = 2.7227.
+* Arms: I8, M4x8, M4x4, Q4x8. 12 rounds, seed 1216, one untimed warm-up per arm, every block CRC checked after every decode.
+* **Primary: M4x8/Q4x8** per round. **COMPETITIVE** if the 10th smallest of 12 ≤ 1.10. **LOSES** if the 3rd smallest > 1.25. Otherwise **BETWEEN**.
+* **Secondary:** realisation ρ = (I8/M4x8)/(R₈/R₃₂), judged by attempt 1's thresholds (REALISED, PARTIAL or NOT REALISED).
+* Reported without a verdict: M4x4/Q4x8 and Q4x8/I8, plus 6 unpaired stock `bzcat 4` runs right after the rounds.
