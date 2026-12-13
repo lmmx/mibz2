@@ -201,3 +201,23 @@ rescue is spent:** no further rescue of this grid; record a dead-ends row scoped
 first-touch on the i9 at these shapes, with the measured CPU and 4-thread costs, and close the PR.
 A PASS merges this PR under the gates (the B5 review of 200ea4b8 stands: r1 changes no unsafe
 code; CI's Miri, fuzz-smoke and the full suite at the exact head).
+
+### Pre-data pin amendment (13 December 2026)
+
+No r1 data exists: no `ready/bench-whole-output-prefault-r1-i9` tag, receipt or evidence was
+ever written. The r1 pin as registered could not be dispatched. The recipe allows dispatch only
+at a pin whose `src`, `Cargo.*` and `examples/ab.rs` equal the candidate 6a996503. At every such
+pin CI's `rust` job fails at `cargo fmt --all --check`: r1's test list in `whole::b5` grew past
+100 columns. That job stops at the fmt step, so clippy and the test suite never ran there, and
+`pre-commit` was red from the master it was based on. So the recipe was never "frozen, reviewed
+and green".
+
+The amendment changes only the candidate pin. The new candidate is 81174866: 965262f2 (#2902's
+head), with master 840f6722 merged in (a clean merge; `src/lib.rs` auto-merged) and
+`cargo fmt` applied to that one test (`git diff -w` shows no change outside the reflowed
+array). Both arms still come from one executable and differ only in assembly. They now decode
+with master 840f6722's decoder instead of 04e37daf's, which is the same reason r1 merged master
+in the first place. The arms, threads, files and hashes, grid, budgets and decision rule above
+are unchanged. Local checks at 81174866: `cargo clippy --all-targets --all-features -D warnings`
+is clean and `cargo test --release --lib whole::` passes 4 of 4. This amendment needs an
+independent exact-head review of the recipe before its ready signal is set.
