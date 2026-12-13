@@ -10,8 +10,9 @@
 //! - `PL4`, `PW2`, `PI4`, `PI2`: the pool through `pooled_inc::decode_pooled_levers`,
 //!   discovery up front (`PL`, `PW`) or incremental (`PI`), window `4W` or `2W`.
 //!
-//! Every arm folds every delivered byte the same way. Untimed: a hashed record pass on the stream
-//! decoder, and after the timed decode a hashed check pass on the timed arm's own path whose
+//! Every arm folds every delivered byte the same way. The timed decode runs first in its fresh
+//! process (its peak RSS, VmHWM reset just before it, is then its own); untimed after it, a hashed
+//! record pass on the stream decoder and a hashed check pass on the timed arm's own path whose
 //! fold must equal the timed fold. A pool arm reports whether its chain fell back to the stream
 //! decoder (a fallback is refused by the scorer); outside the clock every block start found by
 //! walking the streams' items must be one of the finder's candidates.
@@ -383,15 +384,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let workers = threads.saturating_sub(1).max(1);
     let data: &'static [u8] = std::fs::read(&cli.file)?.leak();
 
-    // record pass: the stream decoder, untimed, hashed
-    let (plan, bytes, _, hash) = hashed(data, threads, workers, "R")?;
-    let plan = plan.expect("stream plan");
-    assert_eq!(
-        hash, cli.expected_hash,
-        "record output differs from reference"
-    );
-    assert!(bytes > 0, "empty diagnostic corpus");
-
+    // (the untimed record pass runs after the timed decode: run first, the resident memory its
+    // allocator kept varied by ~10 MiB between processes and hid the timed decode's own peak)
     let mut perf_ctrl = match cli.perf_fifos.as_ref() {
         Some((c, a)) => Some(PerfControl::open(c, a)?),
         None => None,
@@ -411,6 +405,15 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     }
     let (timed_plan, timed_bytes, acc, facts) = timed?;
     std::hint::black_box(acc);
+
+    // record pass: the stream decoder, untimed, hashed
+    let (plan, bytes, _, hash) = hashed(data, threads, workers, "R")?;
+    let plan = plan.expect("stream plan");
+    assert_eq!(
+        hash, cli.expected_hash,
+        "record output differs from reference"
+    );
+    assert!(bytes > 0, "empty diagnostic corpus");
     assert_eq!(
         timed_bytes, bytes,
         "timed decode delivered a different byte count"

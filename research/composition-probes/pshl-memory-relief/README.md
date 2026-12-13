@@ -89,15 +89,15 @@ SHA-256 as `bench-pool-direct-placement-i9`).
 
 i9-10900K, baseline codegen environment, Rust 1.99.1, `--locked --release`, clean checkout at the
 ready pin; each corpus checked against libbzip2 (`bz2`, exact size and SHA-256; Wikidata ×4 to
-838,800,784 bytes). Per child: an untimed hashed record pass on the stream decoder, the timed
-decode, then an untimed hashed check pass on the arm's own path whose fold must equal the timed
-fold; outside the clock, every block start found by walking the streams' items must be a finder
+838,800,784 bytes). Per child: the timed decode first (after reading the input whole), then an
+untimed hashed record pass on the stream decoder and an untimed hashed check pass on the arm's own
+path whose fold must equal the timed fold (a record pass run first left ~10 MiB of
+process-to-process variation in retained memory on the VM, hiding the timed decode's own peak); outside the clock, every block start found by walking the streams' items must be a finder
 candidate. Memory-controller bytes (`uncore_imc/data_reads`, `data_writes`, idle-corrected by a
 0.25 s idle reading just before each child) and system-wide cycles and reference cycles around the
 timed decode only; process CPU (user + system) from the child's rusage; peak RSS of the timed
-decode itself (`VmHWM`, reset through `/proc/self/clear_refs` just before it, so the untimed record
-pass's peak is excluded; the child's whole rusage peak and the resident size at the reset are
-reported beside it). 12 complete
+decode itself (`VmHWM` read right after it, reset through `/proc/self/clear_refs` just before it;
+the child's whole rusage peak and the resident size at the reset are reported beside it). 12 complete
 paired rounds; within each round and cell, arm order from `random.Random(20261213 + 1000·round +
 cell)`; per-child timeout 180 s. **One attempt; measurement cap 2,700 s.** Budget: one ready tag,
 about 35 minutes of workstation time.
