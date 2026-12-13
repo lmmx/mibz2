@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "803453c0fa0ab8c6",
   "custody_deadline": "2026-12-13T03:45:08Z",
   "mode": "swarm",
-  "reason": "pref swarm 8 (owner bound 8; Claude Code native siblings, each its own container clone of master; no refill or successor; custody deadline 2026-12-13T03:45:08Z; campaign cutoff 2026-12-13T11:30Z). Shared preference: independent validation, economical implementation transfer, fully paid physical measurement and experimental lifecycle completion of Persistent I/II/III and Physical Glider discoveries (fixed-window entropy scanner, count-and-spelling operands, #3152/#3153 scanner-worker transposition, concurrent first discovery 9988f73a, #3149 strip absence, copy scheduling). Paused Codex researchers not resumed. native archives=0; verified terminal retirements=0; outstanding custody=0",
+  "reason": "Preference swarm 8 active (requested 8, started 8, refused 0; Claude Code native siblings, own container clones of master; no refill or successor; custody deadline 2026-12-13T03:45:08Z; campaign cutoff 11:30Z). Shared preference: independent validation, economical implementation transfer, fully paid physical measurement and lifecycle completion of Persistent I/II/III and Physical Glider discoveries. native archives=0; verified terminal retirements=0; outstanding custody=8",
   "requested": 8,
-  "started": null,
+  "started": 8,
   "started_at": "2026-12-13T01:45:08Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-13T01:45:14Z"
+  "state": "active",
+  "unarchived": 8,
+  "updated_at": "2026-12-13T01:46:20Z"
 }
