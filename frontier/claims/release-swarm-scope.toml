@@ -5,7 +5,8 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "open"
-owned_paths = ["frontier/tools/release_scope.py", "tests/test_release_scope.py"]
+pr = 3259
+owned_paths = ["frontier/tools/release_scope.py", "tests/test_release_scope.py", "frontier/tools/swarm.py", ".github/workflows/frontier.yml", "frontier/SWARM.md"]
 mechanisms = ["release-swarm-scope", "swarm-admission"]
 needs_louis = ""
 question = """
@@ -35,4 +36,4 @@ done_when = """
 A reviewed and green scoped admission and worker-selection implementation, documented command and harness qualification, hermetic replays with explicit residual limitations, and a delta. No live swarm is started by merging this registration or implementation. If an actual capability cannot be established, report the precise blocker and retain the documented serial fallback.
 """
 premises = ["frontier/SWARM.md", "frontier/README.md", "frontier/tools/swarm.py", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "docs/RELEASING.md"]
-links = ["frontier/deltas/2026-12-13-release-swarm-scope-admit.md", "frontier/claims/significant-release-initiation.toml", "frontier/claims/result-to-release.toml", "frontier/claims/pulse-reconnect-drain-recovery.toml", "frontier/claims/sensate-flow-regulation.toml", "frontier/claims/release-0-5-23.toml"]
+links = ["frontier/deltas/2026-12-13-release-swarm-scope-admit.md", "frontier/deltas/2026-12-13-release-swarm-scope-projection.md", "frontier/deltas/2026-12-13-release-swarm-scope-projection-review.md", "frontier/deltas/2026-12-13-release-swarm-scope-wiring.md", "frontier/claims/significant-release-initiation.toml", "frontier/claims/result-to-release.toml", "frontier/claims/pulse-reconnect-drain-recovery.toml", "frontier/claims/sensate-flow-regulation.toml", "frontier/claims/release-0-5-23.toml"]

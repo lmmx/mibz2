@@ -44,6 +44,9 @@ OWNER_RESERVED = 1.10  # §2 rule 3: above 10% needs Louis
 RSS_GUARD = 1.10  # §2 rule 4: peak RSS growth limit
 PRIMARY_MEMORY = 0.90  # §2 memory-gain rule: at least 10% lower peak RSS
 
+TERMINAL = frozenset({"done", "dropped"})  # a successor's durable disposition of the route
+KNOWN_STATUS = TERMINAL | {"open", "idea", "blocked", "review"}
+
 _SHA = re.compile(r"[0-9a-f]{40}")
 _GATE = re.compile(r"^(?P<corpus>[a-z]+)/(?P<threads>\d+) (?P<name>.+)$")
 
@@ -393,6 +396,19 @@ def _route(ev, cls, ctx, status, reasons, risks, route):
     notes = ["draft PR: assessable, not merge- or dispatch-ready"] if ctx.draft else []
     if ev.safety_ok is None:
         risks = list(risks) + ["safety not evidenced by this run; B5 and merge gates still apply"]
+    terminal = [s for s in ctx.successors if s.get("status") in TERMINAL]
+    if terminal:  # a successor took (or dropped) the route: a durable disposition, not new demand
+        s = terminal[0]
+        said = f"{s.get('claim')} is {s['status']}" + (f" ({s['disposition']})" if s.get("disposition")
+                                                       else "")
+        return _d(ev, cls, "suppressed", reasons + notes + [
+            f"terminal successor {said}: the route was taken or closed; "
+            "re-opens only on material change of evidence, policy or candidate"],
+            risks=tuple(risks), route=route, action=f"discharged by {s.get('claim')}; no new demand")
+    unread = [s.get("claim") for s in ctx.successors if s.get("status") not in KNOWN_STATUS]
+    if unread:  # an unobserved successor is unknown, never a free route (fails closed)
+        return _d(ev, cls, "suppressed", reasons + notes, risks=tuple(risks), route=route,
+                  action=f"unknown: successor state unobserved for {', '.join(map(str, unread))}")
     if route == "needs_louis":
         alts = [s.get("claim") for s in ctx.successors if s.get("claim")]
         return _d(ev, cls, "signal", reasons + notes + ([f"successor(s) after the decision: {', '.join(alts)}"]
@@ -421,6 +437,9 @@ def _route(ev, cls, ctx, status, reasons, risks, route):
         if s.get("status") in ("idea", "blocked"):
             return _d(ev, cls, "signal", reasons + notes, risks=tuple(risks), route=route,
                       action=f"admit {cid} through the existing route (under max_open_claims)")
+        if s.get("status") == "review":
+            return _d(ev, cls, "suppressed", reasons + notes, risks=tuple(risks), route=route,
+                      action=f"{cid} is in review; its integration owns the route, do not duplicate")
     if route == "needs_louis":
         action = "expose once in the candidate claim's needs_louis, with this trade-off and a recommendation"
     elif route == "target-recipe":
@@ -829,6 +848,73 @@ def _manifest_evidence(root, it, policy):
                                source=it["source"], arm=it["arm"], candidate=it["candidate"],
                                base=it["base"], verified=verified, digests=digests, policy=policy,
                                controls=(lambda c, t, s=threads: t in s) if threads else None)
+
+
+def live_context(ctx, *, claims, all_holds, live, conflicts=None, flagged=None):
+    """The snapshot context with its successors re-read from observed shared state.
+
+    Status, PR and disposition come from the successor's card on master, its holder from a live
+    hold, path conflicts from ``conflicts`` (the test ``claim`` refuses on) and open flags from
+    ``flagged`` (claim id -> bool). A card that cannot be read leaves the successor unobserved,
+    which suppresses as unknown; a snapshot ``blocker`` is kept, labelled as a snapshot, because
+    an unverified clearance must not recruit. Pins, queue, verdicts and authorisations stay the
+    manifest's recorded observations.
+    """
+    successors, conflict, flags = [], {}, set()
+    for s in ctx.successors:
+        cid = s.get("claim")
+        card = claims.get(cid) if cid else None
+        row = {"claim": cid, "owner_directed": s.get("owner_directed")}
+        if card is None:
+            row["status"] = None
+        else:
+            row["status"] = card.get("status")
+            pr = card.get("pr") or s.get("pr")
+            if pr:
+                row["pr"] = pr
+            if row["status"] in TERMINAL:
+                row["disposition"] = f"card status {row['status']}" + (f", PR #{pr}" if pr else "")
+                if card.get("merged_into"):
+                    row["disposition"] += f", merged into {card['merged_into']}"
+        found = (all_holds or {}).get(cid)
+        lease = found[1] if found else None
+        if lease is not None and live(lease):
+            row["holder"] = lease.get("holder") or "unknown holder"
+        if s.get("blocker") and row["status"] not in TERMINAL:
+            row["blocker"] = f"(snapshot) {s['blocker']}"
+        if card is not None and conflicts is not None and row["status"] == "open":
+            hit = conflicts(cid, card.get("owned_paths") or [], card.get("mechanisms") or [],
+                            all_holds or {})
+            if hit:
+                conflict[cid] = f"{hit[0][0]} ({hit[0][1]})"
+        if flagged is not None and cid and flagged(cid):
+            flags.add(cid)
+        successors.append(row)
+    return dataclasses.replace(ctx, successors=successors, conflicts=conflict,
+                               flags=frozenset(flags))
+
+
+EVIDENCE = "tests/fixtures/performance_tradeoff"  # the pinned evidence manifest (repository-relative)
+
+
+def format_tradeoff(f, claims, all_holds):
+    """The guarded brief section: pinned evidence, classified against live successor state.
+
+    Advisory only. Any failure is reported as unknown, never as an empty frontier.
+    """
+    try:
+        claims = claims if isinstance(claims, dict) else {c["id"]: c for c in claims}
+        open_flags = f.open_flags()
+        def flagged(cid):
+            return any(f._flag_matches(h, cid, claims.get(cid)) for _p, h in open_flags)
+        items = [(ev, live_context(ctx, claims=claims, all_holds=all_holds, live=f.live,
+                                   conflicts=getattr(f, "conflicts", None), flagged=flagged))
+                 for ev, ctx in load_manifest(f.REPO / EVIDENCE)]
+        lines = format_lines(project(items))
+    except (Exception, SystemExit) as exc:
+        return ["", "## Performance trade-off pressure (advisory; never acceptance or dispatch)",
+                f"- UNKNOWN: trade-off reader unavailable ({type(exc).__name__}); not an empty frontier"]
+    return lines + [f"- evidence: pinned manifest {EVIDENCE}; successors, holds and flags read live"]
 
 
 def main(argv=None):

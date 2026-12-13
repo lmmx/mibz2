@@ -14,6 +14,8 @@
                                               pulse: next lifetime attempt, before creation
     swarm.py regulate [--arrivals N] [--headroom N] [--can a,b]
                                               regulatory swarm: distinct takeable recovery actions
+    swarm.py release [--arrivals N] [--headroom N] [--can a,b]
+                                              release swarm: the current release's takeable leaves
     swarm.py context [--rev REV] [--declaration FILE] [--json]
                                               mandatory instruction read set per scenario; exit 1 on pressure/unknown
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
@@ -3661,6 +3663,10 @@ def _main(argv):
         return 0
     if cmd == "regulate":
         return regulate(num("--arrivals"), num("--headroom"), opt("--can"))
+    if cmd == "release":
+        # The release scope is release_scope.py's read-only projection (one source of truth for
+        # the launcher and for peers told `take one within release`); this only forwards to it.
+        return _tool("release_scope").main(argv[2:])
     if cmd == "context":
         report = instruction_context_at(opt("--rev"), opt("--declaration"))
         if "--json" in argv:

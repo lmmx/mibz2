@@ -1,0 +1,41 @@
+{
+ "vm": false,
+ "model": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "vendor": "GenuineIntel",
+ "cpus": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+ "pin": "5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f",
+ "dirty": false,
+ "start": "2026-12-13T15:52:42Z",
+ "binaries": {
+  "S": "0510000608a6d5720cfc9f9887a810c8ae864755d0ad53d842bfc8b9e17a9c16",
+  "FT": "7c899ef4111804ad6d174672097dedf27fe03a20232b89caa9492352342c8d77",
+  "OSF": "07c595bb6e55c4fd6b63f77d12d7543b45ad9a51dffc3d68cdfb2c2708804e3c",
+  "IFPT": "08c417993b243189baa063c4a241bc564bf4bf93d10d63916b0ef0f6a58be0bb",
+  "SLF": "b71ec709c7da4bb077108c5bfb1e5c408ee7a9d4f056c734ed05451eae46dd9e",
+  "CFPT": "b72567b630f009326731b6c96e3b55959517c5e56f42184b0f94f60cccc8e0f8",
+  "CF": "2f8ef732393fed2e058b3232cd66342c00595bad03594921a1568bf51ab247aa",
+  "G32": "72c43df907e6c837b7ae85a94131e1368d4872998870b3f0a8070e5357207e39"
+ }
+}

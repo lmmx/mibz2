@@ -136,6 +136,61 @@ ties advance to an adoption port. One attempt; no unchanged rerun of a VALID res
 **Budget.** Builds about 4 min, verification about 3 min, timing about 9 min, IMC about 2 min on
 the i9: `expect=25m`, hard cap 40 min (`timeout` in `physical.sh`).
 
+## Result (i9, 13 December 15:52Z): VALID, `OSF` the only PAID-WIN
+
+Bundle `pshl-flat-tour-i9/run-20261213T155242Z.tar.gz` on the evidence branch (evidence commit
+3a51d045, SHA-256 eefe9ee0…4709dd, verified), receipts
+`receipts/bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f/` (exit 0), clean i9-10900K checkout
+at the pin. The grid is complete: 672 timed children, 48 exact decodes, 48 damaged-input replies,
+24 IMC readings. No arm was disqualified. The frozen `physical.py score` at 5650ef3a, re-run
+offline from the bundle's records, reproduces `outcome.txt` byte for byte
+([`results/i9/outcome.txt`](results/i9/outcome.txt)).
+
+Primary cell (Wikidata ×4, pool, 10 threads; `S` = PSHL on today's decoder, 152.86 ms):
+
+| arm | verdict | wall ms | wall/S [95%] | CPU | peak RSS | IMC GB/decode (/S) | 4T | 20T |
+|---|---|---|---|---|---|---|---|---|
+| `OSF` (#3200) | **PAID-WIN** | **130.58** | **0.8563 [0.8491, 0.8636]** | 0.859 | 1.002 | **2.60 (0.903)** | 0.864 | 0.894 |
+| `CFPT` (#3202) | WIN-WITH-COST | 139.02 | 0.9139 [0.9035, 0.9245] | 0.918 | 1.045 | 3.52 (1.224) | 0.866 | 1.018 |
+| `SLF` (#3201) | WIN-WITH-COST | 139.01 | 0.9152 [0.9049, 0.9256] | 0.918 | 1.030 | 3.54 (1.232) | 0.869 | 1.018 |
+| `FT` (reference) | WIN-WITH-COST | 141.33 | 0.9318 [0.9188, 0.9448] | 0.942 | 1.136 | 3.82 (1.329) | 0.857 | 1.030 |
+| `G32` (#3194) | WIN-WITH-COST | 141.63 | 0.9347 [0.9235, 0.9461] | 0.938 | 1.138 | 3.86 (1.343) | 0.859 | 1.044 |
+| `IFPT` (#3199) | WIN-WITH-COST | 146.41 | 0.9601 [0.9509, 0.9694] | 0.968 | 1.078 | 4.07 (1.415) | 0.862 | 1.054 |
+| `CF` (#3203) | UNRESOLVED | 150.83 | 0.9964 [0.9809, 1.0122] | 1.000 | 1.017 | 3.36 (1.168) | 0.963 | 1.042 |
+| `S` | baseline | 152.86 | 1 | 1 | 1 (131.0 MiB) | 2.88 | 418.32 ms | 220.08 ms |
+
+Every other arm's costs are RSS, IMC and `wiki_t20`. No guard was charged for any arm: every guard's
+wall ratio is between 0.966 and 1.015.
+
+**Overlap, directly against `OSF`** (descriptive; the rule compares only PAID-WIN arms with the
+leader, and `OSF` is the only one):
+
+| | 4 threads | 10 threads | 20 threads |
+|---|---|---|---|
+| `CFPT`/`OSF` | 1.0021 [0.9953, 1.0090] | 1.0673 [1.0524, 1.0823] | 1.1389 [1.1344, 1.1434] |
+| `SLF`/`OSF` | 1.0047 [0.9975, 1.0120] | 1.0688 [1.0584, 1.0792] | 1.1394 [1.1309, 1.1479] |
+| `G32`/`OSF` | 0.9938 [0.9863, 1.0013] | 1.0916 [1.0762, 1.1071] | 1.1674 [1.1612, 1.1736] |
+| `IFPT`/`OSF` | 0.9972 [0.9887, 1.0059] | 1.1212 [1.1078, 1.1349] | 1.1796 [1.1692, 1.1900] |
+| `CF`/`OSF` | 1.1143 [1.1040, 1.1247] | 1.1636 [1.1474, 1.1800] | 1.1661 [1.1549, 1.1773] |
+
+**Reading.** The Tour compositions do the same worker work: at 4 threads, where the pool is
+compute-bound, they all tie with `OSF` at about 0.86× stock. What separates them is memory
+traffic. Every composition except `OSF` keeps per-worker tour tapes or a Flat arena outside the
+buffers the pool already owns. Each moves 0.48–1.19 GB more DRAM a decode (+17–42%), so the gain
+shrinks at 10 threads and turns into a loss at 20, where the i9's memory controller binds.
+`OSF` builds its Flat spelling in the dead tail of the block's own output buffer. It evacuates the
+tour into the dead `edges` array, so it retains 2 KiB of tour state and **cuts** DRAM 9.7% (2.60
+against 2.88 GB) at unchanged peak RSS. That is why only `OSF` scales: 0.894× stock at 20 threads.
+
+The cloud screen ranked `G32` and `SLF` level with `OSF`. A 3-worker VM is compute-bound, and only
+the physical IMC panel and the 10/20-thread cells could separate them. `CF` alone has no wall gain
+and +0.48 GB DRAM: inside the pool, the Flat half is worth nothing without the tour, and it is
+harmful unless its arena is borrowed.
+
+`OSF` at 130.58 ms is 6.42 GB/s on Wikidata ×4, 22.3 ms faster than PSHL on today's decoder, and the
+fastest fully paid cell measured so far. The VM and i9 cells use different consumers from
+[fully-paid-pool-x4](../fully-paid-pool-x4/README.md), so its 151.92 ms is context, not a pair.
+
 ## Pre-registration review (13 December)
 
 An independent exact-head review of `e56921c4` reproduced the build, parity and tests and found

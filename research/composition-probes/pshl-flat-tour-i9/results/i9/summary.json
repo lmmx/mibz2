@@ -1,0 +1,779 @@
+{
+ "vm": false,
+ "pin": "5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f",
+ "void": [],
+ "disqualified": {},
+ "arms": {
+  "S": {
+   "wiki_t10": {
+    "wall_ms": 152.857491,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 130.986328125,
+    "wins": null
+   },
+   "wiki_t4": {
+    "wall_ms": 418.3219565,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 76.76953125,
+    "wins": null
+   },
+   "wiki_t20": {
+    "wall_ms": 220.081951,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 217.78515625,
+    "wins": null
+   },
+   "text_t10": {
+    "wall_ms": 14.4491155,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 83.650390625,
+    "wins": null
+   },
+   "runs_t10": {
+    "wall_ms": 12.4000755,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 74.703125,
+    "wins": null
+   },
+   "random_t10": {
+    "wall_ms": 13.745676,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 35.48828125,
+    "wins": null
+   },
+   "records_t10": {
+    "wall_ms": 14.1370315,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 30.56640625,
+    "wins": null
+   },
+   "imc_gb": 2.8757628610620047,
+   "imc_ratio": 1.0
+  },
+  "FT": {
+   "wiki_t10": {
+    "wall_ms": 141.327529,
+    "wall_ratio": [
+     0.9317509330326965,
+     0.9188364679591148,
+     0.9448469139841877
+    ],
+    "ticks_ratio": 0.9422314911366005,
+    "cpu_ratio": 0.9462667976185605,
+    "hwm_ratio": 1.1359472019669363,
+    "hwm_mib": 148.875,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 357.690834,
+    "wall_ratio": [
+     0.8565619114095963,
+     0.8499479833477768,
+     0.8632273062026322
+    ],
+    "ticks_ratio": 0.857705286839145,
+    "cpu_ratio": 0.8557998262577597,
+    "hwm_ratio": 1.071596452300088,
+    "hwm_mib": 82.23828125,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 225.699055,
+    "wall_ratio": [
+     1.0300226340137397,
+     1.022169560537779,
+     1.0379360406921354
+    ],
+    "ticks_ratio": 0.9294779979310894,
+    "cpu_ratio": 0.9353151768403234,
+    "hwm_ratio": 1.1534351639166924,
+    "hwm_mib": 250.595703125,
+    "wins": 0
+   },
+   "text_t10": {
+    "wall_ms": 14.118821,
+    "wall_ratio": [
+     0.9708937882819415,
+     0.9307762817390315,
+     1.012740404561311
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 84.08984375,
+    "wins": 7
+   },
+   "runs_t10": {
+    "wall_ms": 12.270692,
+    "wall_ratio": [
+     0.9875831335044607,
+     0.9470814604407346,
+     1.029816849258789
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.669921875,
+    "wins": 6
+   },
+   "random_t10": {
+    "wall_ms": 13.766179,
+    "wall_ratio": [
+     0.9763344854311927,
+     0.9389709497218474,
+     1.01518479109984
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.486328125,
+    "wins": 9
+   },
+   "records_t10": {
+    "wall_ms": 14.0307905,
+    "wall_ratio": [
+     0.9994030452609528,
+     0.970073653974618,
+     1.0296191869395928
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.7109375,
+    "wins": 4
+   },
+   "imc_gb": 3.8229751199785174,
+   "imc_ratio": 1.3293777354669336
+  },
+  "OSF": {
+   "wiki_t10": {
+    "wall_ms": 130.5777935,
+    "wall_ratio": [
+     0.8563239477347465,
+     0.8491203230680661,
+     0.8635886853048974
+    ],
+    "ticks_ratio": 0.8592169742466896,
+    "cpu_ratio": 0.858905075793206,
+    "hwm_ratio": 1.0018479146213672,
+    "hwm_mib": 130.365234375,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 360.9952645,
+    "wall_ratio": [
+     0.8643514993423769,
+     0.8577987591654925,
+     0.8709542960195382
+    ],
+    "ticks_ratio": 0.864,
+    "cpu_ratio": 0.8628222333165732,
+    "hwm_ratio": 0.9918044438589438,
+    "hwm_mib": 76.22265625,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 195.595131,
+    "wall_ratio": [
+     0.8938447157017807,
+     0.8885839957916462,
+     0.8991365808656042
+    ],
+    "ticks_ratio": 0.8167178375775088,
+    "cpu_ratio": 0.8178124744504696,
+    "hwm_ratio": 0.9947386362772355,
+    "hwm_mib": 216.7109375,
+    "wins": 12
+   },
+   "text_t10": {
+    "wall_ms": 14.2495455,
+    "wall_ratio": [
+     0.986880470979491,
+     0.9463148108210793,
+     1.0291850585701596
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 84.068359375,
+    "wins": 7
+   },
+   "runs_t10": {
+    "wall_ms": 12.426323,
+    "wall_ratio": [
+     1.0147372719109264,
+     0.9842481884087599,
+     1.0461708166005756
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.83984375,
+    "wins": 6
+   },
+   "random_t10": {
+    "wall_ms": 13.6026155,
+    "wall_ratio": [
+     0.9907064500573983,
+     0.9598849649089115,
+     1.0225175995734779
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.4921875,
+    "wins": 7
+   },
+   "records_t10": {
+    "wall_ms": 14.0414115,
+    "wall_ratio": [
+     1.0017783858555471,
+     0.9728125224966845,
+     1.0316067188277438
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.640625,
+    "wins": 4
+   },
+   "imc_gb": 2.5962131198170373,
+   "imc_ratio": 0.9027911010917878
+  },
+  "IFPT": {
+   "wiki_t10": {
+    "wall_ms": 146.409057,
+    "wall_ratio": [
+     0.9601331069741452,
+     0.9509181633854564,
+     0.9694373486629358
+    ],
+    "ticks_ratio": 0.9677958260511977,
+    "cpu_ratio": 0.970420282194252,
+    "hwm_ratio": 1.0782582272483923,
+    "hwm_mib": 141.21484375,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 359.471262,
+    "wall_ratio": [
+     0.8619651592190305,
+     0.8532736026226453,
+     0.8707452491484944
+    ],
+    "ticks_ratio": 0.8622325581395349,
+    "cpu_ratio": 0.8659965077508524,
+    "hwm_ratio": 1.0494534106029016,
+    "hwm_mib": 80.203125,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 230.351659,
+    "wall_ratio": [
+     1.0543439743827454,
+     1.0455841455570443,
+     1.0631771924247821
+    ],
+    "ticks_ratio": 0.9481199073035808,
+    "cpu_ratio": 0.9580059826227616,
+    "hwm_ratio": 1.0940446942282849,
+    "hwm_mib": 238.17578125,
+    "wins": 0
+   },
+   "text_t10": {
+    "wall_ms": 14.473718,
+    "wall_ratio": [
+     0.9962139159279284,
+     0.9551781811294044,
+     1.0390126008898068
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.9921875,
+    "wins": 4
+   },
+   "runs_t10": {
+    "wall_ms": 12.469692,
+    "wall_ratio": [
+     0.98414180114637,
+     0.953744293097614,
+     1.015508131239212
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.7734375,
+    "wins": 6
+   },
+   "random_t10": {
+    "wall_ms": 13.563454,
+    "wall_ratio": [
+     0.9665268699151593,
+     0.9153856017529246,
+     1.020525326681009
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.48828125,
+    "wins": 9
+   },
+   "records_t10": {
+    "wall_ms": 13.981946,
+    "wall_ratio": [
+     1.0031591255921366,
+     0.9709459328696449,
+     1.036441059374503
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.642578125,
+    "wins": 5
+   },
+   "imc_gb": 4.0703232936466085,
+   "imc_ratio": 1.4153890603286596
+  },
+  "SLF": {
+   "wiki_t10": {
+    "wall_ms": 139.0075705,
+    "wall_ratio": [
+     0.9152047843763707,
+     0.9048949320954447,
+     0.9256321011830491
+    ],
+    "ticks_ratio": 0.9178571428571428,
+    "cpu_ratio": 0.9248849238432739,
+    "hwm_ratio": 1.0301750248564558,
+    "hwm_mib": 133.638671875,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 362.4459265,
+    "wall_ratio": [
+     0.8684551174496402,
+     0.8638722566886727,
+     0.8730622903847652
+    ],
+    "ticks_ratio": 0.8671793932735152,
+    "cpu_ratio": 0.86925227613783,
+    "hwm_ratio": 0.9958611980106292,
+    "hwm_mib": 76.998046875,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 223.208742,
+    "wall_ratio": [
+     1.0184305712928918,
+     1.0105877721320056,
+     1.0263342355269307
+    ],
+    "ticks_ratio": 0.9182685180609774,
+    "cpu_ratio": 0.9158878336665035,
+    "hwm_ratio": 1.0441301718628102,
+    "hwm_mib": 226.99609375,
+    "wins": 1
+   },
+   "text_t10": {
+    "wall_ms": 14.302693,
+    "wall_ratio": [
+     0.9845232161345262,
+     0.9428470177429747,
+     1.0280416068220555
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 82.388671875,
+    "wins": 7
+   },
+   "runs_t10": {
+    "wall_ms": 12.2928035,
+    "wall_ratio": [
+     0.9919479000793706,
+     0.9559300739411777,
+     1.0293228169034674
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.794921875,
+    "wins": 6
+   },
+   "random_t10": {
+    "wall_ms": 13.8917245,
+    "wall_ratio": [
+     0.9894598949021581,
+     0.9322661764782992,
+     1.050162398166313
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.484375,
+    "wins": 7
+   },
+   "records_t10": {
+    "wall_ms": 14.1129235,
+    "wall_ratio": [
+     0.9974563824968489,
+     0.9685089927977274,
+     1.027268969500925
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.56640625,
+    "wins": 6
+   },
+   "imc_gb": 3.543578717973615,
+   "imc_ratio": 1.2322221577981536
+  },
+  "CFPT": {
+   "wiki_t10": {
+    "wall_ms": 139.0241625,
+    "wall_ratio": [
+     0.913913666492953,
+     0.9034858077445419,
+     0.9244618815736327
+    ],
+    "ticks_ratio": 0.9175745118191161,
+    "cpu_ratio": 0.9217937977466109,
+    "hwm_ratio": 1.0451381191278397,
+    "hwm_mib": 138.171875,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 361.8475155,
+    "wall_ratio": [
+     0.8661807681768923,
+     0.8607160212248317,
+     0.8716802111942213
+    ],
+    "ticks_ratio": 0.8650708661417323,
+    "cpu_ratio": 0.8662010289754631,
+    "hwm_ratio": 1.0411039286499615,
+    "hwm_mib": 79.580078125,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 221.852037,
+    "wall_ratio": [
+     1.0179753858066705,
+     1.0111851123004032,
+     1.0248112571107388
+    ],
+    "ticks_ratio": 0.9269335342483702,
+    "cpu_ratio": 0.9289682580929683,
+    "hwm_ratio": 1.0795188101727442,
+    "hwm_mib": 232.87890625,
+    "wins": 0
+   },
+   "text_t10": {
+    "wall_ms": 14.4718035,
+    "wall_ratio": [
+     0.997705104433915,
+     0.96421966092075,
+     1.0323534312326197
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 84.08203125,
+    "wins": 6
+   },
+   "runs_t10": {
+    "wall_ms": 12.343466,
+    "wall_ratio": [
+     0.9829735138895596,
+     0.9470903566566062,
+     1.0202162045228427
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.69921875,
+    "wins": 7
+   },
+   "random_t10": {
+    "wall_ms": 13.7881935,
+    "wall_ratio": [
+     0.9834650462263258,
+     0.957830207639433,
+     1.0097859614728757
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.48828125,
+    "wins": 9
+   },
+   "records_t10": {
+    "wall_ms": 14.0029835,
+    "wall_ratio": [
+     0.9930611524018176,
+     0.9594306222858275,
+     1.0278705197673297
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.71875,
+    "wins": 6
+   },
+   "imc_gb": 3.5190691788687185,
+   "imc_ratio": 1.22369936218216
+  },
+  "CF": {
+   "wiki_t10": {
+    "wall_ms": 150.8251815,
+    "wall_ratio": [
+     0.9964280071976489,
+     0.9808739385916949,
+     1.0122287222284698
+    ],
+    "ticks_ratio": 1.0,
+    "cpu_ratio": 0.9929908301642065,
+    "hwm_ratio": 1.0173179709318325,
+    "hwm_mib": 132.46875,
+    "wins": 9
+   },
+   "wiki_t4": {
+    "wall_ms": 402.271144,
+    "wall_ratio": [
+     0.9631320588998182,
+     0.9553727125999155,
+     0.9709544250601457
+    ],
+    "ticks_ratio": 0.9609375,
+    "cpu_ratio": 0.9673266199660264,
+    "hwm_ratio": 1.002026630653023,
+    "hwm_mib": 76.767578125,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 227.7935535,
+    "wall_ratio": [
+     1.0422740156345787,
+     1.0329741381215751,
+     1.0516576200469936
+    ],
+    "ticks_ratio": 1.0329841379651135,
+    "cpu_ratio": 1.031992641461871,
+    "hwm_ratio": 1.043261073716383,
+    "hwm_mib": 225.892578125,
+    "wins": 0
+   },
+   "text_t10": {
+    "wall_ms": 14.495988,
+    "wall_ratio": [
+     0.9992372080660277,
+     0.9675107689584539,
+     1.0320040148581184
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.9765625,
+    "wins": 7
+   },
+   "runs_t10": {
+    "wall_ms": 12.2321815,
+    "wall_ratio": [
+     0.9875193516714511,
+     0.9565899333436766,
+     1.0194488107531052
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.712890625,
+    "wins": 8
+   },
+   "random_t10": {
+    "wall_ms": 13.770365,
+    "wall_ratio": [
+     0.9842790991953816,
+     0.940396346034156,
+     1.030209601726466
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.486328125,
+    "wins": 8
+   },
+   "records_t10": {
+    "wall_ms": 14.4149665,
+    "wall_ratio": [
+     1.0104218190538563,
+     0.9825711424083405,
+     1.03906191455785
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.55859375,
+    "wins": 6
+   },
+   "imc_gb": 3.3598986313946573,
+   "imc_ratio": 1.1683503799593071
+  },
+  "G32": {
+   "wiki_t10": {
+    "wall_ms": 141.632069,
+    "wall_ratio": [
+     0.9347342274638124,
+     0.9234655805567058,
+     0.9461403807445083
+    ],
+    "ticks_ratio": 0.9384057971014492,
+    "cpu_ratio": 0.9418743310588569,
+    "hwm_ratio": 1.1376997344220023,
+    "hwm_mib": 149.265625,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 357.4814475,
+    "wall_ratio": [
+     0.858965425928745,
+     0.8544247356909342,
+     0.8635302468675696
+    ],
+    "ticks_ratio": 0.8638263081395349,
+    "cpu_ratio": 0.8622075066618495,
+    "hwm_ratio": 1.0751692439006966,
+    "hwm_mib": 82.859375,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 227.8021785,
+    "wall_ratio": [
+     1.0434573387761878,
+     1.0354485568813139,
+     1.0515280654070058
+    ],
+    "ticks_ratio": 0.9460983147423825,
+    "cpu_ratio": 0.9489687929084172,
+    "hwm_ratio": 1.1416939320412645,
+    "hwm_mib": 249.265625,
+    "wins": 0
+   },
+   "text_t10": {
+    "wall_ms": 14.330922,
+    "wall_ratio": [
+     0.9801107526961295,
+     0.9280005898125633,
+     1.0351470657411952
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 84.078125,
+    "wins": 6
+   },
+   "runs_t10": {
+    "wall_ms": 11.998404,
+    "wall_ratio": [
+     0.9768455221572696,
+     0.9367646085879292,
+     1.0186413592173411
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.5625,
+    "wins": 9
+   },
+   "random_t10": {
+    "wall_ms": 13.84976,
+    "wall_ratio": [
+     1.0042186908595752,
+     0.9263724105744487,
+     1.088606663540822
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.5,
+    "wins": 8
+   },
+   "records_t10": {
+    "wall_ms": 14.1634425,
+    "wall_ratio": [
+     1.0047031934840145,
+     0.9715719981677851,
+     1.0389641826859797
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.73046875,
+    "wins": 7
+   },
+   "imc_gb": 3.8624503491113957,
+   "imc_ratio": 1.343104607618798
+  }
+ },
+ "verdicts": {
+  "FT": "WIN-WITH-COST(rss,imc,wiki_t20)",
+  "OSF": "PAID-WIN",
+  "IFPT": "WIN-WITH-COST(rss,imc,wiki_t20)",
+  "SLF": "WIN-WITH-COST(rss,imc,wiki_t20)",
+  "CFPT": "WIN-WITH-COST(rss,imc,wiki_t20)",
+  "CF": "UNRESOLVED",
+  "G32": "WIN-WITH-COST(rss,imc,wiki_t20)"
+ },
+ "leader": "OSF",
+ "overlap": {}
+}

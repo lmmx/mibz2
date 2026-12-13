@@ -475,6 +475,76 @@ class HeadCardProjectionTests(unittest.TestCase):
         self.assertEqual(unchecked.state, "eligible")  # no conflicts callable: as before
 
 
+class ProjectionOverlapTests(unittest.TestCase):
+    """sensed-remedy-single-acquisition (b): the projection runs take-review's overlap test."""
+
+    H = "b" * 40
+    claims = {"c": {"id": "c", "status": "open", "needs": [], "owned_paths": ["src/x.rs"],
+                    "mechanisms": ["m"]},
+              "i": {"id": "i", "status": "idea", "needs": []}}
+    other = {"live": True, "holder": "other", "owned_paths": ["src/"], "mechanisms": []}
+
+    @staticmethod
+    def conflicts(cid, paths, mechs, all_holds):
+        found = []
+        for k, (_, v) in all_holds.items():
+            if k == cid or not _live(v):
+                continue
+            shared = sorted(set(mechs) & set(v.get("mechanisms", []))) + [
+                a for a in paths for b in v.get("owned_paths", []) if a.startswith(b)]
+            if shared:
+                found.append((k, v.get("holder"), shared))
+        return found
+
+    def act(self, claim, card, holds, **kw):
+        return p.integration_action(7, self.H, claim, claims=self.claims, all_holds=holds,
+                                    live=_live, card=card, ancestry={("a" * 40, self.H): True},
+                                    **kw)
+
+    def test_declared_handoff_overlapping_a_live_hold_is_held(self):
+        card = {"id": "c", "status": "review", "pr": 7}
+        holds = {"o": ("x", self.other)}
+        self.assertEqual(self.act("c", card, holds).state, "eligible")  # no test given: unchanged
+        a = self.act("c", card, holds, conflicts=self.conflicts)
+        self.assertEqual(a.state, "held")
+        self.assertIn("o (held by other) on src/x.rs", a.reason)
+        free = {"o": ("x", {**self.other, "owned_paths": ["docs/"]})}
+        self.assertEqual(self.act("c", card, free, conflicts=self.conflicts).state, "eligible")
+        # A head card that widens the scope is judged on the head card, as take-review is.
+        wide = {"id": "c", "status": "review", "pr": 7, "owned_paths": ["docs/y.md"]}
+        self.assertEqual(self.act("c", wide, free, conflicts=self.conflicts).state, "held")
+        # The claim's own hold never conflicts with itself.
+        own = {"c": ("x", {"live": True, "holder": "p", "phase": "parked", "pr": 7,
+                           "base": "a" * 40, "owned_paths": ["src/"]})}
+        self.assertEqual(self.act("c", card, own, conflicts=self.conflicts).state, "eligible")
+
+    def test_orphan_recovery_tests_the_exact_diff_and_fails_closed_unobserved(self):
+        card = {"id": "c", "status": "open"}  # undeclared: --recover
+        free = {"o": ("x", {**self.other, "owned_paths": ["bench/"]})}
+        self.assertEqual(self.act("c", card, free, conflicts=self.conflicts, diff_paths={}).state,
+                         "unknown")
+        a = self.act("c", card, free, conflicts=self.conflicts,
+                     diff_paths={(7, self.H): ["bench/q.txt"]})
+        self.assertEqual(a.state, "held")
+        ok = self.act("c", card, free, conflicts=self.conflicts,
+                      diff_paths={(7, self.H): ["docs/z.md"]})
+        self.assertEqual(ok.state, "eligible")
+        self.assertIn("--recover", ok.reason)
+        other_head = self.act("c", card, free, conflicts=self.conflicts,
+                              diff_paths={(7, "c" * 40): ["docs/z.md"]})
+        self.assertEqual(other_head.state, "unknown")  # never another head's diff
+
+    def test_admission_pr_tests_only_the_lease_scope(self):
+        holds = {"o": ("x", self.other)}
+        a = self.act("i", {"id": "i", "status": "open"}, holds, shape=True,
+                     conflicts=self.conflicts)
+        self.assertEqual(a.state, "eligible")  # admission reserves no card paths
+        lease = {"live": False, "released": True, "base": "a" * 40, "owned_paths": ["src/z"]}
+        a = self.act("i", {"id": "i", "status": "open"}, {**holds, "i": ("y", lease)}, shape=True,
+                     conflicts=self.conflicts)
+        self.assertEqual(a.state, "held")
+
+
 class RecoveryAcquisitionTests(unittest.TestCase):
     """The repaired acquisition seam, end to end on a hermetic bare remote (no GitHub)."""
 
@@ -649,6 +719,45 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         with mock.patch.object(taker, "read_pr", return_value=pr):
             taker.take_review("c2", 64, head, "taker", 1)
         self.assertEqual(taker.holds()["c2"][1]["phase"], "integration")
+
+    def test_projection_runs_take_reviews_overlap_test(self):
+        """sensed-remedy-single-acquisition (b), incident 13fe90: never advertise a refused take-review."""
+        from unittest import mock
+        other = self._mod("other", [])
+        other.claim("run-parent", "other", 1)  # a live hold reserving bench/
+
+        def declare(repo):
+            card = repo / "frontier" / "claims" / "run-a.toml"
+            card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 66'))
+            (repo / "docs" / "impl.md").write_text("implementation\n")
+        head, pr = self._pr("run-a", 66, declare)
+        taker = self._mod("taker", [pr])
+        claims = {"run-a": taker._trunk_item("run-a")}
+        taker.git("fetch", "-q", "--no-tags", "origin", "refs/pull/66/head")
+        card = p.head_card(taker, head, "run-a")
+
+        def projected(**kw):
+            return p.integration_action(66, head, "run-a", claims=claims, all_holds=taker.holds(),
+                                        live=taker.live, card=card, **kw)
+
+        self.assertEqual(projected().state, "eligible")  # the pre-repair projection
+        act = projected(conflicts=taker.conflicts)
+        self.assertEqual(act.state, "held")
+        self.assertIn("run-parent", act.reason)
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                taker.take_review("run-a", 66, head, "taker", 1)
+        self.assertIn("overlaps another live reservation", str(cm.exception))
+        sensed = p.sensed_frontier([], claims=claims, all_holds=taker.holds(), live=taker.live,
+                                   prs=[pr], head_cards={66: card}, conflicts=taker.conflicts)
+        self.assertNotIn(f"integration:66:{head}", sensed["eligible"])
+
+        session = other.holds()["run-parent"][1]["session"]
+        self.assertEqual(other.main(["frontier", "release", "run-parent", "--session", session]), 0)
+        self.assertEqual(projected(conflicts=taker.conflicts).state, "eligible")
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            taker.take_review("run-a", 66, head, "taker", 1)
+        self.assertEqual(taker.holds()["run-a"][1]["phase"], "integration")
 
     def test_orphaned_undeclared_pr_end_to_end_stop_test(self):
         """Hermetic stop_test (a)-(d) for orphaned-pr-handoff on a bare remote."""
@@ -985,6 +1094,13 @@ class RecoveryAdapterParityTests(unittest.TestCase):
             self.assertEqual(self.swarm.recovery_admissions(1, 4, "long-context")[0], 0)
             self.assertEqual(self.swarm.recovery_admissions(0, 0, "long-context")[0], 0)
 
+    def test_tradeoff_section_is_appended_and_fails_closed(self):
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        # This stub has no repository root: the reader says unknown, never "nothing sensed".
+        self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
         self.holds[self.cid] = ("s", {"holder": "other", "live": True})
@@ -1071,3 +1187,116 @@ class ParkedConsolidationProjectionTests(unittest.TestCase):
                         all_holds={"c": ("tip", {**base, **change})}, live=_live,
                         shape=True, card={"id": "c", "status": status}, ancestry={(h, h): ancestry})
                     self.assertEqual(action.state, expected)
+
+
+class InvestigationIntegrationTests(unittest.TestCase):
+    """A `Claim: PROGRAMME--SLUG` PR is projected by its lease and its reacquisition route."""
+
+    H = "c" * 40
+    B = "b" * 40
+    ID = "prog--slug"
+    claims = {
+        "prog": {"id": "prog", "status": "open", "programme": True, "needs": ["shell"],
+                 "investigation_roots": ["research/probes/"],
+                 "shared_paths": ["frontier/atlas/products/"]},
+        "other": {"id": "other", "status": "open", "programme": True,
+                  "investigation_roots": ["research/other/"]},
+        "plain": {"id": "plain", "status": "open"},
+    }
+
+    def lease(self, **change):
+        base = {"id": self.ID, "holder": "codex", "released": True, "base": self.B,
+                "owned_paths": ["research/probes/slug/", "frontier/atlas/products/x.md"],
+                "mechanisms": ["m-one", "m-two"], "programmes": ["prog"],
+                "question": "Does  it\nwork's?", "checkpoint": "research/slug"}
+        base.update(change)
+        return base
+
+    def act(self, holds=None, header=None, claims=None, dead=frozenset(), ancestry=True,
+            can=None, conflicts=None):
+        holds = {self.ID: ("tip", self.lease())} if holds is None else holds
+        return p.integration_action(9, self.H, header or self.ID, claims=claims or self.claims,
+                                    all_holds=holds,
+                                    live=lambda v: not (v.get("released") or v.get("expired")),
+                                    can=can, ancestry={(self.B, self.H): ancestry},
+                                    conflicts=conflicts, dead_ends=dead)
+
+    def test_released_investigation_is_eligible_with_exact_reacquisition(self):
+        a = self.act()
+        self.assertEqual(a.state, "eligible", a.reason)
+        self.assertIn("frontier.py claim prog --investigation slug --mechanism m-one "
+                      "--mechanism m-two --path frontier/atlas/products/x.md", a.reason)
+        self.assertIn("--question 'Does it work'\"'\"'s?' --checkpoint research/slug --by AGENT",
+                      a.reason)
+        self.assertNotIn("--path research/probes/slug/", a.reason)
+        self.assertIn(f"PR #9 at {self.H}", a.reason)
+        a = self.act(holds={self.ID: ("tip", self.lease(programmes=["prog", "other"]))})
+        self.assertIn("--across other", a.reason)
+
+    def test_released_investigation_pr_stays_a_stranded_root(self):
+        pr = {"number": 9, "head": {"sha": self.H}, "body": f"Claim: {self.ID}\n"}
+        holds = {self.ID: ("tip", self.lease())}
+        live = lambda v: not v.get("released")  # noqa: E731
+        sig = p.structural_signals([pr], self.claims, holds, live,
+                                   ancestry={(self.B, self.H): True}, dead_ends=frozenset())
+        self.assertEqual([s.key for s in sig], [f"admission-deadlock:9:{self.H}"])
+        out = p.sensed_frontier([], claims=self.claims, all_holds=holds, live=live, prs=[pr],
+                                ancestry={(self.B, self.H): True}, dead_ends=frozenset())
+        self.assertIn(f"integration:9:{self.H}", out["eligible"])
+        held = {self.ID: ("tip", self.lease(released=False))}
+        self.assertEqual(p.structural_signals([pr], self.claims, held, live,
+                                              ancestry={(self.B, self.H): True},
+                                              dead_ends=frozenset()), [])
+
+    def test_live_lease_is_held(self):
+        a = self.act(holds={self.ID: ("tip", self.lease(released=False))})
+        self.assertEqual((a.state, a.reason), ("held", f"investigation {self.ID} held by codex"))
+
+    def test_terminal_verdicts_block(self):
+        self.assertEqual(self.act(dead={self.ID}).state, "blocked")
+        tomb = {self.ID: ("tip", self.lease()),
+                "prog--older": ("t2", {"mechanisms": ["m-two"], "released": True})}
+        a = self.act(holds=tomb, dead={"prog--older"})
+        self.assertEqual(a.state, "blocked")
+        self.assertIn("m-two", a.reason)
+        # As claim_investigation, only a well-formed investigation id's verdict binds a mechanism.
+        odd = {self.ID: ("tip", self.lease()), "prog-older": ("t2", {"mechanisms": ["m-two"]})}
+        self.assertEqual(self.act(holds=odd, dead={"prog-older"}).state, "eligible")
+
+    def test_unobserved_state_is_unknown_never_eligible(self):
+        saved = p.OBSERVED_DEAD_ENDS
+        try:
+            p.OBSERVED_DEAD_ENDS = None
+            self.assertEqual(self.act(dead=None).state, "unknown")
+        finally:
+            p.OBSERVED_DEAD_ENDS = saved
+        # Reacquisition applies no producer-base ancestry test (a re-acquired lease's base is
+        # master at re-acquisition), so neither unobserved nor failed ancestry changes the action.
+        self.assertEqual(self.act(ancestry=None).state, "eligible")
+        self.assertEqual(self.act(ancestry=False).state, "eligible")
+
+    def test_non_programme_or_closed_programme_still_blocks(self):
+        for header in ("plain--slug", "absent--slug", "prog--", "prog--Bad_Slug", "prog--a--b",
+                       "prog--" + "x" * 41):
+            a = self.act(header=header)
+            self.assertEqual(a.state, "blocked", header)
+            self.assertIn("not on master", a.reason)
+        closed = {**self.claims, "prog": {**self.claims["prog"], "status": "blocked"}}
+        self.assertEqual(self.act(claims=closed).state, "blocked")
+        owner = {**self.claims, "prog": {**self.claims["prog"], "needs_louis": "x"}}
+        self.assertEqual(self.act(claims=owner).state, "external")
+        self.assertEqual(self.act(can=["rust"]).state, "external")
+        self.assertEqual(self.act(can=["shell"]).state, "eligible")
+
+    def test_damaged_or_absent_lease_and_live_conflict(self):
+        absent = self.act(holds={})
+        self.assertEqual(absent.state, "eligible", absent.reason)
+        self.assertIn("claim prog --investigation slug --mechanism MECHANISM", absent.reason)
+        expired = self.act(holds={self.ID: ("tip", self.lease(released=False, expired=True))})
+        self.assertEqual(expired.state, "eligible")
+        self.assertEqual(self.act(holds={self.ID: ("tip", {"_malformed": "x"})}).state, "blocked")
+        self.assertEqual(self.act(holds={self.ID: ("tip", self.lease(mechanisms=[]))}).state,
+                         "blocked")
+        hit = self.act(conflicts=lambda cid, paths, mechs, holds: [("prog--z", "gemini", ["m-one"])])
+        self.assertEqual(hit.state, "held")
+        self.assertIn("prog--z", hit.reason)

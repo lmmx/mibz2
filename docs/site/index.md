@@ -70,6 +70,8 @@ nothing of Wikidata ([history](background/history.md)).
 - [Benchmarks](benchmarks/index.md): master's figures over its commits, and mibz2 against
   the other bzip2 decoders.
 - [Reference](reference/index.md): the Python API, and the Rust API on docs.rs.
+- [Swarm health](health/index.md): the live condition of the agent swarm that develops
+  mibz2, read from its six regulatory mechanisms.
 
 ## Install
 
