@@ -1,0 +1,68 @@
+W1_EXACT	431/431_blocks	12/12_streams	3/3_layouts	fold_x4=2207528678264994632
+W1_OPS_M1A	lookups=0	clmuls=28849098	barretts=862	pieces=3992660	groups=441729	coal_runs_nat=431	coal_runs_stable=3660329	coal_runs_row=3991619
+
+=== W1 FULL-CORPUS STREAMING (209.70 MB, 431 blocks, 3,992,660 pieces, N=11) ===
+layout	arm	median_ms	iqr_ms	min_ms	eff_GBs	ratio_vs_A0	speedup_vs_A1	speedup_vs_A2
+Natural	A0_whole_crc	25.230	0.720	24.557	8.311	1.000x	6.910x	5.834x
+Natural	A1_shipped_crc	174.337	0.815	173.930	1.203	6.910x	1.000x	0.844x
+Natural	A2_short16_barrett_crc	147.187	0.433	146.222	1.425	5.834x	1.184x	1.000x
+Natural	A3_gather_clmul_crc	62.693	1.710	61.832	3.345	2.485x	2.781x	2.348x
+Natural	M1a_direct_chunk_log	81.115	0.987	80.142	2.585	3.215x	2.149x	1.815x
+Natural	M1b_direct_chunk_phys	71.542	1.704	70.667	2.931	2.836x	2.437x	2.057x
+Natural	M1b_coal_phys	37.020	0.840	36.860	5.664	1.467x	4.709x	3.976x
+Natural	Fold_whole	19.559	0.540	19.177	10.721	0.775x	8.913x	7.525x
+Natural	Fold_log_only	108.383	0.275	107.761	1.935	4.296x	1.609x	1.358x
+Natural	Fold_phys_only	110.142	2.190	108.755	1.904	4.366x	1.583x	1.336x
+Natural	Joint_A1_Fold_log	262.293	2.311	261.099	0.799	10.396x	0.665x	0.561x
+Natural	Joint_A3_gather_CRC_Fold	66.507	1.060	65.849	3.153	2.636x	2.621x	2.213x
+Natural	Joint_M1a_Fold_log	186.009	2.241	184.839	1.127	7.373x	0.937x	0.791x
+Natural	Joint_M1b_phys_CRC_Fold	149.940	2.191	148.695	1.399	5.943x	1.163x	0.982x
+Stable	A0_whole_crc	24.945	0.702	24.639	8.407	1.000x	7.046x	5.962x
+Stable	A1_shipped_crc	175.756	2.163	174.519	1.193	7.046x	1.000x	0.846x
+Stable	A2_short16_barrett_crc	148.719	1.538	147.330	1.410	5.962x	1.182x	1.000x
+Stable	A3_gather_clmul_crc	61.353	3.293	60.464	3.418	2.460x	2.865x	2.424x
+Stable	M1a_direct_chunk_log	80.943	1.071	79.964	2.591	3.245x	2.171x	1.837x
+Stable	M1b_direct_chunk_phys	73.471	3.985	72.348	2.854	2.945x	2.392x	2.024x
+Stable	M1b_coal_phys	76.868	3.081	75.738	2.728	3.082x	2.286x	1.935x
+Stable	Fold_whole	19.574	0.686	19.058	10.713	0.785x	8.979x	7.598x
+Stable	Fold_log_only	111.120	1.126	109.975	1.887	4.455x	1.582x	1.338x
+Stable	Fold_phys_only	111.674	4.829	110.765	1.878	4.477x	1.574x	1.332x
+Stable	Joint_A1_Fold_log	265.208	1.422	264.071	0.791	10.632x	0.663x	0.561x
+Stable	Joint_A3_gather_CRC_Fold	66.113	1.207	65.219	3.172	2.650x	2.658x	2.249x
+Stable	Joint_M1a_Fold_log	188.811	3.667	186.929	1.111	7.569x	0.931x	0.788x
+Stable	Joint_M1b_phys_CRC_Fold	153.957	3.537	152.597	1.362	6.172x	1.142x	0.966x
+Row	A0_whole_crc	25.216	0.337	24.696	8.316	1.000x	10.372x	10.047x
+Row	A1_shipped_crc	261.526	6.639	257.601	0.802	10.372x	1.000x	0.969x
+Row	A2_short16_barrett_crc	253.342	3.294	250.739	0.828	10.047x	1.032x	1.000x
+Row	A3_gather_clmul_crc	128.738	7.069	127.538	1.629	5.105x	2.031x	1.968x
+Row	M1a_direct_chunk_log	141.475	5.376	138.193	1.482	5.611x	1.849x	1.791x
+Row	M1b_direct_chunk_phys	72.111	1.149	71.325	2.908	2.860x	3.627x	3.513x
+Row	M1b_coal_phys	78.029	0.934	76.962	2.687	3.094x	3.352x	3.247x
+Row	Fold_whole	19.638	0.641	19.041	10.678	0.779x	13.318x	12.901x
+Row	Fold_log_only	172.563	5.458	167.319	1.215	6.843x	1.516x	1.468x
+Row	Fold_phys_only	106.235	2.506	105.738	1.974	4.213x	2.462x	2.385x
+Row	Joint_A1_Fold_log	355.839	9.961	349.968	0.589	14.112x	0.735x	0.712x
+Row	Joint_A3_gather_CRC_Fold	135.979	2.964	134.743	1.542	5.393x	1.923x	1.863x
+Row	Joint_M1a_Fold_log	263.223	6.487	257.431	0.797	10.439x	0.994x	0.962x
+Row	Joint_M1b_phys_CRC_Fold	149.738	3.014	148.047	1.400	5.938x	1.747x	1.692x
+
+=== W1 HOT-CACHE PER-BLOCK (top-5 most fragmented blocks, 4499899 B, 109383 pieces, Row layout, 40x per block) ===
+arm	median_ms	eff_GBs	speedup_vs_A1	speedup_vs_A2
+A0_whole_crc	13.754	13.087	12.478x	10.916x
+A1_shipped_crc	171.615	1.049	1.000x	0.875x
+A2_short16_barrett_crc	150.140	1.199	1.143x	1.000x
+A3_gather_clmul_crc	61.606	2.922	2.786x	2.437x
+M1a_direct_chunk_log	69.300	2.597	2.476x	2.167x
+M1b_direct_chunk_phys	60.374	2.981	2.843x	2.487x
+M1b_coal_phys	67.022	2.686	2.561x	2.240x
+
+W2_EXACT	431/431_blocks	12/12_streams	dual_orders	fold0_x4=2207528678264994632	fold1=5170300617206174751	total_pieces=12266	moved_pieces=11319	summary_bytes=588768
+
+=== W2 DUAL-ORDER DEFERRED PLACEMENT (209.70 MB x 2 orders = 419.40 MB logical, 12,068 pieces, N=11) ===
+arm	median_ms	iqr_ms	min_ms	eff_GBs	speedup_vs_A1_both
+W2_A1_shipped_CRC_Fold_both_orders	59.538	0.622	59.370	7.044	1.000x
+W2_A3_gather_CRC_Fold_both_orders	91.995	5.178	90.246	4.559	0.647x
+W2_M1b_phys_joint_both_orders	72.912	0.531	71.893	5.752	0.817x
+W2_M3a_pass1_summaries_and_order0	40.605	0.924	40.051	5.164	1.466x
+W2_M3a_pass2_order1_sparse_delta_ONLY	0.953	0.017	0.934	220.069	62.483x
+W2_M3a_total_both_orders	40.993	0.720	40.427	10.231	1.452x
