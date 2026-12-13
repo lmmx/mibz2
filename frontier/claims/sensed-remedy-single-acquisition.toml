@@ -7,7 +7,7 @@ priority = 2
 status = "open"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["sensed-remedy-acquisition"]
-needs_louis = "Release the stranded integration lease on hold/sensed-remedy-single-acquisition (session 9b4ba48b619e, instance c7ddca550266e153, recorded pr_head c536fa51600296a335e812ea52a90d7e6a3a8a2b) as a one-off exact-tip owner release, like 2 December. PR #3239 merged as 8172fb52 from head a6d210a4, a rebase of c536fa51, so finish-review refuses on ancestry and no independent route covers it (incident 2026-12-13T185206Z-5e7a91). The lease reserves frontier/tools/pressure_relief.py and tests/test_pressure_relief.py and blocks take-review of #3227 (admission-completion-deadlock; repair on frontier/admission-completion-deadlock-repair at d8bd5fc2). Recommended: release it. The alternative is to authorise narrowing admission-completion-deadlock owned_paths to the files #3227 actually changes."
+needs_louis = ""
 regulates = ["ownership", "pressure-sensing"]
 question = """
 Incident review of 7 December 2026 (master 42b7c1b8). After #2639 added the advisory listing at programme entry, the remaining duplicate-work reports share one cause that listing cannot reach: a remedy that `brief` derives and shows to every fresh peer at once (a CODE RED lineage repair, a release-due ledger row, an unreviewed incident's fix) has no acquisition step of its own, or one that compares only self-chosen names.
