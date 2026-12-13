@@ -11,4 +11,4 @@ question = "Can direct zero-syms composed Huffman + RLE2 + MTF acquisition (L1d 
 draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-13-implementation-swarm-handoff.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-13-validation-and-implementation-review.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@878be5afb77376ff827b1bfedcd1369b18f02cad"]
 checkpoint = "research/fused-huff-rle2-mtf-acquisition"
 base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
-released = false
+released = true
