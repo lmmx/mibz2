@@ -1,6 +1,6 @@
 # Scanner M carried through a worker
 
-Append-only investigation record, `decoder-composition--tile-mask-through-worker`, 13 December 2026. [Frozen plan](PLAN.md). Lab fixtures for the checked full pin only. No queue, i9 or production claim.
+Append-only investigation record, `decoder-composition--tile-mask-through-worker`, 13 December 2026. [Frozen plan](PLAN.md). The freeze commits cited below (pushed 01:56 and 02:01 UTC, each before its timing) are retained unchanged on the branch `research/tile-mask-through-worker-frozen` at `68889843e4b4`. Lab fixtures for the checked full pin only. No queue, i9 or production claim.
 
 ## Attempt 1 · independent receiver, scalar (frozen in PLAN.md at 1ea3fd0547)
 
