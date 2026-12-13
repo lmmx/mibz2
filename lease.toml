@@ -10,5 +10,5 @@ programmes = ["decoder-composition"]
 question = "Can an out-tail zero-allocation paged tour (reusing out[n-T..n] with tail evacuation; testing branchless u16, branchless 12-bit 4-codes-per-6B packing, and frontier-priority LIFO page recycling) composed with u128 inline-short / LONG-dedup Flat elimination and band-width frequency-ranked inline16[0..256] hot-packing preserve Flat x Tour's CPU gain inside public BzReader, seq, and decode_pooled (including PSHL/pool regime) while keeping walk+spelling RSS <= 1.00x stock?"
 draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
 checkpoint = "research/out-tail-packed-tour-inline-flat"
