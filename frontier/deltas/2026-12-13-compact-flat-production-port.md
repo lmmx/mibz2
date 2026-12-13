@@ -8,6 +8,8 @@ verdict: Registered, not yet run. The Flat half common to every VM-winning Flat/
 
 **Collective reading of the Flat/Tour campaigns:** the six winners share the Flat half and differ in the Tour half, so their VM percentages overlap and are never added. The overlay head-to-head belongs to `decoder-composition--pshl-flat-tour-i9`; this investigation is the src port of the shared half and its physical test inside PSHL's architecture. A Tour half that wins that screen composes on top of this port.
 
+**Before any adoption step:** add a CI line testing `--features compact-flat` (and composed with `a6b-endpoint-redesign`) to `.github/workflows/test.yml`; that file is protected, so it goes with the adoption registration's own review, not this research PR. Locally: `cargo test --release --features "compact-flat a6b-endpoint-redesign pooled-division" --lib open::` 58/58.
+
 **Next:** independent exact-head review of the harness and port (`take-review`), green CI, then `run-signal.yml` ready at the reviewed head and a queue entry `bench-compact-flat-pshl-i9 research/compact-flat-production-port expect=25m`. Read back with `physical.py score`; ADVANCE writes the adoption registration, STOP records a scoped dead end.
 
 **Utility:** 3 | Turns the overlays' shared Flat gain into a tested, exact, unsafe-free src change with a frozen physical test against the fully paid pool.

@@ -130,13 +130,6 @@ jobs:
           cargo test --release --features forward-anchor-lanes --lib
           cargo test --release --features "forward-anchor-lanes a6b-endpoint-redesign mtf-fold" --lib open::
           cargo test --release --features "forward-anchor-lanes mtf-fold" --test mtf_fold
-      # compact flat spelling in Open's induced construction (research feature `compact-flat`,
-      # decoder-composition--compact-flat-production-port): the Open tests, and composed with the
-      # endpoint redesign (whose non-redesigned blocks take the same flat-or-shipped path)
-      - name: Compact flat spelling (research feature)
-        run: |
-          cargo test --release --features compact-flat --lib open::
-          cargo test --release --features "compact-flat a6b-endpoint-redesign pooled-division" --lib open::
       # the ideal-parts oracles (research features `ideal-parts`, `scan-oracle`; claim
       # ideal-parts-model-renewal): Record then Replay byte-identical through the lazy workers,
       # each oracle's removed-work counters, and C reaching both of OpenCells' admitted bands.
