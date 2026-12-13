@@ -7,4 +7,4 @@ expires = "2026-12-13T05:17:27+00:00"
 owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-worker-swap/"]
 mechanisms = ["workstation-queue", "scanner-worker-swap"]
 base = "437ba86b75cac6e545759f8ad62139331f4306e3"
-released = false
+released = true
