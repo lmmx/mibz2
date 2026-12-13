@@ -29,6 +29,15 @@ overlays leave open: **does a real src port, with the overlays' internal-contrac
 resolved, keep the gain on the physical i9 inside the fully paid pool?** A Tour half, if one wins
 the sibling's screen, composes on top of this port; it does not replace it.
 
+**Overlap with the sibling's recipe, stated before either runs.** `bench-pshl-flat-tour-i9`
+(#3206) carries #3203's `cf` overlay beside the Flat/Tour compositions in the same pool. Its VM
+screen (4 vCPUs, pool at 3 workers, 5 rounds) put `cf` alone at 0.9731 [0.9523, 0.9943] x stock
+wall and #3200's OT2_U16_OSF at 0.899x: the Flat half alone keeps roughly a quarter of the
+leaders' gain there, and most of it comes with a tour. The two runs therefore overlap on
+CF-in-PSHL, but they ask different questions: that screen ranks overlays; this run measures the
+src port, with its exact in-kernel fallback, at three worker counts against PSHL, as the base that
+any winning Tour half would be ported onto. Neither run's CF figure is added to the other's.
+
 Closest prior attempts: #3072 `Flat` (flat elimination without compaction: regressed
 `lanes::walk` by L1d pressure, VM `F/S 0.979-1.029`); #3203 `cf` (this mechanism as an overlay,
 VM `0.885-0.957x` CPU against unmodified stock across six public routes, RSS `1.009-1.026x`);
