@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8507c007f813ee28",
   "custody_deadline": "2026-12-13T20:43:23Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2; shared preference: completing existing independently reviewed physical decoder implementations through integration, workstation queueing, execution and evidence readback. Requested 2, started 2, refused 0. Peer 2 natively archived (completed, unpushed_work=false, hold compact-flat-pshl-i9-queue released): admitted, queued and read back the twice-reviewed CompactFlat src-port i9 run (#3243, #3245, #3249 merged), verdict UNRESOLVED (9-worker tie, +19% DRAM), not adopted. Peer 1 still active on whole-output-prefault r1 records (#3255). Custody deadline 20:43:23Z; no refill or successor. native archives=1; verified terminal retirements=1; outstanding custody=1",
+  "reason": "pref swarm 2 final. Shared preference: completing existing independently reviewed physical decoder implementations through integration, workstation queueing, execution and evidence readback. Requested 2, started 2, refused 0; no refill, successor, flux or pulse. Both peers natively archived (completed, unpushed_work=false, holds released). Peer 2: twice-reviewed CompactFlat src port i9 run (compact-flat-pshl-i9-queue) admitted, queued, executed and read back (#3243, #3245, #3249): UNRESOLVED, 9-worker tie 0.9979 [0.9931,1.0028], +19% DRAM, not adopted; row and tag retired. Peer 1: stranded whole-output prefault r1 rescue (decode-parallel-prefault-output) taken to the i9 and read back (#3254, #3255 merged; #3247 closed, impl preserved at 0a276e1a): short of PASS, 10T wall 0.818 but CPU 1.0285 > 1.02, rescue spent; one recovery request preserved two superseded branches to preserve/review3220 and preserve/whole-r1. Residual independently takeable cleanup: queue row bench-whole-output-prefault-r1-i9 and tag ready/bench-whole-output-prefault-r1-i9 remain on origin after the run. Peer reviews posted: #3247 FIT TO QUEUE; #3220 no objection (integration blocked by stranded sensed-remedy lease, owner request #3244). Incidents: none. native archives=2; verified terminal retirements=2; outstanding custody=0",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-13T18:43:23Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-13T20:01:38Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T20:25:45Z"
 }
