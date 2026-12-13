@@ -165,3 +165,55 @@ Budget: one attempt, `expect=25m` (builds included), cap 2,400 s of measurement.
 
 Workstation: `just submit bench-compact-flat-pshl-i9` at the ready pin. Local smoke:
 `python3 research/composition-probes/compact-flat-production-port/physical.py run DIR --smoke`.
+
+## Result on the i9 (13 December 2026): UNRESOLVED
+
+One attempt at 35f2ffb7 (`receipts/bench-compact-flat-pshl-i9/20261213T185846Z-35f2ffb7dd48/`,
+18:58–19:07Z, exit 0). The bundle is `compact-flat-production-port/run-20261213T185850Z.tar.gz`
+at evidence 66598b75, SHA-256 `bc5c436f…8fa9b1`, matching the receipt. The bundle's provenance
+records this README and `physical.py` at the registered hashes (`44262244…`, `3703aab6…`).
+Rescoring offline with the frozen `physical.py score` at the pin reproduces `outcome.txt` and
+`score.json` exactly, with no problems listed. The package temperature was 38–39 C on every
+arm. Copies are in `results/i9/`.
+
+**Primary, Wikidata x4, pool at 9 workers:**
+- `PFL/PRL` wall was 0.9979 [0.9931, 1.0028] (151.47 against 151.89 ms, about 5.5 GB/s) and
+  process CPU 1.0035 [0.9917, 1.0154]. This is a tie.
+- Memory-controller bytes rose by **+0.475 GB a decode [+0.423, +0.527]**: 2.971 against
+  2.515 GB, which is +18.9% of `PRL`. The ADVANCE limit is +2%, so it is far exceeded.
+- The timed peak resident set was 1.044 (113.3 against 108.5 MiB).
+- No STOP condition fired. The primary interval spans 1. Text at 1.0285 [0.9962, 1.0618] is
+  not wholly above 1. The secondary guards stay well inside their 1.10 limits (runs 1.035
+  [0.904, 1.184], records 0.991). Peak RSS is under 1.10. The verdict is **UNRESOLVED**: no
+  repeat of this recipe.
+
+**Reported beside it:**
+- `PFL/PSHL` was 0.9946 [0.9900, 0.9993], 0.8 ms under v0.5.24's pool, with DRAM +0.43 GB.
+  `PRL/PSHL` was 0.9967 [0.9917, 1.0016], so at the pin the control pool is PSHL within noise.
+- Worker scaling shows the gain shrinking as workers are added:
+
+  | workers | `PFL/PRL` wall | ms saved | process CPU | DRAM change (GB) |
+  |---|---|---|---|---|
+  | 1 | 0.9708 [0.9572, 0.9846] | 33.8 | 0.991 | −0.02 [−0.17, +0.12] |
+  | 4 | 0.9782 [0.9706, 0.9859] | 6.9 | 0.989 | +0.08 [−0.00, +0.17] |
+  | 9 | 0.9979 [0.9931, 1.0028] | — | 1.003 | +0.47 |
+
+- On the stream decoder, `RFL/RL` was 0.9963 [0.9864, 1.0063] with DRAM +0.24 GB [+0.15, +0.32].
+
+**Reading.** The src port repeats, almost exactly, what the `CF` overlay showed in the sibling
+head-to-head (#3213: 0.996 [0.981, 1.012], +0.48 GB DRAM a decode at 10 threads). Two different
+builds give the same mechanism. The flat elimination saves about 1–3% of compute: 2.9% wall at
+one worker and 2.2% at four. But each worker's 512 KiB tape, together with the compacted
+spelling, adds memory traffic. That traffic is negligible at one worker and grows to about
++0.47 GB a decode at nine workers, where the pool is bound by the memory controller and the
+compute saving no longer shows in elapsed time. This is the same scratch-placement mechanism
+#3213 found sinking every Flat/Tour composition except OSF, which reuses dead output and edge
+memory instead of allocating tapes.
+
+**Consequences.**
+- CompactFlat as a separately allocated tape is not an adoption candidate for the pool, and
+  there is no adoption registration.
+- A distinct rescue would have to remove the tape's DRAM cost, for example by placing the
+  flat tape in memory the block already owns, as OSF does. That rescue is OSF's port (held:
+  `decoder-composition--osf-production-port`), not a rerun here.
+- The `compact-flat` feature stays non-default research code.
