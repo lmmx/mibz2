@@ -2448,32 +2448,32 @@ bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
 # Pre-release §5c worker-count recalibration for 0.5.25, the release that completes the 0.5.24 crate, on pinned master 628eb52d
-# (docs/journal/2026-12-13-recalibration-0525-registration.md): pinned (4, 6, 8, 10) and
+# (docs/journal/2026-12-13-recalibration-0525-osf-registration.md): pinned (4, 6, 8, 10) and
 # unpinned (4, 6, 8, 10, 12, 16, 20) against the shipped trims (including journal §76's
 # unpinned 8/32 from 10 threads), 2 s settle wherever no spinner holds the package awake.
-bench-recalibrate-0525 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTLE_HI="2" REPS="5" DRY="":
+bench-recalibrate-0525-osf COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTLE_HI="2" REPS="5" DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
     PIN=628eb52d564be004a290eeb3f18bcb03bbd6649f
-    W=$PWD/target/recalibrate-0525
+    W=$PWD/target/recalibrate-0525-osf
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
-    echo "bench-recalibrate-0525 (docs/journal/2026-12-13-recalibration-0525-registration.md): 0.5.25 §5c worker-count recalibration on ${PIN:0:8}'s decoder at $(git rev-parse HEAD), pinned at 4, 6, 8 and 10 threads and unpinned at 4, 6, 8, 10, 12, 16 and 20, the shipped trim against its neighbours, the untrimmed plan and the other kernel, on {{COPIES}} copies of the Wikidata sample, text and random, {{ROUNDS}} paired rounds ({{ROUNDS_P8}} pinned at 8), settle {{SETTLE}} s where a spinner holds the package awake (pinned 4/6/8) and {{SETTLE_HI}} s at pinned 10 and every unpinned count; then the memory controller, {{REPS}} reps"
+    echo "bench-recalibrate-0525-osf (docs/journal/2026-12-13-recalibration-0525-osf-registration.md): 0.5.25 §5c worker-count recalibration on ${PIN:0:8}'s decoder at $(git rev-parse HEAD), pinned at 4, 6, 8 and 10 threads and unpinned at 4, 6, 8, 10, 12, 16 and 20, the shipped trim against its neighbours, the untrimmed plan and the other kernel, on {{COPIES}} copies of the Wikidata sample, text and random, {{ROUNDS}} paired rounds ({{ROUNDS_P8}} pinned at 8), settle {{SETTLE}} s where a spinner holds the package awake (pinned 4/6/8) and {{SETTLE_HI}} s at pinned 10 and every unpinned count; then the memory controller, {{REPS}} reps"
     date -u +%FT%TZ > "$O/started.txt"
     [ -z "$(git status --porcelain --untracked-files=no)" ] \
-      || { echo "bench-recalibrate-0525: the checkout has local changes"; exit 1; }
+      || { echo "bench-recalibrate-0525-osf: the checkout has local changes"; exit 1; }
     dry="{{DRY}}"
-    [ -z "$dry" ] || echo "bench-recalibrate-0525: DRY RUN: the untimed preflight; no timing kept; not evidence" | tee "$O/DRY-RUN.txt"
+    [ -z "$dry" ] || echo "bench-recalibrate-0525-osf: DRY RUN: the untimed preflight; no timing kept; not evidence" | tee "$O/DRY-RUN.txt"
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin master 2>/dev/null || true
     git cat-file -e $PIN^{commit} 2>/dev/null || git fetch -q origin $PIN 2>/dev/null || true
     git diff --quiet $PIN HEAD -- src Cargo.toml Cargo.lock .github/ci_scope.py \
-      || { echo "bench-recalibrate-0525: src, Cargo.toml, Cargo.lock or .github/ci_scope.py differs from ${PIN:0:8}'s"; exit 1; }
+      || { echo "bench-recalibrate-0525-osf: src, Cargo.toml, Cargo.lock or .github/ci_scope.py differs from ${PIN:0:8}'s"; exit 1; }
     echo "src, Cargo.toml, Cargo.lock and .github/ci_scope.py: $PIN's" | tee "$O/pin.txt"
     export RUSTUP_TOOLCHAIN=1.99.1
     rustc -V | grep -q '^rustc 1\.99\.1 ' \
-      || { echo "bench-recalibrate-0525: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
+      || { echo "bench-recalibrate-0525-osf: rustc 1.99.1 is not installed (rustup toolchain install 1.99.1)"; exit 1; }
     cargo build -q --release --example ab --example windows
     AB=$PWD/target/release/examples/ab
     git rev-parse HEAD > "$O/commit.txt"
@@ -2574,7 +2574,7 @@ bench-recalibrate-0525 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
       --pair mibz2-occ-9-36/mibz2-occ-8-32 --pair mibz2-occ-10-40/mibz2-occ-9-36 \
       --pair mibz2-occ-9-27/mibz2-occ-9-36 \
       | tee "$O/pinned-verdict.txt" \
-      || echo "bench-recalibrate-0525: the pinned family is VOID (pinned-verdict.txt says why); the bundle is kept"
+      || echo "bench-recalibrate-0525-osf: the pinned family is VOID (pinned-verdict.txt says why); the bundle is kept"
     # unpinned, 25 cells against shipped lazy 8/32 at 8, 10, 12, 16 and 20 threads
     python3 bench/two_arm.py "$O/unpinned.jsonl" --main wikidata-x{{COPIES}} --guard text,random --controls "" --rounds {{ROUNDS}} \
       --env "$O/env.json" --cores 10 --cpus 20 --sparse --alpha 0.025 \
@@ -2597,7 +2597,7 @@ bench-recalibrate-0525 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
       --pair mibz2-occ-10-48/mibz2-occ-10-40 --pair mibz2-occ-10-64/mibz2-occ-10-40 \
       --pair mibz2-occ-10-80/mibz2-occ-10-40 --pair mibz2-occ-9-27/mibz2-occ-9-36 \
       | tee "$O/unpinned-verdict.txt" \
-      || echo "bench-recalibrate-0525: the unpinned family is VOID (unpinned-verdict.txt says why); the bundle is kept"
+      || echo "bench-recalibrate-0525-osf: the unpinned family is VOID (unpinned-verdict.txt says why); the bundle is kept"
     # DRAM diagnostic (decides nothing): system-wide IMC when perf_event_paranoid <= 0
     paranoid=$(cat /proc/sys/kernel/perf_event_paranoid 2>/dev/null || echo unknown)
     echo "kernel.perf_event_paranoid $paranoid" | tee "$O/perf_event_paranoid.txt"
@@ -2618,14 +2618,14 @@ bench-recalibrate-0525 COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTL
             echo "== $([ "$place" = u ] && echo unpinned || echo pinned) at $t threads: $c against $ref" | tee -a "$O/dram.txt"
             python3 bench/counters.py report "$f" --ref "$ref" --cand "$c" --events imc \
               --threads "$t" --reps {{REPS}} | tee -a "$O/dram.txt" \
-              || echo "bench-recalibrate-0525: the DRAM diagnostic for $c at $t is VOID (dram.txt says why); the verdicts stand" | tee -a "$O/dram.txt"
+              || echo "bench-recalibrate-0525-osf: the DRAM diagnostic for $c at $t is VOID (dram.txt says why); the verdicts stand" | tee -a "$O/dram.txt"
           done
         else
-          echo "bench-recalibrate-0525: the DRAM diagnostic at $place$t failed to count; the verdicts stand" | tee -a "$O/dram.txt"
+          echo "bench-recalibrate-0525-osf: the DRAM diagnostic at $place$t failed to count; the verdicts stand" | tee -a "$O/dram.txt"
         fi
       done
     else
-      echo "bench-recalibrate-0525: the DRAM diagnostic skipped (no perf, or kernel.perf_event_paranoid $paranoid above 0); the verdicts stand" | tee "$O/dram.txt"
+      echo "bench-recalibrate-0525-osf: the DRAM diagnostic skipped (no perf, or kernel.perf_event_paranoid $paranoid above 0); the verdicts stand" | tee "$O/dram.txt"
     fi
     date -u +%FT%TZ > "$O/finished.txt"
     bash bench/bundle.sh "$O"
