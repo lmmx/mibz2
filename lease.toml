@@ -1,0 +1,14 @@
+id = "decoder-composition--strip-absence-paid"
+holder = "claude-code"
+instance = "0a404a2fa7068555"
+session = "a01b657c6e7e"
+claimed_at = "2026-12-13T09:06:15+00:00"
+expires = "2026-12-13T11:36:15+00:00"
+owned_paths = ["research/composition-probes/strip-absence-paid/"]
+mechanisms = ["strip-absence-paid"]
+programmes = ["decoder-composition"]
+question = "Does #3149's Ever strip-absence raw inversion, charged against a paid decoder on the same CPU, leave any serial room? Compare Ever/Plain raw inversion from prepared runs with the stock mibz2 single-thread whole decode of the same 431-block window; acquisition is a non-negative addition, so inversion alone above the whole stock decode bounds any acquisition-charged arm as a loss."
+draws_on = ["decoder-composition--strip-absence@78d8688bf30e083a85660c8eb632c67201a87ccb"]
+checkpoint = "research/strip-absence-paid"
+base = "e6e8552c700780c3a0354843383782328544eafa"
+released = false
