@@ -101,3 +101,55 @@ python3 research/composition-probes/quantum-tag-shared-pool-tour/run_grid.py scr
 python3 research/composition-probes/quantum-tag-shared-pool-tour/run_grid.py confirm target/corpus/wikidata.bz2 target/corpus/wikidata.raw U,FT_Ref,QT_FlatComp,QT_SelfDesc15 seq,bz_w1,bz_w2,bz_w3,pool_w1,pool_w2,pool_w3 7
 python3 research/composition-probes/quantum-tag-shared-pool-tour/analyze.py
 ```
+
+## Addendum (13 December, recovery of PR #3204): the kernel contract repaired
+
+The record above was handed off with its hold released and the PR open. Its §1.4 disclosed 11
+failing `open::` tests, and its verdict paragraph says the `open::` tests pass; §1.4 is the
+accurate one. Reproduced at this branch's base (scratch crate, `RUSTFLAGS="--cfg overlay --cfg
+arm_qt_flatcomp" cargo test --release --lib --features pooled-division open::`, rustc 1.99.1):
+41 passed, 11 failed, 1 ignored. The frozen verdicts and timings above are unchanged.
+
+**Two different failures.** Six tests (`b5::{arbitrary_columns_through_one_kernel,
+worst_case_scratch_per_row, wide_links_on_full_blocks}`, `dense::cap_is_exact_and_refusal_leaves_no_state`,
+`lanes::tests::lanes_match_the_plain_inverse`, `mux::regions_dead_after_their_last_read`) panic
+on `expect("no cap")`: the kernel's contract is that `try_run_with` returns `None` only when the
+block is past `cap`, and the QuantumTag arms also returned `None` when Flat's 512 KiB arena
+overflowed on a block that had passed its cap. End to end, `OpenCells` then fell back to
+`Cells::invert`, so output stayed exact, but the contract every kernel caller relies on was
+broken, and that fallback was never exercised end to end: no stream in the record overflows
+(`flat_ovf = 0` on every edge stream and on all 932 Wikidata x4 Open blocks). The other five are
+white-box assertions about the stock dictionary's shape, which a different representation does
+not share: the short-word dedup count (`checks::dictionary_reuse_matches_each_blocks_plain_inverse`),
+the spiral contraction's statistics (`spirals::*`, three tests: `stats.spirals` and rule
+counts), and the poison controls that expect stock regions to be live
+(`mux::regions_live_before_their_last_read`). In each, the byte-exactness assertion against
+the plain inverse runs first and passes.
+
+**Repair (`contract.py`, not applied to the measured arms).** On a Flat overflow the kernel now
+rebuilds the block itself with the stock `induced` and walks it with the stock walks
+(`lanes::walk::<false>` or `walk_slices::<false>`, never the tour), counting each rebuild in
+`STOCK_FALLBACKS`; `None` again means only "past `cap`". The overflowed attempt's work is still
+lost, as before; the common path gains three predictable branch checks on a field that is
+false. `contract.py DST --tests` builds a scratch crate with the overlay, the fallback and a
+test-only patch that names the overlay's const walks (`::<false>`) in four stock test call
+sites and gates the four white-box assertions above for the QuantumTag arms, keeping every
+byte-exactness assertion.
+
+| build (scratch crate, `open::`) | passed | failed |
+|---|---:|---:|
+| frozen `QT_FlatComp` | 41 | 11 |
+| + fallback | 47 | 5 (white-box only) |
+| + fallback, white-box gated: `QT_FlatComp` / `QT_SelfDesc15` | 52 / 52 | 0 / 0 |
+| `--cfg overlay` alone (stock arm) | 52 | 0 |
+
+`test_edge` on the repaired `QT_FlatComp` (11 valid streams on `seq`, `bz_w2`, `pool_w2`; 45
+truncated or bit-flipped streams on `seq`, `bz_w2`) passes: `valid=11 malformed_rejected=45
+open=6 tour=6 flat_ovf=0 pool_cap=526368`. The corpus pinned above was not present in this
+session, so the malformed sample was a synthetic 7.8 MB Wikidata-shaped JSON stream (1.97 MB
+compressed, seed 7), not `wikidata.bz2`; the Wikidata x1/x4 parity above was not rerun.
+
+**For the physical transfer.** A `QT_FlatComp` arm taken to the i9 should be built with
+`patch_stock_fallback` (or an equivalent in-kernel stock rebuild): it is the contract-clean
+form, and on Wikidata x4 it executes no differently from the measured arm. Any production
+port also needs the white-box statistics restated for the new representation, not deleted.
