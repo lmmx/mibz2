@@ -1,0 +1,12 @@
+id = "decoder-composition--flat-tour-pshl-transfer"
+holder = "claude-code"
+instance = "133bd6e89994c243"
+session = "450febe13a49"
+claimed_at = "2026-12-13T14:30:25+00:00"
+expires = "2026-12-13T22:30:25+00:00"
+owned_paths = ["research/composition-probes/flat-tour-pshl-transfer/"]
+mechanisms = ["flat-tour-pooled-head-to-head"]
+programmes = ["decoder-composition"]
+question = "Which single Flat/Tour composition from the Antigravity campaigns (CompactFlat #3203, CF_PT16S #3202, OT2_U16_OSF #3200, IF_PT #3199, SLF_Pool #3201, quantum-tag #3204), measured head-to-head in one harness on one stock pin, gives the largest fully paid wall/CPU gain inside parallel-scanned decode_pooled (PSHL) at bounded RSS and IMC traffic on the physical i9, and does it survive correctness, internal-contract and corpus guards toward a production port?"
+base = "61de4015bd98a962bd8a279854531d68ed410b44"
+released = false
