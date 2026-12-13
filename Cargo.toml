@@ -47,6 +47,10 @@ default = []
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
 pooled-division = []
+# Research: compact flat spelling in Open's induced construction (src/open/endpoint/compact_flat.rs),
+# the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
+# that investigation's verdict, or promote under its own adoption claim
+compact-flat = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the

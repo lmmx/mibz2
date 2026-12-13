@@ -1,0 +1,13 @@
+claim: decoder-composition--compact-flat-production-port
+by: claude-code
+outcome: handoff
+evidence: research/composition-probes/compact-flat-production-port/{README.md,physical.py,physical.sh,real/,real-flat/}, src/open/endpoint/compact_flat.rs (feature compact-flat), .just/bench.just bench-compact-flat-pshl-i9
+verdict: Registered, not yet run. The Flat half common to every VM-winning Flat/Tour composition (#3203 CompactFlat) is ported into src behind the non-default `compact-flat` feature with the overlays' internal-contract failures resolved; the full stock suite passes with and without it. Physical recipe frozen before data; it needs an independent exact-head review, green CI and a ready tag before it is queued.
+
+**Result:** `Kernel::induced_flat` spells each elimination step onto a 512 KiB tape on the shipped node arena and compacts only long words, shared through a one-probe table, into the stock `spelling`; `lanes`, `emit` and the wiring are untouched. The overlays' 11-13 isolated `open::` failures (#3201, #3204) are resolved, not waived: tape overflow now falls back exactly inside Open to the shipped construction before anything is written (Open still inverts every admitted block); the image order is poisoned only once the flat elimination has succeeded, since the fallback reads it; `Counts::rules` counts joins, so the spirals contraction test holds; per-band counts are kept. Three new tests check, on five column shapes, that every band's rows and spelled bytes equal the shipped construction's, that a forced overflow falls back exactly and the kernel recovers, and that long words are shared. `cargo test --release` with `compact-flat`: 229 lib tests and every integration test pass. Local VM sanity only (not evidence): byte-exact on Wikidata x4 in `decode_pooled`, median wall 0.89x the pin's pool at two workers.
+
+**Collective reading of the Flat/Tour campaigns:** the six winners share the Flat half and differ in the Tour half, so their VM percentages overlap and are never added. The overlay head-to-head belongs to `decoder-composition--pshl-flat-tour-i9`; this investigation is the src port of the shared half and its physical test inside PSHL's architecture. A Tour half that wins that screen composes on top of this port.
+
+**Next:** independent exact-head review of the harness and port (`take-review`), green CI, then `run-signal.yml` ready at the reviewed head and a queue entry `bench-compact-flat-pshl-i9 research/compact-flat-production-port expect=25m`. Read back with `physical.py score`; ADVANCE writes the adoption registration, STOP records a scoped dead end.
+
+**Utility:** 3 | Turns the overlays' shared Flat gain into a tested, exact, unsafe-free src change with a frozen physical test against the fully paid pool.

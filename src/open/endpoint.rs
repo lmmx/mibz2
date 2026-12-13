@@ -110,6 +110,9 @@ const SPIRAL_RULES: usize = 2 * 20 + 1;
 #[derive(Default)]
 pub(super) struct Endpoint {
     stack: Vec<u32>,
+    /// the compact flat construction's tape and long-word table (`compact_flat`)
+    #[cfg(feature = "compact-flat")]
+    flat: compact_flat::FlatScratch,
     #[cfg(feature = "a6b-endpoint-redesign")]
     redesign: redesign::State,
     /// (test only) make every elimination take `Wide` links
@@ -149,13 +152,17 @@ impl Endpoint {
     /// (test only) the scratch it keeps, in bytes (its nodes and rules are in `edges`)
     #[cfg(test)]
     pub(super) fn scratch(&self) -> usize {
+        #[cfg(feature = "compact-flat")]
+        let flat = self.flat.scratch();
+        #[cfg(not(feature = "compact-flat"))]
+        let flat = 0;
         #[cfg(feature = "a6b-endpoint-redesign")]
         {
-            4 * self.stack.capacity() + self.redesign.scratch()
+            4 * self.stack.capacity() + self.redesign.scratch() + flat
         }
         #[cfg(not(feature = "a6b-endpoint-redesign"))]
         {
-            4 * self.stack.capacity()
+            4 * self.stack.capacity() + flat
         }
     }
 }
@@ -849,6 +856,9 @@ impl Kernel {
         cursors
     }
 }
+
+#[cfg(feature = "compact-flat")]
+mod compact_flat;
 
 #[cfg(feature = "a6b-endpoint-redesign")]
 mod redesign {

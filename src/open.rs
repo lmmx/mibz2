@@ -863,7 +863,13 @@ impl Kernel {
             } else {
                 self.induced(ns, n, &thin, &mut stats)
             }
-            #[cfg(not(feature = "a6b-endpoint-redesign"))]
+            #[cfg(all(not(feature = "a6b-endpoint-redesign"), feature = "compact-flat"))]
+            match self.induced_flat(ns, n, &thin, &mut stats) {
+                Some(cursors) => cursors,
+                // the tape overflowed before anything was written: the shipped construction
+                None => self.induced(ns, n, &thin, &mut stats),
+            }
+            #[cfg(all(not(feature = "a6b-endpoint-redesign"), not(feature = "compact-flat")))]
             self.induced(ns, n, &thin, &mut stats)
         } else {
             let mut cursors = [0usize; 256];

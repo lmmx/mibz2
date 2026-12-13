@@ -1,0 +1,19 @@
+[package]
+name = "compact-flat-port-flat"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# The candidate: the same child source as ../real, on the pin's root crate with compact flat
+# spelling (`compact-flat`) beside `pooled-division`.
+[[bin]]
+name = "compact-flat-port-flat"
+path = "../real/src/main.rs"
+
+[dependencies]
+mibz2 = { path = "../../../..", features = ["pooled-division", "compact-flat"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

@@ -2430,3 +2430,11 @@ bench-tour-release:
 # Supplied spelling under two cut policies, including the real borrower.
 bench-deferred-placement:
     bash research/composition-probes/deferred-placement/physical.sh
+
+# Frozen physical comparison of the compact flat src port inside the fully paid pool
+# (decoder-composition--compact-flat-production-port): the pin's pool with and without the
+# `compact-flat` feature at 9, 4 and 1 workers, v0.5.24's pool (PSHL), the stream decoder, and
+# text/runs/records guards; wall, process CPU, timed peak RSS and memory-controller bytes.
+# Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
+bench-compact-flat-pshl-i9:
+    bash research/composition-probes/compact-flat-production-port/physical.sh
