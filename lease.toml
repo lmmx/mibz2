@@ -7,4 +7,4 @@ expires = "2026-12-13T01:13:30+00:00"
 owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-edge/"]
 mechanisms = ["scanner-edge"]
 base = "d05799cdabbe76dd675bf5ad83ecab412894e569"
-released = false
+released = true
