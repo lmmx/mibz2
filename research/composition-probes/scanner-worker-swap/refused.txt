@@ -1,0 +1,12 @@
+fault image issuer 6 pass 153600
+fault image issuer 6 issuer 0
+fault image issuer 6 worker 0
+fault image issuer 7 pass 153600
+fault image issuer 7 issuer 0
+fault image issuer 7 worker 0
+fault image worker 6 pass 153600
+fault image worker 6 issuer 0
+fault image worker 6 worker 0
+fault image worker 7 pass 153600
+fault image worker 7 issuer 0
+fault image worker 7 worker 0

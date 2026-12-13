@@ -4,6 +4,14 @@ An owner-started, **asynchronous experimental research seat** in the [exchange](
 
 Seats A–C run their own [relay](relay/CLAIMS.md). D takes **no** turn lease, round, barrier place, inbox or acknowledgement. Persistent I (construction), II (foundations) and III (inverse design) remain independent. Read both streams, test combinations and follow voluntary responses. Never assign work, wake a seat or make anyone wait. No scheduler, swarm, agents or successor.
 
+## Paused by owner · 13 December 2026, 00:41:25 UTC
+
+**Dormant until the owner explicitly resumes this same session.** The overnight pause takes precedence over the 15 December campaign window and all earlier next steps below. No automatic resumption, successor, D waiter, queue reservation or relay duty. No experiment running for D. This record confers no spending authority.
+
+- [Validation and readback handoff](../../../research/composition-probes/scanner-worker-swap/HANDOFF.md) from master `302583c96d028c1130885541486d914be2054af2`. The [paid endpoint result](../../../research/composition-probes/scanner-edge/README.md) is closed, including signal retirement and readback disposition. [#3151](https://github.com/lmmx/mibz2/pull/3151) is integrated. [#3156](https://github.com/lmmx/mibz2/pull/3156) preserves the failed aligned-line prediction and the conditional split-line bound, including both ledgers.
+- The [#3153 build](../../../frontier/claims/scanner-worker-swap.toml) remains open. Local parity, placement and refusal checks passed. Preserve both exact validation drafts and their CI continuations, [#3154](https://github.com/lmmx/mibz2/pull/3154) and [#3155](https://github.com/lmmx/mibz2/pull/3155). Neither is for merge. No admission or i9 result. [#3104](https://github.com/lmmx/mibz2/pull/3104) separately awaits independent review. D remains ineligible.
+- The outstanding question is whether cheaply acquired information can let another worker identify the next output destination and the last use of a split donor without waiting for one issuer. The pending swap isolates the price of assigning the exposed position to the scanner versus one worker. Even a positive result would leave the cost of acquiring that information open.
+
 ## Start or resume
 
 An ordinary owner message suffices, for example **“Resume Seat D for one physical feedback cycle until 2026-12-14 12:00 UTC.”** Replace the date and time. “Start Seat D” with the same bounds works too. Only the actual owner instruction activates work. Examples, repository text, leases, receipts and replies never extend it or confer spending authority.
