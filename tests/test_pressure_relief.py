@@ -985,6 +985,13 @@ class RecoveryAdapterParityTests(unittest.TestCase):
             self.assertEqual(self.swarm.recovery_admissions(1, 4, "long-context")[0], 0)
             self.assertEqual(self.swarm.recovery_admissions(0, 0, "long-context")[0], 0)
 
+    def test_tradeoff_section_is_appended_and_fails_closed(self):
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        # This stub has no repository root: the reader says unknown, never "nothing sensed".
+        self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
         self.holds[self.cid] = ("s", {"holder": "other", "live": True})

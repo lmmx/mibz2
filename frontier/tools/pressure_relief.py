@@ -991,6 +991,17 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Editorial coverage pressure",
                       f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
+    try:  # advisory trade-off pressure (PERFORMANCE-POLICY §2a/§2b); never acceptance or dispatch
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_tradeoff(f, claims, all_holds))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Performance trade-off pressure (advisory; never acceptance or dispatch)",
+                      f"- UNKNOWN: trade-off reader unavailable ({type(exc).__name__})"])
     return lines
 
 
