@@ -5,11 +5,11 @@
   "custodian": "a9e41f9fe65e4b42",
   "custody_deadline": "2026-12-13T14:21:09Z",
   "mode": "swarm",
-  "reason": "pref swarm continuation (owner-authorised recovery of 20261212T163951Z-e16abd), sized to 6 peers for verified 2-vCPU/RAM/quota headroom. All 16 interrupted prototypes durably preserved to origin/preserve/20261212T163951Z-e16abd/* (depart --repo exit 0). Peer 1 own-clone preflight verified (isolated single-worktree clone and live atomic hold decoder-composition--fused-l1-tour-rle1-crc-inline3-flat); Peers 2-6 admitted concurrently (6 started, 0 refused). Bounded join active; custody deadline 2026-12-13T14:21:09Z; no refill. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Peer 1 verified and physically retired after PR #3199 merged at exact head 8d8d7ee89074 -> origin/master b5140cd82294 (decoder-composition--fused-l1-tour-rle1-crc-inline3-flat; hold released=true; 0 peer processes; depart --repo exit 0; clone preserved on disk). Peers 2-6 active under bounded join; custody deadline 2026-12-13T14:21:09Z; no refill. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:21:09Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T12:28:00Z"
+  "updated_at": "2026-12-13T14:04:00Z"
 }
