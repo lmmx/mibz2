@@ -92,7 +92,7 @@
     box.appendChild(meta);
     if (ctx.refreshError) {
       box.appendChild(el("p", { class: "hl-banner__warn", text:
-        `The page could not refresh at ${new Date().toISOString().slice(11, 16)} UTC (${ctx.refreshError}); this is the last reading it obtained, aged above.` }));
+        `The page could not refresh at ${ctx.refreshAt || "?"} UTC (${ctx.refreshError}); this is the last reading it obtained, aged above.` }));
     }
     if (snap.notes && snap.notes.length) {
       box.appendChild(el("p", { class: "hl-banner__warn", text: "Observation notes: " + snap.notes.join("; ") }));
@@ -371,7 +371,7 @@
       })
       .catch((e) => {
         if (last) {
-          last = { snap: last.snap, ctx: { ...last.ctx, refreshError: e.message } };
+          last = { snap: last.snap, ctx: { ...last.ctx, refreshError: e.message, refreshAt: new Date().toISOString().slice(11, 16) } };
           render(root, last.snap, last.ctx);
         } else failure(root, e.message);
       });
