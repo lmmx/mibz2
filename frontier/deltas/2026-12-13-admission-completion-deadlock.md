@@ -12,4 +12,6 @@ verdict: Implemented and tested; awaiting independent exact-head review of the a
 
 **Ceiling:** with this change a reviewed experiment no longer needs an open-claim slot, so the temporary 25-claim ceiling (56f1d7fa) is not needed for this obstruction. Restoring 15 is the owner's decision.
 
-**Next:** independent exact-head review; then merge with the head-SHA checks.
+**Regression:** tests/test_frontier.py, tests/test_pressure_relief.py, tests/test_swarm.py and bench/test_run_requests.py: 548 passed (56 subtests); bench/test_workstation_queue.py passes.
+
+**Handoff (exact):** (1) admission PR #3225 (head e985b308759f38d715f1015d32af0060422451eb, green) flips the card idea to open. `take-review` refuses its producer's checkout, so a different participant integrates it: `frontier.py take-review admission-completion-deadlock --pr 3225 --head e985b308759f38d715f1015d32af0060422451eb --by AGENT`. The producer's consolidation hold is released. (2) This PR then needs independent exact-head review of the authority/gate semantics (the questions are in its body), `mark admission-completion-deadlock --status review --pr 3227` after #3225 lands, and integration by an ordinary claim or take-review.
