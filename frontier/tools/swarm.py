@@ -14,6 +14,8 @@
                                               pulse: next lifetime attempt, before creation
     swarm.py regulate [--arrivals N] [--headroom N] [--can a,b]
                                               regulatory swarm: distinct takeable recovery actions
+    swarm.py release [--arrivals N] [--headroom N] [--can a,b]
+                                              release swarm: the current release's takeable leaves
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py bootstrap TAG --root ROOT --participants N --headroom N --arrivals N
                        --lifecycle native|terminal [--can a,b] [--independent-run TAG@REV]...
@@ -3473,6 +3475,10 @@ def _main(argv):
         return 0
     if cmd == "regulate":
         return regulate(num("--arrivals"), num("--headroom"), opt("--can"))
+    if cmd == "release":
+        # The release scope is release_scope.py's read-only projection (one source of truth for
+        # the launcher and for peers told `take one within release`); this only forwards to it.
+        return _tool("release_scope").main(argv[2:])
     if cmd == "bootstrap" and len(argv) > 2:
         sub = argv[2]
         t = now()

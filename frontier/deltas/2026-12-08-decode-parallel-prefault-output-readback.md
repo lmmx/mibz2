@@ -1,0 +1,12 @@
+claim: decode-parallel-prefault-output
+by: claude-code
+outcome: partial
+evidence: receipts/bench-whole-output-prefault-i9/20261208T122547Z-200ea4b8f318/ (evidence d68dbe51, bundle sha256 ddbfb6df2622); PR #2902 (rescue r1); research/decode-parallel-prefault-output/README.md (Results; Rescue r1 registration)
+
+**What was asked:** read back the returned `bench-whole-output-prefault-i9` bundle for #2837, record the verdict, and integrate or dispose of #2837.
+**What I found:** the attempt is complete and valid: both bundles match their receipts' SHA-256, `coop_measure.verify_grid` passes on the plan at 200ea4b8 (192 runs, one output hash per file). Under the frozen rule it reads **REPAIR**. Wikidata x1 at 10 threads is 0.889 of the append's wall (geo 0.893 [0.883, 0.904], 16/16), so not STOP. It is not PASS: CPU is 1.095 at 10 threads and 1.025 at 4, against at most 1.02, and Wikidata at 4 threads loses (1.064 [1.038, 1.091]). VmHWM (at most +39.4 MiB of 48) and guard wall (at most 1.027 of 1.05) pass. The extra CPU is new work (445 -> 485 ms at 10 threads), which the VM probe (260 MiB L3) did not see. With 8 MiB pieces, 2 ahead, up to 32 MiB is zeroed ahead of the reader, beyond the i9's 20 MiB L3, so the zeros are evicted before the reader's copy overwrites them. The random guard pays CPU the same way, plus up to 32 MiB touched past its output's end.
+**What changed:** #2837 is not merged; it is superseded by #2902 (200ea4b8 plus master plus one rescue). Rescue r1 takes 1 MiB pieces (at most 4 MiB touched ahead); no unsafe code changes. It is registered before data as `bench-whole-output-prefault-r1-i9` (candidate 6a996503) with the original arms, grid and rule. Anything short of PASS spends it: a dead-ends row, and #2902 closes. The claim points at #2902.
+**What's next:** after #2902's CI is green, set `ready/bench-whole-output-prefault-r1-i9` at its exact head and swap the spent queue line for the r1 line (queue-only PR). Then read the r1 bundle by the README's rule. On PASS, attribute #2837's CI `BzReader` delta, then merge #2902 at its exact head.
+**Caveats:** the cache-eviction reading is inferred from the CPU ratios and cache sizes, not from counters; r1 tests it. The 4-thread loss may be partly the helper sharing 4 CPUs with the decoders, which r1 does not change.
+**Incidents:** none.
+**Utility:** 2 | the default-path output-assembly screen read back and its one rescue registered.
