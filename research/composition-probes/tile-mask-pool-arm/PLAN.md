@@ -44,3 +44,14 @@ Both variants are judged. If the scanner-free price (16.71 ms) were used instead
 - A per-stage ratio measured on a VM is carried to the i9. The paid model prices *removing* work, and this plan uses that price for *adding* it. The receipts' 14.2 MB per copy of extra traffic and the serial M pass are charged at zero. All three favour the arm.
 - The bound is specific to today's construction. `CS/C` shows the scanner worth 44 ms once construction is free. A decoder much cheaper in construction reopens this question; this plan does not decide that case.
 - Lab and VM evidence only. No queue entry, adoption or production claim.
+
+## Attempt 1 · VOID (recorded before attempt 2 was run)
+
+[phases-1.txt](phases-1.txt): this VM, `taskset -c 2`, 5 passes, base `e6e8552c`. The scanner stage was 0.53 c/B at 2.1 GHz, so n ≈ 212 ms per ×4. That is 16.8% above 181.3 ms, outside ±15%, so **the attempt is VOID** and decides nothing. Descriptively, MTF + RLE2 was 1.15 c/B (m ≈ 459 ms), which would give r/m ≈ 0.52. The likely cause of the mismatch is the method, not the host: phases times each stage interleaved in decode order, with caches as a decode leaves them, whereas the recorded 181.3 ms is the stock scanner run alone by the tile driver. I have now seen this descriptive value, and I disclose that before the rescue.
+
+## Attempt 2 · frozen rescue (same question and rule, fresh measurements, same session)
+
+- Build the tile driver exactly as [tile-mask-through-worker/build.sh](../tile-mask-through-worker/build.sh) does, against a checkout of `b292a2ad`. On `taskset -c 2`, run its timed mode with the arm string `nsnsnsnsnsnsnsnsnsns` (10 each, alternating). Take **n** as the median `wall_ns` of `n` and **r** as the median `recover_ns` of `s` (gathered receiver).
+- Then run `phases` as in attempt 1, on the same CPU, and take **m** from it.
+- **Validity:** n within ±15% of 181.3 ms; every arm's assertions pass; phases' check passes. Otherwise VOID, with no third attempt in this investigation.
+- **Decision:** the rule above, with r and m from this attempt. Restart-stock variant: x = n_phases, the scanner stage measured in the same context as m, as in attempt 1.
