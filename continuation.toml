@@ -6,9 +6,9 @@ declared_at = 1797129699
 dep = "pr:3171@2498342a6275f2ca951c057a69fbabb3fb38fc92"
 independent = true
 key = "deferred-placement-queue--integrate-admission-3171"
+last_detail = "#3171 checks and statuses green at pin"
 next = "Independent integration of card-only admission PR #3171 (deferred-placement-queue idea->open, 14->15 of 15) via take-review deferred-placement-queue --pr 3171 --head 2498342a6275f2ca951c057a69fbabb3fb38fc92; verify, recheck open count, exact-head merge, finish-review. Then ordinary queue lease for one ready/bench-deferred-placement signal at 4adb481e39bd2c1de8fbb383dee5d295a778abca on research/deferred-placement-i9 and one expect=4m row; read back with physical.py score. #3104 already independently reviewed (6316868485)."
 priority = 1
-state = "waiting"
-waiter_holder = "claude-code"
-waiter_session = "ec76f4fe03ec"
-waiter_until = 1797132026
+ready_authoritative = 1797129650
+ready_observed = 1797131130
+state = "ready"
