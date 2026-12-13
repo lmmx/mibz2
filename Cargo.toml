@@ -5,19 +5,33 @@ description = "A bzip2 decoder built for memory-level parallelism: block-paralle
 documentation = "https://docs.rs/mibz2"
 edition = "2021"
 # The published crate: the source, its tests, examples and benches, not the journals, the
-# Python package (maturin adds python/ to the sdist itself) or the repository's tooling
+# Python package (maturin adds python/ to the sdist itself), the research corpora or the
+# repository's tooling and agent instructions. The cycle-tape emitter sources stay: examples/ab.rs
+# includes two of them through #[path]
 exclude = [
+  "!research/composition-probes/cycle-tape-emitter-i9/src/",
+  ".claude/",
   ".github/",
   ".just/",
   ".pre-commit-config.yaml",
+  "AGENTS.md",
+  "CHATGPT.md",
+  "CLAUDE.md",
+  "GEMINI.md",
   "Justfile",
   "bench/",
   "docs/",
+  "frontier/",
   "pyproject.toml",
   "python/",
   "release-plz.toml",
+  "research/",
   "rust-toolchain.toml",
   "taplo.toml",
+  "tests/*.py",
+  "tests/fixtures/performance_tradeoff/",
+  "uv.lock",
+  "zensical.toml",
 ]
 homepage = "https://lmmx.github.io/mibz2/"
 keywords = ["bwt", "bz2", "bzip2", "decompression"]
