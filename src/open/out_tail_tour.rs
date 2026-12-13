@@ -12,11 +12,14 @@
 //! it, and spelled from there. The only memory kept across blocks is the page list.
 //!
 //! **Exactness.** The tour returns `false`, leaving `out` to be rewritten by the stock walk,
-//! whenever its preconditions fail (block size, code count or width, page budget) or phase 1
-//! finds the anchors do not form one cycle covering every row exactly once. Once phase 2 starts
-//! its result is final: the codes' widths sum to `n` by construction (the dictionary was built
-//! from this block), so the length checks in phase 2 cannot fail after the evacuation has
-//! overwritten `edges`; they are kept as checked conditions, not as a recovery path.
+//! only in phase 1: when its preconditions fail (block size, code count or width, page budget)
+//! or the anchors do not form one cycle covering every retained row exactly once. Phase 2 never
+//! returns `false` (its evacuation may already have overwritten `edges`): it ends exactly as the
+//! stock walk (`emit`) ends. The cycle through the marked row can spell fewer than `n` bytes,
+//! when other LF cycles consist only of thick rows; the block is then that cycle repeated to `n`
+//! (`repeat`), as libbzip2 decodes it; a word that would pass `n` is clamped. (#3200's overlay,
+//! measured on the i9, returned `false` there and walked a clobbered `edges`; PR #3237's review
+//! found it, and `spirals::off_cycle_thick_strip_is_exact` keeps it found.)
 //!
 //! Safe Rust only.
 
@@ -424,7 +427,9 @@ impl Arena {
                         let extra = usize::from(FLAT_LONG);
                         let end = d + value.len() + extra;
                         if end > n {
-                            return false;
+                            // a word past `n`: clamped, as the stock walk does
+                            out[d..n].copy_from_slice(&value[..n - d]);
+                            return finish(n, n, out);
                         }
                         if end + (cnt - wi - 1) * INLINE > safe_top {
                             let evac_len = self.evacuate_to_edges(
@@ -466,11 +471,7 @@ impl Arena {
                 p = next_p;
             }
         }
-        if d != n {
-            return false;
-        }
-        out.truncate(d);
-        true
+        finish(d, n, out)
     }
 
     // -------------------------------------------------------------------------
@@ -494,7 +495,9 @@ fn spell_evac_u32<const FLAT_LONG: bool>(
             let value = long_word(&slots[w], long);
             let extra = usize::from(FLAT_LONG);
             if d + value.len() + extra > n {
-                return false;
+                // a word past `n`: clamped, as the stock walk does
+                out[d..n].copy_from_slice(&value[..n - d]);
+                return finish(n, n, out);
             }
             out[d..d + value.len()].copy_from_slice(value);
             if FLAT_LONG {
@@ -503,16 +506,22 @@ fn spell_evac_u32<const FLAT_LONG: bool>(
             d += value.len() + extra;
         } else {
             if d >= n {
-                return false;
+                break;
             }
             out[d..d + INLINE].copy_from_slice(&slots[w]);
             d += usize::from(len);
         }
     }
-    if d != n {
-        return false;
-    }
-    out.truncate(d);
+    finish(d, n, out)
+}
+
+/// The end of phase 2, exactly as the stock walk ends (`emit`): the cycle through the marked
+/// row spelled `d` bytes; the block is its first `n`, repeated to `n` when it is shorter
+/// (`repeat`). Always `true`: past the evacuation `edges` is not the stock walk's any more
+#[inline]
+fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
+    out.truncate(d.min(n));
+    super::repeat(n, out);
     true
 }
 

@@ -42,6 +42,90 @@ def strip_telemetry(body):
     return res
 
 
+REPAIRS = [
+    # Exactness repair (PR #3237's review): phase 2 ends as the stock walk (`emit`) ends, never
+    # with `false` once the evacuation may have overwritten `edges`. The cycle through the
+    # marked row may spell fewer than `n` bytes (other LF cycles made only of thick rows): the
+    # block is then that cycle repeated (`repeat`); a word past `n` is clamped, as `emit` does.
+    (
+        """                        if end > n {
+                            return false;
+                        }
+""",
+        """                        if end > n {
+                            // a word past `n`: clamped, as the stock walk does
+                            out[d..n].copy_from_slice(&value[..n - d]);
+                            return finish(n, n, out);
+                        }
+""",
+    ),
+    (
+        """        if d != n {
+            return false;
+        }
+        out.truncate(d);
+        true
+    }
+""",
+        """        finish(d, n, out)
+    }
+""",
+    ),
+    (
+        """            if d + value.len() + extra > n {
+                return false;
+            }
+""",
+        """            if d + value.len() + extra > n {
+                // a word past `n`: clamped, as the stock walk does
+                out[d..n].copy_from_slice(&value[..n - d]);
+                return finish(n, n, out);
+            }
+""",
+    ),
+    (
+        """            if d >= n {
+                return false;
+            }
+""",
+        """            if d >= n {
+                break;
+            }
+""",
+    ),
+    (
+        """    if d != n {
+        return false;
+    }
+    out.truncate(d);
+    true
+}
+""",
+        """    finish(d, n, out)
+}
+
+/// The end of phase 2, exactly as the stock walk ends (`emit`): the cycle through the marked
+/// row spelled `d` bytes; the block is its first `n`, repeated to `n` when it is shorter
+/// (`repeat`). Always `true`: past the evacuation `edges` is not the stock walk's any more
+#[inline]
+fn finish(d: usize, n: usize, out: &mut Vec<u8>) -> bool {
+    out.truncate(d.min(n));
+    super::repeat(n, out);
+    true
+}
+""",
+    ),
+]
+
+
+def repair_phase2(text):
+    """Apply the named exactness repairs, each exactly once."""
+    for old, new in REPAIRS:
+        assert text.count(old) == 1, old
+        text = text.replace(old, new)
+    return text
+
+
 TOUR_HEAD = """//! The out-tail paged tour (research feature `out-scratch-flat`; investigation
 //! `decoder-composition--osf-production-port`, from `OutTailU16_V2` in
 //! `research/composition-probes/out-tail-packed-tour-inline-flat`, #3200).
@@ -56,11 +140,14 @@ TOUR_HEAD = """//! The out-tail paged tour (research feature `out-scratch-flat`;
 //! it, and spelled from there. The only memory kept across blocks is the page list.
 //!
 //! **Exactness.** The tour returns `false`, leaving `out` to be rewritten by the stock walk,
-//! whenever its preconditions fail (block size, code count or width, page budget) or phase 1
-//! finds the anchors do not form one cycle covering every row exactly once. Once phase 2 starts
-//! its result is final: the codes' widths sum to `n` by construction (the dictionary was built
-//! from this block), so the length checks in phase 2 cannot fail after the evacuation has
-//! overwritten `edges`; they are kept as checked conditions, not as a recovery path.
+//! only in phase 1: when its preconditions fail (block size, code count or width, page budget)
+//! or the anchors do not form one cycle covering every retained row exactly once. Phase 2 never
+//! returns `false` (its evacuation may already have overwritten `edges`): it ends exactly as the
+//! stock walk (`emit`) ends. The cycle through the marked row can spell fewer than `n` bytes,
+//! when other LF cycles consist only of thick rows; the block is then that cycle repeated to `n`
+//! (`repeat`), as libbzip2 decodes it; a word that would pass `n` is clamped. (#3200's overlay,
+//! measured on the i9, returned `false` there and walked a clobbered `edges`; PR #3237's review
+//! found it, and `spirals::off_cycle_thick_strip_is_exact` keeps it found.)
 //!
 //! Safe Rust only.
 
@@ -112,6 +199,7 @@ impl Arena {
     body = helpers + try_walk.splitlines() + v2 + ["}"] + [""] + tail
     body = strip_telemetry(body)
     text = TOUR_HEAD + "\n" + "\n".join(body) + "\n"
+    text = repair_phase2(text)
     hot = "            for step in 0..QUANTUM {\n"
     assert text.count(hot) == 1
     text = text.replace(

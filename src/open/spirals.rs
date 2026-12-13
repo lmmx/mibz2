@@ -250,3 +250,67 @@ fn out_scratch_flat_exact_on_spiral_and_arbitrary_columns() {
         }
     }
 }
+
+/// The BWT column of `t` (rotations sorted by prefix doubling) and the row of rotation 0
+fn bwt(t: &[u8]) -> (Vec<u8>, u32) {
+    let n = t.len();
+    let mut rank: Vec<u32> = t.iter().map(|&b| u32::from(b)).collect();
+    let mut sa: Vec<usize> = (0..n).collect();
+    let mut k = 1;
+    loop {
+        let key = |i: usize| (rank[i], rank[(i + k) % n]);
+        sa.sort_by_key(|&i| key(i));
+        let mut next = vec![0u32; n];
+        for w in 1..n {
+            next[sa[w]] = next[sa[w - 1]] + u32::from(key(sa[w]) != key(sa[w - 1]));
+        }
+        rank = next;
+        if rank[sa[n - 1]] as usize == n - 1 || k >= n {
+            break;
+        }
+        k *= 2;
+    }
+    let l = sa.iter().map(|&i| t[(i + n - 1) % n]).collect();
+    let orig = sa.iter().position(|&i| i == 0).unwrap() as u32;
+    (l, orig)
+}
+
+/// A valid column whose LF permutation has cycles made only of thick rows, off the marked row's
+/// cycle (PR #3237's review): the BWT of word-salad text, with `k` copies of a byte inserted where
+/// LF maps each onto itself. The plain inverse (as libbzip2) follows the marked cycle and repeats
+/// it to `n`; every construction and walk, the out-tail tour's included, must give the same bytes
+#[test]
+fn off_cycle_thick_strip_is_exact() {
+    let mut g = Lcg(0x6f66_6663);
+    for (vocab, k) in [(20u32, 1000usize), (40, 1000), (12, 64)] {
+        let words: Vec<Vec<u8>> = (0..vocab)
+            .map(|_| {
+                let len = 3 + g.below(7) as usize;
+                (0..len).map(|_| b'a' + g.below(26) as u8).collect()
+            })
+            .collect();
+        let mut t = Vec::new();
+        while t.len() < 200_000 {
+            t.extend_from_slice(&words[g.below(vocab) as usize]);
+            t.push(b' ');
+        }
+        t.truncate(200_000);
+        let (l, orig) = bwt(&t);
+        let c = 0x60u8;
+        let at = l.iter().filter(|&&b| b < c).count();
+        let mut col = l[..at].to_vec();
+        col.extend(std::iter::repeat_n(c, k));
+        col.extend_from_slice(&l[at..]);
+        let p = if (orig as usize) < at {
+            orig
+        } else {
+            orig + k as u32
+        };
+        let want = plain(&col, p);
+        let r = Runs::of_column(&col);
+        let mut kernel = Kernel::default();
+        let mut out = Vec::new();
+        kernel.run::<true, true>(r.records(), col.len(), p, LIMIT, &mut out);
+        assert!(out == want, "vocabulary {vocab}, {k} off-cycle rows");
+    }
+}

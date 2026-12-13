@@ -39,6 +39,34 @@ fixes `RANK = false` and `FLAT_LONG = false` as `OSF` ran. It then runs `rustfmt
 reproduces both files byte for byte. One `clippy::needless_range_loop` is allowed on the measured
 lane loop rather than rewritten. No `unsafe`.
 
+## Exactness defect found in review, and its repair
+
+The independent exact-head review of `87c4083a` (review 6321035637) found that the tour, as
+#3200's overlay measured it, is **not exact on every valid stream**. Phase 1 proves only that the
+*retained* rows form one cycle. When another LF cycle consists only of thick (contracted) rows,
+the cycle through the marked row spells fewer than `n` bytes. libbzip2 (and the stock walk, with
+`repeat`) then repeats that cycle to `n`. The overlay instead returned `false` from phase 2 after
+its evacuation had already overwritten `edges`, so the stock walk read garbage.
+
+The reviewer reproduced this on valid crafted streams: the BWT of word-salad text with 1,000 rows
+of one byte inserted where LF fixes them. It gave wrong kernel output, and BlockCrc or
+RunUnfinished end to end, where libbzip2 and stock decode.
+
+Wikidata and the guards never take this case. Every arm of `pshl-flat-tour-i9` was byte-exact on
+them, so its timings stand. The defect is in the measured code, not the timing.
+
+**Repair** (`extract.py`'s `REPAIRS`, applied by exact replacement after extraction): phase 2 now
+ends exactly as the stock walk does (`emit`):
+- a short cycle is truncated and repeated to `n`;
+- a word past `n` is clamped;
+- phase 2 never returns `false`.
+
+Only phase 1, before anything is overwritten (`links` is restored first), can still hand over to the
+stock walk. The repair touches phase 2's three exits and adds one `finish`; the hot loops are
+unchanged. `spirals::off_cycle_thick_strip_is_exact` builds three such columns: it fails before
+the repair and passes after. The reviewer's four crafted `.bz2` streams now decode byte-exact
+against libbzip2 through the pool and `seq`.
+
 ## Verification (cloud VM, 13 December)
 
 - **Library suite:**

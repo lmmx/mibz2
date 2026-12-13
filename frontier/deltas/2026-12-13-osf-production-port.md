@@ -10,6 +10,11 @@ evidence: [record](../../research/composition-probes/osf-production-port/README.
 - Library suite: default 226/0, feature 223/0, with `pooled-division` and `compact-flat` 235/0. `clippy` is clean.
 - Five tests on the stock construction's internals are resolved under the feature with their output assertions kept, and a new test covers `OSF`'s outputs on every adversarial column set.
 - End to end: 12/12 byte-exact and 48/48 damaged replies identical to stock. The feature is engaged at 0.921× stock on the VM pool.
+**Defect found and repaired:**
+- Independent review 6321035637 found that #3200's tour, the code measured as `OSF` in `bench-pshl-flat-tour-i9`, is not exact when an LF cycle of only thick rows lies off the marked cycle. Its phase 2 returned `false` after overwriting `edges`, and the stock walk then read garbage. The reviewer reproduced BlockCrc and RunUnfinished on valid streams.
+- Repaired: phase 2 now ends as the stock walk does (repeat to `n`, clamp) and never returns `false`.
+- `spirals::off_cycle_thick_strip_is_exact` fails before the repair and passes after.
+- Correction to #3213's readback (append-only): its timings stand, because every arm was byte-exact on Wikidata ×4 and the guards. But the measured overlay carried this defect, so any adoption must use the repaired form.
 **What's next:** independent exact-head review; then one frozen composed i9 run of this port with `pshl-memory-relief`'s incremental discovery against PSHL; then off-Wikidata confirmation before any C6 step.
 **Caveats:** research feature only; no default or adoption claim. The `mux` liveness control does not exercise this path. A CI job for the feature is owed before adoption.
 **Incidents:** none
