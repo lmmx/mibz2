@@ -80,3 +80,36 @@ Additionally test:
 
 - Single bounded session within the 4-hour investigation hold.
 - 7 shuffled paired rounds for the main VM ledger (1T post-MTF and full end-to-end, plus 2T ×4 ordered-lending screen).
+
+## 6. Recovery Amendment & Frozen Rescues R2–R3 (13 December 2026, Reconsidered Against #3173/#3183)
+
+Sections 1–5 above remain frozen verbatim from commit `1adbdf09b7f9`. The preserved snapshot `88b0940205d9` (from interrupted run `20261212T164059Z-fc222c`) added Rescue R1 (`spell_direct_v2` / `build_island_v2`, zero-`A_2` with `w < 256` register-direct literal path), completed the 1T census and 1T post-MTF/E2E screens under heavy 12-peer VM CPU contention (without per-thread CPU clocks), and was interrupted by quota exhaustion before completing the 2T ×4 ordered-lending screen.
+
+In light of the subsequent validation and implementation swarms on `master` (`docs/journal/2026-12-13-validation-swarm-handoff.md` PR #3173, `docs/journal/2026-12-13-implementation-swarm-handoff.md` PR #3183, PR #3151 process-clock staleness, and PR #3178 physical i9 deferred-placement strict reversal), we freeze the following append-only completion and two bounded rescues **before** any new timed measurement:
+
+### 6.1 Measurement Clock Hardening (PR #3151 Compliance)
+- All 1T post-MTF and 1T E2E rounds report **both** wall ms and exact calling-thread CPU ms read from `/proc/thread-self/schedstat` field 1 (nanoseconds on CPU, `#![forbid(unsafe_code)]`, immune to concurrent VM host contention).
+- All 2T ×4 ordered-lending rounds report wall ms, reader receive-wait ms, and exact summed thread CPU ms where every worker thread reads its own `/proc/thread-self/schedstat` immediately prior to thread exit and the reader reads its own after `join()` (zero cross-thread clock reads while workers run).
+
+### 6.2 Rescue R2: Exact Diagonal-`A_4` Single-Branch Direct Emission (`Open-Tour-Direct-v3`)
+- **Diagnosis of R1 (`v2`) loss:** Preserved `bench_full.txt` showed `v2` achieved 90.67% fast-path visits yet still lost to `Open-Tour-Dense` (`1.38×`), because (i) `if w < 256 && state_mask == 0` branched on ~50% of all 26.6M visits (data-dependent branch mispredictions), (ii) `let prev = out[d - 1]` created a store-to-load forwarding stall on every literal, and (iii) `9.33%` slow visits still scanned 19.88 MB byte-by-byte.
+- **Mechanism:**
+  1. **Single-pass diagonal-only `compute_a4_diag`:** Zero modification to Pass 1 (`construct_plain` untouched). One sequential sweep over `records` extracts only the `~4.1%` diagonal runs (`L[r] == F[r]`) plus per-bucket `rank_b(first[b])`, then executes all 3 backward steps `I(b) -> I(bb) -> I(bbb) -> I(bbbb)` purely over the L1d-hot diagonal slices (exact parity with `compute_a4_from_records` verified on 431/431 blocks).
+  2. **Exact `A_4` relaxed dictionary classifier (`classify_dict_rle_v3`):** Under clean invariant `state_mask == 0` (`!need_count && (run_len == 0 || !a4[last_byte] || run_len == 1)`), 1-byte literals with `!a4[c]` are `SHORT_QUIET` (`tag = 1`); multi-byte words are `HOT` iff `interior_aaaa || (a4[w[0]] && prefix_run >= 3) || (a4[w[last]] && suffix_run >= 2)`.
+  3. **Single-branch `spell_direct_v3`:** Eliminates both the `w < 256` branch and the `out[d - 1]` load; hot path executes a single `(tag | state_mask) < 128` check, identical in branch structure to `spell_dense`. Tested with both L2-hot 64 KiB tiled CRC (`Open-Tour-Direct-v3-Tiled`) and bulk CRC (`Open-Tour-Direct-v3-Bulk`).
+- **Frozen R2 Decision Rule:** R2 clears iff byte/CRC/fold exactness and 431/431 `A_4` parity pass AND `Open-Tour-Direct-v3-Tiled / Open-Tour-Dense <= 0.95` on 1T post-MTF thread CPU (`>= 6/7` rounds) AND `<= 0.97` on 1T E2E thread CPU (`>= 6/7` rounds). Otherwise record the exact substage conservation-of-work diagnosis and STOP on word-level direct RLE1.
+
+### 6.3 Rescue R3: Paid Coarse-Piece Deferred Placement (`Open-Coarse-16-Deferred` & `Open-Coarse-16-Gather`)
+- **Premise reconsideration (#3178 + #3183):** PR #3178 established on the physical i9 that direct deferred placement is free to the reader at coarse cut granularity (~193 pieces/block: `W 31.90 ms` vs unsplit `E 31.75 ms`, beating gather `J 50.90 ms` by `18.98 ms` and cutting IMC traffic to `0.51 GB`), while PR #3183 showed that any separate construction pass cancels its saving. Shipped `src/open/lanes.rs` (`Open-Shipped`) already walks 4 lanes from `ANCHORS = 16` coarse anchors (~56 KiB/segment, `12×` coarser than #3178's `W`), but pays full-block chunk-flush copies, an in-place chunk permutation, a full-block backward tail-shift, and a full-block L2-cold `rle::unrle_in_place` pass.
+- **Mechanism:**
+  1. **Direct 16-segment 4-lane emission (`coarse_walk_16`):** Preserves `lanes::walk`'s exact 4-lane L1d-hot 4 KiB slab walk and 16 anchors, but flushes each full slab directly into its own reusable segment buffer `segs[lane.seg]` (zero `chunk_seg`, zero `permute_chunks`, zero `insert_tails`). Falls back to `emit` on multi-cycle/malformed blocks for exact error parity.
+  2. **Exact O(1)-seam-aware L2-hot AVX2 `unrle_in_place` + CRC:** Walks the `<= 16` segments in recovered cycle order; uses existing `rle::find_runs` (zero new `unsafe`) to locate runs and exact trailing state `(tail_run_len in 0..=4, tail_byte)`; pulls `<= 4` boundary bytes from the next non-empty segment only when a quartet crosses a seam; expands in-place only inside segments with `runs.len() > 0` (zero copies on run-free segments!) and computes exact block CRC-32/BZIP2 while L2-hot.
+  3. **Ordered delivery contrast:**
+     - `Open-Coarse-16-Deferred`: hands the `<= 16` expanded coarse slices directly to the ordered reader loan, folded with `deferred-placement`'s exact unaligned-seam `Fold` (exact per-block reset, exact ×4 fold `2207528678264994632`).
+     - `Open-Coarse-16-Gather`: copies the `<= 16` expanded slices into one contiguous `Vec<u8>` before reader handoff (paid analogue of #3178 `W` vs `J`).
+- **Adversarial Seam Exactness Gate:** Add explicit synthetic tests forcing RLE1 quartets (`aaaa`, `aaaaa`, `aaaabbbb`, `aaaa<0>aaa`, `RunUnfinished`, and 1-byte segments) directly across segment seams, plus full 431-block and 1,724-block ×4 byte-for-byte + CRC + fold verification.
+- **Frozen R3 Decision Rules:**
+  - **R3a (Paid Acquisition-to-Delivery vs `Open-Shipped`):** Cleared iff `Open-Coarse-16-Deferred / Open-Shipped <= 0.95` on 1T post-MTF thread CPU (`>= 6/7` rounds), `< 1.00` on 1T E2E thread CPU (`>= 6/7` rounds), and `< 1.00` on 2T ×4 ordered-lending wall time (`>= 6/7` rounds), with per-worker scratch `<= 2×` single-block output.
+  - **R3b (Paid Coarse-Piece Deferred vs Gather contrast — #3178 W vs J):** Report paired `Open-Coarse-16-Deferred / Open-Coarse-16-Gather` on 1T and 2T ×4 ordered lending.
+  - **VM-only discipline preserved:** No physical i9 claim is inferred from VM timings; if R3a clears cleanly, record an exact candidate specification for a future independent physical i9 comparison.
+
