@@ -12,8 +12,10 @@ use mibz2::{
     crc,
     open::{
         open_origin::{
-            classify_dict_rle, classify_dict_rle_v2, compute_a2_from_records,
-            compute_a4_from_records, IslandCursor, IslandTape, TourDirectArena, VisitStats,
+            classify_dict_rle, classify_dict_rle_v2, classify_dict_rle_v3, compute_a2_from_records,
+            compute_a4_diag, compute_a4_from_records, unrle_coarse_pieces, CoarsePieces,
+            CoarseRleStats, CoarseWalkArena, DiagA4Scratch, IslandCursor, IslandTape,
+            TourDirectArena, VisitStats,
         },
         Kernel,
     },
@@ -26,6 +28,18 @@ use std::{
     sync::mpsc::sync_channel,
     time::{Duration, Instant},
 };
+
+/// Exact calling-thread on-CPU nanoseconds from `/proc/thread-self/schedstat` field 1
+/// (`#![forbid(unsafe_code)]`; compliant with PR #3151: always read only by the calling thread).
+fn thread_cpu_ns() -> u64 {
+    let s = std::fs::read_to_string("/proc/thread-self/schedstat")
+        .expect("read /proc/thread-self/schedstat");
+    s.split_whitespace()
+        .next()
+        .expect("schedstat field 1")
+        .parse::<u64>()
+        .expect("schedstat u64")
+}
 
 // ---------------------------------------------------------------------------
 // Exact `island-loans-i9` dense reference builder (`Lap` + `Tape::from` + `Cursor::classify/attach`)
@@ -296,6 +310,9 @@ struct WorkerState {
     stage: Vec<u8>,
     tmp: Vec<u8>,
     a2: [bool; 256],
+    a4_scratch: DiagA4Scratch,
+    coarse_walk: CoarseWalkArena,
+    coarse_pieces: CoarsePieces,
 }
 
 impl Default for WorkerState {
@@ -308,6 +325,9 @@ impl Default for WorkerState {
             stage: Vec::new(),
             tmp: Vec::new(),
             a2: [false; 256],
+            a4_scratch: DiagA4Scratch::default(),
+            coarse_walk: CoarseWalkArena::default(),
+            coarse_pieces: CoarsePieces::default(),
         }
     }
 }
@@ -620,6 +640,146 @@ impl WorkerState {
         tape.end = b.end;
         Ok((tape, cur))
     }
+
+    /// Rescue R2 (`Open-Tour-Direct-v3`): single-pass diagonal-only `A_4`, single-branch
+    /// `(tag | state_mask) < 128` direct emission (zero Pass-1 penalty, zero `w < 256` branch,
+    /// zero `out[d-1]` load on fast path), optional L2-hot 64 KiB tiled CRC-32.
+    fn run_open_tour_direct_v3<const TILED_CRC: bool>(
+        &mut self,
+        b: &BlockData,
+        k: Kernels,
+        out: &mut Vec<u8>,
+        vstats: &mut VisitStats,
+    ) -> Result<u32, ErrorKind> {
+        if b.is_runs {
+            if let Some((stats, mark, bits)) = self.kernel.probe_construct_untimed(
+                &b.records,
+                &b.counts,
+                b.injective,
+                b.n as u32,
+                b.orig_ptr,
+                16,
+                false,
+                out,
+                &mut self.a2,
+            ) {
+                let m = stats.retained;
+                let (edges, inline, lens, spelling, eligible) = self.kernel.probe_tables_mut(m);
+                if eligible {
+                    if let Some(order) = self.tour.route(edges, mark, bits, lens.len()) {
+                        let (a4, cands, _) =
+                            compute_a4_diag(&b.records, &b.counts, &mut self.a4_scratch);
+                        if cands == 0 {
+                            if self
+                                .tour
+                                .spell_dense(&order, inline, lens, spelling, b.n, out)
+                            {
+                                return Ok(crc::crc32(out, k));
+                            }
+                        } else {
+                            let _ = classify_dict_rle_v3(
+                                inline,
+                                lens,
+                                spelling,
+                                &a4,
+                                &mut self.tour.tagged_lens,
+                            );
+                            if let Some(c) = self.tour.spell_direct_v3::<TILED_CRC, false>(
+                                &order,
+                                inline,
+                                &self.tour.tagged_lens,
+                                spelling,
+                                &a4,
+                                b.n,
+                                k,
+                                out,
+                                vstats,
+                            )? {
+                                return Ok(if TILED_CRC { c } else { crc::crc32(out, k) });
+                            }
+                        }
+                    }
+                }
+                self.kernel.probe_walk_fallback(b.n, mark, bits, out);
+                return rle::unrle_in_place(out, &mut self.rle_runs, &mut self.stage, k);
+            }
+        }
+        self.fallback_decode_block(b, k, out)
+    }
+
+    /// Rescue R3 (`Open-Coarse-16-Deferred`): direct 4-lane emission into `<= 16` coarse
+    /// reusable segment buffers + exact O(1)-seam-aware L2-hot AVX2 `unrle` + CRC-32.
+    /// Zero chunk permutation, zero backward tail-shift, zero contiguous gather.
+    fn run_open_coarse_16_into(
+        &mut self,
+        b: &BlockData,
+        k: Kernels,
+        pieces: &mut CoarsePieces,
+    ) -> Result<(u32, CoarseRleStats), ErrorKind> {
+        if b.is_runs {
+            if let Some((stats, mark, bits)) = self.kernel.probe_construct_untimed(
+                &b.records,
+                &b.counts,
+                b.injective,
+                b.n as u32,
+                b.orig_ptr,
+                16,
+                false,
+                &mut self.tmp,
+                &mut self.a2,
+            ) {
+                let m = stats.retained;
+                let (edges, inline, lens, spelling, eligible) = self.kernel.probe_tables_mut(m);
+                let ok = eligible
+                    && self.coarse_walk.walk_into(
+                        edges, spelling, inline, lens, b.n, mark, bits, pieces,
+                    );
+                if ok {
+                    return unrle_coarse_pieces(pieces, &mut self.rle_runs, &mut self.stage, k);
+                }
+                self.kernel
+                    .probe_walk_fallback(b.n, mark, bits, &mut self.tmp);
+                let c = rle::unrle_in_place(&mut self.tmp, &mut self.rle_runs, &mut self.stage, k)?;
+                pieces.set_single_from_slice(&self.tmp);
+                return Ok((
+                    c,
+                    CoarseRleStats {
+                        total_pieces: 1,
+                        ..CoarseRleStats::default()
+                    },
+                ));
+            }
+        }
+        let c = self.fallback_decode_block(b, k, &mut pieces.segs[0])?;
+        pieces.order[0] = 0;
+        pieces.num_segs = 1;
+        pieces.skips[0] = 0;
+        pieces.ends[0] = pieces.segs[0].len();
+        Ok((
+            c,
+            CoarseRleStats {
+                total_pieces: 1,
+                ..CoarseRleStats::default()
+            },
+        ))
+    }
+
+    /// Rescue R3 control (`Open-Coarse-16-Gather`): same coarse emission + seam-aware RLE1/CRC,
+    /// followed by gathering the `<= 16` expanded coarse pieces into contiguous `out`.
+    fn run_open_coarse_16_gather(
+        &mut self,
+        b: &BlockData,
+        k: Kernels,
+        out: &mut Vec<u8>,
+    ) -> Result<u32, ErrorKind> {
+        let mut pieces = std::mem::take(&mut self.coarse_pieces);
+        let res = self.run_open_coarse_16_into(b, k, &mut pieces);
+        if res.is_ok() {
+            pieces.gather_into(out);
+        }
+        self.coarse_pieces = pieces;
+        res.map(|(c, _)| c)
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -892,6 +1052,60 @@ fn run_edge_suite() {
             }
         }
 
+        // 9. Rescue R2: compute_a4_diag exactness + Open-Tour-Direct-v3 (Bulk & Tiled)
+        let (a4_diag, cands_diag, _) =
+            compute_a4_diag(&b.records, &b.counts, &mut ws.a4_scratch);
+        let (_, cands_ref) = compute_a4_from_records(&b.records, &b.counts, &a2_ref);
+        assert_eq!(a4_diag, a4_ref, "{name}: compute_a4_diag mask mismatch");
+        assert_eq!(cands_diag, cands_ref, "{name}: compute_a4_diag cand count mismatch");
+
+        let mut out_v3b = Vec::new();
+        let r_v3b = ws.run_open_tour_direct_v3::<false>(&b, k, &mut out_v3b, &mut vstats);
+        assert_eq!(r_v3b.is_ok(), ref_res.is_ok(), "{name}: v3-Bulk err mismatch");
+        if ref_res.is_ok() {
+            assert_eq!(out_v3b, ref_out, "{name}: v3-Bulk bytes mismatch");
+            assert_eq!(r_v3b.unwrap(), b.crc, "{name}: v3-Bulk crc mismatch");
+        } else {
+            assert_eq!(r_v3b.unwrap_err(), ErrorKind::RunUnfinished);
+        }
+        let mut out_v3t = Vec::new();
+        let r_v3t = ws.run_open_tour_direct_v3::<true>(&b, k, &mut out_v3t, &mut vstats);
+        assert_eq!(r_v3t.is_ok(), ref_res.is_ok(), "{name}: v3-Tiled err mismatch");
+        if ref_res.is_ok() {
+            assert_eq!(out_v3t, ref_out, "{name}: v3-Tiled bytes mismatch");
+            assert_eq!(r_v3t.unwrap(), b.crc, "{name}: v3-Tiled crc mismatch");
+        } else {
+            assert_eq!(r_v3t.unwrap_err(), ErrorKind::RunUnfinished);
+        }
+
+        // 10. Rescue R3: Open-Coarse-16-Deferred (with PieceFold parity) & Open-Coarse-16-Gather
+        let mut pieces = CoarsePieces::default();
+        let r_c16 = ws.run_open_coarse_16_into(&b, k, &mut pieces);
+        assert_eq!(r_c16.is_ok(), ref_res.is_ok(), "{name}: Coarse-16 err mismatch");
+        if ref_res.is_ok() {
+            let (c16_crc, _) = r_c16.unwrap();
+            assert_eq!(c16_crc, b.crc, "{name}: Coarse-16 crc mismatch");
+            assert_eq!(
+                pieces.fold_into(0),
+                fold_u64(0, &ref_out),
+                "{name}: Coarse-16 PieceFold mismatch"
+            );
+            let mut out_g = Vec::new();
+            pieces.gather_into(&mut out_g);
+            assert_eq!(out_g, ref_out, "{name}: Coarse-16 gathered bytes mismatch");
+        } else {
+            assert_eq!(r_c16.unwrap_err(), ErrorKind::RunUnfinished);
+        }
+        let mut out_c16g = Vec::new();
+        let r_c16g = ws.run_open_coarse_16_gather(&b, k, &mut out_c16g);
+        assert_eq!(r_c16g.is_ok(), ref_res.is_ok(), "{name}: Coarse-16-Gather err mismatch");
+        if ref_res.is_ok() {
+            assert_eq!(out_c16g, ref_out, "{name}: Coarse-16-Gather bytes mismatch");
+            assert_eq!(r_c16g.unwrap(), b.crc, "{name}: Coarse-16-Gather crc mismatch");
+        } else {
+            assert_eq!(r_c16g.unwrap_err(), ErrorKind::RunUnfinished);
+        }
+
         passed += 1;
         println!(
             "EDGE PASS {:30} n={:6} ref_ok={} a2_syms={} a4_syms={}",
@@ -903,9 +1117,8 @@ fn run_edge_suite() {
         );
     }
 
-    // 5. Corrupted non-single-cycle column: verify Open-Tour-Direct falls back and matches Open-Shipped!
+    // 5. Corrupted non-single-cycle column: verify all rescue arms fall back and match Open-Shipped!
     {
-        // Construct an invalid L column (two disjoint cycles!) of length 6000.
         let mut l = Vec::with_capacity(6000);
         for i in 0..3000 {
             l.push(b'a' + (i % 5) as u8);
@@ -941,15 +1154,120 @@ fn run_edge_suite() {
         let r_ship = ws.run_open_shipped(&b, k, &mut out_ship);
         let mut out_dt = Vec::new();
         let r_dt = ws.run_open_tour_direct::<true>(&b, k, &mut out_dt, &mut vstats);
-        assert_eq!(r_ship, r_dt, "corrupt column status mismatch");
+        let mut out_v3 = Vec::new();
+        let r_v3 = ws.run_open_tour_direct_v3::<true>(&b, k, &mut out_v3, &mut vstats);
+        let mut out_c16 = Vec::new();
+        let r_c16 = ws.run_open_coarse_16_gather(&b, k, &mut out_c16);
+        assert_eq!(r_ship, r_dt, "corrupt column status mismatch (v1)");
+        assert_eq!(r_ship, r_v3, "corrupt column status mismatch (v3)");
+        assert_eq!(r_ship, r_c16, "corrupt column status mismatch (Coarse-16)");
         if r_ship.is_ok() {
-            assert_eq!(out_ship, out_dt, "corrupt column bytes mismatch");
+            assert_eq!(out_ship, out_dt, "corrupt column bytes mismatch (v1)");
+            assert_eq!(out_ship, out_v3, "corrupt column bytes mismatch (v3)");
+            assert_eq!(out_ship, out_c16, "corrupt column bytes mismatch (Coarse-16)");
         }
         passed += 1;
         println!("EDGE PASS {:30} n={:6} fallback_parity=OK", "corrupt_non_bwt_column", b.n);
     }
 
-    println!("ALL {passed}/{passed} SYNTHETIC EDGE CASES PASSED ACROSS ALL 7 ARMS");
+    // 6. Exhaustive forced cross-seam RLE1 & PieceFold adversarial suite for Rescue R3 (`unrle_coarse_pieces`):
+    //    Tests EVERY 2-way and 3-way split (plus 1-byte bridge splits) of rich RLE1 streams
+    //    containing `aaaa`, `aaaaa`, `aaaabbbb`, `aaaa\x00aaa`, count=0/1/2/255, and `RunUnfinished`.
+    {
+        let mut rich = Vec::new();
+        rich.extend_from_slice(b"xy");
+        rich.extend_from_slice(b"aaaa\x00aaa"); // post-count reset must NOT trigger
+        rich.extend_from_slice(b"bbbbb"); // overlapping 5-byte run (`b` is count 98!)
+        rich.extend_from_slice(b"cccc\x01dddd\x02"); // adjacent runs distance 4
+        rich.extend_from_slice(b"eeee\x00ffff\xff"); // count=0 and count=255
+        rich.extend_from_slice(b"gggg\x04gggg\x00"); // repeated same byte after count
+        rich.extend_from_slice(b"z");
+
+        let mut ref_out = rich.clone();
+        let mut runs = Vec::new();
+        let mut stage = Vec::new();
+        let ref_crc = rle::unrle_in_place(&mut ref_out, &mut runs, &mut stage, k).unwrap();
+        let ref_fold = fold_u64(0, &ref_out);
+
+        let mut cases_checked = 0usize;
+        let len = rich.len();
+        let mut pieces = CoarsePieces::default();
+        let mut gathered = Vec::new();
+
+        // All 2-way and 3-way cuts across the entire rich stream.
+        for c1 in 0..=len {
+            for c2 in c1..=len {
+                pieces.clear_for_block();
+                pieces.segs[0].extend_from_slice(&rich[..c1]);
+                pieces.segs[1].extend_from_slice(&rich[c1..c2]);
+                pieces.segs[2].extend_from_slice(&rich[c2..]);
+                pieces.order[0] = 0;
+                pieces.order[1] = 1;
+                pieces.order[2] = 2;
+                pieces.num_segs = 3;
+                for s in 0..3 {
+                    pieces.ends[s] = pieces.segs[s].len();
+                }
+                let (got_crc, _) =
+                    unrle_coarse_pieces(&mut pieces, &mut runs, &mut stage, k).unwrap();
+                assert_eq!(got_crc, ref_crc, "seam 3-way crc mismatch at ({c1},{c2})");
+                assert_eq!(
+                    pieces.fold_into(0),
+                    ref_fold,
+                    "seam 3-way fold mismatch at ({c1},{c2})"
+                );
+                pieces.gather_into(&mut gathered);
+                assert_eq!(gathered, ref_out, "seam 3-way bytes mismatch at ({c1},{c2})");
+                cases_checked += 1;
+            }
+        }
+
+        // 1-byte bridge test: `[a][a][a][a][count][a][a][a][b][b][b][b][0][c]` across 14 segments!
+        let bridge = b"aaaa\x05aaabbbb\x00c";
+        let mut b_ref = bridge.to_vec();
+        let b_crc = rle::unrle_in_place(&mut b_ref, &mut runs, &mut stage, k).unwrap();
+        pieces.clear_for_block();
+        for (i, &ch) in bridge.iter().enumerate() {
+            pieces.segs[i].push(ch);
+            pieces.order[i] = i as u8;
+            pieces.ends[i] = 1;
+        }
+        pieces.num_segs = bridge.len();
+        let (got_crc, _) = unrle_coarse_pieces(&mut pieces, &mut runs, &mut stage, k).unwrap();
+        assert_eq!(got_crc, b_crc);
+        assert_eq!(pieces.fold_into(0), fold_u64(0, &b_ref));
+        pieces.gather_into(&mut gathered);
+        assert_eq!(gathered, b_ref);
+        cases_checked += 1;
+
+        // Unfinished RLE1 straddling seams at EVERY cut position in `"xyzaaaa"`.
+        let unfin = b"xyzaaaa";
+        for cut in 0..=unfin.len() {
+            pieces.clear_for_block();
+            pieces.segs[0].extend_from_slice(&unfin[..cut]);
+            pieces.segs[1].extend_from_slice(&unfin[cut..]);
+            pieces.order[0] = 0;
+            pieces.order[1] = 1;
+            pieces.num_segs = 2;
+            pieces.ends[0] = cut;
+            pieces.ends[1] = unfin.len() - cut;
+            let res = unrle_coarse_pieces(&mut pieces, &mut runs, &mut stage, k);
+            assert_eq!(
+                res.unwrap_err(),
+                ErrorKind::RunUnfinished,
+                "seam unfinished mismatch at cut={cut}"
+            );
+            cases_checked += 1;
+        }
+
+        passed += 1;
+        println!(
+            "EDGE PASS {:30} splits={cases_checked} seam_exhaustive=OK",
+            "coarse_seam_exhaustive"
+        );
+    }
+
+    println!("ALL {passed}/{passed} SYNTHETIC EDGE CASES PASSED ACROSS ALL ARMS (ORIG + R1 + R2 + R3)");
 }
 
 // ---------------------------------------------------------------------------
@@ -979,7 +1297,14 @@ fn run_census(corpus_path: &str) {
     let mut sum_v_a2_16 = VisitStats::default();
     let mut sum_v_a4_16 = VisitStats::default();
     let mut sum_v_v2_16 = VisitStats::default();
+    let mut sum_v_v3_16 = VisitStats::default();
     let mut sum_v_a2_8 = VisitStats::default();
+    let mut total_diag_runs = 0usize;
+    let mut total_records = 0usize;
+    let mut coarse_total = CoarseRleStats::default();
+    let mut coarse_max_pieces = 0usize;
+    let mut coarse_pieces_buf = CoarsePieces::default();
+    let mut coarse_gather_buf = Vec::new();
     let mut dict_bytes_16 = 0usize;
     let mut dict_codes_16 = 0usize;
     let mut dict_bytes_8 = 0usize;
@@ -994,8 +1319,14 @@ fn run_census(corpus_path: &str) {
     let all_active = [true; 256];
 
     for (bi, b) in blocks.iter().enumerate() {
+        total_records += b.records.len();
         let (a2_standalone, _) = compute_a2_from_records(&b.records, &b.counts);
         let (a4, cands) = compute_a4_from_records(&b.records, &b.counts, &a2_standalone);
+        let (a4_diag, cands_diag, druns) =
+            compute_a4_diag(&b.records, &b.counts, &mut ws.a4_scratch);
+        assert_eq!(a4_diag, a4, "compute_a4_diag mask mismatch block {bi}");
+        assert_eq!(cands_diag, cands, "compute_a4_diag cands mismatch block {bi}");
+        total_diag_runs += druns;
         total_a4_cands += cands;
 
         let n_a2 = a2_standalone.iter().filter(|&&x| x).count();
@@ -1026,6 +1357,24 @@ fn run_census(corpus_path: &str) {
         di_ops += t_di.ops.len();
         di_stops += c_di.stops.len();
 
+        // Verify Rescue R3 (`Open-Coarse-16-Deferred`) on block `bi` (all 431 blocks!).
+        let (c16_crc, c16_st) = ws
+            .run_open_coarse_16_into(b, k, &mut coarse_pieces_buf)
+            .expect("Coarse-16");
+        assert_eq!(c16_crc, b.crc, "Coarse-16 crc mismatch block {bi}");
+        assert_eq!(
+            coarse_pieces_buf.fold_into(0),
+            fold_u64(0, &out_di),
+            "Coarse-16 PieceFold mismatch block {bi}"
+        );
+        coarse_pieces_buf.gather_into(&mut coarse_gather_buf);
+        assert_eq!(coarse_gather_buf, out_di, "Coarse-16 bytes mismatch block {bi}");
+        coarse_total.total_pieces += c16_st.total_pieces;
+        coarse_total.seam_crossings += c16_st.seam_crossings;
+        coarse_total.run_free_segs += c16_st.run_free_segs;
+        coarse_total.shifted_segs += c16_st.shifted_segs;
+        coarse_max_pieces = coarse_max_pieces.max(c16_st.total_pieces);
+
         // Verify O-Island-8 and O-Island-16 on block `bi`.
         let (t_o8, c_o8) = ws.build_open_island(b, 8).expect("O-Island-8");
         let mut out_o8 = Vec::new();
@@ -1049,7 +1398,7 @@ fn run_census(corpus_path: &str) {
         o16_ops += t_o16.ops.len();
         o16_stops += c_o16.stops.len();
 
-        // Measure LIMIT=16 OpenCells + fused A2 parity + visit stats under A_all, A_2, A_4.
+        // Measure LIMIT=16 OpenCells + fused A2 parity + visit stats under A_all, A_2, A_4, v2, v3.
         let mut out_tmp = Vec::new();
         let mut a2_fused = [false; 256];
         if b.is_runs {
@@ -1114,7 +1463,7 @@ fn run_census(corpus_path: &str) {
                 assert_eq!(o, out_di);
                 assert_eq!(c2, b.crc);
 
-                // 3) A_4
+                // 3) A_4 (original strict boundary rule)
                 let _ = classify_dict_rle(inline, lens, spelling, &a4, &mut ws.tour.tagged_lens);
                 let c4 = ws
                     .tour
@@ -1152,6 +1501,27 @@ fn run_census(corpus_path: &str) {
                     .unwrap();
                 assert_eq!(o, out_di);
                 assert_eq!(cv2, b.crc);
+
+                // 5) Rescue R2 (exact A_4 + relaxed boundary + single-branch v3)
+                let _ =
+                    classify_dict_rle_v3(inline, lens, spelling, &a4_diag, &mut ws.tour.tagged_lens);
+                let cv3 = ws
+                    .tour
+                    .spell_direct_v3::<true, true>(
+                        &order,
+                        inline,
+                        &ws.tour.tagged_lens,
+                        spelling,
+                        &a4_diag,
+                        b.n,
+                        k,
+                        &mut o,
+                        &mut sum_v_v3_16,
+                    )
+                    .unwrap()
+                    .unwrap();
+                assert_eq!(o, out_di);
+                assert_eq!(cv3, b.crc);
             }
 
             // Also measure LIMIT=8 dictionary/visit stats under A_2.
@@ -1206,9 +1576,10 @@ fn run_census(corpus_path: &str) {
     println!("=== CENSUS SUMMARY (431 pinned Wikidata blocks, 209,700,196 decoded B) ===");
     println!("open_blocks_16={open_blocks_16} open_blocks_8={open_blocks_8}");
     println!(
-        "quartet_alphabet: mean_A2={:.2} max_A2={max_a2_syms} zero_A2_blocks={zero_a2_blocks}/431 | mean_A4={:.2} max_A4={max_a4_syms} zero_A4_blocks={zero_a4_blocks}/431 | total_A4_cands={total_a4_cands}",
+        "quartet_alphabet: mean_A2={:.2} max_A2={max_a2_syms} zero_A2_blocks={zero_a2_blocks}/431 | mean_A4={:.2} max_A4={max_a4_syms} zero_A4_blocks={zero_a4_blocks}/431 | total_A4_cands={total_a4_cands} | diag_runs={total_diag_runs}/{total_records} ({:.2}%) parity=431/431",
         sum_a2_syms as f64 / 431.0,
-        sum_a4_syms as f64 / 431.0
+        sum_a4_syms as f64 / 431.0,
+        100.0 * total_diag_runs as f64 / total_records as f64
     );
     let report_v = |label: &str, v: VisitStats| {
         let tot = v.fast_short_visits + v.fast_long_visits + v.slow_visits;
@@ -1229,7 +1600,17 @@ fn run_census(corpus_path: &str) {
     report_v("L16_A2", sum_v_a2_16);
     report_v("L16_A4", sum_v_a4_16);
     report_v("L16_v2", sum_v_v2_16);
+    report_v("L16_v3", sum_v_v3_16);
     report_v("L8_A2", sum_v_a2_8);
+    println!(
+        "coarse16_census: total_pieces={} (mean={:.2}/block, max={}) seam_crossings={} run_free_segs={} shifted_segs={} (all 431/431 byte+CRC+PieceFold=OK)",
+        coarse_total.total_pieces,
+        coarse_total.total_pieces as f64 / 431.0,
+        coarse_max_pieces,
+        coarse_total.seam_crossings,
+        coarse_total.run_free_segs,
+        coarse_total.shifted_segs
+    );
     println!(
         "dict_scanned: L16={dict_bytes_16} B ({dict_codes_16} codes, {:.2}x smaller than 209.7M) | L8={dict_bytes_8} B ({dict_codes_8} codes)",
         209_706_557.0 / dict_bytes_16 as f64
@@ -1263,10 +1644,12 @@ fn run_lending_supplied(
     w: usize,
     k: Kernels,
     reference: Option<&[u8]>,
-) -> (usize, u64, Duration) {
+) -> (usize, u64, Duration, u64) {
     let mut loans: Vec<Loan> = (0..(w * 2)).map(|_| Loan::default()).collect();
     let (mut total, mut sum, mut combined) = (0usize, 0u64, 0u32);
     let mut wait = Duration::ZERO;
+    let r_cpu0 = thread_cpu_ns();
+    let mut worker_cpu_ns = 0u64;
     std::thread::scope(|s| {
         let mut channels = Vec::new();
         let mut handles = Vec::new();
@@ -1279,6 +1662,7 @@ fn run_lending_supplied(
             channels.push((give, recv));
             let work = items.iter().skip(id).step_by(w);
             handles.push(s.spawn(move || {
+                let c0 = thread_cpu_ns();
                 for (tape, cur) in work {
                     let mut loan = take.recv().unwrap();
                     cur.direct(tape, &mut loan.out);
@@ -1286,7 +1670,8 @@ fn run_lending_supplied(
                     assert_eq!(c, tape.crc);
                     send.send((loan, c)).unwrap();
                 }
-                [take.recv().unwrap(), take.recv().unwrap()]
+                let ret = [take.recv().unwrap(), take.recv().unwrap()];
+                (ret, thread_cpu_ns().saturating_sub(c0))
             }));
         }
         for (i, (tape, _)) in items.iter().enumerate() {
@@ -1308,13 +1693,15 @@ fn run_lending_supplied(
             give.send(loan).unwrap();
         }
         for (h, pair) in handles.into_iter().zip(loans.chunks_exact_mut(2)) {
-            let [x, y] = h.join().unwrap();
+            let ([x, y], wcpu) = h.join().unwrap();
             pair[0] = x;
             pair[1] = y;
+            worker_cpu_ns += wcpu;
         }
     });
+    let total_cpu_ns = worker_cpu_ns + thread_cpu_ns().saturating_sub(r_cpu0);
     assert_eq!(combined, 0);
-    (total, sum, wait)
+    (total, sum, wait, total_cpu_ns)
 }
 
 #[derive(Clone, Copy)]
@@ -1322,7 +1709,9 @@ enum PaidMode {
     OpenShipped,
     OpenTourDense,
     OpenTourDirectV2Tiled,
+    OpenTourDirectV3Tiled,
     OpenIsland16V2,
+    OpenCoarse16Gather,
 }
 
 fn run_lending_paid(
@@ -1332,11 +1721,13 @@ fn run_lending_paid(
     w: usize,
     k: Kernels,
     reference: Option<&[u8]>,
-) -> (usize, u64, Duration) {
+) -> (usize, u64, Duration, u64) {
     let total_blocks = blocks.len() * copies;
     let mut loans: Vec<Loan> = (0..(w * 2)).map(|_| Loan::default()).collect();
     let (mut total, mut sum, mut combined) = (0usize, 0u64, 0u32);
     let mut wait = Duration::ZERO;
+    let r_cpu0 = thread_cpu_ns();
+    let mut worker_cpu_ns = 0u64;
     std::thread::scope(|s| {
         let mut channels = Vec::new();
         let mut handles = Vec::new();
@@ -1348,6 +1739,7 @@ fn run_lending_paid(
             }
             channels.push((give, recv));
             handles.push(s.spawn(move || {
+                let c0 = thread_cpu_ns();
                 let mut ws = WorkerState::default();
                 let mut vstats = VisitStats::default();
                 let mut idx = id;
@@ -1362,17 +1754,24 @@ fn run_lending_paid(
                         PaidMode::OpenTourDirectV2Tiled => ws
                             .run_open_tour_direct_v2::<true>(b, k, &mut loan.out, &mut vstats)
                             .unwrap(),
+                        PaidMode::OpenTourDirectV3Tiled => ws
+                            .run_open_tour_direct_v3::<true>(b, k, &mut loan.out, &mut vstats)
+                            .unwrap(),
                         PaidMode::OpenIsland16V2 => {
                             let (tape, cur) = ws.build_open_island_v2(b, 16).unwrap();
                             cur.direct(&tape, &mut loan.out);
                             crc::crc32(&loan.out, k)
+                        }
+                        PaidMode::OpenCoarse16Gather => {
+                            ws.run_open_coarse_16_gather(b, k, &mut loan.out).unwrap()
                         }
                     };
                     assert_eq!(c, b.crc);
                     send.send((loan, c)).unwrap();
                     idx += w;
                 }
-                [take.recv().unwrap(), take.recv().unwrap()]
+                let ret = [take.recv().unwrap(), take.recv().unwrap()];
+                (ret, thread_cpu_ns().saturating_sub(c0))
             }));
         }
         for i in 0..total_blocks {
@@ -1395,13 +1794,89 @@ fn run_lending_paid(
             give.send(loan).unwrap();
         }
         for (h, pair) in handles.into_iter().zip(loans.chunks_exact_mut(2)) {
-            let [x, y] = h.join().unwrap();
+            let ([x, y], wcpu) = h.join().unwrap();
             pair[0] = x;
             pair[1] = y;
+            worker_cpu_ns += wcpu;
         }
     });
+    let total_cpu_ns = worker_cpu_ns + thread_cpu_ns().saturating_sub(r_cpu0);
     assert_eq!(combined, 0);
-    (total, sum, wait)
+    (total, sum, wait, total_cpu_ns)
+}
+
+/// Rescue R3 ordered-lending pipeline (`Open-Coarse-16-Deferred`): loans reusable `CoarsePieces`
+/// (`<= 16` expanded coarse segments) directly to the ordered reader with zero contiguous gather.
+fn run_lending_paid_coarse(
+    blocks: &[BlockData],
+    copies: usize,
+    w: usize,
+    k: Kernels,
+    reference: Option<&[u8]>,
+) -> (usize, u64, Duration, u64) {
+    let total_blocks = blocks.len() * copies;
+    let mut loans: Vec<CoarsePieces> = (0..(w * 2)).map(|_| CoarsePieces::default()).collect();
+    let (mut total, mut sum, mut combined) = (0usize, 0u64, 0u32);
+    let mut wait = Duration::ZERO;
+    let r_cpu0 = thread_cpu_ns();
+    let mut worker_cpu_ns = 0u64;
+    let mut check_buf = Vec::new();
+    std::thread::scope(|s| {
+        let mut channels = Vec::new();
+        let mut handles = Vec::new();
+        for (id, pair) in loans.chunks_exact_mut(2).enumerate() {
+            let (give, take) = sync_channel::<CoarsePieces>(2);
+            let (send, recv) = sync_channel::<(CoarsePieces, u32)>(2);
+            for b in pair {
+                give.send(std::mem::take(b)).unwrap();
+            }
+            channels.push((give, recv));
+            handles.push(s.spawn(move || {
+                let c0 = thread_cpu_ns();
+                let mut ws = WorkerState::default();
+                let mut idx = id;
+                while idx < total_blocks {
+                    let b = &blocks[idx % blocks.len()];
+                    let mut loan = take.recv().unwrap();
+                    let (c, _) = ws.run_open_coarse_16_into(b, k, &mut loan).unwrap();
+                    assert_eq!(c, b.crc);
+                    send.send((loan, c)).unwrap();
+                    idx += w;
+                }
+                let ret = [take.recv().unwrap(), take.recv().unwrap()];
+                (ret, thread_cpu_ns().saturating_sub(c0))
+            }));
+        }
+        for i in 0..total_blocks {
+            let b = &blocks[i % blocks.len()];
+            let (give, recv) = &channels[i % w];
+            let t0 = Instant::now();
+            let (loan, c) = recv.recv().unwrap();
+            wait += t0.elapsed();
+            combined = combined.rotate_left(1) ^ c;
+            if let Some(end) = b.end {
+                assert_eq!(combined, end);
+                combined = 0;
+            }
+            if let Some(raw) = reference {
+                loan.gather_into(&mut check_buf);
+                let p = total % raw.len();
+                assert_eq!(&check_buf[..], &raw[p..p + check_buf.len()]);
+            }
+            total += loan.total_bytes();
+            sum = loan.fold_into(sum);
+            give.send(loan).unwrap();
+        }
+        for (h, pair) in handles.into_iter().zip(loans.chunks_exact_mut(2)) {
+            let ([x, y], wcpu) = h.join().unwrap();
+            pair[0] = x;
+            pair[1] = y;
+            worker_cpu_ns += wcpu;
+        }
+    });
+    let total_cpu_ns = worker_cpu_ns + thread_cpu_ns().saturating_sub(r_cpu0);
+    assert_eq!(combined, 0);
+    (total, sum, wait, total_cpu_ns)
 }
 
 fn median_f64(vals: &[f64]) -> f64 {
@@ -1418,10 +1893,12 @@ fn run_bench(corpus_path: &str, rounds: usize) {
     let blocks = scan_blocks(&data, k);
     assert_eq!(blocks.len(), 431);
 
-    // 1. Measure full Huffman + MTF/RLE2 scan baseline (`rounds` passes).
-    let mut scan_mtf_ms = Vec::new();
+    // 1. Measure full Huffman + MTF/RLE2 scan baseline (`rounds` passes, wall + thread CPU).
+    let mut scan_mtf_wall = Vec::new();
+    let mut scan_mtf_cpu = Vec::new();
     for _ in 0..rounds {
         let t0 = Instant::now();
+        let c0 = thread_cpu_ns();
         let mut r = Runs::default();
         let mut pos = 0;
         let mut total_n = 0usize;
@@ -1449,17 +1926,21 @@ fn run_bench(corpus_path: &str, rounds: usize) {
             pos = br.bit_pos().div_ceil(8) as usize;
         }
         assert_eq!(total_n, 209_706_557);
-        scan_mtf_ms.push(t0.elapsed().as_secs_f64() * 1000.0);
+        scan_mtf_wall.push(t0.elapsed().as_secs_f64() * 1000.0);
+        scan_mtf_cpu.push((thread_cpu_ns() - c0) as f64 / 1e6);
     }
     println!(
-        "STAGE_SCAN_MTF_1T_X1 median={:.2} ms (min={:.2}, max={:.2})",
-        median_f64(&scan_mtf_ms),
-        scan_mtf_ms.iter().cloned().fold(f64::INFINITY, f64::min),
-        scan_mtf_ms.iter().cloned().fold(0.0, f64::max)
+        "STAGE_SCAN_MTF_1T_X1 cpu_med={:.2} ms [{:.2}, {:.2}] | wall_med={:.2} ms [{:.2}, {:.2}]",
+        median_f64(&scan_mtf_cpu),
+        scan_mtf_cpu.iter().cloned().fold(f64::INFINITY, f64::min),
+        scan_mtf_cpu.iter().cloned().fold(0.0, f64::max),
+        median_f64(&scan_mtf_wall),
+        scan_mtf_wall.iter().cloned().fold(f64::INFINITY, f64::min),
+        scan_mtf_wall.iter().cloned().fold(0.0, f64::max),
     );
 
-    // 2. Stage-dissection pass (1T x1, separate from paired rounds) including D-Island anchor
-    //    and both v1 (A2) and v2 (Rescue R1) OpenToIsland / Open-Tour-Direct substages.
+    // 2. Stage-dissection pass (1T x1, thread CPU + wall) including D-Island anchor,
+    //    O-Island-8/16 (v1 & v2), and full 233-Open-block substages including R2 (v3) & R3 (Coarse-16).
     let mut sup_di_x1 = Vec::with_capacity(blocks.len());
     let mut sup_o8_x1 = Vec::with_capacity(blocks.len());
     let mut sup_o16_x1 = Vec::with_capacity(blocks.len());
@@ -1467,53 +1948,60 @@ fn run_bench(corpus_path: &str, rounds: usize) {
         let mut ws = WorkerState::default();
         let mut out = Vec::new();
         let mut vstats = VisitStats::default();
-        let (mut t_di_build, mut t_di_eval) = (Duration::ZERO, Duration::ZERO);
+        let (mut c_di_build, mut c_di_eval) = (0u64, 0u64);
+        let (mut w_di_build, mut w_di_eval) = (Duration::ZERO, Duration::ZERO);
         for b in &blocks {
             let t0 = Instant::now();
+            let u0 = thread_cpu_ns();
             let (mut tape, cur) =
                 dense_build_island(&b.records, b.counts, b.n, b.orig_ptr as usize, b.crc).unwrap();
             tape.end = b.end;
-            t_di_build += t0.elapsed();
+            c_di_build += thread_cpu_ns() - u0;
+            w_di_build += t0.elapsed();
             let t1 = Instant::now();
+            let u1 = thread_cpu_ns();
             cur.direct(&tape, &mut out);
             assert_eq!(crc::crc32(&out, k), b.crc);
-            t_di_eval += t1.elapsed();
+            c_di_eval += thread_cpu_ns() - u1;
+            w_di_eval += t1.elapsed();
             sup_di_x1.push((tape, cur));
         }
         println!(
-            "DIAG_1T_X1 arm=D-Island build={:.2} ms eval+crc={:.2} ms total={:.2} ms",
-            t_di_build.as_secs_f64() * 1000.0,
-            t_di_eval.as_secs_f64() * 1000.0,
-            (t_di_build + t_di_eval).as_secs_f64() * 1000.0
+            "DIAG_1T_X1 arm=D-Island build_cpu={:.2}ms eval+crc_cpu={:.2}ms total_cpu={:.2}ms | build_wall={:.2}ms eval+crc_wall={:.2}ms",
+            c_di_build as f64 / 1e6,
+            c_di_eval as f64 / 1e6,
+            (c_di_build + c_di_eval) as f64 / 1e6,
+            w_di_build.as_secs_f64() * 1000.0,
+            w_di_eval.as_secs_f64() * 1000.0,
         );
 
         for lim in [8u32, 16u32] {
-            let (mut t_build_v1, mut t_eval_v1) = (Duration::ZERO, Duration::ZERO);
+            let (mut cb1, mut ce1) = (0u64, 0u64);
             for b in &blocks {
-                let t0 = Instant::now();
+                let u0 = thread_cpu_ns();
                 let (tape, cur) = ws.build_open_island(b, lim).unwrap();
-                t_build_v1 += t0.elapsed();
-                let t1 = Instant::now();
+                cb1 += thread_cpu_ns() - u0;
+                let u1 = thread_cpu_ns();
                 cur.direct(&tape, &mut out);
                 assert_eq!(crc::crc32(&out, k), b.crc);
-                t_eval_v1 += t1.elapsed();
+                ce1 += thread_cpu_ns() - u1;
             }
             println!(
-                "DIAG_1T_X1 arm=O-Island-{lim}-v1 build={:.2} ms eval+crc={:.2} ms total={:.2} ms",
-                t_build_v1.as_secs_f64() * 1000.0,
-                t_eval_v1.as_secs_f64() * 1000.0,
-                (t_build_v1 + t_eval_v1).as_secs_f64() * 1000.0
+                "DIAG_1T_X1 arm=O-Island-{lim}-v1 build_cpu={:.2}ms eval+crc_cpu={:.2}ms total_cpu={:.2}ms",
+                cb1 as f64 / 1e6,
+                ce1 as f64 / 1e6,
+                (cb1 + ce1) as f64 / 1e6,
             );
 
-            let (mut t_build_v2, mut t_eval_v2) = (Duration::ZERO, Duration::ZERO);
+            let (mut cb2, mut ce2) = (0u64, 0u64);
             for b in &blocks {
-                let t0 = Instant::now();
+                let u0 = thread_cpu_ns();
                 let (tape, cur) = ws.build_open_island_v2(b, lim).unwrap();
-                t_build_v2 += t0.elapsed();
-                let t1 = Instant::now();
+                cb2 += thread_cpu_ns() - u0;
+                let u1 = thread_cpu_ns();
                 cur.direct(&tape, &mut out);
                 assert_eq!(crc::crc32(&out, k), b.crc);
-                t_eval_v2 += t1.elapsed();
+                ce2 += thread_cpu_ns() - u1;
                 if lim == 8 {
                     sup_o8_x1.push((tape, cur));
                 } else {
@@ -1521,146 +2009,239 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                 }
             }
             println!(
-                "DIAG_1T_X1 arm=O-Island-{lim}-v2 build={:.2} ms eval+crc={:.2} ms total={:.2} ms",
-                t_build_v2.as_secs_f64() * 1000.0,
-                t_eval_v2.as_secs_f64() * 1000.0,
-                (t_build_v2 + t_eval_v2).as_secs_f64() * 1000.0
+                "DIAG_1T_X1 arm=O-Island-{lim}-v2 build_cpu={:.2}ms eval+crc_cpu={:.2}ms total_cpu={:.2}ms",
+                cb2 as f64 / 1e6,
+                ce2 as f64 / 1e6,
+                (cb2 + ce2) as f64 / 1e6,
             );
         }
 
-        // Substage breakdown on the 233 Open blocks.
-        let (
-            mut t_con_plain,
-            mut t_con_a2,
-            mut t_route,
-            mut t_dict_v1,
-            mut t_dict_v2,
-            mut t_spell_dense,
-            mut t_unrle,
-            mut t_spell_v1_tiled,
-            mut t_spell_v2_tiled,
-            mut t_spell_v2_bulk,
-            mut t_bulk_crc,
-        ) = (
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-            Duration::ZERO,
-        );
+        // Substage CPU breakdown on the 233 Open blocks.
+        let mut s_con_plain = 0u64;
+        let mut s_con_a2 = 0u64;
+        let mut s_a4_diag = 0u64;
+        let mut s_route = 0u64;
+        let mut s_dict_v1 = 0u64;
+        let mut s_dict_v2 = 0u64;
+        let mut s_dict_v3 = 0u64;
+        let mut s_lanes_ship = 0u64;
+        let mut s_coarse_walk = 0u64;
+        let mut s_coarse_rle = 0u64;
+        let mut s_coarse_gather = 0u64;
+        let mut s_spell_dense = 0u64;
+        let mut s_unrle = 0u64;
+        let mut s_v1_tiled = 0u64;
+        let mut s_v2_tiled = 0u64;
+        let mut s_v3_tiled = 0u64;
+        let mut s_v3_bulk = 0u64;
+        let mut s_bulk_crc = 0u64;
+        let mut pieces = CoarsePieces::default();
+        let mut peak_coarse_cap = 0usize;
+
         for b in &blocks {
             if !b.is_runs || !Kernel::probe_admits(b.records.len(), b.n, b.orig_ptr) {
                 continue;
             }
-            let t0 = Instant::now();
+            let u0 = thread_cpu_ns();
             let _ = ws
                 .kernel
-                .probe_construct_untimed(&b.records, &b.counts, b.injective, b.n as u32, b.orig_ptr, 16, false, &mut out, &mut ws.a2)
+                .probe_construct_untimed(
+                    &b.records, &b.counts, b.injective, b.n as u32, b.orig_ptr, 16, false,
+                    &mut out, &mut ws.a2,
+                )
                 .unwrap();
-            t_con_plain += t0.elapsed();
+            s_con_plain += thread_cpu_ns() - u0;
 
-            let t1 = Instant::now();
+            let u1 = thread_cpu_ns();
             let (stats, mark, bits) = ws
                 .kernel
-                .probe_construct_untimed(&b.records, &b.counts, b.injective, b.n as u32, b.orig_ptr, 16, true, &mut out, &mut ws.a2)
+                .probe_construct_untimed(
+                    &b.records, &b.counts, b.injective, b.n as u32, b.orig_ptr, 16, true,
+                    &mut out, &mut ws.a2,
+                )
                 .unwrap();
-            t_con_a2 += t1.elapsed();
+            s_con_a2 += thread_cpu_ns() - u1;
+
+            let u_a4 = thread_cpu_ns();
+            let (a4, _, _) = compute_a4_diag(&b.records, &b.counts, &mut ws.a4_scratch);
+            s_a4_diag += thread_cpu_ns() - u_a4;
+
+            // Shipped lanes::walk
+            let u_ls = thread_cpu_ns();
+            ws.kernel
+                .probe_walk_shipped(b.n, stats.retained, mark, bits, &mut out);
+            s_lanes_ship += thread_cpu_ns() - u_ls;
+
+            // Rescue R3: coarse_walk_16 + unrle_coarse_pieces + gather
+            {
+                let (edges, inline, lens, spelling, eligible) =
+                    ws.kernel.probe_tables_mut(stats.retained);
+                assert!(eligible);
+                let u_cw = thread_cpu_ns();
+                assert!(ws.coarse_walk.walk_into(
+                    edges, spelling, inline, lens, b.n, mark, bits, &mut pieces
+                ));
+                s_coarse_walk += thread_cpu_ns() - u_cw;
+                let u_cr = thread_cpu_ns();
+                let (cc, _) =
+                    unrle_coarse_pieces(&mut pieces, &mut ws.rle_runs, &mut ws.stage, k).unwrap();
+                s_coarse_rle += thread_cpu_ns() - u_cr;
+                assert_eq!(cc, b.crc);
+                peak_coarse_cap = peak_coarse_cap.max(pieces.capacity_bytes());
+                let u_cg = thread_cpu_ns();
+                pieces.gather_into(&mut out);
+                s_coarse_gather += thread_cpu_ns() - u_cg;
+            }
 
             let (edges, inline, lens, spelling, _) = ws.kernel.probe_tables_mut(stats.retained);
-            let t2 = Instant::now();
+            let u2 = thread_cpu_ns();
             let order = ws.tour.route(edges, mark, bits, lens.len()).unwrap();
-            t_route += t2.elapsed();
+            s_route += thread_cpu_ns() - u2;
 
-            let t3 = Instant::now();
+            let u3 = thread_cpu_ns();
             let _ = classify_dict_rle(inline, lens, spelling, &ws.a2, &mut ws.tour.tagged_lens);
-            t_dict_v1 += t3.elapsed();
+            s_dict_v1 += thread_cpu_ns() - u3;
 
-            let t_v1 = Instant::now();
+            let uv1 = thread_cpu_ns();
             let c_v1 = ws
                 .tour
-                .spell_direct::<true, false>(&order, inline, &ws.tour.tagged_lens, spelling, &ws.a2, b.n, k, &mut out, &mut vstats)
+                .spell_direct::<true, false>(
+                    &order, inline, &ws.tour.tagged_lens, spelling, &ws.a2, b.n, k, &mut out,
+                    &mut vstats,
+                )
                 .unwrap()
                 .unwrap();
-            t_spell_v1_tiled += t_v1.elapsed();
+            s_v1_tiled += thread_cpu_ns() - uv1;
             assert_eq!(c_v1, b.crc);
 
-            let t3b = Instant::now();
+            let u3b = thread_cpu_ns();
             let _ = classify_dict_rle_v2(inline, lens, spelling, &mut ws.tour.tagged_lens);
-            t_dict_v2 += t3b.elapsed();
+            s_dict_v2 += thread_cpu_ns() - u3b;
 
-            let t4 = Instant::now();
-            assert!(ws.tour.spell_dense(&order, inline, lens, spelling, b.n, &mut out));
-            t_spell_dense += t4.elapsed();
-
-            let t5 = Instant::now();
-            let c_dense = rle::unrle_in_place(&mut out, &mut ws.rle_runs, &mut ws.stage, k).unwrap();
-            t_unrle += t5.elapsed();
-            assert_eq!(c_dense, b.crc);
-
-            let t6 = Instant::now();
+            let uv2 = thread_cpu_ns();
             let c_v2t = ws
                 .tour
-                .spell_direct_v2::<true, false>(&order, inline, &ws.tour.tagged_lens, spelling, b.n, k, &mut out, &mut vstats)
+                .spell_direct_v2::<true, false>(
+                    &order, inline, &ws.tour.tagged_lens, spelling, b.n, k, &mut out, &mut vstats,
+                )
                 .unwrap()
                 .unwrap();
-            t_spell_v2_tiled += t6.elapsed();
+            s_v2_tiled += thread_cpu_ns() - uv2;
             assert_eq!(c_v2t, b.crc);
 
-            let t7 = Instant::now();
-            let _ = ws
+            let u3c = thread_cpu_ns();
+            let _ = classify_dict_rle_v3(inline, lens, spelling, &a4, &mut ws.tour.tagged_lens);
+            s_dict_v3 += thread_cpu_ns() - u3c;
+
+            let uv3t = thread_cpu_ns();
+            let c_v3t = ws
                 .tour
-                .spell_direct_v2::<false, false>(&order, inline, &ws.tour.tagged_lens, spelling, b.n, k, &mut out, &mut vstats)
+                .spell_direct_v3::<true, false>(
+                    &order, inline, &ws.tour.tagged_lens, spelling, &a4, b.n, k, &mut out,
+                    &mut vstats,
+                )
                 .unwrap()
                 .unwrap();
-            t_spell_v2_bulk += t7.elapsed();
-            let t8 = Instant::now();
+            s_v3_tiled += thread_cpu_ns() - uv3t;
+            assert_eq!(c_v3t, b.crc);
+
+            let uv3b = thread_cpu_ns();
+            let _ = ws
+                .tour
+                .spell_direct_v3::<false, false>(
+                    &order, inline, &ws.tour.tagged_lens, spelling, &a4, b.n, k, &mut out,
+                    &mut vstats,
+                )
+                .unwrap()
+                .unwrap();
+            s_v3_bulk += thread_cpu_ns() - uv3b;
+
+            let u_crc = thread_cpu_ns();
             let c_bulk = crc::crc32(&out, k);
-            t_bulk_crc += t8.elapsed();
+            s_bulk_crc += thread_cpu_ns() - u_crc;
             assert_eq!(c_bulk, b.crc);
+
+            let u4 = thread_cpu_ns();
+            assert!(ws.tour.spell_dense(&order, inline, lens, spelling, b.n, &mut out));
+            s_spell_dense += thread_cpu_ns() - u4;
+
+            let u5 = thread_cpu_ns();
+            let c_dense =
+                rle::unrle_in_place(&mut out, &mut ws.rle_runs, &mut ws.stage, k).unwrap();
+            s_unrle += thread_cpu_ns() - u5;
+            assert_eq!(c_dense, b.crc);
         }
         println!(
-            "SUBSTAGE_OPEN_233_1T: construct_plain={:.2}ms construct_a2={:.2}ms route={:.2}ms dict_v1={:.2}ms dict_v2={:.2}ms | spell_dense={:.2}ms unrle_in_place+crc={:.2}ms | v1_A2_tiled+crc={:.2}ms | v2_tiled+crc={:.2}ms | v2_bulk={:.2}ms bulk_crc={:.2}ms | worker_scratch={} B",
-            t_con_plain.as_secs_f64() * 1000.0,
-            t_con_a2.as_secs_f64() * 1000.0,
-            t_route.as_secs_f64() * 1000.0,
-            t_dict_v1.as_secs_f64() * 1000.0,
-            t_dict_v2.as_secs_f64() * 1000.0,
-            t_spell_dense.as_secs_f64() * 1000.0,
-            t_unrle.as_secs_f64() * 1000.0,
-            t_spell_v1_tiled.as_secs_f64() * 1000.0,
-            t_spell_v2_tiled.as_secs_f64() * 1000.0,
-            t_spell_v2_bulk.as_secs_f64() * 1000.0,
-            t_bulk_crc.as_secs_f64() * 1000.0,
-            ws.kernel.probe_scratch_bytes()
+            "SUBSTAGE_OPEN_233_CPU_MS: con_plain={:.2} con_a2={:.2} a4_diag={:.2} route={:.2} dict_v1={:.2} dict_v2={:.2} dict_v3={:.2}",
+            s_con_plain as f64 / 1e6,
+            s_con_a2 as f64 / 1e6,
+            s_a4_diag as f64 / 1e6,
+            s_route as f64 / 1e6,
+            s_dict_v1 as f64 / 1e6,
+            s_dict_v2 as f64 / 1e6,
+            s_dict_v3 as f64 / 1e6,
+        );
+        println!(
+            "SUBSTAGE_EMIT_233_CPU_MS: lanes_ship={:.2} unrle_in_place+crc={:.2} | coarse16_walk={:.2} coarse16_unrle+crc={:.2} coarse16_gather={:.2} | spell_dense={:.2} | v1_tiled={:.2} v2_tiled={:.2} v3_tiled={:.2} v3_bulk={:.2} bulk_crc={:.2} | kernel_scratch={}B coarse_pieces_cap={}B coarse_slabs={}B",
+            s_lanes_ship as f64 / 1e6,
+            s_unrle as f64 / 1e6,
+            s_coarse_walk as f64 / 1e6,
+            s_coarse_rle as f64 / 1e6,
+            s_coarse_gather as f64 / 1e6,
+            s_spell_dense as f64 / 1e6,
+            s_v1_tiled as f64 / 1e6,
+            s_v2_tiled as f64 / 1e6,
+            s_v3_tiled as f64 / 1e6,
+            s_v3_bulk as f64 / 1e6,
+            s_bulk_crc as f64 / 1e6,
+            ws.kernel.probe_scratch_bytes(),
+            peak_coarse_cap,
+            ws.coarse_walk.scratch_bytes(),
         );
     }
 
-    // 3. Shuffled paired 1T Post-MTF benchmark (7 fast arms x `rounds`, after 1 verified warmup).
+    // 3. Shuffled paired 1T Post-MTF benchmark (11 arms x `rounds`, wall + exact thread CPU).
     let arm_names = [
-        "O-Island-8-v2",
-        "O-Island-16-v2",
-        "Open-Shipped",
-        "Open-Tour-Dense",
-        "Open-Tour-Direct-v1-A2",
-        "Open-Tour-Direct-v2-Bulk",
-        "Open-Tour-Direct-v2-Tiled",
+        "O-Island-8-v2",            // 0
+        "O-Island-16-v2",           // 1
+        "Open-Shipped",             // 2
+        "Open-Tour-Dense",          // 3
+        "Open-Tour-Direct-v1-A2",   // 4
+        "Open-Tour-Direct-v2-Bulk", // 5
+        "Open-Tour-Direct-v2-Tiled",// 6
+        "Open-Tour-Direct-v3-Bulk", // 7
+        "Open-Tour-Direct-v3-Tiled",// 8
+        "Open-Coarse-16-Deferred",  // 9
+        "Open-Coarse-16-Gather",    // 10
     ];
     let mut ws = WorkerState::default();
     let mut out = Vec::new();
+    let mut pieces = CoarsePieces::default();
     let mut vstats = VisitStats::default();
 
-    let mut run_arm_1t = |arm_idx: usize, verify_ref: bool| -> f64 {
+    let mut run_arm_1t = |arm_idx: usize, verify_ref: bool| -> (f64, f64) {
         let t0 = Instant::now();
+        let c0 = thread_cpu_ns();
         let mut total = 0usize;
         let mut sum = 0u64;
         let mut combined = 0u32;
         for b in &blocks {
+            if arm_idx == 9 {
+                let (c, _) = ws.run_open_coarse_16_into(b, k, &mut pieces).unwrap();
+                assert_eq!(c, b.crc);
+                combined = combined.rotate_left(1) ^ c;
+                if let Some(end) = b.end {
+                    assert_eq!(combined, end);
+                    combined = 0;
+                }
+                if verify_ref {
+                    pieces.gather_into(&mut out);
+                    assert_eq!(&out[..], &ref_all[total..total + out.len()]);
+                }
+                total += pieces.total_bytes();
+                sum = pieces.fold_into(sum);
+                continue;
+            }
             let c = match arm_idx {
                 0 => {
                     let (tape, cur) = ws.build_open_island_v2(b, 8).unwrap();
@@ -1677,6 +2258,9 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                 4 => ws.run_open_tour_direct::<true>(b, k, &mut out, &mut vstats).unwrap(),
                 5 => ws.run_open_tour_direct_v2::<false>(b, k, &mut out, &mut vstats).unwrap(),
                 6 => ws.run_open_tour_direct_v2::<true>(b, k, &mut out, &mut vstats).unwrap(),
+                7 => ws.run_open_tour_direct_v3::<false>(b, k, &mut out, &mut vstats).unwrap(),
+                8 => ws.run_open_tour_direct_v3::<true>(b, k, &mut out, &mut vstats).unwrap(),
+                10 => ws.run_open_coarse_16_gather(b, k, &mut out).unwrap(),
                 _ => unreachable!(),
             };
             assert_eq!(c, b.crc);
@@ -1694,16 +2278,19 @@ fn run_bench(corpus_path: &str, rounds: usize) {
         assert_eq!(combined, 0);
         assert_eq!(total, 209_700_196);
         std::hint::black_box(sum);
-        t0.elapsed().as_secs_f64() * 1000.0
+        let cpu_ms = (thread_cpu_ns() - c0) as f64 / 1e6;
+        let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
+        (cpu_ms, wall_ms)
     };
 
     for a in 0..arm_names.len() {
         let _ = run_arm_1t(a, true);
     }
-    println!("WARMUP_1T_ALL_7_FAST_ARMS_BYTE_VERIFIED=OK");
+    println!("WARMUP_1T_ALL_11_ARMS_BYTE_VERIFIED=OK");
 
-    let mut samples_1t: Vec<Vec<f64>> = vec![Vec::new(); arm_names.len()];
-    let mut seed = 2026_1212_01u64;
+    let mut samples_1t_cpu: Vec<Vec<f64>> = vec![Vec::new(); arm_names.len()];
+    let mut samples_1t_wall: Vec<Vec<f64>> = vec![Vec::new(); arm_names.len()];
+    let mut seed = 2026_1213_01u64;
     for r in 0..rounds {
         let mut order: Vec<usize> = (0..arm_names.len()).collect();
         for i in (1..order.len()).rev() {
@@ -1712,42 +2299,69 @@ fn run_bench(corpus_path: &str, rounds: usize) {
             order.swap(i, j);
         }
         for &a in &order {
-            let ms = run_arm_1t(a, false);
-            samples_1t[a].push(ms);
-            println!("RAW_1T round={} arm={} ms={:.3}", r + 1, arm_names[a], ms);
+            let (cpu_ms, wall_ms) = run_arm_1t(a, false);
+            samples_1t_cpu[a].push(cpu_ms);
+            samples_1t_wall[a].push(wall_ms);
+            println!(
+                "RAW_1T round={} arm={} cpu_ms={:.3} wall_ms={:.3}",
+                r + 1,
+                arm_names[a],
+                cpu_ms,
+                wall_ms
+            );
         }
     }
     println!("=== MEDIAN 1T POST-MTF (431 blocks, 209.7 MB, {rounds} shuffled rounds) ===");
     for (a, name) in arm_names.iter().enumerate() {
-        let med = median_f64(&samples_1t[a]);
-        let mn = samples_1t[a].iter().cloned().fold(f64::INFINITY, f64::min);
-        let mx = samples_1t[a].iter().cloned().fold(0.0, f64::max);
-        println!("MED_1T arm={name:26} median={med:8.2} ms  range=[{mn:7.2}, {mx:7.2}]");
+        let mc = median_f64(&samples_1t_cpu[a]);
+        let mnc = samples_1t_cpu[a].iter().cloned().fold(f64::INFINITY, f64::min);
+        let mxc = samples_1t_cpu[a].iter().cloned().fold(0.0, f64::max);
+        let mw = median_f64(&samples_1t_wall[a]);
+        println!(
+            "MED_1T arm={name:26} cpu_med={mc:7.2} ms [{mnc:6.2}, {mxc:6.2}] | wall_med={mw:7.2} ms"
+        );
     }
 
-    let paired_summary = |num: usize, den: usize, label: &str| {
-        let ratios: Vec<f64> = (0..rounds)
-            .map(|r| samples_1t[num][r] / samples_1t[den][r])
+    let paired_1t = |num: usize, den: usize, label: &str| {
+        let r_cpu: Vec<f64> = (0..rounds)
+            .map(|r| samples_1t_cpu[num][r] / samples_1t_cpu[den][r])
             .collect();
-        let med = median_f64(&ratios);
-        let wins = ratios.iter().filter(|&&x| x < 1.0).count();
-        println!("PAIRED_1T {label:46} median_ratio={med:.4} wins={wins}/{rounds}");
+        let r_wall: Vec<f64> = (0..rounds)
+            .map(|r| samples_1t_wall[num][r] / samples_1t_wall[den][r])
+            .collect();
+        let mc = median_f64(&r_cpu);
+        let wc = r_cpu.iter().filter(|&&x| x < 1.0).count();
+        let mw = median_f64(&r_wall);
+        let ww = r_wall.iter().filter(|&&x| x < 1.0).count();
+        println!(
+            "PAIRED_1T {label:48} cpu_ratio={mc:.4} ({wc}/{rounds}) | wall_ratio={mw:.4} ({ww}/{rounds})"
+        );
     };
-    paired_summary(6, 0, "Open-Tour-Direct-v2-Tiled / O-Island-8-v2 (C2)");
-    paired_summary(6, 1, "Open-Tour-Direct-v2-Tiled / O-Island-16-v2 (C2)");
-    paired_summary(6, 3, "Open-Tour-Direct-v2-Tiled / Open-Tour-Dense (C3)");
-    paired_summary(5, 3, "Open-Tour-Direct-v2-Bulk / Open-Tour-Dense");
-    paired_summary(6, 2, "Open-Tour-Direct-v2-Tiled / Open-Shipped (C3)");
-    paired_summary(6, 4, "Open-Tour-Direct-v2-Tiled / v1-A2 (Rescue R1)");
+    paired_1t(6, 0, "Tour-Direct-v2-Tiled / O-Island-8-v2 (C2)");
+    paired_1t(6, 1, "Tour-Direct-v2-Tiled / O-Island-16-v2 (C2)");
+    paired_1t(6, 3, "Tour-Direct-v2-Tiled / Open-Tour-Dense (C3)");
+    paired_1t(6, 2, "Tour-Direct-v2-Tiled / Open-Shipped (C3)");
+    paired_1t(8, 3, "Tour-Direct-v3-Tiled / Open-Tour-Dense (R2)");
+    paired_1t(7, 3, "Tour-Direct-v3-Bulk  / Open-Tour-Dense (R2)");
+    paired_1t(8, 2, "Tour-Direct-v3-Tiled / Open-Shipped (R2)");
+    paired_1t(8, 6, "Tour-Direct-v3-Tiled / Tour-Direct-v2-Tiled");
+    paired_1t(9, 2, "Open-Coarse-16-Deferred / Open-Shipped (R3a)");
+    paired_1t(9, 3, "Open-Coarse-16-Deferred / Open-Tour-Dense");
+    paired_1t(9, 10, "Open-Coarse-16-Deferred / Coarse-16-Gather (R3b)");
+    paired_1t(10, 2, "Open-Coarse-16-Gather / Open-Shipped");
 
     // 4. Shuffled paired 1T Full End-to-End (Huffman scan + MTF/RLE2 + Inverse + RLE1 + CRC + Fold).
     let e2e_names = [
-        "E2E-Open-Shipped",
-        "E2E-Open-Tour-Dense",
-        "E2E-Open-Tour-Direct-v2-Tiled",
+        "E2E-Open-Shipped",              // 0
+        "E2E-Open-Tour-Dense",           // 1
+        "E2E-Open-Tour-Direct-v2-Tiled", // 2
+        "E2E-Open-Tour-Direct-v3-Tiled", // 3
+        "E2E-Open-Coarse-16-Deferred",   // 4
+        "E2E-Open-Coarse-16-Gather",     // 5
     ];
-    let mut run_e2e_1t = |arm_idx: usize, verify_ref: bool| -> f64 {
+    let mut run_e2e_1t = |arm_idx: usize, verify_ref: bool| -> (f64, f64) {
         let t0 = Instant::now();
+        let c0 = thread_cpu_ns();
         let mut r_runs = Runs::default();
         let mut total = 0usize;
         let mut sum = 0u64;
@@ -1761,28 +2375,97 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                 match read_item(&mut br, level, syms).unwrap() {
                     Item::Block(b) => {
                         let is_runs = runs::takes_runs(&b);
+                        if arm_idx == 4 {
+                            // E2E-Open-Coarse-16-Deferred
+                            let c = if is_runs {
+                                let n = runs::front(&b, &mut r_runs, k).unwrap();
+                                let recs = r_runs.probe_records();
+                                let counts = r_runs.probe_counts();
+                                let inj = Kernel::probe_records_injective(recs);
+                                if let Some((stats, mark, bits)) = ws.kernel.probe_construct_untimed(
+                                    recs, counts, inj, n as u32, b.orig_ptr, 16, false,
+                                    &mut ws.tmp, &mut ws.a2,
+                                ) {
+                                    let (edges, inline, lens, spelling, eligible) =
+                                        ws.kernel.probe_tables_mut(stats.retained);
+                                    if eligible
+                                        && ws.coarse_walk.walk_into(
+                                            edges, spelling, inline, lens, n, mark, bits,
+                                            &mut pieces,
+                                        )
+                                    {
+                                        unrle_coarse_pieces(
+                                            &mut pieces, &mut ws.rle_runs, &mut ws.stage, k,
+                                        )
+                                        .unwrap()
+                                        .0
+                                    } else {
+                                        ws.kernel.probe_walk_fallback(n, mark, bits, &mut ws.tmp);
+                                        let cc = rle::unrle_in_place(
+                                            &mut ws.tmp, &mut ws.rle_runs, &mut ws.stage, k,
+                                        )
+                                        .unwrap();
+                                        pieces.set_single_from_slice(&ws.tmp);
+                                        cc
+                                    }
+                                } else {
+                                    let mut l = Vec::with_capacity(n);
+                                    for &rec in recs {
+                                        l.resize(
+                                            l.len() + usize::from(rec & 0xFF),
+                                            (rec >> 8) as u8,
+                                        );
+                                    }
+                                    ws.seg.invert(&l, counts, b.orig_ptr, &mut ws.tmp);
+                                    let cc = rle::unrle_in_place(
+                                        &mut ws.tmp, &mut ws.rle_runs, &mut ws.stage, k,
+                                    )
+                                    .unwrap();
+                                    pieces.set_single_from_slice(&ws.tmp);
+                                    cc
+                                }
+                            } else {
+                                let mut l = Vec::new();
+                                let mut cnt = [0u32; 256];
+                                mibz2::mtf::mtf(&b, &mut l, &mut cnt, k).unwrap();
+                                ws.seg.invert(&l, &cnt, b.orig_ptr, &mut ws.tmp);
+                                let cc = rle::unrle_in_place(
+                                    &mut ws.tmp, &mut ws.rle_runs, &mut ws.stage, k,
+                                )
+                                .unwrap();
+                                pieces.set_single_from_slice(&ws.tmp);
+                                cc
+                            };
+                            assert_eq!(c, b.crc);
+                            combined = combined.rotate_left(1) ^ c;
+                            if verify_ref {
+                                pieces.gather_into(&mut out);
+                                assert_eq!(&out[..], &ref_all[total..total + out.len()]);
+                            }
+                            total += pieces.total_bytes();
+                            sum = pieces.fold_into(sum);
+                            syms = b.syms;
+                            syms.clear();
+                            continue;
+                        }
                         let c = if is_runs {
                             let n = runs::front(&b, &mut r_runs, k).unwrap();
                             let recs = r_runs.probe_records();
                             let counts = r_runs.probe_counts();
                             let inj = Kernel::probe_records_injective(recs);
                             if let Some((stats, mark, bits)) = ws.kernel.probe_construct_untimed(
-                                recs,
-                                counts,
-                                inj,
-                                n as u32,
-                                b.orig_ptr,
-                                16,
-                                false,
-                                &mut out,
+                                recs, counts, inj, n as u32, b.orig_ptr, 16, false, &mut out,
                                 &mut ws.a2,
                             ) {
                                 match arm_idx {
                                     0 => {
-                                        ws.kernel
-                                            .probe_walk_shipped(n, stats.retained, mark, bits, &mut out);
-                                        rle::unrle_in_place(&mut out, &mut ws.rle_runs, &mut ws.stage, k)
-                                            .unwrap()
+                                        ws.kernel.probe_walk_shipped(
+                                            n, stats.retained, mark, bits, &mut out,
+                                        );
+                                        rle::unrle_in_place(
+                                            &mut out, &mut ws.rle_runs, &mut ws.stage, k,
+                                        )
+                                        .unwrap()
                                     }
                                     1 => {
                                         let (edges, inline, lens, spelling, eligible) =
@@ -1800,10 +2483,12 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                                         if !ok {
                                             ws.kernel.probe_walk_fallback(n, mark, bits, &mut out);
                                         }
-                                        rle::unrle_in_place(&mut out, &mut ws.rle_runs, &mut ws.stage, k)
-                                            .unwrap()
+                                        rle::unrle_in_place(
+                                            &mut out, &mut ws.rle_runs, &mut ws.stage, k,
+                                        )
+                                        .unwrap()
                                     }
-                                    _ => {
+                                    2 => {
                                         let (edges, inline, lens, spelling, eligible) =
                                             ws.kernel.probe_tables_mut(stats.retained);
                                         let mut done_crc = None;
@@ -1812,22 +2497,14 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                                                 ws.tour.route(edges, mark, bits, lens.len())
                                             {
                                                 let _ = classify_dict_rle_v2(
-                                                    inline,
-                                                    lens,
-                                                    spelling,
+                                                    inline, lens, spelling,
                                                     &mut ws.tour.tagged_lens,
                                                 );
                                                 done_crc = ws
                                                     .tour
                                                     .spell_direct_v2::<true, false>(
-                                                        &ord,
-                                                        inline,
-                                                        &ws.tour.tagged_lens,
-                                                        spelling,
-                                                        n,
-                                                        k,
-                                                        &mut out,
-                                                        &mut vstats,
+                                                        &ord, inline, &ws.tour.tagged_lens,
+                                                        spelling, n, k, &mut out, &mut vstats,
                                                     )
                                                     .unwrap();
                                             }
@@ -1835,18 +2512,86 @@ fn run_bench(corpus_path: &str, rounds: usize) {
                                         match done_crc {
                                             Some(c) => c,
                                             None => {
-                                                ws.kernel
-                                                    .probe_walk_fallback(n, mark, bits, &mut out);
+                                                ws.kernel.probe_walk_fallback(
+                                                    n, mark, bits, &mut out,
+                                                );
                                                 rle::unrle_in_place(
-                                                    &mut out,
-                                                    &mut ws.rle_runs,
-                                                    &mut ws.stage,
-                                                    k,
+                                                    &mut out, &mut ws.rle_runs, &mut ws.stage, k,
                                                 )
                                                 .unwrap()
                                             }
                                         }
                                     }
+                                    3 => {
+                                        let (edges, inline, lens, spelling, eligible) =
+                                            ws.kernel.probe_tables_mut(stats.retained);
+                                        let mut done_crc = None;
+                                        if eligible {
+                                            if let Some(ord) =
+                                                ws.tour.route(edges, mark, bits, lens.len())
+                                            {
+                                                let (a4, cands, _) = compute_a4_diag(
+                                                    recs, counts, &mut ws.a4_scratch,
+                                                );
+                                                if cands == 0 {
+                                                    if ws.tour.spell_dense(
+                                                        &ord, inline, lens, spelling, n, &mut out,
+                                                    ) {
+                                                        done_crc = Some(crc::crc32(&out, k));
+                                                    }
+                                                } else {
+                                                    let _ = classify_dict_rle_v3(
+                                                        inline, lens, spelling, &a4,
+                                                        &mut ws.tour.tagged_lens,
+                                                    );
+                                                    done_crc = ws
+                                                        .tour
+                                                        .spell_direct_v3::<true, false>(
+                                                            &ord, inline, &ws.tour.tagged_lens,
+                                                            spelling, &a4, n, k, &mut out,
+                                                            &mut vstats,
+                                                        )
+                                                        .unwrap();
+                                                }
+                                            }
+                                        }
+                                        match done_crc {
+                                            Some(c) => c,
+                                            None => {
+                                                ws.kernel.probe_walk_fallback(
+                                                    n, mark, bits, &mut out,
+                                                );
+                                                rle::unrle_in_place(
+                                                    &mut out, &mut ws.rle_runs, &mut ws.stage, k,
+                                                )
+                                                .unwrap()
+                                            }
+                                        }
+                                    }
+                                    5 => {
+                                        let (edges, inline, lens, spelling, eligible) =
+                                            ws.kernel.probe_tables_mut(stats.retained);
+                                        if eligible
+                                            && ws.coarse_walk.walk_into(
+                                                edges, spelling, inline, lens, n, mark, bits,
+                                                &mut pieces,
+                                            )
+                                        {
+                                            let (cc, _) = unrle_coarse_pieces(
+                                                &mut pieces, &mut ws.rle_runs, &mut ws.stage, k,
+                                            )
+                                            .unwrap();
+                                            pieces.gather_into(&mut out);
+                                            cc
+                                        } else {
+                                            ws.kernel.probe_walk_fallback(n, mark, bits, &mut out);
+                                            rle::unrle_in_place(
+                                                &mut out, &mut ws.rle_runs, &mut ws.stage, k,
+                                            )
+                                            .unwrap()
+                                        }
+                                    }
+                                    _ => unreachable!(),
                                 }
                             } else {
                                 let mut l = Vec::with_capacity(n);
@@ -1886,14 +2631,15 @@ fn run_bench(corpus_path: &str, rounds: usize) {
         }
         assert_eq!(total, 209_700_196);
         std::hint::black_box(sum);
-        t0.elapsed().as_secs_f64() * 1000.0
+        ((thread_cpu_ns() - c0) as f64 / 1e6, t0.elapsed().as_secs_f64() * 1000.0)
     };
 
     for a in 0..e2e_names.len() {
         let _ = run_e2e_1t(a, true);
     }
-    println!("WARMUP_E2E_1T_ALL_3_ARMS_BYTE_VERIFIED=OK");
-    let mut samples_e2e: Vec<Vec<f64>> = vec![Vec::new(); e2e_names.len()];
+    println!("WARMUP_E2E_1T_ALL_6_ARMS_BYTE_VERIFIED=OK");
+    let mut samples_e2e_cpu: Vec<Vec<f64>> = vec![Vec::new(); e2e_names.len()];
+    let mut samples_e2e_wall: Vec<Vec<f64>> = vec![Vec::new(); e2e_names.len()];
     for r in 0..rounds {
         let mut order: Vec<usize> = (0..e2e_names.len()).collect();
         for i in (1..order.len()).rev() {
@@ -1902,28 +2648,49 @@ fn run_bench(corpus_path: &str, rounds: usize) {
             order.swap(i, j);
         }
         for &a in &order {
-            let ms = run_e2e_1t(a, false);
-            samples_e2e[a].push(ms);
-            println!("RAW_E2E_1T round={} arm={} ms={:.3}", r + 1, e2e_names[a], ms);
+            let (cpu_ms, wall_ms) = run_e2e_1t(a, false);
+            samples_e2e_cpu[a].push(cpu_ms);
+            samples_e2e_wall[a].push(wall_ms);
+            println!(
+                "RAW_E2E_1T round={} arm={} cpu_ms={:.3} wall_ms={:.3}",
+                r + 1,
+                e2e_names[a],
+                cpu_ms,
+                wall_ms
+            );
         }
     }
     println!("=== MEDIAN 1T FULL END-TO-END (Huffman+MTF+Inverse+RLE1+CRC+Fold, {rounds} rounds) ===");
     for (a, name) in e2e_names.iter().enumerate() {
-        let med = median_f64(&samples_e2e[a]);
-        let mn = samples_e2e[a].iter().cloned().fold(f64::INFINITY, f64::min);
-        let mx = samples_e2e[a].iter().cloned().fold(0.0, f64::max);
-        println!("MED_E2E_1T arm={name:30} median={med:8.2} ms  range=[{mn:7.2}, {mx:7.2}]");
+        let mc = median_f64(&samples_e2e_cpu[a]);
+        let mnc = samples_e2e_cpu[a].iter().cloned().fold(f64::INFINITY, f64::min);
+        let mxc = samples_e2e_cpu[a].iter().cloned().fold(0.0, f64::max);
+        let mw = median_f64(&samples_e2e_wall[a]);
+        println!(
+            "MED_E2E_1T arm={name:30} cpu_med={mc:7.2} ms [{mnc:6.2}, {mxc:6.2}] | wall_med={mw:7.2} ms"
+        );
     }
     let paired_e2e = |num: usize, den: usize, label: &str| {
-        let ratios: Vec<f64> = (0..rounds)
-            .map(|r| samples_e2e[num][r] / samples_e2e[den][r])
+        let rc: Vec<f64> = (0..rounds)
+            .map(|r| samples_e2e_cpu[num][r] / samples_e2e_cpu[den][r])
             .collect();
-        let med = median_f64(&ratios);
-        let wins = ratios.iter().filter(|&&x| x < 1.0).count();
-        println!("PAIRED_E2E_1T {label:44} median_ratio={med:.4} wins={wins}/{rounds}");
+        let rw: Vec<f64> = (0..rounds)
+            .map(|r| samples_e2e_wall[num][r] / samples_e2e_wall[den][r])
+            .collect();
+        println!(
+            "PAIRED_E2E_1T {label:46} cpu_ratio={:.4} ({}/{rounds}) | wall_ratio={:.4} ({}/{rounds})",
+            median_f64(&rc),
+            rc.iter().filter(|&&x| x < 1.0).count(),
+            median_f64(&rw),
+            rw.iter().filter(|&&x| x < 1.0).count(),
+        );
     };
-    paired_e2e(2, 1, "E2E-Tour-Direct-v2-Tiled / E2E-Tour-Dense (C3)");
-    paired_e2e(2, 0, "E2E-Tour-Direct-v2-Tiled / E2E-Open-Shipped");
+    paired_e2e(2, 1, "E2E-Tour-Direct-v2 / E2E-Tour-Dense (C3)");
+    paired_e2e(3, 1, "E2E-Tour-Direct-v3 / E2E-Tour-Dense (R2)");
+    paired_e2e(3, 0, "E2E-Tour-Direct-v3 / E2E-Open-Shipped (R2)");
+    paired_e2e(4, 0, "E2E-Coarse-16-Deferred / E2E-Open-Shipped (R3a)");
+    paired_e2e(4, 5, "E2E-Coarse-16-Deferred / Coarse-16-Gather (R3b)");
+    paired_e2e(5, 0, "E2E-Coarse-16-Gather / E2E-Open-Shipped");
 
     // 5. Ordered-lending 2T x4 screen (1,724 blocks, 838,800,784 B, exact fold 2207528678264994632).
     let tile_x4 = |x1: Vec<(IslandTape, IslandCursor)>| -> Vec<(IslandTape, IslandCursor)> {
@@ -1939,17 +2706,20 @@ fn run_bench(corpus_path: &str, rounds: usize) {
     let sup_o16 = tile_x4(sup_o16_x1);
 
     let lend_names = [
-        "Supplied-D-Island",
-        "Supplied-O-Island-8-v2",
-        "Supplied-O-Island-16-v2",
-        "Paid-O-Island-16-v2",
-        "Paid-Open-Shipped",
-        "Paid-Open-Tour-Dense",
-        "Paid-Open-Tour-Direct-v2-Tiled",
+        "Supplied-D-Island",              // 0
+        "Supplied-O-Island-8-v2",         // 1
+        "Supplied-O-Island-16-v2",        // 2
+        "Paid-O-Island-16-v2",            // 3
+        "Paid-Open-Shipped",              // 4
+        "Paid-Open-Tour-Dense",           // 5
+        "Paid-Open-Tour-Direct-v2-Tiled", // 6
+        "Paid-Open-Tour-Direct-v3-Tiled", // 7
+        "Paid-Open-Coarse-16-Deferred",   // 8
+        "Paid-Open-Coarse-16-Gather",     // 9
     ];
-    let run_lend_arm = |a: usize, reference: Option<&[u8]>| -> (f64, f64) {
+    let run_lend_arm = |a: usize, reference: Option<&[u8]>| -> (f64, f64, f64) {
         let t0 = Instant::now();
-        let (tot, sum, wait) = match a {
+        let (tot, sum, wait, cpu_ns) = match a {
             0 => run_lending_supplied(&sup_di, 2, k, reference),
             1 => run_lending_supplied(&sup_o8, 2, k, reference),
             2 => run_lending_supplied(&sup_o16, 2, k, reference),
@@ -1957,19 +2727,23 @@ fn run_bench(corpus_path: &str, rounds: usize) {
             4 => run_lending_paid(&blocks, 4, PaidMode::OpenShipped, 2, k, reference),
             5 => run_lending_paid(&blocks, 4, PaidMode::OpenTourDense, 2, k, reference),
             6 => run_lending_paid(&blocks, 4, PaidMode::OpenTourDirectV2Tiled, 2, k, reference),
+            7 => run_lending_paid(&blocks, 4, PaidMode::OpenTourDirectV3Tiled, 2, k, reference),
+            8 => run_lending_paid_coarse(&blocks, 4, 2, k, reference),
+            9 => run_lending_paid(&blocks, 4, PaidMode::OpenCoarse16Gather, 2, k, reference),
             _ => unreachable!(),
         };
-        let ms = t0.elapsed().as_secs_f64() * 1000.0;
+        let wall_ms = t0.elapsed().as_secs_f64() * 1000.0;
         assert_eq!((tot, sum), (838_800_784, 2_207_528_678_264_994_632));
-        (ms, wait.as_secs_f64() * 1000.0)
+        (cpu_ns as f64 / 1e6, wall_ms, wait.as_secs_f64() * 1000.0)
     };
 
     for a in 0..lend_names.len() {
         let _ = run_lend_arm(a, Some(&ref_all));
     }
-    println!("WARMUP_2T_X4_ALL_7_ARMS_VERIFIED_FOLD_2207528678264994632=OK");
+    println!("WARMUP_2T_X4_ALL_10_ARMS_VERIFIED_FOLD_2207528678264994632=OK");
 
-    let mut samples_2t: Vec<Vec<f64>> = vec![Vec::new(); lend_names.len()];
+    let mut samples_2t_cpu: Vec<Vec<f64>> = vec![Vec::new(); lend_names.len()];
+    let mut samples_2t_wall: Vec<Vec<f64>> = vec![Vec::new(); lend_names.len()];
     let mut waits_2t: Vec<Vec<f64>> = vec![Vec::new(); lend_names.len()];
     for r in 0..rounds {
         let mut order: Vec<usize> = (0..lend_names.len()).collect();
@@ -1979,41 +2753,53 @@ fn run_bench(corpus_path: &str, rounds: usize) {
             order.swap(i, j);
         }
         for &a in &order {
-            let (ms, wms) = run_lend_arm(a, None);
-            samples_2t[a].push(ms);
+            let (cpu_ms, wall_ms, wms) = run_lend_arm(a, None);
+            samples_2t_cpu[a].push(cpu_ms);
+            samples_2t_wall[a].push(wall_ms);
             waits_2t[a].push(wms);
             println!(
-                "RAW_2T_X4 round={} arm={} ms={:.3} wait_ms={:.3}",
+                "RAW_2T_X4 round={} arm={} cpu_ms={:.3} wall_ms={:.3} wait_ms={:.3}",
                 r + 1,
                 lend_names[a],
-                ms,
+                cpu_ms,
+                wall_ms,
                 wms
             );
         }
     }
     println!("=== MEDIAN 2T x4 ORDERED LENDING (1,724 blocks, 838.8 MB, {rounds} rounds) ===");
     for (a, name) in lend_names.iter().enumerate() {
-        let med = median_f64(&samples_2t[a]);
-        let mn = samples_2t[a].iter().cloned().fold(f64::INFINITY, f64::min);
-        let mx = samples_2t[a].iter().cloned().fold(0.0, f64::max);
+        let mc = median_f64(&samples_2t_cpu[a]);
+        let mw = median_f64(&samples_2t_wall[a]);
+        let mnw = samples_2t_wall[a].iter().cloned().fold(f64::INFINITY, f64::min);
+        let mxw = samples_2t_wall[a].iter().cloned().fold(0.0, f64::max);
         let wmed = median_f64(&waits_2t[a]);
         println!(
-            "MED_2T_X4 arm={name:30} median={med:8.2} ms  range=[{mn:7.2}, {mx:7.2}]  recv_wait={wmed:6.2} ms"
+            "MED_2T_X4 arm={name:30} cpu_med={mc:8.2} ms | wall_med={mw:8.2} ms [{mnw:7.2}, {mxw:7.2}] recv_wait={wmed:6.2} ms"
         );
     }
     let paired_2t = |num: usize, den: usize, label: &str| {
-        let ratios: Vec<f64> = (0..rounds)
-            .map(|r| samples_2t[num][r] / samples_2t[den][r])
+        let rc: Vec<f64> = (0..rounds)
+            .map(|r| samples_2t_cpu[num][r] / samples_2t_cpu[den][r])
             .collect();
-        let med = median_f64(&ratios);
-        let wins = ratios.iter().filter(|&&x| x < 1.0).count();
-        println!("PAIRED_2T_X4 {label:48} median_ratio={med:.4} wins={wins}/{rounds}");
+        let rw: Vec<f64> = (0..rounds)
+            .map(|r| samples_2t_wall[num][r] / samples_2t_wall[den][r])
+            .collect();
+        println!(
+            "PAIRED_2T_X4 {label:50} cpu_ratio={:.4} ({}/{rounds}) | wall_ratio={:.4} ({}/{rounds})",
+            median_f64(&rc),
+            rc.iter().filter(|&&x| x < 1.0).count(),
+            median_f64(&rw),
+            rw.iter().filter(|&&x| x < 1.0).count(),
+        );
     };
     paired_2t(1, 0, "Supplied-O-Island-8-v2 / Supplied-D-Island (C1)");
     paired_2t(2, 0, "Supplied-O-Island-16-v2 / Supplied-D-Island (C1)");
-    paired_2t(6, 3, "Paid-Open-Tour-Direct-v2 / Paid-O-Island-16-v2 (C2)");
-    paired_2t(6, 5, "Paid-Open-Tour-Direct-v2 / Paid-Open-Tour-Dense (C3)");
-    paired_2t(6, 4, "Paid-Open-Tour-Direct-v2 / Paid-Open-Shipped (C3)");
+    paired_2t(6, 3, "Paid-Tour-Direct-v2 / Paid-O-Island-16-v2 (C2)");
+    paired_2t(7, 5, "Paid-Tour-Direct-v3 / Paid-Open-Tour-Dense (R2)");
+    paired_2t(8, 4, "Paid-Coarse-16-Deferred / Paid-Open-Shipped (R3a)");
+    paired_2t(8, 9, "Paid-Coarse-16-Deferred / Coarse-16-Gather (R3b)");
+    paired_2t(9, 4, "Paid-Coarse-16-Gather / Paid-Open-Shipped");
 }
 
 fn main() {

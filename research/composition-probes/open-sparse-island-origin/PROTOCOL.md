@@ -112,4 +112,3 @@ In light of the subsequent validation and implementation swarms on `master` (`do
   - **R3a (Paid Acquisition-to-Delivery vs `Open-Shipped`):** Cleared iff `Open-Coarse-16-Deferred / Open-Shipped <= 0.95` on 1T post-MTF thread CPU (`>= 6/7` rounds), `< 1.00` on 1T E2E thread CPU (`>= 6/7` rounds), and `< 1.00` on 2T ×4 ordered-lending wall time (`>= 6/7` rounds), with per-worker scratch `<= 2×` single-block output.
   - **R3b (Paid Coarse-Piece Deferred vs Gather contrast — #3178 W vs J):** Report paired `Open-Coarse-16-Deferred / Open-Coarse-16-Gather` on 1T and 2T ×4 ordered lending.
   - **VM-only discipline preserved:** No physical i9 claim is inferred from VM timings; if R3a clears cleanly, record an exact candidate specification for a future independent physical i9 comparison.
-

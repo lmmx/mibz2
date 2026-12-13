@@ -477,6 +477,12 @@ def patch_overlay(src: Path) -> None:
     shutil.copy(HERE / "open_origin.rs", src / "open" / "open_origin.rs")
     swap(src / "lib.rs", "mod open;", "pub mod open;")
     swap(src / "rle.rs", "pub(crate) fn unrle_in_place(", "pub fn unrle_in_place(")
+    rle_rs = src / "rle.rs"
+    rle_rs.write_text(
+        rle_rs.read_text(encoding="utf-8")
+        + "\npub fn probe_find_runs(rle: &[u8], runs: &mut Vec<Run>, k: Kernels) -> Result<(), ErrorKind> { find_runs(rle, runs, k) }\n",
+        encoding="utf-8",
+    )
     open_rs = src / "open.rs"
     open_rs.write_text(open_rs.read_text(encoding="utf-8") + "\n" + OPEN_HOOKS, encoding="utf-8")
     runs_rs = src / "runs.rs"
@@ -484,10 +490,12 @@ def patch_overlay(src: Path) -> None:
 
 
 def sha256(p: Path) -> str:
+    """Return hex SHA-256 digest of file `p`."""
     return hashlib.sha256(p.read_bytes()).hexdigest()
 
 
 def main() -> None:
+    """Build isolated overlay rlib and probe binary."""
     if BASE.exists():
         shutil.rmtree(BASE)
     BASE.mkdir(parents=True, exist_ok=True)
