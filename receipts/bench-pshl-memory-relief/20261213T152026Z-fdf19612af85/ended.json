@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pshl-memory-relief/20261213T152026Z-fdf19612af85",
+ "ended_at": "2026-12-13T15:31:07Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pshl-memory-relief-20261213T152017Z.log",
+ "outcome": "passed",
+ "pin": "fdf19612af85eff1c8f907eb50bf3e61224d2567",
+ "recipe": "bench-pshl-memory-relief",
+ "schema": 1,
+ "started_at": "2026-12-13T15:20:26Z"
+}
