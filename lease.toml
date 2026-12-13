@@ -7,4 +7,4 @@ expires = "2026-12-13T01:03:14+00:00"
 owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-edge/"]
 mechanisms = ["workstation-queue", "scanner-edge"]
 base = "da3f0044a14f5ba51b6dc9cd6acc41e87e91de49"
-released = false
+released = true
