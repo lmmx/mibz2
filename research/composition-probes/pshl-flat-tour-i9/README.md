@@ -77,13 +77,15 @@ and paired timing, primary cell at 4 threads (3 workers), 5 rounds, no IMC panel
   including the reference by 10–50%. The screen's text "costs" are not evidence; the i9 has 12
   rounds and four guards.
 
-**Known contract caveat (peer report, `decoder-composition--flat-kernel-contract`).** Every
-Flat-based overlay here returns `None` from `Kernel::try_run_with` when its Flat arena overflows
-on a block within the kernel's cap, so that block is decoded by the slower `Cells::invert`
-fallback instead of a stock rebuild. Output stays exact (the parity above), and Wikidata ×4 has
+**Known contract caveat (peer report, `decoder-composition--flat-kernel-contract`).** A Flat
+overlay that returns `None` from `Kernel::try_run_with` when its Flat arena overflows on a block
+within the kernel's cap sends that block to the slower `Cells::invert` fallback instead of a
+stock rebuild. That is confirmed for #3204's `QT` arms and the `FT` reference path; `OSF` falls
+back inside the kernel (`induced_inline_short`); the other candidate arms are being checked
+per arm by that holding. Output stays exact either way (the parity above), and Wikidata ×4 has
 0/932 overflows, so the primary cell is unaffected; any overflow on a guard corpus is charged
-there, inside the clock, by the frozen rule. The arms are measured as the campaigns shipped
-them; an adoption port must carry the repaired in-kernel fallback that holding is preparing.
+there, inside the clock, by the frozen rule. Arms are measured as the campaigns shipped them;
+an adoption port must carry an in-kernel fallback.
 
 ## Frozen contract (physical)
 
