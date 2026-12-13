@@ -3,7 +3,7 @@
 - **Investigation:** `decoder-composition--compound-mtf-collective-front`
 - **Programme:** `decoder-composition` (`frontier/claims/decoder-composition.toml`)
 - **Continued from preserved ref:** `origin/preserve/20261212T163952Z-fef7c5/compound-mtf-collective-front` (`6c2064a210a0`) rebased onto `origin/master` (`4a099ad671c4`)
-- **Frozen contracts:** Attempt 1 ([`PROTOCOL.md`](PROTOCOL.md) §§1–3, inherited verbatim); Attempt 2 Rescue & Stage C ([`PROTOCOL.md`](PROTOCOL.md) §4, frozen at commit `0d81cdef4` prior to rescue compilation or timing)
+- **Frozen contracts:** Attempt 1 ([`PROTOCOL.md`](PROTOCOL.md) §§1–3, inherited verbatim); Attempt 2 Rescue & Stage C ([`PROTOCOL.md`](PROTOCOL.md) §4, frozen at commit `536368588` prior to rescue compilation or timing)
 - **Safety & Scope:** Zero edits to repository production `src/`, `Cargo.toml`, or `bench/workstation-queue.txt`. All AVX2+BMI1+BMI2+LZCNT+POPCNT kernels document B5 invariants, dispatch behind `has_fast_isa()`, pass exhaustive algebraic/torture/malformed-input unit tests, pass 7-corpus bit-exact parity (`490` blocks, `36,980,110` run records, `260,823,702` BWT rows, `0` mismatches across all 16 arms), and pass `objdump -dC` audit (`0` `vzeroupper` in hot loops).
 - **Host & Evidence Boundary:** All timing results are **local 2-vCPU Intel Xeon @ 2.30 GHz (Haswell-EP class, 32 KiB L1d, 256 KiB L2, AVX2/BMI1/BMI2/LZCNT/POPCNT) Linux VM diagnostics** (`rustc 1.99.1`, fat-LTO, `codegen-units = 1`, both `default` and `jcc32` builds) plus deterministic Valgrind Callgrind (`--cache-sim=yes --branch-sim=yes`, `I1=D1=32 KiB`, `LL=16 MiB`). **No physical i9-10900K measurements were run and no workstation queue entry is justified.**
 
