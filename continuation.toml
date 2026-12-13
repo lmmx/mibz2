@@ -10,5 +10,5 @@ next = "ordinary claim ledger-ci-check; rebase branch frontier/ledger-ci-require
 priority = 2
 state = "waiting"
 waiter_holder = "claude-code"
-waiter_session = "e7c500644f00"
-waiter_until = 1797180071
+waiter_session = "3b4bce200e7b"
+waiter_until = 1797181007
