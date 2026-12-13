@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 1,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "a10860e9ef779e4a",
   "custody_deadline": "2026-12-13T21:10:10Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1. Shared preference: completing the admission-completion correction #3227 (repair d8bd5fc2 on frontier/admission-completion-deadlock-repair), independent review, integration and verification of operational relief at saturated admission capacity, existing safeguards preserved. Requested 1, started 1, refused 0. No refill, successor, flux or pulse. Custody deadline 21:10:10Z; one-off checks armed.",
+  "reason": "pref swarm, owner bound 1; shared preference: completing admission-completion correction #3227 (repair d8bd5fc2). Requested 1, started 1, refused 0; no refill, successor, flux or pulse. Outcome: #3227 merged as 5ae9e61a from exact head 91b78e84 (independent review 6321765374, CI green, head-sha gates before/after); lease admission-completion-deadlock released, terminal 5ae9e61a. Restoring max_open_claims 25->15 remains the owner's decision. Native archives 1 (completed, unpushed_work=false, verified). Outstanding custody 0; pending wakeup deleted. Incidents: none. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-13T19:10:10Z",
-  "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-13T19:10:24Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T19:57:47Z"
 }
