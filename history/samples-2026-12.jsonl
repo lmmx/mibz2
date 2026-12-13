@@ -1,0 +1,1 @@
+{"m": {"code-red": ["obstructed", 44, "p"], "convergence": ["obstructed", 1, "p"], "flags": ["healthy", 0, "c"], "flow": ["regulating", 0, "c"], "incidents": ["regulating", 0, "c"], "workstation": ["obstructed", 4, "c"]}, "master": "020b19749ca6", "overall": "obstructed", "records": 2843, "t": "2026-12-13T17:56:44Z"}

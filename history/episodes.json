@@ -1,0 +1,1133 @@
+{
+ "episodes": [
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2892",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2892 (explore: decoded heights and the peripheral class (journal T8)): claim 'explore--decoded-heights-peripheral-class' not on master; reconcile registration and PR lineage. Programme investigati",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2895",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2895 (research(binary-family-at-scale): T17, c>=1 neutral recompression on attached bands is polynomial on L_k): claim 'grothendieckian-synthesis--binary-family-at-scale' not on master; reconcile ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2901",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2901 (grammar-cut-emission: T6, emission from nine cuts 1.65x faster at four workers, net loss after acquisition): claim 'decoder-composition--grammar-cut-emission' not on master; reconcile regist",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "reservation-lineage",
+   "causes": [
+    "reservation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2902",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2902 (decode_parallel whole-output first-touch: i9 REPAIR readback and rescue r1 (1 MiB pieces)): reservation belongs to a different PR (#2837); reconcile lineage; terminal check failure: pre-comm",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2904",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2904 (research(pool-delivery-delay): read back test B (UNTESTED; the frontier-admission control waited 84 MB) and queue the by): claim 'decoder-composition--pool-delivery-delay' not on master; rec",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2906",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2906 (research(rounds-vs-routing-alphabet): T1 \u2014 rounds track log n, not the routing alphabet; \u0398(\u221an) at \u03c1 = 2): claim 'grothendieckian-synthesis--rounds-vs-routing-alphabet' not on master; reconci",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2907",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2907 (research(neutral-round-kernel-cost): T15 STOP, a neutral round costs 41x the Rauzy steps it would replace): claim 'decoder-composition--neutral-round-kernel-cost' not on master; reconcile re",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2909",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2909 (research(fragmentation-census): T11 census; U reproduces 1.279r \u2212 1.220r exactly, 97.8% of atoms whole): claim 'grothendieckian-synthesis--fragmentation-census' not on master; reconcile regi",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2915",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2915 (research(two-handed-induction-at-scale): flush-left moves lower the largest-cell excess from 0.0585r to 0.0455r): claim 'grothendieckian-synthesis--two-handed-induction-at-scale' not on mast",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2916",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2916 (research: test tier hybrid scaling and certify a phase-role limit): claim 'grothendieckian-synthesis--tier-phase-hybrid-scaling' not on master; reconcile registration and PR lineage. Program",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2917",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2917 (research: independently reconstruct the zero-payment circuit gate): claim 'grothendieckian-synthesis--zero-payment-gate-reconstruction' not on master; reconcile registration and PR lineage. ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2918",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2918 (research: verify block compounding on itinerary stretch bands): claim 'grothendieckian-synthesis--itinerary-block-compounding' not on master; reconcile registration and PR lineage. Programme",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2919",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2919 (research: refute linear total block births with Fibonacci phases): claim 'grothendieckian-synthesis--phase-block-lifetimes' not on master; reconcile registration and PR lineage. Programme in",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2920",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2920 (research: predict exact observable band prices before pair rounds): claim 'grothendieckian-synthesis--observable-pair-price' not on master; reconcile registration and PR lineage. Programme i",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2921",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2921 (research(exceptional-windows-wikidata): T20: C SPREAD for neutral recompression on Wikidata; switching pays): claim 'grothendieckian-synthesis--exceptional-windows-wikidata' not on master; r",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2927",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2927 (research: build byte-exact labelled g2 constructor reference): claim 'permutation-constructor-golf--rauzy-g2-labelled-constructor' not on master; reconcile registration and PR lineage. Progr",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2929",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2929 (research(regular-points-reduction): T19 reduction changes nothing measurable on 233 Wikidata blocks): claim 'decoder-composition--regular-points-reduction' not on master; reconcile registrat",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2933",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2933 (research: verify T42 certified hybrid bounds and prove T44 contiguity scoring dichotomy): claim 'grothendieckian-synthesis--certified-hybrid-boundary-scoring' not on master; reconcile regist",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2934",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2934 (research: hybrid tier completion distribution, 19:22Z witnesses and band lifetimes): claim 'grothendieckian-synthesis--hybrid-completion-five-letter-bounds' not on master; reconcile registra",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2935",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2935 (research: resolve T35-T37 hybrid induction scaling, soft budgets and witnesses): claim 'grothendieckian-synthesis--hybrid-budget-induction-bounds' not on master; reconcile registration and P",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2936",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2936 (research(fused-four-colour-guarded-hybrid): verify T46 fused 4-colour guard and T49 replications): claim 'grothendieckian-synthesis--fused-four-colour-guarded-hybrid' not on master; reconcil",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2937",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2937 (research(hybrid-uniform-union): test T39 union and refute 19:22Z Q2 certificate route): claim 'grothendieckian-synthesis--hybrid-uniform-union' not on master; reconcile registration and PR l",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2938",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2938 (research: replicate and stress-test 19:43Z claims (T49)): claim 'grothendieckian-synthesis--t49-1943z-adversarial-replication' not on master; reconcile registration and PR lineage. Programme",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2943",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2943 (research: certify Cells next-slot read overlap): claim 'grothendieckian-synthesis--cells-next-slot-readiness' not on master; reconcile registration and PR lineage. Programme investigations h",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "registration-lineage",
+   "causes": [
+    "registration-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2982",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2982 (test(open): record pinned direct tie stop and phase measurements): claim 'endpoint-direct-tie' not on master; reconcile registration and PR lineage.",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2991",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2991 (research: derive AT-1 chain tuples from marked positions): claim 'permutation-product-discovery--at1-marked-position-adapter' not on master; reconcile registration and PR lineage. Programme ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2992",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2992 (research: certify terminal bytes of run-head spans): claim 'permutation-product-discovery--at1-true-match-contract' not on master; reconcile registration and PR lineage. Programme investigat",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2994",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2994 (research: embed weighted list ranks in run-length BWT): claim 'permutation-product-discovery--at1-weighted-list-embedding' not on master; reconcile registration and PR lineage. Programme inv",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2995",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2995 (research: separate threshold discovery from selected chain endpoints): claim 'grothendieckian-synthesis--at1-threshold-selection' not on master; reconcile registration and PR lineage. Progra",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2996",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2996 (research: bound affine gap doubling with exact AT-1 checks): claim 'permutation-product-discovery--at1-gap-affine-doubling' not on master; reconcile registration and PR lineage. Programme in",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2997",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2997 (Verify completed-source copies through Open slab storage): claim 'decoder-composition--open-deferred-copy-storage' not on master; reconcile registration and PR lineage. Programme investigati",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:2998",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #2998 (research: establish exact miss accounting for Open copy skips): claim 'grothendieckian-synthesis--open-cache-deletion-contract' not on master; reconcile registration and PR lineage. Programm",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3001",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3001 (research: measure Open cross-segment publication and edge-line reuse): claim 'grothendieckian-synthesis--open-lockstep-line-reuse' not on master; reconcile registration and PR lineage. Progr",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3003",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3003 (Price completed-donor folded assembly against M2): claim 'decoder-composition--open-folded-assembly' not on master; reconcile registration and PR lineage. Programme investigations have no cl",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3004",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3004 (Bound no-copy overlap separately from refill service): claim 'decoder-composition--t116-event-dag-bounds' not on master; reconcile registration and PR lineage. Programme investigations have ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3006",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3006 (Certify additive refill floors without double counting shared lines): claim 'grothendieckian-synthesis--t116-refill-support-bound' not on master; reconcile registration and PR lineage. Progr",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3008",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3008 (Bound overlapping-stream refills with fractional line certificates): claim 'grothendieckian-synthesis--t116-refill-cover-bound' not on master; reconcile registration and PR lineage. Programm",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3009",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3009 (Bound paid queries on the opposite-schedule anchor witness): claim 'grothendieckian-synthesis--t116-anchor-query-certificate' not on master; reconcile registration and PR lineage. Programme ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3011",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3011 (Screen direct seven-edge band formation and record scoped STOP): claim 'decoder-composition--direct-seven-edge-shared-header' not on master; reconcile registration and PR lineage. Programme ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3014",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3014 (research: count spelling reuse inside certified cut groups): claim 'permutation-constructor-golf--certified-group-spelling' not on master; reconcile registration and PR lineage. Programme in",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3015",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3015 (Count live link changes across certified cut groups): claim 'decoder-composition--certified-group-link-delta' not on master; reconcile registration and PR lineage. Programme investigations h",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3055",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3055 (synthesis(bulk-write-inverse-design): backward bulk-write obstructions and Flat-Tape / Width-k Flat Horizon duality): claim 'grothendieckian-synthesis--bulk-write-inverse-design' not on mast",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3073",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3073 (research(open): test shared-action laws inside Open's bounded-slab four-lane evaluator): claim 'decoder-composition--open-four-lane-shared-actions' not on master; reconcile registration and ",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "investigation-lineage",
+   "causes": [
+    "investigation-lineage"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "code-red:pr:3237",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "PR #3237 (research(open): OSF out-scratch flat and out-tail tour in src behind out-scratch-flat): claim 'decoder-composition--osf-production-port' not on master; reconcile registration and PR lineage.",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "recovery-remedy",
+   "causes": [
+    "recovery-remedy"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "recovery:claim:anticipatory-research-flow",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Eligible recovery remedy claim:anticipatory-research-flow for workstation-supply",
+   "worst": "regulating"
+  },
+  {
+   "cause": "recovery-remedy",
+   "causes": [
+    "recovery-remedy"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "recovery:claim:release-swarm-scope",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "code-red",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Eligible recovery remedy claim:release-swarm-scope for release:release-swarm-scope",
+   "worst": "regulating"
+  },
+  {
+   "cause": "recurring",
+   "causes": [
+    "recurring"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "incidents:recurring:protocol-ambiguity",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "`protocol-ambiguity` recurring: 23 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+   "worst": "regulating"
+  },
+  {
+   "cause": "recurring",
+   "causes": [
+    "recurring"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "incidents:recurring:push-refused",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "`push-refused` recurring: 10 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+   "worst": "regulating"
+  },
+  {
+   "cause": "recurring",
+   "causes": [
+    "recurring"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "incidents:recurring:tool-failure",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "`tool-failure` recurring: 7 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+   "worst": "regulating"
+  },
+  {
+   "cause": "recurring",
+   "causes": [
+    "recurring"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "incidents:recurring:tool-unavailable",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "incidents",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "`tool-unavailable` recurring: 27 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+   "worst": "regulating"
+  },
+  {
+   "cause": "starved-review-ready",
+   "causes": [
+    "starved-review-ready"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:review:decode-parallel-prefault-output",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "Starved queue while decode-parallel-prefault-output waits only on review/merge of #2902",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "starved-actionable",
+   "causes": [
+    "starved-actionable"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:path:anticipatory-research-flow",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "Starved queue with an unheld shortest path: anticipatory-research-flow",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "capability",
+   "causes": [
+    "capability"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:capability:decoder-composition",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Starved queue; decoder-composition needs long-context, rust, which a fresh sibling lacks",
+   "worst": "regulating"
+  },
+  {
+   "cause": "capability",
+   "causes": [
+    "capability"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:capability:permutation-constructor-golf",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Starved queue; permutation-constructor-golf needs math, rust, which a fresh sibling lacks",
+   "worst": "regulating"
+  },
+  {
+   "cause": "in-progress",
+   "causes": [
+    "in-progress"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:moving:pulse-local-custody-barrier",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "pulse-local-custody-barrier: awaiting review pointer verification",
+   "worst": "regulating"
+  },
+  {
+   "cause": "in-progress",
+   "causes": [
+    "in-progress"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:moving:take-review-post-merge-owner-step",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "take-review-post-merge-owner-step: awaiting review pointer verification",
+   "worst": "regulating"
+  },
+  {
+   "cause": "attempt-unresolved",
+   "causes": [
+    "attempt-unresolved"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:attempt:bench-release-scaling:ad7679f13328",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "bench-release-scaling at ad7679f13328 attempt bench-release-scaling/20261213T015622Z-ad7679f13328: failed",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "attempt-unresolved",
+   "causes": [
+    "attempt-unresolved"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "workstation:attempt:bench-pooled-division-i9:b42499532d50",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "workstation",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "bench-pooled-division-i9 at b42499532d50 attempt bench-pooled-division-i9/20261207T021258Z-b42499532d50: recovery-required",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "actionable",
+   "causes": [
+    "actionable"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "convergence:release-swarm-scope",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "obstructed",
+   "summary": "release-swarm-scope [actionable]: next read, verify SHA-256 and judge bench-crossover (dd2b9517), bench-release-preflight (22360deb). passed over by 691 acquisitions in 151.7 h since the next action b",
+   "worst": "obstructed"
+  },
+  {
+   "cause": "owner-gate",
+   "causes": [
+    "owner-gate"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "convergence:three-arm-experiment",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "three-arm-experiment [owner-gate]: next owner decision three-arm-experiment. owner-only gate (decision listed once below; no agent pressure, no polling)",
+   "worst": "regulating"
+  },
+  {
+   "cause": "owner-gate",
+   "causes": [
+    "owner-gate"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "convergence:stabilise-read-block",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "stabilise-read-block [owner-gate]: next owner decision stabilise-read-block. owner-only gate (decision listed once below; no agent pressure, no polling)",
+   "worst": "regulating"
+  },
+  {
+   "cause": "owner-gate",
+   "causes": [
+    "owner-gate"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "convergence:codex-env-github-api",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "codex-env-github-api [owner-gate]: next owner decision codex-env-github-api. owner-only gate (decision listed once below; no agent pressure, no polling)",
+   "worst": "regulating"
+  },
+  {
+   "cause": "capability-blocked",
+   "causes": [
+    "capability-blocked"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "convergence:decode-parallel-prefault-output",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "convergence",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "decode-parallel-prefault-output [capability-blocked]: next read, verify SHA-256, and record verdict for bench-whole-output-prefault-i9 (origin/evidence d68dbe51 (20261208T122547Z-200ea4b8f318-batch-00",
+   "worst": "regulating"
+  },
+  {
+   "cause": "owner-intervention",
+   "causes": [
+    "owner-intervention"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "flow:ceiling-interventions",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "flow",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "The owner changed max_open_claims 2 times in 14 days (2026-12-08: 15, 2026-12-13: 25). Repeated manual relief of the same constraint is evidence that it is not self-regulating",
+   "worst": "regulating"
+  },
+  {
+   "cause": "regulatory-demand",
+   "causes": [
+    "regulatory-demand"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "flow:regulatory-demand",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "flow",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "22 regulatory obligation(s); 9 eligible action(s): admit:continuation-watch-disposition-fence, admit:flux-equivalent-peer-custody, admit:merged-review-card-closure, admit:pulse-durable-terminal-receip",
+   "worst": "regulating"
+  },
+  {
+   "cause": "congestion",
+   "causes": [
+    "congestion"
+   ],
+   "first_observed": "2026-12-13T17:56:44Z",
+   "key": "flow:integration-congestion",
+   "last_observed": "2026-12-13T17:56:44Z",
+   "mechanism": "flow",
+   "observations": 1,
+   "records_at_start": 2843,
+   "records_since": "2026-12-13T17:56:44Z",
+   "recurrence": 0,
+   "state": "regulating",
+   "summary": "Integration congestion: 57 PR(s) awaiting review or merge against 40 merged in 6 h (flux pauses recruitment on this)",
+   "worst": "regulating"
+  }
+ ],
+ "revisions": {
+  "frontier/tools/convergence.py": "9d7b25e03c83",
+  "frontier/tools/frontier.py": "f51bcbccb8b7",
+  "frontier/tools/health.py": "3616e282d0ae",
+  "frontier/tools/pressure_relief.py": "638d93a23a42",
+  "frontier/tools/swarm.py": "6578be18c55d"
+ }
+}

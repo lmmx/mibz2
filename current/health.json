@@ -1,0 +1,3146 @@
+{
+ "schema": "mibz2.swarm-health/1",
+ "observed_at": "2026-12-13T17:56:44Z",
+ "source": {
+  "repository": "lmmx/mibz2",
+  "master": "020b19749ca633f6f163182070f999bffb2a97ad",
+  "checkout": "1df3a96f3c927f6fc3d8a52c989bce37f8bda7a6",
+  "generator": "frontier/tools/health.py",
+  "generator_revision": "3616e282d0ae",
+  "revisions": {
+   "frontier/tools/convergence.py": "9d7b25e03c83",
+   "frontier/tools/frontier.py": "f51bcbccb8b7",
+   "frontier/tools/health.py": "3616e282d0ae",
+   "frontier/tools/pressure_relief.py": "638d93a23a42",
+   "frontier/tools/swarm.py": "6578be18c55d"
+  },
+  "capabilities_assumed": [
+   "repo-write",
+   "shell"
+  ],
+  "workflow_run": null,
+  "collection_seconds": 40.4,
+  "sensor_seconds": {
+   "code-red": 19.4,
+   "incidents": 0.4,
+   "flags": 0.0,
+   "workstation": 0.0,
+   "convergence": 6.1,
+   "flow": 2.8
+  }
+ },
+ "freshness": {
+  "expected_interval_minutes": 30,
+  "stale_after_minutes": 120,
+  "rule": "A reader computes age = now - observed_at. Past stale_after_minutes the snapshot says nothing about current health."
+ },
+ "overall": {
+  "state": "obstructed",
+  "summary": "Obstructed: CODE RED, Workstation supply, Convergence.",
+  "states": {
+   "code-red": "obstructed",
+   "incidents": "regulating",
+   "flags": "healthy",
+   "workstation": "obstructed",
+   "convergence": "obstructed",
+   "flow": "regulating"
+  }
+ },
+ "mechanisms": [
+  {
+   "id": "code-red",
+   "name": "CODE RED",
+   "meaning": "Integration obstructions: unresolved PRs with failed checks, lineage mismatches, conflicts or impossible acquisition paths",
+   "state": "obstructed",
+   "summary": "The swarm's brief shows 53 CODE RED alarm(s) (42 investigation-lineage, 6 admission-unobserved, 3 ancestry-unknown-unobserved, 1 reservation-lineage, 1 registration-lineage): 44 observed obstructions, 9 the sensor could not fully observe; 2 independently takeable remedies.",
+   "completeness": "partial",
+   "issues": [
+    "PR scan bounded to 12 of 57 linked PRs"
+   ],
+   "metrics": {
+    "alarms": 53,
+    "eligible_remedies": 2,
+    "not_takeable_roots": 65,
+    "by_cause": {
+     "investigation-lineage": 42,
+     "reservation-lineage": 1,
+     "registration-lineage": 1,
+     "admission-unobserved": 6,
+     "ancestry-unknown-unobserved": 3
+    },
+    "open_prs": 77
+   },
+   "conditions": [
+    {
+     "key": "code-red:pr:2892",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2892 (explore: decoded heights and the peripheral class (journal T8)): claim 'explore--decoded-heights-peripheral-class' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2892",
+      "explore--decoded-heights-peripheral-class"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2892 at 31770b376973",
+       "url": "https://github.com/lmmx/mibz2/pull/2892"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'explore--decoded-heights-peripheral-class' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:28:22Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2895",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2895 (research(binary-family-at-scale): T17, c>=1 neutral recompression on attached bands is polynomial on L_k): claim 'grothendieckian-synthesis--binary-family-at-scale' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2895",
+      "grothendieckian-synthesis--binary-family-at-scale"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2895 at c898ed3cc441",
+       "url": "https://github.com/lmmx/mibz2/pull/2895"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--binary-family-at-scale' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:29:26Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2901",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2901 (grammar-cut-emission: T6, emission from nine cuts 1.65x faster at four workers, net loss after acquisition): claim 'decoder-composition--grammar-cut-emission' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2901",
+      "decoder-composition--grammar-cut-emission"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2901 at 90c57cb35394",
+       "url": "https://github.com/lmmx/mibz2/pull/2901"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--grammar-cut-emission' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:33:14Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2902",
+     "state": "obstructed",
+     "cause": "reservation-lineage",
+     "summary": "PR #2902 (decode_parallel whole-output first-touch: i9 REPAIR readback and rescue r1 (1 MiB pieces)): reservation belongs to a different PR (#2837); reconcile lineage; terminal check failure: pre-commit (all files), preview, rust.",
+     "affected": [
+      "#2902",
+      "decode-parallel-prefault-output"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2902 at 965262f2a75e",
+       "url": "https://github.com/lmmx/mibz2/pull/2902"
+      },
+      {
+       "label": "claim decode-parallel-prefault-output",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/decode-parallel-prefault-output.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "external: needs rust, workstation",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-08T18:33:52Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2904",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2904 (research(pool-delivery-delay): read back test B (UNTESTED; the frontier-admission control waited 84 MB) and queue the by): claim 'decoder-composition--pool-delivery-delay' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2904",
+      "decoder-composition--pool-delivery-delay"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2904 at 3e5de91e808f",
+       "url": "https://github.com/lmmx/mibz2/pull/2904"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--pool-delivery-delay' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:34:15Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2906",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2906 (research(rounds-vs-routing-alphabet): T1 \u2014 rounds track log n, not the routing alphabet; \u0398(\u221an) at \u03c1 = 2): claim 'grothendieckian-synthesis--rounds-vs-routing-alphabet' not on master; reconcile registration and PR lineage; terminal check failure: check. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2906",
+      "grothendieckian-synthesis--rounds-vs-routing-alphabet"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2906 at 797eaa6752d1",
+       "url": "https://github.com/lmmx/mibz2/pull/2906"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--rounds-vs-routing-alphabet' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:35:48Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2907",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2907 (research(neutral-round-kernel-cost): T15 STOP, a neutral round costs 41x the Rauzy steps it would replace): claim 'decoder-composition--neutral-round-kernel-cost' not on master; reconcile registration and PR lineage; terminal check failure: check. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2907",
+      "decoder-composition--neutral-round-kernel-cost"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2907 at 173ebc64d47a",
+       "url": "https://github.com/lmmx/mibz2/pull/2907"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--neutral-round-kernel-cost' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:36:37Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2909",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2909 (research(fragmentation-census): T11 census; U reproduces 1.279r \u2212 1.220r exactly, 97.8% of atoms whole): claim 'grothendieckian-synthesis--fragmentation-census' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2909",
+      "grothendieckian-synthesis--fragmentation-census"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2909 at 0aa88573fcc0",
+       "url": "https://github.com/lmmx/mibz2/pull/2909"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--fragmentation-census' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:37:33Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2915",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2915 (research(two-handed-induction-at-scale): flush-left moves lower the largest-cell excess from 0.0585r to 0.0455r): claim 'grothendieckian-synthesis--two-handed-induction-at-scale' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2915",
+      "grothendieckian-synthesis--two-handed-induction-at-scale"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2915 at 5c6ae200aff4",
+       "url": "https://github.com/lmmx/mibz2/pull/2915"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--two-handed-induction-at-scale' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:42:38Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2916",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2916 (research: test tier hybrid scaling and certify a phase-role limit): claim 'grothendieckian-synthesis--tier-phase-hybrid-scaling' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2916",
+      "grothendieckian-synthesis--tier-phase-hybrid-scaling"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2916 at 7b524f6135f6",
+       "url": "https://github.com/lmmx/mibz2/pull/2916"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--tier-phase-hybrid-scaling' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:44:12Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2917",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2917 (research: independently reconstruct the zero-payment circuit gate): claim 'grothendieckian-synthesis--zero-payment-gate-reconstruction' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2917",
+      "grothendieckian-synthesis--zero-payment-gate-reconstruction"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2917 at 25ce3fa97c49",
+       "url": "https://github.com/lmmx/mibz2/pull/2917"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--zero-payment-gate-reconstruction' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:45:18Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2918",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2918 (research: verify block compounding on itinerary stretch bands): claim 'grothendieckian-synthesis--itinerary-block-compounding' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2918",
+      "grothendieckian-synthesis--itinerary-block-compounding"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2918 at f5e6993704dd",
+       "url": "https://github.com/lmmx/mibz2/pull/2918"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--itinerary-block-compounding' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:45:53Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2919",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2919 (research: refute linear total block births with Fibonacci phases): claim 'grothendieckian-synthesis--phase-block-lifetimes' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2919",
+      "grothendieckian-synthesis--phase-block-lifetimes"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2919 at b5f5d1d3d596",
+       "url": "https://github.com/lmmx/mibz2/pull/2919"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--phase-block-lifetimes' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:47:51Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2920",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2920 (research: predict exact observable band prices before pair rounds): claim 'grothendieckian-synthesis--observable-pair-price' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2920",
+      "grothendieckian-synthesis--observable-pair-price"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2920 at 2c41ccfb2899",
+       "url": "https://github.com/lmmx/mibz2/pull/2920"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--observable-pair-price' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:49:11Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2921",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2921 (research(exceptional-windows-wikidata): T20: C SPREAD for neutral recompression on Wikidata; switching pays): claim 'grothendieckian-synthesis--exceptional-windows-wikidata' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2921",
+      "grothendieckian-synthesis--exceptional-windows-wikidata"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2921 at 560ea261907c",
+       "url": "https://github.com/lmmx/mibz2/pull/2921"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--exceptional-windows-wikidata' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T18:53:06Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2927",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2927 (research: build byte-exact labelled g2 constructor reference): claim 'permutation-constructor-golf--rauzy-g2-labelled-constructor' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2927",
+      "permutation-constructor-golf--rauzy-g2-labelled-constructor"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2927 at 0ca2ebf958c2",
+       "url": "https://github.com/lmmx/mibz2/pull/2927"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-constructor-golf--rauzy-g2-labelled-constructor' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T19:11:26Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2929",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2929 (research(regular-points-reduction): T19 reduction changes nothing measurable on 233 Wikidata blocks): claim 'decoder-composition--regular-points-reduction' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2929",
+      "decoder-composition--regular-points-reduction"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2929 at c79408edaaff",
+       "url": "https://github.com/lmmx/mibz2/pull/2929"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--regular-points-reduction' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T19:21:44Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2933",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2933 (research: verify T42 certified hybrid bounds and prove T44 contiguity scoring dichotomy): claim 'grothendieckian-synthesis--certified-hybrid-boundary-scoring' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2933",
+      "grothendieckian-synthesis--certified-hybrid-boundary-scoring"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2933 at c8c247bf158d",
+       "url": "https://github.com/lmmx/mibz2/pull/2933"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--certified-hybrid-boundary-scoring' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:01:41Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2934",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2934 (research: hybrid tier completion distribution, 19:22Z witnesses and band lifetimes): claim 'grothendieckian-synthesis--hybrid-completion-five-letter-bounds' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2934",
+      "grothendieckian-synthesis--hybrid-completion-five-letter-bounds"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2934 at 4283fcc48140",
+       "url": "https://github.com/lmmx/mibz2/pull/2934"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--hybrid-completion-five-letter-bounds' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:01:51Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2935",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2935 (research: resolve T35-T37 hybrid induction scaling, soft budgets and witnesses): claim 'grothendieckian-synthesis--hybrid-budget-induction-bounds' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2935",
+      "grothendieckian-synthesis--hybrid-budget-induction-bounds"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2935 at 62e4212aaa06",
+       "url": "https://github.com/lmmx/mibz2/pull/2935"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--hybrid-budget-induction-bounds' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:03:18Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2936",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2936 (research(fused-four-colour-guarded-hybrid): verify T46 fused 4-colour guard and T49 replications): claim 'grothendieckian-synthesis--fused-four-colour-guarded-hybrid' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2936",
+      "grothendieckian-synthesis--fused-four-colour-guarded-hybrid"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2936 at 985a6f55a5f4",
+       "url": "https://github.com/lmmx/mibz2/pull/2936"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--fused-four-colour-guarded-hybrid' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:06:29Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2937",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2937 (research(hybrid-uniform-union): test T39 union and refute 19:22Z Q2 certificate route): claim 'grothendieckian-synthesis--hybrid-uniform-union' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2937",
+      "grothendieckian-synthesis--hybrid-uniform-union"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2937 at 8663318a382c",
+       "url": "https://github.com/lmmx/mibz2/pull/2937"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--hybrid-uniform-union' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:08:03Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2938",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2938 (research: replicate and stress-test 19:43Z claims (T49)): claim 'grothendieckian-synthesis--t49-1943z-adversarial-replication' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2938",
+      "grothendieckian-synthesis--t49-1943z-adversarial-replication"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2938 at fbf8a60da255",
+       "url": "https://github.com/lmmx/mibz2/pull/2938"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--t49-1943z-adversarial-replication' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-08T20:31:01Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2943",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2943 (research: certify Cells next-slot read overlap): claim 'grothendieckian-synthesis--cells-next-slot-readiness' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2943",
+      "grothendieckian-synthesis--cells-next-slot-readiness"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2943 at 8d2a22b9d738",
+       "url": "https://github.com/lmmx/mibz2/pull/2943"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--cells-next-slot-readiness' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-09T02:22:10Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2982",
+     "state": "obstructed",
+     "cause": "registration-lineage",
+     "summary": "PR #2982 (test(open): record pinned direct tie stop and phase measurements): claim 'endpoint-direct-tie' not on master; reconcile registration and PR lineage.",
+     "affected": [
+      "#2982",
+      "endpoint-direct-tie"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2982 at 9c9259e4358d",
+       "url": "https://github.com/lmmx/mibz2/pull/2982"
+      },
+      {
+       "label": "claim endpoint-direct-tie",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/endpoint-direct-tie.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'endpoint-direct-tie' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T00:34:59Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2991",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2991 (research: derive AT-1 chain tuples from marked positions): claim 'permutation-product-discovery--at1-marked-position-adapter' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2991",
+      "permutation-product-discovery--at1-marked-position-adapter"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2991 at 2416959ad5ad",
+       "url": "https://github.com/lmmx/mibz2/pull/2991"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-product-discovery--at1-marked-position-adapter' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T09:50:31Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2992",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2992 (research: certify terminal bytes of run-head spans): claim 'permutation-product-discovery--at1-true-match-contract' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2992",
+      "permutation-product-discovery--at1-true-match-contract"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2992 at 5869e75e24de",
+       "url": "https://github.com/lmmx/mibz2/pull/2992"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-product-discovery--at1-true-match-contract' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T09:53:49Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2994",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2994 (research: embed weighted list ranks in run-length BWT): claim 'permutation-product-discovery--at1-weighted-list-embedding' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2994",
+      "permutation-product-discovery--at1-weighted-list-embedding"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2994 at 79829595874b",
+       "url": "https://github.com/lmmx/mibz2/pull/2994"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-product-discovery--at1-weighted-list-embedding' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T09:54:21Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2995",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2995 (research: separate threshold discovery from selected chain endpoints): claim 'grothendieckian-synthesis--at1-threshold-selection' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2995",
+      "grothendieckian-synthesis--at1-threshold-selection"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2995 at 1670b6ed0b53",
+       "url": "https://github.com/lmmx/mibz2/pull/2995"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--at1-threshold-selection' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T09:56:19Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2996",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2996 (research: bound affine gap doubling with exact AT-1 checks): claim 'permutation-product-discovery--at1-gap-affine-doubling' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2996",
+      "permutation-product-discovery--at1-gap-affine-doubling"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2996 at 87e7fd8f99b2",
+       "url": "https://github.com/lmmx/mibz2/pull/2996"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-product-discovery--at1-gap-affine-doubling' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T10:04:15Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2997",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2997 (Verify completed-source copies through Open slab storage): claim 'decoder-composition--open-deferred-copy-storage' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2997",
+      "decoder-composition--open-deferred-copy-storage"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2997 at 419d5617a4c8",
+       "url": "https://github.com/lmmx/mibz2/pull/2997"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--open-deferred-copy-storage' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T12:43:50Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:2998",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #2998 (research: establish exact miss accounting for Open copy skips): claim 'grothendieckian-synthesis--open-cache-deletion-contract' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#2998",
+      "grothendieckian-synthesis--open-cache-deletion-contract"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2998 at 6d3ff21b8cda",
+       "url": "https://github.com/lmmx/mibz2/pull/2998"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--open-cache-deletion-contract' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T12:43:53Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3001",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3001 (research: measure Open cross-segment publication and edge-line reuse): claim 'grothendieckian-synthesis--open-lockstep-line-reuse' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3001",
+      "grothendieckian-synthesis--open-lockstep-line-reuse"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3001 at ea634ee06d0d",
+       "url": "https://github.com/lmmx/mibz2/pull/3001"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--open-lockstep-line-reuse' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T12:46:19Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3003",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3003 (Price completed-donor folded assembly against M2): claim 'decoder-composition--open-folded-assembly' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3003",
+      "decoder-composition--open-folded-assembly"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3003 at ef32a92857e1",
+       "url": "https://github.com/lmmx/mibz2/pull/3003"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--open-folded-assembly' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T13:27:17Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3004",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3004 (Bound no-copy overlap separately from refill service): claim 'decoder-composition--t116-event-dag-bounds' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3004",
+      "decoder-composition--t116-event-dag-bounds"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3004 at 2c680e5ce0c2",
+       "url": "https://github.com/lmmx/mibz2/pull/3004"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--t116-event-dag-bounds' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T14:14:04Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3006",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3006 (Certify additive refill floors without double counting shared lines): claim 'grothendieckian-synthesis--t116-refill-support-bound' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3006",
+      "grothendieckian-synthesis--t116-refill-support-bound"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3006 at 135fbb3b7260",
+       "url": "https://github.com/lmmx/mibz2/pull/3006"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--t116-refill-support-bound' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T14:16:21Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3008",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3008 (Bound overlapping-stream refills with fractional line certificates): claim 'grothendieckian-synthesis--t116-refill-cover-bound' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3008",
+      "grothendieckian-synthesis--t116-refill-cover-bound"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3008 at 806e6b7a2631",
+       "url": "https://github.com/lmmx/mibz2/pull/3008"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--t116-refill-cover-bound' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T14:17:21Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3009",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3009 (Bound paid queries on the opposite-schedule anchor witness): claim 'grothendieckian-synthesis--t116-anchor-query-certificate' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3009",
+      "grothendieckian-synthesis--t116-anchor-query-certificate"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3009 at 63b804e2514d",
+       "url": "https://github.com/lmmx/mibz2/pull/3009"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--t116-anchor-query-certificate' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T14:18:27Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3011",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3011 (Screen direct seven-edge band formation and record scoped STOP): claim 'decoder-composition--direct-seven-edge-shared-header' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3011",
+      "decoder-composition--direct-seven-edge-shared-header"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3011 at 58ae5358b20d",
+       "url": "https://github.com/lmmx/mibz2/pull/3011"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--direct-seven-edge-shared-header' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T18:55:55Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3014",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3014 (research: count spelling reuse inside certified cut groups): claim 'permutation-constructor-golf--certified-group-spelling' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3014",
+      "permutation-constructor-golf--certified-group-spelling"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3014 at 8ca32e0917b9",
+       "url": "https://github.com/lmmx/mibz2/pull/3014"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'permutation-constructor-golf--certified-group-spelling' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T22:01:15Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3015",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3015 (Count live link changes across certified cut groups): claim 'decoder-composition--certified-group-link-delta' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3015",
+      "decoder-composition--certified-group-link-delta"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3015 at 42b4f0fdc122",
+       "url": "https://github.com/lmmx/mibz2/pull/3015"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--certified-group-link-delta' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-10T22:03:50Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3030",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3030 (chore(frontier): consolidate sparse-trigram-consumer into permutation-product-discovery): claim sparse-trigram-consumer is not admitted and PR #3030's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3030",
+      "sparse-trigram-consumer"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3030 at b74a15707d27",
+       "url": "https://github.com/lmmx/mibz2/pull/3030"
+      },
+      {
+       "label": "claim sparse-trigram-consumer",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/sparse-trigram-consumer.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "external: needs math, rust",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-11T10:13:42Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3055",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3055 (synthesis(bulk-write-inverse-design): backward bulk-write obstructions and Flat-Tape / Width-k Flat Horizon duality): claim 'grothendieckian-synthesis--bulk-write-inverse-design' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3055",
+      "grothendieckian-synthesis--bulk-write-inverse-design"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3055 at 72374e6ee953",
+       "url": "https://github.com/lmmx/mibz2/pull/3055"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'grothendieckian-synthesis--bulk-write-inverse-design' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-12T09:07:23Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3073",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3073 (research(open): test shared-action laws inside Open's bounded-slab four-lane evaluator): claim 'decoder-composition--open-four-lane-shared-actions' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3073",
+      "decoder-composition--open-four-lane-shared-actions"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3073 at 0441cad284dd",
+       "url": "https://github.com/lmmx/mibz2/pull/3073"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--open-four-lane-shared-actions' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-12T13:47:54Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "code-red:pr:3217",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3217 (frontier: admit ledger-ci-check to open): claim ledger-ci-check is not admitted and PR #3217's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3217",
+      "ledger-ci-check"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3217 at ffab2eb13112",
+       "url": "https://github.com/lmmx/mibz2/pull/3217"
+      },
+      {
+       "label": "claim ledger-ci-check",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/ledger-ci-check.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim ledger-ci-check is not admitted and PR #3217's exact diff was not observed; admission route unknown",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:04:57Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3218",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3218 (frontier: regulation skips retained ideas and charges free open-claim slots once): claim regulatory-admit-retention is not admitted and PR #3218's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3218",
+      "regulatory-admit-retention"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3218 at 56179d4d9dc5",
+       "url": "https://github.com/lmmx/mibz2/pull/3218"
+      },
+      {
+       "label": "claim regulatory-admit-retention",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/regulatory-admit-retention.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim regulatory-admit-retention is not admitted and PR #3218's exact diff was not observed; admission route unknown",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:06:15Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3219",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3219 (frontier: release-stranded, independent recovery of a stranded terminal reservation): claim stranded-lease-recovery is not admitted and PR #3219's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3219",
+      "stranded-lease-recovery"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3219 at fedf0a0603f8",
+       "url": "https://github.com/lmmx/mibz2/pull/3219"
+      },
+      {
+       "label": "claim stranded-lease-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/stranded-lease-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim stranded-lease-recovery is not admitted and PR #3219's exact diff was not observed; admission route unknown",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:07:33Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3223",
+     "state": "unknown",
+     "cause": "ancestry-unknown-unobserved",
+     "summary": "PR #3223 (feat(frontier): read-only release swarm scope projection): PR #3223 head d8952fccd9372aae11491071a91a43f4da234244: producer-base ancestry unknown for 75fecd9c11d5c7e3bd4be7269824ff867c88af6c; cannot advertise take-review.",
+     "affected": [
+      "#3223",
+      "release-swarm-scope"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3223 at d8952fccd937",
+       "url": "https://github.com/lmmx/mibz2/pull/3223"
+      },
+      {
+       "label": "claim release-swarm-scope",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/release-swarm-scope.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "unknown: PR #3223 head d8952fccd9372aae11491071a91a43f4da234244: producer-base ancestry unknown for 75fecd9c11d5c7e3bd4be7269824ff867c88af6c; cannot advertise take-review",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-13T16:09:02Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3224",
+     "state": "unknown",
+     "cause": "ancestry-unknown-unobserved",
+     "summary": "PR #3224 (frontier: re-read holds after reconciliation only when a release was attempted (admission-read-window slice 2)): PR #3224 head adabe3152af879b6bf747af97434fd8c338f7623: producer-base ancestry unknown for 7171cff14cdaf966d34913c36eef057d60dea691; cannot advertise take-review.",
+     "affected": [
+      "#3224",
+      "admission-read-window"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3224 at adabe3152af8",
+       "url": "https://github.com/lmmx/mibz2/pull/3224"
+      },
+      {
+       "label": "claim admission-read-window",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/admission-read-window.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "unknown: PR #3224 head adabe3152af879b6bf747af97434fd8c338f7623: producer-base ancestry unknown for 7171cff14cdaf966d34913c36eef057d60dea691; cannot advertise take-review",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-13T16:09:36Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3225",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3225 (frontier: admit admission-completion-deadlock): claim admission-completion-deadlock is not admitted and PR #3225's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3225",
+      "admission-completion-deadlock"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3225 at e985b308759f",
+       "url": "https://github.com/lmmx/mibz2/pull/3225"
+      },
+      {
+       "label": "claim admission-completion-deadlock",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/admission-completion-deadlock.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim admission-completion-deadlock is not admitted and PR #3225's exact diff was not observed; admission route unknown",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:09:42Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3227",
+     "state": "unknown",
+     "cause": "admission-unobserved",
+     "summary": "PR #3227 (frontier: let an investigation complete its reviewed queue row without open-claim capacity): claim admission-completion-deadlock is not admitted and PR #3227's exact diff was not observed; admission route unknown.",
+     "affected": [
+      "#3227",
+      "admission-completion-deadlock"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3227 at 17227509fb77",
+       "url": "https://github.com/lmmx/mibz2/pull/3227"
+      },
+      {
+       "label": "claim admission-completion-deadlock",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/admission-completion-deadlock.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim admission-completion-deadlock is not admitted and PR #3227's exact diff was not observed; admission route unknown",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:10:30Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3231",
+     "state": "unknown",
+     "cause": "ancestry-unknown-unobserved",
+     "summary": "PR #3231 (frontier: recover admission PRs whose consolidator released before integrating): PR #3231 head 0d5587b1c80710d368c9ed869504acd85fc44a89: producer-base ancestry unknown for 556290a506da770ec438719ac186f040ec2c3250; cannot advertise take-review.",
+     "affected": [
+      "#3231",
+      "admission-pr-consolidation-lease-ancestry"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3231 at 0d5587b1c807",
+       "url": "https://github.com/lmmx/mibz2/pull/3231"
+      },
+      {
+       "label": "claim admission-pr-consolidation-lease-ancestry",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/admission-pr-consolidation-lease-ancestry.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "unknown: PR #3231 head 0d5587b1c80710d368c9ed869504acd85fc44a89: producer-base ancestry unknown for 556290a506da770ec438719ac186f040ec2c3250; cannot advertise take-review",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work and lies outside this swarm"
+     },
+     "since": "2026-12-13T16:19:06Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction"
+    },
+    {
+     "key": "code-red:pr:3237",
+     "state": "obstructed",
+     "cause": "investigation-lineage",
+     "summary": "PR #3237 (research(open): OSF out-scratch flat and out-tail tour in src behind out-scratch-flat): claim 'decoder-composition--osf-production-port' not on master; reconcile registration and PR lineage. Programme investigations have no claim card by design (CAPABILITIES.md), so the recovery sensor cannot classify this PR; that sensor defect is recorded in claim investigation-pr-recovery (status idea). The PR is nonetheless unintegrated and no remedy is advertised.",
+     "affected": [
+      "#3237",
+      "decoder-composition--osf-production-port"
+     ],
+     "evidence": [
+      {
+       "label": "PR #3237 at 033d91d9eb0c",
+       "url": "https://github.com/lmmx/mibz2/pull/3237"
+      },
+      {
+       "label": "sensor defect: investigation-pr-recovery",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/investigation-pr-recovery.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "blocked: claim 'decoder-composition--osf-production-port' not on master; reconcile registration and PR lineage",
+      "how": "no independently takeable remedy is sensed; the blocker itself is the work"
+     },
+     "since": "2026-12-13T16:45:39Z",
+     "since_basis": "PR opened",
+     "relief": "the PR is merged, closed or its exact head no longer shows this obstruction",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "recovery:claim:anticipatory-research-flow",
+     "state": "regulating",
+     "cause": "recovery-remedy",
+     "summary": "Eligible recovery remedy claim:anticipatory-research-flow for workstation-supply",
+     "affected": [],
+     "evidence": [],
+     "remedy": {
+      "takeable": true,
+      "action": "claim:anticipatory-research-flow",
+      "how": "acquire atomically before substantive work"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "the originating observation clears",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "recovery:claim:release-swarm-scope",
+     "state": "regulating",
+     "cause": "recovery-remedy",
+     "summary": "Eligible recovery remedy claim:release-swarm-scope for release:release-swarm-scope",
+     "affected": [],
+     "evidence": [],
+     "remedy": {
+      "takeable": true,
+      "action": "claim:release-swarm-scope",
+      "how": "acquire atomically before substantive work"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "the originating observation clears",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    }
+   ],
+   "relief": "Each obstructed PR merges, closes or loses its obstruction at its exact head. A report, flag or new claim about it is not relief.",
+   "sources": [
+    {
+     "label": "CODE RED rule",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/README.md#the-loop-autonomous-work-towards-10-gbs"
+    },
+    {
+     "label": "Sensor: pressure_relief.py",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/tools/pressure_relief.py"
+    }
+   ]
+  },
+  {
+   "id": "incidents",
+   "name": "Incidents",
+   "meaning": "Reported failures of the harness, tools, integration or protocol, and whether each has been reviewed",
+   "state": "regulating",
+   "summary": "4 regulating. `protocol-ambiguity` recurring: 23 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+   "completeness": "complete",
+   "issues": [],
+   "metrics": {
+    "reports": 381,
+    "unreviewed": 0,
+    "reports_7d": 82,
+    "by_kind_7d": {
+     "tool-unavailable": 27,
+     "protocol-ambiguity": 23,
+     "push-refused": 10,
+     "tool-failure": 7,
+     "merge-refused": 2,
+     "duplicated-work": 2,
+     "stale-hold": 2,
+     "corrupted-write": 2,
+     "permission-denied": 1,
+     "attribution-leak": 1,
+     "integration-refused": 1,
+     "custody": 1,
+     "launch-capability": 1,
+     "integration-blocked": 1,
+     "quota-exhausted": 1
+    },
+    "dispositions": {
+     "tracked": 123,
+     "resolved": 119,
+     "duplicate": 37,
+     "transient": 102
+    }
+   },
+   "conditions": [
+    {
+     "key": "incidents:recurring:protocol-ambiguity",
+     "state": "regulating",
+     "cause": "recurring",
+     "summary": "`protocol-ambiguity` recurring: 23 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+     "affected": [],
+     "evidence": [
+      {
+       "label": "incident records",
+       "url": "https://github.com/lmmx/mibz2/blob/swarm/incidents/incidents.json"
+      }
+     ],
+     "remedy": {
+      "takeable": null,
+      "action": "the claim tracking the cause",
+      "how": "read the 'tracked' receipts for the claim that owns it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "new `protocol-ambiguity` reports stop arriving",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "incidents:recurring:push-refused",
+     "state": "regulating",
+     "cause": "recurring",
+     "summary": "`push-refused` recurring: 10 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+     "affected": [],
+     "evidence": [
+      {
+       "label": "incident records",
+       "url": "https://github.com/lmmx/mibz2/blob/swarm/incidents/incidents.json"
+      }
+     ],
+     "remedy": {
+      "takeable": null,
+      "action": "the claim tracking the cause",
+      "how": "read the 'tracked' receipts for the claim that owns it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "new `push-refused` reports stop arriving",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "incidents:recurring:tool-failure",
+     "state": "regulating",
+     "cause": "recurring",
+     "summary": "`tool-failure` recurring: 7 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+     "affected": [],
+     "evidence": [
+      {
+       "label": "incident records",
+       "url": "https://github.com/lmmx/mibz2/blob/swarm/incidents/incidents.json"
+      }
+     ],
+     "remedy": {
+      "takeable": null,
+      "action": "the claim tracking the cause",
+      "how": "read the 'tracked' receipts for the claim that owns it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "new `tool-failure` reports stop arriving",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "incidents:recurring:tool-unavailable",
+     "state": "regulating",
+     "cause": "recurring",
+     "summary": "`tool-unavailable` recurring: 27 reports in 7 days, all reviewed. Receipts account for reports; they do not stop a recurring cause",
+     "affected": [],
+     "evidence": [
+      {
+       "label": "incident records",
+       "url": "https://github.com/lmmx/mibz2/blob/swarm/incidents/incidents.json"
+      }
+     ],
+     "remedy": {
+      "takeable": null,
+      "action": "the claim tracking the cause",
+      "how": "read the 'tracked' receipts for the claim that owns it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "new `tool-unavailable` reports stop arriving",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    }
+   ],
+   "relief": "Each report receives a receipt. A recurring kind is relieved only when new reports of it stop arriving, not when receipts are written.",
+   "sources": [
+    {
+     "label": "Incident rules",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/incidents/README.md"
+    },
+    {
+     "label": "Off-master records",
+     "url": "https://github.com/lmmx/mibz2/blob/swarm/incidents/incidents.json"
+    }
+   ]
+  },
+  {
+   "id": "flags",
+   "name": "Flags",
+   "meaning": "Evidence-backed objections that hold their scope until a different agent resolves them",
+   "state": "healthy",
+   "summary": "No open flags.",
+   "completeness": "complete",
+   "issues": [],
+   "metrics": {
+    "open": 0,
+    "overdue": 0
+   },
+   "conditions": [],
+   "relief": "An open flag is the immune system working; it is pathological only when it stays undispositioned on live work.",
+   "sources": [
+    {
+     "label": "Flag rules",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/flags/README.md"
+    }
+   ]
+  },
+  {
+   "id": "workstation",
+   "name": "Workstation supply",
+   "meaning": "Whether useful physical validation reaches the i9 workstation queue and returns evidence",
+   "state": "obstructed",
+   "summary": "4 obstructed, 4 regulating. Starved queue while decode-parallel-prefault-output waits only on review/merge of #2902",
+   "completeness": "complete",
+   "issues": [],
+   "metrics": {
+    "queue": "starved",
+    "queue_reason": "all 52 ready/* queue entries already have archived evidence",
+    "runnable": [],
+    "pressure": "active (derived effective P1 for shortest eligible path; declared claim priorities unchanged)",
+    "recent_receipts": [
+     {
+      "recipe": "bench-pshl-flat-tour-i9",
+      "state": "evidenced",
+      "attempt": "bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f"
+     },
+     {
+      "recipe": "bench-pshl-memory-relief",
+      "state": "evidenced",
+      "attempt": "bench-pshl-memory-relief/20261213T152026Z-fdf19612af85"
+     },
+     {
+      "recipe": "bench-deferred-placement",
+      "state": "evidenced",
+      "attempt": "bench-deferred-placement/20261213T091359Z-4adb481e39bd"
+     },
+     {
+      "recipe": "bench-release-scaling",
+      "state": "evidenced",
+      "attempt": "bench-release-scaling/20261213T020542Z-67aa05c1f6e4"
+     },
+     {
+      "recipe": "bench-release-scaling",
+      "state": "failed",
+      "attempt": "bench-release-scaling/20261213T015622Z-ad7679f13328"
+     },
+     {
+      "recipe": "bench-release-scaling",
+      "state": "evidenced",
+      "attempt": "bench-release-scaling/20261213T000815Z-97c58e60f937"
+     }
+    ]
+   },
+   "conditions": [
+    {
+     "key": "workstation:review:decode-parallel-prefault-output",
+     "state": "obstructed",
+     "cause": "starved-review-ready",
+     "summary": "Starved queue while decode-parallel-prefault-output waits only on review/merge of #2902",
+     "affected": [
+      "decode-parallel-prefault-output",
+      "#2902"
+     ],
+     "evidence": [
+      {
+       "label": "PR #2902",
+       "url": "https://github.com/lmmx/mibz2/pull/2902"
+      }
+     ],
+     "remedy": {
+      "takeable": true,
+      "action": "exact-head review or integration of decode-parallel-prefault-output",
+      "how": "`take-review` the PR; no new work slot required"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a runnable ready pin is queued",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:path:anticipatory-research-flow",
+     "state": "obstructed",
+     "cause": "starved-actionable",
+     "summary": "Starved queue with an unheld shortest path: anticipatory-research-flow",
+     "affected": [
+      "anticipatory-research-flow"
+     ],
+     "evidence": [
+      {
+       "label": "anticipatory-research-flow",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/anticipatory-research-flow.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": true,
+      "action": "claim anticipatory-research-flow",
+      "how": "`frontier.py claim` (P1 effective while the queue is starved)"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a frozen, reviewed recipe is queued for it",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:capability:decoder-composition",
+     "state": "regulating",
+     "cause": "capability",
+     "summary": "Starved queue; decoder-composition needs long-context, rust, which a fresh sibling lacks",
+     "affected": [
+      "decoder-composition"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": false,
+      "action": "a participant with long-context, rust",
+      "how": "report the unmet capability; do not work around it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a capable participant takes it",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:capability:permutation-constructor-golf",
+     "state": "regulating",
+     "cause": "capability",
+     "summary": "Starved queue; permutation-constructor-golf needs math, rust, which a fresh sibling lacks",
+     "affected": [
+      "permutation-constructor-golf"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": false,
+      "action": "a participant with math, rust",
+      "how": "report the unmet capability; do not work around it"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a capable participant takes it",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:moving:pulse-local-custody-barrier",
+     "state": "regulating",
+     "cause": "in-progress",
+     "summary": "pulse-local-custody-barrier: awaiting review pointer verification",
+     "affected": [
+      "pulse-local-custody-barrier"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": null,
+      "action": "",
+      "how": ""
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "its recipe reaches the queue",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:moving:take-review-post-merge-owner-step",
+     "state": "regulating",
+     "cause": "in-progress",
+     "summary": "take-review-post-merge-owner-step: awaiting review pointer verification",
+     "affected": [
+      "take-review-post-merge-owner-step"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": null,
+      "action": "",
+      "how": ""
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "its recipe reaches the queue",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:attempt:bench-release-scaling:ad7679f13328",
+     "state": "obstructed",
+     "cause": "attempt-unresolved",
+     "summary": "bench-release-scaling at ad7679f13328 attempt bench-release-scaling/20261213T015622Z-ad7679f13328: failed",
+     "affected": [
+      "bench-release-scaling"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": false,
+      "action": "owner-only workstation inspection",
+      "how": "preserve the run; never rerun its pin"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "the receipt interpreter sees final evidence",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "workstation:attempt:bench-pooled-division-i9:b42499532d50",
+     "state": "obstructed",
+     "cause": "attempt-unresolved",
+     "summary": "bench-pooled-division-i9 at b42499532d50 attempt bench-pooled-division-i9/20261207T021258Z-b42499532d50: recovery-required",
+     "affected": [
+      "bench-pooled-division-i9"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": false,
+      "action": "owner-only workstation inspection",
+      "how": "preserve the run; never rerun its pin"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "the receipt interpreter sees final evidence",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    }
+   ],
+   "relief": "A useful runnable pin is queued, and every started attempt returns exact-pin evidence. An empty queue with nothing useful to run is healthy.",
+   "sources": [
+    {
+     "label": "Replenishment rule",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/README.md#the-loop-autonomous-work-towards-10-gbs"
+    },
+    {
+     "label": "Queue",
+     "url": "https://github.com/lmmx/mibz2/blob/master/bench/workstation-queue.txt"
+    },
+    {
+     "label": "Evidence branch",
+     "url": "https://github.com/lmmx/mibz2/commits/evidence"
+    }
+   ]
+  },
+  {
+   "id": "convergence",
+   "name": "Convergence",
+   "meaning": "Whether mature results move to a disposition, or are passed over, re-pinned or buried in follow-ons",
+   "state": "obstructed",
+   "summary": "1 obstructed, 4 regulating, 3 unknown. release-swarm-scope [actionable]: next read, verify SHA-256 and judge bench-crossover (dd2b9517), bench-release-preflight (22360deb). passed over by 691 acquisitions in 151.7 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
+   "completeness": "partial",
+   "issues": [
+    "3 chain(s) of unknown state"
+   ],
+   "metrics": {
+    "chains": 8,
+    "pressure": 1,
+    "owner_decisions": [
+     "codex-env-github-api: Add `api.github.com` and GitHub Actions artifact/log storage redirect hosts (including the Actions results-receiver log-storage host) to the",
+     "stabilise-read-block: Public API stability decision (delivery-copyout stop_test / RULES D): approve whether to expose StreamDecoder::read_block as a Drop-recyclin",
+     "three-arm-experiment: Deferred by owner; fresh spending approval required only after hardening and a revised, capped pilot proposal (RULES D)"
+    ]
+   },
+   "conditions": [
+    {
+     "key": "convergence:release-swarm-scope",
+     "state": "obstructed",
+     "cause": "actionable",
+     "summary": "release-swarm-scope [actionable]: next read, verify SHA-256 and judge bench-crossover (dd2b9517), bench-release-preflight (22360deb). passed over by 691 acquisitions in 151.7 h since the next action became eligible; pin history unrecorded (ready tags keep none)",
+     "affected": [
+      "release-swarm-scope"
+     ],
+     "evidence": [
+      {
+       "label": "release-swarm-scope",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/release-swarm-scope.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": true,
+      "action": "read, verify SHA-256 and judge bench-crossover (dd2b9517), bench-release-preflight (22360deb)",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": 151.7,
+      "next_wait_hours": 151.7
+     },
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "convergence:three-arm-experiment",
+     "state": "regulating",
+     "cause": "owner-gate",
+     "summary": "three-arm-experiment [owner-gate]: next owner decision three-arm-experiment. owner-only gate (decision listed once below; no agent pressure, no polling)",
+     "affected": [
+      "three-arm-experiment"
+     ],
+     "evidence": [
+      {
+       "label": "three-arm-experiment",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/three-arm-experiment.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "owner decision three-arm-experiment",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": 411.8,
+      "next_wait_hours": 411.8
+     },
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "convergence:stabilise-read-block",
+     "state": "regulating",
+     "cause": "owner-gate",
+     "summary": "stabilise-read-block [owner-gate]: next owner decision stabilise-read-block. owner-only gate (decision listed once below; no agent pressure, no polling)",
+     "affected": [
+      "stabilise-read-block"
+     ],
+     "evidence": [
+      {
+       "label": "stabilise-read-block",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/stabilise-read-block.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "owner decision stabilise-read-block",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": 407.6,
+      "next_wait_hours": 407.6
+     },
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "convergence:codex-env-github-api",
+     "state": "regulating",
+     "cause": "owner-gate",
+     "summary": "codex-env-github-api [owner-gate]: next owner decision codex-env-github-api. owner-only gate (decision listed once below; no agent pressure, no polling)",
+     "affected": [
+      "codex-env-github-api"
+     ],
+     "evidence": [
+      {
+       "label": "codex-env-github-api",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/codex-env-github-api.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "owner decision codex-env-github-api",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": 317.6,
+      "next_wait_hours": 317.6
+     },
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "convergence:decode-parallel-prefault-output",
+     "state": "regulating",
+     "cause": "capability-blocked",
+     "summary": "decode-parallel-prefault-output [capability-blocked]: next read, verify SHA-256, and record verdict for bench-whole-output-prefault-i9 (origin/evidence d68dbe51 (20261208T122547Z-200ea4b8f318-batch-0001); registered comparative-development for investigation decode-parallel-prefault-output). needs rust, workstation (unmet here; report, do not work around)",
+     "affected": [
+      "decode-parallel-prefault-output"
+     ],
+     "evidence": [
+      {
+       "label": "decode-parallel-prefault-output",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/decode-parallel-prefault-output.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "read, verify SHA-256, and record verdict for bench-whole-output-prefault-i9 (origin/evidence d68dbe51 (20261208T122547Z-200ea4b8f318-batch-0001); registered comparative-development for investigation decode-parallel-prefault-output)",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": 125.4,
+      "next_wait_hours": 125.4
+     },
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "convergence:decoder-composition",
+     "state": "unknown",
+     "cause": "unknown",
+     "summary": "decoder-composition [unknown]: next ambiguous recipe join (bench-oracle-crossing-nocopy, bench-oracle-crossing-mreal, bench-oracle-crossing-lend, bench-oracle-crossing-faithful, bench-oracle-crossing-realscan, bench-oracle-crossing-pool, bench-pool-thread-counters, bench-pool-delivery-delay, bench-pool-contention-competitor). unknown: missing ambiguous recipe join; unknown: missing stage unknown",
+     "affected": [
+      "decoder-composition"
+     ],
+     "evidence": [
+      {
+       "label": "decoder-composition",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/decoder-composition.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "ambiguous recipe join (bench-oracle-crossing-nocopy, bench-oracle-crossing-mreal, bench-oracle-crossing-lend, bench-oracle-crossing-faithful, bench-oracle-crossing-realscan, bench-oracle-crossing-pool, bench-pool-thread-counters, bench-pool-delivery-delay, bench-pool-contention-competitor)",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": null,
+      "next_wait_hours": null
+     }
+    },
+    {
+     "key": "convergence:explore",
+     "state": "unknown",
+     "cause": "unknown",
+     "summary": "explore [unknown]: next ambiguous recipe join (bench-coop-policy-paired, bench-coop-workers-knee, bench-coop-policy-smt). unknown: missing ambiguous recipe join; unknown: missing stage unknown",
+     "affected": [
+      "explore"
+     ],
+     "evidence": [
+      {
+       "label": "explore",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/explore.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "ambiguous recipe join (bench-coop-policy-paired, bench-coop-workers-knee, bench-coop-policy-smt)",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": null,
+      "next_wait_hours": null
+     }
+    },
+    {
+     "key": "convergence:release-0-5-24-a6a",
+     "state": "unknown",
+     "cause": "unknown",
+     "summary": "release-0-5-24-a6a [unknown]: next next release gate (ship-completion pressure, #1341). unknown: missing structured next release gate (until #1341 lands)",
+     "affected": [
+      "release-0-5-24-a6a"
+     ],
+     "evidence": [
+      {
+       "label": "release-0-5-24-a6a",
+       "url": "https://github.com/lmmx/mibz2/blob/master/frontier/claims/release-0-5-24-a6a.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": false,
+      "action": "next release gate (ship-completion pressure, #1341)",
+      "how": "the chain's next disposition, acquired atomically"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "a recorded disposition (integration, publication or a scoped STOP)",
+     "metrics": {
+      "mature_hours": null,
+      "next_wait_hours": null
+     }
+    }
+   ],
+   "relief": "The next action of each pressured chain is taken and recorded.",
+   "sources": [
+    {
+     "label": "Sensor: convergence.py",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/tools/convergence.py"
+    }
+   ]
+  },
+  {
+   "id": "flow",
+   "name": "Sensate flow",
+   "meaning": "Admission occupancy, regulatory demand, recruitment flow and integration throughput",
+   "state": "regulating",
+   "summary": "3 regulating. The owner changed max_open_claims 2 times in 14 days (2026-12-08: 15, 2026-12-13: 25). Repeated manual relief of the same constraint is evidence that it is not self-regulating",
+   "completeness": "complete",
+   "issues": [],
+   "metrics": {
+    "open_claims": 20,
+    "max_open_claims": 25,
+    "ideas": 33,
+    "admission_blocked": 0,
+    "regulatory_demand": 22,
+    "regulatory_eligible": 9,
+    "pending_integrations": 57,
+    "merged_6h": 40,
+    "active_runs": 14,
+    "median_merge_hours_recent": 0.1
+   },
+   "conditions": [
+    {
+     "key": "flow:ceiling-interventions",
+     "state": "regulating",
+     "cause": "owner-intervention",
+     "summary": "The owner changed max_open_claims 2 times in 14 days (2026-12-08: 15, 2026-12-13: 25). Repeated manual relief of the same constraint is evidence that it is not self-regulating",
+     "affected": [],
+     "evidence": [
+      {
+       "label": "config.toml history",
+       "url": "https://github.com/lmmx/mibz2/commits/master/frontier/config.toml"
+      }
+     ],
+     "remedy": {
+      "takeable": null,
+      "action": "",
+      "how": ""
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "occupancy stays below the ceiling without further owner changes",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "flow:regulatory-demand",
+     "state": "regulating",
+     "cause": "regulatory-demand",
+     "summary": "22 regulatory obligation(s); 9 eligible action(s): admit:continuation-watch-disposition-fence, admit:flux-equivalent-peer-custody, admit:merged-review-card-closure, admit:pulse-durable-terminal-receipts, admit:research-intent-pressure, claim:anticipatory-research-flow",
+     "affected": [
+      "admission-completion-deadlock",
+      "admission-pr-consolidation-lease-ancestry",
+      "admission-read-window",
+      "anticipatory-research-flow",
+      "codex-env-github-api",
+      "continuation-watch-disposition-fence",
+      "flux-equivalent-peer-custody",
+      "ledger-ci-check",
+      "merged-review-card-closure",
+      "performance-tradeoff-pressure",
+      "pressure-convergence-refinement",
+      "pulse-durable-terminal-receipts",
+      "pulse-local-custody-barrier",
+      "quota-stopped-clone-salvage",
+      "regulatory-admit-retention",
+      "release-swarm-scope",
+      "research-intent-pressure",
+      "sensed-remedy-single-acquisition",
+      "standing-instruction-context-budget",
+      "stranded-lease-recovery",
+      "take-review-terminal-successor-pr",
+      "workstation-duration-pressure"
+     ],
+     "evidence": [],
+     "remedy": {
+      "takeable": true,
+      "action": "admit:continuation-watch-disposition-fence, admit:flux-equivalent-peer-custody, admit:merged-review-card-closure, admit:pulse-durable-terminal-receipts, admit:research-intent-pressure, claim:anticipatory-research-flow",
+      "how": "acquire atomically; `swarm.py regulate` bounds any launch"
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    },
+    {
+     "key": "flow:integration-congestion",
+     "state": "regulating",
+     "cause": "congestion",
+     "summary": "Integration congestion: 57 PR(s) awaiting review or merge against 40 merged in 6 h (flux pauses recruitment on this)",
+     "affected": [],
+     "evidence": [],
+     "remedy": {
+      "takeable": null,
+      "action": "",
+      "how": ""
+     },
+     "since": null,
+     "since_basis": null,
+     "relief": "exact-head review, readback or integration of pending work",
+     "episode": {
+      "first_observed": "2026-12-13T17:56:44Z",
+      "observed_hours": 0.0,
+      "observations": 1,
+      "recurrence": 0,
+      "records_added": 0,
+      "persistent_despite_activity": false
+     }
+    }
+   ],
+   "relief": "Saturation should suppress new obligations while existing ones still complete. Relief is completion, not a raised ceiling or a new report.",
+   "sources": [
+    {
+     "label": "Sensate backpressure",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/sensate-backpressure.md"
+    },
+    {
+     "label": "Swarm runbook",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/SWARM.md"
+    },
+    {
+     "label": "Admission ceiling",
+     "url": "https://github.com/lmmx/mibz2/blob/master/frontier/config.toml"
+    }
+   ]
+  }
+ ],
+ "activity": {
+  "incidents": 212,
+  "flags": 9,
+  "deltas": 1732,
+  "claims": 340,
+  "incident_records_off_master": 550
+ },
+ "trends": {
+  "admission_ceiling": {
+   "source": "git log -p frontier/config.toml on master",
+   "changes": [
+    {
+     "date": "2026-11-26",
+     "max_open_claims": 12
+    },
+    {
+     "date": "2026-12-08",
+     "max_open_claims": 15
+    },
+    {
+     "date": "2026-12-13",
+     "max_open_claims": 25
+    }
+   ]
+  },
+  "incidents": {
+   "source": "incident filenames (report time) and receipt record times on master and swarm/incidents",
+   "reports_per_day_30d": [
+    {
+     "date": "2026-11-28",
+     "reports": 16
+    },
+    {
+     "date": "2026-11-29",
+     "reports": 21
+    },
+    {
+     "date": "2026-11-30",
+     "reports": 20
+    },
+    {
+     "date": "2026-12-01",
+     "reports": 59
+    },
+    {
+     "date": "2026-12-02",
+     "reports": 140
+    },
+    {
+     "date": "2026-12-03",
+     "reports": 25
+    },
+    {
+     "date": "2026-12-04",
+     "reports": 5
+    },
+    {
+     "date": "2026-12-06",
+     "reports": 19
+    },
+    {
+     "date": "2026-12-07",
+     "reports": 13
+    },
+    {
+     "date": "2026-12-08",
+     "reports": 21
+    },
+    {
+     "date": "2026-12-09",
+     "reports": 15
+    },
+    {
+     "date": "2026-12-10",
+     "reports": 14
+    },
+    {
+     "date": "2026-12-11",
+     "reports": 6
+    },
+    {
+     "date": "2026-12-12",
+     "reports": 4
+    },
+    {
+     "date": "2026-12-13",
+     "reports": 3
+    }
+   ],
+   "review_latency_hours_by_week": [
+    {
+     "week": "2026-11-23",
+     "reviewed": 37,
+     "median": 0.6,
+     "p90": 3.8
+    },
+    {
+     "week": "2026-11-30",
+     "reviewed": 264,
+     "median": 3.3,
+     "p90": 96.4
+    },
+    {
+     "week": "2026-12-07",
+     "reviewed": 76,
+     "median": 42.5,
+     "p90": 109.8
+    }
+   ]
+  },
+  "completion": {
+   "source": "merged pull requests (GitHub API), open-to-merge hours",
+   "daily_14d": [
+    {
+     "date": "2026-12-08",
+     "merged": 23,
+     "administrative": 0,
+     "other": 23,
+     "median_open_to_merge_hours": 0.4,
+     "median_open_to_merge_hours_other": 0.4
+    },
+    {
+     "date": "2026-12-09",
+     "merged": 50,
+     "administrative": 8,
+     "other": 42,
+     "median_open_to_merge_hours": 0.1,
+     "median_open_to_merge_hours_other": 0.1
+    },
+    {
+     "date": "2026-12-10",
+     "merged": 14,
+     "administrative": 3,
+     "other": 11,
+     "median_open_to_merge_hours": 0.3,
+     "median_open_to_merge_hours_other": 0.2
+    },
+    {
+     "date": "2026-12-11",
+     "merged": 33,
+     "administrative": 5,
+     "other": 28,
+     "median_open_to_merge_hours": 0.2,
+     "median_open_to_merge_hours_other": 0.2
+    },
+    {
+     "date": "2026-12-12",
+     "merged": 91,
+     "administrative": 14,
+     "other": 77,
+     "median_open_to_merge_hours": 0.1,
+     "median_open_to_merge_hours_other": 0.1
+    },
+    {
+     "date": "2026-12-13",
+     "merged": 76,
+     "administrative": 15,
+     "other": 61,
+     "median_open_to_merge_hours": 0.1,
+     "median_open_to_merge_hours_other": 0.1
+    }
+   ]
+  }
+ },
+ "notes": [
+  "checkout 1df3a96f3c92 differs from origin/master 020b19749ca6; card-derived readings may lag"
+ ],
+ "role": "Observation only. Nothing here acquires, assigns, prioritises or launches work, and no regulatory mechanism reads it.",
+ "history": {
+  "since": "2026-12-13T17:56:44Z",
+  "samples": 1,
+  "samples_7d": 1,
+  "state_share_7d": {
+   "code-red": {
+    "obstructed": 1.0
+   },
+   "incidents": {
+    "regulating": 1.0
+   },
+   "flags": {
+    "healthy": 1.0
+   },
+   "workstation": {
+    "obstructed": 1.0
+   },
+   "convergence": {
+    "obstructed": 1.0
+   },
+   "flow": {
+    "regulating": 1.0
+   }
+  },
+  "verified_reliefs": 0,
+  "unverified_endings": 0,
+  "relief_hours_median": {},
+  "recurring": [],
+  "longest_open_obstructions": [
+   {
+    "key": "code-red:pr:2892",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2895",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2901",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2902",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2904",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2906",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2907",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2909",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2915",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   },
+   {
+    "key": "code-red:pr:2916",
+    "first_observed": "2026-12-13T17:56:44Z",
+    "observed_hours": 0.0,
+    "recurrence": 0,
+    "unobserved_since": null
+   }
+  ],
+  "timeline": [
+   {
+    "t": "2026-12-13T17:56:44Z",
+    "overall": "obstructed",
+    "code-red": "obstructed",
+    "incidents": "regulating",
+    "flags": "healthy",
+    "workstation": "obstructed",
+    "convergence": "obstructed",
+    "flow": "regulating"
+   }
+  ]
+ }
+}
