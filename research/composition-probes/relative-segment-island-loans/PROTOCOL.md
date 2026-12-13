@@ -75,4 +75,3 @@ Reconsidering premises after the #3173/#3183 swarms — specifically #3178 (`def
 - **PARTIAL (useful paid capability / scoped ceiling):** Beats `B0` cleanly on post-construction CPU (`< 0.95x`, IQR upper `< 0.98`) and/or 1W/2W full decode (`< 1.00x`) with coarse `<= 193` slices/block and reduced memory/scratch traffic, while quantifying the exact remaining MTF+Open construction ceiling.
 - **NEGATIVE / STOP:** Fails to beat `B0` on paired post-construction CPU (`>= 1.00x`) or full 1W paid CPU (`>= 1.00x`).
 - No workstation queue dispatch in this investigation; if PASS or strong PARTIAL on post-construction + 2W lending, hand off an explicit bounded physical i9 comparison candidate without queuing unreviewed runs.
-

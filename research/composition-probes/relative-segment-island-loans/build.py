@@ -19,11 +19,13 @@ COMMON_FLAGS = [
 
 
 def call(args):
+    """Run a subprocess command, echoing it first."""
     print("+", " ".join(map(str, args)), flush=True)
     subprocess.run(args, check=True)
 
 
 def prepare_overlay() -> Path:
+    """Copy `src/` into a scratch build directory and attach the zero-unsafe research modules."""
     src = BUILD / "src"
     if src.exists():
         shutil.rmtree(src)
@@ -54,6 +56,7 @@ def prepare_overlay() -> Path:
 
 
 def build_all() -> tuple[Path, Path]:
+    """Compile the scratch `libmibz2.rlib`, exactness test binary, and benchmark driver."""
     src = prepare_overlay()
     rlib = BIN / "libmibz2.rlib"
     call(
@@ -103,6 +106,7 @@ def build_all() -> tuple[Path, Path]:
 
 
 def main():
+    """Build, run exactness tests, and optionally execute the benchmark driver."""
     test_bin, driver_bin = build_all()
     if "--build-only" in sys.argv:
         return
@@ -112,7 +116,8 @@ def main():
     corpus = ROOT / "target" / "wikidata.bz2"
     if not corpus.exists():
         corpus = ROOT / "corpora" / "wikidata.bz2"
-    call([driver_bin, corpus])
+    extra = [a for a in sys.argv[1:] if a in ("--rescue", "--fast")]
+    call([driver_bin, corpus, *extra])
 
 
 if __name__ == "__main__":

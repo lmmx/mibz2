@@ -13,7 +13,9 @@
 
 #![forbid(unsafe_code)]
 
-use super::coalesce::{process_clean_slab, Coalescer, RleState, SlabStats};
+use super::coalesce::{
+    process_clean_slab, process_clean_slab_direct, Coalescer, RleState, SlabStats,
+};
 use super::crc_combine::{combine_register, CarryFold};
 use super::{emit, long_word, repeat, INLINE, LONG};
 use crate::{crc, rle, ErrorKind, Kernels};
@@ -59,6 +61,7 @@ impl RelBlockStats {
     pub fn add(&mut self, other: &Self) {
         self.slab.slabs_zero_quartet += other.slab.slabs_zero_quartet;
         self.slab.slabs_with_quartet += other.slab.slabs_with_quartet;
+        self.slab.slabs_direct_unrle += other.slab.slabs_direct_unrle;
         self.slab.quartets_expanded += other.slab.quartets_expanded;
         self.slab.bytes_zero_fastpath += other.slab.bytes_zero_fastpath;
         self.slab.bytes_sparse_expanded += other.slab.bytes_sparse_expanded;
@@ -131,6 +134,16 @@ impl RelLoan {
         self.crc = 0;
     }
 
+    /// Clear per-block metadata without clearing `flat_arena`, so `construct_and_record` can reuse
+    /// `flat_arena`'s already-initialized length without a per-block 900 KiB `memset(0)`.
+    pub fn clear_for_block_keep_flat(&mut self) {
+        self.overflow_prefix.clear();
+        self.contiguous.clear();
+        self.slices.clear();
+        self.total_len = 0;
+        self.crc = 0;
+    }
+
     /// Total heap capacity retained by this loan (for resident working-set accounting).
     pub fn capacity_bytes(&self) -> usize {
         self.flat_arena.capacity()
@@ -184,6 +197,8 @@ impl RelLoan {
 #[derive(Default)]
 pub struct RelArena {
     slabs: Vec<Box<[u8; SLAB]>>,
+    /// Variable-size reusable lane slabs for `walk_rel_direct<const S: usize>` (at most `LANES`).
+    slabs_var: Vec<Box<[u8]>>,
     /// Per-segment chunk list for `LayoutMode::ChunkList`: `(offset, len)` inside `flat_arena`.
     seg_chunks: Vec<Vec<(u32, u32)>>,
     /// Quarantined raw prefix bytes for each segment `0..ANCHORS` (typically 2 bytes each).
@@ -200,6 +215,7 @@ impl RelArena {
     pub fn new() -> Self {
         Self {
             slabs: Vec::with_capacity(LANES),
+            slabs_var: Vec::with_capacity(LANES),
             seg_chunks: (0..ANCHORS).map(|_| Vec::with_capacity(32)).collect(),
             seg_prefix: (0..ANCHORS).map(|_| Vec::with_capacity(16)).collect(),
             exp_scratch: Vec::with_capacity(SLAB + 512),
@@ -237,9 +253,29 @@ impl RelArena {
         self.slabs.push(slab);
     }
 
+    fn take_slab_s<const S: usize>(&mut self) -> Box<[u8; S]> {
+        while let Some(b) = self.slabs_var.pop() {
+            if let Ok(arr) = Box::<[u8; S]>::try_from(b) {
+                return arr;
+            }
+        }
+        vec![0u8; S].into_boxed_slice().try_into().unwrap()
+    }
+
+    fn return_slab_s<const S: usize>(&mut self, slab: Box<[u8; S]>) {
+        debug_assert!(self.slabs_var.len() < LANES);
+        let b: Box<[u8]> = slab;
+        self.slabs_var.push(b);
+    }
+
     pub fn scratch_capacity_bytes(&self) -> usize {
         self.slabs.len() * SLAB
-            + self.seg_chunks.iter().map(|v| v.capacity() * 8).sum::<usize>()
+            + self.slabs_var.iter().map(|v| v.len()).sum::<usize>()
+            + self
+                .seg_chunks
+                .iter()
+                .map(|v| v.capacity() * 8)
+                .sum::<usize>()
             + self.seg_prefix.iter().map(Vec::capacity).sum::<usize>()
             + self.exp_scratch.capacity()
             + self.tmp_prefix_exp.capacity()
@@ -890,11 +926,8 @@ pub fn walk_rel(
                         }
                     }
                     LayoutMode::PerSegContig | LayoutMode::PerSegGather => {
-                        loan.slices.push(SliceRef::Seg(
-                            s_u8,
-                            PREFIX_PAD as u32,
-                            body_len as u32,
-                        ));
+                        loan.slices
+                            .push(SliceRef::Seg(s_u8, PREFIX_PAD as u32, body_len as u32));
                     }
                 }
                 state = seg_tail_state[s];
@@ -939,6 +972,577 @@ pub fn walk_rel(
                 }
                 SliceRef::Flat(o, l) => {
                     let src = &loan.flat_arena[o as usize..(o + l) as usize];
+                    loan.contiguous.extend_from_slice(src);
+                }
+                SliceRef::Contig(_, _) => {}
+            }
+        }
+        debug_assert_eq!(loan.contiguous.len(), total_len);
+        loan.slices.clear();
+        loan.slices.push(SliceRef::Contig(0, total_len as u32));
+        stats.delivered_slices = 1;
+        stats.logical_postwalk_read_bytes += total_len as u64;
+        stats.logical_postwalk_write_bytes += total_len as u64;
+        if let Some(t0) = t_g {
+            stats.gather_ns = t0.elapsed().as_nanos() as u64;
+        }
+    }
+
+    Ok(stats)
+}
+
+struct LaneS<const S: usize> {
+    slab: Box<[u8; S]>,
+    j: u32,
+    off: u16,
+    seg: u8,
+    carry: u8,
+}
+
+struct WalkDirect<'a, const S: usize> {
+    edges: &'a [u32],
+    spelling: &'a [u8],
+    inline: &'a [[u8; INLINE]],
+    lens: &'a [u8],
+    bits: u32,
+    mask: u32,
+    arena: &'a mut RelArena,
+    loan: &'a mut RelLoan,
+    kernels: Kernels,
+    n: usize,
+    total_raw_emitted: usize,
+    steps: usize,
+    m: usize,
+    anchors: [u32; ANCHORS],
+    ends: [u32; ANCHORS],
+    coalescers: [Coalescer; ANCHORS],
+    seg_crc: [u32; ANCHORS],
+    seg_body_len: [usize; ANCHORS],
+    seg_raw_len: [usize; ANCHORS],
+    seg_tail_state: [RleState; ANCHORS],
+    stats: RelBlockStats,
+    next: usize,
+    bad: bool,
+}
+
+impl<const S: usize> WalkDirect<'_, S> {
+    #[cold]
+    #[inline(never)]
+    fn flush_slab_inner(&mut self, lane: &mut LaneS<S>, off: usize, is_final: bool) -> bool {
+        let seg = usize::from(lane.seg);
+        let new_raw = off.saturating_sub(usize::from(lane.carry));
+        self.seg_raw_len[seg] += new_raw;
+        self.total_raw_emitted += new_raw;
+        if self.total_raw_emitted > self.n {
+            self.bad = true;
+            lane.off = 0;
+            lane.carry = 0;
+            return false;
+        }
+        if off == 0 {
+            return true;
+        }
+        let raw_slice = &lane.slab[..off];
+
+        let body_start = if !self.coalescers[seg].coalesced {
+            match self.coalescers[seg].feed(raw_slice) {
+                Some(t) => {
+                    self.arena.seg_prefix[seg].extend_from_slice(&raw_slice[..t]);
+                    t
+                }
+                None => {
+                    self.arena.seg_prefix[seg].extend_from_slice(raw_slice);
+                    lane.off = 0;
+                    lane.carry = 0;
+                    return true;
+                }
+            }
+        } else {
+            0
+        };
+
+        let body_raw = &raw_slice[body_start..];
+        if body_raw.is_empty() {
+            lane.off = 0;
+            lane.carry = 0;
+            return true;
+        }
+
+        let mut carry = [0u8; 4];
+        let start = self.loan.flat_arena.len() as u32;
+        let (written, carry_len, tail_st) = process_clean_slab_direct(
+            body_raw,
+            &mut self.loan.flat_arena,
+            &mut self.arena.exp_scratch,
+            &mut self.seg_crc[seg],
+            &mut carry,
+            is_final,
+            self.kernels,
+            &mut self.stats.slab,
+        );
+        if written > 0 {
+            self.seg_body_len[seg] += written;
+            self.stats.logical_postwalk_write_bytes += written as u64;
+            let chunks = &mut self.arena.seg_chunks[seg];
+            if let Some(last) = chunks.last_mut() {
+                if last.0 + last.1 == start {
+                    last.1 += written as u32;
+                } else {
+                    chunks.push((start, written as u32));
+                }
+            } else {
+                chunks.push((start, written as u32));
+            }
+        }
+
+        if is_final {
+            self.seg_tail_state[seg] = tail_st;
+            lane.off = 0;
+            lane.carry = 0;
+        } else {
+            lane.slab[..carry_len].copy_from_slice(&carry[..carry_len]);
+            lane.off = carry_len as u16;
+            lane.carry = carry_len as u8;
+        }
+        true
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn flush_full_chunk(&mut self, lane: &mut LaneS<S>) -> bool {
+        let off = usize::from(lane.off);
+        self.flush_slab_inner(lane, off, false)
+    }
+
+    #[inline(always)]
+    fn word(&mut self, lane: &mut LaneS<S>, edge: u32) {
+        let code = (edge >> self.bits) as usize;
+        lane.j = edge & self.mask;
+        let len = self.lens[code];
+        let o = usize::from(lane.off);
+        if len != LONG && o <= S - INLINE {
+            lane.slab[o..o + INLINE].copy_from_slice(&self.inline[code]);
+            lane.off = (o + usize::from(len)) as u16;
+        } else {
+            self.spill_word(lane, code, len);
+        }
+    }
+
+    #[cold]
+    #[inline(never)]
+    fn spill_word(&mut self, lane: &mut LaneS<S>, code: usize, len: u8) {
+        let mut word = if len == LONG {
+            long_word(&self.inline[code], self.spelling)
+        } else {
+            &self.inline[code][..usize::from(len)]
+        };
+        loop {
+            let o = usize::from(lane.off);
+            let take = word.len().min(S.saturating_sub(o));
+            lane.slab[o..o + take].copy_from_slice(&word[..take]);
+            let next_o = o + take;
+            lane.off = next_o as u16;
+            word = &word[take..];
+            if next_o == S && !self.flush_full_chunk(lane) {
+                return;
+            }
+            if word.is_empty() {
+                return;
+            }
+        }
+    }
+
+    fn start(&mut self, lane: &mut LaneS<S>) -> bool {
+        loop {
+            if self.next == ANCHORS || self.bad || self.steps >= self.m {
+                self.bad |= self.next < ANCHORS;
+                return false;
+            }
+            lane.seg = self.next as u8;
+            lane.off = 0;
+            lane.carry = 0;
+            self.next += 1;
+            let seg = usize::from(lane.seg);
+            let edge = self.edges[self.anchors[seg] as usize] & !TAG;
+            self.word(lane, edge);
+            self.steps += 1;
+            if !self.hit(lane) {
+                return !self.bad;
+            }
+        }
+    }
+
+    #[inline(always)]
+    fn hit(&mut self, lane: &mut LaneS<S>) -> bool {
+        if self.edges[lane.j as usize] & TAG == 0 {
+            return false;
+        }
+        let seg = usize::from(lane.seg);
+        self.ends[seg] = lane.j;
+        let off = usize::from(lane.off);
+        self.flush_slab_inner(lane, off, true);
+        true
+    }
+
+    #[inline(never)]
+    fn run<const K: usize>(&mut self, lanes: &mut [LaneS<S>]) -> bool {
+        let lanes = &mut lanes[..K];
+        let edges = self.edges;
+        let nw = self.lens.len().min(self.inline.len());
+        let lens = &self.lens[..nw];
+        let inline = &self.inline[..nw];
+        let spelling = self.spelling;
+        let (bits, mask) = (self.bits, self.mask);
+        let mut j: [u32; K] = std::array::from_fn(|i| lanes[i].j);
+        let mut off: [usize; K] = std::array::from_fn(|i| usize::from(lanes[i].off));
+        let iters = (self.m - self.steps) / K;
+        let mut done = 0;
+        let mut hit = false;
+        'walk: while done < iters {
+            let e: [u32; K] = std::array::from_fn(|i| edges[j[i] as usize]);
+            if (e.iter().fold(0, |a, &b| a | b) as i32) < 0 {
+                hit = true;
+                break;
+            }
+            done += 1;
+            for i in 0..K {
+                let code = (e[i] >> bits) as usize;
+                j[i] = e[i] & mask;
+                let len = lens[code];
+                let o = off[i];
+                if len != LONG && o <= S - INLINE {
+                    lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
+                    off[i] = o + usize::from(len);
+                } else if len == LONG {
+                    let word = long_word(&inline[code], spelling);
+                    let wlen = word.len();
+                    if wlen <= S - o {
+                        lanes[i].slab[o..o + wlen].copy_from_slice(word);
+                        off[i] = o + wlen;
+                    } else {
+                        lanes[i].j = j[i];
+                        lanes[i].off = o as u16;
+                        self.spill_word(&mut lanes[i], code, len);
+                        off[i] = usize::from(lanes[i].off);
+                        if self.bad {
+                            break 'walk;
+                        }
+                    }
+                } else {
+                    lanes[i].j = j[i];
+                    lanes[i].off = o as u16;
+                    self.spill_word(&mut lanes[i], code, len);
+                    off[i] = usize::from(lanes[i].off);
+                    if self.bad {
+                        break 'walk;
+                    }
+                }
+            }
+        }
+        self.steps += K * done;
+        for i in 0..K {
+            lanes[i].j = j[i];
+            lanes[i].off = off[i] as u16;
+        }
+        if self.bad {
+            return false;
+        }
+        hit || (0..K).any(|i| edges[j[i] as usize] & TAG != 0)
+    }
+}
+
+/// Rescue arm (`S1C_*`): single-pass direct AVX2 `rle::unrle` into `loan.flat_arena` via the
+/// 4-byte clean-cut lemma, const-generic coarse slab `S`, adjacent-chunk merging, and optional
+/// exact-extent single-pass contiguous gather (`gather == true`).
+#[allow(clippy::too_many_arguments)]
+pub fn walk_rel_direct<const S: usize>(
+    edges: &mut [u32],
+    spelling: &[u8],
+    inline: &[[u8; INLINE]],
+    lens: &[u8],
+    n: usize,
+    mark: u32,
+    bits: u32,
+    gather: bool,
+    kernels: Kernels,
+    arena: &mut RelArena,
+    loan: &mut RelLoan,
+    record_timing: bool,
+) -> Result<RelBlockStats, ErrorKind> {
+    let t_walk = if record_timing {
+        Some(Instant::now())
+    } else {
+        None
+    };
+
+    let m = edges.len();
+    debug_assert!(m >= MIN_ROWS as usize && (mark as usize) < m);
+    let anchors: [u32; ANCHORS] = std::array::from_fn(|k| {
+        let a = mark as u64 + (k as u64 * m as u64) / ANCHORS as u64;
+        (a % m as u64) as u32
+    });
+    for &a in &anchors {
+        edges[a as usize] |= TAG;
+    }
+
+    arena.reset();
+    loan.clear_for_block();
+    let need_cap = n + S + 512;
+    if loan.flat_arena.capacity() < need_cap {
+        loan.flat_arena.reserve(need_cap);
+    }
+
+    let coalescers: [Coalescer; ANCHORS] = std::array::from_fn(|s| {
+        if s == 0 {
+            Coalescer::clean()
+        } else {
+            Coalescer::new()
+        }
+    });
+
+    let mut w = WalkDirect::<S> {
+        edges,
+        spelling,
+        inline,
+        lens,
+        bits,
+        mask: (1 << bits) - 1,
+        arena,
+        loan,
+        kernels,
+        n,
+        total_raw_emitted: 0,
+        steps: 0,
+        m,
+        anchors,
+        ends: [u32::MAX; ANCHORS],
+        coalescers,
+        seg_crc: [0u32; ANCHORS],
+        seg_body_len: [0usize; ANCHORS],
+        seg_raw_len: [0usize; ANCHORS],
+        seg_tail_state: [RleState::CLEAN; ANCHORS],
+        stats: RelBlockStats::default(),
+        next: 0,
+        bad: false,
+    };
+
+    let mut lanes: Vec<LaneS<S>> = Vec::with_capacity(LANES);
+    for _ in 0..LANES {
+        let slab = w.arena.take_slab_s::<S>();
+        let mut lane = LaneS {
+            slab,
+            j: 0,
+            off: 0,
+            seg: 0,
+            carry: 0,
+        };
+        if w.start(&mut lane) {
+            lanes.push(lane);
+        } else {
+            w.arena.return_slab_s(lane.slab);
+        }
+    }
+    while !lanes.is_empty() && !w.bad {
+        let ok = match lanes.len() {
+            4 => w.run::<4>(&mut lanes),
+            3 => w.run::<3>(&mut lanes),
+            2 => w.run::<2>(&mut lanes),
+            _ => w.run::<1>(&mut lanes),
+        };
+        if !ok {
+            w.bad = true;
+            break;
+        }
+        let mut i = 0;
+        while i < lanes.len() {
+            if w.hit(&mut lanes[i]) && !w.start(&mut lanes[i]) {
+                let retired = lanes.swap_remove(i);
+                w.arena.return_slab_s(retired.slab);
+                continue;
+            }
+            i += 1;
+        }
+    }
+    for lane in lanes {
+        w.arena.return_slab_s(lane.slab);
+    }
+
+    let (bad, ends, coalescers, seg_crc, seg_body_len, seg_raw_len, seg_tail_state, mut stats) = (
+        w.bad,
+        w.ends,
+        w.coalescers,
+        w.seg_crc,
+        w.seg_body_len,
+        w.seg_raw_len,
+        w.seg_tail_state,
+        w.stats,
+    );
+    for &a in &anchors {
+        edges[a as usize] &= !TAG;
+    }
+
+    if let Some(t0) = t_walk {
+        stats.walk_and_inwalk_ns = t0.elapsed().as_nanos() as u64;
+    }
+
+    let t_seam = if record_timing {
+        Some(Instant::now())
+    } else {
+        None
+    };
+
+    if bad {
+        fallback_decode(
+            edges,
+            &[],
+            spelling,
+            inline,
+            lens,
+            n,
+            mark,
+            bits,
+            kernels,
+            arena,
+            loan,
+            &mut stats,
+        )?;
+        if let Some(t0) = t_seam {
+            stats.seam_and_combine_ns = t0.elapsed().as_nanos() as u64;
+        }
+        return Ok(stats);
+    }
+
+    let mut cycle_segs = [0u8; ANCHORS];
+    let mut num_cycle = 0usize;
+    let mut in_cycle = [false; ANCHORS];
+    let mut seg = 0usize;
+    let mut cycle_raw = 0usize;
+    for _ in 0..ANCHORS {
+        if in_cycle[seg] {
+            break;
+        }
+        in_cycle[seg] = true;
+        cycle_segs[num_cycle] = seg as u8;
+        num_cycle += 1;
+        cycle_raw += seg_raw_len[seg];
+        if ends[seg] == mark {
+            break;
+        }
+        match anchors.iter().position(|&a| a == ends[seg]) {
+            Some(next) => seg = next,
+            None => break,
+        }
+    }
+
+    if cycle_raw != n {
+        fallback_decode(
+            edges,
+            &[],
+            spelling,
+            inline,
+            lens,
+            n,
+            mark,
+            bits,
+            kernels,
+            arena,
+            loan,
+            &mut stats,
+        )?;
+        if let Some(t0) = t_seam {
+            stats.seam_and_combine_ns = t0.elapsed().as_nanos() as u64;
+        }
+        return Ok(stats);
+    }
+
+    let mut state = RleState::CLEAN;
+    let mut crc_acc = !0u32;
+    let mut total_len = 0usize;
+
+    for &s_u8 in &cycle_segs[..num_cycle] {
+        let s = usize::from(s_u8);
+        let pref = &arena.seg_prefix[s];
+        let body_len = seg_body_len[s];
+        let coalesced = coalescers[s].coalesced;
+
+        if !pref.is_empty() {
+            stats.prefix_raw_bytes += pref.len() as u64;
+            stats.max_prefix_raw = stats.max_prefix_raw.max(pref.len());
+            if state.run == 4 || (state.run > 0 && state.prev == pref[0]) {
+                stats.seam_interactions += 1;
+            }
+            arena.tmp_prefix_exp.clear();
+            let after_pref = state.expand_slice(pref, &mut arena.tmp_prefix_exp);
+            let e_len = arena.tmp_prefix_exp.len();
+            stats.prefix_exp_bytes += e_len as u64;
+            if e_len > 0 {
+                let e_crc = crc::update_with(0, &arena.tmp_prefix_exp, kernels);
+                crc_acc = combine_register(crc_acc, e_crc, e_len);
+                total_len += e_len;
+                let off = loan.overflow_prefix.len() as u32;
+                loan.overflow_prefix
+                    .extend_from_slice(&arena.tmp_prefix_exp);
+                loan.slices.push(SliceRef::Prefix(off, e_len as u32));
+            }
+            if !coalesced {
+                debug_assert_eq!(body_len, 0);
+                stats.non_coalesced_segs += 1;
+                state = after_pref;
+                continue;
+            }
+            if body_len > 0 {
+                crc_acc = combine_register(crc_acc, seg_crc[s], body_len);
+                total_len += body_len;
+                for &(co, cl) in &arena.seg_chunks[s] {
+                    loan.slices.push(SliceRef::Flat(co, cl));
+                }
+                state = seg_tail_state[s];
+            } else {
+                state = after_pref;
+            }
+        } else if body_len > 0 {
+            crc_acc = combine_register(crc_acc, seg_crc[s], body_len);
+            total_len += body_len;
+            for &(co, cl) in &arena.seg_chunks[s] {
+                loan.slices.push(SliceRef::Flat(co, cl));
+            }
+            state = seg_tail_state[s];
+        }
+    }
+
+    state.finish_block()?;
+
+    loan.total_len = total_len;
+    loan.crc = !crc_acc;
+    stats.delivered_slices = loan.slices.len() as u64;
+
+    if let Some(t0) = t_seam {
+        stats.seam_and_combine_ns = t0.elapsed().as_nanos() as u64;
+    }
+
+    if gather {
+        let t_g = if record_timing {
+            Some(Instant::now())
+        } else {
+            None
+        };
+        loan.contiguous.clear();
+        if loan.contiguous.capacity() < total_len {
+            loan.contiguous.reserve_exact(total_len);
+        }
+        for idx in 0..loan.slices.len() {
+            let r = loan.slices[idx];
+            match r {
+                SliceRef::Flat(o, l) => {
+                    let src = &loan.flat_arena[o as usize..(o + l) as usize];
+                    loan.contiguous.extend_from_slice(src);
+                }
+                SliceRef::Prefix(o, l) => {
+                    let src = &loan.overflow_prefix[o as usize..(o + l) as usize];
+                    loan.contiguous.extend_from_slice(src);
+                }
+                SliceRef::Seg(s, o, l) => {
+                    let src = &loan.seg_bufs[usize::from(s)][o as usize..(o + l) as usize];
                     loan.contiguous.extend_from_slice(src);
                 }
                 SliceRef::Contig(_, _) => {}

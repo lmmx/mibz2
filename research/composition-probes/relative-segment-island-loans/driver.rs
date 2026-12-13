@@ -71,6 +71,10 @@ enum Arm {
     S1B,
     S2,
     S1BNoFast,
+    S1C4K,
+    S1C8K,
+    S1C16K,
+    S1C8KGather,
 }
 
 impl Arm {
@@ -82,6 +86,10 @@ impl Arm {
             Arm::S1B => "S1B",
             Arm::S2 => "S2",
             Arm::S1BNoFast => "S1B_NOFAST",
+            Arm::S1C4K => "S1C_4K",
+            Arm::S1C8K => "S1C_8K",
+            Arm::S1C16K => "S1C_16K",
+            Arm::S1C8KGather => "S1C_8K_GATHER",
         }
     }
 }
@@ -193,12 +201,32 @@ fn run_single_worker(
                     record_timing,
                 )
                 .unwrap(),
+            Arm::S1C4K => ws
+                .decode_block_rel_direct::<4096>(&blk.syms, false, k, &mut loan, record_timing)
+                .unwrap(),
+            Arm::S1C8K => ws
+                .decode_block_rel_direct::<8192>(&blk.syms, false, k, &mut loan, record_timing)
+                .unwrap(),
+            Arm::S1C16K => ws
+                .decode_block_rel_direct::<16384>(&blk.syms, false, k, &mut loan, record_timing)
+                .unwrap(),
+            Arm::S1C8KGather => ws
+                .decode_block_rel_direct::<8192>(&blk.syms, true, k, &mut loan, record_timing)
+                .unwrap(),
         };
-        assert_eq!(loan.crc, blk.syms.crc, "block {idx} CRC mismatch on {}", arm.name());
+        assert_eq!(
+            loan.crc,
+            blk.syms.crc,
+            "block {idx} CRC mismatch on {}",
+            arm.name()
+        );
         if check_stream_crc {
             combined = combined.rotate_left(1) ^ loan.crc;
             if let Some(end_crc) = blk.end_crc {
-                assert_eq!(combined, end_crc, "stream combined CRC mismatch at block {idx}");
+                assert_eq!(
+                    combined, end_crc,
+                    "stream combined CRC mismatch at block {idx}"
+                );
                 combined = 0;
             }
         }
@@ -211,7 +239,11 @@ fn run_single_worker(
                 arm.name()
             );
         }
-        let t_f = if record_timing { Some(Instant::now()) } else { None };
+        let t_f = if record_timing {
+            Some(Instant::now())
+        } else {
+            None
+        };
         fold_sum = loan.fold_into(fold_sum);
         if let Some(t) = t_f {
             fold_ns += t.elapsed().as_nanos() as u64;
@@ -328,6 +360,30 @@ fn run_parallel_loans(
                                 k,
                                 &mut loan,
                                 false,
+                            )
+                            .unwrap();
+                        }
+                        Arm::S1C4K => {
+                            ws.decode_block_rel_direct::<4096>(
+                                &blk.syms, false, k, &mut loan, false,
+                            )
+                            .unwrap();
+                        }
+                        Arm::S1C8K => {
+                            ws.decode_block_rel_direct::<8192>(
+                                &blk.syms, false, k, &mut loan, false,
+                            )
+                            .unwrap();
+                        }
+                        Arm::S1C16K => {
+                            ws.decode_block_rel_direct::<16384>(
+                                &blk.syms, false, k, &mut loan, false,
+                            )
+                            .unwrap();
+                        }
+                        Arm::S1C8KGather => {
+                            ws.decode_block_rel_direct::<8192>(
+                                &blk.syms, true, k, &mut loan, false,
                             )
                             .unwrap();
                         }
@@ -571,7 +627,9 @@ fn main() {
         let mut ws = WorkerState::new();
         let mut loan = RelLoan::new();
         for (i, blk) in blocks.iter().enumerate() {
-            let st = ws.decode_block_shipped(&blk.syms, k, &mut loan, false).unwrap();
+            let st = ws
+                .decode_block_shipped(&blk.syms, k, &mut loan, false)
+                .unwrap();
             if st.open_blocks == 1 {
                 open_idx.push(i);
             }
@@ -584,7 +642,19 @@ fn main() {
     );
 
     let fast_mode = args.iter().any(|a| a == "--fast");
-    let arms = [Arm::B0, Arm::S1A, Arm::S1AHot, Arm::S1B, Arm::S2, Arm::S1BNoFast];
+    let rescue_mode = args.iter().any(|a| a == "--rescue");
+    if rescue_mode {
+        run_rescue_suite(&blocks, &all_idx, &open_idx, k, &raw_ref);
+        return;
+    }
+    let arms = [
+        Arm::B0,
+        Arm::S1A,
+        Arm::S1AHot,
+        Arm::S1B,
+        Arm::S2,
+        Arm::S1BNoFast,
+    ];
     const N_ARMS: usize = 6;
 
     // 1. Exact byte-for-byte parity check + detailed sub-stage dissection on ALL 431 blocks (1W)
@@ -646,7 +716,9 @@ fn main() {
         let mut order = [0usize, 1, 2, 3, 4, 5];
         let mut rng = 2026121210u64 + round as u64;
         for i in (1..order.len()).rev() {
-            rng = rng.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+            rng = rng
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
             let j = ((rng >> 32) as usize) % (i + 1);
             order.swap(i, j);
         }
@@ -691,8 +763,12 @@ fn main() {
     }
 
     for ai in 1..arms.len() {
-        let roc: Vec<f64> = (0..7).map(|r| open_1w_cpu[ai][r] / open_1w_cpu[0][r]).collect();
-        let rac: Vec<f64> = (0..7).map(|r| all_1w_cpu[ai][r] / all_1w_cpu[0][r]).collect();
+        let roc: Vec<f64> = (0..7)
+            .map(|r| open_1w_cpu[ai][r] / open_1w_cpu[0][r])
+            .collect();
+        let rac: Vec<f64> = (0..7)
+            .map(|r| all_1w_cpu[ai][r] / all_1w_cpu[0][r])
+            .collect();
         let (moc, loc, hoc) = median_and_iqr(&roc);
         let (mac, lac, hac) = median_and_iqr(&rac);
         println!(
@@ -730,8 +806,10 @@ fn main() {
             loan.crc = mibz2::crc::crc32(&loan.contiguous, k);
             let cw3 = thread_cpu_ns();
             loan.total_len = loan.contiguous.len();
-            loan.slices
-                .push(mibz2::open::rel_lanes::SliceRef::Contig(0, loan.total_len as u32));
+            loan.slices.push(mibz2::open::rel_lanes::SliceRef::Contig(
+                0,
+                loan.total_len as u32,
+            ));
             let f_b0 = loan.fold_into(0);
             let cw4 = thread_cpu_ns();
             walk_b0_ns += cw1.saturating_sub(cw0);
@@ -772,7 +850,8 @@ fn main() {
             let (ns, bytes, sum, loan_cap) = run_parallel_loans(&blocks, 4, arm, 2, k);
             assert_eq!(bytes, 838_800_784);
             assert_eq!(
-                sum, 2207528678264994632,
+                sum,
+                2207528678264994632,
                 "x4 fold mismatch on {}",
                 arm.name()
             );
@@ -795,6 +874,258 @@ fn main() {
         assert_eq!(sum, 2207528678264994632);
         println!(
             "X4_2W\tarm=S1A_HOT\twall_ms={:.2}\tbytes={}\tfold={}\ttotal_loan_KiB={:.1}",
+            ns as f64 / 1e6,
+            bytes,
+            sum,
+            loan_cap as f64 / 1024.0
+        );
+    }
+}
+
+fn run_rescue_suite(
+    blocks: &[ScannedBlock],
+    all_idx: &[usize],
+    open_idx: &[usize],
+    k: Kernels,
+    raw_ref: &[u8],
+) {
+    let arms = [
+        Arm::B0,
+        Arm::S1A,
+        Arm::S1C4K,
+        Arm::S1C8K,
+        Arm::S1C16K,
+        Arm::S1C8KGather,
+    ];
+    const N: usize = 6;
+
+    println!(
+        "\n=== APPENDIX A RESCUE: FULL PARITY & DISSECTION (1W, Wikidata x1 = 431 blocks) ==="
+    );
+    let mut x1_fold_ref = 0u64;
+    for &arm in &arms {
+        let res = run_single_worker(blocks, all_idx, arm, k, Some(raw_ref), true);
+        assert_eq!(res.total_bytes, 209_700_196);
+        if x1_fold_ref == 0 {
+            x1_fold_ref = res.fold_sum;
+        } else {
+            assert_eq!(res.fold_sum, x1_fold_ref, "fold mismatch on {}", arm.name());
+        }
+        let s = &res.stages;
+        let rs = &s.rel_stats;
+        let slices_per_open = rs.delivered_slices as f64 / open_idx.len() as f64;
+        println!(
+            "RESCUE_DISSECT\tarm={}\tcpu_ms={:.2}\twall_ms={:.2}\tmtf={:.2}\tconstruct={:.2}\twalk={:.2}\tseam_crc={:.2}\tgather={:.2}\tunrle={:.2}\tcrc={:.2}\tfold={:.2}\tloan_KiB={:.1}\tscratch_KiB={:.1}\tslabs_direct={}\tslabs_fb={}\tpref_raw_B={}\tnon_coal={}\tslices={}\tslices_per_open={:.1}",
+            arm.name(),
+            res.cpu_ns as f64 / 1e6,
+            res.wall_ns as f64 / 1e6,
+            s.mtf_ns as f64 / 1e6,
+            s.open_construct_ns as f64 / 1e6,
+            s.open_walk_ns as f64 / 1e6,
+            s.seam_combine_ns as f64 / 1e6,
+            s.gather_ns as f64 / 1e6,
+            s.unrle_ns as f64 / 1e6,
+            s.crc_ns as f64 / 1e6,
+            res.fold_ns as f64 / 1e6,
+            res.peak_loan_cap as f64 / 1024.0,
+            res.peak_worker_scratch_cap as f64 / 1024.0,
+            rs.slab.slabs_direct_unrle,
+            rs.slab.slabs_zero_quartet + rs.slab.slabs_with_quartet,
+            rs.prefix_raw_bytes,
+            rs.non_coalesced_segs,
+            rs.delivered_slices,
+            slices_per_open,
+        );
+    }
+
+    println!("\n=== APPENDIX A RESCUE: PAIRED SHUFFLED FULL-DECODE ROUNDS (1 warm + 7 rounds, no inner timers) ===");
+    let mut open_1w_cpu: [Vec<f64>; N] = Default::default();
+    let mut all_1w_cpu: [Vec<f64>; N] = Default::default();
+    let mut all_1w_wall: [Vec<f64>; N] = Default::default();
+    let mut all_2w_wall: [Vec<f64>; N] = Default::default();
+
+    for round in 0..8usize {
+        let mut order = [0usize, 1, 2, 3, 4, 5];
+        let mut rng = 2026121301u64 + round as u64;
+        for i in (1..order.len()).rev() {
+            rng = rng
+                .wrapping_mul(6364136223846793005)
+                .wrapping_add(1442695040888963407);
+            let j = ((rng >> 32) as usize) % (i + 1);
+            order.swap(i, j);
+        }
+        for &ai in &order {
+            let r_open = run_single_worker(blocks, open_idx, arms[ai], k, None, false);
+            let r_all = run_single_worker(blocks, all_idx, arms[ai], k, None, false);
+            assert_eq!(r_all.total_bytes, 209_700_196);
+            assert_eq!(r_all.fold_sum, x1_fold_ref);
+            let (w2_ns, w2_bytes, w2_fold, _) = run_parallel_loans(blocks, 1, arms[ai], 2, k);
+            assert_eq!(w2_bytes, 209_700_196);
+            assert_eq!(w2_fold, x1_fold_ref);
+            if round > 0 {
+                open_1w_cpu[ai].push(r_open.cpu_ns as f64 / 1e6);
+                all_1w_cpu[ai].push(r_all.cpu_ns as f64 / 1e6);
+                all_1w_wall[ai].push(r_all.wall_ns as f64 / 1e6);
+                all_2w_wall[ai].push(w2_ns as f64 / 1e6);
+            }
+        }
+    }
+
+    for (ai, &arm) in arms.iter().enumerate() {
+        let (moc, q1oc, q3oc) = median_and_iqr(&open_1w_cpu[ai]);
+        let (mac, q1ac, q3ac) = median_and_iqr(&all_1w_cpu[ai]);
+        let (maw, q1aw, q3aw) = median_and_iqr(&all_1w_wall[ai]);
+        let (m2w, q12w, q32w) = median_and_iqr(&all_2w_wall[ai]);
+        println!(
+            "RESCUE_PAIRED\tarm={}\topen_1w_cpu={:.2}[{:.2},{:.2}]\tall_1w_cpu={:.2}[{:.2},{:.2}]\tall_1w_wall={:.2}[{:.2},{:.2}]\tall_2w_wall={:.2}[{:.2},{:.2}]",
+            arm.name(), moc, q1oc, q3oc, mac, q1ac, q3ac, maw, q1aw, q3aw, m2w, q12w, q32w
+        );
+    }
+    for ai in 1..N {
+        let roc: Vec<f64> = (0..7)
+            .map(|r| open_1w_cpu[ai][r] / open_1w_cpu[0][r])
+            .collect();
+        let rac: Vec<f64> = (0..7)
+            .map(|r| all_1w_cpu[ai][r] / all_1w_cpu[0][r])
+            .collect();
+        let r2w: Vec<f64> = (0..7)
+            .map(|r| all_2w_wall[ai][r] / all_2w_wall[0][r])
+            .collect();
+        let (moc, loc, hoc) = median_and_iqr(&roc);
+        let (mac, lac, hac) = median_and_iqr(&rac);
+        let (m2w, l2w, h2w) = median_and_iqr(&r2w);
+        let wins_open = roc.iter().filter(|&&x| x < 1.0).count();
+        let wins_all = rac.iter().filter(|&&x| x < 1.0).count();
+        let wins_2w = r2w.iter().filter(|&&x| x < 1.0).count();
+        println!(
+            "RESCUE_RATIO_VS_B0\tarm={}\topen_1w_cpu={:.4}[{:.4},{:.4}]({}/7)\tall_1w_cpu={:.4}[{:.4},{:.4}]({}/7)\tall_2w_wall={:.4}[{:.4},{:.4}]({}/7)",
+            arms[ai].name(), moc, loc, hoc, wins_open, mac, lac, hac, wins_all, m2w, l2w, h2w, wins_2w
+        );
+    }
+
+    println!("\n=== APPENDIX A RESCUE: ZERO-SYSCALL ISOLATED POST-CONSTRUCTION CPU (233 Open blocks, 1 warm + 7 paired rounds) ===");
+    {
+        let mut ws_build = WorkerState::new();
+        let mut graphs = Vec::with_capacity(open_idx.len());
+        for &idx in open_idx {
+            graphs.push(ws_build.build_open_graph(&blocks[idx].syms, k).unwrap());
+        }
+        let mut post_cpu: [Vec<f64>; N] = Default::default();
+        let mut eval_only_cpu: [Vec<f64>; N] = Default::default();
+        let mut open_fold_ref = 0u64;
+
+        let mut ws = WorkerState::new();
+        let mut loan = RelLoan::new();
+
+        for round in 0..8usize {
+            let mut order = [0usize, 1, 2, 3, 4, 5];
+            let mut rng = 2026121399u64 + round as u64;
+            for i in (1..order.len()).rev() {
+                rng = rng
+                    .wrapping_mul(6364136223846793005)
+                    .wrapping_add(1442695040888963407);
+                let j = ((rng >> 32) as usize) % (i + 1);
+                order.swap(i, j);
+            }
+            for &ai in &order {
+                let arm = arms[ai];
+                // 1. Walk + RLE1 + CRC + Fold (full post-construction)
+                let c0 = thread_cpu_ns();
+                let mut fsum = 0u64;
+                for g in &mut graphs {
+                    match arm {
+                        Arm::B0 => ws.eval_graph_shipped(g, k, &mut loan).unwrap(),
+                        Arm::S1A => ws
+                            .eval_graph_rel(g, LayoutMode::ChunkList, true, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C4K => ws
+                            .eval_graph_rel_direct::<4096>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C8K => ws
+                            .eval_graph_rel_direct::<8192>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C16K => ws
+                            .eval_graph_rel_direct::<16384>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C8KGather => ws
+                            .eval_graph_rel_direct::<8192>(g, true, k, &mut loan)
+                            .unwrap(),
+                        _ => unreachable!(),
+                    }
+                    assert_eq!(loan.crc, g.crc);
+                    fsum = loan.fold_into(fsum);
+                }
+                let c1 = thread_cpu_ns();
+                if open_fold_ref == 0 {
+                    open_fold_ref = fsum;
+                } else {
+                    assert_eq!(
+                        fsum,
+                        open_fold_ref,
+                        "post-construct fold mismatch on {}",
+                        arm.name()
+                    );
+                }
+
+                // 2. Walk + RLE1 + CRC ONLY (without fold, to isolate exact reader fold delta!)
+                let e0 = thread_cpu_ns();
+                for g in &mut graphs {
+                    match arm {
+                        Arm::B0 => ws.eval_graph_shipped(g, k, &mut loan).unwrap(),
+                        Arm::S1A => ws
+                            .eval_graph_rel(g, LayoutMode::ChunkList, true, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C4K => ws
+                            .eval_graph_rel_direct::<4096>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C8K => ws
+                            .eval_graph_rel_direct::<8192>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C16K => ws
+                            .eval_graph_rel_direct::<16384>(g, false, k, &mut loan)
+                            .unwrap(),
+                        Arm::S1C8KGather => ws
+                            .eval_graph_rel_direct::<8192>(g, true, k, &mut loan)
+                            .unwrap(),
+                        _ => unreachable!(),
+                    }
+                    assert_eq!(loan.crc, g.crc);
+                }
+                let e1 = thread_cpu_ns();
+
+                if round > 0 {
+                    post_cpu[ai].push(c1.saturating_sub(c0) as f64 / 1e6);
+                    eval_only_cpu[ai].push(e1.saturating_sub(e0) as f64 / 1e6);
+                }
+            }
+        }
+
+        for (ai, &arm) in arms.iter().enumerate() {
+            let (mp, q1p, q3p) = median_and_iqr(&post_cpu[ai]);
+            let (me, q1e, q3e) = median_and_iqr(&eval_only_cpu[ai]);
+            let rp: Vec<f64> = (0..7).map(|r| post_cpu[ai][r] / post_cpu[0][r]).collect();
+            let (mr, lr, hr) = median_and_iqr(&rp);
+            let wins = rp.iter().filter(|&&x| x < 1.0).count();
+            println!(
+                "RESCUE_POST_CPU\tarm={}\tpost_with_fold_ms={:.2}[{:.2},{:.2}]\teval_no_fold_ms={:.2}[{:.2},{:.2}]\tfold_diff_ms={:.2}\tratio_vs_B0={:.4}[{:.4},{:.4}]({}/7)",
+                arm.name(), mp, q1p, q3p, me, q1e, q3e, mp - me, mr, lr, hr, wins
+            );
+        }
+    }
+
+    println!("\n=== APPENDIX A RESCUE: WIKIDATA x4 EXACT FOLD & 2W ORDERED LOAN CHECK (838,800,784 B) ===");
+    for &arm in &arms {
+        let (ns, bytes, sum, loan_cap) = run_parallel_loans(blocks, 4, arm, 2, k);
+        assert_eq!(bytes, 838_800_784);
+        assert_eq!(
+            sum,
+            2207528678264994632,
+            "x4 fold mismatch on {}",
+            arm.name()
+        );
+        println!(
+            "RESCUE_X4_2W\tarm={}\twall_ms={:.2}\tbytes={}\tfold={}\ttotal_loan_KiB={:.1}",
+            arm.name(),
             ns as f64 / 1e6,
             bytes,
             sum,

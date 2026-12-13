@@ -215,6 +215,7 @@ pub fn find_first_quartet(data: &[u8]) -> Option<usize> {
 pub struct SlabStats {
     pub slabs_zero_quartet: u64,
     pub slabs_with_quartet: u64,
+    pub slabs_direct_unrle: u64,
     pub quartets_expanded: u64,
     pub bytes_zero_fastpath: u64,
     pub bytes_sparse_expanded: u64,
@@ -309,7 +310,11 @@ pub fn process_clean_slab(
         None => {
             stats.slabs_zero_quartet += 1;
             let (last_b, trail) = trailing_run(raw, 3);
-            let commit = if is_final { raw.len() } else { raw.len() - trail };
+            let commit = if is_final {
+                raw.len()
+            } else {
+                raw.len() - trail
+            };
             scratch.clear();
             scratch.extend_from_slice(&raw[..commit]);
             if !scratch.is_empty() {
@@ -409,4 +414,86 @@ fn process_sparse_from(
     }
 
     (carry_len, tail_state)
+}
+
+/// Find the largest index `cut` in `raw.len()-4..=raw.len()-1` (`cut >= 4`, `1 <= raw.len()-cut <= 4`)
+/// such that:
+/// 1. `raw[..cut]` cannot end on an unfinished RLE1 quartet (`run == 4`), so `mibz2::rle::unrle`
+///    is guaranteed to succeed with `Ok(())`; and
+/// 2. `raw[cut..]` begins in provably `RleState::CLEAN` regardless of any history in `raw[..cut]`.
+#[inline(always)]
+pub fn find_clean_tail_cut(raw: &[u8]) -> Option<usize> {
+    let n = raw.len();
+    if n < 5 {
+        return None;
+    }
+    let min_cut = n.saturating_sub(4).max(4);
+    let mut cut = n - 1;
+    while cut >= min_cut {
+        let a = raw[cut - 1];
+        if raw[cut] != a && !(raw[cut - 4] == a && raw[cut - 3] == a && raw[cut - 2] == a) {
+            return Some(cut);
+        }
+        cut -= 1;
+    }
+    None
+}
+
+/// Single-pass direct AVX2 `mibz2::rle::unrle` + L1d-hot `crc::update_with` directly into `dst`.
+///
+/// Replaces the two-pass `find_first_quartet` + `extend_from_slice` scan with a single shipped
+/// AVX2 2-load `rle::unrle` pass from the L1d slab straight into `dst`, followed immediately by
+/// PCLMULQDQ CRC while the emitted chunk is hot in L1d. Falls back to exact [`process_clean_slab`]
+/// on the `<1%` of slabs with no clean cut in the last 4 bytes.
+///
+/// Returns `(bytes_written, carry_len, tail_state)`.
+#[inline]
+#[allow(clippy::too_many_arguments)]
+pub fn process_clean_slab_direct(
+    raw: &[u8],
+    dst: &mut Vec<u8>,
+    scratch: &mut Vec<u8>,
+    crc_acc: &mut u32,
+    carry: &mut [u8; 4],
+    is_final: bool,
+    k: Kernels,
+    stats: &mut SlabStats,
+) -> (usize, usize, RleState) {
+    if raw.is_empty() {
+        return (0, 0, RleState::CLEAN);
+    }
+    let start = dst.len();
+    if let Some(cut) = find_clean_tail_cut(raw) {
+        crate::rle::unrle(&raw[..cut], dst, k)
+            .expect("find_clean_tail_cut guarantees no trailing RunUnfinished");
+        let tail_raw = &raw[cut..];
+        let (carry_len, tail_state) = if is_final {
+            let st = RleState::CLEAN.expand_slice(tail_raw, dst);
+            (0, st)
+        } else {
+            let cl = tail_raw.len();
+            carry[..cl].copy_from_slice(tail_raw);
+            (cl, RleState::CLEAN)
+        };
+        let written = dst.len() - start;
+        if written > 0 {
+            *crc_acc = crc::update_with(*crc_acc, &dst[start..], k);
+            stats.bytes_zero_fastpath += written as u64;
+        }
+        stats.slabs_direct_unrle += 1;
+        return (written, carry_len, tail_state);
+    }
+
+    let (carry_len, tail_state) = process_clean_slab(
+        raw,
+        scratch,
+        crc_acc,
+        carry,
+        is_final,
+        true,
+        k,
+        stats,
+        |out_bytes| dst.extend_from_slice(out_bytes),
+    );
+    (dst.len() - start, carry_len, tail_state)
 }

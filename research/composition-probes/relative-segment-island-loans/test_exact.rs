@@ -8,7 +8,8 @@
 #![forbid(unsafe_code)]
 
 use mibz2::open::coalesce::{
-    find_first_quartet, process_clean_slab, Coalescer, RleState, SlabStats,
+    find_clean_tail_cut, find_first_quartet, process_clean_slab, process_clean_slab_direct,
+    Coalescer, RleState, SlabStats,
 };
 use mibz2::open::crc_combine::{combine_register, shift_zeros, CarryFold};
 use mibz2::open::rel_lanes::{LayoutMode, RelLoan};
@@ -18,7 +19,10 @@ use mibz2::{crc, rle, ErrorKind, Kernels};
 struct Lcg(u64);
 impl Lcg {
     fn next_u32(&mut self) -> u32 {
-        self.0 = self.0.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        self.0 = self
+            .0
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (self.0 >> 32) as u32
     }
 }
@@ -153,7 +157,10 @@ fn test_slab_processor_and_crc_combine() {
             acc = combine_register(acc, seg_crc, sl.len());
             cf.push(sl);
         }
-        assert_eq!(!acc, want, "crc32_combine mismatch on trial {trial} len={len}");
+        assert_eq!(
+            !acc, want,
+            "crc32_combine mismatch on trial {trial} len={len}"
+        );
         assert_eq!(
             cf.finish_block(),
             ref_fold(&data),
@@ -170,12 +177,12 @@ fn test_slab_processor_and_crc_combine() {
 
     // 2. Test `process_clean_slab` across adversarial RLE1 streams split at EVERY possible chunk size!
     let adversarial: Vec<Vec<u8>> = vec![
-        vec![b'a'; 4],                                            // RunUnfinished at EOF
-        vec![b'a', b'a', b'a', b'a', 0],                          // zero count
-        vec![b'a', b'a', b'a', b'a', 255],                        // max count
+        vec![b'a'; 4],                     // RunUnfinished at EOF
+        vec![b'a', b'a', b'a', b'a', 0],   // zero count
+        vec![b'a', b'a', b'a', b'a', 255], // max count
         vec![b'a', b'a', b'a', b'a', 0, b'a', b'a', b'a', b'a', 0],
-        vec![b'a'; 13],                                           // aaaa + count('a'=97) + aaaa + count('a'=97) + aaa
-        vec![b'a', b'a', b'a', b'a', b'b', b'b', b'b', b'b', 3],  // aaaabbbb + 3
+        vec![b'a'; 13], // aaaa + count('a'=97) + aaaa + count('a'=97) + aaa
+        vec![b'a', b'a', b'a', b'a', b'b', b'b', b'b', b'b', 3], // aaaabbbb + 3
         b"hello\x00\x00\x00\x00\x00world!!!!\x05zzzz\x00".to_vec(),
         (0..9000usize)
             .map(|i| {
@@ -229,7 +236,10 @@ fn test_slab_processor_and_crc_combine() {
                 let got_res = final_st.finish_block();
                 match (&ref_res, &got_res) {
                     (Ok(()), Ok(())) => {
-                        assert_eq!(got, ref_out, "slab mismatch chunk={chunk_sz} fp={use_fastpath}");
+                        assert_eq!(
+                            got, ref_out,
+                            "slab mismatch chunk={chunk_sz} fp={use_fastpath}"
+                        );
                         let full_crc = !combine_register(!0u32, crc_acc, got.len());
                         assert_eq!(full_crc, crc::crc32(&ref_out, k));
                     }
@@ -311,7 +321,8 @@ fn test_rel_lanes_on_synthetic_columns() {
             LayoutMode::PerSegGather,
         ] {
             for &use_fastpath in &[true, false] {
-                let got_res = ws.test_rel_from_column(&l, p, 16, layout, use_fastpath, k, &mut loan);
+                let got_res =
+                    ws.test_rel_from_column(&l, p, 16, layout, use_fastpath, k, &mut loan);
                 match (&want_res, got_res) {
                     (Ok(()), Ok(true)) => {
                         engaged += 1;
@@ -340,13 +351,176 @@ fn test_rel_lanes_on_synthetic_columns() {
                 }
             }
         }
+        // Also verify rescue arms `walk_rel_direct<4096/8192/16384>` (gather = false and true).
+        for &(slab_sz, gather) in &[
+            (4096usize, false),
+            (8192usize, false),
+            (16384usize, false),
+            (8192usize, true),
+        ] {
+            let got_res = match slab_sz {
+                4096 => ws.test_rel_direct_from_column::<4096>(&l, p, 16, gather, k, &mut loan),
+                8192 => ws.test_rel_direct_from_column::<8192>(&l, p, 16, gather, k, &mut loan),
+                _ => ws.test_rel_direct_from_column::<16384>(&l, p, 16, gather, k, &mut loan),
+            };
+            match (&want_res, got_res) {
+                (Ok(()), Ok(true)) => {
+                    engaged += 1;
+                    loan.copy_to_vec(&mut out_check);
+                    assert_eq!(
+                        out_check, want,
+                        "walk_rel_direct<{slab_sz}> gather={gather} byte mismatch case={case}"
+                    );
+                    assert_eq!(loan.total_len, want.len());
+                    assert_eq!(loan.crc, crc::crc32(&want, k));
+                    assert_eq!(loan.fold_into(0), ref_fold(&want));
+                }
+                (Err(ErrorKind::RunUnfinished), Err(ErrorKind::RunUnfinished)) => {
+                    engaged += 1;
+                }
+                (_, Ok(false)) => {}
+                (w, g) => panic!("direct<{slab_sz}> case={case}: want={w:?} got={g:?}"),
+            }
+        }
     }
-    assert!(engaged > 100, "expected rel_lanes to engage on synthetic columns, got {engaged}");
-    println!("PASS rel_lanes synthetic BWT column differential suite: {engaged} engaged runs exact");
+    assert!(
+        engaged > 200,
+        "expected rel_lanes to engage on synthetic columns, got {engaged}"
+    );
+    println!("PASS rel_lanes + walk_rel_direct synthetic BWT column differential suite: {engaged} engaged runs exact");
+}
+
+fn test_exhaustive_clean_tail_cut_and_direct_slab() {
+    let k = Kernels::detect();
+    // 1. Exhaustive verification of `find_clean_tail_cut` across ALL ternary strings of lengths
+    //    5..=9 (29,524 strings!) paired with every adversarial suffix.
+    let suffixes: &[&[u8]] = &[
+        &[],
+        &[0],
+        &[1],
+        &[0, 0, 0, 0, 0],
+        &[0, 0, 0, 0, 7],
+        &[1, 1, 1, 1, 0],
+        &[2, 2, 2, 2],
+    ];
+    let mut cuts_checked = 0u64;
+    let mut cuts_found = 0u64;
+    for len in 5..=9usize {
+        let total = 3usize.pow(len as u32);
+        let mut raw = vec![0u8; len];
+        for mut code in 0..total {
+            for slot in raw.iter_mut() {
+                *slot = (code % 3) as u8;
+                code /= 3;
+            }
+            if let Some(cut) = find_clean_tail_cut(&raw) {
+                cuts_found += 1;
+                assert!(cut >= 4 && cut < len && len - cut <= 4);
+                let mut left_out = Vec::new();
+                rle::unrle(&raw[..cut], &mut left_out, k)
+                    .expect("find_clean_tail_cut must guarantee unrle succeeds");
+                for &suf in suffixes {
+                    let mut combined_raw = Vec::with_capacity(len + suf.len());
+                    combined_raw.extend_from_slice(&raw);
+                    combined_raw.extend_from_slice(suf);
+                    let mut ref_out = Vec::new();
+                    let ref_end = RleState::CLEAN.expand_slice(&combined_raw, &mut ref_out);
+
+                    let mut split_out = left_out.clone();
+                    let mut right_raw = Vec::with_capacity((len - cut) + suf.len());
+                    right_raw.extend_from_slice(&raw[cut..]);
+                    right_raw.extend_from_slice(suf);
+                    let split_end = RleState::CLEAN.expand_slice(&right_raw, &mut split_out);
+                    assert_eq!(
+                        split_out, ref_out,
+                        "cut mismatch raw={raw:?} cut={cut} suf={suf:?}"
+                    );
+                    assert_eq!(
+                        split_end, ref_end,
+                        "end mismatch raw={raw:?} cut={cut} suf={suf:?}"
+                    );
+                    cuts_checked += 1;
+                }
+            }
+        }
+    }
+
+    // 2. Adversarial streaming test of `process_clean_slab_direct` across chunk sizes 5..=16384.
+    let adversarial: Vec<Vec<u8>> = vec![
+        vec![b'a'; 4],
+        vec![b'a', b'a', b'a', b'a', 0],
+        vec![b'a', b'a', b'a', b'a', 255],
+        vec![b'c', b'c', b'c', b'c', b'a', b'a'], // count='a' followed by literal 'a'
+        vec![b'c', b'c', b'c', b'c', b'a', b'a', b'a', b'a', 3],
+        vec![b'a'; 13],
+        vec![b'a', b'a', b'a', b'a', b'b', b'b', b'b', b'b', 3],
+        b"hello\x00\x00\x00\x00\x00world!!!!\x05zzzz\x00".to_vec(),
+        (0..25_000usize)
+            .map(|i| {
+                if i % 101 < 4 {
+                    b'x'
+                } else if i % 101 == 4 {
+                    (i % 23) as u8
+                } else {
+                    ((i * 17) % 9) as u8
+                }
+            })
+            .collect(),
+    ];
+    let mut direct_checks = 0u64;
+    for raw in &adversarial {
+        let mut ref_out = Vec::new();
+        let ref_res = rle::unrle_scalar(raw, &mut ref_out, 0);
+        for &chunk_sz in &[5usize, 7, 16, 33, 64, 257, 4096, 8192, 16384] {
+            let mut scratch = Vec::new();
+            let mut got = Vec::new();
+            let mut crc_acc = 0u32;
+            let mut carry = [0u8; 4];
+            let mut carry_len = 0usize;
+            let mut stats = SlabStats::default();
+            let mut pos = 0usize;
+            let mut final_st = RleState::CLEAN;
+            while pos < raw.len() {
+                let take = (chunk_sz - carry_len).min(raw.len() - pos);
+                let mut buf = Vec::with_capacity(carry_len + take);
+                buf.extend_from_slice(&carry[..carry_len]);
+                buf.extend_from_slice(&raw[pos..pos + take]);
+                pos += take;
+                let is_final = pos == raw.len();
+                let (_, cl, st) = process_clean_slab_direct(
+                    &buf,
+                    &mut got,
+                    &mut scratch,
+                    &mut crc_acc,
+                    &mut carry,
+                    is_final,
+                    k,
+                    &mut stats,
+                );
+                carry_len = cl;
+                final_st = st;
+            }
+            let got_res = final_st.finish_block();
+            match (&ref_res, &got_res) {
+                (Ok(()), Ok(())) => {
+                    assert_eq!(got, ref_out, "direct slab mismatch chunk={chunk_sz}");
+                    let full_crc = !combine_register(!0u32, crc_acc, got.len());
+                    assert_eq!(full_crc, crc::crc32(&ref_out, k));
+                }
+                (Err(ErrorKind::RunUnfinished), Err(ErrorKind::RunUnfinished)) => {}
+                _ => panic!("direct error mismatch: ref={ref_res:?} got={got_res:?}"),
+            }
+            direct_checks += 1;
+        }
+    }
+    println!(
+        "PASS exhaustive clean-tail-cut lemma: {cuts_found} cuts, {cuts_checked} suffix checks, {direct_checks} direct-slab streaming checks"
+    );
 }
 
 fn main() {
     test_exhaustive_coalescence();
+    test_exhaustive_clean_tail_cut_and_direct_slab();
     test_slab_processor_and_crc_combine();
     test_rel_lanes_on_synthetic_columns();
     println!("ALL EXACTNESS TESTS PASSED");
