@@ -144,3 +144,14 @@ Workstation: `just submit bench-pshl-memory-relief` at the ready pin (`physical.
 under `target/pshl-memory-relief/`). Local smoke:
 `python3 research/composition-probes/pshl-memory-relief/physical.py run DIR --smoke`.
 Scorer tests: `python3 -m pytest research/composition-probes/pshl-memory-relief/test_physical.py`.
+
+## VM diagnostic before the run (not evidence)
+
+`vm_screen.tsv`: the child on a 4-vCPU cloud VM, Wikidata ×4, 4 requested threads, 3 rounds. Every
+arm byte-exact on all 1,724 blocks with no fallback (incremental arms: 181 stripes). Two harness
+defects were found and fixed here before any i9 data: the child's rusage peak spanned the untimed
+record pass (31 MiB for every arm in the smoke run), and a record pass run before the timed
+decode left 104–114 MiB resident from process to process. With the timed decode first and
+`VmHWM` reset before it, the resident size before it is a constant 47.5 MiB (the input) and timed
+peaks repeat within 0.6 MiB. Indicatively, the 2W arms peak about 5 MiB lower than PSHL at three
+workers while running slower on this VM; the i9 rule decides.
