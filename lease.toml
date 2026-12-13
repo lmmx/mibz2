@@ -1,14 +1,14 @@
-id = "decoder-composition--affix-flat-direct-chunk-nostitch"
+id = "decoder-composition--action-collective-regen-tour"
 holder = "antigravity"
-instance = "ce0bb0775471568e"
-session = "c47ff6ae7fcc"
-claimed_at = "2026-12-13T12:35:29+00:00"
-expires = "2026-12-13T15:05:29+00:00"
-owned_paths = ["research/composition-probes/affix-flat-direct-chunk-nostitch/"]
-mechanisms = ["affix-suffix9-shared-action-flat", "direct-slice-in-out-zero-stitch-rle1-tour"]
+instance = "d0dacf6fd273b01a"
+session = "a60673fbb2f0"
+claimed_at = "2026-12-13T12:35:36+00:00"
+expires = "2026-12-13T14:35:36+00:00"
+owned_paths = ["research/composition-probes/action-collective-regen-tour/"]
+mechanisms = ["action-partitioned-swar-collective-regen-tour"]
 programmes = ["decoder-composition"]
-question = "Can shared-action AffixFlat (16-byte LONG base+suffix descriptors with L2-resident LONG base compaction and zero short-word hashing) composed with DirectSlice (0 B tour tape, 8-lane decoupled stack-batch chase spelling into recycled variable-fill slices inside s.ll with single-pass zero-stitch AVX2 unrle_spans + L2-tiled PCLMULQDQ CRC32) preserve Flat x Tour CPU gains across seq, BzReader, and decode_pooled at <= 1.02x peak RSS?"
-draws_on = ["590584e9a05c0d686687671d5d54673d48660f44:research/composition-probes/affix-flat-direct-chunk-nostitch", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/affix-flat-direct-chunk-nostitch"
+question = "Can Reclaim-Flat, disjoint-lifetime TM-Pool, action-partitioned SWAR-Lit, exact-offset collective 4-region evaluation, zero-tape regenerable 8-lane tour, and no-short-dedup DAG preserve or exceed Flat x Tour CPU gains across seq, BzReader, and decode_pooled while cutting per-worker scratch >=4x, reconsidered against #3173/#3183?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/action-collective-regen-tour"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
