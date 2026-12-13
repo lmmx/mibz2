@@ -1,0 +1,116 @@
+Building actual decoder-derived pieces from corpora/wikidata.bz2...
+Built 431 blocks in 48.66s | raw=209706557 B | expanded=209700196 B | max_block=900000 B
+Workload A (PR #3103): pieces=3992660 | table_lookups=191735268 vs whole=28004 | len_hist [<=16,17..32,33..48,49..64,65..127,>=128]=[476119, 380847, 1381212, 824469, 748283, 181730]
+Workload B (Persistent III untrimmed): pieces=3992737 | early_raw=125153425 | total_edits=12029 | pieces_with_edits=11273 (0.282%) | byte0_edits=7 | c0_del=10752 | c1_neutral=463
+Workload C (PR #3102): total_pieces=12266 | changed_blocks_pieces=12068 (expected 12068)
+
+Verifying 100% bit-exact CRC-32/BZIP2 and Fold parity across all 431 blocks...
+ALL 431/431 BLOCKS BIT-EXACT across Workloads A, B, C (PR #3102 fold[0]*4 = 2207528678264994632 exact)!
+
+=== Suite 1 WARM — Standalone Verification (Workload A: 3.99M Priority-N pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+A0_whole_oracle                       25.478    0.664    25.069    25.890     8.231    9.34x
+A1_frag_baseline_update_with         237.873    1.185   237.138   246.438     0.882    1.00x
+A2_wpip_logical_rev                  120.540    4.368   116.948   124.553     1.740    1.97x
+A3_wpip_physical                      52.730    2.447    52.015    78.110     3.977    4.51x
+A4_wpip_physical_branchless           51.626    2.446    51.261    68.266     4.062    4.61x
+A5_wpip_physical_2x                   56.611    0.963    56.288    59.569     3.704    4.20x
+A6_wpip_phys_suffix_pass_only          8.454    0.262     8.294     8.648    24.803   28.14x
+A7_wpip_physical_safe_scalar         569.496    3.491   567.266   592.593     0.368    0.42x
+
+=== Suite 1 L3-COLD — Standalone Verification (Workload A: 3.99M Priority-N pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+A0_whole_oracle                       25.394    0.600    24.653    25.955     8.258    9.43x
+A1_frag_baseline_update_with         239.481    2.948   233.639   241.460     0.876    1.00x
+A2_wpip_logical_rev                  120.301    4.734   117.465   130.124     1.743    1.99x
+A3_wpip_physical                      52.522    0.378    52.122    52.941     3.993    4.56x
+A4_wpip_physical_branchless           51.404    0.434    51.327    53.262     4.079    4.66x
+A5_wpip_physical_2x                   57.147    0.585    56.388    58.162     3.669    4.19x
+A6_wpip_phys_suffix_pass_only          8.340    0.190     8.332     8.577    25.145   28.72x
+A7_wpip_physical_safe_scalar         580.034   28.011   568.771   619.888     0.362    0.41x
+
+=== Suite 2 WARM — Pre-Expansion Raw+Edit Verification (Workload B: Persistent III untrimmed) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+B0_whole_expanded_oracle              25.546   16.234    24.922    49.471     8.209   12.26x
+B1_frag_baseline_trimmed             313.284  106.558   234.143   376.559     0.669    1.00x
+B2_raw_edit_wpip_physical             75.953   22.014    57.313    98.620     2.761    4.12x
+B3_raw_edit_safe_scalar              793.576  329.363   561.321   901.391     0.264    0.39x
+
+=== Suite 2 L3-COLD — Pre-Expansion Raw+Edit Verification (Workload B: Persistent III untrimmed) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+B0_whole_expanded_oracle              24.987    0.163    24.718    25.201     8.392    9.52x
+B1_frag_baseline_trimmed             237.987    1.377   235.341   238.170     0.881    1.00x
+B2_raw_edit_wpip_physical             56.988    0.268    56.490    57.413     3.680    4.18x
+B3_raw_edit_safe_scalar              559.996    1.123   559.190   560.439     0.374    0.42x
+
+=== Suite 3 WARM — Contiguous Delivery + CRC (Workload A: 3.99M pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+C0_gather_only_no_crc                 91.250    1.899    90.500   112.870     2.298    2.79x
+C1_gather_then_whole_crc             106.521    0.470   105.799   109.094     1.969    2.39x
+C2_gather_fused_frag_crc             254.586    1.705   252.582   255.917     0.824    1.00x
+C3_phys_wpip_then_gather             109.307    1.438   107.229   110.876     1.918    2.33x
+C4a_tiled_gather_clmul_4KiB          114.522    1.154   113.713   115.711     1.831    2.22x
+C4b_tiled_gather_clmul_8KiB          113.152    1.629   111.852   113.998     1.853    2.25x
+C4c_tiled_gather_clmul_16KiB         112.071    1.278   111.440   113.038     1.871    2.27x
+
+=== Suite 3 L3-COLD — Contiguous Delivery + CRC (Workload A: 3.99M pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+C0_gather_only_no_crc                 91.399    1.884    89.770    93.543     2.294    2.78x
+C1_gather_then_whole_crc             106.037    1.315   105.872   108.316     1.978    2.40x
+C2_gather_fused_frag_crc             254.136    1.606   252.440   256.038     0.825    1.00x
+C3_phys_wpip_then_gather             108.559    0.399   107.588   109.836     1.932    2.34x
+C4a_tiled_gather_clmul_4KiB          113.748    1.326   113.033   115.562     1.844    2.23x
+C4b_tiled_gather_clmul_8KiB          113.516    1.017   111.699   115.222     1.847    2.24x
+C4c_tiled_gather_clmul_16KiB         112.353    1.105   111.120   113.052     1.866    2.26x
+
+=== Suite 4 WARM — Streaming Fold + CRC (Workload A: 3.99M pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+D0_fold_only_logical                 159.066    3.909   156.303   162.412     1.318    2.15x
+D1_frag_crc_and_fold                 342.624    5.557   339.783   348.395     0.612    1.00x
+D2_phys_wpip_and_fold                173.882    1.311   172.934   176.638     1.206    1.97x
+D3_stack_tiled_clmul_fold_4K         129.234    2.158   126.860   133.005     1.623    2.65x
+
+=== Suite 4 L3-COLD — Streaming Fold + CRC (Workload A: 3.99M pieces) (209700196 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+D0_fold_only_logical                 159.622    2.256   156.703   160.766     1.314    2.16x
+D1_frag_crc_and_fold                 344.181    5.046   338.982   345.486     0.609    1.00x
+D2_phys_wpip_and_fold                174.325    0.590   173.181   175.353     1.203    1.97x
+D3_stack_tiled_clmul_fold_4K         128.317    2.830   127.713   130.826     1.634    2.68x
+
+=== Suite 5 WARM — Dual-Order Re-Verification (Workload C: PR #3102, 2x 209.7 MB) (419400392 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+E1_both_orders_frag_update            47.760    0.741    47.505    48.399     8.781    1.00x
+E2_both_orders_wpip_phys              47.223    0.398    46.937    47.819     8.881    1.01x
+E3_digest_once_reverify_2ord          27.767    0.380    27.506    28.071    15.104    1.72x
+E4_reverify_alt_order_only             0.210    0.055     0.196     0.258  2001.290  227.90x
+
+=== Suite 5 L3-COLD — Dual-Order Re-Verification (Workload C: PR #3102, 2x 209.7 MB) (419400392 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+E1_both_orders_frag_update            47.522    0.179    47.256    48.233     8.825    1.00x
+E2_both_orders_wpip_phys              47.104    0.309    46.780    48.020     8.904    1.01x
+E3_digest_once_reverify_2ord          27.773    0.177    27.679    28.036    15.101    1.71x
+E4_reverify_alt_order_only             0.217    0.033     0.214     0.254  1933.924  219.13x
+
+Workload D (Synthetic RLE1-heavy 64 blocks): raw=4192015 B -> expanded=27331521 B (6.52x expansion)
+
+=== Suite 6 WARM — Synthetic RLE1-Heavy (6x expansion, expanded GB/s) (27331521 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+F0_whole_expanded_oracle               3.098    0.134     2.994     3.215     8.823    1.00x
+F1_raw_edit_wpip_physical              3.711    0.061     3.660     4.269     7.365    0.83x
+
+=== Suite 6 L3-COLD — Synthetic RLE1-Heavy (6x expansion, expanded GB/s) (27331521 B) ===
+Arm                                  Med(ms)  IQR(ms)   Min(ms)   Max(ms)      GB/s  vs Base
+--------------------------------------------------------------------------------------------
+F0_whole_expanded_oracle               3.187    0.016     3.152     3.258     8.575    1.00x
+F1_raw_edit_wpip_physical              3.731    0.015     3.723     3.747     7.325    0.85x
