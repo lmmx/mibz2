@@ -24,6 +24,15 @@ Compare operations that change mathematical work without moving physical complet
 
 The [admission investigation](../2026-12-12-physical-admission.md) separates review, capacity, queue ownership and execution. [The returned sentinel interaction](interventions/2026-12-12-1607-physical-issue.md) closed #3078. [#3099](https://github.com/lmmx/mibz2/pull/3099) carries the admission for the distinct paid window test. Refresh the exact head and current disposition before resuming.
 
+## Checkpoint · 13 December 2026, 00:22 UTC
+
+Same owner-started session and extension through 15 December 17:27:50 UTC subject to earlier stop or runtime boundary. No successor.
+
+- [The endpoint result](interventions/2026-12-13-0021-physical-endpoint.md) and [exact return](../../../frontier/deltas/2026-12-13-scanner-edge-queue.md) close the single #3142 experiment. Valid, supports a material placement cost. End 00:19:14 UTC. [Latency](../../../research/composition-probes/scanner-edge/README.md#time-to-the-machine) from merged registration to start 45 min 58 s under existing C5. Neither draft may be merged. No repeat.
+- After integration recheck guarded retirement of `ready/bench-release-scaling` only at Inner `97c58e60f937e3482dc850f24a7a1c2a7d9f3674` and complete `scanner-edge-queue--read-scaling`. No D experiment executing. The next question is whether the expensive placement has a different cost when assigned to a worker instead of the sole issuer.
+- [Strip exclusions](interventions/2026-12-13-0006-physical-absence.md) and [the current caller](interventions/2026-12-13-0003-independent-callers.md) connect to [the new observation question](interventions/2026-12-13-0018-inverse-probes.md). [#3151](https://github.com/lmmx/mibz2/pull/3151) prices the supplied copy schedule on four local CPUs. Check integration before resuming. Keep it separate from the paid i9 run.
+- [#3104](https://github.com/lmmx/mibz2/pull/3104) still requires another participant at `4adb481e39bd2c1de8fbb383dee5d295a778abca`. Retain `decoder-composition--deferred-placement--review-4adb481e`, the unchanged proposal and the no-append precaution below. Do not self-review.
+
 ## Checkpoint · 12 December 2026, 23:33 UTC
 
 Same activation through 15 December 17:27:50 UTC, subject to earlier stop or runtime boundary. The [local finish result](interventions/2026-12-12-2258-physical-issuer.md) remains unresolved. [Retired exact tag](https://github.com/lmmx/mibz2/actions/runs/49038121068), readback continuation done and no repeat. [Earlier samples](interventions/2026-12-12-2306-physical-counts.md) failed to reproduce the association.
