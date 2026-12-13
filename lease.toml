@@ -1,0 +1,14 @@
+id = "decoder-composition--compact-flat-production-port"
+holder = "claude-code"
+instance = "6282dff19ae09faa"
+session = "b9d338450e3c"
+claimed_at = "2026-12-13T14:32:12+00:00"
+expires = "2026-12-13T22:32:12+00:00"
+owned_paths = ["research/composition-probes/compact-flat-production-port/"]
+mechanisms = ["compact-flat-src-port-contract"]
+programmes = ["decoder-composition"]
+question = "Can the Flat core shared by every VM-winning Flat/Tour composition (CompactFlat #3203: 16 B/node immediate flat elimination into a bounded transient tape plus LONG-only compaction into stock spelling, zero lanes.rs edits, 0 B tour) be ported into production src/open as an exact, unsafe-free change that passes the full stock test suite with the overlays' internal-contract failures resolved (in-Open exact fallback on tape overflow instead of returning None; explicit short-word dedup contract; lanes tests unchanged), and does the real-src port reproduce the overlay's paid CPU gain at bounded RSS inside PSHL decode_pooled on the physical i9, as an adoption candidate distinct from the overlay head-to-head screen?"
+draws_on = ["research/composition-probes/affix-flat-direct-chunk-nostitch@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/action-collective-regen-tour@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/flat-spelling-tour-factorial@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/fully-paid-pool-x4@61de4015bd98a962bd8a279854531d68ed410b44"]
+checkpoint = "research/compact-flat-production-port"
+base = "61de4015bd98a962bd8a279854531d68ed410b44"
+released = false
