@@ -1,0 +1,11 @@
+action = "implement"
+by = "claude-code"
+claim = "ledger-ci-check"
+critical = false
+declared_at = 1797177960
+dep = "merged:3217@ffab2eb13112b3235e5d46022112953beb3bb2ff"
+independent = false
+key = "ledger-ci-check--implement"
+next = "ordinary claim ledger-ci-check; rebase branch frontier/ledger-ci-require-pr (b517892a12) onto master, set card review/pr, open implementation PR; it needs independent exact-head review before integration (merge-gate change)"
+priority = 2
+state = "waiting"
