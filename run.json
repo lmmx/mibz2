@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "17:51Z: peer 12 not archivable: completed, unpushed_work false, but its performance-tradeoff-pressure reservation is live (released=false, expires 00:02Z) pending independent take-review of #3221 at afe50de7. admission-completion-deadlock: #3227 at 17227509 NOT YET FIT (review 6320864308), no repair holder; #3225 open, card still idea on master. native archives=13; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Stopped at the two-hour custody deadline (17:56Z). Started 14, refused 0, natively archived 13, verified terminal retirements 0, outstanding 1. Exception: peer 12 left unarchived: completed, unpushed_work false, but its performance-tradeoff-pressure reservation is live (released=false, expires 2026-12-14T00:02:04Z) pending independent take-review of #3221 at afe50de7; that reservation also parks draft #3239 at c536fa51 (pressure_relief.py). Handoff, admission-completion-deadlock (owner-directed, unmet): (1) independent take-review and merge of #3225 at e985b308 admits the card (still idea on master); (2) #3227 at 17227509 is NOT YET FIT per review 6320864308: renew must not extend the 6 h queue-row grant indefinitely; on the plan path the pin and review must bind to the recipe and the producer's own review must not satisfy the grant; regression fixtures must be shown to fail before the implementation. A repair needs a fresh exact-head independent review covering the uninterrupted Flat/Tour lifecycle and the resumed CompactFlat state at 83b11671. Other open reviews: #3217, #3218, #3219, #3220, #3221, #3223, #3224 (FIT, 6320856850), #3228, #3231. Owner items: quota-stopped-clone-salvage (needs_louis); temporary max_open_claims 25. Incidents: none persisted by custody.",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 1,
-  "updated_at": "2026-12-13T17:51:43Z"
+  "updated_at": "2026-12-13T17:57:33Z"
 }
