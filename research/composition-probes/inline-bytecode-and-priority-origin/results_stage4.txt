@@ -1,0 +1,79 @@
+CORPUS: corpora/wikidata.bz2 (11854933 B compressed -> 209700196 B expanded)
+
+=== PART A1: PROGRAMME FOOTPRINT & #3101 20 MiB L3 ROTATION RESIDENCY ===
+PARITY PASS (x4): all 7 Part A evaluators exact 838,800,784 B, fold=2207528678264994632 (x1 fold=9775254206421024466); max_block_dict_pool=86304 B, IB_pair32_256 spilled=0
+x1 breakdown: literal_islands=25333247 B, distinct_excursions=13756884 B, excursion_output=184373310 B
+IS_ref       x4: TOTAL=301331820 B (301.33 MB) | pool=156415692 ops=144365696 (36091424 ops) stops=384928
+IB_std       x4: TOTAL=183511780 B (183.51 MB, -39.10% vs IS_ref) | dict=54933420 meta=3928256 stream=124484600
+IB_pair32    x4: TOTAL=201473132 B (201.47 MB, -33.14% vs IS_ref) | dict=54933420 lit=101437488 ops=44551792 (11137948 ops) stops=384928
+IB_pair32_256 x4: TOTAL=192681244 B (192.68 MB, -36.06% vs IS_ref) | dict=54933420 lit=101437488 ops=35759904 (8939976 ops) stops=384928
+IB_fused32   x4: TOTAL=270664764 B (270.66 MB, -10.18% vs IS_ref) | dict=54933420 lit=101382320 ops=113798592 (28449648 ops)
+IB_run       x4: TOTAL=228207664 B (228.21 MB, -24.27% vs IS_ref) | dict=85476804 meta=8248192 stream=134317164
+
+#3101 Rotation Residency Audit (x4, 20 MiB = 20,971,520 B):
+| Prog | Cell | W | Groups | Windows | Median B | Max B | >20 MiB | >19 MiB | >18 MiB |
+| IS_ref | P | 9 | 933 | 916 | 21916128 | 23165492 | 915/916 | 916/916 | 916/916 |
+| IS_ref | C | 9 | 1724 | 1707 | 11121325 | 18217673 | 0/1707 | 0/1707 | 0/1707 |
+| IS_ref | F | 5 | 933 | 924 | 12171370 | 13056874 | 0/924 | 0/924 | 0/924 |
+| IS_ref | S | 7 | 933 | 920 | 17045975 | 18217599 | 0/920 | 0/920 | 0/920 |
+| IB_std | P | 9 | 933 | 916 | 19667434 | 20786064 | 0/916 | 276/916 | 915/916 |
+| IB_std | C | 9 | 1724 | 1707 | 9976018 | 16345376 | 0/1707 | 0/1707 | 0/1707 |
+| IB_std | F | 5 | 933 | 924 | 10919842 | 11706892 | 0/924 | 0/924 | 0/924 |
+| IB_std | S | 7 | 933 | 920 | 15293948 | 16345306 | 0/920 | 0/920 | 0/920 |
+| IB_pair32 | P | 9 | 933 | 916 | 20013415 | 21114198 | 24/916 | 571/916 | 916/916 |
+| IB_pair32 | C | 9 | 1724 | 1707 | 10145019 | 16601443 | 0/1707 | 0/1707 | 0/1707 |
+| IB_pair32 | F | 5 | 933 | 924 | 11114186 | 11892225 | 0/924 | 0/924 | 0/924 |
+| IB_pair32 | S | 7 | 933 | 920 | 15565233 | 16601373 | 0/920 | 0/920 | 0/920 |
+| IB_pair32_256 | P | 9 | 933 | 916 | 19833022 | 20986466 | 4/916 | 394/916 | 916/916 |
+| IB_pair32_256 | C | 9 | 1724 | 1707 | 10059759 | 16510619 | 0/1707 | 0/1707 | 0/1707 |
+| IB_pair32_256 | F | 5 | 933 | 924 | 11010643 | 11829725 | 0/924 | 0/924 | 0/924 |
+| IB_pair32_256 | S | 7 | 933 | 920 | 15423888 | 16510549 | 0/920 | 0/920 | 0/920 |
+| IB_fused32 | P | 9 | 933 | 916 | 21382361 | 22330374 | 827/916 | 916/916 | 916/916 |
+| IB_fused32 | C | 9 | 1724 | 1707 | 10813071 | 17521603 | 0/1707 | 0/1707 | 0/1707 |
+| IB_fused32 | F | 5 | 933 | 924 | 11875225 | 12537653 | 0/924 | 0/924 | 0/924 |
+| IB_fused32 | S | 7 | 933 | 920 | 16626034 | 17521529 | 0/920 | 0/920 | 0/920 |
+| IB_run | P | 9 | 933 | 916 | 20498390 | 21645729 | 228/916 | 867/916 | 916/916 |
+| IB_run | C | 9 | 1724 | 1707 | 10344487 | 17010222 | 0/1707 | 0/1707 | 0/1707 |
+| IB_run | F | 5 | 933 | 924 | 11365609 | 12338683 | 0/924 | 0/924 | 0/924 |
+| IB_run | S | 7 | 933 | 920 | 15907054 | 17010222 | 0/920 | 0/920 | 0/920 |
+
+=== PART A2: SUPPLIED EVALUATOR BENCHMARK (7 rounds, x4 = 838.8 MB/call, Wall + Exact CPU) ===
+-- 1T_single (median ms, paired ratio vs IS_ref [min, max], <=1.05x count) --
+  IS_ref         : wall= 386.99 ms | cpu= 193.37 ms (baseline)
+  IB_std         : wall= 559.42 ms (1.4446x [1.3283,1.6163] 0/7) | cpu= 278.90 ms (1.4386x [1.3862,1.6155] 0/7)
+  IB_pair32      : wall= 511.42 ms (1.3336x [1.1403,1.4224] 0/7) | cpu= 254.14 ms (1.3124x [1.1863,1.4151] 0/7)
+  IB_pair32_fast : wall= 537.22 ms (1.3910x [1.2210,1.4478] 0/7) | cpu= 266.38 ms (1.3785x [1.2692,1.4088] 0/7)
+  IB_pair32_256  : wall= 510.25 ms (1.3162x [1.1559,1.3797] 0/7) | cpu= 254.04 ms (1.3030x [1.1962,1.3633] 0/7)
+  IB_fused32     : wall= 509.46 ms (1.3305x [1.1517,1.6710] 0/7) | cpu= 252.75 ms (1.3225x [1.1995,1.6635] 0/7)
+  IB_run         : wall= 562.61 ms (1.4394x [1.2818,1.6643] 0/7) | cpu= 279.79 ms (1.4476x [1.3318,1.5381] 0/7)
+-- 2W_grouped (median ms, paired ratio vs IS_ref [min, max], <=1.05x count) --
+  IS_ref         : wall= 549.73 ms | cpu= 315.69 ms (baseline)
+  IB_std         : wall= 669.07 ms (1.2538x [1.0867,1.7327] 0/7) | cpu= 390.53 ms (1.2753x [1.1732,1.4694] 0/7)
+  IB_pair32      : wall= 540.31 ms (1.0956x [0.8651,1.3136] 3/7) | cpu= 322.59 ms (1.1813x [0.9838,1.2501] 2/7)
+  IB_pair32_fast : wall= 653.69 ms (1.2068x [0.6443,1.6870] 1/7) | cpu= 382.79 ms (1.2366x [0.9435,1.4407] 1/7)
+  IB_pair32_256  : wall= 584.27 ms (1.1568x [0.8171,1.5028] 2/7) | cpu= 348.47 ms (1.1860x [0.9554,1.2945] 1/7)
+  IB_fused32     : wall= 539.63 ms (1.1106x [0.7192,1.7839] 2/7) | cpu= 313.26 ms (1.1116x [0.9330,1.2784] 2/7)
+  IB_run         : wall= 682.71 ms (1.2296x [0.5530,1.5992] 2/7) | cpu= 396.17 ms (1.2646x [0.9815,1.4105] 1/7)
+
+=== PART A3: COMPLETE PAID ACQUISITION-TO-DELIVERY LEDGER (x1, 431 blocks, 5 rounds, Wall + Exact CPU) ===
+PARITY PASS (x1): IB_run_direct (h=8, h=16) exact 209,700,196 B, fold=9775254206421024466
+Shipped (Open/Cells+unrle+crc): wall=839.18 ms | cpu=599.51 ms | cpu_stages=[runs=65.29, bwt=450.45, unrle=24.92, crc+fold=29.44]
+IB_run_local_h8   : wall=1617.14 ms | cpu=1346.66 ms (2.305x Shipped [2.239,2.322], 0.089x IS_ref) | cpu_stages=[runs=84.02, rx=1166.86, eval+crc=75.72]
+  rx_cpu_dissect (ms): pass1=119.16, tiles_dir=24.69, trace=416.36, wire=198.37, cycle_emit=404.27
+IB_run_local_h16  : wall=1371.27 ms | cpu=1264.51 ms (2.176x Shipped [2.069,2.188], 0.083x IS_ref) | cpu_stages=[runs=105.76, rx=1068.75, eval+crc=82.96]
+  rx_cpu_dissect (ms): pass1=91.20, tiles_dir=15.36, trace=215.13, wire=232.57, cycle_emit=498.50
+IB_run_direct_h8  : wall=1304.87 ms | cpu=1287.19 ms (2.196x Shipped [2.103,2.317], 0.085x IS_ref) | cpu_stages=[runs=88.04, rx=1160.46, crc+fold=30.67]
+  rx_cpu_dissect (ms): pass1=79.77, tiles_dir=20.03, trace=431.47, wire=223.66, cycle_emit=393.50
+IB_run_direct_h16 : wall=1762.38 ms | cpu=1243.85 ms (2.059x Shipped [2.018,2.971], 0.082x IS_ref) | cpu_stages=[runs=75.51, rx=1057.52, crc+fold=42.94]
+  rx_cpu_dissect (ms): pass1=79.70, tiles_dir=0.00, trace=244.45, wire=234.32, cycle_emit=479.03
+IB_run_global_h8  : wall=1454.18 ms | cpu=1375.99 ms (2.295x Shipped, 0.091x IS_ref)
+IS_ref_paid       : wall=28898.99 ms | cpu=15199.21 ms (25.353x Shipped) | cpu_stages=[mtf+lf+lap=13363.28, tape+stops=1091.63, eval+crc=62.69]
+
+=== PART B: PAID HEADER-PRIORITY & POST-#3178 COARSE-CUT LEDGER (x1, raw .bz2 bits, Wall + Exact CPU) ===
+PARITY PASS (Part B, x1): Serial_Full, Coarse_193_Gather, Coarse_193_Slice, Prio_Header_50, Prio_Header_75 all exact 209,700,196 B, fold=9775254206421024466
+Serial_Full       : wall=1389.71 ms | cpu= 681.88 ms | cpu_stages=[read_item=103.24, mtf_runs=69.98, bwt_open=439.28, unrle=19.59, crc+fold=11.86]
+Coarse_193_Gather : wall=21728.38 ms | cpu=9469.23 ms (13.887x Serial_Full) | pieces=45167 | cpu_stages=[read_item=111.30, mtf=236.73, lf+psi+rle1=1198.59, piece_walk+crc=7823.70, relocate+gf2+fold=98.91]
+Coarse_193_Slice  : wall=24905.55 ms | cpu=9877.28 ms (14.485x Serial_Full) | pieces=45167 | cpu_stages=[read_item=93.09, mtf=278.91, lf+psi+rle1=1236.13, piece_walk+crc=10062.61, relocate+gf2+fold=67.34]
+Prio_Header_50    : wall=53132.31 ms | cpu=17182.70 ms (25.199x Serial_Full) | early_entrance_cpu=788.52 ms (4.552x Serial front=173.22 ms)
+  cpu_stages (ms): hdr+rank=64.83, serial_huff_scan=240.03, anon_mtf_bind=483.66, lf+psi+rle1=1457.57, early_pieces=4325.84, late_relocate+gf2+fold=10176.61
+  obligations: sels=499822/501448 early=250613 | payload_bits=40839003/93636008 (43.61%) | disjoint_early_regions=27424 | anon_entrance=372229 B | late_mtf_shifts=86290456 | pieces_ge32=2133591 (121326235 raw B, 57.86%) | primary_attached=10364 B | total_pieces=25254475 | rle1_cands=12029 accepted=12029

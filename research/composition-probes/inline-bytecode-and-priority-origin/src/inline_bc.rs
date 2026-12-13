@@ -81,18 +81,18 @@ impl InlineProgram {
         };
 
         let emit_with_cuts = |w: &[u8],
-                                  is_literal: bool,
-                                  raw_pos: &mut usize,
-                                  cut_idx: &mut usize,
-                                  stream: &mut Vec<u8>,
-                                  dict_pool: &mut Vec<u8>,
-                                  dict_meta: &mut Vec<u64>,
-                                  dict_map: &mut HashMap<Vec<u8>, usize>,
-                                  lit_bytes: &mut usize,
-                                  exc_refs: &mut usize,
-                                  stop_count: &mut usize,
-                                  growth: &mut isize,
-                                  peak: &mut usize| {
+                              is_literal: bool,
+                              raw_pos: &mut usize,
+                              cut_idx: &mut usize,
+                              stream: &mut Vec<u8>,
+                              dict_pool: &mut Vec<u8>,
+                              dict_meta: &mut Vec<u64>,
+                              dict_map: &mut HashMap<Vec<u8>, usize>,
+                              lit_bytes: &mut usize,
+                              exc_refs: &mut usize,
+                              stop_count: &mut usize,
+                              growth: &mut isize,
+                              peak: &mut usize| {
             if w.is_empty() {
                 return;
             }
@@ -388,22 +388,53 @@ pub struct RunExchangeScratch {
 const TERMINAL: u16 = 256;
 const PAGE: usize = 256;
 
+#[inline]
+pub fn thread_cpu_ns() -> u64 {
+    let s = std::fs::read_to_string("/proc/thread-self/schedstat")
+        .or_else(|_| std::fs::read_to_string("/proc/self/schedstat"))
+        .unwrap_or_default();
+    s.split_ascii_whitespace()
+        .next()
+        .and_then(|v| v.parse::<u64>().ok())
+        .unwrap_or(0)
+}
+
+#[derive(Clone, Copy, Debug, Default)]
+pub struct RunExchangeTimings {
+    pub pass1_ns: u64,
+    pub tiles_dir_ns: u64,
+    pub trace_ns: u64,
+    pub wire_ns: u64,
+    pub cycle_emit_ns: u64,
+}
+
+impl RunExchangeTimings {
+    pub fn add_assign(&mut self, other: Self) {
+        self.pass1_ns += other.pass1_ns;
+        self.tiles_dir_ns += other.tiles_dir_ns;
+        self.trace_ns += other.trace_ns;
+        self.wire_ns += other.wire_ns;
+        self.cycle_emit_ns += other.cycle_emit_ns;
+    }
+}
+
 impl RunExchangeScratch {
-    /// Construct `InlineProgram` directly from paid `mibz2::runs::Runs::records()`
-    /// WITHOUT dense `LF` (`Vec<(u32, u32, u8)>`), WITHOUT `HashMap`, and WITHOUT
-    /// scanning `209.7 MB` of pre-RLE1 bytes!
-    pub fn build_from_runs(
+    /// Shared paid run-space interval exchange graph construction (`pass1 + tiles + trace + wire`),
+    /// returning `(mark, timings)`.
+    fn build_graph_from_runs(
         &mut self,
         records: &[u16],
         n: usize,
         orig_ptr: u32,
         h: u32,
         min_exc: usize,
-        crc: u32,
-    ) -> Result<(), ErrorKind> {
+        record_cpu: bool,
+    ) -> Result<(u32, RunExchangeTimings), ErrorKind> {
         if n == 0 || (orig_ptr as usize) >= n {
             return Err(ErrorKind::BadOrigPtr);
         }
+        let mut tim = RunExchangeTimings::default();
+        let t0 = if record_cpu { thread_cpu_ns() } else { 0 };
         let n32 = n as u32;
         self.strips.clear();
         let mut thin = [0u32; 256];
@@ -473,6 +504,8 @@ impl RunExchangeScratch {
             }
             debug_assert_eq!(pos, n32);
         }
+        let t1 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.pass1_ns = t1.saturating_sub(t0);
 
         // Prefix sums for F-starts and thick-strip image order.
         let mut first = [0u32; 256];
@@ -535,6 +568,8 @@ impl RunExchangeScratch {
             }
             self.dir.push(ti as u32);
         }
+        let t2 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.tiles_dir_ns = t2.saturating_sub(t1);
 
         // Trace F-gaps between thick strip images to obtain bands + deduplicated excursion words.
         self.bands.clear();
@@ -561,6 +596,8 @@ impl RunExchangeScratch {
             }
         }
         debug_assert_eq!(k_rank, m);
+        let t3 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.trace_ns = t3.saturating_sub(t2);
 
         // Wire forward edges[0..m] and edge_word[0..m] from thin runs + bands.
         let m_usize = m as usize;
@@ -625,6 +662,40 @@ impl RunExchangeScratch {
             }
             debug_assert_eq!(j, m);
         }
+        let t4 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.wire_ns = t4.saturating_sub(t3);
+        Ok((mark, tim))
+    }
+
+    /// Construct `InlineProgram` directly from paid `mibz2::runs::Runs::records()`
+    /// WITHOUT dense `LF` (`Vec<(u32, u32, u8)>`), WITHOUT `HashMap`, and WITHOUT
+    /// scanning `209.7 MB` of pre-RLE1 bytes!
+    pub fn build_from_runs(
+        &mut self,
+        records: &[u16],
+        n: usize,
+        orig_ptr: u32,
+        h: u32,
+        min_exc: usize,
+        crc: u32,
+    ) -> Result<(), ErrorKind> {
+        self.build_from_runs_timed(records, n, orig_ptr, h, min_exc, crc, false)
+            .map(|_| ())
+    }
+
+    pub fn build_from_runs_timed(
+        &mut self,
+        records: &[u16],
+        n: usize,
+        orig_ptr: u32,
+        h: u32,
+        min_exc: usize,
+        crc: u32,
+        record_cpu: bool,
+    ) -> Result<RunExchangeTimings, ErrorKind> {
+        let (mark, mut tim) =
+            self.build_graph_from_runs(records, n, orig_ptr, h, min_exc, record_cpu)?;
+        let tc0 = if record_cpu { thread_cpu_ns() } else { 0 };
 
         // Walk the m-entry retained cycle from `mark`, emitting `InlineProgram` directly
         // with zero HashMap and zero full pre-RLE1 scan!
@@ -658,13 +729,15 @@ impl RunExchangeScratch {
                 // Check fast-path: no internal quad in excursion and no boundary quad trigger.
                 let fast_ok = !wm.has_quad
                     && run_len < 4
-                    && (run_len == 0
-                        || wm.first_byte != run_byte
-                        || (run_len + wm.prefix_run) < 4);
+                    && (run_len == 0 || wm.first_byte != run_byte || (run_len + wm.prefix_run) < 4);
                 if fast_ok {
                     // Flush any accumulated literal island first.
                     if !self.lit_buf.is_empty() {
-                        flush_lit(&mut self.lit_buf, &mut self.prog.stream, &mut self.prog.lit_bytes);
+                        flush_lit(
+                            &mut self.lit_buf,
+                            &mut self.prog.stream,
+                            &mut self.prog.lit_bytes,
+                        );
                     }
                     let dict_id = if wm.dict_id != u32::MAX {
                         wm.dict_id as usize
@@ -745,7 +818,11 @@ impl RunExchangeScratch {
             return Err(ErrorKind::RunUnfinished);
         }
         if !self.lit_buf.is_empty() {
-            flush_lit(&mut self.lit_buf, &mut self.prog.stream, &mut self.prog.lit_bytes);
+            flush_lit(
+                &mut self.lit_buf,
+                &mut self.prog.stream,
+                &mut self.prog.lit_bytes,
+            );
         }
         self.prog.stream.push(0xFF);
         self.prog.stream_len = self.prog.stream.len();
@@ -753,7 +830,83 @@ impl RunExchangeScratch {
         self.prog.dict_pool.extend_from_slice(&[0u8; 32]);
         self.prog.out_len = (n as isize + growth) as usize;
         self.prog.peak = peak;
-        Ok(())
+        let tc1 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.cycle_emit_ns = tc1.saturating_sub(tc0);
+        Ok(tim)
+    }
+
+    /// Post-#3183 Stage 4 Direct-Emission Arm (`IB_run_direct`):
+    /// Uses the identical paid run-exchange graph (`pass1 + tiles + trace + wire`),
+    /// then emits directly into final post-RLE1 `out` during the retained-cycle walk
+    /// using `WordMeta`'s `has_quad` fast path — eliminating both the intermediate
+    /// bytecode stream and the second evaluation pass.
+    pub fn decode_direct_from_runs(
+        &mut self,
+        records: &[u16],
+        n: usize,
+        orig_ptr: u32,
+        h: u32,
+        min_exc: usize,
+        out: &mut Vec<u8>,
+        record_cpu: bool,
+    ) -> Result<RunExchangeTimings, ErrorKind> {
+        let (mark, mut tim) =
+            self.build_graph_from_runs(records, n, orig_ptr, h, min_exc, record_cpu)?;
+        let tc0 = if record_cpu { thread_cpu_ns() } else { 0 };
+
+        out.clear();
+        if out.capacity() < n + 64 {
+            out.reserve(n + 64 - out.capacity());
+        }
+        let mut run_byte = 0u8;
+        let mut run_len = 0u8;
+        let mut emitted_raw = 0usize;
+        let mut cur = mark;
+
+        while emitted_raw < n {
+            let wid = self.edge_word[cur as usize] as usize;
+            let next = self.edges[cur as usize];
+            let wm = self.words[wid];
+            let exc_len = wm.exc_len as usize;
+            let remaining = n - emitted_raw;
+            let full_step = exc_len + 1;
+
+            if full_step <= remaining && exc_len >= min_exc {
+                let fast_ok = !wm.has_quad
+                    && run_len < 4
+                    && (run_len == 0 || wm.first_byte != run_byte || (run_len + wm.prefix_run) < 4);
+                if fast_ok {
+                    let s = wm.off as usize;
+                    out.extend_from_slice(&self.word_pool[s..s + exc_len]);
+                    run_byte = wm.last_byte;
+                    run_len = wm.suffix_run;
+                    emitted_raw += exc_len;
+                    push_direct_rle1_byte(wm.thin_byte, &mut run_byte, &mut run_len, out);
+                    emitted_raw += 1;
+                    cur = next;
+                    continue;
+                }
+            }
+
+            let take_exc = exc_len.min(remaining);
+            let s = wm.off as usize;
+            for idx in 0..take_exc {
+                let b = self.word_pool[s + idx];
+                push_direct_rle1_byte(b, &mut run_byte, &mut run_len, out);
+            }
+            emitted_raw += take_exc;
+            if emitted_raw < n {
+                push_direct_rle1_byte(wm.thin_byte, &mut run_byte, &mut run_len, out);
+                emitted_raw += 1;
+            }
+            cur = next;
+        }
+        if run_len == 4 {
+            return Err(ErrorKind::RunUnfinished);
+        }
+        let tc1 = if record_cpu { thread_cpu_ns() } else { 0 };
+        tim.cycle_emit_ns = tc1.saturating_sub(tc0);
+        Ok(tim)
     }
 
     fn trace_interval(
@@ -790,12 +943,11 @@ impl RunExchangeScratch {
             for &b in self.trace_buf.iter().rev() {
                 self.word_pool.push(b);
             }
-            let (has_quad, first_byte, prefix_run, last_byte, suffix_run) =
-                if exc_len >= min_exc {
-                    summarize_word_rle1(&self.word_pool[off as usize..off as usize + exc_len])
-                } else {
-                    (false, 0, 0, 0, 0)
-                };
+            let (has_quad, first_byte, prefix_run, last_byte, suffix_run) = if exc_len >= min_exc {
+                summarize_word_rle1(&self.word_pool[off as usize..off as usize + exc_len])
+            } else {
+                (false, 0, 0, 0, 0)
+            };
             let word_id = self.words.len() as u32;
             self.words.push(WordMeta {
                 off,
@@ -879,6 +1031,25 @@ fn push_rle1_byte(
         return;
     }
     lit_buf.push(b);
+    if *run_len > 0 && b == *run_byte {
+        *run_len += 1;
+    } else {
+        *run_byte = b;
+        *run_len = 1;
+    }
+}
+
+#[inline(always)]
+fn push_direct_rle1_byte(b: u8, run_byte: &mut u8, run_len: &mut u8, out: &mut Vec<u8>) {
+    if *run_len == 4 {
+        let cnt = b as usize;
+        if cnt > 0 {
+            out.resize(out.len() + cnt, *run_byte);
+        }
+        *run_len = 0;
+        return;
+    }
+    out.push(b);
     if *run_len > 0 && b == *run_byte {
         *run_len += 1;
     } else {
@@ -1125,6 +1296,86 @@ impl Pair32Program {
         debug_assert_eq!(x - base, self.out_len);
         out.truncate(x);
     }
+
+    /// Stage 4 Rescue (`IB_pair32_fast`): identical 201.47 MB format, replacing the 4-branch
+    /// inner loop with a single-bitmask fast path (`l <= 31 && elen <= 31`).
+    #[inline]
+    pub fn eval_into_fast(&self, out: &mut Vec<u8>, base: usize) {
+        let need = base + self.peak + 32;
+        if out.len() < need {
+            out.resize(need, 0);
+        }
+        let dst = out.as_mut_slice();
+        let lit = self.lit_stream.as_slice();
+        let dict = self.dict_pool.as_slice();
+        let ops = self.ops.as_slice();
+
+        let mut x = base;
+        let mut lp = 0usize;
+        let mut start = 0usize;
+        for &(stop, cnt) in &self.stops {
+            let stop = stop as usize;
+            (x, lp) = burst_pair32_fast(&ops[start..stop], lit, dict, dst, x, lp);
+            let b = dst[x - 1];
+            let c = cnt as usize;
+            dst[x..x + c].fill(b);
+            x += c;
+            start = stop;
+        }
+        (x, _) = burst_pair32_fast(&ops[start..], lit, dict, dst, x, lp);
+        debug_assert_eq!(x - base, self.out_len);
+        out.truncate(x);
+    }
+}
+
+#[inline]
+fn burst_pair32_fast(
+    ops: &[u32],
+    lit: &[u8],
+    dict: &[u8],
+    dst: &mut [u8],
+    mut x: usize,
+    mut lp: usize,
+) -> (usize, usize) {
+    // Bit 5 set => l >= 32; bits 11..13 set => elen >= 32.
+    const OVERFLOW_MASK: u32 = (1 << 5) | (3 << 11);
+    for &op in ops {
+        let l = (op & 63) as usize;
+        let elen = ((op >> 6) & 127) as usize;
+        let off = (op >> 13) as usize;
+        if (op & OVERFLOW_MASK) == 0 {
+            dst[x..x + 32].copy_from_slice(&lit[lp..lp + 32]);
+            x += l;
+            lp += l;
+            dst[x..x + 32].copy_from_slice(&dict[off..off + 32]);
+            x += elen;
+        } else {
+            if l > 0 {
+                dst[x..x + 32].copy_from_slice(&lit[lp..lp + 32]);
+                if l > 32 {
+                    dst[x + 32..x + 64].copy_from_slice(&lit[lp + 32..lp + 64]);
+                }
+                x += l;
+                lp += l;
+            }
+            if elen > 0 {
+                let mut poff = off;
+                let end = x + elen;
+                dst[x..x + 32].copy_from_slice(&dict[poff..poff + 32]);
+                if elen > 32 {
+                    x += 32;
+                    poff += 32;
+                    while x < end {
+                        dst[x..x + 32].copy_from_slice(&dict[poff..poff + 32]);
+                        x += 32;
+                        poff += 32;
+                    }
+                }
+                x = end;
+            }
+        }
+    }
+    (x, lp)
 }
 
 #[inline]
@@ -1161,6 +1412,294 @@ fn burst_pair32(
                 }
             }
             x = end;
+        }
+    }
+    (x, lp)
+}
+
+// ============================================================================
+// Stage 4 Rescue: 255-Byte Excursion Pair32 (`IB_pair32_256`)
+// ============================================================================
+// Packs each `(literal_island, wide_excursion)` pair into ONE 4-byte `u32`:
+//   bits  0..6  : lit_len (0..=63 bytes, read linearly from `lit_stream`)
+//   bits  6..14 : exc_len (0..=255 bytes, read from `dict_pool[exc_off..]`)
+//   bits 14..32 : exc_off (0..262,143 byte offset in `dict_pool`, 256 KiB cap;
+//                          if a block's dict_pool ever reaches 256 KiB, excess
+//                          excursions spill cleanly into `lit_stream` for 100% exactness.)
+
+#[derive(Clone, Default)]
+pub struct Pair32BigProgram {
+    pub dict_pool: Vec<u8>,
+    pub lit_stream: Vec<u8>,
+    pub ops: Vec<u32>,
+    pub stops: Vec<(u32, u8)>,
+    pub n: usize,
+    pub out_len: usize,
+    pub peak: usize,
+    pub crc: u32,
+    pub end: Option<u32>,
+    pub spilled_excursions: usize,
+}
+
+impl Pair32BigProgram {
+    pub fn logical_prog_bytes(&self) -> usize {
+        self.dict_pool.len()
+            + self.lit_stream.len()
+            + 4 * self.ops.len()
+            + 8 * self.stops.len()
+            + 96
+    }
+
+    pub fn from_lap(l: &Lap, h: u32, min_exc: usize, crc: u32) -> Self {
+        const DICT_CAP: usize = 1 << 18; // 262,144 B
+        let mut dict_pool = Vec::new();
+        let mut lit_stream = Vec::new();
+        let mut ops = Vec::new();
+        let mut stops = Vec::new();
+        let mut dict_map = HashMap::<Vec<u8>, usize>::new();
+        let mut spilled_excursions = 0usize;
+
+        let cuts = classify_rle1_counts(&l.bytes);
+        let mut cut_idx = 0usize;
+        let mut raw_pos = 0usize;
+        let mut growth = 0isize;
+        let n = l.bytes.len();
+        let mut peak = n + 96;
+        let mut pend_lit = 0usize;
+
+        let flush_pend_lit = |pend_lit: &mut usize, ops: &mut Vec<u32>| {
+            while *pend_lit > 0 {
+                let take = (*pend_lit).min(63);
+                ops.push(take as u32);
+                *pend_lit -= take;
+            }
+        };
+
+        let emit_exc_clean = |sub: &[u8],
+                              pend_lit: &mut usize,
+                              dict_pool: &mut Vec<u8>,
+                              lit_stream: &mut Vec<u8>,
+                              dict_map: &mut HashMap<Vec<u8>, usize>,
+                              ops: &mut Vec<u32>,
+                              spilled: &mut usize| {
+            let off_opt = if let Some(&p) = dict_map.get(sub) {
+                Some(p)
+            } else if dict_pool.len() + sub.len() <= DICT_CAP {
+                let p = dict_pool.len();
+                dict_pool.extend_from_slice(sub);
+                dict_map.insert(sub.to_vec(), p);
+                Some(p)
+            } else {
+                None
+            };
+            let Some(mut off) = off_opt else {
+                *spilled += 1;
+                lit_stream.extend_from_slice(sub);
+                *pend_lit += sub.len();
+                return;
+            };
+            let mut rem = sub.len();
+            while *pend_lit > 63 {
+                ops.push(63u32);
+                *pend_lit -= 63;
+            }
+            while rem > 0 {
+                let l_take = *pend_lit;
+                *pend_lit = 0;
+                let e_take = rem.min(255);
+                debug_assert!(off < DICT_CAP);
+                ops.push((l_take as u32) | ((e_take as u32) << 6) | ((off as u32) << 14));
+                off += e_take;
+                rem -= e_take;
+            }
+        };
+
+        l.pairs(h, min_exc, |x, y| {
+            if !x.is_empty() {
+                let end = raw_pos + x.len();
+                let mut cur = 0usize;
+                while cut_idx < cuts.len() && cuts[cut_idx] < end {
+                    let cpos = cuts[cut_idx] - raw_pos;
+                    if cpos > cur {
+                        lit_stream.extend_from_slice(&x[cur..cpos]);
+                        pend_lit += cpos - cur;
+                    }
+                    flush_pend_lit(&mut pend_lit, &mut ops);
+                    let cnt = x[cpos];
+                    stops.push((ops.len() as u32, cnt));
+                    growth += cnt as isize - 1;
+                    let need = (n as isize + growth) as usize + 96;
+                    if need > peak {
+                        peak = need;
+                    }
+                    cur = cpos + 1;
+                    cut_idx += 1;
+                }
+                if cur < x.len() {
+                    lit_stream.extend_from_slice(&x[cur..]);
+                    pend_lit += x.len() - cur;
+                }
+                raw_pos = end;
+            }
+            if !y.is_empty() {
+                let end = raw_pos + y.len();
+                if cut_idx >= cuts.len() || cuts[cut_idx] >= end {
+                    emit_exc_clean(
+                        y,
+                        &mut pend_lit,
+                        &mut dict_pool,
+                        &mut lit_stream,
+                        &mut dict_map,
+                        &mut ops,
+                        &mut spilled_excursions,
+                    );
+                } else {
+                    let mut cur = 0usize;
+                    while cut_idx < cuts.len() && cuts[cut_idx] < end {
+                        let cpos = cuts[cut_idx] - raw_pos;
+                        if cpos > cur {
+                            let sub = &y[cur..cpos];
+                            if sub.len() >= min_exc {
+                                emit_exc_clean(
+                                    sub,
+                                    &mut pend_lit,
+                                    &mut dict_pool,
+                                    &mut lit_stream,
+                                    &mut dict_map,
+                                    &mut ops,
+                                    &mut spilled_excursions,
+                                );
+                            } else {
+                                lit_stream.extend_from_slice(sub);
+                                pend_lit += sub.len();
+                            }
+                        }
+                        flush_pend_lit(&mut pend_lit, &mut ops);
+                        let cnt = y[cpos];
+                        stops.push((ops.len() as u32, cnt));
+                        growth += cnt as isize - 1;
+                        let need = (n as isize + growth) as usize + 96;
+                        if need > peak {
+                            peak = need;
+                        }
+                        cur = cpos + 1;
+                        cut_idx += 1;
+                    }
+                    if cur < y.len() {
+                        let sub = &y[cur..];
+                        if sub.len() >= min_exc {
+                            emit_exc_clean(
+                                sub,
+                                &mut pend_lit,
+                                &mut dict_pool,
+                                &mut lit_stream,
+                                &mut dict_map,
+                                &mut ops,
+                                &mut spilled_excursions,
+                            );
+                        } else {
+                            lit_stream.extend_from_slice(sub);
+                            pend_lit += sub.len();
+                        }
+                    }
+                }
+                raw_pos = end;
+            }
+        });
+        assert_eq!(raw_pos, n);
+        assert_eq!(cut_idx, cuts.len());
+        flush_pend_lit(&mut pend_lit, &mut ops);
+        lit_stream.extend_from_slice(&[0u8; 64]);
+        dict_pool.extend_from_slice(&[0u8; 32]);
+        let out_len = (n as isize + growth) as usize;
+        Self {
+            dict_pool,
+            lit_stream,
+            ops,
+            stops,
+            n,
+            out_len,
+            peak,
+            crc,
+            end: None,
+            spilled_excursions,
+        }
+    }
+
+    #[inline]
+    pub fn eval_into(&self, out: &mut Vec<u8>, base: usize) {
+        let need = base + self.peak;
+        if out.len() < need {
+            out.resize(need, 0);
+        }
+        let dst = out.as_mut_slice();
+        let lit = self.lit_stream.as_slice();
+        let dict = self.dict_pool.as_slice();
+        let ops = self.ops.as_slice();
+
+        let mut x = base;
+        let mut lp = 0usize;
+        let mut start = 0usize;
+        for &(stop, cnt) in &self.stops {
+            let stop = stop as usize;
+            (x, lp) = burst_pair32_256(&ops[start..stop], lit, dict, dst, x, lp);
+            let b = dst[x - 1];
+            let c = cnt as usize;
+            dst[x..x + c].fill(b);
+            x += c;
+            start = stop;
+        }
+        (x, _) = burst_pair32_256(&ops[start..], lit, dict, dst, x, lp);
+        debug_assert_eq!(x - base, self.out_len);
+        out.truncate(x);
+    }
+}
+
+#[inline]
+fn burst_pair32_256(
+    ops: &[u32],
+    lit: &[u8],
+    dict: &[u8],
+    dst: &mut [u8],
+    mut x: usize,
+    mut lp: usize,
+) -> (usize, usize) {
+    // Bit 5 set => l >= 32; bits 11..14 set => elen >= 32.
+    const OVERFLOW_MASK: u32 = (1 << 5) | (7 << 11);
+    for &op in ops {
+        let l = (op & 63) as usize;
+        let elen = ((op >> 6) & 255) as usize;
+        let off = (op >> 14) as usize;
+        if (op & OVERFLOW_MASK) == 0 {
+            dst[x..x + 32].copy_from_slice(&lit[lp..lp + 32]);
+            x += l;
+            lp += l;
+            dst[x..x + 32].copy_from_slice(&dict[off..off + 32]);
+            x += elen;
+        } else {
+            if l > 0 {
+                dst[x..x + 32].copy_from_slice(&lit[lp..lp + 32]);
+                if l > 32 {
+                    dst[x + 32..x + 64].copy_from_slice(&lit[lp + 32..lp + 64]);
+                }
+                x += l;
+                lp += l;
+            }
+            if elen > 0 {
+                let mut poff = off;
+                let end = x + elen;
+                dst[x..x + 32].copy_from_slice(&dict[poff..poff + 32]);
+                if elen > 32 {
+                    x += 32;
+                    poff += 32;
+                    while x < end {
+                        dst[x..x + 32].copy_from_slice(&dict[poff..poff + 32]);
+                        x += 32;
+                        poff += 32;
+                    }
+                }
+                x = end;
+            }
         }
     }
     (x, lp)
@@ -1312,13 +1851,7 @@ impl Fused32Program {
                     if cur < y.len() {
                         let sub = &y[cur..];
                         if sub.len() >= min_exc {
-                            emit_exc(
-                                sub,
-                                &mut pend_lit,
-                                &mut dict_pool,
-                                &mut dict_map,
-                                &mut ops,
-                            );
+                            emit_exc(sub, &mut pend_lit, &mut dict_pool, &mut dict_map, &mut ops);
                         } else {
                             lit_stream.extend_from_slice(sub);
                             pend_lit += sub.len();
@@ -1397,5 +1930,3 @@ fn burst_fused32(
     }
     (x, lp)
 }
-
-

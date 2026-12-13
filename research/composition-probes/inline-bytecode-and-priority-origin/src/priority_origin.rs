@@ -6,10 +6,11 @@
 //! piece spelling with linear GF(2) CRC combination, and late relocation on real `.bz2` bits.
 
 use crate::crc_gf2::{combine_zero, finalize_from_zero};
+use crate::inline_bc::thread_cpu_ns;
 use mibz2::{
     bits::Bits,
     block::{BLOCK_MAGIC, END_MAGIC},
-    Kernels,
+    ErrorKind, Kernels,
 };
 use std::time::Instant;
 
@@ -167,13 +168,20 @@ pub struct PriorityLedger {
     pub vertex_count_candidates: usize,
     pub vertex_count_accepted: usize,
     pub total_out_bytes: usize,
-    // Paid stage timings (nanoseconds)
+    // Paid stage timings (wall nanoseconds)
     pub header_and_rank_ns: u64,
     pub serial_huff_entrance_ns: u64,
     pub anon_mtf_bind_ns: u64,
     pub early_piece_build_ns: u64,
     pub vertex_rle1_chain_ns: u64,
     pub late_relocate_crc_ns: u64,
+    // Paid stage timings (exact thread CPU nanoseconds)
+    pub header_and_rank_cpu_ns: u64,
+    pub serial_huff_entrance_cpu_ns: u64,
+    pub anon_mtf_bind_cpu_ns: u64,
+    pub early_piece_build_cpu_ns: u64,
+    pub vertex_rle1_chain_cpu_ns: u64,
+    pub late_relocate_crc_cpu_ns: u64,
 }
 
 impl PriorityLedger {
@@ -184,6 +192,15 @@ impl PriorityLedger {
             + self.early_piece_build_ns
             + self.vertex_rle1_chain_ns
             + self.late_relocate_crc_ns
+    }
+
+    pub fn total_cpu_ns(&self) -> u64 {
+        self.header_and_rank_cpu_ns
+            + self.serial_huff_entrance_cpu_ns
+            + self.anon_mtf_bind_cpu_ns
+            + self.early_piece_build_cpu_ns
+            + self.vertex_rle1_chain_cpu_ns
+            + self.late_relocate_crc_cpu_ns
     }
 }
 
@@ -330,6 +347,7 @@ pub fn run_priority_origin_pipeline(
         loop {
             // Stage B1: Header parse + priority selector ranking
             let t0 = Instant::now();
+            let c0 = thread_cpu_ns();
             let hdr = match parse_block_header(&mut br).unwrap() {
                 Ok(h) => h,
                 Err(end_crc) => {
@@ -339,6 +357,7 @@ pub fn run_priority_origin_pipeline(
             };
             let early_sel = rank_early_selectors(&hdr, frac_num, frac_den);
             ledger.header_and_rank_ns += t0.elapsed().as_nanos() as u64;
+            ledger.header_and_rank_cpu_ns += thread_cpu_ns().saturating_sub(c0);
 
             ledger.blocks += 1;
             ledger.total_selectors += hdr.selectors.len();
@@ -348,6 +367,7 @@ pub fn run_priority_origin_pipeline(
             // (Must decode variable-length Huffman symbols across ALL selector cells to find
             //  exact bit entrances of every disjoint early region.)
             let t1 = Instant::now();
+            let c1 = thread_cpu_ns();
             syms.clear();
             sym_is_early.clear();
             let mut sel_idx = 0usize;
@@ -395,20 +415,19 @@ pub fn run_priority_origin_pipeline(
                 }
             }
             ledger.serial_huff_entrance_ns += t1.elapsed().as_nanos() as u64;
+            ledger.serial_huff_entrance_cpu_ns += thread_cpu_ns().saturating_sub(c1);
             ledger.used_selectors += block_used_sels;
             ledger.disjoint_early_regions += block_disjoint_early;
 
             // Stage B2b: Paid MTF + Anonymous Queue Binding & Late-Deletion Shift Cost
-            // (Per Persistent III 16:52 `ingress.cpp`: track touched prefix / anonymous fresh-touch
-            //  20-bit F-ordinals for early regions and count exact shift bytes of late name deletions.)
             let t2 = Instant::now();
+            let c2 = thread_cpu_ns();
             l_col.clear();
             row_is_early.clear();
             let mut mtf = [0u8; 256];
             mtf[..hdr.n_in_use].copy_from_slice(&hdr.seq_to_unseq[..hdr.n_in_use]);
             let mut counts = [0u32; 256];
 
-            // Anonymous queue tracking (per disjoint early region, fresh-touch count + late shifts)
             let mut anon_touched = [false; 256];
             let mut fresh_touches = 0usize;
             let mut late_shifts = 0u64;
@@ -430,7 +449,6 @@ pub fn run_priority_origin_pipeline(
                     }
                     run_len += if sym == 0 { run_power } else { 2 * run_power };
                     run_power <<= 1;
-                    // Attribute run to early only if its digits are early (matches direct cell disclosure)
                     run_early &= is_e;
                 } else {
                     if in_early_run {
@@ -456,7 +474,6 @@ pub fn run_priority_origin_pipeline(
                             fresh_touches += 1;
                         }
                     } else {
-                        // Cost of maintaining late MTF permutations / name deletions across gaps
                         late_shifts += r as u64;
                     }
                     l_col.push(b);
@@ -474,9 +491,8 @@ pub fn run_priority_origin_pipeline(
                 counts[b as usize] += run_len as u32;
             }
             ledger.anon_mtf_bind_ns += t2.elapsed().as_nanos() as u64;
+            ledger.anon_mtf_bind_cpu_ns += thread_cpu_ns().saturating_sub(c2);
             ledger.late_mtf_shift_bytes += late_shifts;
-            // Packed anonymous entrance size (Persistent III 16:52):
-            // 20-bit (2.5 B) per fresh touch + 8 B descriptor per disjoint region + histogram
             ledger.anonymous_entrance_bytes +=
                 (fresh_touches * 5).div_ceil(2) + block_disjoint_early * 8 + hdr.n_in_use * 4;
 
@@ -486,10 +502,9 @@ pub fn run_priority_origin_pipeline(
             }
             let orig_ptr = hdr.orig_ptr as usize;
 
-            // Stage B3a: Build LF & F + Vertex-Attached Local RLE1 Count Weighting
-            // (Persistent III 16:52: D = Psi^4(I(aaaa)), disjoint chains at most 4 LF steps behind,
-            //  replace each accepted vertex y by F[y] copies of L[y]; all others emit one F[y].)
+            // Stage B3a: Build LF, F, Psi + Vertex-Attached Local RLE1 Count Weighting
             let t3 = Instant::now();
+            let c3 = thread_cpu_ns();
             let mut first = [0u32; 256];
             let mut sum = 0u32;
             for a in 0..256 {
@@ -509,176 +524,25 @@ pub fn run_priority_origin_pipeline(
                 let e = s + counts[a] as usize;
                 f_col[s..e].fill(a as u8);
             }
-
-            // Compute vertex-local accepted RLE1 count set `is_count_vertex[y]`:
-            // In forward order `Psi = LF^{-1}`, `y` is a count vertex iff the 4 preceding
-            // vertices `LF(y), LF^2(y), LF^3(y), LF^4(y)` all have equal F-byte (equivalently
-            // `L[y] == L[LF(y)] == L[LF^2(y)] == L[LF^3(y)]`) and `y` is not within first 4
-            // raw bytes and distance from last accepted in its chain is >= 5!
-            // Note: Find cyclic candidate set D directly via L==F runs (I(aaaa) -> Psi^4) or
-            // exact diagonal-bucket check without walking the whole cycle!
-            // Wait: `y` has `L[y]==a, L[LF(y)]==a, L[LF^2(y)]==a, L[LF^3(y)]==a` iff `LF(y)` lies
-            // in `I(aaaa)`! Using `f_a(s) = first[a] + rank_a(L[0..s])`:
-            // Apply 4 forward steps `Psi` to `I(aaaa)`: since we already have `lf[0..n]` in Stage B3,
-            // we can invert `lf` ONLY for the tiny candidate set `I(aaaa)` via exact bucket binary/scan
-            // OR compute `I(aaaa)` directly on L-runs and map through `Psi`!
-            // Even cleaner & exact: find all `a` with `counts[a] >= 4`, compute `I(aaaa)` via 4 LF-rank
-            // iterations over `L` (Wait: `I(a) = [first[a], first[a]+counts[a])`, `I(aa) = [first[a]+r(lo), first[a]+r(hi))`!),
-            // then map each `u in I(aaaa)` forward 4 steps via `psi` (or tag directly)!
-            let mut accepted_counts: Vec<u32> = Vec::new();
-            if n >= 5 {
-                // Find the 4 forbidden start vertices (positions 0,1,2,3 in forward order).
-                // In forward order: pos n-1 is `orig_ptr`? Wait: check `Lap::from_column`:
-                // `bytes[n-1] = L[orig_ptr] = F[LF(orig_ptr)]`, so:
-                //   vertex `v` emits `F[v]` -> wait: `L[orig_ptr] = bytes[n-1]`, so
-                //   `F[orig_ptr] = bytes[0]`!!
-                //   Let's verify!
-                //   At `i = n-1`: `bytes[n-1] = L[p_0]` where `p_0 = orig_ptr`, `p_1 = LF[p_0]`.
-                //   At `i = 0`: `bytes[0] = L[p_{n-1}]` where `LF[p_{n-1}] = p_0 = orig_ptr`!
-                //   Since `L[u] == F[LF[u]]`, `bytes[0] = L[p_{n-1}] = F[p_0] = F[orig_ptr]`!!
-                //   And in forward order `Psi = LF^{-1}`:
-                //     pos 0: vertex `orig_ptr` emits `F[orig_ptr] = bytes[0]`
-                //     pos 1: vertex `Psi(orig_ptr)` emits `F[Psi(orig_ptr)] = bytes[1]`
-                //     ...
-                //     pos k: vertex `Psi^k(orig_ptr)` emits `F[Psi^k(orig_ptr)] = bytes[k]`!
-                //   And for any vertex `y` at pos `k >= 4`:
-                //     the 4 preceding bytes are `F[LF(y)], F[LF^2(y)], F[LF^3(y)], F[LF^4(y)]`
-                //     = `L[y], L[LF(y)], L[LF^2(y)], L[LF^3(y)]`!
-                //   So `y` is in `D = Psi^4(I(aaaa))` iff `LF^4(y) in I(aaaa)`!
-                // Compute `I(aaaa)` for each byte `a` using exact rank in `L[first[a]..first[a]+counts[a])`!
-                let mut i_aaaa_ranges: Vec<(u32, u32)> = Vec::new();
-                for a in 0..256usize {
-                    if counts[a] < 4 {
-                        continue;
-                    }
-                    let lo0 = first[a] as usize;
-                    let hi0 = lo0 + counts[a] as usize;
-                    // Check if any `a` appears in L[lo0..hi0]
-                    let mut lo = lo0;
-                    let mut hi = hi0;
-                    let mut ok = true;
-                    for _step in 0..3 {
-                        // Compute rank_a(lo) and rank_a(hi) directly from `lf`!
-                        // Wait: `lf[i]` for `l_col[i] == a` IS `first[a] + rank_a(i)`!!
-                        // So `first_a` in `[lo, hi)` gives `new_lo = lf[first_idx]` and `last_a` gives `new_hi = lf[last_idx] + 1`!!
-                        // ZERO rank index needed!! Just scan `[lo..hi)` for first & last `a`!
-                        let mut first_pos = None;
-                        let mut last_pos = None;
-                        for idx in lo..hi {
-                            if l_col[idx] == a as u8 {
-                                if first_pos.is_none() {
-                                    first_pos = Some(idx);
-                                }
-                                last_pos = Some(idx);
-                            }
-                        }
-                        if let (Some(fp), Some(lp)) = (first_pos, last_pos) {
-                            lo = lf[fp] as usize;
-                            hi = lf[lp] as usize + 1;
-                        } else {
-                            ok = false;
-                            break;
-                        }
-                    }
-                    if ok && lo < hi {
-                        i_aaaa_ranges.push((lo as u32, hi as u32));
-                    }
-                }
-                if !i_aaaa_ranges.is_empty() {
-                    // Build `psi` only for blocks that actually have candidates (or invert `lf` once).
-                    // Wait: we need `psi` for Stage B3b forward piece traversal anyway, so let's check
-                    // whether we can map `I(aaaa)` -> `D = Psi^4(I(aaaa))` in O(|D|)!
-                    // Build `psi[0..n]` (single O(n) pass — part of Stage B3).
-                    let mut psi = vec![0u32; n];
-                    for (i, &q) in lf.iter().enumerate() {
-                        psi[q as usize] = i as u32;
-                    }
-                    let mut cand_flag = vec![false; n];
-                    let mut cands = Vec::new();
-                    for &(lo, hi) in &i_aaaa_ranges {
-                        for r in lo..hi {
-                            let y = psi[psi[psi[psi[r as usize] as usize] as usize] as usize];
-                            // Exclude first 4 raw positions (orig_ptr, psi(orig_ptr), psi^2, psi^3)
-                            let mut forbidden = false;
-                            let mut z = y;
-                            for _ in 0..4 {
-                                if z == orig_ptr as u32 {
-                                    forbidden = true;
-                                    break;
-                                }
-                                z = lf[z as usize];
-                            }
-                            if !forbidden {
-                                cand_flag[y as usize] = true;
-                                cands.push(y);
-                            }
-                        }
-                    }
-                    ledger.vertex_count_candidates += cands.len();
-                    // Disjoint-chain greedy acceptance (Persistent III 16:52):
-                    // Link each candidate to nearest candidate within 1..=4 LF steps (stopping at orig_ptr).
-                    let mut has_pred = vec![false; n];
-                    for &y in &cands {
-                        let mut z = y;
-                        for _step in 1..=4 {
-                            if z == orig_ptr as u32 {
-                                break;
-                            }
-                            z = lf[z as usize];
-                            if cand_flag[z as usize] {
-                                has_pred[y as usize] = true;
-                                break;
-                            }
-                        }
-                    }
-                    // Walk each chain forward from its chain root (has_pred == false) with spacing >= 5.
-                    for &root in &cands {
-                        if has_pred[root as usize] {
-                            continue;
-                        }
-                        accepted_counts.push(root);
-                        let mut cur = root;
-                        let mut dist_from_accept = 0usize;
-                        loop {
-                            let mut found_next = None;
-                            let mut z = cur;
-                            for step in 1..=4 {
-                                z = psi[z as usize];
-                                if z == orig_ptr as u32 {
-                                    break;
-                                }
-                                if cand_flag[z as usize] {
-                                    found_next = Some((z, step));
-                                    break;
-                                }
-                            }
-                            if let Some((nxt, step)) = found_next {
-                                dist_from_accept += step;
-                                if dist_from_accept >= 5 {
-                                    accepted_counts.push(nxt);
-                                    dist_from_accept = 0;
-                                }
-                                cur = nxt;
-                            } else {
-                                break;
-                            }
-                        }
-                    }
-                    ledger.vertex_count_accepted += accepted_counts.len();
-                }
+            let mut psi = vec![0u32; n];
+            for (x, &u) in lf.iter().enumerate() {
+                psi[u as usize] = x as u32;
             }
+            let (accepted_counts, cand_cnt) =
+                compute_vertex_rle1_accepted(&l_col, &counts, &first, &lf, &psi, orig_ptr)
+                    .expect("unexpected RunUnfinished on valid corpus");
+            ledger.vertex_count_candidates += cand_cnt;
+            ledger.vertex_count_accepted += accepted_counts.len();
             ledger.vertex_rle1_chain_ns += t3.elapsed().as_nanos() as u64;
+            ledger.vertex_rle1_chain_cpu_ns += thread_cpu_ns().saturating_sub(c3);
 
             // Stage B3b: Construct Early Unplaced Priority Pieces (with local vertex-weighted RLE1 + GF(2) CRC)
-            // A disclosed row `x` (where `row_is_early[x] == true`) discloses the forward edge
-            // `LF(x) -> x` (cutting at `x == orig_ptr`).
             let t4 = Instant::now();
+            let c4 = thread_cpu_ns();
             let mut is_acc = vec![false; n];
             for &y in &accepted_counts {
                 is_acc[y as usize] = true;
             }
-            // Build partial forward map `early_next[u]` = `x` if `row_is_early[x]` and `x != orig_ptr`
-            // and `LF(x) == u`! (Also record `has_early_in[x] = row_is_early[x] && x != orig_ptr`.)
             let mut early_next = vec![u32::MAX; n];
             let mut has_early_in = vec![false; n];
             for x in 0..n {
@@ -689,14 +553,6 @@ pub fn run_priority_origin_pipeline(
                 }
             }
 
-            // Build `psi` for late relocation too (for undisclosed edges).
-            let mut psi = vec![0u32; n];
-            for (x, &u) in lf.iter().enumerate() {
-                psi[u as usize] = x as u32;
-            }
-
-            // Materialise every early component starting at its root (`!has_early_in[root]`),
-            // writing vertex-weighted expanded bytes into `piece_buf` and computing zero-init CRC32!
             piece_buf.clear();
             struct Piece {
                 start: u32,
@@ -750,9 +606,11 @@ pub fn run_priority_origin_pipeline(
             }
             ledger.total_pieces += pieces.len();
             ledger.early_piece_build_ns += t4.elapsed().as_nanos() as u64;
+            ledger.early_piece_build_cpu_ns += thread_cpu_ns().saturating_sub(c4);
 
             // Stage B4: Late Relocation + Algebraic GF(2) CRC Combine + Ordered Consumption
             let t5 = Instant::now();
+            let c5 = thread_cpu_ns();
             final_out.clear();
             let mut acc_crc = 0u32;
             let mut acc_len = 0usize;
@@ -781,6 +639,7 @@ pub fn run_priority_origin_pipeline(
             total_fold = crate::island_ref::fold_u64(total_fold, &final_out);
             ledger.total_out_bytes += final_out.len();
             ledger.late_relocate_crc_ns += t5.elapsed().as_nanos() as u64;
+            ledger.late_relocate_crc_cpu_ns += thread_cpu_ns().saturating_sub(c5);
 
             if let Some(raw) = reference {
                 assert_eq!(
@@ -798,7 +657,450 @@ pub fn run_priority_origin_pipeline(
     (ledger, total_fold)
 }
 
-/// Paid baseline `Serial_Full`: `read_item` -> `runs::front` -> `OpenCells` -> `unrle` -> `crc32` -> `fold`.
+/// Exact Persistent III (16:52) vertex-local RLE1 count acceptance via `D = Psi^4(I(aaaa))`
+/// and disjoint 1..=4 LF chains, including virtual terminal candidate `orig_ptr in D` for
+/// exact `ErrorKind::RunUnfinished` certification.
+pub fn compute_vertex_rle1_accepted(
+    l_col: &[u8],
+    counts: &[u32; 256],
+    first: &[u32; 256],
+    lf: &[u32],
+    psi: &[u32],
+    orig_ptr: usize,
+) -> Result<(Vec<u32>, usize), ErrorKind> {
+    let n = l_col.len();
+    if n < 4 {
+        return Ok((Vec::new(), 0));
+    }
+    let mut i_aaaa_ranges: Vec<(u32, u32)> = Vec::new();
+    for a in 0..256usize {
+        if counts[a] < 4 {
+            continue;
+        }
+        let mut lo = first[a] as usize;
+        let mut hi = lo + counts[a] as usize;
+        let mut ok = true;
+        for _step in 0..3 {
+            let mut first_pos = None;
+            let mut last_pos = None;
+            for idx in lo..hi {
+                if l_col[idx] == a as u8 {
+                    if first_pos.is_none() {
+                        first_pos = Some(idx);
+                    }
+                    last_pos = Some(idx);
+                }
+            }
+            if let (Some(fp), Some(lp)) = (first_pos, last_pos) {
+                lo = lf[fp] as usize;
+                hi = lf[lp] as usize + 1;
+            } else {
+                ok = false;
+                break;
+            }
+        }
+        if ok && lo < hi {
+            i_aaaa_ranges.push((lo as u32, hi as u32));
+        }
+    }
+    if i_aaaa_ranges.is_empty() {
+        return Ok((Vec::new(), 0));
+    }
+
+    let orig32 = orig_ptr as u32;
+    let mut cand_flag = vec![false; n];
+    let mut cands = Vec::new();
+    let mut virtual_cand = false;
+
+    for &(lo, hi) in &i_aaaa_ranges {
+        for r in lo..hi {
+            let y = psi[psi[psi[psi[r as usize] as usize] as usize] as usize];
+            if y == orig32 {
+                virtual_cand = true;
+                continue;
+            }
+            if n < 5 {
+                continue;
+            }
+            // Exclude positions 1, 2, 3 (within first 4 raw bytes; pos 0 is orig32 handled above).
+            let mut forbidden = false;
+            let mut z = y;
+            for _ in 0..3 {
+                z = lf[z as usize];
+                if z == orig32 {
+                    forbidden = true;
+                    break;
+                }
+            }
+            if !forbidden {
+                cand_flag[y as usize] = true;
+                cands.push(y);
+            }
+        }
+    }
+
+    let mut has_pred = vec![false; n];
+    for &y in &cands {
+        let mut z = y;
+        for _step in 1..=4 {
+            z = lf[z as usize];
+            if z == orig32 {
+                break;
+            }
+            if cand_flag[z as usize] {
+                has_pred[y as usize] = true;
+                break;
+            }
+        }
+    }
+
+    if virtual_cand {
+        // If no real candidate lies 1..=4 LF steps behind orig_ptr, virtual candidate is a root -> RunUnfinished!
+        let mut has_real_pred = false;
+        let mut z = orig32;
+        for _step in 1..=4 {
+            z = lf[z as usize];
+            if z == orig32 {
+                break;
+            }
+            if cand_flag[z as usize] {
+                has_real_pred = true;
+                break;
+            }
+        }
+        if !has_real_pred {
+            return Err(ErrorKind::RunUnfinished);
+        }
+    }
+
+    let mut accepted = Vec::new();
+    for &root in &cands {
+        if has_pred[root as usize] {
+            continue;
+        }
+        accepted.push(root);
+        let mut cur = root;
+        let mut dist_from_accept = 0usize;
+        loop {
+            let mut found_next = None;
+            let mut z = cur;
+            for step in 1..=4 {
+                z = psi[z as usize];
+                if z == orig32 {
+                    if virtual_cand && dist_from_accept + step >= 5 {
+                        return Err(ErrorKind::RunUnfinished);
+                    }
+                    break;
+                }
+                if cand_flag[z as usize] {
+                    found_next = Some((z, step));
+                    break;
+                }
+            }
+            if let Some((nxt, step)) = found_next {
+                dist_from_accept += step;
+                if dist_from_accept >= 5 {
+                    accepted.push(nxt);
+                    dist_from_accept = 0;
+                }
+                cur = nxt;
+            } else {
+                break;
+            }
+        }
+    }
+    Ok((accepted, cands.len()))
+}
+
+/// Exact 0..7-byte little-endian carry accumulator matching `island_ref::fold_u64`
+/// across arbitrary ungathered piece slices (`#3178` `W` reader fold).
+#[derive(Default)]
+pub struct FoldCarry {
+    acc: u64,
+    rem: [u8; 8],
+    rem_len: usize,
+}
+
+impl FoldCarry {
+    #[inline]
+    pub fn push(&mut self, mut bytes: &[u8]) {
+        if bytes.is_empty() {
+            return;
+        }
+        if self.rem_len > 0 {
+            let need = 8 - self.rem_len;
+            if bytes.len() < need {
+                self.rem[self.rem_len..self.rem_len + bytes.len()].copy_from_slice(bytes);
+                self.rem_len += bytes.len();
+                return;
+            }
+            self.rem[self.rem_len..8].copy_from_slice(&bytes[..need]);
+            self.acc = self.acc.wrapping_add(u64::from_le_bytes(self.rem));
+            self.rem_len = 0;
+            bytes = &bytes[need..];
+        }
+        let mut chunks = bytes.chunks_exact(8);
+        for w in &mut chunks {
+            self.acc = self
+                .acc
+                .wrapping_add(u64::from_le_bytes(w.try_into().unwrap()));
+        }
+        let tail = chunks.remainder();
+        if !tail.is_empty() {
+            self.rem[..tail.len()].copy_from_slice(tail);
+            self.rem_len = tail.len();
+        }
+    }
+
+    #[inline]
+    pub fn finish_block(mut self) -> u64 {
+        for &b in &self.rem[..self.rem_len] {
+            self.acc = self.acc.wrapping_add(u64::from(b));
+        }
+        self.acc
+    }
+}
+
+/// Post-#3178 Coarse-Cut Control Ledger (`Coarse_193_Gather` / `Coarse_193_Slice`).
+#[derive(Default, Clone)]
+pub struct CoarseLedger {
+    pub blocks: usize,
+    pub total_pieces: usize,
+    pub total_out_bytes: usize,
+    pub read_item_ns: u64,
+    pub mtf_ns: u64,
+    pub lf_psi_rle1_ns: u64,
+    pub piece_build_ns: u64,
+    pub relocate_crc_fold_ns: u64,
+    pub read_item_cpu_ns: u64,
+    pub mtf_cpu_ns: u64,
+    pub lf_psi_rle1_cpu_ns: u64,
+    pub piece_build_cpu_ns: u64,
+    pub relocate_crc_fold_cpu_ns: u64,
+}
+
+impl CoarseLedger {
+    pub fn total_ns(&self) -> u64 {
+        self.read_item_ns
+            + self.mtf_ns
+            + self.lf_psi_rle1_ns
+            + self.piece_build_ns
+            + self.relocate_crc_fold_ns
+    }
+
+    pub fn total_cpu_ns(&self) -> u64 {
+        self.read_item_cpu_ns
+            + self.mtf_cpu_ns
+            + self.lf_psi_rle1_cpu_ns
+            + self.piece_build_cpu_ns
+            + self.relocate_crc_fold_cpu_ns
+    }
+}
+
+/// Post-#3178 Coarse-Cut Control: cuts each large block (`>= 500 KiB`) into `target_pieces_large`
+/// (193) equal-stride coarse pieces (1 piece on small blocks), using identical `D = Psi^4(I(aaaa))`
+/// vertex-attached RLE1 weighting and per-piece zero-init GF(2) CRC combination.
+/// - `gather = true` (`Coarse_193_Gather`): gathers into contiguous `final_out` then folds.
+/// - `gather = false` (`Coarse_193_Slice`): folds directly across ungathered piece slices via `FoldCarry`.
+pub fn run_coarse_cut_pipeline(
+    data: &[u8],
+    target_pieces_large: usize,
+    gather: bool,
+    reference: Option<&[u8]>,
+    k_simd: Kernels,
+) -> (CoarseLedger, u64) {
+    let mut led = CoarseLedger::default();
+    let mut total_fold = 0u64;
+    let mut ref_pos = 0usize;
+    let mut pos = 0usize;
+
+    let mut syms = Vec::new();
+    let mut l_col: Vec<u8> = Vec::with_capacity(900_000);
+    let mut lf: Vec<u32> = Vec::with_capacity(900_000);
+    let mut f_col: Vec<u8> = Vec::with_capacity(900_000);
+    let mut psi: Vec<u32> = Vec::with_capacity(900_000);
+    let mut piece_buf: Vec<u8> = Vec::with_capacity(900_512);
+    let mut final_out: Vec<u8> = Vec::with_capacity(900_512);
+
+    while pos < data.len() {
+        assert_eq!(&data[pos..pos + 3], b"BZh");
+        let level = u32::from(data[pos + 3] - b'0');
+        let mut br = Bits::at(data, 8 * (pos as u64 + 4));
+        let mut combined_crc = 0u32;
+
+        loop {
+            let t0 = Instant::now();
+            let c0 = thread_cpu_ns();
+            let item = mibz2::block::read_item(&mut br, level, syms).unwrap();
+            led.read_item_ns += t0.elapsed().as_nanos() as u64;
+            led.read_item_cpu_ns += thread_cpu_ns().saturating_sub(c0);
+
+            match item {
+                mibz2::block::Item::Block(b) => {
+                    led.blocks += 1;
+                    let t1 = Instant::now();
+                    let c1 = thread_cpu_ns();
+                    l_col.clear();
+                    let mut counts = [0u32; 256];
+                    mibz2::mtf::mtf(&b, &mut l_col, &mut counts, k_simd).unwrap();
+                    led.mtf_ns += t1.elapsed().as_nanos() as u64;
+                    led.mtf_cpu_ns += thread_cpu_ns().saturating_sub(c1);
+
+                    let n = l_col.len();
+                    let orig_ptr = b.orig_ptr as usize;
+
+                    let t2 = Instant::now();
+                    let c2 = thread_cpu_ns();
+                    let mut first = [0u32; 256];
+                    let mut sum = 0u32;
+                    for a in 0..256 {
+                        first[a] = sum;
+                        sum += counts[a];
+                    }
+                    let mut cur_c = first;
+                    lf.resize(n, 0);
+                    for i in 0..n {
+                        let a = l_col[i] as usize;
+                        lf[i] = cur_c[a];
+                        cur_c[a] += 1;
+                    }
+                    f_col.resize(n, 0);
+                    for a in 0..256 {
+                        let s = first[a] as usize;
+                        let e = s + counts[a] as usize;
+                        f_col[s..e].fill(a as u8);
+                    }
+                    psi.resize(n, 0);
+                    for (x, &u) in lf.iter().enumerate() {
+                        psi[u as usize] = x as u32;
+                    }
+                    let (accepted_counts, _) =
+                        compute_vertex_rle1_accepted(&l_col, &counts, &first, &lf, &psi, orig_ptr)
+                            .expect("unexpected RunUnfinished on valid corpus");
+                    led.lf_psi_rle1_ns += t2.elapsed().as_nanos() as u64;
+                    led.lf_psi_rle1_cpu_ns += thread_cpu_ns().saturating_sub(c2);
+
+                    let t3 = Instant::now();
+                    let c3 = thread_cpu_ns();
+                    let mut is_acc = vec![false; n];
+                    for &y in &accepted_counts {
+                        is_acc[y as usize] = true;
+                    }
+                    let k_cuts = if n >= 500_000 {
+                        target_pieces_large.max(1)
+                    } else {
+                        1
+                    };
+                    let stride = n.div_ceil(k_cuts);
+                    piece_buf.clear();
+                    struct CoarsePiece {
+                        start: u32,
+                        len: u32,
+                        zero_crc: u32,
+                    }
+                    let mut pieces: Vec<CoarsePiece> = Vec::with_capacity(k_cuts);
+                    let mut cur = orig_ptr;
+                    let mut rem = n;
+                    while rem > 0 {
+                        let take = rem.min(stride);
+                        let p_start = piece_buf.len();
+                        for _ in 0..take {
+                            if is_acc[cur] {
+                                let cnt = f_col[cur] as usize;
+                                let rep = l_col[cur];
+                                piece_buf.resize(piece_buf.len() + cnt, rep);
+                            } else {
+                                piece_buf.push(f_col[cur]);
+                            }
+                            cur = psi[cur] as usize;
+                        }
+                        let p_end = piece_buf.len();
+                        let slice = &piece_buf[p_start..p_end];
+                        let zcrc = mibz2::crc::update_with(0, slice, k_simd);
+                        pieces.push(CoarsePiece {
+                            start: p_start as u32,
+                            len: slice.len() as u32,
+                            zero_crc: zcrc,
+                        });
+                        rem -= take;
+                    }
+                    debug_assert_eq!(cur, orig_ptr);
+                    led.total_pieces += pieces.len();
+                    led.piece_build_ns += t3.elapsed().as_nanos() as u64;
+                    led.piece_build_cpu_ns += thread_cpu_ns().saturating_sub(c3);
+
+                    let t4 = Instant::now();
+                    let c4 = thread_cpu_ns();
+                    let mut acc_crc = 0u32;
+                    let mut acc_len = 0usize;
+                    if gather {
+                        final_out.clear();
+                        for p in &pieces {
+                            let s = p.start as usize;
+                            let e = s + p.len as usize;
+                            final_out.extend_from_slice(&piece_buf[s..e]);
+                            acc_crc = combine_zero(acc_crc, p.zero_crc, p.len as usize);
+                            acc_len += p.len as usize;
+                        }
+                        let block_crc = finalize_from_zero(acc_crc, acc_len);
+                        assert_eq!(block_crc, b.crc, "Coarse_193_Gather block CRC mismatch");
+                        combined_crc = combined_crc.rotate_left(1) ^ block_crc;
+                        total_fold = crate::island_ref::fold_u64(
+                            total_fold,
+                            std::hint::black_box(&final_out),
+                        );
+                    } else {
+                        let mut fc = FoldCarry::default();
+                        for p in &pieces {
+                            let s = p.start as usize;
+                            let e = s + p.len as usize;
+                            let sl = std::hint::black_box(&piece_buf[s..e]);
+                            fc.push(sl);
+                            acc_crc = combine_zero(acc_crc, p.zero_crc, p.len as usize);
+                            acc_len += p.len as usize;
+                        }
+                        let block_crc = finalize_from_zero(acc_crc, acc_len);
+                        assert_eq!(block_crc, b.crc, "Coarse_193_Slice block CRC mismatch");
+                        combined_crc = combined_crc.rotate_left(1) ^ block_crc;
+                        total_fold = total_fold.wrapping_add(fc.finish_block());
+                    }
+                    led.total_out_bytes += acc_len;
+                    led.relocate_crc_fold_ns += t4.elapsed().as_nanos() as u64;
+                    led.relocate_crc_fold_cpu_ns += thread_cpu_ns().saturating_sub(c4);
+
+                    if let Some(raw) = reference {
+                        for p in &pieces {
+                            let s = p.start as usize;
+                            let e = s + p.len as usize;
+                            let sl = &piece_buf[s..e];
+                            assert_eq!(
+                                sl,
+                                &raw[ref_pos..ref_pos + sl.len()],
+                                "Coarse_193 byte mismatch at offset {ref_pos}"
+                            );
+                            ref_pos += sl.len();
+                        }
+                    }
+
+                    syms = b.syms;
+                    syms.clear();
+                }
+                mibz2::block::Item::End(end_crc) => {
+                    assert_eq!(combined_crc, end_crc);
+                    syms = Vec::new();
+                    break;
+                }
+            }
+        }
+        assert!(!br.overran());
+        pos = br.bit_pos().div_ceil(8) as usize;
+    }
+
+    (led, total_fold)
+}
+
+/// Paid baseline `Serial_Full`: `read_item` -> `runs::front` -> `OpenCells`/`LazyCells` -> `unrle` -> `crc32` -> `fold`.
+#[derive(Default, Clone)]
 pub struct SerialBaselineLedger {
     pub blocks: usize,
     pub total_out_bytes: usize,
@@ -807,11 +1109,24 @@ pub struct SerialBaselineLedger {
     pub bwt_open_ns: u64,
     pub unrle_ns: u64,
     pub crc_fold_ns: u64,
+    pub read_item_cpu_ns: u64,
+    pub mtf_runs_cpu_ns: u64,
+    pub bwt_open_cpu_ns: u64,
+    pub unrle_cpu_ns: u64,
+    pub crc_fold_cpu_ns: u64,
 }
 
 impl SerialBaselineLedger {
     pub fn total_ns(&self) -> u64 {
         self.read_item_ns + self.mtf_runs_ns + self.bwt_open_ns + self.unrle_ns + self.crc_fold_ns
+    }
+
+    pub fn total_cpu_ns(&self) -> u64 {
+        self.read_item_cpu_ns
+            + self.mtf_runs_cpu_ns
+            + self.bwt_open_cpu_ns
+            + self.unrle_cpu_ns
+            + self.crc_fold_cpu_ns
     }
 }
 
@@ -820,23 +1135,17 @@ pub fn run_serial_full_baseline(
     reference: Option<&[u8]>,
     k: Kernels,
 ) -> (SerialBaselineLedger, u64) {
-    use mibz2::bwt::{InverseBwt, OpenCells};
+    use mibz2::bwt::{InverseBwt, LazyCells, OpenCells};
     use mibz2::runs::Runs;
-    let mut led = SerialBaselineLedger {
-        blocks: 0,
-        total_out_bytes: 0,
-        read_item_ns: 0,
-        mtf_runs_ns: 0,
-        bwt_open_ns: 0,
-        unrle_ns: 0,
-        crc_fold_ns: 0,
-    };
+    let mut led = SerialBaselineLedger::default();
     let mut total_fold = 0u64;
     let mut ref_pos = 0usize;
     let mut pos = 0usize;
     let mut syms = Vec::new();
     let mut runs = Runs::default();
     let mut inv = OpenCells::default();
+    let mut fallback = LazyCells::default();
+    let mut l_col = Vec::new();
     let mut raw_buf = Vec::new();
     let mut out_buf = Vec::new();
 
@@ -847,31 +1156,47 @@ pub fn run_serial_full_baseline(
         let mut combined = 0u32;
         loop {
             let t0 = Instant::now();
+            let c0 = thread_cpu_ns();
             let item = mibz2::block::read_item(&mut br, level, syms).unwrap();
             led.read_item_ns += t0.elapsed().as_nanos() as u64;
+            led.read_item_cpu_ns += thread_cpu_ns().saturating_sub(c0);
             match item {
                 mibz2::block::Item::Block(b) => {
                     led.blocks += 1;
                     let t1 = Instant::now();
+                    let c1 = thread_cpu_ns();
                     let n = mibz2::runs::front(&b, &mut runs, k).unwrap();
                     led.mtf_runs_ns += t1.elapsed().as_nanos() as u64;
+                    led.mtf_runs_cpu_ns += thread_cpu_ns().saturating_sub(c1);
 
                     let t2 = Instant::now();
+                    let c2 = thread_cpu_ns();
                     raw_buf.clear();
-                    assert!(inv.invert_runs(&runs, n, b.orig_ptr, &mut raw_buf, k));
+                    if !inv.invert_runs(&runs, n, b.orig_ptr, &mut raw_buf, k) {
+                        l_col.clear();
+                        let mut counts = [0u32; 256];
+                        mibz2::mtf::mtf(&b, &mut l_col, &mut counts, k).unwrap();
+                        fallback.invert(&l_col, &counts, b.orig_ptr, &mut raw_buf);
+                    }
                     led.bwt_open_ns += t2.elapsed().as_nanos() as u64;
+                    led.bwt_open_cpu_ns += thread_cpu_ns().saturating_sub(c2);
 
                     let t3 = Instant::now();
+                    let c3 = thread_cpu_ns();
                     out_buf.clear();
                     mibz2::rle::unrle(&raw_buf, &mut out_buf, k).unwrap();
                     led.unrle_ns += t3.elapsed().as_nanos() as u64;
+                    led.unrle_cpu_ns += thread_cpu_ns().saturating_sub(c3);
 
                     let t4 = Instant::now();
+                    let c4 = thread_cpu_ns();
                     let c = mibz2::crc::crc32(&out_buf, k);
                     assert_eq!(c, b.crc);
                     combined = combined.rotate_left(1) ^ c;
-                    total_fold = crate::island_ref::fold_u64(total_fold, &out_buf);
+                    total_fold =
+                        crate::island_ref::fold_u64(total_fold, std::hint::black_box(&out_buf));
                     led.crc_fold_ns += t4.elapsed().as_nanos() as u64;
+                    led.crc_fold_cpu_ns += thread_cpu_ns().saturating_sub(c4);
 
                     led.total_out_bytes += out_buf.len();
                     if let Some(raw) = reference {
