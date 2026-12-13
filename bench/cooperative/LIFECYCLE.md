@@ -64,13 +64,22 @@ ones). The same investigation lease, original or re-acquired after its producer 
 own `bench/workstation-queue.txt` exclusively for exactly one row: `claim PROGRAMME
 --investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID`, or `renew ID
 --session S --queue-row ...` for a live lease. Acquisition verifies, from origin, that the
-recipe is registered for that investigation (a plan here declaring it, or the one waiting run
-card on master whose question names it, whose frozen 40-hex pins must include `SHA`), that the
-review is at the exact head `SHA` of PR `N` with none requesting changes, that no
-`run-receipt/RECIPE/SHA` tombstone exists, and that master's queue neither lists the recipe nor
-has a row for the investigation. The queue path then joins the lease's owned paths (any other
-live queue owner conflicts both ways), the lease records `queue_row`, `queue_pin`, `queue_pr`,
-`queue_review` and `queue_registration`, and its expiry is capped at six hours on every renewal.
+recipe is registered for that investigation (a plan here declaring it, which the plan at `SHA`
+must also declare, or the one waiting run card on master whose question names it, whose frozen
+40-hex pins must include `SHA`), that the review is at the exact head `SHA` of PR `N` with none
+requesting changes, that it is independent (a `Verdict: FIT TO ...` line and a `Reviewer
+instance: <16 hex>` line, from `frontier.py instance`, naming no instance recorded on the
+investigation's hold history; the producer's self-review is ineligible), that no
+`run-receipt/RECIPE/SHA` tombstone exists, that master's queue neither lists the recipe nor
+has a row for the investigation, and that the recipe never had a row in master's queue history
+(a run set ready through the standing route leaves no receipt tag; queueing it again is a repeat,
+an ordinary new obligation). The queue path then joins the lease's owned paths (any other
+live queue owner conflicts both ways), and the lease records `queue_row`, `queue_pin`,
+`queue_pr`, `queue_review`, `queue_registration` and `queue_granted_at`. The grant ends six hours
+after `queue_granted_at`: no renewal, and no repeated `--queue-row` for the same row, extends the
+lease past that bound, and a plain renewal once master's queue lists the row (or after the bound)
+drops the queue path and every `queue_*` field, so the investigation continues as an ordinary
+lease.
 No claim is opened and `max_open_claims` is not read; quiet/drain, flags, the live-hold budget
 and every check of the ready signal itself are unchanged. `frontier.py workstation` lists such a
 waiting card as a completion (eligible, held or blocked), not as an admission.
