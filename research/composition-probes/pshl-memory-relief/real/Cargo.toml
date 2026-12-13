@@ -1,0 +1,14 @@
+[package]
+name = "pshl-memory-relief-real"
+version = "0.1.0"
+edition = "2021"
+publish = false
+
+# No research oracle: the decoder's own work throughout, at the measured pin's root crate.
+[dependencies]
+mibz2 = { path = "../../../..", features = ["pooled-division"] }
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+debug = "line-tables-only"

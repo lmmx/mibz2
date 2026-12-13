@@ -1,0 +1,143 @@
+# PSHL memory relief: incremental block discovery and a halved window in the fully paid pool
+
+Investigation `decoder-composition--pshl-memory-relief`. Registered 13 December 2026, **before any
+timing**, under the owner's swarm preference (run 20261213T142533Z-574978): carry the recovery
+campaigns' constructive gains into fully paid physical i9 decoder improvements against the
+strongest fully paid PSHL comparator, including whether reduced worker scratch plus incremental
+block discovery jointly relieve PSHL's memory costs. Comparative development only: no
+production path, adoption or release gate changes.
+
+## Question
+
+The whole-block pool (`src/pooled.rs`, "PSHL" when built from the shipped decoder) is the best
+fully paid architecture on the primary workload: 151.92 ms against the stream decoder's 157.53 ms
+on Wikidata ×4 (0.9645 [0.9616, 0.9675], [fully-paid-pool-x4](../fully-paid-pool-x4/README.md)),
+but it moves about **1.1 GB more DRAM** a decode. Two of its memory costs are structural:
+
+1. **Up-front discovery.** Before any block is decoded, the finder reads the whole compressed
+   input on every worker (47.4 MiB at ×4), and each block's bytes are read again, cold, when a
+   worker decodes it.
+2. **The window.** A worker may start any candidate up to `4W` past the block being delivered
+   (36 at nine workers), so up to 36 finished ~0.9 MiB blocks and their recycled buffers wait for
+   ordered delivery.
+
+Does replacing (1) with incremental, stripe-by-stripe discovery (the `CP1_r1` construction of
+[simd-cert-adaptive-two-lane-entropy](../simd-cert-adaptive-two-lane-entropy/README.md), #3198:
+256 KiB stripes scanned only as decoding needs them) and halving (2) to `2W` reduce the fully
+real pool's DRAM traffic and peak RSS **without giving up wall time**, and how much does each
+lever contribute when measured together and apart?
+
+**What is new against prior evidence.** The window alone was measured only in the partially
+idealised cell, with construction and codes and order supplied
+([pool-admission-window](../pool-admission-window/README.md): window 18 against 36, 0.975
+[0.930, 1.022], −0.83 GB, unresolved; [pool-contention-combined](../pool-contention-combined/readback.md):
+the default excess is eviction plus write-allocate streaming). Neither lever has been measured in
+the **fully real** cell, and incremental discovery has never run on the i9. `CP1_r1`'s VM result
+(0.968–0.979× the shipped pool at 1–3 workers, a tie at 8, −3.3 to −12.9 MiB peak RSS) is a
+2-vCPU diagnostic, not i9 evidence. This is not an unchanged repeat of a scoped negative.
+
+**Scope boundaries.** Reduced per-worker scratch (CompactFlat, the shared-arena paged tour,
+`SLF_Pool`, `OT2_U16_OSF`) is the live investigation `decoder-composition--pshl-flat-tour-i9`;
+it is not duplicated here. The child below takes any pool function, so the winner of that
+investigation composes with this one's winner in a later, separately frozen run. `CP1_r1`'s runt
+coalescing, header pre-certification and AVX2 finder are not ported: the stock finder runs in
+both discovery modes, so discovery *order* is the only difference.
+
+## Mechanism (src/pooled_inc.rs, research only, `pooled-division` feature)
+
+`decode_pooled_levers(data, threads, workers, Levers { window, incremental }, sink)`, `#![forbid(unsafe_code)]`, no new unsafe and no B5 surface.
+
+- The probe range `(0, last_probe]` is cut into stripes; `find_blocks(data, from, to)` probes
+  `(from, to]`, exactly as `block_magics`'s thread stripes, so the candidates are exactly the
+  stock finder's. Up-front mode: one stripe a worker, all scanned before any decode (the stock
+  order). Incremental mode: 256 KiB stripes; a worker scans the next stripe when no published
+  candidate lies within the window, or (bounded lookahead) while the window holds it back and
+  fewer than two windows of candidates are known, or while the chain waits for a stripe.
+- Finished stripes are published strictly in order, so the candidate list is always an exact
+  ascending prefix; the chain looks a candidate up only once the stripe owning its probe offset is
+  published. Levels are carried from stream headers in publication order, as the stock pool does.
+- Window, buffer recycling (LIFO, at most one buffer a window slot), the chain, CRC checks and the
+  fallback (anything the chain does not accept hands the whole input to `decode_parallel`) are the
+  stock pool's.
+
+Exactness (`cargo test --features pooled-division --lib pooled_inc`): every lever, stripes of 4
+bytes (one stripe per probe), 256 B, 4 KiB and 256 KiB, one to four workers, two streams at
+levels 1 and 9, false magics every 97th bit: production's bytes without fallback; truncated and
+bit-flipped inputs, empty, header-only and trailing-garbage inputs: production's result, bytes
+or error, on every lever.
+
+## Arms
+
+One executable (`real/`, `--locked --release`, fat LTO, the pin's root crate with only
+`pooled-division`), a fresh process per child, every delivered byte folded by the same consumer,
+nothing copied out. `W = threads − 1` workers beside the calling thread for every pool arm.
+
+| arm | path | discovery | window |
+|---|---|---|---|
+| `SHL` | stream decoder, lent through `fill_buf` (context) | serial scanner | production's |
+| `PSHL` | stock pool, `pooled::decode_pooled_with_reuse(affinity = false)` (**comparator**) | up front | `4W` |
+| `PL4` | `pooled_inc`, both levers off (the factorial origin) | up front | `4W` |
+| `PW2` | `pooled_inc` | up front | `2W` |
+| `PI4` | `pooled_inc` | incremental | `4W` |
+| `PI2` | `pooled_inc` (**candidate**) | incremental | `2W` |
+
+Cells, in registered order: Wikidata ×4 at 10 requested threads (**primary**), Wikidata ×4 at 6
+threads (**worker scaling**), and the guards text, records and random at 10 threads (corpora and
+SHA-256 as `bench-pool-direct-placement-i9`).
+
+## Frozen contract
+
+i9-10900K, baseline codegen environment, Rust 1.99.1, `--locked --release`, clean checkout at the
+ready pin; each corpus checked against libbzip2 (`bz2`, exact size and SHA-256; Wikidata ×4 to
+838,800,784 bytes). Per child: an untimed hashed record pass on the stream decoder, the timed
+decode, then an untimed hashed check pass on the arm's own path whose fold must equal the timed
+fold; outside the clock, every block start found by walking the streams' items must be a finder
+candidate. Memory-controller bytes (`uncore_imc/data_reads`, `data_writes`, idle-corrected by a
+0.25 s idle reading just before each child) and system-wide cycles and reference cycles around the
+timed decode only; process CPU (user + system) and peak RSS from the child's rusage. 12 complete
+paired rounds; within each round and cell, arm order from `random.Random(20261213 + 1000·round +
+cell)`; per-child timeout 180 s. **One attempt; measurement cap 2,700 s.** Budget: one ready tag,
+about 35 minutes of workstation time.
+
+## Frozen decision rule (`physical.py score`)
+
+**VOID** on an incomplete grid, a failed or timed-out child, output different from libbzip2, an
+invalid wall, a pool arm that fell back to the stream decoder, ran a window other than its
+registered multiple of `W` or whose timed path is not `W` pool workers, differing stream plans
+within a cell, arms disagreeing on a corpus's block count, an unreadable package temperature, or
+an arm whose median package temperature in a cell differs from `PSHL`'s by more than 5 °C.
+
+**Primary verdict** (Wikidata ×4 at 10 threads), `PI2` against `PSHL`: wall as a paired ratio with
+its 95% interval, DRAM as a paired difference with its 95% interval, peak RSS as a paired ratio.
+"Less memory" means the DRAM interval is wholly below 0 **or** the RSS interval wholly below 1
+(should the memory-controller counters be unavailable, peak RSS alone, and the outcome reads
+`DRAM n/a`).
+
+- **RELIEF-FASTER**: wall interval wholly below 1, and less memory;
+- **RELIEF**: wall upper bound at most 1.01 (non-inferior within 1%), and less memory;
+- **SLOWER**: wall interval wholly above 1 (and not RELIEF);
+- **TRADE**: less memory but neither of the above;
+- **NO-RELIEF**: otherwise.
+
+**Scaling verdict:** the same rule at 6 threads. **Guards:** each guard's median paired wall
+ratio `PI2/PSHL` at most 1.03 (`GUARDS-PASS`), else `GUARDS-FAIL`, which bars advancing the
+candidate whatever the primary verdict. **Origin check:** `PL4/PSHL`'s wall interval inside
+[0.99, 1.01] (`REPRODUCES`), else `DIFFERS`, in which case the factorial ratios below describe the
+levers module only and the primary verdict still compares with `PSHL` directly.
+
+**Reported, never a verdict, never summed:** each arm's medians (wall, CPU, peak RSS, DRAM, clock,
+lookahead scans); the factorial ratios `PW2/PL4`, `PI4/PL4`, `PI2/PL4` and the wall interaction
+`(PI2/PL4) / ((PW2/PL4)·(PI4/PL4))` in every cell; every arm against `PSHL`; `SHL` for context.
+
+**What follows from the verdict.** RELIEF-FASTER or RELIEF with GUARDS-PASS at both thread counts:
+the levers advance toward a production candidate for the pool (`pooled.rs` taking the winning
+discovery order and window), composed with the Flat/Tour investigation's winner in a separately
+frozen fully paid run, and only then a C6 transfer confirmation. TRADE, NO-RELIEF or SLOWER: a
+scoped result for the lever(s) the factorial shows responsible; no unchanged repeat.
+
+## Running it
+
+Workstation: `just submit bench-pshl-memory-relief` at the ready pin (`physical.sh`; one bundle
+under `target/pshl-memory-relief/`). Local smoke:
+`python3 research/composition-probes/pshl-memory-relief/physical.py run DIR --smoke`.
+Scorer tests: `python3 -m pytest research/composition-probes/pshl-memory-relief/test_physical.py`.
