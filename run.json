@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "16:25Z: peers 1, 6, 7, 13 completed (holds released, unpushed_work false) and natively archived. Remaining 6: peer 12 completed but its performance-tradeoff-pressure producer hold is live pending take-review of #3221; peers 2, 3, 4, 10, 14 working or awaiting CI. admission-completion-deadlock: #3227 at 17227509 reviewed NOT YET FIT (6320864308: renewal re-extends the 6 h queue grant; plan path pin/review not bound to recipe and producer self-review satisfies it; fixtures committed after implementation); producer departed, hold released; #3225 admission awaits independent take-review/merge. native archives=8; verified terminal retirements=0; outstanding custody=6",
+  "reason": "16:31Z: no change. Peer 12 completed, producer hold live pending take-review of #3221; peers 2, 3, 4, 14 idle review_ready (awaiting CI/own wakeups); peer 10 running. admission-completion-deadlock: #3227 at 17227509 NOT YET FIT (6320864308), no repair holder; #3225 open. native archives=8; verified terminal retirements=0; outstanding custody=6",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T16:23:58Z"
+  "updated_at": "2026-12-13T16:30:44Z"
 }
