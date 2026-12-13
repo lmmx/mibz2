@@ -8694,3 +8694,30 @@ gap exclusions within each attempted spatial horizon.
 First census on the full pin and each CP d witness. How
 many perturbations can leave every array length fixed,
 possibly with unchanged physical word inventory?
+
+CP f census · ./samegaps.sh; python3 samegaps.py. Of
+2,736,724 switches, 2,682,221 distinct count-free gaps,
+1,898,517 zero-net, 771,359 lose and just 12,345 gain.
+1,019,748 preserve the unordered length pair itself.
+991,194 have the same right extent. At fixed score 22,
+spacing 32, greedy separate gaps in each proposed group,
+this last constraint leaves median 29 groups, range 17..104.
+No CRC test in these censuses. Across CP d, exactly 6,166
+of 15,597 have no gap interference, forbidden count or
+within-gap switch. All agree with the local sum. 591
+assignments switch only equal right extents.
+
+CP g · Can we give away *all the spellings*, even in literal
+regions? Require equal raw extents from the switch to the
+next island and identical raw bytes over this distance.
+The literal segments must then survive as fully spelled
+atoms in the output order, even though they are separately
+packed in P. Try admitting repeated hits in a gap since the
+remaining spelled tail at every port is invariant. Consider
+granting, separately, all prefixes of length k+1 at every
+rank. If a switch identifies two starts with k equal
+letters, arbitrary additional such switches should preserve
+the entire family of these local observations by induction.
+Price the census for k=0,1,2,3,4,6,8,12,16,24,32,64,128,256
+then select economical feasible strata for full CRC proofs.
+No target timing or general claim.

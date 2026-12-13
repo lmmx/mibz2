@@ -1,0 +1,23 @@
+class accepted code_disjoint with_gap_constraint partial groups min med max
+all 2736724 1372529 1247355 6984 17842 48 65 317
+clean 2682221 1350780 1139455 8426 16187 41 59 309
+neutral 1898517 1091761 932809 8256 13383 33 48 236
+congruent 1039157 622006 544201 7133 8102 19 30 113
+identical 1019748 606148 531095 7563 7922 18 30 109
+front 557395 374817 329884 7897 5014 10 20 86
+tail 991194 583654 511803 7288 7665 17 29 104
+lose 771359 518292 441929 8436 5885 14 23 164
+gain 12345 11574 7826 4769 44 0 0 4
+witnesses 15597
+all 15597 hits and eligibility
+('hits', 352672, 15597) ('clean', 348832, 12619) ('distinct', 352390, 15467) ('free', 339729, 7628) ('equal', 124796, 632) ('tail', 120718, 591) ('negative', 101123, 0) ('positive', 2137, 0) ('neutral', 249412, 964)
+simple witnesses 6166 all predicted 13503
+neutral 1065 hits and eligibility
+('hits', 25622, 1065) ('clean', 25383, 867) ('distinct', 25609, 1058) ('free', 25381, 947) ('equal', 22893, 632) ('tail', 22714, 591) ('negative', 163, 0) ('positive', 153, 0) ('neutral', 25306, 961)
+simple witnesses 768 all predicted 1028
+loss 14421 hits and eligibility
+('hits', 324386, 14421) ('clean', 320804, 11657) ('distinct', 324154, 14312) ('free', 311925, 6640) ('equal', 100676, 0) ('tail', 96829, 0) ('negative', 100847, 0) ('positive', 1705, 0) ('neutral', 221834, 2)
+simple witnesses 5364 all predicted 12396
+gain 111 hits and eligibility
+('hits', 2664, 111) ('clean', 2645, 95) ('distinct', 2627, 97) ('free', 2423, 41) ('equal', 1227, 0) ('tail', 1175, 0) ('negative', 113, 0) ('positive', 279, 0) ('neutral', 2272, 1)
+simple witnesses 34 all predicted 79
