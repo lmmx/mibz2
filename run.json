@@ -5,11 +5,11 @@
   "custodian": "5b202da0f5a03a86",
   "custody_deadline": "2026-12-13T14:23:05Z",
   "mode": "swarm",
-  "reason": "Recovery Peer 3 independently audited and physically retired (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone procs, PR #3196 budgeted-multilane-entropy merged d5f50bab6 at exact head 270ed369c, hold released [963ee0f3], clone retained intact on disk). Previously retired: Recovery Peer 2 (PR #3195 compound-mtf-collective-front merged d1bad286f). Recovery Peers 1 and 4 still active; custody deadline 2026-12-13T14:23:05Z; no refill or successor. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Recovery Peer 1 independently audited and physically retired (idle, depart --repo exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone procs, PR #3197 fused-huff-rle2-mtf-acquisition merged 3c65d5767 at exact head c10c43e87, hold released [b52a2f62], clone retained intact on disk). Previously retired: Recovery Peer 2 (PR #3195 merged d1bad286f) and Recovery Peer 3 (PR #3196 merged d5f50bab6). Recovery Peer 4 still active; custody deadline 2026-12-13T14:23:05Z; no refill or successor. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=1",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T12:23:05Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-13T13:37:32Z"
+  "updated_at": "2026-12-13T13:39:29Z"
 }
