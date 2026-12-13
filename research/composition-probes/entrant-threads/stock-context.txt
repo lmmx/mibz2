@@ -1,0 +1,7 @@
+# context only, after the frozen run: stock decoder, whole pipeline from the compressed corpus, cargo --release example bzcat at e6e8552c, wall per run (date +%s%N), output to /dev/null
+threads=1 585 ms
+threads=1 621 ms
+threads=1 592 ms
+threads=4 239 ms
+threads=4 264 ms
+threads=4 244 ms

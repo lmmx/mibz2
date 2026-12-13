@@ -25,3 +25,13 @@ For k ∈ {2, 4}, per round, the **realisation** is ρ_k = (T_E1 / T_Ek) / (R_1 
 * k = 2 and the wait and spin counts are reported without a verdict.
 
 One attempt. A failed rule is preserved and not retuned. The VM has 4 vCPUs, so E4 uses all of them, the calling thread included. This prices synchronisation and copies on a small shared host. It does not price an issuer that produces the strips, the i9, or more lanes.
+
+## Attempt 2 · interleaved lanes on one thread (frozen before its timing)
+
+Added after attempt 1's frozen PARTIAL and its diagnosis, which put E1 at about 72 ns per action, so per-action cost dominates. This is a distinct rescue aimed at that cost, not a retry of attempt 1.
+
+* **IK:** one thread runs K lanes round-robin in the model's lockstep rounds. Each action is split into a phase that loads `strip_of[x]` and prefetches the strip record and memo, and a phase that acts on them. A lane that meets a body opened by another lane of the thread waits one round instead of spinning. Strip records are packed into 16 bytes with the cut flag folded in, built with the strips outside the clock. A one-byte word is stored directly rather than through `memset`. Everything else in the contract, the correctness checks and the output placement is unchanged.
+* Exploratory untimed dumps before this freeze, each byte-exact: I1 1,726 ms (45,106,832 rounds), I8 672 ms (6,184,429), I16 683 ms (3,513,528), I32 700 ms (2,271,434). These dumps chose the arms, nothing else.
+* Arms: E1 (unchanged), I1, I8, I16. 12 rounds, shuffled by seed 1215, one untimed warm-up per arm, every block CRC checked after every decode.
+* **Primary: I8/E1** per round. **GAIN** if the 10th smallest of 12 < 0.60. **NO GAIN** if the 3rd smallest > 0.90. Otherwise **MARGINAL**.
+* Reported without a verdict: I1/E1 (packing and stores alone), I16/E1, and I8 against the stock decoder's whole pipeline on one thread. The stock figure is unpaired context, measured in 6 separate process runs right after the rounds.

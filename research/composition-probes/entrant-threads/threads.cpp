@@ -17,6 +17,7 @@
 //
 // Arm N is the plain serial walk from the primary (one path, no memo).
 // Arm Ek is the lane machine with k threads at stride 256 (E1 = the same code on one thread).
+// Arm Bk (diagnostic, added after the frozen run): k threads, each the one-lane machine on whole blocks.
 
 #define main ref_main
 #include "../entrant-independent-reference/ref.cpp"
@@ -29,6 +30,7 @@
 #include <thread>
 #include <immintrin.h>
 
+using i32 = int32_t;
 static const u32 STRIDE = 256;
 
 struct Plan {           // supplied per block, outside the clock
@@ -182,17 +184,128 @@ static void naive_block(const Plan& P, Out o) {
     } while (r != S.primary);
 }
 
+
+// ---------------------------------------------------------------- attempt 2: interleaved lanes on one thread
+// Strip records packed (supplied with the strips, outside the clock); cut flag folded in.
+struct alignas(16) Rec {
+    u32 start, width;
+    i32 delta;
+    u32 ml;  // mult << 9 | cut << 8 | letter
+};
+struct PMemo {
+    u32 exit, len;
+    u64 woff;
+    u32 st;
+};
+struct ILane {
+    u32 busy = 0, phase = 0, x = 0, wd = 1, s = 0;
+    u64 w = 0;
+    std::vector<TFrame> stk;
+};
+static inline void emit(Out& o, u64& w, u32 ml) {
+    u32 m = ml >> 9;
+    u8 c = (u8)ml;
+    if (m == 1)
+        o.base[o.E - w - 1] = c;
+    else if (m)
+        memset(o.base + (o.E - w - m), c, m);
+    w += m;
+}
+// one block, K lanes round-robin in lockstep rounds; returns rounds
+static u64 interleaved_block(const Plan& P, const Rec* rec, PMemo* memo, std::vector<ILane>& L, Out o) {
+    const u32* strip_of = P.S->strip_of.data();
+    const u32 np = (u32)P.cuts.size();
+    u32 next = 0, done = 0;
+    const int K = (int)L.size();
+    u64 rounds = 0;
+    for (auto& ln : L) ln.busy = 0;
+    while (done < np) {
+        rounds++;
+        for (int i = 0; i < K; i++) {
+            ILane& ln = L[i];
+            if (!ln.busy) {
+                if (next >= np) continue;
+                u32 p = next++;
+                u32 c = P.cuts[p];
+                const Rec& r = rec[strip_of[c]];
+                ln.w = P.off[p];
+                emit(o, ln.w, r.ml);
+                ln.x = (u32)((i64)c + r.delta);
+                ln.wd = 1;
+                ln.stk.clear();
+                ln.busy = 1;
+                ln.phase = 0;
+                __builtin_prefetch(&strip_of[ln.x]);
+                continue;
+            }
+            if (ln.phase == 0) {
+                ln.s = strip_of[ln.x];
+                __builtin_prefetch(&rec[ln.s]);
+                __builtin_prefetch(&memo[ln.s]);
+                ln.phase = 1;
+                continue;
+            }
+            const Rec r = rec[ln.s];
+            const u32 x = ln.x;
+            if ((u64)x + ln.wd > (u64)r.start + r.width) {  // close
+                TFrame f = ln.stk.back();
+                ln.stk.pop_back();
+                PMemo& m = memo[f.D];
+                m.exit = x;
+                m.woff = f.bstart;
+                m.len = (u32)(ln.w - f.bstart);
+                m.st = 2;
+                ln.x = x + f.disp;
+                ln.wd = f.w;
+            } else if (r.ml & 256) {  // terminal
+                ln.busy = 0;
+                done++;
+                continue;
+            } else if (r.width == ln.wd) {  // primitive
+                emit(o, ln.w, r.ml);
+                ln.x = (u32)((i64)x + r.delta);
+            } else {
+                PMemo& m = memo[ln.s];
+                if (m.st == 0) {  // open
+                    ln.stk.push_back({ln.s, x - r.start, ln.wd, ln.w});
+                    m.st = 1;
+                    ln.wd = r.width;
+                    emit(o, ln.w, r.ml);
+                    ln.x = (u32)((i64)r.start + r.delta);
+                } else if (m.st == 1) {
+                    continue;  // wait one round (another lane of this thread owns the body)
+                } else {       // reuse
+                    o.copy(ln.w, m.woff, m.len);
+                    ln.w += m.len;
+                    ln.x = m.exit + (x - r.start);
+                }
+            }
+            ln.phase = 0;
+            __builtin_prefetch(&strip_of[ln.x]);
+        }
+    }
+    return rounds;
+}
+
 struct Runner {
     std::vector<Plan>& plans;
     std::vector<std::vector<u8>> iscut;
     std::vector<u8>& out;
     size_t maxstrips = 0;
+    std::vector<std::vector<Rec>> recs;
+    u64 last_rounds = 0;
     Runner(std::vector<Plan>& p, std::vector<u8>& o) : plans(p), out(o) {
         for (auto& P : plans) {
             const System& S = *P.S;
             iscut.emplace_back(S.start.size(), 0);
             for (u32 c : P.cuts) iscut.back()[S.strip_of[c]] = 1;
             maxstrips = std::max(maxstrips, S.start.size());
+            recs.emplace_back(S.start.size());
+            for (size_t i = 0; i < S.start.size(); i++) {
+                CHECK(S.mult[i] < (1u << 23) && S.delta[i] == (i32)S.delta[i], "record packing");
+                recs.back()[i] = {S.start[i], S.width[i], (i32)S.delta[i],
+                                  (S.mult[i] << 9) | ((u32)iscut.back()[i] << 8) | S.letter[i]};
+            }
         }
     }
     // returns ns; arm k=0 is the naive walk
@@ -200,6 +313,37 @@ struct Runner {
         auto t0 = std::chrono::steady_clock::now();
         if (k == 0) {
             for (auto& P : plans) naive_block(P, Out{out.data() + P.out0, P.S->expanded});
+        } else if (k > 1000) {  // attempt 2, IK: K interleaved lanes on one thread
+            std::vector<PMemo> memo(maxstrips);
+            std::vector<ILane> L(k - 1000);
+            u64 rounds = 0;
+            for (size_t b = 0; b < plans.size(); b++) {
+                const Plan& P = plans[b];
+                memset((void*)memo.data(), 0, sizeof(PMemo) * P.S->start.size());
+                rounds += interleaved_block(P, recs[b].data(), memo.data(), L, Out{out.data() + P.out0, P.S->expanded});
+            }
+            last_rounds = rounds;
+        } else if (k < 0) {  // diagnostic Bk: k threads, each one lane on whole blocks (no sharing inside a block)
+            int nt = -k;
+            std::atomic<size_t> nb{0};
+            std::vector<LaneStats> ls(nt);
+            auto body = [&](int li) {
+                std::vector<AMemo> memo(maxstrips);
+                std::vector<TFrame> stk;
+                stk.reserve(64);
+                for (;;) {
+                    size_t b = nb.fetch_add(1, std::memory_order_relaxed);
+                    if (b >= plans.size()) return;
+                    const Plan& P = plans[b];
+                    memset((void*)memo.data(), 0, sizeof(AMemo) * P.S->start.size());
+                    std::atomic<u32> next{0};
+                    lane_run(P, memo.data(), iscut[b], next, Out{out.data() + P.out0, P.S->expanded}, ls[li], stk);
+                }
+            };
+            std::vector<std::thread> th;
+            for (int li = 1; li < nt; li++) th.emplace_back(body, li);
+            body(0);
+            for (auto& t : th) t.join();
         } else {
             std::vector<AMemo> memo(maxstrips);
             std::atomic<u32> next{0};
@@ -248,6 +392,8 @@ struct Runner {
 
 static int arm_k(const std::string& a) {
     if (a == "N") return 0;
+    if (a.size() >= 2 && a[0] == 'B') return -atoi(a.c_str() + 1);
+    if (a.size() >= 2 && a[0] == 'I') return 1000 + atoi(a.c_str() + 1);
     CHECK(a.size() >= 2 && a[0] == 'E', "arm");
     return atoi(a.c_str() + 1);
 }
@@ -300,6 +446,7 @@ int main(int argc, char** argv) {
         FILE* f = fopen(argv[4], "wb");
         CHECK(f && fwrite(out.data(), 1, out.size(), f) == out.size(), "write output");
         fclose(f);
+        printf("dump %s: rounds %llu\n", argv[3], (unsigned long long)R.last_rounds);
         printf("dump %s: %.3f ms, every block CRC checked; waits %llu spins %llu opens %llu reuses %llu reuse_bytes %llu\n",
                argv[3], ns / 1e6, (unsigned long long)ls.waits, (unsigned long long)ls.spins,
                (unsigned long long)ls.opens, (unsigned long long)ls.reuses, (unsigned long long)ls.reuse_bytes);
