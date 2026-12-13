@@ -1,15 +1,15 @@
 {
-  "archived": 6,
+  "archived": 7,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803453c0fa0ab8c6",
   "custody_deadline": "2026-12-13T03:45:08Z",
   "mode": "swarm",
-  "reason": "Preference swarm 8 active. Archived after verified completion: #3161, #3169, #3167, #3164, #3166, #3168 (holds released, unpushed_work=false). Remaining 2: one merging #3170 (workstation verdict), one admitting a deferred-placement workstation run. native archives=6; verified terminal retirements=6; outstanding custody=2",
+  "reason": "Preference swarm 8 active. Archived after verified completion: #3161, #3169, #3167, #3164, #3166, #3168, and the scanner-worker-swap lifecycle (#3158/#3159/#3162/#3163/#3170: paid C5 i9 run VALID, Issuer/Worker wall 1.167 [1.155,1.179] at 10 threads), all holds released, unpushed_work=false. Remaining 1: independent readback of the swap result in progress. native archives=7; verified terminal retirements=7; outstanding custody=1",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-13T01:45:08Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-13T02:40:56Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-13T02:46:28Z"
 }
