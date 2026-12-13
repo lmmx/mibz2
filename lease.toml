@@ -1,10 +1,10 @@
 id = "journal-bibliography"
 holder = "claude-code"
 instance = "6742b3e7c7a0e858"
-session = "36d1498e499e"
-claimed_at = "2026-12-13T11:06:47+00:00"
-expires = "2026-12-13T17:06:47+00:00"
+session = "ba53b670ff08"
+claimed_at = "2026-12-13T12:24:23+00:00"
+expires = "2026-12-13T18:24:23+00:00"
 owned_paths = ["docs/scripts/bibliography.py", "docs/scripts/test_bibliography.py", "docs/journal/bibliography.toml", "docs/site/background/bibliography.md"]
 mechanisms = []
-base = "d4e19dcbc2a9f1a8301b62285c772cc7c092c91d"
-released = true
+base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
+released = false
