@@ -475,6 +475,76 @@ class HeadCardProjectionTests(unittest.TestCase):
         self.assertEqual(unchecked.state, "eligible")  # no conflicts callable: as before
 
 
+class ProjectionOverlapTests(unittest.TestCase):
+    """sensed-remedy-single-acquisition (b): the projection runs take-review's overlap test."""
+
+    H = "b" * 40
+    claims = {"c": {"id": "c", "status": "open", "needs": [], "owned_paths": ["src/x.rs"],
+                    "mechanisms": ["m"]},
+              "i": {"id": "i", "status": "idea", "needs": []}}
+    other = {"live": True, "holder": "other", "owned_paths": ["src/"], "mechanisms": []}
+
+    @staticmethod
+    def conflicts(cid, paths, mechs, all_holds):
+        found = []
+        for k, (_, v) in all_holds.items():
+            if k == cid or not _live(v):
+                continue
+            shared = sorted(set(mechs) & set(v.get("mechanisms", []))) + [
+                a for a in paths for b in v.get("owned_paths", []) if a.startswith(b)]
+            if shared:
+                found.append((k, v.get("holder"), shared))
+        return found
+
+    def act(self, claim, card, holds, **kw):
+        return p.integration_action(7, self.H, claim, claims=self.claims, all_holds=holds,
+                                    live=_live, card=card, ancestry={("a" * 40, self.H): True},
+                                    **kw)
+
+    def test_declared_handoff_overlapping_a_live_hold_is_held(self):
+        card = {"id": "c", "status": "review", "pr": 7}
+        holds = {"o": ("x", self.other)}
+        self.assertEqual(self.act("c", card, holds).state, "eligible")  # no test given: unchanged
+        a = self.act("c", card, holds, conflicts=self.conflicts)
+        self.assertEqual(a.state, "held")
+        self.assertIn("o (held by other) on src/x.rs", a.reason)
+        free = {"o": ("x", {**self.other, "owned_paths": ["docs/"]})}
+        self.assertEqual(self.act("c", card, free, conflicts=self.conflicts).state, "eligible")
+        # A head card that widens the scope is judged on the head card, as take-review is.
+        wide = {"id": "c", "status": "review", "pr": 7, "owned_paths": ["docs/y.md"]}
+        self.assertEqual(self.act("c", wide, free, conflicts=self.conflicts).state, "held")
+        # The claim's own hold never conflicts with itself.
+        own = {"c": ("x", {"live": True, "holder": "p", "phase": "parked", "pr": 7,
+                           "base": "a" * 40, "owned_paths": ["src/"]})}
+        self.assertEqual(self.act("c", card, own, conflicts=self.conflicts).state, "eligible")
+
+    def test_orphan_recovery_tests_the_exact_diff_and_fails_closed_unobserved(self):
+        card = {"id": "c", "status": "open"}  # undeclared: --recover
+        free = {"o": ("x", {**self.other, "owned_paths": ["bench/"]})}
+        self.assertEqual(self.act("c", card, free, conflicts=self.conflicts, diff_paths={}).state,
+                         "unknown")
+        a = self.act("c", card, free, conflicts=self.conflicts,
+                     diff_paths={(7, self.H): ["bench/q.txt"]})
+        self.assertEqual(a.state, "held")
+        ok = self.act("c", card, free, conflicts=self.conflicts,
+                      diff_paths={(7, self.H): ["docs/z.md"]})
+        self.assertEqual(ok.state, "eligible")
+        self.assertIn("--recover", ok.reason)
+        other_head = self.act("c", card, free, conflicts=self.conflicts,
+                              diff_paths={(7, "c" * 40): ["docs/z.md"]})
+        self.assertEqual(other_head.state, "unknown")  # never another head's diff
+
+    def test_admission_pr_tests_only_the_lease_scope(self):
+        holds = {"o": ("x", self.other)}
+        a = self.act("i", {"id": "i", "status": "open"}, holds, shape=True,
+                     conflicts=self.conflicts)
+        self.assertEqual(a.state, "eligible")  # admission reserves no card paths
+        lease = {"live": False, "released": True, "base": "a" * 40, "owned_paths": ["src/z"]}
+        a = self.act("i", {"id": "i", "status": "open"}, {**holds, "i": ("y", lease)}, shape=True,
+                     conflicts=self.conflicts)
+        self.assertEqual(a.state, "held")
+
+
 class RecoveryAcquisitionTests(unittest.TestCase):
     """The repaired acquisition seam, end to end on a hermetic bare remote (no GitHub)."""
 
@@ -649,6 +719,45 @@ class RecoveryAcquisitionTests(unittest.TestCase):
         with mock.patch.object(taker, "read_pr", return_value=pr):
             taker.take_review("c2", 64, head, "taker", 1)
         self.assertEqual(taker.holds()["c2"][1]["phase"], "integration")
+
+    def test_projection_runs_take_reviews_overlap_test(self):
+        """sensed-remedy-single-acquisition (b), incident 13fe90: never advertise a refused take-review."""
+        from unittest import mock
+        other = self._mod("other", [])
+        other.claim("run-parent", "other", 1)  # a live hold reserving bench/
+
+        def declare(repo):
+            card = repo / "frontier" / "claims" / "run-a.toml"
+            card.write_text(card.read_text().replace('status = "open"', 'status = "review"\npr = 66'))
+            (repo / "docs" / "impl.md").write_text("implementation\n")
+        head, pr = self._pr("run-a", 66, declare)
+        taker = self._mod("taker", [pr])
+        claims = {"run-a": taker._trunk_item("run-a")}
+        taker.git("fetch", "-q", "--no-tags", "origin", "refs/pull/66/head")
+        card = p.head_card(taker, head, "run-a")
+
+        def projected(**kw):
+            return p.integration_action(66, head, "run-a", claims=claims, all_holds=taker.holds(),
+                                        live=taker.live, card=card, **kw)
+
+        self.assertEqual(projected().state, "eligible")  # the pre-repair projection
+        act = projected(conflicts=taker.conflicts)
+        self.assertEqual(act.state, "held")
+        self.assertIn("run-parent", act.reason)
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            with self.assertRaises(SystemExit) as cm:
+                taker.take_review("run-a", 66, head, "taker", 1)
+        self.assertIn("overlaps another live reservation", str(cm.exception))
+        sensed = p.sensed_frontier([], claims=claims, all_holds=taker.holds(), live=taker.live,
+                                   prs=[pr], head_cards={66: card}, conflicts=taker.conflicts)
+        self.assertNotIn(f"integration:66:{head}", sensed["eligible"])
+
+        session = other.holds()["run-parent"][1]["session"]
+        self.assertEqual(other.main(["frontier", "release", "run-parent", "--session", session]), 0)
+        self.assertEqual(projected(conflicts=taker.conflicts).state, "eligible")
+        with mock.patch.object(taker, "read_pr", return_value=pr):
+            taker.take_review("run-a", 66, head, "taker", 1)
+        self.assertEqual(taker.holds()["run-a"][1]["phase"], "integration")
 
     def test_orphaned_undeclared_pr_end_to_end_stop_test(self):
         """Hermetic stop_test (a)-(d) for orphaned-pr-handoff on a bare remote."""
