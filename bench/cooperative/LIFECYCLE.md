@@ -58,6 +58,23 @@ remaining investigation budget (`investigation_spend` over receipts) covers `bud
 Run-request CI uses `ci_checks.effective_status` (the #2426 equivalence), not a second
 definition of green. Release preflight and recalibration remain atomic and claim-authorised.
 
+**Completion row** (claim `admission-completion-deadlock`; owner direction 13 December 2026:
+admission control regulates the creation of new obligations, not the completion of existing
+ones). The same investigation lease, original or re-acquired after its producer departed, may
+own `bench/workstation-queue.txt` exclusively for exactly one row: `claim PROGRAMME
+--investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID`, or `renew ID
+--session S --queue-row ...` for a live lease. Acquisition verifies, from origin, that the
+recipe is registered for that investigation (a plan here declaring it, or the one waiting run
+card on master whose question names it, whose frozen 40-hex pins must include `SHA`), that the
+review is at the exact head `SHA` of PR `N` with none requesting changes, that no
+`run-receipt/RECIPE/SHA` tombstone exists, and that master's queue neither lists the recipe nor
+has a row for the investigation. The queue path then joins the lease's owned paths (any other
+live queue owner conflicts both ways), the lease records `queue_row`, `queue_pin`, `queue_pr`,
+`queue_review` and `queue_registration`, and its expiry is capped at six hours on every renewal.
+No claim is opened and `max_open_claims` is not read; quiet/drain, flags, the live-hold budget
+and every check of the ready signal itself are unchanged. `frontier.py workstation` lists such a
+waiting card as a completion (eligible, held or blocked), not as an admission.
+
 ## 4. Lifecycle transitions and receipts
 
 Receipts stay append-only under `receipts/<attempt>/` on `evidence` (`bench/receipt.sh` accepts
@@ -217,7 +234,8 @@ packages now: lifecycle/evidence and scientific execution (the critical path) ar
 scheduling, frontier integration and the acceptance stay `idea` and are admitted in the ordinary
 way as slots free (any participant, within the ceiling). The ceiling is not raised. Interfaces change only by amending this file and
 the shared module in the owning package's PR, with the other packages' tests still passing.
-`bench/workstation-queue.txt` keeps its ordinary queue ownership. #2253 overlaps the runner and
+`bench/workstation-queue.txt` keeps its ordinary queue ownership, apart from one investigation's
+time-bounded completion row (§3). #2253 overlaps the runner and
 frontier paths; reuse its applicable pieces selectively, it is not a prerequisite.
 
 ## 9. Acceptance

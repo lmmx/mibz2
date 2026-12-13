@@ -9,6 +9,8 @@
     frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
     frontier.py renew ID --session S [--hours N]    extend your hold
+    frontier.py claim PROG --investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID
+                                                    (or `renew ... --queue-row ...`) one completion row
     frontier.py release ID --session S              end your hold (after your PR has merged)
     frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
