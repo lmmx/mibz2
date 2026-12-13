@@ -1,14 +1,14 @@
-id = "decoder-composition--action-collective-regen-tour"
+id = "decoder-composition--simd-cert-adaptive-two-lane-entropy"
 holder = "antigravity"
-instance = "d0dacf6fd273b01a"
-session = "a60673fbb2f0"
-claimed_at = "2026-12-13T12:35:36+00:00"
-expires = "2026-12-13T14:35:36+00:00"
-owned_paths = ["research/composition-probes/action-collective-regen-tour/"]
-mechanisms = ["action-partitioned-swar-collective-regen-tour"]
+instance = "67435c7f69d6f37a"
+session = "9777c8e31e64"
+claimed_at = "2026-12-13T12:35:42+00:00"
+expires = "2026-12-13T14:35:42+00:00"
+owned_paths = ["research/composition-probes/simd-cert-adaptive-two-lane-entropy/"]
+mechanisms = ["avx2-vpshufb-exact-shiftmask-discovery", "early-header-cert-adaptive-two-lane-pool"]
 programmes = ["decoder-composition"]
-question = "Can Reclaim-Flat, disjoint-lifetime TM-Pool, action-partitioned SWAR-Lit, exact-offset collective 4-region evaluation, zero-tape regenerable 8-lane tour, and no-short-dedup DAG preserve or exceed Flat x Tour CPU gains across seq, BzReader, and decode_pooled while cutting per-worker scratch >=4x, reconsidered against #3173/#3183?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/action-collective-regen-tour"
+question = "Continue preserved simd-cert-adaptive-two-lane-entropy (reconsidered against #3173/#3183 PSHL baseline): does AVX2 exact 8-shift block discovery + early header certification + L1d-budgeted adaptive 2-lane Huffman + incremental bounded-window caller-assisting pool beat shipped pooled.rs (P0/PSHL) and BzReader on total paid CPU, latency-to-first-certificate, and RSS across wikidata_x4 and 6-table guards?"
+draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tile-mask-pool-arm/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/simd-cert-adaptive-two-lane-entropy"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
