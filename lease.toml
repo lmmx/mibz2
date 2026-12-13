@@ -1,14 +1,13 @@
 id = "decoder-composition--out-tail-packed-tour-inline-flat"
 holder = "antigravity"
-instance = "8775b8f01e0ab8fb"
-session = "066d2b254c48"
-claimed_at = "2026-12-12T17:02:37+00:00"
-expires = "2026-12-12T20:05:58+00:00"
-owned_paths = ["research/composition-probes/out-tail-packed-tour-inline-flat/", "research/composition-probes/out-tail-packed-tour-inline-flat"]
+instance = "24ba366b6d894710"
+session = "28d0648756b1"
+claimed_at = "2026-12-13T12:34:37+00:00"
+expires = "2026-12-13T14:34:37+00:00"
+owned_paths = ["research/composition-probes/out-tail-packed-tour-inline-flat/"]
 mechanisms = ["out-tail-paged-packed-tour-rank-inline-flat"]
 programmes = ["decoder-composition"]
-question = "Can an out-tail zero-allocation paged tour (reusing out[n-T..n] with tail evacuation; testing branchless u16, branchless 12-bit 4-codes-per-6B packing, and frontier-priority LIFO page recycling) composed with u128 inline-short / dead-edges-scratch Flat elimination and band-width frequency-ranked inline16[0..256] hot-packing preserve Flat x Tour's CPU gain inside public BzReader, seq, and decode_pooled while keeping walk+spelling RSS <= 1.00x stock?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"]
-checkpoint = "research/out-tail-packed-tour-inline-flat"
-base = "6d091fe6e5d92ec7cc954ee69b006f8a70a4cd9e"
+question = "Can an out-tail zero-allocation paged tour (reusing out[n-T..n] with tail evacuation; testing branchless u16, branchless 12-bit 4-codes-per-6B packing, and frontier-priority LIFO page recycling) composed with u128 inline-short / LONG-dedup Flat elimination and band-width frequency-ranked inline16[0..256] hot-packing preserve Flat x Tour's CPU gain inside public BzReader, seq, and decode_pooled (including PSHL/pool regime) while keeping walk+spelling RSS <= 1.00x stock?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
