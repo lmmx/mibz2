@@ -1,6 +1,6 @@
 # Scoped and preference swarms
 
-**When to read:** Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the paragraph naming its own scope.
+**When to read:** Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the section naming its own scope.
 
 *Moved verbatim from [SWARM.md](../SWARM.md) on 13 December 2026 (claim `standing-instruction-context-budget`); only relative links were rewritten. "Above" and "below" keep their SWARM.md meaning: SWARM.md retains a stub heading, in the original order, for every moved section. The common contract in SWARM.md still binds.*
 ## Coverage swarm

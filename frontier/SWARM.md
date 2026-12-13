@@ -10,7 +10,7 @@ This file is the common contract. Command-specific procedures live in [swarm-pro
 
 | you are | read | load only when triggered |
 |---|---|---|
-| a worker told `take one` (any scope) | [README loop](README.md#the-loop-autonomous-work-towards-10-gbs), [Clean departure](#clean-departure-every-worker), [Going quiet](#going-quiet), and your scope's row in [Words](#words) | [consolidation](swarm-procedures/consolidation.md) when admitting or consolidating claims; [bootstrap recovery](swarm-procedures/bootstrap-recovery.md) on `recover` |
+| a worker told `take one` (any scope) | [README loop](README.md#the-loop-autonomous-work-towards-10-gbs), [Clean departure](#clean-departure-every-worker), [Going quiet](#going-quiet), and your scope's row in [Words](#words) | your own scope's section of [scoped swarms](swarm-procedures/scoped-swarms.md) when told `take one with preference for …`, `take one within regulation` or `take one within release`; [independent peers](swarm-procedures/independent-peers.md) when your brief names `in your own clone: <DIR>`; [consolidation](swarm-procedures/consolidation.md) when admitting or consolidating claims; [bootstrap recovery](swarm-procedures/bootstrap-recovery.md) on `recover` |
 | a launcher of `swarm` or `re-swarm` | this file and [custody](swarm-procedures/custody.md) | [independent peers](swarm-procedures/independent-peers.md) on a non-native runtime or own-clone brief; [halt and takeover](swarm-procedures/halt-and-takeover.md) on those owner commands |
 | a launcher of a scoped or preference swarm | the above and [scoped swarms](swarm-procedures/scoped-swarms.md) | as above |
 | a flux or pulse custodian | the above and [flux and pulse](swarm-procedures/flux-and-pulse.md) | [bootstrap recovery](swarm-procedures/bootstrap-recovery.md) when recruitment itself is obstructed |
@@ -26,7 +26,7 @@ This file is the common contract. Command-specific procedures live in [swarm-pro
 | **orderly halt** | `orderly halt <scope>` stops new work and preserves useful unfinished work by default. `orderly halt <scope> — fresh turn` instead leaves unfinished work behind and starts any later turn from the published journal. Neither form launches a successor. See [Orderly halt](#orderly-halt). |
 | **hard takeover** | `hard takeover <seat>` authorises the receiving custodian to clear the stopped predecessor’s leftover holds for that seat and take it fresh from the published journal. Use only after the owner confirms the predecessor stopped; the owner need not supply session IDs. See [Hard takeover](#hard-takeover). |
 | **coverage swarm** | `coverage swarm N` asks for one sweep of all work types and at most N independent peers for useful neglected work. Existing pressures retain priority; coverage means checking every category, not staffing every category. See [Coverage swarm](#coverage-swarm). |
-| **regulatory swarm** / **swarm on regulation only** | Explicit owner request for one scoped batch restricted to restoring the swarm's regulatory mechanisms and their necessary dependencies, sized by `swarm.py regulate`; each peer is told `take one within regulation`. The launcher reads the full definition, moved verbatim to [Regulatory swarm](swarm-procedures/scoped-swarms.md#regulatory-swarm); a peer needs only this row and its atomic acquisition. |
+| **regulatory swarm** / **swarm on regulation only** | Explicit owner request for one scoped batch restricted to restoring the swarm's regulatory mechanisms and their necessary dependencies, sized by `swarm.py regulate`; each peer is told `take one within regulation`. The launcher reads the full definition, moved verbatim to [Regulatory swarm](swarm-procedures/scoped-swarms.md#regulatory-swarm); a peer reads this row and that file's Regulatory swarm section, then acquires atomically. |
 | **release swarm** / **swarm on release only** | Explicit owner request for one finite release-scoped batch. Use the [release swarm](#release-swarm) procedure below; each fresh peer receives `take one within release` and independently chooses and acquires an eligible release-critical action. No refill or unrelated work. |
 | **take one** | One bounded investigation or completed engineering outcome through the loop, then a clean departure. It may span many variants, repairs and implementation/validation/integration steps (CAPABILITIES.md). A failed arm, note, PR or queued run does not end eligible justified work within scope and budget. A lost claim or empty draw means refresh and choose other eligible work. `take one` never launches peers. |
 | **re-swarm** / **reswarm** | Exactly one new `swarm` after the previous batch's custody checkpoint: fetch `master` and re-read this file, `CLAUDE.md` and `swarm.toml` there (not the launcher's stale copy); sweep; confirm the previous batch's PRs are merged or durably handed off; run the departure-feedback checkpoint; launch from the verified revision. No old worker gets another task. Not a timer and not standing permission for further waves. |
@@ -39,7 +39,7 @@ This file is the common contract. Command-specific procedures live in [swarm-pro
 
 ## Coverage swarm
 
-Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#coverage-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the paragraph naming its own scope.
+Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#coverage-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the section naming its own scope.
 
 ## Launch
 
@@ -47,11 +47,11 @@ A bare `swarm` or `swarm()` from the owner is a performative instruction to exec
 
 ## Preference swarm
 
-Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#preference-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the paragraph naming its own scope.
+Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#preference-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the section naming its own scope.
 
 ## Release swarm
 
-Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#release-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the paragraph naming its own scope.
+Moved verbatim to [Scoped and preference swarms](swarm-procedures/scoped-swarms.md#release-swarm). Load only on an explicit `coverage swarm`, `pref swarm`/`preference swarm`, `regulatory swarm` or `release swarm`, as the launcher of that batch; a peer told `take one with preference for …`, `take one within regulation` or `take one within release` reads only the section naming its own scope.
 
 ## Equivalent independent peers (owner decision, 29 November 2026)
 

@@ -3278,8 +3278,13 @@ class InstructionContextTests(unittest.TestCase):
             if proc.name != "history.md":  # reference only, never mandatory
                 self.assertIn(f"frontier/swarm-procedures/{proc.name}", declared)
         ordinary = {s["id"]: s for s in report["scenarios"]}
-        for sid in ("take-one", "swarm"):
+        for sid in ("take-one", "swarm", "take-one-scoped"):
             self.assertNotIn("flux-and-pulse", ordinary[sid]["closure"])
+        # A peer told `take one within regulation`/`release`/`with preference for` still reads
+        # its scope's section, which bound it when SWARM.md was one mandatory file.
+        for node in ("scoped-peer-regulation", "scoped-peer-release", "scoped-peer-preference"):
+            self.assertIn(node, ordinary["take-one-scoped"]["closure"])
+            self.assertNotIn(node, ordinary["take-one"]["closure"])
 
     def test_premise_on_a_moved_procedure_is_still_inferred_regulatory(self):
         cls = self.m.regulatory_class({"id": "x", "premises": ["frontier/swarm-procedures/custody.md"]})

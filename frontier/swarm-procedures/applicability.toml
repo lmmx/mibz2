@@ -41,6 +41,21 @@ when = ["launcher"]
 path = "frontier/swarm-procedures/scoped-swarms.md"
 when = ["scoped-swarm"]
 
+[nodes.scoped-peer-preference]   # a peer told `take one with preference for …`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "preference-swarm"
+when = ["scoped-peer"]
+
+[nodes.scoped-peer-release]      # a peer told `take one within release`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "release-swarm"
+when = ["scoped-peer"]
+
+[nodes.scoped-peer-regulation]   # a peer told `take one within regulation`
+path = "frontier/swarm-procedures/scoped-swarms.md"
+section = "regulatory-swarm"
+when = ["scoped-peer"]
+
 [nodes.flux-and-pulse]
 path = "frontier/swarm-procedures/flux-and-pulse.md"
 when = ["flux", "pulse"]
@@ -74,6 +89,12 @@ id = "take-one-consolidating"
 conditions = ["consolidate"]
 roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "consolidation"]
 budget_words = 3600
+
+[[scenarios]]
+id = "take-one-scoped"       # upper bound: a scoped peer reads only its own scope's section
+conditions = ["scoped-peer"]
+roots = ["claude", "loop", "swarm-words", "clean-departure", "going-quiet", "scoped-peer-preference", "scoped-peer-release", "scoped-peer-regulation"]
+budget_words = 4200
 
 [[scenarios]]
 id = "recover"
