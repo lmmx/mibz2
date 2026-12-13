@@ -1,14 +1,13 @@
 id = "decoder-composition--quantum-tag-shared-pool-tour"
-holder = "antigravity"
-instance = "ff29e088ff548365"
-session = "ffbe90b37b83"
-claimed_at = "2026-12-13T12:35:50+00:00"
-expires = "2026-12-13T15:35:50+00:00"
+holder = "claude-code"
+instance = "054e46e8924874fa"
+session = "0fd569c6c1d7"
+claimed_at = "2026-12-13T14:32:34+00:00"
+expires = "2026-12-13T22:32:34+00:00"
 owned_paths = ["research/composition-probes/quantum-tag-shared-pool-tour/"]
-mechanisms = ["quantum-tag-literal-coalesced-paged-tour", "disjoint-shared-pool-compacted-flat-long-dedup"]
+mechanisms = ["quantum-tag-literal-coalesced-paged-tour"]
 programmes = ["decoder-composition"]
-question = "Can a bit-planed QuantumTag literal-coalesced paged tour sharing one disjoint-lifetime <=512 KiB pool with ephemeral Flat elimination and LONG-only dictionary compaction (plus split-induce and self-describing Short15 variants) preserve or exceed FT's CPU gains inside actual public BzReader and decode_pooled while eliminating the 2.22 MiB/worker tour tape and 512 KiB Flat spelling bloat?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/quantum-tag-shared-pool-tour"
-base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = true
+question = "Recovery of orphaned PR #3204 (released hold, open PR): resolve QT_FlatComp's internal Kernel contract failures (11 lib tests: 'no cap' on adversarial columns, short-dedup statistic) with an exact in-Kernel fallback, re-verify exactness and malformed-input parity, and integrate the record so the Flat/Tour physical transfer compares a contract-clean arm."
+checkpoint = "work"
+base = "61de4015bd98a962bd8a279854531d68ed410b44"
+released = false
