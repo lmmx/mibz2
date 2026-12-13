@@ -47,3 +47,20 @@ This composes attempt 2's GAIN with attempt 1's threads, and asks whether sharin
 * **Primary: M4x8/Q4x8** per round. **COMPETITIVE** if the 10th smallest of 12 ≤ 1.10. **LOSES** if the 3rd smallest > 1.25. Otherwise **BETWEEN**.
 * **Secondary:** realisation ρ = (I8/M4x8)/(R₈/R₃₂), judged by attempt 1's thresholds (REALISED, PARTIAL or NOT REALISED).
 * Reported without a verdict: M4x4/Q4x8 and Q4x8/I8, plus 6 unpaired stock `bzcat 4` runs right after the rounds.
+
+## Attempt 4 · acquisition charged from L, against the production inverse (frozen before its timing)
+
+This carries out the handoff in the README addendum. Both arms receive only each block's L column, primary and stored CRC, dumped once by `threads CORPUS dumpL` from the reference's front end. They produce the block's pre-RLE1 text. RLE1 and CRC are checked outside both clocks, every block, every repetition.
+
+* **A8**, inside the clock (`threads LFILE acq 1 8`):
+  * strips from L-runs, primary peeled, with deltas by C + rank;
+  * cuts at every 256th singleton plus the primary;
+  * eight interleaved lanes emitting raw L letters into private arenas, with reuse copied between arenas;
+  * paths chained by their terminal cut, then a reversing gather.
+
+  Phase times are recorded beside the total.
+* **Cells**: `mibz2::bwt::Cells::invert` (the one-thread default kernel) from the crate at `c42221f2`, driven by [cells_comparator.rs](cells_comparator.rs), built with rustc `-C opt-level=3 -C target-cpu=native` against the release library. Each process loads L and counts outside the clock.
+* Exploratory untimed runs before this freeze, each with every CRC correct: A1 2,470 ms, A8 1,804–1,873 ms, A16 1,835 ms. For A8 the phases were strips 1,158 ms, lanes 541 ms and gather 105 ms. Cells took 555–592 ms. **The outcome is therefore expected before timing.** This readout fixes its size and its interval. It does not test a hypothesis blind.
+* Schedule: 12 rounds. In each round, one process per arm runs in an order fixed by `random.Random(1217)`, and each process makes one warm-up and one timed repetition.
+* **Primary: A8/Cells** per round. **COMPETITIVE** if the 10th smallest of 12 ≤ 1.10. **LOSES** if the 3rd smallest > 1.25. Otherwise **BETWEEN**.
+* Reported without a verdict: lanes-only/Cells and (lanes + gather)/Cells, from A8's own phase times. These are the ratios if strip building were free.
