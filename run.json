@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "08563c18cef52fec",
   "custody_deadline": "2026-12-13T23:29:59Z",
   "mode": "swarm",
-  "reason": "21:49Z checkpoint: peer 1 idle between turns (review_ready, not terminal), PR #3266 open at 0b60cead with frontier checks in progress; hold live; unpushed_work=false. Native archives 0; outstanding custody 1. Custody deadline 23:29:59Z.",
+  "reason": "pref swarm, owner bound 1, started 1, no refusal. Owner discharged the #2291 dependency (#3264 ee38306a). Peer 1 admitted investigation-pr-recovery (#3265 4aad9eab) and integrated the rebased lineage-recovery projection (#3266 6fabba8a; card done, hold released). Custodian independent readback at 6fabba8a: test_pressure_relief 63 passed; brief CODE RED 49 rows = 42 programme-investigation PRs eligible with exact re-acquisition commands (previously blocked 'not on master'), #2982 (non-programme) still not on master, 6 unrelated admission/ancestry rows. Native archives 1 (completed, unpushed_work=false, hold released). No refill, successor, flux or pulse; no wakeup left. Incidents: none. native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-13T21:29:59Z",
-  "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-13T21:48:46Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T21:51:44Z"
 }
