@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Inside the shipped whole-block pool (PSHL, decode_pooled), does CP1_r1's incremental block discovery (#3198: zero-unsafe F4 stripes, header pre-certification, runt coalescing, 2*W window) transfer as a fully paid physical i9 gain, and do it and reduced worker scratch (OT2_U16_OSF, #3200) jointly relieve PSHL's memory costs? A 2x2 factorial {stock, OT2_U16_OSF} x {stock discovery, CP1_r1} measured as real combined execution (never summed percentages): elapsed, aggregate CPU, IMC traffic, peak RSS, worker scaling, byte-exact and malformed-input parity, text/records guards."
 checkpoint = "work"
 base = "61de4015bd98a962bd8a279854531d68ed410b44"
-released = false
+released = true
