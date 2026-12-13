@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Before paying for a Rust receiver and an i9 run: does frozen i9 evidence on scanner occupancy and the pool-scanning arms leave room for the fixed-window boundary scanner (Persistent II M) in the release pool at x4, and if so build and register the smallest paid comparison?"
 checkpoint = "work"
 base = "e6e8552c700780c3a0354843383782328544eafa"
-released = false
+released = true
