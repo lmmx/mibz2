@@ -4,9 +4,9 @@
   "investigation": "decode-parallel-prefault-output",
   "investigation_budget_seconds": 2400,
   "roles": {
-    "candidate": "6a9965032bb6b104e1595e9f2d32887f368f6271"
+    "candidate": "874aca16ee51b605f5e83d7f9e3bfc063f6eca1b"
   },
-  "note": "Rescue r1, frozen before data (research/decode-parallel-prefault-output/README.md, Rescue r1 registration), after bench-whole-output-prefault-i9 at 200ea4b8 read REPAIR (Wikidata 10 threads 0.889 but CPU 1.095/1.025 and a 4-thread loss 1.064). One change: Shape::for_input takes 1 MiB pieces (was 8 MiB), at most 2 ahead, so at most 4 MiB is touched ahead of the reader (cache-resident on the i9's 20 MiB L3). Same arms (mibz2-whole-append reference, mibz2-whole with r1) in one executable built at the pin, 4 and 10 threads --spread, Wikidata x1 plus text and random guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid by the README's frozen rule (STOP above 0.98 paired median on Wikidata at 10 threads; otherwise anything short of PASS spends the rescue).",
+  "note": "Rescue r1, frozen before data (research/decode-parallel-prefault-output/README.md, Rescue r1 registration), after bench-whole-output-prefault-i9 at 200ea4b8 read REPAIR (Wikidata 10 threads 0.889 but CPU 1.095/1.025 and a 4-thread loss 1.064). One change: Shape::for_input takes 1 MiB pieces (was 8 MiB), at most 2 ahead, so at most 4 MiB is touched ahead of the reader (cache-resident on the i9's 20 MiB L3). Same arms (mibz2-whole-append reference, mibz2-whole with r1) in one executable built at the pin, 4 and 10 threads --spread, Wikidata x1 plus text and random guards, paired by global round. Dispatch only at a pin where git diff --quiet <candidate> <pin> -- src Cargo.toml Cargo.lock examples/ab.rs holds. Scored only after verify_grid by the README's frozen rule (STOP above 0.98 paired median on Wikidata at 10 threads; otherwise anything short of PASS spends the rescue). Pin amended before any data (13 December 2026, README 'Pre-data pin amendment'): candidate 6a996503 -> 874aca16, which is 965262f2 with master 840f6722 merged in and the r1 test reformatted by rustfmt; arms, grid, files, budgets and rule unchanged.",
   "batches": 2,
   "rounds_per_batch": 8,
   "warmups": 1,
