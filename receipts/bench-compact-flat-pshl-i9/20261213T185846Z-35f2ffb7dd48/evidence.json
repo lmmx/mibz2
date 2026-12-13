@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-compact-flat-pshl-i9/20261213T185846Z-35f2ffb7dd48",
+ "bundle": "compact-flat-production-port/run-20261213T185850Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "66598b75bd30b7558fa5ec9e124fc0be7bc47932",
+ "head": "35f2ffb7dd480780a374c388650bb9ccdced96db",
+ "outcome": "VALID: UNRESOLVED; compact flat in the fully paid pool (9 workers, Wikidata x4): PFL/PRL wall 0.9979 [0.9931, 1.0028] (151.47 against 151.89 ms), process CPU 1.0035 [0.9917, 1.0154], timed peak RSS 1.0444, DRAM GB per decode PFL 2.971 PRL 2.515; against v0.5.24's pool PFL/PSHL 0.9946 [0.9900, 0.9993] (152.53 ms); workers 4 PFL5/PRL5 0.9782 [0.9706, 0.9859], workers 1 PFL2/PRL2 0.9708 [0.9572, 0.9846]; stream RFL/RL 0.9963 [0.9864, 1.0063]; guards text 1.0285 [0.9962, 1.0618], runs 1.0346 [0.9039, 1.1841], records 0.9913 [0.9521, 1.0320]",
+ "repo": "lmmx/mibz2",
+ "run": "compact-flat-production-port/run-20261213T185850Z",
+ "schema": 1,
+ "sha256": "bc5c436fd31ec7f717e3356623b7293f9ee623a439fa2dd8a8053955438fa9b1",
+ "size": 29304
+}
