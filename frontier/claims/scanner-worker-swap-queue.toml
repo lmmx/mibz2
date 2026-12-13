@@ -10,6 +10,7 @@ mechanisms = ["workstation-queue", "scanner-worker-swap"]
 needs_louis = ""
 question = """
 With the scanner and worker zero pinned to the same two CPUs in both builds, does giving the last CPU to the sole issuer cost at least 10% more elapsed than giving it to a substitutable worker? C5's unchanged bench-release-scaling template, one diagnostic attempt. NEW Worker ad7679f133286f082a269952a2d4f029ece5a7e4 (research/worker-takes-end, #3155), OLD Issuer b772bec115f1d46c3ad7f6020575ad7b1af7336d (research/scanner-takes-end, #3154). Keep this argument order. No new or repeat authority.
+Lineage rescue (13 December): attempt bench-release-scaling/20261213T015622Z-ad7679f13328 ended exit 1 after 8 s with no bundle, before any timing. The waiter fetches only the queued branch and OLD was a sibling, not an ancestor, so the recipe could not resolve OLD. NEW is now 67aa05c1f6e4bf461c6c4a4939a1e6a8fe346991 (research/worker-takes-end-after-issuer): tree identical to green ad7679f1, parent OLD b772bec1. Test, order and decision rule unchanged. One measured attempt only.
 """
 why = """
 Build scanner-worker-swap (#3153) froze the test before source timing; see research/composition-probes/scanner-worker-swap/PLAN.md and HANDOFF.md. #3152 found End / Inner 1.268 [1.262, 1.273] at ten with the scanner alone pinned and the other endpoint free. This transposition holds a role on each endpoint, so a premium for protecting the issuer is separated from the cost of the position.
