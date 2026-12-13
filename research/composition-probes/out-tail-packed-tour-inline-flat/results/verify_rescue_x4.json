@@ -1,0 +1,23 @@
+{
+  "bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "raw_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "test_edge": "PASS test_edge: valid=11 damaged=45 (errs=45) arms=20 ot_u16_tours=1 ot_p12_tours=1 ot_fr_tours=1 rk_visits=19260",
+  "test_edge_cpu_ms": 9900.73,
+  "wikidata_x4_checks": 27,
+  "arms": [
+    "T_REF",
+    "OSF",
+    "RK_OSF",
+    "OT2_U16",
+    "PL_U16",
+    "OT2_U16_OSF",
+    "OT2_U16_RKOSF",
+    "PL_U16_OSF",
+    "PL_U16_RKOSF"
+  ],
+  "routes": [
+    "seq",
+    "bz_w2",
+    "pool_w2"
+  ]
+}
