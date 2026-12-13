@@ -135,3 +135,26 @@ This is written after the merge, to make handoff item 1 exact. The supplied prep
 * **Reuse inflates nothing in pre-RLE1 coordinates.** Each row still emits one byte. The 194.6 MB of reuse copies become copies of pre-RLE1 bodies, bounded by n per block.
 
 **Smallest decisive next experiment** (not started): attempt 3's Q4x8 and M4x8 kernels with (a) strips built from L inside the clock, (b) private arenas, successor chaining and the gather copy inside the clock, and (c) the RLE1 and CRC pass inside the clock. Run it against the production decoder's inverse, RLE1 and CRC stages given the same L column, which isolates the stages being replaced; whole-pipeline `bzcat` timings are not comparable. Only an arm that beats that comparator on this VM would justify an i9 attempt.
+## Attempt 4 · acquisition charged from L, against the production inverse
+
+Frozen at `d5a3020561` before its timing, kept unchanged on `research/entrant-threads-acq-frozen` after a rebase. The plan declares the exploratory runs that already showed the outcome. Both arms receive only each block's L column, primary and stored CRC, and produce the block's pre-RLE1 text. **A8** builds strips and cuts from L inside its clock, runs eight interleaved lanes into private arenas, chains the paths by terminal cut and gathers. **Cells** is the production one-thread inverse, `mibz2::bwt::Cells::invert` at `c42221f2`, driven by [cells_comparator.rs](cells_comparator.rs). Both pass RLE1 and every block CRC on every repetition. 12 rounds, one process per arm per round, in a seeded order ([driver](run4.py), [raw](run4.txt), [readout](run4-stats.txt)).
+
+| | Median |
+| --- | ---: |
+| A8 total | 1,843 ms |
+| — strips and cuts from L | 1,176 ms |
+| — lanes | 551 ms |
+| — chain and gather | 114 ms |
+| Cells inverse | 554 ms |
+
+| Contrast | Median | 3rd / 10th |
+| --- | ---: | --- |
+| **A8/Cells** | **3.280** | 3.138 / 3.430 |
+| lanes only / Cells | 0.986 | 0.942 / 1.024 |
+| (lanes + gather) / Cells | 1.172 | 1.141 / 1.244 |
+
+**Frozen verdict: LOSES.** With acquisition charged, interleaved strip lanes take 3.3 times the production inverse on one thread. Two-thirds of that is this record's naive strip pass, about 5.6 ns per row with a branch per row, and it could be made several times cheaper. But the decision does not depend on it. The lanes alone, with strips free, only **tie** the whole Cells inverse. With the gather that replaces supplied placement they lose by 17%. The memoisation that let E1 beat a naive row walk by 4× buys nothing against a kernel that already hides memory latency over rows. The strip lookup array alone writes four bytes per row, and Cells avoids that traffic.
+
+**Conclusion of the investigation.** Concurrent first discovery is exact on real threads and largely realisable: 89% of the model's speedup with yielding lanes. As an acquisition-charged decoder stage, though, it does not beat the production inverse on one thread here, even granting free strips, and it loses to block parallelism across threads. The theorem's value is its schedule, the lockstep latency-hiding lanes, not the shared-body economy. Any further attempt needs a strip representation that avoids a per-row index. That is a mathematical question about the representation, not an implementation retry. No i9 run is justified.
+
+**Erratum to attempt 1.** The text above says N walks "about 190 M rows". The pin has **209,706,557** rows per copy (the sum of the L lengths in the dump), slightly more than the 209,700,196 output bytes because RLE1 count bytes are rows. This does not change any ratio.

@@ -383,6 +383,237 @@ static void interleaved_mt(const Plan& P, const Rec* rec, AMemo* memo, std::vect
     }
 }
 
+// ---------------------------------------------------------------- attempt 4: acquisition-charged from L
+// Inside the clock, per block, given only L and the primary: strips from L-runs (primary peeled)
+// with deltas by C + rank, cuts (every 256th singleton plus the primary), K interleaved lanes
+// emitting raw L letters (pre-RLE1, one byte per row) into private arenas, paths chained by
+// their terminal cut, and a reversing gather into the block's pre-RLE1 text.
+struct LBlock {
+    std::vector<u8> L;
+    u32 primary, crc;
+};
+struct AcqScratch {
+    std::vector<u32> strip_of, cut_path, path_strip, path_term, path_lane, order;
+    std::vector<u64> path_off, path_len;
+    std::vector<Rec> rec;
+    std::vector<PMemo> memo;
+    std::vector<std::vector<u8>> arena;
+    std::vector<u64> cur;
+};
+struct ALane {
+    u32 busy = 0, phase = 0, x = 0, wd = 1, s = 0, p = 0;
+    std::vector<TFrame> stk;
+};
+static u64 g_phase_ns[3];  // strips+cuts, lanes, chain+gather (summed over blocks)
+static inline u64 now_ns() {
+    return (u64)std::chrono::duration_cast<std::chrono::nanoseconds>(std::chrono::steady_clock::now().time_since_epoch()).count();
+}
+// returns rounds; writes the block's pre-RLE1 text (forward) into out[0..n)
+static u64 acquire_and_expand(const LBlock& B, int K, AcqScratch& A, u8* out) {
+    u64 ph0 = now_ns();
+    const u8* L = B.L.data();
+    const u32 n = (u32)B.L.size();
+    u32 C[257] = {0};
+    for (u32 r = 0; r < n; r++) C[L[r] + 1]++;
+    for (int i = 0; i < 256; i++) C[i + 1] += C[i];
+    u32 cnt[256];
+    for (int i = 0; i < 256; i++) cnt[i] = C[i];
+    A.strip_of.resize(n);
+    A.rec.clear();
+    A.path_strip.clear();
+    u64 singles = 0;
+    for (u32 r = 0; r < n; r++) {
+        u8 c = L[r];
+        if (r == 0 || r == B.primary || r - 1 == B.primary || c != L[r - 1]) {
+            if (!A.rec.empty() && A.rec.back().width == 1) {  // close previous strip: cut choice
+                u32 sid = (u32)A.rec.size() - 1;
+                if (singles % STRIDE == 0 || A.rec.back().start == B.primary) {
+                    A.rec.back().ml |= 256;
+                    A.path_strip.push_back(sid);
+                }
+                singles++;
+            }
+            A.rec.push_back({r, 0, (i32)((i64)cnt[c] - (i64)r), (1u << 9) | c});
+        }
+        cnt[c]++;
+        A.rec.back().width++;
+        A.strip_of[r] = (u32)A.rec.size() - 1;
+    }
+    if (A.rec.back().width == 1) {
+        u32 sid = (u32)A.rec.size() - 1;
+        if (singles % STRIDE == 0 || A.rec.back().start == B.primary) {
+            A.rec.back().ml |= 256;
+            A.path_strip.push_back(sid);
+        }
+    }
+    const u32 ns = (u32)A.rec.size(), np = (u32)A.path_strip.size();
+    A.cut_path.resize(ns);
+    for (u32 p = 0; p < np; p++) A.cut_path[A.path_strip[p]] = p;
+    A.memo.resize(ns);
+    memset((void*)A.memo.data(), 0, sizeof(PMemo) * ns);
+    A.path_term.resize(np);
+    A.path_lane.resize(np);
+    A.path_off.resize(np);
+    A.path_len.resize(np);
+    A.arena.resize(K);
+    A.cur.assign(K, 0);
+    for (auto& a : A.arena)
+        if (a.size() < n) a.resize(n);
+    std::vector<ALane> Ln(K);
+    u64 ph1 = now_ns();
+    const u32* strip_of = A.strip_of.data();
+    const Rec* rec = A.rec.data();
+    PMemo* memo = A.memo.data();
+    u32 next = 0, done = 0;
+    u64 rounds = 0;
+    while (done < np) {
+        rounds++;
+        for (int i = 0; i < K; i++) {
+            ALane& ln = Ln[i];
+            u8* ar = A.arena[i].data();
+            u64& w = A.cur[i];
+            if (!ln.busy) {
+                if (next >= np) continue;
+                u32 p = next++;
+                u32 s = A.path_strip[p];
+                const Rec& r = rec[s];
+                A.path_lane[p] = i;
+                A.path_off[p] = w;
+                ar[w++] = (u8)r.ml;
+                ln.x = (u32)((i64)r.start + r.delta);
+                ln.wd = 1;
+                ln.p = p;
+                ln.stk.clear();
+                ln.busy = 1;
+                ln.phase = 0;
+                __builtin_prefetch(&strip_of[ln.x]);
+                continue;
+            }
+            if (ln.phase == 0) {
+                ln.s = strip_of[ln.x];
+                __builtin_prefetch(&rec[ln.s]);
+                __builtin_prefetch(&memo[ln.s]);
+                ln.phase = 1;
+                continue;
+            }
+            const Rec r = rec[ln.s];
+            const u32 x = ln.x;
+            if ((u64)x + ln.wd > (u64)r.start + r.width) {  // close
+                TFrame f = ln.stk.back();
+                ln.stk.pop_back();
+                PMemo& m = memo[f.D];
+                m.exit = x;
+                m.woff = f.bstart | ((u64)i << 40);
+                m.len = (u32)(w - f.bstart);
+                m.st = 2;
+                ln.x = x + f.disp;
+                ln.wd = f.w;
+            } else if (r.ml & 256) {  // terminal: record the successor path
+                A.path_term[ln.p] = A.cut_path[ln.s];
+                A.path_len[ln.p] = w - A.path_off[ln.p];
+                ln.busy = 0;
+                done++;
+                continue;
+            } else if (r.width == ln.wd) {  // primitive
+                ar[w++] = (u8)r.ml;
+                ln.x = (u32)((i64)x + r.delta);
+            } else {
+                PMemo& m = memo[ln.s];
+                if (m.st == 0) {
+                    ln.stk.push_back({ln.s, x - r.start, ln.wd, w});
+                    m.st = 1;
+                    ln.wd = r.width;
+                    ar[w++] = (u8)r.ml;
+                    ln.x = (u32)((i64)r.start + r.delta);
+                } else if (m.st == 1) {
+                    continue;
+                } else {
+                    const u8* src = A.arena[m.woff >> 40].data() + (m.woff & ((1ull << 40) - 1));
+                    memcpy(ar + w, src, m.len);
+                    w += m.len;
+                    ln.x = m.exit + (x - r.start);
+                }
+            }
+            ln.phase = 0;
+            __builtin_prefetch(&strip_of[ln.x]);
+        }
+    }
+    u64 ph2 = now_ns();
+    // chain from the primary's path in cycle order; walk order is reversed text
+    u32 p0 = A.cut_path[strip_of[B.primary]];
+    u64 e = n;
+    u32 p = p0, seen = 0;
+    do {
+        const u8* src = A.arena[A.path_lane[p]].data() + A.path_off[p];
+        u64 len = A.path_len[p];
+        u8* dst = out + e - len;
+        for (u64 j = 0; j < len; j++) dst[len - 1 - j] = src[j];
+        e -= len;
+        p = A.path_term[p];
+        seen++;
+    } while (p != p0);
+    CHECK(e == 0 && seen == np, "paths do not tile the block");
+    u64 ph3 = now_ns();
+    g_phase_ns[0] += ph1 - ph0, g_phase_ns[1] += ph2 - ph1, g_phase_ns[2] += ph3 - ph2;
+    return rounds;
+}
+// RLE1 + CRC of a pre-RLE1 block (outside the clock: correctness only)
+static u32 rle1_crc(const u8* t, u32 n) {
+    u32 c = 0xffffffffu;
+    int run = 0, prev = -1;
+    for (u32 k = 0; k < n; k++) {
+        if (run == 4) {
+            for (u32 m = 0; m < t[k]; m++) c = crc_upd(c, (u8)prev);
+            run = 0;
+            prev = -1;
+            continue;
+        }
+        c = crc_upd(c, t[k]);
+        if ((int)t[k] == prev) run++;
+        else run = 1, prev = t[k];
+    }
+    return ~c;
+}
+static int acq_main(int argc, char** argv) {
+    // threads LFILE acq ROUNDS_IN_PROCESS K   (prints one ns line per in-process repetition)
+    std::vector<u8> f = slurp(argv[1]);
+    std::vector<LBlock> bl;
+    size_t q = 4;
+    u32 nb;
+    memcpy(&nb, f.data(), 4);
+    u64 maxn = 0;
+    for (u32 i = 0; i < nb; i++) {
+        u32 h[3];
+        memcpy(h, f.data() + q, 12);
+        q += 12;
+        bl.push_back({std::vector<u8>(f.begin() + q, f.begin() + q + h[0]), h[1], h[2]});
+        q += h[0];
+        maxn = std::max<u64>(maxn, h[0]);
+    }
+    int reps = atoi(argv[3]), K = atoi(argv[4]);
+    std::vector<u8> out(maxn * bl.size());  // pre-RLE1 text of every block, one region each
+    AcqScratch A;
+    std::vector<u64> base(bl.size());
+    u64 tot = 0;
+    for (size_t i = 0; i < bl.size(); i++) base[i] = tot, tot += bl[i].L.size();
+    out.resize(tot);
+    for (int r = 0; r <= reps; r++) {
+        g_phase_ns[0] = g_phase_ns[1] = g_phase_ns[2] = 0;
+        auto t0 = std::chrono::steady_clock::now();
+        u64 rounds = 0;
+        for (size_t i = 0; i < bl.size(); i++) rounds += acquire_and_expand(bl[i], K, A, out.data() + base[i]);
+        auto t1 = std::chrono::steady_clock::now();
+        for (size_t i = 0; i < bl.size(); i++)
+            CHECK(rle1_crc(out.data() + base[i], (u32)bl[i].L.size()) == bl[i].crc, "block CRC (acquired lanes)");
+        if (r > 0)  // r == 0 is the warm-up
+            printf("acq K=%d ns %lld rounds %llu strips_ns %llu lanes_ns %llu gather_ns %llu\n", K,
+                   (long long)std::chrono::duration_cast<std::chrono::nanoseconds>(t1 - t0).count(),
+                   (unsigned long long)rounds, (unsigned long long)g_phase_ns[0], (unsigned long long)g_phase_ns[1],
+                   (unsigned long long)g_phase_ns[2]);
+    }
+    return 0;
+}
+
 struct Runner {
     std::vector<Plan>& plans;
     std::vector<std::vector<u8>> iscut;
@@ -545,8 +776,21 @@ int main(int argc, char** argv) {
     crc_init();
     if (argc < 3) die("usage: threads CORPUS model|dump|time ...");
     std::string mode = argv[2];
+    if (mode == "acq") return acq_main(argc, argv);
     auto t0 = std::chrono::steady_clock::now();
     auto blocks = parse(slurp(argv[1]));
+    if (mode == "dumpL") {  // every block's L, primary and stored CRC, for attempt 4 and its comparator
+        FILE* f = fopen(argv[3], "wb");
+        u32 nb = (u32)blocks.size();
+        fwrite(&nb, 4, 1, f);
+        for (auto& b : blocks) {
+            u32 h[3] = {(u32)b.L.size(), b.primary, b.crc};
+            fwrite(h, 4, 3, f);
+            fwrite(b.L.data(), 1, b.L.size(), f);
+        }
+        fclose(f);
+        return 0;
+    }
     std::vector<System> sys;
     sys.reserve(blocks.size());
     for (auto& b : blocks) {
