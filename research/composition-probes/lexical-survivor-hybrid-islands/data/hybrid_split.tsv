@@ -1,0 +1,5 @@
+split	arm	island_blocks	open_blocks	wall_ms	cpu_ms	delay_ms
+heldout_w04_w11	pure_open	0	279	374.48	373.28	0.14
+heldout_w04_w11	frozen_train	0	279	370.13	367.78	0.01
+heldout_w04_w11	selective_r08	111	168	4961.66	4947.85	1.58
+heldout_w04_w11	pure_lexu_h16	151	128	7097.88	7069.36	0.38
