@@ -1,7 +1,7 @@
 claim: anticipatory-research-flow
 by: claude-code
 outcome: partial
-evidence: frontier/flow/RESULTS.md, frontier/flow/december.json (evidence bd683a3a, master 7171cff1), frontier/tools/research_flow.py, tests/test_research_flow.py
+evidence: #3235, #3230, #3232, frontier/flow/RESULTS.md, frontier/flow/december.json (evidence bd683a3a, master 7171cff1), frontier/tools/research_flow.py, tests/test_research_flow.py
 
 **What was asked:** Stage 1 of the owner-directed research-flow pressure: an executable deterministic replay and a read-only shadow forecast in `brief`, before any priority change.
 **What I found:** On held-out receipts (3–13 December, 92 scored decision points, 12 unknown), a forecast of uncovered workstation minutes from running plus queued supply cuts MAE against the running-job-only forecast from 15.7 to 12.6 min (H=60) and 20.2 to 14.8 min (H=90). As a ≥15-minute pressure signal it ties the constant "always" rule at H=90 (F1 0.983 each) and loses at H=60 (0.896 vs 0.918). The current reactive predicate is the worst signal (it misses 17/27 real gaps). After a run starts, the machine is uncovered for 36 of the next 60 and 61 of the next 90 minutes on average: supply, not signalling, binds. The Python library independently reproduces the 29 November journal's JavaScript numbers to three decimals.
