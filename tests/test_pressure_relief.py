@@ -1259,6 +1259,9 @@ class InvestigationIntegrationTests(unittest.TestCase):
         a = self.act(holds=tomb, dead={"prog--older"})
         self.assertEqual(a.state, "blocked")
         self.assertIn("m-two", a.reason)
+        # As claim_investigation, only a well-formed investigation id's verdict binds a mechanism.
+        odd = {self.ID: ("tip", self.lease()), "prog-older": ("t2", {"mechanisms": ["m-two"]})}
+        self.assertEqual(self.act(holds=odd, dead={"prog-older"}).state, "eligible")
 
     def test_unobserved_state_is_unknown_never_eligible(self):
         saved = p.OBSERVED_DEAD_ENDS
@@ -1273,7 +1276,8 @@ class InvestigationIntegrationTests(unittest.TestCase):
         self.assertEqual(self.act(ancestry=False).state, "eligible")
 
     def test_non_programme_or_closed_programme_still_blocks(self):
-        for header in ("plain--slug", "absent--slug", "prog--"):
+        for header in ("plain--slug", "absent--slug", "prog--", "prog--Bad_Slug", "prog--a--b",
+                       "prog--" + "x" * 41):
             a = self.act(header=header)
             self.assertEqual(a.state, "blocked", header)
             self.assertIn("not on master", a.reason)

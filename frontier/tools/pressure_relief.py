@@ -584,18 +584,30 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     return Action(key, "eligible", reason=how)
 
 
-INVESTIGATION_SEP = "--"  # mirrors frontier.py: `<programme>--<slug>`
+# Mirrors frontier.py (INVESTIGATION_SEP, _CLAIM_ID_RE, _SLUG_RE, split_investigation):
+# an investigation id is `<programme>--<slug>`, and claim_investigation refuses other slugs.
+INVESTIGATION_SEP = "--"
+_CLAIM_ID_RE = re.compile(r"[a-z0-9][a-z0-9._-]*")
+_SLUG_RE = re.compile(r"[a-z0-9](?:[a-z0-9]|-(?!-)){0,39}")
+
+
+def _split_investigation(cid):
+    """(programme id, slug) for a well-formed investigation id, else None (split_investigation)."""
+    if not isinstance(cid, str) or INVESTIGATION_SEP not in cid:
+        return None
+    pid, slug = cid.split(INVESTIGATION_SEP, 1)
+    if not _CLAIM_ID_RE.fullmatch(pid) or not _SLUG_RE.fullmatch(slug):
+        return None
+    return pid, slug
 
 
 def _investigation_programme(header, claims):
     """(programme id, slug) when `header` names an investigation of a programme card, else None."""
-    if not isinstance(header, str) or INVESTIGATION_SEP not in header:
+    inv = _split_investigation(header)
+    prog = claims.get(inv[0]) if inv else None
+    if not isinstance(prog, dict) or prog.get("programme") is not True:
         return None
-    pid, slug = header.split(INVESTIGATION_SEP, 1)
-    prog = claims.get(pid)
-    if not slug or not isinstance(prog, dict) or prog.get("programme") is not True:
-        return None
-    return pid, slug
+    return inv
 
 
 def _str_items(v):
@@ -658,7 +670,7 @@ def investigation_action(number, head, header, *, claims, all_holds, live, can=N
     for other, (_, v) in sorted((all_holds or {}).items()):
         held = _str_items(v.get("mechanisms")) or []
         same = sorted(set(mechanisms) & set(held))
-        if other != header and other in known_dead and same and INVESTIGATION_SEP in other:
+        if other != header and other in known_dead and same and _split_investigation(other):
             return Action(key, "blocked", reason=(
                 f"mechanism {', '.join(same)} ended with a terminal verdict as {other}"))
     if conflicts is not None:
