@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "8507c007f813ee28",
   "custody_deadline": "2026-12-13T20:43:23Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2; shared preference: completing existing independently reviewed physical decoder implementations and experiments through integration, workstation queueing, execution and evidence readback. Requested 2, started 2, refused 0. Custody deadline 20:43:23Z; no refill or successor. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "pref swarm, owner bound 2; shared preference: completing existing independently reviewed physical decoder implementations through integration, workstation queueing, execution and evidence readback. Requested 2, started 2, refused 0. Peer 2 natively archived (completed, unpushed_work=false, hold compact-flat-pshl-i9-queue released): admitted, queued and read back the twice-reviewed CompactFlat src-port i9 run (#3243, #3245, #3249 merged), verdict UNRESOLVED (9-worker tie, +19% DRAM), not adopted. Peer 1 still active on whole-output-prefault r1 records (#3255). Custody deadline 20:43:23Z; no refill or successor. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-13T18:43:23Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-13T18:43:55Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-13T20:01:38Z"
 }
