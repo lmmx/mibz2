@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-compact-flat-pshl-i9/20261213T185846Z-35f2ffb7dd48",
+ "ended_at": "2026-12-13T19:07:23Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-compact-flat-pshl-i9-20261213T185838Z.log",
+ "outcome": "passed",
+ "pin": "35f2ffb7dd480780a374c388650bb9ccdced96db",
+ "recipe": "bench-compact-flat-pshl-i9",
+ "schema": 1,
+ "started_at": "2026-12-13T18:58:46Z"
+}
