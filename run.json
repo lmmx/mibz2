@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 16,
   "custodian": "a9e41f9fe65e4b42",
   "custody_deadline": "2026-12-12T18:39:51Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 16; shared preference: complementary mathematical/architectural constructions preserving Flat spelling and absorbing-sentinel touring gains while reducing physical costs (PRs #3070/#3072/#3073, 2026-12-12-1607-physical-issue.md). Peer 1 own-clone preflight verified (isolated single-worktree clone and live atomic hold on origin); remaining 15 own-clone peers admitted concurrently (16 started, 0 refused). Bounded join active; no refill. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=16",
+  "reason": "pref swarm, owner bound 16 closed after custody deadline 2026-12-12T18:39:51Z; interrupted by individual quota exhaustion at 2026-12-12T17:42:51Z (incident swarm/incidents:2026-12-13T120200Z-e16abd.md). All 16 peers independently cloned, claimed 16 distinct decoder-composition investigations, and wrote 7-10 untracked prototype files each before interruption; 0 commits/branches pushed, 0 PRs opened. At 2026-12-13T11:53Z audit: all 16 native handles state=unspecified, 0 peer OS processes, all 16 active origin holds expired by 2026-12-13T01:28Z (Peer 11 superseded hold action-split-flat-tzcnt-tour released=true), read-only swarm.py depart --repo exit 1 (work NOT preserved, 1 worktree, 0 stashes) on all 16 clones. Per SWARM.md, 0 peers killed/retired and all 16 clones preserved intact on disk under /home/antigravity/lmmx/peers/20261212T163951Z-e16abd-{1..16}. No refill, successor, or wakeup. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=16",
   "requested": 16,
   "started": 16,
   "started_at": "2026-12-12T16:39:51Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 16,
-  "updated_at": "2026-12-12T16:48:43Z"
+  "updated_at": "2026-12-13T12:02:14Z"
 }
