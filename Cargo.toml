@@ -8,9 +8,14 @@ edition = "2021"
 # Python package (maturin adds python/ to the sdist itself) or the repository's tooling
 exclude = [
   "!research/composition-probes/cycle-tape-emitter-i9/src/",
+  ".claude/",
   ".github/",
   ".just/",
   ".pre-commit-config.yaml",
+  "AGENTS.md",
+  "CHATGPT.md",
+  "CLAUDE.md",
+  "GEMINI.md",
   "Justfile",
   "bench/",
   "docs/",
@@ -21,6 +26,9 @@ exclude = [
   "research/",
   "rust-toolchain.toml",
   "taplo.toml",
+  "tests/*.py",
+  "uv.lock",
+  "zensical.toml",
 ]
 homepage = "https://lmmx.github.io/mibz2/"
 keywords = ["bwt", "bz2", "bzip2", "decompression"]
