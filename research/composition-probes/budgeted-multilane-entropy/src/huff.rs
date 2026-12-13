@@ -294,6 +294,7 @@ impl PackedTables {
             }
             let zn = (se & 63) as u32;
             r.skip_short(zn);
+            r.refill(data);
             return (Ok(se >> 6), r);
         }
         if (e & BAD) != 0 {
@@ -308,6 +309,7 @@ impl PackedTables {
             let zvec = (r.buf >> (64 - zn)) as i32;
             if zvec <= cold.limit[zn as usize] {
                 r.skip_short(zn);
+                r.refill(data);
                 let idx = zvec - cold.base[zn as usize];
                 if (0..meta.alpha).contains(&idx) {
                     return (Ok(cold.perm[idx as usize]), r);
@@ -338,6 +340,7 @@ impl PackedTables {
         }
         let zn = (se & 63) as u32;
         r.skip_short(zn);
+        r.refill(data);
         Ok(se >> 6)
     }
 }

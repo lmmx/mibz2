@@ -32,6 +32,10 @@ pub enum BudgetPolicy {
     /// Same as `SymBudget`, but down-weights `9 -> 10` on `!multi` (`2 * min_len > 10`) tables
     /// where `B = 10` cannot pack 2 symbols.
     MultiAware(usize),
+    /// Prospective rescue M8: keep `B = 10` on all `multi` (`2 * min_len <= 10`) tables,
+    /// use `B = 9` on `!multi` tables in >=4-table blocks (`24 KiB <= 32 KiB L1d` for 2 lanes),
+    /// and gate paired 2-lane execution to `arena_a + arena_b <= 8192 u32` (`32 KiB`).
+    RegimeAware,
 }
 
 #[derive(Clone, Copy, Debug)]
@@ -39,6 +43,7 @@ pub enum FinderKind {
     None,
     F4Scalar,
     Avx2_5n,
+    Avx2_5n64b,
     Avx2_6n,
     Avx2_6n64b,
 }
@@ -379,6 +384,16 @@ pub fn allocate_table_bits(
             }
             bits
         }
+        BudgetPolicy::RegimeAware => {
+            let n_active = (used_mask & ((1u8 << n_groups) - 1)).count_ones() as usize;
+            for g in 0..n_groups {
+                if (used_mask & (1 << g)) != 0 {
+                    let is_multi = (min_lens[g] as usize) * 2 <= 10;
+                    bits[g] = if !is_multi && n_active >= 4 { 9 } else { 10 };
+                }
+            }
+            bits
+        }
     }
 }
 
@@ -528,28 +543,6 @@ fn decode_run_single_inner<const TO_U16: bool>(
                 r.skip_short($e & 63);
                 patches.push($at);
                 $place = 0;
-            } else if ($e & SUB_PTR) != 0 {
-                match tables.resolve_sub_inline(g, $e, &mut r, data) {
-                    Ok(s) => {
-                        if s == eob {
-                            flush_now!($at);
-                            if TO_U16 {
-                                out_u16.push(s);
-                            }
-                            *ck_out = 0;
-                            *r_out = r;
-                            return Ok(true);
-                        }
-                        if s > 255 {
-                            patches.push($at);
-                        }
-                        $place = s as u8;
-                    }
-                    Err(err) => {
-                        *r_out = r;
-                        return Err(err);
-                    }
-                }
             } else {
                 let (s, after) = tables.decode_entry_slow(g, $e, r, data);
                 r = after;
@@ -1237,240 +1230,523 @@ impl LaneState {
     }
 }
 
-/// Core 2-lane interleaved hot loop: runs paired 4-step batches across Lane A and Lane B
-/// until either lane drops below `BATCH_SYMS` (12), hits EOB/Err, or approaches EOF.
+const NEAR_EOF_BYTES: usize = 96;
+
+#[cold]
+#[inline(never)]
+fn try_sub_cold(
+    tables: &PackedTables,
+    g: usize,
+    e: u32,
+    mut r: Reg,
+    data: &[u8],
+) -> Option<(u8, Reg, bool)> {
+    if (e & SYM256) != 0 {
+        r.skip_short(e & 63);
+        return Some((0, r, true));
+    }
+    if (e & SUB_PTR) != 0 {
+        if let Ok(sym) = tables.resolve_sub_inline(g, e, &mut r, data) {
+            if sym != tables.meta[g].eob {
+                return Some((sym as u8, r, sym > 255));
+            }
+        }
+    }
+    None
+}
+
+#[cold]
+#[inline(never)]
+fn resolve_slow_entry_cold(lane: &mut LaneState, e: u32, data: &[u8]) {
+    let g = lane.cur_g;
+    let eob = lane.tables.meta[g].eob;
+    let (res, after) = lane.tables.decode_entry_slow(g, e, lane.r, data);
+    lane.r = after;
+    match res {
+        Ok(s) if s == eob => {
+            lane.patches.flush_u8(&lane.chunk[..lane.ck], &mut lane.symbuf);
+            lane.ck = 0;
+            lane.rem_syms = 0;
+            if lane.r.overran(data) {
+                lane.failed = Some(ErrorKind::Truncated);
+            } else {
+                lane.done = true;
+            }
+            lane.active = false;
+        }
+        Ok(s) => {
+            if s > 255 {
+                lane.patches.push(lane.ck);
+            }
+            lane.chunk[lane.ck & CHUNK_MASK] = s as u8;
+            lane.ck += 1;
+            lane.rem_syms -= 1;
+            if lane.ck > CHUNK_STOP {
+                lane.patches.flush_u8(&lane.chunk[..lane.ck], &mut lane.symbuf);
+                lane.ck = 0;
+            }
+        }
+        Err(err) => {
+            lane.failed = Some(err);
+            lane.active = false;
+        }
+    }
+}
+
+#[cold]
+#[inline(never)]
+fn finish_tail_cold(lane: &mut LaneState, data: &[u8]) {
+    lane.finish_run_tail_and_advance(data);
+}
+
+#[cold]
+#[inline(never)]
+fn flush_lane_cold(lane: &mut LaneState) {
+    lane.patches.flush_u8(&lane.chunk[..lane.ck], &mut lane.symbuf);
+    lane.ck = 0;
+}
+
 #[inline(always)]
-fn run_2lane_paired_inner(a: &mut LaneState, b: &mut LaneState, data: &[u8]) {
+fn span_2lane_multi_const_inner<const SHA: u32, const SHB: u32>(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    let mut ra = *ra_io;
+    let mut rb = *rb_io;
+    let mut cka = *cka_io;
+    let mut ckb = *ckb_io;
+    let mut slow: Option<(u32, u32)> = None;
+
+    'lp: while cka <= stop_a && ckb <= stop_b {
+        macro_rules! step {
+            ($do_refill:expr) => {{
+                let ea = lut_a[(ra.buf >> SHA) as usize];
+                let eb = lut_b[(rb.buf >> SHB) as usize];
+                if $do_refill {
+                    if !ra.refill_inbounds(data) || !rb.refill_inbounds(data) {
+                        break 'lp;
+                    }
+                }
+                let ca = (ea >> CNT_SH) as usize;
+                let cb = (eb >> CNT_SH) as usize;
+                if (ca != 0) & (cb != 0) {
+                    ra.skip_short_shl_low4(ea);
+                    rb.skip_short_shl_low4(eb);
+                    let ia = cka & CHUNK_MASK;
+                    let ib = ckb & CHUNK_MASK;
+                    chunk_a[ia..ia + 4].copy_from_slice(&(ea >> SYM1).to_le_bytes());
+                    chunk_b[ib..ib + 4].copy_from_slice(&(eb >> SYM1).to_le_bytes());
+                    cka += ca;
+                    ckb += cb;
+                } else {
+                    slow = Some((ea, eb));
+                    break 'lp;
+                }
+            }};
+        }
+        step!(false);
+        step!(false);
+        step!(false);
+        step!(true);
+    }
+
+    *ra_io = ra;
+    *rb_io = rb;
+    *cka_io = cka;
+    *ckb_io = ckb;
+    slow
+}
+
+#[inline(always)]
+fn span_2lane_multi_var_inner(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    sh_a: u32,
+    sh_b: u32,
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    let sh_a = sh_a.clamp(54, 57);
+    let sh_b = sh_b.clamp(54, 57);
+    let mut ra = *ra_io;
+    let mut rb = *rb_io;
+    let mut cka = *cka_io;
+    let mut ckb = *ckb_io;
+    let mut slow: Option<(u32, u32)> = None;
+
+    'lp: while cka <= stop_a && ckb <= stop_b {
+        macro_rules! step {
+            ($do_refill:expr) => {{
+                let ea = lut_a[(ra.buf >> sh_a) as usize];
+                let eb = lut_b[(rb.buf >> sh_b) as usize];
+                if $do_refill {
+                    if !ra.refill_inbounds(data) || !rb.refill_inbounds(data) {
+                        break 'lp;
+                    }
+                }
+                let ca = (ea >> CNT_SH) as usize;
+                let cb = (eb >> CNT_SH) as usize;
+                if (ca != 0) & (cb != 0) {
+                    ra.skip_short_shl_low4(ea);
+                    rb.skip_short_shl_low4(eb);
+                    let ia = cka & CHUNK_MASK;
+                    let ib = ckb & CHUNK_MASK;
+                    chunk_a[ia..ia + 4].copy_from_slice(&(ea >> SYM1).to_le_bytes());
+                    chunk_b[ib..ib + 4].copy_from_slice(&(eb >> SYM1).to_le_bytes());
+                    cka += ca;
+                    ckb += cb;
+                } else {
+                    slow = Some((ea, eb));
+                    break 'lp;
+                }
+            }};
+        }
+        step!(false);
+        step!(false);
+        step!(false);
+        step!(true);
+    }
+
+    *ra_io = ra;
+    *rb_io = rb;
+    *cka_io = cka;
+    *ckb_io = ckb;
+    slow
+}
+
+#[inline(always)]
+fn span_2lane_single_inner(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    sh_a: u32,
+    sh_b: u32,
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    let sh_a = sh_a.clamp(54, 57);
+    let sh_b = sh_b.clamp(54, 57);
+    let mut ra = *ra_io;
+    let mut rb = *rb_io;
+    let mut cka = *cka_io;
+    let mut ckb = *ckb_io;
+    let mut slow: Option<(u32, u32)> = None;
+
+    'lp: while cka <= stop_a && ckb <= stop_b {
+        macro_rules! step {
+            () => {{
+                let ea = lut_a[(ra.buf >> sh_a) as usize];
+                let eb = lut_b[(rb.buf >> sh_b) as usize];
+                let ca = (ea >> CNT_SH) as usize;
+                let cb = (eb >> CNT_SH) as usize;
+                if (ca != 0) & (cb != 0) {
+                    ra.skip_short_shl_low4(ea);
+                    rb.skip_short_shl_low4(eb);
+                    chunk_a[cka & CHUNK_MASK] = (ea >> SYM1) as u8;
+                    chunk_b[ckb & CHUNK_MASK] = (eb >> SYM1) as u8;
+                    cka += 1;
+                    ckb += 1;
+                } else {
+                    slow = Some((ea, eb));
+                    break 'lp;
+                }
+            }};
+        }
+        step!();
+        step!();
+        step!();
+        step!();
+        step!();
+        if !ra.refill_inbounds(data) || !rb.refill_inbounds(data) {
+            break 'lp;
+        }
+    }
+
+    *ra_io = ra;
+    *rb_io = rb;
+    *cka_io = cka;
+    *ckb_io = ckb;
+    slow
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn span_2lane_multi_const_bmi2<const SHA: u32, const SHB: u32>(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    span_2lane_multi_const_inner::<SHA, SHB>(
+        lut_a, lut_b, chunk_a, chunk_b, data, ra_io, rb_io, cka_io, ckb_io, stop_a, stop_b,
+    )
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn span_2lane_multi_var_bmi2(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    sh_a: u32,
+    sh_b: u32,
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    span_2lane_multi_var_inner(
+        lut_a, lut_b, sh_a, sh_b, chunk_a, chunk_b, data, ra_io, rb_io, cka_io, ckb_io, stop_a,
+        stop_b,
+    )
+}
+
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "bmi2")]
+#[inline(never)]
+unsafe fn span_2lane_single_bmi2(
+    lut_a: &[u32; 1024],
+    lut_b: &[u32; 1024],
+    sh_a: u32,
+    sh_b: u32,
+    chunk_a: &mut [u8; CHUNK_LEN],
+    chunk_b: &mut [u8; CHUNK_LEN],
+    data: &[u8],
+    ra_io: &mut Reg,
+    rb_io: &mut Reg,
+    cka_io: &mut usize,
+    ckb_io: &mut usize,
+    stop_a: usize,
+    stop_b: usize,
+) -> Option<(u32, u32)> {
+    span_2lane_single_inner(
+        lut_a, lut_b, sh_a, sh_b, chunk_a, chunk_b, data, ra_io, rb_io, cka_io, ckb_io, stop_a,
+        stop_b,
+    )
+}
+
+/// Zero-selector-boundary, zero-division, zero-call-leaf 2-lane interleaved driver.
+fn run_2lane_paired_driver<const BMI2: bool>(a: &mut LaneState, b: &mut LaneState, data: &[u8]) {
     let data_len = data.len();
-    let safe_limit = data_len.saturating_sub(48);
+    let safe_limit = data_len.saturating_sub(NEAR_EOF_BYTES);
+    let inner_limit = data_len.saturating_sub(48);
 
-    let ga = a.cur_g;
-    let gb = b.cur_g;
-    let ma = a.tables.meta[ga];
-    let mb = b.tables.meta[gb];
-    let sh_a = ma.shift as u32;
-    let sh_b = mb.shift as u32;
-    let off_a = ma.off as usize;
-    let off_b = mb.off as usize;
-    let lut_a: &[u32; 1024] = (&a.tables.arena[off_a..off_a + 1024]).try_into().unwrap();
-    let lut_b: &[u32; 1024] = (&b.tables.arena[off_b..off_b + 1024]).try_into().unwrap();
-    let eob_a = ma.eob;
-    let eob_b = mb.eob;
+    loop {
+        if !a.active || !b.active {
+            break;
+        }
+        let ga = a.cur_g;
+        let gb = b.cur_g;
+        let ma = a.tables.meta[ga];
+        let mb = b.tables.meta[gb];
+        let both_single = !ma.multi && !mb.multi;
+        let thresh = if both_single { SINGLE_STEPS } else { BATCH_SYMS };
 
-    let mut ra = a.r;
-    let mut rb = b.r;
-    let mut cka = a.ck;
-    let mut ckb = b.ck;
-    let mut rema = a.rem_syms;
-    let mut remb = b.rem_syms;
+        if a.rem_syms < thresh {
+            finish_tail_cold(a, data);
+            continue;
+        }
+        if b.rem_syms < thresh {
+            finish_tail_cold(b, data);
+            continue;
+        }
+        if a.ck > CHUNK_STOP {
+            flush_lane_cold(a);
+        }
+        if b.ck > CHUNK_STOP {
+            flush_lane_cold(b);
+        }
+        if a.r.pos > safe_limit || b.r.pos > safe_limit {
+            break;
+        }
 
-    if ra.live < 46 {
-        ra.refill(data);
-    }
-    if rb.live < 46 {
-        rb.refill(data);
-    }
+        let safe_a = (inner_limit - a.r.pos) / 3;
+        let safe_b = (inner_limit - b.r.pos) / 3;
+        let stop_a = (a.ck + (a.rem_syms - thresh).min(safe_a - thresh)).min(CHUNK_STOP);
+        let stop_b = (b.ck + (b.rem_syms - thresh).min(safe_b - thresh)).min(CHUNK_STOP);
 
-    macro_rules! slow_lane {
-        ($lane:ident, $g:expr, $eob:expr, $r:ident, $ck:ident, $e:expr, $at:expr, $place:expr) => {{
-            if ($e & SYM256) != 0 {
-                $r.skip_short($e & 63);
-                $lane.patches.push($at);
-                $place = 0;
-            } else if ($e & SUB_PTR) != 0 {
-                match $lane.tables.resolve_sub_inline($g, $e, &mut $r, data) {
-                    Ok(s) if s == $eob => {
-                        $lane.patches.flush_u8(&$lane.chunk[..$at], &mut $lane.symbuf);
-                        $lane.ck = 0;
-                        $lane.r = $r;
-                        $lane.rem_syms = 0;
-                        if $r.overran(data) {
-                            $lane.failed = Some(ErrorKind::Truncated);
-                        } else {
-                            $lane.done = true;
-                        }
-                        $lane.active = false;
-                        // Commit the other lane's registers before returning!
-                        break;
-                    }
-                    Ok(s) => {
-                        if s > 255 {
-                            $lane.patches.push($at);
-                        }
-                        $place = s as u8;
-                    }
-                    Err(err) => {
-                        $lane.failed = Some(err);
-                        $lane.active = false;
-                        $lane.r = $r;
-                        break;
+        let sh_a = ma.shift as u32;
+        let sh_b = mb.shift as u32;
+        let lut_a: &[u32; 1024] = (&a.tables.arena[ma.off as usize..ma.off as usize + 1024])
+            .try_into()
+            .unwrap();
+        let lut_b: &[u32; 1024] = (&b.tables.arena[mb.off as usize..mb.off as usize + 1024])
+            .try_into()
+            .unwrap();
+
+        if both_single {
+            a.r.refill(data);
+            b.r.refill(data);
+        } else {
+            if a.r.live < 46 {
+                a.r.refill(data);
+            }
+            if b.r.live < 46 {
+                b.r.refill(data);
+            }
+        }
+
+        let before_cka = a.ck;
+        let before_ckb = b.ck;
+
+        let slow = if both_single {
+            #[cfg(target_arch = "x86_64")]
+            if BMI2 {
+                // SAFETY: caller verified BMI2 feature support.
+                unsafe {
+                    span_2lane_single_bmi2(
+                        lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r,
+                        &mut b.r, &mut a.ck, &mut b.ck, stop_a, stop_b,
+                    )
+                }
+            } else {
+                span_2lane_single_inner(
+                    lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r,
+                    &mut b.r, &mut a.ck, &mut b.ck, stop_a, stop_b,
+                )
+            }
+            #[cfg(not(target_arch = "x86_64"))]
+            span_2lane_single_inner(
+                lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                &mut a.ck, &mut b.ck, stop_a, stop_b,
+            )
+        } else {
+            #[cfg(target_arch = "x86_64")]
+            if BMI2 {
+                // SAFETY: caller verified BMI2 feature support.
+                unsafe {
+                    match (sh_a, sh_b) {
+                        (54, 54) => span_2lane_multi_const_bmi2::<54, 54>(
+                            lut_a, lut_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                            &mut a.ck, &mut b.ck, stop_a, stop_b,
+                        ),
+                        (55, 55) => span_2lane_multi_const_bmi2::<55, 55>(
+                            lut_a, lut_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                            &mut a.ck, &mut b.ck, stop_a, stop_b,
+                        ),
+                        (54, 55) => span_2lane_multi_const_bmi2::<54, 55>(
+                            lut_a, lut_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                            &mut a.ck, &mut b.ck, stop_a, stop_b,
+                        ),
+                        (55, 54) => span_2lane_multi_const_bmi2::<55, 54>(
+                            lut_a, lut_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                            &mut a.ck, &mut b.ck, stop_a, stop_b,
+                        ),
+                        _ => span_2lane_multi_var_bmi2(
+                            lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r,
+                            &mut b.r, &mut a.ck, &mut b.ck, stop_a, stop_b,
+                        ),
                     }
                 }
             } else {
-                let (res, after) = $lane.tables.decode_entry_slow($g, $e, $r, data);
-                $r = after;
-                match res {
-                    Ok(s) if s == $eob => {
-                        $lane.patches.flush_u8(&$lane.chunk[..$at], &mut $lane.symbuf);
-                        $lane.ck = 0;
-                        $lane.r = $r;
-                        $lane.rem_syms = 0;
-                        if $r.overran(data) {
-                            $lane.failed = Some(ErrorKind::Truncated);
-                        } else {
-                            $lane.done = true;
-                        }
-                        $lane.active = false;
-                        break;
-                    }
-                    Ok(s) => {
-                        if s > 255 {
-                            $lane.patches.push($at);
-                        }
-                        $place = s as u8;
-                    }
-                    Err(err) => {
-                        $lane.failed = Some(err);
-                        $lane.active = false;
-                        $lane.r = $r;
-                        break;
-                    }
+                span_2lane_multi_var_inner(
+                    lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r,
+                    &mut b.r, &mut a.ck, &mut b.ck, stop_a, stop_b,
+                )
+            }
+            #[cfg(not(target_arch = "x86_64"))]
+            span_2lane_multi_var_inner(
+                lut_a, lut_b, sh_a, sh_b, &mut a.chunk, &mut b.chunk, data, &mut a.r, &mut b.r,
+                &mut a.ck, &mut b.ck, stop_a, stop_b,
+            )
+        };
+
+        a.rem_syms -= a.ck - before_cka;
+        b.rem_syms -= b.ck - before_ckb;
+
+        if let Some((ea, eb)) = slow {
+            let ca = (ea >> CNT_SH) as usize;
+            if ca != 0 {
+                a.r.skip_short_shl_low4(ea);
+                let ia = a.ck & CHUNK_MASK;
+                if both_single {
+                    a.chunk[ia] = (ea >> SYM1) as u8;
+                } else {
+                    a.chunk[ia..ia + 4].copy_from_slice(&(ea >> SYM1).to_le_bytes());
                 }
-            }
-        }};
-    }
-
-    // Track partial progress cleanly if a lane hits EOB mid-batch by updating cka/rema & ckb/remb
-    // right after each paired step.
-    'outer: while rema >= BATCH_SYMS
-        && remb >= BATCH_SYMS
-        && ra.pos <= safe_limit
-        && rb.pos <= safe_limit
-    {
-        let mut iter_budget = ((rema - BATCH_SYMS).min(CHUNK_STOP.saturating_sub(cka)) / BATCH_SYMS)
-            .min((remb - BATCH_SYMS).min(CHUNK_STOP.saturating_sub(ckb)) / BATCH_SYMS)
-            .max(1);
-        if cka > CHUNK_STOP {
-            a.patches.flush_u8(&a.chunk[..cka], &mut a.symbuf);
-            cka = 0;
-        }
-        if ckb > CHUNK_STOP {
-            b.patches.flush_u8(&b.chunk[..ckb], &mut b.symbuf);
-            ckb = 0;
-        }
-        if ra.pos > safe_limit || rb.pos > safe_limit {
-            break;
-        }
-        // Cap iterations so pos cannot exceed safe_limit (4 steps <= 40 bits = 5 bytes; 4x margin).
-        let safe_a_iters = (safe_limit - ra.pos) / 16;
-        let safe_b_iters = (safe_limit - rb.pos) / 16;
-        iter_budget = iter_budget.min(safe_a_iters.min(safe_b_iters).max(1));
-
-        for _ in 0..iter_budget {
-            if cka > CHUNK_STOP || ckb > CHUNK_STOP || rema < BATCH_SYMS || remb < BATCH_SYMS {
-                break;
-            }
-            if ra.pos > safe_limit || rb.pos > safe_limit {
-                break 'outer;
-            }
-            // 4 interleaved steps across Lane A and Lane B (both L1d loads in flight simultaneously)
-            macro_rules! paired_step {
-                ($do_refill:expr) => {{
-                    let ea = lut_a[((ra.buf >> sh_a) as usize) & 1023];
-                    let eb = lut_b[((rb.buf >> sh_b) as usize) & 1023];
-                    if $do_refill {
-                        ra.refill(data);
-                        rb.refill(data);
-                    }
-                    let ca = (ea >> CNT_SH) as usize;
-                    let cb = (eb >> CNT_SH) as usize;
-                    if (ca != 0) & (cb != 0) {
-                        ra.skip_short_shl_low4(ea);
-                        rb.skip_short_shl_low4(eb);
-                        let ia = cka & CHUNK_MASK;
-                        let ib = ckb & CHUNK_MASK;
-                        a.chunk[ia..ia + 4].copy_from_slice(&(ea >> SYM1).to_le_bytes());
-                        b.chunk[ib..ib + 4].copy_from_slice(&(eb >> SYM1).to_le_bytes());
-                        cka += ca;
-                        ckb += cb;
-                        rema -= ca;
-                        remb -= cb;
-                    } else {
-                        if ca != 0 {
-                            ra.skip_short_shl_low4(ea);
-                            let ia = cka & CHUNK_MASK;
-                            a.chunk[ia..ia + 4].copy_from_slice(&(ea >> SYM1).to_le_bytes());
-                            cka += ca;
-                            rema -= ca;
-                        } else {
-                            let ia = cka & CHUNK_MASK;
-                            let dst;
-                            slow_lane!(a, ga, eob_a, ra, cka, ea, cka, dst);
-                            a.chunk[ia] = dst;
-                            cka += 1;
-                            rema -= 1;
-                        }
-                        if cb != 0 {
-                            rb.skip_short_shl_low4(eb);
-                            let ib = ckb & CHUNK_MASK;
-                            b.chunk[ib..ib + 4].copy_from_slice(&(eb >> SYM1).to_le_bytes());
-                            ckb += cb;
-                            remb -= cb;
-                        } else {
-                            let ib = ckb & CHUNK_MASK;
-                            let dst;
-                            slow_lane!(b, gb, eob_b, rb, ckb, eb, ckb, dst);
-                            b.chunk[ib] = dst;
-                            ckb += 1;
-                            remb -= 1;
-                        }
-                    }
-                }};
+                a.ck += ca;
+                a.rem_syms -= ca;
+            } else if let Some((byte, nr, is256)) = try_sub_cold(&a.tables, ga, ea, a.r, data) {
+                if is256 {
+                    a.patches.push(a.ck);
+                }
+                a.chunk[a.ck & CHUNK_MASK] = byte;
+                a.ck += 1;
+                a.rem_syms -= 1;
+                a.r = nr;
+            } else {
+                resolve_slow_entry_cold(a, ea, data);
             }
 
-            paired_step!(false);
-            if !a.active || !b.active {
-                break 'outer;
+            let cb = (eb >> CNT_SH) as usize;
+            if cb != 0 {
+                b.r.skip_short_shl_low4(eb);
+                let ib = b.ck & CHUNK_MASK;
+                if both_single {
+                    b.chunk[ib] = (eb >> SYM1) as u8;
+                } else {
+                    b.chunk[ib..ib + 4].copy_from_slice(&(eb >> SYM1).to_le_bytes());
+                }
+                b.ck += cb;
+                b.rem_syms -= cb;
+            } else if let Some((byte, nr, is256)) = try_sub_cold(&b.tables, gb, eb, b.r, data) {
+                if is256 {
+                    b.patches.push(b.ck);
+                }
+                b.chunk[b.ck & CHUNK_MASK] = byte;
+                b.ck += 1;
+                b.rem_syms -= 1;
+                b.r = nr;
+            } else {
+                resolve_slow_entry_cold(b, eb, data);
             }
-            paired_step!(false);
-            if !a.active || !b.active {
-                break 'outer;
-            }
-            paired_step!(false);
-            if !a.active || !b.active {
-                break 'outer;
-            }
-            paired_step!(true);
-            if !a.active || !b.active {
-                break 'outer;
-            }
-        }
-        if cka > CHUNK_STOP {
-            a.patches.flush_u8(&a.chunk[..cka], &mut a.symbuf);
-            cka = 0;
-        }
-        if ckb > CHUNK_STOP {
-            b.patches.flush_u8(&b.chunk[..ckb], &mut b.symbuf);
-            ckb = 0;
         }
     }
+}
 
-    if a.active {
-        a.r = ra;
-        a.ck = cka;
-        a.rem_syms = rema;
-    }
-    if b.active {
-        b.r = rb;
-        b.ck = ckb;
-        b.rem_syms = remb;
-    }
+fn run_2lane_paired_inner(a: &mut LaneState, b: &mut LaneState, data: &[u8]) {
+    run_2lane_paired_driver::<false>(a, b, data);
 }
 
 #[cfg(target_arch = "x86_64")]
 #[target_feature(enable = "bmi2")]
 unsafe fn run_2lane_paired_bmi2(a: &mut LaneState, b: &mut LaneState, data: &[u8]) {
-    run_2lane_paired_inner(a, b, data);
+    run_2lane_paired_driver::<true>(a, b, data);
 }
 
 #[cfg(target_arch = "x86_64")]
@@ -1630,30 +1906,9 @@ pub fn decode_candidates_2lane(
     load_next(lane_a, &mut next_cand);
     load_next(lane_b, &mut next_cand);
 
-    let safe_limit = data.len().saturating_sub(48);
+    let safe_limit = data.len().saturating_sub(NEAR_EOF_BYTES);
 
     while lane_a.active && lane_b.active {
-        // Ensure both lanes are eligible for the paired loop (advance <12 run tails or finish near-EOF)
-        while lane_a.active && lane_a.rem_syms < BATCH_SYMS {
-            lane_a.finish_run_tail_and_advance(data);
-        }
-        while lane_b.active && lane_b.rem_syms < BATCH_SYMS {
-            lane_b.finish_run_tail_and_advance(data);
-        }
-        if !lane_a.active {
-            if let Some(res) = lane_a.take_result() {
-                results[lane_a.cand_idx] = Some(res);
-            }
-            load_next(lane_a, &mut next_cand);
-            continue;
-        }
-        if !lane_b.active {
-            if let Some(res) = lane_b.take_result() {
-                results[lane_b.cand_idx] = Some(res);
-            }
-            load_next(lane_b, &mut next_cand);
-            continue;
-        }
         if lane_a.r.pos > safe_limit {
             if use_bmi2 {
                 #[cfg(target_arch = "x86_64")]
@@ -1930,6 +2185,7 @@ pub fn scan_stream_paid(
     match finder {
         FinderKind::None | FinderKind::F4Scalar => finder::find_f4_scalar(data, &mut cand_bits),
         FinderKind::Avx2_5n => finder::find_avx2_5n(data, &mut cand_bits),
+        FinderKind::Avx2_5n64b => finder::find_avx2_5n_64b(data, &mut cand_bits),
         FinderKind::Avx2_6n => finder::find_avx2_6n(data, &mut cand_bits),
         FinderKind::Avx2_6n64b => finder::find_avx2_6n_64b(data, &mut cand_bits),
     }
@@ -2185,25 +2441,9 @@ pub fn scan_cands_2lane_recycled(
 
     load_next(lane_a, &mut next_cand);
     load_next(lane_b, &mut next_cand);
-    let safe_limit = data.len().saturating_sub(48);
+    let safe_limit = data.len().saturating_sub(NEAR_EOF_BYTES);
 
     while lane_a.active && lane_b.active {
-        while lane_a.active && lane_a.rem_syms < BATCH_SYMS {
-            lane_a.finish_run_tail_and_advance(data);
-        }
-        while lane_b.active && lane_b.rem_syms < BATCH_SYMS {
-            lane_b.finish_run_tail_and_advance(data);
-        }
-        if !lane_a.active {
-            record_done(lane_a, receipts);
-            load_next(lane_a, &mut next_cand);
-            continue;
-        }
-        if !lane_b.active {
-            record_done(lane_b, receipts);
-            load_next(lane_b, &mut next_cand);
-            continue;
-        }
         if lane_a.r.pos > safe_limit {
             if use_bmi2 {
                 #[cfg(target_arch = "x86_64")]

@@ -69,3 +69,33 @@ Prior two-lane interleaving (`dead-end #81`, `dead-end #96`) showed that interle
   2. `text.bz2` paid CPU `<= 0.940×` vs `S0_shipped_u16` and strictly beating unbudgeted `S2_unbudget_b10_2L` (`<= 0.970×`) with Callgrind confirming lower `D1mr`;
   3. No guard corpus (`runs`, `records`, `random`, `pattern`, `onebyte`) regresses `> 1.020×` vs `S1_shipped_u8`.
   - Any failure on Rule 2 yields an immediate, honest **SCOPED STOP** (or one justified append-only rescue tested on dev split before held-out confirmation), preserving exact Callgrind `Ir`/`D1mr`/`DLmr` and timing tables as durable evidence.
+
+---
+
+## 2. Append-Only Continuation & Rescue Registration (13 December 2026, Before Held-Out Confirmation)
+
+### 2.1 Continuation & Codegen Fixes on Preserved Prototype (`597c462a4` -> `a988b0e45`)
+Recovered from `origin/preserve/20261212T163952Z-fef7c5/budgeted-multilane-entropy` and rebased onto current `origin/master` (`4a099ad671c4`). Before running held-out confirmation, Rule 0 verification caught and fixed two correctness bugs in the interrupted prototype:
+1. Missing `r.refill(data)` after `> lut_bits` skips in `PackedTables::decode_entry_slow` and `resolve_sub_inline` (causing `r.live < 10` on consecutive slow codes within one batch).
+2. `break;` instead of `break 'outer;` in `run_2lane_paired_inner`'s `slow_lane!` macro (causing a lane hitting `EOB` mid-batch to loop past `EOB` or double-flush).
+
+Dev-split dissection (`wikidata dev` + `text`) + `objdump` + Callgrind (`D1=32 KiB`) also identified severe register spills in the interrupted prototype's per-selector-exit 2-lane loop (`run_2lane_paired_bmi2`: 4,427 lines, 1,318 stack refs -> `s2_b10_2l` at `1.077×` `wikidata dev` / `1.143×` `text`). Extracting zero-call BMI2 leaf span functions (`span_2lane_multi_const_bmi2`, `span_2lane_multi_var_bmi2`, `span_2lane_single_bmi2`, 239 lines, 0 calls, 0 hot-loop stack spills, 0 `vzeroupper`, 100% `#![forbid(unsafe_code)]` core) brought `s2_b10_2l` to `0.9058×` vs `s0_u16` (`0.9355×` vs `s1_u8`, 11/11 wins) on `wikidata dev` and `0.9848×` vs `s0_u16` on `text`.
+
+### 2.2 Dev-Split Causal Finding & Prospective Rescue (`M8_regime_2l_paid` + `F_avx2_5n_64b`)
+Dev-split + guard-corpus measurements and Callgrind revealed a sharp two-regime law:
+- On **skewed `multi` (`K<=3`) corpora** (`wikidata dev`, `text`, `runs`), shrinking `B=10 -> B=9/8` (`M1_budget14k_2L`, `M2_budget12k_2L`, `S3_uniform_b9_2L`) cuts 2-lane L1d read misses (`D1mr`) on 6-table `text` by **-65.2% to -76.4%** (`410.7k -> 142.9k / 97.0k`), yet **loses `+6.5%..+16.5%` CPU** against `S2_unbudget_b10_2L` because collapsing `K=2/K=3` packing and pushing 9–10-bit codes into `SubLut` adds `+11.2%..+13.6%` dynamic instructions (`+11.0M..+13.4M Ir`), outweighing the L1d miss saving.
+- On **uniform `!multi` (`K=1`) 6-table corpora** (`records`, `random`), where `B=10` yields zero multi-symbol packing and `B=9` covers >= 99.7% of codes, `B=9` 2-lane (`24 KiB <= 32 KiB L1d`) beats `B=10` 2-lane (`48 KiB`) by **`-5.7 pp` on `records` (`0.8245×` vs `0.8819×`)** and **`-1.4 pp` on `random` (`0.7412×` vs `0.7556×`)** (`7/7` wins).
+- On Axis A discovery, 5-nibble AVX2 (`F_avx2_5n`) outperformed 6-nibble (`F_avx2_6n`) on every corpus (`8.11 GB/s` `text`, `8.01 GB/s` `random`, `5.94 GB/s` `wikidata` warm), saving 5 AVX2 instructions per 32 bytes.
+
+**Registered Prospective Rescue (before held-out confirmation, evaluated under unchanged frozen Rules 0, 1, 2):**
+1. **`F_avx2_5n_64b`:** 2× unrolled 64B/iter OR-coalesced `vptest` 5-nibble stride-2 AVX2 discovery.
+2. **`M8_regime_2l` / `M8_regime_2l_paid` (`BudgetPolicy::RegimeAware`):**
+   - Keep `B=10` on all `multi` (`2 * min_len <= 10`) tables; use `B=9` (`2 KiB`) on `!multi` tables when `n_active >= 4` (keeping two 6-table uniform blocks in `24 KiB <= 32 KiB L1d` without dropping to `B=8`);
+   - When two loaded blocks exceed `32 KiB` combined LUT footprint (`arena_A + arena_B > 8192 u32`, i.e., paired 6-table `multi` blocks like `text`), finish one block solo in `24 KiB <= 32 KiB L1d` instead of thrashing 48 KiB;
+   - Paid arm charges inline `F_avx2_5n_64b` discovery + exact bit-chain reconciliation + exact serial malformed-input fallback.
+3. **Honesty boundary:** Held-out `wikidata` (`blocks[215..431]`) remains untouched until `M8_regime_2l_paid` and `F_avx2_5n_64b` are verified on dev split and frozen for the single confirmation run across `BASE` and `JCC-32B`.
+
+### 2.3 Dev-Split Refinement Before Held-Out Freeze
+On dev split (`wikidata dev`, `text`), the `arena_A + arena_B > 8192` solo-fallback gate regressed `wikidata dev` from `0.8788×` (`s2_b10_2l`) to `1.0331×` (`m8_regime_2l`) and `text` from `0.9876×` to `1.0319×`, because `lane_b`'s LUT build had already evicted `lane_a` from L1d and `finish_solo_bmi2` invokes per-run tail transitions. Removing the solo detour (keeping pure width selection: `B=10` on `multi`, `B=9` on `!multi` with `n_active >= 4`, full 2-lane paired execution throughout) is frozen below for the single held-out confirmation run across `BASE` and `JCC-32B`, Callgrind, and Axis C.
+
+

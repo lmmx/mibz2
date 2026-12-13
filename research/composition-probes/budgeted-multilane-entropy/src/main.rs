@@ -196,6 +196,7 @@ fn cmd_verify(corpus_dir: &Path) {
         ("m4_b12k_2l_paid", FinderKind::Avx2_6n64b, 2, BudgetPolicy::SymBudget(3072)),
         ("m5_b8k_3l_paid", FinderKind::Avx2_6n64b, 3, BudgetPolicy::SymBudget(2176)),
         ("m6_ma14k_2l_paid", FinderKind::Avx2_6n64b, 2, BudgetPolicy::MultiAware(3584)),
+        ("m8_regime_2l_paid", FinderKind::Avx2_5n64b, 2, BudgetPolicy::RegimeAware),
     ];
 
     let mut total_blocks_checked = 0usize;
@@ -206,13 +207,16 @@ fn cmd_verify(corpus_dir: &Path) {
         // 1. Check all finders match F4 on real corpus
         let mut f4 = Vec::new();
         let mut a5 = Vec::new();
+        let mut a5_64 = Vec::new();
         let mut a6 = Vec::new();
         let mut a64 = Vec::new();
         finder::find_f4_scalar(&data, &mut f4);
         finder::find_avx2_5n(&data, &mut a5);
+        finder::find_avx2_5n_64b(&data, &mut a5_64);
         finder::find_avx2_6n(&data, &mut a6);
         finder::find_avx2_6n_64b(&data, &mut a64);
         assert_eq!(a5, f4, "AVX2_5n != F4 on {cname}");
+        assert_eq!(a5_64, f4, "AVX2_5n_64b != F4 on {cname}");
         assert_eq!(a6, f4, "AVX2_6n != F4 on {cname}");
         assert_eq!(a64, f4, "AVX2_6n64b != F4 on {cname}");
 
@@ -496,6 +500,7 @@ fn cmd_bench_finder(corpus_dir: &Path, rounds: usize) {
     let arms: &[(&str, fn(&[u8], &mut Vec<u64>))] = &[
         ("F4_scalar", finder::find_f4_scalar),
         ("F_avx2_5n", finder::find_avx2_5n),
+        ("F_avx2_5n_64b", finder::find_avx2_5n_64b),
         ("F_avx2_6n", finder::find_avx2_6n),
         ("F_avx2_6n_64b", finder::find_avx2_6n_64b),
     ];
@@ -563,6 +568,7 @@ enum ScanArm {
     S0U16,
     S1U8,
     S2B10_2L,
+    S2B10_2LPaid,
     S3B9_2L,
     M1B14k2L,
     M2B12k2L,
@@ -571,6 +577,8 @@ enum ScanArm {
     M5B8k3LPaid,
     M6Ma14k2LPaid,
     M7B14k2LF4Paid,
+    M8Regime2L,
+    M8Regime2LPaid,
 }
 
 impl ScanArm {
@@ -579,6 +587,7 @@ impl ScanArm {
             "s0_u16" => Self::S0U16,
             "s1_u8" => Self::S1U8,
             "s2_b10_2l" => Self::S2B10_2L,
+            "s2_b10_2l_paid" => Self::S2B10_2LPaid,
             "s3_b9_2l" => Self::S3B9_2L,
             "m1_b14k_2l" => Self::M1B14k2L,
             "m2_b12k_2l" => Self::M2B12k2L,
@@ -587,6 +596,8 @@ impl ScanArm {
             "m5_b8k_3l_paid" => Self::M5B8k3LPaid,
             "m6_ma14k_2l_paid" => Self::M6Ma14k2LPaid,
             "m7_b14k_2l_f4_paid" => Self::M7B14k2LF4Paid,
+            "m8_regime_2l" => Self::M8Regime2L,
+            "m8_regime_2l_paid" => Self::M8Regime2LPaid,
             other => panic!("unknown arm: {other}"),
         }
     }
@@ -596,6 +607,7 @@ impl ScanArm {
             Self::S0U16 => "s0_u16",
             Self::S1U8 => "s1_u8",
             Self::S2B10_2L => "s2_b10_2l",
+            Self::S2B10_2LPaid => "s2_b10_2l_paid",
             Self::S3B9_2L => "s3_b9_2l",
             Self::M1B14k2L => "m1_b14k_2l",
             Self::M2B12k2L => "m2_b12k_2l",
@@ -604,6 +616,8 @@ impl ScanArm {
             Self::M5B8k3LPaid => "m5_b8k_3l_paid",
             Self::M6Ma14k2LPaid => "m6_ma14k_2l_paid",
             Self::M7B14k2LF4Paid => "m7_b14k_2l_f4_paid",
+            Self::M8Regime2L => "m8_regime_2l",
+            Self::M8Regime2LPaid => "m8_regime_2l_paid",
         }
     }
 }
@@ -747,35 +761,68 @@ fn run_scan_arm(
             let fold: u64 = ws.receipts.iter().fold(0u64, |a, r| a ^ r.fold);
             (syms, fold)
         }
-        ScanArm::M3B14k2LPaid
+        ScanArm::M8Regime2L => {
+            scan_cands_2lane_recycled(
+                data,
+                split_cands,
+                BudgetPolicy::RegimeAware,
+                &mut ws.la,
+                &mut ws.lb,
+                &mut ws.receipts,
+            );
+            let syms: usize = ws.receipts.iter().map(|r| r.n_syms).sum();
+            let fold: u64 = ws.receipts.iter().fold(0u64, |a, r| a ^ r.fold);
+            (syms, fold)
+        }
+        ScanArm::S2B10_2LPaid
+        | ScanArm::M3B14k2LPaid
         | ScanArm::M4B12k2LPaid
         | ScanArm::M5B8k3LPaid
         | ScanArm::M6Ma14k2LPaid
-        | ScanArm::M7B14k2LF4Paid => {
-            let (lanes, pol, use_f4) = match arm {
-                ScanArm::M3B14k2LPaid => (2, BudgetPolicy::SymBudget(3584), false),
-                ScanArm::M4B12k2LPaid => (2, BudgetPolicy::SymBudget(3072), false),
-                ScanArm::M5B8k3LPaid => (3, BudgetPolicy::SymBudget(2176), false),
-                ScanArm::M6Ma14k2LPaid => (2, BudgetPolicy::MultiAware(3584), false),
-                ScanArm::M7B14k2LF4Paid => (2, BudgetPolicy::SymBudget(3584), true),
+        | ScanArm::M7B14k2LF4Paid
+        | ScanArm::M8Regime2LPaid => {
+            // finder_mode: 0 = F4, 1 = Avx2_6n_64b, 2 = Avx2_5n_64b
+            let (lanes, pol, fmode) = match arm {
+                ScanArm::S2B10_2LPaid => (2, BudgetPolicy::Uniform10, 2u8),
+                ScanArm::M3B14k2LPaid => (2, BudgetPolicy::SymBudget(3584), 1u8),
+                ScanArm::M4B12k2LPaid => (2, BudgetPolicy::SymBudget(3072), 1u8),
+                ScanArm::M5B8k3LPaid => (3, BudgetPolicy::SymBudget(2176), 1u8),
+                ScanArm::M6Ma14k2LPaid => (2, BudgetPolicy::MultiAware(3584), 1u8),
+                ScanArm::M7B14k2LF4Paid => (2, BudgetPolicy::SymBudget(3584), 0u8),
+                ScanArm::M8Regime2LPaid => (2, BudgetPolicy::RegimeAware, 2u8),
                 _ => unreachable!(),
             };
             ws.cand_bits.clear();
             let (from_b, to_b) = byte_range;
             if full_stream {
-                if use_f4 {
-                    finder::find_f4_scalar(data, &mut ws.cand_bits);
-                } else {
-                    finder::find_avx2_6n_64b(data, &mut ws.cand_bits);
+                match fmode {
+                    0 => finder::find_f4_scalar(data, &mut ws.cand_bits),
+                    1 => finder::find_avx2_6n_64b(data, &mut ws.cand_bits),
+                    _ => finder::find_avx2_5n_64b(data, &mut ws.cand_bits),
                 }
             } else {
                 // Range-exact discovery over the split's byte span (aligned to 4B/2B)
                 let a = (from_b / 4) * 4;
                 let b = ((to_b + 3) / 4) * 4;
-                if use_f4 {
-                    finder::find_f4_scalar_range(data, a, b.min(data.len()), &mut ws.cand_bits);
-                } else {
-                    finder::find_avx2_6n_64b_range(data, a, b.min(data.len()), &mut ws.cand_bits);
+                match fmode {
+                    0 => finder::find_f4_scalar_range(
+                        data,
+                        a,
+                        b.min(data.len()),
+                        &mut ws.cand_bits,
+                    ),
+                    1 => finder::find_avx2_6n_64b_range(
+                        data,
+                        a,
+                        b.min(data.len()),
+                        &mut ws.cand_bits,
+                    ),
+                    _ => finder::find_avx2_5n_64b_range(
+                        data,
+                        a,
+                        b.min(data.len()),
+                        &mut ws.cand_bits,
+                    ),
                 }
                 // Filter to the split's exact bit window [first_bit, last_bit]
                 let lo_bit = split_cands.first().unwrap().0;
@@ -965,8 +1012,8 @@ fn cmd_callgrind_arm(corpus_dir: &Path, corpus: &str, split: &str, arm_name: &st
 // ============================================================================
 
 fn cmd_bench_pipeline(corpus_dir: &Path, rounds: usize) {
-    println!("=== Axis C: Multi-Core Parallel Scan & End-to-End Decode ===");
-    for cname in ["wikidata", "text"] {
+    println!("=== Axis C: Multi-Core Parallel Scan & End-to-End Decode (VM 2-vCPU Diagnostic) ===");
+    for cname in ["wikidata", "text", "records", "random"] {
         let data = load_corpus(corpus_dir, cname);
         let ref_decoded = mibz2::decode(&data).expect("mibz2::decode ref failed");
         let ref_len = ref_decoded.len();
@@ -974,121 +1021,147 @@ fn cmd_bench_pipeline(corpus_dir: &Path, rounds: usize) {
             acc.wrapping_mul(131).wrapping_add(b as u64)
         });
 
-        // 1. Compare 1T S0 vs 1T M3_paid vs 2T parallel (S1_paid x 2) vs 2T parallel (M3_paid x 2)
-        // on full-corpus scan
         let mut t_1t_s0 = Vec::with_capacity(rounds);
-        let mut t_1t_m3 = Vec::with_capacity(rounds);
+        let mut t_1t_m8 = Vec::with_capacity(rounds);
         let mut t_2t_s1_wall = Vec::with_capacity(rounds);
         let mut t_2t_s1_cpu = Vec::with_capacity(rounds);
-        let mut t_2t_m3_wall = Vec::with_capacity(rounds);
-        let mut t_2t_m3_cpu = Vec::with_capacity(rounds);
+        let mut t_2t_m8_wall = Vec::with_capacity(rounds);
+        let mut t_2t_m8_cpu = Vec::with_capacity(rounds);
 
         let (all_cands, byte_range, full) = prepare_split(&data, "all");
         let mut ws0 = ArmWorkspace::default();
-        let mut ws3 = ArmWorkspace::default();
+        let mut ws8 = ArmWorkspace::default();
 
         for _ in 0..rounds {
             // 1T S0
-            let t0 = Instant::now();
             let c0 = process_cpu_ns();
             let (s0, _) = run_scan_arm(ScanArm::S0U16, &data, &all_cands, byte_range, full, &mut ws0);
-            let dt0 = (process_cpu_ns() - c0) as f64 / 1e6;
-            let _ = t0.elapsed();
-            t_1t_s0.push(dt0);
+            t_1t_s0.push((process_cpu_ns() - c0) as f64 / 1e6);
 
-            // 1T M3 paid
+            // 1T M8_regime_paid (full discovery + scan + reconciliation)
             let c1 = process_cpu_ns();
             let (s1, _) =
-                run_scan_arm(ScanArm::M3B14k2LPaid, &data, &all_cands, byte_range, full, &mut ws3);
-            let dt1 = (process_cpu_ns() - c1) as f64 / 1e6;
+                run_scan_arm(ScanArm::M8Regime2LPaid, &data, &all_cands, byte_range, full, &mut ws8);
             assert_eq!(s0, s1);
-            t_1t_m3.push(dt1);
+            t_1t_m8.push((process_cpu_ns() - c1) as f64 / 1e6);
 
-            // 2T parallel stripe scan: single-lane B=10 u8 per thread
+            // 2T parallel stripe scan: single-lane B=10 u8 per thread + full bit-chain reconciliation
             let w0 = Instant::now();
             let cp0 = process_cpu_ns();
             let mid = ((data.len() / 2) / 4) * 4;
-            let (sy_2t_s1, _) = std::thread::scope(|s| {
+            let (cb1, rc1, cb2, rc2) = std::thread::scope(|s| {
                 let d = &data;
                 let h1 = s.spawn(move || {
                     let mut cbits = Vec::new();
-                    finder::find_avx2_6n_64b_range(d, 0, mid, &mut cbits);
+                    finder::find_avx2_5n_64b_range(d, 0, mid, &mut cbits);
                     let mut cands = Vec::new();
                     assign_cand_levels(d, &cbits, &mut cands);
                     let mut sc = SingleScratch::default();
                     let mut sb = SymBuf::default();
-                    let mut n = 0usize;
+                    let mut rc = Vec::with_capacity(cands.len());
                     for &(bit, lvl) in &cands {
                         if let Ok(b) = decode_block_u8(d, bit, lvl, BudgetPolicy::Uniform10, &mut sc, sb) {
-                            n += b.syms.bytes.len() + 1;
+                            rc.push(BlockReceipt {
+                                valid: true,
+                                start_bit: b.start_bit,
+                                end_bit: b.end_bit,
+                                orig_ptr: b.orig_ptr,
+                                crc: b.crc,
+                                n_syms: b.syms.bytes.len() + 1,
+                                fold: b.syms.bytes.len() as u64,
+                            });
                             sb = b.syms;
                         } else {
+                            rc.push(BlockReceipt::default());
                             sb = SymBuf::default();
                         }
                     }
-                    n
+                    (cbits, rc)
                 });
                 let h2 = s.spawn(move || {
                     let mut cbits = Vec::new();
-                    finder::find_avx2_6n_64b_range(d, mid, d.len(), &mut cbits);
+                    finder::find_avx2_5n_64b_range(d, mid, d.len(), &mut cbits);
                     let mut cands = Vec::new();
                     assign_cand_levels(d, &cbits, &mut cands);
                     let mut sc = SingleScratch::default();
                     let mut sb = SymBuf::default();
-                    let mut n = 0usize;
+                    let mut rc = Vec::with_capacity(cands.len());
                     for &(bit, lvl) in &cands {
                         if let Ok(b) = decode_block_u8(d, bit, lvl, BudgetPolicy::Uniform10, &mut sc, sb) {
-                            n += b.syms.bytes.len() + 1;
+                            rc.push(BlockReceipt {
+                                valid: true,
+                                start_bit: b.start_bit,
+                                end_bit: b.end_bit,
+                                orig_ptr: b.orig_ptr,
+                                crc: b.crc,
+                                n_syms: b.syms.bytes.len() + 1,
+                                fold: b.syms.bytes.len() as u64,
+                            });
                             sb = b.syms;
                         } else {
+                            rc.push(BlockReceipt::default());
                             sb = SymBuf::default();
                         }
                     }
-                    n
+                    (cbits, rc)
                 });
-                (h1.join().unwrap() + h2.join().unwrap(), 0u64)
+                let (a, b) = h1.join().unwrap();
+                let (c, e) = h2.join().unwrap();
+                (a, b, c, e)
             });
+            let mut all_cb = cb1;
+            all_cb.extend_from_slice(&cb2);
+            let mut all_rc = rc1;
+            all_rc.extend_from_slice(&rc2);
+            let (_, sy_2t_s1, _) = reconcile_receipts(&data, &all_cb, &all_rc).unwrap();
             t_2t_s1_wall.push(w0.elapsed().as_secs_f64() * 1000.0);
             t_2t_s1_cpu.push((process_cpu_ns() - cp0) as f64 / 1e6);
             assert_eq!(sy_2t_s1, s0);
 
-            // 2T parallel stripe scan: 2-lane L1d-budgeted 14K per thread
+            // 2T parallel stripe scan: 2-lane RegimeAware per thread + full bit-chain reconciliation
             let w1 = Instant::now();
             let cp1 = process_cpu_ns();
-            let (sy_2t_m3, _) = std::thread::scope(|s| {
+            let (cb1, rc1, cb2, rc2) = std::thread::scope(|s| {
                 let d = &data;
                 let h1 = s.spawn(move || {
                     let mut cbits = Vec::new();
-                    finder::find_avx2_6n_64b_range(d, 0, mid, &mut cbits);
+                    finder::find_avx2_5n_64b_range(d, 0, mid, &mut cbits);
                     let mut cands = Vec::new();
                     assign_cand_levels(d, &cbits, &mut cands);
                     let mut la = LaneState::default();
                     let mut lb = LaneState::default();
                     let mut rc = Vec::new();
-                    scan_cands_2lane_recycled(d, &cands, BudgetPolicy::SymBudget(3584), &mut la, &mut lb, &mut rc);
-                    rc.iter().map(|r| r.n_syms).sum::<usize>()
+                    scan_cands_2lane_recycled(d, &cands, BudgetPolicy::RegimeAware, &mut la, &mut lb, &mut rc);
+                    (cbits, rc)
                 });
                 let h2 = s.spawn(move || {
                     let mut cbits = Vec::new();
-                    finder::find_avx2_6n_64b_range(d, mid, d.len(), &mut cbits);
+                    finder::find_avx2_5n_64b_range(d, mid, d.len(), &mut cbits);
                     let mut cands = Vec::new();
                     assign_cand_levels(d, &cbits, &mut cands);
                     let mut la = LaneState::default();
                     let mut lb = LaneState::default();
                     let mut rc = Vec::new();
-                    scan_cands_2lane_recycled(d, &cands, BudgetPolicy::SymBudget(3584), &mut la, &mut lb, &mut rc);
-                    rc.iter().map(|r| r.n_syms).sum::<usize>()
+                    scan_cands_2lane_recycled(d, &cands, BudgetPolicy::RegimeAware, &mut la, &mut lb, &mut rc);
+                    (cbits, rc)
                 });
-                (h1.join().unwrap() + h2.join().unwrap(), 0u64)
+                let (a, b) = h1.join().unwrap();
+                let (c, e) = h2.join().unwrap();
+                (a, b, c, e)
             });
-            t_2t_m3_wall.push(w1.elapsed().as_secs_f64() * 1000.0);
-            t_2t_m3_cpu.push((process_cpu_ns() - cp1) as f64 / 1e6);
-            assert_eq!(sy_2t_m3, s0);
+            let mut all_cb = cb1;
+            all_cb.extend_from_slice(&cb2);
+            let mut all_rc = rc1;
+            all_rc.extend_from_slice(&rc2);
+            let (_, sy_2t_m8, _) = reconcile_receipts(&data, &all_cb, &all_rc).unwrap();
+            t_2t_m8_wall.push(w1.elapsed().as_secs_f64() * 1000.0);
+            t_2t_m8_cpu.push((process_cpu_ns() - cp1) as f64 / 1e6);
+            assert_eq!(sy_2t_m8, s0);
         }
 
-        // End-to-end byte-exact decode check using M3_paid symbols -> OpenCells
+        // End-to-end byte-exact decode check using M8_regime_paid symbols -> OpenCells
         {
-            let outcome = scan_stream_paid(&data, FinderKind::Avx2_6n64b, 2, BudgetPolicy::SymBudget(3584))
+            let outcome = scan_stream_paid(&data, FinderKind::Avx2_5n64b, 2, BudgetPolicy::RegimeAware)
                 .expect("paid scan failed");
             let kernels = Kernels::detect();
             let mut scratch = Scratch::<bwt::OpenCells>::default();
@@ -1116,24 +1189,24 @@ fn cmd_bench_pipeline(corpus_dir: &Path, rounds: usize) {
         }
 
         let m_1s0 = median(&mut t_1t_s0);
-        let m_1m3 = median(&mut t_1t_m3);
+        let m_1m8 = median(&mut t_1t_m8);
         let m_2s1_w = median(&mut t_2t_s1_wall);
         let m_2s1_c = median(&mut t_2t_s1_cpu);
-        let m_2m3_w = median(&mut t_2t_m3_wall);
-        let m_2m3_c = median(&mut t_2t_m3_cpu);
+        let m_2m8_w = median(&mut t_2t_m8_wall);
+        let m_2m8_c = median(&mut t_2t_m8_cpu);
         println!(
-            "corpus={cname} decoded_bytes={ref_len} parity=EXACT VmHWM={}KiB\n  1T_S0={:.2}ms  1T_M3_paid={:.2}ms ({:.4}x)\n  2T_S1_paid: wall={:.2}ms cpu={:.2}ms\n  2T_M3_paid: wall={:.2}ms ({:.4}x vs 2T_S1, {:.4}x vs 1T_S0) cpu={:.2}ms ({:.4}x vs 2T_S1)",
+            "corpus={cname} decoded_bytes={ref_len} parity=EXACT VmHWM={}KiB\n  1T_S0={:.2}ms  1T_M8_regime_paid={:.2}ms ({:.4}x)\n  2T_S1_paid: wall={:.2}ms cpu={:.2}ms\n  2T_M8_regime_paid: wall={:.2}ms ({:.4}x vs 2T_S1, {:.4}x vs 1T_S0) cpu={:.2}ms ({:.4}x vs 2T_S1)",
             vm_hwm_kib(),
             m_1s0,
-            m_1m3,
-            m_1m3 / m_1s0,
+            m_1m8,
+            m_1m8 / m_1s0,
             m_2s1_w,
             m_2s1_c,
-            m_2m3_w,
-            m_2m3_w / m_2s1_w,
-            m_2m3_w / m_1s0,
-            m_2m3_c,
-            m_2m3_c / m_2s1_c
+            m_2m8_w,
+            m_2m8_w / m_2s1_w,
+            m_2m8_w / m_1s0,
+            m_2m8_c,
+            m_2m8_c / m_2s1_c
         );
     }
 }
@@ -1171,6 +1244,7 @@ fn main() {
                 "s0_u16",
                 "s1_u8",
                 "s2_b10_2l",
+                "s2_b10_2l_paid",
                 "s3_b9_2l",
                 "m1_b14k_2l",
                 "m2_b12k_2l",
@@ -1179,6 +1253,8 @@ fn main() {
                 "m5_b8k_3l_paid",
                 "m6_ma14k_2l_paid",
                 "m7_b14k_2l_f4_paid",
+                "m8_regime_2l",
+                "m8_regime_2l_paid",
             ]
             .into_iter()
             .map(String::from)

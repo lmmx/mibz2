@@ -504,6 +504,95 @@ unsafe fn find_avx2_6n_64b_inner(data: &[u8], from: usize, to: usize, out: &mut 
     }
 }
 
+#[cfg(target_arch = "x86_64")]
+#[target_feature(enable = "avx2")]
+unsafe fn find_avx2_5n_64b_inner(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+    use std::arch::x86_64::*;
+
+    let to = to.min(last_probe_s2(data.len()));
+    let mut q = from + 2;
+    if q > to {
+        return;
+    }
+    let tbl_b0_lo = _mm256_broadcastsi128_si256(unsafe {
+        _mm_loadu_si128(S2_NIB_TABLES[0].as_ptr() as *const __m128i)
+    });
+    let tbl_b0_hi = _mm256_broadcastsi128_si256(unsafe {
+        _mm_loadu_si128(S2_NIB_TABLES[1].as_ptr() as *const __m128i)
+    });
+    let tbl_b1_lo = _mm256_broadcastsi128_si256(unsafe {
+        _mm_loadu_si128(S2_NIB_TABLES[2].as_ptr() as *const __m128i)
+    });
+    let tbl_b1_hi = _mm256_broadcastsi128_si256(unsafe {
+        _mm_loadu_si128(S2_NIB_TABLES[3].as_ptr() as *const __m128i)
+    });
+    let tbl_b2_lo = _mm256_broadcastsi128_si256(unsafe {
+        _mm_loadu_si128(S2_NIB_TABLES[4].as_ptr() as *const __m128i)
+    });
+    let low_nib = _mm256_set1_epi8(0x0F);
+    let even_byte_mask = _mm256_set1_epi16(0x00FF);
+
+    let ptr = data.as_ptr();
+    while q + 62 <= to && q + 66 <= data.len() {
+        // SAFETY: q + 66 <= data.len() guarantees 32 bytes readable at q..q+34 and q+32..q+66.
+        let v0a = unsafe { _mm256_loadu_si256(ptr.add(q) as *const __m256i) };
+        let v1a = unsafe { _mm256_loadu_si256(ptr.add(q + 1) as *const __m256i) };
+        let v2a = unsafe { _mm256_loadu_si256(ptr.add(q + 2) as *const __m256i) };
+        let m0a = _mm256_and_si256(
+            _mm256_shuffle_epi8(tbl_b0_lo, _mm256_and_si256(v0a, low_nib)),
+            _mm256_shuffle_epi8(tbl_b0_hi, _mm256_and_si256(_mm256_srli_epi16(v0a, 4), low_nib)),
+        );
+        let m1a = _mm256_and_si256(
+            _mm256_shuffle_epi8(tbl_b1_lo, _mm256_and_si256(v1a, low_nib)),
+            _mm256_shuffle_epi8(tbl_b1_hi, _mm256_and_si256(_mm256_srli_epi16(v1a, 4), low_nib)),
+        );
+        let m2a = _mm256_shuffle_epi8(tbl_b2_lo, _mm256_and_si256(v2a, low_nib));
+        let ma = _mm256_and_si256(_mm256_and_si256(m0a, m1a), m2a);
+
+        let v0b = unsafe { _mm256_loadu_si256(ptr.add(q + 32) as *const __m256i) };
+        let v1b = unsafe { _mm256_loadu_si256(ptr.add(q + 33) as *const __m256i) };
+        let v2b = unsafe { _mm256_loadu_si256(ptr.add(q + 34) as *const __m256i) };
+        let m0b = _mm256_and_si256(
+            _mm256_shuffle_epi8(tbl_b0_lo, _mm256_and_si256(v0b, low_nib)),
+            _mm256_shuffle_epi8(tbl_b0_hi, _mm256_and_si256(_mm256_srli_epi16(v0b, 4), low_nib)),
+        );
+        let m1b = _mm256_and_si256(
+            _mm256_shuffle_epi8(tbl_b1_lo, _mm256_and_si256(v1b, low_nib)),
+            _mm256_shuffle_epi8(tbl_b1_hi, _mm256_and_si256(_mm256_srli_epi16(v1b, 4), low_nib)),
+        );
+        let m2b = _mm256_shuffle_epi8(tbl_b2_lo, _mm256_and_si256(v2b, low_nib));
+        let mb = _mm256_and_si256(_mm256_and_si256(m0b, m1b), m2b);
+
+        let combined = _mm256_or_si256(ma, mb);
+        if _mm256_testz_si256(combined, even_byte_mask) == 0 {
+            let zero = _mm256_setzero_si256();
+            let ha = (!(_mm256_movemask_epi8(_mm256_cmpeq_epi8(ma, zero)) as u32)) & 0x5555_5555;
+            if ha != 0 {
+                confirm_s2_mask(data, q, ha, out);
+            }
+            let hb = (!(_mm256_movemask_epi8(_mm256_cmpeq_epi8(mb, zero)) as u32)) & 0x5555_5555;
+            if hb != 0 {
+                confirm_s2_mask(data, q + 32, hb, out);
+            }
+        }
+        q += 64;
+    }
+    while q <= to {
+        let b0 = data[q];
+        let b1 = data[q + 1];
+        let b2 = data[q + 2];
+        let m = S2_NIB_TABLES[0][(b0 & 0x0F) as usize]
+            & S2_NIB_TABLES[1][(b0 >> 4) as usize]
+            & S2_NIB_TABLES[2][(b1 & 0x0F) as usize]
+            & S2_NIB_TABLES[3][(b1 >> 4) as usize]
+            & S2_NIB_TABLES[4][(b2 & 0x0F) as usize];
+        if m != 0 {
+            confirm_s2_one(data, q, out);
+        }
+        q += 2;
+    }
+}
+
 pub fn find_avx2_5n(data: &[u8], out: &mut Vec<u64>) {
     out.clear();
     #[cfg(target_arch = "x86_64")]
@@ -513,6 +602,27 @@ pub fn find_avx2_5n(data: &[u8], out: &mut Vec<u64>) {
         return;
     }
     find_f4_scalar(data, out);
+}
+
+pub fn find_avx2_5n_64b(data: &[u8], out: &mut Vec<u64>) {
+    out.clear();
+    #[cfg(target_arch = "x86_64")]
+    if std::is_x86_feature_detected!("avx2") {
+        // SAFETY: runtime feature check guarantees AVX2 support.
+        unsafe { find_avx2_5n_64b_inner(data, 0, data.len(), out) };
+        return;
+    }
+    find_f4_scalar(data, out);
+}
+
+pub fn find_avx2_5n_64b_range(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+    #[cfg(target_arch = "x86_64")]
+    if std::is_x86_feature_detected!("avx2") {
+        // SAFETY: runtime feature check guarantees AVX2 support.
+        unsafe { find_avx2_5n_64b_inner(data, from, to, out) };
+        return;
+    }
+    find_f4_scalar_range(data, from, to, out);
 }
 
 pub fn find_avx2_6n(data: &[u8], out: &mut Vec<u64>) {
@@ -553,6 +663,7 @@ pub fn verify_finders() -> Result<usize, String> {
     let mut ref_out = Vec::new();
     let mut f4_out = Vec::new();
     let mut a5_out = Vec::new();
+    let mut a5_64_out = Vec::new();
     let mut a6_out = Vec::new();
     let mut a64_out = Vec::new();
 
@@ -580,15 +691,17 @@ pub fn verify_finders() -> Result<usize, String> {
                         find_f0_ref(&buf, &mut ref_out);
                         find_f4_scalar(&buf, &mut f4_out);
                         find_avx2_5n(&buf, &mut a5_out);
+                        find_avx2_5n_64b(&buf, &mut a5_64_out);
                         find_avx2_6n(&buf, &mut a6_out);
                         find_avx2_6n_64b(&buf, &mut a64_out);
                         if f4_out != ref_out
                             || a5_out != ref_out
+                            || a5_64_out != ref_out
                             || a6_out != ref_out
                             || a64_out != ref_out
                         {
                             return Err(format!(
-                                "finder mismatch magic={magic:#x} fill={fill:#x} align={align} shift={shift} len={len}: ref={ref_out:?} f4={f4_out:?} a5={a5_out:?} a6={a6_out:?} a64={a64_out:?}"
+                                "finder mismatch magic={magic:#x} fill={fill:#x} align={align} shift={shift} len={len}: ref={ref_out:?} f4={f4_out:?} a5={a5_out:?} a5_64={a5_64_out:?} a6={a6_out:?} a64={a64_out:?}"
                             ));
                         }
                         checks += 1;
@@ -625,28 +738,38 @@ pub fn verify_finders() -> Result<usize, String> {
     find_f0_ref(&big, &mut ref_out);
     find_f4_scalar(&big, &mut f4_out);
     find_avx2_5n(&big, &mut a5_out);
+    find_avx2_5n_64b(&big, &mut a5_64_out);
     find_avx2_6n(&big, &mut a6_out);
     find_avx2_6n_64b(&big, &mut a64_out);
-    if f4_out != ref_out || a5_out != ref_out || a6_out != ref_out || a64_out != ref_out {
+    if f4_out != ref_out
+        || a5_out != ref_out
+        || a5_64_out != ref_out
+        || a6_out != ref_out
+        || a64_out != ref_out
+    {
         return Err(format!(
-            "random 256KiB mismatch: ref={} f4={} a5={} a6={} a64={}",
+            "random 256KiB mismatch: ref={} f4={} a5={} a5_64={} a6={} a64={}",
             ref_out.len(),
             f4_out.len(),
             a5_out.len(),
+            a5_64_out.len(),
             a6_out.len(),
             a64_out.len()
         ));
     }
-    // Verify disjoint stride-2 splits
+    // Verify disjoint stride-2 splits (both 5n_64b and 6n_64b)
     let mut split_out = Vec::new();
+    let mut split5_out = Vec::new();
     let cuts = [0usize, 1024, 65536, 131072, 200000, big.len()];
     for w in cuts.windows(2) {
         find_avx2_6n_64b_range(&big, w[0], w[1], &mut split_out);
+        find_avx2_5n_64b_range(&big, w[0], w[1], &mut split5_out);
     }
-    if split_out != ref_out {
+    if split_out != ref_out || split5_out != ref_out {
         return Err(format!(
-            "disjoint stripe split mismatch: got {} want {}",
+            "disjoint stripe split mismatch: got 6n={} 5n={} want {}",
             split_out.len(),
+            split5_out.len(),
             ref_out.len()
         ));
     }
