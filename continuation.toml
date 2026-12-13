@@ -1,7 +1,7 @@
-acquired_at = 1796782497
-acquired_by = "codex"
-acquired_session = "winddown-2899"
-acquired_until = 1796786097
+acquired_at = 1797177846
+acquired_by = "claude-code"
+acquired_session = "inc-review-794b9b"
+acquired_until = 1797179646
 action = "merge-pr-2899"
 by = "antigravity"
 claim = "decoder-composition--count-candidate-route"
