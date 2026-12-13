@@ -1,6 +1,6 @@
 # Worker-count recalibration for the combined 0.5.25 candidate (packaging + OSF default-on)
 
-The decoder pin is `PINFULL` on master: the packaging exclude (#3252) plus OSF in the default
+The decoder pin is `a69b94ad602b01e528df4391b753a805e272710f` on master: the packaging exclude (#3252) plus OSF in the default
 decoder (#3253). The base for the subsequent release preflight is 0.5.24 (`py-0.5.24`, `a62c6de6`),
 the last published release (owner decision of 13 December 2026, "0.5.25 is measured against
 0.5.24"; `release_preflight.py` resolves it after #3271). Run `bench-recalibrate-0525-osf` from

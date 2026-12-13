@@ -2447,14 +2447,14 @@ bench-deferred-placement:
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
 
-# Pre-release §5c worker-count recalibration for 0.5.25, the release that completes the 0.5.24 crate, on pinned master 628eb52d
+# Pre-release §5c worker-count recalibration for 0.5.25, the release that completes the 0.5.24 crate, on pinned master a69b94ad (packaging + OSF default-on)
 # (docs/journal/2026-12-13-recalibration-0525-osf-registration.md): pinned (4, 6, 8, 10) and
 # unpinned (4, 6, 8, 10, 12, 16, 20) against the shipped trims (including journal §76's
 # unpinned 8/32 from 10 threads), 2 s settle wherever no spinner holds the package awake.
 bench-recalibrate-0525-osf COPIES="4" ROUNDS="12" ROUNDS_P8="12" SETTLE="0.25" SETTLE_HI="2" REPS="5" DRY="":
     #!/usr/bin/env bash
     set -euo pipefail
-    PIN=628eb52d564be004a290eeb3f18bcb03bbd6649f
+    PIN=a69b94ad602b01e528df4391b753a805e272710f
     W=$PWD/target/recalibrate-0525-osf
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
