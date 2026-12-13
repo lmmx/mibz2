@@ -54,6 +54,9 @@ Result assess(const Bytes& old,const Bytes& now,const V<Passage>& spans,u b){
     return out;
 }
 
+} // namespace tiles
+#include "carry.hpp"
+namespace tiles {
 void collect(u i,u group,const Lap& l,const Lap& q,const Starts& left,const Starts& right){
     static std::ofstream file("counts.tsv");
     assert(file && l.decoded.size()==q.decoded.size());
@@ -76,6 +79,7 @@ void collect(u i,u group,const Lap& l,const Lap& q,const Starts& left,const Star
         else spans.back().n+=n;
     }
     assert(total==l.decoded.size());
+    carry(i,group,l,q,spans);
     Bytes replay(total);
     u cursor=0,changed=0;
     for(auto r:spans){
