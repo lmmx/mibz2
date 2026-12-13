@@ -1335,6 +1335,7 @@ led_to = ["adopted"]
 context = """
 Work-optimal parallel BWT decompression by list ranking.
 The cooperative pilot's segments are its practical form, with coordination about 4% of a block's walk (expert review, 29 October).
+The sort-gather versus chase prescreen (7 December) set list ranking against the four-lane chase on an Open-sized successor map: one radix sort cost 12.19 ns a row against the chase's 5.03, and every chase sample beat every sort sample, though the formal verdict is VOID for VM noise and no bytes were emitted.
 Its parallel Huffman decoding has not been examined against entropy acquisition.
 """
 
