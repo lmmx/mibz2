@@ -136,6 +136,11 @@ jobs:
       # Unrun in CI until 30 November 2026, when C's assertions had been vacuous since #1222
       - name: The ideal-parts oracles (research features)
         run: cargo test --release --features "ideal-parts scan-oracle" --test ideal_oracles
+      # the whole-block pool and its memory levers (research feature `pooled-division`;
+      # decoder-composition--pshl-memory-relief): the finder against a bit scan, false
+      # candidates, and every lever (incremental discovery, window) byte- and error-exact
+      - name: The whole-block pool and its memory levers (research feature)
+        run: cargo test --release --features pooled-division --lib pooled
       # the induction recorder (#145, QUEUED 6915302968): the replay against the kernel on
       # arbitrary columns, tampered logs refused, every block of the test corpora recorded
       # and checked; then fixed prose recorded and replayed by the Python reader
