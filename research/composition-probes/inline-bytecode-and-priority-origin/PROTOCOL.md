@@ -63,3 +63,28 @@ Directly from compressed `corpora/wikidata.bz2` bits:
 - **Rule 2 (Supplied Evaluator Speed, VM paired shuffled rounds):** `IB_std` PASSES evaluator parity iff paired median `IB_std / IS_ref <= 1.05` across tested worker counts (1T and 2W on 2-vCPU VM) with real expansion, CRC, and ordered fold.
 - **Rule 3 (Paid Acquisition-to-Delivery Ledger):** Measure `IB_run` (both acquisition speedup vs `IS_ref` dense prep, and total paid `IB_run` vs `Shipped`). Promote paid `IB_run` as a net win iff total paid `IB_run / Shipped <= 0.95`; otherwise record the exact stage-by-stage obstruction ledger showing whether intermediate bytecode materialisation is dominated by direct emission.
 - **Rule 4 (Paid Header-Priority Partial-Piece Ledger):** Pass for cheap early initiation iff `Prio_Header_50` early entrance acquisition takes `< 0.50x` full serial `read_item + mtf` AND total `Prio_Header_50` (early + late + relocation) `<= 1.05x` `Serial_Full`; otherwise record the exact quantitative obligation ledger (bit-boundary discovery tax, MTF shift tax, relocation tax) proving which obligations refuse to disappear.
+
+---
+
+## 4. Stage 4 Recovery & Post-#3173/#3183 Amendments (Frozen Prior to Stage 4 Runs)
+
+*Appended during recovery on current `origin/master` (`878be5afb773`), preserving Sections 1–3 and prior partial logs (`results_stage1.txt`–`results_stage3.txt`) untouched. Premises updated in light of PR #3151 (`process-clock-staleness`), PR #3173 (`validation-swarm-handoff`), PR #3178 (`deferred-placement` i9 SUPPORTED strict reversal: coarse cuts ~193 pieces/large block make direct deferred placement free to the reader, whereas fine cuts cost +184 ms), and PR #3183 (`implementation-swarm-handoff`: construction/recovery must be delivered during acquisition rather than a separate pass).*
+
+### Clock & Paired-Comparison Discipline (Post-#3151)
+- Because the shared 2-vCPU devbox exhibits multi-peer scheduler contention on wall time, every Stage 4 timed arm reports **both** paired wall time (`Instant::now`) **and** exact nanosecond CPU time read via `/proc/self/schedstat` (1T) or per-thread `/proc/thread-self/schedstat` summed after `std::thread::scope` joins (2W, avoiding live-thread clock staleness per #3151, while keeping `#![forbid(unsafe_code)]`).
+- Part A2 runs **7** interleaved shuffled rounds; Part A3 runs **5** interleaved paired rounds; Part B runs **3** interleaved paired rounds.
+
+### Stage 4 Rescue & Dissection Arms
+1. **Part A2 Rescue (`IB_pair32_fast`, `IB_pair32_256`):**
+   - `IB_pair32_fast`: same exact 201.47 MB `(dict_pool, lit_stream, ops, stops)` format as `IB_pair32`, replacing the 4-branch inner loop with a single-bitmask fast path (`l <= 31 && elen <= 31`: two unconditional guarded 32-byte copies, zero inner branches).
+   - `IB_pair32_256`: compact 4-byte op packing `(lit_len: 6b [0..=63], exc_len: 8b [0..=255], exc_off: 18b [0..262,143])` with exact literal fallback if any block's `dict_pool` reaches 256 KiB, targeting `0/916` windows `> 20 MiB` on 9W grouped `P` with the same single-bitmask fast path.
+   - **Rule 2R:** Pass joint residency + evaluator speed iff ×4 footprint cut `>= 30%`, 9W grouped `P` windows `> 20 MiB` `< 5%` (target `0/916` for `IB_pair32_256`), AND paired median **CPU** ratio `<= 1.05x IS_ref` on both `1T_single` and `2W_grouped`.
+2. **Part A3 Dissection & Direct-Emission Rescue (`IB_run_h8`, `IB_run_h16`, `IB_run_direct_h8`, `IB_run_direct_h16`):**
+   - Dissect `RunExchangeScratch` CPU time into `pass1_strips`, `tiles_dir`, `trace_intervals`, `wire_edges`, and `cycle_emit`.
+   - Test `IB_run_direct` at `h = 8` and `h = 16`: runs the exact same paid run-exchange (`pass1 + tiles + trace + wire`) and emits directly into the final post-RLE1 `out` buffer during the retained-cycle walk using `WordMeta`'s `has_quad` fast path (zero intermediate bytecode stream, zero `eval_into` pass).
+   - **Rule 3R:** Quantify separately (a) intermediate bytecode materialisation + re-evaluation tax (`IB_run_local - IB_run_direct`), (b) threshold tax (`h = 8` vs `h = 16`), and (c) run-exchange + 1-lane cycle-walk tax vs shipped `OpenCells`. Promote `IB_run_direct` as a paid net win iff paired median CPU `IB_run_direct / Shipped <= 0.95`.
+3. **Part B Post-#3178 Coarse-Cut Control (`Coarse_193_Gather`, `Coarse_193_Slice`):**
+   - Alongside unchanged `Serial_Full`, `Prio_Header_50`, and `Prio_Header_75` (now with exact CPU timings and piece-granularity stats), add `Coarse_193_Gather` and `Coarse_193_Slice`: partition each large block (`>= 500 KiB`) into `193` equal-stride coarse pieces (1 piece on small blocks, matching `#3178`'s SUPPORTED `W` regime) using the exact same `D = Psi^4(I(aaaa))` vertex-attached RLE1 weighting and per-piece zero-init GF(2) CRC combination. `Coarse_193_Gather` gathers into a contiguous output buffer; `Coarse_193_Slice` performs `#3178`'s zero-copy 0..7-byte carry fold directly over ungathered piece slices.
+   - **Rule 4R:** Verify that coarse cuts (`~193/large block`) cut the relocation + GF(2) CRC stage by `>= 20×` vs `Prio_Header_50` (`25.25M` pieces/copy) with 100% byte/CRC/fold parity, while testing whether total paid `Coarse_193_Slice` (charged for `read_item + mtf + LF/Psi + vertex_rle1 + piece_walk + slice_fold`) still exceeds `1.05x Serial_Full`.
+4. **Expanded Rule 0 Gate:** Unit tests must cover empty/1-byte/single-run/alternating/all-256/periodic/overlapping `aaaa` (`count = 0, 1, 255`, `aaaa aaaa`, `aaaaa`, `aaaabbbb`, truncated `RunUnfinished`), corrupt CRC, `orig_ptr >= n`, multi-stream, and irregular/random blocks across all Part A and Part B arms (including `IB_pair32_fast`, `IB_pair32_256`, `IB_run_direct`, `vertex_rle1`, and `Coarse_193_Slice` 0..7-byte carry fold).
+
