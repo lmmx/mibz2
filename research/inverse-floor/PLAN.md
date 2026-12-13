@@ -8647,3 +8647,20 @@ cover adaptive independent emitters with a maximum output
 size and no retraction. Arbitrary pin-dependent advice is
 a very different question. No separate component timing
 can be added to a converted clock bound.
+
+CP e · What if P array sizes are public? First analyze the
+cost of each reconnection without compiling P or its letters.
+The thin singleton step before every pivot ensures the thick
+partitions never change. Put a reset before each qualifying
+thick island, just after it and at the start of the block.
+All reset positions belong to the raw letter after them.
+In each stretch the number of literal-spelling launches is
+the number of 32-byte chunk starts that are not count bytes,
+plus each in-chunk byte just following a count. Thus only
+the incomplete first and last parts of any joined slice
+ever require a new phase. The reset list, count locations,
+original launch counts between consecutive resets, and raw
+cut ranks suffice to determine the length exactly. Check
+against every successfully compiled CP d assignment and
+adversarial joined slices before selecting by this condition.
+No inference yet about the price of making this information.
