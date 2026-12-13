@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 12,
   "custodian": "b0a966ca4d65d99b",
   "custody_deadline": "2026-12-12T18:40:59Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 12 reached (hosted devbox own-clone; 0 refused, no refill). Shared preference: economical constructive origins of island and sparse-count evaluation architecture (PR #3053, #3090, Persistent III 15:44/16:14, #3101). Peer 1 own-clone preflight verified (isolated full-history master clone at 53710fc5, single worktree, live GitHub/brief, pre-warmed Rust 1.99.1) before launching peers 2..12 concurrently. Bounded join active; custody deadline 2026-12-12T18:40:59Z. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=12",
+  "reason": "Custody deadline 2026-12-12T18:40:59Z passed after individual account quota exhaustion at ~2026-12-12T17:42Z (generic::resource_exhausted: Individual quota reached; conversation resumed on quota reset 2026-12-13T12:03Z). All 12 own-clone peers took distinct decoder-composition investigations, 6 pushed protocol commits to origin (research/open-sparse-island-origin 1adbdf09b, research/selective-thin-island-elimination 53b77b166, research/side1-covering-guarded-pool acd41572e, research/relative-island-hybrid-origin 791202c61, research/inline-bytecode-and-priority-origin fe846212b, research/first-use-strip-island-origin 38a91284a), 0 opened PRs, all 12 active holds remained released=false and expired by 2026-12-13T01:02Z. Post-reset audit verified 0 running peer processes, native state=unspecified on all 12 handles, and swarm.py depart --repo exit 1 (work NOT preserved: 6-19 untracked/changed files each; Peer 12 also has 1 local-only commit 5d7d64547 on research/psi-tagged-stateless-rle1). Per SWARM.md, 0 peers killed/retired, no refill/restart/successor, no wakeup armed; all 12 clones retained intact on disk. Incident persisted: swarm/incidents:2026-12-13T121000Z-fc222c.md. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=12; stop_reason=custody_deadline_passed_after_quota_exhaustion",
   "requested": 12,
   "started": 12,
   "started_at": "2026-12-12T16:40:59Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 12,
-  "updated_at": "2026-12-12T16:43:29Z"
+  "updated_at": "2026-12-13T12:11:16Z"
 }
