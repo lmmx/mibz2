@@ -1,0 +1,17 @@
+# CENSUS (431 blocks, OpenParam h=8 and h=16 structure + RLE1 quartet census)
+total_blocks	431
+large_blocks_ge4096	233
+total_pre_bytes	209706557
+total_rle1_quads	12029
+zero_quad_blocks	196
+zero_quad_bytes	7662
+h8_retained_m	20390399
+h8_spelling_B	22827256
+h8_bands	1239982
+h16_retained_m	26567581
+h16_spelling_B	11621078
+h16_bands	827858
+h16_le32_visits	25325840
+h16_le32_bytes	49596894
+h16_gt32_visits	1241741
+h16_gt32_bytes	160100768
