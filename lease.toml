@@ -7,4 +7,4 @@ expires = "2026-12-13T05:49:56+00:00"
 owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-worker-swap/"]
 mechanisms = ["scanner-worker-swap"]
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
-released = false
+released = true
