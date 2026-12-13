@@ -11,4 +11,4 @@ question = "Complete and re-evaluate direct-chunk-collective-crc (recovered from
 draws_on = ["research/composition-probes/deferred-placement/GEOMETRY.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "research/composition-probes/deferred-placement/README.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "research/composition-probes/deferred-placement/RESULT.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-13-implementation-swarm-handoff.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "src/crc.rs@878be5afb77376ff827b1bfedcd1369b18f02cad"]
 checkpoint = "research/direct-chunk-collective-crc"
 base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
-released = false
+released = true
