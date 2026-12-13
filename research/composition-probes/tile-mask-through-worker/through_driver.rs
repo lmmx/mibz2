@@ -5,6 +5,7 @@ extern crate masks;
 use std::{env, fs, hint::black_box, io::Write, time::Instant};
 unsafe extern "C" {
     fn through_timing(reset: i32, res: *mut u64);
+    fn through_mode(m: i32);
 }
 macro_rules! make_scan {
     ($name:ident, $lib:ident) => {
@@ -41,10 +42,14 @@ fn main() {
     match args[1].as_str() {
         "verify" => {
             let a = scan_n(&input, true);
-            let b = scan_r(&input, true);
             println!("scan N {} {} {:x}", a.0, a.1, a.2);
-            println!("scan R {} {} {:x}", b.0, b.1, b.2);
-            assert_eq!(a, b);
+            for mode in [2, 1] {
+                unsafe { through_mode(mode) };
+                let b = scan_r(&input, true);
+                println!("scan receiver {} {} {} {:x}", mode, b.0, b.1, b.2);
+                assert_eq!(a, b);
+            }
+            unsafe { through_mode(2) };
             let x = clean::decode(&one).unwrap();
             let y = masks::decode(&one).unwrap();
             assert_eq!(x.len(), 209700196);
@@ -52,30 +57,33 @@ fn main() {
             fs::File::create(&args[3]).unwrap().write_all(&y).unwrap();
             let y4 = masks::decode(&input).unwrap();
             assert!(y4.len() == 4 * x.len() && y4.chunks(x.len()).all(|c| c == &x[..]));
-            println!("decode R single and x4 byte-identical to N, {} bytes per copy", x.len());
+            unsafe { through_mode(1) };
+            assert!(masks::decode(&one).unwrap() == x);
+            println!("decode S (receiver 2) single and x4, R (receiver 1) single, byte-identical to N, {} bytes per copy", x.len());
         }
         "time" => {
             let target = scan_n(&input, false);
             assert_eq!((target.0, target.1), (99917196, 1724));
-            println!("i arm wall_ns build_ns scan_ns recover_ns words receipts runs out_bytes");
+            println!("i arm wall_ns build_ns scan_ns recover_ns words receipts runs longs out_bytes");
             for (j, key) in args[3].bytes().enumerate() {
                 let mut m = [0_u64; 8];
+                unsafe { through_mode(if key == b'S' || key == b's' { 2 } else { 1 }) };
                 unsafe { through_timing(1, m.as_mut_ptr()) };
                 let t = Instant::now();
                 let size = match key {
                     b'N' => clean::decode(black_box(&input)).unwrap().len(),
-                    b'R' => masks::decode(black_box(&input)).unwrap().len(),
+                    b'R' | b'S' => masks::decode(black_box(&input)).unwrap().len(),
                     b'n' => { assert_eq!(scan_n(black_box(&input), false), target); 0 }
-                    b'r' => { assert_eq!(scan_r(black_box(&input), false), target); 0 }
+                    b'r' | b's' => { assert_eq!(scan_r(black_box(&input), false), target); 0 }
                     _ => panic!("arm"),
                 };
                 let ns = t.elapsed().as_nanos();
                 unsafe { through_timing(0, m.as_mut_ptr()) };
-                if key == b'N' || key == b'R' {
+                if key == b'N' || key == b'R' || key == b'S' {
                     assert_eq!(size, 4 * 209700196);
                 }
-                println!("{} {} {} {} {} {} {} {} {} {}", j, key as char, ns, m[0], m[1], m[2],
-                         m[3], m[4], m[5], size);
+                println!("{} {} {} {} {} {} {} {} {} {} {}", j, key as char, ns, m[0], m[1], m[2],
+                         m[3], m[4], m[5], m[6], size);
             }
         }
         _ => panic!("mode"),

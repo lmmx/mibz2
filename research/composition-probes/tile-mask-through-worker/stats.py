@@ -1,10 +1,15 @@
-"""stats.py RUN... : frozen readout of through_driver `time` output (PLAN.md).
+"""stats.py [--arms XYxy] RUN... : (default RNrn: candidate, stock, scan candidate, scan stock) frozen readout of through_driver `time` output (PLAN.md).
 Drops each arm's first occurrence (warm), pairs the k-th N with the k-th R (and n with r),
 prints median paired ratio with the 10th and 21st order statistics of 30 pairs (two-sided
 ~95.7% distribution-free interval for the median) and the frozen verdict."""
 import sys, statistics as st
 
-for path in sys.argv[1:]:
+args = sys.argv[1:]
+X, Y, x, y = "R", "N", "r", "n"
+if args[0] == "--arms":
+    X, Y, x, y = args[1]
+    args = args[2:]
+for path in args:
     rows = [l.split() for l in open(path) if l[0].isdigit()]
     arms = {}
     for r in rows:
@@ -12,7 +17,7 @@ for path in sys.argv[1:]:
     for a in arms:
         arms[a] = arms[a][1:]
     print(path)
-    for a, b, name in (("R", "N", "decode"), ("r", "n", "scan")):
+    for a, b, name in ((X, Y, "decode"), (x, y, "scan")):
         x, y = arms[a], arms[b]
         assert len(x) == len(y) == 30, (len(x), len(y))
         q = sorted(int(u[2]) / int(v[2]) for u, v in zip(x, y))
@@ -25,8 +30,9 @@ for path in sys.argv[1:]:
         if name == "decode":
             verdict = ("lead retained" if hi < 1 else "loss" if lo > 1 else "unresolved")
             print("  frozen verdict:", verdict)
-    for k in ("R", "r"):
+    for k in (X, x):
         rr = arms[k]
         for i, col in ((3, "build"), (4, "scan"), (5, "recover")):
             print(f"  {k} {col} ms median {st.median(int(u[i]) for u in rr) / 1e6:.3f}")
-        print(f"  {k} words {rr[0][6]} receipts {rr[0][7]} runs {rr[0][8]}")
+        print(f"  {k} words {rr[0][6]} receipts {rr[0][7]} runs {rr[0][8]}"
+              + (f" long-path words {rr[0][9]}" if len(rr[0]) > 10 else ""))

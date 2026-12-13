@@ -1,11 +1,15 @@
 // Lab fixture for the checked full pin only. Scanner M is research/foundations/tile
 // clock_tiles.hpp read_tiles<true>, unchanged; the receiver is recover.hpp.
 #include "clock_tiles.hpp"
-#include "recover.hpp"
+#include "recover2.hpp"
 #include <time.h>
 using namespace cone;
 static Book books[6];
 static through::Canon canon[6];
+static through::Peek peek[6];
+static uint32_t positions[900200 + 128];
+static int receiver = 1;
+extern "C" void through_mode(int m) { receiver = m; }
 static Stretch runs[18002];
 static int run_book[18002];
 static U result[900200];
@@ -32,6 +36,8 @@ extern "C" int64_t issue_syms(const Byte *data, size_t size, int pos, const Byte
             copy_n(lens + 258 * i, alpha, l.begin());
             books[i].build(l);
             canon[i].build(lens + 258 * i, alpha);
+            if (receiver == 2)
+                peek[i].build(canon[i]);
         }
     for (int j = 0; j < n; j++) {
         runs[j] = {(int)st[j] & 7, (int)(st[j] >> 8) * 50};
@@ -42,8 +48,12 @@ extern "C" int64_t issue_syms(const Byte *data, size_t size, int pos, const Byte
     auto c = mark();
     if (r.at < pos || r.at + 80 > (int64_t)size * 8 || r.finish - result > 900200)
         abort();
-    int64_t w = through::recover<true>(data, pos, result, r.finish, canon, run_book, n, syms,
-                                       cap, alpha - 1);
+    int64_t longs = 0;
+    int64_t w = receiver == 2
+                    ? through::recover2(data, pos, result, r.finish, canon, peek, run_book, n,
+                                        syms, cap, alpha - 1, positions, &longs)
+                    : through::recover<true>(data, pos, result, r.finish, canon, run_book, n,
+                                             syms, cap, alpha - 1);
     auto d = mark();
     if (w != r.words)
         abort();
@@ -53,6 +63,7 @@ extern "C" int64_t issue_syms(const Byte *data, size_t size, int pos, const Byte
     timing[3] += w;
     timing[4] += r.finish - result;
     timing[5] += n;
+    timing[6] += longs;
     *next = (U)r.at;
     return w;
 }
