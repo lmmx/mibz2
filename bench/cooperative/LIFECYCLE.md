@@ -77,9 +77,11 @@ an ordinary new obligation). The queue path then joins the lease's owned paths (
 live queue owner conflicts both ways), and the lease records `queue_row`, `queue_pin`,
 `queue_pr`, `queue_review`, `queue_registration` and `queue_granted_at`. The grant ends six hours
 after `queue_granted_at`: no renewal, and no repeated `--queue-row` for the same row, extends the
-lease past that bound, and a plain renewal once master's queue lists the row (or after the bound)
-drops the queue path and every `queue_*` field, so the investigation continues as an ordinary
-lease.
+lease past that bound. A plain renewal once master's queue lists the row drops the queue path and
+every `queue_*` field, so the investigation continues as an ordinary lease. If the row has not
+landed by the bound, the whole lease lapses there and the queue file is free; continuing needs a
+fresh acquisition through `claim PROGRAMME --investigation SLUG`, with every check above made
+again (each grant is bounded; a fresh one starts its own six hours).
 No claim is opened and `max_open_claims` is not read; quiet/drain, flags, the live-hold budget
 and every check of the ready signal itself are unchanged. `frontier.py workstation` lists such a
 waiting card as a completion (eligible, held or blocked), not as an admission.
