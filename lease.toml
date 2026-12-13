@@ -11,4 +11,4 @@ question = "Does the line-rendezvous F/Q saving (0.860 paired wall, supplied O p
 draws_on = ["decoder-composition--line-rendezvous@c0521716300bb2b41b87951b43c6d760ff7fef14"]
 checkpoint = "research/line-rendezvous-charged"
 base = "e6e8552c700780c3a0354843383782328544eafa"
-released = false
+released = true
