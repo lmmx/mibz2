@@ -4,8 +4,8 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "long-context", "repo-write"]
 priority = 2
-status = "done"
-pr = 3184
+status = "review"
+pr = 3185
 owned_paths = ["docs/scripts/bibliography.py", "docs/scripts/test_bibliography.py", "docs/journal/bibliography.toml", "docs/site/background/bibliography.md"]
 mechanisms = []
 needs_louis = ""
@@ -14,6 +14,8 @@ question = """
 Owner direction, 13 December 2026 at 11:00 UTC: mine the development journal (docs/journal/) for all its references, identify the full bibliography, and keep it as a going concern.
 
 Which works does the journal cite, by a stable identifier (DOI, arXiv, the Electronic Journal of Combinatorics, Dagstuhl LIPIcs and other publisher records) or by author and year? Which entries cite each one? Build a standard-library generator over the journal, a curated metadata file for what the identifiers alone cannot say, and a site page under Background. Regenerate the page on every site build, so new journal entries enter the bibliography without anyone running anything.
+
+Owner follow-up, 13 December 2026 at 12:23 UTC (relayed exchange): add aliases so works discussed by nickname count, and a bounded conversion join that records, per work, whether it was mentioned, adopted conceptually, implemented, measured, shipped, or established an obstruction. Only "mentioned" is computed; every stronger relation is a curated record with repository evidence. No causality from co-occurrence; not a research-management system.
 """
 why = """
 The journal holds the project's reading across about 400 dated entries, but its references are scattered across prose, tables, CSV inventories and reader JSON. No single place says what has been read or screened, or where. A bibliography makes earlier reading findable before a new investigation repeats it, and shows outside readers what the research draws on.
