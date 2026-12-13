@@ -9,5 +9,5 @@ mechanisms = ["pooled-incremental-discovery-scratch"]
 programmes = ["decoder-composition"]
 question = "Does parallel-scanned decode_pooled (PSHL) keep its wall gain while shedding its memory costs (peak RSS, +1.15 GB IMC DRAM traffic vs SHL) when its up-front whole-input block discovery is replaced by CP1_r1-style incremental striped discovery with a 2*W bounded window (#3198) and its per-worker scratch is reduced (S1C_16K slice-loan / disjoint-lifetime scratch, #3187), measured jointly and factorially on the physical i9 against fully paid stock PSHL with all acquisition and delivery charged?"
 base = "61de4015bd98a962bd8a279854531d68ed410b44"
-released = false
+released = true
 checkpoint = "research/pshl-memory-relief"
