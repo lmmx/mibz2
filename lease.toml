@@ -11,4 +11,4 @@ question = "Can a bit-planed QuantumTag literal-coalesced paged tour sharing one
 draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/quantum-tag-shared-pool-tour"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
