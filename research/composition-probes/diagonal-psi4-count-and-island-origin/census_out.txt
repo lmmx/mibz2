@@ -1,0 +1,10 @@
+=== PARITY & STRUCTURAL CENSUS (ALL 431 WIKIDATA BLOCKS, 209,700,196 B) ===
+parity_all_arms: PASS (R0, R1, A1_elim_h8, A1_trace_h8, A2_elim_h8, A3_elim_h8, A3_elim_h16, B0_lf_unrle12, B1_lf_direct12 == reference byte-for-byte + all CRCs)
+psi4_certified: 431/431 | zero_quartet_blocks: 196/431 | pass2_blocks: 235/431
+psi4_records: total=16327418 diag_only=675865 (4.14% of records)
+psi4_probes: rank=28486 select=36087 total=64573 (vs Seat D #3101: 196,700; reduction 3.05x)
+psi4_sites: candidates=12029 accepted=12029 zeros=10752 pos_growth=4391
+elim_h8: thin_rows=20406204 pinned_splits=7317 elim_steps=7722659 unique_words=1350927 wide_pool=55037445 B
+elim_h16: thin_rows=26582533 elim_steps=6154795 a1_tape_x1=101099370 B
+tape_size_x1: ref_R0=75291579 B (pool=39103923 ops=9022856 stops=12029) | A1_elim_h8=116558028 B (pool=80381452 ops=9020086 stops=12029) | A1_trace_h8=200278226 B
+r0_dense_cpu_x1: scan=109.29 lap=16813.07 hashmap_tape=681.00 classify+attach=415.04 eval=83.23 crc+fold=39.22 TOTAL=18140.84 ms (eval+crc+fold ONLY=122.45 ms)

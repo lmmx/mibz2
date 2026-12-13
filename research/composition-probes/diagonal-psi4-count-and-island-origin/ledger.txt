@@ -1,0 +1,16 @@
+=== PARITY & STRUCTURAL CENSUS (ALL 431 WIKIDATA BLOCKS, 209,700,196 B) ===
+parity_all_arms: PASS (R0, R1, A1_elim_h8, A1_trace_h8, A2_elim_h8, A3_elim_h8, A3_elim_h16, B0_lf_unrle12, B1_lf_direct12 == reference byte-for-byte + all CRCs)
+psi4_certified: 431/431 | zero_quartet_blocks: 196/431 | pass2_blocks: 235/431
+psi4_records: total=16327418 diag_only=675865 (4.14% of records)
+psi4_probes: rank=28486 select=36087 total=64573 (vs Seat D #3101: 196,700; reduction 3.05x)
+psi4_sites: candidates=12029 accepted=12029 zeros=10752 pos_growth=4391
+elim_h8: thin_rows=20406204 pinned_splits=7317 elim_steps=7722659 unique_words=1350927 wide_pool=128388915 B
+elim_h16: thin_rows=26582533 elim_steps=6154795 a1_tape_x1=168315771 B
+tape_size_x1: ref_R0=75291579 B (pool=39103923 ops=9022856 stops=12029) | A1_elim_h8=189909498 B (pool=153732922 ops=9020086 stops=12029) | A1_trace_h8=200278226 B
+r0_dense_cpu_x1: scan=103.71 lap=14047.92 hashmap_tape=689.03 classify+attach=458.03 eval=71.07 crc+fold=40.81 TOTAL=15410.56 ms (eval+crc+fold ONLY=111.88 ms)
+
+=== DIRECT MICRO-ABLATION: Psi^4(Q) vs SHIPPED AVX2 unrle vs Cursor::classify (true thread CPU ms, x1 = 209.70 MB, 5 warm rounds) ===
+  Cursor::classify (209.7 MB pre-RLE1 scan):   251.88 ms CPU
+  Psi4 acquire_from_records (with Pass 0):      63.88 ms CPU  (3.94x faster than classify)
+  Psi4 acquire_with_counts (Runs counts):       50.16 ms CPU  (5.02x faster than classify; ratio vs AVX2 unrle = 1.57x)
+  Shipped AVX2 mibz2::rle::unrle (209.7 MB):    31.97 ms CPU
