@@ -1,15 +1,15 @@
 {
-  "archived": 7,
+  "archived": 8,
   "attempts": 0,
   "blocked": 0,
   "custodian": "fce39e7b52dec837",
   "custody_deadline": "2026-12-14T00:37:24Z",
   "mode": "swarm",
-  "reason": "regulatory swarm, bound 11. Archived 7, all unpushed_work=false with holds released or parked. #3279 (continuation-watch-disposition-fence fix) open and green at ec18b5f3; harness refused merges for peer and custodian (incident 2026-12-13T225609Z-a49968), and the owner-approved retry then failed the frontier gate because the hold had been released; now an independently takeable integration. Four peers working (research-intent-pressure, anticipatory-research-flow, merged-review-card-closure waiting on a frontier.py hold, one unreported). native archives=7; verified terminal retirements=7; outstanding custody=4. Deadline 00:37:38Z; no refill.",
+  "reason": "regulatory swarm, bound 11. Archived 8, all unpushed_work=false with holds released or parked. Merged this run: #3273 #3274 #3275 #3276 #3278 #3282 (admissions/retentions) and owner-directed #3280. Green handoffs awaiting independent integration: #3279 (merge refused, incident 2026-12-13T225609Z-a49968), #3228, #3281. Three peers remain: #3277 awaiting CI with frontier.py hold; one waiting on that hold; one working. native archives=8; verified terminal retirements=8; outstanding custody=3. Deadline 00:37:38Z; no refill.",
   "requested": 11,
   "started": 11,
   "started_at": "2026-12-13T22:37:24Z",
   "state": "active",
-  "unarchived": 4,
-  "updated_at": "2026-12-13T23:00:13Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-13T23:18:42Z"
 }
