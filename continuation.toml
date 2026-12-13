@@ -9,3 +9,6 @@ key = "scanner-edge-queue--read-scaling"
 next = "After return reserve the queue anew. Verify endpoint receipts, two full pins, digest, reproduced instrument, 240 clean trials, inherited placement masks and role checks. Apply #3142 to printed End / Inner at ten, retain qualification at eight. Dequeue this row, retire this exact signal. No repetition."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "d5a51bd36049"
+waiter_until = 1797121368
