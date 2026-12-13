@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-osf-pshl-composed/20261213T185350Z-d773975be6ff",
+ "ended_at": "2026-12-13T18:58:26Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-osf-pshl-composed-20261213T185342Z.log",
+ "outcome": "passed",
+ "pin": "d773975be6ffdac6504cc7acb28c79bd37635a48",
+ "recipe": "bench-osf-pshl-composed",
+ "schema": 1,
+ "started_at": "2026-12-13T18:53:50Z"
+}
