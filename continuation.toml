@@ -1,0 +1,11 @@
+action = "readback-67aa05c1"
+by = "claude-code"
+claim = "scanner-worker-swap-queue"
+critical = false
+declared_at = 1797127494
+dep = "evidence:bench-release-scaling@67aa05c1f6e4bf461c6c4a4939a1e6a8fe346991"
+independent = false
+key = "scanner-worker-swap-queue--readback-67aa05c1"
+next = "Supersedes scanner-worker-swap-queue--readback (ad7679f1 attempt failed before timing, #3162). Reacquire the claim; verify receipts/bundle; ab built from identical examples; score with HANDOFF.md readback using NEW 67aa05c1 OLD b772bec1; 1.100 rule; delta; dequeue; retire exact tag"
+priority = 1
+state = "waiting"
