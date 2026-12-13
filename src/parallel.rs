@@ -864,12 +864,25 @@ impl StreamDecoder {
         let job_rx = Arc::new(Jobs::default());
         let job_tx = JobsTx(job_rx.clone());
         let mut handles = Vec::with_capacity(threads + 1);
+        #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+        let (mut ticket, receipt) = {
+            let (tx, rx) = sync_channel(1);
+            (Some(tx), rx)
+        };
         for i in 0..threads {
+            #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+            let report = ticket.take();
             let (shared, job_rx, work) = (shared.clone(), job_rx.clone(), work.clone());
             handles.push(
                 std::thread::Builder::new()
                     .name(format!("mibz2-{i}"))
-                    .spawn(move || work(&shared, &job_rx))
+                    .spawn(move || {
+                        #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+                        if let Some(tx) = report {
+                            let _ = tx.send(place_lab_role(LabRole::Worker));
+                        }
+                        work(&shared, &job_rx)
+                    })
                     .expect("spawn a bz2 worker"),
             );
         }
@@ -877,7 +890,15 @@ impl StreamDecoder {
         handles.push(
             std::thread::Builder::new()
                 .name("mibz2-scan".into())
-                .spawn(move || scanner(&sh, in_rx, job_tx))
+                .spawn(move || {
+                    scanner(
+                        &sh,
+                        in_rx,
+                        job_tx,
+                        #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+                        Some(receipt),
+                    )
+                })
                 .expect("spawn the bz2 scanner"),
         );
         StreamDecoder {
@@ -1183,9 +1204,77 @@ impl Source for ChannelSource<'_> {
     }
 }
 
-fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
+// Lab only, #3153. Only the ordinary launcher supplies a worker receipt.
+#[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+enum LabRole {
+    Issuer,
+    Worker,
+    OtherScanner,
+}
+
+#[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+fn place_lab_role(role: LabRole) -> bool {
+    use crate::scan_oracle as pin;
+    const ISSUER_AT_END: bool = true;
+    // The selector is global, the kernel mask is per thread. Neither selected
+    // thread starts children. Release the lock before waiting or accepting jobs.
+    static SELECTOR: Mutex<()> = Mutex::new(());
+    let _guard = SELECTOR.lock().unwrap_or_else(|e| e.into_inner());
+    let issuer = matches!(role, LabRole::Issuer);
+    if matches!(role, LabRole::OtherScanner)
+        || pin::mode() != pin::Mode::Scan
+        || pin::scanner_pin_ok().is_some()
+    {
+        if matches!(role, LabRole::Worker) {
+            return true;
+        }
+        pin::place_scanner();
+        return pin::scanner_pin_ok() != Some(false);
+    }
+    let cpus = std::fs::read_to_string("/proc/thread-self/status")
+        .ok()
+        .and_then(|text| {
+            text.lines()
+                .find_map(|l| l.strip_prefix("Cpus_allowed_list:"))
+                .and_then(cpu_list)
+        });
+    let Some(allowed) = cpus else {
+        return false;
+    };
+    let Some(&cpu) = allowed
+        .iter()
+        .rev()
+        .nth(usize::from(issuer != ISSUER_AT_END))
+        .or_else(|| allowed.last())
+    else {
+        return false;
+    };
+    pin::set_scanner_cpu(Some(cpu));
+    pin::place_scanner();
+    let verified = pin::scanner_pin_ok() == Some(true);
+    pin::set_scanner_cpu(None);
+    verified
+}
+
+fn scanner(
+    shared: &Shared,
+    rx: Receiver<Vec<u8>>,
+    jobs: impl JobSink,
+    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))] worker: Option<
+        Receiver<bool>,
+    >,
+) {
+    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+    let placed = if let Some(receipt) = worker {
+        let ready = receipt.recv().unwrap_or(false);
+        let issuer = place_lab_role(LabRole::Issuer);
+        (ready, issuer)
+    } else {
+        (true, place_lab_role(LabRole::OtherScanner))
+    };
     #[cfg(feature = "scan-oracle")]
     {
+        #[cfg(any(not(target_os = "linux"), miri))]
         crate::scan_oracle::place_scanner();
         if crate::scan_oracle::mode() == crate::scan_oracle::Mode::Replay {
             return replay_scanner(shared, rx, jobs);
@@ -1216,6 +1305,13 @@ fn scanner(shared: &Shared, rx: Receiver<Vec<u8>>, jobs: impl JobSink) {
         drop(st);
         shared.cv.notify_one();
     };
+    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+    if placed != (true, true) {
+        return finish(Some(Error::new(ErrorKind::Internal(format!(
+            "placement failed: worker={}, issuer={}",
+            placed.0, placed.1
+        )))));
+    }
     loop {
         // a slot first, and a symbols buffer to reuse
         mark!(SlotWait);
@@ -2585,7 +2681,15 @@ impl StreamDecoder {
         let sh = shared.clone();
         handles.push(spawn(
             "mibz2-scan".into(),
-            Box::new(move || scanner(&sh, in_rx, job_tx)),
+            Box::new(move || {
+                scanner(
+                    &sh,
+                    in_rx,
+                    job_tx,
+                    #[cfg(all(feature = "scan-oracle", target_os = "linux", not(miri)))]
+                    None,
+                )
+            }),
         ));
         StreamDecoder {
             input: Mutex::new(Some(in_tx)),
