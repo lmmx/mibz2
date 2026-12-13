@@ -1,13 +1,14 @@
-id = "explore--two-swap-theorem-validation"
+id = "decoder-composition--split-lines-independent-count"
 holder = "claude-code"
-instance = "5c939c1e8f670dfc"
-session = "f7ac164bcf86"
-claimed_at = "2026-12-13T01:51:50+00:00"
-expires = "2026-12-13T09:51:50+00:00"
-owned_paths = ["research/explorations/two-swap-theorem-validation/"]
-mechanisms = ["two-swap-column-connectivity-independent-check"]
-programmes = ["explore"]
-question = "Does Persistent III's two-swap theorem (research/inverse-floor/gaporder.md at efeced97/9988f73a: all primitive messages sharing a k-window inventory are connected by two-adjacent-swap moves through a two-cycle column; four is sharp; shortest determining window = D+2 from crossing/overlap chords) survive an independent proof reading (especially the repeated-type opposite peak) and a from-definitions exhaustive checker on small alphabets/lengths, and do the committed Wikidata x1 thresholds (median 3,665, range 254..10,527) reproduce from the pin?"
-draws_on = ["9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/gaporder.md"]
+instance = "032fbf3baa1a388e"
+session = "42725e60cbca"
+claimed_at = "2026-12-13T01:52:01+00:00"
+expires = "2026-12-13T06:52:01+00:00"
+owned_paths = ["research/composition-probes/split-lines-independent-count/", "research/composition-probes/origin-tiles-independent/"]
+mechanisms = ["origin-tiles-carry"]
+programmes = ["decoder-composition"]
+question = "Does a from-definitions reimplementation (not tiles.hpp/carry.hpp) that counts translated pieces per old 64-byte source line on III's 341 admitted 256-depth alternatives (5eb1f214) reproduce #3156's identity visits = ceil(n/64)+unaligned cuts, its totals 4,795,365 lines / 16,545 extra visits, and its 7-40 peak retained lines, row by row?"
+draws_on = ["306c40e4d54b5a2d414ea602cc607017ee825783:research/composition-probes/origin-tiles/README.md", "5eb1f214317b78aaefbffaeea15f84f11d90efe0:research/inverse-floor/observations.md"]
+checkpoint = "research/split-lines-independent"
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
 released = false
