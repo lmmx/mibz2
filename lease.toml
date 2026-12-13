@@ -1,14 +1,13 @@
-id = "decoder-composition--compound-mtf-collective-front"
-holder = "antigravity"
-instance = "f9ba1587bd3de983"
-session = "88a2698c2227"
-claimed_at = "2026-12-13T12:37:36+00:00"
-expires = "2026-12-13T14:37:36+00:00"
-owned_paths = ["research/composition-probes/compound-mtf-collective-front/"]
-mechanisms = ["compound-pair16-triple8-mtf-permutation", "single-pass-regbitmap-mtf-front", "two-chain-equivariant-avx2-mtf"]
+id = "decoder-composition--pshl-flat-tour-i9"
+holder = "claude-code"
+instance = "701a4561e9c86461"
+session = "5802d1930778"
+claimed_at = "2026-12-13T14:30:20+00:00"
+expires = "2026-12-13T20:30:20+00:00"
+owned_paths = ["research/composition-probes/pshl-flat-tour-i9/"]
+mechanisms = ["pshl-flat-tour-physical-transfer"]
 programmes = ["decoder-composition"]
-question = "Continue and experimentally complete preserved compound-mtf-collective-front (origin/preserve/20261212T163952Z-fef7c5/compound-mtf-collective-front @ 6c2064a210a0): can single-pass register-bitmap streaming, STEP16 f1-bypass, compound PAIR16/TRIPLE8 single-vpshufb MTF permutations, and two-chain equivariant AVX2 MTF cut MTF+RLE2 front CPU <= 0.85x on Wikidata and compose into u8+pos256, FoldSink, Column, and full end-to-end decode?"
-draws_on = ["6c2064a210a017ae80c37ee6e5b7d3d16f440d92:research/composition-probes/compound-mtf-collective-front/PROTOCOL.md", "docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tile-mask-pool-arm/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/compound-mtf-collective-front"
-base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
+question = "Do the overlapping Antigravity Flat/Tour campaign mechanisms (OT2_U16_OSF #3200, IF_PT #3199, SLF_Pool #3201, QT_FlatComp #3204, Flat-G32-Tour #3194), compared head-to-head on one baseline, transfer as a fully paid physical i9 gain inside the shipped whole-block pool (PSHL, decode_pooled) in elapsed, aggregate CPU, IMC traffic, peak RSS and worker scaling, with byte-exact and malformed-input parity and corpus guards?"
+checkpoint = "work"
+base = "61de4015bd98a962bd8a279854531d68ed410b44"
 released = false
