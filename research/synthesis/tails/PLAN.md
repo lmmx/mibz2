@@ -1,0 +1,5 @@
+# One enduring predecessor for every jump
+
+A simpler law suggested by [the laminar arrivals](../landings/PLAN.md). Instead of changing owners at closures, carry the identity of the final base step. Each registered jump has **one** last strip, hence one incoming descriptor, on all its offsets. Even when the last thing done at closure is a jump, that jump already knows it. The first execution also tells us the last base step leading into the start. That one provides a search-free entry to mark all incident L strips at publication.
+
+Use disjoint intervals which need never be cleared. Test a two-tier version using physical cells of 32 ranks on partially covered strips, and the direct address at the last step. Pay the physical space and count the contacts, indexed widths and exceptional lane work. Check whether having a history of incoming owners is worthwhile. On a direct dispatch, could the preceding step also manage the changes of stack without returning to the landing? This is a use of the suffix law in spite of the [failure of per-visit lookup](../public_width/README.md).
