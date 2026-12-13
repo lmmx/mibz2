@@ -1,0 +1,10 @@
+ABLATION_SETUP: open_blocks=233 decoded_bytes=209691304 total_fold=4970769601010780940
+COUNTS_CPU_1T (233 Open blocks, 10-rep avg): full_3pass=64.0 ms | fused_pass23_only=51.0 ms | pass1_hist=13.0 ms
+BUILD_FORCED_CUTS_DELTA_CPU_1T (2-rep avg): without_D=675.0 ms | with_D=665.0 ms | delta=-10.0 ms (-1.48%)
+SHIPPED_BASE_OPEN_CPU_1T (5-rep avg): total=652.0 ms | mtf=80.0 open_inv=490.0 unrle=38.0 crc=34.0 fold=10.0
+
+=== MATCHED-GRAPH POST-BUILD CPU ABLATION (233 Open blocks, 209.70 MB, 6-rep avg CPU ms) ===
+M0 MATCHED-DENSE   : total= 333.3 ms | walk+asm=281.7 unrle= 26.7 crc= 23.3 fold= 1.7
+M1 CSRF-v2-SLICE   : total= 283.3 ms (0.850x vs M0!) | emit+inplRLE+localCRC+GF2=280.0 slice_fold= 3.3
+M2 CSRF-v2-CONTIG  : total= 278.3 ms (0.835x vs M0!) | emit+inplRLE+localCRC+GF2=241.7 scatter= 26.7 fold=10.0
+M3 DIRECT-SLAB-TAPE: total= 470.0 ms (1.410x vs M0!) | tape_walk=423.3 cursor_eval= 20.0 crc= 20.0 fold= 6.7

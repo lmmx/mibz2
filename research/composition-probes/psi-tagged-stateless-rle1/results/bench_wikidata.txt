@@ -1,0 +1,29 @@
+Kernels: avx2=true clmul=true
+Loaded wikidata.bz2: 431 blocks across 12 streams, scan+MTF=3583.76 ms
+
+==================== CORPUS: wikidata-x1 (blocks=431, pre_bytes=209706557) ====================
+PASS exact parity (wikidata-x1): post_bytes=209700196 fold=9775254206421024466 across all 8 arms
+Arm                          Wall_ms    CPU_ms  Build_ms   Acq_ms  Walk_ms   Gath_ms   RLE_ms   CRC_ms  Fold_ms  OpenBlk  Counts     FB
+Stock-Seg-Shipped            7939.59   1005.47      0.00     0.00  7403.51      0.00   235.45   219.34    63.42        0       0      0
+Stock-Seg-Psi               14818.53   2039.72   2745.45     0.00 11631.44      0.00   420.06   264.86   139.23        0       0      0
+PsiTag-Contig-PostCRC       14876.54   2187.05   2335.69    58.71 11974.99    440.32     0.00   190.48    51.22        0   12029      0
+PsiTag-Contig-FusedCRC      16915.14   2370.32   2758.19    83.29 13594.39    423.94     0.00     0.00    66.27        0   12029      0
+PsiTag-Slice-FusedCRC       17959.95   2431.57   2870.80    59.40 14911.42      0.00     0.00     0.00   174.95        0   12029      0
+Stock-Open                   4168.55    528.11      0.00     0.00  3812.41      0.00   189.52    98.00    50.43      383       0      0
+Hybrid-Open-PsiTag-Slice     3901.45    520.95      0.09     0.03  3581.32      0.00   117.55   167.11    31.16      383       0      0
+Hybrid-Open-PsiTag-Contig    3858.38    525.96      0.09     0.03  3460.29      0.01   133.93    83.67    46.80      383       0      0
+-- Paired ratios (median [min, max], wins/rounds) --
+  PsiTag-Contig-PostCRC      vs Stock-Seg-Psi CPU: 1.0862 [0.8571, 1.4316] (2/7) | vs Shipped-Seg CPU: 2.1811 [1.3735, 2.9390] (0/7)
+  PsiTag-Contig-FusedCRC     vs Stock-Seg-Psi CPU: 1.1677 [0.8724, 1.2628] (1/7) | vs Shipped-Seg CPU: 2.2697 [1.5927, 2.4691] (0/7)
+  PsiTag-Slice-FusedCRC      vs Stock-Seg-Psi CPU: 1.2052 [0.8887, 1.3624] (1/7) | vs Shipped-Seg CPU: 2.2896 [1.6339, 2.8104] (0/7)
+  Stock-Open                 vs Stock-Seg-Psi CPU: 0.2668 [0.2068, 0.3260] (7/7) | vs Shipped-Seg CPU: 0.5250 [0.4112, 0.6518] (7/7)
+  Hybrid-Open-PsiTag-Slice   vs Stock-Seg-Psi CPU: 0.2591 [0.2014, 0.3559] (7/7) | vs Shipped-Seg CPU: 0.5123 [0.4489, 0.5346] (7/7)
+  Island-Supplied-C (eval+CRC+fold ONLY): wall=138.79 ms cpu=55.64 ms | Dense-Ref-Acq: wall=65404.43 ms cpu=15756.42 ms | Programme=75.29 MB (pool=39.10 ops=36.09 stops=0.096)
+  Process Peak RSS (VmHWM): 611.40 MiB
+
+==================== 2-WORKER ORDERED DELIVERY: wikidata-x1 ====================
+  2W Stock-Seg-Shipped        wall_med=1115.93 ms [925.06, 1252.20]
+  2W Stock-Seg-Psi            wall_med=1657.32 ms [1580.25, 1672.25]
+  2W PsiTag-Contig-FusedCRC   wall_med=1879.83 ms [1858.73, 3477.71]
+  2W PsiTag-Slice-FusedCRC    wall_med=2086.44 ms [1838.50, 2213.01]
+  2W Stock-Open               wall_med=658.76 ms [470.53, 880.52]

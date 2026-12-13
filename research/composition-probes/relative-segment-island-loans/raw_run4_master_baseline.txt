@@ -1,0 +1,44 @@
+CORPUS	blocks=431	decoded_B=209700196	scan_ms=127.45	kernels=avx2:true,clmul:true
+PARTITION	open_blocks=233	fallback_blocks=198
+
+=== FULL PARITY & SUB-STAGE DISSECTION (1W, Wikidata x1 = 431 blocks) ===
+DISSECT_ALL	arm=B0	cpu_ms=559.64	wall_ms=572.75	mtf=71.62	construct=221.51	walk=192.58	seam_crc=0.00	gather=0.00	fallback=0.25	unrle=16.93	crc=16.28	fold=9.94	loan_KiB=1760.8	scratch_KiB=2645.4	slabs_zero=0/0(0.0%)	quartets=0	pref_raw_B=0	pref_max=0	seam_hits=0	non_coal=0	slices=0
+DISSECT_ALL	arm=S1A	cpu_ms=558.66	wall_ms=614.54	mtf=77.46	construct=224.57	walk=243.41	seam_crc=1.73	gather=0.00	fallback=0.19	unrle=0.07	crc=0.07	fold=9.69	loan_KiB=1762.0	scratch_KiB=2672.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1A_HOT	cpu_ms=619.93	wall_ms=786.70	mtf=91.71	construct=297.02	walk=317.45	seam_crc=1.72	gather=0.00	fallback=0.29	unrle=0.08	crc=0.06	fold=11.21	loan_KiB=1762.0	scratch_KiB=914.9	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1B	cpu_ms=598.42	wall_ms=917.40	mtf=111.28	construct=313.42	walk=376.26	seam_crc=1.49	gather=0.00	fallback=0.25	unrle=0.08	crc=0.06	fold=12.84	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+DISSECT_ALL	arm=S2	cpu_ms=642.44	wall_ms=1225.77	mtf=116.63	construct=395.82	walk=553.61	seam_crc=10.57	gather=26.08	fallback=0.24	unrle=0.09	crc=0.07	fold=27.38	loan_KiB=8051.8	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=233
+DISSECT_ALL	arm=S1B_NOFAST	cpu_ms=595.29	wall_ms=964.22	mtf=120.35	construct=361.41	walk=384.20	seam_crc=1.52	gather=0.00	fallback=4.25	unrle=0.08	crc=0.06	fold=10.97	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+
+=== PAIRED SHUFFLED ROUNDS (7 rounds after 1 warm, thread-CPU + wall, no inner timers) ===
+PAIRED_CPU	arm=B0	open_1w_cpu_ms=504.22[495.65,513.41]	all_1w_cpu_ms=516.49[506.75,518.75]
+PAIRED_WALL	arm=B0	open_1w_ms=525.94[502.41,561.80]	all_1w_ms=527.68[511.43,570.70]	all_2w_ms=521.54[483.32,617.29]
+PAIRED_CPU	arm=S1A	open_1w_cpu_ms=508.39[500.24,509.76]	all_1w_cpu_ms=505.41[498.48,511.39]
+PAIRED_WALL	arm=S1A	open_1w_ms=520.04[505.40,524.64]	all_1w_ms=516.88[501.95,527.10]	all_2w_ms=475.16[415.40,498.52]
+PAIRED_CPU	arm=S1A_HOT	open_1w_cpu_ms=519.06[509.90,529.44]	all_1w_cpu_ms=517.17[511.13,531.97]
+PAIRED_WALL	arm=S1A_HOT	open_1w_ms=548.61[526.50,706.33]	all_1w_ms=551.51[515.38,651.07]	all_2w_ms=461.97[429.02,735.45]
+PAIRED_CPU	arm=S1B	open_1w_cpu_ms=518.51[516.29,527.40]	all_1w_cpu_ms=533.94[520.57,552.52]
+PAIRED_WALL	arm=S1B	open_1w_ms=544.41[523.93,660.87]	all_1w_ms=550.04[538.30,1092.81]	all_2w_ms=578.01[531.44,754.55]
+PAIRED_CPU	arm=S2	open_1w_cpu_ms=536.33[533.23,541.68]	all_1w_cpu_ms=538.53[530.85,550.27]
+PAIRED_WALL	arm=S2	open_1w_ms=573.76[553.25,717.48]	all_1w_ms=550.92[546.53,598.18]	all_2w_ms=536.86[466.44,629.40]
+PAIRED_CPU	arm=S1B_NOFAST	open_1w_cpu_ms=540.57[517.10,555.04]	all_1w_cpu_ms=520.74[517.83,540.68]
+PAIRED_WALL	arm=S1B_NOFAST	open_1w_ms=589.41[527.53,751.68]	all_1w_ms=568.27[526.32,705.10]	all_2w_ms=628.24[528.45,806.77]
+RATIO_CPU_VS_B0	arm=S1A	open_1w_cpu=0.9924[0.9743,1.0257]	all_1w_cpu=0.9890[0.9630,1.0021]
+RATIO_CPU_VS_B0	arm=S1A_HOT	open_1w_cpu=1.0462[1.0019,1.0485]	all_1w_cpu=1.0120[0.9970,1.0498]
+RATIO_CPU_VS_B0	arm=S1B	open_1w_cpu=1.0279[1.0234,1.0461]	all_1w_cpu=1.0459[1.0079,1.0586]
+RATIO_CPU_VS_B0	arm=S2	open_1w_cpu=1.0665[1.0503,1.0929]	all_1w_cpu=1.0442[1.0292,1.0645]
+RATIO_CPU_VS_B0	arm=S1B_NOFAST	open_1w_cpu=1.0442[1.0195,1.0985]	all_1w_cpu=1.0267[1.0082,1.0670]
+
+=== EXACT THREAD-CPU SUB-STAGE DISSECTION (233 Open blocks) ===
+CPU_STAGES_233	mtf=85.48	construct=204.27	b0_walk_perm_shift=210.27	b0_unrle=21.11	b0_crc=16.93	b0_fold=8.01	b0_post_total=256.31	s1a_walk_rle_crc_seam=280.69	s1a_fold=15.92	s1a_post_total=296.60
+
+=== WIKIDATA x4 EXACT FOLD & 2W ORDERED LOAN CHECK (838,800,784 B) ===
+X4_2W	arm=B0	wall_ms=2188.73	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6164.5
+X4_2W	arm=S1A_HOT	wall_ms=2096.51	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6169.3
+X4_2W	arm=S1A	wall_ms=1884.07	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6169.2
+X4_2W	arm=S1B	wall_ms=1969.98	bytes=838800784	fold=2207528678264994632	total_loan_KiB=28661.7
+X4_2W	arm=S2	wall_ms=2177.00	bytes=838800784	fold=2207528678264994632	total_loan_KiB=32172.4
+
+=== ISLAND-LOANS-I9 REFERENCE (Arm C, Wikidata x1 = 431 blocks, 209.7 MB) ===
+i9_c_programme	pool_B=39103923	ops_B=36091424	stops_B=96232	stops_n=12029	total_logical_B=75291579
+i9_c_acquisition_ms	dense_lap=9361.53	tape_intern=549.28	scalar_classify=470.65	split_attach=53.05	total_acq=10434.50
+i9_c_eval_only_ms	w1_med=46.78	w2_med=48.59	paid_1w_total=10481.28

@@ -1,0 +1,39 @@
+CORPUS	blocks=431	decoded_B=209700196	scan_ms=103.08	kernels=avx2:true,clmul:true
+PARTITION	open_blocks=233	fallback_blocks=198
+
+=== APPENDIX A RESCUE: FULL PARITY & DISSECTION (1W, Wikidata x1 = 431 blocks) ===
+RESCUE_DISSECT	arm=B0	cpu_ms=583.31	wall_ms=600.49	mtf=87.15	construct=229.94	walk=196.68	seam_crc=0.00	gather=0.00	unrle=16.89	crc=16.56	fold=7.86	loan_KiB=1760.8	scratch_KiB=2645.4	slabs_direct=0	slabs_fb=0	pref_raw_B=0	non_coal=0	slices=0	slices_per_open=0.0
+RESCUE_DISSECT	arm=S1A	cpu_ms=568.40	wall_ms=572.97	mtf=82.94	construct=211.70	walk=217.76	seam_crc=1.57	gather=0.00	unrle=0.08	crc=0.06	fold=9.35	loan_KiB=1762.0	scratch_KiB=2672.6	slabs_direct=0	slabs_fb=53098	pref_raw_B=7292	non_coal=0	slices=56593	slices_per_open=242.9
+RESCUE_DISSECT	arm=S1C_4K	cpu_ms=566.71	wall_ms=567.14	mtf=80.37	construct=211.25	walk=217.38	seam_crc=1.49	gather=0.00	unrle=0.06	crc=0.07	fold=8.99	loan_KiB=1762.0	scratch_KiB=908.9	slabs_direct=53085	slabs_fb=13	pref_raw_B=7292	non_coal=0	slices=50574	slices_per_open=217.1
+RESCUE_DISSECT	arm=S1C_8K	cpu_ms=551.93	wall_ms=550.95	mtf=80.22	construct=210.01	walk=202.30	seam_crc=1.65	gather=0.00	unrle=0.07	crc=0.07	fold=8.86	loan_KiB=1762.0	scratch_KiB=925.9	slabs_direct=27511	slabs_fb=7	pref_raw_B=7292	non_coal=0	slices=27964	slices_per_open=120.0
+RESCUE_DISSECT	arm=S1C_16K	cpu_ms=554.59	wall_ms=563.99	mtf=81.18	construct=211.64	walk=208.87	seam_crc=1.51	gather=0.00	unrle=0.07	crc=0.07	fold=8.63	loan_KiB=1762.0	scratch_KiB=966.4	slabs_direct=14753	slabs_fb=6	pref_raw_B=7292	non_coal=0	slices=16565	slices_per_open=71.1
+RESCUE_DISSECT	arm=S1C_8K_GATHER	cpu_ms=581.43	wall_ms=680.37	mtf=91.79	construct=254.24	walk=241.06	seam_crc=1.60	gather=19.16	unrle=0.06	crc=0.07	fold=10.83	loan_KiB=2639.7	scratch_KiB=925.9	slabs_direct=27511	slabs_fb=7	pref_raw_B=7292	non_coal=0	slices=233	slices_per_open=1.0
+
+=== APPENDIX A RESCUE: PAIRED SHUFFLED FULL-DECODE ROUNDS (1 warm + 7 rounds, no inner timers) ===
+RESCUE_PAIRED	arm=B0	open_1w_cpu=530.04[522.18,536.25]	all_1w_cpu=543.16[529.17,549.43]	all_1w_wall=972.11[799.03,1022.37]	all_2w_wall=903.02[542.18,947.79]
+RESCUE_PAIRED	arm=S1A	open_1w_cpu=532.71[518.13,544.52]	all_1w_cpu=542.48[525.40,563.68]	all_1w_wall=918.81[540.23,1005.35]	all_2w_wall=637.54[544.91,899.18]
+RESCUE_PAIRED	arm=S1C_4K	open_1w_cpu=522.79[521.87,527.25]	all_1w_cpu=529.48[526.44,532.73]	all_1w_wall=842.07[571.14,897.14]	all_2w_wall=789.82[556.33,843.36]
+RESCUE_PAIRED	arm=S1C_8K	open_1w_cpu=512.91[508.51,518.72]	all_1w_cpu=516.26[507.92,540.25]	all_1w_wall=698.29[629.48,954.40]	all_2w_wall=586.79[531.64,937.95]
+RESCUE_PAIRED	arm=S1C_16K	open_1w_cpu=507.82[505.06,519.17]	all_1w_cpu=515.36[510.26,516.56]	all_1w_wall=809.55[547.91,957.83]	all_2w_wall=564.66[546.83,742.00]
+RESCUE_PAIRED	arm=S1C_8K_GATHER	open_1w_cpu=537.97[527.25,593.82]	all_1w_cpu=544.77[531.25,552.98]	all_1w_wall=799.98[562.53,945.37]	all_2w_wall=760.38[568.01,838.50]
+RESCUE_RATIO_VS_B0	arm=S1A	open_1w_cpu=1.0097[0.9884,1.0358](2/7)	all_1w_cpu=0.9988[0.9939,1.0259](4/7)	all_2w_wall=0.9542[0.7018,1.0262](5/7)
+RESCUE_RATIO_VS_B0	arm=S1C_4K	open_1w_cpu=1.0030[0.9683,1.0060](3/7)	all_1w_cpu=0.9756[0.9580,1.0099](5/7)	all_2w_wall=0.8982[0.8746,1.0477](5/7)
+RESCUE_RATIO_VS_B0	arm=S1C_8K	open_1w_cpu=0.9695[0.9570,0.9867](7/7)	all_1w_cpu=0.9623[0.9499,0.9833](6/7)	all_2w_wall=0.9896[0.6175,1.0398](5/7)
+RESCUE_RATIO_VS_B0	arm=S1C_16K	open_1w_cpu=0.9681[0.9457,0.9794](7/7)	all_1w_cpu=0.9524[0.9397,0.9694](7/7)	all_2w_wall=0.8028[0.5852,1.0408](5/7)
+RESCUE_RATIO_VS_B0	arm=S1C_8K_GATHER	open_1w_cpu=1.0097[0.9981,1.1571](2/7)	all_1w_cpu=1.0030[0.9921,1.0496](3/7)	all_2w_wall=0.9272[0.7838,1.0697](5/7)
+
+=== APPENDIX A RESCUE: ZERO-SYSCALL ISOLATED POST-CONSTRUCTION CPU (233 Open blocks, 1 warm + 7 paired rounds) ===
+RESCUE_POST_CPU	arm=B0	post_with_fold_ms=302.60[299.89,303.94]	eval_no_fold_ms=295.91[295.82,298.14]	fold_diff_ms=6.69	ratio_vs_B0=1.0000[1.0000,1.0000](0/7)
+RESCUE_POST_CPU	arm=S1A	post_with_fold_ms=303.86[303.09,306.67]	eval_no_fold_ms=299.02[295.88,299.67]	fold_diff_ms=4.83	ratio_vs_B0=1.0107[0.9997,1.0134](2/7)
+RESCUE_POST_CPU	arm=S1C_4K	post_with_fold_ms=303.94[303.81,307.93]	eval_no_fold_ms=303.70[299.83,304.22]	fold_diff_ms=0.25	ratio_vs_B0=1.0127[1.0045,1.0144](1/7)
+RESCUE_POST_CPU	arm=S1C_8K	post_with_fold_ms=291.87[291.72,299.56]	eval_no_fold_ms=287.76[287.24,290.45]	fold_diff_ms=4.11	ratio_vs_B0=0.9733[0.9638,0.9871](7/7)
+RESCUE_POST_CPU	arm=S1C_16K	post_with_fold_ms=290.70[287.88,294.05]	eval_no_fold_ms=284.09[283.85,287.86]	fold_diff_ms=6.61	ratio_vs_B0=0.9607[0.9540,0.9710](7/7)
+RESCUE_POST_CPU	arm=S1C_8K_GATHER	post_with_fold_ms=311.06[307.91,311.61]	eval_no_fold_ms=303.87[303.79,303.98]	fold_diff_ms=7.20	ratio_vs_B0=1.0268[1.0177,1.0280](0/7)
+
+=== APPENDIX A RESCUE: WIKIDATA x4 EXACT FOLD & 2W ORDERED LOAN CHECK (838,800,784 B) ===
+RESCUE_X4_2W	arm=B0	wall_ms=2173.51	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6164.5
+RESCUE_X4_2W	arm=S1A	wall_ms=2152.82	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6169.2
+RESCUE_X4_2W	arm=S1C_4K	wall_ms=2174.39	bytes=838800784	fold=2207528678264994632	total_loan_KiB=7048.2
+RESCUE_X4_2W	arm=S1C_8K	wall_ms=2118.89	bytes=838800784	fold=2207528678264994632	total_loan_KiB=7048.2
+RESCUE_X4_2W	arm=S1C_16K	wall_ms=2108.41	bytes=838800784	fold=2207528678264994632	total_loan_KiB=7048.2
+RESCUE_X4_2W	arm=S1C_8K_GATHER	wall_ms=2235.64	bytes=838800784	fold=2207528678264994632	total_loan_KiB=10559.0
