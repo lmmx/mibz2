@@ -1,0 +1,14 @@
+id = "explore--uncross-bound-validation"
+holder = "claude-code"
+instance = "29c8576f49ee6908"
+session = "95774020a504"
+claimed_at = "2026-12-13T01:49:28+00:00"
+expires = "2026-12-13T09:49:28+00:00"
+owned_paths = ["research/explorations/uncross-bound-validation/"]
+mechanisms = ["closed-partition-crossing-bound"]
+programmes = ["explore"]
+question = "Does Persistent III's closed-partition lower bound (≥133,554,313 intervals, ≥14,115,309 fixed run boundaries on Wikidata ×1; research/inverse-floor/uncross.md at 9988f73a) survive an independent from-definitions reimplementation: brute-force small-case validation of the chain, noncrossing and uniqueness lemmas plus an independent pin recomputation?"
+draws_on = ["9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/uncross.md"]
+checkpoint = "work"
+base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
+released = false
