@@ -1,0 +1,26 @@
+{
+  "bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "raw_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "test_edge": "PASS test_edge: valid=11 damaged=45 (errs=45) arms=11 ot_u16_tours=1 ot_p12_tours=1 ot_fr_tours=1 rk_visits=19260",
+  "test_edge_cpu_ms": 5849.95,
+  "wikidata_x4_checks": 36,
+  "arms": [
+    "U",
+    "C",
+    "FT_REF",
+    "OT_U16",
+    "OT_P12",
+    "OT_FR",
+    "IF_SH",
+    "RK_IF_SH",
+    "OT_U16_IF",
+    "OT_P12_IF",
+    "OT_U16_RKIF",
+    "OT_P12_RKIF"
+  ],
+  "routes": [
+    "seq",
+    "bz_w2",
+    "pool_w2"
+  ]
+}
