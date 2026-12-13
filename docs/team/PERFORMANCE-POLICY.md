@@ -232,6 +232,49 @@ next action through existing frontier/workstation projections. Implement/reuse a
 paired recipe and regression tests through normal review; do not wait for new tooling if
 an existing reviewed equivalent suffices.
 
+### 2d. CPU time is a cost to weigh, not a production veto (owner direction, 13 December 2026)
+
+**Aggregate CPU time beyond an experimental target is acceptable where a disproportionate,
+statistically established elapsed-time gain outweighs it.** The standing acceptance rule in §2
+is decided on elapsed wall time (and peak RSS); it has never carried a CPU-time limit. A
+locally registered CPU bound, such as a 2% ceiling on aggregate CPU, is an auxiliary research
+target under §2b. Missing it does not veto production admission when the candidate otherwise
+meets §1–2. Spending more CPU to finish sooner is a legitimate trade for a parallel decoder,
+whose users wait on elapsed time and throughput.
+
+**Weigh, do not ignore.** A production assessment of such a candidate states, from complete
+valid paired evidence on the named machine:
+
+- the elapsed-time and throughput gain on each primary corpus and thread count, with its
+  95% interval, which must exclude parity in the candidate's favour (§2 rule 1);
+- the additional aggregate CPU time, with its interval, at the same cells;
+- the peak-RSS change at every cell (§2 rule 4 applies unchanged);
+- the effect on every other corpus and thread count, including any cell where CPU rises
+  without a matching wall-time gain.
+
+The gain must be disproportionate to the cost: the relative elapsed-time reduction clearly
+exceeds the relative CPU increase where both occur, and the CPU cost is not widespread across
+cells that show no wall-time benefit. The integrating author records the weighing in the PR
+and delta and owns it, as for the memory trade in §2 rule 4. There is no fixed exchange rate
+and no new numerical CPU limit. A large CPU increase for a marginal wall gain, or a CPU
+increase concentrated where the decoder gains nothing, is a reason to defer or narrow the
+change (for example, by adaptive dispatch on observed properties), not to accept it by rule.
+
+**Nothing else moves.** §1 (correctness, malformed-input behaviour, memory safety and B5,
+reproducible evidence, green CI on the exact head), §2 rules 1–4 (primary gain, no primary
+wall loss anywhere, bounded secondary wall losses, memory), §2c's physical-transfer screen and
+the release gates in `docs/RELEASING.md` remain binding. Frozen experimental verdicts stand
+(C2); a candidate stranded by a CPU target is preserved at its exact pin and goes through a
+separate ordinary production admission, not a re-scoring of the old registration. This section
+applies prospectively, from 13 December 2026.
+
+**Motivating example.** Whole-output first-touch (`decode-parallel-prefault-output`, candidate
+`0a276e1a`): the r1 i9 readback (#3255) found Wikidata at 10 threads 0.818× the base wall time
+[0.807, 0.828], about 22% more throughput, for 1.0285× the CPU time [1.021, 1.036] against a
+registered 1.02 bound, with VmHWM within +12.7 MiB; the largest loss elsewhere is `random`
+at 10 threads, 3.2% slower in wall time, inside §2 rule 3. The r1 verdict stands; the candidate proceeds to production validation under this
+section and §2b.
+
 ## 3. Statistical tests
 
 The standing CI paired bench and sign test are pre-approved. A **new** test needs one review of its statistics by a different agent from its author (formerly the Researcher's); a safety flag (B1/B5–B7) holds only its scope. When a test is shown unsound, it is replaced by a simpler sound one. It is never just dropped, and never kept on trust.
@@ -303,3 +346,4 @@ demonstrably near-unchanged, the evidence is:
 - **Why the numbers are what they are:** the 5% and 10% tiers were chosen with #324's figures known, following Louis's statement that its trade-off is acceptable. They are not presented as blind.
 
 - **29 November 2026 — narrow random exception:** the owner favours Wikidata and text over synthetic incompressible data. The 6% ceiling is an explicit policy choice made with #1567's results known, not a blind experimental threshold. #1567's original STOP (including its tighter secondary and memory criteria) remains immutable. A separate production admission may use the revised standing policy on a fresh current-master candidate under the normal exact-head evidence and safety gates, as with #324; no repeat of the old pinned experiment and no relabelling its verdict. Keep `records` and every other secondary corpus and its original policy limits unchanged. A causal explanation is optional if the new production admission passes.
+- **13 December 2026 — CPU time as a weighed cost (§2d):** the owner set this with #3255's whole-output first-touch result known (Wikidata 10T wall 0.818, CPU 1.0285 against a registered 1.02 bound). It is an explicit policy choice, not a blind threshold, and introduces no numerical CPU limit or exchange rate. The r1 verdict remains immutable; a separate production admission may use §2d.
