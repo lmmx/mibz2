@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f",
+ "branch": "research/pshl-flat-tour-i9",
+ "eta": "2026-12-13T16:17:37Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pshl-flat-tour-i9-20261213T155229Z.log",
+ "overdue_at": "2026-12-13T16:42:37Z",
+ "overrun_factor": 2,
+ "pin": "5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f",
+ "recipe": "bench-pshl-flat-tour-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-13T15:52:37Z"
+}
