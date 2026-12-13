@@ -925,8 +925,13 @@ def resolve_previous_release_tag(
     rc_sh, sh_out = _git(repo, "rev-parse", "--is-shallow-repository")
     is_shallow = rc_sh == 0 and sh_out == "true"
 
+    # A conflicted version fails closed as soon as it is reached, newest first: the stored alias
+    # may not be an ancestor while the other is, so skipping it would silently pick an older
+    # release.
     if not is_shallow:
         for version, tag, sha in tags:
+            if version in conflicts:
+                return chosen(version, tag, sha)
             if sha == head_sha:
                 continue
             rc_anc, _ = _git(repo, "merge-base", "--is-ancestor", sha, head_sha)
@@ -934,6 +939,8 @@ def resolve_previous_release_tag(
                 return chosen(version, tag, sha)
 
     for version, tag, sha in tags:
+        if version in conflicts:
+            return chosen(version, tag, sha)
         if sha != head_sha:
             return chosen(version, tag, sha)
     return None, None, "no published vX.Y.Z or py-X.Y.Z release tag earlier than HEAD"

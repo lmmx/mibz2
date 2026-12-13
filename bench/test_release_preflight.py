@@ -1586,6 +1586,22 @@ class PythonOnlyReleaseBase(unittest.TestCase):
         self.assertIsNone(tag)
         self.assertIn("conflicting v/py tag commits", err or "")
 
+    def test_conflicted_newer_release_on_a_side_branch_fails_closed(self) -> None:
+        # Review 7681884689: py- sorts first, so the stored alias is py-0.5.24 on a side branch
+        # while v0.5.24 is an ancestor; the conflict must not fall through to v0.5.23.
+        git(self.repo, "checkout", "-q", "-b", "side", self.shas[0])
+        (self.repo / "g").write_text("side")
+        git(self.repo, "add", "g")
+        git(self.repo, "commit", "-q", "-m", "side")
+        side = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "master")
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", side)
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("0.5.24 has conflicting v/py tag commits", err or "")
+
     def test_explicit_python_base_tag_accepted(self) -> None:
         self.tag("py-0.5.24", self.shas[1])
         tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="py-0.5.24")
