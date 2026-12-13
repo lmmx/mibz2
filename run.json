@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm 4 final. Requested 4, started 4, refused 0; no refill, successor, flux or pulse. Custody deadline 16:25:33Z honoured; no wakeup armed. Native archives 3 (peers 1-3, verified completion). Outstanding custody 1: peer 4 still running past the deadline on its own OSF follow-up (research/osf-pshl-composed, #3237), unpushed_work=false, work durable on origin; left unarchived. Physical outcome: two i9 runs executed and read back. bench-pshl-flat-tour-i9 (#3213): OSF the only paid win inside PSHL, x4@10 0.856 [0.849,0.864], DRAM -9.7%. bench-pshl-memory-relief (#3233, read back by the custodian after custody as one ordinary contribution): TRADE at 10T, SLOWER at 6T, guards pass; the window lever carries both RSS relief and wall cost, incremental discovery neutral. Synthesis published: docs/journal/2026-12-13-physical-transfer-swarm-handoff.md (#3238). Holds released. Incidents: none. native archives=3; verified terminal retirements=3; outstanding custody=1",
+  "reason": "post-deadline sweep: peer 4 verified idle/completed, unpushed_work=false, holds released, PRs #3237/#3240/#3242/#3246 merged; native archives=4; verified terminal retirements=4; outstanding custody=0",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T14:25:33Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-13T16:56:06Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T19:22:17Z"
 }
