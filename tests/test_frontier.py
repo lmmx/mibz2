@@ -9112,6 +9112,7 @@ FLAT_CATALOG = {
 QUEUE = "bench/workstation-queue.txt"
 CF_INV = f"{DC}--cf-port"
 CF_RECIPE = "bench-cf-pshl-i9"
+REVIEWER = "0f1e2d3c4b5a6978"  # an independent reviewer's checkout instance
 
 
 class TestCompletionAdmission(unittest.TestCase):
@@ -9148,7 +9149,7 @@ class TestCompletionAdmission(unittest.TestCase):
                                            "repo": {"full_name": "o/r"}},
                    "base": {"ref": "master"}, "draft": False, "state": "closed", "merged": True}
         self.reviews = [{"id": 6320620950, "commit_id": self.pin, "state": "COMMENTED",
-                         "body": "FIT TO QUEUE"}]
+                         "body": f"Verdict: FIT TO QUEUE\nReviewer instance: {REVIEWER}"}]
 
     def tearDown(self) -> None:
         self._td.cleanup()
@@ -9360,6 +9361,137 @@ class TestCompletionAdmission(unittest.TestCase):
         self.assertIsNone(mod.queue_row_registration(CF_INV, CF_RECIPE, [card])[2])
         card["needs_louis"] = "owner"
         self.assertIsNotNone(mod.queue_row_registration(CF_INV, CF_RECIPE, [card])[2])
+
+    # ---- Frozen 13 December 2026 (review 6320864308 of 17227509), before the repair. ----
+
+    def _grant_by_renewal(self):
+        holder = self.sb.clone("bounded")
+        r = self.sb.run_frontier(holder, "claim", DC, "--by", "holder", "--investigation",
+                                 "cf-port", "--mechanism", "compact-flat:production-port",
+                                 "--question", "Port and run the compact flat half")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        session = _extract_session(r.stdout)
+        self.mod = _load_frontier_module(holder)
+        argv = ["frontier.py", "renew", CF_INV, "--session", session, "--queue-row", CF_RECIPE,
+                "--pin", self.pin, "--pr", "3207", "--review", "6320620950"]
+        with self._evidence(), mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(argv), 0)
+        return holder, session, argv
+
+    def _renew(self, argv, at=None):
+        clock = (mock.patch.object(self.mod, "now", return_value=at) if at is not None
+                 else contextlib.nullcontext())
+        with self._evidence(), clock, mock.patch.dict(os.environ, {"FRONTIER_PRESENCE": "off"}), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(self.mod.main(argv), 0)
+        return self.mod.holds()[CF_INV][1]
+
+    def test_grant_is_bounded_from_its_grant_time(self) -> None:
+        """Finding 1: renewals never carry the exclusive queue grant past grant time + 6 h."""
+        _holder, session, argv = self._grant_by_renewal()
+        lease = self.mod.holds()[CF_INV][1]
+        granted = dt.datetime.fromisoformat(lease["queue_granted_at"])
+        bound = granted + dt.timedelta(hours=self.mod.QUEUE_ROW_MAX_HOURS)
+        plain = ["frontier.py", "renew", CF_INV, "--session", session, "--hours", "24"]
+        for later in (3, 5):  # two plain renewals spaced inside the window
+            lease = self._renew(plain, at=granted + dt.timedelta(hours=later))
+            self.assertLessEqual(dt.datetime.fromisoformat(lease["expires"]), bound)
+            self.assertEqual(lease["queue_granted_at"], granted.isoformat())
+        # Asking for the same row again does not restart the clock.
+        lease = self._renew(argv, at=granted + dt.timedelta(hours=5, minutes=30))
+        self.assertEqual(lease["queue_granted_at"], granted.isoformat())
+        self.assertLessEqual(dt.datetime.fromisoformat(lease["expires"]), bound)
+        # A grant without its grant time is a malformed lease (fails closed).
+        damaged = {k: v for k, v in lease.items() if k != "queue_granted_at"}
+        self.assertIn("queue_granted_at", self.mod._lease_defect(damaged) or "")
+
+    def test_plain_renewal_after_the_row_lands_drops_the_grant(self) -> None:
+        """Finding 1: once master's queue lists the row, the queue file is released."""
+        holder, session, _argv = self._grant_by_renewal()
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        q = seed / QUEUE
+        q.write_text(q.read_text() + f"{CF_RECIPE}  research/cf  {CF_INV}\n")
+        _git(seed, "commit", "-qam", "the granted row lands")
+        _git(seed, "push", "-q", "origin", "master")
+        lease = self._renew(["frontier.py", "renew", CF_INV, "--session", session, "--hours", "8"])
+        self.assertNotIn(QUEUE, lease["owned_paths"])
+        for key in (*self.mod.QUEUE_ROW_LEASE_KEYS, "queue_granted_at"):
+            self.assertNotIn(key, lease)
+        # The ordinary queue owner is no longer excluded.
+        runner = self.sb.clone("after-row")
+        held = self.sb.run_frontier(runner, "claim", "run-a", "--by", "runner")
+        self.assertEqual(held.returncode, 0, held.stdout + held.stderr)
+
+    def _plan_commit(self, investigation, recipe="bench-plan"):
+        """Push a branch whose head registers `recipe` for `investigation`; return its SHA."""
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        _git(seed, "checkout", "-q", "-B", f"research/{recipe}-{investigation[-6:]}")
+        plan = seed / "bench" / "cooperative" / f"{recipe}.json"
+        plan.parent.mkdir(parents=True, exist_ok=True)
+        plan.write_text(json.dumps({"investigation": investigation}) + "\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-qm", f"register {recipe}")
+        sha = _git(seed, "rev-parse", "HEAD")
+        _git(seed, "push", "-q", "origin", "HEAD")
+        _git(seed, "checkout", "-q", "master")
+        return sha
+
+    def test_plan_registration_ties_the_pin_to_the_plan(self) -> None:
+        """Finding 2: a plan-registered grant needs the plan at the reviewed pin to name it."""
+        good = self._plan_commit(CF_INV)
+        seed = self.sb.seed
+        _git(seed, "merge", "-q", "--ff-only", f"research/bench-plan-{CF_INV[-6:]}")
+        _git(seed, "push", "-q", "origin", "master")  # master registers bench-plan for CF_INV
+        self._produce_and_release()
+        peer = self.sb.clone("plan-peer")
+        def pr_at(sha):
+            return dict(self.pr, head={"sha": sha, "ref": "research/x", "repo": {"full_name": "o/r"}})
+        def reviews_at(sha):
+            return [dict(self.reviews[0], commit_id=sha)]
+        # The seed commit carries no plan: any reviewed PR head will not do.
+        self.mod = _load_frontier_module(peer)
+        with self._evidence(pr=pr_at(self.pin), reviews=reviews_at(self.pin)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", self.pin, 3207,
+                                                                   6320620950))
+        self.assertIn("bench/cooperative/bench-plan.json", str(cm.exception))
+        # A head whose plan registers another investigation is refused too.
+        other = self._plan_commit(f"{DC}--someone-else")
+        with self._evidence(pr=pr_at(other), reviews=reviews_at(other)), \
+                self.assertRaises(SystemExit) as cm:
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", other, 3207,
+                                                                   6320620950))
+        self.assertIn("someone-else", str(cm.exception))
+        # The plan's own reviewed head is granted.
+        with self._evidence(pr=pr_at(good), reviews=reviews_at(good)), \
+                contextlib.redirect_stdout(io.StringIO()):
+            self.mod.claim_investigation(DC, "cf-port", "x", 8, mechanisms=["compact-flat:p"],
+                                         question="q", queue_row=("bench-plan", good, 3207,
+                                                                   6320620950))
+        self.assertEqual(self.mod.holds()[CF_INV][1]["queue_pin"], good)
+
+    def test_producer_self_review_is_ineligible(self) -> None:
+        """Stop test (2): the producer's own review never grants the row."""
+        self._produce_and_release()
+        peer = self.sb.clone("independence")
+        self.mod = _load_frontier_module(peer)
+        producer = self.mod.holds()[CF_INV][1]["instance"]
+        def body(text):
+            return [dict(self.reviews[0], body=text)]
+        for text, words in (("Verdict: FIT TO QUEUE", "Reviewer instance"),
+                            (f"Verdict: FIT TO QUEUE\nReviewer instance: {producer}", "producer")):
+            with self._evidence(reviews=body(text)), self.assertRaises(SystemExit) as cm:
+                self.mod.claim_investigation(DC, "cf-port", "x", 8,
+                                             mechanisms=["compact-flat:p"], question="q",
+                                             queue_row=(CF_RECIPE, self.pin, 3207, 6320620950))
+            self.assertIn(words, str(cm.exception))
+        live = self._resume(peer)  # the attested independent review is granted
+        self.assertEqual(live[CF_INV]["queue_review"], 6320620950)
 
 
 class TestProblemFormation(unittest.TestCase):
