@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "17:07Z: archived peer 10 (idle, completed, anticipatory-research-flow hold released, #3235 merged 020b1974, superseded #3229 preserved at preserve/anticipatory-research-flow-stage1, unpushed_work false). Peer 12 completed, performance-tradeoff-pressure hold live pending take-review of #3221; peer 2 waiting on #3217 (unpushed_work true); peer 4 watching a release until 17:40Z (unpushed_work true). admission-completion-deadlock: #3227 at 17227509 NOT YET FIT (review 6320864308), no repair holder; #3225 open. native archives=11; verified terminal retirements=0; outstanding custody=3",
+  "reason": "17:13Z: no archivable peer. Peer 12 completed, performance-tradeoff-pressure hold live pending take-review of #3221; peer 2 waiting on #3217 (unpushed_work true, not completed); peer 4 watching a release until 17:40Z (unpushed_work true, not completed). admission-completion-deadlock: #3227 at 17227509 NOT YET FIT (review 6320864308), no repair holder; #3225 open. native archives=11; verified terminal retirements=0; outstanding custody=3",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-13T17:07:37Z"
+  "updated_at": "2026-12-13T17:13:50Z"
 }
