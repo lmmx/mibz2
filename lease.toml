@@ -1,9 +1,9 @@
-id = "standing-instruction-context-budget"
+id = "anticipatory-research-flow"
 holder = "claude-code"
-instance = "f22b4736772a0e4d"
-session = "87f95f1e47ee"
-claimed_at = "2026-12-13T16:01:32+00:00"
-expires = "2026-12-14T00:01:32+00:00"
+instance = "4faa160c33ce3303"
+session = "7aad7fe2e6da"
+claimed_at = "2026-12-13T16:01:44+00:00"
+expires = "2026-12-14T00:01:44+00:00"
 owned_paths = []
 mechanisms = []
 base = "7171cff14cdaf966d34913c36eef057d60dea691"
