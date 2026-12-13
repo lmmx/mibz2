@@ -63,3 +63,27 @@ excursion threshold) structural census:
   - **PASS (Paid Net Speedup):** a selective policy reduces pinned thread CPU time for `(select + construct + walk)` AND full end-to-end `(scan + mtf + select + construct + walk + unrle + crc + fold)` by `>= 2.0%` (`median ratio <= 0.98`, non-overlapping range against `U16`) with zero parity errors.
   - **CONSERVATION OBSTRUCTION:** otherwise record the exact empirical conservation law (nanoseconds per eliminated retained row vs nanoseconds per walk visit, and `unit_work` / dictionary / step inflation), and trigger a distinct Stage 2 rescue (e.g., skipping dictionary interning for width-1 bands, zero-copy/fast-path RLE1+CRC skip on zero-quartet blocks, or direct selective-band island representation) without retrying an unchanged arm.
 - Budget: VM-only; no workstation i9 submission or production change.
+
+## 5. Stage 2 Rescue & Exact Thread-CPU Dissection (Appended After Stage 1 Census)
+
+Stage 1 Gate 0 passed 100% exactness across all 15 policies × 431 Wikidata blocks (`stage1_census.tsv`
+preserved intact), revealing two actionable findings before completing all 5 timed rounds (which timed
+out at 10 minutes wall under 12-peer 2-vCPU contention):
+
+1. **Methodological fix:** Stage 1's sub-stage timers used `Instant::now()` (wall clock), which was
+   inflated 6–7× by concurrent peers while total `cpu_ms` (`/proc/thread-self/schedstat`) stayed clean.
+   Stage 2 measures **every** sub-stage (`select`, `endpoint`, `wire`, `walk`, `unrle`, `crc`, `fold`)
+   and `Ref-Supplied-Island-C` acquisition in exact nanosecond thread CPU time using a reused file
+   descriptor on `/proc/thread-self/schedstat`.
+2. **Stage 2 Rescue Arms (frozen before Stage 2 timing):**
+   - **Candidate-filtered O(r_cand) selection:** skip all thin runs with `w < min_w` during symbol-bucket
+     scatter (cutting selection work 10×–50× for `min_w >= 4, 8, 17`).
+   - **Higher-base selective demotion/promotion (`L_base = 32`):** test `U32`, `S_fthin(32, 17)` (promote
+     width `17..=32` only when F-side zero-split), `S_iso(32, 17)`, `S_fthin(32, 8)`, and `S_iso(16, 4)`
+     / `S_iso(16, 8)` to test whether avoiding band-shattering `17..=32` strips beats `U16` in total paid CPU.
+   - **Uninterned width-1 rescue (`skip_u1_dedup`):** test skipping `Dictionary::contents` hash dedup on
+     width-1 bands for `S_iso` and `S_fthin_w4` to separate dictionary-hash cost from elimination-step cost.
+   - **Direct zero-quartet RLE1 bypass diagnostic:** measure how much of `unrle` + `crc` disappears when
+     blocks with zero RLE1 4-runs bypass the `unrle` copy pass (`pre_buf` -> direct `crc32` + `fold`),
+     closing the complete acquisition-to-delivery cost ledger against `Ref-Supplied-Island-C`.
+
