@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803453c0fa0ab8c6",
   "custody_deadline": "2026-12-13T03:45:08Z",
   "mode": "swarm",
-  "reason": "Preference swarm 8 active. Archived after verified completion: #3161, #3169, #3167 (holds released, unpushed_work=false). Remaining 5 working or awaiting their own CI/merge (#3160, #3166, #3168; workstation run and #3149 reproduction in flight; uncross-bound review). native archives=3; verified terminal retirements=3; outstanding custody=5",
+  "reason": "Preference swarm 8 active. Archived after verified completion: #3161, #3169, #3167, #3164 (holds released, unpushed_work=false). #3166 merged and hold released, peer awaiting idle; others on #3165/#3168 CI and a pending workstation run with #3149 reproduction. Incident (peer-reported): two peers independently validated the same uncross bound under different slugs (#3164/#3166). native archives=4; verified terminal retirements=4; outstanding custody=4",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-13T01:45:08Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-13T02:22:44Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-13T02:28:17Z"
 }
