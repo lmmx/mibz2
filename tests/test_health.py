@@ -8,11 +8,12 @@ absence from a complete observation counts as relief.
 
 from __future__ import annotations
 
+import contextlib
 import copy
+import io
 import importlib.util
 import json
 import pathlib
-import re
 import sys
 import tempfile
 import unittest
@@ -75,7 +76,7 @@ def clear_obs():
     }
 
 
-def snapshot(obs, now=NOW, activity=None, generator="g1"):
+def snapshot(obs, now=NOW, activity=None, generator="g1", sensors="s1"):
     mechs = [
         H.assess_code_red(obs["code-red"]),
         H.assess_incidents(obs["incidents"], now),
@@ -85,8 +86,22 @@ def snapshot(obs, now=NOW, activity=None, generator="g1"):
         H.assess_flow(obs["flow"], now),
     ]
     meta = {
-        "source": {"master": "a" * 40, "generator_revision": generator},
-        "activity": activity or {"incidents": 0, "flags": 0, "deltas": 0, "claims": 0},
+        "source": {
+            "master": "a" * 40,
+            "generator_revision": generator,
+            "revisions": {
+                H.GENERATOR_FILE: generator,
+                "frontier/tools/pressure_relief.py": sensors,
+            },
+        },
+        "activity": activity
+        or {
+            "incidents": 0,
+            "flags": 0,
+            "deltas": 0,
+            "claims": 0,
+            "incident_records_off_master": 0,
+        },
     }
     return H.assemble(mechs, meta, now)
 
@@ -163,11 +178,26 @@ class States(unittest.TestCase):
         )
         m = snapshot(obs)["mechanisms"][0]
         by = {c["key"]: c for c in m["conditions"]}
-        self.assertEqual(by["code-red:pr:8:admission-unobserved"]["state"], "unknown")
-        lineage = by["code-red:pr:9:investigation-lineage"]
+        self.assertEqual(by["code-red:pr:8"]["state"], "unknown")
+        self.assertEqual(by["code-red:pr:8"]["cause"], "admission-unobserved")
+        lineage = by["code-red:pr:9"]
+        self.assertEqual(lineage["cause"], "investigation-lineage")
         self.assertEqual(lineage["state"], "obstructed")
         self.assertIn("investigation-pr-recovery", lineage["summary"])
         self.assertIn("2 CODE RED alarm", m["summary"])
+
+    def test_unobserved_alarm_alone_is_never_healthy(self):
+        # Review finding: an alarm the sensor could not observe, with no sensor issues, read
+        # healthy on a "complete" observation.
+        obs = clear_obs()
+        obs["code-red"]["alarms"] = {
+            "admission-deadlock:12:" + "a" * 40: [("r", "producer-base ancestry unknown")]
+        }
+        s = snapshot(obs)
+        m = s["mechanisms"][0]
+        self.assertEqual(m["state"], "unknown")
+        self.assertEqual(m["completeness"], "partial")
+        self.assertNotEqual(s["overall"]["state"], "healthy")
 
     def test_regulation_is_not_obstruction(self):
         obs = clear_obs()
@@ -343,7 +373,13 @@ class AdmissionCapRegression(unittest.TestCase):
             s = snapshot(
                 obs,
                 now,
-                activity={"incidents": records, "flags": 0, "deltas": records, "claims": 0},
+                activity={
+                    "incidents": records,
+                    "flags": 0,
+                    "deltas": records,
+                    "claims": 0,
+                    "incident_records_off_master": 0,
+                },
             )
             episodes, _ = H.apply_history(s, episodes, now)
         cond = next(
@@ -419,6 +455,88 @@ class History(unittest.TestCase):
     def test_no_samples_no_trends(self):
         self.assertIsNone(H.history_trends({}, [], NOW)["since"])
 
+    def test_cause_change_or_unobserved_reading_is_not_relief(self):
+        # Review finding: a PR whose cause changed, or which the sensor could not fully
+        # observe, was recorded as verified relief while still obstructed.
+        head = "e" * 40
+        obs = clear_obs()
+        obs["code-red"]["alarms"] = {f"integration:12:{head}": [("r", "verified merge conflict")]}
+        eps, _ = H.apply_history(snapshot(obs), {}, NOW)
+        t1 = "2026-12-13T17:00:00Z"
+        obs["code-red"]["alarms"] = {
+            f"integration:12:{head}": [("r", "terminal check failure at exact head")]
+        }
+        eps, _ = H.apply_history(snapshot(obs, t1), eps, t1)
+        t2 = "2026-12-13T18:00:00Z"
+        obs["code-red"]["alarms"] = {
+            f"admission-deadlock:12:{head}": [
+                ("r", "exact diff was not observed; admission route unknown")
+            ]
+        }
+        eps, _ = H.apply_history(snapshot(obs, t2), eps, t2)
+        self.assertEqual(len(eps["episodes"]), 1)
+        e = eps["episodes"][0]
+        self.assertNotIn("ended_at", e)
+        self.assertEqual(e["causes"], ["merge-conflict", "check-failure"])
+        self.assertEqual(e["observations"], 2)
+        t3 = "2026-12-13T19:00:00Z"
+        eps, _ = H.apply_history(snapshot(clear_obs(), t3), eps, t3)
+        self.assertTrue(eps["episodes"][0]["relief"].startswith("verified"))
+
+    def test_partial_episodes_close_unverified_and_ghosts_are_not_aged(self):
+        # Review finding: on a chronically partial mechanism a vanished PR stayed open
+        # forever and was reported as an ever-longer open obstruction.
+        head = "e" * 40
+        obs = clear_obs()
+        obs["code-red"].update(
+            alarms={f"integration:5:{head}": [("r", "verified merge conflict")]},
+            issues=["PR scan bounded to 12 of 40"],
+        )
+        eps, _ = H.apply_history(snapshot(obs), {}, NOW)
+        partial = clear_obs()
+        partial["code-red"]["issues"] = ["PR scan bounded to 12 of 40"]
+        t1 = "2026-12-13T20:00:00Z"
+        eps, _ = H.apply_history(snapshot(partial, t1), eps, t1)
+        trends = H.history_trends(eps, [{"t": t1, "overall": "unknown", "m": {}}], t1)
+        ghost = trends["longest_open_obstructions"][0]
+        self.assertEqual(ghost["observed_hours"], 0)
+        self.assertEqual(ghost["unobserved_since"], t1)
+        t2 = "2026-12-14T21:00:00Z"
+        eps, _ = H.apply_history(snapshot(partial, t2), eps, t2)
+        e = eps["episodes"][0]
+        self.assertTrue(e["relief"].startswith("unverified: unseen"))
+        trends = H.history_trends(eps, [{"t": t2, "overall": "unknown", "m": {}}], t2)
+        self.assertEqual(trends["verified_reliefs"], 0)
+
+    def test_sensor_change_is_not_relief_and_survives_a_failed_run(self):
+        obs = clear_obs()
+        obs["code-red"]["alarms"] = {
+            "integration:7:" + "e" * 40: [("r", "verified merge conflict")]
+        }
+        eps, _ = H.apply_history(snapshot(obs), {}, NOW)
+        t1 = "2026-12-13T17:00:00Z"
+        failed = H.failed_snapshot("boom", t1)
+        eps, _ = H.apply_history(failed, eps, t1)
+        self.assertEqual(eps["revisions"][H.GENERATOR_FILE], "g1")
+        t2 = "2026-12-13T18:00:00Z"
+        eps, _ = H.apply_history(snapshot(clear_obs(), t2, sensors="s2"), eps, t2)
+        e = eps["episodes"][0]
+        self.assertTrue(e["relief"].startswith("unverified"), e["relief"])
+
+    def test_failed_count_read_does_not_inflate_activity(self):
+        # Review finding: an episode opened while a record count failed saw the whole
+        # off-master count as new records on the next good read.
+        obs = saturated_obs()
+        bad = {"incidents": 3, "flags": 0, "deltas": 3, "claims": 0}
+        good = dict(bad, incident_records_off_master=400)
+        eps, _ = H.apply_history(snapshot(obs, activity=bad), {}, NOW)
+        for i, t in enumerate(("2026-12-13T20:00:00Z", "2026-12-14T09:00:00Z")):
+            s = snapshot(saturated_obs(), t, activity=good)
+            eps, _ = H.apply_history(s, eps, t)
+        cond = next(c for c in s["mechanisms"][5]["conditions"] if c["state"] == "obstructed")
+        self.assertEqual(cond["episode"]["records_added"], 0)
+        self.assertFalse(cond["episode"]["persistent_despite_activity"])
+
 
 class Publication(unittest.TestCase):
     def test_bundle_layout_badges_and_history(self):
@@ -455,6 +573,27 @@ class Publication(unittest.TestCase):
             self.assertEqual(len(lines), 2)
             snap = json.loads((root / "current/health.json").read_text())
             self.assertEqual(snap["history"]["samples"], 2)
+
+    def test_failed_snapshot_publishes(self):
+        # Review finding: --from a failed snapshot crashed after writing, so the failure
+        # would never be published once the workflow stopped masking errors.
+        with tempfile.TemporaryDirectory() as d:
+            src = pathlib.Path(d) / "snap.json"
+            src.write_text(json.dumps(H.failed_snapshot("boom", NOW)))
+            out = pathlib.Path(d) / "out"
+            with contextlib.redirect_stdout(io.StringIO()):
+                rc = H.main(["--from", str(src), "--out", str(out)])
+            self.assertEqual(rc, 0)
+            snap = json.loads((out / "current/health.json").read_text())
+            self.assertEqual(snap["overall"]["state"], "unknown")
+
+    def test_publish_step_fails_closed(self):
+        # Review finding: errexit is ignored inside a function called in an AND-list, so a
+        # failed step could commit onto the master checkout and push it to the data branch.
+        wf = (REPO_ROOT / ".github/workflows/swarm-health.yml").read_text()
+        self.assertIn("bash -euo pipefail", wf)
+        self.assertNotIn("publish && exit 0", wf)
+        self.assertIn("git branch -D observatory/health", wf)
 
     def test_observatory_is_not_a_regulatory_dependency(self):
         """No mechanism imports or reads the observatory or its branch."""

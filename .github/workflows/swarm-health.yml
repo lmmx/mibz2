@@ -52,27 +52,37 @@ jobs:
           python3 frontier/tools/health.py --json > "$RUNNER_TEMP/snapshot.json"
           python3 -c "import json,sys; s=json.load(open(sys.argv[1])); print(s['overall']['state'], '-', s['overall']['summary']); print('sensor seconds:', s['source'].get('sensor_seconds'))" "$RUNNER_TEMP/snapshot.json"
       - name: Publish to observatory/health
-        run: |
-          set -euo pipefail
-          publish() {
+        env:
+          # Each attempt runs in its own shell with errexit, so any failed step ends that
+          # attempt. (errexit is ignored inside a function called from `f && ...`.)
+          PUBLISH: |
             rm -rf .health
             git worktree prune
-            if git fetch -q origin "+refs/heads/observatory/health:refs/remotes/origin/observatory/health" 2>/dev/null; then
+            git branch -D observatory/health 2>/dev/null || true
+            if git fetch -q origin "+refs/heads/observatory/health:refs/remotes/origin/observatory/health"; then
               git worktree add -q --detach .health origin/observatory/health
+            elif git ls-remote --exit-code origin refs/heads/observatory/health >/dev/null; then
+              echo "observatory/health exists but could not be fetched" >&2
+              exit 1
             else
               git worktree add -q --orphan -b observatory/health .health
             fi
+            # Write only into a worktree of its own, never into the master checkout.
+            test "$(git -C .health rev-parse --show-toplevel)" = "$PWD/.health"
             python3 frontier/tools/health.py --from "$RUNNER_TEMP/snapshot.json" --out .health
             git -C .health add -A
             state=$(python3 -c "import json; print(json.load(open('.health/current/health.json'))['overall']['state'])")
             master=$(git rev-parse --short=12 origin/master)
             git -C .health commit -qm "observe: ${state} at master ${master}"
             git -C .health push -q origin "HEAD:refs/heads/observatory/health"
-          }
+        run: |
+          set -uo pipefail
           # One writer at a time (concurrency group); a moved branch is re-read and the same
-          # snapshot re-applied to its history, never merged over it.
+          # snapshot re-applied to its history, never merged over it or force-pushed.
           for try in 1 2 3; do
-            publish && exit 0
+            if bash -euo pipefail -c "$PUBLISH"; then
+              exit 0
+            fi
             sleep $((try * 5))
           done
           exit 1

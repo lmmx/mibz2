@@ -317,6 +317,20 @@
       if (open.has(d.id || d.dataset.key)) d.open = true;
     });
     root.dataset.observed = snap.observed_at;
+    root.dataset.stale = now.stale ? "1" : "0";
+  }
+
+  /* The minute tick: while the reading's freshness verdict is unchanged, only the banner (its
+     age) is rebuilt, so the reader keeps scroll, focus and selection; when the reading goes
+     stale, everything is redrawn as stale. */
+  function tick(root, snap, ctx) {
+    const now = current(snap);
+    const first = root.firstElementChild;
+    if (root.dataset.stale !== (now.stale ? "1" : "0") || !first || !first.classList.contains("hl-banner")) {
+      render(root, snap, ctx);
+      return;
+    }
+    root.replaceChild(banner(root, snap, ctx), first);
   }
 
   function failure(root, why) {
@@ -349,7 +363,12 @@
     if (!root || root.dataset.started) return;
     root.dataset.started = "1";
     let last = null;
-    const refresh = () => load(root).then(({ snap, ctx }) => { last = { snap, ctx }; render(root, snap, ctx); })
+    const refresh = () => load(root).then(({ snap, ctx }) => {
+        /* The same observation again: only the age changes, so do not redraw under the reader. */
+        const same = last && !last.ctx.refreshError && last.snap.observed_at === snap.observed_at && last.ctx.sha === ctx.sha;
+        last = { snap, ctx };
+        if (same) tick(root, snap, ctx); else render(root, snap, ctx);
+      })
       .catch((e) => {
         if (last) {
           last = { snap: last.snap, ctx: { ...last.ctx, refreshError: e.message } };
@@ -358,14 +377,14 @@
       });
     refresh();
     clearInterval(timer);
-    /* Look again every five minutes while open; re-render every minute so the age, and a
-       reading going stale, are always current even when nothing new arrives. */
-    let tick = 0;
+    /* Look again every five minutes while open; every minute bring the age, and a reading
+       going stale, up to date even when nothing new arrives. */
+    let ticks = 0;
     timer = setInterval(() => {
       if (!document.body.contains(root)) { clearInterval(timer); return; }
-      tick += 1;
-      if (tick % 5 === 0 && !document.hidden) refresh();
-      else if (last) render(root, last.snap, last.ctx);
+      ticks += 1;
+      if (ticks % 5 === 0 && !document.hidden) refresh();
+      else if (last) tick(root, last.snap, last.ctx);
     }, 60000);
   }
   if (window.document$ && typeof window.document$.subscribe === "function") window.document$.subscribe(init);

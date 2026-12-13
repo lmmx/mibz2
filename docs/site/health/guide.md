@@ -7,8 +7,10 @@ description: "How to read mibz2's swarm health observatory: what each indicator 
 The [Swarm health](index.md) page is the overview. The same observation is available as
 [JSON](https://raw.githubusercontent.com/lmmx/mibz2/observatory/health/current/health.json),
 as a [plain summary](https://github.com/lmmx/mibz2/blob/observatory/health/current/summary.md)
-and as the badges in the repository's README. All three come from one snapshot, so they
-cannot disagree.
+and as the badges in the repository's README. All three are written together from one
+snapshot. They can still differ when you look at them, because badge images are cached for
+ten minutes or more, and a page that fails to refresh keeps showing its last reading. Each
+of them says when its observation was taken.
 
 ## Where to look
 
@@ -163,5 +165,10 @@ conditions itself. The observer is a check on that progress, not a dependency of
 - The CODE RED sensor checks the exact heads of at most twelve linked pull requests per
   observation, as `brief` does. That limit makes the mechanism *partial*, and its alarms
   that depend on unchecked heads read *unknown*.
-- Changes to the observatory's own classifier end the open episodes as *unverified*, so a
-  renamed condition is never counted as relief.
+- A condition that disappears when the observatory's classifier, or the sensor code its
+  mechanism reads, has changed is recorded as an *unverified* ending, never as relief. The
+  sensor files each mechanism depends on are listed in `SENSOR_FILES` in `health.py`. A
+  condition that stays visible across such a change keeps its episode.
+- A condition unseen for 24 hours in *partial* observations of its mechanism (for example a
+  pull request outside the CODE RED sensor's bounded scan) ends as *unverified*. It is
+  neither relief nor a still-open obstruction.

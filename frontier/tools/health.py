@@ -99,6 +99,19 @@ FLAG_OVERDUE_DAYS = 7  # an open flag on live work older than this: undispositio
 STERILE_HOURS = 12  # a condition observed this long ...
 STERILE_RECORDS = 3  # ... while this many administrative records were added
 EPISODE_RETENTION_DAYS = 90
+UNOBSERVED_CLOSE_HOURS = 24  # an open episode unseen this long in partial observations ends
+# The sensor code each mechanism's reading depends on, besides health.py itself. When one of
+# these changes, a condition that vanishes at that observation may have been reclassified
+# rather than relieved, so its ending is recorded as unverified.
+SENSOR_FILES = {
+    "code-red": ("frontier/tools/pressure_relief.py", "frontier/tools/frontier.py"),
+    "incidents": ("frontier/tools/swarm.py",),
+    "flags": ("frontier/tools/frontier.py",),
+    "workstation": ("frontier/tools/frontier.py",),
+    "convergence": ("frontier/tools/convergence.py", "frontier/tools/frontier.py"),
+    "flow": ("frontier/tools/swarm.py", "frontier/tools/frontier.py"),
+}
+GENERATOR_FILE = "frontier/tools/health.py"
 RECENT_HOURS = 6  # integration throughput window
 
 
@@ -212,7 +225,13 @@ def unavailable(mid, error, sources=()):
 
 def _settle(mid, conds, completeness, issues, *, clear, metrics=None, relief="", sources=()):
     """Mechanism state from its conditions: obstruction wins even when partial; with no
-    pathology, a partial observation is unknown, not healthy."""
+    pathology, a partial observation is unknown, not healthy. A condition the sensor could
+    not fully observe makes the observation partial, whatever the sensor's own issues say."""
+    issues = list(issues)
+    unseen = sum(1 for c in conds if c["state"] == "unknown")
+    if unseen and completeness == "complete":
+        completeness = "partial"
+        issues.append(f"{unseen} condition(s) could not be fully observed")
     if any(c["state"] == "obstructed" for c in conds):
         state = "obstructed"
     elif completeness != "complete":
@@ -327,7 +346,8 @@ def assess_code_red(obs):
         by_cause[cause] = by_cause.get(cause, 0) + 1
         conds.append(
             condition(
-                f"code-red:pr:{n}:{cause}",
+                # One episode per PR: a change of cause is the same unrelieved PR.
+                f"code-red:pr:{n}",
                 state,
                 f"PR #{n} ({info.get('title', 'title unknown')}): {why}.{note}",
                 cause=cause,
@@ -1064,61 +1084,118 @@ def stale_check(snapshot, now):
 # ---------------------------------------------------------------- history
 
 
+def _activity_total(activity):
+    """Administrative record total, or None unless every count was read: a total over a
+    failed read would make the next good read look like a burst of new records."""
+    keys = ("incidents", "flags", "deltas", "claims", "incident_records_off_master")
+    values = [(activity or {}).get(k) for k in keys]
+    if any(type(v) is not int for v in values):
+        return None
+    return sum(values)
+
+
+def _reclassified(previous, current):
+    """Mechanisms whose classifier or sensor code changed between two observations."""
+    if not previous or not current:
+        return set()
+    if previous.get(GENERATOR_FILE) != current.get(GENERATOR_FILE):
+        return {mid for mid, _, _ in MECHANISMS}
+    return {
+        mid
+        for mid, files in SENSOR_FILES.items()
+        if any(previous.get(f) != current.get(f) for f in files)
+    }
+
+
 def apply_history(snapshot, episodes, now):
     """Update the condition-episode ledger and annotate each condition with its episode.
 
-    An episode opens when a condition key is first observed and stays open while observed.
-    It ends with *verified relief* only when the key is absent from a complete observation of
-    its mechanism; a partial or unavailable observation leaves it open and unverified. Each
-    episode records how many administrative records (incidents, flags, deltas, claims) were
-    added while it lasted, so a condition that persists despite reports and corrective
-    contributions is visible as such. Returns (episodes, sample).
+    An episode opens when a condition key is first observed as obstructed or regulating and
+    stays open while observed. A condition the sensor could not fully observe (state unknown)
+    holds its episode open without counting as an observation. An episode ends with
+    *verified relief* only when its key is absent from a complete observation of its
+    mechanism and the code that classifies it is unchanged. It ends unverified when that code
+    changed, or when it has gone unseen for UNOBSERVED_CLOSE_HOURS in partial observations.
+    Each episode records how many administrative records (incidents, flags, deltas, claims)
+    were added while it lasted, so a condition that persists despite reports and corrective
+    contributions is visible as such. Returns (ledger, sample).
     """
     now = _t(now)
     if isinstance(episodes, dict):
-        previous_generator = episodes.get("generator")
+        previous_revisions = episodes.get("revisions")
         episodes = episodes.get("episodes") or []
     else:
-        previous_generator = None
-    generator = (snapshot.get("source") or {}).get("generator_revision")
-    reclassified = bool(previous_generator and generator and previous_generator != generator)
+        previous_revisions = None
+    source = snapshot.get("source") or {}
+    current_revisions = source.get("revisions")
+    # A failed observation carries no revisions: keep the last known ones, so a code change
+    # across a failed run is still detected at the next good one.
+    revisions = current_revisions or previous_revisions
+    reclassified = _reclassified(previous_revisions, current_revisions)
     episodes = [dict(e) for e in episodes or []]
-    activity = snapshot.get("activity") or {}
-    total = sum(v for v in activity.values() if type(v) is int)
+    total = _activity_total(snapshot.get("activity"))
     open_by_key = {e["key"]: e for e in episodes if not e.get("ended_at")}
-    seen = set()
+    seen, held = set(), set()
     for m in snapshot["mechanisms"]:
         for c in m["conditions"]:
+            key = c["key"]
+            e = open_by_key.get(key)
+            if c["state"] == "unknown":
+                # Present but not fully observed: neither an observation nor relief.
+                if e is not None:
+                    held.add(key)
+                    c["episode"] = {
+                        "first_observed": e["first_observed"],
+                        "observed_hours": hours(e["first_observed"], now),
+                        "observations": e["observations"],
+                        "recurrence": e.get("recurrence", 0),
+                        "records_added": None,
+                        "persistent_despite_activity": False,
+                        "not_fully_observed": True,
+                    }
+                continue
             if c["state"] not in ("obstructed", "regulating"):
                 continue
-            key = c["key"]
             seen.add(key)
-            e = open_by_key.get(key)
             if e is None:
                 prior = [x for x in episodes if x["key"] == key and x.get("ended_at")]
                 e = {
                     "key": key,
                     "mechanism": m["id"],
                     "cause": c["cause"],
+                    "causes": [c["cause"]],
                     "first_observed": iso(now),
                     "observations": 0,
                     "records_at_start": total,
+                    "records_since": iso(now) if total is not None else None,
                     "recurrence": len(prior),
                     "worst": c["state"],
                 }
                 episodes.append(e)
                 open_by_key[key] = e
+            if e.get("records_at_start") is None and total is not None:
+                e["records_at_start"], e["records_since"] = total, iso(now)
+            e.pop("unobserved_since", None)
             e["last_observed"] = iso(now)
             e["observations"] += 1
             e["state"] = c["state"]
+            e["cause"] = c["cause"]
+            causes = e.setdefault("causes", [e["cause"]])
+            if c["cause"] not in causes:
+                causes.append(c["cause"])
             e["summary"] = c["summary"][:200]
             e["worst"] = worst([e.get("worst", "healthy"), c["state"]])
             dur = hours(e["first_observed"], now)
-            added = total - e.get("records_at_start", total) if total else None
+            added = (
+                total - e["records_at_start"]
+                if total is not None and e.get("records_at_start") is not None
+                else None
+            )
+            counted = hours(e.get("records_since"), now) if e.get("records_since") else None
             sterile = (
                 c["state"] == "obstructed"
-                and dur is not None
-                and dur >= STERILE_HOURS
+                and counted is not None
+                and counted >= STERILE_HOURS
                 and added is not None
                 and added >= STERILE_RECORDS
             )
@@ -1132,12 +1209,13 @@ def apply_history(snapshot, episodes, now):
             }
     complete = {m["id"] for m in snapshot["mechanisms"] if m["completeness"] == "complete"}
     for key, e in open_by_key.items():
-        if key in seen:
+        if key in seen or key in held:
             continue
-        if reclassified:
-            # The classifier changed: a vanished key may be a renamed one. Not relief.
+        last = e.get("last_observed") or e["first_observed"]
+        if e["mechanism"] in reclassified:
+            # The classifying code changed: a vanished key may be a reclassified one.
             e["ended_at"] = iso(now)
-            e["relief"] = "unverified: ended at a change of the observatory's own classifier"
+            e["relief"] = "unverified: ended at a change of the code that classifies this mechanism"
             e["duration_hours"] = hours(e["first_observed"], now)
         elif e["mechanism"] in complete:
             e["ended_at"] = iso(now)
@@ -1145,11 +1223,19 @@ def apply_history(snapshot, episodes, now):
             e["duration_hours"] = hours(e["first_observed"], now)
         else:
             e["unobserved_since"] = e.get("unobserved_since") or iso(now)
+            gone = hours(e["unobserved_since"], now)
+            if gone is not None and gone >= UNOBSERVED_CLOSE_HOURS:
+                e["ended_at"] = iso(now)
+                e["relief"] = (
+                    f"unverified: unseen for {UNOBSERVED_CLOSE_HOURS} h in partial "
+                    "observations of its mechanism"
+                )
+                e["duration_hours"] = hours(e["first_observed"], last)
     cutoff = now - dt.timedelta(days=EPISODE_RETENTION_DAYS)
     episodes = [e for e in episodes if not e.get("ended_at") or _t(e["ended_at"]) >= cutoff]
     sample = {
         "t": iso(now),
-        "master": (snapshot.get("source") or {}).get("master", "")[:12],
+        "master": (source.get("master") or "")[:12],
         "overall": snapshot["overall"]["state"],
         "m": {
             m["id"]: [
@@ -1161,7 +1247,7 @@ def apply_history(snapshot, episodes, now):
         },
         "records": total,
     }
-    return {"generator": generator, "episodes": episodes}, sample
+    return {"revisions": revisions, "episodes": episodes}, sample
 
 
 def history_trends(episodes, samples, now):
@@ -1188,6 +1274,12 @@ def history_trends(episodes, samples, now):
     for e in verified:
         by_mech.setdefault(e["mechanism"], []).append(e.get("duration_hours") or 0)
     open_eps = [e for e in episodes if not e.get("ended_at") and e.get("worst") == "obstructed"]
+
+    def held_hours(e):
+        # An episode not seen lately is measured to its last sighting, not to now.
+        end = e.get("last_observed") if e.get("unobserved_since") else now
+        return hours(e["first_observed"], end)
+
     oldest = sorted(open_eps, key=lambda e: e["first_observed"])[:10]
     return {
         "since": first,
@@ -1202,8 +1294,9 @@ def history_trends(episodes, samples, now):
             {
                 "key": e["key"],
                 "first_observed": e["first_observed"],
-                "observed_hours": hours(e["first_observed"], now),
+                "observed_hours": held_hours(e),
                 "recurrence": e.get("recurrence", 0),
+                "unobserved_since": e.get("unobserved_since"),
             }
             for e in oldest
         ],
@@ -1861,14 +1954,18 @@ def collect(now=None, can=None):
         )
     activity = _guard(activity_counts, f)
     run = os.environ.get("GITHUB_RUN_ID")
-    rc, gen = f.git("rev-parse", "HEAD:frontier/tools/health.py")
+    revisions = {}
+    for path in sorted({GENERATOR_FILE, *(p for v in SENSOR_FILES.values() for p in v)}):
+        rc, blob_id = f.git("rev-parse", f"HEAD:{path}")
+        revisions[path] = blob_id.strip()[:12] if rc == 0 else None
     meta = {
         "source": {
             "repository": REPO,
             "master": master,
             "checkout": head,
             "generator": "frontier/tools/health.py",
-            "generator_revision": gen[:12] if rc == 0 else None,
+            "generator_revision": revisions.get(GENERATOR_FILE),
+            "revisions": revisions,
             "capabilities_assumed": sorted(can),
             "workflow_run": f"{GH}/actions/runs/{run}" if run else None,
             "collection_seconds": round(time.monotonic() - started, 1),
@@ -1962,7 +2059,7 @@ def main(argv=None):
     else:
         print(
             f"health {snap['overall']['state']}: {snap['overall']['summary']} "
-            f"({snap['source']['collection_seconds']} s) -> {args.out}"
+            f"({snap['source'].get('collection_seconds', '?')} s) -> {args.out}"
         )
     return 0
 
