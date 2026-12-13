@@ -1,11 +1,11 @@
 id = "pulse-durable-terminal-receipts"
 holder = "claude-code"
-instance = "8bd7f54a84bc571d"
-session = "bf720f4b5dd7"
-claimed_at = "2026-12-07T00:41:21+00:00"
-expires = "2026-12-07T08:41:21+00:00"
+instance = "72258c955e21fefc"
+session = "b9fbcd520618"
+claimed_at = "2026-12-13T22:41:56+00:00"
+expires = "2026-12-14T06:41:56+00:00"
 owned_paths = []
 mechanisms = []
-base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
-released = true
+base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
+released = false
 purpose = "consolidation"
