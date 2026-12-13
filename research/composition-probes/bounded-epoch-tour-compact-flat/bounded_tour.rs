@@ -8,7 +8,15 @@
 #![forbid(unsafe_code)]
 #![allow(dead_code)]
 
-use super::{long_word, INLINE, LONG};
+use super::INLINE;
+#[cfg(any(
+    tour_96vec,
+    tour_epoch,
+    tour_paged16,
+    tour_paged_packed,
+    tour_paged16_shared
+))]
+use super::{long_word, LONG};
 use std::sync::atomic::{AtomicU64, AtomicUsize, Ordering::Relaxed};
 
 // Telemetry counters (always cheap relaxed atomics outside inner loops)
