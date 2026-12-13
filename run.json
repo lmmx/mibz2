@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "8507c007f813ee28",
   "custody_deadline": "2026-12-13T20:43:23Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 2; shared preference: completing existing independently reviewed physical decoder implementations and experiments through integration, workstation queueing, execution and evidence readback; mature unheld investigations stranded by administrative obstruction first, following actual recovery dependencies; no new speculative prototypes or duplicate registration. Custody deadline 20:43:23Z; no refill or successor.",
+  "reason": "pref swarm, owner bound 2; shared preference: completing existing independently reviewed physical decoder implementations and experiments through integration, workstation queueing, execution and evidence readback. Requested 2, started 2, refused 0. Custody deadline 20:43:23Z; no refill or successor. native archives=0; verified terminal retirements=0; outstanding custody=2",
   "requested": 2,
-  "started": null,
+  "started": 2,
   "started_at": "2026-12-13T18:43:23Z",
-  "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-13T18:43:28Z"
+  "state": "active",
+  "unarchived": 2,
+  "updated_at": "2026-12-13T18:43:55Z"
 }
