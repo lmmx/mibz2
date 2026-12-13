@@ -1,0 +1,11 @@
+id = "release-swarm-scope"
+holder = "claude-code"
+instance = "09fdb2cdcb98dabb"
+session = "416e562abf4b"
+claimed_at = "2026-12-13T16:02:21+00:00"
+expires = "2026-12-14T00:02:21+00:00"
+owned_paths = []
+mechanisms = []
+base = "7171cff14cdaf966d34913c36eef057d60dea691"
+released = false
+purpose = "consolidation"
