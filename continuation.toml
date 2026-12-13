@@ -1,0 +1,11 @@
+action = "issuer-ci"
+by = "codex"
+claim = "scanner-worker-swap"
+critical = false
+declared_at = 1797122429
+dep = "pr:3154@b772bec115f1d46c3ad7f6020575ad7b1af7336d"
+independent = false
+key = "scanner-worker-swap--issuer-ci"
+next = "Exact CI for issuer validation only under #3153. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
+priority = 1
+state = "waiting"
