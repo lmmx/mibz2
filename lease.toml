@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Integrate the independently reviewed #3104 registration of the supplied deferred-placement diagnostic at exact head 4adb481e; no run admission, queue row or signal."
 checkpoint = "work"
 base = "b6e0b9cc378a9a071be124b4685b37236e0cab51"
-released = false
+released = true
