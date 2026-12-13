@@ -1,0 +1,26 @@
+{
+  "wikidata.bz2": {
+    "bytes": 11854933,
+    "sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915"
+  },
+  "wikidata_1stream.bz2": {
+    "bytes": 11854779,
+    "sha256": "8e7c8d8e110602b0aa81a1bd7eb2660ea43e566d0e2d4aef4e2a96fd3d23ae22"
+  },
+  "text.bz2": {
+    "bytes": 1931631,
+    "sha256": "e523044603ffb867f84a78453bcd79ec46d979da5e3bbbde703c070ca4607dcf"
+  },
+  "random.bz2": {
+    "bytes": 8425687,
+    "sha256": "39e7edc66b655fdd5eba9fc684dc19f13ec98b814f6eb9f02894f0a089c73a4c"
+  },
+  "runs.bz2": {
+    "bytes": 12322,
+    "sha256": "1bb9662522f98d68de026145c885869a247c88700ba8a834bff34ce0a2f8a357"
+  },
+  "multistream_mixed.bz2": {
+    "bytes": 783989,
+    "sha256": "8bec90dc700492f765b4aa4298fb0face3a61cd3f9b3df04706660c5d3864561"
+  }
+}
