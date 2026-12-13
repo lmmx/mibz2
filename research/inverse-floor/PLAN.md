@@ -8832,3 +8832,17 @@ within each (k−1)-prefix interval. Conjecture four suffices
 to witness ambiguity or connect the class. Require complete
 original occurrence ranks and one lap. No compression or CRC
 conditions. Retain the first obstruction at each step.
+
+CQ c · ./lchange.sh. 102,859 ambiguous occurrences
+in 14,967 primitive classes, every class connected by
+Hamming ≤4 in L. 12,539 disconnect at ≤3, binary length
+six already sufficient.
+
+CQ d · Strengthen. Conjecture every class is connected
+by edges consisting of exactly two adjacent transpositions
+of unequal L letters in the given (k−1)-intervals. The
+intermediate L has two cycles, then returns to one.
+Test same exhaustive scope, plus beyond where feasible.
+This would make the exact threshold a maximum over pairs
+of nearby or crossing gaps at L run boundaries. Seek proof
+via paths through columns, eliminating high cycle-count peaks.
