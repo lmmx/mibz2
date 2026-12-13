@@ -1,0 +1,13 @@
+id = "explore--concurrent-discovery-validation"
+holder = "claude-code"
+instance = "5c939c1e8f670dfc"
+session = "5bcb01749252"
+claimed_at = "2026-12-13T01:51:06+00:00"
+expires = "2026-12-13T09:51:06+00:00"
+owned_paths = ["research/explorations/concurrent-discovery-validation/"]
+mechanisms = ["concurrent-first-discovery-independent-check"]
+programmes = ["explore"]
+question = "Does Persistent III's concurrent first discovery theorem (research/inverse-floor/convergence.md at 9988f73a: each strip issued exactly once as a primitive, called bodies occur exactly w times, no cyclic wait, every lane executes a prefix of the fixed ideal grammar) survive an independent from-definitions reimplementation and exhaustive/random small-case checking under adversarial interleavings, and do the committed Wikidata x1 concurrency counts (22,532,290 actions; 8 lanes stride 256 at 90.99%) reproduce from the pin?"
+draws_on = ["9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/convergence.md"]
+base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
+released = false
