@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "08563c18cef52fec",
   "custody_deadline": "2026-12-13T23:29:59Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: completing the existing investigation-lineage recovery implementation (fix/investigation-integration-projection-r2 at cfef14f6d0), independently verified and integrated, demonstrating accurate classification of the affected investigation PRs; all existing safeguards kept. Owner discharged its #2291 dependency (#3264).",
+  "reason": "pref swarm, owner bound 1, started 1 (no refusal); shared preference: completing investigation-lineage recovery (fix/investigation-integration-projection-r2 at cfef14f6d0) with independent verification, integration and demonstrated classification of affected investigation PRs. Custody deadline 23:29:59Z.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-13T21:29:59Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-13T21:30:04Z"
+  "updated_at": "2026-12-13T21:30:19Z"
 }
