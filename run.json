@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
-  "blocked": 1,
+  "blocked": 0,
   "custodian": "12ded2d7ece511ae",
   "custody_deadline": "2026-12-13T20:24:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1 (admission/work-completion correction). Final 19:02Z: peer idle and completed, unpushed_work=false, departure check passed. Merged #3225, #3221 (independent review), #3239, #3244; #3227 repair at d8bd5fc2 on frontier/admission-completion-deadlock-repair awaiting take-review. Left unarchived: hold/sensed-remedy-single-acquisition (session 9b4ba48b619e) still live, finish-review refuses on ancestry after rebase (incident 2026-12-13T185206Z-5e7a91); owner release requested in needs_louis; lease expires 2026-12-14T02:40Z. No refill, successor, flux or pulse; no further wakeup armed. native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner release)",
+  "reason": "pref swarm, owner bound 1 (admission/work-completion correction), final. Requested 1, started 1, refused 0; no refill, successor, flux or pulse. Peer merged #3225, #3221 (independent review), #3239, #3244; #3227 repair preserved at d8bd5fc2 on frontier/admission-completion-deadlock-repair. Owner authorised the one-off exact-tip release of hold/sensed-remedy-single-acquisition: verified identity, terminal merge 8172fb52 and patch-identical rebase, CAS 5bbd8470 -> 9fb8f1d8, readback verified on origin; evidence PR #3248. Peer then completed, idle, unpushed_work=false, all holds released: natively archived. Incidents: 2026-12-13T185206Z-5e7a91 (peer; resolved by owner release). native archives=1; verified terminal retirements=1; outstanding custody=0",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-13T18:24:50Z",
-  "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-13T19:02:29Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T19:05:56Z"
 }
