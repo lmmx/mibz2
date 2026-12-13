@@ -685,18 +685,28 @@ pub mod simd {
             "branchless WPIP requires 64-byte buffer slack"
         );
         let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= total_len,
+            "phys_offs end exceeds total_len"
+        );
         suf_buf.resize(k, 0);
         let mut s = 0u32;
         for &id in order.iter().rev() {
             let p = id as usize;
-            *suf_buf.get_unchecked_mut(p) = s;
-            s += *phys_offs.get_unchecked(p + 1) - *phys_offs.get_unchecked(p);
+            suf_buf[p] = s;
+            let a = phys_offs[p];
+            let b = phys_offs[p + 1];
+            debug_assert!(a <= b);
+            s += b - a;
         }
+        assert_eq!(s as usize, total_len, "piece lengths must sum to total_len");
         let base = phys.as_ptr();
         let mut st = WpipState::new();
         for p in 0..k {
             let a = *phys_offs.get_unchecked(p) as usize;
             let b = *phys_offs.get_unchecked(p + 1) as usize;
+            debug_assert!(a <= b && b <= total_len);
             let suf = *suf_buf.get_unchecked(p) as usize;
             st.feed_piece_branchless_x512(base.add(a), b - a, suf);
         }
@@ -712,18 +722,25 @@ pub mod simd {
         total_len: usize,
     ) -> u32 {
         assert!(phys.len() >= total_len + 16, "WPIP requires 16-byte buffer slack");
+        let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= total_len,
+            "phys_offs end exceeds total_len"
+        );
         let base = phys.as_ptr();
         let mut st = WpipState::new();
         let mut suf = 0usize;
         for &id in order.iter().rev() {
             let p = id as usize;
-            let a = *phys_offs.get_unchecked(p) as usize;
-            let b = *phys_offs.get_unchecked(p + 1) as usize;
+            let a = phys_offs[p] as usize;
+            let b = phys_offs[p + 1] as usize;
+            debug_assert!(a <= b && b <= total_len);
             let len = b - a;
             st.feed_piece(base.add(a), len, suf);
             suf += len;
         }
-        debug_assert_eq!(suf, total_len);
+        assert_eq!(suf, total_len, "piece lengths must sum to total_len");
         st.finish(total_len)
     }
 
@@ -738,19 +755,25 @@ pub mod simd {
     ) -> u32 {
         assert!(phys.len() >= total_len + 16, "WPIP requires 16-byte buffer slack");
         let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= total_len,
+            "phys_offs end exceeds total_len"
+        );
         suf_buf.resize(k, 0);
         let mut s = 0u32;
         for &id in order.iter().rev() {
             let p = id as usize;
-            *suf_buf.get_unchecked_mut(p) = s;
-            s += *phys_offs.get_unchecked(p + 1) - *phys_offs.get_unchecked(p);
+            suf_buf[p] = s;
+            s += phys_offs[p + 1] - phys_offs[p];
         }
-        debug_assert_eq!(s as usize, total_len);
+        assert_eq!(s as usize, total_len, "piece lengths must sum to total_len");
         let base = phys.as_ptr();
         let mut st = WpipState::new();
         for p in 0..k {
             let a = *phys_offs.get_unchecked(p) as usize;
             let b = *phys_offs.get_unchecked(p + 1) as usize;
+            debug_assert!(a <= b && b <= total_len);
             let suf = *suf_buf.get_unchecked(p) as usize;
             st.feed_piece(base.add(a), b - a, suf);
         }
@@ -768,13 +791,19 @@ pub mod simd {
     ) -> u32 {
         assert!(phys.len() >= total_len + 16, "WPIP requires 16-byte buffer slack");
         let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= total_len,
+            "phys_offs end exceeds total_len"
+        );
         suf_buf.resize(k, 0);
         let mut s = 0u32;
         for &id in order.iter().rev() {
             let p = id as usize;
-            *suf_buf.get_unchecked_mut(p) = s;
-            s += *phys_offs.get_unchecked(p + 1) - *phys_offs.get_unchecked(p);
+            suf_buf[p] = s;
+            s += phys_offs[p + 1] - phys_offs[p];
         }
+        assert_eq!(s as usize, total_len, "piece lengths must sum to total_len");
         let base = phys.as_ptr();
         let mut st0 = WpipState::new();
         let mut st1 = WpipState::new();
@@ -814,20 +843,27 @@ pub mod simd {
         total_exp_len: usize,
         suf_buf: &mut Vec<u32>,
     ) -> u32 {
+        let k = order.len();
+        assert_eq!(raw_offs.len(), k + 1, "raw_offs must have k + 1 entries");
+        assert_eq!(piece_exp_lens.len(), k, "piece_exp_lens must have k entries");
+        assert_eq!(edit_ranges.len(), k + 1, "edit_ranges must have k + 1 entries");
+        assert!(
+            *edit_ranges.last().unwrap() as usize <= edits.len(),
+            "edit_ranges exceeds edits len"
+        );
         let raw_total = *raw_offs.last().unwrap() as usize;
         assert!(
             raw_phys.len() >= raw_total + 16,
             "raw_edit_wpip requires 16-byte buffer slack"
         );
-        let k = order.len();
         suf_buf.resize(k, 0);
         let mut s = 0u32;
         for &id in order.iter().rev() {
             let p = id as usize;
-            *suf_buf.get_unchecked_mut(p) = s;
-            s += *piece_exp_lens.get_unchecked(p);
+            suf_buf[p] = s;
+            s += piece_exp_lens[p];
         }
-        debug_assert_eq!(s as usize, total_exp_len);
+        assert_eq!(s as usize, total_exp_len, "expanded lengths must sum to total_exp_len");
         let base = raw_phys.as_ptr();
         let mut st = WpipState::new();
         for p in 0..k {
@@ -846,6 +882,7 @@ pub mod simd {
             for idx in (e0..e1).rev() {
                 let ed = *edits.get_unchecked(idx);
                 let epos = ed.pos_in_piece as usize;
+                debug_assert!(epos < raw_end);
                 let tail_start = epos + 1;
                 if tail_start < raw_end {
                     let tlen = raw_end - tail_start;
@@ -1277,20 +1314,251 @@ pub mod simd {
         order: &[u32],
         total_len: usize,
     ) -> u32 {
+        let k = order.len();
+        assert_eq!(digests.len(), k, "digests must have k entries");
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
         let mut acc0 = _mm_setzero_si128();
         let mut suf = 0usize;
         for &id in order.iter().rev() {
             let p = id as usize;
-            let c = *digests.get_unchecked(p) as i64;
-            let len = (*phys_offs.get_unchecked(p + 1) - *phys_offs.get_unchecked(p)) as usize;
+            let c = digests[p] as i64;
+            let len = (phys_offs[p + 1] - phys_offs[p]) as usize;
             let w = weight_plain(suf);
             // deg(c * w) <= 31 + 62 = 93 < 128!
             acc0 = _mm_xor_si128(acc0, _mm_clmulepi64_si128(_mm_cvtsi64_si128(c), w, 0x00));
             suf += len;
         }
-        debug_assert_eq!(suf, total_len);
+        assert_eq!(suf, total_len, "piece lengths must sum to total_len");
         let linear = barrett_reduce_128(acc0);
         !(init_term(total_len) ^ linear)
+    }
+
+    /// Addendum Control A1b / W2: Strong individual per-piece zero-table PCLMULQDQ +
+    /// per-piece Barrett reduction in logical order.
+    /// Preserves the exact sequential per-piece API contract (`state = update(state, piece)`)
+    /// with 0 slicing-by-16 data table lookups and 1 Barrett reduction per piece.
+    #[target_feature(enable = "pclmulqdq,sse4.1,ssse3,sse2")]
+    pub unsafe fn short_clmul_verify_logical(
+        phys: &[u8],
+        phys_offs: &[u32],
+        order: &[u32],
+        total_len: usize,
+    ) -> u32 {
+        assert!(
+            phys.len() >= total_len + 16,
+            "short_clmul_verify_logical requires 16-byte buffer slack"
+        );
+        let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= total_len,
+            "phys_offs end exceeds total_len"
+        );
+        let base = phys.as_ptr();
+        let rev = _mm_setr_epi8(15, 14, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0);
+        let k512 = _mm_set_epi64x(X576 as i64, X512 as i64);
+        let k128 = _mm_set_epi64x(xpow_mod(128 + 64) as i64, X128 as i64);
+        let k_x96_x32 = _mm_set_epi64x(X96 as i64, X32 as i64);
+        let masks_base = RIGHT_REV.0.as_ptr();
+
+        let mut state: u32 = !0u32;
+        let mut seen = 0usize;
+        for &id in order {
+            let p = id as usize;
+            let a = phys_offs[p] as usize;
+            let b = phys_offs[p + 1] as usize;
+            debug_assert!(a <= b && b <= total_len);
+            let len = b - a;
+            if len == 0 {
+                continue;
+            }
+            seen += len;
+            let ptr = base.add(a);
+            let acc = if len <= 16 {
+                let mask = _mm_load_si128(masks_base.add(len) as *const __m128i);
+                _mm_shuffle_epi8(_mm_loadu_si128(ptr as *const __m128i), mask)
+            } else {
+                let lead = ((len - 1) & 63) + 1;
+                let z = _mm_setzero_si128();
+                let (mut x0, mut x1, mut x2, mut x3) = if lead <= 16 {
+                    let mask = _mm_load_si128(masks_base.add(lead) as *const __m128i);
+                    let c = _mm_shuffle_epi8(_mm_loadu_si128(ptr as *const __m128i), mask);
+                    (z, z, z, c)
+                } else if lead <= 32 {
+                    let r = lead - 16;
+                    let mask = _mm_load_si128(masks_base.add(r) as *const __m128i);
+                    let c0 = _mm_shuffle_epi8(_mm_loadu_si128(ptr as *const __m128i), mask);
+                    let c1 = _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r) as *const __m128i), rev);
+                    (z, z, c0, c1)
+                } else if lead <= 48 {
+                    let r = lead - 32;
+                    let mask = _mm_load_si128(masks_base.add(r) as *const __m128i);
+                    let c0 = _mm_shuffle_epi8(_mm_loadu_si128(ptr as *const __m128i), mask);
+                    let c1 = _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r) as *const __m128i), rev);
+                    let c2 =
+                        _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r + 16) as *const __m128i), rev);
+                    (z, c0, c1, c2)
+                } else {
+                    let r = lead - 48;
+                    let mask = _mm_load_si128(masks_base.add(r) as *const __m128i);
+                    let c0 = _mm_shuffle_epi8(_mm_loadu_si128(ptr as *const __m128i), mask);
+                    let c1 = _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r) as *const __m128i), rev);
+                    let c2 =
+                        _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r + 16) as *const __m128i), rev);
+                    let c3 =
+                        _mm_shuffle_epi8(_mm_loadu_si128(ptr.add(r + 32) as *const __m128i), rev);
+                    (c0, c1, c2, c3)
+                };
+                let mut q = ptr.add(lead);
+                let end = ptr.add(len);
+                while q < end {
+                    let y0 = _mm_shuffle_epi8(_mm_loadu_si128(q as *const __m128i), rev);
+                    let y1 = _mm_shuffle_epi8(_mm_loadu_si128(q.add(16) as *const __m128i), rev);
+                    let y2 = _mm_shuffle_epi8(_mm_loadu_si128(q.add(32) as *const __m128i), rev);
+                    let y3 = _mm_shuffle_epi8(_mm_loadu_si128(q.add(48) as *const __m128i), rev);
+                    x0 = _mm_xor_si128(
+                        _mm_xor_si128(
+                            _mm_clmulepi64_si128(x0, k512, 0x11),
+                            _mm_clmulepi64_si128(x0, k512, 0x00),
+                        ),
+                        y0,
+                    );
+                    x1 = _mm_xor_si128(
+                        _mm_xor_si128(
+                            _mm_clmulepi64_si128(x1, k512, 0x11),
+                            _mm_clmulepi64_si128(x1, k512, 0x00),
+                        ),
+                        y1,
+                    );
+                    x2 = _mm_xor_si128(
+                        _mm_xor_si128(
+                            _mm_clmulepi64_si128(x2, k512, 0x11),
+                            _mm_clmulepi64_si128(x2, k512, 0x00),
+                        ),
+                        y2,
+                    );
+                    x3 = _mm_xor_si128(
+                        _mm_xor_si128(
+                            _mm_clmulepi64_si128(x3, k512, 0x11),
+                            _mm_clmulepi64_si128(x3, k512, 0x00),
+                        ),
+                        y3,
+                    );
+                    q = q.add(64);
+                }
+                x1 = _mm_xor_si128(
+                    _mm_xor_si128(
+                        _mm_clmulepi64_si128(x0, k128, 0x11),
+                        _mm_clmulepi64_si128(x0, k128, 0x00),
+                    ),
+                    x1,
+                );
+                x2 = _mm_xor_si128(
+                    _mm_xor_si128(
+                        _mm_clmulepi64_si128(x1, k128, 0x11),
+                        _mm_clmulepi64_si128(x1, k128, 0x00),
+                    ),
+                    x2,
+                );
+                _mm_xor_si128(
+                    _mm_xor_si128(
+                        _mm_clmulepi64_si128(x2, k128, 0x11),
+                        _mm_clmulepi64_si128(x2, k128, 0x00),
+                    ),
+                    x3,
+                )
+            };
+            // Combine: state * x^(8*len) ^ acc * x^32 mod P in ONE Barrett reduction!
+            let w_len = weight_plain(len);
+            let s_shift = _mm_clmulepi64_si128(_mm_cvtsi64_si128(state as i64), w_len, 0x00);
+            let acc_x32 = _mm_xor_si128(
+                _mm_clmulepi64_si128(acc, k_x96_x32, 0x11),
+                _mm_clmulepi64_si128(acc, k_x96_x32, 0x00),
+            );
+            state = barrett_reduce_128(_mm_xor_si128(s_shift, acc_x32));
+        }
+        assert_eq!(seen, total_len, "piece lengths must sum to total_len");
+        !state
+    }
+
+    /// Addendum Control D0b: 4 KiB L1d stack-tiled 8-byte-aligned `Fold` ONLY (no CRC).
+    /// Isolates stack-tiling's seam-elimination gain (`D0 - D0b`) from the true marginal
+    /// cost of fusing continuous 4-lane CLMUL CRC inside the tile (`D3 - D0b`).
+    #[target_feature(enable = "sse2")]
+    pub unsafe fn stack_tiled_fold_only(
+        phys: &[u8],
+        phys_offs: &[u32],
+        order: &[u32],
+    ) -> u64 {
+        const TILE: usize = 4096;
+        let k = order.len();
+        assert_eq!(phys_offs.len(), k + 1, "phys_offs must have k + 1 entries");
+        assert!(
+            *phys_offs.last().unwrap() as usize <= phys.len(),
+            "phys_offs end exceeds phys.len()"
+        );
+        let mut buf = [0u8; TILE];
+        let mut fold_sum = 0u64;
+        let mut fill = 0usize;
+        let src_base = phys.as_ptr();
+        let buf_ptr = buf.as_mut_ptr();
+
+        #[inline(always)]
+        unsafe fn fold_64b_aligned(ptr: *const u8, len: usize, sum: &mut u64) {
+            let mut s0 = 0u64;
+            let mut s1 = 0u64;
+            let mut s2 = 0u64;
+            let mut s3 = 0u64;
+            let mut q = ptr;
+            let end = ptr.add(len);
+            while q < end {
+                s0 = s0.wrapping_add(std::ptr::read_unaligned(q as *const u64));
+                s1 = s1.wrapping_add(std::ptr::read_unaligned(q.add(8) as *const u64));
+                s2 = s2.wrapping_add(std::ptr::read_unaligned(q.add(16) as *const u64));
+                s3 = s3.wrapping_add(std::ptr::read_unaligned(q.add(24) as *const u64));
+                q = q.add(32);
+            }
+            *sum = sum
+                .wrapping_add(s0)
+                .wrapping_add(s1)
+                .wrapping_add(s2)
+                .wrapping_add(s3);
+        }
+
+        for &id in order {
+            let p = id as usize;
+            let mut a = phys_offs[p] as usize;
+            let b = phys_offs[p + 1] as usize;
+            let mut rem = b - a;
+            while rem > 0 {
+                if fill == 0 && rem >= TILE {
+                    let bulk = rem & !63;
+                    fold_64b_aligned(src_base.add(a), bulk, &mut fold_sum);
+                    a += bulk;
+                    rem -= bulk;
+                    continue;
+                }
+                let take = rem.min(TILE - fill);
+                std::ptr::copy_nonoverlapping(src_base.add(a), buf_ptr.add(fill), take);
+                fill += take;
+                a += take;
+                rem -= take;
+                if fill == TILE {
+                    fold_64b_aligned(buf_ptr, TILE, &mut fold_sum);
+                    fill = 0;
+                }
+            }
+        }
+        let aligned8 = fill & !7;
+        let mut q = 0usize;
+        while q < aligned8 {
+            fold_sum = fold_sum.wrapping_add(std::ptr::read_unaligned(buf_ptr.add(q) as *const u64));
+            q += 8;
+        }
+        for &byte in &buf[aligned8..fill] {
+            fold_sum = fold_sum.wrapping_add(byte as u64);
+        }
+        fold_sum
     }
 }
 
@@ -1567,6 +1835,113 @@ mod tests {
                     )
                 };
                 assert_eq!(got_simd, want, "simd raw_edit trial {trial}");
+            }
+        }
+    }
+
+    #[test]
+    fn addendum_controls_and_edge_cases_exact() {
+        let mut seed = 0x9e37_79b9_7f4a_7c15u64;
+        // 1. Empty block (0 bytes, 0 pieces) and 1-byte block
+        let empty_phys = vec![0xAAu8; 64];
+        let empty_offs = [0u32];
+        let empty_order: [u32; 0] = [];
+        let want_empty = !crc::update_bytewise(!0, &[]);
+        let mut suf = Vec::new();
+        assert_eq!(
+            wpip_verify_physical_safe(&empty_phys, &empty_offs, &empty_order, 0, &mut suf),
+            want_empty
+        );
+        #[cfg(target_arch = "x86_64")]
+        if simd::supported() {
+            unsafe {
+                assert_eq!(
+                    simd::wpip_verify_logical(&empty_phys, &empty_offs, &empty_order, 0),
+                    want_empty
+                );
+                assert_eq!(
+                    simd::wpip_verify_physical(&empty_phys, &empty_offs, &empty_order, 0, &mut suf),
+                    want_empty
+                );
+                assert_eq!(
+                    simd::wpip_verify_physical_branchless(&empty_phys, &empty_offs, &empty_order, 0, &mut suf),
+                    want_empty
+                );
+                assert_eq!(
+                    simd::short_clmul_verify_logical(&empty_phys, &empty_offs, &empty_order, 0),
+                    want_empty
+                );
+                assert_eq!(
+                    simd::stack_tiled_fold_only(&empty_phys, &empty_offs, &empty_order),
+                    0
+                );
+            }
+        }
+
+        // 2. short_clmul_verify_logical & stack_tiled_fold_only across all lengths 0..=300 and random multi-piece
+        let master: Vec<u8> = (0..512).map(|_| prng(&mut seed) as u8).collect();
+        #[cfg(target_arch = "x86_64")]
+        if simd::supported() {
+            for len in 0..=300usize {
+                let mut phys = master[..len].to_vec();
+                phys.resize(len + 64, 0xCC);
+                let offs = [0u32, len as u32];
+                let order = [0u32];
+                let want = !crc::update_bytewise(!0, &master[..len]);
+                let got = unsafe { simd::short_clmul_verify_logical(&phys, &offs, &order, len) };
+                assert_eq!(got, want, "short_clmul single len={len}");
+            }
+            // Multi-piece with >1 MiB total_len to exercise FAST_MAX_OFFSET fallback!
+            let big_len = FAST_MAX_OFFSET + 317;
+            let mut big_logical = vec![0u8; big_len];
+            for b in &mut big_logical {
+                *b = prng(&mut seed) as u8;
+            }
+            // Split into 7 pieces in reversed physical order
+            let cuts = [0usize, 13, 1024, 65_537, 500_000, FAST_MAX_OFFSET - 5, FAST_MAX_OFFSET + 100, big_len];
+            let k = cuts.len() - 1;
+            let mut phys = Vec::with_capacity(big_len + 64);
+            let mut offs = vec![0u32];
+            let mut order = vec![0u32; k];
+            for phys_id in 0..k {
+                let log_id = k - 1 - phys_id;
+                phys.extend_from_slice(&big_logical[cuts[log_id]..cuts[log_id + 1]]);
+                offs.push(phys.len() as u32);
+                order[log_id] = phys_id as u32;
+            }
+            phys.resize(big_len + 64, 0x5A);
+            let want_big = crc::crc32(&big_logical, Kernels::detect());
+            let mut want_fold = 0u64;
+            for w in big_logical.chunks(8) {
+                let v = if w.len() == 8 {
+                    u64::from_le_bytes(w.try_into().unwrap())
+                } else {
+                    w.iter().map(|&b| b as u64).sum()
+                };
+                want_fold = want_fold.wrapping_add(v);
+            }
+            unsafe {
+                assert_eq!(simd::wpip_verify_physical(&phys, &offs, &order, big_len, &mut suf), want_big);
+                assert_eq!(simd::wpip_verify_physical_branchless(&phys, &offs, &order, big_len, &mut suf), want_big);
+                assert_eq!(simd::wpip_verify_logical(&phys, &offs, &order, big_len), want_big);
+                assert_eq!(simd::short_clmul_verify_logical(&phys, &offs, &order, big_len), want_big);
+                assert_eq!(simd::stack_tiled_fold_only(&phys, &offs, &order), want_fold);
+                let (sc, sf) = simd::stack_tiled_clmul_fold(&phys, &offs, &order);
+                assert_eq!(sc, want_big);
+                assert_eq!(sf, want_fold);
+                // Swapping two pieces MUST fail CRC!
+                let mut bad_order = order.clone();
+                bad_order.swap(0, 1);
+                assert_ne!(
+                    simd::wpip_verify_physical_branchless(&phys, &offs, &bad_order, big_len, &mut suf),
+                    want_big,
+                    "piece swap escaped detection"
+                );
+                assert_ne!(
+                    simd::short_clmul_verify_logical(&phys, &offs, &bad_order, big_len),
+                    want_big,
+                    "piece swap escaped short_clmul"
+                );
             }
         }
     }
