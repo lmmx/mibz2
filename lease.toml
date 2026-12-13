@@ -11,4 +11,4 @@ question = "Can joint multi-anchor relative-destination post-RLE1 segment emissi
 draws_on = ["research/composition-probes/island-loans-i9@878be5afb77376ff827b1bfedcd1369b18f02cad", "research/composition-probes/loan-residency@878be5afb77376ff827b1bfedcd1369b18f02cad", "research/composition-probes/deferred-placement@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-13-implementation-swarm-handoff.md@878be5afb77376ff827b1bfedcd1369b18f02cad"]
 checkpoint = "research/relative-segment-island-loans-complete"
 base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
-released = false
+released = true
