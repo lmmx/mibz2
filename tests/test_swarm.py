@@ -1850,6 +1850,61 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertIn("open claims 0/0", lines)
         self.assertNotIn("open-claim count unknown", lines)
 
+    # --- shared open-claim capacity: free slots are charged once across all admit actions ------
+
+    def admits(self, n, open_count, max_open=15):
+        claims = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(n)]
+        return self.frontier(claims, max_open=max_open, open_count=open_count)
+
+    def test_free_slots_bound_admit_supply_and_name_the_sharing(self):
+        # (a) k free slots, n > k eligible admit candidates: at most k count toward the bound,
+        # the rest are reported as sharing the slot(s), every acquisition command still listed.
+        out = self.admits(5, open_count=13)
+        self.assertEqual(len(out["eligible"]), 5)
+        admits, free = self.m.admit_slots(out["eligible"], out["admission"])
+        self.assertEqual((len(admits), free), (5, 2))
+        n, bounds = self.m.regulatory_bound(out["eligible"], 0, 40, 10, free_slots=free)
+        self.assertEqual(n, 2)
+        self.assertEqual(bounds["free open slots"], 2)
+        lines = "\n".join(self.m.regulation_report(out, 0, (n, bounds)))
+        self.assertIn("5 admit actions share 2 free open-claim slot(s)", lines)
+        for i in range(5):
+            self.assertIn(f"claim reg-{i} --consolidate --by AGENT", lines)
+        self.assertIn("free open slots 2", lines)
+        # A claim: or take-review action still counts once on top of the shared slots.
+        bound = self.m.regulatory_bound(
+            dict(out["eligible"], **{"claim:x": ["r"], f"integration:7:{'a' * 40}": ["r"]}),
+            0, 40, 10, free_slots=free)
+        self.assertEqual(bound[0], 4)
+
+    def test_at_the_cap_every_admit_stays_blocked(self):
+        # (b) unchanged: at the cap each admit is blocked with the exact count, none eligible.
+        out = self.admits(3, open_count=15)
+        self.assertEqual(out["eligible"], {})
+        for root, why in out["blocked"]:
+            self.assertIn("open claims 15/15", why)
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+
+    def test_slot_charge_leaves_non_admit_bounds_unchanged(self):
+        # (c) without eligible admits (or with enough slots) the bound and report are unchanged.
+        b = self.m.regulatory_bound
+        eligible = {"claim:a": (), "claim:b": (), f"integration:7:{'a' * 40}": ()}
+        self.assertEqual(b(eligible, 0, 20, 10, free_slots=0), b(eligible, 0, 20, 10))
+        out = self.admits(2, open_count=10)
+        free = self.m.admit_slots(out["eligible"], out["admission"])[1]
+        self.assertEqual(b(out["eligible"], 0, 40, 10, free_slots=free)[0],
+                         b(out["eligible"], 0, 40, 10)[0])
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+        self.assertEqual(self.m.admit_slots(out["eligible"], (None, 15)),
+                         (sorted(out["eligible"]), None))
+
+    def test_a_retained_idea_takes_no_slot(self):
+        c, d = self.retained()
+        others = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(2)]
+        out = self.frontier([c, *others], max_open=15, open_count=14, deltas=[d])
+        self.assertEqual(sorted(out["eligible"]), ["admit:reg-0", "admit:reg-1"])
+        self.assertIn("2 admit actions share 1 free", "\n".join(self.m.regulation_report(out, 0)))
+
 
 PULSE = SETTINGS + """\
 pulse_enabled = 1

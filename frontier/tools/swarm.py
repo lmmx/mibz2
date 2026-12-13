@@ -1166,6 +1166,11 @@ def regulation_report(reg, arrivals, bound=None):
     lines.append(f"Eligible regulatory actions: {len(eligible)}")
     for key, origins in eligible.items():
         lines.append(f"- **{key}**: {reg['actions'][key].reason} <- {', '.join(origins)}")
+    admits, free = admit_slots(eligible, reg.get("admission"))
+    if free is not None and len(admits) > free:
+        lines.append(f"- {len(admits)} admit actions share {free} free open-claim slot(s): at "
+                     f"most {free} count toward supply; each command above stays listed and the "
+                     "first acquisitions take the slots")
     blocked = reg.get("blocked") or ()
     if blocked:
         lines.append(f"Obstructed (visible, not takeable; do not duplicate): {len(blocked)}")
@@ -1183,12 +1188,28 @@ def regulation_report(reg, arrivals, bound=None):
     return lines
 
 
-def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
+def admit_slots(eligible, admission):
+    """(admits, free): eligible `admit:` keys and the free open-claim slots they share.
+
+    `free` is `max_open_claims - open` (floor zero), or None when either count is unknown. Each
+    admission that succeeds opens a claim, so k free slots admit at most k of the n eligible
+    `admit:` actions however many are advertised; the slots are charged once across all of them.
+    """
+    admits = sorted(k for k in eligible if k.startswith("admit:"))
+    open_count, max_open = admission or (None, None)
+    if type(open_count) is not int or type(max_open) is not int:
+        return admits, None
+    return admits, max(0, max_open - open_count)
+
+
+def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None, free_slots=None):
     """(n, bounds): at most one launch per distinct eligible action, less pending arrivals.
 
     `claim:`, `admit:` and `consolidate:` actions each need a new budgeted live hold; an
-    integration's `take-review` transfers an existing reservation, so it needs none. Every bound
-    is a ceiling, never a target; the floor is zero.
+    integration's `take-review` transfers an existing reservation, so it needs none. When
+    `admit:` actions are eligible and `free_slots` (`admit_slots`) is known, they count toward
+    supply at most once per free open-claim slot. Every bound is a ceiling, never a target; the
+    floor is zero.
     """
     need_hold = sum(1 for k in eligible if k.startswith(("claim:", "admit:", "consolidate:")))
     bounds = {
@@ -1196,6 +1217,9 @@ def regulatory_bound(eligible, arrivals, target, free_holds, headroom=None):
         "launch target": max(0, target),
         "free holds": min(need_hold, max(0, free_holds)) + (len(eligible) - need_hold),
     }
+    admits = sum(1 for k in eligible if k.startswith("admit:"))
+    if admits and type(free_slots) is int:
+        bounds["free open slots"] = min(admits, max(0, free_slots)) + (len(eligible) - admits)
     if headroom is not None:
         bounds["native headroom"] = max(0, headroom)
     return min(bounds.values()), bounds
@@ -1254,7 +1278,8 @@ def regulate(arrivals, headroom, can):
     )
     eligible = reg["eligible"]
     free = max(0, limit - sum(1 for _, v in all_holds.values() if f.budgeted(v)))
-    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom)
+    n, bounds = regulatory_bound(eligible, arrivals, launch_target(values), free, headroom,
+                                 free_slots=admit_slots(eligible, reg.get("admission"))[1])
     print(f"Admitted regulatory scope: {', '.join(regulation_ids(claims)) or 'none'}")
     for line in regulation_report(reg, arrivals, (n, bounds)):
         print(line)
