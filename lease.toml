@@ -11,4 +11,4 @@ question = "On the physical i9 (pinned Wikidata x4 plus off-Wikidata guards), wh
 draws_on = ["research/composition-probes/action-collective-regen-tour@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/fused-l1-tour-rle1-crc-inline3-flat@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/out-tail-packed-tour-inline-flat@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/affix-flat-direct-chunk-nostitch@61de4015bd98a962bd8a279854531d68ed410b44", "research/composition-probes/fully-paid-pool-x4@61de4015bd98a962bd8a279854531d68ed410b44"]
 checkpoint = "research/flat-tour-pshl-i9"
 base = "61de4015bd98a962bd8a279854531d68ed410b44"
-released = false
+released = true
