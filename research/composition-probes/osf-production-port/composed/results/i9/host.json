@@ -1,0 +1,39 @@
+{
+ "vm": false,
+ "model": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "vendor": "GenuineIntel",
+ "cpus": [
+  0,
+  1,
+  2,
+  3,
+  4,
+  5,
+  6,
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16,
+  17,
+  18,
+  19
+ ],
+ "rust": "rustc 1.99.1 (58cf8f9c3 2026-10-13)",
+ "pin": "d773975be6ffdac6504cc7acb28c79bd37635a48",
+ "dirty": false,
+ "start": "2026-12-13T18:53:56Z",
+ "binaries": {
+  "S": "bd78d5e0a1ba4094d830b7a78b14011921680a4b85d6cf2077aeb3780c8f2baa",
+  "SI": "f0203eef1cdd0c94ea24a6adc3625a600a59ee34d7692834c092f7dd7dbbfc29",
+  "SI2": "f8b23fb0ccaa0584abec2616b29dc932e3663e669c5a2c81e9eb583899390e21",
+  "OSF": "ae7fc551a498a0ba8f1fae9d6eb6b903e71a7d47dd2430709d8ea90d0ddf16aa",
+  "OSFI": "5077a1b2a3690e2a1b2c1b5e1038cbedfdc229449f2f1a29f1dcaabd52c7d97b",
+  "OSFI2": "fa8d50113a003d047d1b5445f5fceb0f9edbcc567f9dde7efd4741105ffc641d"
+ }
+}
