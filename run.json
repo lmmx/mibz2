@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "16:37Z: no archivable peer. Peer 12 completed, producer hold live pending take-review of #3221; peers 2, 3, 14 idle review_ready; peers 4, 10 running. admission-completion-deadlock: #3227 NOT YET FIT, no repair holder; #3225 open. native archives=8; verified terminal retirements=0; outstanding custody=6",
+  "reason": "16:43Z: no archivable peer. Peer 12 completed, producer hold live pending take-review of #3221; peers 2, 3, 4, 14 idle review_ready; peer 10 running (#3232 CI). admission-completion-deadlock: #3227 NOT YET FIT, no repair holder; #3225 open. native archives=8; verified terminal retirements=0; outstanding custody=6",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T16:36:54Z"
+  "updated_at": "2026-12-13T16:42:49Z"
 }
