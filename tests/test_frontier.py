@@ -9475,6 +9475,28 @@ class TestCompletionAdmission(unittest.TestCase):
                                                                    6320620950))
         self.assertEqual(self.mod.holds()[CF_INV][1]["queue_pin"], good)
 
+    def test_a_recipe_queued_before_is_not_a_completion(self) -> None:
+        """A run queued and removed earlier (no receipt tag on the standing ready route) is a
+        repeat, a new obligation: neither projected nor granted as a completion."""
+        self._produce_and_release()
+        seed = self.sb.seed
+        _git(seed, "pull", "-q", "origin", "master")
+        q = seed / QUEUE
+        before = q.read_text()
+        q.write_text(before + f"{CF_RECIPE}  research/cf  first run\n")
+        _git(seed, "commit", "-qam", "queue the run")
+        q.write_text(before)
+        _git(seed, "commit", "-qam", "the run finished; row removed")
+        _git(seed, "push", "-q", "origin", "master")
+        peer = self.sb.clone("repeat")
+        self.mod = _load_frontier_module(peer)
+        self.assertEqual(self.mod.queue_history_recipes("origin/master"), {CF_RECIPE})
+        self._refused(peer, "queued on master before")
+        pressure = self.mod._workstation_pressure(
+            self.mod.load("claims"), self.mod.holds(), [], [], None, [], [],
+            {"state": "idle", "entries": []})
+        self.assertEqual(pressure["completion"], [])
+
     def test_producer_self_review_is_ineligible(self) -> None:
         """Stop test (2): the producer's own review never grants the row."""
         self._produce_and_release()
