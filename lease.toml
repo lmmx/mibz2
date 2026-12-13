@@ -1,14 +1,13 @@
-id = "decoder-composition--side1-covering-guarded-pool"
+id = "decoder-composition--out-tail-packed-tour-inline-flat"
 holder = "antigravity"
-instance = "9c269855bb2e09b6"
-session = "7c17bbde6e8e"
-claimed_at = "2026-12-13T12:30:14+00:00"
-expires = "2026-12-13T15:00:14+00:00"
-owned_paths = ["research/composition-probes/side1-covering-guarded-pool/"]
-mechanisms = ["endpoint-side1-covering-pool", "flat-cover-guarded32-eval"]
+instance = "24ba366b6d894710"
+session = "28d0648756b1"
+claimed_at = "2026-12-13T12:34:37+00:00"
+expires = "2026-12-13T14:34:37+00:00"
+owned_paths = ["research/composition-probes/out-tail-packed-tour-inline-flat/"]
+mechanisms = ["out-tail-paged-packed-tour-rank-inline-flat"]
 programmes = ["decoder-composition"]
-question = "Can zero-hash U-order side-1 prefix-covering pool acquisition paid during Open::induce plus 32-byte guarded-pool evaluation (and sparse-count/coarse-cut composition reconsidered after #3178/#3183) eliminate the Flat L1d walk regression and deliver a net paid end-to-end speedup over shipped OpenCells and an economical island-origin cost ledger?"
-draws_on = ["research/composition-probes/island-loans-i9@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/deferred-placement@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/side1-covering-guarded-pool-recovery"
+question = "Can an out-tail zero-allocation paged tour (reusing out[n-T..n] with tail evacuation; testing branchless u16, branchless 12-bit 4-codes-per-6B packing, and frontier-priority LIFO page recycling) composed with u128 inline-short / LONG-dedup Flat elimination and band-width frequency-ranked inline16[0..256] hot-packing preserve Flat x Tour's CPU gain inside public BzReader, seq, and decode_pooled (including PSHL/pool regime) while keeping walk+spelling RSS <= 1.00x stock?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
