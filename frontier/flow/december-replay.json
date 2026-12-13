@@ -1,0 +1,3300 @@
+{
+ "input_sha256": "f1d9157fff306c86b88ec817b87803c628b25e01e991c6ea9e3ba47a61bfd7bf",
+ "points": [
+  {
+   "H": 60,
+   "actual": 49.65,
+   "at": "2026-12-03T01:07:38Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "no service history for running bench-composition-transfer"
+   ],
+   "recipe": "bench-composition-transfer",
+   "state": "unknown",
+   "supply": []
+  },
+  {
+   "H": 60,
+   "actual": 25.4,
+   "at": "2026-12-03T09:17:25Z",
+   "coverage_gap": 49.65,
+   "one_run_gap": 49.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-segmented-u24-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-segmented-u24-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 30.483,
+   "at": "2026-12-03T09:44:05Z",
+   "coverage_gap": 47.958,
+   "one_run_gap": 47.958,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-packed-word-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-packed-word-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 45.5,
+   "at": "2026-12-03T10:05:38Z",
+   "coverage_gap": 46.267,
+   "one_run_gap": 46.267,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-screen",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-screen"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 51.35,
+   "at": "2026-12-03T10:18:03Z",
+   "coverage_gap": 47.958,
+   "one_run_gap": 47.958,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-forward-slot4-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-forward-slot4-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 40.783,
+   "at": "2026-12-03T11:23:45Z",
+   "coverage_gap": 49.65,
+   "one_run_gap": 49.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-column-direct-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-column-direct-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 48.867,
+   "at": "2026-12-03T11:38:25Z",
+   "coverage_gap": 50.5,
+   "one_run_gap": 50.5,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-outq-init-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-outq-init-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 45.35,
+   "at": "2026-12-03T12:40:37Z",
+   "coverage_gap": 49.65,
+   "one_run_gap": 49.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-packed32-long-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-packed32-long-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 0.0,
+   "at": "2026-12-03T20:01:08Z",
+   "coverage_gap": 38.517,
+   "one_run_gap": 49.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-coop-policy-paired",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-paired",
+    "bench-coop-workers-knee"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 0.0,
+   "at": "2026-12-03T20:02:16Z",
+   "coverage_gap": 39.65,
+   "one_run_gap": 39.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-coop-workers-knee",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-paired",
+    "bench-coop-workers-knee"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 58.117,
+   "at": "2026-12-03T23:56:10Z",
+   "coverage_gap": 49.258,
+   "one_run_gap": 49.258,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-coop-policy-smt",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-smt"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 6.967,
+   "at": "2026-12-04T20:00:23Z",
+   "coverage_gap": 39.3,
+   "one_run_gap": 49.65,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9",
+    "bench-a6b-aos6fp-ship-i9-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 8.15,
+   "at": "2026-12-04T20:05:08Z",
+   "coverage_gap": 41.0,
+   "one_run_gap": 50.5,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-text",
+    "bench-cycle-tape-emitter-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 9.85,
+   "at": "2026-12-04T20:08:14Z",
+   "coverage_gap": 51.35,
+   "one_run_gap": 51.35,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-emitter-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 16.75,
+   "at": "2026-12-04T20:16:32Z",
+   "coverage_gap": 26.533,
+   "one_run_gap": 51.633,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-text",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 18.267,
+   "at": "2026-12-04T20:18:03Z",
+   "coverage_gap": 28.05,
+   "one_run_gap": 44.783,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-runs",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 20.517,
+   "at": "2026-12-04T20:20:18Z",
+   "coverage_gap": 32.55,
+   "one_run_gap": 40.916,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-pattern",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 23.35,
+   "at": "2026-12-04T20:23:08Z",
+   "coverage_gap": 45.183,
+   "one_run_gap": 45.184,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-wikidata",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 31.667,
+   "at": "2026-12-04T20:32:51Z",
+   "coverage_gap": 51.8,
+   "one_run_gap": 51.8,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9-v1",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-v1"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 41.05,
+   "at": "2026-12-04T20:44:43Z",
+   "coverage_gap": 43.367,
+   "one_run_gap": 51.683,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-default-i9",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-default-i9",
+    "bench-cycle-tape-emitter-i9-rep"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 43.7,
+   "at": "2026-12-04T20:47:22Z",
+   "coverage_gap": 46.017,
+   "one_run_gap": 46.016,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9-rep",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-default-i9",
+    "bench-cycle-tape-emitter-i9-rep"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 13.817,
+   "at": "2026-12-05T07:32:05Z",
+   "coverage_gap": 16.75,
+   "one_run_gap": 51.35,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-wikidata4",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-wikidata4",
+    "bench-fwd-slot4-parity-text14",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 15.65,
+   "at": "2026-12-05T07:33:55Z",
+   "coverage_gap": 18.583,
+   "one_run_gap": 44.533,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-text14",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-wikidata4",
+    "bench-fwd-slot4-parity-text14",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 23.0,
+   "at": "2026-12-05T07:41:16Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-fwd-slot4-parity-wikidata4 overran its estimate (9 > 8.7 min)"
+   ],
+   "recipe": "bench-a6b-aos6fp-ship-i9-v2",
+   "state": "unknown",
+   "supply": [
+    "bench-fwd-slot4-parity-text14",
+    "bench-a6b-aos6fp-ship-i9-v2",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 30.567,
+   "at": "2026-12-05T07:48:50Z",
+   "coverage_gap": 11.267,
+   "one_run_gap": 48.8,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-v2",
+    "bench-cycle-tape-emitter-i9-text",
+    "bench-cycle-tape-emitter-i9-smt",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 33.817,
+   "at": "2026-12-05T07:52:05Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-a6b-aos6fp-ship-i9-v2 overran its estimate (10 > 9.4 min)"
+   ],
+   "recipe": "bench-cycle-tape-emitter-i9-smt",
+   "state": "unknown",
+   "supply": [
+    "bench-cycle-tape-emitter-i9-text",
+    "bench-cycle-tape-emitter-i9-smt",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 10.5,
+   "at": "2026-12-06T16:03:21Z",
+   "coverage_gap": 17.033,
+   "one_run_gap": 49.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-wiki",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-openlf-rescue-transfer",
+    "bench-u9u10-runs",
+    "bench-u9u10-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 10.5,
+   "at": "2026-12-06T16:05:40Z",
+   "coverage_gap": 19.35,
+   "one_run_gap": 40.833,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-text",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-openlf-rescue-transfer",
+    "bench-u9u10-runs"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 12.867,
+   "at": "2026-12-06T16:08:57Z",
+   "coverage_gap": 25.917,
+   "one_run_gap": 36.658,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-runs",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-u9u10-runs",
+    "bench-openlf-rescue-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 16.733,
+   "at": "2026-12-06T16:12:49Z",
+   "coverage_gap": 37.517,
+   "one_run_gap": 37.516,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-openlf-rescue-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-u9u10-runs",
+    "bench-openlf-rescue-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 39.0,
+   "at": "2026-12-06T16:45:18Z",
+   "coverage_gap": 47.075,
+   "one_run_gap": 47.075,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-zero-handover-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-zero-handover-transfer"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 51.117,
+   "at": "2026-12-06T16:57:42Z",
+   "coverage_gap": 47.483,
+   "one_run_gap": 47.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-dense-anchor-crossover",
+   "state": "ok",
+   "supply": [
+    "bench-dense-anchor-crossover"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.883,
+   "at": "2026-12-06T18:25:59Z",
+   "coverage_gap": 47.683,
+   "one_run_gap": 47.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-derived-wavefront",
+   "state": "ok",
+   "supply": [
+    "bench-derived-wavefront"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 28.917,
+   "at": "2026-12-06T23:12:41Z",
+   "coverage_gap": 47.883,
+   "one_run_gap": 47.883,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-2x2",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-2x2"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 34.2,
+   "at": "2026-12-06T23:25:56Z",
+   "coverage_gap": 48.375,
+   "one_run_gap": 48.375,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6-perch",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6-perch"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 54.25,
+   "at": "2026-12-07T00:04:23Z",
+   "coverage_gap": 47.883,
+   "one_run_gap": 47.883,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-composition",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-composition"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 54.05,
+   "at": "2026-12-07T00:42:48Z",
+   "coverage_gap": 48.375,
+   "one_run_gap": 48.375,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-wavefront-column",
+   "state": "ok",
+   "supply": [
+    "bench-wavefront-column"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 48.9,
+   "at": "2026-12-07T01:09:57Z",
+   "coverage_gap": 0.0,
+   "one_run_gap": 48.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-nocopy",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-nocopy",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 31.883,
+   "at": "2026-12-07T01:32:43Z",
+   "coverage_gap": 0.0,
+   "one_run_gap": 49.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-mreal",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-mreal",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 23.917,
+   "at": "2026-12-07T01:43:24Z",
+   "coverage_gap": 0.0,
+   "one_run_gap": 49.65,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-interval-cut-consumer-i9",
+   "state": "ok",
+   "supply": [
+    "bench-interval-cut-consumer-i9",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 15.967,
+   "at": "2026-12-07T01:53:21Z",
+   "coverage_gap": 0.3,
+   "one_run_gap": 59.5,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-wavefront-column",
+   "state": "ok",
+   "supply": [
+    "bench-wavefront-column",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-i9-bandwidth-budget",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 14.583,
+   "at": "2026-12-07T01:56:47Z",
+   "coverage_gap": 3.7,
+   "one_run_gap": 50.617,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-i9-bandwidth-budget",
+   "state": "ok",
+   "supply": [
+    "bench-i9-bandwidth-budget",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 0.0,
+   "at": "2026-12-07T02:12:58Z",
+   "coverage_gap": 0.0,
+   "one_run_gap": 50.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-pooled-division-i9",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-division-i9",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 4.0,
+   "at": "2026-12-07T02:25:17Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-pooled-division-i9 overran its estimate (12 > 9.1 min)"
+   ],
+   "recipe": "bench-u10port-text",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-text",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-runs",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 16.183,
+   "at": "2026-12-07T02:38:45Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (13 > 9.4 min)"
+   ],
+   "recipe": "bench-u10port-runs",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 16.5,
+   "at": "2026-12-07T02:40:32Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (15 > 9.4 min)"
+   ],
+   "recipe": "bench-u10port-wiki",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 17.917,
+   "at": "2026-12-07T02:41:57Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (16 > 9.4 min)"
+   ],
+   "recipe": "bench-oracle-crossing-lend",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-oracle-crossing-lend",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 22.733,
+   "at": "2026-12-07T02:46:46Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (21 > 9.1 min)"
+   ],
+   "recipe": "bench-a6a-v2-transfer-i9",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-mtf-rle2-handoff-split"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 26.617,
+   "at": "2026-12-07T02:50:39Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (25 > 9.1 min)",
+    "running bench-u10port-runs overran its estimate (11 > 9.1 min)",
+    "running bench-u10port-wiki overran its estimate (10 > 9.1 min)"
+   ],
+   "recipe": "bench-mtf-rle2-handoff-split",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9",
+    "bench-mtf-rle2-handoff-split",
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 32.017,
+   "at": "2026-12-07T02:56:03Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (30 > 8.9 min)",
+    "running bench-u10port-runs overran its estimate (17 > 8.9 min)",
+    "running bench-u10port-wiki overran its estimate (15 > 8.9 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (9 > 8.9 min)"
+   ],
+   "recipe": "bench-a6a-v2-transfer-i9-text",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 35.517,
+   "at": "2026-12-07T02:59:33Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-runs overran its estimate (20 > 9.1 min)",
+    "running bench-u10port-wiki overran its estimate (19 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (12 > 9.1 min)"
+   ],
+   "recipe": "bench-i9-bandwidth-budget",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-i9-bandwidth-budget"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 37.367,
+   "at": "2026-12-07T03:05:42Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-wiki overran its estimate (25 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (18 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9-text overran its estimate (9 > 9.1 min)"
+   ],
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "state": "unknown",
+   "supply": [
+    "bench-mtf-rle2-handoff-perpass"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 40.35,
+   "at": "2026-12-07T03:19:02Z",
+   "coverage_gap": 55.467,
+   "one_run_gap": 55.467,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "state": "ok",
+   "supply": [
+    "bench-mtf-rle2-handoff-perpass"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 42.417,
+   "at": "2026-12-07T03:37:28Z",
+   "coverage_gap": 50.617,
+   "one_run_gap": 50.617,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-rle1-output-origin",
+   "state": "ok",
+   "supply": [
+    "bench-rle1-output-origin"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 45.167,
+   "at": "2026-12-07T04:01:24Z",
+   "coverage_gap": 23.467,
+   "one_run_gap": 50.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-pattern",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-text"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 47.767,
+   "at": "2026-12-07T04:04:00Z",
+   "coverage_gap": 26.067,
+   "one_run_gap": 44.334,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-pattern",
+    "bench-a6a-v2-adopt-i9-runs"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 49.983,
+   "at": "2026-12-07T04:06:13Z",
+   "coverage_gap": 30.5,
+   "one_run_gap": 39.633,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-runs",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-pattern"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 51.6,
+   "at": "2026-12-07T04:07:50Z",
+   "coverage_gap": 35.35,
+   "one_run_gap": 35.35,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-pattern",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-pattern"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.35,
+   "at": "2026-12-07T04:23:44Z",
+   "coverage_gap": 51.517,
+   "one_run_gap": 51.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-lent-late-origin",
+   "state": "ok",
+   "supply": [
+    "bench-lent-late-origin"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 0.567,
+   "at": "2026-12-07T05:41:08Z",
+   "coverage_gap": 43.367,
+   "one_run_gap": 51.683,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-recalibrate-0524-a6a",
+   "state": "ok",
+   "supply": [
+    "bench-recalibrate-0524-a6a",
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 29.917,
+   "at": "2026-12-07T06:34:23Z",
+   "coverage_gap": 43.033,
+   "one_run_gap": 51.517,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-faithful",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-faithful",
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 32.667,
+   "at": "2026-12-07T06:37:25Z",
+   "coverage_gap": 51.683,
+   "one_run_gap": 51.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-preflight",
+   "state": "ok",
+   "supply": [
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 25.517,
+   "at": "2026-12-07T08:24:06Z",
+   "coverage_gap": 51.517,
+   "one_run_gap": 51.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-realscan",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-realscan"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 24.833,
+   "at": "2026-12-07T08:40:43Z",
+   "coverage_gap": 32.667,
+   "one_run_gap": 32.667,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-preflight",
+   "state": "ok",
+   "supply": [
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 28.9,
+   "at": "2026-12-07T09:08:24Z",
+   "coverage_gap": 51.517,
+   "one_run_gap": 51.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-timeline",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-timeline"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 26.083,
+   "at": "2026-12-07T09:28:00Z",
+   "coverage_gap": 51.683,
+   "one_run_gap": 51.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 25.35,
+   "at": "2026-12-07T09:44:15Z",
+   "coverage_gap": 35.275,
+   "one_run_gap": 51.758,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pooltrace",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pooltrace",
+    "bench-crossover",
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 27.5,
+   "at": "2026-12-07T09:46:41Z",
+   "coverage_gap": 43.667,
+   "one_run_gap": 51.833,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling",
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 37.917,
+   "at": "2026-12-07T09:57:23Z",
+   "coverage_gap": 43.517,
+   "one_run_gap": 51.758,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool8",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool8",
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 41.433,
+   "at": "2026-12-07T10:01:10Z",
+   "coverage_gap": 51.833,
+   "one_run_gap": 51.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-crossover",
+   "state": "ok",
+   "supply": [
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 56.5,
+   "at": "2026-12-07T10:36:17Z",
+   "coverage_gap": 56.483,
+   "one_run_gap": 56.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool8",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool8"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 22.867,
+   "at": "2026-12-08T01:03:04Z",
+   "coverage_gap": 51.833,
+   "one_run_gap": 51.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-ideal-screen",
+   "state": "ok",
+   "supply": [
+    "bench-ideal-screen"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 35.983,
+   "at": "2026-12-08T01:16:28Z",
+   "coverage_gap": 34.483,
+   "one_run_gap": 34.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pooled-division-i9",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-division-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 54.783,
+   "at": "2026-12-08T04:01:28Z",
+   "coverage_gap": 51.683,
+   "one_run_gap": 51.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pooled-buffer-affinity",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-buffer-affinity"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 55.367,
+   "at": "2026-12-08T04:48:06Z",
+   "coverage_gap": 51.758,
+   "one_run_gap": 51.758,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-staggered-phase-pool",
+   "state": "ok",
+   "supply": [
+    "bench-staggered-phase-pool"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 52.5,
+   "at": "2026-12-08T05:32:58Z",
+   "coverage_gap": 51.833,
+   "one_run_gap": 51.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-splice-contraction-step",
+   "state": "ok",
+   "supply": [
+    "bench-splice-contraction-step"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 54.317,
+   "at": "2026-12-08T05:57:04Z",
+   "coverage_gap": 51.875,
+   "one_run_gap": 51.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-boxed-wide-lanes",
+   "state": "ok",
+   "supply": [
+    "bench-boxed-wide-lanes"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 53.05,
+   "at": "2026-12-08T10:09:08Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-admission-window",
+   "state": "ok",
+   "supply": [
+    "bench-pool-admission-window"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 28.483,
+   "at": "2026-12-08T11:28:58Z",
+   "coverage_gap": 52.3,
+   "one_run_gap": 52.3,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-thread-counters",
+   "state": "ok",
+   "supply": [
+    "bench-pool-thread-counters"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 31.317,
+   "at": "2026-12-08T11:52:34Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-concurrency-sweep",
+   "state": "ok",
+   "supply": [
+    "bench-pool-concurrency-sweep"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 44.4,
+   "at": "2026-12-08T12:05:57Z",
+   "coverage_gap": 51.875,
+   "one_run_gap": 51.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-fully-paid-pool-x4",
+   "state": "ok",
+   "supply": [
+    "bench-fully-paid-pool-x4"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 42.95,
+   "at": "2026-12-08T12:25:47Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-whole-output-prefault-i9",
+   "state": "ok",
+   "supply": [
+    "bench-whole-output-prefault-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 47.2,
+   "at": "2026-12-08T13:11:40Z",
+   "coverage_gap": 51.875,
+   "one_run_gap": 51.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-delivery-delay",
+   "state": "ok",
+   "supply": [
+    "bench-pool-delivery-delay"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 43.767,
+   "at": "2026-12-08T13:57:08Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-interval-cut-real-pool-kappa",
+   "state": "ok",
+   "supply": [
+    "bench-interval-cut-real-pool-kappa"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 48.817,
+   "at": "2026-12-08T14:23:25Z",
+   "coverage_gap": 52.083,
+   "one_run_gap": 52.083,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-contention-competitor",
+   "state": "ok",
+   "supply": [
+    "bench-pool-contention-competitor"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 0.633,
+   "at": "2026-12-09T09:36:28Z",
+   "coverage_gap": 33.417,
+   "one_run_gap": 49.583,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling",
+    "bench-cells-birth-interning",
+    "bench-cells-step-counters"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 5.517,
+   "at": "2026-12-09T09:47:12Z",
+   "coverage_gap": 43.75,
+   "one_run_gap": 51.875,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cells-step-counters",
+   "state": "ok",
+   "supply": [
+    "bench-cells-step-counters",
+    "bench-cells-birth-interning"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 51.733,
+   "at": "2026-12-09T10:33:45Z",
+   "coverage_gap": 51.833,
+   "one_run_gap": 51.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cells-birth-interning",
+   "state": "ok",
+   "supply": [
+    "bench-cells-birth-interning"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 45.433,
+   "at": "2026-12-09T11:36:37Z",
+   "coverage_gap": 51.783,
+   "one_run_gap": 51.783,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-contention-combined",
+   "state": "ok",
+   "supply": [
+    "bench-pool-contention-combined"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 56.65,
+   "at": "2026-12-09T11:48:08Z",
+   "coverage_gap": 51.733,
+   "one_run_gap": 51.733,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-shipped-parallel-phase-table",
+   "state": "ok",
+   "supply": [
+    "bench-shipped-parallel-phase-table"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.133,
+   "at": "2026-12-11T10:15:27Z",
+   "coverage_gap": 51.783,
+   "one_run_gap": 51.783,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-t116-i9-stage3",
+   "state": "ok",
+   "supply": [
+    "bench-t116-i9-stage3"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.483,
+   "at": "2026-12-11T23:59:58Z",
+   "coverage_gap": 51.833,
+   "one_run_gap": 51.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-t116-k4-l2-miss-price",
+   "state": "ok",
+   "supply": [
+    "bench-t116-k4-l2-miss-price"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.117,
+   "at": "2026-12-12T13:09:01Z",
+   "coverage_gap": 51.875,
+   "one_run_gap": 51.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-sentinel-tour-paid",
+   "state": "ok",
+   "supply": [
+    "bench-sentinel-tour-paid"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 57.283,
+   "at": "2026-12-12T15:41:28Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-island-loans-i9",
+   "state": "ok",
+   "supply": [
+    "bench-island-loans-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 58.217,
+   "at": "2026-12-12T16:01:40Z",
+   "coverage_gap": 52.083,
+   "one_run_gap": 52.083,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-tour-release",
+   "state": "ok",
+   "supply": [
+    "bench-tour-release"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 58.233,
+   "at": "2026-12-12T17:26:09Z",
+   "coverage_gap": 52.25,
+   "one_run_gap": 52.25,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-envelope",
+   "state": "ok",
+   "supply": [
+    "bench-release-envelope"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 54.833,
+   "at": "2026-12-12T18:30:37Z",
+   "coverage_gap": 52.467,
+   "one_run_gap": 52.467,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-u10-one-thread-adopt-i9",
+   "state": "ok",
+   "supply": [
+    "bench-u10-one-thread-adopt-i9"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 49.033,
+   "at": "2026-12-12T19:40:38Z",
+   "coverage_gap": 49.575,
+   "one_run_gap": 49.575,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 49.033,
+   "at": "2026-12-12T21:22:05Z",
+   "coverage_gap": 49.567,
+   "one_run_gap": 49.567,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 49.0,
+   "at": "2026-12-12T22:45:44Z",
+   "coverage_gap": 49.3,
+   "one_run_gap": 49.3,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 49.017,
+   "at": "2026-12-13T00:08:15Z",
+   "coverage_gap": 49.033,
+   "one_run_gap": 49.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 48.483,
+   "at": "2026-12-13T01:56:22Z",
+   "coverage_gap": 49.033,
+   "one_run_gap": 49.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 48.617,
+   "at": "2026-12-13T02:05:42Z",
+   "coverage_gap": 49.033,
+   "one_run_gap": 49.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 60,
+   "actual": 58.767,
+   "at": "2026-12-13T09:13:59Z",
+   "coverage_gap": 51.917,
+   "one_run_gap": 51.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-deferred-placement",
+   "state": "ok",
+   "supply": [
+    "bench-deferred-placement"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.65,
+   "at": "2026-12-03T01:07:38Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "no service history for running bench-composition-transfer"
+   ],
+   "recipe": "bench-composition-transfer",
+   "state": "unknown",
+   "supply": []
+  },
+  {
+   "H": 90,
+   "actual": 46.75,
+   "at": "2026-12-03T09:17:25Z",
+   "coverage_gap": 79.65,
+   "one_run_gap": 79.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-segmented-u24-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-segmented-u24-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 60.483,
+   "at": "2026-12-03T09:44:05Z",
+   "coverage_gap": 77.958,
+   "one_run_gap": 77.958,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-packed-word-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-packed-word-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 67.417,
+   "at": "2026-12-03T10:05:38Z",
+   "coverage_gap": 76.267,
+   "one_run_gap": 76.267,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-screen",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-screen"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 63.633,
+   "at": "2026-12-03T10:18:03Z",
+   "coverage_gap": 77.958,
+   "one_run_gap": 77.958,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-forward-slot4-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-forward-slot4-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 57.65,
+   "at": "2026-12-03T11:23:45Z",
+   "coverage_gap": 79.65,
+   "one_run_gap": 79.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-column-direct-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-column-direct-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 64.217,
+   "at": "2026-12-03T11:38:25Z",
+   "coverage_gap": 80.5,
+   "one_run_gap": 80.5,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-outq-init-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-outq-init-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 75.35,
+   "at": "2026-12-03T12:40:37Z",
+   "coverage_gap": 79.65,
+   "one_run_gap": 79.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-packed32-long-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-packed32-long-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 0.0,
+   "at": "2026-12-03T20:01:08Z",
+   "coverage_gap": 68.517,
+   "one_run_gap": 79.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-coop-policy-paired",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-paired",
+    "bench-coop-workers-knee"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 0.0,
+   "at": "2026-12-03T20:02:16Z",
+   "coverage_gap": 69.65,
+   "one_run_gap": 69.65,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-coop-workers-knee",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-paired",
+    "bench-coop-workers-knee"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 88.117,
+   "at": "2026-12-03T23:56:10Z",
+   "coverage_gap": 79.258,
+   "one_run_gap": 79.258,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-coop-policy-smt",
+   "state": "ok",
+   "supply": [
+    "bench-coop-policy-smt"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 33.683,
+   "at": "2026-12-04T20:00:23Z",
+   "coverage_gap": 69.3,
+   "one_run_gap": 79.65,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9",
+    "bench-a6b-aos6fp-ship-i9-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 38.15,
+   "at": "2026-12-04T20:05:08Z",
+   "coverage_gap": 71.0,
+   "one_run_gap": 80.5,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-text",
+    "bench-cycle-tape-emitter-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 39.85,
+   "at": "2026-12-04T20:08:14Z",
+   "coverage_gap": 81.35,
+   "one_run_gap": 81.35,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-emitter-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 46.75,
+   "at": "2026-12-04T20:16:32Z",
+   "coverage_gap": 56.533,
+   "one_run_gap": 81.633,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-text",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 48.267,
+   "at": "2026-12-04T20:18:03Z",
+   "coverage_gap": 58.05,
+   "one_run_gap": 74.783,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-runs",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 50.517,
+   "at": "2026-12-04T20:20:18Z",
+   "coverage_gap": 62.55,
+   "one_run_gap": 70.916,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-pattern",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-runs",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 53.35,
+   "at": "2026-12-04T20:23:08Z",
+   "coverage_gap": 75.183,
+   "one_run_gap": 75.184,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-wikidata",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-text",
+    "bench-fwd-slot4-parity-pattern",
+    "bench-fwd-slot4-parity-wikidata"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 61.667,
+   "at": "2026-12-04T20:32:51Z",
+   "coverage_gap": 81.8,
+   "one_run_gap": 81.8,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6fp-ship-i9-v1",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-v1"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 71.05,
+   "at": "2026-12-04T20:44:43Z",
+   "coverage_gap": 73.367,
+   "one_run_gap": 81.683,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-default-i9",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-default-i9",
+    "bench-cycle-tape-emitter-i9-rep"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 73.7,
+   "at": "2026-12-04T20:47:22Z",
+   "coverage_gap": 76.017,
+   "one_run_gap": 76.016,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9-rep",
+   "state": "ok",
+   "supply": [
+    "bench-cycle-tape-default-i9",
+    "bench-cycle-tape-emitter-i9-rep"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 43.817,
+   "at": "2026-12-05T07:32:05Z",
+   "coverage_gap": 46.75,
+   "one_run_gap": 81.35,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-wikidata4",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-wikidata4",
+    "bench-fwd-slot4-parity-text14",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 45.65,
+   "at": "2026-12-05T07:33:55Z",
+   "coverage_gap": 48.583,
+   "one_run_gap": 74.533,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-fwd-slot4-parity-text14",
+   "state": "ok",
+   "supply": [
+    "bench-fwd-slot4-parity-wikidata4",
+    "bench-fwd-slot4-parity-text14",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 53.0,
+   "at": "2026-12-05T07:41:16Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-fwd-slot4-parity-wikidata4 overran its estimate (9 > 8.7 min)"
+   ],
+   "recipe": "bench-a6b-aos6fp-ship-i9-v2",
+   "state": "unknown",
+   "supply": [
+    "bench-fwd-slot4-parity-text14",
+    "bench-a6b-aos6fp-ship-i9-v2",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 60.567,
+   "at": "2026-12-05T07:48:50Z",
+   "coverage_gap": 41.267,
+   "one_run_gap": 78.8,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cycle-tape-emitter-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6fp-ship-i9-v2",
+    "bench-cycle-tape-emitter-i9-text",
+    "bench-cycle-tape-emitter-i9-smt",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 63.817,
+   "at": "2026-12-05T07:52:05Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-a6b-aos6fp-ship-i9-v2 overran its estimate (10 > 9.4 min)"
+   ],
+   "recipe": "bench-cycle-tape-emitter-i9-smt",
+   "state": "unknown",
+   "supply": [
+    "bench-cycle-tape-emitter-i9-text",
+    "bench-cycle-tape-emitter-i9-smt",
+    "bench-u9u10-runs",
+    "bench-u9u10-text",
+    "bench-u9u10-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 37.267,
+   "at": "2026-12-06T16:03:21Z",
+   "coverage_gap": 47.033,
+   "one_run_gap": 79.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-wiki",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-openlf-rescue-transfer",
+    "bench-u9u10-runs",
+    "bench-u9u10-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 39.583,
+   "at": "2026-12-06T16:05:40Z",
+   "coverage_gap": 49.35,
+   "one_run_gap": 70.833,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-text",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-openlf-rescue-transfer",
+    "bench-u9u10-runs"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 42.867,
+   "at": "2026-12-06T16:08:57Z",
+   "coverage_gap": 55.917,
+   "one_run_gap": 66.658,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-u9u10-runs",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-u9u10-runs",
+    "bench-openlf-rescue-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 46.733,
+   "at": "2026-12-06T16:12:49Z",
+   "coverage_gap": 67.517,
+   "one_run_gap": 67.516,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-openlf-rescue-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-u9u10-wiki",
+    "bench-u9u10-text",
+    "bench-u9u10-runs",
+    "bench-openlf-rescue-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 69.0,
+   "at": "2026-12-06T16:45:18Z",
+   "coverage_gap": 77.075,
+   "one_run_gap": 77.075,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-zero-handover-transfer",
+   "state": "ok",
+   "supply": [
+    "bench-zero-handover-transfer"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.4,
+   "at": "2026-12-06T16:57:42Z",
+   "coverage_gap": 77.483,
+   "one_run_gap": 77.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-dense-anchor-crossover",
+   "state": "ok",
+   "supply": [
+    "bench-dense-anchor-crossover"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 87.883,
+   "at": "2026-12-06T18:25:59Z",
+   "coverage_gap": 77.683,
+   "one_run_gap": 77.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-derived-wavefront",
+   "state": "ok",
+   "supply": [
+    "bench-derived-wavefront"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 58.917,
+   "at": "2026-12-06T23:12:41Z",
+   "coverage_gap": 77.883,
+   "one_run_gap": 77.883,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-2x2",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-2x2"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 63.7,
+   "at": "2026-12-06T23:25:56Z",
+   "coverage_gap": 78.375,
+   "one_run_gap": 78.375,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6b-aos6-perch",
+   "state": "ok",
+   "supply": [
+    "bench-a6b-aos6-perch"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.85,
+   "at": "2026-12-07T00:04:23Z",
+   "coverage_gap": 77.883,
+   "one_run_gap": 77.883,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-composition",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-composition"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 78.4,
+   "at": "2026-12-07T00:42:48Z",
+   "coverage_gap": 78.375,
+   "one_run_gap": 78.375,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-wavefront-column",
+   "state": "ok",
+   "supply": [
+    "bench-wavefront-column"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 51.917,
+   "at": "2026-12-07T01:09:57Z",
+   "coverage_gap": 23.2,
+   "one_run_gap": 78.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-nocopy",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-nocopy",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 31.883,
+   "at": "2026-12-07T01:32:43Z",
+   "coverage_gap": 25.55,
+   "one_run_gap": 79.258,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-mreal",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-mreal",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 23.917,
+   "at": "2026-12-07T01:43:24Z",
+   "coverage_gap": 27.9,
+   "one_run_gap": 79.65,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-interval-cut-consumer-i9",
+   "state": "ok",
+   "supply": [
+    "bench-interval-cut-consumer-i9",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 18.433,
+   "at": "2026-12-07T01:53:21Z",
+   "coverage_gap": 30.3,
+   "one_run_gap": 89.5,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-wavefront-column",
+   "state": "ok",
+   "supply": [
+    "bench-wavefront-column",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-i9-bandwidth-budget",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 20.083,
+   "at": "2026-12-07T01:56:47Z",
+   "coverage_gap": 33.7,
+   "one_run_gap": 80.617,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-i9-bandwidth-budget",
+   "state": "ok",
+   "supply": [
+    "bench-i9-bandwidth-budget",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 18.933,
+   "at": "2026-12-07T02:12:58Z",
+   "coverage_gap": 26.067,
+   "one_run_gap": 80.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-pooled-division-i9",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-division-i9",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-runs",
+    "bench-u10port-text",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 31.25,
+   "at": "2026-12-07T02:25:17Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-pooled-division-i9 overran its estimate (12 > 9.1 min)"
+   ],
+   "recipe": "bench-u10port-text",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-text",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-runs",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 37.367,
+   "at": "2026-12-07T02:38:45Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (13 > 9.4 min)"
+   ],
+   "recipe": "bench-u10port-runs",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend",
+    "bench-u10port-wiki"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 37.367,
+   "at": "2026-12-07T02:40:32Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (15 > 9.4 min)"
+   ],
+   "recipe": "bench-u10port-wiki",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-oracle-crossing-lend"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 37.367,
+   "at": "2026-12-07T02:41:57Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (16 > 9.4 min)"
+   ],
+   "recipe": "bench-oracle-crossing-lend",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-oracle-crossing-lend",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 40.55,
+   "at": "2026-12-07T02:46:46Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (21 > 9.1 min)"
+   ],
+   "recipe": "bench-a6a-v2-transfer-i9",
+   "state": "unknown",
+   "supply": [
+    "bench-u10port-runs",
+    "bench-u10port-wiki",
+    "bench-a6a-v2-transfer-i9",
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-mtf-rle2-handoff-split"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 44.433,
+   "at": "2026-12-07T02:50:39Z",
+   "coverage_gap": null,
+   "reactive": false,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (25 > 9.1 min)",
+    "running bench-u10port-runs overran its estimate (11 > 9.1 min)",
+    "running bench-u10port-wiki overran its estimate (10 > 9.1 min)"
+   ],
+   "recipe": "bench-mtf-rle2-handoff-split",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9",
+    "bench-mtf-rle2-handoff-split",
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 47.517,
+   "at": "2026-12-07T02:56:03Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-text overran its estimate (30 > 8.9 min)",
+    "running bench-u10port-runs overran its estimate (17 > 8.9 min)",
+    "running bench-u10port-wiki overran its estimate (15 > 8.9 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (9 > 8.9 min)"
+   ],
+   "recipe": "bench-a6a-v2-transfer-i9-text",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 50.683,
+   "at": "2026-12-07T02:59:33Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-runs overran its estimate (20 > 9.1 min)",
+    "running bench-u10port-wiki overran its estimate (19 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (12 > 9.1 min)"
+   ],
+   "recipe": "bench-i9-bandwidth-budget",
+   "state": "unknown",
+   "supply": [
+    "bench-a6a-v2-transfer-i9-text",
+    "bench-i9-bandwidth-budget"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 56.833,
+   "at": "2026-12-07T03:05:42Z",
+   "coverage_gap": null,
+   "reactive": true,
+   "reasons": [
+    "running bench-u10port-wiki overran its estimate (25 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9 overran its estimate (18 > 9.1 min)",
+    "running bench-a6a-v2-transfer-i9-text overran its estimate (9 > 9.1 min)"
+   ],
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "state": "unknown",
+   "supply": [
+    "bench-mtf-rle2-handoff-perpass"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 67.7,
+   "at": "2026-12-07T03:19:02Z",
+   "coverage_gap": 85.467,
+   "one_run_gap": 85.467,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-mtf-rle2-handoff-perpass",
+   "state": "ok",
+   "supply": [
+    "bench-mtf-rle2-handoff-perpass"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 72.417,
+   "at": "2026-12-07T03:37:28Z",
+   "coverage_gap": 80.617,
+   "one_run_gap": 80.617,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-rle1-output-origin",
+   "state": "ok",
+   "supply": [
+    "bench-rle1-output-origin"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 75.167,
+   "at": "2026-12-07T04:01:24Z",
+   "coverage_gap": 53.467,
+   "one_run_gap": 80.867,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-pattern",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-text"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 77.767,
+   "at": "2026-12-07T04:04:00Z",
+   "coverage_gap": 56.067,
+   "one_run_gap": 74.334,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-text",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-pattern",
+    "bench-a6a-v2-adopt-i9-runs"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.983,
+   "at": "2026-12-07T04:06:13Z",
+   "coverage_gap": 60.5,
+   "one_run_gap": 69.633,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-runs",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-pattern"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 81.6,
+   "at": "2026-12-07T04:07:50Z",
+   "coverage_gap": 65.35,
+   "one_run_gap": 65.35,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-a6a-v2-adopt-i9-pattern",
+   "state": "ok",
+   "supply": [
+    "bench-a6a-v2-adopt-i9",
+    "bench-a6a-v2-adopt-i9-text",
+    "bench-a6a-v2-adopt-i9-runs",
+    "bench-a6a-v2-adopt-i9-pattern"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 74.75,
+   "at": "2026-12-07T04:23:44Z",
+   "coverage_gap": 81.517,
+   "one_run_gap": 81.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-lent-late-origin",
+   "state": "ok",
+   "supply": [
+    "bench-lent-late-origin"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 6.95,
+   "at": "2026-12-07T05:41:08Z",
+   "coverage_gap": 73.367,
+   "one_run_gap": 81.683,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-recalibrate-0524-a6a",
+   "state": "ok",
+   "supply": [
+    "bench-recalibrate-0524-a6a",
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 59.917,
+   "at": "2026-12-07T06:34:23Z",
+   "coverage_gap": 73.033,
+   "one_run_gap": 81.517,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-faithful",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-faithful",
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 62.667,
+   "at": "2026-12-07T06:37:25Z",
+   "coverage_gap": 81.683,
+   "one_run_gap": 81.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-preflight",
+   "state": "ok",
+   "supply": [
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 43.183,
+   "at": "2026-12-07T08:24:06Z",
+   "coverage_gap": 81.517,
+   "one_run_gap": 81.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-realscan",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-realscan"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 29.2,
+   "at": "2026-12-07T08:40:43Z",
+   "coverage_gap": 62.667,
+   "one_run_gap": 62.667,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-preflight",
+   "state": "ok",
+   "supply": [
+    "bench-release-preflight"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 48.95,
+   "at": "2026-12-07T09:08:24Z",
+   "coverage_gap": 81.517,
+   "one_run_gap": 81.517,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-timeline",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-timeline"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 52.583,
+   "at": "2026-12-07T09:28:00Z",
+   "coverage_gap": 81.683,
+   "one_run_gap": 81.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 55.35,
+   "at": "2026-12-07T09:44:15Z",
+   "coverage_gap": 65.275,
+   "one_run_gap": 81.758,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pooltrace",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pooltrace",
+    "bench-crossover",
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 57.5,
+   "at": "2026-12-07T09:46:41Z",
+   "coverage_gap": 73.667,
+   "one_run_gap": 81.833,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling",
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 67.917,
+   "at": "2026-12-07T09:57:23Z",
+   "coverage_gap": 73.517,
+   "one_run_gap": 81.758,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool8",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool8",
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 71.433,
+   "at": "2026-12-07T10:01:10Z",
+   "coverage_gap": 81.833,
+   "one_run_gap": 81.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-crossover",
+   "state": "ok",
+   "supply": [
+    "bench-crossover"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 86.5,
+   "at": "2026-12-07T10:36:17Z",
+   "coverage_gap": 86.483,
+   "one_run_gap": 86.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-oracle-crossing-pool8",
+   "state": "ok",
+   "supply": [
+    "bench-oracle-crossing-pool8"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 52.867,
+   "at": "2026-12-08T01:03:04Z",
+   "coverage_gap": 81.833,
+   "one_run_gap": 81.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-ideal-screen",
+   "state": "ok",
+   "supply": [
+    "bench-ideal-screen"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 65.983,
+   "at": "2026-12-08T01:16:28Z",
+   "coverage_gap": 64.483,
+   "one_run_gap": 64.483,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pooled-division-i9",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-division-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 84.783,
+   "at": "2026-12-08T04:01:28Z",
+   "coverage_gap": 81.683,
+   "one_run_gap": 81.683,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pooled-buffer-affinity",
+   "state": "ok",
+   "supply": [
+    "bench-pooled-buffer-affinity"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.683,
+   "at": "2026-12-08T04:48:06Z",
+   "coverage_gap": 81.758,
+   "one_run_gap": 81.758,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-staggered-phase-pool",
+   "state": "ok",
+   "supply": [
+    "bench-staggered-phase-pool"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 82.5,
+   "at": "2026-12-08T05:32:58Z",
+   "coverage_gap": 81.833,
+   "one_run_gap": 81.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-splice-contraction-step",
+   "state": "ok",
+   "supply": [
+    "bench-splice-contraction-step"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 84.317,
+   "at": "2026-12-08T05:57:04Z",
+   "coverage_gap": 81.875,
+   "one_run_gap": 81.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-boxed-wide-lanes",
+   "state": "ok",
+   "supply": [
+    "bench-boxed-wide-lanes"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 74.1,
+   "at": "2026-12-08T10:09:08Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-admission-window",
+   "state": "ok",
+   "supply": [
+    "bench-pool-admission-window"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 52.367,
+   "at": "2026-12-08T11:28:58Z",
+   "coverage_gap": 82.3,
+   "one_run_gap": 82.3,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-thread-counters",
+   "state": "ok",
+   "supply": [
+    "bench-pool-thread-counters"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 53.567,
+   "at": "2026-12-08T11:52:34Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-concurrency-sweep",
+   "state": "ok",
+   "supply": [
+    "bench-pool-concurrency-sweep"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 66.65,
+   "at": "2026-12-08T12:05:57Z",
+   "coverage_gap": 81.875,
+   "one_run_gap": 81.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-fully-paid-pool-x4",
+   "state": "ok",
+   "supply": [
+    "bench-fully-paid-pool-x4"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 72.95,
+   "at": "2026-12-08T12:25:47Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-whole-output-prefault-i9",
+   "state": "ok",
+   "supply": [
+    "bench-whole-output-prefault-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 66.017,
+   "at": "2026-12-08T13:11:40Z",
+   "coverage_gap": 81.875,
+   "one_run_gap": 81.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-delivery-delay",
+   "state": "ok",
+   "supply": [
+    "bench-pool-delivery-delay"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 73.767,
+   "at": "2026-12-08T13:57:08Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-interval-cut-real-pool-kappa",
+   "state": "ok",
+   "supply": [
+    "bench-interval-cut-real-pool-kappa"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 78.817,
+   "at": "2026-12-08T14:23:25Z",
+   "coverage_gap": 82.083,
+   "one_run_gap": 82.083,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-contention-competitor",
+   "state": "ok",
+   "supply": [
+    "bench-pool-contention-competitor"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 25.083,
+   "at": "2026-12-09T09:36:28Z",
+   "coverage_gap": 63.417,
+   "one_run_gap": 79.583,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling",
+    "bench-cells-birth-interning",
+    "bench-cells-step-counters"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 35.517,
+   "at": "2026-12-09T09:47:12Z",
+   "coverage_gap": 73.75,
+   "one_run_gap": 81.875,
+   "reactive": false,
+   "reasons": [],
+   "recipe": "bench-cells-step-counters",
+   "state": "ok",
+   "supply": [
+    "bench-cells-step-counters",
+    "bench-cells-birth-interning"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 67.167,
+   "at": "2026-12-09T10:33:45Z",
+   "coverage_gap": 81.833,
+   "one_run_gap": 81.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-cells-birth-interning",
+   "state": "ok",
+   "supply": [
+    "bench-cells-birth-interning"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 75.433,
+   "at": "2026-12-09T11:36:37Z",
+   "coverage_gap": 81.783,
+   "one_run_gap": 81.783,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-pool-contention-combined",
+   "state": "ok",
+   "supply": [
+    "bench-pool-contention-combined"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 86.65,
+   "at": "2026-12-09T11:48:08Z",
+   "coverage_gap": 81.733,
+   "one_run_gap": 81.733,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-shipped-parallel-phase-table",
+   "state": "ok",
+   "supply": [
+    "bench-shipped-parallel-phase-table"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 87.133,
+   "at": "2026-12-11T10:15:27Z",
+   "coverage_gap": 81.783,
+   "one_run_gap": 81.783,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-t116-i9-stage3",
+   "state": "ok",
+   "supply": [
+    "bench-t116-i9-stage3"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 87.483,
+   "at": "2026-12-11T23:59:58Z",
+   "coverage_gap": 81.833,
+   "one_run_gap": 81.833,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-t116-k4-l2-miss-price",
+   "state": "ok",
+   "supply": [
+    "bench-t116-k4-l2-miss-price"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 87.117,
+   "at": "2026-12-12T13:09:01Z",
+   "coverage_gap": 81.875,
+   "one_run_gap": 81.875,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-sentinel-tour-paid",
+   "state": "ok",
+   "supply": [
+    "bench-sentinel-tour-paid"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 87.283,
+   "at": "2026-12-12T15:41:28Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-island-loans-i9",
+   "state": "ok",
+   "supply": [
+    "bench-island-loans-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 86.45,
+   "at": "2026-12-12T16:01:40Z",
+   "coverage_gap": 82.083,
+   "one_run_gap": 82.083,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-tour-release",
+   "state": "ok",
+   "supply": [
+    "bench-tour-release"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 83.067,
+   "at": "2026-12-12T17:26:09Z",
+   "coverage_gap": 82.25,
+   "one_run_gap": 82.25,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-envelope",
+   "state": "ok",
+   "supply": [
+    "bench-release-envelope"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 73.867,
+   "at": "2026-12-12T18:30:37Z",
+   "coverage_gap": 82.467,
+   "one_run_gap": 82.467,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-u10-one-thread-adopt-i9",
+   "state": "ok",
+   "supply": [
+    "bench-u10-one-thread-adopt-i9"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.033,
+   "at": "2026-12-12T19:40:38Z",
+   "coverage_gap": 79.575,
+   "one_run_gap": 79.575,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 72.683,
+   "at": "2026-12-12T21:22:05Z",
+   "coverage_gap": 79.567,
+   "one_run_gap": 79.567,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 71.517,
+   "at": "2026-12-12T22:45:44Z",
+   "coverage_gap": 79.3,
+   "one_run_gap": 79.3,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 79.017,
+   "at": "2026-12-13T00:08:15Z",
+   "coverage_gap": 79.033,
+   "one_run_gap": 79.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 78.483,
+   "at": "2026-12-13T01:56:22Z",
+   "coverage_gap": 79.033,
+   "one_run_gap": 79.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 78.617,
+   "at": "2026-12-13T02:05:42Z",
+   "coverage_gap": 79.033,
+   "one_run_gap": 79.033,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-release-scaling",
+   "state": "ok",
+   "supply": [
+    "bench-release-scaling"
+   ]
+  },
+  {
+   "H": 90,
+   "actual": 88.767,
+   "at": "2026-12-13T09:13:59Z",
+   "coverage_gap": 81.917,
+   "one_run_gap": 81.917,
+   "reactive": true,
+   "reasons": [],
+   "recipe": "bench-deferred-placement",
+   "state": "ok",
+   "supply": [
+    "bench-deferred-placement"
+   ]
+  }
+ ],
+ "schema": "research-flow/1",
+ "since": null,
+ "summary": [
+  {
+   "H": 60,
+   "actual_mean": 36.427,
+   "censored": 0,
+   "constant": {
+    "f1": 0.918,
+    "fn": 0,
+    "fp": 14,
+    "tn": 0,
+    "tp": 78
+   },
+   "coverage_gap": {
+    "bias": 5.335,
+    "f1": 0.896,
+    "fn": 5,
+    "fp": 12,
+    "mae": 12.595,
+    "tn": 2,
+    "tp": 73
+   },
+   "offline": 0,
+   "one_run_gap": {
+    "bias": 12.782,
+    "f1": 0.918,
+    "fn": 0,
+    "fp": 14,
+    "mae": 15.703,
+    "tn": 0,
+    "tp": 78
+   },
+   "points": 104,
+   "reactive": {
+    "f1": 0.865,
+    "fn": 17,
+    "fp": 2,
+    "tn": 12,
+    "tp": 61
+   },
+   "scored": 92,
+   "unknown": 12,
+   "verdict": "NOT-DISTINCTIVE",
+   "window_past_cutoff": 2
+  },
+  {
+   "H": 90,
+   "actual_mean": 61.192,
+   "censored": 0,
+   "constant": {
+    "f1": 0.983,
+    "fn": 0,
+    "fp": 3,
+    "tn": 0,
+    "tp": 89
+   },
+   "coverage_gap": {
+    "bias": 10.382,
+    "f1": 0.983,
+    "fn": 0,
+    "fp": 3,
+    "mae": 14.789,
+    "tn": 0,
+    "tp": 89
+   },
+   "offline": 0,
+   "one_run_gap": {
+    "bias": 18.017,
+    "f1": 0.983,
+    "fn": 0,
+    "fp": 3,
+    "mae": 20.175,
+    "tn": 0,
+    "tp": 89
+   },
+   "points": 104,
+   "reactive": {
+    "f1": 0.816,
+    "fn": 27,
+    "fp": 1,
+    "tn": 2,
+    "tp": 62
+   },
+   "scored": 92,
+   "unknown": 12,
+   "verdict": "SHADOW-USEFUL",
+   "window_past_cutoff": 2
+  }
+ ],
+ "threshold": 15
+}
