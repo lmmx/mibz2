@@ -1,9 +1,9 @@
-id = "pulse-durable-terminal-receipts"
+id = "flux-equivalent-peer-custody"
 holder = "claude-code"
-instance = "72258c955e21fefc"
-session = "b9fbcd520618"
-claimed_at = "2026-12-13T22:41:56+00:00"
-expires = "2026-12-14T06:41:56+00:00"
+instance = "30577eb8ad9a32d3"
+session = "8c4ae8bf15fb"
+claimed_at = "2026-12-13T22:42:03+00:00"
+expires = "2026-12-14T06:42:03+00:00"
 owned_paths = []
 mechanisms = []
 base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
