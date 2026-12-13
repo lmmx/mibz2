@@ -198,6 +198,10 @@ OBSERVED_ANCESTRY = {}
 # inherited trunk PR number -> True (merged) / False (open or unmerged) / None (unknown).
 # Reset each observation so uninspected PRs never inherit permission across snapshots.
 OBSERVED_MERGED_PRS = {}
+# (number, head) -> the PR's exact diff paths that are not its own frontier records
+# (frontier._is_frontier_record), as `take_review` adds them to an orphan recovery's scope.
+# A pure function of immutable commits, filled by `observe`; read when `diff_paths` is not given.
+OBSERVED_DIFF_PATHS = {}
 CLOSING = ("done", "dropped")  # frontier.CLOSING: a head card that disposes of the claim
 
 
@@ -378,8 +382,33 @@ def _inherited_open_pr(card, trunk, other_pr):
     )
 
 
+def _scope(*parts):
+    """Union of (owned_paths, mechanisms) in order, as take_review builds its reservation."""
+    paths, mechs = [], []
+    for part in parts:
+        if not part:
+            continue
+        paths.extend(part.get("owned_paths") or [])
+        mechs.extend(part.get("mechanisms") or [])
+    return list(dict.fromkeys(paths)), list(dict.fromkeys(mechs))
+
+
+def _overlap(key, cid, scope, all_holds, conflicts):
+    """`take_review`'s own refusal: another live hold overlaps the reservation it would write."""
+    if conflicts is None:
+        return None
+    hit = conflicts(cid, scope[0], scope[1], all_holds or {})
+    if not hit:
+        return None
+    other, holder, shared = hit[0][0], hit[0][1], hit[0][2]
+    return Action(key, "held", reason=(
+        f"take-review would overlap live hold {other} (held by {holder}) on "
+        f"{', '.join(map(str, shared))}"))
+
+
 def integration_action(number, head, header, *, claims, all_holds, live, can=None,
-                       shape=None, card=None, ancestry=None, merged_prs=None):
+                       shape=None, card=None, ancestry=None, merged_prs=None,
+                       conflicts=None, diff_paths=None):
     """Classify an open PR by the acquisition path frontier.py actually offers it.
 
     `shape` is True when the exact diff is consolidation-shaped (the claim's own card plus
@@ -395,6 +424,11 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
     unreserved PR and an unheld admission PR are recoverable with take-review.
     A retained producer lease also requires observed ancestry from its exact base to
     this head. Missing observations fail closed, as does an unreadable Git history.
+    `conflicts` is `frontier.conflicts`: when given, an otherwise eligible take-review whose
+    reservation (lease, trunk and head-card scope, plus the exact non-record diff for an
+    orphan recovery) overlaps another live hold is held, as `take_review` refuses it.
+    `diff_paths` maps (number, head) to that diff ({} when absent, `OBSERVED_DIFF_PATHS`
+    when None); an orphan recovery with an unobserved diff is unknown.
     """
     key = _pr_action(number, head)
     if header in (None, "none"):
@@ -448,6 +482,9 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
         if card is not None and card.get("id") != header:
             return Action(key, "blocked", reason=f"PR #{number}'s exact head carries no {header} "
                           "card; take-review cannot integrate the admission")
+        held = _overlap(key, header, _scope(lease), all_holds, conflicts)
+        if held is not None:
+            return held
         return Action(key, "eligible", reason=f"{how} (integrates this admission PR)")
     # Finished consolidation leases do not bind an implementation PR (mirrors frontier.py).
     if lease is not None and lease.get("purpose") == "consolidation" and not live(lease):
@@ -513,10 +550,25 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
                     f"PR #{number}'s exact-head {header} card inherits open pr = {other_pr}, "
                     "whose merge state is unknown; cannot advertise take-review"))
             inherited_note = f"; inherited pr = {other_pr} verified merged"
+        if conflicts is not None:
+            known_diff = OBSERVED_DIFF_PATHS if diff_paths is None else diff_paths
+            changed = known_diff.get((number, head))
+            if changed is None:
+                return Action(key, "unknown", reason=(
+                    f"PR #{number}'s exact diff was not observed; cannot test its orphan "
+                    "recovery's reservation against live holds"))
+            held = _overlap(key, header, _scope(lease, c, card, {"owned_paths": changed}),
+                            all_holds, conflicts)
+            if held is not None:
+                return held
         recover_how = f"`frontier.py take-review {header} --pr {number} --head {head} --recover --by AGENT`"
         return Action(key, "eligible", reason=(
             f"{recover_how} (recovers orphaned undeclared PR; exact-head card is {declared}"
             f"{inherited_note}; provenance unattested, gates unchanged)"))
+    held = _overlap(key, header, _scope(lease, c, card if card is not None else c),
+                    all_holds, conflicts)
+    if held is not None:
+        return held
     if lease is None:
         return Action(key, "eligible",
                       reason=f"{how} (recovers unreserved work; provenance unattested, gates unchanged)")
@@ -524,7 +576,7 @@ def integration_action(number, head, header, *, claims, all_holds, live, can=Non
 
 
 def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=None,
-                       ancestry=None, merged_prs=None):
+                       ancestry=None, merged_prs=None, conflicts=None):
     """Cheap whole-open-PR coverage, including items outside the bounded check scan.
 
     No age-only pressure. Ordinary active production, drafts and owner-only waits
@@ -545,7 +597,7 @@ def structural_signals(prs, claims, all_holds, live, shapes=None, head_cards=Non
         card = head_cards.get(n)
         a = integration_action(n, head, cid, claims=claims, all_holds=all_holds, live=live,
                                shape=shapes.get(n), card=card, ancestry=ancestry,
-                               merged_prs=merged_prs)
+                               merged_prs=merged_prs, conflicts=conflicts)
         c = claims.get(cid) or {}
         lease = _lease(cid, all_holds)
         undeclared = card is not None and not head_declares(card, n)
@@ -586,12 +638,12 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     head_cards = dict(head_cards)
     if fresh is True:
         signals.extend(structural_signals(ready_prs, claims, all_holds, live, shapes, head_cards,
-                                          ancestry, merged_prs))
+                                          ancestry, merged_prs, conflicts))
 
     def integration_key(n, h):
         a = integration_action(n, h, headers.get(n), claims=claims, all_holds=all_holds,
                                live=live, can=can, shape=shapes.get(n), card=head_cards.get(n),
-                               ancestry=ancestry, merged_prs=merged_prs)
+                               ancestry=ancestry, merged_prs=merged_prs, conflicts=conflicts)
         for dep in a.dependencies:
             if dep.startswith("consolidate:"):
                 actions[dep] = consolidation_action(dep.split(":", 1)[1],
@@ -784,6 +836,10 @@ def observe(*, limit=12, queue_state=None, f=None):
         observed[number] = (head, base, f.claim_header(pr.get("body")), pr.get("draft"))
         if hasattr(f, "pr_paths") and hasattr(f, "consolidation_shaped"):
             changed = f.pr_paths(number, head)
+            if changed is not None and hasattr(f, "_is_frontier_record"):
+                OBSERVED_DIFF_PATHS[(number, head)] = [
+                    p for p in changed
+                    if not f._is_frontier_record(f.claim_header(pr.get("body")), p)]
             if changed is not None:
                 OBSERVED_SHAPES[(number, head)] = f.consolidation_shaped(
                     f.claim_header(pr.get("body")), changed,
@@ -991,6 +1047,17 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Editorial coverage pressure",
                       f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
+    try:  # advisory trade-off pressure (PERFORMANCE-POLICY §2a/§2b); never acceptance or dispatch
+        import importlib.util
+        from pathlib import Path
+        spec = importlib.util.spec_from_file_location(
+            "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        lines.extend(mod.format_tradeoff(f, claims, all_holds))
+    except (Exception, SystemExit) as exc:
+        lines.extend(["", "## Performance trade-off pressure (advisory; never acceptance or dispatch)",
+                      f"- UNKNOWN: trade-off reader unavailable ({type(exc).__name__})"])
     return lines
 
 

@@ -269,6 +269,12 @@ What the table shows:
 
 ## Working with the agent team
 
+[![Swarm health](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Foverall.json)](https://lmmx.github.io/mibz2/health/) [![CODE RED](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fcode-red.json)](https://lmmx.github.io/mibz2/health/#hl-code-red) [![Incidents](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fincidents.json)](https://lmmx.github.io/mibz2/health/#hl-incidents) [![Flags](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fflags.json)](https://lmmx.github.io/mibz2/health/#hl-flags) [![Workstation supply](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fworkstation.json)](https://lmmx.github.io/mibz2/health/#hl-workstation) [![Convergence](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fconvergence.json)](https://lmmx.github.io/mibz2/health/#hl-convergence) [![Sensate flow](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fflow.json)](https://lmmx.github.io/mibz2/health/#hl-flow) [![Health observed](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Flmmx%2Fmibz2%2Fobservatory%2Fhealth%2Fcurrent%2Fbadges%2Fobserved.json)](https://lmmx.github.io/mibz2/health/)
+
+These badges are the swarm's last observed health ([what they mean](https://lmmx.github.io/mibz2/health/guide/)). An image
+can be cached for some minutes, and if observation stopped it would keep its last reading:
+check the *health observed* time, or the [live page](https://lmmx.github.io/mibz2/health/), before relying on a colour.
+
 The decoder is worked on through [`frontier/`](frontier/README.md), with standing policies in
 [`docs/team/`](docs/team/README.md) and hard invariants in [`CLAUDE.md`](CLAUDE.md). Agents
 without a shell (including ChatGPT conversations pointed at this repository) follow
