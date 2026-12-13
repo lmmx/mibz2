@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-deferred-placement/20261213T091359Z-4adb481e39bd",
+ "ended_at": "2026-12-13T09:15:13Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-deferred-placement-20261213T091351Z.log",
+ "outcome": "passed",
+ "pin": "4adb481e39bd2c1de8fbb383dee5d295a778abca",
+ "recipe": "bench-deferred-placement",
+ "schema": 1,
+ "started_at": "2026-12-13T09:13:59Z"
+}
