@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f",
+ "ended_at": "2026-12-13T15:58:49Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pshl-flat-tour-i9-20261213T155229Z.log",
+ "outcome": "passed",
+ "pin": "5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f",
+ "recipe": "bench-pshl-flat-tour-i9",
+ "schema": 1,
+ "started_at": "2026-12-13T15:52:37Z"
+}
