@@ -1,11 +1,11 @@
 id = "regulatory-admit-retention"
 holder = "claude-code"
-instance = "0132a56b70a6a464"
-session = "9703af177daf"
-claimed_at = "2026-12-13T16:01:49+00:00"
-expires = "2026-12-13T20:01:49+00:00"
+instance = "071ace64d1d27fac"
+session = "1b6e006c201e"
+claimed_at = "2026-12-13T22:45:01+00:00"
+expires = "2026-12-14T06:45:01+00:00"
 owned_paths = []
 mechanisms = []
-base = "7171cff14cdaf966d34913c36eef057d60dea691"
-released = true
+base = "d0c8647215ca231d2a312e47e3917ffbeef599e6"
+released = false
 purpose = "consolidation"
