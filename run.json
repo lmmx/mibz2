@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Preference swarm 4 (owner bound 4; custody deadline 2026-12-13T16:25:33Z). Owner brief verbatim: Transfer the recovered constructive gains to physical decompression. The four Antigravity recovery campaigns have produced substantial executable results. Our objective is now to obtain meaningful fully paid physical decoder improvements, not to commission further unrestricted mathematical research. Read the completed campaign handoffs and substantive results from PRs #3186-#3201, together with any final contributions from the remaining Flat/Tour peers. Particularly promising physical-transfer candidates: #3200: OutTailU16 + OutScratchFlat. #3199: Inline3-CompactFlat + PagedTour. #3201: Reclaim-Flat + disjoint-lifetime TM-Pool. #3194: Flat-G32-Tour. #3198: incremental SIMD-certified pool, CP1_r1. #3187: relative-segment coarse slice loans, S1C_16K. Assess the competing Flat/Tour implementations collectively. Identify which mechanisms should be compared directly, which are complementary, and which introduce overlapping changes. Resolve outstanding correctness and internal-contract issues. Prepare justified, bounded physical i9 experiments through the existing workstation queue procedures. Prefer the strongest fully paid PSHL comparator, rather than demonstrating improvements only against weaker serial-scanner architectures. Measure elapsed time, aggregate CPU, memory-controller traffic, peak RSS, worker scaling and correctness. Preserve relevant corpus guards. Charge all acquisition and delivery obligations. Particularly investigate whether reduced worker scratch and incremental block discovery jointly alleviate PSHL's physical memory costs. Do not repeat scoped negative experiments unchanged. Do not independently add percentage improvements from separate mechanisms. The repository workstation queue is currently starved. Replenish it with justified experiments arising from these new implementations, read back their evidence, and advance successful candidates towards adoption. All peers independently select distinct eligible investigations under the same shared preference. No refill, automatic successor, new regulatory engineering or persistent Codex resumption. Our objective is a measured improvement on the physical machine, with a credible route to production. Publish a concise synthesis of the physical findings and remaining opportunities when the batch concludes. [Remaining Flat/Tour peer: PR #3204 quantum-tag shared-pool tour, custody of run 20261213T122109Z-c85eb3.]",
   "requested": 4,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-13T14:25:33Z",
   "state": "launching",
   "unarchived": null,
-  "updated_at": "2026-12-13T14:25:33Z"
+  "updated_at": "2026-12-13T14:25:43Z"
 }
