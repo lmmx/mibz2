@@ -1,0 +1,15 @@
+claim: continuation-watch-disposition-fence
+by: claude-code
+outcome: done
+evidence: base master dec2185bb3aca0533e0c969db3234b0373a46b1c; tests/test_continuation.py 55 passed (fixtures frozen and failing on master before editing: 6 subtests of clauses 1-3 failed, clause 4 passed); history scan of all 383 refs/heads/wait/* refs (1260 record writes) fetched into a scratch bare repository
+
+**Fence:** `watch` now keeps a baseline of the record's acquisition and disposition (`acquired_at`, `acquired_session`, `disposed_at`), refreshed on every pre-probe read. Before writing a ready, failed or superseded observation it re-reads the record; if the record is terminal, live-acquired or its acquisition/disposition changed since that baseline, the watcher only releases its own waiter (CAS, retried) and returns `held` (or the terminal state), noting that the observation was not recorded. Without an interleaved acquisition every outcome and record is byte-identical to 4313d248 (frozen clause 4, including an acquisition that had already lapsed before the watch began).
+**Beyond the frozen clauses:** pre-fence overwrites are still on origin. Only `done` writes `disposed_at`, so `resume`, `watch` and `view` now treat a record that carries one as done whatever its `state`; nothing rewrites those refs. One added fixture (`TestReopenedDisposition`).
+**History (done_when):** twelve keys show the overwrite signature (a write that removed the watcher's own waiter fields while moving `acquired` or `done` to `ready`, keeping the acquirer's session):
+- acquired overwritten to ready, since disposed again (now done): a6a-v2-i9-screen--read-screen (6804bfe406), grothendieckian-synthesis--open-edge-trace-review--merge-source-trace (6f301b744b), release-envelope-queue--publish-after-3099 (0995beb788), scanner-root-arity--read-scaling (8283cae41b, the reported case), segmented-u24-i9-transfer--read-physical (bcbbcc091c).
+- done overwritten to ready and still reopened at their tips, advertised by `view` as ready and acquirable by `resume` until this change: explore--merge-order-readback (081643cb11), none--merge-editorial-1542081346f7af135ee8fa22 (80b24079c2), packed-word-i9-transfer-screen--resume-recipe-integration (597fc2f623), permutation-atlas-valuation--integrate-consumer-witness-final (25ed86aecd), permutation-atlas-valuation--integrate-multi-interval (1767577d50), permutation-compression-incubation--merge-equal-blocks (bc7802c21d).
+- done overwritten to ready, later superseded: scanner-root-arity--check-lab (97532fdf2e).
+No second execution was found: on all twelve refs, every write after the overwrite keeps the original `acquired_session` (the five stranded holders re-resumed by hand, matching the report; check-lab was then superseded by the same session; the six reopened tips have no later write). The six reopened tips keep their original `disposition` and `disposed_at` and now read as done.
+**Utility:** 2. Continuation keys are the swarm's exclusive execution handles for asynchronous gates; half the affected keys were silently re-advertised.
+**Regulates:** ownership, recovery.
+**Incidents:** none

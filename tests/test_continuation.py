@@ -1248,5 +1248,148 @@ class CooperativeLifecycle(unittest.TestCase):
         self.assertEqual(cont.evidence_probe_from(lambda r: hit, boom)(dep).state, "ready")
 
 
+# continuation-watch-disposition-fence (incident 2026-12-12T202901Z-5eed7f). Frozen before editing
+# continuation.py: a watcher is a reporter, never an owner. An observation it returns after an
+# interleaved `resume` (and `done`) must not change state, acquisition or disposition.
+class TestWatchDispositionFence(unittest.TestCase):
+    KEY = "c--gate"
+
+    def setUp(self):
+        self.store = cont.MemoryStore()
+        self.clock = FakeClock()
+        cont.declare(self.store, "c", "gate", f"pr:9@{SHA_A}", by="a", clock=self.clock)
+
+    def ready_probe(self, dep):
+        return obs("ready", at=T0)
+
+    def interleaved(self, final, *, then_done):
+        """A watch whose probe sees `resume` (and optionally `done`) land before it returns."""
+
+        def probe(dep):
+            r = cont.resume(
+                self.store, self.KEY, session="R", by="r", probe=self.ready_probe, clock=self.clock
+            )
+            self.assertEqual(r.outcome, "acquired")
+            if then_done:
+                cont.done(self.store, self.KEY, session="R", disposition="read it", clock=self.clock)
+            return obs(final, at=T0, detail=f"{final} seen")
+
+        return cont.watch(
+            self.store, self.KEY, session="W", holder="w", probe=probe, clock=self.clock, timeout=60
+        )
+
+    def assert_waiter_released(self, rec):
+        for k in ("waiter_session", "waiter_holder", "waiter_until"):
+            self.assertNotIn(k, rec)
+
+    # (1) and (3): the resumer keeps its acquisition, and its done succeeds
+    def test_interleaved_acquisition_survives_every_observation(self):
+        for final in ("ready", "failed", "superseded"):
+            with self.subTest(final=final):
+                self.setUp()
+                r = self.interleaved(final, then_done=False)
+                self.assertFalse(r.ok)
+                rec = self.store.get(self.KEY)[1]
+                self.assertEqual(rec["state"], "acquired")
+                self.assertEqual(rec["acquired_session"], "R")
+                self.assertNotIn("ended_observed", rec)
+                self.assert_waiter_released(rec)
+                done = cont.done(
+                    self.store, self.KEY, session="R", disposition="judged", clock=self.clock
+                )
+                self.assertEqual(done["state"], "done")
+
+    # (2) and (3): a done disposition stays done, and a second resume refuses
+    def test_interleaved_done_stays_done(self):
+        for final in ("ready", "failed", "superseded"):
+            with self.subTest(final=final):
+                self.setUp()
+                r = self.interleaved(final, then_done=True)
+                self.assertFalse(r.ok)
+                rec = self.store.get(self.KEY)[1]
+                self.assertEqual(rec["state"], "done")
+                self.assertEqual(rec["disposition"], "read it")
+                self.assertIn("disposed_at", rec)
+                self.assert_waiter_released(rec)
+                again = cont.resume(
+                    self.store, self.KEY, session="S", by="s", probe=self.ready_probe,
+                    clock=self.clock,
+                )
+                self.assertFalse(again.ok)
+                self.assertEqual(self.store.get(self.KEY)[1]["state"], "done")
+
+    # (4) without an interleaved acquisition, outcomes and records are byte-identical to 4313d248
+    BASE = {
+        "key": "c--gate", "claim": "c", "action": "gate", "dep": f"pr:9@{SHA_A}", "next": "",
+        "critical": False, "priority": 3, "by": "a", "independent": False, "declared_at": T0,
+    }
+    EXPECTED = {
+        "ready": (("ready", "ready seen", 8), {
+            "state": "ready", "last_detail": "ready seen", "ready_observed": T0 + 1193,
+            "ready_authoritative": T0 + 900}),
+        "failed": (("failed", "failed seen", 8), {
+            "state": "failed", "last_detail": "failed seen", "ended_observed": T0 + 1193}),
+        "superseded": (("superseded", "superseded seen", 8), {
+            "state": "superseded", "last_detail": "superseded seen",
+            "ended_observed": T0 + 1193}),
+        None: (("timeout", "still waiting after 3600s; pin and next action kept", 17), {
+            "state": "waiting"}),
+    }
+
+    def plain(self, final, start):
+        steps = [] if final is None else [
+            (start + 900, obs(final, at=start + 900, detail=f"{final} seen"))]
+        r = cont.watch(
+            self.store, self.KEY, session="W", holder="w", probe=Script(self.clock, steps),
+            clock=self.clock, timeout=3600,
+        )
+        return (r.outcome, r.detail, r.polls), self.store.get(self.KEY)[1]
+
+    def test_uninterleaved_watch_unchanged(self):
+        for final, (result, fields) in self.EXPECTED.items():
+            with self.subTest(final=final):
+                self.setUp()
+                got = self.plain(final, T0)
+                self.assertEqual(got, (result, {**self.BASE, **fields}))
+
+    def test_acquisition_expired_before_the_watch_unchanged(self):
+        cont.resume(
+            self.store, self.KEY, session="old", by="old", probe=self.ready_probe,
+            clock=self.clock, ttl=60,
+        )
+        self.clock.t += 61
+        got = self.plain("ready", self.clock.t)
+        self.assertEqual(got, (("ready", "ready seen", 8), {
+            **self.BASE, "state": "ready", "last_detail": "ready seen",
+            "ready_observed": T0, "ready_authoritative": T0, "first_acquired_at": T0,
+            "acquired_at": T0, "acquired_by": "old", "acquired_session": "old",
+            "acquired_until": T0 + 60,
+        }))
+
+
+# Added with the fence (beyond the frozen clauses above): records a pre-fence watcher already
+# reopened (state ready/failed/superseded but carrying `disposed_at`, which only `done` writes)
+# read as done, so they are neither advertised nor acquirable for a second execution.
+class TestReopenedDisposition(unittest.TestCase):
+    def test_reopened_record_reads_done(self):
+        store = cont.MemoryStore()
+        clock = FakeClock()
+        cont.declare(store, "c", "gate", f"pr:9@{SHA_A}", by="a", clock=clock)
+        tok, rec = store.get("c--gate")
+        rec.update(state="ready", disposition="read it", disposed_at=T0, acquired_session="R",
+                   acquired_by="r", acquired_at=T0, acquired_until=T0 + 1800)
+        self.assertTrue(store.cas("c--gate", tok, rec)[0])
+        clock.t += 3600
+        ready = Script(clock, [(T0, obs("ready", at=T0))])
+        r = cont.resume(store, "c--gate", session="S", by="s", probe=ready, clock=clock)
+        self.assertEqual((r.outcome, r.ok), ("done", False))
+        w = cont.watch(store, "c--gate", session="W", holder="w", probe=ready, clock=clock)
+        self.assertEqual((w.outcome, w.polls), ("done", 0))
+        self.assertEqual(cont.view(store, clock=clock), [])
+        rows = cont.view(store, clock=clock, include_done=True)
+        self.assertEqual([row["class"] for row in rows], ["done"])
+        self.assertEqual(store.get("c--gate")[1]["state"], "ready")  # read-only: nothing rewritten
+
+
 if __name__ == "__main__":
     unittest.main()

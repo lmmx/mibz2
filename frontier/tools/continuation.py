@@ -521,6 +521,55 @@ def _release_waiter(store, key, session):
             return
 
 
+_FENCE_FIELDS = ("acquired_at", "acquired_session", "disposed_at")
+
+
+def settled(rec):
+    """Return a record's terminal state, or None.
+
+    Only `done` writes `disposed_at`, so a record that carries one is done whatever its `state`
+    says: before the watch fence, a watcher's late observation could overwrite a done
+    disposition (incident 2026-12-12T202901Z-5eed7f).
+    """
+    if rec.get("state") in TERMINAL:
+        return rec["state"]
+    return "done" if "disposed_at" in rec else None
+
+
+def _moved(seen, rec, t):
+    """Whether the record was acquired or disposed after `seen` was read (a watcher's fence)."""
+    return (
+        settled(rec)
+        or acquired_live(rec, t)
+        or any(rec.get(k) != seen.get(k) for k in _FENCE_FIELDS)
+    )
+
+
+def _fenced(store, key, session, o, polls):
+    """Release only this watcher's waiter; never change state, acquisition or disposition."""
+    for _ in range(4):
+        tok, rec = store.get(key)
+        if rec is None or rec.get("waiter_session") != session:
+            break
+        for k in ("waiter_session", "waiter_holder", "waiter_until"):
+            rec.pop(k, None)
+        if store.cas(key, tok, rec)[0]:
+            break
+    _, rec = store.get(key)
+    rec = rec or {}
+    unrecorded = f"{o.state} observation not recorded"
+    if settled(rec):
+        return Result(settled(rec), f"{rec.get('last_detail', '')}; {unrecorded}".lstrip("; "),
+                      polls, rec)
+    return Result(
+        "held",
+        f"acquired by {rec.get('acquired_by')} until {iso(rec.get('acquired_until'))} while "
+        f"probing; {unrecorded}",
+        polls,
+        rec,
+    )
+
+
 def _apply(rec, o, t):
     """Fold a meaningful observation into the record without overwriting first observations."""
     rec["state"] = o.state
@@ -557,8 +606,8 @@ def watch(
     tok, rec = store.get(key)
     if rec is None:
         raise ContinuationError(f"no continuation {key}")
-    if rec["state"] in TERMINAL:
-        return Result(rec["state"], rec.get("last_detail", ""), 0, rec)
+    if settled(rec):
+        return Result(settled(rec), rec.get("last_detail", ""), 0, rec)
     if acquired_live(rec, _t(clock)):
         return Result(
             "held",
@@ -569,6 +618,7 @@ def watch(
     ok, who = acquire_waiter(store, key, session, holder, clock, waiter_ttl)
     if not ok:
         return Result("duplicate", f"already watched by {who}", 0, rec)
+    seen = store.get(key)[1] or rec  # the fence's baseline: acquisition and disposition as of now
     dep = parse_dep(rec["dep"])
     start = _t(clock)
     polls = 0
@@ -582,6 +632,9 @@ def watch(
                 tok, rec = store.get(key)
                 if rec.get("waiter_session") != session:
                     return Result("lost", "another session took over this wait", polls, rec)
+                if _moved(seen, rec, _t(clock)):
+                    # acquired or disposed while probing: a watcher reports, it never owns
+                    return _fenced(store, key, session, o, polls)
                 _apply(rec, o, _t(clock))
                 for k in ("waiter_session", "waiter_holder", "waiter_until"):
                     rec.pop(k, None)
@@ -600,6 +653,7 @@ def watch(
         tok, rec = store.get(key)
         if rec.get("waiter_session") != session:
             return Result("lost", "another session took over this wait", polls, rec)
+        seen = rec
         if int(rec.get("waiter_until", 0)) - t < max(waiter_ttl / 2, step + 30):
             rec["waiter_until"] = t + waiter_ttl
             if not store.cas(key, tok, rec)[0]:
@@ -649,8 +703,8 @@ def resume(store, key, *, session, by, probe=None, clock=None, ttl=ACQUIRE_TTL, 
             return Result("missing", f"no continuation {key}")
         t = _t(clock)
         state = rec["state"]
-        if state in TERMINAL:
-            return Result(state, rec.get("last_detail", ""), 0, rec)
+        if settled(rec):
+            return Result(settled(rec), rec.get("last_detail", ""), 0, rec)
         if acquired_live(rec, t) and rec.get("acquired_session") != session:
             return Result(
                 "held",
@@ -805,8 +859,8 @@ def view(store, *, clock=None, claims=None, holds=None, can=None, probe=None, in
                 o = Observation("unknown", detail=str(exc))
             detail = o.detail
         pin = f"pin {o.state}: {o.detail}" if o is not None else ""
-        if state in TERMINAL:
-            cls = state
+        if settled(rec):
+            cls = settled(rec)
         elif c.get("needs_louis"):
             cls, detail = "owner-blocked", c["needs_louis"]
         elif can is not None and not set(c.get("needs", [])) <= set(can):
