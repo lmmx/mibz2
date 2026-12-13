@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 6,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 1,
   "custodian": "fce39e7b52dec837",
   "custody_deadline": "2026-12-14T00:37:24Z",
   "mode": "swarm",
-  "reason": "regulatory swarm, bound 11 from swarm.py regulate. Three peers departed without work after losing every eligible action (path overlap and acquisition races); one handed off PR #3228 parked via yield-review for independent take-review. All four archived with unpushed_work=false. Seven still working or waiting on CI. native archives=4; verified terminal retirements=4; outstanding custody=7. Deadline 00:37:38Z; no refill.",
+  "reason": "regulatory swarm, bound 11 from swarm.py regulate. Archived 6 (3 without work after losing every action; #3228 parked for independent take-review; #3275 and #3278 retain receipts merged), all unpushed_work=false with holds released or parked. Peer on continuation-watch-disposition-fence: hold released, #3279 green at ec18b5f3, merge refused for peer and custodian (incident 2026-12-13T225609Z-a49968); session blocked awaiting owner approval of a command. Four peers still working. Owner-directed #3280 merged 72c8e4e8 (salvage discharged; stopped-run-disposition-supersession open). native archives=6; verified terminal retirements=6; outstanding custody=5. Deadline 00:37:38Z; no refill.",
   "requested": 11,
   "started": 11,
   "started_at": "2026-12-13T22:37:24Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-13T22:52:25Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-13T22:58:56Z"
 }
