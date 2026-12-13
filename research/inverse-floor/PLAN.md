@@ -8800,3 +8800,35 @@ steps, covering 233,209,175 of the large blocks, respectively.
 The stronger full internal flag grant removes two at 17 with
 no coverage loss. Independent replay with the strengthened
 exception assertions reproduced every row exactly.
+
+CQ b correction · First large run stopped on the upper endpoint
+assertion. Distinct d+1 words make every **edge** unique,
+which does not force the cyclic order. Two interleaved
+repeated vertices remain possible. Use d=max_lcp+1 where
+every vertex is unique (clip d to n−1 in the singleton case).
+Record how often the weaker upper fails, and check a smallest
+example exhaustively.
+
+CQ a,b · ./unambtest.sh, ./unamb.sh, python3 -B unamb.py.
+Both detectors equal exhaustive truth for 1,325,935
+choices. Three tiny widths exactly 1. Every other
+preceding window length witnessed by a changed complete
+raw lap, all sorted windows checked. Large 254..10,527,
+median 3,665. Unique vertices at the threshold 209,330,655
+on 209,697,662 raw steps on the large blocks, only 481
+branch vertices. Every constructed preceding witness differs
+in 2..6 L positions. Weak upper fails on 11 large and
+71 small including tiny words. Re-read counts from unamb.txt.
+
+CQ c · Is ambiguity witnessed by a bounded change in L?
+Take every primitive binary necklace through 17, ternary
+through 10, all lengths, not just anchored ones. Classify by
+the unordered multiset of length k windows. Price minimum
+Hamming distance in L from each original to a distinct
+primitive necklace in that class. Also price connectedness
+of the class under edges of length ≤2, ≤3, ≤4, ≤6.
+For k fixed, equivalence means L labels can be shuffled
+within each (k−1)-prefix interval. Conjecture four suffices
+to witness ambiguity or connect the class. Require complete
+original occurrence ranks and one lap. No compression or CRC
+conditions. Retain the first obstruction at each step.
