@@ -1,12 +1,10 @@
-id = "grothendieckian-synthesis--uncross-bound-review"
+id = "scanner-worker-swap"
 holder = "claude-code"
-instance = "8e70d4e10b923181"
-session = "ef1f399d642e"
-claimed_at = "2026-12-13T01:49:44+00:00"
-expires = "2026-12-13T09:49:44+00:00"
-owned_paths = ["research/synthesis/uncross-bound-review/"]
-mechanisms = ["closed-partition-interval-bound-independent-check"]
-programmes = ["grothendieckian-synthesis"]
-question = "Does the CR a closed-partition lower bound (research/inverse-floor/uncross.md at 0c669346: Wikidata x1 needs >= 133,554,313 intervals on 209,706,557 raw positions) hold under an independently written checker and an independent reading of the proof, and which steps are verified, conditional or wrong? Frozen rule: reproduce committed tables; independently recompute the bound from first principles on the pinned input; any mismatch or proof gap is recorded and resolved before the number is cited."
+instance = "b0e55f4cd4f47ac7"
+session = "569d618e0bda"
+claimed_at = "2026-12-13T01:49:56+00:00"
+expires = "2026-12-13T05:49:56+00:00"
+owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-worker-swap/"]
+mechanisms = ["scanner-worker-swap"]
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
 released = false
