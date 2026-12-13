@@ -489,6 +489,10 @@ fn spell_evac_u32<const FLAT_LONG: bool>(
     out: &mut Vec<u8>,
 ) -> bool {
     for &word in evac {
+        // stop as soon as `n` is reached, before any word, as the stock walk does after each
+        if d >= n {
+            break;
+        }
         let w = word as usize;
         let len = widths[w];
         if len == LONG {
@@ -505,9 +509,6 @@ fn spell_evac_u32<const FLAT_LONG: bool>(
             }
             d += value.len() + extra;
         } else {
-            if d >= n {
-                break;
-            }
             out[d..d + INLINE].copy_from_slice(&slots[w]);
             d += usize::from(len);
         }

@@ -88,9 +88,18 @@ REPAIRS = [
                 return false;
             }
 """,
-        """            if d >= n {
-                break;
-            }
+        "",
+    ),
+    (
+        """    for &word in evac {
+        let w = word as usize;
+""",
+        """    for &word in evac {
+        // stop as soon as `n` is reached, before any word, as the stock walk does after each
+        if d >= n {
+            break;
+        }
+        let w = word as usize;
 """,
     ),
     (
