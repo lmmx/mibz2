@@ -1,0 +1,2 @@
+ASan/UBSan build, seed 1, 37037 systems:
+random: 37037 accepted systems (43205 rejected for an orbit without a singleton), 85500 cycles, 111111 random interleavings, 42453 with at least one wait, 74994 waits episodes, 667884 closes, 1620222 reuses: all checks passed

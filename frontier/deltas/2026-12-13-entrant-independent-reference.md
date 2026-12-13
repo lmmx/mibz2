@@ -1,0 +1,13 @@
+claim: decoder-composition--entrant-independent-reference
+by: claude-code
+outcome: done
+evidence: research/composition-probes/entrant-independent-reference/README.md; research/composition-probes/entrant-independent-reference/compare-table.txt; research/composition-probes/entrant-independent-reference/compare-selected.txt; research/composition-probes/entrant-independent-reference/random.txt
+draws_on: 9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/convergence.md
+
+**What was asked:** Does an implementation written only from the prose of Persistent III's concurrent first discovery (convergence.md, effect.md at 9988f73a), without its code, reproduce the theorem's consequences and the published slot tables on the pinned Wikidata corpus?
+**What I found:** Yes, exactly. With its own bzip2 front end, inverse BWT and RLE1 (every block CRC checked), the one-cut walk gives 22,532,290 actions = 15,148,124 primitives + 1,969,838 closes + 5,413,897 reuses + 431 terminals. All 42 schedules match entrant.txt in every column (frozen: cuts, efficiency, wait, tail, extra; interpreted: probes, longest wait, lane bytes, stack, foreign% = cross-lane reuses of words longer than 8 bytes), and the six selected cells match in nine columns. Every schedule issues each strip once, gives each called strip flow equal to its width, never deadlocks, and reproduces each block's bytes and CRC from the lanes' own output (stronger than the reference's structural test). 1,000,000 random multi-cycle exchanges with random interleavings also match the naive walk path by path, with an invariant set of called bodies. The proof reads as sound under its coverage premise. Two implementer clarifications: rows emit the preceding (L-side) letter, and a strip's word is a byte string, so count-zero rows with different letters merge.
+**What changed:** Added research/composition-probes/entrant-independent-reference/ (ref.cpp, compare.py, raw tables, comparisons, random-test receipts, README with the frozen rule and all five partition attempts).
+**What's next:** The model is confirmed; only physical pricing remains open: producing or bypassing the weighted strips during real acquisition, page ownership and publication. That is a separate, priced investigation. Slot efficiency is not a speed.
+**Caveats:** Abstract slots, no timing. Corpus rebuilt from bench-data windows with a bzip2 shim for the lbzip2 cross-check; the corpus SHA-256 matched the pin.
+**Incidents:** none
+**Utility:** 3 | Independent exact reproduction of the 12–13 December concurrent-discovery result and its proof's consequences, with byte-level checks the original lacked.
