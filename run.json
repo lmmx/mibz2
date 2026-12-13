@@ -5,11 +5,11 @@
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "16:49Z: peer 14 completed (take-review-terminal-successor-pr admitted #3234 40e17031; PR #3220 green at 91781407 awaiting independent review; hold released; unpushed_work false) and natively archived. Remaining: peer 12 completed with producer hold live pending take-review of #3221; peers 2, 3, 4 idle review_ready; peer 10 running. admission-completion-deadlock: #3227 NOT YET FIT, no repair holder; #3225 open. native archives=9; verified terminal retirements=0; outstanding custody=5",
+  "reason": "16:55Z: no archivable peer. Peer 12 completed, producer hold live pending take-review of #3221; peer 2 waiting on #3217 (unpushed_work true, mid-work); peer 3 #3219 awaiting review; peer 4 watching a release (unpushed_work true, mid-work); peer 10 running (#3235). admission-completion-deadlock: #3227 NOT YET FIT, no repair holder; #3225 open. native archives=9; verified terminal retirements=0; outstanding custody=5",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-13T16:48:46Z"
+  "updated_at": "2026-12-13T16:54:47Z"
 }
