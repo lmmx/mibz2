@@ -5,11 +5,11 @@
   "custodian": "a10860e9ef779e4a",
   "custody_deadline": "2026-12-13T21:10:10Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "pref swarm, owner bound 1. Shared preference: completing the admission-completion correction #3227 (repair d8bd5fc2 on frontier/admission-completion-deadlock-repair), independent review, integration and verification of operational relief at saturated admission capacity, existing safeguards preserved. Requested 1, started 1, refused 0. No refill, successor, flux or pulse. Custody deadline 21:10:10Z; one-off checks armed.",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-13T19:10:10Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-13T19:10:10Z"
+  "updated_at": "2026-12-13T19:10:24Z"
 }
