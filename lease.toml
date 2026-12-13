@@ -1,0 +1,10 @@
+id = "scanner-worker-swap"
+holder = "codex"
+instance = "5d6878c2419a84e1"
+session = "d5efec0953ae"
+claimed_at = "2026-12-13T00:39:33+00:00"
+expires = "2026-12-13T02:35:21+00:00"
+owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-worker-swap/"]
+mechanisms = ["scanner-worker-swap"]
+base = "8b1c17fbcaffb3eac55e9675947d9c91419134e9"
+released = false
