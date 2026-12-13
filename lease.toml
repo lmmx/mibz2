@@ -1,0 +1,14 @@
+id = "decoder-composition--origin-tiles"
+holder = "codex"
+instance = "75b154046cbcf92a"
+session = "974cade30068"
+claimed_at = "2026-12-13T00:27:51+00:00"
+expires = "2026-12-13T01:57:51+00:00"
+owned_paths = ["research/composition-probes/origin-tiles/"]
+mechanisms = ["origin-tiles"]
+programmes = ["decoder-composition"]
+question = "When all 257-step views agree, how much of the changed exact output can one aligned tile reproduce, and how much can two adjacent tiles reproduce with a shifted origin? A local construction on the checked alternatives, with no timing or admission."
+draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-13-0018-inverse-probes.md@ad3fc0d6eada7768949ac81369ae5e14228f2349", "docs/journal/2026-12-08-exchange/interventions/2026-12-13-0022-foundations-origin.md@ad3fc0d6eada7768949ac81369ae5e14228f2349"]
+checkpoint = "research/origin-tiles"
+base = "ad3fc0d6eada7768949ac81369ae5e14228f2349"
+released = false
