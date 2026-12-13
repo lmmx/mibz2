@@ -7,15 +7,18 @@ edition = "2021"
 # The published crate: the source, its tests, examples and benches, not the journals, the
 # Python package (maturin adds python/ to the sdist itself) or the repository's tooling
 exclude = [
+  "!research/composition-probes/cycle-tape-emitter-i9/src/",
   ".github/",
   ".just/",
   ".pre-commit-config.yaml",
   "Justfile",
   "bench/",
   "docs/",
+  "frontier/",
   "pyproject.toml",
   "python/",
   "release-plz.toml",
+  "research/",
   "rust-toolchain.toml",
   "taplo.toml",
 ]
