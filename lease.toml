@@ -11,4 +11,4 @@ question = "Can zero-hash U-order side-1 prefix-covering pool acquisition paid d
 draws_on = ["research/composition-probes/island-loans-i9@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/deferred-placement@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/side1-covering-guarded-pool-recovery"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
