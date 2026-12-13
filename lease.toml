@@ -7,4 +7,4 @@ expires = "2026-12-14T06:45:47+00:00"
 owned_paths = ["frontier/tools/continuation.py", "tests/test_continuation.py"]
 mechanisms = ["continuation-watch-fence"]
 base = "dec2185bb3aca0533e0c969db3234b0373a46b1c"
-released = false
+released = true
