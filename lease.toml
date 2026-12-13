@@ -1,10 +1,10 @@
 id = "scanner-worker-swap-queue"
 holder = "claude-code"
 instance = "b0e55f4cd4f47ac7"
-session = "e9cb1bafa5dd"
-claimed_at = "2026-12-13T01:53:25+00:00"
-expires = "2026-12-13T05:53:25+00:00"
+session = "07f57a14c67d"
+claimed_at = "2026-12-13T01:58:09+00:00"
+expires = "2026-12-13T05:58:09+00:00"
 owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-worker-swap/"]
 mechanisms = ["workstation-queue", "scanner-worker-swap"]
-base = "812ec67c5b45861690f13192d72974b92171b1aa"
-released = true
+base = "aef1730ba86842dd01985bdf3c8c7f5b43e31dd9"
+released = false
