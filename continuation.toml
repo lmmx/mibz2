@@ -9,3 +9,6 @@ key = "scanner-worker-swap--issuer-ci"
 next = "Exact CI for issuer validation only under #3153. Keep separate from the second arm and retain its branch. After validation close this draft unmerged. Neither arm alone authorises a queue signal or integration."
 priority = 1
 state = "waiting"
+waiter_holder = "codex"
+waiter_session = "38efe48806c0"
+waiter_until = 1797123332
