@@ -1,0 +1,643 @@
+{
+ "vm": false,
+ "pin": "d773975be6ffdac6504cc7acb28c79bd37635a48",
+ "void": [],
+ "disqualified": {},
+ "arms": {
+  "S": {
+   "wiki_t10": {
+    "wall_ms": 152.6651225,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 131.611328125,
+    "wins": null
+   },
+   "wiki_t4": {
+    "wall_ms": 416.6970845,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 75.982421875,
+    "wins": null
+   },
+   "wiki_t20": {
+    "wall_ms": 216.991637,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 217.236328125,
+    "wins": null
+   },
+   "text_t10": {
+    "wall_ms": 14.2819495,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 83.908203125,
+    "wins": null
+   },
+   "runs_t10": {
+    "wall_ms": 12.226648,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 75.126953125,
+    "wins": null
+   },
+   "random_t10": {
+    "wall_ms": 13.6649215,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 35.4921875,
+    "wins": null
+   },
+   "records_t10": {
+    "wall_ms": 13.9859605,
+    "wall_ratio": [
+     1,
+     1,
+     1
+    ],
+    "ticks_ratio": 1,
+    "cpu_ratio": 1,
+    "hwm_ratio": 1,
+    "hwm_mib": 30.71484375,
+    "wins": null
+   },
+   "imc_gb": 2.7351826150039638,
+   "imc_ratio": 1.0
+  },
+  "SI": {
+   "wiki_t10": {
+    "wall_ms": 151.526862,
+    "wall_ratio": [
+     0.9929182743753767,
+     0.9847648564085243,
+     1.001139199041021
+    ],
+    "ticks_ratio": 0.9928571428571429,
+    "cpu_ratio": 0.9985152106857264,
+    "hwm_ratio": 0.9809204524133865,
+    "hwm_mib": 128.482421875,
+    "wins": 8
+   },
+   "wiki_t4": {
+    "wall_ms": 414.793416,
+    "wall_ratio": [
+     0.9937495718462238,
+     0.9816295582669439,
+     1.0060192291764736
+    ],
+    "ticks_ratio": 0.9921875,
+    "cpu_ratio": 0.9972088968550815,
+    "hwm_ratio": 1.0318547047831483,
+    "hwm_mib": 76.685546875,
+    "wins": 8
+   },
+   "wiki_t20": {
+    "wall_ms": 215.0056375,
+    "wall_ratio": [
+     0.9911643026203488,
+     0.9864523001831396,
+     0.9958988129547612
+    ],
+    "ticks_ratio": 1.0058825065046948,
+    "cpu_ratio": 0.9979300186051461,
+    "hwm_ratio": 0.9986784452827568,
+    "hwm_mib": 217.09375,
+    "wins": 11
+   },
+   "text_t10": {
+    "wall_ms": 14.1442925,
+    "wall_ratio": [
+     0.9889767964449273,
+     0.952428423260459,
+     1.0269276724840022
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.6484375,
+    "wins": 6
+   },
+   "runs_t10": {
+    "wall_ms": 11.896267,
+    "wall_ratio": [
+     0.9815969182029838,
+     0.9523994010274128,
+     1.011689537799134
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.658203125,
+    "wins": 7
+   },
+   "random_t10": {
+    "wall_ms": 13.296748,
+    "wall_ratio": [
+     0.9838589233915197,
+     0.943198570702489,
+     1.0262721034619204
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.875,
+    "wins": 9
+   },
+   "records_t10": {
+    "wall_ms": 13.3288495,
+    "wall_ratio": [
+     0.9599558434428205,
+     0.9323093188428848,
+     0.9884221928659206
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.673828125,
+    "wins": 10
+   },
+   "imc_gb": 2.6887839636893816,
+   "imc_ratio": 0.9830363606948727
+  },
+  "SI2": {
+   "wiki_t10": {
+    "wall_ms": 170.588936,
+    "wall_ratio": [
+     1.1077371836138656,
+     1.078009767970016,
+     1.1382843684909072
+    ],
+    "ticks_ratio": 1.0180124223602485,
+    "cpu_ratio": 1.0074274318321912,
+    "hwm_ratio": 0.81022112801669,
+    "hwm_mib": 107.701171875,
+    "wins": 0
+   },
+   "wiki_t4": {
+    "wall_ms": 421.473176,
+    "wall_ratio": [
+     1.015042953022557,
+     1.0047497416544862,
+     1.0254416137337583
+    ],
+    "ticks_ratio": 1.0,
+    "cpu_ratio": 1.0042039868480321,
+    "hwm_ratio": 0.8981665186208257,
+    "hwm_mib": 68.24609375,
+    "wins": 2
+   },
+   "wiki_t20": {
+    "wall_ms": 207.9266415,
+    "wall_ratio": [
+     0.957809055127538,
+     0.9513298990014107,
+     0.9643323383899519
+    ],
+    "ticks_ratio": 0.9601843069345701,
+    "cpu_ratio": 0.96639126331834,
+    "hwm_ratio": 0.768122837074678,
+    "hwm_mib": 169.029296875,
+    "wins": 12
+   },
+   "text_t10": {
+    "wall_ms": 14.582759,
+    "wall_ratio": [
+     0.9957775404877539,
+     0.9517937507635049,
+     1.041793885854394
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 81.546875,
+    "wins": 5
+   },
+   "runs_t10": {
+    "wall_ms": 11.8478025,
+    "wall_ratio": [
+     0.9795673957233194,
+     0.9461386607290286,
+     1.0141772264382496
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.65234375,
+    "wins": 9
+   },
+   "random_t10": {
+    "wall_ms": 13.326582,
+    "wall_ratio": [
+     0.9834003329493819,
+     0.9625075179207532,
+     1.0047466610277198
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 31.58203125,
+    "wins": 8
+   },
+   "records_t10": {
+    "wall_ms": 13.67998,
+    "wall_ratio": [
+     0.9835991625634984,
+     0.9422438814350562,
+     1.0267695356345996
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.67578125,
+    "wins": 9
+   },
+   "imc_gb": 2.519429517302846,
+   "imc_ratio": 0.9211193078964472
+  },
+  "OSF": {
+   "wiki_t10": {
+    "wall_ms": 130.689139,
+    "wall_ratio": [
+     0.8581566915191678,
+     0.8457164425957877,
+     0.8707799329746556
+    ],
+    "ticks_ratio": 0.8525362318840579,
+    "cpu_ratio": 0.8581274695177505,
+    "hwm_ratio": 0.992234130975449,
+    "hwm_mib": 130.830078125,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 358.921733,
+    "wall_ratio": [
+     0.8607207850783143,
+     0.8541434130860531,
+     0.8673488064365504
+    ],
+    "ticks_ratio": 0.8661417322834646,
+    "cpu_ratio": 0.8673579222081935,
+    "hwm_ratio": 1.0072401047750814,
+    "hwm_mib": 76.298828125,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 193.8548535,
+    "wall_ratio": [
+     0.8938726935921771,
+     0.8868158681264872,
+     0.9009856736525729
+    ],
+    "ticks_ratio": 0.8243041621649432,
+    "cpu_ratio": 0.8190723330642102,
+    "hwm_ratio": 0.9949212588001077,
+    "hwm_mib": 216.818359375,
+    "wins": 12
+   },
+   "text_t10": {
+    "wall_ms": 13.9944645,
+    "wall_ratio": [
+     0.9694230106093329,
+     0.9433795630914342,
+     0.9961854276546133
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.9609375,
+    "wins": 9
+   },
+   "runs_t10": {
+    "wall_ms": 11.9094805,
+    "wall_ratio": [
+     0.9855342424719166,
+     0.9520441051633732,
+     1.0202024652187944
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.68359375,
+    "wins": 6
+   },
+   "random_t10": {
+    "wall_ms": 13.6655115,
+    "wall_ratio": [
+     1.0188918652619368,
+     0.9733868282307928,
+     1.06652422550637
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 35.490234375,
+    "wins": 6
+   },
+   "records_t10": {
+    "wall_ms": 14.309408,
+    "wall_ratio": [
+     1.0044948069262678,
+     0.9648189938200902,
+     1.0458021904676453
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.71875,
+    "wins": 5
+   },
+   "imc_gb": 2.422375454761175,
+   "imc_ratio": 0.8856357310378944
+  },
+  "OSFI": {
+   "wiki_t10": {
+    "wall_ms": 131.145132,
+    "wall_ratio": [
+     0.8594919665072799,
+     0.8523916751927856,
+     0.8666514021543832
+    ],
+    "ticks_ratio": 0.8571428571428571,
+    "cpu_ratio": 0.8697940602966788,
+    "hwm_ratio": 0.9869408536116038,
+    "hwm_mib": 130.044921875,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 358.818729,
+    "wall_ratio": [
+     0.86347173119162,
+     0.8556903865767936,
+     0.8713238365920815
+    ],
+    "ticks_ratio": 0.8661417322834646,
+    "cpu_ratio": 0.8735317020208726,
+    "hwm_ratio": 1.0040015414670145,
+    "hwm_mib": 76.294921875,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 190.885137,
+    "wall_ratio": [
+     0.8818516358145394,
+     0.8766174836232994,
+     0.8871170403475052
+    ],
+    "ticks_ratio": 0.8203204983602006,
+    "cpu_ratio": 0.8177268218199654,
+    "hwm_ratio": 0.9843373420457548,
+    "hwm_mib": 213.755859375,
+    "wins": 12
+   },
+   "text_t10": {
+    "wall_ms": 14.0525545,
+    "wall_ratio": [
+     0.9757097166819599,
+     0.9486362911851828,
+     1.003555799070467
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.79296875,
+    "wins": 7
+   },
+   "runs_t10": {
+    "wall_ms": 11.9601705,
+    "wall_ratio": [
+     0.9866787811617576,
+     0.9571497749844343,
+     1.0171187860444137
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.869140625,
+    "wins": 8
+   },
+   "random_t10": {
+    "wall_ms": 13.182297,
+    "wall_ratio": [
+     0.9646714885803056,
+     0.9429371206254383,
+     0.9869068260484786
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.66796875,
+    "wins": 10
+   },
+   "records_t10": {
+    "wall_ms": 13.8573865,
+    "wall_ratio": [
+     1.0117058865050812,
+     0.9448567037805755,
+     1.083284689301132
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.5625,
+    "wins": 5
+   },
+   "imc_gb": 2.480058107395999,
+   "imc_ratio": 0.9067248723326669
+  },
+  "OSFI2": {
+   "wiki_t10": {
+    "wall_ms": 140.741469,
+    "wall_ratio": [
+     0.935002134804212,
+     0.9072661452357887,
+     0.9635860399720206
+    ],
+    "ticks_ratio": 0.8695652173913044,
+    "cpu_ratio": 0.8693315143278428,
+    "hwm_ratio": 0.7975075369131474,
+    "hwm_mib": 105.2734375,
+    "wins": 12
+   },
+   "wiki_t4": {
+    "wall_ms": 368.068971,
+    "wall_ratio": [
+     0.8832413422514156,
+     0.874353321293237,
+     0.8922197121733703
+    ],
+    "ticks_ratio": 0.8695788026496688,
+    "cpu_ratio": 0.8739276905684481,
+    "hwm_ratio": 0.8991978064917217,
+    "hwm_mib": 67.85546875,
+    "wins": 12
+   },
+   "wiki_t20": {
+    "wall_ms": 182.7810045,
+    "wall_ratio": [
+     0.8424465736311912,
+     0.8388741650675726,
+     0.8460341955646773
+    ],
+    "ticks_ratio": 0.7831869958317742,
+    "cpu_ratio": 0.7832557143634635,
+    "hwm_ratio": 0.7738033942702585,
+    "hwm_mib": 168.16796875,
+    "wins": 12
+   },
+   "text_t10": {
+    "wall_ms": 14.3227935,
+    "wall_ratio": [
+     0.9903247120243155,
+     0.9490013019205034,
+     1.0334475129394491
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 83.8125,
+    "wins": 5
+   },
+   "runs_t10": {
+    "wall_ms": 12.1633875,
+    "wall_ratio": [
+     0.9925474030145556,
+     0.96513143531419,
+     1.0207421613101137
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 74.53125,
+    "wins": 7
+   },
+   "random_t10": {
+    "wall_ms": 13.0251065,
+    "wall_ratio": [
+     0.9601559755722179,
+     0.9323674884458264,
+     0.9887726769235184
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.796875,
+    "wins": 9
+   },
+   "records_t10": {
+    "wall_ms": 13.71579,
+    "wall_ratio": [
+     0.963149424524412,
+     0.9349762996612773,
+     0.9921714746114709
+    ],
+    "ticks_ratio": null,
+    "cpu_ratio": null,
+    "hwm_ratio": null,
+    "hwm_mib": 30.5390625,
+    "wins": 11
+   },
+   "imc_gb": 2.2434802130057294,
+   "imc_ratio": 0.8202305033305711
+  }
+ },
+ "verdicts": {
+  "SI": "UNRESOLVED",
+  "SI2": "PAID-LOSS",
+  "OSF": "PAID-WIN",
+  "OSFI": "PAID-WIN",
+  "OSFI2": "PAID-WIN"
+ },
+ "leader": "OSF",
+ "overlap": {
+  "OSFI": [
+   "TIED-WITH-LEADER",
+   1.0016,
+   0.9864,
+   1.017
+  ],
+  "OSFI2": [
+   "BEHIND-LEADER",
+   1.0895,
+   1.0564,
+   1.1238
+  ]
+ },
+ "joint": {
+  "OSFI/OSF": {
+   "verdict": "NEUTRAL",
+   "wall": [
+    1.0016,
+    0.9864,
+    1.017
+   ],
+   "hwm": 0.9923,
+   "imc": 1.0238
+  },
+  "OSFI2/OSF": {
+   "verdict": "COSTS",
+   "wall": [
+    1.0895,
+    1.0564,
+    1.1238
+   ],
+   "hwm": 0.8061,
+   "imc": 0.9261
+  },
+  "SI/S": {
+   "verdict": "NEUTRAL",
+   "wall": [
+    0.9929,
+    0.9848,
+    1.0011
+   ],
+   "hwm": 0.9809,
+   "imc": 0.983
+  },
+  "SI2/S": {
+   "verdict": "COSTS",
+   "wall": [
+    1.1077,
+    1.078,
+    1.1383
+   ],
+   "hwm": 0.8102,
+   "imc": 0.9211
+  }
+ },
+ "advance": "OSF"
+}
