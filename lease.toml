@@ -1,11 +1,11 @@
-id = "flux-equivalent-peer-custody"
+id = "regulatory-admit-retention"
 holder = "claude-code"
-instance = "32b8ac33a1a3cfa7"
-session = "ece0547b8f25"
-claimed_at = "2026-12-13T22:44:28+00:00"
-expires = "2026-12-14T06:44:28+00:00"
+instance = "071ace64d1d27fac"
+session = "1b6e006c201e"
+claimed_at = "2026-12-13T22:45:01+00:00"
+expires = "2026-12-14T06:45:01+00:00"
 owned_paths = []
 mechanisms = []
-base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
+base = "d0c8647215ca231d2a312e47e3917ffbeef599e6"
 released = false
 purpose = "consolidation"
