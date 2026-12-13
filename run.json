@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
   "blocked": null,
   "custodian": "12ded2d7ece511ae",
   "custody_deadline": "2026-12-13T20:24:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1; shared preference: complete the outstanding admission and work-completion regulatory correction along its actual dependencies (#3221 independent exact-head review and integration, releasing the pressure_relief hold that #3239 waits on; #3225 admission then #3227), operational relief over further registration. Launching 1 native sibling.",
+  "reason": "pref swarm, owner bound 1; shared preference: admission and work-completion regulatory correction (#3221, #3225, #3227, #3239), operational relief over further registration. Requested 1, started 1, refused 0. Custody deadline 20:24:50Z; no refill or successor. native archives=0; verified terminal retirements=0; outstanding custody=1",
   "requested": 1,
-  "started": null,
+  "started": 1,
   "started_at": "2026-12-13T18:24:50Z",
-  "state": "launching",
+  "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-13T18:24:55Z"
+  "updated_at": "2026-12-13T18:25:10Z"
 }
