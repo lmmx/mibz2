@@ -1,0 +1,35 @@
+id = "quota-stopped-clone-salvage"
+title = "Decide what happens to unpushed work in 50 quota-stopped hosted-devbox peer clones"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "antigravity-devbox"]
+priority = 3
+status = "idea"
+owned_paths = []
+mechanisms = ["quota-stopped-salvage"]
+regulates = ["custody", "preservation"]
+needs_louis = "Authorise or decline salvage of local unpushed work from 50 own-clone peers in four Antigravity preference swarms stopped by account quota on 12 December (incidents 2026-12-12T174215Z-fef7c5, 2026-12-13T120000Z-b6e122, 2026-12-13T120200Z-e16abd, 2026-12-13T121000Z-fc222c). All of their holds have expired, and depart --repo reports work NOT preserved on every clone. Recommended: authorise the same custodian to push each clone's untracked and local-only commits unchanged to a preservation branch, research/salvage/<run>-<peer>, with no new claims, merges, reruns or reactivation. Each preserved prototype then stays an ordinary unadmitted investigation. Alternative: decline. The clones expire with the devbox, and the four incidents record the loss."
+question = """
+Owner decision first (needs_louis). Afterwards, only the hosted devbox that holds the clones can act.
+Runs and clone roots: 20261212T163952Z-fef7c5 (16 clones), 20261212T171702Z-b6e122 (6),
+20261212T163951Z-e16abd (16) and 20261212T164059Z-fc222c (12, six of which already pushed protocol
+commits). The incidents list each clone root. Each run is closed as stopped with outstanding custody.
+Preserve without rewriting, re-run, interpreting or claiming results. Record one delta that lists the
+preserved branches. Retire custody only when each clone passes `swarm.py depart --repo`.
+"""
+why = """
+Four incidents record unpushed prototypes (PROTOCOL.md files, Rust drivers, partial verification
+outputs) that exist only on one devbox. Without a decision, the work is lost when the VM expires.
+"""
+stop_test = """
+Every clone of the four runs is either preserved on origin at an exact commit and passes
+`swarm.py depart --repo`, or is explicitly recorded as declined or lost. No hold, merge, rerun or peer
+reactivation follows from this card.
+"""
+done_when = """
+The owner decision is recorded. Under salvage, the preservation delta and per-clone departure results
+are published, and the four runs' custody is closed. Under decline, the decline is recorded on this
+card and the card is dropped.
+"""
+premises = ["frontier/SWARM.md"]
+links = []

@@ -69,6 +69,11 @@ fn regions_dead_after_their_last_read() {
 /// The controls: poisoned before their last reads, the same regions break the block (a
 /// wrong output or a failed check), so the poison above reaches a region in use
 #[test]
+#[cfg_attr(
+    feature = "out-scratch-flat",
+    ignore = "white-box: the poison hooks are in the stock construction, which the out-scratch-flat \
+              path does not run"
+)]
 fn regions_live_before_their_last_read() {
     for (l, p) in columns() {
         let want = plain(&l, p);

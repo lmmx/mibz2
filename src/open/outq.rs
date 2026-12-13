@@ -100,6 +100,19 @@ pub(super) type Queues<'a> = QueuesOf<'a, CHUNK, STRIDE>;
 pub(super) struct Heads {
     heads: [u32; 256],
     in_out: u32,
+    /// the chunks the queues used, so the tail past them is dead (`out-scratch-flat`)
+    #[cfg(feature = "out-scratch-flat")]
+    used_chunks: u32,
+}
+
+#[cfg(feature = "out-scratch-flat")]
+impl Heads {
+    /// The byte offset in the block's output buffer past every chunk the queues used: the
+    /// buffer from here is not read again before the walk writes it
+    #[inline(always)]
+    pub(super) fn free_offset(&self, stride: usize) -> usize {
+        (self.used_chunks.min(self.in_out) as usize) * 2 * stride
+    }
 }
 
 impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
@@ -147,6 +160,8 @@ impl<'a, const C: usize, const STRIDE: usize> QueuesOf<'a, C, STRIDE> {
         Heads {
             heads: self.heads,
             in_out: self.in_out,
+            #[cfg(feature = "out-scratch-flat")]
+            used_chunks: self.chunks,
         }
     }
 
@@ -430,6 +445,8 @@ impl<'a, const C: usize, const STRIDE: usize> OutQMeta<'a, C, STRIDE> {
         Heads {
             heads: self.heads,
             in_out: self.in_out,
+            #[cfg(feature = "out-scratch-flat")]
+            used_chunks: self.chunks,
         }
     }
 
