@@ -11,4 +11,4 @@ question = "Complete psi-tagged-stateless-rle1 across all contracted corpora and
 draws_on = ["research/composition-probes/island-loans-i9@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/loan-residency@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/deferred-placement@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/count-candidate-route@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/psi-tagged-stateless-rle1-complete"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
