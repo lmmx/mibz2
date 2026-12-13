@@ -23,7 +23,6 @@
 // endpoint's scope keeps every name it used resolving to the same item
 use super::*;
 
-
 const FLAT_SPACE: usize = 1 << 19; // 512 KiB
 const FLAT_MASK: u32 = (FLAT_SPACE as u32) - 1;
 const FLAT_ESC: usize = 8191;
@@ -150,7 +149,6 @@ fn long_hash(bytes: &[u8]) -> u64 {
         ^ (bytes.len() as u64).wrapping_mul(0x9E37_79B9_7F4A_7C15);
     h ^ (h >> 30)
 }
-
 
 impl Kernel {
     /// Inline-Short No-Hash + LONG-Only Dedup (`IF_SH`) + optional zero-alloc `RankCode` (`RK_IF_SH`).
@@ -343,15 +341,18 @@ impl Kernel {
                                 old as u32
                             } else {
                                 let code = lens.len() as u32;
-                                inline16
-                                    .push(super::super::long_slot(start as u32, spelling.len() as u32));
+                                inline16.push(super::super::long_slot(
+                                    start as u32,
+                                    spelling.len() as u32,
+                                ));
                                 lens.push(LONG);
                                 long_table[idx] = code;
                                 code
                             }
                         } else {
                             let code = lens.len() as u32;
-                            inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+                            inline16
+                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
                             lens.push(LONG);
                             code
                         }
@@ -388,14 +389,7 @@ impl Kernel {
         let res = if self.wide(ns) {
             self.induced_out_scratch_flat_with::<Wide>(ns, n, thin, stats, most, scratch_out)
         } else {
-            self.induced_out_scratch_flat_with::<Narrow>(
-                ns,
-                n,
-                thin,
-                stats,
-                most,
-                scratch_out,
-            )
+            self.induced_out_scratch_flat_with::<Narrow>(ns, n, thin, stats, most, scratch_out)
         };
         match res {
             Some(cursors) => cursors,
@@ -553,7 +547,8 @@ impl Kernel {
                             old as u32
                         } else {
                             let code = lens.len() as u32;
-                            inline16.push(super::super::long_slot(start as u32, spelling.len() as u32));
+                            inline16
+                                .push(super::super::long_slot(start as u32, spelling.len() as u32));
                             lens.push(LONG);
                             long_table[idx] = code;
                             code

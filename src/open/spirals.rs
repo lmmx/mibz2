@@ -59,6 +59,11 @@ fn both(k: &mut Kernel, l: &[u8], p: u32) -> (usize, usize) {
 /// loop's steps are the plain loop's, in a handful of rules where the plain loop makes one a
 /// step
 #[test]
+#[cfg_attr(
+    feature = "out-scratch-flat",
+    ignore = "white-box: the stock construction's spiral contraction, not on the out-scratch-flat path \
+              (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)"
+)]
 fn spiral_columns_contract_exactly() {
     let mut k = Kernel::default();
     let n = 300_000;
@@ -102,6 +107,11 @@ fn spiral_columns_contract_exactly() {
 /// Arbitrary columns, as `b5`'s, through one kernel alternating the loops: the same bands
 /// and words
 #[test]
+#[cfg_attr(
+    feature = "out-scratch-flat",
+    ignore = "white-box: the stock construction's spiral contraction, not on the out-scratch-flat path \
+              (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)"
+)]
 fn spirals_on_arbitrary_columns() {
     let mut g = Lcg(0x7370_6972);
     let mut k = Kernel::default();
@@ -123,6 +133,11 @@ fn spirals_on_arbitrary_columns() {
 /// Every binary column through 11 rows and every ternary one through 6, at every row: the
 /// contracted loop is the plain loop
 #[test]
+#[cfg_attr(
+    feature = "out-scratch-flat",
+    ignore = "white-box: the stock construction's spiral contraction, not on the out-scratch-flat path \
+              (its outputs: out_scratch_flat_exact_on_spiral_and_arbitrary_columns)"
+)]
 fn spirals_on_every_small_column() {
     let mut k = Kernel::default();
     for (base, len) in [(2usize, 11usize), (3, 6)] {
@@ -166,4 +181,72 @@ fn width_certificate_edge() {
     let (out, s, ..) = construct(&mut k, &l, 3, None);
     assert!(out == plain(&l, 3));
     assert!(s.spirals, "a gap of {} rows", CERTIFIED_WIDTH + 1);
+}
+
+/// With `out-scratch-flat`, the columns of the three tests above (the cycle's two spirals and
+/// the two- and three-run shapes around them, `b5`'s arbitrary columns, and every small binary
+/// and ternary column at every row) decode exactly as the plain inverse through the out-scratch
+/// flat construction or its inside-Open fallback
+#[cfg(feature = "out-scratch-flat")]
+#[test]
+fn out_scratch_flat_exact_on_spiral_and_arbitrary_columns() {
+    let mut k = Kernel::default();
+    let mut check = |l: &[u8], p: u32| {
+        let (o, ..) = construct(&mut k, l, p, None);
+        assert!(o == plain(l, p), "n {}, row {p}", l.len());
+    };
+    let n = 300_000;
+    let mut one_zeros = vec![0u8; n];
+    one_zeros[0] = 1;
+    let mut ones_zero = vec![1u8; n];
+    ones_zero[n - 1] = 0;
+    for l in [&one_zeros, &ones_zero] {
+        for p in [0, 1, n as u32 / 2, n as u32 - 1] {
+            check(l, p);
+        }
+    }
+    for (a, b, c) in [
+        (1usize, 1usize, 0usize),
+        (17, 1, 0),
+        (34, 17, 0),
+        (1000, 3, 0),
+        (17, 1000, 17),
+        (5, 99_999, 3),
+        (65_537, 2, 65_535),
+    ] {
+        let mut l = vec![0u8; a];
+        l.extend(std::iter::repeat_n(1, b));
+        l.extend(std::iter::repeat_n(2, c));
+        let n = l.len() as u32;
+        for p in [0, a as u32 - 1, n / 2, n - 1] {
+            check(&l, p);
+        }
+    }
+    let mut g = Lcg(0x7370_6972);
+    for &n in &[64usize, 129, 1000, 4097, 70_000] {
+        for &alphabet in &[1u32, 2, 3, 17, 256] {
+            for &mean in &[1u32, 3, 16, 17, 64, 400, 5000] {
+                let l = runs_column(&mut g, n, alphabet, mean);
+                for p in [0, n as u32 - 1, g.below(n as u32)] {
+                    check(&l, p);
+                }
+            }
+        }
+    }
+    for (base, len) in [(2usize, 11usize), (3, 6)] {
+        for n in 1..=len {
+            for mut z in 0..base.pow(n as u32) {
+                let l: Vec<u8> = (0..n)
+                    .map(|_| {
+                        let c = z % base;
+                        z /= base;
+                        c as u8
+                    })
+                    .collect();
+                for p in 0..n as u32 {
+                    check(&l, p);
+                }
+            }
+        }
+    }
 }

@@ -14,41 +14,22 @@ SRC = ROOT / "research/composition-probes/out-tail-packed-tour-inline-flat"
 
 
 def lines(name, a, b):
+    """Lines a..b (1-based, inclusive) of the overlay file `name`."""
     return (SRC / name).read_text().splitlines()[a - 1 : b]
 
 
 def strip_telemetry(body):
-    out, skip = [], 0
-    for ln in body:
-        s = ln.strip()
-        if skip:
-            skip += s.count("{") - s.count("}")
-            continue
-        if s == "#[cfg(diag)]":
-            skip = -1  # drop the next statement (one line, or a braced block)
-            continue
-        if skip == -1:
-            skip = 0
-        if re.search(r"\b(TOURS|VISITS|PEAK_\w+|SUM_\w+)\.fetch_", s):
-            continue
-        if s.startswith("let meta_cap = self.next_page.capacity()"):
-            continue
-        out.append(ln)
-    # second pass: a dropped `#[cfg(diag)]` statement may have been a braced block
-    res, depth = [], 0
-    i = 0
-    src = body
-    res = []
-    while i < len(src):
-        s = src[i].strip()
+    """Drop `#[cfg(diag)]` statements (one line, or a braced block) and the counters."""
+    res, i = [], 0
+    while i < len(body):
+        s = body[i].strip()
         if s == "#[cfg(diag)]":
             i += 1
-            nxt = src[i].strip()
-            if nxt.endswith("{"):
-                d = nxt.count("{") - nxt.count("}")
+            if body[i].strip().endswith("{"):
+                d = body[i].count("{") - body[i].count("}")
                 while d > 0:
                     i += 1
-                    d += src[i].count("{") - src[i].count("}")
+                    d += body[i].count("{") - body[i].count("}")
             i += 1
             continue
         if re.search(r"\b(TOURS|VISITS|PEAK_\w+|SUM_\w+)\.fetch_", s) or s.startswith(
@@ -56,12 +37,12 @@ def strip_telemetry(body):
         ):
             i += 1
             continue
-        res.append(src[i])
+        res.append(body[i])
         i += 1
     return res
 
 
-TOUR_HEAD = '''//! The out-tail paged tour (research feature `out-scratch-flat`; investigation
+TOUR_HEAD = """//! The out-tail paged tour (research feature `out-scratch-flat`; investigation
 //! `decoder-composition--osf-production-port`, from `OutTailU16_V2` in
 //! `research/composition-probes/out-tail-packed-tour-inline-flat`, #3200).
 //!
@@ -98,13 +79,14 @@ const NONE_PAGE: u16 = u16::MAX;
 pub(super) struct Arena {
     next_page: Vec<u16>,
 }
-'''
+"""
 
 
 def tour():
+    """The out-tail tour module: the v2 walk, its helpers, and nothing else."""
     helpers = lines("out_tail_tour.rs", 273, 321)
     # drop pack12/unpack12 and anything after read_u16_page256
-    try_walk = '''
+    try_walk = """
 impl Arena {
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
     /// caller then walks it the stock way, rewriting `out`)
@@ -124,7 +106,7 @@ impl Arena {
     ) -> bool {
         eligible && self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out)
     }
-'''
+"""
     v2 = lines("out_tail_tour.rs", 1708, 2094)
     tail = lines("out_tail_tour.rs", 2340, 2394)
     body = helpers + try_walk.splitlines() + v2 + ["}"] + [""] + tail
@@ -133,7 +115,7 @@ impl Arena {
     return text
 
 
-FLAT_HEAD = '''//! Out-scratch flat spelling (research feature `out-scratch-flat`; investigation
+FLAT_HEAD = """//! Out-scratch flat spelling (research feature `out-scratch-flat`; investigation
 //! `decoder-composition--osf-production-port`, from `OutScratchFlat` in
 //! `research/composition-probes/out-tail-packed-tour-inline-flat`, #3200).
 //!
@@ -157,12 +139,12 @@ FLAT_HEAD = '''//! Out-scratch flat spelling (research feature `out-scratch-flat
 // The overlay this is ported from was appended to the end of `endpoint.rs`; importing the
 // endpoint's scope keeps every name it used resolving to the same item
 use super::*;
-'''
+"""
 
 
 def flat():
+    """The out-scratch flat module: its arena, construction and inline-short fallback."""
     arena = lines("flat_arena.rs", 7, 16) + lines("flat_arena.rs", 117, 205)
-    arena = [l for l in arena if "const FLAT_ESC" not in l or True]
     reset_hash = lines("inline_flat.rs", 209, 236)
     kernel = ["impl Kernel {"] + lines("inline_flat.rs", 456, 889)
     elim = lines("inline_flat.rs", 891, 1078)
@@ -183,9 +165,15 @@ def flat():
     text = text.replace("::<Wide, RANK>", "::<Wide>").replace("::<Narrow, RANK>", "::<Narrow>")
     text = text.replace("induced_inline_short::<RANK>", "induced_inline_short")
     text = re.sub(r"\n\s*super::out_tail_tour::record_flat_overflow\(\);", "", text)
-    text = text.replace("pub(super) fn induced_out_scratch_flat", "pub(in crate::open) fn induced_out_scratch_flat")
-    text = text.replace("pub(super) const FLAT_SPACE", "const FLAT_SPACE").replace("pub(super) fn flat_atom", "fn flat_atom")
-    text = text.replace("pub(super) struct FlatSlice", "struct FlatSlice").replace("pub(super) fn create", "fn create")
+    text = text.replace(
+        "pub(super) fn induced_out_scratch_flat", "pub(in crate::open) fn induced_out_scratch_flat"
+    )
+    text = text.replace("pub(super) const FLAT_SPACE", "const FLAT_SPACE").replace(
+        "pub(super) fn flat_atom", "fn flat_atom"
+    )
+    text = text.replace("pub(super) struct FlatSlice", "struct FlatSlice").replace(
+        "pub(super) fn create", "fn create"
+    )
     text = re.sub(r"pub\(super\) (fn (get|put|bytes|short_array))", r"\1", text)
     text = text.replace("pub(super) stop", "stop").replace("pub(super) failed", "failed")
     return FLAT_HEAD + "\n" + text
@@ -194,4 +182,17 @@ def flat():
 if __name__ == "__main__":
     (ROOT / "src/open/out_tail_tour.rs").write_text(tour())
     (ROOT / "src/open/endpoint/out_scratch_flat.rs").write_text(flat())
+    import subprocess
+
+    subprocess.run(
+        [
+            "rustfmt",
+            "--edition",
+            "2021",
+            "src/open/out_tail_tour.rs",
+            "src/open/endpoint/out_scratch_flat.rs",
+        ],
+        cwd=ROOT,
+        check=True,
+    )
     print("wrote src/open/out_tail_tour.rs and src/open/endpoint/out_scratch_flat.rs")

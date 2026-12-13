@@ -2091,9 +2091,9 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 
 mod endpoint;
 mod lanes;
-mod outq;
 #[cfg(feature = "out-scratch-flat")]
 mod out_tail_tour;
+mod outq;
 
 #[cfg(test)]
 mod checks;

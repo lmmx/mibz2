@@ -85,7 +85,6 @@ fn read_u16_page256(src: &[u8], dst: &mut [u16; PAGE_CODES]) {
     }
 }
 
-
 impl Arena {
     /// Walk the block through the out-tail tour into `out`; `false` if it does not apply (the
     /// caller then walks it the stock way, rewriting `out`)
@@ -103,7 +102,8 @@ impl Arena {
         size: usize,
         out: &mut Vec<u8>,
     ) -> bool {
-        eligible && self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out)
+        eligible
+            && self.try_walk_out_u16_v2::<false>(links, root, bits, slots, widths, long, size, out)
     }
     // -------------------------------------------------------------------------
     // 5. OutTailU16V2: 2 KiB-Retained Hoisted-Check OutTail + Dead-`edges` Evac
@@ -474,7 +474,6 @@ impl Arena {
     // -------------------------------------------------------------------------
     // 6. PoolU16: Single Flat Paged `Vec<u16>` Pool (`512`-code `1 KiB` pages)
 }
-
 
 #[inline(never)]
 fn spell_evac_u32<const FLAT_LONG: bool>(

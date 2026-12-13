@@ -22,8 +22,14 @@ sys.path.insert(0, str(ROOT / "research/composition-probes/pshl-flat-tour-i9"))
 import physical as P  # noqa: E402
 
 OUT = ROOT / "target" / "osf-production-port"
-FLAGS = ["--edition=2021", "-Copt-level=3", "-Ccodegen-units=1", "-Cembed-bitcode=yes",
-         "--cfg", 'feature="pooled-division"']
+FLAGS = [
+    "--edition=2021",
+    "-Copt-level=3",
+    "-Ccodegen-units=1",
+    "-Cembed-bitcode=yes",
+    "--cfg",
+    'feature="pooled-division"',
+]
 
 
 def build(arm, cfg):
@@ -35,13 +41,35 @@ def build(arm, cfg):
     with (work / "src/lib.rs").open("a") as f:
         f.write("\n#[doc(hidden)]\npub fn pshl_arm_configure() {}\n")
     lib = work / "libmibz2.rlib"
-    subprocess.run(["rustc", *FLAGS, *cfg, "--crate-type=rlib", "--crate-name=mibz2",
-                    work / "src/lib.rs", "-o", lib], check=True)
+    subprocess.run(
+        [
+            "rustc",
+            *FLAGS,
+            *cfg,
+            "--crate-type=rlib",
+            "--crate-name=mibz2",
+            work / "src/lib.rs",
+            "-o",
+            lib,
+        ],
+        check=True,
+    )
     exe = OUT / "bin" / arm
     exe.parent.mkdir(parents=True, exist_ok=True)
-    subprocess.run(["rustc", *FLAGS, "-Clto=fat", *cfg, "--extern", f"mibz2={lib}",
-                    ROOT / "research/composition-probes/pshl-flat-tour-i9/driver.rs", "-o", exe],
-                   check=True)
+    subprocess.run(
+        [
+            "rustc",
+            *FLAGS,
+            "-Clto=fat",
+            *cfg,
+            "--extern",
+            f"mibz2={lib}",
+            ROOT / "research/composition-probes/pshl-flat-tour-i9/driver.rs",
+            "-o",
+            exe,
+        ],
+        check=True,
+    )
     return exe
 
 
@@ -58,8 +86,10 @@ def main():
     bad = P.verify(out, "--vm" in sys.argv, recs.append)
     exact = [r for r in recs if r["kind"] == "exact"]
     damaged = [r for r in recs if r["kind"] == "damaged"]
-    print(f"exact {sum(r['ok'] for r in exact)}/{len(exact)}; damaged identical "
-          f"{sum(not r['differ'] for r in damaged)}/{len(damaged)}; disqualified {sorted(bad)}")
+    print(
+        f"exact {sum(r['ok'] for r in exact)}/{len(exact)}; damaged identical "
+        f"{sum(not r['differ'] for r in damaged)}/{len(damaged)}; disqualified {sorted(bad)}"
+    )
     if "--time" in sys.argv:
         rounds = int(sys.argv[sys.argv.index("--time") + 1])
         cells = [("wiki", P.WIKI, 4, "pool_t4")]
@@ -67,7 +97,9 @@ def main():
         t = [r for r in recs if r["kind"] == "timed"]
         ratios = P.paired(t, "wiki", "PORT", "S", "ns")
         g, lo, hi = P.geo_ci(ratios)
-        print(f"pool_t4 Wikidata x4 PORT/S wall {g:.4f} [{lo:.4f}, {hi:.4f}] over {len(ratios)} rounds")
+        print(
+            f"pool_t4 Wikidata x4 PORT/S wall {g:.4f} [{lo:.4f}, {hi:.4f}] over {len(ratios)} rounds"
+        )
     (out / "records.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
     for p in out.glob("raw-*"):
         p.unlink()
