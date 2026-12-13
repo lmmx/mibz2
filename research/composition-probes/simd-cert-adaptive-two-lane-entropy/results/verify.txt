@@ -1,0 +1,17 @@
+=== stock ===
+PASS exhaustive_finder: cases=19037
+PASS corpus=wikidata.bz2: blocks=431 raw=209700196 fold=5550189507381318402 hits=431 cold(M1/M2/M3/M4)=1943/2006/2006/447 pairs2L(b7/r1_all/r1_sel)=0/116/64 runts=198 tbl_hist=[190, 7, 0, 1, 0, 233]
+PASS corpus=text.bz2: blocks=21 raw=18874368 fold=16543658955391329403 hits=21 cold(M1/M2/M3/M4)=681/938/938/25 pairs2L(b7/r1_all/r1_sel)=0/10/0 runts=0 tbl_hist=[0, 0, 0, 0, 0, 21]
+PASS corpus=random.bz2: blocks=10 raw=8388608 fold=4805277419516830853 hits=10 cold(M1/M2/M3/M4)=1085/1035/1035/14 pairs2L(b7/r1_all/r1_sel)=0/5/4 runts=0 tbl_hist=[0, 0, 0, 0, 0, 10]
+PASS corpus=runs.bz2: blocks=5 raw=25165824 fold=9291587657090415350 hits=5 cold(M1/M2/M3/M4)=201/172/172/6 pairs2L(b7/r1_all/r1_sel)=0/2/2 runts=0 tbl_hist=[0, 0, 0, 0, 0, 5]
+PASS corpus=multistream.bz2: blocks=30 raw=10500000 fold=10280392575522242008 hits=30 cold(M1/M2/M3/M4)=208/58/58/31 pairs2L(b7/r1_all/r1_sel)=10/15/13 runts=0 tbl_hist=[0, 15, 8, 2, 3, 2]
+PASS malformed_parity: total=67 exact_errs=66 exact_oks=1
+
+=== ft ===
+PASS exhaustive_finder: cases=19037
+PASS corpus=wikidata.bz2: blocks=431 raw=209700196 fold=5550189507381318402 hits=431 cold(M1/M2/M3/M4)=1943/2006/2006/447 pairs2L(b7/r1_all/r1_sel)=0/116/64 runts=198 tbl_hist=[190, 7, 0, 1, 0, 233]
+PASS corpus=text.bz2: blocks=21 raw=18874368 fold=16543658955391329403 hits=21 cold(M1/M2/M3/M4)=681/938/938/25 pairs2L(b7/r1_all/r1_sel)=0/10/0 runts=0 tbl_hist=[0, 0, 0, 0, 0, 21]
+PASS corpus=random.bz2: blocks=10 raw=8388608 fold=4805277419516830853 hits=10 cold(M1/M2/M3/M4)=1085/1035/1035/14 pairs2L(b7/r1_all/r1_sel)=0/5/4 runts=0 tbl_hist=[0, 0, 0, 0, 0, 10]
+PASS corpus=runs.bz2: blocks=5 raw=25165824 fold=9291587657090415350 hits=5 cold(M1/M2/M3/M4)=201/172/172/6 pairs2L(b7/r1_all/r1_sel)=0/2/2 runts=0 tbl_hist=[0, 0, 0, 0, 0, 5]
+PASS corpus=multistream.bz2: blocks=30 raw=10500000 fold=10280392575522242008 hits=30 cold(M1/M2/M3/M4)=208/58/58/31 pairs2L(b7/r1_all/r1_sel)=10/15/13 runts=0 tbl_hist=[0, 15, 8, 2, 3, 2]
+PASS malformed_parity: total=67 exact_errs=66 exact_oks=1
