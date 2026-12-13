@@ -5,11 +5,11 @@
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm 4 active (owner bound 4; requested 4, started 4, refused 0; native Claude cloud siblings; no refill, flux, pulse, successor or persistent Codex resumption; custody deadline 2026-12-13T16:25:33Z). Shared preference: physical i9 transfer of the Antigravity recovery campaigns' Flat/Tour/pool gains (#3186-#3204) against fully paid PSHL. Owner brief verbatim in the previous note on this record. native archives=0; verified terminal retirements=0; outstanding custody=4",
+  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill or additional swarm). Owner clarification 15:1xZ verbatim: Just to reaffirm the intended outcome of the current preference swarm: physical workstation execution, measurement and readback, rather than stopping at implementation or recipe preparation. There is no need for the experiments to wait for one another. As individual recipes become eligible, their progression through the ordinary workstation admission and execution lifecycle is desirable. Please continue normal custody and, at your checkpoints, report whether these lifecycles are progressing or whether a specific unresolved dependency prevents their completion. Preserve the existing swarm autonomy, ownership, verification and custody rules. No refill or additional swarm is being authorised. [Original owner brief verbatim: earlier note on this record.] native archives=0; verified terminal retirements=0; outstanding custody=4",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T14:25:33Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-13T14:26:19Z"
+  "updated_at": "2026-12-13T15:10:05Z"
 }
