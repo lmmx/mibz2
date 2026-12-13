@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "f063d8b0edc18069",
   "custody_deadline": "2026-12-13T11:01:35Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; native Claude cloud siblings, each with its own container clone of master; no refill, flux, pulse or successor; custody deadline 2026-12-13T11:01:35Z, owner cutoff 11:30Z). Shared preference: economical executable transfer of persistent researchers' validated discoveries, acquisition-charged implementation, physical workstation measurement, completion of outstanding experimental lifecycles (count-and-spelling operands, paid scanner pool arm, #3149 under acquisition, #3171 admission and i9 run, executable concurrent first discovery, width-deadline/line scheduling under real costs). Persistent researchers not resumed. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; native Claude cloud siblings; no refill, flux, pulse or successor; custody deadline 2026-12-13T11:01:35Z, owner cutoff 11:30Z). Peer archived after verified completion: #3177 merged (width-deadline execution, hold released on origin, unpushed_work=false). Others working or awaiting CI (#3174 #3175 #3179). native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T09:01:35Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-13T09:02:31Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-13T09:32:43Z"
 }
