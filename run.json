@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-13T21:22:07Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; release-completion preference. Peer 2 archived after verified completion: #3223 merged fb60039d (independent review), wiring #3259 open awaiting independent review/integration, holds released, unpushed_work=false. Owner directions recorded: #3251, #3257; policy \u00a72d #3258 merged 37fc4f29 after independent review; owner clarification #3260 open awaiting review. #3252 packaging merged; 0.5.25 gated recalibration+preflight pending under release holder. OSF #3253 fit to queue. Requested 3, started 3, refused 0. No refill or successor. Custody deadline 21:22:07Z. native archives=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "pref swarm, owner bound 3; release-completion preference. Custody deadline 21:22:07Z reached; final sweep 21:23Z. Native archives 2 (peers 2 and 3, completed, unpushed_work=false, holds released). Peer 2: #3223 merged fb60039d, wiring #3259 integrated by peer 1 (d7cb2ed7). Peer 3: OSF C6 i9 adoption queued (#3263 ac6be51e, ready tags at 2c853c44; #3253 open until verdict, CI bench and Deploy Release); hold released. Outstanding custody 1: peer 1 holds release-0-5-24-a6a (live to 05:00Z), not terminal: 0.5.25 pinned 628eb52d (#3252, #3256, #3261 merged), i9 recalibration running, preflight queued, own bundle check 21:58Z; left unarchived, work and hold on origin and independently takeable if it fails. Owner directions recorded #3251, #3257; PERFORMANCE-POLICY \u00a72d #3258 and clarification #3260 merged after independent review. Incidents: one aarch64 runner loss on #3223 (rerun green); run-signal concurrency cancelled 2 of 4 dispatches (redispatched; in OSF delta). No refill, successor, flux or pulse; no further wakeup. native archives=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T19:22:07Z",
-  "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-13T20:36:59Z"
+  "state": "draining",
+  "unarchived": 1,
+  "updated_at": "2026-12-13T21:23:41Z"
 }
