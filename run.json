@@ -1,15 +1,15 @@
 {
   "archived": 0,
   "attempts": 0,
-  "blocked": 0,
+  "blocked": 6,
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-12T19:17:02Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; hosted devbox own-clone, Rust 1.99.1 pre-warmed in /opt/rustup; no refill or successor; finite bounded join, custody deadline 2026-12-12T19:17:02Z). Shared preference: collective verification of fragmented decompression (#3103, #3102, Persistent III weighted relocation mathematics; avoid duplicating A-C exchange). Peer 1 own-clone preflight verified (isolated full-history master clone at cfcee379, single worktree, live frontier.py brief) before launching peers 2..6 concurrently. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "Custody deadline 2026-12-12T19:17:02Z exceeded after individual quota exhaustion (Peer 1 errored at 2026-12-12T17:43:07Z with generic::resource_exhausted; custodian resumed 2026-12-13T11:52Z). Requested 6, started 6, refused 0; all 6 peers in unspecified native state, 0 active peer processes. All 6 own clones intact on disk and fail read-only swarm.py depart --repo (exit 1, unpreserved local work: untracked probe files in all 6 clones plus 1 unpushed local-only protocol-freeze commit each in Peers 3, 4, 5). All 6 origin leases (collective-fragment-verification, symbolic-vertical-collective-crc, abel-estrin-anon-collective-crc, striped-monoid-vpshufb-spliced-crc, direct-chunk-collective-crc, unreduced-weight-algebraic-crc) expired unreleased 2026-12-12T19:24Z-19:35Z; 0 branches pushed, 0 PRs opened. No peer killed, no clone deleted/modified, no hold force-released, no refill/successor, no wakeup armed. Incident swarm/incidents:2026-12-13T120000Z-b6e122.md recorded. native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-12T17:17:02Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-12T17:20:36Z"
+  "updated_at": "2026-12-13T12:00:24Z"
 }
