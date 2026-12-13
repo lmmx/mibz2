@@ -1,11 +1,11 @@
 id = "sensed-remedy-single-acquisition"
 holder = "claude-code"
-instance = "c3c3151c30b3711b"
-session = "055e4bf9d718"
-claimed_at = "2026-12-08T00:28:52+00:00"
-expires = "2026-12-08T08:28:52+00:00"
+instance = "765c7f7375acde8b"
+session = "93bd91476ce3"
+claimed_at = "2026-12-13T16:01:22+00:00"
+expires = "2026-12-14T00:01:22+00:00"
 owned_paths = []
 mechanisms = []
-base = "0de94f623731a47b0f5c9eb7ce23f435f0c0aa5f"
-released = true
+base = "7171cff14cdaf966d34913c36eef057d60dea691"
+released = false
 purpose = "consolidation"
