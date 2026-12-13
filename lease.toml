@@ -11,4 +11,4 @@ question = "Can shared-action AffixFlat (16-byte LONG base+suffix descriptors wi
 draws_on = ["590584e9a05c0d686687671d5d54673d48660f44:research/composition-probes/affix-flat-direct-chunk-nostitch", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/affix-flat-direct-chunk-nostitch"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
