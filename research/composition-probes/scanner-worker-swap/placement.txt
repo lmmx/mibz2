@@ -1,0 +1,16 @@
+issuer 6 4 scan/worker (4, 4) verified
+issuer 6 0,2,3 scan/worker (3, 2) verified
+issuer 6 0,1,2,3,4 scan/worker (4, 3) verified
+issuer 6 0,1,2,3,4 scan/worker (4, 3) denied, zero delivered
+issuer 7 4 scan/worker (4, 4) verified
+issuer 7 0,2,3 scan/worker (3, 2) verified
+issuer 7 0,1,2,3,4 scan/worker (4, 3) verified
+issuer 7 0,1,2,3,4 scan/worker (4, 3) denied, zero delivered
+worker 6 4 scan/worker (4, 4) verified
+worker 6 0,2,3 scan/worker (2, 3) verified
+worker 6 0,1,2,3,4 scan/worker (3, 4) verified
+worker 6 0,1,2,3,4 scan/worker (3, 4) denied, zero delivered
+worker 7 4 scan/worker (4, 4) verified
+worker 7 0,2,3 scan/worker (2, 3) verified
+worker 7 0,1,2,3,4 scan/worker (3, 4) verified
+worker 7 0,1,2,3,4 scan/worker (3, 4) denied, zero delivered
