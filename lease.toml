@@ -11,4 +11,4 @@ question = "Can the O schedule delete cross-block waits while keeping each worke
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-13-0003-independent-callers.md@f3851e3a2b0ef0bbd23b1bc369b75901c6099348", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-2333-inverse-concurrent.md@f3851e3a2b0ef0bbd23b1bc369b75901c6099348"]
 checkpoint = "research/line-rendezvous"
 base = "f3851e3a2b0ef0bbd23b1bc369b75901c6099348"
-released = false
+released = true
