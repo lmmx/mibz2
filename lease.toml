@@ -1,11 +1,11 @@
 id = "investigation-pr-recovery"
 holder = "claude-code"
-instance = "791542af0466230c"
-session = "d55150cf5070"
-claimed_at = "2026-12-07T00:40:58+00:00"
-expires = "2026-12-07T08:40:58+00:00"
+instance = "badc9e57f847772b"
+session = "3d931d7d5ed5"
+claimed_at = "2026-12-13T21:33:03+00:00"
+expires = "2026-12-14T05:33:03+00:00"
 owned_paths = []
 mechanisms = []
-base = "02f05bad03e0b5f761902cce0bb8929b58e116bc"
-released = true
+base = "ee38306a825f69861ada676a2fd3c21421f13fc4"
+released = false
 purpose = "consolidation"
