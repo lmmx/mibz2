@@ -112,6 +112,13 @@ impl Arena {
     body = helpers + try_walk.splitlines() + v2 + ["}"] + [""] + tail
     body = strip_telemetry(body)
     text = TOUR_HEAD + "\n" + "\n".join(body) + "\n"
+    hot = "            for step in 0..QUANTUM {\n"
+    assert text.count(hot) == 1
+    text = text.replace(
+        hot,
+        "            // the measured loop: one quantum's step across the eight lanes, kept as measured\n"
+        "            #[allow(clippy::needless_range_loop)]\n" + hot,
+    )
     return text
 
 

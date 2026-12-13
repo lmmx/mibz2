@@ -212,6 +212,8 @@ impl Arena {
         let mut num_pages = 0usize;
 
         while complete < N {
+            // the measured loop: one quantum's step across the eight lanes, kept as measured
+            #[allow(clippy::needless_range_loop)]
             for step in 0..QUANTUM {
                 for lane in 0..LANES {
                     let x = state[lane];
