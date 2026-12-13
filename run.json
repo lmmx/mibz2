@@ -5,11 +5,11 @@
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill; owner clarification verbatim in an earlier note). Lifecycles 15:33Z: bench-pshl-memory-relief EXECUTED on the i9 15:20:26-15:31:07Z exit 0, evidence archived (8b21db6e, sha256 6f77141b); recipe's own outcome line VALID x4@10 TRADE / x4@6 SLOWER / guards pass, frozen readback not yet recorded (continuation unheld, frontier/deltas/2026-12-13-pshl-memory-relief-queued.md). bench-pshl-flat-tour-i9 (#3206) awaiting a queue slot, holder rechecks 15:42Z. #3207 CompactFlat port FIT TO QUEUE, open. native archives=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill). Owner direction 15:4xZ (journal docs/journal/2026-12-13-admission-and-work-completion.md, dd583e8): admission control must regulate the creation of new obligations, not obstruct completion of existing ones; an authorised investigation progressing to bounded, independently reviewed physical validation should not need extra ordinary open-claim capacity to execute its experiment; fix through existing investigation, workstation and recovery mechanisms with independent scrutiny, not by the custodian; no new scheduler, coordinator, permanent role or unbounded exemption. Live instance: #3207 CompactFlat port merged 96fcdf69 (FIT TO QUEUE) but its run is only registered as idea card compact-flat-pshl-i9-queue (#3210) because open claims read 15/15; bench-pshl-flat-tour-i9 instead proceeds under its investigation lease (ready tag requested at 5650ef3a). bench-pshl-memory-relief executed, evidence 8b21db6e, readback unheld. native archives=2; verified terminal retirements=2; outstanding custody=2",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T14:25:33Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-13T15:33:54Z"
+  "updated_at": "2026-12-13T15:45:01Z"
 }
