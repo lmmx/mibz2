@@ -8721,3 +8721,26 @@ the entire family of these local observations by induction.
 Price the census for k=0,1,2,3,4,6,8,12,16,24,32,64,128,256
 then select economical feasible strata for full CRC proofs.
 No target timing or general claim.
+
+CP g census · ./inventory.sh and python3 inventory.py.
+399,064 switches with exactly matching suffix through
+the next thick island or finite end, 194,239 nonempty.
+At least 16 shared upcoming raw symbols leaves 377,373
+switches, 3,343 score-22 groups. With 128 it leaves 139,971,
+1,195 groups on all 233. With 256, 113,097 and 921 groups
+on 232. These are candidate groups before valid orders.
+
+CP h · Freeze three full spelling trials with k=16,128,256,
+using CP d horizon and budget on exactly those candidates
+with identical literal gap suffix and additionally k identical
+**annotated** cyclic steps (raw, thick membership, count
+status, true output byte if emitted and expanded length).
+Require the same spelling atoms at *each original beginning*,
+including their count lists, every receiver's first k+1
+annotated steps unchanged even on joint assignments, every
+P array size, p, selectors, code widths, CRCs and same
+coverage. No reset tag in the cyclic k-step grant. All real
+certificates validated independently. Price actual input
+observation counts and retain failures. Need not assume that
+all witnessed alternatives can coexist where the full lap
+or CRC is concerned. No target timing.
