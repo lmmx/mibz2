@@ -5,11 +5,11 @@
   "custodian": "5b202da0f5a03a86",
   "custody_deadline": "2026-12-13T14:23:05Z",
   "mode": "swarm",
-  "reason": "Owner-authorised recovery preference swarm (sized to 4 peers on 2-vCPU/7.8GiB devbox headroom=4 to avoid repeating 16-peer quota overcommitment; custody deadline 2026-12-13T14:23:05Z; Rust 1.99.1 prewarmed). Prior run 20261212T163952Z-fef7c5 accounting: all 16 interrupted clones durably preserved without force to origin/preserve/20261212T163952Z-fef7c5/<slug>, all 16 passed read-only swarm.py depart --repo exit 0 (0 untracked/changed, 0 stashes, 1 worktree, 0 procs, 0 live holds), all 16 interrupted native handles individually physically retired with clones intact on disk (native inventory empty before fresh launch). Preflight Recovery Peer 1 launched; shared preference favours substantive experimental completion of the 16 preserved entropy-acquisition investigations reconsidered against #3173/#3183. native archives=0; verified terminal retirements=0; outstanding custody=1",
+  "reason": "Owner-authorised recovery preference swarm active: 4 requested, 4 started (after Recovery Peer 1 own-clone + live-hold preflight on decoder-composition--fused-huff-rle2-mtf-acquisition), 0 refused; sized to 4 for 2-vCPU/7.8GiB devbox headroom and shared account quota safety; custody deadline 2026-12-13T14:23:05Z; Rust 1.99.1 prewarmed; finite bounded join, no refill or successor. Prior run 20261212T163952Z-fef7c5: all 16 interrupted clones preserved without force to origin/preserve/20261212T163952Z-fef7c5/<slug>, passed depart --repo exit 0, 0 procs, 0 live holds, 16 interrupted native handles individually physically retired with clones intact on disk. Shared preference favours substantive experimental completion of the 16 preserved entropy-acquisition investigations reconsidered against #3173/#3183. native archives=0; verified terminal retirements=0; outstanding custody=4",
   "requested": 4,
-  "started": 1,
+  "started": 4,
   "started_at": "2026-12-13T12:23:05Z",
-  "state": "launching",
-  "unarchived": 1,
-  "updated_at": "2026-12-13T12:23:28Z"
+  "state": "active",
+  "unarchived": 4,
+  "updated_at": "2026-12-13T12:28:52Z"
 }
