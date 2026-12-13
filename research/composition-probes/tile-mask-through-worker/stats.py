@@ -18,10 +18,10 @@ for path in args:
         arms[a] = arms[a][1:]
     print(path)
     for a, b, name in ((X, Y, "decode"), (x, y, "scan")):
-        x, y = arms[a], arms[b]
-        assert len(x) == len(y) == 30, (len(x), len(y))
-        q = sorted(int(u[2]) / int(v[2]) for u, v in zip(x, y))
-        d = sorted((int(u[2]) - int(v[2])) / 1e6 for u, v in zip(x, y))
+        ca, cb = arms[a], arms[b]
+        assert len(ca) == len(cb) == 30, (len(ca), len(cb))
+        q = sorted(int(u[2]) / int(v[2]) for u, v in zip(ca, cb))
+        d = sorted((int(u[2]) - int(v[2])) / 1e6 for u, v in zip(ca, cb))
         lo, hi = q[9], q[20]
         print(f"{name} {a}/{b} median {st.median(q):.5f} [{lo:.5f}, {hi:.5f}]"
               f" {a}-{b} ms median {st.median(d):.3f} [{d[9]:.3f}, {d[20]:.3f}]")
