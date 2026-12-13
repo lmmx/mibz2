@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 6,
   "attempts": 0,
   "blocked": 0,
   "custodian": "f063d8b0edc18069",
   "custody_deadline": "2026-12-13T11:01:35Z",
   "mode": "swarm",
-  "reason": "Preference swarm 6 active (requested 6, started 6, refused 0; native Claude cloud siblings; no refill, flux, pulse or successor; custody deadline 2026-12-13T11:01:35Z, owner cutoff 11:30Z). Archived after verified completion (holds released on origin, unpushed_work=false): #3177 width-deadline execution, #3175 strip absence under acquisition, #3176 line-rendezvous charged, deferred-placement lifecycle (#3171/#3174/#3178, one i9 run, SUPPORTED), #3179 tile-mask pool arm bound (ROOM narrowly; not recommended vs PSHL). One peer on #3180 (entrant threads) awaiting CI. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Preference swarm 6 complete (requested 6, started 6, refused 0; no refill, flux, pulse or successor; persistent researchers not resumed). All 6 natively archived after verified completion: holds released on origin, unpushed_work=false. Merged: #3171 #3174 #3175 #3176 #3177 #3178 #3179 #3180 #3181 #3182. One paid i9 run (deferred placement at 4adb481e, SUPPORTED strict reversal 179.55 ms [176.52,183.45]). Frozen local verdicts: width-deadline UNRESOLVED, line-rendezvous charged not material, strip absence no paid serial benefit, entrant threads LOSES (1.565 vs blocks; 3.280 vs Cells::invert with acquisition), tile-mask pool arm ROOM narrowly but not recommended vs PSHL. Peer-reported incidents: none (one duplicate strip-absence claim taken and released; one disclosed VOID attempt with frozen rescue). native archives=6; verified terminal retirements=6; outstanding custody=0",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T09:01:35Z",
-  "state": "active",
-  "unarchived": 1,
-  "updated_at": "2026-12-13T10:03:40Z"
+  "state": "stopped",
+  "unarchived": 0,
+  "updated_at": "2026-12-13T10:21:36Z"
 }
