@@ -1564,7 +1564,7 @@ class RegulatoryDemandTests(unittest.TestCase):
         return {"id": cid, "status": status, "premises": list(premises), "needs": ["shell"],
                 "needs_louis": "", "owned_paths": [], "mechanisms": [], **kw}
 
-    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None):
+    def frontier(self, claims, prs=(), holds=None, max_open=None, open_count=None, deltas=()):
         from unittest import mock
 
         live = lambda lease: lease.get("live", True)  # noqa: E731
@@ -1577,7 +1577,8 @@ class RegulatoryDemandTests(unittest.TestCase):
         with mock.patch.multiple(self.pr, **{k: dict(v) for k, v in obs.items()}):
             return self.m.regulation_frontier(
                 self.pr, [], claims=claims, all_holds=holds or {}, live=live, prs=list(prs),
-                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count)
+                can={"shell", "repo-write"}, max_open=max_open, open_count=open_count,
+                deltas=deltas)
 
     # --- classification: function, not location -------------------------------------------
 
@@ -1733,6 +1734,76 @@ class RegulatoryDemandTests(unittest.TestCase):
         self.assertEqual(out["demand"], ["pulse-durable-terminal-receipts"])
         self.assertEqual(out["eligible"], {})
 
+    # --- retention: an unchanged retained idea is obstructed, never silently re-admitted --------
+
+    def retained(self, **kw):
+        c = self.card("pulse-durable-terminal-receipts", status="idea",
+                      regulates=["custody", "preservation"],
+                      premises=["frontier/SWARM.md", "frontier/tools/swarm.py"], **kw)
+        name = "2026-12-06-pulse-durable-terminal-receipts.md"
+        body = (f"claim: {c['id']}\nby: claude-code\noutcome: done\n\n"
+                f"**Retain obligations:** {self.m.fingerprint(c, [c])} | durable terminal event\n")
+        return c, self.m.parse_delta(name, body)
+
+    def test_retained_idea_at_its_fingerprint_is_obstructed_naming_the_delta(self):
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn(f"admit:{c['id']}", out["actions"])
+        self.assertEqual(out["demand"], [c["id"]])
+        reasons = dict(out["blocked"])
+        self.assertIn("retained pending named lever", reasons[f"regulation:{c['id']}"])
+        self.assertIn(d["name"], reasons[f"regulation:{c['id']}"])
+        self.assertEqual(self.m.regulatory_bound(out["eligible"], 0, 40, 10)[0], 0)
+        lines = "\n".join(self.m.regulation_report(out, 0))
+        self.assertIn("retained pending named lever", lines)
+        self.assertIn("Regulatory demand: 1", lines)
+        # Without the retention the same claim is an eligible admission.
+        bare = self.frontier([c], max_open=12, open_count=0)
+        self.assertIn(f"admit:{c['id']}", bare["eligible"])
+
+    def test_changed_obligations_restore_admission(self):
+        c, d = self.retained()
+        for key in ("question", "stop_test", "done_when"):
+            changed = dict(c, **{key: "a materially new lever exists"})
+            out = self.frontier([changed], max_open=12, open_count=0, deltas=[d])
+            self.assertIn(f"admit:{c['id']}", out["eligible"], key)
+        succ = self.card("successor", status="idea", regulates=["custody"],
+                         links=[f"frontier/claims/{c['id']}.toml"])
+        out = self.frontier([c, succ], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
+        later = self.m.parse_delta("2026-12-07-pulse-durable-terminal-receipts-defer.md",
+                                   f"claim: {c['id']}\nby: x\noutcome: done\n")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[later, d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])  # a later decision supersedes it
+
+    def test_retention_never_suppresses_integration_or_verification_roots(self):
+        c, d = self.retained(links=["https://github.com/lmmx/mibz2/pull/2202"])
+        prs = [{"number": 2202, "head": {"sha": self.H2202}, "body": "Claim: other\n"},
+               {"number": 2003, "head": {"sha": self.H2003},
+                "body": "Claim: pulse-durable-terminal-receipts\n"}]
+        out = self.frontier([c], prs=prs, max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"integration:2202:{self.H2202}", out["actions"])
+        self.assertIn(f"integration:2003:{self.H2003}", out["actions"])
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+
+    def test_retention_leaves_needs_louis_and_held_classifications_unchanged(self):
+        c, d = self.retained(needs_louis="decide")
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertEqual(out["eligible"], {})
+        self.assertNotIn("retained pending", " ".join(w for _r, w in out["blocked"]))
+        c, d = self.retained()
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d],
+                            holds={c["id"]: (None, {"holder": "x", "live": True})})
+        reasons = " ".join(w for _r, w in out["blocked"])
+        self.assertIn("held by x", reasons)
+        self.assertNotIn("retained pending", reasons)
+
+    def test_retention_never_hides_a_release_critical_admission(self):
+        c, d = self.retained(priority=1)
+        out = self.frontier([c], max_open=12, open_count=0, deltas=[d])
+        self.assertIn(f"admit:{c['id']}", out["eligible"])
+
     # --- reporting: empty eligibility is not health -------------------------------------------
 
     def test_report_separates_demand_eligibility_and_supply(self):
@@ -1778,6 +1849,61 @@ class RegulatoryDemandTests(unittest.TestCase):
         lines = "\n".join(self.m.regulation_report(out, 0))
         self.assertIn("open claims 0/0", lines)
         self.assertNotIn("open-claim count unknown", lines)
+
+    # --- shared open-claim capacity: free slots are charged once across all admit actions ------
+
+    def admits(self, n, open_count, max_open=15):
+        claims = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(n)]
+        return self.frontier(claims, max_open=max_open, open_count=open_count)
+
+    def test_free_slots_bound_admit_supply_and_name_the_sharing(self):
+        # (a) k free slots, n > k eligible admit candidates: at most k count toward the bound,
+        # the rest are reported as sharing the slot(s), every acquisition command still listed.
+        out = self.admits(5, open_count=13)
+        self.assertEqual(len(out["eligible"]), 5)
+        admits, free = self.m.admit_slots(out["eligible"], out["admission"])
+        self.assertEqual((len(admits), free), (5, 2))
+        n, bounds = self.m.regulatory_bound(out["eligible"], 0, 40, 10, free_slots=free)
+        self.assertEqual(n, 2)
+        self.assertEqual(bounds["free open slots"], 2)
+        lines = "\n".join(self.m.regulation_report(out, 0, (n, bounds)))
+        self.assertIn("5 admit actions share 2 free open-claim slot(s)", lines)
+        for i in range(5):
+            self.assertIn(f"claim reg-{i} --consolidate --by AGENT", lines)
+        self.assertIn("free open slots 2", lines)
+        # A claim: or take-review action still counts once on top of the shared slots.
+        bound = self.m.regulatory_bound(
+            dict(out["eligible"], **{"claim:x": ["r"], f"integration:7:{'a' * 40}": ["r"]}),
+            0, 40, 10, free_slots=free)
+        self.assertEqual(bound[0], 4)
+
+    def test_at_the_cap_every_admit_stays_blocked(self):
+        # (b) unchanged: at the cap each admit is blocked with the exact count, none eligible.
+        out = self.admits(3, open_count=15)
+        self.assertEqual(out["eligible"], {})
+        for root, why in out["blocked"]:
+            self.assertIn("open claims 15/15", why)
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+
+    def test_slot_charge_leaves_non_admit_bounds_unchanged(self):
+        # (c) without eligible admits (or with enough slots) the bound and report are unchanged.
+        b = self.m.regulatory_bound
+        eligible = {"claim:a": (), "claim:b": (), f"integration:7:{'a' * 40}": ()}
+        self.assertEqual(b(eligible, 0, 20, 10, free_slots=0), b(eligible, 0, 20, 10))
+        out = self.admits(2, open_count=10)
+        free = self.m.admit_slots(out["eligible"], out["admission"])[1]
+        self.assertEqual(b(out["eligible"], 0, 40, 10, free_slots=free)[0],
+                         b(out["eligible"], 0, 40, 10)[0])
+        self.assertNotIn("share", "\n".join(self.m.regulation_report(out, 0)))
+        self.assertEqual(self.m.admit_slots(out["eligible"], (None, 15)),
+                         (sorted(out["eligible"]), None))
+
+    def test_a_retained_idea_takes_no_slot(self):
+        c, d = self.retained()
+        others = [self.card(f"reg-{i}", status="idea", regulates=["admission"]) for i in range(2)]
+        out = self.frontier([c, *others], max_open=15, open_count=14, deltas=[d])
+        self.assertEqual(sorted(out["eligible"]), ["admit:reg-0", "admit:reg-1"])
+        self.assertIn("2 admit actions share 1 free", "\n".join(self.m.regulation_report(out, 0)))
 
 
 PULSE = SETTINGS + """\

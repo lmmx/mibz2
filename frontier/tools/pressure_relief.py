@@ -829,6 +829,7 @@ def sensed_frontier(signals, *, claims, all_holds, live, prs=(), pressure=None,
     projected = project(signals, actions, fresh=fresh)
     projected["actions"] = actions
     projected["roots"] = {s.key: s.reason for s in signals}
+    projected["admission"] = (open_count, max_open)
     alarms = {}
     if fresh is True:
         for sig in signals:
@@ -865,6 +866,13 @@ def frontier_lines(projected, issues=(), *, limit=8):
         lines.append(f"- **{key}**: {actions[key].reason if key in actions else ''} <- {why}")
     if len(eligible) > limit:
         lines.append(f"- ... {len(eligible) - limit} more eligible remedies")
+    admits = [k for k in eligible if k.startswith("admit:")]
+    open_count, max_open = projected.get("admission") or (None, None)
+    if type(open_count) is int and type(max_open) is int and len(admits) > max_open - open_count:
+        free = max(0, max_open - open_count)
+        lines.append(f"- {len(admits)} admit remedies share {free} free open-claim slot(s) "
+                     f"({open_count}/{max_open}): at most {free} can be admitted; the first "
+                     "acquisitions take the slots")
     blocked = projected["blocked"]
     if blocked:
         shown = blocked[:limit]
