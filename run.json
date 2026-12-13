@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-13T21:22:07Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3; release-completion preference. Owner directions recorded: #3251 (release/packaging), #3257 (whole-output first-touch 0a276e1a to production validation under \u00a72a/\u00a72b); policy amendment #3258 (PERFORMANCE-POLICY \u00a72d, CPU as weighed cost) open awaiting independent review. #3252 packaging recovery merged; 0.5.25 gated recalibration+preflight pending under the release holder; #3223 under review; #3253 OSF adoption registration. Requested 3, started 3, refused 0. No refill or successor. Custody deadline 21:22:07Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3; release-completion preference. Peer 2 archived after verified completion: #3223 merged fb60039d (independent review), wiring #3259 open awaiting independent review/integration, holds released, unpushed_work=false. Owner directions recorded: #3251, #3257; policy \u00a72d #3258 merged 37fc4f29 after independent review; owner clarification #3260 open awaiting review. #3252 packaging merged; 0.5.25 gated recalibration+preflight pending under release holder. OSF #3253 fit to queue. Requested 3, started 3, refused 0. No refill or successor. Custody deadline 21:22:07Z. native archives=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T19:22:07Z",
   "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-13T20:17:37Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-13T20:36:59Z"
 }
