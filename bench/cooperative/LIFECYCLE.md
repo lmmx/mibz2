@@ -58,6 +58,34 @@ remaining investigation budget (`investigation_spend` over receipts) covers `bud
 Run-request CI uses `ci_checks.effective_status` (the #2426 equivalence), not a second
 definition of green. Release preflight and recalibration remain atomic and claim-authorised.
 
+**Completion row** (claim `admission-completion-deadlock`; owner direction 13 December 2026:
+admission control regulates the creation of new obligations, not the completion of existing
+ones). The same investigation lease, original or re-acquired after its producer departed, may
+own `bench/workstation-queue.txt` exclusively for exactly one row: `claim PROGRAMME
+--investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID`, or `renew ID
+--session S --queue-row ...` for a live lease. Acquisition verifies, from origin, that the
+recipe is registered for that investigation (a plan here declaring it, which the plan at `SHA`
+must also declare, or the one waiting run card on master whose question names it, whose frozen
+40-hex pins must include `SHA`), that the review is at the exact head `SHA` of PR `N` with none
+requesting changes, that it is independent (a `Verdict: FIT TO ...` line and a `Reviewer
+instance: <16 hex>` line, from `frontier.py instance`, naming no instance recorded on the
+investigation's hold history; the producer's self-review is ineligible), that no
+`run-receipt/RECIPE/SHA` tombstone exists, that master's queue neither lists the recipe nor
+has a row for the investigation, and that the recipe never had a row in master's queue history
+(a run set ready through the standing route leaves no receipt tag; queueing it again is a repeat,
+an ordinary new obligation). The queue path then joins the lease's owned paths (any other
+live queue owner conflicts both ways), and the lease records `queue_row`, `queue_pin`,
+`queue_pr`, `queue_review`, `queue_registration` and `queue_granted_at`. The grant ends six hours
+after `queue_granted_at`: no renewal, and no repeated `--queue-row` for the same row, extends the
+lease past that bound. A plain renewal once master's queue lists the row drops the queue path and
+every `queue_*` field, so the investigation continues as an ordinary lease. If the row has not
+landed by the bound, the whole lease lapses there and the queue file is free; continuing needs a
+fresh acquisition through `claim PROGRAMME --investigation SLUG`, with every check above made
+again (each grant is bounded; a fresh one starts its own six hours).
+No claim is opened and `max_open_claims` is not read; quiet/drain, flags, the live-hold budget
+and every check of the ready signal itself are unchanged. `frontier.py workstation` lists such a
+waiting card as a completion (eligible, held or blocked), not as an admission.
+
 ## 4. Lifecycle transitions and receipts
 
 Receipts stay append-only under `receipts/<attempt>/` on `evidence` (`bench/receipt.sh` accepts
@@ -217,7 +245,8 @@ packages now: lifecycle/evidence and scientific execution (the critical path) ar
 scheduling, frontier integration and the acceptance stay `idea` and are admitted in the ordinary
 way as slots free (any participant, within the ceiling). The ceiling is not raised. Interfaces change only by amending this file and
 the shared module in the owning package's PR, with the other packages' tests still passing.
-`bench/workstation-queue.txt` keeps its ordinary queue ownership. #2253 overlaps the runner and
+`bench/workstation-queue.txt` keeps its ordinary queue ownership, apart from one investigation's
+time-bounded completion row (§3). #2253 overlaps the runner and
 frontier paths; reuse its applicable pieces selectively, it is not a prerequisite.
 
 ## 9. Acceptance

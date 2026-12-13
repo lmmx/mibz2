@@ -467,6 +467,7 @@ impl<L: Links> Elim<'_, L> {
 
     /// An excursion followed by its retained byte. Only long words occupy
     /// spelling, so memoized offsets always refer to permanent bytes.
+    #[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
     fn inline_word(
         &mut self,
         word: u32,
@@ -519,6 +520,7 @@ impl<L: Links> Elim<'_, L> {
 
 /// Two direct-mapped tables in the dead edge arena. The first compares both
 /// the rule id and the retained byte. The second compares the word itself.
+#[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
 struct Dictionary<'a> {
     pairs: &'a mut [u32],
     contents: &'a mut [u32],
@@ -528,6 +530,7 @@ struct Dictionary<'a> {
     stack: &'a mut Vec<u32>,
 }
 
+#[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
 impl Dictionary<'_> {
     fn code<L: Links>(&mut self, e: &mut Elim<L>, handle: u32, byte: u8) -> u32 {
         if handle == 0 {
@@ -590,6 +593,7 @@ impl Dictionary<'_> {
 }
 
 /// A cache collision only evicts a candidate. Sharing requires equal length and bytes.
+#[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
 fn spelling_hash(entry: &[u8; INLINE], len: u8, bytes: &[u8]) -> u64 {
     let (low, high, middle) = if len == LONG {
         let part = |i: usize| u64::from_le_bytes(bytes[i..i + 8].try_into().unwrap());
@@ -638,6 +642,7 @@ impl Kernel {
         (4 * ns + (stride + RULE) * Self::nodes_most(ns)).max(m)
     }
 
+    #[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
     pub(super) fn induced(
         &mut self,
         ns: usize,
@@ -653,6 +658,7 @@ impl Kernel {
         }
     }
 
+    #[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
     fn induced_with<L: Links>(
         &mut self,
         ns: usize,
@@ -858,7 +864,10 @@ impl Kernel {
 }
 
 #[cfg(feature = "compact-flat")]
+#[cfg_attr(feature = "out-scratch-flat", allow(dead_code))]
 mod compact_flat;
+#[cfg(feature = "out-scratch-flat")]
+mod out_scratch_flat;
 
 #[cfg(feature = "a6b-endpoint-redesign")]
 mod redesign {
@@ -1964,10 +1973,16 @@ mod tests {
                 );
                 assert_eq!(sr.steps, sw.steps);
                 assert_eq!(sr.open_nodes, sw.open_nodes);
-                assert_eq!(sr.words, sw.words);
-                assert_eq!(sr.traced, sw.traced);
-                assert_eq!(sr.longest, sw.longest);
-                assert!(sr.rules <= sw.rules);
+                // With out-scratch-flat the wide (shipped) construction is OSF's: it shares long
+                // words only and keeps none of the stock construction's dictionary statistics,
+                // so only those are compared under the feature; the outputs above still are
+                #[cfg(not(feature = "out-scratch-flat"))]
+                {
+                    assert_eq!(sr.words, sw.words);
+                    assert_eq!(sr.traced, sw.traced);
+                    assert_eq!(sr.longest, sw.longest);
+                    assert!(sr.rules <= sw.rules);
+                }
             }
         }
     }

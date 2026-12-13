@@ -2419,6 +2419,10 @@ bench-t116-i9-stage3:
 bench-t116-k4-l2-miss-price:
     bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
 
+# OSF (src port) x incremental discovery inside the fully paid pool. Atomic diagnostic.
+bench-osf-pshl-composed:
+    bash research/composition-probes/osf-production-port/composed/physical.sh
+
 # Flat/Tour compositions head to head inside the fully paid pool (PSHL). Atomic diagnostic.
 bench-pshl-flat-tour-i9:
     bash research/composition-probes/pshl-flat-tour-i9/physical.sh

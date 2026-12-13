@@ -7,17 +7,28 @@ edition = "2021"
 # The published crate: the source, its tests, examples and benches, not the journals, the
 # Python package (maturin adds python/ to the sdist itself) or the repository's tooling
 exclude = [
+  "!research/composition-probes/cycle-tape-emitter-i9/src/",
+  ".claude/",
   ".github/",
   ".just/",
   ".pre-commit-config.yaml",
+  "AGENTS.md",
+  "CHATGPT.md",
+  "CLAUDE.md",
+  "GEMINI.md",
   "Justfile",
   "bench/",
   "docs/",
+  "frontier/",
   "pyproject.toml",
   "python/",
   "release-plz.toml",
+  "research/",
   "rust-toolchain.toml",
   "taplo.toml",
+  "tests/*.py",
+  "uv.lock",
+  "zensical.toml",
 ]
 homepage = "https://lmmx.github.io/mibz2/"
 keywords = ["bwt", "bz2", "bzip2", "decompression"]
@@ -42,7 +53,7 @@ pyo3 = { features = ["abi3-py310"], optional = true, version = "0.29" }
 # it can go. They are reviewed at each release (docs/RELEASING.md §3); one whose reason has
 # lapsed is removed in its own PR (#145, LOG 6893084445).
 [features]
-default = []
+default = ["out-scratch-flat"]
 # Research: the equal-core whole-block pool (src/pooled.rs), the arm of
 # pooled-division-equal-cores-i9 and examples/pooled_division.rs. Never a default. Remove with
 # that claim's verdict, or promote under its own adoption claim
@@ -51,6 +62,11 @@ pooled-division = []
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
 compact-flat = []
+# Shipped (default): out-scratch flat spelling and the out-tail paged tour in Open
+# (src/open/endpoint/out_scratch_flat.rs, src/open/out_tail_tour.rs), #3200's OSF ported by #3237,
+# adopted under research/composition-probes/osf-production-port/adopt/ADOPTION.md. Turning it off
+# (--no-default-features) builds the previous stock construction and walk
+out-scratch-flat = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the

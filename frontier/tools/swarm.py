@@ -14,6 +14,10 @@
                                               pulse: next lifetime attempt, before creation
     swarm.py regulate [--arrivals N] [--headroom N] [--can a,b]
                                               regulatory swarm: distinct takeable recovery actions
+    swarm.py release [--arrivals N] [--headroom N] [--can a,b]
+                                              release swarm: the current release's takeable leaves
+    swarm.py context [--rev REV] [--declaration FILE] [--json]
+                                              mandatory instruction read set per scenario; exit 1 on pressure/unknown
     swarm.py flux replay FILE... [--fixed N] [--ceiling N]   the admission rule over frozen traces
     swarm.py bootstrap TAG --root ROOT --participants N --headroom N --arrivals N
                        --lifecycle native|terminal [--can a,b] [--independent-run TAG@REV]...
@@ -114,6 +118,9 @@ REGULATION_PREMISES = (
     "frontier/swarm.toml",
     "frontier/tools/swarm.py",
 )
+# SWARM.md's command procedures moved here verbatim (13 December 2026); a premise on any of them
+# is the same legacy evidence a premise on SWARM.md was.
+REGULATION_PREMISE_DIRS = ("frontier/swarm-procedures/",)
 SIBLING_CAN = "shell,repo-write"  # what a fresh sibling is assumed to have, unless --can says more
 CUSTODY_MINUTES = 120
 RUN_PREFIX = "refs/heads/swarm/run/"
@@ -1034,7 +1041,9 @@ def regulatory_class(claim):
         if not declared:
             return {"functions": (), "source": None, "error": None}
         return {"functions": tuple(sorted(set(declared))), "source": "declared", "error": None}
-    if set(claim.get("premises") or ()) & set(REGULATION_PREMISES):
+    premises = set(claim.get("premises") or ())
+    if premises & set(REGULATION_PREMISES) or any(
+            p.startswith(REGULATION_PREMISE_DIRS) for p in premises if isinstance(p, str)):
         return {"functions": (), "source": "inferred", "error": None}
     return {"functions": (), "source": None, "error": None}
 
@@ -3382,6 +3391,187 @@ def growth_counts(window_days=GROWTH_WINDOW_DAYS, ref="origin/master"):
 # ---------------------------------------------------------------- commands
 
 
+# Standing-instruction context budget (frontier/SWARM.md, "Read by operation"). The
+# declaration names each instruction node (a file or one heading's section), the conditions
+# under which it applies (empty: always) and its mandatory imports; each scenario names its
+# conditions, mandatory roots and word budget. The measure is the deduplicated transitive
+# mandatory read set in cheap deterministic units (UTF-8 bytes, whitespace words): document
+# size, never observed model tokens or actual reads. Pressure is derived and read-only.
+APPLICABILITY = "swarm-procedures/applicability.toml"
+DUPLICATE_MIN_WORDS = 25
+
+
+def _heading_slug(text):
+    text = re.sub(r"[`*_]", "", text).strip().lower()
+    return re.sub(r"[^\w\- ]", "", text).replace(" ", "-")
+
+
+def _section(text, anchor):
+    """Return one heading's section of a Markdown text.
+
+    The section runs from the heading whose GitHub slug is `anchor` to the next heading at
+    its level or above; None when no heading has that slug.
+    """
+    lines, start, level, seen = text.split("\n"), None, 0, {}
+    for i, line in enumerate(lines):
+        m = re.match(r"(#+) (.*)", line)
+        if not m:
+            continue
+        if start is not None and len(m.group(1)) <= level:
+            return "\n".join(lines[start:i])
+        slug = _heading_slug(m.group(2))
+        n = seen.get(slug, 0)
+        seen[slug] = n + 1
+        if start is None and (slug if n == 0 else f"{slug}-{n}") == anchor:
+            start, level = i, len(m.group(1))
+    return None if start is None else "\n".join(lines[start:])
+
+
+def _paragraphs(text):
+    return [p.strip() for p in re.split(r"\n\s*\n", text) if p.strip()]
+
+
+def instruction_context(declaration, read):
+    """Each scenario's mandatory read closure, its size and its pressures.
+
+    `declaration` is the parsed applicability table; `read(path)` returns a file's text or
+    None. Returns {"scenarios": [...], "unknown": [...]}. A malformed declaration, missing
+    file or section, unknown node or import cycle makes the affected scenario `unknown`:
+    visible, never in budget and never a pressure that implies a remedy is eligible.
+    """
+    unknown = []
+    nodes = declaration.get("nodes")
+    scenarios = declaration.get("scenarios")
+    if declaration.get("version") != 1 or not isinstance(nodes, dict) or not isinstance(scenarios, list):
+        return {"scenarios": [], "unknown": ["declaration: version 1 with [nodes] and [[scenarios]] required"]}
+    texts, node_problem = {}, {}
+    for nid, node in nodes.items():
+        if not isinstance(node, dict) or not isinstance(node.get("path"), str):
+            node_problem[nid] = "malformed node (path required)"
+            continue
+        when, imports = node.get("when", []), node.get("imports", [])
+        if not (isinstance(when, list) and all(isinstance(w, str) for w in when)
+                and isinstance(imports, list) and all(isinstance(i, str) for i in imports)):
+            node_problem[nid] = "malformed `when` or `imports`"
+            continue
+        body = read(node["path"])
+        if body is None:
+            node_problem[nid] = f"missing source {node['path']}"
+            continue
+        if node.get("section") is not None:
+            body = _section(body, node["section"])
+            if body is None:
+                node_problem[nid] = f"missing section {node['path']}#{node['section']}"
+                continue
+        texts[nid] = body
+    out = []
+    for sc in scenarios:
+        sid = sc.get("id") if isinstance(sc, dict) else None
+        conds, roots, budget = (sc.get("conditions", []), sc.get("roots"), sc.get("budget_words")) if sid else (None, None, None)
+        if not (isinstance(sid, str) and isinstance(conds, list) and isinstance(roots, list) and roots
+                and isinstance(budget, int) and budget > 0):
+            unknown.append(f"scenario {sid!r}: id, conditions, non-empty roots and a positive budget_words required")
+            continue
+        closure, problems, state = [], [], {}
+
+        def visit(nid, trail):
+            if state.get(nid) == "done":
+                return
+            if nid in trail:
+                problems.append("import cycle " + " -> ".join(trail + [nid]))
+                return
+            if nid not in nodes:
+                problems.append(f"unknown node {nid!r}" + (f" (imported by {trail[-1]})" if trail else ""))
+                return
+            if nid in node_problem:
+                problems.append(f"{nid}: {node_problem[nid]}")
+                return
+            for child in nodes[nid].get("imports", []):
+                visit(child, trail + [nid])
+            state[nid] = "done"
+            closure.append(nid)
+
+        for root in roots:
+            visit(root, [])
+        rec = {"id": sid, "conditions": conds, "budget_words": budget, "closure": closure}
+        if problems:
+            rec.update(state="unknown", problems=problems)
+            out.append(rec)
+            continue
+        units, owners = {}, {}
+        for nid in closure:
+            path = nodes[nid]["path"]
+            for para in _paragraphs(texts[nid]):
+                # One physical paragraph counts once however many nodes include it.
+                units.setdefault((path, para), nid)
+        for (path, para), nid in units.items():
+            owners.setdefault(" ".join(para.split()), set()).add((path, nid))
+        words = sum(len(p.split()) for _, p in units)
+        size = sum(len(p.encode()) for _, p in units)
+        pressures = []
+        for nid in closure:
+            when = nodes[nid].get("when", [])
+            if when and not set(when) & set(conds):
+                pressures.append(f"irrelevant mandatory: {nid} applies only when "
+                                 f"{' or '.join(when)}, not to {sid}")
+        for para, where in sorted(owners.items()):
+            if len(where) > 1 and len(para.split()) >= DUPLICATE_MIN_WORDS:
+                pressures.append("duplicated rule in " + ", ".join(sorted(n for _, n in where))
+                                 + f": {para[:60]!r}")
+        if words > budget:
+            pressures.append(f"over budget: {words} words > {budget} without a reviewed budget change")
+        rec.update(state="pressure" if pressures else "ok", words=words, bytes=size,
+                   pressures=pressures)
+        out.append(rec)
+    return {"scenarios": out, "unknown": unknown}
+
+
+def instruction_context_at(rev=None, declaration_path=None):
+    """instruction_context over the working tree, or over git revision `rev`."""
+    def read(rel):
+        if rev is None:
+            p = REPO / rel
+            return p.read_text() if p.is_file() else None
+        r = subprocess.run(["git", "-C", str(REPO), "show", f"{rev}:{rel}"],
+                           capture_output=True, text=True)
+        return r.stdout if r.returncode == 0 else None
+    rel = declaration_path or f"frontier/{APPLICABILITY}"
+    # An explicit declaration file is read from the working tree, even with --rev.
+    raw = read(rel) if declaration_path is None else (
+        pathlib.Path(declaration_path).read_text() if pathlib.Path(declaration_path).is_file() else None)
+    if raw is None:
+        return {"scenarios": [], "unknown": [f"declaration {rel} unreadable"]}
+    try:
+        declaration = tomllib.loads(raw)
+    except tomllib.TOMLDecodeError as exc:
+        return {"scenarios": [], "unknown": [f"declaration {rel} malformed: {exc}"]}
+    return instruction_context(declaration, read)
+
+
+CONTEXT_REMEDY = ("restore conditional applicability in frontier/" + APPLICABILITY
+                  + " (or the routing it declares), retire the redundancy, or review a justified "
+                  "budget change, through ordinary claim and integration of the owning paths")
+
+
+def instruction_context_lines(report, *, quiet_when_ok=False):
+    """Display lines; with quiet_when_ok, nothing at all while every scenario is in budget."""
+    bad = [s for s in report["scenarios"] if s["state"] != "ok"]
+    if quiet_when_ok and not bad and not report["unknown"]:
+        return []
+    lines = []
+    for s in report["scenarios"]:
+        if s["state"] == "unknown":
+            lines.append(f"- UNKNOWN {s['id']}: " + "; ".join(s["problems"]))
+        elif not quiet_when_ok or s["state"] != "ok":
+            lines.append(f"- {s['id']}: {s['words']} words, {s['bytes']} bytes "
+                         f"(budget {s['budget_words']}) {s['state']}")
+            lines.extend(f"    {p}" for p in s["pressures"])
+    lines.extend(f"- UNKNOWN {u}" for u in report["unknown"])
+    if bad or report["unknown"]:
+        lines.append(f"- remedy: {CONTEXT_REMEDY}. Unknown is not in budget and is not a waiver.")
+    return lines
+
+
 def main(argv):
     try:
         return _main(argv)
@@ -3524,6 +3714,17 @@ def _main(argv):
         return 0
     if cmd == "regulate":
         return regulate(num("--arrivals"), num("--headroom"), opt("--can"))
+    if cmd == "release":
+        # The release scope is release_scope.py's read-only projection (one source of truth for
+        # the launcher and for peers told `take one within release`); this only forwards to it.
+        return _tool("release_scope").main(argv[2:])
+    if cmd == "context":
+        report = instruction_context_at(opt("--rev"), opt("--declaration"))
+        if "--json" in argv:
+            print(json.dumps(report, indent=2))
+        else:
+            print("\n".join(instruction_context_lines(report)))
+        return int(any(s["state"] != "ok" for s in report["scenarios"]) or bool(report["unknown"]))
     if cmd == "bootstrap" and len(argv) > 2:
         sub = argv[2]
         t = now()

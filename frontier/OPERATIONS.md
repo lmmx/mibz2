@@ -51,6 +51,10 @@ The common execution contract is [README.md](README.md). This runbook retains th
 
   Anything else waits for green, as above. Waiting on CI in these cases wastes the
   workstation's time and the team's.
+  **Release preparation and validation:** apply [RELEASING.md §2b](../docs/RELEASING.md#2b-minimise-ci-latency-on-the-release-critical-path-owner-direction-13-december-2026).
+  Carry forward verified job-specific passes; do not make unrelated release-wide CI a
+  prerequisite of an independent workstation check. Applicable merge gates still bind;
+  leave pending redundant jobs running, track their results and disposition actual failures.
 - **GitHub's macOS runners never hold a merge** (Louis, 18 November 2026: "Ignore GitHub flakey
   macOS runners! … it's never worth holding back for that").
   - *What it covers:* a macOS job that is queued, waiting for a runner, cancelled, timed out or
@@ -224,8 +228,14 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 **Standing authorisation (Louis, 9 November 2026):** any agent may set up the queue run
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
 and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
-Louis's workstation authorisation for a ready tag (e.g. D057's). If a dispatch is refused as
-unauthorised, cite this line. Before setting a ready tag, check the queue file's history and the
+Louis's workstation authorisation for a ready tag (e.g. D057's). For release validation,
+the green-recipe condition includes verified equivalent passing checks on unchanged inputs
+under RELEASING §2b; final-release CI that is not a prerequisite of safe, valid recipe execution
+may still be running. Frozen recipe identity, applicable substantive checks, ownership and
+existing signal gates remain binding. If a dispatch is refused as
+unauthorised, cite this line. Queue ownership is an ordinary run claim's hold, or an
+investigation's verified completion row (`--queue-row`; bench/cooperative/LIFECYCLE.md §3),
+which needs no open-claim capacity. Before setting a ready tag, check the queue file's history and the
 `evidence` branch, so a run is never repeated by accident. A deliberate repeat (to confirm an
 effect, or because a run was noisy) is fine: say why in a delta and tag it (Louis, 16 November
 2026).

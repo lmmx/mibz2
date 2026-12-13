@@ -4,12 +4,27 @@ kind = "build"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "idea"
-owned_paths = ["frontier/tools/swarm.py", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "tests/test_swarm.py", "tests/test_frontier.py", "tests/test_pressure_relief.py", "frontier/SWARM.md"]
+status = "open"
+pr = 3259
+owned_paths = ["frontier/tools/release_scope.py", "tests/test_release_scope.py", "frontier/tools/swarm.py", ".github/workflows/frontier.yml", "frontier/SWARM.md"]
 mechanisms = ["release-swarm-scope", "swarm-admission"]
 needs_louis = ""
 question = """
 Owner request, 1 December 2026: make the release swarm lexicon operational, as one explicit finite batch selecting only the current release and its necessary dependencies. Reuse frontier.py release_completion_state, its real next unmet gates, dependency links, existing exact-pin queue/evidence, recovery projection, and atomic acquisition paths. Do not create another release scheduler, role, task queue or independent interpretation of the release gates. Implement a read-only scoped admission projection (e.g. swarm.py release --arrivals N --headroom N --can CAPS), expose the same scope to peers selecting take one within release, and demonstrate the worker exclusion path is consistent with the launch projection. Derive only actual takeable leaves, not all release_critical_ids as though downstream gates were concurrent; use current master, current PR/hold state, capability and relevant external evidence. Deduplicate shared dependencies and exact-head actions; count pending arrivals against supply, respect actual free holds and transfers, configured launch target and native headroom. Missing or stale relevant data fails closed. Include only the current release, including its actual preparation, regression/recalibration, integration, publication and post-release reporting dependencies; preserve frozen release pins, owner-reserved gates, review and quiet/drain, ordinary custody and finite batch semantics. No automatic refill, automatic successor, new spending, task allocation or ordinary research fallback. If the current recovery work owns overlapping controller paths, admit after that hold is released; do not preempt pulse recovery. The owner approved this scope, not a bypass of any release gate or a live launch for testing.
+Consolidation, 13 December 2026 (master 7171cff1, regulatory swarm 20261213T155654Z-1a9cb8): admitted
+at 14/25 and narrowed in order of work, not purpose. The original paths overlap live holds that
+outlast this swarm (admission-read-window on frontier.py; performance-tradeoff-pressure on
+pressure_relief.py) and ordinary claims queued behind several consolidation holds on swarm.py, so
+the first take owns only a new read-only module, frontier/tools/release_scope.py, and its hermetic
+tests. It imports release_completion_state and the existing conflict/capability helpers rather than
+re-reading the release gates, and is runnable on its own (`python3 frontier/tools/release_scope.py
+--arrivals N --headroom N --can CAPS`) and importable for the worker-scope check. Wiring a `swarm.py
+release` subcommand, brief/pressure integration and the SWARM.md qualification text are a later
+take in this claim once those paths are free; they widen owned_paths through an ordinary card edit,
+not a new claim. The projection must not treat a non-version `release-*` claim (this one,
+release-0-5-24-history) as a release: that classification defect is (c) of
+significant-release-initiation and is fixed there; until then this module ignores non-version ids
+and reports that limitation.
 """
 why = """
 The release completion pressure already identifies the P1 release path; a scoped finite command should attract only enough fresh peers to resolve actual parallelisable work rather than launch 40 peers for a serial gate or wait on unrelated pulse repair. The existing regulatory swarm provides a precedent for bounded scoped selection. Keep scope separate from recruitment strategy and preserve a single source of truth for release readiness.
@@ -21,4 +36,4 @@ done_when = """
 A reviewed and green scoped admission and worker-selection implementation, documented command and harness qualification, hermetic replays with explicit residual limitations, and a delta. No live swarm is started by merging this registration or implementation. If an actual capability cannot be established, report the precise blocker and retain the documented serial fallback.
 """
 premises = ["frontier/SWARM.md", "frontier/README.md", "frontier/tools/swarm.py", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", "docs/RELEASING.md"]
-links = ["frontier/claims/result-to-release.toml", "frontier/claims/pulse-reconnect-drain-recovery.toml", "frontier/claims/sensate-flow-regulation.toml", "frontier/claims/release-0-5-23.toml"]
+links = ["frontier/deltas/2026-12-13-release-swarm-scope-admit.md", "frontier/deltas/2026-12-13-release-swarm-scope-projection.md", "frontier/deltas/2026-12-13-release-swarm-scope-projection-review.md", "frontier/deltas/2026-12-13-release-swarm-scope-wiring.md", "frontier/claims/significant-release-initiation.toml", "frontier/claims/result-to-release.toml", "frontier/claims/pulse-reconnect-drain-recovery.toml", "frontier/claims/sensate-flow-regulation.toml", "frontier/claims/release-0-5-23.toml"]

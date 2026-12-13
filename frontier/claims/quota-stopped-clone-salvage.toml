@@ -1,0 +1,48 @@
+id = "quota-stopped-clone-salvage"
+title = "Decide what happens to unpushed work in 50 quota-stopped hosted-devbox peer clones"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write", "antigravity-devbox"]
+priority = 3
+status = "dropped"
+merged_into = "stopped-run-disposition-supersession"
+owned_paths = []
+mechanisms = ["quota-stopped-salvage"]
+regulates = ["custody", "preservation"]
+needs_louis = ""
+question = """
+Owner decision first (needs_louis). Afterwards, only the hosted devbox that holds the clones can act.
+Runs and clone roots: 20261212T163952Z-fef7c5 (16 clones), 20261212T171702Z-b6e122 (6),
+20261212T163951Z-e16abd (16) and 20261212T164059Z-fc222c (12, six of which already pushed protocol
+commits). The incidents list each clone root. Each run is closed as stopped with outstanding custody.
+Preserve without rewriting, re-run, interpreting or claiming results. Record one delta that lists the
+preserved branches. Retire custody only when each clone passes `swarm.py depart --repo`.
+Discharged by the owner, 13 December 2026 (docs/journal/decisions.md; delta
+2026-12-13-quota-stopped-clone-salvage-discharge.md): the salvage request is obsolete. The four
+interrupted swarms were subsequently preserved and continued under owner-authorised recovery runs
+20261213T122305Z-21bb5a (fef7c5), 20261213T122109Z-c85eb3 (e16abd), 20261213T121633Z-7d6e7f
+(b6e122) and 20261213T121858Z-af92db (fc222c), whose run records give the exact origin refs.
+No further salvage or research follows from this card. Preservation is not retirement: those
+records report the 16 fef7c5 handles physically retired, but the original e16abd (16), b6e122 (6)
+and fc222c (12) native handles as unretired, unspecified or unkilled, with their work durably
+preserved. They are not declared retired here. Nor is preservation scientific completion: several
+preserved investigations remain unfinished on origin. Correcting current-state sensing so later
+disposition records supersede these stopped-run snapshots moved to
+stopped-run-disposition-supersession.
+"""
+why = """
+Four incidents record unpushed prototypes (PROTOCOL.md files, Rust drivers, partial verification
+outputs) that exist only on one devbox. Without a decision, the work is lost when the VM expires.
+"""
+stop_test = """
+Every clone of the four runs is either preserved on origin at an exact commit and passes
+`swarm.py depart --repo`, or is explicitly recorded as declined or lost. No hold, merge, rerun or peer
+reactivation follows from this card.
+"""
+done_when = """
+The owner decision is recorded. Under salvage, the preservation delta and per-clone departure results
+are published, and the four runs' custody is closed. Under decline, the decline is recorded on this
+card and the card is dropped.
+"""
+premises = ["frontier/SWARM.md"]
+links = ["frontier/deltas/2026-12-13-quota-stopped-clone-salvage-discharge.md", "frontier/claims/stopped-run-disposition-supersession.toml"]

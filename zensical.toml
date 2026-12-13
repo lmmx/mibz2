@@ -11,6 +11,7 @@ extra_css = [
   "assets/stylesheets/blog.css?v=dev",
   "assets/stylesheets/frontier.css?v=dev",
   "assets/stylesheets/observatory.css?v=dev",
+  "assets/stylesheets/health.css?v=dev",
   # the Thomas Murphy post's devices, used only where a page writes an il-* class
   "assets/stylesheets/illuminated.css?v=dev",
   # KaTeX, for the maths pymdownx.arithmatex marks (pinned; assets/javascripts/katex.js)
@@ -23,6 +24,7 @@ extra_javascript = [
   "assets/javascripts/announce.js?v=dev",
   "assets/javascripts/frontier.js?v=dev",
   "assets/javascripts/observatory.js?v=dev",
+  "assets/javascripts/health.js?v=dev",
   "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js",
   "assets/javascripts/katex.js?v=dev",
 ]
@@ -44,6 +46,10 @@ nav = [
     { "History" = "benchmarks/history.md" },
     { "Alternatives" = "benchmarks/alternatives.md" },
     { "Throughput–memory frontier" = "benchmarks/frontier.md" },
+  ] },
+  { "Swarm health" = [
+    "health/index.md",
+    { "How to use it" = "health/guide.md" },
   ] },
   { "Reference" = [
     "reference/index.md",
@@ -415,6 +421,10 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "maintainers/development.md" = "The repository's layout, how to build, test and benchmark mibz2, and the commit conventions." },
   { "maintainers/documentation.md" = "How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages." },
   { "maintainers/releasing.md" = "How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes." },
+]
+"Swarm health" = [
+  { "health/index.md" = "The condition of mibz2's agent swarm: its six regulatory mechanisms, read live from the health observatory, with the evidence behind each reading." },
+  { "health/guide.md" = "How to read mibz2's swarm health observatory: what each indicator means, how to tell backpressure from obstruction, how to follow a warning to its evidence, and how to have an independent observer check it." },
 ]
 "Reference" = [
   { "reference/index.md" = "mibz2's API in Python and in Rust." },

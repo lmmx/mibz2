@@ -1,0 +1,11 @@
+VALID
+pin 5650ef3a273f7ad297fed5bf2ee63646ad1d0d3f host Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+primary wiki_t10: base S 152.86 ms
+FT    WIN-WITH-COST(rss,imc,wiki_t20) wall 141.33 ms 0.9318 [0.9188,0.9448] wins 12/12 ticks 0.9422 cpu 0.9463 hwm 1.1359 imc 1.3294 | wiki_t4 0.8566 wiki_t20 1.0300 text_t10 0.9709 runs_t10 0.9876 random_t10 0.9763 records_t10 0.9994
+OSF   PAID-WIN                     wall 130.58 ms 0.8563 [0.8491,0.8636] wins 12/12 ticks 0.8592 cpu 0.8589 hwm 1.0018 imc 0.9028 | wiki_t4 0.8644 wiki_t20 0.8938 text_t10 0.9869 runs_t10 1.0147 random_t10 0.9907 records_t10 1.0018
+IFPT  WIN-WITH-COST(rss,imc,wiki_t20) wall 146.41 ms 0.9601 [0.9509,0.9694] wins 12/12 ticks 0.9678 cpu 0.9704 hwm 1.0783 imc 1.4154 | wiki_t4 0.8620 wiki_t20 1.0543 text_t10 0.9962 runs_t10 0.9841 random_t10 0.9665 records_t10 1.0032
+SLF   WIN-WITH-COST(rss,imc,wiki_t20) wall 139.01 ms 0.9152 [0.9049,0.9256] wins 12/12 ticks 0.9179 cpu 0.9249 hwm 1.0302 imc 1.2322 | wiki_t4 0.8685 wiki_t20 1.0184 text_t10 0.9845 runs_t10 0.9919 random_t10 0.9895 records_t10 0.9975
+CFPT  WIN-WITH-COST(rss,imc,wiki_t20) wall 139.02 ms 0.9139 [0.9035,0.9245] wins 12/12 ticks 0.9176 cpu 0.9218 hwm 1.0451 imc 1.2237 | wiki_t4 0.8662 wiki_t20 1.0180 text_t10 0.9977 runs_t10 0.9830 random_t10 0.9835 records_t10 0.9931
+CF    UNRESOLVED                   wall 150.83 ms 0.9964 [0.9809,1.0122] wins 9/12 ticks 1.0000 cpu 0.9930 hwm 1.0173 imc 1.1684 | wiki_t4 0.9631 wiki_t20 1.0423 text_t10 0.9992 runs_t10 0.9875 random_t10 0.9843 records_t10 1.0104
+G32   WIN-WITH-COST(rss,imc,wiki_t20) wall 141.63 ms 0.9347 [0.9235,0.9461] wins 12/12 ticks 0.9384 cpu 0.9419 hwm 1.1377 imc 1.3431 | wiki_t4 0.8590 wiki_t20 1.0435 text_t10 0.9801 runs_t10 0.9768 random_t10 1.0042 records_t10 1.0047
+leader OSF; overlap {}

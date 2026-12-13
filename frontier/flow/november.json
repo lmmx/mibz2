@@ -1,0 +1,760 @@
+{
+ "admissions": [
+  {
+   "at": "2026-11-27T13:49:01Z",
+   "pin": "256566b7",
+   "recipe": "bench-jcc-aligned-release",
+   "ref": "https://github.com/lmmx/mibz2/commit/10c043a6",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T13:58:43Z",
+   "pin": "aaaee363",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/48061f2c",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T13:58:43Z",
+   "pin": "aaaee363",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/48061f2c",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T16:54:30Z",
+   "pin": "4e261140",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/bfa12319",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T16:54:30Z",
+   "pin": "4e261140",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/bfa12319",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T16:54:41Z",
+   "pin": "af7ff482",
+   "recipe": "bench-text-knee",
+   "ref": "https://github.com/lmmx/mibz2/commit/b4005e84",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T19:19:44Z",
+   "pin": "0fda2381",
+   "recipe": "bench-scanner-adaptive-seam",
+   "ref": "https://github.com/lmmx/mibz2/commit/996dc3e9",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T21:32:19Z",
+   "pin": "01acd74d",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/5dd73589",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T21:32:19Z",
+   "pin": "01acd74d",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/5dd73589",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T22:32:22Z",
+   "pin": "022e94dc",
+   "recipe": "bench-forward-lanes",
+   "ref": "https://github.com/lmmx/mibz2/commit/eb1dd22c",
+   "until": null
+  },
+  {
+   "at": "2026-11-27T23:33:47Z",
+   "pin": "40a16165",
+   "recipe": "bench-scanner-a2-fast",
+   "ref": "https://github.com/lmmx/mibz2/commit/3d8fc666",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T01:21:58Z",
+   "pin": "e505407b",
+   "recipe": "bench-forward-adopt",
+   "ref": "https://github.com/lmmx/mibz2/commit/238693a4",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T01:36:47Z",
+   "pin": "91f4e61f",
+   "recipe": "bench-clock-modes",
+   "ref": "https://github.com/lmmx/mibz2/commit/6a56e754",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T02:55:48Z",
+   "pin": "18d4d6c4",
+   "recipe": "bench-runs-front-i9",
+   "ref": "https://github.com/lmmx/mibz2/commit/3b146d72",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T03:57:33Z",
+   "pin": "19902717",
+   "recipe": "bench-crc32-ring-rescue",
+   "ref": "https://github.com/lmmx/mibz2/commit/757a91b7",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T05:01:51Z",
+   "pin": "e5b7980e",
+   "recipe": "bench-scanner-contention",
+   "ref": "https://github.com/lmmx/mibz2/commit/478b92ea",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T06:57:56Z",
+   "pin": "8346e392",
+   "recipe": "bench-scanner-contention",
+   "ref": "https://github.com/lmmx/mibz2/commit/172ae3f9",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T08:16:48Z",
+   "pin": "30886324",
+   "recipe": "bench-crc32-ring-rescue",
+   "ref": "https://github.com/lmmx/mibz2/commit/469bd810",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T09:59:15Z",
+   "pin": "b4d25f64",
+   "recipe": "bench-recalibrate-0518",
+   "ref": "https://github.com/lmmx/mibz2/commit/60db3337",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T09:59:15Z",
+   "pin": "7be50513",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/commit/60db3337",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T12:46:56Z",
+   "pin": "edf2ceaf",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/8fecbabb",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T12:46:56Z",
+   "pin": "edf2ceaf",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/8fecbabb",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T14:01:41Z",
+   "pin": "80dc3534",
+   "recipe": "bench-block-size-route",
+   "ref": "https://github.com/lmmx/mibz2/commit/e4281470",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T16:46:25Z",
+   "pin": "575fa98a",
+   "recipe": "bench-forward-adopt-rescue",
+   "ref": "https://github.com/lmmx/mibz2/commit/c3b8f708",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T22:07:32Z",
+   "pin": "98cdd74e",
+   "recipe": "bench-recalibrate-0519",
+   "ref": "https://github.com/lmmx/mibz2/commit/ab02c182",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T22:07:32Z",
+   "pin": "00df0ba3",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/commit/ab02c182",
+   "until": null
+  },
+  {
+   "at": "2026-11-28T22:19:22Z",
+   "pin": "d978dddd",
+   "recipe": "bench-scanner-a3-k3",
+   "ref": "https://github.com/lmmx/mibz2/commit/f34fc79c",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T00:08:43Z",
+   "pin": "d7f1e388",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/5242d774",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T00:08:43Z",
+   "pin": "d7f1e388",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/5242d774",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T12:11:24Z",
+   "pin": "b741d123",
+   "recipe": "bench-a6b-zero-rss",
+   "ref": "https://github.com/lmmx/mibz2/commit/9f7e4b2e",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T12:22:26Z",
+   "pin": "c406fee6",
+   "recipe": "bench-plan-schedule",
+   "ref": "https://github.com/lmmx/mibz2/commit/036612bf",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T12:30:13Z",
+   "pin": "acf32bcc",
+   "recipe": "bench-recalibrate-0520",
+   "ref": "https://github.com/lmmx/mibz2/commit/83948916",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T12:30:13Z",
+   "pin": "513a321d",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/commit/83948916",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T13:27:40Z",
+   "pin": "5bd8e3b9",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/commit/87b6571b",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T17:32:43Z",
+   "pin": "6fe898c9",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/commit/a63c63c6",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T17:32:43Z",
+   "pin": "6fe898c9",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/commit/a63c63c6",
+   "until": null
+  },
+  {
+   "at": "2026-11-29T21:21:32Z",
+   "pin": "523525ab",
+   "recipe": "bench-input-window-rss-trim",
+   "ref": "https://github.com/lmmx/mibz2/commit/40353d87",
+   "until": null
+  }
+ ],
+ "availability": [],
+ "cutoff": "2026-11-29T21:49:50Z",
+ "note": "Selected contemporaneous queue master commit descriptions; mutable ready-tag history not reconstructed. Pins are recorded prefixes, not inferred from future starts. Bundle pairing requires start timestamp proximity within 120 seconds. One unmatched start remains censored.",
+ "runs": [
+  {
+   "end": "2026-11-25T00:27:06Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "94cb742dfb2168c9b8aadd27246f43349e171a6d",
+   "recipe": "bench-character",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7148247674",
+   "start": "2026-11-25T00:11:35Z"
+  },
+  {
+   "end": null,
+   "pin": "5931d7113597ac7c4000bfa195530dc99d1eaca4",
+   "recipe": "bench-character-stage2",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7149379943",
+   "start": "2026-11-25T01:16:25Z"
+  },
+  {
+   "end": "2026-11-25T02:23:25Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "1901c3bbc12f529eb16f2d4f1adc311d488727cf",
+   "recipe": "bench-character-stage2",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7150246221",
+   "start": "2026-11-25T02:02:23Z"
+  },
+  {
+   "end": "2026-11-25T02:44:13Z",
+   "outcome": "DIAGNOSTIC: report status COMPLETE; decides nothing",
+   "pin": "97d5cfa6e69e32456e9b98c7682549e63d21da67",
+   "recipe": "bench-kernel-count",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7150795071",
+   "start": "2026-11-25T02:29:38Z"
+  },
+  {
+   "end": "2026-11-25T03:01:18Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "f5868d4542455508be3b5964922a0481b863d66e",
+   "recipe": "bench-scanner-plumbing",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7151255587",
+   "start": "2026-11-25T02:50:29Z"
+  },
+  {
+   "end": "2026-11-25T03:23:53Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "8423a82ba834d5838231932e31bf7851982e8a36",
+   "recipe": "bench-character-stage2b",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7151512596",
+   "start": "2026-11-25T03:01:24Z"
+  },
+  {
+   "end": "2026-11-25T03:40:57Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "b39c2cfca39daee60c4fabd775424770797eca58",
+   "recipe": "bench-scanner-plumbing",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7151973594",
+   "start": "2026-11-25T03:30:08Z"
+  },
+  {
+   "end": "2026-11-25T03:57:09Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "139e90ec95d3054b7344abe6c8cd51b728cc1c0c",
+   "recipe": "bench-kernel-choice",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7152240417",
+   "start": "2026-11-25T03:47:13Z"
+  },
+  {
+   "end": "2026-11-25T04:34:59Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "1dfb11c88b0a456c6efce4b8b1641d1ddbedaa2b",
+   "recipe": "bench-clock-mechanism",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7152867076",
+   "start": "2026-11-25T04:27:58Z"
+  },
+  {
+   "end": "2026-11-25T04:51:09Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "377a3557a6ac04bd0da1779424ccb4bb69675a6d",
+   "recipe": "bench-kernel-choice",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7153072632",
+   "start": "2026-11-25T04:41:16Z"
+  },
+  {
+   "end": "2026-11-25T05:53:30Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "0d9bb1fa91c5f5e94414eb2daef4686aadbdaf3d",
+   "recipe": "bench-kernel-choice",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7154231939",
+   "start": "2026-11-25T05:53:10Z"
+  },
+  {
+   "end": "2026-11-25T06:22:18Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "55a4a81d90866b1f60c76aaa95e5666bfe595766",
+   "recipe": "bench-kernel-choice",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7154545597",
+   "start": "2026-11-25T06:12:03Z"
+  },
+  {
+   "end": "2026-11-25T06:52:06Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "a86e5d86f937cf76e060cb09d237e5aa7c409398",
+   "recipe": "bench-scanner-plumbing",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7155046824",
+   "start": "2026-11-25T06:40:53Z"
+  },
+  {
+   "end": "2026-11-25T10:14:56Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "7475dafd228cba42c29e169d63a15599ff50e9f3",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7159175420",
+   "start": "2026-11-25T10:03:59Z"
+  },
+  {
+   "end": "2026-11-25T10:30:12Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "7475dafd228cba42c29e169d63a15599ff50e9f3",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7159436381",
+   "start": "2026-11-25T10:15:01Z"
+  },
+  {
+   "end": "2026-11-25T11:02:24Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "23e11fef35d100910f19d9c453f17b3e92785ff4",
+   "recipe": "bench-ideal-parts",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7160344004",
+   "start": "2026-11-25T10:55:01Z"
+  },
+  {
+   "end": "2026-11-25T17:09:23Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "e9d5e778251d4cba3d51922d29688318ef23eca6",
+   "recipe": "bench-ideal-matrix",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7163001053",
+   "start": "2026-11-25T12:53:33Z"
+  },
+  {
+   "end": "2026-11-26T11:44:59Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "1e27e46f972f37cf25678c1ba43c936453d772ba",
+   "recipe": "bench-zero-copy-floor",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7190760655",
+   "start": "2026-11-26T11:27:50Z"
+  },
+  {
+   "end": "2026-11-26T13:45:02Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "1f6a578ce3c1d48c0e1ff67e43c7c87a4aa11186",
+   "recipe": "bench-pooled-scan",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7193448047",
+   "start": "2026-11-26T13:30:33Z"
+  },
+  {
+   "end": "2026-11-27T07:17:02Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "3ae44390ade27cf105fc301b702e2eca9ab25fe2",
+   "recipe": "bench-scanner-seam-window",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7212105393",
+   "start": "2026-11-27T07:03:48Z"
+  },
+  {
+   "end": "2026-11-27T07:29:58Z",
+   "outcome": "INCOMPLETE (exit 1)",
+   "pin": "02e492a7aa9980fa710ae93c1b6e761f2214d18e",
+   "recipe": "bench-a6b-endpoint",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7212523528",
+   "start": "2026-11-27T07:29:36Z"
+  },
+  {
+   "end": "2026-11-27T08:25:43Z",
+   "outcome": "STOP/KILL under #1053; see summary.json for each hardware criterion.",
+   "pin": "bdcfeeeb2154a90dda0f24ea8069cb8710168184",
+   "recipe": "bench-a6b-endpoint",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7213296802",
+   "start": "2026-11-27T08:13:56Z"
+  },
+  {
+   "end": "2026-11-27T08:30:11Z",
+   "outcome": "STOP",
+   "pin": "96e574a7b3b12d3dfa86e85f02538851e5a1e6e7",
+   "recipe": "bench-scanner-coalesced",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7213527657",
+   "start": "2026-11-27T08:25:48Z"
+  },
+  {
+   "end": "2026-11-27T13:56:55Z",
+   "outcome": "STOP",
+   "pin": "256566b7ceaa45913b0615199e6ef69d02c00603",
+   "recipe": "bench-jcc-aligned-release",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7220021671",
+   "start": "2026-11-27T13:51:03Z"
+  },
+  {
+   "end": "2026-11-27T14:14:16Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "aaaee363b941a7ab64493be22e75aaeb510be861",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7220276243",
+   "start": "2026-11-27T14:03:20Z"
+  },
+  {
+   "end": "2026-11-27T14:29:28Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "aaaee363b941a7ab64493be22e75aaeb510be861",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7220527389",
+   "start": "2026-11-27T14:14:21Z"
+  },
+  {
+   "end": "2026-11-27T17:12:10Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "4e261140986f998a5d0c29122b27f7d106dd23f6",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7223934184",
+   "start": "2026-11-27T17:01:13Z"
+  },
+  {
+   "end": "2026-11-27T17:27:23Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "4e261140986f998a5d0c29122b27f7d106dd23f6",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7224144200",
+   "start": "2026-11-27T17:12:15Z"
+  },
+  {
+   "end": "2026-11-27T17:32:06Z",
+   "outcome": "CONFIRMED: panel median knee k=5 <= 7 while wikidata knee k=9 >= 8",
+   "pin": "af7ff4829277a1687c692c5eb8c2f9f5208958c4",
+   "recipe": "bench-text-knee",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7224426948",
+   "start": "2026-11-27T17:27:28Z"
+  },
+  {
+   "end": "2026-11-27T19:39:32Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "0fda23812aecd8e170a88cb226933cf0fe318630",
+   "recipe": "bench-scanner-adaptive-seam",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7226523520",
+   "start": "2026-11-27T19:26:08Z"
+  },
+  {
+   "end": "2026-11-27T21:44:37Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "01acd74d17bfea0ab891e75eb4fc2ef3838f5cd8",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7228554359",
+   "start": "2026-11-27T21:33:41Z"
+  },
+  {
+   "end": "2026-11-27T21:59:47Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "01acd74d17bfea0ab891e75eb4fc2ef3838f5cd8",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7228715842",
+   "start": "2026-11-27T21:44:41Z"
+  },
+  {
+   "end": "2026-11-27T22:48:39Z",
+   "outcome": "RESCUE: between \u00a73 PASS and KILL (unmet PASS clause(s): text_hi_le_1.010)",
+   "pin": "022e94dc73badc31ca765347b4ceea91bb93030f",
+   "recipe": "bench-forward-lanes",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7229488505",
+   "start": "2026-11-27T22:37:53Z"
+  },
+  {
+   "end": "2026-11-27T23:42:42Z",
+   "outcome": "PASS",
+   "pin": "40a1616520d7fddbc1fb3f156b9cb48fd9af5fee",
+   "recipe": "bench-scanner-a2-fast",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7230310087",
+   "start": "2026-11-27T23:39:35Z"
+  },
+  {
+   "end": "2026-11-28T01:26:16Z",
+   "outcome": "VOID: registered run requires no CPU quota; cgroup quota is {'state': 'unlimited",
+   "pin": "e505407b06d6bdd2016e9824a34452c5dcb8f113",
+   "recipe": "bench-forward-adopt",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7231642417",
+   "start": "2026-11-28T01:24:17Z"
+  },
+  {
+   "end": "2026-11-28T01:47:49Z",
+   "outcome": "PASS (mechanism found): 1T: pinning=pinned & settle_s=0.2 explains 4/5 (80.0%) o",
+   "pin": "91f4e61fb38d8d3a5e485a303b5d6cf7a33912eb",
+   "recipe": "bench-clock-modes",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7231820524",
+   "start": "2026-11-28T01:39:06Z"
+  },
+  {
+   "end": "2026-11-28T02:23:23Z",
+   "outcome": "DO NOT ADOPT: unmet C6 clause(s): wikidata/8 t_ci95_hi=0.9859 > 0.965; wikidata ",
+   "pin": "9875c7129e2dfd75ffd09234050956e6e7fbc753",
+   "recipe": "bench-forward-adopt",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7232066131",
+   "start": "2026-11-28T02:00:38Z"
+  },
+  {
+   "end": "2026-11-28T03:22:58Z",
+   "outcome": "PASS: rules 1-4 hold",
+   "pin": "18d4d6c41ada9179b87420b2b81c78de239d50be",
+   "recipe": "bench-runs-front-i9",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7232744235",
+   "start": "2026-11-28T03:01:31Z"
+  },
+  {
+   "end": "2026-11-28T04:02:31Z",
+   "outcome": "INCOMPLETE (exit 1)",
+   "pin": "199027178680968d2a697f83901517674e0fa05b",
+   "recipe": "bench-crc32-ring-rescue",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7233606055",
+   "start": "2026-11-28T04:01:16Z"
+  },
+  {
+   "end": "2026-11-28T05:06:30Z",
+   "outcome": "VOID: perf preflight failed (rc=234): The --per-thread option is only available ",
+   "pin": "e5b7980e34969ed0ae263e1cc96d0d52245e16c0",
+   "recipe": "bench-scanner-contention",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7234457842",
+   "start": "2026-11-28T05:06:12Z"
+  },
+  {
+   "end": "2026-11-28T05:30:12Z",
+   "outcome": "CONFIRMED: lanes 8W/4W scanner cycles=1.0647 [1.0619, 1.0675] > 1 and L3-miss st",
+   "pin": "c7fa32844884c5049cb2515d6a975c3388862ea7",
+   "recipe": "bench-scanner-contention",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7234663269",
+   "start": "2026-11-28T05:25:45Z"
+  },
+  {
+   "end": "2026-11-28T07:03:57Z",
+   "outcome": "CONFIRMED: lanes 8W/4W scanner cycles=1.0235 [1.0202, 1.0268] > 1 and L3-miss st",
+   "pin": "8346e392a6f6b73660107308812570b1e897df09",
+   "recipe": "bench-scanner-contention",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7235644092",
+   "start": "2026-11-28T06:59:32Z"
+  },
+  {
+   "end": "2026-11-28T08:42:17Z",
+   "outcome": "STOP",
+   "pin": "3088632404013cbd9a4328a4c95ecb0045ce0be4",
+   "recipe": "bench-crc32-ring-rescue",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7236518857",
+   "start": "2026-11-28T08:20:25Z"
+  },
+  {
+   "end": "2026-11-28T11:11:22Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "b4d25f64b787132f7a354ad3ea775b24fd78fd84",
+   "recipe": "bench-recalibrate-0518",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7237660945",
+   "start": "2026-11-28T10:05:09Z"
+  },
+  {
+   "end": "2026-11-28T11:46:03Z",
+   "outcome": "VALID PASS",
+   "pin": "7be505133b3f5e00e9de983e3177aa619bfb2ccc",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7238386051",
+   "start": "2026-11-28T11:11:27Z"
+  },
+  {
+   "end": "2026-11-28T13:00:59Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "edf2ceafc292afba4312a8d38115b06cd676ba54",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7239498674",
+   "start": "2026-11-28T12:50:03Z"
+  },
+  {
+   "end": "2026-11-28T13:16:10Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "edf2ceafc292afba4312a8d38115b06cd676ba54",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7239628987",
+   "start": "2026-11-28T13:01:03Z"
+  },
+  {
+   "end": "2026-11-28T14:11:35Z",
+   "outcome": "STOP: no sub-400k row bin reached Open/Seg >= 1.05 (max=1.0321); VM-L2 artefact ",
+   "pin": "80dc353478f38c16e9d9cc4561dc9d18ee807831",
+   "recipe": "bench-block-size-route",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7240426564",
+   "start": "2026-11-28T14:06:50Z"
+  },
+  {
+   "end": "2026-11-28T17:12:09Z",
+   "outcome": "DO NOT ADOPT: unmet C6 clause(s): wikidata RSS exceeded: wikidata/1 delta_rss=+8",
+   "pin": "575fa98a9e80701c4a42c0799017cdc75691fe46",
+   "recipe": "bench-forward-adopt-rescue",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7242539655",
+   "start": "2026-11-28T16:49:24Z"
+  },
+  {
+   "end": "2026-11-28T23:08:25Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "98cdd74ef6827bc0b48a22301d4cc83cbb2dd891",
+   "recipe": "bench-recalibrate-0519",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7246602718",
+   "start": "2026-11-28T22:15:05Z"
+  },
+  {
+   "end": "2026-11-28T23:35:48Z",
+   "outcome": "VALID PASS",
+   "pin": "00df0ba354785d6e98d492ccd14c95fe338588a6",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7247227726",
+   "start": "2026-11-28T23:08:30Z"
+  },
+  {
+   "end": "2026-11-28T23:45:20Z",
+   "outcome": "PASS",
+   "pin": "d978dddd19fe4e0784f81bd45b5394283f565938",
+   "recipe": "bench-scanner-a3-k3",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7247607598",
+   "start": "2026-11-28T23:42:17Z"
+  },
+  {
+   "end": "2026-11-29T00:21:36Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "d7f1e388b5235fcc432c6e83e740bcdf771338ba",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7247929421",
+   "start": "2026-11-29T00:10:41Z"
+  },
+  {
+   "end": "2026-11-29T00:36:46Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "d7f1e388b5235fcc432c6e83e740bcdf771338ba",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7248058639",
+   "start": "2026-11-29T00:21:41Z"
+  },
+  {
+   "end": "2026-11-29T12:40:15Z",
+   "outcome": "STOP: rule 2: mibz2-workers-lazy/wikidata/8 wall 1.0009 > 1.0; rule 3: mibz2-wor",
+   "pin": "b741d123031a1ea469f35c7de178c605da2db8f4",
+   "recipe": "bench-a6b-zero-rss",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7255723041",
+   "start": "2026-11-29T12:18:57Z"
+  },
+  {
+   "end": "2026-11-29T13:40:04Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "acf32bccdde9aeec0030698608e3e0e6ea0cad1a",
+   "recipe": "bench-recalibrate-0520",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7256057415",
+   "start": "2026-11-29T12:46:45Z"
+  },
+  {
+   "end": "2026-11-29T14:07:30Z",
+   "outcome": "VALID PASS",
+   "pin": "5bd8e3b9ede12ea97bfb60f4ef0db2f6c1b83090",
+   "recipe": "bench-release-preflight",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7256711562",
+   "start": "2026-11-29T13:40:09Z"
+  },
+  {
+   "end": "2026-11-29T14:30:28Z",
+   "outcome": "STOP: 5T pinned wall 0.8612x <= 0.85x; wikidata unpinned 8T RSS 1.0213x <= 1.02x",
+   "pin": "c406fee6fc323320c82e3778fd2d0b77c4372f26",
+   "recipe": "bench-plan-schedule",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7257059867",
+   "start": "2026-11-29T14:07:35Z"
+  },
+  {
+   "end": "2026-11-29T17:45:56Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "6fe898c91b84f5ef05e41cd9a281de460ac26df0",
+   "recipe": "bench-release-scaling",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7259804574",
+   "start": "2026-11-29T17:35:01Z"
+  },
+  {
+   "end": "2026-11-29T18:01:08Z",
+   "outcome": "(no outcome.txt in the bundle)",
+   "pin": "6fe898c91b84f5ef05e41cd9a281de460ac26df0",
+   "recipe": "bench-crossover",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7259948397",
+   "start": "2026-11-29T17:46:02Z"
+  },
+  {
+   "end": "2026-11-29T21:49:50Z",
+   "outcome": "STOP: clause 4b: pattern/8 wall 95% CI lower 1.0690 > 1.020; clause 5: pattern/8",
+   "pin": "523525ab02e7ec451663ade8a2bbb7eedf2f0416",
+   "recipe": "bench-input-window-rss-trim",
+   "ref": "https://github.com/lmmx/mibz2/pull/145#issuecomment-7262858617",
+   "start": "2026-11-29T21:25:04Z"
+  }
+ ],
+ "schema": "research-flow/1",
+ "source": {
+  "converted_from": "docs/journal/2026-11-29-research-flow-model/historical-events.json",
+  "journal_commit": "e695381da2"
+ }
+}
