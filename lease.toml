@@ -11,4 +11,4 @@ question = "Can Open's already-paid dictionary and slab acquisition directly del
 draws_on = ["research/composition-probes/island-loans-i9@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/loan-residency@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/open-sparse-island-origin-recovery"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
