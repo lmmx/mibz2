@@ -1542,5 +1542,72 @@ echo "BUMP_CALLED" >> "{call_log}"
         self.assertEqual(git(self.repo.work, "rev-parse", "HEAD"), before_head)
 
 
+class PythonOnlyReleaseBase(unittest.TestCase):
+    """A release whose crate publish failed but whose Python package shipped (0.5.24: only
+    `py-0.5.24`) is the previous release; the same inventory rule as release_scaling.py."""
+
+    def setUp(self) -> None:
+        self.tmp = Path(tempfile.mkdtemp(prefix="mibz2-preflight-pytag-"))
+        self.repo = self.tmp / "r"
+        self.repo.mkdir()
+        git(self.repo, "init", "-q", "-b", "master")
+        self.shas = []
+        for i in range(4):
+            (self.repo / "f").write_text(str(i))
+            git(self.repo, "add", "f")
+            git(self.repo, "commit", "-q", "-m", f"c{i}")
+            self.shas.append(git(self.repo, "rev-parse", "HEAD"))
+
+    def tearDown(self) -> None:
+        shutil.rmtree(self.tmp, ignore_errors=True)
+
+    def tag(self, name: str, sha: str) -> None:
+        git(self.repo, "tag", name, sha)
+
+    def test_python_only_release_is_the_previous_release(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("py-0.5.23", self.shas[0])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(err)
+        self.assertEqual((tag, sha), ("py-0.5.24", self.shas[1]))
+
+    def test_crate_tag_preferred_when_aliases_agree(self) -> None:
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertEqual((tag, sha, err), ("v0.5.24", self.shas[1], None))
+
+    def test_conflicting_aliases_fail_closed(self) -> None:
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", self.shas[2])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("conflicting v/py tag commits", err or "")
+
+    def test_conflicted_newer_release_on_a_side_branch_fails_closed(self) -> None:
+        # Review 7681884689: py- sorts first, so the stored alias is py-0.5.24 on a side branch
+        # while v0.5.24 is an ancestor; the conflict must not fall through to v0.5.23.
+        git(self.repo, "checkout", "-q", "-b", "side", self.shas[0])
+        (self.repo / "g").write_text("side")
+        git(self.repo, "add", "g")
+        git(self.repo, "commit", "-q", "-m", "side")
+        side = git(self.repo, "rev-parse", "HEAD")
+        git(self.repo, "checkout", "-q", "master")
+        self.tag("v0.5.23", self.shas[0])
+        self.tag("v0.5.24", self.shas[1])
+        self.tag("py-0.5.24", side)
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3])
+        self.assertIsNone(tag)
+        self.assertIn("0.5.24 has conflicting v/py tag commits", err or "")
+
+    def test_explicit_python_base_tag_accepted(self) -> None:
+        self.tag("py-0.5.24", self.shas[1])
+        tag, sha, err = rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="py-0.5.24")
+        self.assertEqual((tag, sha, err), ("py-0.5.24", self.shas[1], None))
+        self.assertIsNotNone(rp.resolve_previous_release_tag(self.repo, self.shas[3], base_tag="0.5.24")[2])
+
+
 if __name__ == "__main__":
     unittest.main()

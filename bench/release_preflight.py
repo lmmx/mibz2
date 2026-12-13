@@ -58,7 +58,12 @@ RSS_TRADEOFF_MAX_MB = 64.0
 
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
 SHA64_RE = re.compile(r"^[0-9a-f]{64}$")
-SEMVER_TAG_RE = re.compile(r"^v([0-9]+)\.([0-9]+)\.([0-9]+)$")
+# A published release is a stable `vX.Y.Z` (crate) or `py-X.Y.Z` (Python) tag: a release whose
+# crate publication failed but whose Python package shipped (0.5.24: `py-0.5.24` only) is still the
+# previous release users run, so the gate compares against it. Matching aliases are one release
+# (the crate tag preferred); aliases naming different commits are ambiguous and fail closed. This is
+# the same inventory rule as bench/release_scaling.py's `select_releases`.
+SEMVER_TAG_RE = re.compile(r"^(?:v|py-)([0-9]+)\.([0-9]+)\.([0-9]+)$")
 
 # Strict allowlist of demonstrably non-performance-affecting paths (RELEASING §3.5): paths that
 # are not inputs to the published crate's library or the Python wheels' build. The harness
@@ -864,60 +869,88 @@ def judge_bundle(
     }
 
 
-def _sorted_release_tags(repo: Path) -> list[tuple[tuple[int, int, int], str, str]]:
-    rc, out = _git(repo, "tag", "-l", "v*")
+def _release_inventory(
+    repo: Path,
+) -> tuple[list[tuple[tuple[int, int, int], str, str]], set[tuple[int, int, int]]]:
+    """Published releases, newest first, one entry per version, and the conflicting versions."""
+    rc, out = _git(repo, "tag", "-l", "v*", "py-*")
     if rc != 0 or not isinstance(out, str):
-        return []
-    found: list[tuple[tuple[int, int, int], str, str]] = []
-    for tag in out.splitlines():
-        m = SEMVER_TAG_RE.fullmatch(tag.strip())
+        return [], set()
+    releases: dict[tuple[int, int, int], tuple[str, str]] = {}
+    conflicts: set[tuple[int, int, int]] = set()
+    for tag in sorted(t.strip() for t in out.splitlines()):
+        m = SEMVER_TAG_RE.fullmatch(tag)
         if not m:
             continue
         rc2, sha = _git(repo, "rev-parse", "--verify", f"{tag}^{{commit}}")
-        if rc2 == 0 and isinstance(sha, str) and SHA40_RE.fullmatch(sha):
-            found.append(((int(m.group(1)), int(m.group(2)), int(m.group(3))), tag, sha))
+        if rc2 != 0 or not isinstance(sha, str) or not SHA40_RE.fullmatch(sha):
+            continue
+        version = (int(m.group(1)), int(m.group(2)), int(m.group(3)))
+        if version in releases and releases[version][1] != sha:
+            conflicts.add(version)
+            continue
+        # The crate tag is preferred when both aliases name the same commit.
+        if version not in releases or tag.startswith("v"):
+            releases[version] = tag, sha
+    found = [(v, tag, sha) for v, (tag, sha) in releases.items()]
     found.sort(key=lambda x: x[0], reverse=True)
-    return found
+    return found, conflicts
+
+
+def _sorted_release_tags(repo: Path) -> list[tuple[tuple[int, int, int], str, str]]:
+    return _release_inventory(repo)[0]
 
 
 def resolve_previous_release_tag(
     repo: Path, head_sha: str, *, base_tag: str | None = None
 ) -> tuple[str | None, str | None, str | None]:
-    """Resolve the previous published `vX.Y.Z` tag and its 40-hex commit SHA."""
+    """Resolve the previous published release tag (`vX.Y.Z` or `py-X.Y.Z`) and its commit SHA."""
     if base_tag:
         if not SEMVER_TAG_RE.fullmatch(base_tag):
-            return None, None, f"base tag {base_tag!r} is not a published vX.Y.Z semver tag"
+            return None, None, f"base tag {base_tag!r} is not a published vX.Y.Z or py-X.Y.Z tag"
         rc, sha = _git(repo, "rev-parse", "--verify", f"{base_tag}^{{commit}}")
         if rc != 0 or not isinstance(sha, str) or not SHA40_RE.fullmatch(sha):
             return None, None, f"cannot resolve base tag {base_tag!r}"
         return base_tag, sha, None
 
-    tags = _sorted_release_tags(repo)
+    tags, conflicts = _release_inventory(repo)
     if not tags:
-        return None, None, "no published vX.Y.Z release tag found"
+        return None, None, "no published vX.Y.Z or py-X.Y.Z release tag found"
+
+    def chosen(version, tag, sha):
+        if version in conflicts:
+            return None, None, f"release {'.'.join(map(str, version))} has conflicting v/py tag commits"
+        return tag, sha, None
 
     rc_sh, sh_out = _git(repo, "rev-parse", "--is-shallow-repository")
     is_shallow = rc_sh == 0 and sh_out == "true"
 
+    # A conflicted version fails closed as soon as it is reached, newest first: the stored alias
+    # may not be an ancestor while the other is, so skipping it would silently pick an older
+    # release.
     if not is_shallow:
-        for _, tag, sha in tags:
+        for version, tag, sha in tags:
+            if version in conflicts:
+                return chosen(version, tag, sha)
             if sha == head_sha:
                 continue
             rc_anc, _ = _git(repo, "merge-base", "--is-ancestor", sha, head_sha)
             if rc_anc == 0:
-                return tag, sha, None
+                return chosen(version, tag, sha)
 
-    for _, tag, sha in tags:
+    for version, tag, sha in tags:
+        if version in conflicts:
+            return chosen(version, tag, sha)
         if sha != head_sha:
-            return tag, sha, None
-    return None, None, "no published vX.Y.Z release tag earlier than HEAD"
+            return chosen(version, tag, sha)
+    return None, None, "no published vX.Y.Z or py-X.Y.Z release tag earlier than HEAD"
 
 
 def detect_known_regression(
     repo: Path, base_tag: str, base_sha: str, *, head_ref: str = "HEAD"
 ) -> dict | None:
     """Detect if `base_tag` has a recorded primary regression in `bench/release-scaling/`."""
-    target_ver = base_tag.lstrip("v")
+    target_ver = re.sub(r"^(?:v|py-)", "", base_tag)
     rc, listing = _git(
         repo, "ls-tree", "-r", "--name-only", head_ref, "--", "bench/release-scaling"
     )
@@ -1312,7 +1345,7 @@ def verify_release(
         )
         if rc_fm != 0:
             problems.append(f"cannot fetch {remote}/master: {fm_out}")
-        rc_ft, ft_out = _git(repo, "fetch", "-q", remote, "+refs/tags/v*:refs/tags/v*")
+        rc_ft, ft_out = _git(repo, "fetch", "-q", remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
         if rc_ft != 0:
             problems.append(f"cannot fetch release tags from {remote}: {ft_out}")
 
@@ -1781,7 +1814,7 @@ def _cmd_run(args: argparse.Namespace) -> int:
     if rc_st != 0 or (isinstance(st_out, str) and st_out.strip()):
         raise PreflightError("checkout has uncommitted changes or untracked files")
 
-    _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*")
+    _git(repo, "fetch", "-q", args.remote, "+refs/tags/v*:refs/tags/v*", "+refs/tags/py-*:refs/tags/py-*")
     cand_ref = args.candidate or "HEAD"
     rc_c, cand_sha = _git(repo, "rev-parse", "--verify", f"{cand_ref}^{{commit}}")
     if rc_c != 0 or not isinstance(cand_sha, str) or not SHA40_RE.fullmatch(cand_sha):
