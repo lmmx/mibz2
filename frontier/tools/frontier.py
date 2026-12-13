@@ -2258,6 +2258,37 @@ def _pr_verified_merged(number):
             and pr.get("state") == "closed" and pr.get("merged") is True)
 
 
+def _merged_review_pr(cid, c):
+    """The stored PR of review card `c` when verified merged into master with its merge commit
+    on origin/master (callers fetch it first); else None. Unreadable state fails closed.
+
+    Such a card has finished its review: `claim --consolidate` may hold it for one bounded
+    disposition (done with the merged evidence, or retain/narrow), and nothing else may.
+    """
+    if not isinstance(c, dict):
+        return None
+    number = c.get("pr")
+    if c.get("status") != "review" or type(number) is not int or number < 1:
+        return None
+    try:
+        pr = read_pr(number)
+        merge = pr.get("merge_commit_sha")
+        valid = (
+            pr["number"] == number
+            and pr["base"]["ref"] == "master"
+            and claim_header(pr.get("body")) == cid
+            and pr["state"] == "closed"
+            and pr["merged"] is True
+            and isinstance(merge, str)
+            and re.fullmatch(r"[0-9a-f]{40}", merge) is not None
+        )
+    except (Exception, SystemExit):
+        return None
+    if not valid or git("merge-base", "--is-ancestor", merge, "origin/master")[0]:
+        return None
+    return number
+
+
 def _inherited_open_pr(c, trunk, other_pr):
     """True only when an open head card inherits an open trunk card's exact `pr` unchanged."""
     return (
@@ -6633,7 +6664,9 @@ def claim(cid, by, hours, consolidate=False):
     """Acquire a hold on `cid`, atomically, on origin.
 
     With `consolidate`, an idea or blocked claim may also be held, exclusively, for one bounded
-    consolidation decision (retain, narrow, merge, defer or drop; frontier/SWARM.md).
+    consolidation decision (retain, narrow, merge, defer or drop; frontier/SWARM.md), and so may
+    a review card whose stored PR is verified merged with its merge commit on origin/master
+    (done with the merged evidence, or retain/narrow if the merge did not discharge done_when).
     """
     hours = lifetime(hours)
     _fetch_master(strict=True)
@@ -6646,7 +6679,10 @@ def claim(cid, by, hours, consolidate=False):
                  f"Acquire a distinct bounded investigation in it: `claim {cid} --investigation SLUG "
                  "--mechanism NARROW-ID --question '...'` (frontier/CAPABILITIES.md)")
     allowed = ("open", "idea", "blocked") if consolidate else ("open",)
-    if c.get("status") not in allowed:
+    # A review card whose stored PR verifiably merged has no other route to done.
+    merged_review = (consolidate and c.get("status") == "review"
+                     and _merged_review_pr(cid, c) is not None)
+    if c.get("status") not in allowed and not merged_review:
         sys.exit(f"{cid} is {c.get('status')}, not {' or '.join(allowed)}"
                  + ("" if consolidate else " (a consolidation decision takes --consolidate)"))
     if c.get("needs_louis"):
@@ -6679,6 +6715,10 @@ def claim(cid, by, hours, consolidate=False):
                              + detail
                              + f"; integrate it with `take-review {cid} --pr {pr['number']} "
                              f"--head {pr['head']['sha']}`")
+            if merged_review:  # further work on a finished review is not decided around
+                sys.exit(f"{cid} already has a pending PR "
+                         f"{', '.join('#' + str(pr['number']) for pr in mine_prs)}; "
+                         "integrate it with `take-review` before deciding the merged review")
             print(f"note: pending PR(s) {', '.join('#' + str(pr['number']) for pr in mine_prs)} "
                   f"wait on this admission decision")
     admission = admission_snapshot()
@@ -7783,8 +7823,9 @@ def main(argv):
         consolidating = (lease.get("phase") == "integration"
                          and consolidation_shaped(cid, pr_paths(lease["pr"], lease["pr_head"]),
                                                   trunk_card_path(cid)))
+        # So is a review card's disposition once its stored PR verifiably merged.
         if (lease.get("purpose") == "consolidation" and c.get("status") != "open"
-                and not consolidating):
+                and not consolidating and _merged_review_pr(cid, c) is None):
             sys.exit(f"{cid}: a consolidation hold decides the claim's disposition; it is {c.get('status')}, "
                      "so implementing it needs admission to open and an ordinary claim")
         claim_data = {

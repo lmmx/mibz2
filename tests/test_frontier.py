@@ -9775,3 +9775,172 @@ def _load_conditions_module():
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
     return mod
+
+
+class TestMergedReviewCardClosure(unittest.TestCase):
+    """A review card whose stored PR merged gets one bounded consolidation route to done.
+
+    Incident 2026-12-08T202617Z-db371c: `claim`, `claim --consolidate` and `take-review` all
+    refused such a card, so its stale pointer could never be retired. `claim --consolidate`
+    now holds it only when the stored PR is verified merged with its merge commit on
+    origin/master; every other refusal keeps its existing message.
+    """
+
+    CID = "rev-one"
+    NUMBER = 1808
+
+    def setUp(self) -> None:
+        self._td = tempfile.TemporaryDirectory()
+        self.sb = FrontierSandbox(pathlib.Path(self._td.name))
+        seed = self.sb.clone("review-seed")
+        (seed / "frontier" / "claims" / f"{self.CID}.toml").write_text(
+            _claim_toml(self.CID, status="review", pr=self.NUMBER,
+                        owned_paths=["docs/rev-one.md"], mechanisms=["rev-one-mech"])
+        )
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "seed review card")
+        _git(seed, "push", "origin", "HEAD:master")
+        self.on_master = _git(seed, "rev-parse", "HEAD")
+        # A commit that exists on origin but is not on master.
+        _git(seed, "switch", "-c", "side")
+        (seed / "docs" / "side.md").write_text("side\n")
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "side commit")
+        _git(seed, "push", "origin", "HEAD:refs/heads/side")
+        self.off_master = _git(seed, "rev-parse", "HEAD")
+
+    def tearDown(self) -> None:
+        self._td.cleanup()
+
+    def _pr(self, **over):
+        pr = {"number": self.NUMBER, "body": f"Claim: {self.CID}\n\nwork",
+              "head": {"sha": "b" * 40}, "base": {"ref": "master"}, "state": "closed",
+              "draft": False, "merged": True, "merge_commit_sha": self.on_master}
+        pr.update(over)
+        return pr
+
+    def _mod(self, name: str, pr, open_prs=()):
+        repo = self.sb.clone(name)
+        _git(repo, "fetch", "-q", "origin", "side")
+        mod = _load_frontier_module(repo)
+        for patch in (
+            mock.patch.object(mod, "github_repository", return_value="o/r"),
+            mock.patch.object(mod, "read_open_prs", return_value=(list(open_prs), None)),
+            mock.patch.object(mod, "read_pr", return_value=pr),
+        ):
+            patch.start()
+            self.addCleanup(patch.stop)
+        return repo, mod
+
+    def _refuses(self, mod, message: str) -> None:
+        with self.assertRaises(SystemExit) as cm:
+            mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        self.assertIn(message, str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+    REVIEW_REFUSAL = "rev-one is review, not open or idea or blocked"
+
+    def test_merged_review_card_acquires_and_done_disposition_verifies_and_checks(self) -> None:
+        repo, mod = self._mod("consolidator", self._pr())
+        mod.claim(self.CID, "consolidator", 1, consolidate=True)
+        lease = mod.holds()[self.CID][1]
+        self.assertEqual(lease["purpose"], "consolidation")
+        self.assertEqual((lease["owned_paths"], lease["mechanisms"]), ([], []))
+        self.assertEqual(mod.main(["frontier", "verify", self.CID, "--session", lease["session"]]), 0)
+        # The card-only done disposition, with its delta, passes check.
+        _git(repo, "switch", "-c", "dispose-rev-one")
+        card = repo / "frontier" / "claims" / f"{self.CID}.toml"
+        card.write_text(card.read_text().replace('status = "review"', 'status = "done"', 1))
+        (repo / "frontier" / "deltas" / "2026-12-13-rev-one-done.md").write_text(
+            "claim: rev-one\nby: consolidator\noutcome: done\n"
+            f"evidence: PR #{self.NUMBER} merged {self.on_master}\n\n"
+            "**Decision:** done with the merged evidence.\n"
+        )
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-m", "dispose rev-one")
+        r = self.sb.run_frontier(repo, "check")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        # A rival cannot take the same consolidation while it is held.
+        _, rival = self._mod("rival", self._pr())
+        with self.assertRaisesRegex(SystemExit, "held by consolidator"):
+            rival.claim(self.CID, "rival", 1, consolidate=True)
+
+    def test_unverified_merges_keep_the_existing_refusal(self) -> None:
+        cases = {
+            "open": self._pr(state="open", merged=False, merge_commit_sha=None),
+            "closed-unmerged": self._pr(merged=False, merge_commit_sha=None),
+            "merge-off-master": self._pr(merge_commit_sha=self.off_master),
+            "merge-unknown": self._pr(merge_commit_sha="c" * 40),
+            "merge-malformed": self._pr(merge_commit_sha="abc"),
+            "other-claim": self._pr(body="Claim: c1"),
+            "other-base": self._pr(base={"ref": "dev"}),
+            "other-number": self._pr(number=self.NUMBER + 1),
+        }
+        for name, pr in cases.items():
+            with self.subTest(name=name):
+                _, mod = self._mod(f"refused-{name}", pr)
+                self._refuses(mod, self.REVIEW_REFUSAL)
+        # An unreadable PR fails closed with the same refusal.
+        _, mod = self._mod("refused-unreadable", self._pr())
+        with mock.patch.object(mod, "read_pr", side_effect=SystemExit("cannot identify pull request")):
+            self._refuses(mod, self.REVIEW_REFUSAL)
+        # Without --consolidate the ordinary refusal is unchanged.
+        _, mod = self._mod("ordinary", self._pr())
+        with self.assertRaises(SystemExit) as cm:
+            mod.claim(self.CID, "agent", 1)
+        self.assertIn("is review, not open (a consolidation decision takes --consolidate)",
+                      str(cm.exception))
+        self.assertNotIn(self.CID, mod.holds())
+
+    def test_owner_flag_hold_rest_and_pending_pr_still_refuse(self) -> None:
+        # needs_louis
+        seed = self.sb.clone("owner-step")
+        card = seed / "frontier" / "claims" / f"{self.CID}.toml"
+        card.write_text(card.read_text().replace('needs_louis = ""', 'needs_louis = "RULES D"', 1))
+        _git(seed, "commit", "-am", "owner step")
+        _git(seed, "push", "origin", "HEAD:master")
+        _, mod = self._mod("needs-louis", self._pr())
+        self._refuses(mod, "needs Louis")
+        card.write_text(card.read_text().replace('needs_louis = "RULES D"', 'needs_louis = ""', 1))
+        # An open flag
+        (seed / "frontier" / "flags" / "2026-12-13-rev-one.md").write_text(
+            SAMPLE_FLAG.replace("flags: flagged-init", f"flags: {self.CID}")
+            .replace("Scope:** flagged-init", f"Scope:** {self.CID}")
+        )
+        _git(seed, "add", "-A")
+        _git(seed, "commit", "-m", "flag rev-one, clear owner step")
+        _git(seed, "push", "origin", "HEAD:master")
+        _, mod = self._mod("flagged", self._pr())
+        self._refuses(mod, "open flag")
+        flag = seed / "frontier" / "flags" / "2026-12-13-rev-one.md"
+        flag.write_text(flag.read_text().replace("status: open", "status: resolved", 1))
+        _git(seed, "commit", "-am", "resolve flag")
+        _git(seed, "push", "origin", "HEAD:master")
+        # Quiet and drain
+        _, mod = self._mod("rest", self._pr())
+        for state in ("quiet", "drain"):
+            with mock.patch.object(mod, "rest_state", return_value=(state, None, f"swarm is {state}")):
+                self._refuses(mod, f"swarm is {state}")
+        # A pending open PR for the claim (implementation or consolidation) is not bypassed.
+        pending = {"number": 4000, "body": f"Claim: {self.CID}", "head": {"sha": "d" * 40},
+                   "base": {"ref": "master"}, "state": "open", "draft": False}
+        _, mod = self._mod("pending", self._pr(), open_prs=[pending])
+        for paths, message in (([f"frontier/claims/{self.CID}.toml"], "pending consolidation PR #4000"),
+                               (["docs/rev-one.md"], "already has a pending PR")):
+            with mock.patch.object(mod, "pr_paths", return_value=paths):
+                self._refuses(mod, message)
+        # A live hold by someone else
+        _, holder = self._mod("holder", self._pr())
+        holder.claim(self.CID, "holder", 1, consolidate=True)
+        _, mod = self._mod("late", self._pr())
+        with self.assertRaisesRegex(SystemExit, "held by holder"):
+            mod.claim(self.CID, "late", 1, consolidate=True)
+        self.assertEqual(mod.holds()[self.CID][1]["holder"], "holder")
+
+    def test_verify_refuses_consolidation_of_review_card_once_merge_unverified(self) -> None:
+        _, mod = self._mod("verifier", self._pr())
+        mod.claim(self.CID, "verifier", 1, consolidate=True)
+        session = mod.holds()[self.CID][1]["session"]
+        with mock.patch.object(mod, "read_pr", return_value=self._pr(merge_commit_sha=self.off_master)):
+            with self.assertRaisesRegex(SystemExit, "consolidation hold decides"):
+                mod.main(["frontier", "verify", self.CID, "--session", session])
