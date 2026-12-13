@@ -7,4 +7,4 @@ expires = "2026-12-13T17:06:47+00:00"
 owned_paths = ["docs/scripts/bibliography.py", "docs/scripts/test_bibliography.py", "docs/journal/bibliography.toml", "docs/site/background/bibliography.md"]
 mechanisms = []
 base = "d4e19dcbc2a9f1a8301b62285c772cc7c092c91d"
-released = false
+released = true
