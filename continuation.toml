@@ -1,0 +1,11 @@
+action = "admit-queue"
+by = "claude-code"
+claim = "decoder-composition--deferred-placement"
+critical = false
+declared_at = 1797126994
+dep = "hold-free:scanner-worker-swap-queue"
+independent = false
+key = "decoder-composition--deferred-placement--admit-queue"
+next = "When an open slot frees and no other workstation-queue hold is live, admit deferred-placement-queue idea->open (card-only), acquire ordinary queue ownership, verify, check exact-head CI at 4adb481e39bd2c1de8fbb383dee5d295a778abca on research/deferred-placement-i9, prior attempts, tags, evidence and flags; dispatch ready/bench-deferred-placement at that pin and add one expect=4m row; read back with physical.py score. One attempt; defer to release demand."
+priority = 1
+state = "waiting"
