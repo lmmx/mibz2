@@ -5,11 +5,11 @@
   "custodian": "a9e41f9fe65e4b42",
   "custody_deadline": "2026-12-13T14:21:09Z",
   "mode": "swarm",
-  "reason": "Peer 1 verified and physically retired after PR #3199 merged at exact head 8d8d7ee89074 -> origin/master b5140cd82294 (decoder-composition--fused-l1-tour-rle1-crc-inline3-flat; hold released=true; 0 peer processes; depart --repo exit 0; clone preserved on disk). Peers 2-6 active under bounded join; custody deadline 2026-12-13T14:21:09Z; no refill. native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Peers 1 and 5 verified and physically retired (PR #3199 merged b5140cd82294; PR #3200 merged 574dcbd4fbea, hold released=true, 0 peer processes, depart --repo exit 0, clones preserved on disk). Peer 2 idle (PR #3201 merged, audit running); Peers 3, 4, 6 active. Custody deadline 2026-12-13T14:21:09Z; no refill. native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:21:09Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T14:04:00Z"
+  "updated_at": "2026-12-13T14:15:18Z"
 }
