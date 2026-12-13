@@ -39,3 +39,49 @@ Any parity failure voids timing for that arm.
 ## 4. Finite Compute Budget
 
 - Single bounded cloud-VM investigation within the 2-hour lease; zero workstation queue submissions, zero `src/` production edits.
+
+---
+
+## 5. Phase 2 Recovery & Amended Protocol (Frozen Append-Only, Post-#3173 / #3178 / #3183)
+
+**Continuation pin:** `a61c06378` (`origin/master`), cherry-picking preserved snapshot `5ea1f1719330` verbatim.
+**Reason for amendment (reconsidering premises after #3173/#3178/#3183):**
+1. The preserved snapshot `5ea1f1719330` established exactness on 38,226 exhaustive short words + adversarial blocks + all 431 Wikidata blocks, proved `DIRECT-SLAB-TAPE` loses post-build (`1.47×` vs `M0`), and showed a post-build CPU saving for `CSRF-v2-SLICE` (`0.868×` vs `M0` on matched graphs). However, end-to-end `CSRF-v2` lost against shipped `BASE-OPEN` because (a) its prototype builder used slow `INDUCE=false` tile tracing (`~650 ms` CPU vs shipped `endpoint.rs` `~170 ms` CPU), (b) `counts.rs` ran 2–3 separate passes over all 16.3M run records (`51–64 ms` CPU), and (c) `ablation.rs` timed via 10 ms `/proc/self/stat` ticks under 12-peer CPU contention.
+2. PR `#3178` (`deferred-placement`, physical i9 **SUPPORTED** strict reversal) proved that direct deferred placement (`W`) is free to the reader at coarse cuts (`~193` pieces/block: `W 31.90 ms ≈ E 31.75 ms`, beating gather `J` by `18.98 ms`, with `0.51 GB` vs `0.76 GB` IMC traffic) while fine cuts cost `184 ms`. `CSRF-v2` emits only `~16.9` pieces/block (`max 16` segments/block) — `11×` coarser than `#3178`'s free regime.
+3. PR `#3183` established that separate construction/discovery passes cancel downstream gains: any viable mechanism must acquire sparse count sites and coarse fragments **during acquisition** and beat shipped `BASE-OPEN` end-to-end with every stage charged.
+
+### 5.1 Phase 2 Mechanism: Zero-Split, Zero-Extra-Pass Fused Endpoint-Induction CSRF (`FUSED-ENDPOINT-CSRF`)
+
+All code remains `#![forbid(unsafe_code)]` inside `research/composition-probes/count-seam-relative-fragments/` with zero `src/` edits:
+1. **Unmodified Endpoint Induction (`INDUCE = true`) + `OutQ`:** Port shipped `Open`'s safe `endpoint.rs` (`Narrow`/`Wide` arena elimination + `Dictionary`) and `outq.rs` (`Slot8` + `OutQMeta` + `ReaderOf`) into the standalone probe, with **zero thick-strip splits for count candidates $D$**.
+2. **Zero-Extra-Pass Sparse Count Discovery Fused into Acquisition:**
+   - **Pass 1 (`diag_runs` fused into `OutQ` Pass 1):** Using a monotonic F-bucket cursor `cur_f`, collect diagonal runs (`a == cur_f`, 4.14% of records) directly inside `Open` Pass 1 without maintaining a `seen[256]` array, reading `thin_of(cur_f) + thick_rows[cur_f]` only at the $\le 256$ bucket crossings.
+   - **Histogram accounting (both reported explicitly):**
+     - `FUSED-HIST`: uses byte counts already computed by `runs::front` (which is crate-private under `--features moonshot` but already paid in MTF inside `src/runs.rs`).
+     - `PAID-HIST`: explicitly charges a 1-pass histogram scan over `records` so no uncharged subsidy is assumed outside `src/`.
+   - **Sparse Target Resolution (`O(|diag_runs|)` + $O(|D| \log |S_a|)$):** Compute `targets[a] = r3 - col[a]` via 3 diagonal ranks + 3 selects. For each target, binary search byte `a`'s thick strips (`image_order[start_a..end_a]`, sorted by `s.to`):
+     - If inside a thick strip `s`: resolve `r4` in $O(\log |S_a|)$ and trace `LF` backwards through thick strips (`x -> s.to + (x - s.from)`) to the unique owning retained node `u` and exact byte offset `off >= 1` inside `edges[u]`'s emitted word.
+     - If in a thin gap: compute exact `thin_rank = target_rank - thick_before` in $O(\log |S_a|)$ and harvest retained node `u` (`off = 0`) during `wire_fwd_edges` **only** for the sparse subset of bytes `a` with `thin_targets[a]` non-empty (leaving all other bytes on the unmodified fast `ReaderOf::wire` loop).
+3. **Evaluated Arms (Paired & Shuffled):**
+   - `SHIPPED-BASE-OPEN`: Unmodified `mibz2::bwt::OpenCells` + `Segmented` + `rle::unrle` + `crc::crc32` + ordered `fold`.
+   - `FUSED-DENSE-CTRL`: Matched control using the exact same ported `endpoint.rs` + `OutQ` builder + shipped-style 4-lane `4 KiB`-slab dense walk + `rle::unrle` + `crc::crc32` + ordered `fold` (isolating probe-vs-crate constant factors from the CSRF mechanism).
+   - `FUSED-CSRF-SLICE-SEG`: Fused zero-split `endpoint.rs` + `OutQ` + fused `D` + 4-lane direct segment-buffer emission (supporting multi-offset `(node, off)` tags inside long words) + in-place sparse RLE1 + L2-hot per-segment `zero_crc` + $O(16)$ GF(2) settle + zero-copy coarse `CarryFold`.
+   - `FUSED-CSRF-SLICE-L1`: Same fused builder + 4-lane `4 KiB` L1d-hot lane slabs with incremental L1d-hot `crc::update_with` on each 4 KiB flush into the 16 segment buffers + $O(16)$ GF(2) settle + zero-copy coarse `CarryFold`.
+   - `FUSED-CSRF-CONTIG`: Faster of the two slice emitters + exact-extent single-pass contiguous scatter + contiguous `fold` (zero re-CRC).
+
+### 5.2 Phase 2 Exactness Gate (Mandatory Before Timing)
+
+1. All 38,226 exhaustive short words (quaternary $n=1..7$, binary $n=1..13$, valid bytes + CRC + exact `TruncatedRle1` error parity) through `FUSED-ENDPOINT-CSRF` (both Open-forced and non-Open).
+2. Adversarial synthetic blocks specifically exercising: (a) count candidate inside a thick strip (`off >= 1`), (b) multiple count candidates inside the **same** thick excursion word, (c) overlapping `aaaaa` / `aaaabbbb` crossing thick/thin boundaries, (d) primary inside `aaaa` or on a count byte, (e) `count = 0` and `count = 255`, (f) truncated RLE1 tail inside a thick strip and at `orig_ptr`.
+3. Full 431-block pinned Wikidata ×1 exact byte-for-byte parity (`209,700,196 B`), exact per-block CRC-32, exact 12-stream combined CRC-32, and exact ×1 (`9775254206421024466`) / ×4 (`2207528678264994632`) carry folds.
+4. High-count-density synthetic stress sweep (0.005% to 5% count density) measuring scaling and break-even count density.
+
+### 5.3 Phase 2 Measurement & Frozen Decision Rules
+
+- **Clocks:** Monotonic wall (`Instant::now()`) AND exact nanosecond thread CPU time (`/proc/thread-self/schedstat` field 1, immune to 10 ms jiffy quantization and `#3151` multi-thread process-clock staleness).
+- **Sampling:** 1 warmup + **7 shuffled paired rounds** on 1T (431 blocks + isolated 233 Open blocks) and 2T ordered-loan pipeline (2 workers × 2 reusable loans → 1 ordered reader, 431 blocks). Report medians, `[min, max]` paired ratios, and wins out of 7.
+- **Frozen Decision Rule:**
+  - **POSITIVE / I9-CANDIDATE:** `FUSED-CSRF-SLICE` beats `SHIPPED-BASE-OPEN` on $\ge 6/7$ paired rounds by $\ge 5\%$ end-to-end post-MTF thread CPU time (1T) AND $\ge 5\%$ 2T ordered-loan wall time, with exact parity and bounded working set (explicitly noting whether win holds under `PAID-HIST` as well as `FUSED-HIST`).
+  - **PARTIAL / BOUNDED:** Beats `FUSED-DENSE-CTRL` by $\ge 5\%$ on $\ge 6/7$ rounds, or wins only under `FUSED-HIST` or only on `SLICE` (not `CONTIG`) — record exact sub-stage ledger and break-even condition.
+  - **SCOPED NEGATIVE / STOP:** Net end-to-end gain $< 5\%$ or loss vs `SHIPPED-BASE-OPEN` and `FUSED-DENSE-CTRL` — record honest scoped STOP identifying the exact irreducible cost consuming the saving.
+
