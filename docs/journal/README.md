@@ -24,6 +24,18 @@ opening a new one.
 Every figure says what it measures. In particular, it says whether it is in decode
 order, or a repeat over retained working memory (`2026-10-27-walk-sweep.md`).
 
+## The bibliography
+
+Every work an entry cites by arXiv number, DOI, Electronic Journal of Combinatorics article
+or publisher link is collected on the site's
+[bibliography](https://lmmx.github.io/mibz2/background/bibliography/), rebuilt from this
+directory on every site build by `docs/scripts/bibliography.py`. Nothing needs doing when an
+entry cites something: it appears at the next build. Citations by author and year alone
+("Huffman (1952)") are matched to a listed work by first author and year, and otherwise listed
+for curation. [bibliography.toml](bibliography.toml) holds what an identifier cannot say
+(title, authors, year, venue, with where each was read) and resolves author-year citations;
+add a record there to name a work properly.
+
 ## Continuing research programmes
 
 - [Permutation atlas and persistent mathematical software research (30 November 2026)](2026-11-30-permutation-research-programme.md): product discovery, constructor records, independent library and current decoder valuation; the research cycle, ownership, evidence and stopping rules. See also [recent arXiv leads](2026-11-30-permutation-arxiv-leads/README.md).

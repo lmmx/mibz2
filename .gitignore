@@ -28,6 +28,8 @@ target/
 /docs/site/assets/release-scaling.json
 /docs/site/assets/release-notes.json
 /docs/generated/
+# The journal's bibliography page (docs/scripts/bibliography.py, run by the site workflow)
+/docs/site/background/bibliography.md
 
 # just bench-occupancy's and bench-imc's corpus, its windows and their result files
 /corpora/

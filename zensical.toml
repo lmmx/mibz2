@@ -54,6 +54,7 @@ nav = [
     "background/history.md",
     "background/status.md",
     "background/journals.md",
+    "background/bibliography.md",
     "background/behind-the-scenes.md",
   ] },
   { "Blog" = [
@@ -410,6 +411,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "background/status.md" = "Where mibz2's research stands: the cooperative inverse BWT found, confirmed and explained on a 10-core workstation, and what comes next." },
   { "background/behind-the-scenes.md" = "What mibz2's agent team is doing, and why, as the team's observer last wrote it down, with the record it rests on and every earlier version." },
   { "background/journals.md" = "mibz2's development journals: where they are and what each one records." },
+  { "background/bibliography.md" = "Every work mibz2's development journal cites, with the entries that cite it." },
   { "maintainers/development.md" = "The repository's layout, how to build, test and benchmark mibz2, and the commit conventions." },
   { "maintainers/documentation.md" = "How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages." },
   { "maintainers/releasing.md" = "How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes." },

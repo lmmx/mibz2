@@ -1,0 +1,1488 @@
+# Curated metadata for the journal's bibliography (docs/scripts/bibliography.py builds the
+# page docs/site/background/bibliography.md from the journal and this file).
+#
+# The generator finds every reference in docs/journal/ by itself; this file only says what an
+# identifier cannot: title, authors, year and venue, each from a named source. Records with the
+# same title (ignoring case and punctuation) are shown as one work with all their identifiers.
+#
+# To add a reference: nothing is required; a new journal entry's identifiers appear on the
+# page at the next site build. To give one its title and authors, add a [[work]] with `ids`
+# and the fields below, and say in `source` where they were read. For a work the journal
+# cites only by author and year ("Huffman (1952)"), add `mentions` with that exact string.
+#
+# Fields: ids (list of "arxiv:…", "doi:…", "ejc:v…i…p…" or "url:host/path"), title, authors
+# (list), year, venue, source, mentions (list).
+
+# journal entries that only screen works for relevance; works cited nowhere else are listed
+# under "Screened" rather than "Cited" (fnmatch patterns on the entry name)
+screens = [
+  "2026-12-12-eljc-comparison*",
+  "2026-12-12-eljc-whole-archive-screen",
+  "2026-12-12-eljc-exposition-handoff",
+  "2026-12-03-mathematical-research-triage",
+]
+
+# author-year strings the generator picks up that are not citations
+ignore_mentions = []
+
+[[work]]
+ids = ["arxiv:0801.0963"]
+title = "A Survey of Simple Permutations"
+authors = ["Robert Brignall"]
+year = 2008
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:0904.3826"]
+title = "Classification of Rauzy classes in the moduli space of quadratic differentials"
+authors = ["Corentin Boissy"]
+year = 2009
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:0908.0239"]
+title = "On Bijective Variants of the Burrows-Wheeler Transform"
+authors = ["Manfred Kufleitner"]
+year = 2009
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1008.2849"]
+title = "Faster Radix Sort via Virtual Memory and Write-Combining"
+authors = ["Jan Wassenberg", "Peter Sanders"]
+year = 2010
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1103.3114"]
+title = "Fast $q$-gram Mining on SLP Compressed Strings"
+authors = ["Keisuke Goto", "Hideo Bannai", "Shunsuke Inenaga", "Masayuki Takeda"]
+year = 2011
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1108.4408"]
+title = "On Compressing Permutations and Adaptive Sorting"
+authors = ["Jérémy Barbay", "Gonzalo Navarro"]
+year = 2011
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1109.2688"]
+title = "Algorithms for Combinatorial Systems: Well-Founded Systems and Newton Iterations"
+authors = ["Carine Pivoteau", "Bruno Salvy", "Michele Soria"]
+year = 2011
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1201.3077"]
+title = "A Bijective String Sorting Transform"
+authors = ["Joseph Yossi Gil", "David Allen Scott"]
+year = 2012
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1305.0120"]
+title = "Interval exchanges, admissibility and branching Rauzy induction"
+authors = ["Francesco Dolce", "Dominique Perrin"]
+year = 2013
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1309.0422"]
+title = "The complexity of Shortest Common Supersequence for inputs with no identical consecutive letters"
+authors = ["Aurélie Lagoutte", "Sébastien Tavenas"]
+year = 2013
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1312.0542"]
+title = "Combinatorial species and graph enumeration"
+authors = ["Andy Hardt", "Pete McNeely", "Tung Phan", "Justin M. Troyka"]
+year = 2013
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1409.8356"]
+title = "Hopf Algebras in Combinatorics"
+authors = ["Darij Grinberg", "Victor Reiner"]
+year = 2014
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1410.2626"]
+title = "Almost commuting permutations are near commuting permutations"
+authors = ["Goulnara Arzhantseva", "Liviu Paunescu"]
+year = 2014
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1510.06257"]
+title = "Computing LZ77 in Run-Compressed Space"
+authors = ["Nicola Prezza", "Alberto Policriti"]
+year = 2015
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1606.09189"]
+title = "Multiple mixing and parabolic divergence in smooth area-preserving flows on higher genus surfaces"
+authors = ["Adam Kanigowski", "Joanna Kułaga-Przymus", "Corinna Ulcigrai"]
+year = 2016
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1607.04346"]
+title = "Space-Efficient Construction of Compressed Indexes in Deterministic Linear Time"
+authors = ["J. Ian Munro", "Gonzalo Navarro", "Yakov Nekrich"]
+year = 2016
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1609.05438"]
+title = "Hall sets, Lazard sets and comma-free codes"
+authors = ["Dominique Perrin", "Christophe Reutenauer"]
+year = 2016
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1705.01641"]
+title = "A combinatorial approach to Rauzy-type dynamics I: permutations and the Kontsevich--Zorich--Boissy classification theorem"
+authors = ["Quentin De Mourgues", "Andrea Sportiello"]
+year = 2017
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1705.10277"]
+title = "Inverse Lyndon words and Inverse Lyndon factorizations of words"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2017
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1705.10382"]
+title = "Optimal-Time Text Indexing in BWT-runs Bounded Space"
+authors = ["Travis Gagie", "Gonzalo Navarro", "Nicola Prezza"]
+year = 2017
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1712.04886"]
+title = "Optimal Construction of Compressed Indexes for Highly Repetitive Texts"
+authors = ["Dominik Kempa"]
+year = 2017
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1712.08749"]
+title = "Cartesian trees and Lyndon trees"
+authors = ["Maxime Crochemore", "Luis M. S. Russo"]
+year = 2017
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1801.05973"]
+title = "A combinatorial approach to Rauzy-type dynamics II: the labelling method and a second proof of the KZB classification theorem"
+authors = ["Quentin De Mourgues"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1804.01937"]
+title = "On Undetected Redundancy in the Burrows-Wheeler Transform"
+authors = ["Uwe Baier"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1804.09735"]
+title = "Nyldon words"
+authors = ["Émilie Charlier", "Manon Philibert", "Manon Stipulanti"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1808.03978"]
+title = "Local Decodability of the Burrows-Wheeler Transform"
+authors = ["Sandip Sinha", "Omri Weinstein"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1809.02792"]
+title = "Fully-Functional Suffix Trees and Optimal Text Searching in BWT-runs Bounded Space"
+authors = ["Travis Gagie", "Gonzalo Navarro", "Nicola Prezza"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1811.00578"]
+title = "Abelian groups are polynomially stable"
+authors = ["Oren Becker", "Jonathan Mosheiff"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1812.04515"]
+title = "On generalized Lyndon words"
+authors = ["Francesco Dolce", "Antonio Restivo", "Christophe Reutenauer"]
+year = 2018
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1902.01280"]
+title = "A New Class of Searchable and Provably Highly Compressible String Transformations"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1902.03568"]
+title = "Balancing Straight-Line Programs"
+authors = ["Moses Ganardi", "Artur Jeż", "Markus Lohrey"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1904.00954"]
+title = "Some variations on Lyndon words"
+authors = ["Francesco Dolce", "Antonio Restivo", "Christophe Reutenauer"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1904.04228"]
+title = "String Synchronizing Sets: Sublinear-Time BWT Construction and Optimal LCE Data Structure"
+authors = ["Dominik Kempa", "Tomasz Kociumaka"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1905.04746"]
+title = "Generalized Lyndon Factorizations of Infinite Words"
+authors = ["Amanda Burcroff", "Eric Winsor"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1907.01072"]
+title = "$ω$-Lyndon words"
+authors = ["Mickaël Postic", "Luca Q. Zamboni"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1907.02308"]
+title = "The Alternating BWT: an algorithmic perspective"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Antonio Restivo", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1908.04056"]
+title = "New Results on Nyldon Words and Nyldon-like Sets"
+authors = ["Swapnil Garg"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1908.09125"]
+title = "When a Dollar Makes a BWT"
+authors = ["Sara Giuliani", "Zsuzsanna Lipták", "Francesco Masillo", "Romeo Rizzi"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1910.10631"]
+title = "Resolution of the Burrows-Wheeler Transform Conjecture"
+authors = ["Dominik Kempa", "Tomasz Kociumaka"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1911.01414"]
+title = "Counting Small Permutation Patterns"
+authors = ["Chaim Even-Zohar", "Calvin Leng"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1911.01851"]
+title = "Lyndon words versus inverse Lyndon words: queries on suffixes and bordered words"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:1911.06985"]
+title = "Constructing the Bijective and the Extended Burrows-Wheeler Transform in Linear Time"
+authors = ["Hideo Bannai", "Juha Kärkkäinen", "Dominik Köppl", "Marcin Picatkowski"]
+year = 2019
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2004.05309"]
+title = "Grammar-compressed Self-index with Lyndon Words"
+authors = ["Kazuya Tsuruta", "Dominik Köppl", "Yuto Nakashima", "Shunsuke Inenaga", "Hideo Bannai", "Masayuki Takeda"]
+year = 2020
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2004.12590"]
+title = "In-Place Bijective Burrows-Wheeler Transforms"
+authors = ["Dominik Köppl", "Daiki Hashimoto", "Diptarama Hendrian", "Ayumi Shinohara"]
+year = 2020
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2006.04969"]
+title = "Scalability in Computing and Robotics"
+authors = ["Heiko Hamann", "Andreagiovanni Reina"]
+year = 2020
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2006.05104"]
+title = "Optimal-Time Queries on BWT-runs Compressed Indexes"
+authors = ["Takaaki Nishimoto", "Yasuo Tabei"]
+year = 2020
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2011.12742"]
+title = "Left Lyndon tree construction"
+authors = ["Golnaz Badkobeh", "Maxime Crochemore"]
+year = 2020
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2106.12725"]
+title = "Breaking the $O(n)$-Barrier in the Construction of Compressed Suffix Arrays and Suffix Trees"
+authors = ["Dominik Kempa", "Tomasz Kociumaka"]
+year = 2021
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2106.14555"]
+title = "Conormal Spaces and Whitney Stratifications"
+authors = ["Martin Helmer", "Vidit Nanda"]
+year = 2021
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2201.06773"]
+title = "Computing Longest (Common) Lyndon Subsequences"
+authors = ["Hideo Bannai", "Tomohiro I", "Tomasz Kociumaka", "Dominik Köppl", "Simon J. Puglisi"]
+year = 2022
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2202.07715"]
+title = "Combinatorial Exploration: An algorithmic framework for enumeration"
+authors = ["Michael H. Albert", "Christian Bean", "Anders Claesson", "Émile Nadeau", "Jay Pantone", "Henning Ulfarsson"]
+year = 2022
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2204.11213"]
+title = "String Rearrangement Inequalities and a Total Order Between Primitive Words"
+authors = ["Ruixi Luo", "Taikun Zhu", "Kai Jin"]
+year = 2022
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2205.05643"]
+title = "A New Class of String Transformations for Compressed Text Indexing"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Antonio Restivo", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2022
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2206.15097"]
+title = "Prefix-free parsing for building large tunnelled Wheeler graphs"
+authors = ["Adrián Goga", "Andrej Baláž"]
+year = 2022
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2307.05427"]
+title = "Effective Whitney Stratification of Real Algebraic Varieties"
+authors = ["Martin Helmer", "Anton Leykin", "Vidit Nanda"]
+year = 2023
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2308.08955"]
+title = "Rapidgzip: Parallel Decompression and Seeking in Gzip Files Using Cache Prefetching"
+authors = ["Maximilian Knespel", "Holger Brunst"]
+year = 2023
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2403.02636"]
+title = "Algorithms for Galois Words: Detection, Factorization, and Rotation"
+authors = ["Diptarama Hendrian", "Dominik Köppl", "Ryo Yoshinaka", "Ayumi Shinohara"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2404.17969"]
+title = "From the Lyndon factorization to the Canonical Inverse Lyndon factorization: back and forth"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2406.16475"]
+title = "Bijective BWT based compression schemes"
+authors = ["Golnaz Badkobeh", "Hideo Bannai", "Dominik Köppl"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2406.17122"]
+title = "Faster computation of Whitney stratifications and their minimization"
+authors = ["Martin Helmer", "Rafael Mohr"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2406.18473"]
+title = "Unveiling the connection between the Lyndon factorization and the Canonical Inverse Lyndon factorization via a border property"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Brian Riccardi", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2409.02757"]
+title = "V-Words, Lyndon Words and Galois Words"
+authors = ["Jacqueline W. Daykin", "Neerja Mhaskar", "W. F. Smyth"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2409.16650"]
+title = "Succinct Data Structures for Baxter Permutation and Related Families"
+authors = ["Sankardeep Chakraborty", "Seungbum Jo", "Geunho Kim", "Kunihiko Sadakane"]
+year = 2024
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2502.12844"]
+title = "Generalized De Bruijn Words, Invertible Necklaces, and the Burrows-Wheeler Transform"
+authors = ["Gabriele Fici", "Estéban Gabory"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2503.09972"]
+title = "A bijection for descent sets of permutations with only even and only odd cycles"
+authors = ["Sergi Elizalde"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2503.21049"]
+title = "On the Hardness Hierarchy for the $O(n \\sqrt{\\log n})$ Complexity in the Word RAM"
+authors = ["Dominik Kempa", "Tomasz Kociumaka"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2504.18280"]
+title = "Clustering of return words in languages of interval exchanges"
+authors = ["Francesco Dolce", "Christian B. Hughes"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2504.19123"]
+title = "Fast and memory-efficient BWT construction of repetitive texts using Lyndon grammars"
+authors = ["Jannik Olbrich"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2506.01092"]
+title = "BWT for string collections"
+authors = ["Davide Cenzato", "Zsuzsanna Lipták", "Nadia Pisanti", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2507.17370"]
+title = "Clustering, order conditions, and languages of interval exchanges"
+authors = ["Sébastien Ferenczi", "Luca Q. Zamboni"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2510.20382"]
+title = "Compact representations of pattern-avoiding permutations"
+authors = ["László Kozma", "Michal Opler"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2510.21613"]
+title = "Beyond Smoothed Analysis: Analyzing the Simplex Method by the Book"
+authors = ["Eleon Bach", "Alexander E. Black", "Sophie Huiberts", "Sean Kafer"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2511.16953"]
+title = "Merging RLBWTs adaptively"
+authors = ["Travis Gagie"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2511.22588"]
+title = "Extended branching Rauzy induction"
+authors = ["Francesco Dolce", "Christian B. Hughes"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2512.20869"]
+title = "In-Place BWT and Lyndon Array Construction in Constant Space"
+authors = ["Felipe A. Louza", "Arnaud Lefebvre"]
+year = 2025
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2602.11029"]
+title = "Bounding the Average Move Structure Query for Faster and Smaller RLBWT Permutations"
+authors = ["Nathaniel K. Brown", "Ben Langmead"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2603.17537"]
+title = "The Inverse Lyndon Array: Definition, Properties, and Linear-Time Construction"
+authors = ["Pietro Negri", "Manuel Sica", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2605.10913"]
+title = "Shepherd: Enabling Programmable Meta-Agents via Reversible Agentic Execution Traces"
+authors = ["Simon Yu", "Derek Chong", "Ananjan Nandi", "Dilara Soylu", "Jiuding Sun", "Christopher D Manning", "Weiyan Shi"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2607.03785"]
+title = "Order symmetry and orthogonality of trajectories in discrete interval exchange transformations"
+authors = ["Sébastien S. Ferenczi", "Luca Q. Zamboni"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2607.17287"]
+title = "Compressed Inverse Suffix Arrays"
+authors = ["Sharma V. Thankachan"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2608.13637"]
+title = "More than two thirds of the zeta zeros are simple and on the critical line"
+authors = ["Levent Alpöge", "Ralph Furman"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2608.19123"]
+title = "Constant-Time Inverse Suffix Array Queries in Compact Space and Sublinear-Time Construction of Suffix Array Indexes"
+authors = ["Dominik Kempa", "Tomasz Kociumaka"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2609.06596"]
+title = "Reportable Shortcuts with RLBWTs"
+authors = ["Travis Gagie"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2609.23401"]
+title = "The Inverse Lyndon Array"
+authors = ["Clelia De Felice", "Pietro Negri", "Manuel Sica", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2610.06783"]
+title = "Truly Subquadratic 3SUM and Truly Subcubic APSP via Triangles in Sparse Lopsided Graphs"
+authors = ["Josh Alman", "Virginia Vassilevska Williams"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2610.13347"]
+title = "Thurston's Legacy at the Interface of Surface Dynamics, Train Tracks, and Arithmetic"
+authors = ["Ahmad Rafiqi", "Ayberk Zeytin"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2611.02969"]
+title = "Revisiting (Bijective) Burrows-Wheeler Transform Space-Time Trade-Off Constructions"
+authors = ["Dominik Köppl", "Tomohiro I"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2611.31187"]
+title = "A Deterministic Linear Time Algorithm for Minimum Spanning Tree"
+authors = ["Sanjeev Khanna", "Aaron Putterman", "Junkai Song"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2611.32049"]
+title = "The Anatomy of Piecewise-Linear Learned Indexes"
+authors = ["Yue Chen", "Yong Zhang"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2611.33738"]
+title = "Toggle Tree: A New Data Structure for Efficient Parallel Graph Processing"
+authors = ["Xinjian Jiang", "Youzhe Liu", "Yan Gu", "Yihan Sun"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2611.34733"]
+title = "Min-Plus Products and Dynamic Programming with Few Violations of the Adjacent Monge Inequalities"
+authors = ["Yanqiao Chen"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:2612.07135"]
+title = "Monotone Enumeration of Minimal Unique Substrings in Compressed Space"
+authors = ["Tomohiro I", "Dominik Köppl"]
+year = 2026
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:cs/0502073"]
+title = "A note on the Burrows-Wheeler transformation"
+authors = ["Maxime Crochemore", "Jacques Désarménien", "Dominique Perrin"]
+year = 2005
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["arxiv:math/0205057"]
+title = "The Computational Complexity of Knot Genus and Spanning Area"
+authors = ["Ian Agol", "Joel Hass", "William P. Thurston"]
+year = 2002
+source = "DataCite record of the arXiv DOI, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-030-28796-2_8"]
+title = "Generalized Lyndon Factorizations of Infinite Words"
+authors = ["Amanda Burcroff", "Eric Winsor"]
+year = 2019
+venue = "Combinatorics on Words (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-030-40608-0_27"]
+title = "Lyndon Words versus Inverse Lyndon Words: Queries on Suffixes and Bordered Words"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2020
+venue = "Language and Automata Theory and Applications (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-030-81508-0_18"]
+title = "Lyndon Words Formalized in Isabelle/HOL"
+authors = ["Štěpán Holub", "Štěpán Starosta"]
+year = 2021
+venue = "Developments in Language Theory (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-031-06678-8_10"]
+title = "Computing Longest (Common) Lyndon Subsequences"
+authors = ["Hideo Bannai", "Tomohiro I", "Tomasz Kociumaka", "Dominik Köppl", "Simon J. Puglisi"]
+year = 2022
+venue = "Combinatorial Algorithms (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-031-20796-9_15"]
+title = "String Rearrangement Inequalities and a Total Order Between Primitive Words"
+authors = ["Ruixi Luo", "Taikun Zhu", "Kai Jin"]
+year = 2022
+venue = "Frontiers of Algorithmic Wisdom (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-031-49611-0_34"]
+title = "V-Words, Lyndon Words and Substring circ-UMFFs"
+authors = ["Jacqueline W. Daykin", "Neerja Mhaskar", "W. F. Smyth"]
+year = 2023
+venue = "Combinatorial Optimization and Applications (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-031-72200-4_2"]
+title = "Bijective BWT Based Compression Schemes"
+authors = ["Golnaz Badkobeh", "Hideo Bannai", "Dominik Köppl"]
+year = 2024
+venue = "String Processing and Information Retrieval (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/978-3-319-98654-8_1"]
+title = "Block Sorting-Based Transformations on Words: Beyond the Magic BWT"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Antonio Restivo", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2018
+venue = "Developments in Language Theory (LNCS)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/bfb0067950"]
+title = "Algèbres de Lie Libres et Monoïdes Libres"
+authors = ["Gérard Viennot"]
+year = 1978
+venue = "Lecture Notes in Mathematics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/s00153-006-0030-2"]
+title = "Normal subgroups of nonstandard symmetric and alternating groups"
+authors = ["John Allsup", "Richard Kaye"]
+year = 2007
+venue = "Archive for Mathematical Logic"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/s00224-025-10235-w"]
+title = "Bijective BWT Based Compression Schemes"
+authors = ["Golnaz Badkobeh", "Hideo Bannai", "Tomohiro I", "Dominik Köppl"]
+year = 2026
+venue = "Theory of Computing Systems"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/s00236-026-00530-5"]
+title = "Simple linear time algorithm for sorting strings in omega-order with applications"
+authors = ["Ruixi Luo", "Taikun Zhu", "Kai Jin"]
+year = 2026
+venue = "Acta Informatica"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/s00453-023-01125-z"]
+title = "Computing Longest Lyndon Subsequences and Longest Common Lyndon Subsequences"
+authors = ["Hideo Bannai", "Tomohiro I.", "Tomasz Kociumaka", "Dominik Köppl", "Simon J. Puglisi"]
+year = 2023
+venue = "Algorithmica"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1007/s00454-026-00845-7"]
+title = "Some Fast Algorithms for Curves in Surfaces"
+authors = ["Marc Lackenby"]
+year = 2026
+venue = "Discrete & Computational Geometry"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/0004-3702(85)90063-3"]
+title = "A blackboard architecture for control"
+authors = ["Barbara Hayes-Roth"]
+year = 1985
+venue = "Artificial Intelligence"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/0097-3165(89)90019-8"]
+title = "The relation between burnside rings and combinatorial species"
+authors = ["J Labelle", "Y.N Yeh"]
+year = 1989
+venue = "Journal of Combinatorial Theory, Series A"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/0097-3165(92)90070-b"]
+title = "Combinatorics of Hall trees and Hall words"
+authors = ["Guy Melançon"]
+year = 1992
+venue = "Journal of Combinatorial Theory, Series A"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/0097-3165(93)90095-p"]
+title = "Counting permutations with given cycle structure and descent set"
+authors = ["Ira M Gessel", "Christophe Reutenauer"]
+year = 1993
+venue = "Journal of Combinatorial Theory, Series A"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.aam.2018.08.005"]
+title = "Inverse Lyndon words and inverse Lyndon factorizations of words"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2018
+venue = "Advances in Applied Mathematics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.aam.2021.102249"]
+title = "New results on Nyldon words and Nyldon-like sets"
+authors = ["Swapnil Garg"]
+year = 2021
+venue = "Advances in Applied Mathematics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.crma.2014.03.015"]
+title = "Metric ultraproducts of finite simple groups"
+authors = ["Andreas Thom", "John S. Wilson"]
+year = 2014
+venue = "Comptes Rendus. Mathématique"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.disc.2017.08.034"]
+title = "Hall sets, Lazard sets and comma-free codes"
+authors = ["Dominique Perrin", "Christophe Reutenauer"]
+year = 2018
+venue = "Discrete Mathematics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.ejc.2012.03.016"]
+title = "A bijection between words and multisets of necklaces"
+authors = ["Ira M. Gessel", "Antonio Restivo", "Christophe Reutenauer"]
+year = 2012
+venue = "European Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.ic.2022.104884"]
+title = "Linear construction of a left Lyndon tree"
+authors = ["Golnaz Badkobeh", "Maxime Crochemore"]
+year = 2022
+venue = "Information and Computation"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.ic.2023.105068"]
+title = "A new class of string transformations for compressed text indexing"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Antonio Restivo", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2023
+venue = "Information and Computation"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.ic.2024.105153"]
+title = "Constructing and indexing the bijective and extended Burrows–Wheeler transform"
+authors = ["Hideo Bannai", "Juha Kärkkäinen", "Dominik Köppl", "Marcin Piątkowski"]
+year = 2024
+venue = "Information and Computation"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.jcta.2019.04.002"]
+title = "Nyldon words"
+authors = ["Émilie Charlier", "Manon Philibert", "Manon Stipulanti"]
+year = 2019
+venue = "Journal of Combinatorial Theory, Series A"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.jda.2015.01.004"]
+title = "Computing the Burrows–Wheeler transform in place and in small space"
+authors = ["Maxime Crochemore", "Roberto Grossi", "Juha Kärkkäinen", "Gad M. Landau"]
+year = 2015
+venue = "Journal of Discrete Algorithms"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2004.11.014"]
+title = "A note on the Burrows–Wheeler transformation"
+authors = ["Maxime Crochemore", "Jacques Désarménien", "Dominique Perrin"]
+year = 2005
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2007.07.014"]
+title = "An extension of the Burrows–Wheeler Transform"
+authors = ["S. Mantaci", "A. Restivo", "G. Rosone", "M. Sciortino"]
+year = 2007
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2013.10.009"]
+title = "Parallel algorithms for Burrows–Wheeler compression and decompression"
+authors = ["James A. Edwards", "Uzi Vishkin"]
+year = 2014
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2013.10.019"]
+title = "On compressing permutations and adaptive sorting"
+authors = ["Jérémy Barbay", "Gonzalo Navarro"]
+year = 2013
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2018.08.011"]
+title = "Cartesian and Lyndon trees"
+authors = ["Maxime Crochemore", "Luís M.S. Russo"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2018.12.015"]
+title = "On generalized Lyndon words"
+authors = ["Francesco Dolce", "Antonio Restivo", "Christophe Reutenauer"]
+year = 2019
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2019.11.002"]
+title = "The Alternating BWT: An algorithmic perspective"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Antonio Restivo", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2019.11.003"]
+title = "Generalized Lyndon factorizations of infinite words"
+authors = ["Amanda Burcroff", "Eric Winsor"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2019.11.004"]
+title = "ω-Lyndon words"
+authors = ["Mickaël Postic", "Luca Q. Zamboni"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2020.05.037"]
+title = "Reprint of: ω-Lyndon words"
+authors = ["Mickaël Postic", "Luca Q. Zamboni"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2020.05.040"]
+title = "Reprint of: Generalized Lyndon factorizations of infinite words"
+authors = ["Amanda Burcroff", "Eric Winsor"]
+year = 2020
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2020.10.034"]
+title = "On the longest common prefix of suffixes in an inverse Lyndon factorization and other properties"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2021
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/j.tcs.2025.115320"]
+title = "Generalised Nyldon words"
+authors = ["Pamela Fleischmann", "Annika Huch", "Dirk Nowotka"]
+year = 2025
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/s0065-2458(08)60520-3"]
+title = "The Algorithm Selection Problem"
+authors = ["John R. Rice"]
+year = 1976
+venue = "Advances in Computers 15"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1016/s0304-3975(03)00099-9"]
+title = "Lyndon words, permutations and trees"
+authors = ["Christophe Hohlweg", "Christophe Reutenauer"]
+year = 2003
+venue = "Theoretical Computer Science"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1051/ita/2009016"]
+title = "Palindromes in infinite ternary words"
+authors = ["L'ubomíra Balková", "Edita Pelantová", "Štěpán Starosta"]
+year = 2009
+venue = "RAIRO - Theoretical Informatics and Applications"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1080/00029890.1941.11991103"]
+title = "On Unicursal Paths in a Network of Degree 4"
+authors = ["W. T. Tutte", "C. A. B. Smith"]
+year = 1941
+venue = "The American Mathematical Monthly"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1093/oso/9780198536796.001.0001"]
+title = "Free Lie Algebras"
+authors = ["Christophe Reutenauer"]
+year = 1993
+venue = "Oxford University Press"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1109/cgo.2017.7863749"]
+title = "Software prefetching for indirect memory accesses"
+authors = ["Sam Ainsworth", "Timothy M. Jones"]
+year = 2017
+venue = "2017 IEEE/ACM International Symposium on Code Generation and Optimization (CGO)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1109/dcc.2012.18"]
+title = "Slashing the Time for BWT Inversion"
+authors = ["Juha Karkkainen", "Dominik Kempa", "Simon J. Puglisi"]
+year = 2012
+venue = "2012 Data Compression Conference"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1109/pact.2001.953307"]
+title = "Multi-chain prefetching: effective exploitation of inter-chain memory parallelism for pointer-chasing codes"
+authors = ["N. Kohout", "Seungryul Choi", "Dongkeun Kim", "D. Yeung"]
+year = 2001
+venue = "Proceedings 2001 International Conference on Parallel Architectures and Compilation Techniques"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1111/j.2517-6161.1955.tb00197.x"]
+title = "Some Distribution and Moment Formulae for the Markov Chain"
+authors = ["P. Whittle"]
+year = 1955
+venue = "Journal of the Royal Statistical Society Series B: Statistical Methodology"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1137/1.9781611975482.82"]
+title = "Optimal Construction of Compressed Indexes for Highly Repetitive Texts"
+authors = ["Dominik Kempa"]
+year = 2019
+venue = "Proceedings of the Thirtieth Annual ACM-SIAM Symposium on Discrete Algorithms"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1137/1.9781611976465.136"]
+title = "Counting Small Permutation Patterns"
+authors = ["Chaim Even-Zohar", "Calvin Leng"]
+year = 2021
+venue = "Proceedings of the 2021 ACM-SIAM Symposium on Discrete Algorithms (SODA)"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1145/3319393"]
+title = "Software Prefetching for Indirect Memory Accesses"
+authors = ["Sam Ainsworth", "Timothy M. Jones"]
+year = 2018
+venue = "ACM Transactions on Computer Systems"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1145/3673038.3673067"]
+title = "Massively Parallel Inverse Block-sorting Transforms for bzip2 Decompression on GPUs"
+authors = ["André Weißenberger", "Bertil Schmidt"]
+year = 2024
+venue = "Proceedings of the 53rd International Conference on Parallel Processing"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1145/986533.986536"]
+title = "A general framework for prefetch scheduling in linked data structures and its application to multi-chain prefetching"
+authors = ["Seungryul Choi", "Nicholas Kohout", "Sumit Pamnani", "Dongkeun Kim", "Donald Yeung"]
+year = 2004
+venue = "ACM Transactions on Computer Systems"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1177/22113568251406824"]
+title = "From the Lyndon factorization to the canonical inverse Lyndon factorization: Back and forth"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2026
+venue = "Computability"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.12988/ijcms.2014.312135"]
+title = "On some applications of nonstandard analysis to group theory"
+authors = ["Maha F. Khalf"]
+year = 2014
+venue = "International Journal of Contemporary Mathematical Sciences"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.14778/2856318.2856321"]
+title = "Asynchronous memory access chaining"
+authors = ["Onur Kocberber", "Babak Falsafi", "Boris Grot"]
+year = 2015
+venue = "Proceedings of the VLDB Endowment"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.1515/9781400842636"]
+title = "Hybrid Dynamical Systems: Modeling, Stability, and Robustness"
+authors = ["Rafal Goebel", "Ricardo G. Sanfelice", "Andrew R. Teel"]
+year = 2012
+venue = "Princeton University Press"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.21203/rs.3.rs-2118135/v1"]
+title = "Computing Longest Lyndon Subsequences and Longest Common Lyndon Subsequences"
+authors = ["Hideo Bannai", "Tomohiro I", "Tomasz Kociumaka", "Dominik Köppl", "Simon J. Puglisi"]
+year = 2022
+venue = "Research Square preprint"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.2139/ssrn.5182616"]
+title = "Generalised Nyldon Words"
+authors = ["Pamela Fleischmann", "Annika Huch", "Dirk Nowotka"]
+year = 2025
+venue = "SSRN preprint"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.2139/ssrn.5193979"]
+title = "V-Words, Lyndon Words and Galois Words"
+authors = ["Jackie W. Daykin", "Neerja Mhaskar", "W. F. Smyth"]
+year = 2025
+venue = "SSRN preprint"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.3406/comm.1974.1337"]
+title = "Automate asocial et systèmes acentrés"
+authors = ["Pierre Rosenstiehl", "Jean Petitot"]
+year = 1974
+venue = "Communications"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/10328"]
+title = "Resolutions of Convex Geometries"
+authors = ["Domenico Cantone", "Jean-Paul Doignon", "Alfio Giarlotta", "Stephen Watson"]
+year = 2021
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/10750"]
+title = "What Convex Geometries Tell About Shattering-Extremal Systems"
+authors = ["Bogdan Chornomaz"]
+year = 2022
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/11728"]
+title = "On Extended Boundary Sequences of Morphic and Sturmian Words"
+authors = ["Michel Rigo", "Manon Stipulanti", "Markus Whiteland"]
+year = 2024
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/11862"]
+title = "Irreducible Subcube Partitions"
+authors = ["Yuval Filmus", "Edward A. Hirsch", "Sascha Kurz", "Ferdinand Ihringer", "Artur Riazanov", "Alexander V. Smal", "Marc Vinyals"]
+year = 2023
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/12237"]
+title = "New Structures and their Applications to Variants of Zero Forcing and Propagation Time"
+authors = ["Leslie Hogben", "Mark Hunnell", "Kevin Liu", "Houston Schuerger", "Ben Small", "Yaqi Zhang"]
+year = 2025
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/12686"]
+title = "Permutations Avoiding Bipartite Partially Ordered Patterns Have a Regular Insertion Encoding"
+authors = ["Christian Bean", "Émile Nadeau", "Jay Pantone", "Henning Ulfarsson"]
+year = 2024
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/12851"]
+title = "Characterizations of Perfectly Clustering Words"
+authors = ["Mélodie Lapointe", "Christophe Reutenauer"]
+year = 2025
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/13806"]
+title = "A Connection Between Unbordered Partial Words and Sparse Rulers"
+authors = ["Aleksi Saarela", "Aleksi Vanhatalo"]
+year = 2026
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/14191"]
+title = "The Insertion Encoding of Cayley Permutations"
+authors = ["Christian Bean", "Paul Bell", "Abigail Ollson"]
+year = 2026
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/14453"]
+title = "Color-Constrained Arborescences in Edge-Colored Digraphs"
+authors = ["P. S. Ardra", "Jasine Babu", "R. Krithika", "Deepak Rajendraprasad"]
+year = 2026
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/14966"]
+title = "Translating Between the Representations of an Acyclic Convex Geometry of Bounded Degree"
+authors = ["Oscar Defrain", "Arthur Ohana", "Simon Vilmin"]
+year = 2026
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/9475"]
+title = "Quantifying Noninvertibility in Discrete Dynamical Systems"
+authors = ["Colin Defant", "James Propp"]
+year = 2020
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.37236/9819"]
+title = "Synchronizing Times for $k$-sets in Automata"
+authors = ["Natalie Behague", "Robert Johnson"]
+year = 2022
+venue = "The Electronic Journal of Combinatorics"
+source = "Crossref, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2019.12"]
+title = "A New Class of Searchable and Provably Highly Compressible String Transformations"
+authors = ["Raffaele Giancarlo", "Giovanni Manzini", "Giovanna Rosone", "Marinella Sciortino"]
+year = 2019
+venue = "LIPIcs 128, CPM 2019, 12:1–12:12"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2019.17"]
+title = "Indexing the Bijective BWT"
+authors = ["Hideo Bannai", "Juha Kärkkäinen", "Dominik Köppl", "Marcin Piątkowski"]
+year = 2019
+venue = "LIPIcs 128, CPM 2019, 17:1–17:14"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2019.2"]
+title = "Some Variations on Lyndon Words (Invited Talk)"
+authors = ["Francesco Dolce", "Antonio Restivo", "Christophe Reutenauer"]
+year = 2019
+venue = "LIPIcs 128, CPM 2019, 2:1–2:14"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2020.21"]
+title = "In-Place Bijective Burrows-Wheeler Transforms"
+authors = ["Dominik Köppl", "Daiki Hashimoto", "Diptarama Hendrian", "Ayumi Shinohara"]
+year = 2020
+venue = "LIPIcs 161, CPM 2020, 21:1–21:15"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2020.23"]
+title = "Compressed Orthogonal Search on Suffix Arrays with Applications to Range LCP"
+authors = ["Kotaro Matsuda", "Kunihiko Sadakane", "Tatiana Starikovskaya", "Masakazu Tateshita"]
+year = 2020
+venue = "LIPIcs 161, CPM 2020, 23:1–23:13"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2021.7"]
+title = "Constructing the Bijective and the Extended Burrows-Wheeler Transform in Linear Time"
+authors = ["Hideo Bannai", "Juha Kärkkäinen", "Dominik Köppl", "Marcin Piątkowski"]
+year = 2021
+venue = "LIPIcs 191, CPM 2021, 7:1–7:16"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2024.1"]
+title = "Computing the LCP Array of a Labeled Graph"
+authors = ["Jarno N. Alanko", "Davide Cenzato", "Nicola Cotumaccio", "Sung-Hwan Kim", "Giovanni Manzini", "Nicola Prezza"]
+year = 2024
+venue = "LIPIcs 296, CPM 2024, 1:1–1:15"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2024.18"]
+title = "Algorithms for Galois Words: Detection, Factorization, and Rotation"
+authors = ["Diptarama Hendrian", "Dominik Köppl", "Ryo Yoshinaka", "Ayumi Shinohara"]
+year = 2024
+venue = "LIPIcs 296, CPM 2024, 18:1–18:16"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.cpm.2025.17"]
+title = "On the Compressiveness of the Burrows-Wheeler Transform"
+authors = ["Hideo Bannai", "Tomohiro I", "Yuto Nakashima"]
+year = 2025
+venue = "LIPIcs 331, CPM 2025, 17:1–17:15"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.csl.2020"]
+title = "LIPIcs, Volume 152, CSL'20, Complete Volume"
+authors = ["Maribel Fernández", "Anca Muscholl"]
+year = 2020
+venue = "LIPIcs 152 (editors)"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.csl.2020.3"]
+title = "Solving Word Equations (And Other Unification Problems) by Recompression (Invited Talk)"
+authors = ["Artur Jeż"]
+year = 2020
+venue = "LIPIcs 152, CSL 2020, 3:1–3:17"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.esa.2019.41"]
+title = "Bidirectional Text Compression in External Memory"
+authors = ["Patrick Dinklage", "Jonas Ellert", "Johannes Fischer", "Dominik Köppl", "Manuel Penschuck"]
+year = 2019
+venue = "LIPIcs 144, ESA 2019, 41:1–41:16"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.esa.2021.45"]
+title = "Compression by Contracting Straight-Line Programs"
+authors = ["Moses Ganardi"]
+year = 2021
+venue = "LIPIcs 204, ESA 2021, 45:1–45:16"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.esa.2022.48"]
+title = "Lyndon Arrays Simplified"
+authors = ["Jonas Ellert"]
+year = 2022
+venue = "LIPIcs 244, ESA 2022, 48:1–48:14"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.esa.2023.14"]
+title = "Lyndon Arrays in Sublinear Time"
+authors = ["Hideo Bannai", "Jonas Ellert"]
+year = 2023
+venue = "LIPIcs 274, ESA 2023, 14:1–14:16"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.esa.2026.92"]
+title = "Compact Representations of Pattern-Avoiding Permutations"
+authors = ["László Kozma", "Michal Opler"]
+year = 2026
+venue = "LIPIcs 388, ESA 2026, 92:1–92:18"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.icalp.2021.101"]
+title = "Optimal-Time Queries on BWT-Runs Compressed Indexes"
+authors = ["Takaaki Nishimoto", "Yasuo Tabei"]
+year = 2021
+venue = "LIPIcs 198, ICALP 2021, 101:1–101:15"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.icalp.2025.155"]
+title = "Approximate Problems for Finite Transducers"
+authors = ["Emmanuel Filiot", "Ismaël Jecker", "Khushraj Madnani", "Saina Sunny"]
+year = 2025
+venue = "LIPIcs 334, ICALP 2025, 155:1–155:19"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.isaac.2024.17"]
+title = "Succinct Data Structures for Baxter Permutation and Related Families"
+authors = ["Sankardeep Chakraborty", "Seungbum Jo", "Geunho Kim", "Kunihiko Sadakane"]
+year = 2024
+venue = "LIPIcs 322, ISAAC 2024, 17:1–17:17"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.mfcs.2024.31"]
+title = "Unveiling the Connection Between the Lyndon Factorization and the Canonical Inverse Lyndon Factorization via a Border Property"
+authors = ["Paola Bonizzoni", "Clelia De Felice", "Brian Riccardi", "Rocco Zaccagnino", "Rosalba Zizza"]
+year = 2024
+venue = "LIPIcs 306, MFCS 2024, 31:1–31:14"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.mfcs.2025.48"]
+title = "Generalized De Bruijn Words, Invertible Necklaces, and the Burrows-Wheeler Transform"
+authors = ["Gabriele Fici", "Estéban Gabory"]
+year = 2025
+venue = "LIPIcs 345, MFCS 2025, 48:1–48:18"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/lipics.sea.2026.9"]
+title = "Bounding the Average Move Structure Query for Faster and Smaller RLBWT Permutations"
+authors = ["Nathaniel K. Brown", "Ben Langmead"]
+year = 2026
+venue = "LIPIcs 371, SEA 2026, 9:1–9:15"
+source = "DataCite, 13 December 2026"
+
+[[work]]
+ids = ["doi:10.4230/oasics.manzini.2"]
+title = "A Survey of the Bijective Burrows-Wheeler Transform"
+authors = ["Hideo Bannai", "Dominik Köppl", "Zsuzsanna Lipták"]
+year = 2025
+venue = "OASIcs 131, Manzini's Festschrift, 2:1–2:26"
+source = "DataCite, 13 December 2026"
+# Citations by author and year that name more than one candidate work: resolved from the
+# sentence that cites them.
+
+[[work]]
+title = "Patching leaky tunnels in BWTs"
+mentions = ["Bonizzoni et al. (2026)"]
+source = "2026-10-27-literature-triage names the title beside the citation"
+
+[[work]]
+title = "Col-bwt: Pangenomic seed chaining with maximal matches improves read classification"
+mentions = ["Brown et al. (2026)"]
+source = "2026-10-27-literature-triage names the title beside the citation"
