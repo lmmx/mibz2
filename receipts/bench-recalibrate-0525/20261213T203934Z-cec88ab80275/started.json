@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-recalibrate-0525/20261213T203934Z-cec88ab80275",
+ "branch": "bench/recalibrate-0525",
+ "eta": "2026-12-13T21:54:34Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 4500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-recalibrate-0525-20261213T203926Z.log",
+ "overdue_at": "2026-12-13T23:09:34Z",
+ "overrun_factor": 2,
+ "pin": "cec88ab80275bd3f96a45bf4aece15e385ea3a0c",
+ "recipe": "bench-recalibrate-0525",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-13T20:39:34Z"
+}
