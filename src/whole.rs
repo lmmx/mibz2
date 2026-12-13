@@ -281,7 +281,14 @@ mod b5 {
     #[test]
     fn production_shape_small_and_across_a_piece() {
         let mut r = Rng(7);
-        for (count, max) in [(0, 0), (1, 0), (3, 1000), (40, 1 << 20), (6, 9 << 20), (300, 5000)] {
+        for (count, max) in [
+            (0, 0),
+            (1, 0),
+            (3, 1000),
+            (40, 1 << 20),
+            (6, 9 << 20),
+            (300, 5000),
+        ] {
             let bs = blocks(&mut r, count, max);
             let got = run(Shape::for_input(1 << 10), &bs, None).unwrap();
             assert!(got == bs.concat());
