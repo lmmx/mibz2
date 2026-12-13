@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "open"
+pr = 3229
 owned_paths = ["frontier/tools/research_flow.py", "tests/test_research_flow.py", "frontier/flow", "frontier/tools/frontier.py", "frontier/tools/pressure_relief.py", ".github/workflows/frontier.yml"]
 mechanisms = ["workstation-replenishment", "research-flow-pressure"]
 needs_louis = ""
