@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Do the overlapping Antigravity Flat/Tour campaign mechanisms (OT2_U16_OSF #3200, IF_PT #3199, SLF_Pool #3201, QT_FlatComp #3204, Flat-G32-Tour #3194), compared head-to-head on one baseline, transfer as a fully paid physical i9 gain inside the shipped whole-block pool (PSHL, decode_pooled) in elapsed, aggregate CPU, IMC traffic, peak RSS and worker scaling, with byte-exact and malformed-input parity and corpus guards?"
 checkpoint = "work"
 base = "61de4015bd98a962bd8a279854531d68ed410b44"
-released = false
+released = true
