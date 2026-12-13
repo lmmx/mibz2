@@ -1,4 +1,6 @@
 mod kernels;
+mod rescue;
+mod stage_c;
 mod tables;
 
 use kernels::{
@@ -7,6 +9,7 @@ use kernels::{
     run_v2b_twopass_pair16, run_v3_triple8_pair16, run_v4_twochain_1t, run_v5_twochain_2t,
     FrontOut, MaximalFoldSink, SymU8,
 };
+use rescue::{run_r1_u8_2p_steps32, run_r2_2ch_steps32_1t, TwoChainPool};
 use mibz2::block::Symbols;
 use mibz2::runs::{self, Runs};
 use mibz2::stream::{Event, Scanner, SliceSource};
@@ -541,19 +544,327 @@ fn cmd_bench(dir: &Path, repeats: usize, cold: bool) {
     }
 }
 
+fn cmd_verify_rescue(dir: &Path) {
+    let corpora = [
+        "wikidata.bz2",
+        "text.bz2",
+        "runs.bz2",
+        "random.bz2",
+        "records.bz2",
+        "onebyte.bz2",
+        "pattern.bz2",
+    ];
+    let mut pool = TwoChainPool::new();
+    let mut total_blocks = 0usize;
+    let mut total_runs = 0u64;
+    let mut total_rows = 0u64;
+
+    for name in corpora {
+        let p = dir.join(name);
+        if !p.exists() {
+            continue;
+        }
+        let blocks = load_blocks(&p);
+        let mut f_ref = FrontOut::default();
+        let mut f_arm = FrontOut::default();
+        for (bi, b) in blocks.iter().enumerate() {
+            let n_ref = front_scalar_into(b, &mut f_ref).expect("scalar front");
+            let u = SymU8::from_symbols(b);
+
+            let n1 = run_r1_u8_2p_steps32(&u, b, &mut f_arm).expect("R1");
+            assert_eq!(n1, n_ref, "{name} blk {bi} R1 n");
+            assert_eq!(f_arm.counts, f_ref.counts, "{name} blk {bi} R1 counts");
+            assert_eq!(f_arm.runs, f_ref.runs, "{name} blk {bi} R1 runs");
+
+            let n2 = run_r2_2ch_steps32_1t(b, &mut f_arm, None).expect("R2");
+            assert_eq!(n2, n_ref, "{name} blk {bi} R2 n");
+            assert_eq!(f_arm.counts, f_ref.counts, "{name} blk {bi} R2 counts");
+            assert_eq!(f_arm.runs, f_ref.runs, "{name} blk {bi} R2 runs");
+
+            let n3 = pool.run(b, &mut f_arm, 2048).expect("R3");
+            assert_eq!(n3, n_ref, "{name} blk {bi} R3 n");
+            assert_eq!(f_arm.counts, f_ref.counts, "{name} blk {bi} R3 counts");
+            assert_eq!(f_arm.runs, f_ref.runs, "{name} blk {bi} R3 runs");
+
+            total_blocks += 1;
+            total_runs += f_ref.runs.len() as u64;
+            total_rows += n_ref as u64;
+        }
+        println!("RESCUE VERIFY PASS: {name} ({} blocks)", blocks.len());
+    }
+    println!(
+        "ALL RESCUE VERIFY PASS: {} blocks, {} run records, {} BWT rows — 0 mismatches across R1/R2/R3.",
+        total_blocks, total_runs, total_rows
+    );
+}
+
+fn cmd_bench_rescue(dir: &Path, repeats: usize, cold: bool) {
+    let k = Kernels::detect();
+    let mut pool = TwoChainPool::new();
+    let mut scrub = if cold { vec![0u8; 64 * 1024 * 1024] } else { Vec::new() };
+    let mode_tag = if cold { "cold64" } else { "warm" };
+
+    println!("=== ATTEMPT 2 RESCUE (mode={mode_tag}, n={repeats}) ===");
+    println!(
+        "corpus\tarm\tmed_ms\tratio_vs_C1\tci95_lo\tci95_hi\twins_vs_C1\tratio_vs_C0\twins_vs_C0\textra"
+    );
+
+    let mut datasets: Vec<(String, Vec<Symbols>)> = Vec::new();
+    for name in ["wikidata.bz2", "text.bz2", "runs.bz2", "random.bz2", "records.bz2"] {
+        let p = dir.join(name);
+        if p.exists() {
+            let blocks = load_blocks(&p);
+            if name == "wikidata.bz2" {
+                let clone_sym = |b: &Symbols| Symbols {
+                    crc: b.crc,
+                    orig_ptr: b.orig_ptr,
+                    seq_to_unseq: b.seq_to_unseq,
+                    syms: b.syms.clone(),
+                    eob: b.eob,
+                    max_len: b.max_len,
+                };
+                let large100: Vec<Symbols> = blocks
+                    .iter()
+                    .filter(|b| b.syms.len() >= 100_000)
+                    .map(clone_sym)
+                    .collect();
+                let large200: Vec<Symbols> = blocks
+                    .iter()
+                    .filter(|b| b.syms.len() >= 200_000)
+                    .map(clone_sym)
+                    .collect();
+                datasets.push((name.to_string(), blocks));
+                if !large100.is_empty() {
+                    datasets.push((format!("wikidata_ge100k({}blk)", large100.len()), large100));
+                }
+                if !large200.is_empty() {
+                    datasets.push((format!("wikidata_ge200k({}blk)", large200.len()), large200));
+                }
+            } else {
+                datasets.push((name.to_string(), blocks));
+            }
+        }
+    }
+
+    for (name, blocks) in &datasets {
+        let u8_blocks: Vec<SymU8> = blocks.iter().map(SymU8::from_symbols).collect();
+        let mut r_ship = Runs::default();
+        let mut f_out = FrontOut::default();
+
+        // Warmup
+        for (b, u) in blocks.iter().zip(&u8_blocks) {
+            let _ = runs::front(b, &mut r_ship, k);
+            let _ = run_r1_u8_2p_steps32(u, b, &mut f_out);
+            let _ = pool.run(b, &mut f_out, 2048);
+        }
+
+        let arm_names = [
+            "C0_shipped",
+            "C1_samebin",
+            "R1_u8_2p_steps32",
+            "R2_2ch_steps32_1t",
+            "R3_2ch_steps32_2t_wall",
+            "R3_2ch_steps32_2t_cpu",
+        ];
+        // Note: R3 wall and R3 proc-CPU come from the same execution (slot 4)
+        let n_exec = 5usize;
+        let mut times_ns = vec![vec![0u64; repeats]; arm_names.len()];
+        let mut r2_rename_ns = vec![0u64; repeats];
+
+        for rep in 0..repeats {
+            for step in 0..n_exec {
+                let ai = (rep + step) % n_exec;
+                if cold {
+                    scrub_l3(&mut scrub);
+                }
+                let mut checksum = 0u64;
+                let (pu0, ps0) = stage_c::proc_cpu_us();
+                let t_wall = Instant::now();
+                let t0 = thread_cpu_ns();
+                match ai {
+                    0 => {
+                        for b in blocks {
+                            checksum = checksum.wrapping_add(runs::front(b, &mut r_ship, k).unwrap() as u64);
+                        }
+                    }
+                    1 => {
+                        for b in blocks {
+                            checksum = checksum.wrapping_add(run_c1_ctrl(b, &mut f_out).unwrap() as u64);
+                        }
+                    }
+                    2 => {
+                        for (b, u) in blocks.iter().zip(&u8_blocks) {
+                            checksum = checksum.wrapping_add(run_r1_u8_2p_steps32(u, b, &mut f_out).unwrap() as u64);
+                        }
+                    }
+                    3 => {
+                        let mut ren = 0u64;
+                        for b in blocks {
+                            checksum = checksum.wrapping_add(run_r2_2ch_steps32_1t(b, &mut f_out, Some(&mut ren)).unwrap() as u64);
+                        }
+                        r2_rename_ns[rep] = ren;
+                    }
+                    4 => {
+                        for b in blocks {
+                            checksum = checksum.wrapping_add(pool.run(b, &mut f_out, 2048).unwrap() as u64);
+                        }
+                    }
+                    _ => unreachable!(),
+                }
+                let dt_cpu = thread_cpu_ns().saturating_sub(t0);
+                let dt_wall = t_wall.elapsed().as_nanos() as u64;
+                let (pu1, ps1) = stage_c::proc_cpu_us();
+                let dt_proc_ns = ((pu1.saturating_sub(pu0)) + (ps1.saturating_sub(ps0))) * 1000;
+                black_box(checksum);
+                if ai == 4 {
+                    times_ns[4][rep] = dt_wall;
+                    times_ns[5][rep] = dt_proc_ns.max(1);
+                } else {
+                    times_ns[ai][rep] = dt_cpu;
+                }
+            }
+        }
+
+        let mut ren_sorted = r2_rename_ns.clone();
+        ren_sorted.sort_unstable();
+        let med_ren_ms = ren_sorted[repeats / 2] as f64 / 1e6;
+
+        for ai in 0..arm_names.len() {
+            let mut sorted = times_ns[ai].clone();
+            sorted.sort_unstable();
+            let med_ms = sorted[repeats / 2] as f64 / 1e6;
+            let r_c1: Vec<f64> = (0..repeats)
+                .map(|r| times_ns[ai][r] as f64 / times_ns[1][r] as f64)
+                .collect();
+            let r_c0: Vec<f64> = (0..repeats)
+                .map(|r| times_ns[ai][r] as f64 / times_ns[0][r] as f64)
+                .collect();
+            let (m1, lo1, hi1) = median_and_ci95(&r_c1);
+            let (m0, _, _) = median_and_ci95(&r_c0);
+            let w1 = r_c1.iter().filter(|&&x| x < 1.0).count();
+            let w0 = r_c0.iter().filter(|&&x| x < 1.0).count();
+            let extra = if ai == 3 {
+                format!("rename_ms={med_ren_ms:.3}")
+            } else {
+                "-".to_string()
+            };
+            println!(
+                "{}\t{}\t{:.3}\t{:.4}\t{:.4}\t{:.4}\t{}/{}\t{:.4}\t{}/{}\t{}",
+                name, arm_names[ai], med_ms, m1, lo1, hi1, w1, repeats, m0, w0, repeats, extra
+            );
+        }
+    }
+}
+
+fn cmd_single(arm: &str, corpus_path: &Path, max_blocks: usize) {
+    let k = Kernels::detect();
+    let mut blocks = load_blocks(corpus_path);
+    if max_blocks > 0 && blocks.len() > max_blocks {
+        blocks.truncate(max_blocks);
+    }
+    let u8_blocks: Vec<SymU8> = blocks.iter().map(SymU8::from_symbols).collect();
+    let mut r_ship = Runs::default();
+    let mut f_out = FrontOut::default();
+    let mut acc = 0u64;
+    match arm {
+        "C0_shipped" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(runs::front(b, &mut r_ship, k).unwrap() as u64);
+            }
+        }
+        "C1_samebin" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_c1_ctrl(b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "V1_step16" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_v1_onepass_step16(b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "V2b_2p_pair16" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_v2b_twopass_pair16(b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "V2_pair16" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_v2_pair16(b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "V3_triple8" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_v3_triple8_pair16(b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "U0_u8_ctrl" => {
+            for (b, u) in blocks.iter().zip(&u8_blocks) {
+                acc = acc.wrapping_add(run_u0_u8_ctrl(u, b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "R1_u8_2p_steps32" => {
+            for (b, u) in blocks.iter().zip(&u8_blocks) {
+                acc = acc.wrapping_add(run_r1_u8_2p_steps32(u, b, &mut f_out).unwrap() as u64);
+            }
+        }
+        "R2_2ch_steps32_1t" => {
+            for b in &blocks {
+                acc = acc.wrapping_add(run_r2_2ch_steps32_1t(b, &mut f_out, None).unwrap() as u64);
+            }
+        }
+        other => {
+            eprintln!("Unknown arm: {other}");
+            std::process::exit(1);
+        }
+    }
+    black_box(acc);
+    println!("SINGLE {arm} blocks={} rows={acc}", blocks.len());
+}
+
 fn main() {
     let args: Vec<String> = std::env::args().collect();
     if args.len() < 3 {
-        eprintln!("Usage: {} <census|verify|bench|bench_cold> <corpora_dir> [repeats]", args[0]);
+        eprintln!(
+            "Usage: {} <census|verify|verify_rescue|bench|bench_cold|bench_rescue|bench_rescue_cold|stage_c|single> <arg> [repeats]",
+            args[0]
+        );
         std::process::exit(1);
     }
-    let dir = Path::new(&args[2]);
-    let repeats: usize = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(13);
     match args[1].as_str() {
-        "census" => cmd_census(dir),
-        "verify" => cmd_verify(dir),
-        "bench" => cmd_bench(dir, repeats, false),
-        "bench_cold" => cmd_bench(dir, repeats, true),
+        "census" => cmd_census(Path::new(&args[2])),
+        "verify" => {
+            cmd_verify(Path::new(&args[2]));
+            cmd_verify_rescue(Path::new(&args[2]));
+        }
+        "verify_rescue" => cmd_verify_rescue(Path::new(&args[2])),
+        "bench" => {
+            let repeats = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(13);
+            cmd_bench(Path::new(&args[2]), repeats, false);
+        }
+        "bench_cold" => {
+            let repeats = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(13);
+            cmd_bench(Path::new(&args[2]), repeats, true);
+        }
+        "bench_rescue" => {
+            let repeats = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(13);
+            cmd_bench_rescue(Path::new(&args[2]), repeats, false);
+        }
+        "bench_rescue_cold" => {
+            let repeats = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(13);
+            cmd_bench_rescue(Path::new(&args[2]), repeats, true);
+        }
+        "stage_c" => {
+            let repeats = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(9);
+            stage_c::cmd_stage_c(Path::new(&args[2]), repeats);
+        }
+        "single" => {
+            if args.len() < 4 {
+                eprintln!("Usage: {} single <arm> <corpus_path> [max_blocks]", args[0]);
+                std::process::exit(1);
+            }
+            let max_b = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(0);
+            cmd_single(&args[2], Path::new(&args[3]), max_b);
+        }
         other => {
             eprintln!("Unknown subcommand: {other}");
             std::process::exit(1);
@@ -626,6 +937,17 @@ mod tests {
             assert_eq!(f.runs, f_ref.runs, "V5 runs");
             assert_eq!(f.counts, f_ref.counts, "V5 counts");
         }
+        assert_eq!(run_r2_2ch_steps32_1t(b, &mut f, None), ref_res, "R2");
+        if ref_res.is_ok() {
+            assert_eq!(f.runs, f_ref.runs, "R2 runs");
+            assert_eq!(f.counts, f_ref.counts, "R2 counts");
+        }
+        let mut pool = TwoChainPool::new();
+        assert_eq!(pool.run(b, &mut f, 2048), ref_res, "R3");
+        if ref_res.is_ok() {
+            assert_eq!(f.runs, f_ref.runs, "R3 runs");
+            assert_eq!(f.counts, f_ref.counts, "R3 counts");
+        }
         if ref_res.is_ok() && b.syms.contains(&b.eob) {
             assert_eq!(run_u0_u8_ctrl(&u, b, &mut f), ref_res, "U0");
             assert_eq!(f.runs, f_ref.runs, "U0 runs");
@@ -633,6 +955,9 @@ mod tests {
             assert_eq!(f.runs, f_ref.runs, "U2 runs");
             assert_eq!(run_u3_u8_triple8(&u, b, &mut f), ref_res, "U3");
             assert_eq!(f.runs, f_ref.runs, "U3 runs");
+            assert_eq!(run_r1_u8_2p_steps32(&u, b, &mut f), ref_res, "R1");
+            assert_eq!(f.runs, f_ref.runs, "R1 runs");
+            assert_eq!(f.counts, f_ref.counts, "R1 counts");
         }
 
         // FoldSink parity
