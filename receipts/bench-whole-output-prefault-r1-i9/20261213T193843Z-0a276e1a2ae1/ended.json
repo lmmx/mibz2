@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1",
+ "ended_at": "2026-12-13T19:48:05Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-output-prefault-r1-i9-20261213T194337Z.log",
+ "outcome": "passed",
+ "pin": "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1",
+ "recipe": "bench-whole-output-prefault-r1-i9",
+ "schema": 1,
+ "started_at": "2026-12-13T19:38:43Z"
+}
