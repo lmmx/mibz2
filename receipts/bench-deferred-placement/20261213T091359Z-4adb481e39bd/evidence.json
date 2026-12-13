@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-deferred-placement/20261213T091359Z-4adb481e39bd",
+ "bundle": "deferred-placement/run-20261213T091403Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "bd3e5cb9dbc0acbc45ac11ad14bdd0873a709df4",
+ "head": "",
+ "outcome": "arm median_ms wait_ms read_ms cpu_ms credit_ms work_ms verify_ms temp_C max_out max_offsets max_scratch",
+ "repo": "lmmx/mibz2",
+ "run": "deferred-placement/run-20261213T091403Z",
+ "schema": 1,
+ "sha256": "d164922c7be960d642af7acff28724cef078855afa201dabcf775ef408ba99cd",
+ "size": 1887407
+}
