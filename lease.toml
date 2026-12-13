@@ -9,5 +9,5 @@ mechanisms = ["width-deadline-parallel-copy-execution"]
 programmes = ["decoder-composition"]
 question = "Under real four-thread execution with line ownership (line-rendezvous executor, identical copies, seeds and aligned addresses), do width-deadline dates (R remainder, T deadline) reduce measured elapsed copy service against earliest dates D, as the 17-27% modeled bound predicts, once date computation is charged?"
 base = "e6e8552c700780c3a0354843383782328544eafa"
-released = false
+released = true
 checkpoint = "research/width-deadline-execution"
