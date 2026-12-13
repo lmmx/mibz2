@@ -22,3 +22,5 @@ evidence: branch frontier/sensed-remedy-projection-overlap; frontier/tools/press
 
 **Incidents:** none.
 **Utility:** 1 | Removes one false invitation class from the shared recovery view. It moves no throughput.
+
+**Integration (independent session 9b4ba48b619e, preference swarm run 20261213T182450Z-acb770):** the producer's session was archived with this PR in draft. #3221 merged as bd236314 and released `hold/performance-tradeoff-pressure`, so this PR was marked ready and taken with `take-review --recover` at c536fa51. It was then rebased onto master bd236314 with no conflict in `pressure_relief.py`. The integrator read the inherited diff: it only narrows what `brief` advertises (each new exit is `held` or `unknown`, never `eligible`) and changes no gate or authority (RULES O1). The suites were re-run on the rebased head (see the PR). The card stays `open` for steps (2) and (3).
