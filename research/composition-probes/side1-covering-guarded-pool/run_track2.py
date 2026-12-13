@@ -22,6 +22,7 @@ ARMS = [
 
 
 def run_cmd(args):
+    """Run a command, forwarding stderr and returning stdout."""
     p = subprocess.run(args, check=True, capture_output=True, text=True)
     if p.stderr:
         sys.stderr.write(p.stderr)
@@ -29,6 +30,7 @@ def run_cmd(args):
 
 
 def main():
+    """Run frozen Track II verify, diag, seq, and bz_w2 workloads."""
     mode = sys.argv[1] if len(sys.argv) > 1 else "all"
     bench_exe = str(BIN / "driver_bench")
     diag_exe = str(BIN / "driver_diag")
@@ -52,9 +54,7 @@ def main():
             ]
             for r in range(1, 8):
                 order = list(range(len(ARMS)))
-                random.Random(2026121270 + r * 17 + (0 if route == "seq" else 999)).shuffle(
-                    order
-                )
+                random.Random(2026121270 + r * 17 + (0 if route == "seq" else 999)).shuffle(order)
                 for idx in order:
                     row = run_cmd(
                         [bench_exe, "bench-one", str(CORPUS), route, str(idx), str(r)]

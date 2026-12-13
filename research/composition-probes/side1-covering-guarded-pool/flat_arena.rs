@@ -16,11 +16,12 @@ pub(super) fn flat_atom(c: u8) -> u32 {
 pub(super) struct Flat<'a> {
     pub(super) v: &'a mut [u8],
     pub(super) stop: usize,
+    pub(super) cap: usize,
     pub(super) failed: bool,
 }
 
 impl<'a> Flat<'a> {
-    pub(super) fn create(v: &'a mut Vec<u8>) -> Self {
+    pub(super) fn create(v: &'a mut Vec<u8>, cap: usize) -> Self {
         if v.len() < FLAT_SPACE + 32 {
             v.resize(FLAT_SPACE + 32, 0);
             for (x, b) in v[..256].iter_mut().enumerate() {
@@ -30,6 +31,7 @@ impl<'a> Flat<'a> {
         Self {
             v,
             stop: 256,
+            cap: cap.min(FLAT_SPACE),
             failed: false,
         }
     }
@@ -65,7 +67,7 @@ impl<'a> Flat<'a> {
         let len = m + n;
         let prefix = if len >= FLAT_ESC { 4 } else { 0 };
         let stop = self.stop + len + prefix;
-        if stop > FLAT_SPACE {
+        if stop > self.cap {
             return self.fail();
         }
         let p = self.stop + prefix;

@@ -29,9 +29,13 @@ pub(super) struct Side1Scratch {
     band_next: Vec<u32>,
     band_order: Vec<u32>,
     band_code: Vec<u32>,
+    // Amendment 1 Mode 8 unique-pair scratch (O(unique_codes), zero raw_bands)
+    eq_word: Vec<(u32, u32)>,
+    uniq_pairs: Vec<(u32, u32, u8)>, // (code, eq, a)
 }
 
 impl Side1Scratch {
+    #[allow(dead_code)]
     pub(super) fn capacity_bytes(&self) -> usize {
         self.flat_buf.capacity()
             + self.side1_ids.capacity() * 4
@@ -53,6 +57,8 @@ impl Side1Scratch {
             + self.band_next.capacity() * 4
             + self.band_order.capacity() * 4
             + self.band_code.capacity() * 4
+            + self.eq_word.capacity() * 8
+            + self.uniq_pairs.capacity() * std::mem::size_of::<(u32, u32, u8)>()
     }
 }
 
@@ -288,8 +294,12 @@ impl Kernel {
     /// Run Flat induction in mode:
     /// 1 = FlatOnly (no dedup, spelling = 512 KiB flat tape)
     /// 2 = Side1Eq (zero-hash Side-1 equality + O(1) last_a band dedup -> compact spelling + inline16)
-    /// 3 = Side1Cover (zero-hash Side-1 prefix covering + O(1) last_a band dedup -> covered spelling + inline16)
-    /// 4 = Side1CoverG32 (zero-hash Side-1 full band-level prefix covering -> covered pool + 4B/code desc)
+    /// 3 = Side1Cover (frozen; zero-hash Side-1 prefix covering + O(1) last_a -> covered spelling + inline16)
+    /// 4 = Side1CoverG32 (frozen; full band-level Side-1 covering -> covered pool + 4B/code desc)
+    /// 5 = FlatG32 (Amendment 1: zero Side-1 pass, direct surviving-band guarded-32 pool)
+    /// 6 = Side1EqG32 (Amendment 1: zero-copy Side-1 last_of_len equality + O(1) last_a direct guarded-32 pool)
+    /// 7 = Side1CoverFix (Amendment 1: fixed stack-drop equality in node-level Side-1 covering -> inline16)
+    /// 8 = Side1CoverFixG32 (Amendment 1: zero-copy Side-1 eq + unique-pair O(codes) prefix covering -> guarded-32 pool)
     pub(super) fn induced_mode(
         &mut self,
         mode: u8,
@@ -352,12 +362,15 @@ impl Kernel {
             band_next,
             band_order,
             band_code,
+            eq_word,
+            uniq_pairs,
         } = side1;
 
+        let flat_cap = super::side1_control::flat_cap();
         let run_elim = |arena: &mut [u32], tape_vec: &mut Vec<u8>, stats: &mut Counts| -> Option<(u32, usize)> {
             let mut e = FlatElim::<L> {
                 a: arena,
-                tape: Flat::create(tape_vec),
+                tape: Flat::create(tape_vec, flat_cap),
                 nodes: 0,
                 _links: std::marker::PhantomData,
             };
@@ -433,6 +446,7 @@ impl Kernel {
                 tape: Flat {
                     v: &mut spelling[..],
                     stop,
+                    cap: flat_cap,
                     failed: false,
                 },
                 nodes: nodes_cnt,
@@ -467,13 +481,88 @@ impl Kernel {
             return Some((cursors, stop));
         }
 
-        // Modes 2, 3, 4: FlatElim writes into `scratch_flat_buf`, leaving `spelling` free for compact output!
+        // Mode 5 (Amendment 1): FlatG32 — zero Side-1 pass, direct surviving-band 32-byte guarded pool!
+        if mode == 5 {
+            let (nodes_cnt, stop) = run_elim(arena, scratch_flat_buf, stats)?;
+            let mut e = FlatElim::<L> {
+                a: arena,
+                tape: Flat {
+                    v: &mut scratch_flat_buf[..],
+                    stop,
+                    cap: flat_cap,
+                    failed: false,
+                },
+                nodes: nodes_cnt,
+                _links: std::marker::PhantomData,
+            };
+            e.assign_bottom(stats.retained as u32);
+            let flat_buf = &e.tape.v;
+
+            spelling.clear();
+            spelling.extend(0u8..=255);
+            g32_desc.clear();
+            g32_desc.extend((0u32..256).map(|c| (c << 6) | 1));
+            g32_long.clear();
+
+            let mut cursors = [0; 256];
+            let mut id = L::next(e.a, 0, 0);
+            let mut in_node = 0;
+            let mut k = 0;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let node_width = e.width(id);
+                    let node_word = e.word(id);
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = e.bottom(id) + in_node;
+                    let code = if node_word == 0 {
+                        a as u32
+                    } else {
+                        let (p, len) = e.tape.get(node_word);
+                        let off = spelling.len();
+                        if off >= (1usize << 26) {
+                            return None;
+                        }
+                        spelling.extend_from_slice(&flat_buf[p..p + len]);
+                        spelling.push(a as u8);
+                        let total_len = len + 1;
+                        let c = g32_desc.len() as u32;
+                        if total_len <= 32 {
+                            g32_desc.push(((off as u32) << 6) | (total_len as u32));
+                        } else {
+                            let lidx = g32_long.len() as u32;
+                            g32_long.push((off as u32, total_len as u32));
+                            g32_desc.push(lidx << 6);
+                        }
+                        c
+                    };
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = L::next(e.a, id, 0);
+                        in_node = 0;
+                    }
+                }
+            }
+            assert_eq!(id, 0);
+            let used_spelling = spelling.len();
+            spelling.extend_from_slice(&[0u8; 32]);
+            inline16.clear();
+            lens.clear();
+            return Some((cursors, used_spelling));
+        }
+
+        // Modes 2, 3, 4, 6, 7, 8: FlatElim writes into `scratch_flat_buf`, leaving `spelling` free for compact output!
         let (nodes_cnt, stop) = run_elim(arena, scratch_flat_buf, stats)?;
         let mut e = FlatElim::<L> {
             a: arena,
             tape: Flat {
                 v: &mut scratch_flat_buf[..],
                 stop,
+                cap: flat_cap,
                 failed: false,
             },
             nodes: nodes_cnt,
@@ -485,8 +574,316 @@ impl Kernel {
         e.assign_bottom_and_collect(stats.retained as u32, side1_ids);
         let flat_buf = &e.tape.v;
 
-        // Mode 2 & 3: Node-level Side-1 Eq or Cover -> compact spelling + O(1) last_a dedup inline16
-        if mode == 2 || mode == 3 {
+        // Mode 6 (Amendment 1): Zero-Copy Side-1 Equality + O(1) last_a Direct Guarded-32 Pool!
+        if mode == 6 {
+            if node_eq.len() < num_nodes {
+                node_eq.resize(num_nodes, 0);
+            }
+            last_of_len.clear();
+            let mut uq = 0usize;
+            for &id in side1_ids.iter() {
+                let h = e.word(id);
+                if h == 0 {
+                    continue;
+                }
+                let (p, len) = e.tape.get(h);
+                if len >= last_of_len.len() {
+                    last_of_len.resize(len + 1, (u32::MAX, 0));
+                }
+                let (prev_p, prev_eq) = last_of_len[len];
+                let eq_id = if prev_p != u32::MAX
+                    && flat_buf[prev_p as usize..prev_p as usize + len] == flat_buf[p..p + len]
+                {
+                    prev_eq
+                } else {
+                    let eq_id = uq as u32;
+                    uq += 1;
+                    last_of_len[len] = (p as u32, eq_id);
+                    eq_id
+                };
+                node_eq[id as usize] = eq_id;
+            }
+
+            spelling.clear();
+            spelling.extend(0u8..=255);
+            g32_desc.clear();
+            g32_desc.extend((0u32..256).map(|c| (c << 6) | 1));
+            g32_long.clear();
+
+            last_a.clear();
+            last_a.resize(uq, u16::MAX);
+            last_code.resize(uq, 0);
+
+            let mut cursors = [0; 256];
+            let mut id = L::next(e.a, 0, 0);
+            let mut in_node = 0;
+            let mut k = 0;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let node_width = e.width(id);
+                    let node_word = e.word(id);
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = e.bottom(id) + in_node;
+                    let code = if node_word == 0 {
+                        a as u32
+                    } else {
+                        let eq = node_eq[id as usize] as usize;
+                        if last_a[eq] == a as u16 {
+                            last_code[eq]
+                        } else {
+                            let (p, len) = e.tape.get(node_word);
+                            let off = spelling.len();
+                            if off >= (1usize << 26) {
+                                return None;
+                            }
+                            spelling.extend_from_slice(&flat_buf[p..p + len]);
+                            spelling.push(a as u8);
+                            let total_len = len + 1;
+                            let c = g32_desc.len() as u32;
+                            if total_len <= 32 {
+                                g32_desc.push(((off as u32) << 6) | (total_len as u32));
+                            } else {
+                                let lidx = g32_long.len() as u32;
+                                g32_long.push((off as u32, total_len as u32));
+                                g32_desc.push(lidx << 6);
+                            }
+                            last_a[eq] = a as u16;
+                            last_code[eq] = c;
+                            c
+                        }
+                    };
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = L::next(e.a, id, 0);
+                        in_node = 0;
+                    }
+                }
+            }
+            assert_eq!(id, 0);
+            let used_spelling = spelling.len();
+            spelling.extend_from_slice(&[0u8; 32]);
+            inline16.clear();
+            lens.clear();
+            return Some((cursors, used_spelling));
+        }
+
+        // Mode 8 (Amendment 1): Zero-Copy Side-1 Eq + O(unique_codes) Prefix Covering -> Guarded-32 Pool!
+        if mode == 8 {
+            if node_eq.len() < num_nodes {
+                node_eq.resize(num_nodes, 0);
+            }
+            last_of_len.clear();
+            eq_word.clear();
+            let mut uq = 0usize;
+            for &id in side1_ids.iter() {
+                let h = e.word(id);
+                if h == 0 {
+                    continue;
+                }
+                let (p, len) = e.tape.get(h);
+                if len >= last_of_len.len() {
+                    last_of_len.resize(len + 1, (u32::MAX, 0));
+                }
+                let (prev_p, prev_eq) = last_of_len[len];
+                let eq_id = if prev_p != u32::MAX
+                    && flat_buf[prev_p as usize..prev_p as usize + len] == flat_buf[p..p + len]
+                {
+                    prev_eq
+                } else {
+                    let eq_id = uq as u32;
+                    uq += 1;
+                    last_of_len[len] = (p as u32, eq_id);
+                    eq_word.push((p as u32, len as u32));
+                    eq_id
+                };
+                node_eq[id as usize] = eq_id;
+            }
+
+            // Collect ONLY unique multi-byte `(eq, a)` pairs directly while emitting `bands` (ZERO `raw_bands`!)
+            last_a.clear();
+            last_a.resize(uq, u16::MAX);
+            last_code.resize(uq, 0);
+            rank_head.clear();
+            rank_head.resize(uq, u32::MAX);
+            rank_tail.clear();
+            rank_tail.resize(uq, u32::MAX);
+            uniq_pairs.clear();
+            band_next.clear();
+
+            let mut next_code = 256u32;
+            let mut cursors = [0; 256];
+            let mut id = L::next(e.a, 0, 0);
+            let mut in_node = 0;
+            let mut k = 0;
+            for a in 0..256 {
+                cursors[a] = bands.len();
+                let end = k + thin[a];
+                while k < end {
+                    let node_width = e.width(id);
+                    let node_word = e.word(id);
+                    let width = (end - k).min(node_width - in_node);
+                    assert!(width > 0);
+                    let dst = e.bottom(id) + in_node;
+                    let code = if node_word == 0 {
+                        a as u32
+                    } else {
+                        let eq = node_eq[id as usize] as usize;
+                        if last_a[eq] == a as u16 {
+                            last_code[eq]
+                        } else {
+                            let c = next_code;
+                            next_code += 1;
+                            let pidx = uniq_pairs.len() as u32;
+                            uniq_pairs.push((c, eq as u32, a as u8));
+                            band_next.push(u32::MAX);
+                            let tail = rank_tail[eq];
+                            if tail == u32::MAX {
+                                rank_head[eq] = pidx;
+                            } else {
+                                band_next[tail as usize] = pidx;
+                            }
+                            rank_tail[eq] = pidx;
+                            last_a[eq] = a as u16;
+                            last_code[eq] = c;
+                            c
+                        }
+                    };
+                    bands.push(Band::new(k + width, dst, code));
+                    in_node += width;
+                    k += width;
+                    if in_node == node_width {
+                        id = L::next(e.a, id, 0);
+                        in_node = 0;
+                    }
+                }
+            }
+            assert_eq!(id, 0);
+
+            // Walk ONLY the ~800 unique `(eq, a)` pairs in ascending `(eq, a)` U-order (zero sorting!)
+            let nu = uniq_pairs.len();
+            band_order.clear();
+            band_order.reserve(nu);
+            for eq in 0..uq {
+                let mut pidx = rank_head[eq];
+                while pidx != u32::MAX {
+                    band_order.push(pidx);
+                    pidx = band_next[pidx as usize];
+                }
+            }
+            assert_eq!(band_order.len(), nu);
+
+            parent.clear();
+            parent.resize(nu, u32::MAX);
+            stack.clear();
+            items.clear();
+            items.reserve(nu);
+            for &pidx in band_order.iter() {
+                let (_, eq, _) = uniq_pairs[pidx as usize];
+                let (p, h) = eq_word[eq as usize];
+                items.push((pidx, p as usize, h as usize));
+            }
+
+            // Monotone-stack prefix covering over ONLY `nu` unique pairs (`~25x` smaller than `nb`!)
+            for i in 0..nu {
+                let (pi_idx, pi, hi) = items[i];
+                let ai = uniq_pairs[pi_idx as usize].2;
+                while let Some(&u) = stack.last() {
+                    let (pu_idx, pu, hu) = items[u];
+                    if hu >= hi {
+                        break;
+                    }
+                    let au = uniq_pairs[pu_idx as usize].2;
+                    stack.pop();
+                    if band_prefix_eq(flat_buf, pu, hu, au, pi, hi, ai) {
+                        parent[u] = i as u32;
+                    }
+                }
+                if let Some(&u) = stack.last() {
+                    let (pu_idx, pu, hu) = items[u];
+                    if hu == hi {
+                        let au = uniq_pairs[pu_idx as usize].2;
+                        if band_prefix_eq(flat_buf, pu, hu, au, pi, hi, ai) {
+                            parent[i] = u as u32;
+                            continue;
+                        } else {
+                            stack.pop();
+                        }
+                    }
+                }
+                if let Some(&w) = stack.last() {
+                    let (pw_idx, pw, hw) = items[w];
+                    let aw = uniq_pairs[pw_idx as usize].2;
+                    debug_assert!(hw > hi);
+                    if band_prefix_eq(flat_buf, pi, hi, ai, pw, hw, aw) {
+                        parent[i] = w as u32;
+                        continue;
+                    }
+                }
+                stack.push(i);
+            }
+
+            spelling.clear();
+            spelling.extend(0u8..=255);
+            item_off.clear();
+            item_off.resize(nu, u32::MAX);
+            for i in 0..nu {
+                if parent[i] == u32::MAX {
+                    let (pi_idx, pi, hi) = items[i];
+                    let ai = uniq_pairs[pi_idx as usize].2;
+                    let off = spelling.len();
+                    if off >= (1usize << 26) {
+                        return None;
+                    }
+                    item_off[i] = off as u32;
+                    spelling.extend_from_slice(&flat_buf[pi..pi + hi]);
+                    spelling.push(ai);
+                }
+            }
+            let used_spelling = spelling.len();
+            spelling.extend_from_slice(&[0u8; 32]);
+
+            g32_desc.clear();
+            g32_desc.resize(next_code as usize, 0);
+            for c in 0u32..256 {
+                g32_desc[c as usize] = (c << 6) | 1;
+            }
+            g32_long.clear();
+            for i in 0..nu {
+                let mut r = i;
+                while parent[r] != u32::MAX {
+                    r = parent[r] as usize;
+                }
+                let off = item_off[r];
+                let mut cur = i;
+                while parent[cur] != u32::MAX {
+                    let nxt = parent[cur] as usize;
+                    parent[cur] = r as u32;
+                    item_off[cur] = off;
+                    cur = nxt;
+                }
+                let (pi_idx, _, hi) = items[i];
+                let code = uniq_pairs[pi_idx as usize].0 as usize;
+                let total_len = hi + 1;
+                if total_len <= 32 {
+                    g32_desc[code] = (off << 6) | (total_len as u32);
+                } else {
+                    let lidx = g32_long.len() as u32;
+                    g32_long.push((off, total_len as u32));
+                    g32_desc[code] = lidx << 6;
+                }
+            }
+            inline16.clear();
+            lens.clear();
+            return Some((cursors, used_spelling));
+        }
+
+        // Mode 2, 3 (frozen), & 7 (Amendment 1 CoverFix): Node-level Side-1 Eq or Cover -> compact spelling + O(1) last_a dedup inline16
+        if mode == 2 || mode == 3 || mode == 7 {
             if node_eq.len() < num_nodes {
                 node_eq.resize(num_nodes, 0);
                 node_off.resize(num_nodes, 0);
@@ -528,7 +925,7 @@ impl Kernel {
                 }
                 unique_eq = uq;
             } else {
-                // Mode 3: Zero-hash Side-1 single-pass monotone-stack equality + prefix covering
+                // Mode 3 (frozen) & Mode 7 (Amendment 1 CoverFix: last_of_len prevents duplicate eq_class on covered items)
                 items.clear();
                 for &id in side1_ids.iter() {
                     let h = e.word(id);
@@ -543,11 +940,28 @@ impl Kernel {
                 eq_class.clear();
                 eq_class.resize(v, 0);
                 stack.clear();
+                if mode == 7 {
+                    last_of_len.clear();
+                }
                 let mut uq = 0usize;
 
                 for i in 0..v {
                     let (_, pi, li) = items[i];
                     let wi = &flat_buf[pi..pi + li];
+                    if mode == 7 {
+                        if li >= last_of_len.len() {
+                            last_of_len.resize(li + 1, (u32::MAX, 0));
+                        }
+                        let (prev_idx, prev_eq) = last_of_len[li];
+                        if prev_idx != u32::MAX {
+                            let (_, pp, _) = items[prev_idx as usize];
+                            if flat_buf[pp..pp + li] == *wi {
+                                parent[i] = prev_idx;
+                                eq_class[i] = prev_eq;
+                                continue;
+                            }
+                        }
+                    }
                     while let Some(&u) = stack.last() {
                         let (_, pu, lu) = items[u];
                         if lu >= li {
@@ -572,6 +986,9 @@ impl Kernel {
                     }
                     eq_class[i] = uq as u32;
                     uq += 1;
+                    if mode == 7 {
+                        last_of_len[li] = (i as u32, eq_class[i]);
+                    }
                     if let Some(&w) = stack.last() {
                         let (_, pw, lw) = items[w];
                         debug_assert!(lw > li);

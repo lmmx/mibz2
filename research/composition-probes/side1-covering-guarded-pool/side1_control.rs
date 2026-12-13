@@ -19,6 +19,7 @@ const QUANTUM: usize = 32;
 /// 4 = Side1CoverG32
 static INDUCE_MODE: AtomicU8 = AtomicU8::new(0);
 static TOUR_ENABLED: AtomicBool = AtomicBool::new(false);
+static FLAT_CAP: AtomicUsize = AtomicUsize::new(1 << 19);
 
 static CALLS: AtomicUsize = AtomicUsize::new(0);
 static FLAT_OVERFLOWS: AtomicUsize = AtomicUsize::new(0);
@@ -39,6 +40,7 @@ static DIAG_SUM_POOL_B: AtomicUsize = AtomicUsize::new(0);
 pub fn configure(induce_mode: u8, tour: bool) {
     INDUCE_MODE.store(induce_mode, Relaxed);
     TOUR_ENABLED.store(tour, Relaxed);
+    FLAT_CAP.store(1 << 19, Relaxed);
     for v in [
         &CALLS,
         &FLAT_OVERFLOWS,
@@ -55,6 +57,15 @@ pub fn configure(induce_mode: u8, tour: bool) {
     for v in [&DIAG_PASS1_NS, &DIAG_INDUCE_NS, &DIAG_WIRE_NS, &DIAG_WALK_NS] {
         v.store(0, Relaxed);
     }
+}
+
+pub fn set_flat_cap(cap: usize) {
+    FLAT_CAP.store(cap, Relaxed);
+}
+
+#[inline(always)]
+pub fn flat_cap() -> usize {
+    FLAT_CAP.load(Relaxed)
 }
 
 #[inline(always)]

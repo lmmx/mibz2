@@ -18,21 +18,22 @@ COMMON_FLAGS = [
 
 
 def call(args):
+    """Run a subprocess command and echo it."""
     print("+", " ".join(map(str, args)), flush=True)
     subprocess.run(args, check=True)
 
 
 def swap(path: Path, old: str, new: str, expected: int = 1) -> None:
+    """Replace an exact expected number of occurrences in a scratch file."""
     text = path.read_text(encoding="utf-8")
     n = text.count(old)
     if n != expected:
-        raise ValueError(
-            f"{path}: expected {expected} match(es) for {old!r:.120}, found {n}"
-        )
+        raise ValueError(f"{path}: expected {expected} match(es) for {old!r:.120}, found {n}")
     path.write_text(text.replace(old, new), encoding="utf-8")
 
 
 def patch_overlay(src: Path) -> None:
+    """Patch copied scratch src/ tree with safe Side-1 and G32 overlay modules."""
     # 1. Copy safe modules into scratch src/
     shutil.copy(HERE / "side1_control.rs", src / "open" / "side1_control.rs")
     ep_dir = src / "open" / "endpoint"
@@ -186,7 +187,7 @@ def patch_overlay(src: Path) -> None:
                     Some((c, used_pool)) => {
                         #[cfg(diag)]
                         {
-                            let ncodes = if mode == 4 {
+                            let ncodes = if matches!(mode, 4 | 5 | 6 | 8) {
                                 self.g32_desc.len()
                             } else {
                                 self.lens.len()
@@ -236,7 +237,8 @@ def patch_overlay(src: Path) -> None:
         let t_wire = std::time::Instant::now();
         stats.bands = self.bands.len();
         let bits = (u32::BITS - (m - 1).leading_zeros()).max(1);
-        let num_words = if self.active_mode == 4 {
+        let is_g32 = matches!(self.active_mode, 4 | 5 | 6 | 8);
+        let num_words = if is_g32 {
             self.g32_desc.len()
         } else {
             self.lens.len()
@@ -246,7 +248,7 @@ def patch_overlay(src: Path) -> None:
     swap(
         open_rs,
         "        let xor = !lanes::fits(wide, self.lens.len(), m, bits);",
-        "        let xor = self.active_mode != 4 && !lanes::fits(wide, num_words, m, bits);",
+        "        let xor = !is_g32 && !lanes::fits(wide, num_words, m, bits);",
     )
     swap(
         open_rs,
@@ -322,8 +324,8 @@ def patch_overlay(src: Path) -> None:
     walk_new = """    fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
         match self.active_mode {
             0 => self.walk_inner::<false>(n, m, mark, bits, out),
-            1 | 2 | 3 => self.walk_inner::<true>(n, m, mark, bits, out),
-            4 => self.walk_g32_dispatch(n, m, mark, bits, out),
+            1 | 2 | 3 | 7 => self.walk_inner::<true>(n, m, mark, bits, out),
+            4 | 5 | 6 | 8 => self.walk_g32_dispatch(n, m, mark, bits, out),
             _ => unreachable!(),
         }
     }
@@ -584,6 +586,7 @@ fn emit_g32(
 
 
 def build_variant(name: str, diag: bool) -> Path:
+    """Build bench or diag scratch-overlay libmibz2 and driver binaries."""
     work = BASE / name
     if work.exists():
         shutil.rmtree(work)
@@ -620,10 +623,27 @@ def build_variant(name: str, diag: bool) -> Path:
         cmd2.extend(["--cfg", "diag"])
     cmd2.extend([str(HERE / "driver_track2.rs"), "-o", str(exe)])
     call(cmd2)
+
+    rescue_src = HERE / "driver_rescue.rs"
+    if rescue_src.exists():
+        exe_r = BIN / f"driver_rescue_{name}"
+        cmd3 = [
+            "rustc",
+            *COMMON_FLAGS,
+            "-L",
+            f"dependency={ROOT / 'target' / 'release' / 'deps'}",
+            "--extern",
+            f"mibz2={rlib}",
+        ]
+        if diag:
+            cmd3.extend(["--cfg", "diag"])
+        cmd3.extend([str(rescue_src), "-o", str(exe_r)])
+        call(cmd3)
     return exe
 
 
 def main():
+    """Build both bench and diag Track II and rescue binaries."""
     build_variant("bench", diag=False)
     build_variant("diag", diag=True)
     print("Track II binaries built successfully in", BIN)
