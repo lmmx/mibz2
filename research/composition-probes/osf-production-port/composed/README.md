@@ -39,8 +39,10 @@ codegen unit, fat LTO, `pooled-division`):
 - 12 paired rounds over Wikidata ×4 at 10 (primary), 4 and 20 threads, and the four guards;
 - an idle-corrected IMC panel;
 - the same VOID conditions;
-- per arm: PAID-WIN, WIN-WITH-COST, PAID-LOSS or UNRESOLVED against `S`, and the leader
-  comparison between paid winners.
+- per arm (every arm but `S`): PAID-WIN, WIN-WITH-COST, PAID-LOSS or UNRESOLVED against `S`, and
+  the base rule's leader comparison between paid winners among `SI2`, `OSF`, `OSFI` and `OSFI2`
+  (descriptive; the advance below decides);
+- `build.log` keeps every rustc invocation's output, so a failed build leaves its reason.
 
 ## Frozen joint readout (`physical.py joint`)
 
@@ -71,6 +73,14 @@ on the i9: `expect=15m`, cap 30 minutes.
 evidence): every arm exact (24/24 decodes) with identical damaged replies (48/48); the grid,
 scorer, joint readout and advance ran end to end. `SI`'s peak RSS ratio was 1.000, so the 2W
 arms were added before registration.
+
+**Pre-registration review** (6321406965, FIT TO QUEUE) found two minor defects, fixed before any
+physical data:
+- `SI2` had no per-arm verdict;
+- a failed build would have left no rustc output in the bundle.
+
+It also noted that `SI`/`S` and `SI2`/`S` compare the whole `pooled_inc` path with `pooled.rs`,
+not discovery alone. `OSFI`/`OSF` is unaffected.
 
 ## Running it
 

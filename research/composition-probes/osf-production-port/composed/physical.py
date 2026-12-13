@@ -57,9 +57,20 @@ ARMS = {
 
 P.BIN = OUT / "bin"
 P.BASE = "S"
-P.REFERENCE = "SI"  # SI2 is scored as a reference too, in joint()
-P.CANDIDATES = ["OSF", "OSFI", "OSFI2"]
+P.REFERENCE = "SI"
+P.CANDIDATES = ["SI2", "OSF", "OSFI", "OSFI2"]  # every arm but S and SI gets a verdict here
 P.ARMS = list(ARMS)
+
+
+BUILD_LOG = []
+
+
+def rustc(args):
+    """Run rustc, keeping its output for build.log (so a failed build leaves its reason)."""
+    r = sp.run(args, capture_output=True, text=True)
+    BUILD_LOG.append("+ " + " ".join(map(str, args)) + "\n" + r.stdout + r.stderr)
+    if r.returncode != 0:
+        raise RuntimeError(f"rustc exit {r.returncode}:\n{r.stderr[-2000:]}")
 
 
 def build(arm):
@@ -76,7 +87,7 @@ def build(arm):
         )
     cfg = ["--cfg", 'feature="out-scratch-flat"'] if flat else []
     lib = work / "libmibz2.rlib"
-    sp.run(
+    rustc(
         [
             "rustc",
             *FLAGS,
@@ -86,13 +97,11 @@ def build(arm):
             work / "src/lib.rs",
             "-o",
             lib,
-        ],
-        check=True,
-        capture_output=True,
+        ]
     )
     exe = P.BIN / arm
     exe.parent.mkdir(parents=True, exist_ok=True)
-    sp.run(
+    rustc(
         [
             "rustc",
             *FLAGS,
@@ -103,9 +112,7 @@ def build(arm):
             HERE / "driver.rs",
             "-o",
             exe,
-        ],
-        check=True,
-        capture_output=True,
+        ]
     )
     return P.sha(exe.read_bytes())
 
@@ -117,7 +124,10 @@ def run(out, vm):
     P.check_host(h)
     for k in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"):
         P.require(not __import__("os").environ.get(k), f"{k} must be unset")
-    h["binaries"] = {a: build(a) for a in ARMS}
+    try:
+        h["binaries"] = {a: build(a) for a in ARMS}
+    finally:
+        (out / "build.log").write_text("".join(BUILD_LOG))
     P.require(len(set(h["binaries"].values())) == len(ARMS), "arms must differ")
     (out / "host.json").write_text(json.dumps(h, indent=1))
     with (out / "records.jsonl").open("w") as fh:

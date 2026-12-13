@@ -33,7 +33,12 @@ class Joint(unittest.TestCase):
     def test_arms_are_the_factorial(self):
         """The shared module scores exactly S, SI, OSF and OSFI."""
         self.assertEqual(P.ARMS, ["S", "SI", "SI2", "OSF", "OSFI", "OSFI2"])
-        self.assertEqual(P.CANDIDATES, ["OSF", "OSFI", "OSFI2"])
+        self.assertEqual(P.CANDIDATES, ["SI2", "OSF", "OSFI", "OSFI2"])
+
+    def test_every_arm_but_the_baseline_has_a_verdict(self):
+        """SI2 is scored per arm too (review 6321406965, D1)."""
+        s = scored({"OSF": 0.86})
+        self.assertEqual(set(s["verdicts"]), {"SI", "SI2", "OSF", "OSFI", "OSFI2"})
 
     def test_joint_relief_advances_osfi(self):
         """OSFI paid and lighter than OSF at equal wall: it advances."""
