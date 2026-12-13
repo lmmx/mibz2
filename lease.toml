@@ -1,9 +1,9 @@
-id = "continuation-watch-disposition-fence"
+id = "pulse-durable-terminal-receipts"
 holder = "claude-code"
-instance = "5972e3874ccbfa8a"
-session = "8823e3a756fe"
-claimed_at = "2026-12-13T22:41:40+00:00"
-expires = "2026-12-14T06:41:40+00:00"
+instance = "72258c955e21fefc"
+session = "b9fbcd520618"
+claimed_at = "2026-12-13T22:41:56+00:00"
+expires = "2026-12-14T06:41:56+00:00"
 owned_paths = []
 mechanisms = []
 base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
