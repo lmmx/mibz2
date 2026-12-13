@@ -1,0 +1,48 @@
+2 1 {'kstar_checked': 2, 'necklaces': 2}
+2 2 {'kstar_checked': 1, 'necklaces': 1}
+2 3 {'kstar_checked': 2, 'necklaces': 2}
+2 4 {'kstar_checked': 3, 'necklaces': 3}
+2 5 {'classes': 2, 'converse': 2, 'kstar_checked': 6, 'members': 4, 'nearest2': 4, 'necklaces': 6}
+2 6 {'classes': 5, 'converse': 5, 'kstar_checked': 9, 'members': 11, 'nearest2': 7, 'nearest4': 4, 'necklaces': 9}
+2 7 {'classes': 10, 'converse': 10, 'kstar_checked': 18, 'members': 30, 'nearest2': 24, 'nearest4': 6, 'necklaces': 18}
+2 8 {'classes': 21, 'converse': 16, 'kstar_checked': 30, 'members': 68, 'nearest2': 47, 'nearest4': 21, 'necklaces': 30}
+2 9 {'classes': 40, 'converse': 34, 'kstar_checked': 56, 'members': 154, 'nearest2': 110, 'nearest4': 44, 'necklaces': 56}
+2 10 {'classes': 71, 'converse': 62, 'kstar_checked': 99, 'members': 309, 'nearest2': 215, 'nearest4': 94, 'necklaces': 99}
+2 11 {'classes': 134, 'converse': 120, 'kstar_checked': 186, 'members': 652, 'nearest2': 462, 'nearest4': 190, 'necklaces': 186}
+2 12 {'classes': 253, 'converse': 230, 'kstar_checked': 335, 'members': 1311, 'nearest2': 917, 'nearest4': 394, 'necklaces': 335}
+2 13 {'classes': 452, 'converse': 416, 'kstar_checked': 630, 'members': 2618, 'nearest2': 1914, 'nearest4': 704, 'necklaces': 630}
+2 14 {'classes': 817, 'converse': 758, 'kstar_checked': 1161, 'members': 5135, 'nearest2': 3733, 'nearest4': 1402, 'necklaces': 1161}
+2 15 {'classes': 1522, 'converse': 1434, 'kstar_checked': 2182, 'members': 10220, 'nearest2': 7532, 'nearest4': 2688, 'necklaces': 2182}
+2 16 {'classes': 2768, 'converse': 2631, 'kstar_checked': 4080, 'members': 19952, 'nearest2': 14801, 'nearest4': 5151, 'necklaces': 4080}
+2 17 {'classes': 5150, 'converse': 4942, 'kstar_checked': 7710, 'members': 39270, 'nearest2': 29440, 'nearest4': 9830, 'necklaces': 7710}
+2 18 {'classes': 9572, 'converse': 9229, 'kstar_checked': 14532, 'members': 76819, 'nearest2': 57799, 'nearest4': 19020, 'necklaces': 14532}
+2 19 {'classes': 17796, 'converse': 17238, 'kstar_checked': 27594, 'members': 150500, 'nearest2': 114206, 'nearest4': 36294, 'necklaces': 27594}
+2 20 {'classes': 33357, 'converse': 32400, 'kstar_checked': 52377, 'members': 294384, 'nearest2': 224120, 'nearest4': 70264, 'necklaces': 52377}
+3 1 {'kstar_checked': 3, 'necklaces': 3}
+3 2 {'kstar_checked': 3, 'necklaces': 3}
+3 3 {'classes': 1, 'converse': 1, 'kstar_checked': 8, 'members': 2, 'nearest3': 2, 'necklaces': 8}
+3 4 {'classes': 3, 'converse': 3, 'kstar_checked': 18, 'members': 9, 'nearest2': 4, 'nearest3': 5, 'necklaces': 18}
+3 5 {'classes': 15, 'converse': 15, 'kstar_checked': 48, 'members': 48, 'nearest2': 36, 'nearest3': 12, 'necklaces': 48}
+3 6 {'classes': 47, 'converse': 47, 'kstar_checked': 116, 'members': 170, 'nearest2': 110, 'nearest3': 37, 'nearest4': 23, 'necklaces': 116}
+3 7 {'classes': 123, 'converse': 123, 'kstar_checked': 312, 'members': 558, 'nearest2': 388, 'nearest3': 108, 'nearest4': 62, 'necklaces': 312}
+3 8 {'classes': 321, 'converse': 285, 'kstar_checked': 810, 'members': 1707, 'nearest2': 1187, 'nearest3': 284, 'nearest4': 236, 'necklaces': 810}
+3 9 {'classes': 881, 'converse': 835, 'kstar_checked': 2184, 'members': 5226, 'nearest2': 3742, 'nearest3': 720, 'nearest4': 764, 'necklaces': 2184}
+3 10 {'classes': 2331, 'converse': 2265, 'kstar_checked': 5880, 'members': 15405, 'nearest2': 11139, 'nearest3': 1821, 'nearest4': 2445, 'necklaces': 5880}
+3 11 {'classes': 6441, 'converse': 6327, 'kstar_checked': 16104, 'members': 45672, 'nearest2': 33160, 'nearest3': 4930, 'nearest4': 7582, 'necklaces': 16104}
+3 12 {'classes': 17711, 'converse': 17464, 'kstar_checked': 44220, 'members': 133984, 'nearest2': 96974, 'nearest3': 13993, 'nearest4': 23017, 'necklaces': 44220}
+4 1 {'kstar_checked': 4, 'necklaces': 4}
+4 2 {'kstar_checked': 6, 'necklaces': 6}
+4 3 {'classes': 4, 'converse': 4, 'kstar_checked': 20, 'members': 8, 'nearest3': 8, 'necklaces': 20}
+4 4 {'classes': 13, 'converse': 13, 'kstar_checked': 60, 'members': 42, 'nearest2': 16, 'nearest3': 26, 'necklaces': 60}
+4 5 {'classes': 52, 'converse': 52, 'kstar_checked': 204, 'members': 216, 'nearest2': 150, 'nearest3': 66, 'necklaces': 204}
+4 6 {'classes': 208, 'converse': 208, 'kstar_checked': 670, 'members': 954, 'nearest2': 631, 'nearest3': 231, 'nearest4': 92, 'necklaces': 670}
+4 7 {'classes': 780, 'converse': 780, 'kstar_checked': 2340, 'members': 4020, 'nearest2': 2644, 'nearest3': 964, 'nearest4': 412, 'necklaces': 2340}
+4 8 {'classes': 2706, 'converse': 2557, 'kstar_checked': 8160, 'members': 16038, 'nearest2': 10427, 'nearest3': 3917, 'nearest4': 1694, 'necklaces': 8160}
+4 9 {'classes': 8952, 'converse': 8748, 'kstar_checked': 29120, 'members': 62700, 'nearest2': 41866, 'nearest3': 14486, 'nearest4': 6348, 'necklaces': 29120}
+5 1 {'kstar_checked': 5, 'necklaces': 5}
+5 2 {'kstar_checked': 10, 'necklaces': 10}
+5 3 {'classes': 10, 'converse': 10, 'kstar_checked': 40, 'members': 20, 'nearest3': 20, 'necklaces': 40}
+5 4 {'classes': 35, 'converse': 35, 'kstar_checked': 150, 'members': 120, 'nearest2': 40, 'nearest3': 80, 'necklaces': 150}
+5 5 {'classes': 131, 'converse': 131, 'kstar_checked': 624, 'members': 664, 'nearest2': 430, 'nearest3': 234, 'necklaces': 624}
+5 6 {'classes': 625, 'converse': 625, 'kstar_checked': 2580, 'members': 3480, 'nearest2': 2342, 'nearest3': 868, 'nearest4': 270, 'necklaces': 2580}
+5 7 {'classes': 3205, 'converse': 3205, 'kstar_checked': 11160, 'members': 18060, 'nearest2': 11834, 'nearest3': 4366, 'nearest4': 1860, 'necklaces': 11160}
