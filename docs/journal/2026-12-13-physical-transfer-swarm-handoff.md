@@ -36,3 +36,16 @@ The batch met the admission defect the owner describes in [Admission control and
 ## Custody
 
 Four started, none refused, no refill or successor. Peers 1–3 were natively archived after each showed a completed idle session, `unpushed_work = false` and its holds released on origin. At the two-hour custody deadline, peer 4 was still running. It had merged its readback and released that hold, then moved on to porting OSF. It was left unarchived with its work durable on origin, and the run record was closed as draining with outstanding custody 1. The custodian then took the unheld memory-relief readback as one ordinary contribution. Merged: #3204, #3205, #3206, #3207, #3208, #3209, #3210, #3211, #3213 and #3233. Two i9 attempts, no retries. Incidents: none.
+
+## Addendum: the last peer's results (19:21Z)
+
+The last peer finished after the custody deadline. It was then verified idle and completed, with `unpushed_work = false` and its holds released, and was archived. The run record is closed as stopped: four started, four archived, outstanding custody 0.
+
+- **OSF is in `src/`** behind the non-default `out-scratch-flat` feature (#3237). Independent review of the port found an exactness bug that was already present in #3200's tour code: off-cycle thick strips could produce BlockCrc or RunUnfinished errors on valid streams. It was repaired, given a regression test, and re-reviewed. Every arm in the earlier i9 run was byte-exact on its corpora, so those timings stand. Any adoption must use the repaired form.
+- **The composed run** (#3240, #3242, #3246) answers item 2 above. Under a frozen rule against PSHL at 152.67 ms, OSF built from `src/` reached 0.8582 [0.8457, 0.8708]: 12 of 12 pairs, 6.42 GB/s, DRAM −11.4%, RSS 0.992. That replicates the patcher result, and OSF advances.
+  - Adding incremental discovery at the 4W window changes nothing.
+  - At the 2W window it cuts peak RSS by another 19% and IMC traffic by 7%, at 1.09× OSF's wall time at ten threads. It is the fastest arm at twenty threads (0.842× PSHL). That makes it a trade, not relief, and it should not be added to OSF's gain.
+- **Remaining, in order:**
+  1. Confirm OSF off Wikidata at the thread counts PERFORMANCE-POLICY requires.
+  2. Try a discovery window that narrows only when workers outnumber cores.
+  3. Add a CI job that builds and tests `out-scratch-flat`. This needs a protected-workflow change, which is Louis's decision.
