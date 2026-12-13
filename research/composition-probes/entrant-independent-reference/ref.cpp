@@ -223,7 +223,7 @@ struct System {
     // for byte check
     u32 crc;                     // expected CRC of expanded block
     u64 expanded;
-    std::vector<int> word_sym;   // random-mode: strip-id word (symbol = strip), unused on real data
+    bool synthetic = false;      // small arbitrary exchange: compare each path with the naive walk
 };
 
 // Build the weighted system of a real block; also checks inverse BWT + RLE1 against the CRC.
@@ -370,7 +370,8 @@ static const u64 THR[4] = {4, 8, 16, 32};
 // Run one block. cuts: sorted list of cut rows (include primary). k lanes.
 // order: if non-null, random interleaving (lane chosen at random per step) instead of rounds.
 static void run_block(const System& S, const std::vector<u32>& cuts, int k, Stats& st, std::mt19937_64* rnd,
-                      double* block_eff, u64 one_cut_actions, std::vector<std::vector<int>>* sym_paths) {
+                      double* block_eff, u64 one_cut_actions, std::vector<std::vector<int>>* sym_paths,
+                      std::vector<u8>* called = nullptr) {
     size_t ns = S.start.size();
     std::vector<Memo> memo(ns);
     std::vector<u8> iscut(ns, 0);
@@ -528,8 +529,12 @@ static void run_block(const System& S, const std::vector<u32>& cuts, int k, Stat
         if (memo[s].st != 0) CHECK(memo[s].flow == S.width[s], "expansion flow at a called strip != width");
         CHECK(memo[s].st != 1, "body left open");
     }
+    if (called) {
+        called->assign(ns, 0);
+        for (size_t s = 0; s < ns; s++) (*called)[s] = memo[s].st == 2;
+    }
     // byte check: order paths along the cycle starting at the primary
-    if (!S.word_sym.size()) {
+    if (!S.synthetic) {
         // cycle order of cuts: walk LF from the primary over cut rows only, via strips
         std::vector<int> pathof_row_order;
         // map cut row -> path index
@@ -558,6 +563,24 @@ static void run_block(const System& S, const std::vector<u32>& cuts, int k, Stat
         crc = ~crc;
         CHECK(total == S.expanded, "expanded length from lanes");
         CHECK(crc == S.crc, "block CRC from lane output");
+    }
+    if (S.synthetic) {
+        // each path, expanded row by row from its cut to the next cut, must equal its lane output
+        std::vector<u8> iscutrow(S.n, 0);
+        for (u32 c : cuts) iscutrow[c] = 1;
+        u64 rows = 0;
+        for (u32 p = 0; p < P; p++) {
+            std::vector<u8> naive;
+            u32 r = cuts[p];
+            do {
+                u32 s = S.strip_of[r];
+                naive.insert(naive.end(), S.mult[s], S.letter[s]);
+                r = (u32)((i64)r + S.delta[s]);
+                rows++;
+            } while (!iscutrow[r]);
+            CHECK(naive == buf[p], "path output differs from the naive walk");
+        }
+        CHECK(rows == S.n, "paths do not cover every rank exactly once");
     }
     if (block_eff) {
         u64 slots = st.slots - slots0;
@@ -593,6 +616,90 @@ static std::vector<u8> slurp(const char* p) {
 int main(int argc, char** argv) {
     crc_init();
     if (argc < 3) die("usage: ref CORPUS one|table [k...]");
+    if (std::string(argv[1]) == "random") {
+        // small arbitrary exchanges: random strips, random image order, random words (empty allowed)
+        u64 N = argc > 2 ? strtoull(argv[2], 0, 10) : 10000, seed = argc > 3 ? strtoull(argv[3], 0, 10) : 1;
+        std::mt19937_64 R(seed);
+        u64 accepted = 0, rejected = 0, cycles = 0, schedules = 0, collided = 0;
+        Stats tot;
+        while (accepted < N) {
+            int ns = 1 + (int)(R() % 24);
+            System S;
+            u32 x = 0;
+            for (int i = 0; i < ns; i++) {
+                u32 w = (R() % 3 == 0) ? 1 : 1 + (u32)(R() % 6);
+                S.start.push_back(x);
+                S.width.push_back(w);
+                S.letter.push_back((u8)('a' + R() % 3));
+                S.mult.push_back((u32)(R() % 4));  // zero weights included
+                x += w;
+            }
+            S.n = x;
+            std::vector<int> ord(ns);
+            for (int i = 0; i < ns; i++) ord[i] = i;
+            std::shuffle(ord.begin(), ord.end(), R);
+            S.delta.assign(ns, 0);
+            u32 y = 0;
+            for (int i : ord) S.delta[i] = (i64)y - (i64)S.start[i], y += S.width[i];
+            S.strip_of.assign(S.n, 0);
+            for (int i = 0; i < ns; i++)
+                for (u32 d = 0; d < S.width[i]; d++) S.strip_of[S.start[i] + d] = i;
+            S.synthetic = true;
+            // cycles; each needs a singleton cut
+            std::vector<int> cyc(S.n, -1);
+            std::vector<std::vector<u32>> sing;
+            int nc = 0;
+            for (u32 r0 = 0; r0 < S.n; r0++) {
+                if (cyc[r0] >= 0) continue;
+                sing.push_back({});
+                u32 r = r0;
+                do {
+                    cyc[r] = nc;
+                    if (S.width[S.strip_of[r]] == 1) sing.back().push_back(r);
+                    r = (u32)((i64)r + S.delta[S.strip_of[r]]);
+                } while (r != r0);
+                nc++;
+            }
+            bool ok = true;
+            for (auto& v : sing) ok &= !v.empty();
+            if (!ok) {
+                rejected++;
+                continue;
+            }
+            accepted++;
+            cycles += nc;
+            std::vector<u8> called0;
+            for (int rep = 0; rep < 3; rep++) {
+                std::vector<u32> cuts;
+                for (auto& v : sing) {
+                    cuts.push_back(v[R() % v.size()]);
+                    for (u32 r : v)
+                        if (R() % 3 == 0) cuts.push_back(r);
+                }
+                std::sort(cuts.begin(), cuts.end());
+                cuts.erase(std::unique(cuts.begin(), cuts.end()), cuts.end());
+                int k = 1 + (int)(R() % 5);
+                Stats st;
+                std::vector<u8> called;
+                run_block(S, cuts, k, st, &R, nullptr, 0, nullptr, &called);
+                if (rep == 0)
+                    called0 = called;
+                else
+                    CHECK(called == called0, "set of called bodies depends on cuts or interleaving");
+                schedules++;
+                collided += st.probes > 0;
+                tot.probes += st.probes;
+                tot.close += st.close;
+                tot.reuse += st.reuse;
+            }
+        }
+        printf("random: %llu accepted systems (%llu rejected for an orbit without a singleton), %llu cycles, "
+               "%llu random interleavings, %llu with at least one wait, %llu waits episodes, %llu closes, %llu reuses: all checks passed\n",
+               (unsigned long long)accepted, (unsigned long long)rejected, (unsigned long long)cycles,
+               (unsigned long long)schedules, (unsigned long long)collided, (unsigned long long)tot.probes,
+               (unsigned long long)tot.close, (unsigned long long)tot.reuse);
+        return 0;
+    }
     std::string mode = argv[2];
     auto blocks = parse(slurp(argv[1]));
     std::vector<System> sys;
@@ -633,13 +740,21 @@ int main(int argc, char** argv) {
     std::vector<int> ks;
     for (int i = 3; i < argc; i++) ks.push_back(atoi(argv[i]));
     if (ks.empty()) ks = {2, 4, 8, 16, 32, 64};
-    const u32 strides[7] = {1, 4, 16, 64, 256, 1024, 4096};
+    std::vector<u32> strides = {1, 4, 16, 64, 256, 1024, 4096};
+    if (getenv("STRIDES")) {
+        strides.clear();
+        for (char* q = getenv("STRIDES"); *q;) {
+            strides.push_back((u32)strtoul(q, &q, 10));
+            while (*q == ',') q++;
+        }
+    }
     printf("k\tstride\tcuts\trounds\tslots\teff\twait%%\ttail%%\textra%%\tprobes\tmaxwait\tforeign%%\tlong4%%\tlong8%%\tlong16%%"
-           "\tlong32%%\tforeign_bytes\tmaxlane\tmaxstack\tlarge_worst\tlarge_ge90\tlarge_n\tcloses\treuses\n");
+           "\tlong32%%\tforeign_bytes\tmaxlane\tmaxstack\tlarge_worst\tlarge_ge90\tlarge_n\tcloses\treuses\tmed_big\twaits\ttails\n");
     for (int k : ks)
         for (u32 sd : strides) {
             Stats st;
             double worst = 2;
+            std::vector<double> effs;
             int ge90 = 0, nlarge = 0;
             for (size_t b = 0; b < sys.size(); b++) {
                 auto cuts = choose_cuts(sys[b], sd);
@@ -652,15 +767,18 @@ int main(int argc, char** argv) {
                 if (sys[b].n >= 899000) {
                     nlarge++;
                     worst = std::min(worst, e);
+                    effs.push_back(e);
                     ge90 += e >= 0.9;
                 }
             }
+            std::sort(effs.begin(), effs.end());
+            double med = effs.empty() ? 0 : effs[effs.size() / 2];
             CHECK(st.prim == one.prim, "primitive total differs from one cut");
             CHECK(st.close == one.close, "close total differs from one cut");
             double slots = (double)st.slots;
             u64 succ = st.prim + st.close + st.reuse + st.term;
             double extra = (double)(succ - A);
-            printf("%d\t%u\t%llu\t%llu\t%llu\t%.6f\t%.3f\t%.3f\t%.3f\t%llu\t%llu\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%llu\t%llu\t%llu\t%.4f\t%d\t%d\t%llu\t%llu\n",
+            printf("%d\t%u\t%llu\t%llu\t%llu\t%.6f\t%.3f\t%.3f\t%.3f\t%llu\t%llu\t%.3f\t%.3f\t%.3f\t%.3f\t%.3f\t%llu\t%llu\t%llu\t%.4f\t%d\t%d\t%llu\t%llu\t%.4f\t%llu\t%llu\n",
                    k, sd, (unsigned long long)st.cuts, (unsigned long long)st.rounds, (unsigned long long)st.slots,
                    A / slots, 100 * st.wait / slots, 100 * (slots - succ - st.wait) / slots, 100 * extra / slots,
                    (unsigned long long)st.probes, (unsigned long long)st.maxwait,
@@ -668,7 +786,8 @@ int main(int argc, char** argv) {
                    100.0 * st.long_foreign[1] / st.long_reuse[1], 100.0 * st.long_foreign[2] / st.long_reuse[2],
                    100.0 * st.long_foreign[3] / st.long_reuse[3], (unsigned long long)st.foreign_bytes,
                    (unsigned long long)st.maxlane, (unsigned long long)st.maxstack, worst, ge90, nlarge,
-                   (unsigned long long)st.close, (unsigned long long)st.reuse);
+                   (unsigned long long)st.close, (unsigned long long)st.reuse, med, (unsigned long long)st.wait,
+                   (unsigned long long)(st.slots - succ - st.wait));
             fflush(stdout);
         }
     return 0;
