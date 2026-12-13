@@ -1,0 +1,47 @@
+Kernels: avx2=true clmul=true
+CRC_COMBINE_SELF_TEST PASS
+PHASE2_EXHAUSTIVE PASS: words=38226 malformed=1276 expanded_or_shrunk=4746 overlap_suppressions=22830
+  ADVERSARIAL multi_count_thick_excursion: len=1550 thick_cands_hit=482 multi_count_words_hit=164 max_hops=13
+  ADVERSARIAL overlapping_thick_boundary: len=1120 thick_cands_hit=612 multi_count_words_hit=162 max_hops=14
+  ADVERSARIAL truncated_tail_with_thick_strips: len=969 thick_cands_hit=80 multi_count_words_hit=0 max_hops=16
+  ADVERSARIAL zero_and_small_counts_thick: len=1320 thick_cands_hit=360 multi_count_words_hit=120 max_hops=18
+PHASE2_ADVERSARIAL PASS (thick_cands=1534, multi_count_words=446, max_hops=18)
+Loaded target/wikidata.bz2 (11854933 B compressed, 431 blocks, 209700196 B decoded); scan=122.94 ms
+WIKIDATA_431_PARITY PASS: x1_fold=9775254206421024466 x4_fold=2207528678264994632 open_blocks=233 non_open_blocks=198
+FUSED_COUNT_ANATOMY (233 Open blocks): thin_cands=4842 thick_cands=7184 (59.74%) max_thick_hops=563 multi_count_words=372 avg_bytes_with_targets=6.91/256
+FUSED_CSRF_SEGMENTS (431 blocks): total_segs=3926 total_pieces=3928 (16.86 pieces/open-block) accepted=12029 suppressed=0 ambig_seam=2 worker_peak_scratch=11262.7 KiB
+
+=== PART 1: 1T SHUFFLED PAIRED BENCHMARK (431 blocks, 209.70 MB, 1 warmup + 7 rounds; MTF_only_med=77.96 ms CPU) ===
+Arm                        Wall_ms   CPU_ms   PostMTF PostMTF / SHIPPED (wins)    PostMTF / CTRL (wins)
+SHIPPED-BASE-OPEN           547.05   544.06    462.10  1.0000 [1.0000,1.0000] (0/7)  1.0150 [0.9738,1.0393] (2/7)
+FUSED-DENSE-CTRL            603.30   534.62    454.65  0.9852 [0.9622,1.0270] (5/7)  1.0000 [1.0000,1.0000] (0/7)
+CSRF-SEG-SLICE(paidH)       669.74   630.77    553.15  1.1846 [1.1627,1.2377] (0/7)  1.2185 [1.1802,1.2413] (0/7)
+CSRF-L1-SLICE(paidH)        614.58   594.84    517.43  1.1117 [1.0899,1.2122] (0/7)  1.1336 [1.0941,1.2216] (0/7)
+CSRF-L1-CONTIG(paidH)       630.13   620.36    537.28  1.1638 [1.1309,1.2351] (0/7)  1.1817 [1.1292,1.2236] (0/7)
+CSRF-SEG-SLICE(fusedH)      654.91   615.31    537.69  1.1532 [1.1440,1.1989] (0/7)  1.1698 [1.1229,1.2460] (0/7)
+CSRF-L1-SLICE(fusedH)       621.31   580.10    502.41  1.0773 [1.0609,1.1004] (0/7)  1.0901 [1.0702,1.1282] (0/7)
+CSRF-L1-CONTIG(fusedH)      622.02   609.72    530.26  1.1459 [1.1135,1.2418] (0/7)  1.1573 [1.1407,1.2514] (0/7)
+
+=== PART 2: EXACT SUB-STAGE THREAD-CPU BREAKDOWN (233 Open blocks, 5-rep avg, ms) ===
+SHIPPED-BASE-OPEN : mtf= 95.52 | open_inv=483.25 | unrle=25.31 | crc=19.78 | fold= 4.41 | postMTF=532.74
+FUSED-DENSE-CTRL  : pass1=71.95 ind=138.25 wire=27.65 (bld=237.85) | emit=218.11 | unrle=19.44 crc=17.88 fold= 4.48 | postMTF=497.76
+CSRF-SEG-SLICE    : hist=14.84 pass1=118.02 tgt= 8.38 ind=137.40 wire=26.74 (bld_f=290.54 bld_p=305.38) | emit+crc=295.08 set=7.12 sfold= 8.18 | postMTF_f=600.92 postMTF_p=615.76
+CSRF-SEG-CONTIG   : scatter=23.55 cfold= 9.12 | postMTF_f=625.41 postMTF_p=640.25
+CSRF-L1-SLICE     : hist=13.72 pass1=119.28 tgt=10.88 ind=137.92 wire=25.52 (bld_f=293.60 bld_p=307.32) | emit+crc=238.29 set=6.93 sfold= 8.66 | postMTF_f=547.48 postMTF_p=561.20
+
+=== PART 3: 2T ORDERED-LOAN PIPELINE (2W x 2 loans -> 1 ordered reader, 431 blocks, 7 shuffled rounds) ===
+Arm                            Wall_ms         vs SHIPPED (wins)            vs CTRL (wins)
+2T SHIPPED-BASE-OPEN            577.39  1.0000 [1.0000,1.0000] (0/7)  0.9809 [0.7230,1.0534] (5/7)
+2T FUSED-DENSE-CTRL             596.72  1.0194 [0.9493,1.3831] (2/7)  1.0000 [1.0000,1.0000] (0/7)
+2T CSRF-SEG-SLICE(paidH)        736.92  1.2201 [1.1165,1.3575] (0/7)  1.2189 [0.8072,1.3317] (1/7)
+2T CSRF-SEG-SLICE(fusedH)       762.89  1.2009 [0.9381,1.3213] (1/7)  1.1740 [0.8630,1.3284] (2/7)
+2T CSRF-L1-SLICE(fusedH)        661.35  1.0715 [0.8899,1.1816] (1/7)  1.0719 [0.7504,1.1668] (2/7)
+2T CSRF-SEG-CONTIG(fusedH)      724.31  1.2134 [1.1047,1.3244] (0/7)  1.1952 [0.7987,1.3799] (1/7)
+
+=== PART 4: HIGH-COUNT-DENSITY SYNTHETIC STRESS SWEEP (500 KiB Open-admissible blocks) ===
+Density%   Raw_B    Exp_B  Counts  ThickC  MultiW  Shipped_ms  DenseCtrl_ms  CsrfSeg_ms  CsrfL1_ms  Seg/Ship  L1/Ship
+  0.050%   120004   120056      52       0       0       0.340         0.183       0.275      0.209    1.506x   1.141x
+  0.250%   120004   120367     301       0       0       0.388         0.195       0.390      0.315    1.998x   1.612x
+  1.000%   120004   121026    1098       0       0       0.413         0.207       0.506      0.423    2.448x   2.046x
+  2.500%   120004   122667    2599       0       0       0.482         0.223       1.381      1.303    6.202x   5.851x
+  5.000%   120004   122522    2709       0       0       0.416         0.223       0.725      0.694    3.258x   3.121x

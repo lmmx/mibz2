@@ -1,0 +1,36 @@
+Kernels: avx2=true clmul=true
+CRC_COMBINE_SELF_TEST PASS
+EXHAUSTIVE_EXACTNESS PASS: words=38226 malformed_tails_caught=1276 expanded_or_shrunk=4746 overlap_suppressions=7598
+ADVERSARIAL_BLOCK_TESTS PASS: valid + truncated-tail Open & Non-Open exact
+Loaded corpora/wikidata.bz2 (11854933 B compressed, 431 blocks, 209700196 B decoded); scan=560.61 ms
+ORACLE PARITY PASS: x1_fold=9775254206421024466 x4_fold=2207528678264994632 (matches PR #3053)
+ALL_5_ARMS_PARITY PASS (431/431 blocks, 209,700,196 B): open_blocks=233 non_open_blocks=198 zero_cand_blocks=196 total_segs=3925 max_segs=16 total_pieces=3928 ambig_seam_counts=3 accepted_counts=12029 suppressed_counts=0
+DIAG_INDEX_SPARSITY: total_records=16326954 total_diag_runs=675855 (4.14% of records)
+DIRECT_SLAB_TAPE (Open blocks): pool=50878902 B, ops=7977425 (31909700 B), total=82884810 B (79.05 MiB x1, 316.18 MiB x4)
+
+=== CONSTRUCTIVE ANATOMY OF island-loans-i9 SUPPLIED PROGRAMME (x1 = 431 blocks) ===
+Total raw pre-RLE1 bytes:       209706557 (Open:    209697662 [100.00%], Non-Open:       8895 [0.00%])
+Literal island bytes (1x):       25333247 (12.08% of raw text; 64.78% of pool!)
+Excursion expanded bytes:       184373310 (87.92% of raw text)
+Excursion unique pool bytes:     13756884 (35.18% of pool; reuse ratio = 13.40x!)
+Pool total (incl 32B guard):     39103923 B (37.29 MiB x1, 149.17 MiB x4)
+Ops total (4B each):              9022856 ops = 36091424 B (literal_ops=2320851 [25.7%], exc_ops=6692425 [74.2%])
+Accepted count stops (8B):          12029 stops = 96232 B
+Total programme logical:         75291579 B (71.80 MiB x1, 287.21 MiB x4)
+REF-ISLAND-C x1 prep time:   mtf=1144.41 ms  dense_lap=95862.98 ms  hash_tape=3550.94 ms  classify+attach=2045.28 ms  TOTAL_PREP=102603.60 ms
+
+=== PART 2: COMPLETE ACQUISITION-TO-DELIVERY LEDGER (1-Thread, 431 blocks, 209.7 MB, warmup+5 rounds) ===
+
+--- 1T MEDIAN LEDGER (ms, 431 blocks, 209.7 MB; Huffman scan = 560.61 ms common to all) ---
+BASE-OPEN        : wall=4046.42 ms  CPU=  600.0 ms | mtf=484.97 inv=3183.45 unrle=167.62 crc=136.55 fold=24.52
+BASE-SEGMENTED   : wall=7690.44 ms  CPU= 1080.0 ms
+REF-ISLAND-C     : wall= 340.47 ms  CPU=   50.0 ms | cursor=188.21 crc=127.18 fold=24.97 | PAID_PREP=102603.60 ms
+CSRF-v2-SLICE    : wall=8451.04 ms  CPU= 1150.0 ms | mtf=672.66 cnt=385.00 bld=5168.57 emit+crc=2106.27 settle=76.71 slice_fold=85.88
+CSRF-v2-CONTIG   : wall=8667.87 ms  CPU= 1200.0 ms | scatter=373.51 fold=90.94
+DIRECT-SLAB-TAPE : wall=9355.05 ms  CPU= 1330.0 ms | tape_walk=3276.13 cursor_eval=316.45 crc=186.35 fold=16.79
+
+=== PART 3: 2-THREAD ORDERED-LOAN PIPELINE (2 workers x 2 reusable loans -> 1 ordered reader, warmup+5 rounds) ===
+2T BASE-OPEN    : median=2895.91 ms (rounds=["2854.9", "2895.9", "2768.0", "3120.0", "3613.0"])
+2T REF-ISLAND-C : median= 420.48 ms (eval-only; rounds=["297.2", "420.5", "412.0", "560.0", "428.0"])
+2T CSRF-SLICE   : median=5547.61 ms (rounds=["5499.7", "5547.6", "5494.2", "6923.9", "6997.0"])
+2T CSRF-CONTIG  : median=6045.92 ms (rounds=["5843.0", "5644.0", "6045.9", "7147.1", "8735.0"])
