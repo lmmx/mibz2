@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803453c0fa0ab8c6",
   "custody_deadline": "2026-12-13T03:45:08Z",
   "mode": "swarm",
-  "reason": "Preference swarm 8 active (requested 8, started 8, refused 0; Claude Code native siblings, own container clones of master; no refill or successor; custody deadline 2026-12-13T03:45:08Z; campaign cutoff 11:30Z). Shared preference: independent validation, economical implementation transfer, fully paid physical measurement and lifecycle completion of Persistent I/II/III and Physical Glider discoveries. native archives=0; verified terminal retirements=0; outstanding custody=8",
+  "reason": "Preference swarm 8 active. Peer archived after verified completion: PR #3161 merged 437ba86b (independent recount of #3156 carry counts), hold released, unpushed_work=false. Second peer reports PR #3169 merged 8431d3eb (independent reference for Persistent III concurrent first discovery), hold released, awaiting idle. native archives=1; verified terminal retirements=1; outstanding custody=7",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-13T01:45:08Z",
   "state": "active",
-  "unarchived": 8,
-  "updated_at": "2026-12-13T01:46:20Z"
+  "unarchived": 7,
+  "updated_at": "2026-12-13T02:19:21Z"
 }
