@@ -32,6 +32,7 @@ Its name is for "multi-chain inversion of bzip2". It was written in [wikidata-pq
 - [How it works](<https://lmmx.github.io/mibz2/concepts/how-it-works/index.md>): the scanner, the workers and the multi-chain walk.
 - [Benchmarks](<https://lmmx.github.io/mibz2/benchmarks/index.md>): master's figures over its commits, and mibz2 against the other bzip2 decoders.
 - [Reference](<https://lmmx.github.io/mibz2/reference/index.md>): the Python API, and the Rust API on docs.rs.
+- [Swarm health](<https://lmmx.github.io/mibz2/health/index.md>): the live condition of the agent swarm that develops mibz2, read from its six regulatory mechanisms.
 
 ## Install
 

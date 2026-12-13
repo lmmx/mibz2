@@ -121,6 +121,11 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [Documentation](<https://lmmx.github.io/mibz2/maintainers/documentation/index.md>): How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages.
 - [Releasing](<https://lmmx.github.io/mibz2/maintainers/releasing/index.md>): How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes.
 
+## Swarm health
+
+- [Swarm health](<https://lmmx.github.io/mibz2/health/index.md>): The condition of mibz2's agent swarm: its six regulatory mechanisms, read live from the health observatory, with the evidence behind each reading.
+- [How to use it](<https://lmmx.github.io/mibz2/health/guide/index.md>): How to read mibz2's swarm health observatory: what each indicator means, how to tell backpressure from obstruction, how to follow a warning to its evidence, and how to have an independent observer check it.
+
 ## Reference
 
 - [Reference](<https://lmmx.github.io/mibz2/reference/index.md>): mibz2's API in Python and in Rust.
