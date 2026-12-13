@@ -1,0 +1,32 @@
+tiny classes and member visits {'near': 46814, 'far': 96194, 'both': 316820, 'unique': 1201991, 'classes': 61491}
+peak reductions {'alphabet': 55, 'n': 150, 'columns': 62289, 'peaks': 119719, 'disconnect_stop': 41866, 'pairs': 475396, 'commutations': 593700, 'bridges': 116673, 'lifts': 16608, 'opposite': 117, 'braids': 15094}
+large 0 count 195 near only at best 32 tie 101 far only 62
+min p10 median p90 max sum
+height 2 2 3 7 38 803
+near_height 2 2 3 5 38 697
+far_height 1 2 3 6 35 755
+chords 2 5 18 76 470 6284
+triples 1 4 16 70 443 5718
+changed_L 2 3 3 4 4 637
+changed_text 2 2 8 32 738 4014
+changed_boundaries 0 0 0 2 3 97
+changed_L {3: 123, 2: 10, 4: 62}
+same_runs {1: 128, 0: 67}
+same_widths {0: 163, 1: 32}
+changed_symbols {0: 163, 2: 12, 4: 7, 5: 4, 3: 8, 6: 1}
+width preserving blocks [8, 39, 48, 58, 62, 76, 80, 82, 102, 107, 109, 113, 138, 144, 161, 181, 207, 256, 276, 281, 306, 320, 328, 334, 336, 347, 362, 372, 390, 394, 428, 430]
+large 1 count 233 near only at best 85 tie 24 far only 124
+min p10 median p90 max sum
+height 254 1105 3665 5641 10527 875357
+near_height 238 1037 2750 5297 10527 738699
+far_height 254 1045 3486 5299 9483 804484
+chords 47935 51099 56031 99477 179971 15141369
+triples 44724 48105 53072 92040 167159 14203264
+changed_L 2 2 4 4 4 786
+changed_text 60 8854 183274 593451 830254 59721425
+changed_boundaries 0 0 1 3 4 342
+changed_L {3: 72, 2: 37, 4: 124}
+same_runs {1: 67, 0: 166}
+same_widths {0: 221, 1: 12}
+changed_symbols {0: 221, 5: 4, 4: 5, 3: 2, 6: 1}
+width preserving blocks [112, 134, 155, 160, 162, 166, 168, 249, 282, 332, 385, 389]

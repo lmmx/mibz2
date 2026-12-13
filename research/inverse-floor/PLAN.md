@@ -8886,3 +8886,12 @@ how many also retain every coded width when re-encoding with
 the real MTF and books. Any failed obligations disqualify
 direct use as a compressed alternative. Require no changed
 input or magic bit in this raw existence study.
+
+CQ e · [Proof and recovery](gaporder.md). Verified 475,396
+peak pairs of descents at height at least three,
+including 117 opposite peaks with identical copies.
+Direct weighted crossings and overlapping triples agree on
+all tiny classes and all 431 independent thresholds.
+Large preceding witnesses use exactly two swaps, 2..4
+changed cells. 67 preserve all run boundaries, 12 also
+match every MTF width, finite parse and CRC unpaid.
