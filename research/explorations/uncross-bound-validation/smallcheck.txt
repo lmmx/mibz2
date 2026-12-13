@@ -1,0 +1,13 @@
+necklaces	1730
+partitions	389213
+closed	67130
+unique	30405
+two_swap_pairs	8793
+free_sum	71836
+exact_sum	199859
+relax_sum	206347
+exact_tight	119
+min_intervals_true	6254
+min_intervals_exact_bound	3212
+min_intervals_relax_bound	2941
+necklaces_bound_tight	119
