@@ -24,7 +24,7 @@ def child(arm, threads, wall):
         "pipelined": False, "blocks": BLOCKS, "copied_bytes": 0,
         "fallback": False if pooled else False,
         "pool_window": ph.WINDOW_MULT[arm] * w if pooled else 0,
-        "ahead_scans": 0,
+        "ahead_scans": 0, "hwm_reset": True, "hwm_before_kib": 60_000, "timed_hwm_kib": 100_000,
         "timed_path": f"pool({w} workers + delivering thread)" if pooled else "stream",
         "layout": "...",
     }
@@ -48,7 +48,7 @@ def rows(walls, gb=None, rss=None):
                     "imc": {e: {"bytes": bytes_ / 2, "unit": "B", "enabled_pct": 100.0} for e in ph.IMC_EVENTS},
                     "imc_idle": {"seconds": 0.25, "rate_bps": 0.0},
                     "clock": {"cycles": 4.9e9, "ref-cycles": 3.7e9},
-                    "child": child(a, threads, wall),
+                    "child": child(a, threads, wall) | {"timed_hwm_kib": rss.get(a, 100_000) + r},
                 })
     return out
 
@@ -93,6 +93,7 @@ def test_void_on_fallback_window_and_hash():
         (lambda c: c.update(fallback=True), "fell back"),
         (lambda c: c.update(pool_window=36), "window"),
         (lambda c: c.update(hash="0" * 64), "differs from libbzip2"),
+        (lambda c: c.update(hwm_reset=False), "peak RSS was not isolated"),
     ):
         r = rows(BASE)
         target = next(x for x in r if x["arm"] == "PI2" and x["threads"] == 6)

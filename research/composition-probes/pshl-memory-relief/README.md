@@ -94,7 +94,10 @@ decode, then an untimed hashed check pass on the arm's own path whose fold must 
 fold; outside the clock, every block start found by walking the streams' items must be a finder
 candidate. Memory-controller bytes (`uncore_imc/data_reads`, `data_writes`, idle-corrected by a
 0.25 s idle reading just before each child) and system-wide cycles and reference cycles around the
-timed decode only; process CPU (user + system) and peak RSS from the child's rusage. 12 complete
+timed decode only; process CPU (user + system) from the child's rusage; peak RSS of the timed
+decode itself (`VmHWM`, reset through `/proc/self/clear_refs` just before it, so the untimed record
+pass's peak is excluded; the child's whole rusage peak and the resident size at the reset are
+reported beside it). 12 complete
 paired rounds; within each round and cell, arm order from `random.Random(20261213 + 1000·round +
 cell)`; per-child timeout 180 s. **One attempt; measurement cap 2,700 s.** Budget: one ready tag,
 about 35 minutes of workstation time.
@@ -102,7 +105,7 @@ about 35 minutes of workstation time.
 ## Frozen decision rule (`physical.py score`)
 
 **VOID** on an incomplete grid, a failed or timed-out child, output different from libbzip2, an
-invalid wall, a pool arm that fell back to the stream decoder, ran a window other than its
+invalid wall, a child whose timed peak RSS was not isolated, a pool arm that fell back to the stream decoder, ran a window other than its
 registered multiple of `W` or whose timed path is not `W` pool workers, differing stream plans
 within a cell, arms disagreeing on a corpus's block count, an unreadable package temperature, or
 an arm whose median package temperature in a cell differs from `PSHL`'s by more than 5 °C.

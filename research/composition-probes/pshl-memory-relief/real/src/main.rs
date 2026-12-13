@@ -245,6 +245,20 @@ fn block_starts(data: &[u8]) -> Option<Vec<u64>> {
     }
 }
 
+/// Reset this process's peak resident set (`VmHWM`) to its current size: `5` written to
+/// `/proc/self/clear_refs` (Linux 4.0+), so the peak read after the timed decode is that decode's
+/// own, not the untimed record pass's
+fn reset_peak_rss() -> bool {
+    std::fs::write("/proc/self/clear_refs", b"5").is_ok()
+}
+
+/// This process's peak resident set in KiB (`VmHWM` in `/proc/self/status`)
+fn peak_rss_kib() -> Option<u64> {
+    let s = std::fs::read_to_string("/proc/self/status").ok()?;
+    let line = s.lines().find(|l| l.starts_with("VmHWM:"))?;
+    line.split_whitespace().nth(1)?.parse().ok()
+}
+
 fn prespin(ms: u64) {
     if ms == 0 {
         return;
@@ -382,6 +396,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         Some((c, a)) => Some(PerfControl::open(c, a)?),
         None => None,
     };
+    let hwm_reset = reset_peak_rss();
+    let hwm_before = peak_rss_kib().unwrap_or(0);
     prespin(cli.prespin_ms);
     if let Some(ctrl) = perf_ctrl.as_mut() {
         ctrl.command("enable")?;
@@ -389,6 +405,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     let start = Instant::now();
     let timed = decode_arm(data, threads, workers, arm, &mut |_| {});
     let wall = start.elapsed().as_secs_f64();
+    let timed_hwm = peak_rss_kib().unwrap_or(0);
     if let Some(ctrl) = perf_ctrl.as_mut() {
         ctrl.command("disable")?;
     }
@@ -448,7 +465,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
         )
     };
     println!(
-        "{{\"arm\":\"{arm}\",\"build\":\"{}\",\"requested_threads\":{threads},\"threads\":{},\"window\":{},\"lazy\":{},\"service\":{},\"pipelined\":{},\"blocks\":{blocks},\"pool_window\":{window},\"fallback\":{fallback},\"candidates\":{candidates},\"stripes\":{stripes},\"ahead_scans\":{ahead},\"wall\":{wall},\"out\":{bytes},\"hash\":\"{hash}\",\"copied_bytes\":{copied},\"timed_path\":\"{timed_path}\",\"layout\":\"{layout}\",\"termination\":\"success\"}}",
+        "{{\"arm\":\"{arm}\",\"build\":\"{}\",\"requested_threads\":{threads},\"threads\":{},\"window\":{},\"lazy\":{},\"service\":{},\"pipelined\":{},\"blocks\":{blocks},\"pool_window\":{window},\"fallback\":{fallback},\"candidates\":{candidates},\"stripes\":{stripes},\"ahead_scans\":{ahead},\"wall\":{wall},\"hwm_reset\":{hwm_reset},\"hwm_before_kib\":{hwm_before},\"timed_hwm_kib\":{timed_hwm},\"out\":{bytes},\"hash\":\"{hash}\",\"copied_bytes\":{copied},\"timed_path\":\"{timed_path}\",\"layout\":\"{layout}\",\"termination\":\"success\"}}",
         cli.build, plan.threads, plan.window, plan.lazy, plan.service, plan.pipelined,
     );
     Ok(())

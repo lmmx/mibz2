@@ -459,6 +459,8 @@ def validate(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -
                 problems.append(f"{tag}: the pool fell back to the stream decoder")
             if c.get("pool_window") != WINDOW_MULT[a] * w:
                 problems.append(f"{tag}: window {c.get('pool_window')}, expected {WINDOW_MULT[a] * w}")
+        if c.get("hwm_reset") is not True or not c.get("timed_hwm_kib"):
+            problems.append(f"{tag}: the timed decode's peak RSS was not isolated")
         if c.get("copied_bytes") != 0:
             problems.append(f"{tag}: reader copied {c.get('copied_bytes')} B, expected 0")
     if not smoke and any(row.get("temp_c_before") is None for row in rows):
@@ -492,7 +494,9 @@ def cell_summary(by: dict[str, list[dict[str, Any]]], rounds: int) -> dict[str, 
     """Per-arm medians, paired ratios and differences for one (corpus, threads) cell."""
     wall = {a: [by[a][r]["child"]["wall"] for r in range(rounds)] for a in ARMS}
     cpu = {a: [by[a][r]["user_s"] + by[a][r]["sys_s"] for r in range(rounds)] for a in ARMS}
-    rss = {a: [float(by[a][r]["maxrss_kib"]) for r in range(rounds)] for a in ARMS}
+    # the timed decode's own peak (VmHWM reset just before it), not the whole child's rusage,
+    # which also spans the untimed stream-decoder record pass
+    rss = {a: [float(by[a][r]["child"]["timed_hwm_kib"]) for r in range(rounds)] for a in ARMS}
     dbytes = {a: [decode_bytes(by[a][r]) for r in range(rounds)] for a in ARMS}
     bytes_ok = all(v is not None for a in ARMS for v in dbytes[a])
     temps = {a: [t for t in (by[a][r]["temp_c_before"] for r in range(rounds)) if t is not None] for a in ARMS}
@@ -503,7 +507,9 @@ def cell_summary(by: dict[str, list[dict[str, Any]]], rounds: int) -> dict[str, 
             "min_wall_s": min(wall[a]),
             "max_wall_s": max(wall[a]),
             "median_cpu_s": statistics.median(cpu[a]),
-            "median_maxrss_kib": statistics.median(rss[a]),
+            "median_timed_peak_rss_kib": statistics.median(rss[a]),
+            "median_child_maxrss_kib": statistics.median(by[a][r]["maxrss_kib"] for r in range(rounds)),
+            "median_rss_before_kib": statistics.median(by[a][r]["child"]["hwm_before_kib"] for r in range(rounds)),
             "median_decode_bytes": statistics.median(dbytes[a]) if bytes_ok else None,
             "median_clock_ghz": median_or_none([clock_ghz(by[a][r]) for r in range(rounds)]),
             "median_temp_c_before": statistics.median(temps[a]) if temps[a] else None,
@@ -587,7 +593,7 @@ def score(rows: list[dict[str, Any]], prov: dict[str, Any], *, smoke: bool) -> d
     fr = lambda s, k: f"{s['wall_ratio'][k][0]:.4f} [{s['wall_ratio'][k][1]:.4f}, {s['wall_ratio'][k][2]:.4f}]"
     fd = lambda s, k: ("n/a" if not s["dram_diff_gb"] else f"{s['dram_diff_gb'][k][0]:+.3f} [{s['dram_diff_gb'][k][1]:+.3f}, {s['dram_diff_gb'][k][2]:+.3f}] GB")
     fm = lambda s, a: s["arms"][a]["median_wall_s"] * 1e3
-    frss = lambda s, a: s["arms"][a]["median_maxrss_kib"] / 1024
+    frss = lambda s, a: s["arms"][a]["median_timed_peak_rss_kib"] / 1024
     k = f"{CANDIDATE}/{COMPARATOR}"
     kd = f"{CANDIDATE}-{COMPARATOR}"
     outcome = (
