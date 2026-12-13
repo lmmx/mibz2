@@ -219,6 +219,16 @@ next ordinary `claim performance-tradeoff-pressure` atomically covers both the
 `auxiliary` class's gate/authority semantics before activation. Frozen `stop_test`,
 `done_when`, `priority`, and `depends_on` are unchanged.
 
+Implemented, 13 December 2026 (master 9ddd61d8; delta
+2026-12-13-performance-tradeoff-pressure.md): a `done` or `dropped` successor now
+suppresses with its disposition named, a `review` successor suppresses, and an
+unobserved successor is unknown, never a free route. `live_context` re-reads each
+successor's status, PR, live holder, path conflicts and flags from shared state; the
+guarded hook in `pressure_relief.brief_lines` classifies the pinned manifest against it.
+Live replay: #1819 is discharged by `segmented-scratch-rss-trim-rescue` (done, #2341).
+Independent review of the auxiliary class's gate semantics was done by this session
+(not its author); the activation itself awaits an independent exact-head review.
+
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
