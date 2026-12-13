@@ -5,11 +5,11 @@
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-13T14:16:33Z",
   "mode": "swarm",
-  "reason": "Owner-authorised recovery preference swarm active (requested 3, started 3, refused 0; no refill or successor; custody deadline 2026-12-13T14:16:33Z). Peer 3 physically retired after independent verification: idle, 0 processes, depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree; clone left intact), PR #3186 (decoder-composition--unreduced-weight-algebraic-crc) merged d68bc429->2f3c7452 on origin/master, hold released=true. Peers 1 and 2 remain active (Peer 2 awaiting CI on PR #3188). Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (all 6 clones preserved on origin/preserve/20261212T171702Z-b6e122/*). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2",
+  "reason": "Owner-authorised recovery preference swarm active (requested 3, started 3, refused 0; no refill or successor; custody deadline 2026-12-13T14:16:33Z). Two peers physically retired after independent verification (clones intact on disk, 0 processes, depart --repo exit 0, holds released=true): Peer 3 PR #3186 (decoder-composition--unreduced-weight-algebraic-crc, d68bc429->2f3c7452 on origin/master); Peer 2 PR #3188 (decoder-composition--direct-chunk-collective-crc, 8c133ffc->c5cce4da on origin/master). Peer 1 remains active. Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (all 6 clones preserved on origin/preserve/20261212T171702Z-b6e122/*). native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T12:16:33Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-13T12:50:35Z"
+  "updated_at": "2026-12-13T12:54:53Z"
 }
