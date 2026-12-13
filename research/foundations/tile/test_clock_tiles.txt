@@ -1,0 +1,1 @@
+blocks 431 symbols 24979299 bits 93636008 groups 1781041 maxgroups 16315 stops 41026 empty 6839 back 4487 cuts 189117

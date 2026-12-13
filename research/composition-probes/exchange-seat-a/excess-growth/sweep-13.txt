@@ -1,0 +1,60 @@
+13 (1, 1, 1) {0: 858} worst (0, ('aaaaaaaaaaabc', 0, 2)) 0s
+13 (1, 1, 2) {0: 657, 1: 6} worst (1, ('aabbccccccccc', 7, 12)) 0s
+13 (1, 1, 3) {} worst (-1, None) 0s
+13 (1, 2, 1) {0: 699, 1: 16} worst (1, ('aaaaabbbbbbbc', 12, 10)) 0s
+13 (1, 2, 2) {0: 585} worst (0, ('aaaaaaaaabbcc', 0, 3)) 0s
+13 (1, 2, 3) {0: 458, 1: 10} worst (1, ('aabbbbbcccccc', 2, 33)) 0s
+13 (1, 2, 4) {} worst (-1, None) 0s
+13 (1, 3, 1) {0: 272, 1: 14} worst (1, ('aaaabbbbbbbbc', 12, 5)) 0s
+13 (1, 3, 2) {0: 389, 1: 79} worst (1, ('aaaabbbbbbccc', 11, 38)) 0s
+13 (1, 3, 3) {0: 356, 1: 8} worst (1, ('aabbbbbbccccc', 7, 116)) 0s
+13 (1, 3, 4) {0: 269, 1: 4} worst (1, ('aabbbbbbccccc', 11, 29)) 0s
+13 (1, 3, 5) {} worst (-1, None) 0s
+13 (1, 4, 2) {0: 268, 1: 31} worst (1, ('aaabbbbbbbbcc', 11, 17)) 0s
+13 (1, 4, 3) {0: 249, 1: 24} worst (1, ('aabbbbbbbbccc', 11, 34)) 0s
+13 (1, 4, 4) {0: 182} worst (0, ('aaaabbbbbcccc', 0, 13)) 0s
+13 (1, 5, 3) {0: 162, 1: 7} worst (1, ('aabbbbbbbbccc', 11, 3)) 0s
+13 (2, 1, 1) {0: 657, 1: 6} worst (1, ('aaaaaaaaabbcc', 0, 12)) 0s
+13 (2, 1, 2) {0: 565, 1: 20} worst (1, ('aaaaaaaabbccc', 10, 33)) 0s
+13 (2, 1, 3) {0: 464, 1: 4} worst (1, ('aaaaaabbccccc', 8, 34)) 0s
+13 (2, 1, 4) {} worst (-1, None) 0s
+13 (2, 2, 1) {0: 585} worst (0, ('aaaaaaaaaabbc', 0, 21)) 0s
+13 (2, 2, 2) {0: 468} worst (0, ('aaaaaaaaabbcc', 0, 32)) 0s
+13 (2, 2, 3) {0: 359, 1: 5} worst (1, ('aaaabbbbccccc', 8, 223)) 1s
+13 (2, 2, 4) {0: 262, 1: 11} worst (1, ('aaaaabbcccccc', 5, 54)) 0s
+13 (2, 2, 5) {} worst (-1, None) 0s
+13 (2, 3, 1) {0: 399, 1: 69} worst (1, ('aaaaaaaaabbbc', 12, 14)) 0s
+13 (2, 3, 2) {0: 310, 1: 54} worst (1, ('aaaaaaabbbccc', 8, 62)) 1s
+13 (2, 3, 3) {0: 273} worst (0, ('aaaaaaabbbccc', 0, 30)) 1s
+13 (2, 3, 4) {0: 191, 1: 4} worst (1, ('aaaabbbbccccc', 7, 195)) 1s
+13 (2, 4, 1) {0: 269, 1: 30} worst (1, ('aaaaaaabbbbbc', 12, 9)) 0s
+13 (2, 4, 2) {0: 136, 1: 134, 2: 3} worst (2, ('aaabbbbbbcccc', 0, 157)) 0s
+13 (2, 4, 3) {0: 191, 1: 4} worst (1, ('aaaabbbbbbccc', 11, 163)) 1s
+13 (2, 5, 2) {0: 143, 1: 39} worst (1, ('aaaaabbbbbbcc', 12, 15)) 0s
+13 (3, 1, 1) {} worst (-1, None) 0s
+13 (3, 1, 2) {0: 457, 1: 11} worst (1, ('aaaaaaaaaabcc', 0, 38)) 0s
+13 (3, 1, 3) {0: 356, 1: 8} worst (1, ('aaaaaaaabcccc', 12, 120)) 0s
+13 (3, 1, 4) {0: 265, 1: 8} worst (1, ('aaaaaaaabcccc', 8, 22)) 0s
+13 (3, 1, 5) {} worst (-1, None) 0s
+13 (3, 2, 1) {0: 443, 1: 25} worst (1, ('aaaaaaaaaabbc', 0, 33)) 0s
+13 (3, 2, 2) {0: 357, 1: 7} worst (1, ('aaaaaaabbbccc', 6, 237)) 1s
+13 (3, 2, 3) {0: 273} worst (0, ('aaaaaaaabbccc', 0, 144)) 1s
+13 (3, 2, 4) {0: 194, 1: 1} worst (1, ('aaaaaaabbcccc', 11, 94)) 1s
+13 (3, 3, 1) {0: 364} worst (0, ('aaaaaaaaabbbc', 0, 62)) 0s
+13 (3, 3, 2) {0: 273} worst (0, ('aaaaaaaabbbcc', 0, 159)) 1s
+13 (3, 3, 3) {0: 195} worst (0, ('aaaaaaabbbccc', 0, 232)) 1s
+13 (3, 4, 1) {0: 250, 1: 23} worst (1, ('aaaaaaabbbbbc', 7, 99)) 0s
+13 (3, 4, 2) {0: 188, 1: 7} worst (1, ('aaaaaabbbbbcc', 10, 288)) 1s
+13 (3, 5, 1) {0: 162, 1: 7} worst (1, ('aaaaabbbbbbbc', 5, 36)) 0s
+13 (4, 1, 2) {} worst (-1, None) 0s
+13 (4, 1, 3) {0: 270, 1: 3} worst (1, ('aaaaaaaaabccc', 0, 61)) 0s
+13 (4, 1, 4) {0: 194, 1: 1} worst (1, ('aaaaaaaabcccc', 12, 75)) 0s
+13 (4, 2, 1) {} worst (-1, None) 0s
+13 (4, 2, 2) {0: 254, 1: 19} worst (1, ('aaaaaaaaabbcc', 0, 88)) 0s
+13 (4, 2, 3) {0: 194, 1: 1} worst (1, ('aaaaaaabbbccc', 6, 233)) 1s
+13 (4, 3, 1) {0: 264, 1: 9} worst (1, ('aaaaaaaaabbbc', 0, 47)) 0s
+13 (4, 3, 2) {0: 192, 1: 3} worst (1, ('aaaaaaaabbbcc', 0, 207)) 1s
+13 (4, 4, 1) {0: 181, 1: 1} worst (1, ('aaaaaaabbbbbc', 10, 137)) 0s
+13 (5, 1, 3) {} worst (-1, None) 0s
+13 (5, 2, 2) {} worst (-1, None) 0s
+13 (5, 3, 1) {} worst (-1, None) 0s

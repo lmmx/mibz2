@@ -1,0 +1,8 @@
+   47220  rules
+   20517  single use, short parent, later (disappears later)
+26836147  _gap_joins
+    6277  used more than once
+    9473  referenced by a band word
+      40  single use, short parent, next join (absorbable from birth)
+   10913  single use, long parent (child pointer kept)
+example ('block-0.L.bin', 378, (48, 120, 2, 121), 379, (378, 120, 3, 122))

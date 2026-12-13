@@ -1,0 +1,5 @@
+kind	statement	evidence	assumptions
+operation	RLE1 count edges (L row, value) and the exact decoded length are acquired before inversion over the decoder Psi table with no index: 2.45 ms for all 431 Wikidata x1 blocks, 0.237 of the shipped rle::unrle pass (10.32 ms), exact on every block	research/composition-probes/count-candidate-route/data/run2-blocks.csv	column path (bwt::build Psi table present); development host single thread; Wikidata x1
+observation	Building a run index for the same acquisition costs 7.56x the RLE1 pass (22.0x from the column), because Wikidata RLE1 is nearly a copy	research/composition-probes/count-candidate-route/data/run2-blocks.csv	development host single thread
+observation	Weighted RLE1 labels are run-constant on every Wikidata block (extra_gaps 0; r-hat = r = 15,148,086)	research/composition-probes/count-candidate-route/data/run2-blocks.csv	Wikidata x1, 431 blocks
+unknown	Share of rle::unrle time that is run discovery rather than copying, i.e. what the acquired counts could actually remove from the pass		

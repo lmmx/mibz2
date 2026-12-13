@@ -1,0 +1,25 @@
+All deterministic comparisons passed
+base0
+A/F med fourth 13th wins 1.0106 0.98541 1.09649 5
+A/R med fourth 13th wins 0.31045 0.29729 0.3267 16
+A/N med fourth 13th wins 0.64132 0.61824 0.68475 16
+base1
+A/F med fourth 13th wins 0.99925 0.96087 1.024 9
+A/R med fourth 13th wins 0.31107 0.30167 0.31735 16
+A/N med fourth 13th wins 0.64071 0.62902 0.65283 16
+target0
+A/F med fourth 13th wins 1.00436 0.97943 1.05524 7
+A/R med fourth 13th wins 0.31404 0.30802 0.31912 16
+A/N med fourth 13th wins 0.64865 0.63333 0.67799 16
+matched0
+A/F med fourth 13th wins 1.007 0.97637 1.04467 7
+A/R med fourth 13th wins 0.16134 0.15688 0.16641 16
+A/N med fourth 13th wins 0.28504 0.26964 0.29283 16
+matched1
+A/F med fourth 13th wins 1.05267 0.97452 1.10019 6
+A/R med fourth 13th wins 0.15507 0.1483 0.1664 16
+A/N med fourth 13th wins 0.29238 0.26313 0.30663 16
+target1
+A/F med fourth 13th wins 1.00706 0.96293 1.0743 6
+A/R med fourth 13th wins 0.3053 0.29405 0.32761 16
+A/N med fourth 13th wins 0.64264 0.61047 0.69041 16

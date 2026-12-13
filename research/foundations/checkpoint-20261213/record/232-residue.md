@@ -1,0 +1,29 @@
+## Cancel every possible result in the grammar itself · 00:33–00:38
+
+To do a rank experiment entirely inside a product of valid inputs, I wanted to remove the sector redundancy of §215. I started by trying to encode each variable letter as a longer word with a constant effect on the final check, but then realised that **a local linear change of basis during a computation can make the whole visible value invisible to the residue, in place**. This works even when the unknown result has arbitrary, deeply nonlinear dependence on the data, all the coordinates of the result are exposed in plain text and all the output locations contributing to the residue are fixed. The inverse also has to produce these additional bytes. A synthetic expressibility result.
+
+Use the §214 syntax with 34 instead of 10 segments. Let $M=2^h,\ \ell=h+1$, $N=34\ell M$ bytes. The finite example is h=11 (835,584 bytes). The infinite family uses h at least 64 and the scaled count, primary and size fields. Each segment starts with lane a and has h steps. At step r take the low bit of the lane, flip on an arbitrary control indexed by the remaining bits, emit this bit plus $2(r\bmod2)$, and rotate right with the new bit pushed in on the left. The h emitted low bits, least significant first, are the resulting lane. The next step emits the separator for the next segment. These are all distinct, numbered from 4 to 37.
+
+Keep the order of §214 except that 26 fixed segments numbered 3 through 28 (zero-based) follow the general programmable one numbered 2. The only other dependence of the last column on those controls is in the reflected inverse at number 31. The two passes $J_1,J_2$ followed in order realize bit reversal J. Namely $J_1(a)=J(a)\oplus(a\bmod 2^{\lfloor h/2\rfloor})$ and the second pass updates only the low member of each pair of mirror coordinates by its partner. Each pass uses the same prospective partner test as §50, with no change of a middle bit. The covered segments are
+$$
+ J_1,\ J_2,\ \Pi,\quad
+ T_1,T_1,\ldots,T_{13},T_{13},\quad
+ J_1,\ J_2,\ J\Pi^{-1}J,\ +1,\ I .
+$$
+Every T is an involution. An incoming lane x at the start of this sequence goes to x+1 at its end, modulo M, because $\Pi$ receives $Jx$ and its result $y=\Pi(Jx)$ after the T pairs is still y. This is a single orbit, whatever the independent control bits. The primary is $N-34M$ and the usual text is the complete reversal of the f spelling starting there. All the syntax and ordering arguments for §214 apply. In particular the ordered key lists are independent of the setting. Adjacent pair order depends on the setting or is constant. The two rows of a pair in the f step have successive ranks and differ only in the low bit. No run of four, regardless of the programme.
+
+### Choosing the T's
+
+Each T is identity except that a set of target coordinates is XORed with a prescribed linear function of the other, source coordinates. This makes it its own inverse. It uses just **one** h-step segment since none of its sources change in the segment. In the step for target r every linear combination of the sources is a predetermined entry of the control table.
+
+With $G=0x104c11db7$ regard residues as binary 32-vectors. A change at coordinate i in segment t contributes
+$$
+       C(t,i)=X^{8(\ell t+i)}\bmod G
+$$
+up to a common factor $X^{32+8\cdot34\ell x}$. Coordinates of y can only affect segments 2 through 30. Taking all T equal to identity for now, a particular input coordinate j of y contributes $D_j$, obtained by adding the corresponding columns of $C(t,\cdot)$ for t=2 through 28 and those of $C(29,\cdot)J_1$ and $C(30,\cdot)J$. The latter notation means composition of linear maps from h bits to 32.
+
+For j in the low $\lfloor h/2\rfloor$ coordinates set the j-th source columns of the first six shears so that the images in the **high** coordinates of t=3,5,...,13 have combined effect $D_j$. For the others use the **low** coordinates of t=15,17,...,27. This is two binary systems with many right hand sides. All the following even passes return the lane to y, hence cannot interfere. Superposition works even though one half is at times used as data and at others as a source. The two systems have rank 32 for h=11 (executable check). For h at least 64, 32 consecutive coordinates in a single segment on each side suffice. Indeed the map taking the eighth power on the ring modulo G is injective since G is squarefree (checked by the gcd with its formal derivative). The powers through 31 of X are a basis, so their eighth powers are a basis. The remaining shift is a unit.
+
+Thus every correction in the **input** is a fixed choice, known before seeing one switch. The CRC-32 of the actual ordinary plaintext is a single constant computable with all controls of $\Pi$ zero. Even one entire $34\ell$-byte part indexed by x has an affine action on a CRC accumulator independent of its y. The combined check is constant as well. This last fact is more than equality after an XOR across all the parts.
+
+Use 38 byte values. The two identical complete Huffman books assign length five to token numbers 0 through 23 and length six to 24 through 39. EOB is 39. The previous §214 argument for exactly one token per row in L still holds. A change of a pair in either free segment affects only the first token of that pair and the first of the next pair of its type. Both neighbours are in the very same list of alternating pairs, since each of the variable segments is bracketed by fixed segments at this key. Therefore changing tokens are only 0 or 2, **differing in a single bit at a fixed address**. The change is always an XOR of one or two controls of the same layer of $\Pi$, possibly complemented. The reflected layer is a copy with a reversed order of the index bits. Selectors, primary, even all code lengths and the exact compressed bit count are fixed. No correction depending on data is present in the acquisition.

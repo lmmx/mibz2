@@ -1,0 +1,61 @@
+{
+  "counts": {
+    "A": 7,
+    "K": 6,
+    "M": 2,
+    "U": 4,
+    "Z": 1,
+    "core_bytes": 1,
+    "dispatch": 1,
+    "distinct_factors": 1,
+    "factor_slices": 1,
+    "head_bytes": 5,
+    "internal": 2,
+    "literal": 4,
+    "merge": 2,
+    "needed_internal": 0,
+    "opened": 2,
+    "partial": 1,
+    "push": 1,
+    "seeds": 8,
+    "slices": 1,
+    "split": 1,
+    "tag": 3,
+    "terminal_bytes": 2,
+    "visits": 2
+  },
+  "encoded": [
+    97,
+    98,
+    99,
+    97,
+    98,
+    99,
+    120,
+    97,
+    98,
+    99,
+    97,
+    98,
+    99,
+    121
+  ],
+  "first": [
+    [
+      7,
+      13,
+      -7
+    ]
+  ],
+  "second": [],
+  "seeds": [
+    [
+      0,
+      7
+    ],
+    [
+      13,
+      14
+    ]
+  ]
+}

@@ -1,0 +1,32 @@
+=== CHECK 1: Theorem 1 (Generalized Concatenation Rigidity — 500 Random K x K Deficit-1 Trie Lifts) ===
+  500/500 random arbitrary-length/topology K x K deficit-1 lifts passed (0 violations of ALG <= K+M+g, OPT >= min(K+1+M, K+M+g), ratio <= 3/2).
+  Worst random ratio observed: 11/8 = 1.3750 at (K=7, M=8, g=7, ALG=22, OPT=16).
+  Exact attainment at M = g = K (3K/(2K+1) -> 3/2): K=2:6/5=1.2000, K=4:4/3=1.3333, K=8:24/17=1.4118, K=12:36/25=1.4400
+
+=== CHECK 2: Theorem 2A (Realizable Word Spine-Comb W_comb(3, B, D) — p = 0 Blowup -> B + 1) ===
+  B= 4, D= 30 (N= 360, exact OPT= 45): p0_(gdeg/ldeg/sideS)= 153 (3.400x!) | p1=p2=pinf= 45 (1.000x) | buy_both= 78 (1.733x)
+  B= 8, D= 60 (N=1440, OPT<=ub= 87): p0_(gdeg/ldeg/sideS)= 543 (6.241x!) | p1=p2=pinf= 87 (1.000x) | buy_both=162 (1.862x)
+  B=12, D=100 (N=3600, OPT<=ub=139): p0_(gdeg/ldeg/sideS)=1303 (9.374x!) | p1=p2=pinf=139 (1.000x) | buy_both=266 (1.914x)
+
+=== CHECK 3: Theorem 2B (Realizable Word Padded Degree-Ladder W_lad(K, delta) — p = inf Blowup -> Omega(K)) ===
+  K= 6, delta=15 (N=  50, exact OPT=109): pinf=  155 (1.422x!) | p0= 109 | buy_both= 134 (1.229x)
+  K= 8, delta=25 (N= 133, OPT<=p0=234): pinf=  535 (2.286x!) | p0= 234 | buy_both= 332 (1.419x)
+  K=10, delta=35 (N= 276, OPT<=p0=403): pinf= 1279 (3.174x!) | p0= 403 | buy_both= 614 (1.524x)
+  K=12, delta=45 (N= 495, OPT<=p0=616): pinf= 2507 (4.070x!) | p0= 616 | buy_both= 982 (1.594x)
+
+=== CHECK 3b: Abstract Degree-Ladder Control (p = inf -> Omega(K)) ===
+  Abstract K= 8, D=30 (OPT<=232): pinf=  556 (2.397x!) | p0= 232 | buy_both= 322 (1.388x)
+  Abstract K=12, D=50 (OPT<=588): pinf= 2500 (4.252x!) | p0= 588 | buy_both= 920 (1.565x)
+  Abstract K=16, D=60 (OPT<=944): pinf= 5708 (6.047x!) | p0= 944 | buy_both=1532 (1.623x)
+
+=== CHECK 4: Theorem 2C (Realizable Word Shifted Padded Degree-Ladder — p = 1/2, 1, 2 & Additive Blowup -> Omega(K)) ===
+  p_half (p=0.5) K=16, d0=200, r=11 (N=1204, OPT<= 538): alg= 1270 (2.361x!) | p0= 538 | buy_both= 676 (1.257x)
+  p_half (p=0.5) K=22, d0=300, r=15 (N=3212, OPT<= 848): alg= 2517 (2.968x!) | p0= 848 | buy_both=1080 (1.274x)
+  p1     (p=1  ) K=10, d0= 80, r= 6 (N= 269, OPT<= 282): alg=  522 (1.851x!) | p0= 282 | buy_both= 332 (1.177x)
+  p1     (p=1  ) K=14, d0=120, r= 9 (N= 785, OPT<= 466): alg= 1174 (2.519x!) | p0= 466 | buy_both= 550 (1.180x)
+  p2     (p=2  ) K=10, d0= 80, r= 6 (N= 269, OPT<= 478): alg= 1013 (2.119x!) | p0= 478 | buy_both= 614 (1.285x)
+  p2     (p=2  ) K=14, d0=120, r= 9 (N= 785, OPT<= 766): alg= 2284 (2.982x!) | p0= 766 | buy_both=1018 (1.329x)
+  add_12 (d-12*deg) K=10, delta=10 (N= 276, OPT<= 153): alg=  404 (2.641x!) | p0= 153 | buy_both= 222 (1.451x)
+  add_16 (d-16*deg) K=12, delta=14 (N= 495, OPT<= 244): alg=  833 (3.414x!) | p0= 244 | buy_both= 368 (1.508x)
+
+ALL CHECKS PASSED.

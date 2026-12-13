@@ -117,7 +117,7 @@ fn confirm(data: &[u8], q: usize, out: &mut Vec<u64>) {
 }
 
 /// The last probe offset (`q + 2 <= len`, `q` a multiple of 4), or 0 if none
-fn last_probe(len: usize) -> usize {
+pub(crate) fn last_probe(len: usize) -> usize {
     if len < 6 {
         0
     } else {
@@ -126,7 +126,7 @@ fn last_probe(len: usize) -> usize {
 }
 
 /// Every block magic whose probe `q` lies in `(from, to]` (both multiples of 4), ascending
-fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
+pub(crate) fn find_blocks(data: &[u8], from: usize, to: usize, out: &mut Vec<u64>) {
     let to = to.min(last_probe(data.len()));
     let mut q = from + 4;
     if q > to {

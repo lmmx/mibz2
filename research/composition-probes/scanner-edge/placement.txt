@@ -1,0 +1,16 @@
+end 6 4 CPU 4 verified
+end 6 0,2,3 CPU 3 verified
+end 6 0,1,2,3,4 CPU 4 verified
+end 6 0,1,2,3,4 CPU 4 denied, zero delivered
+end 7 4 CPU 4 verified
+end 7 0,2,3 CPU 3 verified
+end 7 0,1,2,3,4 CPU 4 verified
+end 7 0,1,2,3,4 CPU 4 denied, zero delivered
+inner 6 4 CPU 4 verified
+inner 6 0,2,3 CPU 2 verified
+inner 6 0,1,2,3,4 CPU 3 verified
+inner 6 0,1,2,3,4 CPU 3 denied, zero delivered
+inner 7 4 CPU 4 verified
+inner 7 0,2,3 CPU 2 verified
+inner 7 0,1,2,3,4 CPU 3 verified
+inner 7 0,1,2,3,4 CPU 3 denied, zero delivered

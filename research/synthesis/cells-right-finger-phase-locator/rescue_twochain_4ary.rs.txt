@@ -1,0 +1,1901 @@
+//! Rescue experiment for `cells-right-finger-phase-locator`:
+//! Tests three targeted rescues on top of the verified Right-Finger O(log k) Boundary Locator:
+//!   1. `opt_w16`: zero-allocation fast-path tag check in `push_path` (only walks down when a
+//!      non-zero tag is actually seen + `tag_count == 0` O(1) skip) + O(1) `k == 1` eager bypass
+//!      (skips `split_after` and avoids attaching lazy tags to single-band cuts).
+//!   2. `fourary_w16`: (1) + Immutable Two-Chain band words `(left_tag, base, right_tag)`
+//!      (zero `concat(tag, base)` during `push_down`) + 4-ary sharing-aware reverse one-scan
+//!      writer (`write_owned_4ary`) with W16 folding.
+//!   3. `fourary_pure`: (2) without W16 folding — directly measuring the unwritten 4-ary writer
+//!      and `1.257 r` node count from `docs/journal/monodromy/2026-11-10-rauzy-veech.md` §6.4
+//!      and `2026-11-16-loops.md` §4 on all 233 real Wikidata blocks.
+//!
+//! Usage (copied to examples/rescue_twochain_4ary.rs):
+//!   cargo run --release --example rescue_twochain_4ary -- test
+//!   cargo run --release --example rescue_twochain_4ary -- bench <wikidata.bz2> [EVERY] [MIN_ROWS] [REPS]
+//!   cargo run --release --example rescue_twochain_4ary -- cachegrind <wikidata.bz2> <ARM> [LIMIT]
+
+use mibz2::bwt::{build, walk, ForcedCells, ForcedLazyCells, InverseBwt, TVector};
+use mibz2::runs::{self, Runs};
+use mibz2::stream::{Event, Scanner, SliceSource};
+use mibz2::{mtf, Kernels};
+use std::time::Instant;
+
+const NIL: u32 = u32::MAX;
+const MARK_BIT: u32 = 1 << 31;
+const WIDTH_MASK: u32 = !MARK_BIT;
+const IS_RULE: u64 = 1 << 63;
+const SMALL: u32 = 16;
+const SHIFT: usize = 1;
+
+#[inline(always)]
+fn prio(id: u32) -> u32 {
+    let mut x = id.wrapping_add(0x9E37_79B9);
+    x = (x ^ (x >> 16)).wrapping_mul(0x85EB_CA6B);
+    x = (x ^ (x >> 13)).wrapping_mul(0xC2B2_AE35);
+    x ^ (x >> 16)
+}
+
+#[derive(Clone, Copy, Default, Debug)]
+struct Node {
+    left: u32,
+    right: u32,
+    parent: u32,
+    band: u32,
+    width_mark: u32,
+    sum_mark: u32,
+    tag: u64,
+}
+
+#[derive(Clone, Default, Debug)]
+struct Counters {
+    elem_cuts: u64,
+    outer_iters: u64,
+    phases_ge2: u64,
+    phase_cuts_ge2: u64,
+    k1_bypassed: u64,
+    ties: u64,
+    mark_cuts: u64,
+    closures: u64,
+    push_path_calls: u64,
+    push_path_skipped_zero_tags: u64,
+    push_path_clean_climb: u64,
+    push_path_dirty_climb: u64,
+    tag_applies: u64,
+    tag_pushdowns: u64,
+    tag_composes: u64,
+    /// Total word nodes (inline W16 + rules) constructed
+    words_built: u64,
+    words_w16: u64,
+    rules_created: u64,
+    rules_arity: [u64; 5], // index 2, 3, 4
+    arena_bytes: u64,
+    writer_reachable: u64,
+    writer_arena_writes: u64,
+    writer_commands: u64,
+    writer_copied_bytes: u64,
+    max_cmds_ratio_x1000: u64,
+}
+
+impl Counters {
+    fn add_from(&mut self, o: &Counters) {
+        self.elem_cuts += o.elem_cuts;
+        self.outer_iters += o.outer_iters;
+        self.phases_ge2 += o.phases_ge2;
+        self.phase_cuts_ge2 += o.phase_cuts_ge2;
+        self.k1_bypassed += o.k1_bypassed;
+        self.ties += o.ties;
+        self.mark_cuts += o.mark_cuts;
+        self.closures += o.closures;
+        self.push_path_calls += o.push_path_calls;
+        self.push_path_skipped_zero_tags += o.push_path_skipped_zero_tags;
+        self.push_path_clean_climb += o.push_path_clean_climb;
+        self.push_path_dirty_climb += o.push_path_dirty_climb;
+        self.tag_applies += o.tag_applies;
+        self.tag_pushdowns += o.tag_pushdowns;
+        self.tag_composes += o.tag_composes;
+        self.words_built += o.words_built;
+        self.words_w16 += o.words_w16;
+        self.rules_created += o.rules_created;
+        for i in 0..5 {
+            self.rules_arity[i] += o.rules_arity[i];
+        }
+        self.arena_bytes += o.arena_bytes;
+        self.writer_reachable += o.writer_reachable;
+        self.writer_arena_writes += o.writer_arena_writes;
+        self.writer_commands += o.writer_commands;
+        self.writer_copied_bytes += o.writer_copied_bytes;
+        if o.max_cmds_ratio_x1000 > self.max_cmds_ratio_x1000 {
+            self.max_cmds_ratio_x1000 = o.max_cmds_ratio_x1000;
+        }
+    }
+}
+
+struct WordStore4<const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool> {
+    arena: Vec<u8>,
+    /// 4-ary rules `[c0, c1, c2, c3]` (trailing unused slots are `0`).
+    /// When `TWO_CHAIN == false`, only `[c0, c1, 0, 0]` is used (pure binary).
+    rules: Vec<[u64; 4]>,
+    /// Per-band word components:
+    /// - When `TWO_CHAIN == false`: only `base[b]` is used (`left` and `right` stay 0).
+    /// - When `TWO_CHAIN == true`: true word is `left[b] · base[b] · right[b]`.
+    left: Vec<u64>,
+    base: Vec<u64>,
+    right: Vec<u64>,
+}
+
+impl<const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>
+    WordStore4<W16_FOLD, TWO_CHAIN, COUNT>
+{
+    fn new() -> Self {
+        let mut arena = Vec::with_capacity(1 << 20);
+        for b in 0u16..256 {
+            arena.push(b as u8);
+        }
+        Self {
+            arena,
+            rules: Vec::with_capacity(1 << 18),
+            left: Vec::with_capacity(1 << 17),
+            base: Vec::with_capacity(1 << 17),
+            right: Vec::with_capacity(1 << 17),
+        }
+    }
+
+    fn reset(&mut self, r: usize) {
+        self.arena.truncate(256);
+        self.rules.clear();
+        self.left.clear();
+        self.base.clear();
+        self.right.clear();
+        self.base.reserve(r);
+        if TWO_CHAIN {
+            self.left.resize(r, 0);
+            self.right.resize(r, 0);
+        }
+    }
+
+    #[inline(always)]
+    fn literal(byte: u8, marked: bool) -> u64 {
+        let lm = 1u32 | if marked { MARK_BIT } else { 0 };
+        (lm as u64) | ((byte as u64) << 32)
+    }
+
+    #[inline(always)]
+    fn concat2(&mut self, a: u64, b: u64, c: &mut Counters) -> u64 {
+        if a == 0 {
+            return b;
+        }
+        if b == 0 {
+            return a;
+        }
+        if COUNT {
+            c.words_built += 1;
+        }
+        let la = a as u32;
+        let lb = b as u32;
+        let mark = (la | lb) & MARK_BIT;
+        let len = (la & WIDTH_MASK) + (lb & WIDTH_MASK);
+        if W16_FOLD && mark == 0 && len <= SMALL {
+            debug_assert!((a & IS_RULE) == 0 && (b & IS_RULE) == 0);
+            let off = self.arena.len();
+            let oa = (a >> 32) as usize;
+            let ob = (b >> 32) as usize;
+            let lla = la as usize;
+            let llb = lb as usize;
+            self.arena.reserve(lla + llb);
+            self.arena.extend_from_within(oa..oa + lla);
+            self.arena.extend_from_within(ob..ob + llb);
+            if COUNT {
+                c.words_w16 += 1;
+                c.arena_bytes += (lla + llb) as u64;
+            }
+            return (len as u64) | ((off as u64) << 32);
+        }
+        let rid = self.rules.len();
+        self.rules.push([a, b, 0, 0]);
+        if COUNT {
+            c.rules_created += 1;
+            c.rules_arity[2] += 1;
+        }
+        ((len | mark) as u64) | ((rid as u64) << 32) | IS_RULE
+    }
+
+    /// Pack 1..=6 non-empty word descriptors into one descriptor (W16 inline if unmarked & <=16 B,
+    /// else a single 4-ary rule if <=4 parts, else two 4-ary rules for 5..=6 parts).
+    #[inline]
+    fn pack_parts(&mut self, parts: &[u64], c: &mut Counters) -> u64 {
+        let m = parts.len();
+        debug_assert!(m >= 1 && m <= 6);
+        if m == 1 {
+            return parts[0];
+        }
+        if m == 2 {
+            return self.concat2(parts[0], parts[1], c);
+        }
+        let mut len = 0u32;
+        let mut mark = 0u32;
+        for &p in parts {
+            let lp = p as u32;
+            len += lp & WIDTH_MASK;
+            mark |= lp & MARK_BIT;
+        }
+        if W16_FOLD && mark == 0 && len <= SMALL {
+            let off = self.arena.len();
+            self.arena.reserve(len as usize);
+            for &p in parts {
+                debug_assert!((p & IS_RULE) == 0);
+                let op = (p >> 32) as usize;
+                let lp = p as u32 as usize;
+                self.arena.extend_from_within(op..op + lp);
+            }
+            if COUNT {
+                c.words_built += 1;
+                c.words_w16 += 1;
+                c.arena_bytes += len as u64;
+            }
+            return (len as u64) | ((off as u64) << 32);
+        }
+        if m <= 4 {
+            let mut rec = [0u64; 4];
+            for i in 0..m {
+                rec[i] = parts[i];
+            }
+            let rid = self.rules.len();
+            self.rules.push(rec);
+            if COUNT {
+                c.words_built += 1;
+                c.rules_created += 1;
+                c.rules_arity[m] += 1;
+            }
+            return ((len | mark) as u64) | ((rid as u64) << 32) | IS_RULE;
+        }
+        // m == 5 or 6: fold first 3 into one 3-ary rule, then combine with remaining 2..=3 parts
+        let first = self.pack_parts(&parts[0..3], c);
+        let mut rem = [0u64; 4];
+        rem[0] = first;
+        let mut k = 1;
+        for &p in &parts[3..m] {
+            rem[k] = p;
+            k += 1;
+        }
+        self.pack_parts(&rem[0..k], c)
+    }
+
+    #[inline(always)]
+    fn apply_band_left(&mut self, band: usize, tag: u64, c: &mut Counters) {
+        if TWO_CHAIN {
+            let old = self.left[band];
+            if old == 0 {
+                self.left[band] = tag;
+            } else {
+                self.left[band] = self.concat2(tag, old, c);
+            }
+        } else {
+            let old = self.base[band];
+            self.base[band] = self.concat2(tag, old, c);
+        }
+    }
+
+    #[inline(always)]
+    fn apply_band_right(&mut self, band: usize, tag: u64, c: &mut Counters) {
+        if TWO_CHAIN {
+            let old = self.right[band];
+            if old == 0 {
+                self.right[band] = tag;
+            } else {
+                self.right[band] = self.concat2(old, tag, c);
+            }
+        } else {
+            let old = self.base[band];
+            self.base[band] = self.concat2(old, tag, c);
+        }
+    }
+
+    /// Materialize a single band's `(left, base, right)` into one descriptor (clearing `left` and `right`).
+    #[inline(always)]
+    fn materialize_band(&mut self, band: usize, c: &mut Counters) -> u64 {
+        if !TWO_CHAIN {
+            return self.base[band];
+        }
+        let l = self.left[band];
+        let m = self.base[band];
+        let r = self.right[band];
+        if l == 0 && r == 0 {
+            return m;
+        }
+        self.left[band] = 0;
+        self.right[band] = 0;
+        let mut parts = [0u64; 3];
+        let mut k = 0;
+        if l != 0 {
+            parts[k] = l;
+            k += 1;
+        }
+        parts[k] = m;
+        k += 1;
+        if r != 0 {
+            parts[k] = r;
+            k += 1;
+        }
+        let w = self.pack_parts(&parts[0..k], c);
+        self.base[band] = w;
+        w
+    }
+
+    /// Combine two bands `a` and `b` at a tie or marked cut directly into one descriptor
+    /// without intermediate `(left, base, right)` materializations!
+    #[inline(always)]
+    fn combine_bands(&mut self, a: usize, b: usize, c: &mut Counters) -> u64 {
+        if !TWO_CHAIN {
+            return self.concat2(self.base[a], self.base[b], c);
+        }
+        let mut parts = [0u64; 6];
+        let mut k = 0;
+        let la = self.left[a];
+        if la != 0 {
+            parts[k] = la;
+            k += 1;
+        }
+        parts[k] = self.base[a];
+        k += 1;
+        let ra = self.right[a];
+        if ra != 0 {
+            parts[k] = ra;
+            k += 1;
+        }
+        let lb = self.left[b];
+        if lb != 0 {
+            parts[k] = lb;
+            k += 1;
+        }
+        parts[k] = self.base[b];
+        k += 1;
+        let rb = self.right[b];
+        if rb != 0 {
+            parts[k] = rb;
+            k += 1;
+        }
+        self.pack_parts(&parts[0..k], c)
+    }
+
+    #[allow(dead_code)]
+    fn expand_word(&self, w: u64, out: &mut Vec<u8>) {
+        if w == 0 {
+            return;
+        }
+        let mut stack = vec![w];
+        while let Some(cur) = stack.pop() {
+            if (cur & IS_RULE) == 0 {
+                let len = (cur as u32 & WIDTH_MASK) as usize;
+                let off = (cur >> 32) as usize;
+                out.extend_from_slice(&self.arena[off..off + len]);
+            } else {
+                let rid = ((cur >> 32) & 0x7FFF_FFFF) as usize;
+                let rec = self.rules[rid];
+                for i in (0..4).rev() {
+                    if rec[i] != 0 {
+                        stack.push(rec[i]);
+                    }
+                }
+            }
+        }
+    }
+}
+
+struct OrderTreap {
+    nodes: Vec<Node>,
+    root: u32,
+    tail: u32,
+    /// Number of nodes currently holding a non-zero lazy tag in this tree.
+    tag_count: u32,
+    path: Vec<u32>,
+    stack: Vec<u32>,
+}
+
+impl OrderTreap {
+    fn new() -> Self {
+        Self {
+            nodes: Vec::with_capacity(1 << 17),
+            root: NIL,
+            tail: NIL,
+            tag_count: 0,
+            path: Vec::with_capacity(128),
+            stack: Vec::with_capacity(128),
+        }
+    }
+
+    fn build_from_slice(&mut self, bands: &[u32], widths: &[u32], mark_band: u32) {
+        let r = bands.len();
+        self.nodes.clear();
+        self.nodes.reserve(r);
+        self.stack.clear();
+        self.tag_count = 0;
+        for i in 0..r {
+            let b = bands[i];
+            let wm = widths[i] | if b == mark_band { MARK_BIT } else { 0 };
+            self.nodes.push(Node {
+                left: NIL,
+                right: NIL,
+                parent: NIL,
+                band: b,
+                width_mark: wm,
+                sum_mark: wm,
+                tag: 0,
+            });
+            let id = i as u32;
+            let p_id = prio(id);
+            let mut last = NIL;
+            while let Some(&top) = self.stack.last() {
+                if prio(top) < p_id {
+                    self.stack.pop();
+                    self.recompute(top);
+                    last = top;
+                } else {
+                    break;
+                }
+            }
+            if last != NIL {
+                self.nodes[i].left = last;
+                self.nodes[last as usize].parent = id;
+            }
+            if let Some(&top) = self.stack.last() {
+                self.nodes[top as usize].right = id;
+                self.nodes[id as usize].parent = top;
+            }
+            self.stack.push(id);
+        }
+        while let Some(top) = self.stack.pop() {
+            self.recompute(top);
+            if self.stack.is_empty() {
+                self.root = top;
+            }
+        }
+        self.tail = if r == 0 { NIL } else { (r - 1) as u32 };
+    }
+
+    #[inline(always)]
+    fn recompute(&mut self, u: u32) {
+        let n = self.nodes[u as usize];
+        let mut sm = n.width_mark;
+        if n.left != NIL {
+            let lsm = self.nodes[n.left as usize].sum_mark;
+            sm = ((sm & WIDTH_MASK) + (lsm & WIDTH_MASK)) | ((sm | lsm) & MARK_BIT);
+        }
+        if n.right != NIL {
+            let rsm = self.nodes[n.right as usize].sum_mark;
+            sm = ((sm & WIDTH_MASK) + (rsm & WIDTH_MASK)) | ((sm | rsm) & MARK_BIT);
+        }
+        self.nodes[u as usize].sum_mark = sm;
+    }
+
+    #[inline(always)]
+    fn apply_tag<const IS_LEFT: bool, const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        tag: u64,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) {
+        if u == NIL || tag == 0 {
+            return;
+        }
+        debug_assert!((self.nodes[u as usize].sum_mark & MARK_BIT) == 0);
+        if COUNT {
+            c.tag_applies += 1;
+        }
+        let cur = self.nodes[u as usize].tag;
+        if cur == 0 {
+            self.nodes[u as usize].tag = tag;
+            self.tag_count += 1;
+        } else {
+            if COUNT {
+                c.tag_composes += 1;
+            }
+            self.nodes[u as usize].tag = if IS_LEFT {
+                words.concat2(tag, cur, c)
+            } else {
+                words.concat2(cur, tag, c)
+            };
+        }
+    }
+
+    #[inline(always)]
+    fn push_down<const IS_LEFT: bool, const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) {
+        let tag = self.nodes[u as usize].tag;
+        if tag == 0 {
+            return;
+        }
+        self.nodes[u as usize].tag = 0;
+        self.tag_count -= 1;
+        if COUNT {
+            c.tag_pushdowns += 1;
+        }
+        let band = self.nodes[u as usize].band as usize;
+        if IS_LEFT {
+            words.apply_band_left(band, tag, c);
+        } else {
+            words.apply_band_right(band, tag, c);
+        }
+        let l = self.nodes[u as usize].left;
+        let r = self.nodes[u as usize].right;
+        if l != NIL {
+            self.apply_tag::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(l, tag, words, c);
+        }
+        if r != NIL {
+            self.apply_tag::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(r, tag, words, c);
+        }
+    }
+
+    /// Optimized `push_path`:
+    /// - O(1) instant return when `self.tag_count == 0`.
+    /// - Single read-only upward climb checking `tag != 0` with ZERO Vec writes;
+    ///   only pushes down top-down if at least one ancestor actually holds a tag!
+    #[inline(always)]
+    fn push_path_fast<const IS_LEFT: bool, const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) {
+        if COUNT {
+            c.push_path_calls += 1;
+        }
+        if self.tag_count == 0 {
+            if COUNT {
+                c.push_path_skipped_zero_tags += 1;
+            }
+            return;
+        }
+        let mut cur = u;
+        let mut highest_dirty = NIL;
+        while cur != NIL {
+            if self.nodes[cur as usize].tag != 0 {
+                highest_dirty = cur;
+            }
+            cur = self.nodes[cur as usize].parent;
+        }
+        if highest_dirty == NIL {
+            if COUNT {
+                c.push_path_clean_climb += 1;
+            }
+            return;
+        }
+        if COUNT {
+            c.push_path_dirty_climb += 1;
+        }
+        self.path.clear();
+        let mut cur = u;
+        loop {
+            self.path.push(cur);
+            if cur == highest_dirty {
+                break;
+            }
+            cur = self.nodes[cur as usize].parent;
+        }
+        for i in (0..self.path.len()).rev() {
+            let v = self.path[i];
+            self.push_down::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(v, words, c);
+        }
+    }
+
+    /// Climb from `u` to root computing `right_mass(u)` AND pushing down tags ONLY if any tag is seen.
+    #[inline]
+    fn push_path_and_right_mass_fast<
+        const IS_LEFT: bool,
+        const W16_FOLD: bool,
+        const TWO_CHAIN: bool,
+        const COUNT: bool,
+    >(
+        &mut self,
+        u: u32,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) -> u32 {
+        let mut cur = u;
+        let mut highest_dirty = if self.nodes[cur as usize].tag != 0 {
+            cur
+        } else {
+            NIL
+        };
+        let mut right_mass = {
+            let r = self.nodes[u as usize].right;
+            if r != NIL {
+                self.nodes[r as usize].sum_mark & WIDTH_MASK
+            } else {
+                0
+            }
+        };
+        while self.nodes[cur as usize].parent != NIL {
+            let p = self.nodes[cur as usize].parent;
+            if self.nodes[p as usize].left == cur {
+                right_mass += self.nodes[p as usize].width_mark & WIDTH_MASK;
+                let pr = self.nodes[p as usize].right;
+                if pr != NIL {
+                    right_mass += self.nodes[pr as usize].sum_mark & WIDTH_MASK;
+                }
+            }
+            cur = p;
+            if self.nodes[cur as usize].tag != 0 {
+                highest_dirty = cur;
+            }
+        }
+        if highest_dirty != NIL {
+            self.path.clear();
+            let mut cur = u;
+            loop {
+                self.path.push(cur);
+                if cur == highest_dirty {
+                    break;
+                }
+                cur = self.nodes[cur as usize].parent;
+            }
+            for i in (0..self.path.len()).rev() {
+                let v = self.path[i];
+                self.push_down::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(v, words, c);
+            }
+        }
+        right_mass
+    }
+
+    #[inline]
+    fn set_width_mark(&mut self, u: u32, wm: u32) {
+        self.nodes[u as usize].width_mark = wm;
+        let mut cur = u;
+        while cur != NIL {
+            self.recompute(cur);
+            cur = self.nodes[cur as usize].parent;
+        }
+    }
+
+    #[inline]
+    fn sub_width(&mut self, u: u32, delta: u32) {
+        let old = self.nodes[u as usize].width_mark;
+        self.nodes[u as usize].width_mark = ((old & WIDTH_MASK) - delta) | (old & MARK_BIT);
+        let mut cur = u;
+        while cur != NIL {
+            self.recompute(cur);
+            cur = self.nodes[cur as usize].parent;
+        }
+    }
+
+    #[inline]
+    fn pop_tail(&mut self) -> u32 {
+        let t = self.tail;
+        debug_assert!(t != NIL && self.nodes[t as usize].right == NIL && self.nodes[t as usize].tag == 0);
+        let p = self.nodes[t as usize].parent;
+        let l = self.nodes[t as usize].left;
+        self.nodes[t as usize].parent = NIL;
+        self.nodes[t as usize].left = NIL;
+        self.nodes[t as usize].sum_mark = self.nodes[t as usize].width_mark;
+        if p == NIL {
+            self.root = l;
+            if l != NIL {
+                self.nodes[l as usize].parent = NIL;
+            }
+        } else {
+            self.nodes[p as usize].right = l;
+            if l != NIL {
+                self.nodes[l as usize].parent = p;
+            }
+            let mut cur = p;
+            while cur != NIL {
+                self.recompute(cur);
+                cur = self.nodes[cur as usize].parent;
+            }
+        }
+        if l != NIL {
+            let mut cur = l;
+            while self.nodes[cur as usize].right != NIL {
+                cur = self.nodes[cur as usize].right;
+            }
+            self.tail = cur;
+        } else {
+            self.tail = p;
+        }
+        t
+    }
+
+    /// Right-Finger O(log k) lookup returning `(stop_node, suffix_mass)`.
+    /// Note: `suffix_mass == width(tail)` iff `k == 1`!
+    #[inline]
+    fn find_stopping_band_finger(&self, limit: u32) -> (u32, u32) {
+        let mut cur = self.tail;
+        let mut acc = self.nodes[cur as usize].width_mark & WIDTH_MASK;
+        let mut descend_root = NIL;
+        let l0 = self.nodes[cur as usize].left;
+        if l0 != NIL {
+            let lsm = self.nodes[l0 as usize].sum_mark;
+            if (lsm & MARK_BIT) != 0 || acc + (lsm & WIDTH_MASK) > limit {
+                descend_root = l0;
+            } else {
+                acc += lsm & WIDTH_MASK;
+            }
+        }
+        if descend_root == NIL {
+            loop {
+                let p = self.nodes[cur as usize].parent;
+                let pwm = self.nodes[p as usize].width_mark;
+                if (pwm & MARK_BIT) != 0 || acc + (pwm & WIDTH_MASK) > limit {
+                    return (p, acc);
+                }
+                acc += pwm & WIDTH_MASK;
+                let pl = self.nodes[p as usize].left;
+                if pl != NIL {
+                    let lsm = self.nodes[pl as usize].sum_mark;
+                    if (lsm & MARK_BIT) != 0 || acc + (lsm & WIDTH_MASK) > limit {
+                        descend_root = pl;
+                        break;
+                    }
+                    acc += lsm & WIDTH_MASK;
+                }
+                cur = p;
+            }
+        }
+        let mut u = descend_root;
+        loop {
+            let r = self.nodes[u as usize].right;
+            if r != NIL {
+                let rsm = self.nodes[r as usize].sum_mark;
+                if (rsm & MARK_BIT) != 0 || acc + (rsm & WIDTH_MASK) > limit {
+                    u = r;
+                    continue;
+                }
+                acc += rsm & WIDTH_MASK;
+            }
+            let uwm = self.nodes[u as usize].width_mark;
+            if (uwm & MARK_BIT) != 0 || acc + (uwm & WIDTH_MASK) > limit {
+                return (u, acc);
+            }
+            acc += uwm & WIDTH_MASK;
+            u = self.nodes[u as usize].left;
+        }
+    }
+
+    #[inline]
+    fn split_after<const IS_LEFT: bool, const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>(
+        &mut self,
+        u: u32,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) -> (u32, u32) {
+        self.push_path_fast::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(u, words, c);
+        let mut left = u;
+        let mut right = self.nodes[u as usize].right;
+        if right != NIL {
+            self.nodes[right as usize].parent = NIL;
+            self.nodes[u as usize].right = NIL;
+        }
+        let mut p = self.nodes[u as usize].parent;
+        self.nodes[u as usize].parent = NIL;
+        self.recompute(u);
+        let mut child = u;
+        while p != NIL {
+            let gp = self.nodes[p as usize].parent;
+            if self.nodes[p as usize].right == child {
+                self.nodes[p as usize].right = left;
+                if left != NIL {
+                    self.nodes[left as usize].parent = p;
+                }
+                self.nodes[p as usize].parent = NIL;
+                self.recompute(p);
+                left = p;
+            } else {
+                self.nodes[p as usize].left = right;
+                if right != NIL {
+                    self.nodes[right as usize].parent = p;
+                }
+                self.nodes[p as usize].parent = NIL;
+                self.recompute(p);
+                right = p;
+            }
+            child = p;
+            p = gp;
+        }
+        (left, right)
+    }
+
+    #[inline]
+    fn join<const IS_LEFT: bool, const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>(
+        &mut self,
+        mut a: u32,
+        mut b: u32,
+        words: &mut WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+        c: &mut Counters,
+    ) -> u32 {
+        if a == NIL {
+            return b;
+        }
+        if b == NIL {
+            return a;
+        }
+        self.path.clear();
+        let mut root = NIL;
+        let mut prev = NIL;
+        let mut prev_is_right = false;
+        while a != NIL && b != NIL {
+            if prio(a) >= prio(b) {
+                self.push_down::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(a, words, c);
+                if prev == NIL {
+                    root = a;
+                    self.nodes[a as usize].parent = NIL;
+                } else if prev_is_right {
+                    self.nodes[prev as usize].right = a;
+                    self.nodes[a as usize].parent = prev;
+                } else {
+                    self.nodes[prev as usize].left = a;
+                    self.nodes[a as usize].parent = prev;
+                }
+                self.path.push(a);
+                prev = a;
+                prev_is_right = true;
+                a = self.nodes[a as usize].right;
+            } else {
+                self.push_down::<IS_LEFT, W16_FOLD, TWO_CHAIN, COUNT>(b, words, c);
+                if prev == NIL {
+                    root = b;
+                    self.nodes[b as usize].parent = NIL;
+                } else if prev_is_right {
+                    self.nodes[prev as usize].right = b;
+                    self.nodes[b as usize].parent = prev;
+                } else {
+                    self.nodes[prev as usize].left = b;
+                    self.nodes[b as usize].parent = prev;
+                }
+                self.path.push(b);
+                prev = b;
+                prev_is_right = false;
+                b = self.nodes[b as usize].left;
+            }
+        }
+        let rem = if a != NIL { a } else { b };
+        if prev_is_right {
+            self.nodes[prev as usize].right = rem;
+        } else {
+            self.nodes[prev as usize].left = rem;
+        }
+        if rem != NIL {
+            self.nodes[rem as usize].parent = prev;
+        }
+        for i in (0..self.path.len()).rev() {
+            let v = self.path[i];
+            self.recompute(v);
+        }
+        root
+    }
+
+    fn subtree_count(&self, u: u32) -> usize {
+        if u == NIL {
+            return 0;
+        }
+        let mut cnt = 0usize;
+        let mut st = vec![u];
+        while let Some(v) = st.pop() {
+            cnt += 1;
+            let l = self.nodes[v as usize].left;
+            let r = self.nodes[v as usize].right;
+            if l != NIL {
+                st.push(l);
+            }
+            if r != NIL {
+                st.push(r);
+            }
+        }
+        cnt
+    }
+}
+
+struct InitialBands {
+    widths: Vec<u32>,
+    bytes: Vec<u8>,
+    bot_order: Vec<u32>,
+    mark_band: u32,
+}
+
+fn extract_bands_from_last(last: &[u8], orig_ptr: u32) -> InitialBands {
+    let n = last.len();
+    let mut widths = Vec::new();
+    let mut bytes = Vec::new();
+    let mut mark_band = 0u32;
+    let mut i = 0;
+    while i < n {
+        let c = last[i];
+        let start = i;
+        while i < n && last[i] == c {
+            i += 1;
+        }
+        if (orig_ptr as usize) >= start && (orig_ptr as usize) < i {
+            let off = orig_ptr as usize - start;
+            if off > 0 {
+                widths.push(off as u32);
+                bytes.push(c);
+            }
+            mark_band = widths.len() as u32;
+            widths.push(1);
+            bytes.push(c);
+            let rem = i - (orig_ptr as usize) - 1;
+            if rem > 0 {
+                widths.push(rem as u32);
+                bytes.push(c);
+            }
+        } else {
+            widths.push((i - start) as u32);
+            bytes.push(c);
+        }
+    }
+    let r = widths.len();
+    let mut cnt = [0u32; 257];
+    for &b in &bytes {
+        cnt[b as usize + 1] += 1;
+    }
+    for k in 0..256 {
+        cnt[k + 1] += cnt[k];
+    }
+    let mut bot_order = vec![0u32; r];
+    for (id, &b) in bytes.iter().enumerate() {
+        let pos = cnt[b as usize] as usize;
+        cnt[b as usize] += 1;
+        bot_order[pos] = id as u32;
+    }
+    InitialBands {
+        widths,
+        bytes,
+        bot_order,
+        mark_band,
+    }
+}
+
+#[derive(Default, Debug, Clone)]
+struct PhaseTimings {
+    build_ns: u64,
+    induce_ns: u64,
+    writer_scan_ns: u64,
+    writer_copy_ns: u64,
+}
+
+impl PhaseTimings {
+    fn total_ns(&self) -> u64 {
+        self.build_ns + self.induce_ns + self.writer_scan_ns + self.writer_copy_ns
+    }
+}
+
+struct RescueEngine<const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool> {
+    top: OrderTreap,
+    bot: OrderTreap,
+    words: WordStore4<W16_FOLD, TWO_CHAIN, COUNT>,
+    top_handle: Vec<u32>,
+    bot_handle: Vec<u32>,
+    pos: Vec<u32>,
+    cmds: Vec<(u64, u32)>,
+    top_ids: Vec<u32>,
+    bot_w: Vec<u32>,
+}
+
+impl<const W16_FOLD: bool, const TWO_CHAIN: bool, const COUNT: bool>
+    RescueEngine<W16_FOLD, TWO_CHAIN, COUNT>
+{
+    fn new() -> Self {
+        Self {
+            top: OrderTreap::new(),
+            bot: OrderTreap::new(),
+            words: WordStore4::new(),
+            top_handle: Vec::with_capacity(1 << 17),
+            bot_handle: Vec::with_capacity(1 << 17),
+            pos: Vec::with_capacity(1 << 18),
+            cmds: Vec::with_capacity(1 << 17),
+            top_ids: Vec::with_capacity(1 << 17),
+            bot_w: Vec::with_capacity(1 << 17),
+        }
+    }
+
+    fn init(&mut self, init: &InitialBands) {
+        let r = init.widths.len();
+        self.words.reset(r);
+        self.top_handle.clear();
+        self.top_handle.resize(r, NIL);
+        self.bot_handle.clear();
+        self.bot_handle.resize(r, NIL);
+        self.top_ids.clear();
+        for i in 0..r {
+            let id = i as u32;
+            self.top_ids.push(id);
+            self.top_handle[i] = id;
+            self.words
+                .base
+                .push(WordStore4::<W16_FOLD, TWO_CHAIN, COUNT>::literal(
+                    init.bytes[i],
+                    id == init.mark_band,
+                ));
+        }
+        self.bot_w.clear();
+        for (bot_idx, &band) in init.bot_order.iter().enumerate() {
+            self.bot_handle[band as usize] = bot_idx as u32;
+            self.bot_w.push(init.widths[band as usize]);
+        }
+        self.top
+            .build_from_slice(&self.top_ids, &init.widths, init.mark_band);
+        self.bot
+            .build_from_slice(&init.bot_order, &self.bot_w, init.mark_band);
+    }
+
+    #[inline(never)]
+    fn induce(&mut self, c: &mut Counters) -> u64 {
+        loop {
+            if COUNT {
+                c.outer_iters += 1;
+            }
+            let ta = self.top.tail;
+            let bb = self.bot.tail;
+            let a = self.top.nodes[ta as usize].band;
+            let b = self.bot.nodes[bb as usize].band;
+
+            // 1. Self-closure
+            if a == b {
+                if COUNT {
+                    c.closures += 1;
+                }
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(ta, &mut self.words, c);
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(bb, &mut self.words, c);
+                let marked = (self.top.nodes[ta as usize].width_mark & MARK_BIT) != 0;
+                if marked {
+                    return self.words.materialize_band(a as usize, c);
+                }
+                self.top.pop_tail();
+                self.bot.pop_tail();
+                continue;
+            }
+
+            let awm = self.top.nodes[ta as usize].width_mark;
+            let bwm = self.bot.nodes[bb as usize].width_mark;
+            let wa = awm & WIDTH_MASK;
+            let wb = bwm & WIDTH_MASK;
+            let amark = (awm & MARK_BIT) != 0;
+            let bmark = (bwm & MARK_BIT) != 0;
+
+            // 2. Tie
+            if wa == wb {
+                if COUNT {
+                    c.ties += 1;
+                    c.elem_cuts += 1;
+                }
+                let ba = self.bot_handle[a as usize];
+                let tb = self.top_handle[b as usize];
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(ta, &mut self.words, c);
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(ba, &mut self.words, c);
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(tb, &mut self.words, c);
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(bb, &mut self.words, c);
+                let cw = self.words.combine_bands(a as usize, b as usize, c);
+                self.top.pop_tail();
+                self.bot.pop_tail();
+                self.bot.nodes[ba as usize].band = b;
+                self.bot_handle[b as usize] = ba;
+                self.words.base[b as usize] = cw;
+                if TWO_CHAIN {
+                    self.words.left[b as usize] = 0;
+                    self.words.right[b as usize] = 0;
+                }
+                if amark && !bmark {
+                    self.top.set_width_mark(tb, wb | MARK_BIT);
+                    self.bot.set_width_mark(ba, wb | MARK_BIT);
+                } else if bmark && !amark {
+                    self.bot.set_width_mark(ba, wb | MARK_BIT);
+                }
+                continue;
+            }
+
+            // 3. Marked strict cut
+            if amark || bmark {
+                if COUNT {
+                    c.mark_cuts += 1;
+                    c.elem_cuts += 1;
+                }
+                let ba = self.bot_handle[a as usize];
+                let tb = self.top_handle[b as usize];
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(ta, &mut self.words, c);
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(ba, &mut self.words, c);
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(tb, &mut self.words, c);
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(bb, &mut self.words, c);
+                let cw = self.words.combine_bands(a as usize, b as usize, c);
+                if wa > wb {
+                    self.bot.pop_tail();
+                    self.top.sub_width(ta, wb);
+                    self.bot.sub_width(ba, wb);
+                    self.words.base[b as usize] = cw;
+                    if TWO_CHAIN {
+                        self.words.left[b as usize] = 0;
+                        self.words.right[b as usize] = 0;
+                    }
+                    if amark && !bmark {
+                        self.top.set_width_mark(tb, wb | MARK_BIT);
+                        self.bot.nodes[bb as usize].width_mark = wb | MARK_BIT;
+                        self.bot.nodes[bb as usize].sum_mark = wb | MARK_BIT;
+                    }
+                    let (l1, l2) = self
+                        .bot
+                        .split_after::<true, W16_FOLD, TWO_CHAIN, COUNT>(ba, &mut self.words, c);
+                    let j1 = self
+                        .bot
+                        .join::<true, W16_FOLD, TWO_CHAIN, COUNT>(l1, bb, &mut self.words, c);
+                    self.bot.root =
+                        self.bot
+                            .join::<true, W16_FOLD, TWO_CHAIN, COUNT>(j1, l2, &mut self.words, c);
+                    if l2 == NIL {
+                        self.bot.tail = bb;
+                    }
+                } else {
+                    self.top.pop_tail();
+                    self.top.sub_width(tb, wa);
+                    self.bot.sub_width(bb, wa);
+                    self.words.base[a as usize] = cw;
+                    if TWO_CHAIN {
+                        self.words.left[a as usize] = 0;
+                        self.words.right[a as usize] = 0;
+                    }
+                    if bmark && !amark {
+                        self.bot.set_width_mark(ba, wa | MARK_BIT);
+                        self.top.nodes[ta as usize].width_mark = wa | MARK_BIT;
+                        self.top.nodes[ta as usize].sum_mark = wa | MARK_BIT;
+                    }
+                    let (l1, l2) = self
+                        .top
+                        .split_after::<false, W16_FOLD, TWO_CHAIN, COUNT>(tb, &mut self.words, c);
+                    let j1 = self
+                        .top
+                        .join::<false, W16_FOLD, TWO_CHAIN, COUNT>(l1, ta, &mut self.words, c);
+                    self.top.root =
+                        self.top
+                            .join::<false, W16_FOLD, TWO_CHAIN, COUNT>(j1, l2, &mut self.words, c);
+                    if l2 == NIL {
+                        self.top.tail = ta;
+                    }
+                }
+                continue;
+            }
+
+            // 4. Unmarked strict cut -> Right-Finger lookup with k == 1 eager bypass!
+            if wa > wb {
+                let ba = self.bot_handle[a as usize];
+                self.top
+                    .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(ta, &mut self.words, c);
+                let right_mass = self
+                    .bot
+                    .push_path_and_right_mass_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                        ba,
+                        &mut self.words,
+                        c,
+                    );
+                let u_word = self.words.materialize_band(a as usize, c);
+                let limit = (wa - 1).min(right_mass);
+                let (stop_node, suffix_mass) = self.bot.find_stopping_band_finger(limit);
+
+                if suffix_mass == wb {
+                    // k == 1 eager bypass: pop_tail + direct word update (ZERO lazy tag created!)
+                    if COUNT {
+                        c.k1_bypassed += 1;
+                        c.elem_cuts += 1;
+                    }
+                    self.bot
+                        .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(bb, &mut self.words, c);
+                    self.words.apply_band_left(b as usize, u_word, c);
+                    self.bot.pop_tail();
+                    self.top.sub_width(ta, wb);
+                    self.bot.sub_width(ba, wb);
+                    let (l1, l2) = self
+                        .bot
+                        .split_after::<true, W16_FOLD, TWO_CHAIN, COUNT>(ba, &mut self.words, c);
+                    let j1 = self
+                        .bot
+                        .join::<true, W16_FOLD, TWO_CHAIN, COUNT>(l1, bb, &mut self.words, c);
+                    self.bot.root =
+                        self.bot
+                            .join::<true, W16_FOLD, TWO_CHAIN, COUNT>(j1, l2, &mut self.words, c);
+                    if l2 == NIL {
+                        self.bot.tail = bb;
+                    }
+                } else {
+                    let old_tail = self.bot.tail;
+                    let (left_tree, suffix_tree) = self
+                        .bot
+                        .split_after::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                            stop_node,
+                            &mut self.words,
+                            c,
+                        );
+                    if COUNT {
+                        let cnt = self.bot.subtree_count(suffix_tree) as u64;
+                        c.elem_cuts += cnt;
+                        c.phases_ge2 += 1;
+                        c.phase_cuts_ge2 += cnt;
+                    }
+                    self.bot.apply_tag::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                        suffix_tree,
+                        u_word,
+                        &mut self.words,
+                        c,
+                    );
+                    self.top.sub_width(ta, suffix_mass);
+                    self.bot.sub_width(ba, suffix_mass);
+                    if stop_node == ba {
+                        self.bot.root = self.bot.join::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                            left_tree,
+                            suffix_tree,
+                            &mut self.words,
+                            c,
+                        );
+                        self.bot.tail = old_tail;
+                    } else {
+                        self.bot.root = left_tree;
+                        let (l1, l2) = self
+                            .bot
+                            .split_after::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                                ba,
+                                &mut self.words,
+                                c,
+                            );
+                        let j1 = self.bot.join::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                            l1,
+                            suffix_tree,
+                            &mut self.words,
+                            c,
+                        );
+                        self.bot.root = self.bot.join::<true, W16_FOLD, TWO_CHAIN, COUNT>(
+                            j1,
+                            l2,
+                            &mut self.words,
+                            c,
+                        );
+                        self.bot.tail = stop_node;
+                    }
+                }
+            } else {
+                let tb = self.top_handle[b as usize];
+                self.bot
+                    .push_path_fast::<true, W16_FOLD, TWO_CHAIN, COUNT>(bb, &mut self.words, c);
+                let right_mass = self
+                    .top
+                    .push_path_and_right_mass_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                        tb,
+                        &mut self.words,
+                        c,
+                    );
+                let v_word = self.words.materialize_band(b as usize, c);
+                let limit = (wb - 1).min(right_mass);
+                let (stop_node, suffix_mass) = self.top.find_stopping_band_finger(limit);
+
+                if suffix_mass == wa {
+                    if COUNT {
+                        c.k1_bypassed += 1;
+                        c.elem_cuts += 1;
+                    }
+                    self.top
+                        .push_path_fast::<false, W16_FOLD, TWO_CHAIN, COUNT>(ta, &mut self.words, c);
+                    self.words.apply_band_right(a as usize, v_word, c);
+                    self.top.pop_tail();
+                    self.bot.sub_width(bb, wa);
+                    self.top.sub_width(tb, wa);
+                    let (l1, l2) = self
+                        .top
+                        .split_after::<false, W16_FOLD, TWO_CHAIN, COUNT>(tb, &mut self.words, c);
+                    let j1 = self
+                        .top
+                        .join::<false, W16_FOLD, TWO_CHAIN, COUNT>(l1, ta, &mut self.words, c);
+                    self.top.root =
+                        self.top
+                            .join::<false, W16_FOLD, TWO_CHAIN, COUNT>(j1, l2, &mut self.words, c);
+                    if l2 == NIL {
+                        self.top.tail = ta;
+                    }
+                } else {
+                    let old_tail = self.top.tail;
+                    let (left_tree, suffix_tree) = self
+                        .top
+                        .split_after::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                            stop_node,
+                            &mut self.words,
+                            c,
+                        );
+                    if COUNT {
+                        let cnt = self.top.subtree_count(suffix_tree) as u64;
+                        c.elem_cuts += cnt;
+                        c.phases_ge2 += 1;
+                        c.phase_cuts_ge2 += cnt;
+                    }
+                    self.top.apply_tag::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                        suffix_tree,
+                        v_word,
+                        &mut self.words,
+                        c,
+                    );
+                    self.bot.sub_width(bb, suffix_mass);
+                    self.top.sub_width(tb, suffix_mass);
+                    if stop_node == tb {
+                        self.top.root = self.top.join::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                            left_tree,
+                            suffix_tree,
+                            &mut self.words,
+                            c,
+                        );
+                        self.top.tail = old_tail;
+                    } else {
+                        self.top.root = left_tree;
+                        let (l1, l2) = self
+                            .top
+                            .split_after::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                                tb,
+                                &mut self.words,
+                                c,
+                            );
+                        let j1 = self.top.join::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                            l1,
+                            suffix_tree,
+                            &mut self.words,
+                            c,
+                        );
+                        self.top.root = self.top.join::<false, W16_FOLD, TWO_CHAIN, COUNT>(
+                            j1,
+                            l2,
+                            &mut self.words,
+                            c,
+                        );
+                        self.top.tail = stop_node;
+                    }
+                }
+            }
+        }
+    }
+
+    /// 4-ary sharing-aware reverse one-scan writer (expands binary, 3-ary, and 4-ary rules
+    /// in one reverse pass + forward LIFO copy replay).
+    #[inline(never)]
+    fn write_owned_4ary(
+        &mut self,
+        root_word: u64,
+        n: usize,
+        out: &mut Vec<u8>,
+        c: &mut Counters,
+    ) -> (u64, u64) {
+        let p = (root_word as u32 & WIDTH_MASK) as usize;
+        out.resize(n, 0);
+        if (root_word & IS_RULE) == 0 {
+            let off = (root_word >> 32) as usize;
+            let bytes = &self.words.arena[off..off + p];
+            let start = SHIFT % p;
+            for i in 0..p {
+                out[i] = bytes[(start + i) % p];
+            }
+            if p < n {
+                for i in p..n {
+                    out[i] = out[i - p];
+                }
+            }
+            return (0, 0);
+        }
+
+        let t0 = Instant::now();
+        let root_rid = ((root_word >> 32) & 0x7FFF_FFFF) as usize;
+        let mut cur = root_word;
+        let mut mark_off = 0usize;
+        while (cur & IS_RULE) != 0 {
+            let rid = ((cur >> 32) & 0x7FFF_FFFF) as usize;
+            let rec = self.words.rules[rid];
+            for ch in rec {
+                if ch == 0 {
+                    break;
+                }
+                if (ch as u32 & MARK_BIT) != 0 {
+                    cur = ch;
+                    break;
+                }
+                mark_off += (ch as u32 & WIDTH_MASK) as usize;
+            }
+        }
+        let start = (mark_off + SHIFT) % p;
+        let root_pos = ((p - start) % p) as u32;
+
+        let nr = root_rid + 1;
+        self.pos.clear();
+        self.pos.resize(nr, NIL);
+        self.pos[root_rid] = root_pos;
+        self.cmds.clear();
+
+        let p32 = p as u32;
+        for j in (0..nr).rev() {
+            let q = self.pos[j];
+            if q >= p32 {
+                continue;
+            }
+            if COUNT {
+                c.writer_reachable += 1;
+            }
+            let rec = self.words.rules[j];
+            let mut d = q;
+            for w in rec {
+                if w == 0 {
+                    break;
+                }
+                let l32 = w as u32 & WIDTH_MASK;
+                if (w & IS_RULE) == 0 {
+                    let len = l32 as usize;
+                    let off = (w >> 32) as usize;
+                    let du = d as usize;
+                    debug_assert!(du + len <= p);
+                    out[du..du + len].copy_from_slice(&self.words.arena[off..off + len]);
+                    if COUNT {
+                        c.writer_arena_writes += 1;
+                    }
+                } else {
+                    let cid = ((w >> 32) & 0x7FFF_FFFF) as usize;
+                    if self.pos[cid] == NIL {
+                        self.pos[cid] = d;
+                    } else {
+                        self.cmds.push((w, d));
+                    }
+                }
+                d += l32;
+                if d >= p32 {
+                    d -= p32;
+                }
+            }
+        }
+        let t1 = Instant::now();
+        if COUNT {
+            c.writer_commands += self.cmds.len() as u64;
+            if nr > 0 {
+                let ratio = (self.cmds.len() as u64 * 1000) / (nr as u64);
+                if ratio > c.max_cmds_ratio_x1000 {
+                    c.max_cmds_ratio_x1000 = ratio;
+                }
+            }
+        }
+        for &(w, d32) in self.cmds.iter().rev() {
+            let cid = ((w >> 32) & 0x7FFF_FFFF) as usize;
+            let src = self.pos[cid] as usize;
+            let dst = d32 as usize;
+            let len = (w as u32 & WIDTH_MASK) as usize;
+            debug_assert!(src + len <= p && dst + len <= p);
+            if COUNT {
+                c.writer_copied_bytes += len as u64;
+            }
+            out.copy_within(src..src + len, dst);
+        }
+        if p < n {
+            for i in p..n {
+                out[i] = out[i - p];
+            }
+        }
+        let t2 = Instant::now();
+        (
+            (t1 - t0).as_nanos() as u64,
+            (t2 - t1).as_nanos() as u64,
+        )
+    }
+
+    fn run_block(
+        &mut self,
+        init: &InitialBands,
+        n: usize,
+        out: &mut Vec<u8>,
+        c: &mut Counters,
+    ) -> PhaseTimings {
+        let t0 = Instant::now();
+        self.init(init);
+        let t1 = Instant::now();
+        let root_word = self.induce(c);
+        let t2 = Instant::now();
+        let (scan_ns, copy_ns) = self.write_owned_4ary(root_word, n, out, c);
+        PhaseTimings {
+            build_ns: (t1 - t0).as_nanos() as u64,
+            induce_ns: (t2 - t1).as_nanos() as u64,
+            writer_scan_ns: scan_ns,
+            writer_copy_ns: copy_ns,
+        }
+    }
+}
+
+fn verify_col(last: &[u8], orig_ptr: u32) {
+    let n = last.len();
+    let mut counts = [0u32; 256];
+    for &b in last {
+        counts[b as usize] += 1;
+    }
+    let mut tt = TVector::new();
+    build(last, &counts, &mut tt);
+    let mut want = Vec::new();
+    walk(&tt, orig_ptr, &mut want);
+    let init = extract_bands_from_last(last, orig_ptr);
+
+    let mut out = vec![0x5Au8; n + 32];
+    let mut c = Counters::default();
+    let mut e1 = RescueEngine::<true, false, true>::new();
+    e1.run_block(&init, n, &mut out, &mut c);
+    assert_eq!(&out[..n], &want[..], "opt_w16 mismatch");
+
+    out.fill(0x5A);
+    let mut e2 = RescueEngine::<true, true, true>::new();
+    e2.run_block(&init, n, &mut out, &mut c);
+    assert_eq!(&out[..n], &want[..], "fourary_w16 mismatch");
+
+    out.fill(0x5A);
+    let mut e3 = RescueEngine::<false, true, true>::new();
+    e3.run_block(&init, n, &mut out, &mut c);
+    assert_eq!(&out[..n], &want[..], "fourary_pure mismatch");
+}
+
+fn run_tests() {
+    let t0 = Instant::now();
+    let mut checked = 0usize;
+    for n in 1..=10usize {
+        for mask in 0..(1u32 << n) {
+            let mut last = vec![0u8; n];
+            for i in 0..n {
+                last[i] = ((mask >> i) & 1) as u8;
+            }
+            if n <= 8 {
+                for p in 0..n as u32 {
+                    verify_col(&last, p);
+                    checked += 1;
+                }
+            } else {
+                for &p in &[0u32, (n / 2) as u32, (n - 1) as u32] {
+                    verify_col(&last, p);
+                    checked += 1;
+                }
+            }
+        }
+    }
+    let mut checked3 = 0usize;
+    for n in 1..=7usize {
+        let total = 3usize.pow(n as u32);
+        let mut last = vec![0u8; n];
+        for code in 0..total {
+            let mut x = code;
+            for i in 0..n {
+                last[i] = (x % 3) as u8;
+                x /= 3;
+            }
+            if n <= 6 {
+                for p in 0..n as u32 {
+                    verify_col(&last, p);
+                    checked3 += 1;
+                }
+            } else {
+                for &p in &[0u32, (n / 2) as u32, (n - 1) as u32] {
+                    verify_col(&last, p);
+                    checked3 += 1;
+                }
+            }
+        }
+    }
+    // Seeded random multi-cycle columns up to n = 400
+    let mut seed = 0x1234_5678_9ABC_DEF0u64;
+    let mut rng = || {
+        seed = seed.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        seed >> 32
+    };
+    for _ in 0..500 {
+        let n = 10 + (rng() as usize % 350);
+        let alpha = 2 + (rng() as usize % 8);
+        let mut last = Vec::with_capacity(n);
+        while last.len() < n {
+            let c = (rng() as usize % alpha) as u8;
+            let run = 1 + (rng() as usize % 15);
+            for _ in 0..run.min(n - last.len()) {
+                last.push(c);
+            }
+        }
+        let p = (rng() as usize % n) as u32;
+        verify_col(&last, p);
+    }
+    println!(
+        "PASS rescue tests: binary={checked}, ternary={checked3}, random=500 across opt_w16, fourary_w16, fourary_pure in {:.2}s",
+        t0.elapsed().as_secs_f64()
+    );
+}
+
+struct LoadedBlock {
+    idx: usize,
+    n: usize,
+    orig_ptr: u32,
+    runs: Runs,
+    init: InitialBands,
+    want: Vec<u8>,
+}
+
+fn load_bz2_blocks(path: &str, every: usize, min_rows: usize, limit: usize) -> Vec<LoadedBlock> {
+    let data = std::fs::read(path).expect("read bz2");
+    let mut scanner = Scanner::new(SliceSource(&data));
+    let mut out = Vec::new();
+    let mut bidx = 0usize;
+    let k = Kernels::detect();
+    let mut mtf_buf = Vec::new();
+    let mut counts = [0u32; 256];
+    let mut tt = TVector::new();
+    let mut syms = Vec::new();
+    while let Event::Block { symbols: sym, .. } =
+        scanner.next(std::mem::take(&mut syms)).expect("scan")
+    {
+        let orig_ptr = sym.orig_ptr;
+        let mut runs = Runs::default();
+        let n = runs::front(&sym, &mut runs, k).expect("runs::front");
+        if n >= min_rows && bidx % every == 0 {
+            mtf::mtf(&sym, &mut mtf_buf, &mut counts, k).expect("mtf");
+            let init = extract_bands_from_last(&mtf_buf, orig_ptr);
+            build(&mtf_buf, &counts, &mut tt);
+            let mut want = Vec::new();
+            walk(&tt, orig_ptr, &mut want);
+            out.push(LoadedBlock {
+                idx: bidx,
+                n,
+                orig_ptr,
+                runs,
+                init,
+                want,
+            });
+            if limit > 0 && out.len() >= limit {
+                break;
+            }
+        }
+        syms = sym.syms;
+        bidx += 1;
+    }
+    out
+}
+
+fn run_bench(path: &str, every: usize, min_rows: usize, reps: usize) {
+    let blocks = load_bz2_blocks(path, every, min_rows, 0);
+    let total_rows: u64 = blocks.iter().map(|b| b.n as u64).sum();
+    let total_bands: u64 = blocks.iter().map(|b| b.init.widths.len() as u64).sum();
+
+    let mut c_opt = Counters::default();
+    let mut c_4w16 = Counters::default();
+    let mut c_4pure = Counters::default();
+
+    let mut e_opt_c = RescueEngine::<true, false, true>::new();
+    let mut e_4w16_c = RescueEngine::<true, true, true>::new();
+    let mut e_4pure_c = RescueEngine::<false, true, true>::new();
+    let mut shipped_eager = ForcedCells::default();
+    let mut shipped_lazy = ForcedLazyCells::default();
+    let k = Kernels::detect();
+    let mut out = Vec::new();
+
+    for blk in &blocks {
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb = Counters::default();
+        e_opt_c.run_block(&blk.init, blk.n, &mut out, &mut cb);
+        assert_eq!(&out[..blk.n], &blk.want[..], "opt_w16 mismatch blk {}", blk.idx);
+        c_opt.add_from(&cb);
+
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb2 = Counters::default();
+        e_4w16_c.run_block(&blk.init, blk.n, &mut out, &mut cb2);
+        assert_eq!(&out[..blk.n], &blk.want[..], "fourary_w16 mismatch blk {}", blk.idx);
+        c_4w16.add_from(&cb2);
+
+        out.clear();
+        out.resize(blk.n + 32, 0x5A);
+        let mut cb3 = Counters::default();
+        e_4pure_c.run_block(&blk.init, blk.n, &mut out, &mut cb3);
+        assert_eq!(&out[..blk.n], &blk.want[..], "fourary_pure mismatch blk {}", blk.idx);
+        c_4pure.add_from(&cb3);
+    }
+    eprintln!(
+        "VERIFIED {}/{} blocks byte-exact across opt_w16, fourary_w16, fourary_pure",
+        blocks.len(),
+        blocks.len()
+    );
+
+    let mut e_opt = RescueEngine::<true, false, false>::new();
+    let mut e_4w16 = RescueEngine::<true, true, false>::new();
+    let mut e_4pure = RescueEngine::<false, true, false>::new();
+    let mut dummy_c = Counters::default();
+
+    let mut best_eager = u64::MAX;
+    let mut best_lazy = u64::MAX;
+    let mut best_opt = PhaseTimings {
+        build_ns: u64::MAX / 4,
+        induce_ns: u64::MAX / 4,
+        writer_scan_ns: u64::MAX / 4,
+        writer_copy_ns: u64::MAX / 4,
+    };
+    let mut best_4w16 = best_opt.clone();
+    let mut best_4pure = best_opt.clone();
+
+    for rep in 0..reps {
+        let mut t_eager = 0u64;
+        let mut t_lazy = 0u64;
+        let mut t_opt = PhaseTimings::default();
+        let mut t_4w16 = PhaseTimings::default();
+        let mut t_4pure = PhaseTimings::default();
+        for off in 0..5 {
+            match (rep + off) % 5 {
+                0 => {
+                    let t0 = Instant::now();
+                    for blk in &blocks {
+                        let ok = shipped_eager.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                        std::hint::black_box(ok);
+                    }
+                    t_eager = t0.elapsed().as_nanos() as u64;
+                }
+                1 => {
+                    let t0 = Instant::now();
+                    for blk in &blocks {
+                        let ok = shipped_lazy.invert_runs(&blk.runs, blk.n, blk.orig_ptr, &mut out, k);
+                        std::hint::black_box(ok);
+                    }
+                    t_lazy = t0.elapsed().as_nanos() as u64;
+                }
+                2 => {
+                    for blk in &blocks {
+                        let pt = e_opt.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_opt.build_ns += pt.build_ns;
+                        t_opt.induce_ns += pt.induce_ns;
+                        t_opt.writer_scan_ns += pt.writer_scan_ns;
+                        t_opt.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+                3 => {
+                    for blk in &blocks {
+                        let pt = e_4w16.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_4w16.build_ns += pt.build_ns;
+                        t_4w16.induce_ns += pt.induce_ns;
+                        t_4w16.writer_scan_ns += pt.writer_scan_ns;
+                        t_4w16.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+                _ => {
+                    for blk in &blocks {
+                        let pt = e_4pure.run_block(&blk.init, blk.n, &mut out, &mut dummy_c);
+                        t_4pure.build_ns += pt.build_ns;
+                        t_4pure.induce_ns += pt.induce_ns;
+                        t_4pure.writer_scan_ns += pt.writer_scan_ns;
+                        t_4pure.writer_copy_ns += pt.writer_copy_ns;
+                    }
+                }
+            }
+        }
+        best_eager = best_eager.min(t_eager);
+        best_lazy = best_lazy.min(t_lazy);
+        if t_opt.total_ns() < best_opt.total_ns() {
+            best_opt = t_opt;
+        }
+        if t_4w16.total_ns() < best_4w16.total_ns() {
+            best_4w16 = t_4w16;
+        }
+        if t_4pure.total_ns() < best_4pure.total_ns() {
+            best_4pure = t_4pure;
+        }
+    }
+
+    let print_arm = |name: &str, c: &Counters, pt: &PhaseTimings| {
+        println!(
+            "{{\"arm\":\"{}\",\"blocks\":{},\"rows\":{},\"bands\":{},\"elem_cuts\":{},\"outer_iters\":{},\"phases_ge2\":{},\"phase_cuts_ge2\":{},\"k1_bypassed\":{},\"ties\":{},\"push_calls\":{},\"push_skip0\":{},\"push_clean\":{},\"push_dirty\":{},\"tag_applies\":{},\"tag_pushdowns\":{},\"tag_composes\":{},\"words_built\":{},\"words_per_r\":{:.3},\"words_w16\":{},\"rules_created\":{},\"arity2\":{},\"arity3\":{},\"arity4\":{},\"arena_bytes\":{},\"writer_reachable\":{},\"writer_arena_writes\":{},\"writer_commands\":{},\"writer_copied_bytes\":{},\"max_cmds_ratio\":{:.3},\"build_ms\":{:.3},\"induce_ms\":{:.3},\"writer_scan_ms\":{:.3},\"writer_copy_ms\":{:.3},\"total_ms\":{:.3},\"vs_eager\":{:.3},\"vs_lazy\":{:.3}}}",
+            name,
+            blocks.len(),
+            total_rows,
+            total_bands,
+            c.elem_cuts,
+            c.outer_iters,
+            c.phases_ge2,
+            c.phase_cuts_ge2,
+            c.k1_bypassed,
+            c.ties,
+            c.push_path_calls,
+            c.push_path_skipped_zero_tags,
+            c.push_path_clean_climb,
+            c.push_path_dirty_climb,
+            c.tag_applies,
+            c.tag_pushdowns,
+            c.tag_composes,
+            c.words_built,
+            c.words_built as f64 / total_bands as f64,
+            c.words_w16,
+            c.rules_created,
+            c.rules_arity[2],
+            c.rules_arity[3],
+            c.rules_arity[4],
+            c.arena_bytes,
+            c.writer_reachable,
+            c.writer_arena_writes,
+            c.writer_commands,
+            c.writer_copied_bytes,
+            c.max_cmds_ratio_x1000 as f64 / 1000.0,
+            pt.build_ns as f64 / 1e6,
+            pt.induce_ns as f64 / 1e6,
+            pt.writer_scan_ns as f64 / 1e6,
+            pt.writer_copy_ns as f64 / 1e6,
+            pt.total_ns() as f64 / 1e6,
+            pt.total_ns() as f64 / best_eager as f64,
+            pt.total_ns() as f64 / best_lazy as f64,
+        );
+    };
+    println!(
+        "{{\"arm\":\"shipped_eager_cells\",\"blocks\":{},\"rows\":{},\"bands\":{},\"total_ms\":{:.3},\"vs_eager\":1.000}}",
+        blocks.len(),
+        total_rows,
+        total_bands,
+        best_eager as f64 / 1e6
+    );
+    println!(
+        "{{\"arm\":\"shipped_lazy_cells\",\"blocks\":{},\"rows\":{},\"bands\":{},\"total_ms\":{:.3},\"vs_eager\":{:.3}}}",
+        blocks.len(),
+        total_rows,
+        total_bands,
+        best_lazy as f64 / 1e6,
+        best_lazy as f64 / best_eager as f64
+    );
+    print_arm("opt_w16", &c_opt, &best_opt);
+    print_arm("fourary_w16", &c_4w16, &best_4w16);
+    print_arm("fourary_pure", &c_4pure, &best_4pure);
+}
+
+fn run_cachegrind(path: &str, arm: &str, limit: usize) {
+    let blocks = load_bz2_blocks(path, 1, 65536, limit);
+    let mut out = Vec::new();
+    let mut c = Counters::default();
+    let mut checksum = 0u64;
+    match arm {
+        "opt_w16" => {
+            let mut eng = RescueEngine::<true, false, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "fourary_w16" => {
+            let mut eng = RescueEngine::<true, true, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        "fourary_pure" => {
+            let mut eng = RescueEngine::<false, true, false>::new();
+            for blk in &blocks {
+                eng.run_block(&blk.init, blk.n, &mut out, &mut c);
+                checksum = checksum.wrapping_add(out[0] as u64 + out[blk.n - 1] as u64);
+            }
+        }
+        other => panic!("unknown arm {other}"),
+    }
+    eprintln!("cachegrind arm={arm} blocks={} checksum={checksum}", blocks.len());
+}
+
+fn main() {
+    let args: Vec<String> = std::env::args().collect();
+    match args.get(1).map(|s| s.as_str()) {
+        Some("test") => run_tests(),
+        Some("bench") => {
+            let path = &args[2];
+            let every = args.get(3).and_then(|s| s.parse().ok()).unwrap_or(1);
+            let min_rows = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(65536);
+            let reps = args.get(5).and_then(|s| s.parse().ok()).unwrap_or(3);
+            run_bench(path, every, min_rows, reps);
+        }
+        Some("cachegrind") => {
+            let path = &args[2];
+            let arm = &args[3];
+            let limit = args.get(4).and_then(|s| s.parse().ok()).unwrap_or(5);
+            run_cachegrind(path, arm, limit);
+        }
+        _ => {
+            eprintln!("Usage: rescue_twochain_4ary test | bench <bz2> [every] [min_rows] [reps] | cachegrind <bz2> <arm> [limit]");
+            std::process::exit(1);
+        }
+    }
+}

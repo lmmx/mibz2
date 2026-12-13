@@ -1,0 +1,17 @@
+field total min median max
+lines 4795365 14059 14063 14063
+visits 4811910 14088 14111 14135
+cuts 16545 26 48 72
+held 6896 7 20 40
+unaligned 3987784 378 12541 13958
+hits 2014467 0 6152 10276
+four 253 0 0 35
+page 161819 0 451 2296
+wide 1067259 0 2951 6906
+among aligned matches inside an unaligned translation
+within_256 0.000126
+within_4096 0.080328
+within_65536 0.529797
+naive span visits/lines 1.003450
+worst visits/lines 1.005120
+maximum held line payload bytes 2560

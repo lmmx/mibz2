@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+counterexample	Exact reuse-class miss rates do not identify missed visits inside the eligible skipped subset: identical near/far populations permit 0 or 100 skipped misses.	results.json; audit.py	Synthetic 1000-visit population; 900 near with 90 misses and 90 skips, 100 far with 50 misses and 10 skips; no hardware claim.
+operation	Sharp per-class overlap bounds are max(0,M+D-N) and min(M,D), with constructive witnesses and exhaustive finite verification.	audit.py; results.json	Exact binary baseline edge-load miss census; classes disjoint; counts are not aggregate PMU request totals or sample estimates.
+obstruction	Open reads edges on startup and tag/control paths in addition to consumed visits; one-touch-per-visit histories can omit warming reads.	README.md source audit; c8acabb57223ce6cfc0ae3a181d402dcb99fbf19:src/open/lanes.rs	Source-level observation; generated assembly must establish actual load instructions.

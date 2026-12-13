@@ -1,0 +1,2 @@
+PF (parent first, deferred payments allowed) = 4
+IL (interleaved)                              = 3

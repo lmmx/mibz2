@@ -1,0 +1,6 @@
+=== Building Workload W1 (#3103 Priority-N) ===
+W1 census exact: 431 blocks, 209700196 B, 3992660 pieces (max 22218/blk), C1=191735268 lookups, C0=28004 lookups
+=== Building Workload W2 (#3102 Two-Order Loan + Island Grammar) ===
+W2 census exact: 431 blocks (233 changed, 12068 pieces), pool=41308469 B (19.70% of expanded; lit=27739423 B, uniq_exc=13569046 B -> emit_exc=181955105 B, 122011 uniq / 1902301 refs, 12029 RLE1 edits -> 5668 B, 3851111 ops), GrammarProgram::build=972.8 ms
+=== Building Workload W3 (Persistent III Full-Lap Weighted Relocation) ===
+W3 census exact: 431 blocks, 209700196 B, 24643809 pieces (mean 8.51 B/piece, max 186672/blk), <=16B: 21315273 (86.5%), <128B: 24579960 (99.7%), C1=204743012 lookups, pieces_with_counts=11985, counts_at_front=344, build_weighted_block=7245.3 ms

@@ -1,0 +1,19 @@
+# Order can live in the address translation · 22:11–22:13
+
+A static escape from §196.
+
+The mathematics supposed that two ranks residing in the same line must be presented in a single order to comparisons of **incoming** references. A physical memory page need not have just one virtual address. Give a 4 KiB page of 1,024 indices extra virtual copies, each at some unused page of the 20-bit relative address universe. Map exactly the same underlying storage, identical offsets. A raw pointer is both an address for the next load and a comparison key in the current row. It does both jobs with the original reader. A redirect changes its order without changing the cell or spelling that it names. The reader has no dispatch, mask change, ticket, update or table of aliases. The placement is now an operation in the mathematics. Without page aliases a static version can use copies of selected pages *after* writing them, at a different cost.
+
+### Break all selected comparisons at once
+
+For any same-row, index-aligned partition into contiguous spelling groups with arbitrary prescribed comparison digits and any injective logical routing $\sigma$, take a target group T on page p. For each source group S with a prescribed order, take the fibre $S\cap\sigma^{-1}T$ of size t. Choose one of its members per copy of p, beginning with the ordinary one. Outside these ties use ordinary targets. **At most**
+$$
+  c_p=\max_{S,\ T\ \mathrm{on}\ p}(|S\cap\sigma^{-1}T|-1)_+
+$$
+extra pages are needed for p. All its groups can share the copies, as can all the sources. Now the order of every S's outgoing raw addresses is known *even without a single target assignment*. Two going to different copies compare by their copy pages. Two going to the same copy necessarily go to disjoint target intervals in it and so compare by those intervals. Therefore assign every group's logical members to its physical positions giving the desired order digit independently. Then write the powered links pointing to their selected pages and the true newly assigned offsets. This is a simultaneous construction for **every** digit. Subject to distinct copy pages per tied pair, the formula is also necessary. There is no lower bound of this type if a target permutation is in fact known or if comparisons are resolved jointly.
+
+For an intermediate tradeoff, peel any number of groups whose ordinary comparisons are decided, as in §196. It suffices to split fibres remaining **between unresolved groups**. Going into a resolved target group the order is already fixed. A previously settled source never has to be redirected. Minimal peeling could instead cover a cycle transversal. In particular if arbitrary virtual space is available, 15 extra copies of the whole range suffice with groups of size at most 16. For the actual comparator it sees just 20 bits. The space through the end of 1,024 possible pages after n=900,000 entries leaves 145 pages. The all-pairs count alone does not decide fit.
+
+At a target x put its *incoming virtual name* in the start register if x is one of the k starts. It is unique since $\sigma$ is injective and onto. Every lane rotates with equality of raw names, including page bits. Those names are available during the write pass by detecting incoming edges to the k marked starts. No traversal to find their predecessors. A source may itself be referred to by an alias. The same actual bytes are loaded and decoded. The product with time remains an option, e.g. pay virtual copies only for conflicts across a busy stretch.
+
+This is testable with the same D receiver without changing one instruction in its source. True extra work includes obtaining the map, the operating-system overhead of such aliases, translation working set, scatter of virtual keys, stalls and the application-level construction. No physical win follows from the theorem.

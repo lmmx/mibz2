@@ -1,0 +1,8 @@
+[W1 PASS] text="abacadac": len-only successor reuse triggered 1 false reuse(s) and corrupted output ("abadadac" != "abacadac"); minimal binary (len,first,last) FP witness "aaabbaababa" has 1 small + 0 long FPs at S=b_next[bs]
+[W2a PASS] text="baba" (p=2): marked C has equal-byte unmarked S=b_next[bs]; omitting !marked(C) drops MARK and fails to close marked cycle
+[W2b PASS] text="babaa" (p=4): unmarked C has equal-byte MARKED S=b_next[bs]; omitting !marked(S) clones MARK and corrupts output ("\0aba\0" != "babaa")
+[W3 PASS] text="ababaaa" (n=7): exact bottom-adjacent twin hit has non-adjacent top slot (1 hit); skipping C's top-slot routing by absorbing C into S corrupts output (closed period 7 -> 5)
+[W4 PASS] n=87 full-period witness (text="dadbddcacbcabdbbbbbcadbddccdabccdaabcabdbbbbbcadbddccdacddabcabdbbbbbcadbddccdaaaddacdd"): Arm B (<=16B reuse, 18 rules) passes unmodified write_owned; Arm C (>16B reuse, 16 rules) CORRUPTS unmodified write_owned and passes write_owned_shared (2 deferred copies)
+E0 PASS: 12464 total cases (binary=8188, ternary=3276, random=1000), 128836 cells, 0 byte mismatches across Arms A/B/C/C+/D, dup_other_live=(0,0)
+E0 stats: marked_barrier=(small=764, long=0), len_fp=(small=2845, long=4), len_ends_fp=(small=319, long=3), len_split_fp_long=2
+E0 marked-barrier witness found: L="bbbaaaa" p=5

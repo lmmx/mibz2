@@ -1,0 +1,51 @@
+================================================================================
+CHECK 1: Theorem 1 — D-Parity Cancellation, Multi-Scale DP, & Abstract Orbit Census
+================================================================================
+  [1A] Exact D-Parity Cancellation verified for D=1..8: (D + ceil(D/2) + 1)/(D + 1) = 3/2 (odd D), (3m+1)/(2m+1) < 3/2 (even D=2m).
+  [1B] Multiscale Long-Word K=2, scales=[1, 2], asym=False (10 worlds): exact DET = 4/3 (1.33333)
+  [1B] Multiscale Long-Word K=2, scales=[1, 2, 4], asym=False (15 worlds): exact DET = 4/3 (1.33333)
+  [1B] Multiscale Long-Word K=2, scales=[1, 2], asym=True (14 worlds): exact DET = 4/3 (1.33333)
+  [1B] Multiscale Long-Word K=3, scales=[1, 2], asym=False (14 worlds): exact DET = 4/3 (1.33333)
+  [1B] Multiscale Long-Word K=3, scales=[1, 2], asym=True (20 worlds): exact DET = 4/3 (1.33333)
+  [1C] Abstract K_{3,3} symmetry census: 26 orbits out of 512 subsets; unique single-orbit peak = 10/9 (1-Row/1-Col, w0=1).
+  [1C] Abstract C_6 (S_3) : exact best Yao = 13/12 (1.083333) at w0=0 (ex=2/24)
+  [1C] Abstract Q_3 (S_4) : exact best Yao = 53/48 (1.104167) at w0=2 (ex=5/48)
+  [1C] Abstract C_8       : exact best Yao = 43/40 (1.075000) at w0=0 (ex=3/40)
+
+================================================================================
+CHECK 2: Theorem 2 — DM-Core-Balance: Exact = 2 on Zero-Branching, = infty on Branching
+================================================================================
+  [2A] DM-Core-Balance on W_chain^(2)(16,40)    : ALG=98, OPT=98, ratio=1.00000x
+  [2A] DM-Core-Balance on Long-Word 4x4 (D=20)  : ALG=146, OPT=112, ratio=1.30357x
+  [2A] DM-Core-Balance on Convex 6x6 (2^i+2^j)  : ALG=314, OPT=264, ratio=1.18939x
+  [2A] DM-Core-Balance on W_len-stride          : ALG=182, OPT=167, ratio=1.08982x
+  [2A] Nested-Core (k+1) m=1..7: m=1:3/2=3/2, m=2:7/5=7/5, m=3:15/10=3/2, m=4:31/21=31/21, m=5:63/42=3/2, m=6:127/85=127/85, m=7:255/170=3/2
+  [2B] H_lin( 4) [m= 2]: OPT=   6, DM-Core-Balance=  10 (5/3 = 1.66667x)
+  [2B] H_lin( 6) [m= 3]: OPT=  12, DM-Core-Balance=  21 (7/4 = 1.75000x)
+  [2B] H_lin(10) [m= 5]: OPT=  30, DM-Core-Balance=  55 (11/6 = 1.83333x)
+  [2B] H_lin(20) [m=10]: OPT= 110, DM-Core-Balance= 210 (21/11 = 1.90909x)
+  [2B] H_lin(30) [m=15]: OPT= 240, DM-Core-Balance= 465 (31/16 = 1.93750x)
+  [2B] H_lin(50) [m=25]: OPT= 650, DM-Core-Balance=1275 (51/26 = 1.96154x)
+  [2C] Branching W_comb(3, B=4, D=20) (N=240): exact OPT=35, DM-Core-Balance=103 (2.943x -> B+1=5)
+  [2C] Branching W_comb(3, B=6, D=30) (N=540): exact OPT=51, DM-Core-Balance=213 (4.176x -> B+1=7)
+  [2C] Branching W_comb(3, B=8, D=40) (N=960): exact OPT=67, DM-Core-Balance=363 (5.418x -> B+1=9)
+
+================================================================================
+CHECK 3: Theorem 3 — Hybrid DM-PD-Core & Universal Power-Law Core Barrier >= 2
+================================================================================
+  [3A] DM-PD-Core on H_lin( 4): ALG=  8.00, OPT=  6, exact ratio = 4/3 (1.33333x)
+  [3A] DM-PD-Core on H_lin( 6): ALG= 16.00, OPT= 12, exact ratio = 4/3 (1.33333x)
+  [3A] DM-PD-Core on H_lin(10): ALG= 40.00, OPT= 30, exact ratio = 4/3 (1.33333x)
+  [3A] DM-PD-Core on H_lin(20): ALG=146.67, OPT=110, exact ratio = 4/3 (1.33333x)
+  [3A] DM-PD-Core on H_lin(30): ALG=320.00, OPT=240, exact ratio = 4/3 (1.33333x)
+  [3B-xcheck] Full 108x108 vertex graph H_exp(4, 3) vs block-DM: full=240.06857/162 (1.48190x) == block=240.06857/162 (1.48190x)
+  [3B] H_exp(2m=10, r= 100) [lim=1.83333x]: p=0.0:1.83333x | p=0.5:1.82642x | p=1.0:1.81953x | p=2.0:1.80581x
+  [3B] H_exp(2m=20, r= 200) [lim=1.90909x]: p=0.0:1.90909x | p=0.5:1.90469x | p=1.0:1.89993x | p=2.0:1.88931x
+  [3B] H_exp(2m=30, r= 500) [lim=1.93750x]: p=0.0:1.93750x | p=0.5:1.93562x | p=1.0:1.93355x | p=2.0:1.92877x
+  [3B] H_exp(2m=40, r=1000) [lim=1.95238x]: p=0.0:1.95238x | p=0.5:1.95142x | p=1.0:1.95035x | p=2.0:1.94788x
+  [3C] Inverse-degree core rules (p = -1.0, -2.0) on Decaying-Degree Hankel H_dec(2m, r=5):
+    H_dec(2m= 8, r=5): OPT= 20 | p=-1.0:3.06554x | p=-2.0:3.17663x (approaches 2.0+!)
+    H_dec(2m=16, r=5): OPT= 72 | p=-1.0:3.47289x | p=-2.0:3.54138x (approaches 2.0+!)
+    H_dec(2m=24, r=5): OPT=156 | p=-1.0:3.63324x | p=-2.0:3.68222x (approaches 2.0+!)
+
+ALL ROUND 26 CHECKS PASSED.

@@ -1,0 +1,8 @@
+benchmark	blocks	rounds	base_med_ms	lever_a_med_ms	ratio_med	ratio_min	ratio_max	wins
+eager_joint_warm_hwm	196	11	159.673	126.869	0.7878	0.7130	0.8025	11/11
+eager_joint_fresh_hwm	196	11	167.704	134.001	0.7975	0.7608	0.8813	11/11
+lazy_joint_warm_hwm	228	11	180.461	148.420	0.8131	0.7669	0.8946	11/11
+lazy_joint_fresh_hwm	228	11	202.016	169.447	0.8388	0.7782	0.8655	11/11
+eager_full_e2e	196	11	479.785	442.427	0.9199	0.8840	0.9416	11/11
+lazy_full_e2e	228	11	845.424	807.522	0.9543	0.8793	1.0250	9/11
+front_only_all383_takes_runs	383	11	77.575	101.439	1.3076	1.2358	1.4535	0/11

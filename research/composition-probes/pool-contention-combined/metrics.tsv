@@ -1,0 +1,92 @@
+# pool-contention-combined readback metrics; receipt receipts/bench-pool-contention-combined/20261209T113637Z-298f8ee8c664, bundle pool-contention-combined/run-20261209T113641Z.tar.gz sha256 16585355776c, pin 298f8ee8c664; medians over 12 rounds (paired means with 95% intervals where shown); core-ms = cycles / 4.905 GHz (matching pool-thread-counters and pool-contention-competitor; H1 median effective clock is 4.900 GHz on all five arms)
+arm	metric	value
+PW9Ca0nL	wall_ms_H1	161.34
+PW9Ca0nL	imc_read_GB_H1	0.783
+PW9Ca0nL	imc_write_GB_H1	0.181
+PW9Ca0nL	imc_rate_tot_GBs_H1	5.98
+PW9Ca0nL	active_decoders_H1	3.67
+PW9Ca0nL	invert_dram_stall_core_ms	19.8
+PW9Ca0nL	invert_cycles_core_ms	359.7
+PW9Ca0nL+cap6	wall_ms_H1	180.56
+PW9Ca0nL+cap6	imc_read_GB_H1	1.337
+PW9Ca0nL+cap6	imc_write_GB_H1	0.546
+PW9Ca0nL+cap6	imc_rate_tot_GBs_H1	10.43
+PW9Ca0nL+cap6	active_decoders_H1	3.59
+PW9Ca0nL+cap6	invert_dram_stall_core_ms	33.3
+PW9Ca0nL+cap6	invert_cycles_core_ms	402.3
+PW9Ca0nL+read+write	wall_ms_H1	249.20
+PW9Ca0nL+read+write	imc_read_GB_H1	5.585
+PW9Ca0nL+read+write	imc_write_GB_H1	2.557
+PW9Ca0nL+read+write	imc_rate_tot_GBs_H1	32.67
+PW9Ca0nL+read+write	active_decoders_H1	3.49
+PW9Ca0nL+read+write	invert_dram_stall_core_ms	112.5
+PW9Ca0nL+read+write	invert_cycles_core_ms	565.3
+PW9Ca0nL+cap6+write	wall_ms_H1	231.48
+PW9Ca0nL+cap6+write	imc_read_GB_H1	3.673
+PW9Ca0nL+cap6+write	imc_write_GB_H1	2.749
+PW9Ca0nL+cap6+write	imc_rate_tot_GBs_H1	27.75
+PW9Ca0nL+cap6+write	active_decoders_H1	3.60
+PW9Ca0nL+cap6+write	invert_dram_stall_core_ms	100.6
+PW9Ca0nL+cap6+write	invert_cycles_core_ms	537.1
+PCa0nL	wall_ms_H1	101.33
+PCa0nL	imc_read_GB_H1	1.667
+PCa0nL	imc_write_GB_H1	1.016
+PCa0nL	imc_rate_tot_GBs_H1	26.49
+PCa0nL	active_decoders_H1	7.11
+PCa0nL	invert_dram_stall_core_ms	106.6
+PCa0nL	invert_cycles_core_ms	477.6
+PCa0nL-vs-PW9Ca0nL	E_invert_dram_stall_M_cycles	435.75 [409.97, 461.54]
+PCa0nL-vs-PW9Ca0nL	E_invert_dram_stall_core_ms	88.8 [83.6, 94.1]
+PCa0nL	demand_l3_miss_KB_per_block	127.8 vs 18.9
+PCa0nL	demand_l3_miss_ratio	6.811 [6.579, 7.051]
+PCa0nL	l2_pf_miss_ratio	0.793 [0.782, 0.806]
+PW9Ca0nL+cap6	outcome	PARTIAL
+PW9Ca0nL+cap6	flags	none
+PW9Ca0nL+cap6	dram_stall_over_base_M_cycles	66.60 [62.24, 70.96]
+PW9Ca0nL+cap6	dram_stall_over_base_core_ms	13.6 [12.7, 14.5]
+PW9Ca0nL+cap6	share_of_E	0.153
+PW9Ca0nL+cap6	realised_rate_share	1.0000
+PW9Ca0nL+cap6	cap_llc_miss_share	0.0688
+PW9Ca0nL+cap6	demand_l3_miss_KB_per_block	43.2
+PW9Ca0nL+cap6	demand_miss_excess_share	0.223
+PW9Ca0nL+cap6	l2_pf_miss_ratio	0.978 [0.958, 0.998]
+PW9Ca0nL+cap6	l2_lines_out_ratio	0.987 [0.983, 0.992]
+PW9Ca0nL+cap6	offcore_all_data_rd_ratio	1.027 [1.016, 1.038]
+PW9Ca0nL+cap6	signatures	NEITHER
+PW9Ca0nL+read+write	outcome	REPRODUCES
+PW9Ca0nL+read+write	flags	none
+PW9Ca0nL+read+write	dram_stall_over_base_M_cycles	452.87 [440.81, 464.93]
+PW9Ca0nL+read+write	dram_stall_over_base_core_ms	92.3 [89.9, 94.8]
+PW9Ca0nL+read+write	share_of_E	1.039
+PW9Ca0nL+read+write	realised_rate_share	1.0000
+PW9Ca0nL+read+write	read_llc_miss_share	1.1138
+PW9Ca0nL+read+write	write_llc_miss_share	1.9178
+PW9Ca0nL+read+write	demand_l3_miss_KB_per_block	50.7
+PW9Ca0nL+read+write	demand_miss_excess_share	0.292
+PW9Ca0nL+read+write	l2_pf_miss_ratio	0.571 [0.557, 0.586]
+PW9Ca0nL+read+write	l2_lines_out_ratio	1.003 [0.992, 1.015]
+PW9Ca0nL+read+write	offcore_all_data_rd_ratio	1.027 [1.013, 1.042]
+PW9Ca0nL+read+write	signatures	PREFETCH-ONLY
+PW9Ca0nL+cap6+write	outcome	REPRODUCES
+PW9Ca0nL+cap6+write	flags	none
+PW9Ca0nL+cap6+write	dram_stall_over_base_M_cycles	394.87 [375.17, 414.57]
+PW9Ca0nL+cap6+write	dram_stall_over_base_core_ms	80.5 [76.5, 84.5]
+PW9Ca0nL+cap6+write	share_of_E	0.906
+PW9Ca0nL+cap6+write	realised_rate_share	1.0000
+PW9Ca0nL+cap6+write	cap_llc_miss_share	0.0837
+PW9Ca0nL+cap6+write	write_llc_miss_share	1.8709
+PW9Ca0nL+cap6+write	demand_l3_miss_KB_per_block	89.4
+PW9Ca0nL+cap6+write	demand_miss_excess_share	0.647
+PW9Ca0nL+cap6+write	l2_pf_miss_ratio	0.691 [0.669, 0.714]
+PW9Ca0nL+cap6+write	l2_lines_out_ratio	0.973 [0.953, 0.993]
+PW9Ca0nL+cap6+write	offcore_all_data_rd_ratio	1.040 [1.028, 1.052]
+PW9Ca0nL+cap6+write	signatures	BOTH-SIGNATURES
+cap6+write-vs-read+write	dram_stall_diff_M_cycles	-58.00 [-80.10, -35.90]
+cap6+write-vs-read+write	dram_stall_diff_core_ms	-11.8 [-16.3, -7.3]
+cap6+write-vs-read+write	class	BELOW
+cap6+write-vs-read+write	demand_l3_miss_ratio	1.780 [1.666, 1.901]
+cap6+write-vs-read+write	l2_pf_miss_ratio	1.209 [1.181, 1.238]
+cap6+write-vs-cap6	dram_stall_diff_M_cycles	328.27 [308.50, 348.04]
+cap6+write-vs-cap6	dram_stall_diff_core_ms	66.9 [62.9, 71.0]
+cap6+write-vs-cap6	class	ABOVE
+all	answer	COMBINED-COMPETITOR: READ+WRITE (largest; also CAP6+WRITE)

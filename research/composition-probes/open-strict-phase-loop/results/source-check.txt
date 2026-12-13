@@ -1,0 +1,3 @@
+minimal: scalar source unchanged; zero unsafe additions
+mirrored: scalar source unchanged; zero unsafe additions
+hoisted: scalar source unchanged; zero unsafe additions

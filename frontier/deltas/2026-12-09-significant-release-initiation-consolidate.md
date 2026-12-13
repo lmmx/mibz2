@@ -1,0 +1,19 @@
+claim: significant-release-initiation
+by: antigravity
+outcome: partial
+evidence: origin/master 8c7b0c93; frontier/tools/frontier.py (_last_release_tag:2583, _commits_since_tag:3735-3792, release_completion_state:4013-4255); frontier/tools/convergence.py:332,364; frontier/OPERATIONS.md:97-115; frontier/README.md:68; CLAUDE.md; CHANGELOG.md (3d094304, #2923); frontier/config.toml (max_open_claims = 15)
+
+**What was asked:** consolidation of P1 release-critical `significant-release-initiation` (`idea`), flagged because a premise (`CHANGELOG.md`, #2923 at `3d094304`) changed after registration (`89996628`, originally written at `99d2c426`).
+**What I found:**
+1. **Admission capacity now exists:** `frontier/config.toml` sets `max_open_claims = 15`, and at `8c7b0c93` only 11 claims are `open` (after #2291 and #2925 merged). The card's own admission condition ("admit at the first ordinary checkpoint with capacity") is now met (`11 -> 12` of `15`).
+2. **Instruction routing moved:** `CLAUDE.md` is now a compact pointer table with no release-initiation prose; the mirrored rules moved to `frontier/OPERATIONS.md:97-115` alongside `frontier/README.md:68`.
+3. **Three live release-detection defects on current master (`8c7b0c93`) directly intersect this obligation:**
+   - `_last_release_tag()` (`frontier.py:2583`) matches only `v[0-9]*`, so it misses `py-0.5.24` (`a62c6de6`) and still anchors `_commits_since_tag()` at `v0.5.23` (counting `a62c6de6` and `#2663` as unreleased). #2925 (`a165d1b8`) already established numeric `vX.Y.Z` / `py-X.Y.Z` selection in `bench/release_scaling.py`.
+   - `_commits_since_tag()` (`frontier.py:3744-3774`) nets exact reverts (#2395), but classifies 4 of 6 commits in `default_commits` (`69151503` `#2844`, `9b377668` `#2835`, `bdd9a455` `#2824`, `762d4c51` `#2802` — all `research(...)` PRs touching `src/` or workspace `Cargo.toml` and absent from `frontier/ledger.tsv`) as unreleased default-path software. Once current `release-0-5-24-*` claims close, those 4 commits would fire false `release-due-unclaimed` P1 pressure.
+   - `release_completion_state()` (`frontier.py:4043,4208`) and `convergence.py:332,364` treat every `release-*` claim as a version tag (`v<rest>`), producing spurious `v0.5.24.history` and `vswarm.scope` `gate-failed` entries.
+4. **Post-`99d2c426` machinery:** receipts now live on `origin/evidence` (#2401/#2472), `frontier/tools/performance_tradeoff.py` landed (#2293/#2323), and `v0.5.23` (`76f3a3ae`, #1991) plus partial `py-0.5.24` (`a62c6de6`, #2923) landed.
+**Decision:** admit `significant-release-initiation` from `idea` to `open` (`12/15`), replace `CLAUDE.md` with `frontier/OPERATIONS.md` in `owned_paths`, and append a dated consolidation reconciliation paragraph to `question` capturing the four points above plus the concrete separately owned milestone-presentation paths (`docs/scripts/bench_release_scaling.py`, `docs/scripts/bench_history.py`, `docs/scripts/release_notes.py`, `docs/site/benchmarks/history.md`). `stop_test`, `done_when`, `priority` and `why` are unchanged.
+**What's next:** claim `significant-release-initiation` via ordinary `frontier.py claim` once `admission-read-window` (#2939) releases its integration hold on `frontier/tools/frontier.py`, then freeze the hermetic fixtures and implement the unified release-significance classifier and consumer updates.
+**Caveats:** read-only code inspection and live `_commits_since_tag()` evaluation only; no implementation or production code changed under this consolidation hold.
+**Incidents:** none.
+**Utility:** 2 | Admits a P1 owner-requested release-system obligation within the open cap, corrects stale `owned_paths` (`CLAUDE.md` -> `frontier/OPERATIONS.md`), and pinpoints three live false-P1/partial-tag defects on current master so the implementation starts from exact facts.

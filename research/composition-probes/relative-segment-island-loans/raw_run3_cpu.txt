@@ -1,0 +1,12 @@
+CORPUS	blocks=431	decoded_B=209700196	scan_ms=649.25	kernels=avx2:true,clmul:true
+PARTITION	open_blocks=233	fallback_blocks=198
+
+=== FULL PARITY & SUB-STAGE DISSECTION (1W, Wikidata x1 = 431 blocks) ===
+DISSECT_ALL	arm=B0	cpu_ms=642.54	wall_ms=4117.51	mtf=471.36	construct=1547.66	walk=1458.07	seam_crc=0.00	gather=0.00	fallback=0.26	unrle=147.84	crc=133.14	fold=76.01	loan_KiB=1760.8	scratch_KiB=2645.4	slabs_zero=0/0(0.0%)	quartets=0	pref_raw_B=0	pref_max=0	seam_hits=0	non_coal=0	slices=0
+DISSECT_ALL	arm=S1A	cpu_ms=650.53	wall_ms=4584.45	mtf=588.78	construct=1588.45	walk=1894.98	seam_crc=26.00	gather=0.00	fallback=0.28	unrle=0.11	crc=0.13	fold=88.39	loan_KiB=1762.0	scratch_KiB=2672.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1A_HOT	cpu_ms=643.89	wall_ms=5158.19	mtf=538.10	construct=1940.54	walk=2065.80	seam_crc=34.04	gather=0.00	fallback=0.28	unrle=0.10	crc=0.11	fold=35.81	loan_KiB=1762.0	scratch_KiB=914.9	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1B	cpu_ms=650.83	wall_ms=5235.65	mtf=632.90	construct=1672.69	walk=2193.45	seam_crc=57.91	gather=0.00	fallback=0.28	unrle=0.11	crc=0.13	fold=126.53	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+DISSECT_ALL	arm=S2	cpu_ms=690.71	wall_ms=4983.25	mtf=457.38	construct=1675.60	walk=2134.24	seam_crc=1.83	gather=162.89	fallback=0.31	unrle=0.10	crc=0.17	fold=105.08	loan_KiB=8051.8	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=233
+DISSECT_ALL	arm=S1B_NOFAST	cpu_ms=696.74	wall_ms=5014.83	mtf=546.62	construct=1674.49	walk=2252.88	seam_crc=26.03	gather=0.00	fallback=0.28	unrle=0.12	crc=0.12	fold=110.50	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+
+=== PAIRED SHUFFLED ROUNDS (7 rounds after 1 warm, thread-CPU + wall, no inner timers) ===

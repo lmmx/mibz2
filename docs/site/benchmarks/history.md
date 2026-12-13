@@ -93,9 +93,16 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
-These runs inform; they don't decide. Nothing merges or releases on a release-scaling
-figure: pull requests are measured on CI, and pass without any run here. Each run is kept as
-it was recorded, with its machine, its date and its raw records, in
+**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate
+publication remains incomplete after the upload exceeded crates.io's size limit. The 7
+December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not
+imported ([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)).
+The 9 December run verified both release commits explicitly before timing and is recorded
+below.
+
+These post-release runs describe what shipped; they do not replace the physical
+pre-release regression gate or any required target-machine validation of a change. Each run
+is kept as it was recorded, with its machine, its date and its raw records, in
 [`bench/release-scaling/`](https://github.com/lmmx/mibz2/tree/master/bench/release-scaling).
 Runs on different machines are never compared or combined.
 

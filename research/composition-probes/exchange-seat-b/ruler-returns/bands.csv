@@ -1,0 +1,3 @@
+representation,k,blocks,rows,input_bands,groups,stored,interval_lookups,ruler_lookups,scalar_equivalent,binary_tests
+coalesced,64,233,26567581,14353305,16127642,16095975,19908708,133692,26552669,309647826
+replicated,64,233,26567581,14353305,16140262,26552669,19947054,133692,26552669,0

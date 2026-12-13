@@ -1,0 +1,99 @@
+STAGE_SCAN_MTF_1T_X1 median=818.03 ms (min=763.65, max=915.30)
+DIAG_1T_X1 arm=D-Island build=111689.61 ms eval+crc=635.79 ms total=112325.40 ms
+DIAG_1T_X1 arm=O-Island-8-v1 build=6048.43 ms eval+crc=418.34 ms total=6466.77 ms
+DIAG_1T_X1 arm=O-Island-8-v2 build=5249.51 ms eval+crc=466.09 ms total=5715.61 ms
+DIAG_1T_X1 arm=O-Island-16-v1 build=6398.05 ms eval+crc=539.09 ms total=6937.14 ms
+DIAG_1T_X1 arm=O-Island-16-v2 build=5801.02 ms eval+crc=646.77 ms total=6447.80 ms
+SUBSTAGE_OPEN_233_1T: construct_plain=1467.50ms construct_a2=1922.02ms route=465.03ms dict_v1=78.83ms dict_v2=34.22ms | spell_dense=911.67ms unrle_in_place+crc=341.61ms | v1_A2_tiled+crc=3338.20ms | v2_tiled+crc=2124.02ms | v2_bulk=2121.77ms bulk_crc=111.62ms | worker_scratch=1345296 B
+WARMUP_1T_ALL_7_FAST_ARMS_BYTE_VERIFIED=OK
+RAW_1T round=1 arm=Open-Tour-Direct-v2-Tiled ms=4444.783
+RAW_1T round=1 arm=O-Island-16-v2 ms=5221.812
+RAW_1T round=1 arm=Open-Tour-Direct-v2-Bulk ms=4083.565
+RAW_1T round=1 arm=Open-Tour-Dense ms=3213.646
+RAW_1T round=1 arm=Open-Shipped ms=3847.747
+RAW_1T round=1 arm=O-Island-8-v2 ms=6177.185
+RAW_1T round=1 arm=Open-Tour-Direct-v1-A2 ms=6386.090
+RAW_1T round=2 arm=Open-Tour-Direct-v1-A2 ms=6372.810
+RAW_1T round=2 arm=Open-Tour-Direct-v2-Tiled ms=4387.561
+RAW_1T round=2 arm=Open-Tour-Dense ms=3145.555
+RAW_1T round=2 arm=O-Island-16-v2 ms=4841.139
+RAW_1T round=2 arm=Open-Shipped ms=3320.303
+RAW_1T round=2 arm=O-Island-8-v2 ms=4471.179
+RAW_1T round=2 arm=Open-Tour-Direct-v2-Bulk ms=3614.676
+RAW_1T round=3 arm=O-Island-8-v2 ms=5123.772
+RAW_1T round=3 arm=Open-Shipped ms=3107.355
+RAW_1T round=3 arm=Open-Tour-Direct-v2-Bulk ms=3839.458
+RAW_1T round=3 arm=Open-Tour-Direct-v1-A2 ms=5447.151
+RAW_1T round=3 arm=Open-Tour-Direct-v2-Tiled ms=4120.533
+RAW_1T round=3 arm=O-Island-16-v2 ms=5743.922
+RAW_1T round=3 arm=Open-Tour-Dense ms=3285.667
+RAW_1T round=4 arm=Open-Tour-Direct-v2-Bulk ms=6766.886
+RAW_1T round=4 arm=Open-Tour-Direct-v2-Tiled ms=6222.427
+RAW_1T round=4 arm=Open-Tour-Direct-v1-A2 ms=5587.684
+RAW_1T round=4 arm=O-Island-8-v2 ms=4829.974
+RAW_1T round=4 arm=O-Island-16-v2 ms=4398.790
+RAW_1T round=4 arm=Open-Tour-Dense ms=2920.719
+RAW_1T round=4 arm=Open-Shipped ms=2942.289
+RAW_1T round=5 arm=Open-Shipped ms=3075.656
+RAW_1T round=5 arm=Open-Tour-Dense ms=2790.536
+RAW_1T round=5 arm=Open-Tour-Direct-v2-Bulk ms=3524.834
+RAW_1T round=5 arm=O-Island-8-v2 ms=4771.707
+RAW_1T round=5 arm=Open-Tour-Direct-v2-Tiled ms=3645.156
+RAW_1T round=5 arm=Open-Tour-Direct-v1-A2 ms=5119.854
+RAW_1T round=5 arm=O-Island-16-v2 ms=4652.300
+RAW_1T round=6 arm=Open-Tour-Direct-v1-A2 ms=5775.684
+RAW_1T round=6 arm=O-Island-8-v2 ms=5803.426
+RAW_1T round=6 arm=Open-Shipped ms=3543.613
+RAW_1T round=6 arm=Open-Tour-Direct-v2-Tiled ms=4716.253
+RAW_1T round=6 arm=O-Island-16-v2 ms=5403.925
+RAW_1T round=6 arm=Open-Tour-Dense ms=3382.984
+RAW_1T round=6 arm=Open-Tour-Direct-v2-Bulk ms=4985.262
+RAW_1T round=7 arm=Open-Tour-Direct-v1-A2 ms=6953.704
+RAW_1T round=7 arm=O-Island-16-v2 ms=4820.522
+RAW_1T round=7 arm=Open-Shipped ms=3049.662
+RAW_1T round=7 arm=Open-Tour-Direct-v2-Tiled ms=4070.487
+RAW_1T round=7 arm=Open-Tour-Dense ms=3155.653
+RAW_1T round=7 arm=O-Island-8-v2 ms=4970.599
+RAW_1T round=7 arm=Open-Tour-Direct-v2-Bulk ms=3802.628
+=== MEDIAN 1T POST-MTF (431 blocks, 209.7 MB, 7 shuffled rounds) ===
+MED_1T arm=O-Island-8-v2              median= 4970.60 ms  range=[4471.18, 6177.18]
+MED_1T arm=O-Island-16-v2             median= 4841.14 ms  range=[4398.79, 5743.92]
+MED_1T arm=Open-Shipped               median= 3107.36 ms  range=[2942.29, 3847.75]
+MED_1T arm=Open-Tour-Dense            median= 3155.65 ms  range=[2790.54, 3382.98]
+MED_1T arm=Open-Tour-Direct-v1-A2     median= 5775.68 ms  range=[5119.85, 6953.70]
+MED_1T arm=Open-Tour-Direct-v2-Bulk   median= 3839.46 ms  range=[3524.83, 6766.89]
+MED_1T arm=Open-Tour-Direct-v2-Tiled  median= 4387.56 ms  range=[3645.16, 6222.43]
+PAIRED_1T Open-Tour-Direct-v2-Tiled / O-Island-8-v2 (C2) median_ratio=0.8127 wins=6/7
+PAIRED_1T Open-Tour-Direct-v2-Tiled / O-Island-16-v2 (C2) median_ratio=0.8512 wins=6/7
+PAIRED_1T Open-Tour-Direct-v2-Tiled / Open-Tour-Dense (C3) median_ratio=1.3831 wins=0/7
+PAIRED_1T Open-Tour-Direct-v2-Bulk / Open-Tour-Dense     median_ratio=1.2631 wins=0/7
+PAIRED_1T Open-Tour-Direct-v2-Tiled / Open-Shipped (C3)  median_ratio=1.3261 wins=0/7
+PAIRED_1T Open-Tour-Direct-v2-Tiled / v1-A2 (Rescue R1)  median_ratio=0.7120 wins=6/7
+WARMUP_E2E_1T_ALL_3_ARMS_BYTE_VERIFIED=OK
+RAW_E2E_1T round=1 arm=E2E-Open-Shipped ms=3904.526
+RAW_E2E_1T round=1 arm=E2E-Open-Tour-Direct-v2-Tiled ms=9583.917
+RAW_E2E_1T round=1 arm=E2E-Open-Tour-Dense ms=11173.365
+RAW_E2E_1T round=2 arm=E2E-Open-Tour-Dense ms=10234.871
+RAW_E2E_1T round=2 arm=E2E-Open-Tour-Direct-v2-Tiled ms=12357.558
+RAW_E2E_1T round=2 arm=E2E-Open-Shipped ms=11511.257
+RAW_E2E_1T round=3 arm=E2E-Open-Tour-Dense ms=8721.567
+RAW_E2E_1T round=3 arm=E2E-Open-Tour-Direct-v2-Tiled ms=6438.625
+RAW_E2E_1T round=3 arm=E2E-Open-Shipped ms=5152.437
+RAW_E2E_1T round=4 arm=E2E-Open-Tour-Dense ms=5367.045
+RAW_E2E_1T round=4 arm=E2E-Open-Tour-Direct-v2-Tiled ms=6239.740
+RAW_E2E_1T round=4 arm=E2E-Open-Shipped ms=5270.992
+RAW_E2E_1T round=5 arm=E2E-Open-Shipped ms=5809.732
+RAW_E2E_1T round=5 arm=E2E-Open-Tour-Dense ms=5184.425
+RAW_E2E_1T round=5 arm=E2E-Open-Tour-Direct-v2-Tiled ms=6056.015
+RAW_E2E_1T round=6 arm=E2E-Open-Tour-Dense ms=5173.461
+RAW_E2E_1T round=6 arm=E2E-Open-Shipped ms=4671.050
+RAW_E2E_1T round=6 arm=E2E-Open-Tour-Direct-v2-Tiled ms=5541.829
+RAW_E2E_1T round=7 arm=E2E-Open-Tour-Direct-v2-Tiled ms=6322.673
+RAW_E2E_1T round=7 arm=E2E-Open-Shipped ms=5086.900
+RAW_E2E_1T round=7 arm=E2E-Open-Tour-Dense ms=4482.966
+=== MEDIAN 1T FULL END-TO-END (Huffman+MTF+Inverse+RLE1+CRC+Fold, 7 rounds) ===
+MED_E2E_1T arm=E2E-Open-Shipped               median= 5152.44 ms  range=[3904.53, 11511.26]
+MED_E2E_1T arm=E2E-Open-Tour-Dense            median= 5367.05 ms  range=[4482.97, 11173.36]
+MED_E2E_1T arm=E2E-Open-Tour-Direct-v2-Tiled  median= 6322.67 ms  range=[5541.83, 12357.56]
+PAIRED_E2E_1T E2E-Tour-Direct-v2-Tiled / E2E-Tour-Dense (C3) median_ratio=1.1626 wins=2/7
+PAIRED_E2E_1T E2E-Tour-Direct-v2-Tiled / E2E-Open-Shipped  median_ratio=1.1864 wins=0/7

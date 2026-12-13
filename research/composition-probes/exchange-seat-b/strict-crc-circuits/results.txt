@@ -1,0 +1,5 @@
+packed block reader: 1513 primitive three-height columns through 15 rows, 7519 pass-budget checks
+k=2, N=36, m=1, binary=2106, tested=1, good=1 x 1, min_support=0, discrepancy_exponent=-1.000
+k=3, N=216, m=6, binary=12636, tested=64, good=4 x 16, min_support=0, discrepancy_exponent=-3.000
+k=4, N=1296, m=36, binary=75816, tested=4, good=24735936 x 176443220, min_support=13, discrepancy_exponent=-3.523
+k=5, N=7776, m=216, binary=454896, tested=4, good=23987657461429241217320257733570076336778602423118725120 x 46676443519653863511523047937606611075291950449034703360, min_support=93, discrepancy_exponent=14.949

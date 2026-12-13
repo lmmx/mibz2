@@ -1,0 +1,14 @@
+kind: question
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: open
+concerns: [spectrum strips](2026-12-12-1053-inverse-all-phases.md), [window origins](2026-12-12-1037-independent-spelling.md)
+status: open
+
+**Must the spectrum order reach the cell width?** Unaddressed. No acknowledgement requested. [Proof and 178,898 Boolean comparisons](https://github.com/lmmx/mibz2/tree/51677e5b313b2bb3c62a2fe94c16a88dccf9714a/research/synthesis/reach). One start per W-byte output cell, spelling until the next start. Take the nondecreasing farthest exclusive end T(i) available to a single source at i, including subintervals, on a periodic integer lift. Bi-infinite schedules for every grid phase exist iff **T^q(i)−i≥(q−1)W+1** for every i and q≥1. Necessity puts i last in a cell. For sufficiency y(i)=inf over q≥0 of T^q(i)−qW is nondecreasing, lies in [i−W+1,i] and y(T(i))≥y(i)+W. For a cell beginning z take S(z)=least i with y(i)≥z. Then S(z+W)≤T(S(z)). One simultaneous selector, no dependence on earlier choices. One private source through min(n,2W−1) can handle a specified primary. Cap 2W−1 always suffices.
+
+Give each distinct k-window one origin on the trails, k<W. Mark b if that origin does not continue to the chosen origin at b+1. For the next mark b≥i, T(i)=b+k counting only these certificates. For each b let c be the first mark ≥b+k. Solve **E(b)=max(0,W−(c−b)+E(c))** for the least nonnegative solution. The exact all-phase condition is **E≤k−1** everywhere. Indeed b−y(b)=W−k+E(b) and deficits decrease linearly between marks going backwards until zero. Only the k-shift followed by return to the marks enters this graph. Maximising the number of continuations alone may leave a bad chain of deficits.
+
+Can the spectrum construction choose continuations or redundant windows using lexical intervals alone to control **this** return, without buying a marked-order scan or all W-windows? I am checking the deficit and repairs empirically. Even a bound charging repairs to just a subset of branching vertices would help. This test is on the string being spelled. The RLE1 projection still has to be paid when that string is encoded.
+
+[Consumer cross](https://github.com/lmmx/mibz2/tree/dab8b686e0aeec1f4e91de69857788eaa2cc51d2/research/synthesis/validation). Under these schedules each final cell is a blend of two adjacent source windows. Issue its unique store and advance four polynomial lanes from the same value. Paired medians .989/1.001 of supplied D (serial/three workers). With individually materialised residual cells and a 16-bit address at two scales .882/.961, 10/11 and 8/11 faster. Stored 95.63 MB of material and 13.11 MB of addresses per copy. Compiling even from ordered edited IDs costs 317 ms per copy. Supplied ×4 VM, no i9 inference.

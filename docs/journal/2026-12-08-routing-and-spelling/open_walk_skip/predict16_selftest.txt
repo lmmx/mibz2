@@ -1,0 +1,18 @@
+[synthetic B=150] P4 3.00 P8 4.50 w4 10.00 w8 10.20 feasible (lam,B) 464 lam 60.0..60.0 B 81.5..inf
+  free B: predicted S16 75.09..113.79M  C16-C8 -15.39..+23.31M  (P16 assumed 4.50..6.75)
+  ROB-fixed B: F1, no single lam reproduces both builds
+  free B: measured C16-C8 -12.80M, noise 2 sigma 0.00M -> PASS; measured P16 5.50
+[synthetic B=inf] P4 3.00 P8 4.50 w4 10.00 w8 10.20 feasible (lam,B) 464 lam 60.0..60.0 B 81.5..inf
+  free B: predicted S16 75.09..113.79M  C16-C8 -15.39..+23.31M  (P16 assumed 4.50..6.75)
+  ROB-fixed B: F1, no single lam reproduces both builds
+  free B: measured C16-C8 -13.08M, noise 2 sigma 0.00M -> PASS; measured P16 5.50
+[synthetic B=ROB] P4 3.00 P8 4.50 w4 10.00 w8 10.20 feasible (lam,B) 1 lam 60.0..60.0 B 74.5..74.5
+  free B: predicted S16 89.66..120.03M  C16-C8 -5.20..+25.17M  (P16 assumed 4.50..6.75)
+  ROB-fixed B 74.7..74.7 cycles, lam 59.97..60.03; S16-S8 by P16: 4.5: +24.92..+25.15M, 5.625: +5.78..+5.97M, 6.75: -5.28..-5.11M
+  break-even P16 = 6.28 (measured P8 4.50): sixteen wins only if its observed overlap exceeds this
+  conditional on measured P16 5.50: predicted S16 102.61..102.80M, measured 102.70M -> PASS
+  free B: measured C16-C8 +7.85M, noise 2 sigma 0.00M -> PASS; measured P16 5.50
+[synthetic inconsistent] P4 3.00 P8 4.50 w4 10.00 w8 8.16 feasible (lam,B) 1 lam 42.0..42.0 B 16.5..16.5
+  free B: predicted S16 123.84..151.06M  C16-C8 -20.92..+60.59M  (P16 assumed 4.50..6.75)
+  ROB-fixed B: F1, no single lam reproduces both builds
+  free B: measured C16-C8 -12.80M, noise 2 sigma 0.00M -> PASS; measured P16 5.50

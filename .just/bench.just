@@ -216,7 +216,7 @@ bench-pmu-probe *args:
 # 1 thread to every CPU, in paired rounds on the bench's Wikidata sample (and any FILES).
 # Builds both releases in target/release-scaling/, then records the run in
 # bench/release-scaling/<date>-<machine>-<release>/ for a pull request. Needs lbzip2.
-# With no NEW, it is the current release (the newest vX.Y.Z tag); with no OLD, the release
+# With no NEW, it is the current release (newest stable vX.Y.Z or py-X.Y.Z tag); with no OLD, the release
 # before NEW. The release runbook (docs/RELEASING.md) runs it bare after every release.
 #   just bench-release-scaling
 #   just bench-release-scaling v0.2.4 v0.2.1 10 "1,4,10,20" /path/to/big.bz2
@@ -233,19 +233,20 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     set -euo pipefail
     # Release tags only: a fetch of every tag fails ("would clobber existing tag") once a
     # ready/<recipe> tag has moved on origin, as ready tags do (bench/workstation-queue.txt).
-    git fetch -q origin '+refs/tags/v*:refs/tags/v*'
-    # (release tags only, newest first: vX.Y.Z, no pre-releases)
-    releases=$(git tag -l 'v*' | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -rV)
-    NEW="{{NEW}}"; OLD="{{OLD}}"
-    [ -n "$NEW" ] || NEW=$(echo "$releases" | head -1)
-    [ -n "$OLD" ] || OLD=$(echo "$releases" | awk -v n="$NEW" 'found {print; exit} $0 == n {found = 1}')
-    [ -n "$NEW" ] && [ -n "$OLD" ] || { echo "bench-release-scaling: no release before ${NEW:-the newest tag} to compare against"; exit 1; }
+    git fetch -q origin '+refs/tags/v*:refs/tags/v*' '+refs/tags/py-*:refs/tags/py-*'
+    # A Python release can publish before its crate tag exists. Never silently select
+    # the preceding crate release; matching v/py aliases count as one version.
+    selection=$(python3 bench/release_scaling.py select --new "{{NEW}}" --old "{{OLD}}")
+    read -r NEW OLD NEW_LABEL OLD_LABEL <<< "$selection"
     W=$PWD/target/release-scaling
     mkdir -p "$W"
     O=$W/run-$(date -u +%Y%m%dT%H%M%SZ)
     mkdir "$O"
     exec > >(tee -a "$O/console.log") 2>&1
     echo "bench-release-scaling: $NEW against $OLD"
+    NEW_COMMIT=$(git rev-parse --verify "$NEW^{commit}")
+    OLD_COMMIT=$(git rev-parse --verify "$OLD^{commit}")
+    echo "release commits: $NEW_COMMIT $OLD_COMMIT"
     for v in "$NEW" "$OLD"; do
       [ -d "$W/build-$v" ] || git worktree add -q --detach "$W/build-$v" "$v"
       (cd "$W/build-$v" && cargo build -q --release --example ab --example windows)
@@ -286,7 +287,7 @@ bench-release-scaling NEW="" OLD="" ROUNDS="10" THREADS="" *FILES="":
     rec=$(mktemp -d "$W/record.XXXXXX")
     python3 bench/release_scaling.py record "$rec" --runs "$W/runs.jsonl" \
       --env "$W/env.json" --lscpu "$W/lscpu.txt" --ref mibz2 \
-      --arm "mibz2=${NEW#v}" --arm "mibz2@$OLDAB=${OLD#v}" \
+      --arm "mibz2=$NEW_LABEL" --arm "mibz2@$OLDAB=$OLD_LABEL" \
       --arm "lbzip2=lbzip2 $lb" "${files[@]}"
     cp "$W/runs.jsonl" "$W/env.json" "$W/lscpu.txt" "$W/summary.txt" "$O/"
     mv "$rec/$(ls "$rec")" "$O/recorded" && rmdir "$rec"
@@ -2365,3 +2366,83 @@ bench-pooled-buffer-affinity:
 # walk's DRAM stall; diagnostic, rule in research/composition-probes/pool-contention-competitor/README.md.
 bench-pool-contention-competitor:
     bash research/composition-probes/pool-contention-competitor/physical.sh
+
+# Frozen i9 hardware counters of MONODROMY 1's Cells step (grothendieckian-synthesis--cells-step-counters,
+# swarm task T5 of docs/journal/2026-12-08-routing-and-spelling): is the step instruction-bound or
+# latency-bound (IPC, cycles and uops a step, top-down level 1, L1D-miss MLP) at 1 and 10 pinned
+# copies, so do Rauzy lanes need SIMD or is overlap enough; diagnostic, rule in
+# research/synthesis/cells-step-counters/README.md.
+bench-cells-step-counters:
+    bash research/synthesis/cells-step-counters/physical.sh
+
+# Frozen i9 paired comparison for T91 canonical rule names at birth in W16 Cells
+# (grothendieckian-synthesis--cells-birth-interning, docs/journal/2026-12-08-routing-and-spelling
+# 01:26Z & 01:52Z): base vs intern_bw_local, intern_full and bigram_greedy on Wikidata x1 eager
+# (196 blocks) at 1 and 10 pinned copies; diagnostic only, rule in
+# research/synthesis/cells-birth-interning/README.md.
+bench-cells-birth-interning:
+    bash research/synthesis/cells-birth-interning/physical.sh
+
+# Frozen combined-dose contention-competitor test (decoder-composition--pool-contention-combined,
+# lead 0, follow-up to #2888 UNREPRODUCED): the whole-block pool at window 9 alone, with resident
+# capacity (+cap6: 2x3 MiB @ 6.0 GB/s), with the frozen combined stream dose (+read+write: 9.3 +
+# 8.7 GB/s), and with capacity + output stream (+cap6+write) against default window 36, per-thread
+# part passes H1-H3 on library pin 5ba9b1e5; diagnostic only, rule in
+# research/composition-probes/pool-contention-combined/README.md.
+bench-pool-contention-combined:
+    bash research/composition-probes/pool-contention-combined/physical.sh
+
+# Frozen i9 phase-table benchmark for T97 (decoder-composition--shipped-parallel-phase-table,
+# docs/journal/2026-12-08-routing-and-spelling 09:54-10:01Z): full shipped 10-thread parallel
+# decoder phase table on Wikidata x4 (serial Huffman scanner separate from worker run formation,
+# slot/strip prep, induction, wire, emission/walk, RLE1/CRC, failed-attempt and fallback costs,
+# per-block routes and waiting data) plus diagnostic forced-kernel comparisons of #2946 and #2953
+# only on routes they actually change; diagnostic only, rule in
+# research/composition-probes/shipped-parallel-phase-table/README.md.
+bench-shipped-parallel-phase-table:
+    bash research/composition-probes/shipped-parallel-phase-table/physical.sh
+
+# Fixed-quantum ordering in the full reader. Atomic diagnostic only.
+bench-sentinel-tour-paid:
+    bash research/composition-probes/sentinel-tour-paid/physical.sh
+
+# Does returning a slot make earlier worker completion visible?
+bench-release-envelope:
+    bash research/composition-probes/release-envelope/physical.sh
+
+# T116 stage 3: matched lane widths, with forecasts committed before the holdout.
+bench-t116-i9-stage3:
+    bash research/composition-probes/t116-i9-stage3-recipe/physical.sh
+
+# Focused single-core i9 PMU measurement of shipped K=4 Open walk L2-miss price a
+# (decoder-composition--t116-k4-l2-miss-price-recipe, omitting l1d_pend_miss.pending).
+bench-t116-k4-l2-miss-price:
+    bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
+
+# OSF (src port) x incremental discovery inside the fully paid pool. Atomic diagnostic.
+bench-osf-pshl-composed:
+    bash research/composition-probes/osf-production-port/composed/physical.sh
+
+# Flat/Tour compositions head to head inside the fully paid pool (PSHL). Atomic diagnostic.
+bench-pshl-flat-tour-i9:
+    bash research/composition-probes/pshl-flat-tour-i9/physical.sh
+
+# Atomic diagnostic of ordered lending from supplied run-colour excursions.
+bench-island-loans-i9:
+    bash research/composition-probes/island-loans-i9/physical.sh
+
+# Does recorded symbol availability expose earlier ordered completion?
+bench-tour-release:
+    bash research/composition-probes/tour-release/physical.sh
+
+# Supplied spelling under two cut policies, including the real borrower.
+bench-deferred-placement:
+    bash research/composition-probes/deferred-placement/physical.sh
+
+# Frozen physical comparison of the compact flat src port inside the fully paid pool
+# (decoder-composition--compact-flat-production-port): the pin's pool with and without the
+# `compact-flat` feature at 9, 4 and 1 workers, v0.5.24's pool (PSHL), the stream decoder, and
+# text/runs/records guards; wall, process CPU, timed peak RSS and memory-controller bytes.
+# Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
+bench-compact-flat-pshl-i9:
+    bash research/composition-probes/compact-flat-production-port/physical.sh

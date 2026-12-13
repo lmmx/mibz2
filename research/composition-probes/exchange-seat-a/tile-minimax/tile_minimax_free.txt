@@ -1,0 +1,5 @@
+candidate class: site 0 orientation UNKNOWN (word[0] free)
+W= 8 parent 1110 paid [0, 1, 2, 3]: 128 candidate words
+   adaptive minimax 5   Smart LTR worst 6   3W/4 6.0   | Seat B's word 11000000: Smart LTR 6, clairvoyant 5   (0s)
+W=16 parent 11000000 paid [0, 1, 2, 3, 5, 6, 7]: 32768 candidate words
+   adaptive minimax 12   Smart LTR worst 12   3W/4 12.0   | Seat B's word 1111110001111000: Smart LTR 12, clairvoyant 11   (51s)

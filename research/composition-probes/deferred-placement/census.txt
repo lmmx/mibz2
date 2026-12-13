@@ -1,0 +1,13 @@
+blocks=431 max_pieces=22218 Totals { selectors: 501448, picked: 250613, links: 185062748, mass: 125153425, spans: 2162434, paid: 125151562, kept: 2162394, pieces: 3992660, tails: 13933764, trimmed: 244, crc_short: 3810930, short_bytes: 176028951 }
+expanded=209700196 early=125151265 table=191735268 whole=28004 tails_whole=1340 unaligned=3493641
+p=1 q=0 best=-28004
+p=4 q=1 best=-107571
+p=2 q=1 best=-11651
+p=1 q=1 best=1023636
+p=3 q=4 best=22409900
+p=1 q=2 best=64510172
+p=2 q=5 best=246976445
+p=1 q=3 best=184544502
+p=1 q=4 best=308989516
+p=1 q=8 best=809474852
+p=0 q=1 best=125151265

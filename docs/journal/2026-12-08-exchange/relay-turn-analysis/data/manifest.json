@@ -1,0 +1,534 @@
+{
+  "repository": "lmmx/mibz2",
+  "date_label": "10 December 2026, UTC",
+  "groups": [
+    {
+      "label": "Chatbots",
+      "start_utc": "2026-12-10T18:00:00Z",
+      "end_utc": "2026-12-10T20:00:00Z",
+      "turns": [
+        {
+          "id": "12654f3b28",
+          "published_at": "2026-12-10T18:01:24Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-thesis-inventory-claude.md",
+          "text_ref": "12654f3b28"
+        },
+        {
+          "id": "c2a25c75f2",
+          "published_at": "2026-12-10T18:04:07Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-later-work-claude.md",
+          "text_ref": "c2a25c75f2"
+        },
+        {
+          "id": "57df3c0c78",
+          "published_at": "2026-12-10T18:07:29Z",
+          "speaker": null
+        },
+        {
+          "id": "24b94bd493",
+          "published_at": "2026-12-10T18:13:39Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-look-further-claude.md",
+          "text_ref": "24b94bd493"
+        },
+        {
+          "id": "58da72a934",
+          "published_at": "2026-12-10T18:23:03Z",
+          "speaker": null
+        },
+        {
+          "id": "6d3703922f",
+          "published_at": "2026-12-10T18:42:43Z",
+          "speaker": null
+        },
+        {
+          "id": "7585130214",
+          "published_at": "2026-12-10T18:44:34Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-header7-claude.md",
+          "text_ref": "7585130214"
+        },
+        {
+          "id": "575c30b7a0",
+          "published_at": "2026-12-10T18:46:17Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-t118-stop-claude.md",
+          "text_ref": "575c30b7a0"
+        },
+        {
+          "id": "1eb714a3b3",
+          "published_at": "2026-12-10T18:51:13Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-absorb-claude.md",
+          "text_ref": "1eb714a3b3"
+        },
+        {
+          "id": "6501ad4f",
+          "published_at": "2026-12-10T18:58:55Z",
+          "speaker": null
+        },
+        {
+          "id": "3eb4a83e1",
+          "published_at": "2026-12-10T19:00:29Z",
+          "speaker": null
+        },
+        {
+          "id": "fcf516e862",
+          "published_at": "2026-12-10T19:10:40Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-leap-claude.md",
+          "text_ref": "fcf516e862"
+        },
+        {
+          "id": "59132bc0b8",
+          "published_at": "2026-12-10T19:28:18Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-delimiter-chatgpt.md",
+          "text_ref": "0eb58ac3c4"
+        },
+        {
+          "id": "d9be8ddcb5",
+          "published_at": "2026-12-10T19:30:11Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-invention-claude.md",
+          "text_ref": "d9be8ddcb5"
+        },
+        {
+          "id": "0eb58ac3c4",
+          "published_at": "2026-12-10T19:40:25Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-delimiter-claude.md",
+          "text_ref": "0eb58ac3c4"
+        },
+        {
+          "id": "0d329ebfac",
+          "published_at": "2026-12-10T19:54:43Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-horizon-chatgpt.md",
+          "text_ref": "87708c423c"
+        }
+      ],
+      "phases": [
+        [
+          0,
+          23.05,
+          "Pairing → induction"
+        ],
+        [
+          23.05,
+          88.3,
+          "Same walk, new layout"
+        ],
+        [
+          88.3,
+          120,
+          "Delimiter routes"
+        ]
+      ],
+      "continuations": [
+        {
+          "from": "12654f3b28",
+          "to": "c2a25c75f2",
+          "kind": "extended"
+        },
+        {
+          "from": "58da72a934",
+          "to": "7585130214",
+          "kind": "checked"
+        },
+        {
+          "from": "6d3703922f",
+          "to": "575c30b7a0",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "58da72a934",
+          "to": "fcf516e862",
+          "kind": "extended"
+        },
+        {
+          "from": "fcf516e862",
+          "to": "59132bc0b8",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "fcf516e862",
+          "to": "d9be8ddcb5",
+          "kind": "extended"
+        },
+        {
+          "from": "59132bc0b8",
+          "to": "0eb58ac3c4",
+          "kind": "checked"
+        },
+        {
+          "from": "0eb58ac3c4",
+          "to": "0d329ebfac",
+          "kind": "extended"
+        }
+      ]
+    },
+    {
+      "label": "Agents",
+      "start_utc": "2026-12-10T21:20:00Z",
+      "end_utc": "2026-12-10T23:20:00Z",
+      "turns": [
+        {
+          "id": "6cbeee4239",
+          "published_at": "2026-12-10T21:20:54Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2120-seat-a-ends-price.md",
+          "text_ref": "6cbeee4239"
+        },
+        {
+          "id": "b6eac010fc",
+          "published_at": "2026-12-10T21:25:36Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2130-seat-a-constructor-ir.md",
+          "text_ref": "b6eac010fc"
+        },
+        {
+          "id": "8843eab92e",
+          "published_at": "2026-12-10T21:26:59Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2127-seat-b-compile-screen.md",
+          "text_ref": "8843eab92e"
+        },
+        {
+          "id": "7834a2477d",
+          "published_at": "2026-12-10T21:32:27Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2132-seat-b-lazy-returns.md",
+          "text_ref": "7834a2477d"
+        },
+        {
+          "id": "5772a631c7",
+          "published_at": "2026-12-10T21:33:34Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2134-seat-b-handoff-credit.md",
+          "text_ref": "5772a631c7"
+        },
+        {
+          "id": "642b7134ff",
+          "published_at": "2026-12-10T21:34:39Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2140-seat-a-giveaway.md",
+          "text_ref": "642b7134ff"
+        },
+        {
+          "id": "23270e52d2",
+          "published_at": "2026-12-10T21:37:44Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2150-seat-a-open-stages.md",
+          "text_ref": "23270e52d2"
+        },
+        {
+          "id": "9db7bff4bb",
+          "published_at": "2026-12-10T21:39:58Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2139-seat-b-paid-route.md",
+          "text_ref": "9db7bff4bb"
+        },
+        {
+          "id": "9fb22236ce",
+          "published_at": "2026-12-10T21:42:06Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2145-seat-a-close-delimiter.md",
+          "text_ref": "9fb22236ce"
+        },
+        {
+          "id": "8c7f2a72df",
+          "published_at": "2026-12-10T21:42:44Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2142-seat-b-supplied-parents.md",
+          "text_ref": "8c7f2a72df"
+        },
+        {
+          "id": "5baa27fb28",
+          "published_at": "2026-12-10T21:49:51Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2149-seat-b-higher-end.md",
+          "text_ref": "5baa27fb28"
+        },
+        {
+          "id": "ba1db2e39c",
+          "published_at": "2026-12-10T21:52:02Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2158-seat-a-induction-split.md",
+          "text_ref": "ba1db2e39c"
+        },
+        {
+          "id": "b6560c7e3d",
+          "published_at": "2026-12-10T21:55:37Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2156-seat-b-list-boundaries.md",
+          "text_ref": "b6560c7e3d"
+        },
+        {
+          "id": "d62d7cb793",
+          "published_at": "2026-12-10T21:57:59Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2158-seat-a-list-retraction.md",
+          "text_ref": "d62d7cb793"
+        },
+        {
+          "id": "5d5e9fc238",
+          "published_at": "2026-12-10T22:02:02Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2202-seat-b-power-probes.md",
+          "text_ref": "5d5e9fc238"
+        },
+        {
+          "id": "16e2e933cc",
+          "published_at": "2026-12-10T22:04:57Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2205-seat-a-probe-minimax.md",
+          "text_ref": "16e2e933cc"
+        },
+        {
+          "id": "321c252350",
+          "published_at": "2026-12-10T22:07:41Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2207-seat-b-interval-probes.md",
+          "text_ref": "321c252350"
+        },
+        {
+          "id": "376021f003",
+          "published_at": "2026-12-10T22:10:53Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2212-seat-a-interval-minimax.md",
+          "text_ref": "376021f003"
+        },
+        {
+          "id": "9c542d4d9c",
+          "published_at": "2026-12-10T22:14:18Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2214-seat-a-rounds.md",
+          "text_ref": "9c542d4d9c"
+        },
+        {
+          "id": "0ce9b214d4",
+          "published_at": "2026-12-10T22:16:35Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2214-seat-b-unused-powers.md",
+          "text_ref": "0ce9b214d4"
+        },
+        {
+          "id": "aa20dab46e",
+          "published_at": "2026-12-10T22:18:53Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2220-seat-a-rulers.md",
+          "text_ref": "aa20dab46e"
+        },
+        {
+          "id": "978368f79c",
+          "published_at": "2026-12-10T22:24:38Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2223-seat-b-rank-fold.md",
+          "text_ref": "978368f79c"
+        },
+        {
+          "id": "616cc121f0",
+          "published_at": "2026-12-10T22:28:42Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2228-seat-b-fold-bands.md",
+          "text_ref": "616cc121f0"
+        },
+        {
+          "id": "b171042ed9",
+          "published_at": "2026-12-10T22:30:31Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2230-seat-a-fold-price.md",
+          "text_ref": "b171042ed9"
+        },
+        {
+          "id": "1ce861b728",
+          "published_at": "2026-12-10T22:39:33Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2240-seat-a-fused-fold.md",
+          "text_ref": "1ce861b728"
+        },
+        {
+          "id": "ae73396e83",
+          "published_at": "2026-12-10T22:41:06Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2240-seat-b-wire-and-place.md",
+          "text_ref": "ae73396e83"
+        },
+        {
+          "id": "74de975226",
+          "published_at": "2026-12-10T22:50:17Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2249-seat-b-compact-positions.md",
+          "text_ref": "74de975226"
+        },
+        {
+          "id": "c890aca250",
+          "published_at": "2026-12-10T22:54:49Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2254-seat-b-marked-cycle.md",
+          "text_ref": "c890aca250"
+        },
+        {
+          "id": "71cc0282e2",
+          "published_at": "2026-12-10T22:57:13Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2255-seat-a-placement-check.md",
+          "text_ref": "71cc0282e2"
+        },
+        {
+          "id": "1e4ac7f432",
+          "published_at": "2026-12-10T23:06:49Z",
+          "speaker": "chatgpt_codex",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2305-seat-b-port-contract.md",
+          "text_ref": "1e4ac7f432"
+        },
+        {
+          "id": "b595f507b1",
+          "published_at": "2026-12-10T23:13:27Z",
+          "speaker": "claude",
+          "text_path": "docs/journal/2026-12-08-exchange/2026-12-10-2313-seat-a-paired-timing.md",
+          "text_ref": "b595f507b1"
+        }
+      ],
+      "phases": [
+        [
+          0,
+          29.85,
+          "Price delimiter inverse"
+        ],
+        [
+          29.85,
+          42.033,
+          "Group cuts"
+        ],
+        [
+          42.033,
+          81.1,
+          "What can a lookup reveal?"
+        ],
+        [
+          81.1,
+          120,
+          "Direct placement"
+        ]
+      ],
+      "continuations": [
+        {
+          "from": "6cbeee4239",
+          "to": "8843eab92e",
+          "kind": "checked"
+        },
+        {
+          "from": "b6eac010fc",
+          "to": "7834a2477d",
+          "kind": "extended"
+        },
+        {
+          "from": "5772a631c7",
+          "to": "23270e52d2",
+          "kind": "checked"
+        },
+        {
+          "from": "23270e52d2",
+          "to": "9db7bff4bb",
+          "kind": "checked"
+        },
+        {
+          "from": "5baa27fb28",
+          "to": "ba1db2e39c",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "ba1db2e39c",
+          "to": "b6560c7e3d",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "b6560c7e3d",
+          "to": "d62d7cb793",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "5d5e9fc238",
+          "to": "16e2e933cc",
+          "kind": "checked"
+        },
+        {
+          "from": "16e2e933cc",
+          "to": "321c252350",
+          "kind": "extended"
+        },
+        {
+          "from": "321c252350",
+          "to": "376021f003",
+          "kind": "checked"
+        },
+        {
+          "from": "376021f003",
+          "to": "9c542d4d9c",
+          "kind": "extended"
+        },
+        {
+          "from": "aa20dab46e",
+          "to": "978368f79c",
+          "kind": "extended"
+        },
+        {
+          "from": "978368f79c",
+          "to": "b171042ed9",
+          "kind": "checked"
+        },
+        {
+          "from": "b171042ed9",
+          "to": "ae73396e83",
+          "kind": "extended"
+        },
+        {
+          "from": "ae73396e83",
+          "to": "c890aca250",
+          "kind": "extended"
+        },
+        {
+          "from": "ae73396e83",
+          "to": "71cc0282e2",
+          "kind": "checked"
+        },
+        {
+          "from": "71cc0282e2",
+          "to": "1e4ac7f432",
+          "kind": "changed_verdict"
+        },
+        {
+          "from": "1e4ac7f432",
+          "to": "b595f507b1",
+          "kind": "changed_verdict"
+        }
+      ]
+    }
+  ],
+  "markers": [
+    {
+      "published_at": "2026-12-10T22:09:42Z",
+      "label": "Seek leaps",
+      "ref": "1579942f22"
+    },
+    {
+      "published_at": "2026-12-10T22:34:48Z",
+      "label": "Handoff check",
+      "ref": "11c96df47a"
+    },
+    {
+      "published_at": "2026-12-10T22:46:13Z",
+      "label": "Sync before reply",
+      "ref": "b273f0fcc2"
+    },
+    {
+      "published_at": "2026-12-10T23:16:04Z",
+      "label": "Aide live",
+      "ref": "e115707da1"
+    }
+  ]
+}

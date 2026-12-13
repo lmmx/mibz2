@@ -1,0 +1,94 @@
+--- a/src/open/lanes.rs
++++ b/src/open/lanes.rs
+@@ -266,39 +266,61 @@
+                 break;
+             }
+             done += 1;
+-            for i in 0..K {
+-                let code = (e[i] >> bits) as usize;
+-                j[i] = e[i] & mask;
+-                let len = lens[code];
+-                let o = off[i];
+-                if len != LONG && o <= SLAB - INLINE {
+-                    lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
+-                    off[i] = o + usize::from(len);
+-                } else if len == LONG {
+-                    let word = long_word(&inline[code], spelling);
+-                    let wlen = word.len();
+-                    if wlen <= SLAB - o {
+-                        lanes[i].slab[o..o + wlen].copy_from_slice(word);
+-                        off[i] = o + wlen;
+-                    } else {
+-                        lanes[i].j = j[i];
+-                        lanes[i].off = o as u16;
+-                        self.spill_word(&mut lanes[i], code, len);
+-                        off[i] = usize::from(lanes[i].off);
+-                        if self.bad {
+-                            break 'walk;
++            macro_rules! lane {
++                ($n:literal) => {
++                    if $n < K {
++                        let i = $n % K;
++                        let code = (e[i] >> bits) as usize;
++                        j[i] = e[i] & mask;
++                        let len = lens[code];
++                        let o = off[i];
++                        if len != LONG && o <= SLAB - INLINE {
++                            lanes[i].slab[o..o + INLINE].copy_from_slice(&inline[code]);
++                            off[i] = o + usize::from(len);
++                        } else if len == LONG {
++                            let word = long_word(&inline[code], spelling);
++                            let wlen = word.len();
++                            if wlen <= SLAB - o {
++                                lanes[i].slab[o..o + wlen].copy_from_slice(word);
++                                off[i] = o + wlen;
++                            } else {
++                                lanes[i].j = j[i];
++                                lanes[i].off = o as u16;
++                                self.spill_word(&mut lanes[i], code, len);
++                                off[i] = usize::from(lanes[i].off);
++                                if self.bad {
++                                    break 'walk;
++                                }
++                            }
++                        } else {
++                            lanes[i].j = j[i];
++                            lanes[i].off = o as u16;
++                            self.spill_word(&mut lanes[i], code, len);
++                            off[i] = usize::from(lanes[i].off);
++                            if self.bad {
++                                break 'walk;
++                            }
+                         }
++        
+                     }
+-                } else {
+-                    lanes[i].j = j[i];
+-                    lanes[i].off = o as u16;
+-                    self.spill_word(&mut lanes[i], code, len);
+-                    off[i] = usize::from(lanes[i].off);
+-                    if self.bad {
+-                        break 'walk;
+-                    }
+-                }
++                };
+             }
++            lane!(0);
++            lane!(1);
++            lane!(2);
++            lane!(3);
++            lane!(4);
++            lane!(5);
++            lane!(6);
++            lane!(7);
++            lane!(8);
++            lane!(9);
++            lane!(10);
++            lane!(11);
++            lane!(12);
++            lane!(13);
++            lane!(14);
++            lane!(15);
+         }
+         self.steps += K * done;
+         for i in 0..K {

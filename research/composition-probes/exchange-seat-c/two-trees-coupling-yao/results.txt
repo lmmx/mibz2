@@ -1,0 +1,68 @@
+================================================================================
+CHECK 1: Theorem 1A — Exact Abstract KxK Oblivious Yao Peak = 29/26 (1.115385)
+================================================================================
+  K=2: optimal w0=0, exact excess=1, opt_sum=12, ratio=13/12 (1.083333) [formula 1+(K-1)/(K^2+K+6) = 13/12]
+  K=3: optimal w0=1, exact excess=3, opt_sum=27, ratio=10/9 (1.111111) [formula 1+(K-1)/(K^2+K+6) = 10/9]
+  K=4: optimal w0=3, exact excess=6, opt_sum=52, ratio=29/26 (1.115385) [formula 1+(K-1)/(K^2+K+6) = 29/26]
+  K=5: optimal w0=6, exact excess=10, opt_sum=90, ratio=10/9 (1.111111) [formula 1+(K-1)/(K^2+K+6) = 10/9]
+  K=6: optimal w0=10, exact excess=15, opt_sum=144, ratio=53/48 (1.104167) [formula 1+(K-1)/(K^2+K+6) = 53/48]
+  Rectangular search (2<=K1<=6, K1<=K2<=8, wR,wC in {1,2}, w0<=13): unique global max = 29/26 (1.115385) at K1=4, K2=4, w0=3.
+  Exact deficit-r dominance DP (optimal over w0 >= 0):
+    K=4: r=1:29/26(1.11538), r=2:20/19(1.05263), r=3:57/56(1.01786)
+    K=5: r=1:10/9(1.11111), r=2:17/16(1.06250), r=3:34/33(1.03030), r=4:91/90(1.01111)
+    K=6: r=1:53/48(1.10417), r=2:16/15(1.06667), r=3:27/26(1.03846), r=4:52/51(1.01961), r=5:133/132(1.00758)
+
+================================================================================
+CHECK 2: Theorem 1B/1C — Threshold-Coupling & Exact Realizable Long-Word KxK DP + Dinic
+================================================================================
+  [Dinic] K=2, D=1..3 verified: OPT(All-Short) = 2D + 4, OPT(Long-Row/Col) = 3D + 6 (overhead O(K) vanishes as D -> infty).
+  [Dinic] K=3, D=1..3 verified: OPT(All-Short) = 3D + 6, OPT(Long-Row/Col) = 4D + 9 (overhead O(K) vanishes as D -> infty).
+  [Dinic] K=4, D=1..3 verified: OPT(All-Short) = 4D + 8, OPT(Long-Row/Col) = 5D + 12 (overhead O(K) vanishes as D -> infty).
+  [Realizable DP] K=2, w0=0 (asymptotic limit = 13/12 = 1.083333):
+    D=1: exact excess = 1 (= 1*C(2,2)), interior ratio = 13/12 (1.083333), reduced-word ratio (incl. K splitters) = 21/20 (1.050000), full-word ratio (incl. 2K boundary) = 37/36 (1.027778)
+    D=2: exact excess = 2 (= 2*C(2,2)), interior ratio = 13/12 (1.083333), reduced-word ratio (incl. K splitters) = 17/16 (1.062500), full-word ratio (incl. 2K boundary) = 25/24 (1.041667)
+    D=3: exact excess = 3 (= 3*C(2,2)), interior ratio = 13/12 (1.083333), reduced-word ratio (incl. K splitters) = 47/44 (1.068182), full-word ratio (incl. 2K boundary) = 21/20 (1.050000)
+    D=4: exact excess = 4 (= 4*C(2,2)), interior ratio = 13/12 (1.083333), reduced-word ratio (incl. K splitters) = 15/14 (1.071429), full-word ratio (incl. 2K boundary) = 19/18 (1.055556)
+  [Realizable DP] K=3, w0=1 (asymptotic limit = 10/9 = 1.111111):
+    D=1: exact excess = 3 (= 1*C(3,2)), interior ratio = 10/9 (1.111111), reduced-word ratio (incl. K splitters) = 16/15 (1.066667), full-word ratio (incl. 2K boundary) = 30/29 (1.034483)
+    D=2: exact excess = 6 (= 2*C(3,2)), interior ratio = 10/9 (1.111111), reduced-word ratio (incl. K splitters) = 13/12 (1.083333), full-word ratio (incl. 2K boundary) = 20/19 (1.052632)
+    D=3: exact excess = 9 (= 3*C(3,2)), interior ratio = 10/9 (1.111111), reduced-word ratio (incl. K splitters) = 12/11 (1.090909), full-word ratio (incl. 2K boundary) = 50/47 (1.063830)
+    D=4: exact excess = 12 (= 4*C(3,2)), interior ratio = 10/9 (1.111111), reduced-word ratio (incl. K splitters) = 23/21 (1.095238), full-word ratio (incl. 2K boundary) = 15/14 (1.071429)
+  [Realizable DP] K=4, w0=3 (asymptotic limit = 29/26 = 1.115385):
+    D=1: exact excess = 6 (= 1*C(4,2)), interior ratio = 29/26 (1.115385), reduced-word ratio (incl. K splitters) = 15/14 (1.071429), full-word ratio (incl. 2K boundary) = 89/86 (1.034884)
+    D=2: exact excess = 12 (= 2*C(4,2)), interior ratio = 29/26 (1.115385), reduced-word ratio (incl. K splitters) = 37/34 (1.088235), full-word ratio (incl. 2K boundary) = 59/56 (1.053571)
+    D=3: exact excess = 18 (= 3*C(4,2)), interior ratio = 29/26 (1.115385), reduced-word ratio (incl. K splitters) = 103/94 (1.095745), full-word ratio (incl. 2K boundary) = 49/46 (1.065217)
+    [K=4, w0=3 concrete full-word LB by Theorem 1B] D=10: >= 35/32 (1.093750)
+    [K=4, w0=3 concrete full-word LB by Theorem 1B] D=20: >= 32/29 (1.103448)
+    [K=4, w0=3 concrete full-word LB by Theorem 1B] D=50: >= 151/136 (1.110294)
+    [K=4, w0=3 concrete full-word LB by Theorem 1B] D=100: >= 148/133 (1.112782)
+
+================================================================================
+CHECK 3: Theorem 2 — Asymmetric Branch-Depth alpha*D Single-Stage Barrier (<= 3/2)
+================================================================================
+  alpha=0.2 (K=100): Peek=1.19760, Balanced=1.49701 => min=1.19760 (<= 1.50000)
+  alpha=0.5 (K=100): Peek=1.49254, Balanced=1.49254 => min=1.49254 (<= 1.50000)
+  alpha=1.0 (K=100): Peek=1.98020, Balanced=1.49010 => min=1.49010 (<= 1.50000)
+  alpha=1.5 (K=100): Peek=2.46305, Balanced=1.48768 => min=1.48768 (<= 1.50000)
+  alpha=2.0 (K=100): Peek=2.94118, Balanced=1.48529 => min=1.48529 (<= 1.50000)
+  Confirmed: for ALL alpha in (0, 2] at K=100, min(Peek, Balanced) <= 1.49254 < 3/2.
+
+================================================================================
+CHECK 4: Theorem 3 — Sharp Two-Value K_{n,n} Exactness & Maximal-Matching Hierarchy
+================================================================================
+  [3A] K_{3,3} two-value {1, 2} (ALL 512 worlds, unknown OPT): exact alg == OPT on 512/512 (ratio = 1.00000).
+  [3A] Random K_{n,n} (n in {3..6}, arbitrary 0 < a < b): exact alg == OPT on 200/200.
+  [3B] K_{3,3} weights ({1,2,3}, a=1, D=1): OPT=7, exact det=7/7=1 (excess=0 == max(0,ceil((D-a)/2))), Yao=1 (1.00000)
+  [3B] K_{3,3} weights ({2,4,6}, a=2, D=2): OPT=14, exact det=14/14=1 (excess=0 == max(0,ceil((D-a)/2))), Yao=1 (1.00000)
+  [3B] K_{3,3} weights ({1,3,5}, a=1, D=2): OPT=11, exact det=12/11=12/11 (excess=1 == max(0,ceil((D-a)/2))), Yao=34/33 (1.03030)
+  [3B] K_{3,3} weights ({1,4,7}, a=1, D=3): OPT=15, exact det=16/15=16/15 (excess=1 == max(0,ceil((D-a)/2))), Yao=47/45 (1.04444)
+  [3B] K_{3,3} weights ({0,1,2}, a=0, D=1): OPT=4, exact det=5/4=5/4 (excess=1 == max(0,ceil((D-a)/2))), Yao=13/12 (1.08333)
+  [3B] K_{3,3} weights ({0,2,4}, a=0, D=2): OPT=8, exact det=9/8=9/8 (excess=1 == max(0,ceil((D-a)/2))), Yao=13/12 (1.08333)
+  [3B] K_{3,3} {1,2,3} ALL 15 OPT=7 C_6-embedded worlds: exact det = 7/7 = 1.00000.
+  [3C] Enumerated size-3 maximal matchings: C_8 has 8, Q_3 (3-regular) has 8.
+  [3C] C_8 (D=1, 8 worlds, OPT=6): exact det = 7/6 = 7/6 (1.16667), exact Yao = 25/24 (1.04167)
+  [3C] C_8 (D=2, 8 worlds, OPT=12): exact det = 13/12 = 13/12 (1.08333), exact Yao = 25/24 (1.04167)
+  [3C] Q_3 (D=1, 8 worlds, OPT=6): exact det = 7/6 = 7/6 (1.16667), exact Yao = 25/24 (1.04167)
+  [3C] Q_3 (D=2, 8 worlds, OPT=12): exact det = 13/12 = 13/12 (1.08333), exact Yao = 25/24 (1.04167)
+
+ALL ROUND 25 CHECKS PASSED.

@@ -1,0 +1,10 @@
+claim: decoder-composition--flat-kernel-contract
+by: claude-code
+outcome: done
+evidence: [record](../../research/composition-probes/flat-kernel-contract/README.md), [repair.py](../../research/composition-probes/flat-kernel-contract/repair.py), [overflow_e2e.rs](../../research/composition-probes/flat-kernel-contract/overflow_e2e.rs), [findings](../../research/composition-probes/flat-kernel-contract/findings.tsv), base 61de4015bd98
+
+Before the Flat/Tour candidates go to the physical i9 and towards a production port, I tested each candidate arm against the Open kernel's contract: `None` only past `cap`. Four of seven break it: QuantumTag (#3204, repaired there), IF_PT (#3199), SLF_Pool (#3201) and CF_PT16S (#3202) return `None` when Flat's arena overflows on a block within its cap, failing the same six `open::` tests. SLF_Pool also walks a stock dictionary as its own in the test-only uninduced instance, a real output mismatch. OT2_U16_OSF (#3200), cf (#3203) and Flat-G32-Tour (#3194) already rebuild inside the kernel. An exact in-kernel stock rebuild repairs the three: IF_PT 41/11 to 47/5, SLF_Pool 39/13 to 46/6, CF_PT16S 41/11 to 47/5, every remaining failure a white-box assertion on the stock dictionary's shape after a passing byte-exactness check. A crafted stream set whose Open blocks really overflow Flat (27 of 54 decodes on the QuantumTag arm) decodes exactly on the sequential route, `BzReader` and `decode_pooled` for all six arms. Wikidata x4 never overflows, so recorded timings stand.
+
+**Next:** physical arms and any port should carry their arm's repair (`repair.py`) or existing in-kernel fallback, restate the white-box tests for the new representation, and record the Flat overflow rate on the off-Wikidata guards beside their timings.
+
+Utility: 3 | Separates real contract breaks from white-box differences across all seven Flat/Tour candidates and supplies tested exact repairs, so the physical comparison and the production port start from kernels that keep the decoder's contract.

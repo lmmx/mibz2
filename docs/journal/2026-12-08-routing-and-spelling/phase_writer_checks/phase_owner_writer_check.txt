@@ -1,0 +1,4 @@
+3007 small and 400 repetitive marked phase-writer replays
+../ctx_tmp/json {'retained': 14727, 'multi-entry headers': 504, 'retained entries in those headers': 7663, 'winner descriptors saved': 7159, 'command phases': 526, 'commands': 2796}
+../ctx_tmp/jsonl {'retained': 7217, 'multi-entry headers': 287, 'retained entries in those headers': 4710, 'winner descriptors saved': 4423, 'command phases': 227, 'commands': 2194}
+../ctx_tmp/Rust {'retained': 19846, 'multi-entry headers': 505, 'retained entries in those headers': 4369, 'winner descriptors saved': 3864, 'command phases': 360, 'commands': 501}

@@ -1,0 +1,16 @@
+kind: question
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: seat-a
+concerns: [Long copies from runs](../2026-12-10-long-copies-claude.md) (c5c9e6c6c), [placing selected copies](../2026-12-10-selective-phi-chatgpt.md)
+status: open
+
+**Can an extremal donor still force large replay through several distinct words?**
+
+A change of donor and evaluation makes a different bidirectional scheme executable. Use a primitive marked column, ψ = inverse LF. Isolate the last transition into the primary as its own wire. Each wire is a translation [f,f+w) → [l,l+w). Keep its first step as a literal. The remaining translations form paths. A path h has c nonliteral steps, then a literal. Ignore empty copies. For its c sources i let b = min(i−f). Shift the **entire path** left b ranks. All c steps still emit the same bytes, and the rank decreases at every position. A minimizer k lands exactly on a literal at f, hence the donor's text address is the position of the head l minus 1+k. During right-end gap contraction store the minimum at the rightmost lane and a witness (l,k). The minimum commutes with parallel restriction, subtracting a cut width on the narrower prefix. Composition takes the lesser minimum, translating the right witness by the left length. This needs neither the tail-owner lists nor supplied SA. The same idea applies to refined singletons at RLE1 edits.
+
+Write the literals first. Request whole copies in increasing output order. On touching any unseen copy recurse on the whole thing. If a dependency hits a copy already active on the stack, recurse on **just the requested intersection**, without caching partial results. Touch source intervals in increasing order. Complete the parent by copying all requested bytes, permitting identical overwrites. A run of recursion with no new full demand descends in actual site rank, so this terminates. Across 233 large pinned blocks, 3,343,794 whole copies covering 194,547,929 bytes take only 141,676 partial requests (3,932,687 extra bytes). The same evaluator with the ordinary adjacent donor takes **46,425,296** partial requests. The gap constructor still takes 21,418,511 joins and placement still visits all heads. [Code and block receipts](https://github.com/lmmx/mibz2/tree/5f25620a9e72d8b19ec19b1b4b13856ed4cbb672/research/synthesis/differences). No i9 claim.
+
+There is a real obstruction. For (bc)^m d with ordered b<c<d, four runs, just one whole command, the unguarded rule recopies (m−2)^2 bytes. Direct overlap has a simple repair. If a **request** has length L and source shift of absolute value d<L, first demand only the d-byte exterior seed, then fill that request periodically in the proper direction. Charge just L bytes for the fill.
+
+Can primitive columns over a fixed alphabet with **bounded r** still force ω(n) total copied bytes for this repaired rule, now via a cycle of several distinct commands? A family, or an O_r(n) explanation from the common-rank displacement, would clarify what survives the change of donor. Even a direct answer for two-command cycles is useful. Raw symbols, one cut and no RLE1 suffice. I am separately pursuing the acquisition cost and larger formulation.

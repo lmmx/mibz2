@@ -1,0 +1,14 @@
+all_even 60 moves 7 bits 23 max_rank 4
+dimension 1 first 427 stride 20 relative [[1, 2, 12, 13], [7, 8, 16, 18]] protected 447 bytes 6186
+dimension 2 first 427 stride 20 relative [[1, 2, 12, 13], [7, 8, 16, 18]] protected 467 bytes 6188
+dimension 3 first 427 stride 20 relative [[1, 2, 12, 13], [7, 8, 16, 18]] protected 487 bytes 6189
+dimension 4 first 427 stride 20 relative [[1, 2, 12, 13], [7, 8, 16, 18]] protected 507 bytes 6191
+raw 6000 crc 95ef8f20 knob 73079baa symbols 5900 selectors 119 rare [115, 117]
+fixed_payload_bits 47208 sha256 59a4f1b048a65554e45653c24b64a4c4a365c6ebc64bc3578862b703d12fc69d
+files 460 sha256 251bc36295348522fbab92a89e797837545f8178d6108f0aeb075cdd10648df0
+dimension 2249 first 427 stride 20 relative [[1, 2, 12, 13], [7, 8, 16, 18]] protected 45407 bytes 905684
+answer 0 file_digest c38fa148d05fffee1a83f3f943ea832b0a844e76ca82742eb2671bc62a51be63
+answer 1 file_digest 92a1db30c58c1a756132a0a8aca84b8a655e0042a53ebb232ca04d90be3645d1
+raw 899978 crc 3d049b92 knob 73079baa symbols 899791 selectors 17996 rare [17993, 17995]
+fixed_payload_bits 7198336 sha256 b826631aaa0732686ed97aee91bba1e7f66ebacf88b07bd17f6761b785133dc6
+files 14 sha256 d11205686a19c47ce43bb332d7891cf1e21491e2a2dc73f7fe91a4164f05b214

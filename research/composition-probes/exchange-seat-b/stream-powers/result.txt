@@ -1,0 +1,2 @@
+primitive_necklaces=9382 marked_rotations=88161 strides=1,2,3,4,10
+same first record: (4, 0, (1, 'a')) ('baaaba', 'aaaabb') ('babaaa', 'aaabab')

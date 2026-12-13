@@ -333,6 +333,23 @@ def workstation_receipt_rows():
         return [], f"receipts unreadable: {type(e).__name__}", None
 
 
+def research_flow_lines(queue_state):
+    """The read-only shadow forecast of uncovered workstation minutes (frontier/tools/
+    research_flow.py, frontier/flow/RULES.md). Observational: never fails, never decides."""
+    import importlib.util
+
+    path = ROOT / "tools" / "research_flow.py"
+    if not path.exists():
+        return ["- unknown: research_flow.py not installed"]
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_research_flow", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.shadow_lines(str(ROOT.parent), queue_state=queue_state)
+    except Exception as e:  # noqa: BLE001 (observational: never break the brief)
+        return [f"- unknown: research flow unreadable ({type(e).__name__})"]
+
+
 def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can):
     """The brief's sensed first-priority subset (frontier/README.md). Never fails."""
     mod = recovery_module()
@@ -389,9 +406,11 @@ def consolidation_state(claims, all_holds, eff_p=None, pending=()):
     created, resolved = mod.growth_counts()
     added, drifted = mod.history_facts(claims)
     pending_ids = set(pending or ())
+    deltas = mod.load_deltas(ROOT)
+    rebinds = getattr(mod, "retain_rebinds", None)
     overview, candidates = mod.consolidation(
         claims,
-        mod.load_deltas(ROOT),
+        deltas,
         held=held,
         max_open=max_open,
         created=created,
@@ -399,6 +418,7 @@ def consolidation_state(claims, all_holds, eff_p=None, pending=()):
         effective_priority=eff_p,
         added_at=added,
         drifted=drifted,
+        rebound=rebinds(claims, deltas) if rebinds else (),
     )
     if pending_ids:
         candidates = [c for c in candidates if c["id"] not in pending_ids]
@@ -3166,6 +3186,60 @@ def pin_has_evidence(queue_state, recipe, sha):
     return pin_lifecycle(queue_state, recipe, sha)[0] == "complete"
 
 
+def pin_runs(queue_state, recipe, sha):
+    """Final exact-candidate bundle identities, using the existing receipt-aware lookup."""
+    found = []
+    cache = queue_state["bundle_cache"]
+    for rel in _recipe_bundles(queue_state, recipe):
+        if rel not in cache:
+            cache[rel] = _bundle_inspect(queue_state["ev_sha"], rel, queue_state["tree_files"])
+        info = cache[rel]
+        if info.get("sidecar") == "mismatch":
+            raise ValueError(f"SHA-256 sidecar mismatch: {rel}")
+        if info.get("final") is not False and sha in info.get("candidates", info["commits"]):
+            found.append(rel.removesuffix(".tar.gz"))
+    return found
+
+
+def cited_runs(run_ids, ref="origin/master"):
+    """Run identities named in completed or explicitly verdict-bearing delta evidence.
+
+    Arbitrary mentions (claims, pending plans, notebooks, source code) do not establish a
+    readback. This reuses the result-to-release delta evidence contract; it does not score a
+    benchmark or convert a wrapper exit into a scientific verdict. Missing historical deltas
+    remain unknown/unread, never inferred from a timestamp or a tag's age.
+    """
+    stamps = {r: pathlib.PurePosixPath(r).name for r in run_ids}
+    if not stamps:
+        return set()
+    args = ["grep", "-l", "-F"]
+    for stamp in sorted(set(stamps.values())):
+        args += ["-e", stamp]
+    rc, paths = git(*args, ref, "--", "frontier/deltas/*.md")
+    if rc not in (0, 1):
+        return None
+    if rc == 1:
+        return set()
+    found = set()
+    for path in paths.splitlines():
+        rc, body = git("show", path)
+        if rc:
+            return None
+        lines = body.splitlines()
+        head = _parse_head(lines, DELTA_HEAD)
+        verdict = next((line.split(":", 1)[1].strip().lower()
+                        for line in lines[:10] if line.startswith("verdict:")), "")
+        if head.get("outcome") != "done" and verdict not in DELTA_VERDICTS:
+            continue
+        ev = head.get("evidence", "")
+        for run, stamp in stamps.items():
+            # Timestamped bundle basenames are unique. Other names require the full path.
+            token = stamp if re.search(r"\d{8}T\d{6}Z", stamp) else run
+            if re.search(r"(?<![\w.-])" + re.escape(token) + r"(?![\w-])", ev):
+                found.add(run)
+    return found
+
+
 def workstation_ledger(queue_state):
     """The whole repository queue's exact-pin ledger, for barriers and ready-tag hygiene.
 
@@ -3199,7 +3273,7 @@ def workstation_ledger(queue_state):
     ready_tags, hold_tags = queue_state["ready_tags"], queue_state["hold_tags"]
     queued = list(dict.fromkeys(r for r, _, _ in queue_state["entries"]))
     in_queue = set(queued)
-    out = {**empty, "state": "clear", "reason": ""}
+    out = {**empty, "state": "clear", "reason": "", "hold_tags": set(hold_tags)}
     out["held"] = [r for r in queued if r in hold_tags]
     out["unsignalled"] = [r for r in queued if r not in ready_tags and r not in hold_tags]
     try:
@@ -3220,6 +3294,19 @@ def workstation_ledger(queue_state):
                 out["orphans"].append((r, sha, pin_has_evidence(queue_state, r, sha)))
     except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
         return {**empty, "reason": f"cannot inspect evidence bundle: {exc}"}
+    runs = {}
+    try:
+        for recipe, sha in out["evidenced"]:
+            runs[(recipe, sha)] = pin_runs(queue_state, recipe, sha)
+        for recipe, sha, evidenced in out["orphans"]:
+            if evidenced:
+                runs[(recipe, sha)] = pin_runs(queue_state, recipe, sha)
+    except (OSError, tarfile.TarError, EOFError, ValueError) as exc:
+        return {**empty, "reason": f"cannot inspect readback evidence: {exc}"}
+    cited = cited_runs([run for ids in runs.values() for run in ids])
+    out["runs"] = runs
+    out["read"] = {key: None if cited is None else bool(set(ids) & cited)
+                   for key, ids in runs.items()}
     n = len(out["outstanding"])
     out["state"] = "outstanding" if n else "clear"
     out["reason"] = (
@@ -3236,35 +3323,58 @@ def workstation_ledger(queue_state):
 def retirement_plan(ledger):
     """Ready-tag hygiene: what may be retired, in which order, and what is only reported.
 
-    Never a destructive action itself, and nothing here dispatches. Master's run-signal.yml has
-    no race-safe `retire` signal (a delete guarded by a compare-and-swap on the named pin and the
-    absence of a hold tag), so every tag retirement is a reported candidate only. Nothing is a
-    candidate because of its age, and an unknown ledger plans nothing.
+    Never a destructive action itself, and nothing here dispatches. A queue line is dequeued,
+    and a tag retired (run-signal.yml's `retire`: a delete guarded by a compare-and-swap on the
+    named pin and the absence of a hold tag), only once its exact-pin evidence has returned and
+    a completed or verdict-bearing delta cites its run as evidence on master; returned but uncited evidence is a readback obligation, never a
+    retirement. Nothing is a candidate because of its age, and an unknown ledger plans nothing.
     """
     if ledger["state"] == "unknown":
         return [("report", None, None, f"ledger unknown ({ledger['reason']}); plan nothing")]
     plan = []
+    read = ledger.get("read", {})
+    runs = ledger.get("runs", {})
+
+    def readback(r, sha, then):
+        ids = ", ".join(runs.get((r, sha), [])) or "?"
+        if read.get((r, sha)) is None:
+            return ("report", r, sha, f"evidence returned ({ids}); readback unknown (master "
+                    "unreadable): plan nothing")
+        return ("readback", r, sha, f"exact-pin evidence returned ({ids}) but its readback is recorded "
+                "in no completed or verdict-bearing delta on master: read it back and record the verdict in a delta (the owning "
+                f"claim's work, not a new claim), then {then}; not retired unread")
+
     for r, sha in ledger["evidenced"]:
-        plan.append(
-            (
-                "dequeue",
-                r,
-                sha,
-                "exact-pin evidence returned: once its verdict is read and recorded in a delta, "
-                "remove the queue line (a queue-only PR), then retire the tag",
+        if read.get((r, sha)):
+            plan.append(
+                (
+                    "dequeue",
+                    r,
+                    sha,
+                    "exact-pin evidence returned and a completed or verdict-bearing delta cites its run as evidence on master: remove the "
+                    "queue line in the next batched queue reconciliation (never one PR per "
+                    "line), then retire the tag",
+                )
             )
-        )
+        else:
+            plan.append(readback(r, sha, "dequeue it"))
     for r, sha, evidenced in ledger["orphans"]:
-        if evidenced:
+        if r in ledger.get("hold_tags", set()):
+            plan.append(("report", r, sha, "bare ready tag is held; preserve it"))
+        elif evidenced and read.get((r, sha)):
             plan.append(
                 (
                     "retire",
                     r,
                     sha,
-                    "bare tag, already evidenced: a retirement candidate once its verdict is "
-                    "recorded; reported only, since run-signal.yml has no guarded retire signal yet",
+                    "bare tag, evidenced and read: inert (never runnable); retire in a batch "
+                    "through run-signal.yml's guarded `retire` (compare-and-swap on this exact "
+                    "pin, refused under a hold, a moved tag, a queue line, or when no branch "
+                    "keeps the commit reachable)",
                 )
             )
+        elif evidenced:
+            plan.append(readback(r, sha, "retire the tag"))
         else:
             plan.append(
                 (
@@ -3276,6 +3386,37 @@ def retirement_plan(ledger):
                 )
             )
     return plan
+
+
+def retirement_check(pair):
+    """Read-only precondition for one requested exact bare-tag retirement."""
+    return retirement_checks([pair])
+
+
+def retirement_checks(pairs):
+    """Read one shared ledger for a bounded requested batch; print its allowed exact pairs."""
+    if not pairs or len(pairs) > 256:
+        print("refused: retirement batch must contain 1..256 exact pairs")
+        return 1
+    parsed = []
+    for pair in pairs:
+        recipe, separator, pin = pair.partition("@")
+        if not separator or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", recipe) or not re.fullmatch(r"[0-9a-f]{40}", pin):
+            print("refused: malformed retirement pair (expected recipe@full-sha)")
+            return 1
+        parsed.append((recipe, pin))
+    queue = read_workstation_queue_state(fetch=True)
+    ledger = workstation_ledger(queue)
+    allowed = {(r, sha) for action, r, sha, _ in retirement_plan(ledger) if action == "retire"}
+    refused = False
+    for recipe, pin in dict.fromkeys(parsed):
+        pair = f"{recipe}@{pin}"
+        if (recipe, pin) in allowed and recipe not in queue.get("hold_tags", set()):
+            print(f"allowed {pair}")
+        else:
+            refused = True
+            print(f"refused {pair}: queued, held, changed, unread, or unknown")
+    return 1 if refused else 0
 
 
 def _supply_pin(c, prs_by_claim, preserved):
@@ -5673,6 +5814,19 @@ def check(pr_event=None):
             oc = _parse_head(text.splitlines(), DELTA_HEAD).get("outcome", "") if text else ""
             if oc and oc not in DELTA_OUTCOMES:
                 errs.append(f"{path}: outcome {oc!r} is not one of {' | '.join(DELTA_OUTCOMES)}")
+            # A new retain receipt names the obligation as this tree leaves it, so the change
+            # that edits a claim cannot retain the text it replaced (SWARM.md, consolidation).
+            if text and swarm_mod is not None and hasattr(swarm_mod, "parse_delta"):
+                rd = swarm_mod.parse_delta(pathlib.Path(path).name, text)
+                card = next((c for c in claims if c.get("id") == rd["claim"]), None)
+                if rd.get("retain") and card is not None:
+                    want = swarm_mod.fingerprint(card, claims)
+                    if rd["retain"] != want:
+                        errs.append(
+                            f"{path}: Retain obligations names {rd['retain']}, but {rd['claim']}'s "
+                            f"obligation fingerprint in this tree is {want}; name the obligation "
+                            "this change leaves (`swarm.py consolidation` after the edit)"
+                        )
         rc_dead, old_dead = git("show", f"{base}:frontier/dead-ends.tsv")
         if rc_dead == 0:
             cur_dead = {
@@ -5816,6 +5970,8 @@ def brief(can, rules=False, full=False):
     ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
+    print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"
+          + "\n".join(research_flow_lines(queue_state)))
     print(
         "\n## Open flags\n"
         + ("\n".join(f"- {p.name}: {h.get('flags')}" for p, h in flags) or "- none")
@@ -6869,7 +7025,9 @@ def _build_parser():
     p_check.add_argument("--pr-event", default=None, help="GitHub pull_request event JSON path")
 
     add_cmd("news", "list unposted default/experimental ledger changes")
-    add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
+    p_ws = add_cmd("workstation", "whole-queue exact-pin ledger, ready-tag plan, supply")
+    p_ws.add_argument("--retire-check", metavar="RECIPE@SHA", nargs="+",
+                      help="read-only exact retirement prerequisites for one batch")
     add_cmd("holds", "list the holds on origin")
 
     p_claim = add_cmd("claim", "acquire a hold, atomically, on origin")
@@ -6987,7 +7145,7 @@ def main(argv):
     elif cmd == "news":
         return news()
     elif cmd == "workstation":
-        return workstation_report()
+        return retirement_checks(args.retire_check) if args.retire_check else workstation_report()
     elif cmd == "holds":
         for k, (sha, v) in sorted(holds().items()):
             state = (f"malformed ({v['_malformed']})" if v.get("_malformed")

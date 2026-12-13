@@ -1,0 +1,2 @@
+reveal cases 62574 ordered edits 84524
+deadline instances 37050 viable profiles before prices 5648 largest fixed point evaluations 3

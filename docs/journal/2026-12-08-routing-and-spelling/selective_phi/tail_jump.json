@@ -1,0 +1,27 @@
+{
+  "2": {
+    "columns": 2538,
+    "retained_local_jumps": 10632,
+    "retained_ordered_jumps": 32408,
+    "tail_local_jumps": 10952,
+    "tail_ordered_jumps": 43736,
+    "walks": 649520
+  },
+  "3": {
+    "columns": 3502,
+    "retained_local_jumps": 3884,
+    "retained_ordered_jumps": 12279,
+    "tail_local_jumps": 4524,
+    "tail_ordered_jumps": 24367,
+    "walks": 587220
+  },
+  "double_prefix": 6,
+  "families": {
+    "columns": 96,
+    "retained_local_jumps": 91,
+    "retained_ordered_jumps": 103,
+    "tail_local_jumps": 76,
+    "tail_ordered_jumps": 111,
+    "walks": 1152
+  }
+}

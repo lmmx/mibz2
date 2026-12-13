@@ -1,0 +1,6 @@
+21i, components (each divided by the same raw runs)
+packets 10743414 0.709530
+steps+packets 13412384 0.885797
+including minimum-sourced writes 22059354 1.456871
+including one word lookup per packet instead 24155798 1.595326
+original word emissions 26567581 1.754608

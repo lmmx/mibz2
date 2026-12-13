@@ -1,0 +1,74 @@
+=== 1. Inclusion-Minimal Depth-4 Core (n=60, H=(11,36,13), K=(6, 10, 5)) ===
+All 13 c-primaries (47..59): identical 10-call Fill-First transcript, unpaid eligible=[0, 1, 2, 6, 7, 35, 36, 37, 41, 42], decide(3)=False, decide(4)=True
+
+Independent 2-level failure certificate on CORE6 (A..F):
+  step-1 ranks [0, 1, 2] (a): reply (0, 3, 3) -> survivors ABCDEF
+    step-2 q= 3 (a): reply (3, 6, 8) -> survivors ABCDEF (fails at 1)
+    step-2 q= 6 (a): reply (6, 8, 17) -> survivors ABCDEF (fails at 1)
+    step-2 q=35 (b): reply (35, 37, 39) -> survivors ABCD (fails at 1)
+    step-2 q=37 (b): reply (37, 41, 43) -> survivors ABCDEF (fails at 1)
+    step-2 q=41 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+    step-2 q=42 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+  step-1 ranks [6, 7] (a): reply (6, 8, 17) -> survivors ABCDEF
+    step-2 q= 0 (a): reply (0, 3, 3) -> survivors ABCDEF (fails at 1)
+    step-2 q= 8 (a): reply (8, 9, 25) -> survivors ABCDEF (fails at 1)
+    step-2 q=35 (b): reply (35, 37, 39) -> survivors ABCD (fails at 1)
+    step-2 q=37 (b): reply (37, 41, 43) -> survivors ABCDEF (fails at 1)
+    step-2 q=41 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+    step-2 q=42 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+  step-1 ranks [35, 36] (b): reply (35, 37, 39) -> survivors ABCD
+    step-2 q= 0 (a): reply (0, 3, 3) -> survivors ABCD (fails at 1)
+    step-2 q= 6 (a): reply (6, 8, 17) -> survivors ABCD (fails at 1)
+    step-2 q=37 (b): reply (37, 41, 43) -> survivors ABCD (fails at 1)
+    step-2 q=41 (b): reply (41, 43, 50) -> survivors BCD (fails at 1)
+    step-2 q=42 (b): reply (41, 43, 50) -> survivors BCD (fails at 1)
+  step-1 ranks [37] (b): reply (37, 41, 43) -> survivors ABCDEF
+    step-2 q= 0 (a): reply (0, 3, 3) -> survivors ABCDEF (fails at 1)
+    step-2 q= 6 (a): reply (6, 8, 17) -> survivors ABCDEF (fails at 1)
+    step-2 q=35 (b): reply (35, 37, 39) -> survivors ABCD (fails at 1)
+    step-2 q=41 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+    step-2 q=42 (b): reply (41, 43, 50) -> survivors BCDEF (fails at 1)
+    step-2 q=43 (b): reply (43, 45, 54) -> survivors CDF (fails at 1)
+    step-2 q=44 (b): reply (44, 47, 57) -> survivors ABE (fails at 1)
+    step-2 q=45 (b): reply (44, 47, 57) -> survivors ABE (fails at 1)
+  step-1 ranks [41] (b): reply (41, 43, 50) -> survivors BCDEF
+    step-2 q= 0 (a): reply (0, 3, 3) -> survivors BCDEF (fails at 1)
+    step-2 q= 6 (a): reply (6, 8, 17) -> survivors BCDEF (fails at 1)
+    step-2 q=35 (b): reply (35, 37, 39) -> survivors BCD (fails at 1)
+    step-2 q=37 (b): reply (37, 41, 43) -> survivors BCDEF (fails at 1)
+    step-2 q=43 (b): reply (43, 45, 54) -> survivors CDF (fails at 1)
+  step-1 ranks [42] (b): reply (41, 43, 50) -> survivors BCDEF
+    step-2 q= 0 (a): reply (0, 3, 3) -> survivors BCDEF (fails at 1)
+    step-2 q= 6 (a): reply (6, 8, 17) -> survivors BCDEF (fails at 1)
+    step-2 q=35 (b): reply (35, 37, 39) -> survivors BCD (fails at 1)
+    step-2 q=37 (b): reply (37, 41, 43) -> survivors BCDEF (fails at 1)
+    step-2 q=43 (b): reply (43, 45, 54) -> survivors CDF (fails at 1)
+
+Inclusion minimality verified: deleting any single column A..F drops remaining depth to <= 3.
+Full compatible class: 16 primitive columns, decide(3)=False, decide(4)=True
+Fresh-primary optimum across primaries 47..59: CORE6=[5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 6], FULL16=[5, 5, 5, 5, 5, 6, 6, 6, 6, 6, 7, 7, 6]
+Fill-First vs Deferred-Fill on all 16 n=60 columns: 14 (=k_c+k_a+3) vs 13 (=k_c+k_a+2)
+Fill-First vs Deferred-Fill on Seat B's n=44 witness: 11 (=k_c+k_a+3) vs 10 (=k_c+k_a+2)
+
+=== 2. Exhaustive One-Skip Census (n=7..13, all c-primaries) ===
+ n  columns  primaries  r<=4  r>=5  s=2  s>=3  max(ff-t)  max(df-(kc+ka))
+10        7          8     8     0    8     0          1                2
+11       22         28    28     0   28     0          1                2
+12       94        151   151     0  151     0          1                2
+13      277        517   516     1  517     0          1                2
+Total exhaustive n=7..13: 400 columns, 704 c-primary traces (100% Deferred-Fill <= k_c+k_a+2)
+
+=== 3. Large-t Stress Verification (s >= 3 and s = 2, r = 5 with 2-step delay) ===
+  t  regime     n  s  r   K           Fill-First  Deferred-Fill  k_c+k_a+2
+  2  s=3,r=4   26  3  4  (5, 7, 2)            8              8          9
+  2  s=2,r=5   40  2  5  (6, 8, 2)           11             10         10
+  3  s=3,r=4   40  3  4  (6, 8, 3)           10             10         11
+  3  s=2,r=5   70  2  5  (7, 9, 2)           12             11         11
+  8  s=3,r=4   75  3  4  (11, 13, 5)         17             17         18
+  8  s=2,r=5  113  2  5  (12, 14, 5)         20             19         19
+ 16  s=3,r=4  148  3  4  (19, 21, 8)         28             28         29
+ 16  s=2,r=5  199  2  5  (20, 22, 7)         30             29         29
+ 32  s=3,r=4  290  3  4  (35, 37, 21)         57             57         58
+ 32  s=2,r=5  335  2  5  (36, 38, 11)         50             49         49
+
+ALL CHECKS PASSED!

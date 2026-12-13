@@ -1,0 +1,14 @@
+claim: grothendieckian-synthesis--cells-refining-segment-phase
+by: antigravity
+outcome: done
+evidence: research/synthesis/cells-refining-segment-phase/README.md; data/verify-small.txt; data/wikidata-summary.txt; data/wikidata-quantiles.txt; data/SHA256SUMS
+
+**Result (EXACT OPERATION + END-TO-END COST OBSTRUCTION; no i9 queue):** Proved and implemented the tree-free Static-Width Refining-Segment one-turn winner-phase constructor (immutable `pref` backward galloping search + monotone 2-level split-point bitset + O(1) segment splicing + two-sided shared segment tags) paired with a sharing-aware single-reverse-scan writer (`write_owned_shared`, `#![forbid(unsafe_code)]`), plus a 2-level segment-block summary ablation (`SummaryEngine<16, 32>`).
+**Exactness:** 0 failures across 18,434 exhaustive binary (`n <= 10`, all `p`), 21,324 exhaustive ternary (`n <= 7`, all `p`), 66 adversarial cases (step-by-step geometry + spelling parity against `ScalarSim` and poisoned-buffer output vs `Plain`/`ForcedCells`), and 233/233 real Wikidata blocks (`209,697,662` rows, `27,439,756` cuts exact match, 12/12 `bench/wikidata.json` windows SHA-256 verified).
+**Accounting & end-to-end cost (233 Wikidata blocks, 5 paired interleaved rounds vs 100% uninstrumented `ForcedCells`/`ForcedLazyCells`):**
+- *Where reads/writes vanish:* `47.88%` (`5.89 M`) of the `12.30 M` strict losers vanish inside multi-band segments (`25.12%` whole O(1) segments, `22.76%` galloping search at `1.91` probes/search); `52.12%` (`6.41 M`) are already fragmented into singletons (worst phase `3,754` hops).
+- *Shared Tag-DAG & writer win:* joins `-14.87%` (`27.44 M -> 23.36 M`), long rules `>16 B` `-18.31%` (`8.18 M -> 6.68 M`, 100% visited), and `write_owned_shared` copy commands `-21.09%` (`2.53 M -> 2.00 M`), driven by `2.31 M` multi-band re-absorptions and `1.62 M` within-phase tag-cache hits; safe `write_owned_shared` takes `279.5 ms` (`write_two_pass` `283.4 ms`).
+- *End-to-end obstruction:* Shipped `ForcedCells` `1,028.6 ms` (`1.000x`), `ForcedLazyCells` `1,275.3 ms` (`1.240x`), Arm B1 `RefiningSeg` `5,115.0 ms` (`4.973x`), Arm B2 `RefiningFast` (zero-alloc tail ties + `other` singleton cache cutting bitset lookups `-53.95%` to `r - 1` + free-list recycling cutting peak `40.7 -> 20.9 MiB`) `4,224.5 ms` (`4.107x`: `init 387.5 + induce 3,546.7 + write 279.5 ms`), Arm C16/C32 `8,626/8,722 ms` (`8.39x/8.48x`, chunks shatter to `1.93–1.98` segs/chunk with only `9.3%` tag-equal merges). The `15.14 M` ties (`r - 1 = 55.18%` of `S`) cap phase reduction at `0.6466 S` and still pay opposite-order lookups, splits, and resolutions.
+**Incidents:** none.
+**Utility:** 3 | Establishes exact tree-free refining-segment boundary lookup, proves shared-tag grammar cuts both rules and writer copy commands (-18.3% / -21.1%), and cleanly quantifies the 55.2% tie-floor + fragmentation obstruction without wasting an i9 run.
+**Enjoyment:** 3. **Strain:** 2.

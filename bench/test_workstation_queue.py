@@ -15,6 +15,7 @@ import os
 import shutil
 import subprocess
 import tempfile
+import textwrap
 import unittest
 from pathlib import Path
 
@@ -329,6 +330,69 @@ class Queue(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         self.assertEqual(self.receipts(), {})
         self.assertEqual(self.calls("gh"), [])
+
+
+
+class RetireSignal(unittest.TestCase):
+    """Run the workflow's deletion shell only against isolated scratch remotes."""
+
+    setUp = Queue.setUp
+    tearDown = Queue.tearDown
+    commit = Queue.commit
+    set_queue = Queue.set_queue
+    tag = Queue.tag
+
+    def retire(self, pair, *, reject=False, move_to=None):
+        # The readback classifier itself is tested in test_frontier; this stand-in injects
+        # refusal or a competing ready-pin update at the last moment before the CAS delete.
+        tools = self.dev / "frontier/tools"
+        tools.mkdir(parents=True, exist_ok=True)
+        (tools / "frontier.py").write_text(
+            "import subprocess, sys\n"
+            + (f"subprocess.run(['git', 'push', '-f', 'origin', '{move_to}:refs/tags/ready/bench-a'], check=True)\n"
+               if move_to else "")
+            + ("" if reject else "[print('allowed ' + p) for p in sys.argv[3:]]\n")
+            + f"sys.exit({1 if reject else 0})\n"
+        )
+        workflow = (HERE.parent / ".github/workflows/run-signal.yml").read_text()
+        section = workflow.split("      - name: Retire exact read-back ready tags\n", 1)[1]
+        script = textwrap.dedent(section.split("        run: |\n", 1)[1].split("\n  reconcile:", 1)[0])
+        return subprocess.run(["bash", "-c", script], cwd=self.dev,
+                              env={**self.env, "PAIRS": pair}, capture_output=True, text=True, timeout=30)
+
+    def ready_pin(self):
+        line = git(self.dev, "ls-remote", "origin", "refs/tags/ready/bench-a", env=self.env)
+        return line.split()[0] if line else None
+
+    def test_bare_recorded_pin_retires_and_commit_stays_on_branch(self):
+        pin = self.set_queue()
+        self.tag("ready", "bench-a", pin)
+        r = self.retire(f"bench-a@{pin}")
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertIsNone(self.ready_pin())
+        git(self.origin, "cat-file", "-e", pin + "^{commit}", env=self.env)
+
+    def test_queued_held_unread_and_malformed_inputs_do_not_retire(self):
+        pin = self.set_queue("bench-a")
+        self.tag("ready", "bench-a", pin)
+        r = self.retire(f"bench-a@{pin}")
+        self.assertNotEqual(r.returncode, 0)
+        self.assertEqual(self.ready_pin(), pin)
+        self.set_queue()
+        self.tag("hold", "bench-a", pin)
+        self.assertNotEqual(self.retire(f"bench-a@{pin}").returncode, 0)
+        git(self.dev, "push", "origin", ":refs/tags/hold/bench-a", env=self.env)
+        self.assertNotEqual(self.retire(f"bench-a@{pin}", reject=True).returncode, 0)
+        self.assertNotEqual(self.retire("bench-a@short").returncode, 0)
+        self.assertEqual(self.ready_pin(), pin)
+
+    def test_newer_pin_survives_update_after_precondition_read(self):
+        pin = self.set_queue()
+        self.tag("ready", "bench-a", pin)
+        newer = self.commit("new work")
+        r = self.retire(f"bench-a@{pin}", move_to=newer)
+        self.assertNotEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertEqual(self.ready_pin(), newer)
 
 
 if __name__ == "__main__":

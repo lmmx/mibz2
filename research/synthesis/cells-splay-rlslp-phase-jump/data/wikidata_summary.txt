@@ -1,0 +1,20 @@
+=== REAL WIKIDATA CORPUS VERIFICATION & SEPARATED COST LEDGER ===
+Blocks: 233 (shipped Cells admitted: 196/233); total rows: 209697662; total bands d: 15141618; byte-exact: 233/233
+Loser-width monotonicity on phases with >=3 cuts: 288592 non-monotone of 608629 (47.4%)
+Complete rotations (kappa >= 1): 55 phases across 42/233 blocks, sum(kappa) = 74, max(kappa) = 3
+
+--- SEPARATED OPERATION COUNTS (AGGREGATE ACROSS ALL 233 BLOCKS) ---
+Engine           |  Phases+Ties    InitWRead  SearchWRead   MaintWRead |      InitSWr    InduceSWr    Rotations |   TotalRules
+ElemCells        |     27439756     15141618     42581607            0 |     30283236     67177883            0 |     27439756
+SplayCross       |     17740135     60566006     57319330   3350370898 |     30283236   2476850130    594748830 |     23721478
+SplayStop        |     17742261     60566006     57143896   3363968443 |     30283236   2485006978    596561313 |     23730423
+ChunkSplayCross  |     17740135     32806588     58719607   2062586895 |      5047636   1533651986    360508104 |     25730041
+
+--- TAGS, STOPPING BOUNDARIES, WRITER & WALL TIME (ms) ---
+Engine           |    TagPush    TagComp   PowRules    WChange    TieStop |   Build_ms  Induce_ms   Write_ms   Total_ms
+ElemCells        |          0          0          0          0          0 |      207.2     1529.3     2079.2     3815.7
+SplayCross       |    7915007     665064         22     225488    2373262 |     1098.7    41831.1     1881.3    44811.1
+SplayStop        |    7921835     665592         22     225292    2372236 |     1141.1    41716.2     1838.3    44695.7
+ChunkSplayCross  |    3124075      45568         22     225488    2373262 |      285.7    23211.7     2083.2    25580.6
+Shipped mibz2::bwt::ForcedCells total: 1490.3 ms | Shipped mibz2::bwt::Cells (incl. Segmented fallback on 37 refused) total: 719.9 ms
+Mark stops (SplayStop): 3348; ChunkSplay splits: 4518042, merges: 4160980; Writer nodes visited: Elem=54879745, Cross=47443167, Chunk=51460293

@@ -1,0 +1,6 @@
+Running stress suite...
+Stress suite PASSED (30 real-block shifted/boundary configs + synthetic m=2^bits + overflow).
+arm=all blocks=6 m=895391 decoded=5399938 pieces=488268 (0.5453 of m)
+visits: plain=895391 h7=895391 psep=895391 pip=895391 pip_avx=895391 pint=895391 ph7=895391 ph7_avx=895391
+escapes: h7=21687 (0.0242 of m) ph7=16488 (0.0338 of pieces, max_block=4354) ph7_avx=16488
+bytes: plain=3581564 h7=2133530 piece_sep=2120988 piece_inter=2176960 piece_h7=1349932

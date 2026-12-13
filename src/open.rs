@@ -114,6 +114,9 @@ pub struct Kernel {
     inline16: Vec<[u8; INLINE]>,
     lens: Vec<u8>,
     lanes: lanes::Arena,
+    /// the out-tail tour's page list (`out_tail_tour`)
+    #[cfg(feature = "out-scratch-flat")]
+    tour: out_tail_tour::Arena,
 }
 
 // Production records cap a run at 127. Selection is on maximal runs.
@@ -496,6 +499,30 @@ const PAGE: usize = 64;
 const TERMINAL: u16 = 256;
 
 impl Kernel {
+    /// The induced construction (not the redesigned one): with `compact-flat`, the compact
+    /// flat spelling, falling back exactly to the shipped construction when its tape overflows
+    /// (before anything is written); otherwise the shipped construction
+    #[inline]
+    fn induced_shipped(
+        &mut self,
+        ns: usize,
+        n: u32,
+        thin: &[u32; 256],
+        stats: &mut Counts,
+        #[cfg(feature = "out-scratch-flat")] tail: &mut [u8],
+    ) -> [usize; 256] {
+        // `out-scratch-flat` spells on the dead tail of the block's output and falls back
+        // inside itself (`induced_inline_short`), so it never returns to the cases below
+        #[cfg(feature = "out-scratch-flat")]
+        return self.induced_out_scratch_flat(ns, n, thin, stats, tail);
+        #[cfg(all(feature = "compact-flat", not(feature = "out-scratch-flat")))]
+        if let Some(cursors) = self.induced_flat(ns, n, thin, stats) {
+            return cursors;
+        }
+        #[cfg(not(feature = "out-scratch-flat"))]
+        self.induced(ns, n, thin, stats)
+    }
+
     // Trace the leftmost uncovered row of an interval in f(S). Its least
     // right slack is the entire bundle certified by this itinerary.
     fn trace(&mut self, mut x0: u32, end: u32, c: u8, k: &mut u32, stats: &mut Counts) {
@@ -624,7 +651,11 @@ impl Kernel {
         }
         #[cfg(feature = "trace")]
         crate::trace::mark(crate::trace::Kind::OpenPass1End, crate::trace::NONE);
-        Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, &out[..], &heads))
+        #[cfg(feature = "out-scratch-flat")]
+        let queues = &mut out[..];
+        #[cfg(not(feature = "out-scratch-flat"))]
+        let queues = &out[..];
+        Some(self.finish::<INDUCE, QUEUE>(&f, ns, records, n, p, limit, queues, &heads))
     }
 
     /// Research only (`ideal-construction`, `fused-interval-cut`): `construct_capped` with the
@@ -738,7 +769,8 @@ impl Kernel {
         n: u32,
         p: u32,
         limit: u32,
-        out: &[u8],
+        #[cfg(not(feature = "out-scratch-flat"))] out: &[u8],
+        #[cfg(feature = "out-scratch-flat")] out: &mut [u8],
         heads: &outq::Heads,
     ) -> (Counts, u32, u32) {
         self.finish_with::<INDUCE, QUEUE, { outq::CHUNK }, { outq::STRIDE }>(
@@ -760,7 +792,8 @@ impl Kernel {
         n: u32,
         p: u32,
         limit: u32,
-        out: &[u8],
+        #[cfg(not(feature = "out-scratch-flat"))] out: &[u8],
+        #[cfg(feature = "out-scratch-flat")] out: &mut [u8],
         heads: &outq::Heads,
     ) -> (Counts, u32, u32) {
         let First {
@@ -861,10 +894,24 @@ impl Kernel {
             if use_redesign {
                 self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
             } else {
-                self.induced(ns, n, &thin, &mut stats)
+                self.induced_shipped(
+                    ns,
+                    n,
+                    &thin,
+                    &mut stats,
+                    #[cfg(feature = "out-scratch-flat")]
+                    &mut out[heads.free_offset(STRIDE)..],
+                )
             }
             #[cfg(not(feature = "a6b-endpoint-redesign"))]
-            self.induced(ns, n, &thin, &mut stats)
+            self.induced_shipped(
+                ns,
+                n,
+                &thin,
+                &mut stats,
+                #[cfg(feature = "out-scratch-flat")]
+                &mut out[heads.free_offset(STRIDE)..],
+            )
         } else {
             let mut cursors = [0usize; 256];
             let (mut k, mut si) = (0, 0);
@@ -1153,6 +1200,20 @@ impl Kernel {
 
     /// The walk from the marked row using the constructed dictionary: the block's bytes into `out`
     fn walk(&mut self, n: usize, m: usize, mark: u32, bits: u32, out: &mut Vec<u8>) {
+        #[cfg(feature = "out-scratch-flat")]
+        if self.tour.try_walk(
+            &mut self.edges[..m],
+            self.predecessor.is_none() && self.extra.is_empty(),
+            mark,
+            bits,
+            &self.inline16,
+            &self.lens,
+            &self.spelling,
+            n,
+            out,
+        ) {
+            return;
+        }
         let use_lanes = self.predecessor.is_none()
             && lanes::fits(!self.extra.is_empty(), self.lens.len(), m as u32, bits);
         #[cfg(feature = "ideal-construction")]
@@ -1638,7 +1699,10 @@ impl<const FORCED: bool> OpenCellsOf<FORCED> {
                 n as u32,
                 p,
                 LIMIT,
+                #[cfg(not(feature = "out-scratch-flat"))]
                 &buf[..],
+                #[cfg(feature = "out-scratch-flat")]
+                &mut buf[..],
                 &heads,
             );
         self.open.walk(n, stats.retained, mark, bits, buf);
@@ -2027,6 +2091,8 @@ fn records_of(l: &[u8]) -> Vec<u16> {
 
 mod endpoint;
 mod lanes;
+#[cfg(feature = "out-scratch-flat")]
+mod out_tail_tour;
 mod outq;
 
 #[cfg(test)]

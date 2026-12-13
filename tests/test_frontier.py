@@ -6983,7 +6983,7 @@ class TestPrototypeSupply(unittest.TestCase):
         )
         plan = {r: action for action, r, _, _ in self.mod.retirement_plan(led)}
         self.assertEqual(
-            plan, {"bench-done": "dequeue", "bench-old": "retire", "bench-bare": "report"}
+            plan, {"bench-done": "readback", "bench-old": "readback", "bench-bare": "report"}
         )  # the held recipe and the outstanding pin are never cleanup candidates
         # A re-pinned recipe: its old evidence no longer covers the tag, so it is outstanding.
         qs["ready_tags"]["bench-done"] = OTHER_PIN
@@ -6993,15 +6993,86 @@ class TestPrototypeSupply(unittest.TestCase):
         qs = _qs(entries=["bench-done"], ready={"bench-done": FAKE_PIN}, evidence={"done": [FAKE_PIN]})
         self.assertEqual(self.mod.workstation_ledger(qs)["state"], "clear")
 
-    def test_retirement_is_report_only(self) -> None:
-        """No guarded retire signal exists on master's run-signal.yml: nothing is dispatched."""
+    def test_retirement_plan_does_not_dispatch_and_requires_recorded_readback(self) -> None:
         qs = _qs(entries=[], ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
-        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+        with mock.patch.object(self.mod, "cited_runs", return_value=set()):
+            ledger = self.mod.workstation_ledger(qs)
+        self.assertEqual([a for a, *_ in self.mod.retirement_plan(ledger)], ["readback"])
+        with mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0"}):
+            ledger = self.mod.workstation_ledger(qs)
+        plan = self.mod.retirement_plan(ledger)
         self.assertEqual([a for a, *_ in plan], ["retire"])
-        self.assertIn("reported only", plan[0][3])
-        self.assertNotIn("signal=retire", plan[0][3])
+        self.assertIn("guarded `retire`", plan[0][3])
         wf = (REPO_ROOT / ".github/workflows/run-signal.yml").read_text()
-        self.assertNotIn("retire", wf)  # if a retire signal lands, give the plan its route
+        self.assertIn('--retire-check "${pairs[@]}"', wf)
+        self.assertIn('--force-with-lease="refs/tags/ready/$recipe:$sha"', wf)
+
+    def test_retirement_check_rejects_queued_held_changed_unread_and_unknown(self):
+        good = _qs(ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
+        for kind in ("good", "queued", "held", "changed", "unread", "unknown"):
+            with self.subTest(kind=kind):
+                qs = dict(good)
+                cited = {"old/run-0"}
+                if kind == "queued":
+                    qs["entries"] = [("bench-old", "branch", "raw")]
+                elif kind == "held":
+                    qs["hold_tags"] = {"bench-old"}
+                elif kind == "changed":
+                    qs["ready_tags"] = {"bench-old": OTHER_PIN}
+                elif kind == "unread":
+                    cited = set()
+                elif kind == "unknown":
+                    qs = {"state": "unknown", "reason": "unreadable origin"}
+                with mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs), \
+                     mock.patch.object(self.mod, "cited_runs", return_value=cited), \
+                     contextlib.redirect_stdout(io.StringIO()):
+                    self.assertEqual(self.mod.retirement_check(f"bench-old@{FAKE_PIN}"),
+                                     0 if kind == "good" else 1)
+                    if kind == "held":
+                        plan = self.mod.retirement_plan(self.mod.workstation_ledger(qs))
+                        self.assertEqual([a for a, *_ in plan], ["report"])
+
+    def test_retirement_batch_reads_the_common_ledger_once(self):
+        qs = _qs(ready={"bench-old": FAKE_PIN, "bench-second": FAKE_PIN},
+                 evidence={"old": [FAKE_PIN], "second": [FAKE_PIN]})
+        with mock.patch.object(self.mod, "read_workstation_queue_state", return_value=qs) as read, \
+             mock.patch.object(self.mod, "cited_runs", return_value={"old/run-0", "second/run-1"}), \
+             contextlib.redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(self.mod.retirement_checks([f"bench-old@{FAKE_PIN}", f"bench-second@{FAKE_PIN}"]), 0)
+        read.assert_called_once_with(fetch=True)
+        self.assertEqual(len(out.getvalue().splitlines()), 2)
+
+    def test_readback_is_delta_evidence_not_an_arbitrary_mention(self):
+        run = "old/run-20261202T000000Z"
+        for outcome, evidence, verdict, expected in (
+            ("done", run, "", {run}),
+            ("partial", run, "", set()),
+            ("partial", run, "stop", {run}),
+            ("done", "other/run", "", set()),
+        ):
+            body = f"claim: c\nby: peer\noutcome: {outcome}\nevidence: {evidence}\n"
+            if verdict:
+                body += f"verdict: {verdict}\n"
+            body += f"\nPending mention: {run}\n"
+            with mock.patch.object(self.mod, "git", side_effect=[
+                (0, "origin/master:frontier/deltas/result.md"), (0, body)
+            ]):
+                self.assertEqual(self.mod.cited_runs([run]), expected)
+        with mock.patch.object(self.mod, "git", return_value=(128, "unreadable")):
+            self.assertIsNone(self.mod.cited_runs([run]))
+
+    def test_readback_bundle_must_be_final_candidate_and_checksum_valid(self):
+        qs = _qs(ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
+        info = qs["bundle_cache"]["old/run-0.tar.gz"]
+        info["candidates"] = {OTHER_PIN}
+        self.assertEqual(self.mod.pin_runs(qs, "bench-old", FAKE_PIN), [])
+        info["candidates"] = {FAKE_PIN}
+        info["final"] = False
+        self.assertEqual(self.mod.pin_runs(qs, "bench-old", FAKE_PIN), [])
+        info["final"] = True
+        info["sidecar"] = "mismatch"
+        with self.assertRaises(ValueError):
+            self.mod.pin_runs(qs, "bench-old", FAKE_PIN)
 
 
 class TestPrototypeSupplyIntegration(unittest.TestCase):
@@ -7059,7 +7130,7 @@ class TestPrototypeSupplyIntegration(unittest.TestCase):
         self.assertEqual(rc, 0, out)
         self.assertIn("- clear: every one of 4 signalled queue entry(ies)", out)
         self.assertIn("- report: bench-legacy", out)
-        self.assertIn("- dequeue: bench-r1", out)
+        self.assertIn("- readback: bench-r1", out)
 
 
 def _push_raw_hold(repo: pathlib.Path, ref_name: str, files: dict[str, bytes]) -> None:

@@ -1,0 +1,2 @@
+actions 4615424 stops 536071 words 24979299 packets 1781041 cuts 229210 poison 542 empty 245508 deep 245508 escapes 41026 bytes 32164016
+actions 4632192 stops 536663 words 24979299 packets 1781659 cuts 230506 poison 556 empty 244751 deep 244751 escapes 42331 bytes 32194640

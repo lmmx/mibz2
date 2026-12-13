@@ -1,0 +1,12 @@
+VM SCREEN (no physical verdict)
+pin 61de4015bd98a962bd8a279854531d68ed410b44 host Intel(R) Xeon(R) Processor @ 2.30GHz
+primary wiki_t4: base S 481.42 ms
+FT    UNRESOLVED                   wall 430.55 ms 0.9322 [0.8265,1.0514] wins 4/5 ticks 0.9007 cpu 0.9019 hwm 1.0974 | text_t4 0.9858
+OSF   PAID-WIN                     wall 431.17 ms 0.8990 [0.8861,0.9120] wins 5/5 ticks 0.9007 cpu 0.9133 hwm 0.9752 | text_t4 1.0110
+IFPT  WIN-WITH-COST(rss,text_t4)   wall 438.71 ms 0.9223 [0.9032,0.9419] wins 5/5 ticks 0.9200 cpu 0.9208 hwm 1.0673 | text_t4 1.0713
+SLF   WIN-WITH-COST(rss,text_t4)   wall 433.01 ms 0.9016 [0.8804,0.9234] wins 5/5 ticks 0.9128 cpu 0.9125 hwm 1.0224 | text_t4 1.1154
+QT    UNRESOLVED                   wall 476.08 ms 1.0150 [0.9584,1.0750] wins 3/5 ticks 1.0067 cpu 1.0012 hwm 1.0194 | text_t4 1.1309
+CFPT  WIN-WITH-COST(rss,text_t4)   wall 435.62 ms 0.9176 [0.8746,0.9627] wins 5/5 ticks 0.9133 cpu 0.9167 hwm 1.0233 | text_t4 1.1125
+CF    WIN-WITH-COST(rss,text_t4)   wall 468.53 ms 0.9731 [0.9523,0.9943] wins 5/5 ticks 0.9800 cpu 0.9789 hwm 1.0272 | text_t4 1.0689
+G32   WIN-WITH-COST(rss)           wall 424.57 ms 0.8893 [0.8643,0.9150] wins 5/5 ticks 0.8986 cpu 0.9026 hwm 1.0731 | text_t4 0.9919
+leader OSF; overlap {}

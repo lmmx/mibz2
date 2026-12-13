@@ -11,6 +11,7 @@ extra_css = [
   "assets/stylesheets/blog.css?v=dev",
   "assets/stylesheets/frontier.css?v=dev",
   "assets/stylesheets/observatory.css?v=dev",
+  "assets/stylesheets/health.css?v=dev",
   # the Thomas Murphy post's devices, used only where a page writes an il-* class
   "assets/stylesheets/illuminated.css?v=dev",
   # KaTeX, for the maths pymdownx.arithmatex marks (pinned; assets/javascripts/katex.js)
@@ -23,6 +24,7 @@ extra_javascript = [
   "assets/javascripts/announce.js?v=dev",
   "assets/javascripts/frontier.js?v=dev",
   "assets/javascripts/observatory.js?v=dev",
+  "assets/javascripts/health.js?v=dev",
   "https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js",
   "assets/javascripts/katex.js?v=dev",
 ]
@@ -45,6 +47,10 @@ nav = [
     { "Alternatives" = "benchmarks/alternatives.md" },
     { "Throughput–memory frontier" = "benchmarks/frontier.md" },
   ] },
+  { "Swarm health" = [
+    "health/index.md",
+    { "How to use it" = "health/guide.md" },
+  ] },
   { "Reference" = [
     "reference/index.md",
     { "mibz2 (Python)" = "reference/api/mibz2.md" },
@@ -54,10 +60,14 @@ nav = [
     "background/history.md",
     "background/status.md",
     "background/journals.md",
+    "background/bibliography.md",
     "background/behind-the-scenes.md",
   ] },
   { "Blog" = [
     "blog/index.md",
+    { "A physical research glider" = "blog/2026-12-12-a-physical-research-glider.md" },
+    { "Gliding past barriers in a research relay" = "blog/2026-12-11-sequencing-research-turns.md" },
+    { "A band cap cannot guarantee progress" = "blog/2026-12-09-bounded-bands-and-progress.md" },
     { "The return boundary" = "blog/2026-12-08-the-return-boundary.md" },
     { "Taking a BWT apart" = "blog/2026-12-08-taking-a-bwt-apart.md" },
     { "Derived BWTs compose" = "blog/2026-12-06-derived-bwts-compose.md" },
@@ -322,6 +332,9 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 ]
 "Optional" = [
   { "blog/index.md" = "What mibz2's experiments are finding, and where they go next." },
+  { "blog/2026-12-12-a-physical-research-glider.md" = "Three agents researching outside the relay's barrier read one another closely, and a fourth would bring them experiments on the real machine." },
+  { "blog/2026-12-11-sequencing-research-turns.md" = "How agents in a research swarm should wait for one another, synchronising what they know while keeping both delay and rework to a minimum." },
+  { "blog/2026-12-09-bounded-bands-and-progress.md" = "A two-band rotation can lose just one row per round; a guard on progress and fragmentation bounds the work of building shortcuts." },
   { "blog/2026-12-08-the-return-boundary.md" = "Each gap between two neighbouring sorted rows splits one unbroken path of contexts, so the return words of every context can be counted off the suffix tree." },
   { "blog/2026-12-08-taking-a-bwt-apart.md" = "One-letter derived columns rebuild every deeper column and even the block itself on two letters, but distinct three-letter texts can share them all." },
   { "blog/2026-12-06-derived-bwts-compose.md" = "Cutting a derived text again is cutting the original at a longer string, so a block's derived BWTs grow as one tree that bzip2's quirks cannot break." },
@@ -404,9 +417,14 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
   { "background/status.md" = "Where mibz2's research stands: the cooperative inverse BWT found, confirmed and explained on a 10-core workstation, and what comes next." },
   { "background/behind-the-scenes.md" = "What mibz2's agent team is doing, and why, as the team's observer last wrote it down, with the record it rests on and every earlier version." },
   { "background/journals.md" = "mibz2's development journals: where they are and what each one records." },
+  { "background/bibliography.md" = "Every work mibz2's development journal cites, with the entries that cite it." },
   { "maintainers/development.md" = "The repository's layout, how to build, test and benchmark mibz2, and the commit conventions." },
   { "maintainers/documentation.md" = "How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages." },
   { "maintainers/releasing.md" = "How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes." },
+]
+"Swarm health" = [
+  { "health/index.md" = "The condition of mibz2's agent swarm: its six regulatory mechanisms, read live from the health observatory, with the evidence behind each reading." },
+  { "health/guide.md" = "How to read mibz2's swarm health observatory: what each indicator means, how to tell backpressure from obstruction, how to follow a warning to its evidence, and how to have an independent observer check it." },
 ]
 "Reference" = [
   { "reference/index.md" = "mibz2's API in Python and in Rust." },

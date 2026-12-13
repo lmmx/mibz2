@@ -1,0 +1,5 @@
+steps per top-level site: 120; 4 seeds per level; best kept
+ start m=   64  Q-3m/4  +1.00  top-level  +2.00  | repaired: Q-3m/4  -1.00  top  +2.00  joins 3
+ level m=  128  Q-3m/4  +0.00  top-level  -1.00  | repaired: Q-3m/4  -4.00  top  -2.00  joins 4
+ level m=  256  Q-3m/4  -3.00  top-level  -4.00  | repaired: Q-3m/4  -3.00  top  -4.00  joins 1
+ level m=  512  Q-3m/4  -9.00  top-level  -7.00  | repaired: Q-3m/4 -13.00  top  -8.00  joins 5

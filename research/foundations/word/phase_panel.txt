@@ -1,0 +1,16 @@
+radius 25 starts 1352 wrong 67600 stopped 887 excess 12496 twenty 11592
+heavy 9229 witnessed 9229 plain 6584 weighted 7844 packed 8007
+segments 2551150 active 323821 active_bad 14971 probes 577829
+tolerance 0 excluded 8007
+tolerance 8 excluded 6719
+tolerance 25 excluded 4333
+tolerance 50 excluded 2830
+tolerance 100 excluded 1248
+radius 400 starts 345 wrong 276000 stopped 11361 excess 112689 twenty 104508
+heavy 86282 witnessed 86282 plain 53633 weighted 73150 packed 75496
+segments 10569454 active 1295851 active_bad 154716 probes 2777111
+tolerance 0 excluded 75496
+tolerance 8 excluded 69441
+tolerance 25 excluded 54166
+tolerance 50 excluded 42502
+tolerance 100 excluded 25888

@@ -1,0 +1,72 @@
+====================================================================================
+CHECK 1: Theorem 1 — Fine DM Poset Schedulers vs Back-Edge-Cyclic Hankel H_cyc(2m, B)
+====================================================================================
+  [1A] n= 4: H_lin OPT= 6 | Poset-Mid=1 (1.00000x, max_SCCs= 4), Birkhoff=4/3 (1.33333x) | Ext-L OPT=10: both=1 (1.00000x)
+  [1A] n= 6: H_lin OPT=12 | Poset-Mid=1 (1.00000x, max_SCCs= 6), Birkhoff=4/3 (1.33333x) | Ext-L OPT=21: both=1 (1.00000x)
+  [1A] n= 8: H_lin OPT=20 | Poset-Mid=1 (1.00000x, max_SCCs= 8), Birkhoff=4/3 (1.33333x) | Ext-L OPT=36: both=1 (1.00000x)
+  [1A] n=10: H_lin OPT=30 | Poset-Mid=1 (1.00000x, max_SCCs=10), Birkhoff=4/3 (1.33333x) | Ext-L OPT=55: both=1 (1.00000x)
+  [1B] H_cyc(2m= 4, B= 5) [n= 20/side, +3 back-edges]: max_SCCs=1 (all 4 stages) | ALG=  50, OPT<=  34 (exact=  34) | DM=Poset-Mid=Birkhoff >= 1.47059x (lim=5/3=1.66667x)
+  [1B] H_cyc(2m= 6, B= 8) [n= 48/side, +5 back-edges]: max_SCCs=1 (all 6 stages) | ALG= 168, OPT<= 105 (exact= 105) | DM=Poset-Mid=Birkhoff >= 1.60000x (lim=7/4=1.75000x)
+  [1B] H_cyc(2m= 8, B=12) [n= 96/side, +7 back-edges]: max_SCCs=1 (all 8 stages) | ALG= 432, OPT<= 256 (exact= 256) | DM=Poset-Mid=Birkhoff >= 1.68750x (lim=9/5=1.80000x)
+  [1B] H_cyc(2m=10, B=16) [n=160/side, +9 back-edges]: max_SCCs=1 (all 10 stages) | ALG= 880, OPT<= 505 (exact= 505) | DM=Poset-Mid=Birkhoff >= 1.74257x (lim=11/6=1.83333x)
+
+====================================================================================
+CHECK 2: Theorem 2 — Universal Elementary-Regular Hankel H_univ(2m, r) (ALL 6 Families -> 2)
+====================================================================================
+  [2A] Full H_univ(2m=4, r=2) [n= 32/side, |E|=  403]: max_SCCs=1 (all 4 stages) | DM=Poset=Birkhoff=PD-Unif=1.53846x | DM-PD-Core full=1.34702x vs bulk-block=1.31229x
+  [2A] Full H_univ(2m=4, r=3) [n=108/side, |E|= 3864]: max_SCCs=1 (all 4 stages) | DM=Poset=Birkhoff=PD-Unif=1.62651x | DM-PD-Core full=1.44769x vs bulk-block=1.43742x
+  [2A] Full H_univ(2m=4, r=4) [n=256/side, |E|=20099]: max_SCCs=1 (all 4 stages) | DM=Poset=Birkhoff=PD-Unif=1.64948x
+  [2B] H_univ(2m=10, r= 100) [max_SCCs=1, lim=1.83333x]: p=0.0:1.83333x | p=0.5:1.82634x | p=1.0:1.81937x | p=2.0:1.80551x
+  [2B] H_univ(2m=20, r= 200) [max_SCCs=1, lim=1.90909x]: p=0.0:1.90909x | p=0.5:1.90468x | p=1.0:1.89991x | p=2.0:1.88927x
+  [2B] H_univ(2m=30, r= 500) [max_SCCs=1, lim=1.93750x]: p=0.0:1.93750x | p=0.5:1.93562x | p=1.0:1.93355x | p=2.0:1.92876x
+  [2B] H_univ(2m=40, r=1000) [max_SCCs=1, lim=1.95238x]: p=0.0:1.95238x | p=0.5:1.95142x | p=1.0:1.95035x | p=2.0:1.94788x
+
+====================================================================================
+CHECK 3: Theorem 3 — Memoryful Global LP Pursuit `Shadow-OPT-Pursuit` (Escapes ALL Killers <= 3/2)
+====================================================================================
+  [3A] Ext-L(4)           : OPT= 10.0, Shadow-OPT= 10.000, ratio=1.00000x
+  [3A] Ext-L(6)           : OPT= 21.0, Shadow-OPT= 21.000, ratio=1.00000x
+  [3A] Ext-L(8)           : OPT= 36.0, Shadow-OPT= 36.000, ratio=1.00000x
+  [3A] H_cyc(2m=4, B=4)   : OPT= 28.0, Shadow-OPT= 35.550, ratio=1.26964x  (vs Poset-Mid/Birkhoff=1.42857x)
+  [3A] H_cyc(2m=4, B=6)   : OPT= 40.0, Shadow-OPT= 52.583, ratio=1.31458x  (vs Poset-Mid/Birkhoff=1.50000x)
+  [3A] H_cyc(2m=6, B=4)   : OPT= 57.0, Shadow-OPT= 72.495, ratio=1.27184x  (vs Poset-Mid/Birkhoff=1.47368x)
+  [3A] H_cyc(2m=6, B=6)   : OPT= 81.0, Shadow-OPT=106.825, ratio=1.31883x  (vs Poset-Mid/Birkhoff=1.55556x)
+  [3A] H_univ(4, 2) [32x32] : OPT= 52.0, Shadow-OPT= 69.617, ratio=1.33878x  (vs ALL 6 memoryless=1.53846x -> 2)
+  [3A] H_lin( 4) [m= 2]    : OPT=  6.0, Shadow-OPT=  8.011, ratio=1.33511x
+  [3A] H_lin( 6) [m= 3]    : OPT= 12.0, Shadow-OPT= 16.213, ratio=1.35112x
+  [3A] H_lin( 8) [m= 4]    : OPT= 20.0, Shadow-OPT= 26.970, ratio=1.34851x
+  [3A] H_lin(12) [m= 6]    : OPT= 42.0, Shadow-OPT= 58.477, ratio=1.39231x
+  [3A] H_lin(16) [m= 8]    : OPT= 72.0, Shadow-OPT=101.479, ratio=1.40943x
+  [3A] H_lin(20) [m=10]    : OPT=110.0, Shadow-OPT=156.906, ratio=1.42642x
+  [3A] H_lin(24) [m=12]    : OPT=156.0, Shadow-OPT=223.850, ratio=1.43494x
+  [3A] H_lin(30) [m=15]    : OPT=240.0, Shadow-OPT=347.123, ratio=1.44635x
+  [3B] One-Flip F_3(k=1)    : OPT=  3.0, Shadow-OPT=  4.500, exact ratio=1.50000x (3/2)
+  [3B] One-Flip F_4(k=1)    : OPT=  4.0, Shadow-OPT=  6.000, exact ratio=1.50000x (3/2)
+  [3B] One-Flip F_6(k=1)    : OPT=  6.0, Shadow-OPT=  9.000, exact ratio=1.50000x (3/2)
+  [3B] One-Flip F_8(k=1)    : OPT=  8.0, Shadow-OPT= 12.000, exact ratio=1.50000x (3/2)
+  [3B] One-Flip F_8(k=4)    : OPT=  8.0, Shadow-OPT= 12.000, exact ratio=1.50000x (3/2)
+  [3B] One-Flip F_8(k=7)    : OPT=  8.0, Shadow-OPT= 12.000, exact ratio=1.50000x (3/2)
+  [3B] 1-Lipschitz F_6(1+eps): eps=0.01:1.00500x | eps=0.10:1.05000x | eps=0.50:1.25000x | eps=1.00:1.50000x (exact 1 + eps/2)
+  [3C] Stress sweep (892 random/hill-climb across 3x4..6x6 + 600 4-step monotone chains): max_online=1.50000x, max_chain=1.39286x (0 instances > 3/2!)
+
+====================================================================================
+CHECK 4: Theorem 4 — Sharp Two-Value 3/2 Bound, Bipartite Kneser BK(2t+1, t), & Minimax DP
+====================================================================================
+  [4A] 500 random two-value {a, b} graphs (b/a up to 50): max DM-Core-Balance = 4/3 (1.33333x <= 3/2, 0 violations; worst=(3, 1, 3, Fraction(4, 1), 3))
+  [4B] BK(3, 1) [n= 3/side, d=2, |M_e|= 2, alpha=1/3==(d-1)/(2d-1), stage1_SCCs=1]: ALL rules = 5/4 (1.25000x, Shadow-OPT=1.25000x)
+  [4B] BK(5, 2) [n=10/side, d=3, |M_e|= 6, alpha=2/5==(d-1)/(2d-1), stage1_SCCs=1]: ALL rules = 4/3 (1.33333x, Shadow-OPT=1.33333x)
+  [4B] BK(7, 3) [n=35/side, d=4, |M_e|=20, alpha=3/7==(d-1)/(2d-1), stage1_SCCs=1]: ALL rules = 11/8 (1.37500x)
+  [4C] C_6 3-EKR {1,2}                 : exact minimax = 5/4  (1.250000) | |W|= 3, states=  692
+  [4C] C_6 ALL 64 {1,2}                : exact minimax = 5/4  (1.250000) | |W|=64, states= 4014
+  [4C] C_6 3-EKR {2,4} (cont proxy)    : exact minimax = 9/8  (1.125000) | |W|= 3, states=10900
+  [4C] C_6 3-EKR {1,3}                 : exact minimax = 7/6  (1.166667) | |W|= 3, states= 1613
+  [4C] C_6 nested EKR {1,2,3} (9w)     : exact minimax = 5/4  (1.250000) | |W|= 9, states= 1446
+  [4C] C_6 nested EKR {1,2,4} (9w)     : exact minimax = 5/4  (1.250000) | |W|= 9, states= 2029
+  [4C] C_8 IndSet {1,2} (12w)          : exact minimax = 6/5  (1.200000) | |W|=12, states=17943
+  [4C] C_10 (2+2)-IndSet {1,2} (5w)    : exact minimax = 7/6  (1.166667) | |W|= 5, states=16785
+  [4C] Q_3 Nested Crown {1,2,3} (12w)  : exact minimax = 9/8  (1.125000) | |W|=12, states=77715
+  [4C] Anti-Tri 3x3 ALL 64 {1,2}       : exact minimax = 1    (1.000000) | |W|=64, states= 2853
+  [4C] Anti-Tri 3x3 8-world {1,2,3}    : exact minimax = 1    (1.000000) | |W|= 8, states= 3956
+  [4C] Anti-Tri 4x4 {1,H_lin,ExtL,R}   : exact minimax = 1    (1.000000) | |W|= 4, states=85827
+
+ALL CHECKS PASSED (0 failures).

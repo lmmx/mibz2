@@ -1,0 +1,55 @@
+Reproduction in the mibz2 container, 10 December 17:20-17:50Z (g++ 13.3, valgrind 3.22, rustc 1.97).
+Inputs: data/admitted-bwt branch, six columns, SHA-256 checked by both drivers.
+
+1. paired_returns (pair_transport/followup/, byte-identical to the separately supplied
+   paired-returns.zip): `python3 run.py <admitted-bwt> out` and fields.cpp.
+   All six blocks reconstruct exactly at depths 1, 2, 3, 7; blocks.csv and pooled.csv are
+   byte-identical to the bundle's; fields.csv identical up to the path prefix; fields
+   self-test 24,224 pairs.
+
+2. pair_transport (reconstruction of the lost first bundle): run_pair_transport.py on the six
+   real blocks (the bundle's author had only run the self-test). Output:
+   pair_transport_rerun.csv. Pooled final visits 372,744 / 251,812 / 190,507 / 133,686 at
+   depths 1 / 2 / 3 / 7 and per-block depth-3 visits 19,462 / 27,107 / 27,382 / 44,460 /
+   38,696 / 33,400 (blocks 0, 2, 85, 143, 210, 207): every figure equals the originally
+   reported one. Self-test 73,736 marked cases.
+
+3. Shipped Open on the same six columns, same scope as weave (from run records to the
+   pre-RLE1 bytes): open_six.patch adds a scratch example calling
+   Kernel::try_run_with::<true,true>(records, n, primary, LIMIT=16) and checks every byte
+   against a dense Psi walk. Callgrind, toggle on run_one:
+
+   block    n        runs     retained  steps   thick  table_bytes
+   0        899,931   51,184   89,874   11,215  3,448  359,496
+   2        900,000   54,532  112,070   13,671  3,827  448,280
+   85       899,935   79,375  156,404    7,130  1,565  625,616
+   143      899,869  108,335  196,841   21,295  5,047  787,364
+   210      899,959  128,732  204,281   12,140  2,809  817,124
+   207      899,998   87,111  135,921   13,898  3,474  543,684
+   total  5,399,692  509,269  895,391   79,349 20,170 3,581,564
+
+   Open total 89,603,088 Ir = 16.59 Ir per row. Inclusive split: lane walk (run::<1..4>,
+   spill) ~31.2M (35%); endpoint induction 20.4M (23%); memset 6.6M; memcpy 4.7M; wiring
+   ~4.9M; reallocation ~1.9M.
+
+4. weave.cpp at depth 3 only (reference code: std::map, strings, both readers and their
+   cross-check), Callgrind toggle on decode(): 2,657.4M Ir over the six blocks, 29.7x Open.
+   Dominated by std::map/_Rb_tree in Partial::eliminate (~45%), malloc/free/new/delete,
+   string building and Packed::read. Not an algorithmic cost; recorded only to show that
+   reference-code Ir cannot be compared with Open.
+
+5. Operation budget. Record operations counted by weave (pooled), and the average Ir per
+   operation a lean implementation must stay under to match Open's 89.6M Ir in total,
+   construction and byte emission included:
+
+   depth  refined  last     constr.  jump_ann  probes   pair_steps joins    parts    visits  total     Ir/op
+   1            0  625,080  167,387        0   508,858  258,634   179,771  394,138  197,069 2,330,937 38.4
+   2      625,080  703,467  187,372  356,921   414,467  261,281   201,100  252,821  126,411 3,128,920 28.6
+   3    1,328,547  771,644  204,192  457,693   378,033  263,450   211,309  160,501   80,251 3,855,620 23.2
+   7    4,781,593 1,003,827 252,330  663,443   357,352  252,013   217,091   96,097   48,049 7,671,795 11.7
+
+   For comparison, Open touches roughly 509,269 run records + 79,349 elimination steps +
+   895,391 wired edges + 895,391 walk visits ~ 2.38M operations: ~37.7 Ir per operation.
+   Instructions are not cycles: Open's 895,391 visits are the latency-bound part, and most
+   of the paired constructor's records are scans and scatters. The Ir budget says which
+   depths are plausible on instructions; it says nothing yet about cycles.

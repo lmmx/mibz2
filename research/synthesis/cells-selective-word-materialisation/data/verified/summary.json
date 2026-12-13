@@ -1,0 +1,42 @@
+{
+  "text.bz2": {
+    "blocks": 8,
+    "rows": 6635267,
+    "small": 2348821,
+    "long": 655995,
+    "removed_read_bytes": 20991840,
+    "removed_write_bytes": 58572976
+  },
+  "runs.bz2": {
+    "blocks": 1,
+    "rows": 63372,
+    "small": 34579,
+    "long": 11530,
+    "removed_read_bytes": 368960,
+    "removed_write_bytes": 922224
+  },
+  "pattern.bz2": {
+    "blocks": 6,
+    "rows": 4900000,
+    "small": 36,
+    "long": 700019,
+    "removed_read_bytes": 22400608,
+    "removed_write_bytes": 22401184
+  },
+  "random.bz2": {
+    "blocks": 3,
+    "rows": 2000001,
+    "small": 1764141,
+    "long": 235823,
+    "removed_read_bytes": 7546336,
+    "removed_write_bytes": 35772592
+  },
+  "records.bz2": {
+    "blocks": 3,
+    "rows": 2400002,
+    "small": 2067527,
+    "long": 332467,
+    "removed_read_bytes": 10638944,
+    "removed_write_bytes": 43719376
+  }
+}

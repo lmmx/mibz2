@@ -1,0 +1,43 @@
+wall_ns median min max (ms)
+S 19.50656 17.87372 23.24626
+Q 21.15419 18.67098 33.33242
+F 18.33273 17.54481 21.59758
+F/Q median 0.86000 shorter 11/12 paired delta -2.94171 ms material True
+Q/F median 1.16280 shorter 1/12 paired delta 2.94171 ms material False
+F/S median 0.96569 shorter 10/12 paired delta -0.67127 ms
+Q/S median 1.06822 shorter 3/12 paired delta 1.35291 ms
+process_ns median min max (ms)
+S 79.16361 65.85654 82.98015
+Q 82.01122 78.67583 120.32489
+F 78.09284 64.88730 93.51596
+F/Q median 0.93379 shorter 11/12 paired delta -5.52931 ms
+Q/F median 1.07115 shorter 1/12 paired delta 5.52931 ms
+F/S median 1.00351 shorter 5/12 paired delta 0.27812 ms
+Q/S median 1.09695 shorter 2/12 paired delta 7.37484 ms
+ordered_ns median min max (ms)
+S 9.71063 9.00293 12.24056
+Q 11.04724 9.54387 11.80012
+F 9.29295 8.94074 11.11849
+F/Q median 0.86584 shorter 11/12 paired delta -1.48134 ms
+Q/F median 1.15515 shorter 1/12 paired delta 1.48134 ms
+F/S median 0.96345 shorter 8/12 paired delta -0.36349 ms
+Q/S median 1.09854 shorter 2/12 paired delta 0.97258 ms
+first_ns median min max (ms)
+S 0.07419 0.07004 0.21039
+Q 0.41978 0.37322 0.56913
+F 0.36501 0.33762 0.45930
+F/Q median 0.87257 shorter 10/12 paired delta -0.05352 ms
+Q/F median 1.14608 shorter 2/12 paired delta 0.05352 ms
+F/S median 4.71623 shorter 0/12 paired delta 0.27724 ms
+Q/S median 5.38496 shorter 0/12 paired delta 0.33172 ms
+mid_ns median min max (ms)
+S 9.74037 9.05639 12.78604
+Q 10.91919 9.66286 12.18079
+F 9.54926 8.83334 10.81513
+F/Q median 0.87780 shorter 11/12 paired delta -1.41938 ms
+Q/F median 1.13936 shorter 1/12 paired delta 1.41938 ms
+F/S median 0.98047 shorter 6/12 paired delta -0.21483 ms
+Q/S median 1.11025 shorter 3/12 paired delta 1.11143 ms
+copies, process/wall range 3.45501 to 4.44167, above four 18/36
+control, process/wall range 4.01118 to 4.50141, above four 48/48
+control, 4 * thread CPU sum/span sum range 3.97593 to 3.99992, above four 0/48

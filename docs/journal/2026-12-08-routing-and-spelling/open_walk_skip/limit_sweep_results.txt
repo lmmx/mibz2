@@ -1,0 +1,64 @@
+limit_sweep.sh /tmp/sweep L -- w*.bin (233 blocks); edge model as cliff.cpp; induction counters from the oracle loop
+== LIMIT 8
+blocks 233, retained visits 20390399 (mean m 87512), pieces 13796360 (0.6766 of m), codes 322498, mean word-table bytes 74912
+LIMIT 8: induction steps 4373604, thick nodes 1285937, long spelling bytes 20659016
+256K   4.00          7627333       12045476       0.3741       0.5907
+256K   4.00 s        5261357        9806503       0.2580       0.4809
+256K   2.38 s        2344487        6725256       0.1150       0.3298
+2M     4.00          1274507        4847618       0.0625       0.2377
+2M     4.00 s         862386        4478042       0.0423       0.2196
+2M     2.38 s         513156        4128812       0.0252       0.2025
+== LIMIT 16
+blocks 233, retained visits 26567581 (mean m 114024), pieces 14359748 (0.5405 of m), codes 246680, mean word-table bytes 41936
+LIMIT 16: induction steps 2668970, thick nodes 755021, long spelling bytes 10125582
+256K   4.00         10526044       14700263       0.3962       0.5533
+256K   4.00 s        5797101       10194852       0.2182       0.3837
+256K   2.38 s        2602308        6821141       0.0980       0.2567
+2M     4.00          1660579        5101381       0.0625       0.1920
+2M     4.00 s         897598        4393773       0.0338       0.1654
+2M     2.38 s         534106        4030281       0.0201       0.1517
+== LIMIT 24
+blocks 233, retained visits 30778141 (mean m 132095), pieces 14576625 (0.4736 of m), codes 214935, mean word-table bytes 30928
+LIMIT 24: induction steps 2001614, thick nodes 547472, long spelling bytes 6680633
+256K   4.00         13181662       17270352       0.4283       0.5611
+256K   4.00 s        6127124       10604632       0.1991       0.3446
+256K   2.38 s        2796255        7082733       0.0909       0.2301
+2M     4.00          1923741        5319456       0.0625       0.1728
+2M     4.00 s         911153        4370981       0.0296       0.1420
+2M     2.38 s         542166        4001994       0.0176       0.1300
+== LIMIT 32
+blocks 233, retained visits 33853392 (mean m 145294), pieces 14691688 (0.4340 of m), codes 193210, mean word-table bytes 25770
+LIMIT 32: induction steps 1635950, thick nodes 437892, long spelling bytes 5132532
+256K   4.00         15258669       19267552       0.4507       0.5691
+256K   4.00 s        6351311       10881313       0.1876       0.3214
+256K   2.38 s        2900679        7208294       0.0857       0.2129
+2M     4.00          2115944        5490030       0.0625       0.1622
+2M     4.00 s         918343        4362904       0.0271       0.1289
+2M     2.38 s         546456        3991017       0.0161       0.1179
+== LIMIT 48
+blocks 233, retained visits 38414450 (mean m 164869), pieces 14813058 (0.3856 of m), codes 164384, mean word-table bytes 19869
+LIMIT 48: induction steps 1223969, thick nodes 322797, long spelling bytes 3527382
+256K   4.00         18465170       22373847       0.4807       0.5824
+256K   4.00 s        6664912       11232314       0.1735       0.2924
+256K   2.38 s        3026796        7348841       0.0788       0.1913
+2M     4.00          2401024        5750734       0.0625       0.1497
+2M     4.00 s         925919        4355588       0.0241       0.1134
+2M     2.38 s         550970        3980639       0.0143       0.1036
+== LIMIT 64
+blocks 233, retained visits 41574728 (mean m 178432), pieces 14872168 (0.3577 of m), codes 147242, mean word-table bytes 16881
+LIMIT 64: induction steps 1006548, thick nodes 266039, long spelling bytes 2719459
+256K   4.00         20678806       24499831       0.4974       0.5893
+256K   4.00 s        6809656       11371634       0.1638       0.2735
+256K   2.38 s        3071699        7397444       0.0739       0.1779
+2M     4.00          2598538        5935710       0.0625       0.1428
+2M     4.00 s         929621        4353305       0.0224       0.1047
+2M     2.38 s         553166        3976850       0.0133       0.0957
+== LIMIT 128
+blocks 233, retained visits 50048345 (mean m 214800), pieces 14970018 (0.2991 of m), codes 117767, mean word-table bytes 11870
+LIMIT 128: induction steps 635479, thick nodes 171717, long spelling bytes 1489658
+256K   4.00         26491884       30145832       0.5293       0.6023
+256K   4.00 s        7178106       11787447       0.1434       0.2355
+256K   2.38 s        3204571        7581350       0.0640       0.1515
+2M     4.00          3128223        6444360       0.0625       0.1288
+2M     4.00 s         935740        4355973       0.0187       0.0870
+2M     2.38 s         556804        3977037       0.0111       0.0795

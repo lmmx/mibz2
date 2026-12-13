@@ -155,6 +155,44 @@ unreadable origin once per reason and on recovery; and an `idle, nothing runnabl
 when the picture changes or every `RUN_QUEUE_HEARTBEAT` seconds (default 1800).
 Legacy experiments and release qualification retain their complete atomic execution.
 
+**Execution-duration observations.** A queue row may declare `expect=25m` (seconds,
+minutes or hours, including fractional values). The waiter starts a cheap observer for the
+active invocation, independent of blocked benchmark completion, at twice that estimate
+(`WORKSTATION_OVERRUN_FACTOR`, default 2). A cooperative invocation uses the exact plan's
+`batch_seconds`; waiting between yielded batches is not execution time. Missing or malformed
+estimates remain unknown. The observer closes the machine lock and console descriptors,
+runs in its own process group, and is stopped and joined on completion or yield. It never
+interrupts, reruns, retags or scores the benchmark.
+
+At the threshold it preserves one deterministic, sanitized report for that invocation and
+threshold under the workstation's state directory and tries the existing guarded
+`swarm.py incidents record` route at most three times. A configured repository-local Git
+identity is required by that route. Failed publication stays explicitly unknown with the
+local report retained; there is no fallback to the retired issue channel. The report names
+recipe, full pin, start, expected and elapsed seconds; absent an exact stage observation,
+execution versus finalisation remains unresolved. A marker written only when this exact
+invocation returns distinguishes wrapper completion from pending receipt publication; its
+exit code is not a scientific verdict. Receipt-based overdue and missing-evidence
+roots point to owner-only inspection/publication recovery and create no recruitment supply.
+
+**Terminal queue reconciliation.** `frontier.py workstation` keeps evidence presence separate
+from readback. Only a final bundle naming the exact candidate plus a completed or
+verdict-bearing delta's `evidence:` citation proposes removal. Other historical citations
+remain preserved and can be reconciled into a delta; a missing citation is not a scientific
+failure. Remove eligible queue rows in a batch, then use `run-signal.yml` with `signal=retire`
+and space-separated `recipe@full-sha` pairs. The default-branch-only job repeats the common
+readback check (`workstation --retire-check`), refuses queued or held recipes and commits
+without branch provenance, and deletes only the specified tag value with a Git lease.
+All normal signal and reconcile jobs share its concurrency group; newer ready pins survive
+a stale retirement. The report command itself changes nothing. Re-read current state before
+using an old list. Bare tags without evidence are inert, not execution supply.
+
+**Console logger restoration.** A recipe that saves `exec 3>&1 4>&2` must restore
+`exec 1>&3 2>&4` before waiting for its tee process and archiving. Restoring `4>&2`
+leaves two writers on the logger pipe and can hang after a valid outcome. The regression
+fixture keeps this failure separate from the benchmark verdict; frozen recipes and evidence
+are never retimed merely to repair the wrapper.
+
 **Workstation receipts: how a run is observed.** Nothing is posted to an issue and nothing is
 addressed to anyone. Each attempt publishes small immutable JSON receipts beside the bundles on
 the `evidence` branch, under `receipts/<recipe>/<UTC start>-<pin12>/` (`bench/receipt.sh`,

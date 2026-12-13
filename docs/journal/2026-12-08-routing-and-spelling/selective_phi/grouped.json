@@ -1,0 +1,8 @@
+{
+  "cases": 5186,
+  "strict_savings": 889,
+  "turn_savings": 824,
+  "scalar_steps": 23296,
+  "grouped_steps": 21793,
+  "distinct_steps": 20275
+}

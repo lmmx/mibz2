@@ -1,0 +1,173 @@
+TOTAL: Ir=660,664,117 Dr=159,671,498 Dw=84,093,604 D1m=14,632,052 DLm=141,066 Bcm=3,217,762
+
+=== FUNCTION BREAKDOWN (>= 0.05% Ir) ===
+   %Ir            Ir           Dr           Dw        D1m       DLm        Bcm  Function
+ 25.13   166,043,765   30,887,215   19,861,512  1,504,689         9  1,128,887  <mibz2::open::Kernel>::induced_with::<mibz2::open::endpoint::Narrow>
+ 23.26   153,695,075   56,837,041   15,875,425  5,380,693         0    450,289  <mibz2::open::lanes::Walk>::run::<4>
+ 16.18   106,863,081   19,888,217   11,867,113    567,843   115,000    265,862  mibz2::runs::front_avx2
+ 14.45    95,498,502   16,296,141   12,597,773    313,354         0    216,678  mibz2::open::process_chunk_slot8::<true, true>
+  4.45    29,380,776   10,604,678    9,718,862  4,596,854    17,586    534,948  __memcpy_avx_unaligned_erms
+  2.65    17,530,486    4,831,243    3,197,773     50,539         0     94,983  mibz2::open::take_thick
+  2.54    16,769,732    2,585,708    1,505,423    530,804         0    305,956  mibz2::open::wire_fwd_edges::<1008, 1024>
+  2.21    14,596,454    2,787,073      719,742    208,311         0     23,937  <mibz2::open::OpenCellsOf<false> as mibz2::bwt::InverseBwt>::invert_runs
+  1.90    12,559,630    4,610,606      669,928    398,348         0     36,277  <mibz2::open::lanes::Walk>::run::<2>
+  1.88    12,399,409    2,330,393      469,959    329,202         0     30,165  <mibz2::open::lanes::Walk>::run::<1>
+  1.81    11,989,563    4,456,335      945,995    392,555         0     39,907  <mibz2::open::lanes::Walk>::run::<3>
+  0.88     5,807,907      824,448      629,720     15,193         0      7,455  mibz2::open::process_chunk_slot8::<true, false>
+  0.62     4,092,971      582,820      454,068     11,691         0      8,852  mibz2::open::process_chunk_slot8::<false, true>
+  0.59     3,903,073        1,369    3,875,642     71,071     8,435        968  __memset_avx2_unaligned_erms
+  0.54     3,553,463      767,125      673,203    168,182         0     32,143  mibz2::open::outq::wire_fwd_slow::<1008, 1024>
+  0.31     2,058,917      472,005      355,661     15,125         0      6,646  <mibz2::open::lanes::Walk>::spill_word
+  0.23     1,523,406      306,512      253,645     19,881         5     18,565  <mibz2::open::outq::OutQMeta<1008, 1024>>::push_slow
+  0.10       656,552       91,498      132,343      3,048         0      1,626  <mibz2::open::Kernel>::construct_first_slot8
+  0.09       603,596      128,682      122,688      4,634         0      5,585  mibz2::open::outq::cursor_refill::<1008, 1024>
+  0.08       512,869      237,671      125,090     44,888         0          0  <mibz2::open::lanes::Walk>::flush_full_chunk
+
+=== LINE DETAIL for 'front_avx2' (Ir=106,863,081) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 24.45   26,127,055   3,748,393           0   193,555         0  src/slice/memchr.rs:?
+ 13.73   14,677,536   3,691,466           0         0         0  src/slice/memchr.rs:41
+ 10.33   11,034,546      25,872           0       229    95,274  src/slice/memchr.rs:42
+ 10.12   10,817,964           0   7,211,976       408         0  src/slice/memchr.rs:73
+  6.89    7,365,861   3,682,960           0     2,426         0  src/num/uint_macros.rs:?
+  6.78    7,248,978           0   3,605,988   112,598    40,181  src/ptr/mod.rs:2380
+  3.59    3,836,375           0           0         0    63,133  src/slice/memchr.rs:93
+  3.45    3,682,962   3,682,901           0        59         0  src/num/uint_macros.rs:1092
+  3.45    3,682,842   3,682,842           0         0         0  src/num/uint_macros.rs:1096
+  3.45    3,682,842           0           0         0         0  src/slice/memchr.rs:28
+  1.63    1,740,265      43,600     373,560     4,822     7,310  src/fmt/num.rs:?
+  1.07    1,143,954     193,462       6,539    96,790       176  src/mem/maybe_uninit.rs:575
+  1.04    1,116,456     193,462     282,977   105,625         0  src/fmt/num.rs:198
+  1.04    1,115,501           0           0         0     2,325  src/panicking.rs:397
+  0.82      877,815      37,002           0         0    39,433  src/fmt/num.rs:229
+  0.63      668,699     193,509           0    12,108        10  src/fmt/mod.rs:2872
+  0.62      662,685           0           0         0         0  src/fmt/num.rs:220
+  0.56      594,656           0     193,460    24,277         0  src/fmt/num.rs:211
+  0.50      535,105           0           0         0       151  src/panicking.rs:407
+  0.44      475,200      74,004      37,002         0         0  src/fmt/num.rs:210
+  0.40      426,158           0           0         0         0  src/fmt/num.rs:143
+  0.36      387,020           0           0         0         0  src/fmt/num.rs:231
+  0.36      387,020           0           0         0         0  src/fmt/num.rs:227
+  0.36      387,020      96,779           0         0         0  src/fmt/num.rs:236
+  0.36      387,020      96,779           0    12,079         0  src/fmt/num.rs:248
+  0.36      386,939     193,499           0         0         0  src/char/methods.rs:479
+  0.31      332,938     105,230           0        27     9,612  src/slice/memchr.rs:19
+  0.28      296,780           0           0         0     7,428  src/slice/index.rs:380
+  0.27      290,337      96,779           0         0         0  _RNvXs1g_NtCskADBYZwJmSU_4core3fmtRyNtB6_5Debug3fmtB8_@open_slot_preparation.9188aef9f58f6deb-cgu.0:?
+  0.26      282,977           0           0         0         0  src/fmt/num.rs:205
+
+=== LINE DETAIL for 'invert_runs' (Ir=14,596,454) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 25.20    3,678,439     581,188     581,191    50,591       100  src/raw_vec/mod.rs:631
+ 12.71    1,855,641     396,208       1,356       710     2,258  src/slice/iter/macros.rs:?
+ 11.70    1,707,248           0           0         0         0  src/iter/traits/accum.rs:166
+  9.43    1,376,639     342,826      41,382     4,635    15,988  src/convert/num.rs:51
+  8.11    1,183,051      66,664      15,291     6,027       272  src/slice/iter/macros.rs:274
+  7.04    1,028,097     243,886           1        58       137  src/slice/iter/macros.rs:279
+  6.68      975,544     731,658           0   121,930         0  src/ops/arith.rs:216
+  6.54      954,782     271,536           0     4,243     1,390  src/num/f64.rs:474
+  3.34      487,864           0           0         0         0  src/num/f64.rs:2092
+  3.34      487,772           0           0         0         0  src/ops/arith.rs:?
+  1.67      243,894           0           8         0         0  src/num/uint_macros.rs:1013
+  0.59       86,754      14,923      12,441     1,087       301  src/iter/traits/accum.rs:55
+  0.52       76,315      30,102       6,490     3,417     2,364  src/mem/maybe_uninit.rs:575
+  0.38       54,994         239       1,002        60        16  src/iter/range.rs:1100
+  0.29       42,067       7,670      11,446         0        59  src/main.rs:539
+  0.26       38,232      15,222      11,505         0         0  src/main.rs:560
+
+=== LINE DETAIL for 'construct_first_slot8' (Ir=656,552) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 39.42      258,817      14,131      14,398     2,512     1,383  src/bwt.rs:1596
+ 15.38      100,982      28,852      86,556        61         0  src/bwt.rs:1579
+ 12.23       80,288         354         354         0        59  src/bwt.rs:?
+  9.61       63,074      31,478           0         0        66  src/bwt.rs:1578
+  8.80       57,763           0      28,911         0         0  src/ptr/mut_ptr.rs:970
+  6.59       43,278           0           0         0         0  src/bwt.rs:1548
+  2.40       15,739           0           0         0         0  src/../../stdarch/crates/core_arch/src/x86/sse.rs:1946
+  2.40       15,739      15,739           0         0         0  src/bwt.rs:1583
+  2.40       15,739           0           0         0         0  src/bwt.rs:1586
+  0.56        3,658         413       1,593       475        59  src/array/mod.rs:114
+
+=== LINE DETAIL for 'process_chunk_slot8' (Ir=105,646,674) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 29.98   31,673,763     540,321  11,141,551   206,392    12,686  src/bits.rs:40
+ 15.30   16,169,001       1,176           0         0         0  src/huff.rs:801
+  9.72   10,271,993           0         286         0         0  src/bits.rs:35
+  9.38    9,910,549   3,243,986         572       757   192,305  src/bits.rs:36
+  8.41    8,880,453   3,811,935     243,318     5,254     8,098  src/huff.rs:?
+  3.28    3,460,873   3,429,707       9,976   105,769         0  src/num/uint_macros.rs:1092
+  3.24    3,424,093           0           0         0         0  src/num/uint_macros.rs:743
+  3.24    3,423,621           0           0         0         0  src/result.rs:1722
+  3.07    3,243,986       1,044           0         5     9,764  src/bits.rs:38
+  3.07    3,243,700   3,243,700           0         0         0  src/bits.rs:37
+  2.32    2,446,724     362,426     367,439     7,858       618  src/huff.rs:744
+  1.72    1,820,221     548,157     564,712        58         0  src/huff.rs:733
+  1.19    1,253,583           0     357,688     8,395       808  src/huff.rs:809
+  0.81      858,080     441,742      19,808        69     1,923  src/slice/index.rs:195
+  0.71      748,778     180,107     374,640        66         0  src/bits.rs:79
+  0.68      714,592     178,648           0         0         0  src/huff.rs:869
+  0.55      586,069     378,968       9,377         0       323  src/huff.rs:736
+  0.54      567,669     378,955      16,636         0        71  src/huff.rs:95
+  0.38      402,895      27,067      24,183       161         0  src/huff.rs:94
+  0.38      396,368       7,277         527         1     6,189  src/huff.rs:93
+  0.37      388,850     180,107     194,533         0         0  src/huff.rs:734
+  0.34      357,940     178,970           0         0         0  src/huff.rs:864
+  0.22      236,579          49          42         0       472  src/huff.rs:746
+
+=== LINE DETAIL for 'take_thick' (Ir=17,530,486) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 45.84    8,036,358   2,512,548     878,525       904    46,811  src/huff.rs:744
+ 22.65    3,970,253     535,602   1,546,156    36,095         2  src/huff.rs:?
+  4.66      816,734     193,271     386,542         0         0  src/huff.rs:736
+  4.41      773,080     193,273           0         0        38  src/slice/index.rs:195
+  3.31      579,814     386,536           0        61         0  src/huff.rs:746
+  3.31      579,811           2           0         0        84  src/huff.rs:761
+  2.45      430,191     193,268           0         0    48,046  src/slice/index.rs:?
+  2.45      430,188      43,650           2        44         0  src/huff.rs:95
+  2.21      386,551           6           9         0         0  src/huff.rs:754
+  2.20      386,544     386,542           0         0         2  src/huff.rs:733
+  2.20      386,540           2     193,268    12,146         0  src/huff.rs:764
+  2.10      367,872     193,272           0     1,289         0  src/huff.rs:94
+  1.10      193,271           0     193,271         0         0  _RNvNtCs8JMuppuIyo0_5mibz25block11decode_runs@open_slot_preparation.9188aef9f58f6deb-cgu.0:?
+  1.10      193,271     193,271           0         0         0  src/bits.rs:79
+
+=== LINE DETAIL for 'push_slow' (Ir=1,523,406) ===
+  %Sub           Ir          Dr          Dw       D1m       Bcm  Source
+ 28.47      433,766      41,791      95,150    10,271     5,762  src/huff.rs:744
+ 13.95      212,461      49,605      56,169     1,666     2,364  src/huff.rs:?
+  8.86      134,927      46,093      20,633         0       233  src/huff.rs:761
+  6.52       99,288           0           0         0         0  src/huff.rs:839
+  4.66       71,046      20,153           0        16        52  src/bits.rs:40
+  3.17       48,274      10,806           0         0     1,450  src/huff.rs:869
+  3.00       45,758       6,400       6,400         0     1,690  src/huff.rs:754
+  2.97       45,195      10,079       5,050         0         0  src/slice/index.rs:195
+  2.89       44,040      10,079           0         0     2,711  src/huff.rs:746
+  2.31       35,137      10,079       5,050       782         0  src/huff.rs:94
+  2.08       31,712           0           0         0     3,181  src/huff.rs:857
+  1.98       30,108       5,050      10,004       527       857  src/huff.rs:870
+  1.33       20,230      10,079           0         0         0  src/huff.rs:93
+  1.32       20,104           0      10,004       418         0  src/huff.rs:852
+  1.31       20,008           0           0         0         0  src/huff.rs:874
+  1.31       20,008      10,004      10,004       724         0  src/bits.rs:35
+  1.31       20,008      10,004           0     1,001         1  src/bits.rs:36
+  1.24       18,818         146         292         8       193  src/num/uint_macros.rs:1092
+  1.05       16,000      16,000           0         0         0  src/huff.rs:862
+  1.04       15,856           0           0         0         0  src/huff.rs:866
+  0.66       10,079           0      10,079         0         0  _RNvNtCs8JMuppuIyo0_5mibz25block11decode_runs@open_slot_preparation.9188aef9f58f6deb-cgu.0:?
+  0.66       10,079      10,079           0        94         0  src/slice/index.rs:?
+  0.66       10,079      10,079           0         0         0  src/huff.rs:95
+  0.66       10,079      10,079           0         2         0  src/huff.rs:764
+  0.66       10,004           0           0         0         0  src/result.rs:1722
+  0.66       10,004           0      10,004         0         0  src/huff.rs:853
+  0.66       10,004           0           0         0         0  src/huff.rs:854
+  0.66        9,980       4,954       5,026     1,397         0  src/huff.rs:733
+  0.65        9,908           0           0         0         0  src/bits.rs:?
+  0.45        6,912           0           0         0         0  src/huff.rs:798
+  0.45        6,912       4,608           0       766         0  src/cmp.rs:1090
+  0.45        6,912           0           0         0         0  src/cmp.rs:?
+  0.33        4,954       4,954           0       985         0  src/bits.rs:38
+  0.33        4,954       4,954           0         0         0  src/bits.rs:33
+  0.33        4,954           0       4,954         0         0  src/huff.rs:734
+  0.30        4,608           0           0         0         0  src/huff.rs:799
+  0.30        4,608           0       2,304         0         0  src/huff.rs:801
+  0.30        4,608           0       2,304     1,152         0  src/huff.rs:808

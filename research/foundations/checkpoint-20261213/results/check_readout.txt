@@ -1,0 +1,14 @@
+source range(0, 5) targets 36 rank 32
+source range(5, 11) targets 35 rank 32
+all 2048 candidate results, variable part CRC 0x120d929f
+n 835584 primary 765952 fixed crc 0x4542f0ab bits per owner 2560
+code start 17025 bytes 533209 Z 0 bwt checked False sha256 2c0d5dc6eb80b853e9da22d7c2bd3e527384a20b64ca92d8fa28836121884684
+code start 17025 bytes 533209 Z 0 bwt checked False sha256 6ad2fdb9232e4d56dc6abe52c3d21f846af9a6a3f164733e082fa9003c4b59ac
+code start 17025 bytes 533209 Z 0 bwt checked False sha256 5983c7cc3fba76b60fab66b727435655d423b00f0de60031cf4f350f7829772d
+code start 17025 bytes 533209 Z 1 bwt checked True sha256 498e974678c74722466cff27f00bf0e3e04963f2aef111d48d2bf31afd321809
+disjoint changed bits 4174 3950
+code start 17025 bytes 533209 Z 1 bwt checked False sha256 6ab7ddfdcac48de6034889f92f1c0da39b772903a55d6db86d56c4bdc8063df3
+code start 17025 bytes 533209 Z 1 bwt checked True sha256 54624e343e3ca476d972c564a4dd4b533623606f3a774896035da550dc5f302a
+code start 17025 bytes 533209 Z 0 bwt checked False sha256 1159eac1d7093d702c4350ff49bc85ea5b7e349660a6549e2494dcc16ba60684
+code start 17025 bytes 533209 Z 0 bwt checked False sha256 25b0fe6c8a0367fea148fe4c2c466ad2731d01fc285a746efff37d0e6a0f955b
+passed

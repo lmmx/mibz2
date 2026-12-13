@@ -85,3 +85,8 @@ frontier-status:
 # Keep this entry inline for existing fixtures that copy Justfile and .just without research/.
 bench-forward-slot4-transfer *args:
     bash research/composition-probes/forward-slot4-i9-transfer/run.sh {{args}}
+
+# The fully paid pool's memory levers, incremental discovery and a 2W window, against PSHL
+# (decoder-composition--pshl-memory-relief; frozen in research/composition-probes/pshl-memory-relief/README.md)
+bench-pshl-memory-relief *args:
+    bash research/composition-probes/pshl-memory-relief/physical.sh {{args}}

@@ -1,0 +1,7 @@
+supplied: 431 blocks, 209700196 bytes, 43114 paths at stride 256, prep 19.3 s (untimed)
+model k=1 stride=256 rounds 22574973 slots 22574973 waits 0 prims 15148124 closes 1969838 reuses 5413897
+model k=4 stride=256 rounds 5840969 slots 23363876 waits 321642 prims 15148124 closes 1969838 reuses 5413897
+model k=2 stride=256 rounds 11395655 slots 22791310 waits 105693 prims 15148124 closes 1969838 reuses 5413897
+model k=8 stride=256 rounds 3095364 slots 24762912 waits 695861 prims 15148124 closes 1969838 reuses 5413897
+model k=16 stride=256 rounds 1758587 slots 28137392 waits 1400484 prims 15148124 closes 1969838 reuses 5413897
+model k=32 stride=256 rounds 1136851 slots 36379232 waits 2780304 prims 15148124 closes 1969838 reuses 5413897
