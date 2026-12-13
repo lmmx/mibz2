@@ -1,0 +1,25 @@
+Rows grouped only within each grant, no cross-family sums
+k 16 groups 1938 skips 585 valid 1885 min separation 32 extra mismatches 6
+full_flags 0 witnesses 1885 blocks 233
+  out changed min p10 median p90 max sum 5140 706488 808059 843748 857162 1470172495 probes32 48222336 tiles 6553321 mean 7.358458
+  wire changed min p10 median p90 max sum 3918 201391 247174 339872 420420 481948010 probes32 17996651 tiles 2353427 mean 7.646998
+full_flags 1 witnesses 1883 blocks 233
+  out changed min p10 median p90 max sum 5140 706488 808059 843748 857162 1468554926 probes32 48169312 tiles 6553321 mean 7.350367
+  wire changed min p10 median p90 max sum 3918 201391 247174 339872 420420 481459678 probes32 17978452 tiles 2353427 mean 7.639265
+different flags [(93, 9, 2), (103, 10, 4)]
+k 128 groups 515 skips 255 valid 501 min separation 32 extra mismatches 0
+full_flags 0 witnesses 501 blocks 209
+  out changed min p10 median p90 max sum 15495 605021 788877 836637 855051 373617297 probes32 12261337 tiles 6553321 mean 1.871011
+  wire changed min p10 median p90 max sum 44549 179149 233999 275581 409799 116279986 probes32 4393963 tiles 2353427 mean 1.867049
+full_flags 1 witnesses 501 blocks 209
+  out changed min p10 median p90 max sum 15495 605021 788877 836637 855051 373617297 probes32 12261337 tiles 6553321 mean 1.871011
+  wire changed min p10 median p90 max sum 44549 179149 233999 275581 409799 116279986 probes32 4393963 tiles 2353427 mean 1.867049
+different flags []
+k 256 groups 354 skips 225 valid 341 min separation 32 extra mismatches 0
+full_flags 0 witnesses 341 blocks 175
+  out changed min p10 median p90 max sum 10354 582942 782531 835872 854363 247996367 probes32 8144667 tiles 6553321 mean 1.24283
+  wire changed min p10 median p90 max sum 37526 170641 227081 262656 349655 74441879 probes32 2824727 tiles 2353427 mean 1.200261
+full_flags 1 witnesses 341 blocks 175
+  out changed min p10 median p90 max sum 10354 582942 782531 835872 854363 247996367 probes32 8144667 tiles 6553321 mean 1.24283
+  wire changed min p10 median p90 max sum 37526 170641 227081 262656 349655 74441879 probes32 2824727 tiles 2353427 mean 1.200261
+different flags []

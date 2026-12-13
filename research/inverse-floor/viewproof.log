@@ -1,0 +1,10 @@
+mismatch block 93 group 9 rank 21502 length 20 offset 17 tags 315700 315444 xor 256
+different positions 2 xor-fields 256
+mismatch block 103 group 10 rank 262 length 20 offset 18 tags 318519 318775 xor 256
+different positions 4 xor-fields 256
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+checked 1885 certificates for depth 16 with 2 full annotation exceptions
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+checked 501 certificates for depth 128 with 0 full annotation exceptions
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+checked 341 certificates for depth 256 with 0 full annotation exceptions

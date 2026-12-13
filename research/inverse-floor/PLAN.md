@@ -8793,3 +8793,10 @@ preceding length and decode back by the changed BWT using
 that same primary. This last check concerns unrestricted raw
 words only. It need not be legal under the compressed header.
 Seek a direct converse constructor without supplied order.
+
+CP h complete · [Observations](observations.md).
+1,885/1,938, 501/515, 341/354 at 17,129,257 annotated
+steps, covering 233,209,175 of the large blocks, respectively.
+The stronger full internal flag grant removes two at 17 with
+no coverage loss. Independent replay with the strengthened
+exception assertions reproduced every row exactly.

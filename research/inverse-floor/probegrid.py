@@ -4,9 +4,9 @@ import gzip
 from statistics import median
 from collections import Counter,defaultdict
 
-def load():
+def load(stem='probegrid',blocks=233):
     choices=defaultdict(list)
-    with gzip.open('probegrid.tsv.gz','rt')as f:
+    with gzip.open(stem+'.tsv.gz','rt')as f:
         for row in csv.DictReader(f,delimiter='\t'):
             v=row.pop('indices')
             d={k:int(t)for k,t in row.items()}
@@ -22,7 +22,7 @@ def load():
             if not d['twists']:assert d['tested1']==min(260000,d['orders1'])
             assert d['moves']==2*(d['tested0']*d['inside']+d['tested1']*d['outside'])
             g.append(d)
-    assert len(choices)==233
+    assert blocks is None or len(choices)==blocks
     return choices
 
 def stats(x):
