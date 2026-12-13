@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-osf-pshl-composed/20261213T185350Z-d773975be6ff",
+ "bundle": "osf-pshl-composed/run-20261213T185355Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "a77fc28162b65e4ef19c4aeff8893bc4e26bd94d",
+ "head": "",
+ "outcome": "VALID",
+ "repo": "lmmx/mibz2",
+ "run": "osf-pshl-composed/run-20261213T185355Z",
+ "schema": 1,
+ "sha256": "b1c3ae05d1c93bb3ab0310cb7c4b8ad4015f9b47fb34b2454bf213b0899798fd",
+ "size": 19807
+}
