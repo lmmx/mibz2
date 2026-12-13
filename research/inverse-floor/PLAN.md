@@ -8664,3 +8664,14 @@ cut ranks suffice to determine the length exactly. Check
 against every successfully compiled CP d assignment and
 adversarial joined slices before selecting by this condition.
 No inference yet about the price of making this information.
+
+CP d search · 15,597 certificates among 15,934 attempted
+horizons plus 579 exhausted growths. 40..298 median 57 per
+large block. Extraction source probegrid.cpp and probegrid.sh.
+The running scratch executable initially used a temporary
+basename also used by an older screen. Restored the older
+sources byte for byte before any commit and recompiled that
+tool afterwards. The running trial continued from the same
+binary and command and only its completed receipt names were
+moved. See probegrid.txt and raw indices. Verification in
+progress separately.
