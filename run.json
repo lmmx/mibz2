@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": 0,
   "custodian": "803453c0fa0ab8c6",
   "custody_deadline": "2026-12-13T03:45:08Z",
   "mode": "swarm",
-  "reason": "Preference swarm 8 active. Peer archived after verified completion: PR #3161 merged 437ba86b (independent recount of #3156 carry counts), hold released, unpushed_work=false. Second peer reports PR #3169 merged 8431d3eb (independent reference for Persistent III concurrent first discovery), hold released, awaiting idle. native archives=1; verified terminal retirements=1; outstanding custody=7",
+  "reason": "Preference swarm 8 active. Archived after verified completion: #3161 (437ba86b) and #3169 (8431d3eb), holds released, unpushed_work=false. Third peer reports #3167 merged 3aeea6cf (Persistent II scanner through independent receiver; local whole-decode loss, i9 pool test handed off), hold released, awaiting idle. native archives=2; verified terminal retirements=2; outstanding custody=6",
   "requested": 8,
   "started": 8,
   "started_at": "2026-12-13T01:45:08Z",
   "state": "active",
-  "unarchived": 7,
-  "updated_at": "2026-12-13T02:19:21Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-13T02:20:47Z"
 }
