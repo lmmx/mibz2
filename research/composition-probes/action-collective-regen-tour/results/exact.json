@@ -1,0 +1,14 @@
+{
+  "bz2_sha256": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+  "raw_sha256": "3f075e30f4f8c73414150655afbf57caa2647c7927e743fc0635b4912d65cdaf",
+  "edge": [
+    "PASS test_edge arm=C          valid=11 damaged=48 rejected=48 calls=3 tours=0 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=FT_Ref     valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=SLF_Pool   valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=SLF_Action valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=SLF_Col4   valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=SLF_Regen  valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0",
+    "PASS test_edge arm=NSD_Action valid=11 damaged=48 rejected=48 calls=3 tours=3 fallbacks=0 flat_ovf=0"
+  ],
+  "wikidata_x4_verified": 24
+}
