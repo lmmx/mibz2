@@ -5,11 +5,11 @@
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-13T14:16:33Z",
   "mode": "swarm",
-  "reason": "Owner-authorised recovery preference swarm active (requested 3, started 3, refused 0; sized for 2-vCPU/7.8GiB devbox headroom and quota discipline; Rust 1.99.1 pre-warmed; no refill or successor; finite bounded join, custody deadline 2026-12-13T14:16:33Z). Shared preference: collective verification of fragmented decompression continuing recovered 20261212T171702Z-b6e122 investigations preserved on origin/preserve/20261212T171702Z-b6e122/* (2d1d930d5d, 6eba187e, 335999fd, f21725f2, c6846157, 418716e2; all 6 depart --repo exit 0), reconsidering premises against #3173/#3174/#3178/#3183 and current master. Peer 1 own-clone preflight verified (isolated full-history master clone at a61c06378, single worktree, live brief) before launching peers 2..3 concurrently. Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (all 6 clones now preserved on origin). native archives=0; physical retirements=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "Owner-authorised recovery preference swarm active (requested 3, started 3, refused 0; no refill or successor; custody deadline 2026-12-13T14:16:33Z). Peer 3 physically retired after independent verification: idle, 0 processes, depart --repo exit 0 (work preserved, 0 untracked/changed, 0 stashes, 1 worktree; clone left intact), PR #3186 (decoder-composition--unreduced-weight-algebraic-crc) merged d68bc429->2f3c7452 on origin/master, hold released=true. Peers 1 and 2 remain active (Peer 2 awaiting CI on PR #3188). Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (all 6 clones preserved on origin/preserve/20261212T171702Z-b6e122/*). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=2",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T12:16:33Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-13T12:18:35Z"
+  "updated_at": "2026-12-13T12:50:35Z"
 }
