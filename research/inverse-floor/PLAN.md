@@ -8846,3 +8846,27 @@ Test same exhaustive scope, plus beyond where feasible.
 This would make the exact threshold a maximum over pairs
 of nearby or crossing gaps at L run boundaries. Seek proof
 via paths through columns, eliminating high cycle-count peaks.
+
+CQ d · ./adjacent.sh. 459,828 ambiguous necklace and
+length pairs from 61,491 classes, binary through 19, ternary
+through 11, quaternary through 9. All connected by two
+adjacent swaps with equal requested contexts. Removing
+overlapping pairs isolates 46,814 members.
+
+CQ e · Prove connectivity by eliminating high peaks.
+Height is LF cycle count. Two adjacent unequal L swaps
+connecting distinct pairs descend compatibly. If their
+three overlapped letters are u v u, follow the two u
+occurrences through stable LF until the first disagreement.
+This exposes a third descent in the same orientation and
+disjoint from both. If all descents connect the very same
+two cycles at height at least three, a third cycle must be
+an identical copy. Commute the original descents to the
+opposite peak and use that copy to bypass it. Verify the
+local argument at every peak of every binary column through
+14, ternary through 9 at every relevant k, including ties.
+Derive and cross-check a direct exact primitive threshold
+from overlapping triples and strict crossings among
+adjacent gap chords weighted by rotation LCP. Test on the
+pin against CQ b, construct minimal witnesses as changes
+to the actual L. No claim on a fixed compressed header yet.
