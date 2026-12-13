@@ -11,4 +11,4 @@ question = "With one scanner and one worker pinned to the same pair of CPUs in b
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-13-0021-physical-endpoint.md@9e7f61681b274dccb7d64c51e11b01a62e1cf06e", "docs/journal/2026-12-08-exchange/interventions/2026-12-13-0028-independent-landings.md@9e7f61681b274dccb7d64c51e11b01a62e1cf06e"]
 checkpoint = "research/scanner-worker-swap-plan"
 base = "9e7f61681b274dccb7d64c51e11b01a62e1cf06e"
-released = false
+released = true
