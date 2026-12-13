@@ -5,11 +5,11 @@
   "custodian": "08563c18cef52fec",
   "custody_deadline": "2026-12-13T23:29:59Z",
   "mode": "swarm",
-  "reason": "21:43Z checkpoint: peer 1 idle between turns, review_ready (not terminal), waiting on its own CI watch for PR #3266 (fix/investigation-integration-projection-r3); investigation-pr-recovery hold live; unpushed_work=false. Native archives 0; outstanding custody 1. Custody deadline 23:29:59Z.",
+  "reason": "21:49Z checkpoint: peer 1 idle between turns (review_ready, not terminal), PR #3266 open at 0b60cead with frontier checks in progress; hold live; unpushed_work=false. Native archives 0; outstanding custody 1. Custody deadline 23:29:59Z.",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-13T21:29:59Z",
   "state": "active",
   "unarchived": null,
-  "updated_at": "2026-12-13T21:42:55Z"
+  "updated_at": "2026-12-13T21:48:46Z"
 }
