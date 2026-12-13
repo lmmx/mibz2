@@ -1,0 +1,447 @@
+{
+ "outcome": "VALID: UNRESOLVED; compact flat in the fully paid pool (9 workers, Wikidata x4): PFL/PRL wall 0.9979 [0.9931, 1.0028] (151.47 against 151.89 ms), process CPU 1.0035 [0.9917, 1.0154], timed peak RSS 1.0444, DRAM GB per decode PFL 2.971 PRL 2.515; against v0.5.24's pool PFL/PSHL 0.9946 [0.9900, 0.9993] (152.53 ms); workers 4 PFL5/PRL5 0.9782 [0.9706, 0.9859], workers 1 PFL2/PRL2 0.9708 [0.9572, 0.9846]; stream RFL/RL 0.9963 [0.9864, 1.0063]; guards text 1.0285 [0.9962, 1.0618], runs 1.0346 [0.9039, 1.1841], records 0.9913 [0.9521, 1.0320]",
+ "problems": [],
+ "summary": {
+  "arms": {
+   "PRL": {
+    "corpus": "wikidata-x4",
+    "threads": 10,
+    "median_wall_s": 0.151889989,
+    "gb_per_s": 5.52242310057709,
+    "min_wall_s": 0.150126804,
+    "max_wall_s": 0.15392804,
+    "median_clock_ghz": 4.905486612417147,
+    "median_decode_bytes": 2514693154.794094,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.824056499999999,
+    "median_process_maxrss_kib": 133830.0,
+    "median_timed_hwm_kib": 111104.0
+   },
+   "PFL": {
+    "corpus": "wikidata-x4",
+    "threads": 10,
+    "median_wall_s": 0.1514718125,
+    "gb_per_s": 5.5376691554410495,
+    "min_wall_s": 0.150061957,
+    "max_wall_s": 0.153973895,
+    "median_clock_ghz": 4.905478938432351,
+    "median_decode_bytes": 2971383715.5885305,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.839929,
+    "median_process_maxrss_kib": 140836.0,
+    "median_timed_hwm_kib": 116038.0
+   },
+   "PSHL": {
+    "corpus": "wikidata-x4",
+    "threads": 10,
+    "median_wall_s": 0.152533502,
+    "gb_per_s": 5.499124933222867,
+    "min_wall_s": 0.151448031,
+    "max_wall_s": 0.153834092,
+    "median_clock_ghz": 4.905449017302594,
+    "median_decode_bytes": 2530944380.138792,
+    "median_temp_c_before": 38.0,
+    "median_process_cpu_s": 7.859971999999999,
+    "median_process_maxrss_kib": 135604.0,
+    "median_timed_hwm_kib": 111434.0
+   },
+   "PRL5": {
+    "corpus": "wikidata-x4",
+    "threads": 5,
+    "median_wall_s": 0.31434917,
+    "gb_per_s": 2.668372828851433,
+    "min_wall_s": 0.310154802,
+    "max_wall_s": 0.31927575,
+    "median_clock_ghz": 4.919218799304884,
+    "median_decode_bytes": 316664924.59513736,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.2828435,
+    "median_process_maxrss_kib": 88656.0,
+    "median_timed_hwm_kib": 77074.0
+   },
+   "PFL5": {
+    "corpus": "wikidata-x4",
+    "threads": 5,
+    "median_wall_s": 0.306833389,
+    "gb_per_s": 2.733733726742496,
+    "min_wall_s": 0.303906202,
+    "max_wall_s": 0.311588146,
+    "median_clock_ghz": 4.9268880468460114,
+    "median_decode_bytes": 371310396.49690247,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.203400500000001,
+    "median_process_maxrss_kib": 91624.0,
+    "median_timed_hwm_kib": 78528.0
+   },
+   "PRL2": {
+    "corpus": "wikidata-x4",
+    "threads": 2,
+    "median_wall_s": 1.150070657,
+    "gb_per_s": 0.7293471743623486,
+    "min_wall_s": 1.126687258,
+    "max_wall_s": 1.204117265,
+    "median_clock_ghz": 5.2695673404657395,
+    "median_decode_bytes": 72910317.4365137,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.2868965,
+    "median_process_maxrss_kib": 79474.0,
+    "median_timed_hwm_kib": 78676.0
+   },
+   "PFL2": {
+    "corpus": "wikidata-x4",
+    "threads": 2,
+    "median_wall_s": 1.1177519285000002,
+    "gb_per_s": 0.7504355506911566,
+    "min_wall_s": 1.098008782,
+    "max_wall_s": 1.142574168,
+    "median_clock_ghz": 5.268924678206373,
+    "median_decode_bytes": 79370001.71348546,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.221114,
+    "median_process_maxrss_kib": 81494.0,
+    "median_timed_hwm_kib": 80606.0
+   },
+   "RL": {
+    "corpus": "wikidata-x4",
+    "threads": 10,
+    "median_wall_s": 0.15771344850000002,
+    "gb_per_s": 5.318511464797499,
+    "min_wall_s": 0.156457454,
+    "max_wall_s": 0.1650739,
+    "median_clock_ghz": 4.905316863618486,
+    "median_decode_bytes": 1370268190.632834,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.796481999999999,
+    "median_process_maxrss_kib": 132578.0,
+    "median_timed_hwm_kib": 116490.0
+   },
+   "RFL": {
+    "corpus": "wikidata-x4",
+    "threads": 10,
+    "median_wall_s": 0.15738744799999999,
+    "gb_per_s": 5.329527828674114,
+    "min_wall_s": 0.156717335,
+    "max_wall_s": 0.159240149,
+    "median_clock_ghz": 4.905602105014296,
+    "median_decode_bytes": 1626604041.314839,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 7.723883,
+    "median_process_maxrss_kib": 136212.0,
+    "median_timed_hwm_kib": 121286.0
+   },
+   "PRL-text": {
+    "corpus": "text",
+    "threads": 10,
+    "median_wall_s": 0.012767452,
+    "gb_per_s": 0.6217117557990427,
+    "min_wall_s": 0.011221532,
+    "max_wall_s": 0.01363381,
+    "median_clock_ghz": 4.9142945547272205,
+    "median_decode_bytes": 231482648.52737814,
+    "median_temp_c_before": 38.5,
+    "median_process_cpu_s": 0.266162,
+    "median_process_maxrss_kib": 77152.0,
+    "median_timed_hwm_kib": 77152.0
+   },
+   "PFL-text": {
+    "corpus": "text",
+    "threads": 10,
+    "median_wall_s": 0.012830239,
+    "gb_per_s": 0.6186693014837837,
+    "min_wall_s": 0.011991435,
+    "max_wall_s": 0.01390825,
+    "median_clock_ghz": 4.917498660725618,
+    "median_decode_bytes": 229708220.60700873,
+    "median_temp_c_before": 38.0,
+    "median_process_cpu_s": 0.272159,
+    "median_process_maxrss_kib": 77068.0,
+    "median_timed_hwm_kib": 77068.0
+   },
+   "PRL-runs": {
+    "corpus": "runs",
+    "threads": 10,
+    "median_wall_s": 0.0019435474999999998,
+    "gb_per_s": 1.2865360892903313,
+    "min_wall_s": 0.001406794,
+    "max_wall_s": 0.002401714,
+    "median_clock_ghz": 5.041517426191676,
+    "median_decode_bytes": 4443771.475741394,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 0.069726,
+    "median_process_maxrss_kib": 36156.0,
+    "median_timed_hwm_kib": 9730.0
+   },
+   "PFL-runs": {
+    "corpus": "runs",
+    "threads": 10,
+    "median_wall_s": 0.0019880735,
+    "gb_per_s": 1.257722111380691,
+    "min_wall_s": 0.001407481,
+    "max_wall_s": 0.002616887,
+    "median_clock_ghz": 5.040512615570558,
+    "median_decode_bytes": 4304287.5266281795,
+    "median_temp_c_before": 38.0,
+    "median_process_cpu_s": 0.049293000000000003,
+    "median_process_maxrss_kib": 36156.0,
+    "median_timed_hwm_kib": 9780.0
+   },
+   "PRL-records": {
+    "corpus": "records",
+    "threads": 10,
+    "median_wall_s": 0.0138433445,
+    "gb_per_s": 0.17336850932229564,
+    "min_wall_s": 0.012728222,
+    "max_wall_s": 0.014386751,
+    "median_clock_ghz": 5.036272712768983,
+    "median_decode_bytes": 57530839.49265808,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 0.1495,
+    "median_process_maxrss_kib": 46128.0,
+    "median_timed_hwm_kib": 46128.0
+   },
+   "PFL-records": {
+    "corpus": "records",
+    "threads": 10,
+    "median_wall_s": 0.0137005785,
+    "gb_per_s": 0.17517508476010704,
+    "min_wall_s": 0.012906294,
+    "max_wall_s": 0.014022346,
+    "median_clock_ghz": 5.043639624760351,
+    "median_decode_bytes": 56371257.46592818,
+    "median_temp_c_before": 39.0,
+    "median_process_cpu_s": 0.157714,
+    "median_process_maxrss_kib": 48198.0,
+    "median_timed_hwm_kib": 46868.0
+   }
+  },
+  "imc": {
+   "ok": true,
+   "paranoid": "0",
+   "idle": {
+    "seconds": 0.25950405839830637,
+    "rate_bps": 15758699.209717985
+   }
+  },
+  "wall_ratios": {
+   "PFL/PRL": [
+    0.9979461276885969,
+    0.9931237014035412,
+    1.0027919707899484
+   ],
+   "PFL5/PRL5": [
+    0.9781904339137425,
+    0.9705702341664119,
+    0.9858704618343934
+   ],
+   "PFL2/PRL2": [
+    0.970824986032017,
+    0.957223694265792,
+    0.9846195399780419
+   ],
+   "RFL/RL": [
+    0.9963030338284403,
+    0.9864341656339541,
+    1.006270635991024
+   ],
+   "PFL-text/PRL-text": [
+    1.0284696605068255,
+    0.9962184033235003,
+    1.0617650096146074
+   ],
+   "PFL-runs/PRL-runs": [
+    1.0345754283701585,
+    0.9039432848661547,
+    1.1840856997414182
+   ],
+   "PFL-records/PRL-records": [
+    0.9912533328647312,
+    0.9520983155010232,
+    1.0320185992539777
+   ],
+   "PFL/PSHL": [
+    0.9946248155584689,
+    0.9899575157661942,
+    0.9993141200196349
+   ],
+   "PRL/PSHL": [
+    0.9966718522794203,
+    0.9917217129060787,
+    1.0016467000759988
+   ],
+   "PFL/RL": [
+    0.9580805834084056,
+    0.948453019329886,
+    0.9678058750371537
+   ]
+  },
+  "cpu_ratios": {
+   "PFL/PRL": [
+    1.0034826907125893,
+    0.9917226993279721,
+    1.0153821337780649
+   ],
+   "PFL5/PRL5": [
+    0.9889289544673088,
+    0.9843622185016931,
+    0.9935168768183703
+   ],
+   "PFL2/PRL2": [
+    0.990955891149596,
+    0.9819363054900231,
+    1.0000583263025786
+   ],
+   "RFL/RL": [
+    0.99023181561598,
+    0.979075799145175,
+    1.0015149486017734
+   ],
+   "PFL-text/PRL-text": [
+    0.9991803172833053,
+    0.9452014628934275,
+    1.056241812608084
+   ],
+   "PFL-runs/PRL-runs": [
+    0.9054369035877717,
+    0.7101922338077042,
+    1.1543578588337393
+   ],
+   "PFL-records/PRL-records": [
+    1.0696809462028842,
+    0.9319376336043538,
+    1.2277831535186885
+   ],
+   "PFL/PSHL": [
+    0.9962289234402448,
+    0.9863943593493045,
+    1.00616154025213
+   ],
+   "PRL/PSHL": [
+    0.9927714076789969,
+    0.9819080719889696,
+    1.0037549298362514
+   ],
+   "PFL/RL": [
+    1.0056893568837306,
+    1.0012183819074556,
+    1.0101802971518936
+   ]
+  },
+  "timed_hwm_ratios": {
+   "PFL/PRL": 1.0444088421658986,
+   "PFL5/PRL5": 1.0188649868957107,
+   "PFL2/PRL2": 1.0245309878488993,
+   "RFL/RL": 1.0411709159584515,
+   "PFL-text/PRL-text": 0.9989112401493156,
+   "PFL-runs/PRL-runs": 1.0051387461459405,
+   "PFL-records/PRL-records": 1.0160423170308706,
+   "PFL/PSHL": 1.0413159358903028,
+   "PRL/PSHL": 0.9970386058115117,
+   "PFL/RL": 0.9961198386127564
+  },
+  "wall_differences_ms": {
+   "PFL-PRL": [
+    -0.312275749999998,
+    -1.0496138024979116,
+    0.4250623024979157
+   ],
+   "PFL5-PRL5": [
+    -6.853710166666666,
+    -9.293023702967904,
+    -4.414396630365427
+   ],
+   "PFL2-PRL2": [
+    -33.75695325000002,
+    -49.98073529290896,
+    -17.533171207091076
+   ],
+   "RFL-RL": [
+    -0.598240999999997,
+    -2.196330601509804,
+    0.9998486015098096
+   ],
+   "PFL-text-PRL-text": [
+    0.3512715000000001,
+    -0.041580086441842065,
+    0.7441230864418423
+   ],
+   "PFL-runs-PRL-runs": [
+    0.07093041666666669,
+    -0.2053059480301834,
+    0.3471667813635168
+   ],
+   "PFL-records-PRL-records": [
+    -0.12524750000000023,
+    -0.6709925340899023,
+    0.4204975340899018
+   ],
+   "PFL-PSHL": [
+    -0.817876916666666,
+    -1.5343560549803061,
+    -0.10139777835302605
+   ],
+   "PRL-PSHL": [
+    -0.505601166666668,
+    -1.2638587951996951,
+    0.25265646186635937
+   ],
+   "PFL-RL": [
+    -6.646011583333331,
+    -8.253433644231656,
+    -5.038589522435006
+   ]
+  },
+  "dram_differences_gb": {
+   "PFL-PRL": [
+    0.4749824593423564,
+    0.42286744127750936,
+    0.5270974774072035
+   ],
+   "PFL5-PRL5": [
+    0.0836431419416634,
+    -0.001586885837663427,
+    0.16887316972099023
+   ],
+   "PFL2-PRL2": [
+    -0.022891558243088445,
+    -0.16675285138545443,
+    0.12096973489927752
+   ],
+   "RFL-RL": [
+    0.23724865344911344,
+    0.1501754490290759,
+    0.324321857869151
+   ],
+   "PFL-text-PRL-text": [
+    0.0019682894578064037,
+    -0.005311721984231914,
+    0.00924830089984472
+   ],
+   "PFL-runs-PRL-runs": [
+    -0.001049303628722964,
+    -0.0029798419368317307,
+    0.0008812346793858027
+   ],
+   "PFL-records-PRL-records": [
+    -0.0014890636807438054,
+    -0.015987165830984636,
+    0.013009038469497025
+   ],
+   "PFL-PSHL": [
+    0.429717001063489,
+    0.36941586938429877,
+    0.4900181327426792
+   ],
+   "PRL-PSHL": [
+    -0.0452654582788674,
+    -0.12099495508795637,
+    0.03046403853022156
+   ],
+   "PFL-RL": [
+    1.5635067906692572,
+    1.4960416422838871,
+    1.6309719390546271
+   ]
+  },
+  "verdict": "UNRESOLVED"
+ }
+}
