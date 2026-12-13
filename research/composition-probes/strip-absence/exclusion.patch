@@ -1,0 +1,143 @@
+--- defer.hpp
++++ reject.hpp
+@@ -4 +4 @@
+-namespace deferred{
++namespace marked{
+@@ -83 +83 @@
+-    int x,at,left,right,h,release,claim;
++    int x,at,left,right,h,release,claim,strip;
+@@ -88,0 +89,9 @@
++struct Pending { Answer answer; int strip; };
++static_assert(sizeof(Strip)==28 && sizeof(Answer)==28 && sizeof(unsigned)==4);
++static_assert(sizeof(Frame)==32 && sizeof(Pending)==32);
++struct Ledger {
++    int excluded=0, empty=0, old_strip=0, old_point=0, live_other=0;
++    int immediate=0, delayed=0;
++    Bytes covered;
++};
++template<int Bits, bool Check=false>
+@@ -89,0 +99,47 @@
++    static_assert(Bits==1||Bits==16);
++    Ledger *log;
++    static int bin(const Strip& a, int x){
++        if constexpr(Bits==1) return 0;
++        // Only nonsingletons reach this point. Round the bin size up.
++        int shift=max(0,28-__builtin_clz(unsigned(a.w-1)));
++        return (x-a.f)>>shift;
++    }
++    static bool maybe(const Strip& a, int x){
++        return (unsigned(a.symbol) & (256u<<bin(a,x)))!=0;
++    }
++    void mark(int j, const Answer& h, bool delayed){
++        auto &a=surface.v[j];
++        if constexpr(Check){
++            assert(a.w>1 && a.f<=h.lo && h.lo<h.hi && h.hi<=a.f+a.w);
++            (delayed?log->delayed:log->immediate)++;
++        }
++        int l=bin(a,h.lo),r=bin(a,h.hi-1);
++        if constexpr(Check) assert(0<=l && l<=r && r<Bits);
++        unsigned mask=(2u<<r)-(1u<<l);
++        a.symbol |= int(mask<<8);
++        if constexpr(Check){
++            for(int i=h.lo;i<h.hi;i++){
++                assert(maybe(a,i));
++                log->covered[i]=1;
++            }
++        }
++    }
++    void audit(const Strip& a, int x, bool probe){
++        auto it=active.upper_bound(x);
++        bool hit=it!=active.begin() && x<std::prev(it)->second.hi;
++        assert(probe || !hit);
++        if(hit) return;
++        auto s=active.lower_bound(a.f);
++        bool empty=s==active.end() || s->first>=a.f+a.w;
++        if(empty) log->empty++;
++        if(!probe){
++            log->excluded++;
++            assert(!log->covered[x]);
++        }
++        if((unsigned(a.symbol)>>8)!=0){
++            if(empty) log->old_strip++;
++            else log->live_other++;
++        }else assert(empty);
++        if(log->covered[x]) log->old_point++;
++    }
++
+@@ -93 +149 @@
+-    vector<Answer> pending;
++    vector<Pending> pending;
+@@ -97 +153,6 @@
+-    Replay(const Column&c,char key):surface(c,key){}
++    Replay(const Column&c,char key,Ledger* ledger=nullptr):log(ledger),surface(c,key){
++        if constexpr(Check){
++            assert(log);
++            log->covered.resize(c.n);
++        }
++    }
+@@ -105 +166,2 @@
+-    void install(Answer a){
++    void install(Answer a,int j,bool delayed){
++        mark(j,a,delayed);
+@@ -119,2 +181,2 @@
+-                assert(pending[i].debt==old);
+-                install(pending[i]);z.released++;
++                assert(pending[i].answer.debt==old);
++                install(pending[i].answer,pending[i].strip,true);z.released++;
+@@ -143 +205 @@
+-            pending.push_back(a);z.saved++;
++            pending.push_back({a,f.strip});z.saved++;
+@@ -145 +207 @@
+-        }else install(a);
++        }else install(a,f.strip,false);
+@@ -149 +211 @@
+-        out.reserve(surface.n);frames.push_back({p,0,0,1,v[j].h,0,0});
++        out.reserve(surface.n);frames.push_back({p,0,0,1,v[j].h,0,0,j});
+@@ -160,11 +222,15 @@
+-                auto it=active.upper_bound(x);
+-                if(it!=active.begin()){
+-                    Answer h=std::prev(it)->second;
+-                    if(x<h.hi){
+-                        assert(x>=h.lo&&h.at+h.bytes<=int(out.size()));
+-                        narrow(x-h.lo,h.hi-x);
+-                        debit(h.lo);
+-                        int k=out.size();out.resize(k+h.bytes);
+-                        std::memcpy(out.data()+k,out.data()+h.at,h.bytes);
+-                        x+=h.delta;j=h.to;z.hits++;z.hitbytes+=h.bytes;
+-                        continue;
++                bool probe=maybe(a,x);
++                if constexpr(Check) audit(a,x,probe);
++                if(probe){
++                    auto it=active.upper_bound(x);
++                    if(it!=active.begin()){
++                        Answer h=std::prev(it)->second;
++                        if(x<h.hi){
++                            assert(x>=h.lo&&h.at+h.bytes<=int(out.size()));
++                            narrow(x-h.lo,h.hi-x);
++                            debit(h.lo);
++                            int k=out.size();out.resize(k+h.bytes);
++                            std::memcpy(out.data()+k,out.data()+h.at,h.bytes);
++                            x+=h.delta;j=h.to;z.hits++;z.hitbytes+=h.bytes;
++                            continue;
++                        }
+@@ -173 +239 @@
+-                frames.push_back({x,int(out.size()),x-a.f,a.f+a.w-x,a.h,int(pending.size()),int(charges.size())});
++                frames.push_back({x,int(out.size()),x-a.f,a.f+a.w-x,a.h,int(pending.size()),int(charges.size()),j});
+--- verify.cpp
++++ audit.cpp
+@@ -1 +1 @@
+-#include "defer.hpp"
++#include "reject.hpp"
+@@ -3 +3 @@
+-using namespace deferred;
++using namespace marked;
+@@ -12 +12 @@
+-        Replay a(c,k);auto n=a.go();const auto&z=a.z;
++        Ledger t; Replay<BINS,true> a(c,k,&t);auto n=a.go();const auto&z=a.z;
+@@ -20 +20,2 @@
+-           <<','<<z.saved<<','<<z.released<<','<<z.maxopen<<','<<z.high<<','<<z.hits<<','<<z.hitbytes<<','<<z.one<<'\n';
++           <<','<<z.saved<<','<<z.released<<','<<z.maxopen<<','<<z.high<<','<<z.hits<<','<<z.hitbytes<<','<<z.one<<','<<t.excluded<<','<<t.empty
++           <<','<<t.old_strip<<','<<t.live_other<<','<<t.old_point<<','<<t.immediate<<','<<t.delayed<<'\n';
+@@ -37 +38 @@
+-    std::cout<<"i,k,n,r,calls,push,depth,lookup,stored,issued,space,delay,released,peakDelay,peak,hits,bytes,one\n";
++    std::cout<<"i,k,n,r,calls,push,depth,lookup,stored,issued,space,delay,released,peakDelay,peak,hits,bytes,one,excluded,empty,old,other,point,immediate,delayed\n";

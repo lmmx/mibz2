@@ -1,0 +1,23 @@
+order queries hits misses ever part extra perfect_empty retired_empty live_other retired_point
+J 15372016 4551355 10820661 8169203 9364556 1195353 8626542 457339 2194119 0
+J Ever excludes 75.4963% of misses, above half True
+J Part adds 11.0469% of misses, above one tenth True
+J 7202813 and 6007460 probes left of which 4551355 hits
+J 709340 immediate and 220119 delayed publications
+I 17273916 5324549 11949367 8908495 10145246 1236751 9364633 456138 2584734 0
+R 28294150 9174581 19119569 15169460 16532233 1362773 15666955 497495 3452614 0
+M 17793459 6808619 10984840 8203255 9639627 1436372 8751540 548285 2233300 0
+wall_ns P median 2457.356 ms
+wall_ns E median 1973.566 ms
+wall_ns B median 1940.520 ms
+wall_ns E/P median 0.80500, faster 12/12, material True
+wall_ns P/E median 1.24223, faster 0/12, material False
+wall_ns B/E median 0.98314, faster 10/12, material False
+wall_ns E/B median 1.01717, faster 2/12, material False
+cpu_ns P median 2452.098 ms
+cpu_ns E median 1967.345 ms
+cpu_ns B median 1934.771 ms
+cpu_ns E/P median 0.80404, faster 12/12
+cpu_ns P/E median 1.24373, faster 0/12
+cpu_ns B/E median 0.98181, faster 12/12
+cpu_ns E/B median 1.01856, faster 0/12
