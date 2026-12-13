@@ -116,6 +116,7 @@ is the Markdown version of a page of https://lmmx.github.io/mibz2/.
 - [Status](<https://lmmx.github.io/mibz2/background/status/index.md>): Where mibz2's research stands: the cooperative inverse BWT found, confirmed and explained on a 10-core workstation, and what comes next.
 - [Behind the scenes](<https://lmmx.github.io/mibz2/background/behind-the-scenes/index.md>): What mibz2's agent team is doing, and why, as the team's observer last wrote it down, with the record it rests on and every earlier version.
 - [Journals](<https://lmmx.github.io/mibz2/background/journals/index.md>): mibz2's development journals: where they are and what each one records.
+- [Bibliography](<https://lmmx.github.io/mibz2/background/bibliography/index.md>): Every work mibz2's development journal cites, with the entries that cite it.
 - [Development](<https://lmmx.github.io/mibz2/maintainers/development/index.md>): The repository's layout, how to build, test and benchmark mibz2, and the commit conventions.
 - [Documentation](<https://lmmx.github.io/mibz2/maintainers/documentation/index.md>): How the documentation site and its benchmark pages are built, checked, tested and published to GitHub Pages.
 - [Releasing](<https://lmmx.github.io/mibz2/maintainers/releasing/index.md>): How mibz2 is released to crates.io and PyPI at one version: Deploy Release, Tag Release and Release Notes.
