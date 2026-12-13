@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-osf-adopt-i9-runs/20261213T220633Z-2c853c448b33",
+ "ended_at": "2026-12-13T22:16:32Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-osf-adopt-i9-runs-20261213T221507Z.log",
+ "outcome": "passed",
+ "pin": "2c853c448b332fdeefef815a452dcf110ced5d92",
+ "recipe": "bench-osf-adopt-i9-runs",
+ "schema": 1,
+ "started_at": "2026-12-13T22:06:33Z"
+}
