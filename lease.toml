@@ -7,4 +7,4 @@ expires = "2026-12-14T00:33:14+00:00"
 owned_paths = ["frontier/tools/research_flow.py", "tests/test_research_flow.py", "frontier/flow", "frontier/tools/frontier.py"]
 mechanisms = ["workstation-replenishment", "research-flow-pressure"]
 base = "a639eacd3ba0afb7e0960be5e8802d25d9ac33e6"
-released = false
+released = true
