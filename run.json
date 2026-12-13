@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 8,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "16:18Z: peer 9 completed (PR #3218 awaiting independent review, hold released, unpushed_work false) and natively archived. Peer 12 completed but its performance-tradeoff-pressure producer hold stays live for take-review handoff of PR #3221; kept in custody until released/transferred. admission-completion-deadlock: implementation PR #3227 (fd57fe11) with 5 frozen tests incl. the resumed 83b11671 CompactFlat state; awaiting independent exact-head review; admission #3225 open. native archives=4; verified terminal retirements=0; outstanding custody=10",
+  "reason": "16:25Z: peers 1, 6, 7, 13 completed (holds released, unpushed_work false) and natively archived. Remaining 6: peer 12 completed but its performance-tradeoff-pressure producer hold is live pending take-review of #3221; peers 2, 3, 4, 10, 14 working or awaiting CI. admission-completion-deadlock: #3227 at 17227509 reviewed NOT YET FIT (6320864308: renewal re-extends the 6 h queue grant; plan path pin/review not bound to recipe and producer self-review satisfies it; fixtures committed after implementation); producer departed, hold released; #3225 admission awaits independent take-review/merge. native archives=8; verified terminal retirements=0; outstanding custody=6",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
-  "unarchived": 10,
-  "updated_at": "2026-12-13T16:17:07Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-13T16:23:58Z"
 }
