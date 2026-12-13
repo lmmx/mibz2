@@ -1,0 +1,28 @@
+id = "journal-bibliography"
+title = "The journal's bibliography, generated from its citations and kept current"
+kind = "build"
+zone = "striated"
+needs = ["shell", "long-context", "repo-write"]
+priority = 2
+status = "open"
+pr = 0
+owned_paths = ["docs/scripts/bibliography.py", "docs/scripts/test_bibliography.py", "docs/journal/bibliography.toml", "docs/site/background/bibliography.md"]
+mechanisms = []
+needs_louis = ""
+
+question = """
+Owner direction, 13 December 2026 at 11:00 UTC: mine the development journal (docs/journal/) for all its references, identify the full bibliography, and keep it as a going concern.
+
+Which works does the journal cite, by a stable identifier (DOI, arXiv, the Electronic Journal of Combinatorics, Dagstuhl LIPIcs and other publisher records) or by author and year? Which entries cite each one? Build a standard-library generator over the journal, a curated metadata file for what the identifiers alone cannot say, and a site page under Background. Regenerate the page on every site build, so new journal entries enter the bibliography without anyone running anything.
+"""
+why = """
+The journal holds the project's reading across about 400 dated entries, but its references are scattered across prose, tables, CSV inventories and reader JSON. No single place says what has been read or screened, or where. A bibliography makes earlier reading findable before a new investigation repeats it, and shows outside readers what the research draws on.
+"""
+stop_test = """
+Every identifier the generator recognises in docs/journal/ appears in the bibliography, with the entries that cite it. Nothing is invented: titles, authors and years come from the journal's own text, its structured inventories, the identifier itself (an arXiv number's month, an EJC volume's year) or a recorded lookup. Anything else stays unknown. No CI gate blocks other work: a journal entry with a new reference is never refused, and the page simply picks it up on the next build.
+"""
+done_when = """
+The generator, its test, the curated metadata and the site page are merged. The page builds in the site workflow from the journal at the commit being built. The journal README says how to add metadata for a new reference.
+"""
+premises = ["docs/journal/README.md", "docs/journal/2026-10-27-bwt-inversion-literature/works.csv", ".github/workflows/site.yml", "docs/site/background/journals.md"]
+links = []
