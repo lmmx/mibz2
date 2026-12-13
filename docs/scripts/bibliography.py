@@ -632,6 +632,11 @@ def evidence_link(evidence: str) -> str:
     """A relation's evidence: a repository path, or a pull request as #N."""
     if re.fullmatch(r"#\d+", evidence):
         return f"[{evidence}]({REPO}/pull/{evidence[1:]})"
+    pinned = re.fullmatch(r"(.+)@([0-9a-f]{7,40})", evidence)
+    if pinned:
+        # a file kept on a preserved research revision rather than master
+        path, sha = pinned.groups()
+        return f"[{md_escape(path)} at {sha[:8]}]({REPO}/blob/{sha}/{path})"
     path = ROOT / evidence
     if path.is_dir():
         return f"[{md_escape(evidence)}]({REPO}/tree/master/{evidence})"

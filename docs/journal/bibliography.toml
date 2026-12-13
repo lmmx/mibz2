@@ -1492,7 +1492,8 @@ source = "2026-10-27-literature-triage names the title beside the citation"
 # [[about]] records attach to the work holding `work` (any of its identifiers):
 #   aliases    names the journal uses for it in prose ("AMAC"); each Markdown entry using one
 #              counts as citing it
-#   relations  what it led to, each with repository evidence (a path, or a PR as "#N"):
+#   relations  what it led to, each with repository evidence (a path, "path@sha" for a file on
+#              a preserved research revision, or a PR as "#N"):
 #              adopted (changed our understanding), implemented (an executable construction),
 #              measured (experimental evidence), shipped (in the production decoder), or
 #              obstruction (a plausible direction it closed). Citation alone is not a relation,
@@ -1562,8 +1563,9 @@ aliases = ["I–Köppl", "I and Köppl", "I & Köppl", "I-Koppl", "I–Koppl"]
 relations = [
   { kind = "implemented", evidence = ["research/synthesis/cells-phase-jump-boundaries", "#2950"], note = "the ordered-boundary phase jump (Lemmas 13, 19–21) transfers exactly to Cells, proved and verified" },
   { kind = "obstruction", evidence = ["research/synthesis/cells-chunked-btree-phase-jump", "research/synthesis/cells-splay-rlslp-phase-jump", "#2957"], note = "on all 233 Wikidata blocks every dynamic ordered-boundary structure loses decisively to elementary Cells (the splay version 6.7–11.7× slower), from mandatory tie conservation; it wins only on high-κ, budget-refused blocks" },
+  { kind = "obstruction", evidence = "frontier/deltas/2026-12-06-long-chain-global-certificate.md", note = "run-boundary suffix-array samples (what Lemmas 15 and 21 compute) are the exact certificate for selective chain acquisition, but that construction loses even with them free: 0.155n operations against OpenCells' 0.130n, 0.276n with them paid and spelling shared; spelling is the binding term (operation counts, not timings)" },
 ]
-note = "The acquisition use of Lemmas 15 and 21 (run-boundary suffix-array samples from the bare run-length BWT in one marked-orbit computation) has no implementation found by searching research/ for the paper."
+note = "The phase-jump evaluator is closed on Wikidata, and the certificate route above prices cheaper suffix-array sampling alone out. What stays open is acquiring useful orbit information as a by-product of work the decoder must already do. No implementation of Lemmas 15 and 21 themselves was found by searching research/ for the paper."
 
 [[about]]
 work = "doi:10.1145/3673038.3673067"
@@ -1573,7 +1575,8 @@ note = "Its source implementation was inspected in the 27 October research synth
 [[about]]
 work = "doi:10.37236/11862"
 aliases = ["subcube partition", "Subcube partition"]
-note = "Exploratory hypothesis only (13 December exposition-relevance exchange): group raw-bit continuations of the count-and-spelling table compiler by equivalent partial action. The complete action of an ordinary continuation determines its input bits, so any gain would come from factored observations. The implementation the exchange names (research/synthesis/operands/state.hpp) is not in this repository."
+note = "Exploratory hypothesis only (13 December exposition-relevance exchange): group raw-bit continuations of the count-and-spelling table compiler by equivalent partial action. The complete action of an ordinary continuation determines its input bits, so any gain would come from factored observations. The compiler it concerns enumerates the 128 seven-bit continuations per representative column and interns their effects (research/synthesis/operands/state.hpp on the preserved research revision 45939f64, not on master)."
+
 
 [[about]]
 work = "ejc:v17i1r164"

@@ -46,6 +46,7 @@ aliases = ["KKP 2012"]
 relations = [
   { kind = "shipped", evidence = "docs/scripts/bibliography.py", note = "interleaved traversals" },
   { kind = "obstruction", evidence = "no/such/path.md", note = "Precopy" },
+  { kind = "measured", evidence = "research/x.hpp@45939f64a08db583b0d6ca61c4124495ac0c28cc", note = "kept on a research revision" },
 ]
 note = "The super-alphabet is untested."
 """
@@ -205,6 +206,10 @@ class Build(unittest.TestCase):
         )
         self.assertIn("(no/such/path.md (not found))", led)
         self.assertIn("blob/master/docs/scripts/bibliography.py", led)
+        self.assertIn(
+            "[research/x.hpp at 45939f64](https://github.com/lmmx/mibz2/blob/45939f64a08db583b0d6ca61c4124495ac0c28cc/research/x.hpp)",
+            led,
+        )
         self.assertNotIn("When a dollar", led)  # cited, but no record of what it led to
         self.assertIn("Note: The super-alphabet is untested.", self.section("Cited"))
 
