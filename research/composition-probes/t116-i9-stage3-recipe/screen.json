@@ -1,0 +1,102 @@
+{
+  "source": "5e7ef854e5ee867ba528fe1b2de62c2e80cdb54b",
+  "input_branch": "a0692452b67ec3a8833e1fc4adf58a4f09cd9e6a",
+  "inputs": [
+    {
+      "name": "w00",
+      "bytes": 1048576,
+      "sha256": "b03bd32b1e03616c73c10e12981a500ec4829f46b1040a48dcd4a55cb1cc7024"
+    },
+    {
+      "name": "w01",
+      "bytes": 1048576,
+      "sha256": "95dcf0d34f4b3b6628ed317419044b2d0580d08b793bd221b240dbc3e5d39959"
+    },
+    {
+      "name": "w02",
+      "bytes": 1048576,
+      "sha256": "12ca228c2a71e0f9fcf29d81200d1f0bbf1ba287671bd32efec1a071e920844b"
+    },
+    {
+      "name": "w03",
+      "bytes": 1048576,
+      "sha256": "7361eb56a2ef6c2001259c0fe20848e67b493ee57666135532fb2f1983f2b0d1"
+    },
+    {
+      "name": "w04",
+      "bytes": 1048576,
+      "sha256": "7572e53733dd527e8dfa3cf9a46018b85467ece687993fa994b0c816eb04c70c"
+    },
+    {
+      "name": "w05",
+      "bytes": 1048576,
+      "sha256": "755e945cf03a5f6e50408138a1ad30b8a024eec46759796bb5342c2553235a3d"
+    },
+    {
+      "name": "w06",
+      "bytes": 1048576,
+      "sha256": "78cca9c646e6a06e7fd87397e52034eb1b3183ca646a27daa90a029c075e7572"
+    },
+    {
+      "name": "w07",
+      "bytes": 1048576,
+      "sha256": "e002e96ed72d7a852c181989e48c521fedf9c5f7996a85345e1693f99d5a1036"
+    },
+    {
+      "name": "w08",
+      "bytes": 1048576,
+      "sha256": "1ecf51cb1915291e1566bf18868ce63362a206ef7d9418d8dc5d992bd51914c4"
+    },
+    {
+      "name": "w09",
+      "bytes": 1048576,
+      "sha256": "acb9b6853f182c2f09240929a6005b54af053743a5b05eaa041abf3940e55eb3"
+    },
+    {
+      "name": "w10",
+      "bytes": 1048576,
+      "sha256": "0a728b3c2869ca9a718b3ae478dcf325791087b1b76b25e0f53ddd958d01ea6a"
+    },
+    {
+      "name": "w11",
+      "bytes": 1048576,
+      "sha256": "64072577a130372aa47a7528126ea9757ecdee5ffa0ae733f9206cb2fdc6c724"
+    }
+  ],
+  "rustc": "rustc 1.99.1 (58cf8f9c3 2026-10-13)\nbinary: rustc\ncommit-hash: 58cf8f9c35b355199727627d07ae34a4e2846d67\ncommit-date: 2026-10-13\nhost: x86_64-unknown-linux-gnu\nrelease: 1.99.1\nLLVM version: 23.1.1\n",
+  "cargo": "cargo 1.99.1 (5f94df478 2026-08-27)\n",
+  "flags": {
+    "profile": "release",
+    "opt-level": 3,
+    "lto": "fat",
+    "codegen-units": 1,
+    "debug": "line-tables-only",
+    "features": "default",
+    "RUSTFLAGS": null,
+    "target_cpu": "default x86-64",
+    "RUSTUP_TOOLCHAIN": "1.99.1"
+  },
+  "arms": {
+    "k4": {
+      "profile_binary_sha256": "c26e46456d2ac5c5e741196402d4ed3cc5af2989886e1eec21ffede9ba29ba13",
+      "verify_binary_sha256": "bd42af2ad70ef06b39bf2d1bb2e91db64480e70eb9ff3ab56ffb09ef541d7ccc",
+      "lane_source_sha256": "c535e28192bc48777616670cef81d91d150c3f0186b576998b069dc84ef3ac1e",
+      "driver_sha256": "21219a3aa7c63e5ccfe6e199ba14ebf10122ff785525f92b28ae0046ad3df2a2",
+      "verify_driver_sha256": "dd808206675a10d2ab8e01a9a9c1880b7be729e7668aa2f7d52a55ce1c60a945"
+    },
+    "k8": {
+      "profile_binary_sha256": "4730061cb805b6426b9155968c39f57eafec9393d9f57d7514f6d99fb6277443",
+      "verify_binary_sha256": "3c48f4e08304bb7c3d03ffd6e752132b59aadb7b7c870f58ba64071b11fcfd30",
+      "lane_source_sha256": "a8d92b506a5fff5af56a89188daa5367147f24e1e92a73f7e682acfd586ad6d3",
+      "driver_sha256": "21219a3aa7c63e5ccfe6e199ba14ebf10122ff785525f92b28ae0046ad3df2a2",
+      "verify_driver_sha256": "dd808206675a10d2ab8e01a9a9c1880b7be729e7668aa2f7d52a55ce1c60a945"
+    },
+    "k16": {
+      "profile_binary_sha256": "101fec5eb62603cf70cd01d7ab5421959a34f289d6410fbdb7f22d41c959718c",
+      "verify_binary_sha256": "830124931963133c647186a49bc8c79fc1a3e787612e63dbf72874a8ff1e5dad",
+      "lane_source_sha256": "d26bf0a35887b55bdeb8602009ddd307d27a33629dfe1989af74322a3eea9b61",
+      "driver_sha256": "21219a3aa7c63e5ccfe6e199ba14ebf10122ff785525f92b28ae0046ad3df2a2",
+      "verify_driver_sha256": "dd808206675a10d2ab8e01a9a9c1880b7be729e7668aa2f7d52a55ce1c60a945"
+    }
+  }
+}

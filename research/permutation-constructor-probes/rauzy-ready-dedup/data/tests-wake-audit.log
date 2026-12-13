@@ -1,0 +1,29 @@
+   Compiling rauzy-ready-dedup v0.1.0 (/workspace/peers/20261208T193239Z-781cd7-1/research/permutation-constructor-probes/rauzy-ready-dedup)
+    Finished `release` profile [optimized] target(s) in 12.81s
+     Running unittests src/lib.rs (research/permutation-constructor-probes/rauzy-ready-dedup/target/release/deps/rauzy_ready_dedup-a96f20a5051f8196)
+
+running 7 tests
+test candidate::tests::rejected_inputs ... ok
+test candidate::tests::wake_registration_survives_deduplication ... ok
+test reference::tests::deterministic_guards ... ok
+test reference::tests::rejected_inputs ... ok
+test candidate::tests::deterministic_guards ... ok
+exhaustive checks=79516
+test reference::tests::exhaustive_all_columns_and_marks ... ok
+exhaustive checks=79516
+test candidate::tests::exhaustive_all_columns_and_marks ... ok
+
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.43s
+
+     Running unittests src/main.rs (research/permutation-constructor-probes/rauzy-ready-dedup/target/release/deps/rauzy_ready_dedup-41244d2c0fdfa2f1)
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+
+   Doc-tests rauzy_ready_dedup
+
+running 0 tests
+
+test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+

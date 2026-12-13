@@ -1,0 +1,31 @@
+CORPUS	blocks=431	decoded_B=209700196	scan_ms=334.99	kernels=avx2:true,clmul:true
+PARTITION	open_blocks=233	fallback_blocks=198
+
+=== FULL PARITY & SUB-STAGE DISSECTION (1W, Wikidata x1 = 431 blocks) ===
+DISSECT_ALL	arm=B0	wall_ms=1581.97	mtf=293.42	construct=569.22	walk=522.50	seam_crc=0.00	gather=0.00	fallback=0.20	unrle=48.91	crc=52.47	fold=8.17	loan_KiB=1760.8	scratch_KiB=2645.4	slabs_zero=0/0(0.0%)	quartets=0	pref_raw_B=0	pref_max=0	seam_hits=0	non_coal=0	slices=0
+DISSECT_ALL	arm=S1A	wall_ms=1634.16	mtf=289.03	construct=573.30	walk=634.99	seam_crc=1.55	gather=0.00	fallback=0.20	unrle=0.08	crc=0.05	fold=8.86	loan_KiB=1762.0	scratch_KiB=2672.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1B	wall_ms=1535.49	mtf=195.09	construct=615.92	walk=546.22	seam_crc=5.51	gather=0.00	fallback=0.19	unrle=0.08	crc=0.05	fold=37.94	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+DISSECT_ALL	arm=S2	wall_ms=1890.29	mtf=322.40	construct=651.13	walk=746.02	seam_crc=1.62	gather=32.21	fallback=0.20	unrle=0.08	crc=0.06	fold=9.57	loan_KiB=8051.8	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=233
+DISSECT_ALL	arm=S1B_NOFAST	wall_ms=1935.19	mtf=262.69	construct=711.97	walk=760.39	seam_crc=1.48	gather=0.00	fallback=0.20	unrle=0.11	crc=0.06	fold=22.45	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+
+=== PAIRED SHUFFLED ROUNDS (7 rounds after 1 warm, no inner-loop timers) ===
+PAIRED	arm=B0	open_1w_ms=2737.86[2571.93,3390.12]	all_1w_ms=2820.91[2249.56,3075.63]	all_2w_ms=2273.71[2065.96,2382.73]
+PAIRED	arm=S1A	open_1w_ms=2618.45[2250.69,3298.92]	all_1w_ms=2895.76[2203.46,3289.54]	all_2w_ms=2217.83[2089.82,3065.77]
+PAIRED	arm=S1B	open_1w_ms=2919.50[2598.02,3095.43]	all_1w_ms=2829.76[2698.13,3141.46]	all_2w_ms=2410.83[1915.14,2524.36]
+PAIRED	arm=S2	open_1w_ms=3135.60[2528.13,3504.08]	all_1w_ms=2998.04[2756.38,3445.35]	all_2w_ms=2494.45[2319.14,2954.31]
+PAIRED	arm=S1B_NOFAST	open_1w_ms=3505.74[2819.36,3620.93]	all_1w_ms=3449.28[2738.63,3667.13]	all_2w_ms=2594.55[2093.74,3025.36]
+RATIO_VS_B0	arm=S1A	open_1w=0.8821[0.8641,0.9861]	all_1w=1.0017[0.9795,1.2172]	all_2w=1.1727[0.9925,1.3808]
+RATIO_VS_B0	arm=S1B	open_1w=0.9489[0.8176,1.1209]	all_1w=1.0896[0.8216,1.3484]	all_2w=1.1363[0.8423,1.3016]
+RATIO_VS_B0	arm=S2	open_1w=0.9566[0.8777,1.2538]	all_1w=1.0566[0.9010,1.3829]	all_2w=1.2683[1.0469,1.4069]
+RATIO_VS_B0	arm=S1B_NOFAST	open_1w=1.0962[1.0488,1.1611]	all_1w=1.3728[1.0504,1.3794]	all_2w=1.2545[1.0889,1.3435]
+
+=== WIKIDATA x4 EXACT FOLD & 2W ORDERED LOAN CHECK (838,800,784 B) ===
+X4_2W	arm=B0	wall_ms=11095.19	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6164.5
+X4_2W	arm=S1A	wall_ms=10163.91	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6169.2
+X4_2W	arm=S1B	wall_ms=11079.99	bytes=838800784	fold=2207528678264994632	total_loan_KiB=28661.7
+X4_2W	arm=S2	wall_ms=10596.69	bytes=838800784	fold=2207528678264994632	total_loan_KiB=32172.4
+
+=== ISLAND-LOANS-I9 REFERENCE (Arm C, Wikidata x1 = 431 blocks, 209.7 MB) ===
+i9_c_programme	pool_B=39103923	ops_B=36091424	stops_B=96232	stops_n=12029	total_logical_B=75291579
+i9_c_acquisition_ms	dense_lap=78598.20	tape_intern=2731.73	scalar_classify=2249.18	split_attach=314.91	total_acq=83894.01
+i9_c_eval_only_ms	w1_med=166.54	w2_med=219.41	paid_1w_total=84060.55

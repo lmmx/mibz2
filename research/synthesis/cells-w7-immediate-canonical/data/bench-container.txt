@@ -1,0 +1,37 @@
+# Container-only paired benchmarks (2-vCPU Haswell Xeon VM; NOT i9-10900K workstation evidence)
+
+## Sweep 1: Warm 11-round paired comparison (base, w7, w7_prev, w7_v2, w7_noarena)
+=== CONTAINER BENCH (NOT i9): EAGER (196 admitted Wikidata blocks) [cold=false, rounds=11, hash=b0a70a334078120c] ===
+  eager_base         median= 409.29 ms  (min= 404.70, max= 436.58)  ratio=1.0000x
+  eager_w7           median= 476.25 ms  (min= 468.11, max= 497.15)  paired_ratio=1.1611x [p10=1.1021, p90=1.1842]
+  eager_w7_prev      median= 494.10 ms  (min= 484.18, max= 524.38)  paired_ratio=1.2034x [p10=1.1505, p90=1.2192]
+  eager_w7_v2        median= 491.99 ms  (min= 476.92, max= 552.93)  paired_ratio=1.1968x [p10=1.1585, p90=1.2210]
+  eager_w7_noarena   median= 412.35 ms  (min= 404.01, max= 428.09)  paired_ratio=0.9971x [p10=0.9670, p90=1.0173]
+
+=== CONTAINER BENCH (NOT i9): LAZY (228 admitted Wikidata blocks) [cold=false, rounds=11, hash=ae76790238c23286] ===
+  lazy_base          median= 700.08 ms  (min= 682.58, max= 736.81)  ratio=1.0000x
+  lazy_w7            median= 758.03 ms  (min= 748.56, max= 817.01)  paired_ratio=1.0924x [p10=1.0580, p90=1.1026]
+  lazy_w7_prev       median= 732.08 ms  (min= 720.42, max= 755.80)  paired_ratio=1.0529x [p10=1.0198, p90=1.0646]
+  lazy_w7_v2         median= 775.14 ms  (min= 767.71, max= 822.68)  paired_ratio=1.1204x [p10=1.0650, p90=1.1477]
+  lazy_w7_noarena    median= 764.44 ms  (min= 760.38, max= 835.69)  paired_ratio=1.0919x [p10=1.0660, p90=1.1213]
+
+## Sweep 2: Warm 11-round + L3-cold 7-round paired comparison (base, w7_noarena, w7_noarena_inl)
+=== CONTAINER BENCH (NOT i9): EAGER (196 admitted Wikidata blocks) [cold=false, rounds=11, hash=b0a70a334078120c] ===
+  eager_base             median= 384.98 ms  (min= 381.03, max= 398.19)  ratio=1.0000x
+  eager_w7_noarena       median= 420.98 ms  (min= 418.88, max= 438.79)  paired_ratio=1.0939x [p10=1.0768, p90=1.1049]
+  eager_w7_noarena_inl   median= 399.84 ms  (min= 397.39, max= 409.11)  paired_ratio=1.0394x [p10=1.0286, p90=1.0470]
+
+=== CONTAINER BENCH (NOT i9): LAZY (228 admitted Wikidata blocks) [cold=false, rounds=11, hash=ae76790238c23286] ===
+  lazy_base              median= 679.53 ms  (min= 664.47, max=1206.14)  ratio=1.0000x
+  lazy_w7_noarena        median= 735.15 ms  (min= 728.28, max= 836.21)  paired_ratio=1.0926x [p10=1.0603, p90=1.1222]
+  lazy_w7_noarena_inl    median= 708.32 ms  (min= 701.31, max=1005.54)  paired_ratio=1.0434x [p10=1.0255, p90=1.0686]
+
+=== CONTAINER BENCH (NOT i9): EAGER (196 admitted Wikidata blocks) [cold=true, rounds=7, hash=b0a70a334078120c] ===
+  eager_base             median= 385.15 ms  (min= 384.35, max= 394.36)  ratio=1.0000x
+  eager_w7_noarena       median= 423.97 ms  (min= 417.90, max= 433.33)  paired_ratio=1.0969x [p10=1.0751, p90=1.1274]
+  eager_w7_noarena_inl   median= 399.59 ms  (min= 393.95, max= 402.16)  paired_ratio=1.0340x [p10=1.0132, p90=1.0463]
+
+=== CONTAINER BENCH (NOT i9): LAZY (228 admitted Wikidata blocks) [cold=true, rounds=7, hash=ae76790238c23286] ===
+  lazy_base              median= 676.84 ms  (min= 666.10, max= 697.66)  ratio=1.0000x
+  lazy_w7_noarena        median= 737.70 ms  (min= 731.68, max= 745.95)  paired_ratio=1.0894x [p10=1.0488, p90=1.1199]
+  lazy_w7_noarena_inl    median= 706.44 ms  (min= 702.42, max= 760.52)  paired_ratio=1.0494x [p10=1.0086, p90=1.1409]

@@ -1,0 +1,4 @@
+kind	statement	evidence	assumptions
+observation	Actual Open Narrow Wikidata strict suffix phases avoid 4860704 of 8410007 explicit scalar packed-link stores (57.80%); 1682098 strict cuts, 657830 phases	results/summary.json; results/trace.tsv	Logical final-word stores only; widths, handles, joins, loads and spills excluded; no speed claim
+observation	Tie/reversal boundaries dominate: 380179/277642 phases; nine singleton full-turn identities; 233 remaining returns with no pending phase and zero arena returns	results/summary.json	All 12 pinned Wikidata windows, 233 Open Narrow blocks; 198 fallback blocks not counted as Open
+operation	Trace checker verifies every real strict phase against coalesced six-word suffix schedule and asserts distinct losers before original-successor seam	trace.rs; results/tracer-tests.log; results/reproduction.json	Research maps retain original touched words for verification only; unchanged scalar geometry and joins still execute

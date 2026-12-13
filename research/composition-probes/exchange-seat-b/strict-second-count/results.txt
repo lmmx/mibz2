@@ -1,0 +1,9 @@
+exhaustive binary through n=15: 4718 primitive columns, 7 distinct packed capacities
+g=2 k=1 D=25 n=350: 8 primitive selector inputs, packed counter bits=25
+g=3 k=2 D=35 n=1330: 81 primitive selector inputs, packed counter bits=70
+g=4 k=2 D=45 n=2160: 324 primitive selector inputs, packed counter bits=90
+g=3 k=4 D=35 n=2660: 375 primitive selector inputs, packed counter bits=105
+g=4 k=3 D=45 n=3240: 1024 primitive selector inputs, packed counter bits=90
+g=12 k=8 D=125 n=64000: 6 primitive selector inputs, packed counter bits=500
+g=32 k=8 D=325 n=426400: 6 primitive selector inputs, packed counter bits=1300
+g=5 k=128 D=55 n=204160: 6 primitive selector inputs, packed counter bits=440

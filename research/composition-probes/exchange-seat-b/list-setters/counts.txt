@@ -1,0 +1,2 @@
+node_link_writes=16303933 explicit_tail_writes=3657142 missing_predecessor=233 proper_or_common_ties=986872 coincident=0 total_cuts=2668970
+LIMIT 16: blocks 233 rows 209697662 runs 15141602 nodes 1802974 retained 26567581 steps 2668970 joins 1647746

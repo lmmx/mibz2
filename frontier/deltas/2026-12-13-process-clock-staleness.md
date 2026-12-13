@@ -1,0 +1,7 @@
+claim: decoder-composition--process-clock-staleness
+by: claude-code
+outcome: done
+evidence: research/composition-probes/process-clock-staleness/README.md, f7359ae9610be0f8da1b64bc197336d91c65797d, 505c432991c70a81ba1b30414b8ed364d006d07d
+
+This is an independent explanation of the #3151 line-rendezvous clock-control failure, where the process CPU clock exceeded four times wall in 48 of 48 windows. Linux brings only the calling thread up to date when it reads a process CPU clock. Other running threads are accounted at ticks, and the control opened with three workers spinning. It closed just after each worker read its own thread clock, which refreshes that thread. That predicts a one-sided excess of 0 to 3 ticks: 0 to 12 ms at HZ=250, averaging 6 ms. The #3151 excesses were 0.21 to 9.53 ms. A frozen three-arm local control came out NOT SUPPORTED under its first rule, which bounded process − 4 × wall in every window. VM CPU loss inside windows broke that rule. One frozen rescue scored process − Σ thread clocks over the same boundaries and was SUPPORTED: stale opening 0.040 to 11.847 ms, fresh opening at most 0.389 ms. Process CPU differences are exact only when every thread is blocked, exited or self-refreshed at both ends. Otherwise allow (running threads − 1) ticks at each end. The deferred-placement CPU column is near fresh by construction.
+Utility: 2 | Removes an unexplained instrument failure and gives a boundary rule for every process-CPU sample in future probes.

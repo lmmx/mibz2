@@ -1,0 +1,2 @@
+columns 1854
+done aaabbbbbbbbbccccc (3, 6, 3) best excess 0

@@ -1,0 +1,796 @@
+{
+  "pairs": [
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 76.76127226297713,
+          "min_ms": 58.003122314841896,
+          "width_ms": 18.758149948135227
+        },
+        "service": {
+          "max_ms": -1.540329492552457,
+          "min_ms": -4.877203089007173,
+          "width_ms": 3.336873596454715
+        }
+      },
+      "early_with_reuse": 853,
+      "endpoint_ms": 69.321577,
+      "local_ms": {
+        "assignment": 0.466648,
+        "dispatch": 48.074363,
+        "fold": 0.0,
+        "input": 1.224327,
+        "other": -49.126556,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.664974,
+        "send_gap": 0.816868,
+        "slot_extra": -3.459274,
+        "tail": 0.0,
+        "take_extra": 1.745343,
+        "turn": -11.869287
+      },
+      "round": 0,
+      "routes": {
+        "caller": {
+          "mass": 18.40987528979611,
+          "post_ms": 0.0,
+          "service_ms": -1.6563123252833993
+        },
+        "reuse": {
+          "mass": 45.858416421542856,
+          "post_ms": 0.0,
+          "service_ms": -1.045105420112783
+        }
+      },
+      "switches": 1600,
+      "terminal_ms": {
+        "assignment": 2.047752088599303,
+        "dispatch": 1.8046292837392255,
+        "fold": 0.0,
+        "input": 1.2176068427758795,
+        "other": -2.7014177453961805,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 70.37913171870032,
+        "send_gap": 0.40712527338091914,
+        "slot_extra": -1.6185848996234666,
+        "tail": 0.0,
+        "take_extra": 0.03658938739537146,
+        "turn": -2.2512549495711895
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 77.64555822473653,
+          "min_ms": 59.98220386658316,
+          "width_ms": 17.663354358153367
+        },
+        "service": {
+          "max_ms": -0.956248365346941,
+          "min_ms": -2.541812375250625,
+          "width_ms": 1.5855640099036838
+        }
+      },
+      "early_with_reuse": 855,
+      "endpoint_ms": 69.803796,
+      "local_ms": {
+        "assignment": 0.2659125,
+        "dispatch": 47.908477,
+        "fold": 0.0,
+        "input": 1.167717,
+        "other": -34.087241,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.419517,
+        "send_gap": 0.291274,
+        "slot_extra": -5.615535,
+        "tail": 0.0,
+        "take_extra": 2.311808,
+        "turn": -7.980058
+      },
+      "round": 1,
+      "routes": {
+        "caller": {
+          "mass": 18.083173306860385,
+          "post_ms": 0.0,
+          "service_ms": -1.000025547406645
+        },
+        "reuse": {
+          "mass": 44.70612837055535,
+          "post_ms": 0.0,
+          "service_ms": -0.5544331357061327
+        }
+      },
+      "switches": 1603,
+      "terminal_ms": {
+        "assignment": 1.4504188828707227,
+        "dispatch": 1.7048080673133574,
+        "fold": 0.0,
+        "input": 1.1584129429476087,
+        "other": -1.5544586831127767,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.62159830381124,
+        "send_gap": 0.028816380468387214,
+        "slot_extra": -2.643984769536684,
+        "tail": 0.0,
+        "take_extra": 0.07742955465691226,
+        "turn": -2.039244679418666
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 77.11823710514184,
+          "min_ms": 57.325558026966085,
+          "width_ms": 19.792679078175762
+        },
+        "service": {
+          "max_ms": -1.2204282338654222,
+          "min_ms": -4.151908997097512,
+          "width_ms": 2.9314807632320896
+        }
+      },
+      "early_with_reuse": 849,
+      "endpoint_ms": 70.083747,
+      "local_ms": {
+        "assignment": 0.6424825,
+        "dispatch": 49.626632,
+        "fold": 0.0,
+        "input": 1.292511,
+        "other": -41.888952,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.337128,
+        "send_gap": 0.7685,
+        "slot_extra": -3.529201,
+        "tail": 0.0,
+        "take_extra": 2.357322,
+        "turn": -9.403272
+      },
+      "round": 2,
+      "routes": {
+        "caller": {
+          "mass": 18.34066132798661,
+          "post_ms": 0.0,
+          "service_ms": -1.3233792892830112
+        },
+        "reuse": {
+          "mass": 45.691245912254885,
+          "post_ms": 0.0,
+          "service_ms": -0.833505863667158
+        }
+      },
+      "switches": 1614,
+      "terminal_ms": {
+        "assignment": 1.5850456147014413,
+        "dispatch": 1.7889219713338047,
+        "fold": 0.0,
+        "input": 1.283779877772123,
+        "other": -2.1568851529501685,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.00773860487101,
+        "send_gap": 0.4069098968156413,
+        "slot_extra": -1.6486220287055795,
+        "tail": 0.0,
+        "take_extra": 0.07399878032292635,
+        "turn": -2.2571405641613222
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 76.85615121658373,
+          "min_ms": 57.19958276062877,
+          "width_ms": 19.656568455954954
+        },
+        "service": {
+          "max_ms": -1.2235908906398718,
+          "min_ms": -3.848106122520074,
+          "width_ms": 2.6245152318802023
+        }
+      },
+      "early_with_reuse": 861,
+      "endpoint_ms": 70.086756,
+      "local_ms": {
+        "assignment": 1.161297,
+        "dispatch": 47.77084,
+        "fold": 0.0,
+        "input": 1.185072,
+        "other": -39.422762,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.910322,
+        "send_gap": 0.778099,
+        "slot_extra": -3.478307,
+        "tail": 0.0,
+        "take_extra": 2.091283,
+        "turn": -9.37494
+      },
+      "round": 3,
+      "routes": {
+        "caller": {
+          "mass": 18.109483519725327,
+          "post_ms": 0.0,
+          "service_ms": -1.2979261637095572
+        },
+        "reuse": {
+          "mass": 47.92663887718583,
+          "post_ms": 0.0,
+          "service_ms": -0.8022016551303238
+        }
+      },
+      "switches": 1610,
+      "terminal_ms": {
+        "assignment": 2.2348614628043983,
+        "dispatch": 1.8358365145367825,
+        "fold": 0.0,
+        "input": 1.1801935623493078,
+        "other": -2.1001278188398818,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 70.1968479397786,
+        "send_gap": 0.399549224053161,
+        "slot_extra": -1.6227861435167923,
+        "tail": 0.0,
+        "take_extra": 0.07781068969168778,
+        "turn": -2.1154294308573793
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 80.76007609690559,
+          "min_ms": 59.187154530527174,
+          "width_ms": 21.572921566378415
+        },
+        "service": {
+          "max_ms": -0.43838895428080726,
+          "min_ms": -2.885380334423509,
+          "width_ms": 2.446991380142702
+        }
+      },
+      "early_with_reuse": 875,
+      "endpoint_ms": 75.53502,
+      "local_ms": {
+        "assignment": 0.6945415,
+        "dispatch": 47.740164,
+        "fold": 0.0,
+        "input": 1.011752,
+        "other": -27.230719,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 146.667445,
+        "send_gap": 0.725593,
+        "slot_extra": -4.692866,
+        "tail": 0.0,
+        "take_extra": 2.624024,
+        "turn": -8.130573
+      },
+      "round": 4,
+      "routes": {
+        "caller": {
+          "mass": 17.78174906626299,
+          "post_ms": 0.0,
+          "service_ms": -1.063404230431964
+        },
+        "reuse": {
+          "mass": 46.404378594633364,
+          "post_ms": 0.0,
+          "service_ms": -0.4301793862422822
+        }
+      },
+      "switches": 1623,
+      "terminal_ms": {
+        "assignment": 2.376492257045087,
+        "dispatch": 1.7217041469161887,
+        "fold": 0.0,
+        "input": 1.00503516968802,
+        "other": -1.4935836166742467,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 74.07660001392094,
+        "send_gap": 0.44133348682411877,
+        "slot_extra": -2.292793270488842,
+        "tail": 0.0,
+        "take_extra": 0.04563987620574754,
+        "turn": -0.3454080634370828
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 77.38584726749444,
+          "min_ms": 59.43699235960381,
+          "width_ms": 17.948854907890624
+        },
+        "service": {
+          "max_ms": -1.0096724760393017,
+          "min_ms": -3.5389558814384037,
+          "width_ms": 2.5292834053991022
+        }
+      },
+      "early_with_reuse": 843,
+      "endpoint_ms": 70.218757,
+      "local_ms": {
+        "assignment": 0.0658355,
+        "dispatch": 47.234638,
+        "fold": 0.0,
+        "input": 1.183512,
+        "other": -36.763627,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.046786,
+        "send_gap": 0.582971,
+        "slot_extra": -3.416748,
+        "tail": 0.0,
+        "take_extra": 2.120463,
+        "turn": -10.8254
+      },
+      "round": 5,
+      "routes": {
+        "caller": {
+          "mass": 18.437891771681116,
+          "post_ms": 0.0,
+          "service_ms": -1.2261781770747977
+        },
+        "reuse": {
+          "mass": 44.34290184336726,
+          "post_ms": 0.0,
+          "service_ms": -0.7039645384002473
+        }
+      },
+      "switches": 1613,
+      "terminal_ms": {
+        "assignment": 1.4687131759587682,
+        "dispatch": 1.7877489206960864,
+        "fold": 0.0,
+        "input": 1.1769281586977451,
+        "other": -1.930142715475047,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.10890831069798,
+        "send_gap": 0.23265304546415602,
+        "slot_extra": -1.6084418785827101,
+        "tail": 0.0,
+        "take_extra": 0.07554756774764022,
+        "turn": -2.0931575852047066
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 76.21030279902601,
+          "min_ms": 56.1702060092171,
+          "width_ms": 20.040096789808914
+        },
+        "service": {
+          "max_ms": -1.3844170715291935,
+          "min_ms": -4.869597068836613,
+          "width_ms": 3.485179997307419
+        }
+      },
+      "early_with_reuse": 851,
+      "endpoint_ms": 68.881619,
+      "local_ms": {
+        "assignment": 0.794607,
+        "dispatch": 47.256301,
+        "fold": 0.0,
+        "input": 0.928047,
+        "other": -47.164633,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.92543,
+        "send_gap": 0.790042,
+        "slot_extra": -3.581478,
+        "tail": 0.0,
+        "take_extra": 1.890711,
+        "turn": -9.507419
+      },
+      "round": 6,
+      "routes": {
+        "caller": {
+          "mass": 18.24917944722468,
+          "post_ms": 0.0,
+          "service_ms": -1.4689767872917363
+        },
+        "reuse": {
+          "mass": 48.726552937539154,
+          "post_ms": 0.0,
+          "service_ms": -1.1756189025167125
+        }
+      },
+      "switches": 1585,
+      "terminal_ms": {
+        "assignment": 2.318684841444036,
+        "dispatch": 1.803904662574063,
+        "fold": 0.0,
+        "input": 0.9226693105961682,
+        "other": -2.6445956898084515,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 69.40500053491502,
+        "send_gap": 0.44638078092602906,
+        "slot_extra": -1.6508848510994778,
+        "tail": 0.0,
+        "take_extra": 0.061556155720876304,
+        "turn": -1.7810967452683466
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 76.57771592889905,
+          "min_ms": 59.916176431147015,
+          "width_ms": 16.661539497752035
+        },
+        "service": {
+          "max_ms": -0.8936779399324285,
+          "min_ms": -3.06338392383229,
+          "width_ms": 2.1697059838998616
+        }
+      },
+      "early_with_reuse": 867,
+      "endpoint_ms": 70.05747,
+      "local_ms": {
+        "assignment": 0.682262,
+        "dispatch": 48.131579,
+        "fold": 0.0,
+        "input": 1.161424,
+        "other": -33.483539,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 144.979059,
+        "send_gap": 0.742493,
+        "slot_extra": -3.360468,
+        "tail": 0.0,
+        "take_extra": 2.010003,
+        "turn": -8.248236
+      },
+      "round": 7,
+      "routes": {
+        "caller": {
+          "mass": 18.483017122167798,
+          "post_ms": 0.0,
+          "service_ms": -1.170797497485774
+        },
+        "reuse": {
+          "mass": 44.146525721746805,
+          "post_ms": 0.0,
+          "service_ms": -0.5400680589237069
+        }
+      },
+      "switches": 1610,
+      "terminal_ms": {
+        "assignment": 1.53024601266542,
+        "dispatch": 1.7394186739395818,
+        "fold": 0.0,
+        "input": 1.154481603786428,
+        "other": -1.7108655564094808,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 70.71730307227178,
+        "send_gap": 0.38756033007149376,
+        "slot_extra": -1.5829473306971373,
+        "tail": 0.0,
+        "take_extra": 0.042813280921868695,
+        "turn": -2.2205400865501
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 76.99691298699918,
+          "min_ms": 58.8156579306537,
+          "width_ms": 18.181255056345485
+        },
+        "service": {
+          "max_ms": 0.8682934557970073,
+          "min_ms": -2.0718186437754555,
+          "width_ms": 2.940112099572463
+        }
+      },
+      "early_with_reuse": 876,
+      "endpoint_ms": 70.866557,
+      "local_ms": {
+        "assignment": 1.2582505,
+        "dispatch": 49.968786,
+        "fold": 0.0,
+        "input": 1.163165,
+        "other": -21.7192,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.397026,
+        "send_gap": 0.785085,
+        "slot_extra": -3.463429,
+        "tail": 0.0,
+        "take_extra": 1.788464,
+        "turn": -8.150867
+      },
+      "round": 8,
+      "routes": {
+        "caller": {
+          "mass": 18.27512740105904,
+          "post_ms": 0.0,
+          "service_ms": -0.6113869318560218
+        },
+        "reuse": {
+          "mass": 46.2443250321508,
+          "post_ms": 0.0,
+          "service_ms": -0.25257300283970396
+        }
+      },
+      "switches": 1598,
+      "terminal_ms": {
+        "assignment": 1.4220104648353296,
+        "dispatch": 1.9129041521810737,
+        "fold": 0.0,
+        "input": 1.155016146623648,
+        "other": -0.8639599346957257,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 70.55410485249497,
+        "send_gap": 0.43080473708645567,
+        "slot_extra": -1.6102501087604206,
+        "tail": 0.0,
+        "take_extra": 0.0708584107090033,
+        "turn": -2.2049317204743284
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 78.01875900367358,
+          "min_ms": 60.9405109933923,
+          "width_ms": 17.07824801028128
+        },
+        "service": {
+          "max_ms": -0.7444788431855413,
+          "min_ms": -2.3865415943934285,
+          "width_ms": 1.6420627512078871
+        }
+      },
+      "early_with_reuse": 853,
+      "endpoint_ms": 71.424626,
+      "local_ms": {
+        "assignment": 0.0390005,
+        "dispatch": 47.422633,
+        "fold": 0.0,
+        "input": 1.129722,
+        "other": -31.673614,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.239579,
+        "send_gap": 0.688581,
+        "slot_extra": -3.592872,
+        "tail": 0.0,
+        "take_extra": 1.842512,
+        "turn": -8.58874
+      },
+      "round": 9,
+      "routes": {
+        "caller": {
+          "mass": 18.2943219905951,
+          "post_ms": 0.0,
+          "service_ms": -0.9567305410854037
+        },
+        "reuse": {
+          "mass": 44.43388099179561,
+          "post_ms": 0.0,
+          "service_ms": -0.4915833668677903
+        }
+      },
+      "switches": 1612,
+      "terminal_ms": {
+        "assignment": 1.1803225569892883,
+        "dispatch": 1.735540077307027,
+        "fold": 0.0,
+        "input": 1.1220074642306834,
+        "other": -1.4483139079531921,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 72.13370107941253,
+        "send_gap": 0.3250580896131401,
+        "slot_extra": -1.6981364933114933,
+        "tail": 0.0,
+        "take_extra": 0.06631607633113888,
+        "turn": -1.991868942618998
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 77.20393852305325,
+          "min_ms": 59.081683849658745,
+          "width_ms": 18.122254673394515
+        },
+        "service": {
+          "max_ms": -0.7731201645272391,
+          "min_ms": -2.272457796717372,
+          "width_ms": 1.4993376321901328
+        }
+      },
+      "early_with_reuse": 866,
+      "endpoint_ms": 71.135075,
+      "local_ms": {
+        "assignment": 0.485747,
+        "dispatch": 47.319659,
+        "fold": 0.0,
+        "input": 1.25488,
+        "other": -31.375602,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.466524,
+        "send_gap": 0.578437,
+        "slot_extra": -3.663325,
+        "tail": 0.0,
+        "take_extra": 1.600271,
+        "turn": -9.859803
+      },
+      "round": 10,
+      "routes": {
+        "caller": {
+          "mass": 18.247036591335707,
+          "post_ms": 0.0,
+          "service_ms": -0.8478749278071782
+        },
+        "reuse": {
+          "mass": 44.8218912749075,
+          "post_ms": 0.0,
+          "service_ms": -0.5336875017771625
+        }
+      },
+      "switches": 1600,
+      "terminal_ms": {
+        "assignment": 1.9946158527430682,
+        "dispatch": 1.7423575205215558,
+        "fold": 0.0,
+        "input": 1.2470525785225377,
+        "other": -1.3815624295843416,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.14425459377179,
+        "send_gap": 0.278404464920039,
+        "slot_extra": -1.7330486244062795,
+        "tail": 0.0,
+        "take_extra": 0.03927963523034387,
+        "turn": -2.196278591718687
+      }
+    },
+    {
+      "bands": {
+        "post": {
+          "max_ms": 0.0,
+          "min_ms": 0.0,
+          "width_ms": 0.0
+        },
+        "scan": {
+          "max_ms": 77.76148603056934,
+          "min_ms": 57.80228545067955,
+          "width_ms": 19.959200579889796
+        },
+        "service": {
+          "max_ms": -0.7768459170370232,
+          "min_ms": -2.372596644811398,
+          "width_ms": 1.5957507277743752
+        }
+      },
+      "early_with_reuse": 868,
+      "endpoint_ms": 71.2464,
+      "local_ms": {
+        "assignment": 0.9787095,
+        "dispatch": 45.329703,
+        "fold": 0.0,
+        "input": 1.098872,
+        "other": -29.30944,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 145.067286,
+        "send_gap": 0.817495,
+        "slot_extra": -3.515606,
+        "tail": 0.0,
+        "take_extra": 2.109323,
+        "turn": -9.873478
+      },
+      "round": 11,
+      "routes": {
+        "caller": {
+          "mass": 18.2068672915688,
+          "post_ms": 0.0,
+          "service_ms": -0.9035693911223321
+        },
+        "reuse": {
+          "mass": 45.29445979090808,
+          "post_ms": 0.0,
+          "service_ms": -0.4555690252518707
+        }
+      },
+      "switches": 1621,
+      "terminal_ms": {
+        "assignment": 1.7042793168450905,
+        "dispatch": 1.7253871391259359,
+        "fold": 0.0,
+        "input": 1.0902879929821865,
+        "other": -1.359138416374203,
+        "post": 0.0,
+        "publish": 0.0,
+        "scan": 71.46186896185085,
+        "send_gap": 0.4415857085508919,
+        "slot_extra": -1.6594709788175657,
+        "tail": 0.0,
+        "take_extra": 0.08338703283184659,
+        "turn": -2.2417867569950163
+      }
+    }
+  ],
+  "widths": {
+    "scan": {
+      "below_5ms": 0,
+      "median_ms": 18.469702502240356,
+      "resolved": false
+    },
+    "service": {
+      "below_5ms": 12,
+      "median_ms": 2.488137392770902,
+      "resolved": true
+    }
+  }
+}

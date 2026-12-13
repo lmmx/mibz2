@@ -1,0 +1,23 @@
+id = "compact-flat-pshl-i9-queue"
+title = "One compact flat src port run inside the fully paid pool on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does the compact flat src port (#3207, feature compact-flat: the Flat half shared by every VM-winning Flat/Tour composition, with an exact in-kernel fallback) beat the pin's fully paid pool inside decode_pooled at nine workers on Wikidata x4, at bounded peak RSS and memory-controller bytes, without a text loss? One atomic bench-compact-flat-pshl-i9 on research/compact-flat-production-port at 35f2ffb7dd480780a374c388650bb9ccdced96db for decoder-composition--compact-flat-production-port, with v0.5.24's pool (PSHL), four- and one-worker scaling, the stream decoder and text/runs/records guards reported.
+"""
+why = """
+Owner brief of 13 December (run 20261213T142533Z-574978): transfer the recovery campaigns' Flat/Tour gains into fully paid physical improvements against the strongest PSHL comparator, and replenish the starved queue. This is the src port of the shared Flat half, measured as a real decoder change, not an overlay; it is the base any winning Tour half from decoder-composition--pshl-flat-tour-i9 composes onto, and neither run's CF figure is added to the other's. Independent exact-head review 6320547325 at 64bbddae and 6320620950 at 35f2ffb7 (FIT TO QUEUE; peer 3 overflow end-to-end check 27 blocks exact, #3208).
+"""
+stop_test = """
+Apply research/composition-probes/compact-flat-production-port/README.md at 35f2ffb7dd480780a374c388650bb9ccdced96db unchanged. One attempt, expect=25m, cap 40m (2,400 s measurement plus builds). ADVANCE if PFL/PRL's paired wall interval is wholly below 1, its memory-controller difference's upper bound at most +2% of PRL's bytes, and each secondary guard's point at most 1.05, with no STOP; STOP if PFL/PRL is wholly above 1, text is slower beyond noise, a secondary guard is past 1.10 beyond noise, or the timed peak exceeds 1.10 untraded by PERFORMANCE-POLICY rule 4; otherwise UNRESOLVED. INVALID before measuring without memory-controller counters or with identical candidate and control binaries. No same-pin retry.
+"""
+done_when = """
+Verify the receipts, exact pin, archive and digest. Reproduce `physical.py score "$R"` against outcome.txt offline, then publish the verdict. ADVANCE leads to an adoption registration (with a compact-flat CI line); STOP to a scoped dead-ends row. Retire the completed row and signal through the guarded procedure. On blockage preserve a precise handoff.
+"""
+premises = ["research/composition-probes/compact-flat-production-port/README.md", "frontier/deltas/2026-12-13-compact-flat-production-port.md", "docs/team/PERFORMANCE-POLICY.md"]

@@ -1,0 +1,20 @@
+From the checkout root:
+python3 -B research/composition-probes/exchange-seat-b/prepared-transport/check.py
+
+fresh vectors matched dense pull on 1152 small cases
+m=512, F=1, directory bits=5002, half-vector saved mask bits=1211, eight boundaries=3669, all mask bits=4608
+m=512, F=4, directory bits=645, half-vector saved mask bits=3676, eight boundaries=4357, all mask bits=4608
+m=4096, F=1, directory bits=43212, half-vector saved mask bits=12198, eight boundaries=36186, all mask bits=49152
+m=4096, F=4, directory bits=5920, half-vector saved mask bits=32560, eight boundaries=43861, all mask bits=49152
+five-permutation physical mixed and left-mask change, m=2, n=6948, cases=512, passes=3, directory bits=5, max saved masks in any owner sweep=0
+five-permutation physical mixed and left-mask change, m=8, n=32160, cases=4, passes=3, directory bits=185, max saved masks in any owner sweep=32
+five-permutation physical mixed and left-mask change, m=32, n=146112, cases=4, passes=3, directory bits=1195, max saved masks in any owner sweep=229
+five-permutation physical mixed and left-mask change, m=128, n=654336, cases=4, passes=3, directory bits=5705, max saved masks in any owner sweep=1253
+
+Reproduce the hinged-bank checks with the independent generator:
+scratch=$(mktemp -d)
+git archive 7d6bbc20d8d34c191335a237d1a4c1d75756001c research/synthesis/{sweep_order,mixed,ordinary,switches} | tar -x -C "$scratch"
+python3 -B research/composition-probes/exchange-seat-b/prepared-transport/hinged.py "$scratch/research/synthesis/sweep_order"
+
+hinged m=512, fresh pushes=18, coarse-hint messages=18
+hinged m=4096, fresh pushes=30, coarse-hint messages=45

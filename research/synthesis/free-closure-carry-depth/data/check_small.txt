@@ -1,0 +1,10 @@
+5350 single-cycle columns: steps and normal form = global closure 5350; rounds = global-scan rounds 5350; carry <= rounds 5350
+rounds distribution: {0: 422, 1: 352, 2: 467, 3: 1671, 4: 1794, 5: 548, 6: 82, 7: 13, 8: 1}
+split rotation k=7: steps 14 (2k = 14), rounds 8 (k+1 = 8), carry 5
+split rotation k=9: steps 18 (2k = 18), rounds 10 (k+1 = 10), carry 6
+split rotation k=11: steps 22 (2k = 22), rounds 12 (k+1 = 12), carry 7
+split rotation k=15: steps 30 (2k = 30), rounds 16 (k+1 = 16), carry 9
+split rotation k=21: steps 42 (2k = 42), rounds 22 (k+1 = 22), carry 12
+split rotation k=31: steps 62 (2k = 62), rounds 32 (k+1 = 32), carry 17
+split rotation k=41: steps 82 (2k = 82), rounds 42 (k+1 = 42), carry 22
+split rotation k=61: steps 122 (2k = 122), rounds 62 (k+1 = 62), carry 32

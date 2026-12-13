@@ -1,0 +1,3 @@
+dimension 1 placements 9 conditional 16 sum_of_optima 5
+dimension 2 placements 81 conditional 256 sum_of_optima 81
+dimension 3 placements 729 conditional 4096 sum_of_optima 999

@@ -1,0 +1,12 @@
+claim: pressure-convergence-refinement
+by: claude-code
+outcome: partial
+evidence: PR #2287 head before 77c58263931f4371efaf6f337d3e7f09ebf1a01c; lineage merge 09707dce13aa343babaea5e63afd9ef15a63a708 (green: check, pre-commit, scope, check-commit, no-ai-attribution); hold/bootstrap-recovery-admission parked (PR #2291) until 2026-12-07T06:09:12Z
+
+**What was asked:** clear the brief's CODE RED row for #2287, "head does not descend from the reserved work base 6283e893; reconcile producer lineage" (run 20261206T220548Z-c65453, PR obstructions first).
+**What I found:** the reserved base 6283e893 is on master, and the PR branch merely predated it. Merging master was conflict-free and needed no code change. I reviewed the diff independently, as the protected tools and the new `check` refusal require. `retain_rebinds` binds a receipt only where its own landing commit edited the card. It fails closed on shallow or unreadable history and on undecodable TOML, and `consolidation` stays pure. The `check` rule applies only to new deltas. `_cat_blobs` parses `git cat-file --batch` correctly for both missing and present objects. I found no defect.
+**Validation:** at 09707dce, `test_swarm`, `test_pressure_relief`, `test_convergence` and `test_editorial_pressure` gave 218 passed, and `frontier.py check` reported 0 errors. One `test_frontier` workstation test failed once in a full local run, but it passes in isolation both at this head and on master. Its cause was my own branch switch in the shared checkout mid-run. CI at the head is green.
+**What's next (exact handoff):** `take-review pressure-convergence-refinement --pr 2287` is refused only because the paths overlap the live parked integration hold `bootstrap-recovery-admission` (#2291: `frontier/tools/swarm.py`, `tests/test_swarm.py`, `frontier/SWARM.md`). That PR in turn waits on flag `2026-12-02-bootstrap-recovery-boundaries`, which needs a different-kind resolver. Once that hold is released or expires (2026-12-07T06:09:12Z), run `frontier.py take-review pressure-convergence-refinement --pr 2287 --head <current head> --by AGENT`. If master moved under swarm.py (#2291 merging first), merge master and rerun the four suites. Then merge under the `coord.py head-sha` gates and `finish-review`. The claim stays open for seams (2) and (3).
+**Caveats:** this is a lineage and integration-readiness repair only. The producer's design and evidence are unchanged.
+**Incidents:** none
+**Utility:** 1 | It turns a lineage CODE RED into an ordinary, green, reviewed integration waiting on one named hold.

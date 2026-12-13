@@ -1,0 +1,4 @@
+3007 small and 400 repetitive primitive marked texts
+json {'tie': 14607, 'repeat visits dropped': 6, 'inline materializations': 34756, 'strict': 34876, 'distinct powered outputs': 4, 'retained rules': 14721, 'forward repeats or copies': 2790}
+jsonl {'strict': 12097, 'repeat visits dropped': 0, 'inline materializations': 11773, 'tie': 6893, 'retained rules': 7217, 'forward repeats or copies': 2194}
+Rust {'strict': 48671, 'repeat visits dropped': 20, 'inline materializations': 82399, 'tie': 53593, 'distinct powered outputs': 11, 'retained rules': 19845, 'forward repeats or copies': 501}

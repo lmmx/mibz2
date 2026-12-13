@@ -1,0 +1,23 @@
+D execution median ms 29.069 min 26.809 max 31.773
+A execution median ms 26.903 min 25.189 max 28.986
+R execution median ms 26.803 min 24.028 max 34.980
+O execution median ms 26.186 min 24.468 max 28.269
+P execution median ms 26.444 min 24.974 max 29.477
+P R/D median 0.94699, faster 7/12; D/R median 1.05601, faster 5/12; UNRESOLVED
+P A/D median 0.92449, faster 12/12; D/A median 1.08194, faster 0/12; UNRESOLVED
+descriptive O/R median 0.97965, faster 9/12
+descriptive P/R median 0.97449, faster 7/12
+descriptive O/P median 0.96979, faster 7/12
+descriptive R/A median 1.04291, faster 4/12
+descriptive P/D median 0.90166, faster 12/12
+D charged walk wall 1912.139 cpu 1903.537, group wall 142.728 cpu 142.264 ms
+A charged walk wall 1891.487 cpu 1884.638, group wall 165.815 cpu 164.685 ms
+R charged walk wall 1902.439 cpu 1896.006, group wall 167.268 cpu 166.564 ms
+O charged walk wall 1966.229 cpu 1956.633, group wall 1.215 cpu 0.573 ms
+P charged walk wall 1958.603 cpu 1944.924, group wall 163.525 cpu 161.091 ms
+net R: extra walk+group +14.841 ms, median paired execution saving +1.497 ms; does not keep a supported saving
+net A: extra walk+group +2.436 ms, median paired execution saving +2.177 ms; does not keep a supported saving
+model R/D four-lane bound 0.81452; measured median 0.94699
+model A/D four-lane bound 0.82303; measured median 0.92449
+model O/D four-lane bound 0.82304; measured median 0.90206
+model P/D four-lane bound 0.80890; measured median 0.90166

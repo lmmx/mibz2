@@ -1,0 +1,2 @@
+blocks,rows,bits,extra_slots,max_extra,forward_ir,reverse_ir,forward_fills,queue_fills,reverse_fills,output_fills,cleanup_fills,forward_extra_reads,reverse_extra_reads,five_forward_ir,five_reverse_ir,five_forward_fills,five_queue_fills,five_reverse_fills,five_output_fills
+233,26567581,18,120448,1187,571737182,660656492,7887749,1660579,6651787,12846143,7688,96261,120448,810219308,581502590,11505729,1660579,8097246,13239988

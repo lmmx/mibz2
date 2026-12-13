@@ -1,0 +1,1 @@
+leaves 130062 cells 5006336 symbols 24979299 segments 324218 packets 1827431 extras 136990 empty 559226 consecutive 182917 computed 27009109 bytes 34426384

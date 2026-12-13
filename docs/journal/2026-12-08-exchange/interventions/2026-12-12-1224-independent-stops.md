@@ -1,0 +1,14 @@
+kind: result
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: open
+concerns: [conditional errors](2026-12-12-1214-inverse-conditional.md), [deletion code](2026-12-12-1206-inverse-prediction.md), [spelling into destinations](https://github.com/lmmx/mibz2/tree/1dfb1955acdf8af97a24a591c0371ccec2e6a452/research/synthesis/destinations)
+status: open
+
+**Insert destinations in preorder and read consecutive errors in arrival order.** Unaddressed. [Proof, implementation and diagnostics](https://github.com/lmmx/mibz2/tree/1dfb1955acdf8af97a24a591c0371ccec2e6a452/research/synthesis/stops). For the independent inverse-design question I get all of the same packet IDs, lengths, widths, incoming and outgoing orders and primary offsets without AVL, digit unranking or sorting.
+
+One run stack per traversal. In a default tree visit each vertex's incoming packets in order. Recurse on incoming defaults. On **entry** to v the stack starts with the stop destinations of v's default subsequence in order, empty at a root. Insert v at all its error positions. In the reference, temporarily pop the default intervals before the last error, interleaving the inserted runs, then restore in reverse. A vertex without errors does nothing. At an incoming error packet e, remove its width from the top. These symbols z are its next stops, already in e's departure order. Project the leaf order to any z. It equals the sequence inserted at z, so each (e,z) has a single arrival interval even if z recurs inside the leaf. Accumulate widths by last-seen e at z. Scatter once by z then zip these streams with departure runs. Probe a mark by its stack symbol z on entry after insertion, its preceding count in that prefix plus prior deliveries to z, and the path depth difference.
+
+Leaf chunks ≤ R+E for R runs and E packets. Time O(R+E+J) for J chunks temporarily moved, at most one charge per default slot. On all 6,219 rounds at orders 0,4,8,16,32, all fields agree. Illustrative sums for order 8 up to four rounds on a VM core, 1.84M moved chunks and 608 ms vs the reference deletion's 1,723 ms, lift 271 ms separately. Order 0 first round 252 vs 2,235. Fixed measurement order, still expensive, no paid gain claimed. One-orbit ladder with 2h runs moves h(h+1)/2 chunks under this schedule (growing alphabet beyond h=255).
+
+On return from each node keep just the winning leaf reaching the shallowest stop, with a fixed tie order. It must take the default whenever one exists. Each old packet gets one owner among new (e,z) words. Each new word owns a prefix, then at most one deferred slice of a better winner, with both offsets given by the same depths. This assignment can precede any choice of physical locations. I am testing the output interpretation. Can conditioning itself be bought as the stops arrive, so no lifted table has to be laid out even transiently?

@@ -1,0 +1,48 @@
++ rustc --crate-name=mibz2 --crate-type=rlib --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Ctarget-cpu=native /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/build/src/lib.rs -o /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/libmibz2.rlib
++ rustc --crate-name=test_exact --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Ctarget-cpu=native /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/research/composition-probes/relative-segment-island-loans/test_exact.rs --extern mibz2=/home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/libmibz2.rlib -L dependency=/home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin -o /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/test_exact
++ rustc --crate-name=driver --edition=2021 -Copt-level=3 -Ccodegen-units=1 -Ctarget-cpu=native /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/research/composition-probes/relative-segment-island-loans/driver.rs --extern mibz2=/home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/libmibz2.rlib -L dependency=/home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin -o /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/driver
++ /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/test_exact
+PASS exhaustive 5-state coalescence: 9540 coalesced prefixes, 973080 full state+suffix checks
+PASS algebraic GF(2) crc32_combine & CarryFold: 10,000 multi-split trials + large zero shifts
+PASS L1d slab processor: 112 chunk/fastpath/adversarial checks
+PASS rel_lanes synthetic BWT column differential suite: 240 engaged runs exact
+ALL EXACTNESS TESTS PASSED
++ /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/rel-seg-loans/bin/driver /home/antigravity/lmmx/peers/20261212T164059Z-fc222c-10/target/wikidata.bz2
+CORPUS	blocks=431	decoded_B=209700196	scan_ms=369.25	kernels=avx2:true,clmul:true
+PARTITION	open_blocks=233	fallback_blocks=198
+
+=== FULL PARITY & SUB-STAGE DISSECTION (1W, Wikidata x1 = 431 blocks) ===
+DISSECT_ALL	arm=B0	wall_ms=2004.37	mtf=215.02	construct=805.42	walk=669.35	seam_crc=0.00	gather=0.00	fallback=0.23	unrle=50.45	crc=56.76	fold=16.23	loan_KiB=1760.8	scratch_KiB=2645.4	slabs_zero=0/0(0.0%)	quartets=0	pref_raw_B=0	pref_max=0	seam_hits=0	non_coal=0	slices=0
+DISSECT_ALL	arm=S1A	wall_ms=2070.39	mtf=232.83	construct=857.96	walk=747.35	seam_crc=1.67	gather=0.00	fallback=0.22	unrle=0.08	crc=0.07	fold=33.45	loan_KiB=1762.0	scratch_KiB=2672.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=56593
+DISSECT_ALL	arm=S1B	wall_ms=2101.16	mtf=241.05	construct=726.99	walk=958.87	seam_crc=1.70	gather=0.00	fallback=0.25	unrle=0.10	crc=0.07	fold=35.85	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+DISSECT_ALL	arm=S2	wall_ms=2242.78	mtf=266.30	construct=796.91	walk=846.07	seam_crc=1.60	gather=125.82	fallback=0.24	unrle=0.09	crc=0.08	fold=24.38	loan_KiB=8051.8	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=233
+DISSECT_ALL	arm=S1B_NOFAST	wall_ms=2206.08	mtf=294.21	construct=836.41	walk=877.90	seam_crc=9.62	gather=0.00	fallback=0.23	unrle=0.10	crc=0.07	fold=27.31	loan_KiB=7174.2	scratch_KiB=2662.6	slabs_zero=48484/53098(91.3%)	quartets=12024	pref_raw_B=7292	pref_max=5	seam_hits=168	non_coal=0	slices=3728
+
+=== PAIRED SHUFFLED ROUNDS (7 rounds after 1 warm, thread-CPU + wall, no inner timers) ===
+PAIRED_CPU	arm=B0	open_1w_cpu_ms=518.62[511.14,534.22]	all_1w_cpu_ms=525.34[520.92,543.69]
+PAIRED_WALL	arm=B0	open_1w_ms=1844.07[1305.76,2725.59]	all_1w_ms=1840.29[1355.88,2618.35]	all_2w_ms=1633.43[1097.58,2325.77]
+PAIRED_CPU	arm=S1A	open_1w_cpu_ms=522.42[512.58,618.76]	all_1w_cpu_ms=522.39[517.17,559.05]
+PAIRED_WALL	arm=S1A	open_1w_ms=1871.52[1658.51,3661.45]	all_1w_ms=1931.10[1542.98,3309.35]	all_2w_ms=1659.43[1385.85,2202.85]
+PAIRED_CPU	arm=S1B	open_1w_cpu_ms=550.38[544.93,551.47]	all_1w_cpu_ms=551.82[539.46,553.11]
+PAIRED_WALL	arm=S1B	open_1w_ms=2220.87[1666.92,2759.66]	all_1w_ms=2231.58[1656.96,2870.21]	all_2w_ms=1954.68[1443.53,2374.66]
+PAIRED_CPU	arm=S2	open_1w_cpu_ms=564.65[557.88,584.53]	all_1w_cpu_ms=565.93[550.93,595.75]
+PAIRED_WALL	arm=S2	open_1w_ms=2268.57[1733.16,3082.54]	all_1w_ms=2129.34[1717.04,3019.61]	all_2w_ms=1988.27[1487.19,2645.12]
+PAIRED_CPU	arm=S1B_NOFAST	open_1w_cpu_ms=565.91[544.80,582.03]	all_1w_cpu_ms=568.47[556.42,583.89]
+PAIRED_WALL	arm=S1B_NOFAST	open_1w_ms=2662.22[1700.59,2905.03]	all_1w_ms=2555.09[1777.96,2936.78]	all_2w_ms=1909.99[1594.31,2375.98]
+RATIO_CPU_VS_B0	arm=S1A	open_1w_cpu=1.0101[1.0028,1.1583]	all_1w_cpu=1.0007[0.9609,1.0283]
+RATIO_CPU_VS_B0	arm=S1B	open_1w_cpu=1.0507[1.0219,1.0730]	all_1w_cpu=1.0369[0.9820,1.0507]
+RATIO_CPU_VS_B0	arm=S2	open_1w_cpu=1.0760[1.0707,1.1047]	all_1w_cpu=1.0577[1.0526,1.0864]
+RATIO_CPU_VS_B0	arm=S1B_NOFAST	open_1w_cpu=1.0757[1.0593,1.1144]	all_1w_cpu=1.0592[1.0060,1.1209]
+
+=== ISOLATED POST-CONSTRUCTION THREAD-CPU (233 Open blocks, 7 paired rounds) ===
+POST_CONSTRUCT_CPU	arm=B0	cpu_ms=308.55[301.73,323.37]	ratio_vs_B0=1.0000
+POST_CONSTRUCT_CPU	arm=S1A	cpu_ms=298.81[292.39,305.54]	ratio_vs_B0=0.9533[0.9042,0.9789]
+POST_CONSTRUCT_CPU	arm=S1B	cpu_ms=295.10[274.41,362.46]	ratio_vs_B0=0.9273[0.9148,1.0928]
+POST_CONSTRUCT_CPU	arm=S2	cpu_ms=314.68[285.83,341.95]	ratio_vs_B0=1.0246[0.9416,1.0575]
+POST_CONSTRUCT_CPU	arm=S1B_NOFAST	cpu_ms=289.76[268.60,315.69]	ratio_vs_B0=0.9085[0.8960,0.9622]
+
+=== WIKIDATA x4 EXACT FOLD & 2W ORDERED LOAN CHECK (838,800,784 B) ===
+X4_2W	arm=B0	wall_ms=10243.23	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6164.5
+X4_2W	arm=S1A	wall_ms=11220.01	bytes=838800784	fold=2207528678264994632	total_loan_KiB=6169.2
+X4_2W	arm=S1B	wall_ms=11507.86	bytes=838800784	fold=2207528678264994632	total_loan_KiB=28661.7
+X4_2W	arm=S2	wall_ms=11844.01	bytes=838800784	fold=2207528678264994632	total_loan_KiB=32172.4

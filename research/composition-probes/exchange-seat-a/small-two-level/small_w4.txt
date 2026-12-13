@@ -1,0 +1,6 @@
+parent width 4, child width 8: 3/4 of 12 sites = 9
+grandparent  PF  IL  IL<PF?  time
+        00   10  10  no         0s
+        01   11  11  no         0s
+        10   10  10  no         0s
+        11   10  10  no         0s

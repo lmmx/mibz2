@@ -8,6 +8,8 @@ mibz2's development is recorded in dated entries in
 [docs/journal/](https://github.com/lmmx/mibz2/tree/master/docs/journal), written to the
 format in [docs/JOURNAL.md](https://github.com/lmmx/mibz2/blob/master/docs/JOURNAL.md).
 Experiments that did not land are recorded there, not in the benchmark's history.
+Every work the journal cites is listed, with the entries that cite it, in the
+[bibliography](bibliography.md).
 
 | entry | what it records |
 |---|---|

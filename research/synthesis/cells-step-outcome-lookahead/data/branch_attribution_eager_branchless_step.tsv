@@ -1,0 +1,9 @@
+pc	asm	file	line	bc	bcm	rate_pct	bcm_share_pct	bi	bim	source
+0x45239	jne 452b4 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x184>	eager.rs	1313	2979286	35	0.0012	81.3953	0	0	if bs == fb {
+0x4514e	jae 45159 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x29>	eager.rs	1269	24	3	12.5000	6.9767	0	0	if rr == 0 || self.buf.len() < lay.rules + 16 || out.len() < lay.ends[1] + GAP {
+0x45242	js 454a3 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x373>	eager.rs	1314	24	2	8.3333	4.6512	0	0	if aw as u32 & MARK != 0 {
+0x454b6	ja 454ef <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x3bf>	eager.rs	1315	24	2	8.3333	4.6512	0	0	if top + 32 > lay.ends[2] || rp + 16 > lay.ends[3] {
+0x4513a	je 45150 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x20>	cells_step_outcome_lookahead.51b4643ce21b3ec2-cgu.0	0	24	1	4.1667	2.3256	0	0	
+0x452be	je 4550b <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x3db>	eager.rs	1333	2979262	0	0.0000	0.0000	0	0	if cells == budget {
+0x45148	jb 45150 <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x20>	eager.rs	1269	24	0	0.0000	0.0000	0	0	if rr == 0 || self.buf.len() < lay.rules + 16 || out.len() < lay.ends[1] + GAP {
+0x454c1	ja 454ef <_RNvMs_NtCslQFfx7AKZV9_28cells_step_outcome_lookahead5eagerNtB6_11ProbeKernel28induce_eager_branchless_step+0x3bf>	eager.rs	1315	24	0	0.0000	0.0000	0	0	if top + 32 > lay.ends[2] || rp + 16 > lay.ends[3] {

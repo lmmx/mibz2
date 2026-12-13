@@ -1,0 +1,7 @@
+10382 endpoint-only packet/scalar comparisons
+json whole {'endpoint handle writes': 125254, 'merges': 24763, 'batches': 458, 'eliminated': 2469, 'max batch': 267, 'elementary cuts': 49483}
+json partial {'endpoint handle writes': 96316, 'merges': 15117, 'additional widths read for partial selection': 11625, 'partial splits': 935, 'batches': 1393, 'eliminated': 12115, 'max batch': 369, 'elementary cuts': 49483}
+jsonl whole {'endpoint handle writes': 46696, 'merges': 7271, 'batches': 115, 'eliminated': 446, 'max batch': 61, 'elementary cuts': 18990}
+jsonl partial {'endpoint handle writes': 38446, 'additional widths read for partial selection': 3596, 'partial splits': 353, 'batches': 468, 'eliminated': 3196, 'max batch': 169, 'merges': 4521, 'elementary cuts': 18990}
+Rust whole {'endpoint handle writes': 326223, 'merges': 59508, 'batches': 420, 'eliminated': 1712, 'max batch': 69, 'elementary cuts': 102264}
+Rust partial {'endpoint handle writes': 276171, 'additional widths read for partial selection': 26499, 'merges': 42824, 'partial splits': 4410, 'batches': 4830, 'eliminated': 18396, 'max batch': 105, 'elementary cuts': 102264}

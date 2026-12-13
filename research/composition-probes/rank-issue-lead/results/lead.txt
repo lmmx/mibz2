@@ -1,0 +1,114 @@
+k 1
+hidden 35310 max 223
+spill 35288 max 223
+broken 0 max 0
+moved 0 max 0
+parts 74323 max 500
+left 0 max 0
+branches 0 max 0
+trials 0 max 0
+swap 0 max 0
+ticks 1027440396 max 6232792
+finish 1027441245 max 6232793
+depth 1942296 max 14033
+labels 980135 max 4976
+groups 19746 max 158
+orderbits 2964727.863 max 15912.480785301
+lead 862 max 2
+lazy 201535 max 1012
+eager 201535 max 1012
+ahead 0 max 0
+stuck, higher, exchange 0 0 0
+lead large min p50 p95 max 2 2 2 2
+lazy large min p50 p95 max 243 895 1004 1012
+eager large min p50 p95 max 243 895 1004 1012
+ahead large min p50 p95 max 0 0 0 0
+first512 large min p50 p95 max 512 512 512 512
+min512 large min p50 p95 max 512 512 512 512
+at large min p50 p95 max 279 523 631 876
+atlazy large min p50 p95 max 279 523 631 876
+last large min p50 p95 max 0 0 0 0
+pending large min p50 p95 max 2 2 3 4
+eager > lazy, lead > 2 0 0
+lazy extra vs k1 0 0 0 exceed 8 0
+eager extra vs k1 0 0 0 exceed 8 0
+first max lead 0
+first max lazy 275
+first max eager 275
+pending 4
+k 2
+hidden 35310 max 223
+spill 35288 max 223
+broken 19491 max 141
+moved 173244 max 1337
+parts 74323 max 500
+left 28 max 2
+branches 977 max 812
+trials 2 max 2
+swap 1 max 1
+ticks 569074652 max 3449867
+finish 569075671 max 3449869
+depth 3163461 max 26133
+labels 1393671 max 7331
+groups 3585 max 16
+orderbits 4562058.319 max 23514.003005532
+lead 233086 max 1019
+lazy 474205 max 2049
+eager 1856801 max 14553
+ahead 1372492 max 10213
+stuck, higher, exchange 23 1 1
+lead large min p50 p95 max 952 999 1010 1019
+lazy large min p50 p95 max 1982 2028 2040 2049
+eager large min p50 p95 max 3732 8209 10333 14553
+ahead large min p50 p95 max 3813 5759 7566 10213
+first512 large min p50 p95 max 990 1194 1491 1674
+min512 large min p50 p95 max 512 513 513 513
+at large min p50 p95 max 1324 5734 8699 11655
+atlazy large min p50 p95 max 513 590 814 1008
+last large min p50 p95 max 513 590 814 1008
+pending large min p50 p95 max 3 3 4 5
+eager > lazy, lead > 2 263 317
+lazy extra vs k1 272670 1034 1756 exceed 8 262
+eager extra vs k1 1655266 4095 13584 exceed 8 262
+first max lead 77
+first max lazy 77
+first max eager 270
+pending 5
+k 4
+hidden 35310 max 223
+spill 35288 max 223
+broken 22008 max 148
+moved 207349 max 1469
+parts 74323 max 500
+left 65 max 4
+branches 51313 max 40194
+trials 4 max 2
+swap 0 max 0
+ticks 320088590 max 1912587
+finish 320093925 max 1912589
+depth 6070944 max 53926
+labels 2169519 max 11943
+groups 3896 max 39
+orderbits 6680707.412 max 34906.011593935
+lead 1448755 max 8644
+lazy 3351581 max 17298
+eager 6716330 max 39111
+ahead 2167027 max 14663
+stuck, higher, exchange 46 3 0
+lead large min p50 p95 max 3371 6112 8366 8644
+lazy large min p50 p95 max 8942 14325 16767 17298
+eager large min p50 p95 max 15176 28871 34473 39111
+ahead large min p50 p95 max 5853 9097 12070 14663
+first512 large min p50 p95 max 1329 2010 2961 3461
+min512 large min p50 p95 max 512 515 515 515
+at large min p50 p95 max 3995 7480 15418 23210
+atlazy large min p50 p95 max 3995 7360 15434 23202
+last large min p50 p95 max 3279 7211 15189 23198
+pending large min p50 p95 max 485 674 1801 3398
+eager > lazy, lead > 2 247 319
+lazy extra vs k1 3150046 12188 16555 exceed 8 264
+eager extra vs k1 6514795 24296 38590 exceed 8 264
+first max lead 137
+first max lazy 137
+first max eager 165
+pending 3398

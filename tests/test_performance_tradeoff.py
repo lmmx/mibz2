@@ -627,5 +627,145 @@ class AuxiliaryClass(unittest.TestCase):
         self.assertEqual((got["#2274"].evidence_class, got["#2274"].status), ("escalation", "suppressed"))
 
 
+TODAY_1819 = [  # master 9ddd61d8, 13 December 2026
+    {"claim": "segmented-scratch-rss-trim-rescue", "status": "done", "pr": 2341,
+     "disposition": "merged #2341, reverted by #2394 on the v0.5.24 §3.5 i9 STOP"},
+    {"claim": "segmented-scratch-decoupled-flush-rescue", "status": "done"},
+]
+
+
+class TerminalSuccessors(unittest.TestCase):
+    """A taken (done) or closed (dropped) route is a disposition, never a fresh action."""
+
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#1819"]
+
+    def test_1819_with_todays_successors_is_discharged_and_named(self):
+        d = pt.classify(self.ev, dataclasses.replace(self.ctx, successors=TODAY_1819, conflicts={}))
+        self.assertEqual((d.status, d.route), ("suppressed", "production-admission"))
+        self.assertEqual(d.action, "discharged by segmented-scratch-rss-trim-rescue; no new demand")
+        self.assertIn("reverted by #2394", d.reasons[-1])
+        # Before this fix, `_route` skipped `done` and fell through to a fresh production-admission.
+        self.assertNotIn("under an ordinary claim", d.action)
+
+    def test_any_terminal_successor_discharges_even_beside_an_open_one(self):
+        succ = [{"claim": "alt", "status": "open"}, {"claim": "taken", "status": "dropped"}]
+        d = pt.classify(self.ev, dataclasses.replace(self.ctx, successors=succ, conflicts={}))
+        self.assertEqual((d.status, d.action), ("suppressed", "discharged by taken; no new demand"))
+
+    def test_terminal_successor_discharges_every_class_and_owner_route(self):
+        done = [{"claim": "x", "status": "done"}]
+        self.assertEqual(cl(local(), successors=done).status, "suppressed")
+        self.assertEqual(cl(aux(), successors=done).status, "suppressed")
+        self.assertEqual(cl(target(), successors=done).route, "needs_louis")
+        self.assertEqual(cl(target(), successors=done).status, "suppressed")
+        self.assertEqual(cl(target()).status, "signal")  # without a successor the exposure stands
+
+    def test_review_and_unobserved_successors_never_fall_through(self):
+        d = pt.classify(self.ev, dataclasses.replace(
+            self.ctx, successors=[{"claim": "r", "status": "review"}], conflicts={}))
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("in review", d.action)
+        for status in (None, "mystery"):
+            d = pt.classify(self.ev, dataclasses.replace(
+                self.ctx, successors=[{"claim": "u", "status": status}], conflicts={}))
+            self.assertEqual(d.status, "suppressed")
+            self.assertIn("unknown: successor state unobserved for u", d.action)
+
+    def test_material_change_still_reopens(self):
+        ctx = dataclasses.replace(self.ctx, successors=TODAY_1819, conflicts={})
+        moved = dataclasses.replace(self.ev, candidate=OTHER)
+        ctx = dataclasses.replace(ctx, current={"candidate": OTHER, "base": self.ev.base}, successors=[])
+        self.assertEqual(pt.classify(moved, ctx).status, "signal")
+
+
+def _live(lease):
+    return lease.get("live", False)
+
+
+class LiveContext(unittest.TestCase):
+    """The brief hook re-reads successors from shared state; the snapshot never recruits."""
+
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#1819"]
+        self.claims = {
+            "segmented-scratch-rss-trim-rescue": {"status": "done", "pr": 2341},
+            "segmented-scratch-decoupled-flush-rescue": {"status": "done"},
+        }
+
+    def live(self, **kw):
+        base = dict(claims=self.claims, all_holds={}, live=_live)
+        base.update(kw)
+        return pt.live_context(self.ctx, **base)
+
+    def test_todays_state_replaces_the_snapshot(self):
+        ctx = self.live()
+        self.assertEqual([s["status"] for s in ctx.successors], ["done", "done"])
+        self.assertEqual(ctx.conflicts, {})  # the snapshot's held paths are not carried over
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("card status done, PR #2341", d.reasons[-1])
+
+    def test_missing_card_is_unobserved_and_suppresses(self):
+        ctx = self.live(claims={})
+        self.assertEqual([s["status"] for s in ctx.successors], [None, None])
+        self.assertIn("unknown: successor state unobserved", pt.classify(self.ev, ctx).action)
+
+    def test_live_holder_conflict_and_flag_are_read(self):
+        claims = {"segmented-scratch-rss-trim-rescue": {"status": "open", "owned_paths": ["src/a.rs"]},
+                  "segmented-scratch-decoupled-flush-rescue": {"status": "idea"}}
+        holds = {"segmented-scratch-decoupled-flush-rescue": ("s", {"holder": "codex", "live": True}),
+                 "gone": ("s", {"holder": "old", "live": False})}
+        seen = []
+        def conflicts(cid, paths, mechs, all_holds):
+            seen.append((cid, paths))
+            return [("other", "antigravity", paths)]
+        ctx = self.live(claims=claims, all_holds=holds, conflicts=conflicts,
+                        flagged=lambda cid: cid == "segmented-scratch-decoupled-flush-rescue")
+        self.assertEqual(seen, [("segmented-scratch-rss-trim-rescue", ["src/a.rs"])])
+        self.assertEqual(ctx.conflicts, {"segmented-scratch-rss-trim-rescue": "other (antigravity)"})
+        self.assertEqual(ctx.successors[1]["holder"], "codex")
+        self.assertEqual(ctx.flags, frozenset({"segmented-scratch-decoupled-flush-rescue"}))
+        d = pt.classify(self.ev, ctx)
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("paths held by other (antigravity)", d.action)
+        free = self.live(claims=claims, conflicts=lambda *a: [])
+        self.assertEqual(pt.classify(self.ev, free).action,
+                         "`frontier.py claim segmented-scratch-rss-trim-rescue --by AGENT`")
+
+    def test_snapshot_blocker_is_kept_and_labelled_unless_terminal(self):
+        ev, ctx = loaded()["#2313"]
+        claims = {"default-a5a6a-fast-build": {"status": "idea", "pr": 2405}}
+        row = pt.live_context(ctx, claims=claims, all_holds={}, live=_live).successors[0]
+        self.assertTrue(row["blocker"].startswith("(snapshot) PR #2405"))
+        claims["default-a5a6a-fast-build"]["status"] = "done"
+        row = pt.live_context(ctx, claims=claims, all_holds={}, live=_live).successors[0]
+        self.assertNotIn("blocker", row)
+        self.assertEqual(row["disposition"], "card status done, PR #2405")
+
+    def test_format_tradeoff_never_breaks_and_reads_the_pinned_manifest(self):
+        class F:
+            REPO = FIX.parents[2]
+            live = staticmethod(_live)
+            @staticmethod
+            def open_flags():
+                return []
+            @staticmethod
+            def _flag_matches(h, cid, card):
+                return False
+        claims = dict(self.claims, **{"low-thread-open-unification": {"status": "open"},
+                                      "a6b-overlay-dict-route-scoped-rescue": {"status": "done"},
+                                      "default-a5a6a-fast-build": {"status": "done"}})
+        lines = pt.format_tradeoff(F, claims, {})
+        self.assertTrue(lines[1].startswith("## Performance trade-off pressure"))
+        self.assertTrue(any(line.startswith("- SUPPRESSED tradeoff #1819") and "discharged" in line
+                            for line in lines), lines)
+        self.assertTrue(any(line.startswith("- SIGNAL escalation #2274") for line in lines), lines)
+        self.assertIn("read live", lines[-1])
+        broken = pt.format_tradeoff(object(), claims, {})
+        self.assertEqual(len(broken), 3)
+        self.assertIn("UNKNOWN: trade-off reader unavailable", broken[-1])
+
+
 if __name__ == "__main__":
     unittest.main()

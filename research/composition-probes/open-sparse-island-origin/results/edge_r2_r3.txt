@@ -1,0 +1,9 @@
+EDGE PASS rich_rle_overlaps_and_resets   n= 10854 ref_ok=true a2_syms=11 a4_syms=11
+EDGE PASS crc_tile_64k_and_bridges       n=140031 ref_ok=true a2_syms=9 a4_syms=8
+EDGE PASS periodic_abc1234               n=  4000 ref_ok=true a2_syms=0 a4_syms=0
+EDGE PASS periodic_all_A_500             n=   500 ref_ok=true a2_syms=1 a4_syms=1
+EDGE PASS periodic_rle_across_lap        n=  2100 ref_ok=true a2_syms=1 a4_syms=1
+EDGE PASS unfinished_rle_at_end          n=  6754 ref_ok=false a2_syms=6 a4_syms=1
+EDGE PASS corrupt_non_bwt_column         n=  6000 fallback_parity=OK
+EDGE PASS coarse_seam_exhaustive         splits=1137 seam_exhaustive=OK
+ALL 8/8 SYNTHETIC EDGE CASES PASSED ACROSS ALL ARMS (ORIG + R1 + R2 + R3)

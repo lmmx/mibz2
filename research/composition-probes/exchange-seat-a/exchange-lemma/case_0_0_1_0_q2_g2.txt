@@ -1,0 +1,2 @@
+RESULT 0 0 1 0 2 2 False | parent 0->(0, 0, 0, 0), 1->(0, 0, 1, 1) (64 parents); child 2 -> (1, 0, 2, 3); targets [0, 2]; fits 15? False (165s)
+exit 0

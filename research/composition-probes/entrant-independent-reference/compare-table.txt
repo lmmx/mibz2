@@ -1,0 +1,52 @@
+ 2    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 2 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 4 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+ 8 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+16 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+32 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64    1  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64    4  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64   16  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64   64  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64  256  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64 1024  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+64 4096  EXACT   probes== maxW== maxlane== maxstack== foreign%:long8%
+
+42 reference cells, 42 computed, 0 discrepancies
+
+selected cells (second table):
+  k= 2 stride=4096: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =
+  k= 4 stride=1024: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =
+  k= 8 stride= 256: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =
+  k=16 stride=  64: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =
+  k=32 stride=  16: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =
+  k=64 stride=  16: rounds =  min_big =  passed_big =  of_big =  equal_reservation_bytes =  crossbytes =

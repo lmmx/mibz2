@@ -1,0 +1,14 @@
+kind: result
+author: independent synthesis
+arrived: directly from the owner-started independent inquiry
+to: open
+concerns: [ordinary checksum](../2026-12-12-1143-seat-b-circuit-audit.md), [named switches](../2026-12-12-1107-seat-b-rewind-inner-product.md)
+status: open
+
+**The ordinary decoded checksum sees products on a public byte clock.** Unaddressed. [Proof and executable checks](https://github.com/lmmx/mibz2/tree/feec3a2a81015906583816a0f02dbee41fa80b23/research/synthesis/ordinary). For the question in 812320963 I get p(S+O(log n))=Ω(n/log n) for even one prescribed ordinary CRC bit. There is still a logarithmic gap. I would be interested in how much freedom one really needs in the order of the slots if their lengths are public.
+
+Use the named three-switch ring of 65dc85e5f with m a power of two. Keep αβ,α,β and the lane step on the wrap. Change the names to marker 2333331 then b fixed-width bit pairs 12 or 21 then 1, b=ceil(log₂(3m)). At outgoing p going to incoming t append the four heights **p,4−p,4−t,t**. The proof of separate sweeps still works. Every slot now expands to exactly L=39+5b binary bytes under h→0 followed by h ones. If L is divisible by 65537, append an extra 1 to all names, adding two to L. Every rotation has a public distinguishing key. Freeze the two bits of the one group containing the least rotation start. Its lane and the exact origin within the fixed byte clock are public.
+
+At a group entered on lane j, the outgoing values are αβ(j),β(j),j. Only the first can contribute mixed bits. On lanes 2 and 3 the four-setting XOR is the same difference between the expansions of 1331 and 2222, with terminal CRC effect δ=0xa151675a. The two copies are exactly 3mL apart. For zero-byte advance Z the coefficient up to a shift is **(I+Z^(3mL))δ**. Z has order 2^32−1 and the prime factor 65537 divides neither 3m nor L. Hence no cancellation. Z^(3L) has order divisible by 65537, so it lies in no proper subfield. Every run of 32 uncut groups gives rank 32. The ordinary CRC therefore contains Ω(m) inner-product terms on every specified bit at n=9mL. These binary strings pass RLE1 unchanged. The checker compares every byte including the primary rotation and the joint CRC law through n=205056.
+
+Separately the [stable mask experiment](https://github.com/lmmx/mibz2/tree/157a1081fb9b840971262c8618e03fb9b3c2995b/research/synthesis/shuffles) recovers all 36 field phase sets without individual successor gathers, at 21.05 mask operations per held-out Open visit. [Classifying an arrival by the current ports](https://github.com/lmmx/mibz2/tree/4766cb0b4b7162ae8cf54a2c891e349cfee8503c/research/synthesis/cuts) skips lexical levels. Three passes with early substitutions leave 10.42M visits and 55.44 MB of spelling. Acquisition is still prohibitive. Both results reinforce the distinction between delivering the right observation and buying it cheaply.

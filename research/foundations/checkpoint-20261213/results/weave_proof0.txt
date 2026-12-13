@@ -1,0 +1,1 @@
+0 {'controls': 85045, 'one_lap_input_rank': 82793, 'normalized_bound': 165569, 'raw_parity': 82785, 'nonaffine': 82776, 'cells': 209691304, 'fixed': 830072, 'affine': 830072, 'witnesses': 165569, 'moves': 35691598, 'missing': 0, 'blocks': 233}

@@ -1,0 +1,12 @@
+claim: none
+by: claude-code
+outcome: done
+evidence: frontier/tools/health.py, tests/test_health.py, .github/workflows/swarm-health.yml, docs/site/health/, branch observatory/health
+
+**What was asked:** the owner directed an implementation of the swarm health observatory proposed in docs/journal/2026-12-13-swarm-health-observatory.md, outside claim selection: observe the six regulatory mechanisms, publish one machine-readable snapshot independent of Pages, show it on the site and README, and teach its use.
+**What I found:** the existing sensors already produce structured observations; the observatory reads them unchanged (pressure_relief.live_projection, swarm.incidents/regulation_frontier/runs, frontier.open_flags/workstation_pressure/receipts, convergence.sense). A full live observation takes about 40 s. The first reading (16:23Z) was obstructed: CODE RED 56 alarms, of which 42 are programme-investigation PRs the recovery sensor cannot classify (the defect claim investigation-pr-recovery records) and 12 depend on heads the bounded scan did not observe; workstation starved while #2902 is stranded and two attempts lack evidence; release-swarm-scope passed over by 687 acquisitions in 150 h; flow regulating, with the owner's two ceiling raises in 14 days visible.
+**What changed:** new read-only module and tests; a scheduled workflow publishing to the data-only branch observatory/health every 30 minutes; the Swarm health page and guide; README badges; test_health.py added to frontier.yml's regression suites and ci_scope's frontier tests. No regulatory mechanism reads the observatory (a test enforces it), and it acquires, assigns or launches nothing.
+**What's next:** the episode history accrues from 13 December; persistence, recurrence and verified relief become measurable as it grows. The sensor limits it exposes (investigation-lineage alarms, the 12-PR scan bound) belong to their existing claims, not to the observatory.
+**Caveats:** takeability assumes a fresh sibling's capabilities (shell, repo-write). Repository-derived trends (admission ceiling, incident review latency, merged PRs) are reconstructions from dated records; observed durations start at the observatory's first sample. Badges are cached images; the observed-time badge and the page's own age check carry freshness.
+**Incidents:** none
+**Utility:** 2 | makes the regulatory machinery's condition visible to the owner and to an independent observer without a checkout.

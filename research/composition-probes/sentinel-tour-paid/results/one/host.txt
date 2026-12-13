@@ -1,0 +1,16 @@
+fc2b110e5eb4253dfa1fabfdf0f9e22eeaba2b4a
+rustc 1.90.0 (1159e78c4 2025-09-14)
+binary: rustc
+commit-hash: 1159e78c4747b02ef996e55082b704c09b970588
+commit-date: 2025-09-14
+host: x86_64-unknown-linux-gnu
+release: 1.90.0
+LLVM version: 20.1.8
+uname_result(system='Linux', node='f6bd6522e006', release='6.18.64', version='#1 SMP Fri Nov 20 00:21:14 UTC 2026', machine='x86_64')
+{0, 1, 2, 3, 4}
+model name	: INTEL(R) XEON(R) PLATINUM 8573C
+100
+cpu.max 400000 100000
+memory.max 17179869184
+stock d731e0499070fa5fc12ac76b000431d32e1e5306c15cc5b7381488a45b35cdb9
+paired f5811d15f26735fbd7b91d2523e4a3511cca2ac82ca442ae3f4e0f48f8b9001f

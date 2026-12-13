@@ -1,0 +1,17 @@
+primitive=29358 limits=279138
+T=banana_bandana_banana_ primary=13 L=aaannndnnbbb___naaaaaa runs=8
+R=23 to 17 (3 cuts) 6:1 5:2 3:3
+R=17 to 13 (4 cuts) 1:1 1:3 1:2 1:1
+R=13 to 10 (3 cuts) 1:1 1:2 1:1
+R=10 to 7 (3 cuts) 1:3 1:2 1:1
+R=7 to 4 (3 cuts) 1:3 1:2 1:1
+R=4 to 2 (2 cuts) 1:1 1:1
+R=2 to 1 (1 cuts) 1:1
+T=aacbcacaca primary=1 L=caccacaaba runs=8
+R=11 to 7 (4 cuts) 1:1 1:2 2:1 1:1
+R=7 to 6 (1 cuts) 1:1
+R=6 to 5 (1 cuts) 1:1
+R=5 to 4 (1 cuts) 1:1
+R=4 to 3 (1 cuts) 1:1
+R=3 to 2 (1 cuts) 1:1
+R=2 to 1 (1 cuts) 1:1

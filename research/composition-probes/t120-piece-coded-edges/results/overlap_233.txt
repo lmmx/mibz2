@@ -1,0 +1,17 @@
+corpus=wikidata233 blocks=233 m=26567581 pieces=14356590 (0.5404) pkts_21i=10743414 (0.4044)
+plain        form=         0 walk_edge=  10526044 walk_rank=         0 walk_word=    897573 walk_out=   3276646 walk_tot=  14700263 total=  14700263 (edge+rank/v=0.3962, tot/v=0.5533)
+header7      form=   2650604 walk_edge=   5804061 walk_rank=         0 walk_word=    806754 walk_out=   3276646 walk_tot=   9887461 total=  12538065 (edge+rank/v=0.2185, tot/v=0.4719)
+piece_sep    form=   2636055 walk_edge=   6063397 walk_rank=    461292 walk_word=   1050004 walk_out=   3276646 walk_tot=  10851339 total=  13487394 (edge+rank/v=0.2456, tot/v=0.5077)
+piece_ip     form=   1846214 walk_edge=   6059586 walk_rank=    461118 walk_word=   1050004 walk_out=   3276646 walk_tot=  10847354 total=  12693568 (edge+rank/v=0.2454, tot/v=0.4778)
+piece_h7     form=   2282233 walk_edge=   3719952 walk_rank=    664020 walk_word=   1020081 walk_out=   3276646 walk_tot=   8680699 total=  10962932 (edge+rank/v=0.1650, tot/v=0.4126)
+sweep_21i    form=   5279651 walk_edge=   4653000 walk_rank=         0 walk_word=    548893 walk_out=   3276646 walk_tot=   8478539 total=  13758190 (edge+rank/v=0.1751, tot/v=0.5179)
+21i+piece_w  form=         0 walk_edge=   3253433 walk_rank=     90458 walk_word=    566597 walk_out=   3276646 walk_tot=   7187134 total=   7187134 (edge+rank/v=0.1259, tot/v=0.2705)
+
+=== T120 x T124 Structural Overlap ===
+T120 good gaps: 12210991 (45.96% of m)
+  both rows are 2+1 cuts:      4992014 (40.88% of good gaps)
+  both rows are 2+1 interiors: 6848974 (56.09% of good gaps)
+  one cut, one interior:       370003 (3.03% of good gaps)
+T124 2+1 packets piece-codability (out of 10743414 packets):
+  discovery ID order: same_codes=8315805 (77.40%), good_gaps=3956128 (36.82% -> 6787286 pieces, 63.18% of 21i)
+  rank-sorted order:  same_codes=8314449 (77.39%), good_gaps=3957130 (36.83% -> 6786284 pieces, 63.17% of 21i)

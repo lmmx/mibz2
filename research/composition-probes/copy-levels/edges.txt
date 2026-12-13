@@ -1,0 +1,11 @@
+All six partitions recover the same totals, peak, workload and bounds.
+D 0 writers levels=1936 jobs=1453167 bytes=186630309 lower=23460818 upper=23530941 peak=17544
+D 0 snapshot affected=733746 reads=14983622 bytes=3453475 peak=10487 lines=168754 parts=804010
+F 0 writers levels=4913 jobs=1793085 bytes=186630309 lower=23632323 upper=23690723 peak=17544
+F 0 snapshot affected=241713 reads=4491157 bytes=867915 peak=2253 lines=48136 parts=254421
+D writer upper below F strict lower True 0.864076
+D 32 writers levels=1936 jobs=1453168 bytes=186630309 lower=23461162 upper=23530994 peak=17544
+D 32 snapshot affected=732033 reads=15004614 bytes=3449292 peak=10737 lines=168609 parts=801633
+F 32 writers levels=4913 jobs=1792982 bytes=186630309 lower=23630132 upper=23688635 peak=17544
+F 32 snapshot affected=240759 reads=4551778 bytes=866365 peak=2106 lines=48138 parts=252926
+D writer upper below F strict lower True 0.860804

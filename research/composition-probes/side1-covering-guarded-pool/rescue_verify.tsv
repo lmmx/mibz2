@@ -1,0 +1,9 @@
+VERIFY	Stock	open_calls=932	overflows=0	tours=0	lanes=932	fallback=0	fold=2207528678264994632
+VERIFY	Flat-Lanes	open_calls=932	overflows=0	tours=0	lanes=932	fallback=0	fold=2207528678264994632
+VERIFY	Flat-G32-Lanes	open_calls=932	overflows=0	tours=0	lanes=932	fallback=0	fold=2207528678264994632
+VERIFY	Side1-Eq-G32-Lanes	open_calls=932	overflows=0	tours=0	lanes=932	fallback=0	fold=2207528678264994632
+VERIFY	Side1-CoverFix-Lanes	open_calls=932	overflows=0	tours=0	lanes=932	fallback=0	fold=2207528678264994632
+VERIFY	Flat-Tour	open_calls=932	overflows=0	tours=932	lanes=0	fallback=0	fold=2207528678264994632
+VERIFY	Flat-G32-Tour	open_calls=932	overflows=0	tours=932	lanes=0	fallback=0	fold=2207528678264994632
+VERIFY	Side1-Eq-G32-Tour	open_calls=932	overflows=0	tours=932	lanes=0	fallback=0	fold=2207528678264994632
+VERIFY	Side1-CoverFix-G32-Tour	open_calls=932	overflows=0	tours=932	lanes=0	fallback=0	fold=2207528678264994632

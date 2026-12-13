@@ -1,0 +1,5 @@
+columns 431 positions 209706557 runs 15148086 asks 431 spelling 209706557 output 209700196
+contexts 256502926 roots 12777069 start 102923677 ordinary 209706503 expanded 102924097 vertices 14560337 binary_runs 4658042 stops 420 height 14
+slices 6631587 slice_words 6789805 maps 5531356 visits 10666212 field_chunks 8004011 paid 576117 propagated 4616187 wrapped 1457485 endpoints 10225221
+rings 14 periodic 54 silent 33 deaths 11 closed_questions 11 open_questions 0 tail 0 tail_asks 0
+pieces 102923931 listed 478046217 rounds 24 words 23300836 fragments 114794252

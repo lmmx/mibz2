@@ -1,0 +1,24 @@
+id = "u10-routed-queue"
+title = "Measure transfer of symbol-conditioned one-thread inversion to the default reader"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Run the independently reviewed frozen C6 transfer comparison in #3047 at 2d5a3fcee6e17df2e84f879d815e4a6194ac1b75. Single-thread BzReader on five pinned corpora against the actual merge base. One balanced cooperative attempt, then exact final readback. No production integration under this claim.
+"""
+why = """
+The same-binary prototype did not price the shipped interface. Test whether the per-block choice transfers, including the cost on inputs where the new kernel is never taken.
+"""
+stop_test = """
+Only after independent C6 review, clean exact-head CI, verified ordinary queue ownership, branch, flags, signals, release and evidence checks. Defer to release demand. bench-u10-one-thread-adopt-i9 on build/u10-one-thread-port-production, expect=20m, 1200 s plan, 3600 s investigation ceiling. Four balanced batches within one attempt. No duplicate or measurement retry. Apply the original ADOPTION.md and score.py unchanged. Preserve CI policy and release gates independently.
+"""
+done_when = """
+Verify receipts, plan and final bundle, return the result to u10-one-thread-port-production, remove the completed row and retire its bare signal. Preserve the exact attempt on interruption and recover publication rather than running again.
+"""
+premises = ["frontier/claims/u10-one-thread-port-production.toml", "bench/cooperative/LIFECYCLE.md", "docs/team/PERFORMANCE-POLICY.md"]
+links = ["https://github.com/lmmx/mibz2/pull/3047#pullrequestreview-6314609078"]

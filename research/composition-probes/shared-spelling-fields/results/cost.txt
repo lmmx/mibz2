@@ -1,0 +1,21 @@
+cursor-1 assign ms Stride Group 98.1093 99.252
+Group/Stride 1.0211 all 1.0167 1.0522 1.0255 0.9494 1.027 0.8818
+cursor-1 link ms Stride Group 53.7431 54.7195
+Group/Stride 1.0226 all 1.0309 1.0144 1.0563 0.9967 0.9054 1.1221
+cursor-1 program ms Stride Group 153.6323 153.8302
+Group/Stride 1.0017 all 1.0217 1.0389 1.037 0.9658 0.9817 0.9599
+cursor-3 assign ms Stride Group 85.9668 86.0988
+Group/Stride 1.0118 all 1.013 0.9912 1.0127 0.9789 1.0311 1.011
+cursor-3 link ms Stride Group 50.7589 50.2445
+Group/Stride 0.9898 all 0.9435 0.8441 1.0113 0.9845 0.9952 0.9963
+cursor-3 program ms Stride Group 136.2511 136.31
+Group/Stride 0.9961 all 0.9866 0.931 1.0122 0.9809 1.0176 1.0056
+previous penalty does not survive the common writer
+s bad blocks bad banks worst-bank distinct total descriptors
+13 0 0 1922 1884902
+14 0 0 2054 1880134
+15 0 0 3749 1877638
+16 0 0 5461 1876491
+17 0 0 6303 1876036
+18 51 51 12114 1875803
+19 55 55 12526 1875572

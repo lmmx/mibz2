@@ -1,0 +1,4 @@
+all primitive marked columns tested: 12240
+disjoint tokens 8 input 40 delta 9 output 49
+disjoint tokens 64 input 320 delta -47 output 273
+disjoint tokens 256 input 1280 delta -239 output 1041

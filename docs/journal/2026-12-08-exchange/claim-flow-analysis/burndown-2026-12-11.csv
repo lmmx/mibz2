@@ -1,0 +1,7 @@
+category,start,added,exited,end,start_commit,end_commit
+Decoder research & proofs,9,0,0,9,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e
+Decoder implementation & API,21,0,0,21,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e
+Benchmarks & measurement,1,0,0,1,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e
+Swarm & workstation operations,24,0,0,24,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e
+Release preparation & publication,3,0,0,3,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e
+Writing & documentation,0,0,0,0,47553aa9766e86a82f75856a2488b28165e0ffe0,373ddfe45c738243d7d39e6dbfff2c7449e7a97e

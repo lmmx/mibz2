@@ -1,0 +1,18 @@
+D depth=11 moved=0
+D free levels=1936 jobs=1962331 bytes=186630309 lower=23460794 upper=23529250 peak=17544
+D line0 levels=1936 jobs=805633 bytes=186630309 lower=42481940 upper=42547306 peak=241283
+D line32 levels=1936 jobs=806398 bytes=186630309 lower=42647676 upper=42712456 peak=230153
+F depth=21 moved=1462467
+F free levels=4913 jobs=1962331 bytes=186630309 lower=23621816 upper=23680118 peak=17544
+F line0 levels=4913 jobs=1561245 bytes=186630309 lower=27232482 upper=27285795 peak=70480
+F line32 levels=4913 jobs=1562501 bytes=186630309 lower=27336066 upper=27386882 peak=95350
+T depth=11 moved=726037
+T free levels=2579 jobs=1962331 bytes=186630309 lower=23350031 upper=23361294 peak=17544
+T line0 levels=2579 jobs=1186023 bytes=186630309 lower=31117505 upper=31125972 peak=131990
+T line32 levels=2579 jobs=1184669 bytes=186630309 lower=31440593 upper=31449387 peak=130511
+R depth=11 moved=475177
+R free levels=2583 jobs=1962331 bytes=186630309 lower=23836100 upper=23844679 peak=17544
+R line0 levels=2583 jobs=1071028 bytes=186630309 lower=35090329 upper=35096695 peak=154044
+R line32 levels=2583 jobs=1069633 bytes=186630309 lower=35134358 upper=35140688 peak=170220
+primary R < F false
+writer R <= 0.90 D true

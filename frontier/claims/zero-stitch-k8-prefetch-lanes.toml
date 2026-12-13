@@ -4,7 +4,7 @@ kind = "probe"
 zone = "smooth"
 needs = ["shell", "rust", "workstation"]
 priority = 2
-status = "idea"
+status = "dropped"
 expected_utility = 2
 owned_paths = []
 mechanisms = ["forward-anchor-lanes-mlp-zero-stitch"]
@@ -18,6 +18,8 @@ Distinct from: dead-ends rows 74 (post-walk chunked RLE1+CRC fusion on #1312 wit
 """
 why = """
 A7 (forward-lane walk) is the largest residual worker stage in the B4 decomposition. Row 65's three passing cells already show 9-15% E2E; removing the ~20% invariant permutation/stitch share is the one change with a stated mechanism for the failing cell. Moves bytes per dependent load toward the 9.5 B budget by raising effective loads in flight per core (R = pqb/l), not by fewer edges.
+
+Consolidation (11 Dec 2026, dropped, master 7e500a79; delta 2026-12-11-consolidate-zero-stitch-k8-prefetch-lanes.md; question and frozen stop_test untouched): four integrated findings invalidate the card's mechanism and render its frozen stop_test unreachable. (1) Function-level Callgrind + copy-bound attribution on 233 Wikidata Open blocks (b37e376b, research/composition-probes/exchange-seat-a/open-stages/README.md, dead-ends rows 160-161) bounds total avoidable lane assembly at A=16 to 3.3M-48.4M Ir out of 848.8M Ir open_walk (0.4%-5.7%, not ~20%), so removing the stitch cannot clear the frozen stop_test bar of moving at least half of ~20% (>=10% of A7); earlier L6a post-walk dissection (dead-ends line 74 / af789951 #1434) likewise capped recoverable headroom at ~1.0-1.2% E2E. (2) Stacking K=8 + 1-step edges[next] prefetch onto zero-stitch fused RLE1+CRC was already tested and rejected in 16/16 whole-decoder Wikidata cells (+1.87%..+6.28% base, +0.55%..+3.38% jcc; 18d46bf8 #1365, docs/notebook/2026-11-28-l6a-zero-stitch-and-k8-prefetch.md), and #2774's own scope note (0f095e39) states cut-cocycle moves span rather than work, leaving 10T/8W finish off the critical path (with prior i9 placement STOPs rle1-output-origin and lent-late-origin still binding). (3) The premise that K=8 needs edges[next] prefetch to avoid rolled-loop regression is refuted on Rust 1.99.1 (register-lean-wide-lanes e4c581b9 #2787: S8_a16/S4_a16 0.914 T1, 0.885 T4; #3010 3aa23fea forced-unroll K=8 passes <=5% walk Ir at +4.202% without prefetch). (4) Every surviving sub-question already has a cleaner active owner: physical i9 K=4/8/16 lane-width measurement is live in decoder-composition--t116-i9-stage3-recipe / t116-i9-stage3-queue (b3b9862d #3023), intra-block cut-and-glue for few-block streams is tracked by threaded-open-emission-few-blocks, and 8W walk-vs-placement/pass-count attribution is framed by T97/T99/T100 (run-20261209T114813Z).
 """
 stop_test = """
 Frozen before data. On the i9 workstation, rerun the M7 (T0) and M8 (T1) arms of forward-lanes-mlp-and-prefetch (K=8, 1-step edges[next] prefetch, <=92 KiB/w) with per-lane in-place RLE1 and CRC via the #2774 two-counter summary and zero-seeded tail CRC, and no 4 KiB chunk permutation or stitch. Same corpus (233 Wikidata Open blocks + forced-Open runs.bz2), same base/JCC-32B x L3-warm/L3-cold cells, same byte+CRC exactness against bwt::Plain, same paired-round method and the same frozen gate: A7 >= 12.0% faster on base L3-cold with a disjoint interval, and no cell slower than the shipped K=4 path. Also report 8W i9 L3-contention E2E. PURSUE (build claim) if the base L3-cold gate passes. STOP if it fails, or if removing the stitch moves less than half of the ~20% permutation/stitch share (the mechanism is then not what limited row 65). No gate relaxation.

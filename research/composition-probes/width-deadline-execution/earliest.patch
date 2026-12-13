@@ -1,0 +1,11 @@
+--- stream.hpp
++++ stream.hpp
+@@ -40,6 +40,8 @@
+                 u origin=u(loan.size())-z.at-z.size;
+                 u slots=12u-std::min(caller,11u);
+                 t=std::max(z.ready,1+(origin/64)%slots);
++            }else if(mode=='D'){
++                t=z.ready;
+             }else{
+                 Mask avoid=(a>y?writers[a]:0u)|(b>y?writers[b]:0u);
+                 t=launch::Clock::next(int(z.ready),avoid);

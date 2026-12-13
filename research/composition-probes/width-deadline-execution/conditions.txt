@@ -1,0 +1,14 @@
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+blocks bytes calls copied 431 209700196 1962331 186630309
+D block dates 1936 walk wall/cpu ms 1912.14 1903.54 group wall/cpu ms 142.728 142.264
+A block dates 2583 walk wall/cpu ms 1891.49 1884.64 group wall/cpu ms 165.815 164.685
+R block dates 2583 walk wall/cpu ms 1902.44 1896.01 group wall/cpu ms 167.268 166.564
+O block dates 2373 walk wall/cpu ms 1966.23 1956.63 group wall/cpu ms 1.2151 0.572852
+P block dates 2373 walk wall/cpu ms 1958.6 1944.92 group wall/cpu ms 163.525 161.091
+D meetings, four-lane sum of max bytes 1936 57851211 lanes 828008/57786011 382856/42974088 376288/42942622 375179/42927588
+A meetings, four-lane sum of max bytes 2583 47613425 lanes 518268/47605949 481257/46353301 482093/46336176 480713/46334883
+R meetings, four-lane sum of max bytes 2583 47120753 lanes 498346/47113285 486681/46506542 488278/46505861 489026/46504621
+O meetings, four-lane sum of max bytes 2373 47613984 lanes 491315/46742966 490530/46667038 490360/46626783 490126/46593522
+P meetings, four-lane sum of max bytes 2373 46796010 lanes 488380/46739203 490445/46660690 491617/46630731 491889/46599685
+all plans valid, collapsed and scattered plans rejected
+CPUs 0 1 2 3

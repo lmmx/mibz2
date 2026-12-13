@@ -1,0 +1,2 @@
+sigma=2 maxn=11 necklaces=412 partitions=260900 closed=23055 unique=10641 crossing_free_terminals_in_unique=0 closed_with_crossing=10943 chain_inequality_violations=0 total_exact_slack=53178
+sigma=3 maxn=8 necklaces=1318 partitions=128313 closed=44075 unique=19764 crossing_free_terminals_in_unique=0 closed_with_crossing=12956 chain_inequality_violations=0 total_exact_slack=74845

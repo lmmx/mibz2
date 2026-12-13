@@ -1,0 +1,5 @@
+HZ=250 tick_ms=4
+A residual_ms min=0.040 median=4.914 max=11.847 mean=5.234
+B residual_ms min=0.010 median=0.013 max=0.389 mean=0.023
+criteria 1=True 2=True
+SUPPORTED

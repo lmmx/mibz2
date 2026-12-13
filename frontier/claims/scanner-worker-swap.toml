@@ -1,0 +1,27 @@
+id = "scanner-worker-swap"
+title = "Swap the sole issuer and a pooled worker on the same pair of CPUs"
+kind = "build"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["src/parallel.rs", "Cargo.toml", "research/composition-probes/scanner-worker-swap/"]
+mechanisms = ["scanner-worker-swap"]
+needs_louis = ""
+question = """
+With one scanner and one worker pinned to the same pair of CPUs in both builds, does charging the exposed endpoint to the sole issuer cost at least 10% more elapsed than charging it to a substitutable worker? One C5 comparison after #3152.
+"""
+why = """
+The endpoint result changes where the real scanner can run. The other endpoint was free. Protecting the unique issuer might permit other cores to do useful work, or the system might remain equally sensitive to a single late worker. Test both with the same two placements, exact reading and output obligations. This is a lab-only C5 diagnostic.
+"""
+stop_test = """
+Freeze at 9e7f61681b274dccb7d64c51e11b01a62e1cf06e. Use two unmerged lab branches. Unchanged safe kernel interface, real Scan, same two placement checks on worker zero and scanner before issue, opposite assignments to the last two allowed CPUs. Check both successes and refusals. At ten requested CPUs 9/8 vs 8/9 for scanner/worker, seven numbered workers. At eight 7/6 vs 6/7, six numbered workers. CPU 19 held at both widths.
+
+One unchanged C5 bench-release-scaling, NEW Worker then OLD Issuer, pinned Wikidata x1 with lbzip2, 10 paired rounds, ordinary spread and spinner grid 1/2/4/8/10/12/16/20. One attempt, expect 15 min, cap 25 min. Verify start, evidence and end, exact pins and order, digest, reproduced instrument summary, 240 successful rows with 209700196 output bytes and a8830caee5c511a6 hash. Require the i9-10900K, sibling map i with i+10, the exact masks, spinner, scanner, reader and numbered worker sets at both controlled widths. Missing validity conditions make the result void.
+
+Primary is the printed paired 95% Issuer / Worker wall interval at ten requested threads. Lower >1.100 supports a material role premium. Upper <1.100 rejects that much premium. Otherwise unresolved. This targets a difference of about five milliseconds at 50 ms, nearly a quarter of the 10 GB/s time budget. The eight-request control interval wholly inside [0.950, 1.050] would support specificity descriptively. No sample exclusions, other deciding widths, retries, lab integration or adoption.
+"""
+done_when = """
+Hold source for at most two hours. Two validation-only drafts. Verify both CIs and local checks at the exact retained pins. Close both unmerged. Replace this open build with just one run on the identical test. Require separate queue ownership and eligibility. Yield during execution and preserve blockers. Never promote either source.
+"""
+premises = ["docs/team/RULES.md", "research/composition-probes/scanner-worker-swap/PLAN.md", "research/composition-probes/scanner-edge/README.md", "src/scan_oracle.rs", "frontier/deltas/2026-11-27-mtf-fold-run-review.md"]

@@ -1,0 +1,4 @@
+blocks=431 streams=12 bytes=209700196 choices=233 altered=177426234
+pieces=12068 tiny=134 largest=273354 moved=11319 relocated_bytes=186263580 changed_phase_bytes=163436346
+identity_bytes=2270564 adjacent=[812, 544] crossing=[10364, 10354] naive_wrong=[233, 233] distinct_folds=233
+folds=[9775254206421024466, 5170300617206174751] counts=12029 order_bytes=24136 program_bytes=[39103923, 36083876, 96232]

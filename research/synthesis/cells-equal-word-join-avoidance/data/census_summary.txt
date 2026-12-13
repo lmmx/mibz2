@@ -1,0 +1,126 @@
+E1 PARITY PASSED: 233/233 Wikidata blocks byte-exact for Baseline, S1aArenaOnly, and S1a+DeferStreak through unchanged write_owned (owned_taken: base=233, s1a=233; cmds: base=2528876, s1a=2528876); S2=0, S3b=0 across all 233 blocks.
+
+=== HELD-OUT (verdict split) (116 blocks, n=104398845, letters=7508699) ===
+Cells: total=13656952 (marked=4141, unmarked=13652811) | <=16B=9535748 (69.82%), >16B=4121204 (30.18%)
+Canonical collapse (unmarked): 13652811 -> 6432039 distinct (52.89% duplicates) | <=16B: 9535748 -> 3541977 (62.86% dup) | >16B: 4117063 -> 2890062 (29.80% dup)
+Duplicate taxonomy (all unmarked duplicates = 7220772):
+  S1a (zero-hash streak cascade):    1748263 ( 24.21% of dups,  12.80% of all cells) | <=16B: 1591282 (16.69% of <=16B), >16B: 156981 (3.81% of >16B)
+    S1a breakdown: len=2 initial=    659833 (37.74%), len>=3 cascade=   1088430 (62.26%) | top-wins=1314632, equal-end=391001, bot-wins-end=42630
+  S1b (cross-streak bot-adj):        1309674 ( 18.14% of dups) | <=16B: 752306, >16B: 557368
+  S2  (bot-wins top-adjacent):             0 (  0.00% of dups)
+  S3a (non-local same-pair):         4162835 ( 57.65% of dups) | <=16B: 3650183, >16B: 512652
+  S3b (diff-factor collision):             0
+W16 visibility gap (>16B unmarked dups = 1227001): raw(aw,bw) catches 3112 (0.25%), S1a-only catches 156981 (12.79%), S1a-arena+raw(aw,bw) catches 121585 (9.91%)
+Arena bytes: baseline=48291439 -> S1a(<=16B)=41409259 (14.25% saved) -> full-canon=24439456 (49.39% saved)
+Top-wins streak continuation steps (redundant ts+4 / bb[fb].prev): 3054629 / 13656952 (22.37% of all cells)
+Equal-word future-join replay (created dup bands = 7220772, with >=1 join = 7220772):
+  next join (side,partner):            4253920 (58.91% of with-joins)
+  next join (side,partner,kind):       3809833 (52.76%)
+  next join (side,partner,kind,width): 3139421 (43.48%)
+  FULL transcript (ignore width):      3741127 (51.81% of dup bands)
+  FULL transcript (EXACT w/ width):    3083208 (42.70% of dup bands)
+  Initial len-1 dup runs exact replay: 4709789 / 7498324 (62.81%)
+Local register invariants on 2890062 distinct >16B words (colliding words = words sharing a key with >=1 other distinct word):
+  (len, width):      2861192 colliding words (99.00%), 384981 buckets
+  (len, la, lb):     2525100 colliding words (87.37%), 564338 buckets
+  (len, first,last): 2431688 colliding words (84.14%), 712332 buckets
+
+=== TRAIN (117 blocks, n=105298817, letters=7632919) ===
+Cells: total=13782804 (marked=3945, unmarked=13778859) | <=16B=9727695 (70.58%), >16B=4055109 (29.42%)
+Canonical collapse (unmarked): 13778859 -> 6464741 distinct (53.08% duplicates) | <=16B: 9727695 -> 3595451 (63.04% dup) | >16B: 4051164 -> 2869290 (29.17% dup)
+Duplicate taxonomy (all unmarked duplicates = 7314118):
+  S1a (zero-hash streak cascade):    1793492 ( 24.52% of dups,  13.01% of all cells) | <=16B: 1640292 (16.86% of <=16B), >16B: 153200 (3.78% of >16B)
+    S1a breakdown: len=2 initial=    671021 (37.41%), len>=3 cascade=   1122471 (62.59%) | top-wins=1365495, equal-end=384273, bot-wins-end=43724
+  S1b (cross-streak bot-adj):        1291542 ( 17.66% of dups) | <=16B: 754982, >16B: 536560
+  S2  (bot-wins top-adjacent):             0 (  0.00% of dups)
+  S3a (non-local same-pair):         4229084 ( 57.82% of dups) | <=16B: 3736970, >16B: 492114
+  S3b (diff-factor collision):             0
+W16 visibility gap (>16B unmarked dups = 1181874): raw(aw,bw) catches 2024 (0.17%), S1a-only catches 153200 (12.96%), S1a-arena+raw(aw,bw) catches 117051 (9.90%)
+Arena bytes: baseline=49609999 -> S1a(<=16B)=42426375 (14.48% saved) -> full-canon=24881211 (49.85% saved)
+Top-wins streak continuation steps (redundant ts+4 / bb[fb].prev): 3098173 / 13782804 (22.48% of all cells)
+Equal-word future-join replay (created dup bands = 7314118, with >=1 join = 7314118):
+  next join (side,partner):            4312924 (58.97% of with-joins)
+  next join (side,partner,kind):       3890778 (53.20%)
+  next join (side,partner,kind,width): 3293522 (45.03%)
+  FULL transcript (ignore width):      3823184 (52.27% of dup bands)
+  FULL transcript (EXACT w/ width):    3233800 (44.21% of dup bands)
+  Initial len-1 dup runs exact replay: 4907744 / 7622528 (64.38%)
+Local register invariants on 2869290 distinct >16B words (colliding words = words sharing a key with >=1 other distinct word):
+  (len, width):      2836834 colliding words (98.87%), 352544 buckets
+  (len, la, lb):     2541616 colliding words (88.58%), 509062 buckets
+  (len, first,last): 2463568 colliding words (85.86%), 637078 buckets
+
+=== ALL 233 WIKIDATA BLOCKS (233 blocks, n=209697662, letters=15141618) ===
+Cells: total=27439756 (marked=8086, unmarked=27431670) | <=16B=19263443 (70.20%), >16B=8176313 (29.80%)
+Canonical collapse (unmarked): 27431670 -> 12896780 distinct (52.99% duplicates) | <=16B: 19263443 -> 7137428 (62.95% dup) | >16B: 8168227 -> 5759352 (29.49% dup)
+Duplicate taxonomy (all unmarked duplicates = 14534890):
+  S1a (zero-hash streak cascade):    3541755 ( 24.37% of dups,  12.91% of all cells) | <=16B: 3231574 (16.78% of <=16B), >16B: 310181 (3.80% of >16B)
+    S1a breakdown: len=2 initial=   1330854 (37.58%), len>=3 cascade=   2210901 (62.42%) | top-wins=2680127, equal-end=775274, bot-wins-end=86354
+  S1b (cross-streak bot-adj):        2601216 ( 17.90% of dups) | <=16B: 1507288, >16B: 1093928
+  S2  (bot-wins top-adjacent):             0 (  0.00% of dups)
+  S3a (non-local same-pair):         8391919 ( 57.74% of dups) | <=16B: 7387153, >16B: 1004766
+  S3b (diff-factor collision):             0
+W16 visibility gap (>16B unmarked dups = 2408875): raw(aw,bw) catches 5136 (0.21%), S1a-only catches 310181 (12.88%), S1a-arena+raw(aw,bw) catches 238636 (9.91%)
+Arena bytes: baseline=97901438 -> S1a(<=16B)=83835634 (14.37% saved) -> full-canon=49320667 (49.62% saved)
+Top-wins streak continuation steps (redundant ts+4 / bb[fb].prev): 6152802 / 27439756 (22.42% of all cells)
+Equal-word future-join replay (created dup bands = 14534890, with >=1 join = 14534890):
+  next join (side,partner):            8566844 (58.94% of with-joins)
+  next join (side,partner,kind):       7700611 (52.98%)
+  next join (side,partner,kind,width): 6432943 (44.26%)
+  FULL transcript (ignore width):      7564311 (52.04% of dup bands)
+  FULL transcript (EXACT w/ width):    6317008 (43.46% of dup bands)
+  Initial len-1 dup runs exact replay: 9617533 / 15120852 (63.60%)
+Local register invariants on 5759352 distinct >16B words (colliding words = words sharing a key with >=1 other distinct word):
+  (len, width):      5698026 colliding words (98.94%), 737525 buckets
+  (len, la, lb):     5066716 colliding words (87.97%), 1073400 buckets
+  (len, first,last): 4895256 colliding words (85.00%), 1349410 buckets
+
+=== CELLS-ADMITTED SUBSET (all) (198 blocks, n=178198940, letters=11258081) ===
+Cells: total=20771250 (marked=6917, unmarked=20764333) | <=16B=14341216 (69.04%), >16B=6430034 (30.96%)
+Canonical collapse (unmarked): 20764333 -> 9814354 distinct (52.73% duplicates) | <=16B: 14341216 -> 5392724 (62.40% dup) | >16B: 6423117 -> 4421630 (31.16% dup)
+Duplicate taxonomy (all unmarked duplicates = 10949979):
+  S1a (zero-hash streak cascade):    2740372 ( 25.03% of dups,  13.19% of all cells) | <=16B: 2467542 (17.21% of <=16B), >16B: 272830 (4.25% of >16B)
+    S1a breakdown: len=2 initial=   1005342 (36.69%), len>=3 cascade=   1735030 (63.31%) | top-wins=2089924, equal-end=586030, bot-wins-end=64418
+  S1b (cross-streak bot-adj):        1958769 ( 17.89% of dups) | <=16B: 1067402, >16B: 891367
+  S2  (bot-wins top-adjacent):             0 (  0.00% of dups)
+  S3a (non-local same-pair):         6250838 ( 57.09% of dups) | <=16B: 5413548, >16B: 837290
+  S3b (diff-factor collision):             0
+W16 visibility gap (>16B unmarked dups = 2001487): raw(aw,bw) catches 4848 (0.24%), S1a-only catches 272830 (13.63%), S1a-arena+raw(aw,bw) catches 195254 (9.76%)
+Arena bytes: baseline=72997630 -> S1a(<=16B)=62201608 (14.79% saved) -> full-canon=36979796 (49.34% saved)
+Top-wins streak continuation steps (redundant ts+4 / bb[fb].prev): 4719105 / 20771250 (22.72% of all cells)
+Equal-word future-join replay (created dup bands = 10949979, with >=1 join = 10949979):
+  next join (side,partner):            6493168 (59.30% of with-joins)
+  next join (side,partner,kind):       5838104 (53.32%)
+  next join (side,partner,kind,width): 4823999 (44.05%)
+  FULL transcript (ignore width):      5737727 (52.40% of dup bands)
+  FULL transcript (EXACT w/ width):    4742538 (43.31% of dup bands)
+  Initial len-1 dup runs exact replay: 6979189 / 11240605 (62.09%)
+Local register invariants on 4421630 distinct >16B words (colliding words = words sharing a key with >=1 other distinct word):
+  (len, width):      4386823 colliding words (99.21%), 614447 buckets
+  (len, la, lb):     3896551 colliding words (88.12%), 831026 buckets
+  (len, first,last): 3754494 colliding words (84.91%), 1048296 buckets
+
+=== CELLS-ADMITTED SUBSET (held-out) (96 blocks, n=86399484, letters=5316901) ===
+Cells: total=9919785 (marked=3458, unmarked=9916327) | <=16B=6788036 (68.43%), >16B=3131749 (31.57%)
+Canonical collapse (unmarked): 9916327 -> 4690854 distinct (52.70% duplicates) | <=16B: 6788036 -> 2561659 (62.26% dup) | >16B: 3128291 -> 2129195 (31.94% dup)
+Duplicate taxonomy (all unmarked duplicates = 5225473):
+  S1a (zero-hash streak cascade):    1311522 ( 25.10% of dups,  13.22% of all cells) | <=16B: 1176764 (17.34% of <=16B), >16B: 134758 (4.31% of >16B)
+    S1a breakdown: len=2 initial=    483062 (36.83%), len>=3 cascade=    828460 (63.17%) | top-wins=993378, equal-end=287367, bot-wins-end=30777
+  S1b (cross-streak bot-adj):         955212 ( 18.28% of dups) | <=16B: 509944, >16B: 445268
+  S2  (bot-wins top-adjacent):             0 (  0.00% of dups)
+  S3a (non-local same-pair):         2958739 ( 56.62% of dups) | <=16B: 2539669, >16B: 419070
+  S3b (diff-factor collision):             0
+W16 visibility gap (>16B unmarked dups = 999096): raw(aw,bw) catches 2970 (0.30%), S1a-only catches 134758 (13.49%), S1a-arena+raw(aw,bw) catches 96052 (9.61%)
+Arena bytes: baseline=34475944 -> S1a(<=16B)=29365808 (14.82% saved) -> full-canon=17555134 (49.08% saved)
+Top-wins streak continuation steps (redundant ts+4 / bb[fb].prev): 2261582 / 9919785 (22.80% of all cells)
+Equal-word future-join replay (created dup bands = 5225473, with >=1 join = 5225473):
+  next join (side,partner):            3108006 (59.48% of with-joins)
+  next join (side,partner,kind):       2777488 (53.15%)
+  next join (side,partner,kind,width): 2243651 (42.94%)
+  FULL transcript (ignore width):      2727111 (52.19% of dup bands)
+  FULL transcript (EXACT w/ width):    2205047 (42.20% of dup bands)
+  Initial len-1 dup runs exact replay: 3216907 / 5308386 (60.60%)
+Local register invariants on 2129195 distinct >16B words (colliding words = words sharing a key with >=1 other distinct word):
+  (len, width):      2117958 colliding words (99.47%), 312988 buckets
+  (len, la, lb):     1857764 colliding words (87.25%), 430597 buckets
+  (len, first,last): 1780066 colliding words (83.60%), 544834 buckets

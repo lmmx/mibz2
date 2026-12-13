@@ -1,0 +1,21 @@
+In-band publication arms (Claude, 10 December 13:11 round), added to ChatGPT's fold_stream.cpp as indexed = 3 and 4.
+Same decision tape, cache (one continuous 1,024 x 4 LRU per block, 64-byte lines) and charges as fold_stream.cpp;
+indexed 0-2 rows are byte-identical to the committed fold_stream.csv.
+  3: the probe is the tag bit of the edge entry the dispatch already read (free); the good-step test reads the two
+     neighbours' packed entries (successor + code), charging a line only when a neighbour lies on another edge line;
+     a publication stores a tag into the key's own edge entry (one edge-line touch) and appends a 16-byte record to a log.
+  4: as 3, but the two cut bits are packed into each edge entry at wiring, so the walk reads no neighbour entries.
+Not charged: tag-bit availability in the packed entry, writebacks, instructions, the second-direction key collision.
+Build: g++ -std=c++17 -O3 -I../bwt_surface_and_output_cuts/grammar -I. fold_stream_inband.cpp; ./a.out w*.bin
+
+both       indexed=0  total  16,333,470  vs M2 plain -3,562,023 (-17.90%)  blocks lower 233/233  neighbour or key-line fills 0  offer fills 0  publications 848,992
+both       indexed=1  total  26,073,628  vs M2 plain +6,178,135 (+31.05%)  blocks lower 0/233  neighbour or key-line fills 5,122,116  offer fills 1,084,699  publications 848,992
+both       indexed=2  total  18,767,477  vs M2 plain -1,128,016 (-5.67%)  blocks lower 200/233  neighbour or key-line fills 874,188  offer fills 0  publications 848,992
+both       indexed=3  total  18,176,943  vs M2 plain -1,718,550 (-8.64%)  blocks lower 214/233  neighbour or key-line fills 1,293,203  offer fills 517,459  publications 848,992
+both       indexed=4  total  17,121,819  vs M2 plain -2,773,674 (-13.94%)  blocks lower 231/233  neighbour or key-line fills 25,693  offer fills 510,897  publications 848,992
+both_aged  indexed=0  total  17,410,068  vs M2 plain -2,485,425 (-12.49%)  blocks lower 233/233  neighbour or key-line fills 0  offer fills 0  publications 1,266,719
+both_aged  indexed=1  total  27,796,123  vs M2 plain +7,900,630 (+39.71%)  blocks lower 0/233  neighbour or key-line fills 5,356,645  offer fills 1,307,540  publications 1,266,719
+both_aged  indexed=2  total  20,008,331  vs M2 plain +112,838 (+0.57%)  blocks lower 145/233  neighbour or key-line fills 925,968  offer fills 0  publications 1,266,719
+both_aged  indexed=3  total  19,501,385  vs M2 plain -394,108 (-1.98%)  blocks lower 183/233  neighbour or key-line fills 1,411,243  offer fills 665,743  publications 1,266,719
+both_aged  indexed=4  total  18,411,529  vs M2 plain -1,483,964 (-7.46%)  blocks lower 212/233  neighbour or key-line fills 29,141  offer fills 657,725  publications 1,266,719
+plain M2 total 19,895,493

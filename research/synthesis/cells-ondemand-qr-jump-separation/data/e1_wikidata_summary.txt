@@ -1,0 +1,44 @@
+=== E1: PINNED 233-BLOCK WIKIDATA REAL-CORPUS CENSUS & COST ACCOUNTING ===
+233/233 byte-exact PASS across elem_cells, ondemand_qr(HeavyHalf, Cross & Stop), and ondemand_qr(HeavyOrStreak(16)).
+
+--- TRAIN (blocks 0..117) (117 blocks, n=105298817, d=7632919) ---
+  Elementary cuts E = 13782804, phases+ties P = 8919370 => exact break-even ceiling E/P = 1.5453 cuts/phase
+  Q2 Suffix-width monotonicity (k>=2 phases=467068, k>=3 phases=293766):
+	adj pairs=4863434: inc=816461 (49.11% of non-eq), dec=846143 (50.89% of non-eq), eq=3200830 (65.81% of all)
+	sign-change rate = 1169026/1428553 (81.83%), non-monotone k>=3 phases = 136327/293766 (46.41%)
+  Elementary Cells (Tier 0): width_reads=21415606, slot_writes=33715610, word_writes=13782804 (W16 inline=9727695, long=4055109)
+  On-Demand QR (HeavyHalf, 2*w>m): jumps=0 (q>=1=0), cuts_in_jumps=0, mark_crosses=0,
+	width_reads=21415606 (+0.0000% vs elem), slot_writes=33715610 (+0.0000% vs elem), word_writes=13782804 (pow=0)
+	indicative local VM timing (3-rep median sum): induce 821.6ms vs 839.3ms (-2.12%), total 2229.5ms vs 2235.3ms (-0.26%)
+  On-Demand Streak Escalation (tau=16): jumps=47584 (q>=1=2, q=0=47582),
+	width_reads=650925375 (30.39x elem — scanning full suffix on q=0 blows up reads!),
+	slot_writes=28327401 (0.840x elem — saves pointer writes on k>=16 streaks)
+  Ideal Dynamic Tree Lower Bound (1*ceil(log2 d) probes & writes per phase/tie, ZERO constant overhead):
+	boundary_probes=146221204 (6.83x elem_width_reads!), boundary_maint_writes=146221204 (4.34x elem_slot_writes!)
+
+--- HELD-OUT (blocks 117..233) (116 blocks, n=104398845, d=7508699) ---
+  Elementary cuts E = 13656952, phases+ties P = 8820765 => exact break-even ceiling E/P = 1.5483 cuts/phase
+  Q2 Suffix-width monotonicity (k>=2 phases=491735, k>=3 phases=314863):
+	adj pairs=4836187: inc=840238 (49.04% of non-eq), dec=873187 (50.96% of non-eq), eq=3122762 (64.57% of all)
+	sign-change rate = 1179326/1453549 (81.13%), non-monotone k>=3 phases = 152265/314863 (48.36%)
+  Elementary Cells (Tier 0): width_reads=21165535, slot_writes=33462273, word_writes=13656952 (W16 inline=9535748, long=4121204)
+  On-Demand QR (HeavyHalf, 2*w>m): jumps=0 (q>=1=0), cuts_in_jumps=0, mark_crosses=0,
+	width_reads=21165535 (+0.0000% vs elem), slot_writes=33462273 (+0.0000% vs elem), word_writes=13656952 (pow=0)
+	indicative local VM timing (3-rep median sum): induce 806.9ms vs 812.0ms (-0.63%), total 2130.2ms vs 2106.1ms (+1.14%)
+  On-Demand Streak Escalation (tau=16): jumps=47541 (q>=1=0, q=0=47541),
+	width_reads=631541866 (29.84x elem — scanning full suffix on q=0 blows up reads!),
+	slot_writes=28400234 (0.849x elem — saves pointer writes on k>=16 streaks)
+  Ideal Dynamic Tree Lower Bound (1*ceil(log2 d) probes & writes per phase/tie, ZERO constant overhead):
+	boundary_probes=144791754 (6.84x elem_width_reads!), boundary_maint_writes=144791754 (4.33x elem_slot_writes!)
+
+--- Tier-1 Flat Explicit-Boundary Array on 10 Real Wikidata Blocks (5 train + 5 held-out) ---
+  block   0 (train  ) n=899931 d= 51184: elem_reads= 143753 elem_writes= 226527 | flat_reads= 243645 (1.69x elem) flat_maint_writes= 298467036 (1317.6x elem_writes!)
+  block   1 (train  ) n=899992 d= 53001: elem_reads= 151980 elem_writes= 243940 | flat_reads= 263293 (1.73x elem) flat_maint_writes= 349115430 (1431.2x elem_writes!)
+  block   2 (train  ) n=900000 d= 54532: elem_reads= 156437 elem_writes= 251187 | flat_reads= 275910 (1.76x elem) flat_maint_writes= 384080320 (1529.1x elem_writes!)
+  block   3 (train  ) n=900000 d= 56930: elem_reads= 163629 elem_writes= 263171 | flat_reads= 283808 (1.73x elem) flat_maint_writes= 394380180 (1498.6x elem_writes!)
+  block   4 (train  ) n=900000 d= 52097: elem_reads= 148359 elem_writes= 236693 | flat_reads= 258281 (1.74x elem) flat_maint_writes= 336561333 (1421.9x elem_writes!)
+  block 117 (heldout) n=900000 d= 66401: elem_reads= 188521 elem_writes= 299963 | flat_reads= 313311 (1.66x elem) flat_maint_writes= 512992450 (1710.2x elem_writes!)
+  block 118 (heldout) n=900000 d= 55313: elem_reads= 158069 elem_writes= 252959 | flat_reads= 269619 (1.71x elem) flat_maint_writes= 357545554 (1413.5x elem_writes!)
+  block 119 (heldout) n=900000 d= 55837: elem_reads= 164396 elem_writes= 269844 | flat_reads= 271945 (1.65x elem) flat_maint_writes= 359511580 (1332.3x elem_writes!)
+  block 120 (heldout) n=900000 d= 49209: elem_reads= 142140 elem_writes= 229588 | flat_reads= 238081 (1.67x elem) flat_maint_writes= 288938568 (1258.5x elem_writes!)
+  block 121 (heldout) n=900000 d= 50426: elem_reads= 148488 elem_writes= 243764 | flat_reads= 240140 (1.62x elem) flat_maint_writes= 289720343 (1188.5x elem_writes!)

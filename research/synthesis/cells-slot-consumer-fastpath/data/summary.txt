@@ -1,0 +1,183 @@
+# cells-slot-consumer-fastpath raw evidence summary (base commit 01f755059330939e6123cd03e259dd2d09336798)
+# Corpus: wikidata.bz2 sha256=82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915 (431 blocks, 209,700,196 decoded bytes)
+# Host: Linux x86-64 2-vCPU Intel Xeon @ 2.30GHz (AVX2/BMI2), rustc 1.100.0
+
+## 1. VERIFY & CENSUS (ALL 431 WIKIDATA BLOCKS)
+VERIFY PASS: 431/431 Wikidata blocks | eager_ok=198 refused=233 | lazy_ok=228 refused=203 | forced_ok=431/431 | shipped_CRC_parity=431/431 | 0 slot/entry/mark/route/byte mismatches
+=== CENSUS ALL_431 ===
+blocks=431 injective=431/431 rows=209706557 syms=24979299 recs=16327418 letters=15148121 recs/letter=1.0779
+recs_len127=1181211 (7.23% of recs) continuation_merges=1179332 (7.22% of recs) runs_starting_127=173390 (1.14% of letters)
+chunks16_clean=851107/1020264 (83.42%) batches256_nomark=61666/64078 (96.24%)
+=== CENSUS EAGER_196 ===
+blocks=198 injective=198/198 rows=178198940 syms=19216678 recs=12276881 letters=11258081 recs/letter=1.0905
+recs_len127=1020494 (8.31% of recs) continuation_merges=1018815 (8.30% of recs) runs_starting_127=146987 (1.31% of letters)
+chunks16_clean=624361/767210 (81.38%) batches256_nomark=46439/48065 (96.62%)
+=== CENSUS LAZY_228 ===
+blocks=228 injective=228/228 rows=205197794 syms=23989381 recs=15583349 letters=14427171 recs/letter=1.0801
+recs_len127=1158052 (7.43% of recs) continuation_merges=1156194 (7.42% of recs) runs_starting_127=170470 (1.18% of letters)
+chunks16_clean=807975/973849 (82.97%) batches256_nomark=58876/60995 (96.53%)
+ROUTE SUMMARY: total=431 takes_runs=383 injective=431 eager_admitted=198 lazy_admitted=228
+=== BUFFER GROWTH / ZEROING AUDIT (EAGER 196 & LAZY 228) ===
+EAGER cold-to-warm_recycled_out : buf_grows=10 (56.22 MiB) | out_grows=10 (0.64 MiB) | final_buf=6.01 MiB final_out_cap=0.78 MiB
+EAGER steady_warm_recycled_out  : buf_grows=0 (0.00 MiB) | out_grows=0 (0.00 MiB) | final_buf=6.01 MiB final_out_cap=0.91 MiB
+EAGER steady_warm_cleared_out   : buf_grows=0 (0.00 MiB) | out_grows=198 (85.92 MiB) | final_buf=6.01 MiB final_out_cap=0.91 MiB
+LAZY  cold-to-warm_recycled_out : buf_grows=11 (114.82 MiB) | out_grows=50 (15.12 MiB) | final_buf=11.25 MiB final_out_cap=2.54 MiB
+LAZY  steady_warm_recycled_out  : buf_grows=0 (0.00 MiB) | out_grows=44 (14.27 MiB) | final_buf=11.25 MiB final_out_cap=1.81 MiB
+LAZY  steady_warm_cleared_out   : buf_grows=0 (0.00 MiB) | out_grows=228 (178.89 MiB) | final_buf=11.25 MiB final_out_cap=1.81 MiB
+
+## 2. CALLGRIND+CACHEGRIND (STRIDE-4: 50/198 EAGER, 57/228 LAZY; --cache-sim=yes --branch-sim=yes)
+=== eager_attr.out (letters=2,866,462) ===
+TOTAL: Ir=280,829,316 (97.97/L) | Dr=33,033,485 (11.52/L) | Dw=26,366,675 (9.20/L) | D1m=1,929,644 (0.6732/L) | DLm=1,434 | Bc=30,870,170 (10.77/L) | Bcm=377,708 (0.1318/L)
+   39.70% | Ir=111,487,834 ( 38.89/L) | Dr=14,588,851 | Dw=14,332,958 | D1m=1,377,075 | DLm=     0 | Bcm=  81,290 | attr_pass2_eager_merge_and_stores
+   30.87% | Ir= 86,700,079 ( 30.25/L) | Dr= 3,130,022 | Dw= 2,867,408 | D1m=  98,412 | DLm=     0 | Bcm=  81,269 | census_c0
+   29.38% | Ir= 82,514,160 ( 28.79/L) | Dr=15,291,803 | Dw= 9,134,239 | D1m= 448,207 | DLm= 1,432 | Bcm= 214,559 | runs::front_avx2
+    0.03% | Ir=     88,550 (  0.03/L) | Dr=    13,400 | Dw=    20,800 | D1m=     335 | DLm=     0 | Bcm=     284 | attr_fixed_setup_eager
+    0.00% | Ir=        900 (  0.00/L) | Dr=       350 | Dw=       250 | D1m=     100 | DLm=     0 | Bcm=       4 | attr_grow_buffers
+    0.00% | Ir=        300 (  0.00/L) | Dr=       100 | Dw=       150 | D1m=       0 | DLm=     0 | Bcm=       0 | attr_pass1_counts_and_primary
+
+=== eager_c0.out (letters=2,866,462) ===
+TOTAL: Ir=289,411,042 (100.96/L) | Dr=35,894,545 (12.52/L) | Dw=26,361,675 (9.20/L) | D1m=1,927,272 (0.6724/L) | DLm=1,434 | Bc=30,868,420 (10.77/L) | Bcm=377,187 (0.1316/L)
+   71.48% | Ir=206,877,339 ( 72.17/L) | Dr=20,598,883 | Dw=17,221,666 | D1m=1,476,150 | DLm=     0 | Bcm= 162,486 | <SlotKernel>::slots_c0
+   28.51% | Ir= 82,514,160 ( 28.79/L) | Dr=15,291,803 | Dw= 9,134,239 | D1m= 448,207 | DLm= 1,432 | Bcm= 214,475 | runs::front_avx2
+
+=== eager_c1.out (letters=2,866,462) ===
+TOTAL: Ir=210,956,973 (73.59/L) | Dr=26,722,361 (9.32/L) | Dw=26,524,381 (9.25/L) | D1m=1,930,483 (0.6735/L) | DLm=1,434 | Bc=22,325,992 (7.79/L) | Bcm=389,218 (0.1358/L)
+   39.11% | Ir= 82,514,160 ( 28.79/L) | Dr=15,291,803 | Dw= 9,134,239 | D1m= 448,158 | DLm= 1,432 | Bcm= 214,579 | runs::front_avx2
+   38.59% | Ir= 81,398,925 ( 28.40/L) | Dr= 7,693,764 | Dw=14,392,244 | D1m=1,369,434 | DLm=     0 | Bcm=  41,249 | <SlotKernel>::slots_c1
+   19.44% | Ir= 41,008,493 ( 14.31/L) | Dr= 3,054,198 | Dw= 2,979,822 | D1m=  88,809 | DLm=     0 | Bcm=  53,668 | census_c1_trusted_injective
+    2.82% | Ir=  5,945,088 (  2.07/L) | Dr=   661,803 | Dw=         0 | D1m=  18,429 | DLm=     0 | Bcm=  79,442 | consume_127_run
+    0.03% | Ir=     57,764 (  0.02/L) | Dr=    13,184 | Dw=     8,856 | D1m=     161 | DLm=     0 | Bcm=      55 | s2u_injective
+
+=== eager_c2.out (letters=2,866,462) ===
+TOTAL: Ir=184,299,452 (64.30/L) | Dr=24,799,229 (8.65/L) | Dw=26,536,558 (9.26/L) | D1m=1,930,583 (0.6735/L) | DLm=1,434 | Bc=17,771,095 (6.20/L) | Bcm=445,573 (0.1554/L)
+   44.77% | Ir= 82,514,160 ( 28.79/L) | Dr=15,291,803 | Dw= 9,134,239 | D1m= 448,158 | DLm= 1,432 | Bcm= 214,581 | runs::front_avx2
+   44.17% | Ir= 81,398,925 ( 28.40/L) | Dr= 7,693,764 | Dw=14,392,244 | D1m=1,369,434 | DLm=     0 | Bcm=  41,444 | <SlotKernel>::slots_c2
+    7.79% | Ir= 14,349,772 (  5.01/L) | Dr= 1,130,616 | Dw= 2,991,699 | D1m=  93,390 | DLm=     0 | Bcm= 109,628 | census_c2_avx2_inner
+    3.23% | Ir=  5,945,088 (  2.07/L) | Dr=   661,803 | Dw=         0 | D1m=  13,848 | DLm=     0 | Bcm=  79,642 | consume_127_run
+    0.03% | Ir=     57,764 (  0.02/L) | Dr=    13,184 | Dw=     8,856 | D1m=     161 | DLm=     0 | Bcm=      51 | s2u_injective
+
+=== eager_mergefloor.out (letters=2,866,462) ===
+TOTAL: Ir=143,737,701 (50.14/L) | Dr=9,121,904 (3.18/L) | Dw=2,871,128 (1.00/L) | D1m=198,332 (0.0692/L) | DLm=1,168 | Bc=21,350,329 (7.45/L) | Bcm=162,417 (0.0567/L)
+   60.32% | Ir= 86,700,079 ( 30.25/L) | Dr= 3,130,022 | Dw= 2,867,408 | D1m=  98,599 | DLm= 1,166 | Bcm=  81,181 | census_c0
+   39.67% | Ir= 57,023,228 ( 19.89/L) | Dr= 5,988,973 | Dw=        50 | D1m=  97,666 | DLm=     0 | Bcm=  81,204 | attr_pass2_merge_only_floor
+
+=== lazy_attr.out (letters=3,552,117) ===
+TOTAL: Ir=307,394,289 (86.54/L) | Dr=33,741,317 (9.50/L) | Dw=25,531,618 (7.19/L) | D1m=1,086,180 (0.3058/L) | DLm=6,495 | Bc=38,058,243 (10.71/L) | Bcm=441,438 (0.1243/L)
+   34.73% | Ir=106,751,786 ( 30.05/L) | Dr= 3,850,686 | Dw= 3,553,196 | D1m= 121,061 | DLm=     1 | Bcm=  92,428 | census_c0
+   33.09% | Ir=101,712,300 ( 28.63/L) | Dr=18,909,188 | Dw=11,283,578 | D1m= 544,580 | DLm= 6,479 | Bcm= 256,183 | runs::front_avx2
+   32.15% | Ir= 98,824,596 ( 27.82/L) | Dr=10,953,390 | Dw=10,663,303 | D1m= 412,685 | DLm=     0 | Bcm=  92,346 | attr_pass2_lazy_merge_and_stores
+    0.02% | Ir=     53,295 (  0.02/L) | Dr=    15,162 | Dw=    16,416 | D1m=     385 | DLm=     0 | Bcm=     254 | attr_fixed_setup_lazy
+    0.00% | Ir=      1,026 (  0.00/L) | Dr=       399 | Dw=       285 | D1m=     114 | DLm=     0 | Bcm=       4 | attr_grow_buffers
+    0.00% | Ir=        342 (  0.00/L) | Dr=       114 | Dw=       171 | D1m=       0 | DLm=     0 | Bcm=       0 | attr_pass1_counts_and_primary
+
+=== lazy_c0.out (letters=3,552,117) ===
+TOTAL: Ir=307,383,626 (86.54/L) | Dr=40,841,891 (11.50/L) | Dw=25,528,312 (7.19/L) | D1m=1,085,112 (0.3055/L) | DLm=6,506 | Bc=38,057,331 (10.71/L) | Bcm=441,356 (0.1243/L)
+   34.73% | Ir=106,751,786 ( 30.05/L) | Dr= 3,850,686 | Dw= 3,553,196 | D1m= 120,988 | DLm=     1 | Bcm=  92,430 | census_c0
+   33.09% | Ir=101,712,300 ( 28.63/L) | Dr=18,909,188 | Dw=11,283,578 | D1m= 544,636 | DLm= 6,479 | Bcm= 256,183 | runs::front_avx2
+   32.17% | Ir= 98,883,017 ( 27.84/L) | Dr=18,073,515 | Dw=10,681,201 | D1m= 413,653 | DLm=     4 | Bcm=  92,463 | <SlotKernel>::slots_lazy_c0
+
+=== lazy_c1.out (letters=3,552,117) ===
+TOTAL: Ir=220,157,208 (61.98/L) | Dr=30,704,176 (8.64/L) | Dw=25,709,205 (7.24/L) | D1m=1,085,425 (0.3056/L) | DLm=6,507 | Bc=27,504,627 (7.74/L) | Bcm=456,129 (0.1284/L)
+   46.20% | Ir=101,712,300 ( 28.63/L) | Dr=18,909,188 | Dw=11,283,578 | D1m= 544,636 | DLm= 6,479 | Bcm= 256,192 | runs::front_avx2
+   27.61% | Ir= 60,779,146 ( 17.11/L) | Dr= 7,255,132 | Dw=10,723,808 | D1m= 403,506 | DLm=     4 | Bcm=  46,847 | <SlotKernel>::slots_lazy_c1
+   23.09% | Ir= 50,825,694 ( 14.31/L) | Dr= 3,765,785 | Dw= 3,681,137 | D1m= 110,301 | DLm=     3 | Bcm=  62,155 | census_c1_trusted_injective
+    3.06% | Ir=  6,736,616 (  1.90/L) | Dr=   750,251 | Dw=         0 | D1m=  20,585 | DLm=     0 | Bcm=  90,638 | consume_127_run
+    0.03% | Ir=     66,359 (  0.02/L) | Dr=    15,147 | Dw=    10,174 | D1m=     184 | DLm=     0 | Bcm=      62 | s2u_injective
+
+=== lazy_c2.out (letters=3,552,117) ===
+TOTAL: Ir=187,025,421 (52.65/L) | Dr=28,310,852 (7.97/L) | Dw=25,724,054 (7.24/L) | D1m=1,085,539 (0.3056/L) | DLm=6,507 | Bc=21,849,471 (6.15/L) | Bcm=520,512 (0.1465/L)
+   54.38% | Ir=101,712,300 ( 28.63/L) | Dr=18,909,188 | Dw=11,283,578 | D1m= 544,636 | DLm= 6,479 | Bcm= 256,195 | runs::front_avx2
+   32.50% | Ir= 60,779,146 ( 17.11/L) | Dr= 7,255,132 | Dw=10,723,808 | D1m= 403,506 | DLm=     4 | Bcm=  46,846 | <SlotKernel>::slots_lazy_c2
+    9.46% | Ir= 17,692,539 (  4.98/L) | Dr= 1,371,948 | Dw= 3,695,644 | D1m= 115,428 | DLm=     2 | Bcm= 126,252 | census_c2_avx2_inner
+    3.60% | Ir=  6,736,616 (  1.90/L) | Dr=   750,251 | Dw=         0 | D1m=  15,458 | DLm=     0 | Bcm=  90,918 | consume_127_run
+    0.04% | Ir=     66,359 (  0.02/L) | Dr=    15,147 | Dw=    10,174 | D1m=     184 | DLm=     0 | Bcm=      58 | s2u_injective
+
+=== lazy_mergefloor.out (letters=3,552,117) ===
+TOTAL: Ir=177,157,505 (49.87/L) | Dr=11,248,149 (3.17/L) | Dw=3,557,434 (1.00/L) | D1m=243,767 (0.0686/L) | DLm=4,314 | Bc=26,320,129 (7.41/L) | Bcm=184,652 (0.0520/L)
+   60.26% | Ir=106,751,786 ( 30.05/L) | Dr= 3,850,686 | Dw= 3,553,196 | D1m= 121,232 | DLm= 4,308 | Bcm=  92,323 | census_c0
+   39.73% | Ir= 70,389,316 ( 19.82/L) | Dr= 7,394,148 | Dw=        57 | D1m= 120,165 | DLm=     0 | Bcm=  92,304 | attr_pass2_merge_only_floor
+
+
+## 3. PAIRED CONTAINER WALL BENCHMARKS — DEFAULT PORTABLE BUILD (base, taskset -c 0, CLOCK_THREAD_CPUTIME_ID)
+=== BENCH mode=eager scope=combined cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=847.13ms ===
+  c0   | med= 151.20 ms |  13.43 ns/letter | 17.85% of whole decode | ratio=1.0000
+  c1   | med= 131.06 ms (-20.14 ms) |  11.64 ns/letter | 15.47% of whole | ratio=0.8691 (-13.09%) 95%CI=[0.8554, 0.8928] disj=true
+  c2   | med= 125.19 ms (-26.01 ms) |  11.12 ns/letter | 14.78% of whole | ratio=0.8261 (-17.39%) 95%CI=[0.8039, 0.8830] disj=false
+=== BENCH mode=eager scope=slots-only cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=847.13ms ===
+  c0   | med=  98.84 ms |   8.78 ns/letter | 11.67% of whole decode | ratio=1.0000
+  c1   | med=  77.33 ms (-21.52 ms) |   6.87 ns/letter |  9.13% of whole | ratio=0.7845 (-21.55%) 95%CI=[0.7629, 0.8079] disj=true
+  c2   | med=  68.21 ms (-30.63 ms) |   6.06 ns/letter |  8.05% of whole | ratio=0.6972 (-30.28%) 95%CI=[0.6747, 0.7293] disj=true
+=== BENCH mode=eager scope=front-only cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=847.13ms ===
+  c0   | med=  49.97 ms |   4.44 ns/letter |  5.90% of whole decode | ratio=1.0000
+=== BENCH mode=lazy scope=combined cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1249.79ms ===
+  c0   | med= 163.63 ms |  11.34 ns/letter | 13.09% of whole decode | ratio=1.0000
+  c1   | med= 131.27 ms (-32.36 ms) |   9.10 ns/letter | 10.50% of whole | ratio=0.7983 (-20.17%) 95%CI=[0.7792, 0.8519] disj=false
+  c2   | med= 117.12 ms (-46.52 ms) |   8.12 ns/letter |  9.37% of whole | ratio=0.7080 (-29.20%) 95%CI=[0.7055, 0.7219] disj=true
+=== BENCH mode=lazy scope=slots-only cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1249.79ms ===
+  c0   | med= 101.34 ms |   7.02 ns/letter |  8.11% of whole decode | ratio=1.0000
+  c1   | med=  68.11 ms (-33.23 ms) |   4.72 ns/letter |  5.45% of whole | ratio=0.6621 (-33.79%) 95%CI=[0.6483, 0.6846] disj=true
+  c2   | med=  54.56 ms (-46.78 ms) |   3.78 ns/letter |  4.37% of whole | ratio=0.5346 (-46.54%) 95%CI=[0.5255, 0.5474] disj=true
+=== BENCH mode=lazy scope=front-only cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1249.79ms ===
+  c0   | med=  65.08 ms |   4.51 ns/letter |  5.21% of whole decode | ratio=1.0000
+=== BENCH mode=eager scope=combined cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1217.73ms ===
+  c0   | med= 151.79 ms |  13.48 ns/letter | 12.46% of whole decode | ratio=1.0000
+  c1   | med= 132.11 ms (-19.67 ms) |  11.74 ns/letter | 10.85% of whole | ratio=0.8721 (-12.79%) 95%CI=[0.7832, 1.0674] disj=false
+  c2   | med= 120.58 ms (-31.20 ms) |  10.71 ns/letter |  9.90% of whole | ratio=0.7944 (-20.56%) 95%CI=[0.7442, 0.8400] disj=true
+=== BENCH mode=eager scope=slots-only cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1217.73ms ===
+  c0   | med= 102.54 ms |   9.11 ns/letter |  8.42% of whole decode | ratio=1.0000
+  c1   | med=  81.94 ms (-20.61 ms) |   7.28 ns/letter |  6.73% of whole | ratio=0.8163 (-18.37%) 95%CI=[0.6731, 0.9100] disj=false
+  c2   | med=  75.90 ms (-26.64 ms) |   6.74 ns/letter |  6.23% of whole | ratio=0.7127 (-28.73%) 95%CI=[0.5818, 0.9004] disj=false
+=== BENCH mode=eager scope=front-only cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1217.73ms ===
+  c0   | med=  54.80 ms |   4.87 ns/letter |  4.50% of whole decode | ratio=1.0000
+=== BENCH mode=lazy scope=combined cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1224.62ms ===
+  c0   | med= 174.30 ms |  12.08 ns/letter | 14.23% of whole decode | ratio=1.0000
+  c1   | med= 137.17 ms (-37.13 ms) |   9.51 ns/letter | 11.20% of whole | ratio=0.8017 (-19.83%) 95%CI=[0.7559, 0.8386] disj=true
+  c2   | med= 126.98 ms (-47.31 ms) |   8.80 ns/letter | 10.37% of whole | ratio=0.7242 (-27.58%) 95%CI=[0.7106, 0.7409] disj=true
+=== BENCH mode=lazy scope=slots-only cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1224.62ms ===
+  c0   | med= 100.40 ms |   6.96 ns/letter |  8.20% of whole decode | ratio=1.0000
+  c1   | med=  68.26 ms (-32.13 ms) |   4.73 ns/letter |  5.57% of whole | ratio=0.6754 (-32.46%) 95%CI=[0.6348, 0.7028] disj=true
+  c2   | med=  56.42 ms (-43.98 ms) |   3.91 ns/letter |  4.61% of whole | ratio=0.5575 (-44.25%) 95%CI=[0.5259, 0.5915] disj=true
+=== BENCH mode=lazy scope=front-only cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1224.62ms ===
+  c0   | med=  65.21 ms |   4.52 ns/letter |  5.32% of whole decode | ratio=1.0000
+
+## 4. PAIRED CONTAINER WALL BENCHMARKS — JCC-32B ALIGNED BUILD (-C llvm-args=-x86-branches-within-32B-boundaries, taskset -c 0)
+=== BENCH mode=eager scope=combined cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1253.06ms ===
+  c0   | med= 146.68 ms |  13.03 ns/letter | 11.71% of whole decode | ratio=1.0000
+  c1   | med= 121.67 ms (-25.01 ms) |  10.81 ns/letter |  9.71% of whole | ratio=0.8295 (-17.05%) 95%CI=[0.7856, 0.9187] disj=false
+  c2   | med= 117.27 ms (-29.41 ms) |  10.42 ns/letter |  9.36% of whole | ratio=0.8193 (-18.07%) 95%CI=[0.7385, 0.8416] disj=true
+=== BENCH mode=eager scope=slots-only cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1253.06ms ===
+  c0   | med=  93.71 ms |   8.32 ns/letter |  7.48% of whole decode | ratio=1.0000
+  c1   | med=  73.32 ms (-20.39 ms) |   6.51 ns/letter |  5.85% of whole | ratio=0.7749 (-22.51%) 95%CI=[0.7367, 0.7942] disj=true
+  c2   | med=  71.48 ms (-22.23 ms) |   6.35 ns/letter |  5.70% of whole | ratio=0.7387 (-26.13%) 95%CI=[0.7072, 0.7743] disj=true
+=== BENCH mode=eager scope=front-only cold=false rounds=11 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1253.06ms ===
+  c0   | med=  49.32 ms |   4.38 ns/letter |  3.94% of whole decode | ratio=1.0000
+=== BENCH mode=lazy scope=combined cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1127.53ms ===
+  c0   | med= 160.55 ms |  11.13 ns/letter | 14.24% of whole decode | ratio=1.0000
+  c1   | med= 125.76 ms (-34.79 ms) |   8.72 ns/letter | 11.15% of whole | ratio=0.7685 (-23.15%) 95%CI=[0.7559, 0.7982] disj=true
+  c2   | med= 121.61 ms (-38.93 ms) |   8.43 ns/letter | 10.79% of whole | ratio=0.7575 (-24.25%) 95%CI=[0.7322, 0.7865] disj=true
+=== BENCH mode=lazy scope=slots-only cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1127.53ms ===
+  c0   | med=  96.31 ms |   6.68 ns/letter |  8.54% of whole decode | ratio=1.0000
+  c1   | med=  60.28 ms (-36.04 ms) |   4.18 ns/letter |  5.35% of whole | ratio=0.6313 (-36.87%) 95%CI=[0.6130, 0.6516] disj=true
+  c2   | med=  56.98 ms (-39.34 ms) |   3.95 ns/letter |  5.05% of whole | ratio=0.6133 (-38.67%) 95%CI=[0.5759, 0.6360] disj=true
+=== BENCH mode=lazy scope=front-only cold=false rounds=11 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1127.53ms ===
+  c0   | med=  63.24 ms |   4.38 ns/letter |  5.61% of whole decode | ratio=1.0000
+=== BENCH mode=eager scope=combined cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1190.55ms ===
+  c0   | med= 147.57 ms |  13.11 ns/letter | 12.40% of whole decode | ratio=1.0000
+  c1   | med= 127.50 ms (-20.07 ms) |  11.33 ns/letter | 10.71% of whole | ratio=0.8651 (-13.49%) 95%CI=[0.7546, 0.9359] disj=true
+  c2   | med= 125.98 ms (-21.60 ms) |  11.19 ns/letter | 10.58% of whole | ratio=0.8248 (-17.52%) 95%CI=[0.7322, 0.8843] disj=true
+=== BENCH mode=eager scope=slots-only cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1190.55ms ===
+  c0   | med=  94.45 ms |   8.39 ns/letter |  7.93% of whole decode | ratio=1.0000
+  c1   | med=  75.26 ms (-19.18 ms) |   6.69 ns/letter |  6.32% of whole | ratio=0.7934 (-20.66%) 95%CI=[0.7327, 0.9837] disj=false
+  c2   | med=  67.74 ms (-26.71 ms) |   6.02 ns/letter |  5.69% of whole | ratio=0.7198 (-28.02%) 95%CI=[0.6939, 0.7546] disj=true
+=== BENCH mode=eager scope=front-only cold=true rounds=7 blocks=198 recs=12276881 letters=11258081 rows=178198940 whole_decode_med=1190.55ms ===
+  c0   | med=  55.27 ms |   4.91 ns/letter |  4.64% of whole decode | ratio=1.0000
+=== BENCH mode=lazy scope=combined cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1090.59ms ===
+  c0   | med= 156.59 ms |  10.85 ns/letter | 14.36% of whole decode | ratio=1.0000
+  c1   | med= 124.75 ms (-31.84 ms) |   8.65 ns/letter | 11.44% of whole | ratio=0.7905 (-20.95%) 95%CI=[0.7714, 0.8207] disj=true
+  c2   | med= 119.78 ms (-36.81 ms) |   8.30 ns/letter | 10.98% of whole | ratio=0.7679 (-23.21%) 95%CI=[0.7494, 0.7856] disj=true
+=== BENCH mode=lazy scope=slots-only cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1090.59ms ===
+  c0   | med=  97.75 ms |   6.78 ns/letter |  8.96% of whole decode | ratio=1.0000
+  c1   | med=  60.67 ms (-37.08 ms) |   4.21 ns/letter |  5.56% of whole | ratio=0.6075 (-39.25%) 95%CI=[0.5933, 0.6570] disj=true
+  c2   | med=  57.22 ms (-40.53 ms) |   3.97 ns/letter |  5.25% of whole | ratio=0.6147 (-38.53%) 95%CI=[0.5771, 0.6336] disj=true
+=== BENCH mode=lazy scope=front-only cold=true rounds=7 blocks=228 recs=15583349 letters=14427171 rows=205197794 whole_decode_med=1090.59ms ===
+  c0   | med=  61.69 ms |   4.28 ns/letter |  5.66% of whole decode | ratio=1.0000

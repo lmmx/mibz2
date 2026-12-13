@@ -1,0 +1,14 @@
+adversary m=256, 60 steps/site, 4 seeds x 2 starts per round; states (k2,e2,k3,e3,par)
+round  rule                              families/pair  pool/pair   adversary raw  joined
+    0  BBBBBBBBMBBBBBBBBBBBBBBBBBBBBBBB  -0.06250      -0.06250     +62.0         +20.0
+    1  BMBMBBBBBBBBBBBBBBBBBBBBBBBBBMBB  -0.06836      -0.06836     +25.0         +20.0
+    2  MMMMBBBBBBBBBBMBBBBBBBBBBBBBBMBB  -0.01758      -0.01758      +8.0          +6.0
+    3  MMMMBBBBMBBBBBMBBBBBBBBBBBBBBMBB  +0.00781      +0.00781      +2.0          +0.0
+    4  MMMMBBBBMBBBBBMBBBBBBBBBBBBBBMBB  +0.00781      +0.00781      +3.0          +1.0
+    5  MMBMBBBBMBBBBBMBBBBBBBBBBBBBBMBB  -0.04590      +0.00781     +16.0         +10.0
+    6  MMMMBBMBMBBBBBMBBBBBBBBBBBBBBBBB  +0.00781      +0.00781      +3.0          +0.0
+    7  MMMMBBMBMBBBBBMBBBBBBBBBBBBBBBBB  +0.00781      +0.01172      +2.0          -1.0
+    8  MMMMBBMBMBBBBBMBBBBBBBBBBBBBBBBB  +0.00781      +0.01172      +3.0          +2.0
+start frontier: two-state changes of the final rule that lower the final pool score: 0 of 496
+
+Smart LTR on the final pool: +0.01172; final rule: +0.01172

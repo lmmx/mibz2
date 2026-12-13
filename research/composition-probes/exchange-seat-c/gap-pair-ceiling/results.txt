@@ -1,0 +1,33 @@
+=== 1. EXHAUSTIVE PRIMITIVE CENSUS (n = 5..13, P >= A, L[C0] != b, kb >= ka,kc) ===
+  n= 5: prim_cols=   3  pairs=   0  (pair,q)=    0  max_exact_exc= -  max_proof_exc= -
+  n= 6: prim_cols=   6  pairs=   1  (pair,q)=    2  max_exact_exc= 0  max_proof_exc= 0
+  n= 7: prim_cols=  20  pairs=   1  (pair,q)=    2  max_exact_exc= 0  max_proof_exc= 0
+  n= 8: prim_cols=  43  pairs=   5  (pair,q)=   10  max_exact_exc= 0  max_proof_exc= 0
+  n= 9: prim_cols= 102  pairs=  13  (pair,q)=   31  max_exact_exc= 0  max_proof_exc= 0
+  n=10: prim_cols= 230  pairs=  60  (pair,q)=  142  max_exact_exc= 1  max_proof_exc= 1
+  n=11: prim_cols= 556  pairs= 164  (pair,q)=  450  max_exact_exc= 1  max_proof_exc= 1
+  n=12: prim_cols=1281  pairs= 538  (pair,q)= 1547  max_exact_exc= 1  max_proof_exc= 1
+  n=13: prim_cols=3062  pairs=1675  (pair,q)= 5254  max_exact_exc= 1  max_proof_exc= 1
+  TOTAL n<=13: prim_cols=5303, pairs=2457, (pair,q)=7438, max_exact_exc=1, max_proof_exc=1
+
+=== 2. TIGHTNESS WITNESSES (EXCESS = +2 IN P >= A, L[C0] != b GAP REGIME) ===
+  n=23 minimal (1,4,3): n=23 H=(2,11,10) K=(1,4,3) P=3 C0=13 L[C0]=c prim=(True,True) budget=4 exact_dist=6 oracle_dist=6 oracle_adaptive=6 (excess=+2) proof_len=6 branch=one_hop_diff_br1
+    L1 = cccbccbaabbbbcccccbbbbb
+    L2 = cccbaabccbbbbcccccbbbbb
+    worst primary b-run #1 (F-rank 2), path=[1, 3, 5, 7, 6, 2]
+  n=31 (1,4,3): n=31 H=(2,14,15) K=(1,4,3) P=3 C0=16 L[C0]=c prim=(True,True) budget=4 exact_dist=6 oracle_dist=6 oracle_adaptive=6 (excess=+2) proof_len=6 branch=one_hop_diff_br1
+    L1 = cccbbbccbaabbbbccccccccccbbbbbb
+    L2 = cccbbbaabccbbbbccccccccccbbbbbb
+    worst primary b-run #1 (F-rank 2), path=[1, 3, 5, 7, 6, 2]
+  n=59 (2,6,4): n=59 H=(4,33,22) K=(2,6,4) P=5 C0=37 L[C0]=c prim=(True,True) budget=6 exact_dist=8 oracle_dist=8 oracle_adaptive=8 (excess=+2) proof_len=8 branch=one_hop_diff_br1
+    L1 = cccccbaabbccbbbbaabbbbbccbbbbbbbbcccccccccccccbbbbbbbbbbbbb
+    L2 = cccccbccbbaabbbbaabbbbbccbbbbbbbbcccccccccccccbbbbbbbbbbbbb
+    worst primary b-run #1 (F-rank 4), path=[1, 3, 5, 7, 9, 11, 10, 4]
+
+=== 3. ADVERSARIAL & BOUNDARY STRESS TESTS OF ALL PROOF BRANCHES ===
+  Adversarial (pair,q) checked: 27676  max_exact_exc=1  max_proof_exc=1  failures=0
+  Difference modes tested: {'pref_shift': 2101, 'rev_gap': 3725, 'suf_shift': 330, 'swap_gap': 7682}
+  Engineered boundary checks (x_{2j-2}==A and Subcase iii x_3==T): PASS
+  Top proof branches exercised: [('Domino1_bq_in_Ic', 9649), ('direct_diff_bt', 5753), ('direct_diff_br1', 5403), ('one_hop_diff_br1', 4777), ('one_hop_diff_bt', 785), ('c_wrap_halfpref_br1', 647), ('c_succ_diff_bt', 306), ('c_succ_diff_br1', 124), ('pref_c_direct_da_br1', 121), ('direct_diff_bkb_via_bt', 78)]
+
+ALL CHECKS PASSED: universal pair cost <= B + 2 verified with 0 exceptions.

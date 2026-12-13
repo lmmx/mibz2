@@ -1,0 +1,26 @@
+Loaded 233 full Wikidata blocks (>= 65536 rows) in 1.24s (eager_admit=198, lazy_admit=228)
+PASS 233/233 Wikidata blocks byte-exact across ALL arms (B1, B2, C16, C32, ForcedCells)! Total cuts = 27439756
+
+=== OPERATION COMPARISON (233 Wikidata blocks, n=209697662, r=15141618, S=27439756) ===
+B1 (RefiningSeg):  bitset=32883675 (1.198S)  splits=30281839 (1.104S)  hops=7860144  gallop_probes=1986315  joins=23360701  rules=6679391  cmds=1995504  peak=40.66 MiB
+B2 (RefiningFast): bitset=15141385 (0.552S)  splits=19751255 (0.720S)  hops=7860144  gallop_probes=1986315  joins=23360701  rules=6679391  cmds=1995504  peak=20.89 MiB (peak_live T=66784, B=45776)
+C16 (Summary-16):  bitset=32883675 (1.198S)  splits=30281839  whole_chunks=2853317 (skipped 5512065 segs, 8010960 bands)  stop_scans=3903314  c_splits=5091807 c_merges=366716 pushdowns= 704478  rules=6718415  cmds=1984572  peak=59.42 MiB
+C32 (Summary-32):  bitset=32883675 (1.198S)  splits=30281839  whole_chunks=2701784 (skipped 5361111 segs, 7767167 bands)  stop_scans=4054268  c_splits=4495613 c_merges=416894 pushdowns= 682276  rules=6712562  cmds=1983775  peak=71.92 MiB
+Tag-DAG vs Shipped Cells: joins 27439756 -> 23360701 (-14.87%), long rules 8176313 -> 6679391 (-18.31%), copy_cmds 2528876 -> 1995504 (-21.09%)
+B2 vs B1 deltas:   bitset 32883675 -> 15141385 (-53.95%), seg_splits 30281839 -> 19751255 (-34.78%), segs_created 2.000r -> 0.597r
+
+=== Paired Interleaved Timings (5 rounds, all 233 Wikidata blocks, UNINSTRUMENTED) ===
+round 0: Cells=1290.0ms Lazy=1389.5ms | B1=7846.8ms (6.08x) | B2=6788.5ms (5.26x; init=590.4 ind=5707.3 wr1=490.8 wr2=337.0) | C16=9095.8ms (7.05x; ind=8351.0) | C32=8761.6ms (6.79x; ind=7988.4)
+round 1: Cells=930.0ms Lazy=1177.7ms | B1=5115.0ms (5.50x) | B2=4062.2ms (4.37x; init=346.4 ind=3436.3 wr1=279.5 wr2=269.7) | C16=9747.1ms (10.48x; ind=8891.7) | C32=8423.9ms (9.06x; ind=7698.2)
+round 2: Cells=853.0ms Lazy=1275.3ms | B1=4769.5ms (5.59x) | B2=4324.0ms (5.07x; init=387.5 ind=3655.6 wr1=280.9 wr2=318.9) | C16=7957.3ms (9.33x; ind=7219.3) | C32=8520.4ms (9.99x; ind=7774.3)
+round 3: Cells=1028.6ms Lazy=1049.9ms | B1=4895.6ms (4.76x) | B2=3899.9ms (3.79x; init=372.1 ind=3270.7 wr1=257.1 wr2=229.2) | C16=8019.6ms (7.80x; ind=7344.2) | C32=8721.9ms (8.48x; ind=8047.5)
+round 4: Cells=1243.5ms Lazy=1449.9ms | B1=5272.0ms (4.24x) | B2=4224.5ms (3.40x; init=406.3 ind=3546.7 wr1=271.5 wr2=283.4) | C16=8626.2ms (6.94x; ind=7920.6) | C32=9254.6ms (7.44x; ind=8497.9)
+
+=== MEDIAN OVER 5 INTERLEAVED ROUNDS (233 Wikidata blocks, 209.7 MB, UNINSTRUMENTED) ===
+ForcedCells (unsafe): 1028.60 ms (1.000x)
+ForcedLazy  (unsafe): 1275.27 ms (1.240x vs Cells)
+Arm B1 (RefiningSeg): 5114.95 ms (4.973x vs Cells, 4.011x vs Lazy)
+Arm B2 (RefiningFast):4224.48 ms (4.107x vs Cells, 3.313x vs Lazy) [init=387.48ms, induce=3546.70ms, write_shared=279.54ms, write_2pass=283.40ms]
+Arm C16 (Summary-16): 8626.22 ms (8.386x vs Cells, 6.764x vs Lazy) [induce=7920.62ms]
+Arm C32 (Summary-32): 8721.86 ms (8.479x vs Cells, 6.839x vs Lazy) [induce=7988.43ms]
+Admitted subsets: Cells(198)=755.42ms, LazyCells(228)=1065.96ms

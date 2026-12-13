@@ -1,0 +1,1 @@
+allow_digits 0 tables 1606 large_group 131 symbols 24979299 at_large 2482506 states 6194332 max 16622

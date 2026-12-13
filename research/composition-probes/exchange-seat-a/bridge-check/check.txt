@@ -1,0 +1,4 @@
+lemma 1: words 2035 mismatches 0
+order 3: 2 lifts, n=48, K=(4, 8, 4), budget 8, exact minimax 9, excess 1, floor m-d = 1
+order 4: 16 lifts, n=160, K=(8, 16, 8), budget 16, exact minimax 21, excess 5, floor m-d = 4
+six-column certificate: n=57, K=(3, 9, 6), budget 9, exact 12, excess 3, each one-column removal solvable in 11: True

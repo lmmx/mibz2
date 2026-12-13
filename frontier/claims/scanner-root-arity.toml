@@ -1,0 +1,24 @@
+id = "scanner-root-arity"
+title = "Price one-symbol and packed Huffman roots in the same paid decoder"
+kind = "run"
+zone = "striated"
+needs = ["shell", "rust", "repo-write"]
+priority = 1
+status = "done"
+owned_paths = ["src/block.rs", "research/composition-probes/scanner-root-arity/", "bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue", "scanner-root-arity"]
+needs_louis = ""
+question = """
+Does roughly doubling dependent Huffman lookups materially extend completion at ten threads, or can a cheaper issue loop and concurrent workers absorb them? Diagnostic only. Use the unchanged RULES C5 standing bench-release-scaling A/B. NEW (reference) is 6b31a07f0af87cdd2af86a308d07a8a891824e70. OLD is the green lab head with exactly one decoder edit relative to that tree, changing PAIR_GATE_SEL in src/block.rs from 64 to 8192. Pin it by full SHA in both the ready signal and the second slot before execution. Never merge the lab change.
+"""
+why = """
+On the 431 pinned blocks the selector gap routes only the large blocks differently. The pair pass also enables triples. The existing single path changes table work, refill and staging together. #1343 changed other code too. Supplied packet timings and root counts cannot price the complete reader. At the shipped plateau, 15 percent of roughly 50 ms is a material fraction of the gap to 10 GB/s on one copy. Use the standing instrument and only its two commit slots.
+"""
+stop_test = """
+Freeze before timing. One atomic standing attempt, ten paired rounds, Wikidata x1, spread, stock spinner, default i9 grid 1/2/4/8/10/12/16/20, both readers and lbzip2. Expect 15 min (prior 626 s), one attempt only, allowance 25 min, no retry or extension. Check exact source diff and route, tests, malformed parity, green head and free queue first. Verify receipts, pins, input, bundle and 240 unique successful rows with 209700196 bytes and a8830caee5c511a6. Invalid or incomplete means stop. Sole primary is the printed ab summary paired wall ratio single / packed at 10 threads, 95% interval. If lower >1.150 prioritise grouped progress in the next cursor design. If upper <1.150 drop root count alone as its materiality screen. Otherwise unresolved. All other cells, CPU and memory are descriptive. No inference of equivalence, adoption, retune or retry.
+"""
+done_when = """
+Verify and link the prior 0.5.24 readback, dequeue its spent row and retire only its exact tag through the guarded procedure before reuse. Preserve the lab evidence and branch. Return the paired verdict and mathematical question to the exchange, remove the spent diagnostic row, close the lab PR unmerged and retire its exact tag. Recover receipts without rerunning on interruption. No release, policy, harness or production change.
+"""
+premises = ["docs/team/RULES.md", "research/composition-probes/prefix-cursor-debt/README.md", "frontier/deltas/2026-11-29-scanner-a3-k3-pipe-u8-readback.md", "bench/release_scaling.py"]
+links = ["https://github.com/lmmx/mibz2/pull/1343"]

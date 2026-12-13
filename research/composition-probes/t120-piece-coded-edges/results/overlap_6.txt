@@ -1,0 +1,17 @@
+corpus=admitted6 blocks=6 m=895391 pieces=488268 (0.5453) pkts_21i=362977 (0.4054)
+plain        form=         0 walk_edge=    392582 walk_rank=         0 walk_word=     26598 walk_out=     84373 walk_tot=    503553 total=    503553 (edge+rank/v=0.4384, tot/v=0.5624)
+header7      form=     89305 walk_edge=    250620 walk_rank=         0 walk_word=     24744 walk_out=     84373 walk_tot=    359737 total=    449042 (edge+rank/v=0.2799, tot/v=0.5015)
+piece_sep    form=     89113 walk_edge=    264875 walk_rank=     22340 walk_word=     35084 walk_out=     84373 walk_tot=    406672 total=    495785 (edge+rank/v=0.3208, tot/v=0.5537)
+piece_ip     form=     67720 walk_edge=    264875 walk_rank=     22340 walk_word=     35084 walk_out=     84373 walk_tot=    406672 total=    474392 (edge+rank/v=0.3208, tot/v=0.5298)
+piece_h7     form=     77068 walk_edge=    169548 walk_rank=     28168 walk_word=     35656 walk_out=     84373 walk_tot=    317745 total=    394813 (edge+rank/v=0.2208, tot/v=0.4409)
+sweep_21i    form=    183598 walk_edge=    167216 walk_rank=         0 walk_word=     15427 walk_out=     84373 walk_tot=    267016 total=    450614 (edge+rank/v=0.1868, tot/v=0.5033)
+21i+piece_w  form=         0 walk_edge=    124552 walk_rank=      3732 walk_word=     16807 walk_out=     84373 walk_tot=    229464 total=    229464 (edge+rank/v=0.1433, tot/v=0.2563)
+
+=== T120 x T124 Structural Overlap ===
+T120 good gaps: 407123 (45.47% of m)
+  both rows are 2+1 cuts:      167601 (41.17% of good gaps)
+  both rows are 2+1 interiors: 226737 (55.69% of good gaps)
+  one cut, one interior:       12785 (3.14% of good gaps)
+T124 2+1 packets piece-codability (out of 362977 packets):
+  discovery ID order: same_codes=283214 (78.03%), good_gaps=131110 (36.12% -> 231867 pieces, 63.88% of 21i)
+  rank-sorted order:  same_codes=283183 (78.02%), good_gaps=131127 (36.13% -> 231850 pieces, 63.87% of 21i)

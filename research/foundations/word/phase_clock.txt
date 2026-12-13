@@ -1,0 +1,7 @@
+blocks 431 tables 131 some 104 all 80 symbols 2482506 at_some 1928856
+vertices 6143 balanced 4601 roots 3933 good_roots 2741 lifted 46286160 arcs 56374620
+g 0 d 0 vertices 497 with_root 46
+g 1 d 0 vertices 598 with_root 547
+g 1 d 1 vertices 4104 with_root 2695
+g 1 d 2 vertices 872 with_root 595
+g 1 d 3 vertices 72 with_root 50

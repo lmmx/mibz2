@@ -1,0 +1,14 @@
+phase-potential columns 2 14 2536
+phase-potential columns 3 9 3499
+periods checked through 7 slabs 8 ties 32 strict 24 phases 8
+periods checked through 12 slabs 8 ties 32 strict 40 phases 24
+periods checked through 20 slabs 8 ties 32 strict 64 phases 24
+periods checked through 33 slabs 8 ties 32 strict 80 phases 40
+periods checked through 54 slabs 8 ties 32 strict 104 phases 40
+periods checked through 88 slabs 8 ties 32 strict 120 phases 56
+periods checked through 143 slabs 8 ties 32 strict 144 phases 56
+periods checked through 232 slabs 8 ties 32 strict 160 phases 72
+periods checked through 376 slabs 8 ties 32 strict 184 phases 72
+periods checked through 609 slabs 8 ties 32 strict 200 phases 88
+periods checked through 986 slabs 8 ties 32 strict 224 phases 88
+periods checked through 1596 slabs 8 ties 32 strict 240 phases 104

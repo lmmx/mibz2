@@ -1,0 +1,13 @@
+claim: sentinel-tour-paid-queue
+by: antigravity
+outcome: partial
+evidence: PR #3061 (review 6312887019, merged 033a2ecf15ae from 6c65738016f404c58a8fcaa6a8a9b575f0e73739), PR #3064 (merged 30205845a7eb), PR #3066 (merged 464bec1d4835), run-signal.yml run 48977782973, refs/tags/ready/bench-sentinel-tour-paid -> 6c65738016f404c58a8fcaa6a8a9b575f0e73739
+
+Queued the atomic physical i9-10900K diagnostic `bench-sentinel-tour-paid` on `research/sentinel-tour-paid` (`expect=15m`, hard cap 20m) under standing workstation queue authorisation (`frontier/OPERATIONS.md`). No physical measurement has occurred yet; a ready signal is not evidence.
+
+- **Preparation and independent review:** PR #3061 passed all checks at `6c65738016f404c58a8fcaa6a8a9b575f0e73739`, received independent formal review `6312887019` (`APPROVED FOR REGISTRATION AND QUEUEING`, with local reproduction of `test_recipe.py`, `check.rs`, `guards.py`, `score.py`, and `physical.py smoke` full x4 parity), and squash-merged as `033a2ecf15aeca68e1d7b01f662abf7c70d1cbe1` with branch `research/sentinel-tour-paid` retained at `6c65738016f404c58a8fcaa6a8a9b575f0e73739`.
+- **Admission:** After PR #3063 completed `t116-k4-l2-miss-price-queue` readback (`15 -> 14` open claims), PR #3064 admitted `sentinel-tour-paid-queue` (`status = "open"`, `14 -> 15` under `max_open_claims = 15`) at `30205845a7ebd65b6f3bf0256531b357f540f22f`.
+- **Queue row and ready signal:** Confirmed zero prior queue entries, ready/hold tags, or `origin/evidence` records for `bench-sentinel-tour-paid`. Queue-only PR #3066 merged at `464bec1d4835203efefdca3e829014fd72889b51` (`bench/test_workstation_queue.py` 11/11 OK). Dispatched `run-signal.yml` (run `48977782973`) and verified on origin: `refs/tags/ready/bench-sentinel-tour-paid` -> `6c65738016f404c58a8fcaa6a8a9b575f0e73739`.
+- **Exact next action (durable handoff):** Wait for the workstation runner to publish `receipts/bench-sentinel-tour-paid/...` and the evidence tarball on `origin/evidence`, verify its SHA-256 and exact pin `6c65738016f404c58a8fcaa6a8a9b575f0e73739`, run `python3 -B research/composition-probes/sentinel-tour-paid/physical.py score EXTRACTED`, publish the bounded verdict, retire the completed queue row, and close `sentinel-tour-paid-queue` (which also frees an open-claim slot for independently reviewed `island-loans-i9-queue` from PR #3053, review `6312887068`, merged `187b4fe6c8d8`).
+
+Utility: 2 | Replenishes the starved workstation queue with the reviewed, CI-green fully paid sentinel-tour i9 diagnostic at exact pin 6c65738016f404c58a8fcaa6a8a9b575f0e73739 and preserves exact readback handoff.

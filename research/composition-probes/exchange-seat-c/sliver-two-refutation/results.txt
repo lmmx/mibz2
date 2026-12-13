@@ -1,0 +1,44 @@
+=== SUITE 1: Theorem 1 — Compact n = 226 primitive B + 3 witness (published oracles) ===
+  n=226, H=(30, 141, 55), K=(6, 16, 10), B=16, C0=171
+  primary b_3=(55, 57, 56): exact oracle cost = 19 (excess = +3)
+  symmetric diff (L1\L2): [('a', (3, 5, 120)), ('c', (206, 208, 107))]
+  symmetric diff (L2\L1): [('a', (3, 5, 107)), ('c', (206, 208, 120))]
+  frontier check: 0 diffs at depths 1..18; first diffs at depth 19:
+    F-rank 3 ('a'): L1=(3, 5, 120) vs L2=(3, 5, 107)
+    F-rank 4 ('a'): L1=(3, 5, 120) vs L2=(3, 5, 107)
+    F-rank 206 ('c'): L1=(206, 208, 107) vs L2=(206, 208, 120)
+  all 16 b-primaries (b_q, oracle cost): [(1, 5), (2, 5), (3, 19), (4, 18), (5, 17), (6, 16), (7, 15), (8, 14), (9, 13), (10, 12), (11, 11), (12, 10), (13, 9), (14, 8), (15, 7), (16, 6)]
+  four-barrier tie verified: all 4 independent paths have exact length 19 = B + 3.
+
+=== SUITE 2: Theorem 1 — Parametric primitive B + 3 family (B = 16..40) ===
+  t=0: n= 226 H=(30, 141, 55) K=(6, 16, 10) B=16 oracle_cost=19 (excess=+3) [2 differing runs]
+  t=1: n= 322 H=(37, 218, 67) K=(8, 20, 12) B=20 oracle_cost=23 (excess=+3) [2 differing runs]
+  t=2: n= 439 H=(44, 316, 79) K=(10, 24, 14) B=24 oracle_cost=27 (excess=+3) [2 differing runs]
+  t=3: n= 574 H=(51, 432, 91) K=(12, 28, 16) B=28 oracle_cost=31 (excess=+3) [2 differing runs]
+  t=5: n= 870 H=(69, 680, 121) K=(16, 36, 20) B=36 oracle_cost=39 (excess=+3) [2 differing runs]
+  t=6: n=1054 H=(72, 855, 127) K=(18, 40, 22) B=40 oracle_cost=43 (excess=+3) [2 differing runs]
+
+=== SUITE 3 & 4: Theorem 2a/2b/2c constructive verification ===
+  Theorem 2a (end_L(b_t) > S_r): checked 3871 (col, D_a) [incl. 94 cols with c_{r,>=}=0], max proof exc = +1, failures = 0
+  Theorem 2b (Subcase 2B b_{r+1} -> c_j in E): checked 2330 columns, failures = 0
+  Theorem 2c (m_b=1, P=0, s in {1,2}): checked 1263 columns / 3339 post-E c_v targets, max proof exc = +2, failures = 0
+  Theorem 2 proof branch breakdown:
+    2a_R*=a_P0          : 644
+    2a_R*=b             : 1724
+    2a_end_bt>Sr        : 1503
+    2c_Ru=a             : 260
+    2c_Ru=b             : 1910
+    2c_Ru=c(i>=j)       : 303
+    2c_W=b(ell<m)       : 725
+    2c_direct_bkb       : 140
+    2c_end_bt==Sr       : 1
+
+=== SUITE 5: Empirical B + 3 Ceiling Audit (adversarial Sliver 2 hill-climbing) ===
+  Evaluated 10838 valid Sliver 2 columns across 90 mutated hill-climb restarts:
+    max First-Difference excess = +3
+    max single-(a*, c*) excess  = +3
+    max dist(a*) for m_b >= 2   = +3
+    max dist(c*) for m_b == 1   = +3
+    instances at excess >= +4   = 0
+
+ALL SUITES PASSED (0 failures).

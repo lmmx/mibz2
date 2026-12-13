@@ -1,0 +1,2 @@
+18 (3, 5, 2) 89568 columns {0: 319, 1: 440, 2: 51} worst (2, ('aaaaaaaaabbbbbbbcc', 14, 1892)) 44s
+18 (2, 4, 2) 54290 columns {0: 244, 1: 824, 2: 120} worst (2, ('aaaaaaaabbbbbbbccc', 12, 894)) 22s

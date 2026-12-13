@@ -1,0 +1,1 @@
+small single-cycle columns: 5350, all arms = closure_global, same collapsed final geometry; mean RL sweeps 1.035

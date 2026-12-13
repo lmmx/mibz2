@@ -1,0 +1,6 @@
+first query site 1 -> observation (o0, o_nb, rec 1..1): 64 parents; fits 17 more calls? True  (64 child leaves, 313s)
+first query site 1 -> observation (o0, o_nb, rec 0..1): 64 parents; fits 17 more calls? True  (64 child leaves, 257s)
+first query site 1 -> observation (o0, o_nb, rec 1..2): 64 parents; fits 17 more calls? False  (15 child leaves, 231s)
+first query site 1 -> observation (o0, o_nb, rec 1..1): 64 parents; fits 17 more calls? False  (15 child leaves, 266s)
+read-site-1-first reader keeps every fair (parent, child) pair within 18: False
+exit 0

@@ -1,0 +1,6 @@
+first partial re-entry step 7 8 9 0 1 2 3 4 5 6 widths 1 2 3 4 cut 0
+cases 97930 points 6194458 visits 8072069 equal 1038 states 790676 contacts 880566 cycles 123017 height 15 re-entries 35 in cases 35 cyclic legs 137859
+
+cases 97899 schedules 1174788 slow 14694 interrupted after writes 5672 unfinished boxes 100615 jobs 1160905
+
+tested 126519 n 10 widths 1 2 3 4 order 2 3 0 1 h 7 8 9 0 1 2 3 4 5 6 cut 0 events 1

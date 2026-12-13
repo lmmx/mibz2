@@ -1,0 +1,71 @@
+power 1 exact
+stores 140021542 peak 4 sum finish 1027441245
+large p50 lead lazy eager 2 895 895
+cpu_ns ms 1748.676 1737.346 1745.8 1756.466 1752.404 1764.571
+ratio min median max 1.0 1.0 1.0
+wall_ns ms 1759.248 1747.301 1747.119 1756.795 1752.752 1774.371
+ratio min median max 1.0 1.0 1.0
+power 1 overlap
+stores 71773567 peak 4 sum finish 1027440826
+large p50 lead lazy eager 2 409 409
+cpu_ns ms 1742.762 1731.62 1695.855 1753.869 1734.638 1762.929
+ratio min median max 0.971391 0.996661 0.999069
+wall_ns ms 1747.589 1731.961 1696.209 1770.932 1738.858 1770.525
+ratio min median max 0.970861 0.992723 1.008047
+power 1 carry
+stores 26212924 peak 3 sum finish 1027441155
+large p50 lead lazy eager 2 140 140
+cpu_ns ms 1866.383 1871.593 1850.94 1866.403 1877.349 1889.614
+ratio min median max 1.060224 1.069088 1.077271
+wall_ns ms 1873.519 1877.278 1852.61 1866.713 1878.448 1900.412
+ratio min median max 1.06038 1.067994 1.074387
+power 2 exact
+stores 140021542 peak 5 sum finish 569075671
+large p50 lead lazy eager 999 2028 8209
+cpu_ns ms 1726.883 1686.421 1692.617 1705.358 1685.185 1654.108
+ratio min median max 1.0 1.0 1.0
+wall_ns ms 1727.223 1694.759 1692.956 1715.71 1690.062 1676.808
+ratio min median max 1.0 1.0 1.0
+power 2 overlap
+stores 71773567 peak 4 sum finish 569075082
+large p50 lead lazy eager 456 1472 3850
+cpu_ns ms 1660.231 1659.995 1657.353 1630.24 1673.098 1672.68
+ratio min median max 0.955951 0.981748 1.011228
+wall_ns ms 1667.103 1660.858 1663.641 1635.877 1673.506 1678.835
+ratio min median max 0.95347 0.98134 1.001209
+recovered 0.544634 within screen True
+power 2 carry
+stores 26212924 peak 3 sum finish 569075411
+large p50 lead lazy eager 145 1115 2691
+cpu_ns ms 1812.262 1804.63 1824.369 1794.797 1817.283 1792.358
+ratio min median max 1.049441 1.073967 1.08358
+wall_ns ms 1815.761 1805.323 1853.555 1795.194 1822.113 1797.46
+ratio min median max 1.046327 1.068596 1.094863
+recovered 0.85657 within screen False
+power 4 exact
+stores 140021542 peak 3398 sum finish 320093925
+large p50 lead lazy eager 6112 14325 28871
+cpu_ns ms 1998.831 2048.837 2042.042 2044.037 2076.492 1993.45
+ratio min median max 1.0 1.0 1.0
+wall_ns ms 2003.047 2053.337 2051.431 2055.852 2082.515 1998.988
+ratio min median max 1.0 1.0 1.0
+power 4 overlap
+stores 71773567 peak 4 sum finish 320089020
+large p50 lead lazy eager 1028 7484 21864
+cpu_ns ms 2020.341 2041.218 2001.778 2031.805 2040.924 2005.506
+ratio min median max 0.980282 0.995148 1.010761
+wall_ns ms 2026.652 2052.371 2002.101 2040.783 2044.751 2009.143
+ratio min median max 0.975954 0.9961 1.011784
+power 4 carry
+stores 26212924 peak 3 sum finish 320089349
+large p50 lead lazy eager 660 3573 17547
+cpu_ns ms 2131.117 2258.693 2164.678 2147.138 2197.176 2255.886
+ratio min median max 1.05044 1.063119 1.131649
+wall_ns ms 2135.686 2259.451 2181.48 2151.816 2203.506 2267.789
+ratio min median max 1.046678 1.064807 1.134468
+2 exact vs k1 same writes 0.970112
+2 overlap vs k1 same writes 0.95564
+2 carry vs k1 same writes 0.966113
+4 exact vs k1 same writes 1.166705
+4 overlap vs k1 same writes 1.167923
+4 carry vs k1 same writes 1.169932

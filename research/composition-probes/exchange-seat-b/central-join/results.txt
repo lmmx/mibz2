@@ -1,0 +1,29 @@
+From the checkout root:
+python3 -B research/composition-probes/exchange-seat-b/central-join/check.py
+
+overlapping band rejected; balanced inner-product reduction: 500 exact field checks
+independently affine node filters, exact input/leaf pairs=1264
+balanced split words, exact affinity membership decisions=78
+local degree M=8, d=1, interpolant bits=18, residuals=2, gap bits=6, raw mask bits=24
+local degree M=8, d=2, interpolant bits=23, residuals=0, gap bits=0, raw mask bits=24
+local degree M=8, d=4, interpolant bits=24, residuals=0, gap bits=0, raw mask bits=24
+local degree M=32, d=1, interpolant bits=88, residuals=32, gap bits=98, raw mask bits=160
+local degree M=32, d=2, interpolant bits=130, residuals=16, gap bits=56, raw mask bits=160
+local degree M=32, d=4, interpolant bits=159, residuals=0, gap bits=0, raw mask bits=160
+local degree M=128, d=1, interpolant bits=374, residuals=264, gap bits=676, raw mask bits=896
+local degree M=128, d=2, interpolant bits=593, residuals=154, gap bits=472, raw mask bits=896
+local degree M=128, d=4, interpolant bits=849, residuals=20, gap bits=102, raw mask bits=896
+sparse local residual M=256, fitted bits=757, changed bits=16, gap bits=84, raw mask bits=2048
+five-layer physical M=8, n=146112, reference=identity, dense settings=4, joint scans=3, reference bits=18, active swaps=(2, 8)
+five-layer physical M=8, n=146112, reference=local, dense settings=4, joint scans=3, reference bits=18, active swaps=(3, 4)
+five-layer physical M=16, n=309696, reference=identity, dense settings=4, joint scans=3, reference bits=41, active swaps=(11, 13)
+five-layer physical M=16, n=309696, reference=local, dense settings=4, joint scans=3, reference bits=41, active swaps=(7, 9)
+five-layer physical M=32, n=654336, reference=identity, dense settings=4, joint scans=3, reference bits=88, active swaps=(31, 20)
+five-layer physical M=32, n=654336, reference=local, dense settings=4, joint scans=3, reference bits=88, active swaps=(26, 19)
+
+python3 -B research/composition-probes/exchange-seat-b/central-join/cut.py
+
+raw Alice tape M=4 cut=13772/25920, worlds=16, physical early/late classes=16/14
+butterfly M=4 exhaustive, worlds=16, paired also in inverse=12, distinct early/late=16/14, largest common early/late=1/2
+butterfly M=8 exhaustive, worlds=4096, paired also in inverse=776, distinct early/late=3968/1842, largest common early/late=2/32
+butterfly M=32 sample, worlds=600, paired also in inverse=0, distinct early/late=600/600, largest common early/late=1/1

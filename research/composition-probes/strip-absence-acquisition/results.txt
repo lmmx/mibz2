@@ -1,0 +1,11 @@
+P median 2472.700 ms, n 12, min 2350.327, max 2670.815
+E median 2058.299 ms, n 12, min 1850.749, max 2179.514
+B median 2019.660 ms, n 12, min 1889.223, max 2157.229
+S median 506.240 ms, n 12, min 439.745, max 540.588
+A median 84.486 ms, n 12, min 66.338, max 86.083
+E/P 0.83241  (recorded #3149 .80500)
+E/S 4.06586; min E 1850.749 vs max S 540.588
+rule 1: E > S True: no paid serial benefit against stock
+(A+E)/S 4.23275
+rule 2: g = (P-E)/(A+P) 0.16205, material True
+A/S 0.16689; P-E 414.402 ms; (P-E)/S 0.81859

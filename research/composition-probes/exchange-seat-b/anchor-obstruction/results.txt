@@ -1,0 +1,26 @@
+All 16452 endpoint-fixed tapes of 4, 8, 16 pairs: exactly cycles-1 flips; result is one cycle.
+N  prefix  join-flips  prescribed  hidden  max-noncrossing  certificate  previous-a-reader
+   128      a          3          45       4               2           47                51
+   128      b          3          43       4               3           44                51
+   256      a          5          91      13               6           98               106
+   256      b          5          90      13               7           96               106
+   512      a          5         187      28               9          206               217
+   512      b          5         185      28              12          201               217
+  2048      a          9         759     123              21          861               884
+  2048      b          9         756     123              25          854               884
+  8192      a         11        3061     506              54         3513              3569
+  8192      b         11        3057     506              64         3499              3569
+ 32768      a         23       12265    2041         omitted      omitted             14308
+ 32768      b         23       12260    2041         omitted      omitted             14308
+131072      a         27       49125    8183         omitted      omitted             57310
+131072      b         27       49118    8183         omitted      omitted             57310
+Exhaustive two-site tests through N=512: 924 pairs, 310 interlaced single-cycle alternatives.
+Every interlaced alternative preserves the public counts and all prescribed raw replies.
+Same repaired inputs, two actual readers (paid calls):
+N=  128: prescribed a reader   51, interleaved Smart LTR   42 (0.328125N).
+N=  512: prescribed a reader  217, interleaved Smart LTR  176 (0.343750N).
+N= 2048: prescribed a reader  884, interleaved Smart LTR  720 (0.351562N).
+N= 8192: prescribed a reader 3569, interleaved Smart LTR 2896 (0.353516N).
+Smart LTR, all 484 period-1..4 choices at N=256: maximum 93, 6 ties.
+  Replayed all N=256 leaders at N=1024: (380, '1110', '1110') (calls, prefix, suffix).
+  Replayed all N=256 leaders at N=4096: (1532, '1110', '1100') (calls, prefix, suffix).

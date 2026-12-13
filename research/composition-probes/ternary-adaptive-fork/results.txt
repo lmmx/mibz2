@@ -1,0 +1,46 @@
+hist (5, 8, 3) runs (3, 6, 3) q 8 columns 726 pair 5 adaptive 7
+certificate ['babaacbaabcbbcbb', 'babcaabaabcbbcbb', 'babcbcaaababbcbb', 'bacbcbaaababbcbb', 'bcbacbaaababbcbb', 'cbaababaabcbbcbb', 'cbababaaabcbbcbb', 'cbabcbaaababbcbb'] pair 5
+hist (7, 10, 3) runs (2, 5, 2) q 12 columns 1192 pair 4 adaptive 6
+certificate ['baaaaabbbcbaabbbccbb', 'baaaaabcbbbaabbbccbb', 'baaaaabcbbbccbbbaabb', 'baaaabbcbbaaabbbccbb', 'bcbbaaaaabbaabbbccbb', 'bcbbaaaaabbccbbbaabb', 'bcbbaaaabbaaabbbccbb'] pair 4
+forced 12 (12, 15, 13)
+forced 15 (15, 17, 18)
+third 7 adverse (7, 8, 0) remaining [1, 2, 3, 4, 5, 6, 7] further 3
+third 18 adverse (18, 20, 16) remaining [1, 2, 4, 5, 7] further 3
+third 19 adverse (18, 20, 16) remaining [1, 2, 4, 5, 7] further 3
+primary pair-depth adaptive-depth
+0 5 5
+1 5 5
+2 5 5
+3 5 5
+4 5 5
+5 5 5
+6 4 5
+7 4 5
+8 4 5
+9 4 5
+10 4 5
+11 4 5
+12 4 6
+13 4 6
+14 4 6
+15 4 5
+16 4 5
+17 4 5
+18 5 5
+19 5 5
+extend a 1 survivors 4 max depth 5
+extend a 2 survivors 0 max depth 0
+pooled a survivors 4 max depth 5
+extend b 1 survivors 7 max depth 6
+extend b 2 survivors 1 max depth 0
+extend b 3 survivors 5 max depth 4
+extend b 4 survivors 7 max depth 6
+extend b 5 survivors 2 max depth 3
+pooled b survivors 22 max depth 6
+extend c 1 survivors 0 max depth 0
+extend c 2 survivors 0 max depth 0
+pooled c survivors 0 max depth 0
+full b extension 1925 q 12 pair 4 adaptive 6
+full b extension 1925 q 13 pair 4 adaptive 6
+full b extension 1925 q 14 pair 4 adaptive 6
+full b extension 1925 q 15 pair 4 adaptive 6

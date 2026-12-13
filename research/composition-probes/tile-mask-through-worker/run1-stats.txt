@@ -1,0 +1,16 @@
+run1.txt
+decode R/N median 1.07431 [1.05666, 1.08948] R-N ms median 160.994 [122.978, 192.757]
+  R wall ms median 2353.591
+  N wall ms median 2176.415
+  frozen verdict: loss
+scan r/n median 1.82974 [1.80270, 1.85043] r-n ms median 149.433 [147.459, 152.898]
+  r wall ms median 332.835
+  n wall ms median 181.296
+  R build ms median 35.950
+  R scan ms median 64.013
+  R recover ms median 240.087
+  R words 99917196 receipts 7124164 runs 756468
+  r build ms median 27.454
+  r scan ms median 64.650
+  r recover ms median 231.402
+  r words 99917196 receipts 7124164 runs 756468

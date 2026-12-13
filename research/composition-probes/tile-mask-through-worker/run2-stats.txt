@@ -1,0 +1,16 @@
+run2.txt
+decode S/N median 1.07429 [1.05516, 1.08513] S-N ms median 161.101 [124.433, 184.980]
+  S wall ms median 2375.674
+  N wall ms median 2196.159
+  frozen verdict: loss
+scan s/n median 1.81952 [1.78561, 1.83174] s-n ms median 150.015 [144.007, 152.545]
+  s wall ms median 335.143
+  n wall ms median 182.916
+  S build ms median 38.712
+  S scan ms median 65.775
+  S recover ms median 237.654
+  S words 99917196 receipts 7124164 runs 756468 long-path words 681324
+  s build ms median 30.963
+  s scan ms median 61.774
+  s recover ms median 232.895
+  s words 99917196 receipts 7124164 runs 756468 long-path words 681324

@@ -1,0 +1,6 @@
+6 columns 30 ending in b 15 both facts hold
+8 columns 126 ending in b 63 both facts hold
+10 columns 510 ending in b 255 both facts hold
+12 columns 2046 ending in b 1023 both facts hold
+14 columns 8190 ending in b 4095 both facts hold
+16 columns 32766 ending in b 16383 both facts hold

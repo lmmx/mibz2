@@ -1,0 +1,9 @@
+A8 median 1842.9 ms range 1743.8-2048.4
+Cells median 554.2 ms range 534.1-638.7
+A8 strips: median 1176.4 ms
+A8 lanes: median 550.5 ms
+A8 gather: median 113.9 ms
+A8/Cells: median 3.2804 3rd 3.1383 10th 3.4298 min 2.7665 max 3.4524
+lanes/Cells: median 0.9862 3rd 0.9417 10th 1.0240 min 0.8340 max 1.0368
+(lanes+gather)/Cells: median 1.1723 3rd 1.1412 10th 1.2441 min 0.9827 max 1.2672
+primary A8/Cells: LOSES

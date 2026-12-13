@@ -1,0 +1,13 @@
+verified bundles 40
+ledger [((8, 'include'), 43), ((8, 'placement'), 10), ((8, 'workers'), 27), ((10, 'include'), 43), ((10, 'incomplete'), 2), ((10, 'placement'), 10), ((10, 'workers'), 25)]
+10 cells 43 high 213 low 217
+mixed bundles 5 mixed 7 agree 0
+median deltas wall CPU CPU/wall -0.2 -0.3 0.0065
+recurrent False
+matched count 17 cells 7
+matched CPU 0.15 between
+8 cells 43 high 237 low 193
+mixed bundles 6 mixed 8 agree 0
+median deltas wall CPU CPU/wall -0.25 -0.65 0.0201
+matched count 19 cells 8
+matched CPU -0.3 between

@@ -130,6 +130,10 @@ pub mod placed;
 #[cfg(feature = "pooled-division")]
 #[doc(hidden)]
 pub mod pooled;
+// Research only: the pool's memory levers (decoder-composition--pshl-memory-relief)
+#[cfg(feature = "pooled-division")]
+#[doc(hidden)]
+pub mod pooled_inc;
 mod read;
 pub mod rle;
 pub mod runs;

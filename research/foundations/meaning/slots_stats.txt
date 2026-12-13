@@ -1,0 +1,127 @@
+Matched bases and traces 2586 . Sum min median p95 max large, then totals ×1.
+k 1 over 0
+easy 200606 243 895 1004 1012
+floor 201042 249 896 1006 1014
+basic 203722 379 902 1007 1015
+opt 201677 290 896 1006 1014
+bwide 503269 377 2199 2808 3103
+bpeak 412 1 2 4 15
+owide 505423 378 2217 2812 3108
+opeak 228 0 1 1 1
+peak 506 2 2 3 4
+newpeak 506 2 2 3 4
+penalty 0 0 0 0 0
+conflict 0 0 0 0 0
+floor easy 436 0 2 4 17
+opt floor 635 0 0 16 41
+opt easy 1071 0 2 18 47
+basic easy 3116 0 8 41 144
+newpeak peak 0 0 0 0 0
+changed blocks 0 finish changed 0
+full totals F=6717577 booked=521337 aliases=465561 changed=446496 displaced=0 penalty=0 conflict=0 extra=5909802 opt_extra=616824 bqueries=125429582 oqueries=103163868 bsteps=197208111 osteps=246707137 ofront=71764740
+full maxima basic=1015 opt=1014 bpeak=15 opeak=1 peak=4 newpeak=4
+k 1 over 1
+easy 92213 44 409 515 515
+floor 92596 46 410 517 517
+basic 93940 82 419 517 517
+opt 93385 60 418 517 517
+bwide 504454 378 2207 2810 3105
+bpeak 283 1 1 2 12
+owide 506492 378 2221 2815 3110
+opeak 231 0 1 1 1
+peak 348 1 1 3 4
+newpeak 348 1 1 3 4
+penalty 0 0 0 0 0
+conflict 0 0 0 0 0
+floor easy 383 1 1 3 8
+opt floor 789 0 1 14 36
+opt easy 1172 1 3 17 37
+basic easy 1727 1 4 24 56
+newpeak peak 0 0 0 0 0
+changed blocks 0 finish changed 0
+full totals F=6717577 booked=521337 aliases=465561 changed=446496 displaced=0 penalty=0 conflict=0 extra=5909802 opt_extra=564335 bqueries=125429582 oqueries=102934075 bsteps=197208111 osteps=246477340 ofront=71764736
+full maxima basic=517 opt=517 bpeak=12 opeak=1 peak=4 newpeak=4
+k 2 over 0
+easy 472120 1982 2028 2040 2049
+floor 472865 1991 2031 2044 2051
+basic 480268 2024 2053 2119 2211
+opt 472924 1991 2031 2044 2052
+bwide 479733 375 2111 2666 2952
+bpeak 1547 2 6 10 20
+owide 488975 376 2146 2700 2999
+opeak 1367 2 6 9 20
+peak 733 3 3 4 5
+newpeak 1789 5 7 10 16
+penalty 1 0 0 0 1
+conflict 226 0 0 5 14
+floor easy 745 0 2 8 17
+opt floor 59 0 0 2 5
+opt easy 804 0 3 8 17
+basic easy 8148 2 27 96 212
+newpeak peak 1056 1 4 7 13
+changed blocks 92 finish changed 1
+full totals F=6717577 booked=521337 aliases=465561 changed=449153 displaced=314210 penalty=1 conflict=226 extra=9236154 opt_extra=1576880 bqueries=141805018 oqueries=108338635 bsteps=320532097 osteps=353036318 ofront=71764433
+full maxima basic=2211 opt=2052 bpeak=20 opeak=20 peak=5 newpeak=16
+k 2 over 1
+easy 337259 1088 1472 1542 1544
+floor 337906 1095 1475 1545 1546
+basic 344301 1169 1504 1546 1546
+opt 338287 1152 1476 1545 1546
+bwide 486345 376 2126 2691 2986
+bpeak 761 2 3 5 15
+owide 494511 376 2172 2736 3058
+opeak 594 1 2 4 15
+peak 348 1 1 3 4
+newpeak 507 2 2 3 4
+penalty 0 0 0 0 0
+conflict 5 0 0 0 1
+floor easy 647 0 2 7 17
+opt floor 381 0 0 11 57
+opt easy 1028 0 2 14 64
+basic easy 7042 0 22 84 210
+newpeak peak 159 0 1 1 1
+changed blocks 5 finish changed 0
+full totals F=6717577 booked=521337 aliases=465561 changed=449153 displaced=217258 penalty=0 conflict=5 extra=9236154 opt_extra=1286670 bqueries=141805018 oqueries=106791185 bsteps=320532097 osteps=351300669 ofront=71764426
+full maxima basic=1546 opt=1546 bpeak=15 opeak=15 peak=4 newpeak=4
+k 4 over 0
+easy 3349413 8942 14325 16767 17298
+floor 3358208 8947 14369 16850 17328
+basic 3705087 10809 15534 19652 22477
+opt 3360808 8947 14369 16850 17328
+bwide 412542 358 1809 2293 2558
+bpeak 9425 2 34 97 196
+owide 443992 366 1954 2436 2735
+opeak 8403 2 28 92 196
+peak 191478 485 674 1801 3398
+newpeak 194658 485 678 1836 3419
+penalty 47 0 0 2 6
+conflict 12482 0 45 135 226
+floor easy 8795 0 32 81 152
+opt floor 2600 0 0 58 558
+opt easy 11395 2 38 108 574
+basic easy 355674 98 1329 3252 5539
+newpeak peak 3180 0 4 69 189
+changed blocks 230 finish changed 18
+full totals F=6717577 booked=521337 aliases=465561 changed=451985 displaced=424521 penalty=47 conflict=12482 extra=13664682 opt_extra=2585703 bqueries=162551265 oqueries=113452971 bsteps=558266655 osteps=559691790 ofront=71763840
+full maxima basic=22477 opt=17328 bpeak=196 opeak=196 peak=3398 newpeak=3419
+k 4 over 1
+easy 1647144 2620 7484 8670 9126
+floor 1655042 2623 7523 8686 9131
+basic 1930840 3588 8782 9252 9405
+opt 1690170 2847 7666 8702 9131
+bwide 443141 363 1955 2437 2765
+bpeak 4281 2 16 43 71
+owide 465606 369 2045 2582 2857
+opeak 1567 2 6 10 20
+peak 350 1 1 3 4
+newpeak 1950 3 8 12 21
+penalty 2 0 0 0 1
+conflict 1241 0 4 15 26
+floor easy 7898 0 31 73 128
+opt floor 35128 0 85 525 796
+opt easy 43026 5 117 581 876
+basic easy 283696 61 1082 2482 3257
+newpeak peak 1600 2 7 11 20
+changed blocks 218 finish changed 2
+full totals F=6717577 booked=521337 aliases=465561 changed=451985 displaced=417679 penalty=2 conflict=1241 extra=13664682 opt_extra=2307750 bqueries=162551265 oqueries=112313229 bsteps=558266655 osteps=558789990 ofront=71763840
+full maxima basic=9405 opt=9131 bpeak=71 opeak=20 peak=4 newpeak=21

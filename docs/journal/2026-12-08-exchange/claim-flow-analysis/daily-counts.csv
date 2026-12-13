@@ -1,0 +1,49 @@
+date_utc,group,added_or_reopened,closed_or_removed,outstanding
+2026-11-26,Decoder research & engineering,23,11,12
+2026-11-27,Decoder research & engineering,39,25,26
+2026-11-28,Decoder research & engineering,27,27,26
+2026-11-29,Decoder research & engineering,6,8,24
+2026-11-30,Decoder research & engineering,10,12,22
+2026-12-01,Decoder research & engineering,0,1,21
+2026-12-02,Decoder research & engineering,10,10,21
+2026-12-03,Decoder research & engineering,2,1,22
+2026-12-04,Decoder research & engineering,0,0,22
+2026-12-05,Decoder research & engineering,0,0,22
+2026-12-06,Decoder research & engineering,4,4,22
+2026-12-07,Decoder research & engineering,9,10,21
+2026-12-08,Decoder research & engineering,12,4,29
+2026-12-09,Decoder research & engineering,0,0,29
+2026-12-10,Decoder research & engineering,0,0,29
+2026-12-11,Decoder research & engineering,0,0,29
+2026-11-26,Benchmarks & measurement,1,1,0
+2026-11-27,Benchmarks & measurement,16,12,4
+2026-11-28,Benchmarks & measurement,1,4,1
+2026-11-29,Benchmarks & measurement,1,0,2
+2026-11-30,Benchmarks & measurement,2,3,1
+2026-12-01,Benchmarks & measurement,1,0,2
+2026-12-02,Benchmarks & measurement,1,2,1
+2026-12-03,Benchmarks & measurement,10,9,2
+2026-12-04,Benchmarks & measurement,0,0,2
+2026-12-05,Benchmarks & measurement,0,0,2
+2026-12-06,Benchmarks & measurement,1,3,0
+2026-12-07,Benchmarks & measurement,0,0,0
+2026-12-08,Benchmarks & measurement,1,0,1
+2026-12-09,Benchmarks & measurement,0,1,0
+2026-12-10,Benchmarks & measurement,0,0,0
+2026-12-11,Benchmarks & measurement,1,0,1
+2026-11-26,"Operations, release & documentation",10,3,7
+2026-11-27,"Operations, release & documentation",16,15,8
+2026-11-28,"Operations, release & documentation",25,17,16
+2026-11-29,"Operations, release & documentation",25,28,13
+2026-11-30,"Operations, release & documentation",11,12,12
+2026-12-01,"Operations, release & documentation",12,9,15
+2026-12-02,"Operations, release & documentation",14,10,19
+2026-12-03,"Operations, release & documentation",7,8,18
+2026-12-04,"Operations, release & documentation",1,1,18
+2026-12-05,"Operations, release & documentation",0,0,18
+2026-12-06,"Operations, release & documentation",12,6,24
+2026-12-07,"Operations, release & documentation",5,1,28
+2026-12-08,"Operations, release & documentation",5,4,29
+2026-12-09,"Operations, release & documentation",1,2,28
+2026-12-10,"Operations, release & documentation",0,0,28
+2026-12-11,"Operations, release & documentation",0,0,28

@@ -1,0 +1,2 @@
+order 3: K=(4, 8, 4), budget 8; worst family excess by primary bucket (excess, q): {'a': (0, 0), 'b': (1, 4), 'c': (0, 40)}
+order 4: K=(8, 16, 8), budget 16; worst family excess by primary bucket (excess, q): {'a': (0, 0), 'b': (5, 8), 'c': (0, 144)}
