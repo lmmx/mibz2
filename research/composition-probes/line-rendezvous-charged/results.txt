@@ -1,0 +1,15 @@
+S median ms: wall 486.585 build 458.825 plan 0.057 copy 26.395 process 1940.617 meetings 2373
+S build share of charged wall, median 0.9462
+Q median ms: wall 488.074 build 460.657 plan 0.051 copy 27.211 process 1946.303 meetings 2373
+Q build share of charged wall, median 0.9441
+F median ms: wall 492.809 build 466.774 plan 0.046 copy 24.895 process 1962.775 meetings 594
+F build share of charged wall, median 0.9505
+PRIMARY F/Q charged wall median 1.00805, F faster 5/12, median difference +3.979 ms: not material once charged
+reciprocal Q/F median 0.99203, Q faster 7/12
+descriptive F/S charged wall median 1.01462, faster 2/12, median difference +7.288 ms
+descriptive Q/S charged wall median 1.00463, faster 4/12, median difference +2.250 ms
+descriptive F/Q copy phase only median 0.91748, faster 10/12, median difference -2.279 ms
+context stock bzcat 4 threads, whole decode incl. parse: median wall 176.127 ms, CPU 534.680 ms, n=12
+context S charged wall / stock wall 2.763; build alone / stock wall 2.605
+context Q charged wall / stock wall 2.771; build alone / stock wall 2.615
+context F charged wall / stock wall 2.798; build alone / stock wall 2.650
