@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-deferred-placement/20261213T091359Z-4adb481e39bd",
+ "branch": "research/deferred-placement-i9",
+ "eta": "2026-12-13T09:17:59Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 240,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-deferred-placement-20261213T091351Z.log",
+ "overdue_at": "2026-12-13T09:21:59Z",
+ "overrun_factor": 2,
+ "pin": "4adb481e39bd2c1de8fbb383dee5d295a778abca",
+ "recipe": "bench-deferred-placement",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-13T09:13:59Z"
+}
