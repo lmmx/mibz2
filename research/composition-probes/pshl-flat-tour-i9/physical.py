@@ -45,7 +45,7 @@ CELLS = [
     ("wiki_t4", WIKI, 4, "pool_t4"),
     ("wiki_t20", WIKI, 4, "pool_t20"),
     ("text_t10", "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2", 1, "pool_t10"),
-    ("runs_t10", "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2", 1, "pool_t10"),
+    ("runs_t10", "research/composition-probes/a6b-aos6fp-ship-i9/corpora/runs.bz2", 32, "pool_t10"),
     ("random_t10", "research/pooled-division/corpora/random.bz2", 1, "pool_t10"),
     ("records_t10", "research/pooled-division/corpora/records.bz2", 1, "pool_t10"),
 ]
@@ -404,6 +404,11 @@ def geo_ci(ratios):
     return math.exp(m), math.exp(m - h), math.exp(m + h)
 
 
+def f4(x):
+    """Four decimals, or n/a."""
+    return "n/a" if x is None else f"{x:.4f}"
+
+
 def score(out):
     """The frozen rule (README, Decision rule). Writes outcome.txt and summary.json."""
     h = json.loads((out / "host.json").read_text())
@@ -461,6 +466,15 @@ def score(out):
     med = lambda c, a, k: statistics.median(
         [x[k] for x in timed_rows if x["cell"] == c and x["arm"] == a]
     )  # noqa: E731
+
+    def ratio(n, a, key):
+        """Median paired ratio, or None where the cell is too short for its counter."""
+        if a == BASE:
+            return 1
+        if not n.startswith("wiki") or not all(x[key] > 0 for x in timed_rows if x["cell"] == n):
+            return None
+        return statistics.median(paired(timed_rows, n, a, BASE, key))
+
     for a in ok_arms:
         s = {}
         for c in cells:
@@ -469,15 +483,9 @@ def score(out):
             s[n] = {
                 "wall_ms": med(n, a, "ns") / 1e6,
                 "wall_ratio": w,
-                "ticks_ratio": statistics.median(paired(timed_rows, n, a, BASE, "ticks"))
-                if a != BASE
-                else 1,
-                "cpu_ratio": statistics.median(paired(timed_rows, n, a, BASE, "child_cpu_s"))
-                if a != BASE
-                else 1,
-                "hwm_ratio": statistics.median(paired(timed_rows, n, a, BASE, "hwm_kb"))
-                if a != BASE
-                else 1,
+                "ticks_ratio": ratio(n, a, "ticks"),
+                "cpu_ratio": ratio(n, a, "child_cpu_s"),
+                "hwm_ratio": ratio(n, a, "hwm_kb"),
                 "hwm_mib": med(n, a, "hwm_kb") / 1024,
                 "wins": sum(r < 1 for r in paired(timed_rows, n, a, BASE, "ns"))
                 if a != BASE
@@ -495,15 +503,19 @@ def score(out):
         s = summary["arms"][a]
         g, lo, hi = s[primary]["wall_ratio"]
         costs = []
-        if s[primary]["ticks_ratio"] > 1.0 or s[primary]["cpu_ratio"] > 1.0:
+        if s[primary]["ticks_ratio"] is None or s[primary]["hwm_ratio"] is None:
+            void.append("primary counters unreadable")
+        elif s[primary]["ticks_ratio"] > 1.0 or s[primary]["cpu_ratio"] > 1.0:
             costs.append("cpu")
-        if s[primary]["hwm_ratio"] > 1.02:
+        if s[primary]["hwm_ratio"] is not None and s[primary]["hwm_ratio"] > 1.02:
             costs.append("rss")
         if not vm and s["imc_ratio"] > 1.02:
             costs.append("imc")
         for c in cells[1:]:
+            # a cost needs both: the point estimate past tolerance and the interval above 1
             lim = 1.0 if c[0].startswith("wiki") else 1.02
-            if s[c[0]]["wall_ratio"][0] > lim:
+            cg, clo, _ = s[c[0]]["wall_ratio"]
+            if cg > lim and clo > 1.0:
                 costs.append(c[0])
         if hi < 1:
             v = "PAID-WIN" if not costs else "WIN-WITH-COST(" + ",".join(costs) + ")"
@@ -524,7 +536,7 @@ def score(out):
                 round(lo, 4),
                 round(hi, 4),
             )
-    summary.update(verdicts=verdicts, leader=leader, overlap=overlap)
+    summary.update(verdicts=verdicts, leader=leader, overlap=overlap, void=sorted(set(void)))
     status = (
         "VOID: " + "; ".join(sorted(set(void)))
         if void
@@ -546,8 +558,8 @@ def score(out):
         extra = f" imc {s['imc_ratio']:.4f}" if not vm else ""
         lines.append(
             f"{a:5s} {verdicts[a]:28s} wall {s[primary]['wall_ms']:.2f} ms {g:.4f} [{lo:.4f},{hi:.4f}] "
-            f"wins {s[primary]['wins']}/{rounds} ticks {s[primary]['ticks_ratio']:.4f} cpu {s[primary]['cpu_ratio']:.4f} "
-            f"hwm {s[primary]['hwm_ratio']:.4f}{extra} | "
+            f"wins {s[primary]['wins']}/{rounds} ticks {f4(s[primary]['ticks_ratio'])} cpu {f4(s[primary]['cpu_ratio'])} "
+            f"hwm {f4(s[primary]['hwm_ratio'])}{extra} | "
             + " ".join(f"{c[0]} {s[c[0]]['wall_ratio'][0]:.4f}" for c in cells[1:])
         )
     lines.append(f"leader {leader}; overlap {json.dumps(overlap)}")

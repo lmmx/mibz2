@@ -13,7 +13,9 @@ import physical as P  # noqa: E402
 FOLD = {c[0]: (P.X4 if c[1] == P.WIKI else (1000, 3, 7)) for c in P.CELLS}
 
 
-def records(effect, dq=(), drop=None, fallback=None, rss=None, imc=None, guard=None):
+def records(
+    effect, dq=(), drop=None, fallback=None, rss=None, imc=None, guard=None, guard_ci=False
+):
     """Synthetic records for the scorer."""
     rng = random.Random(1)
     out = []
@@ -36,7 +38,7 @@ def records(effect, dq=(), drop=None, fallback=None, rss=None, imc=None, guard=N
                     continue
                 f = effect.get(a, 1.0)
                 if guard and a == guard[0] and name == guard[1]:
-                    f = guard[2]
+                    f = guard[2] * (1 + (0.2 * rng.uniform(-1, 1) if guard_ci else 0))
                 b, n, s = FOLD[name]
                 out.append(
                     {
@@ -107,6 +109,13 @@ class Score(unittest.TestCase):
         self.assertEqual(s["verdicts"]["SLF"], "WIN-WITH-COST(imc)")
         self.assertEqual(s["verdicts"]["IFPT"], "WIN-WITH-COST(text_t10)")
         self.assertIsNone(s["leader"])
+
+    def test_short_guards_with_zero_ticks_and_noise(self):
+        """Zero tick counts on short guards score; a noisy guard is not charged without evidence."""
+        s, text = score(records({"OSF": 0.9}, guard=("OSF", "runs_t10", 1.03), guard_ci=True))
+        self.assertTrue(text.startswith("VALID"))
+        self.assertEqual(s["verdicts"]["OSF"], "PAID-WIN")
+        self.assertIsNone(s["arms"]["OSF"]["runs_t10"]["ticks_ratio"])
 
     def test_disqualified_arm_is_not_timed(self):
         """A disqualified arm is reported, not scored."""

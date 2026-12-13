@@ -101,7 +101,7 @@ the child's `VmHWM`. Cells, each 12 paired rounds, cell and arm order from
 |---|---|---|
 | `wiki_t10` (**primary**) | Wikidata ×4 (838,800,784 B, 1,724 blocks) | pool, 10 threads (9 workers): PSHL |
 | `wiki_t4`, `wiki_t20` | Wikidata ×4 | pool, 4 and 20 threads: worker scaling |
-| `text_t10`, `runs_t10`, `random_t10`, `records_t10` | the registered guard corpora ×1 | pool, 10 threads |
+| `text_t10`, `random_t10`, `records_t10`, `runs_t10` | the registered guard corpora ×1 (`runs` ×32: one 2.5 MB block alone decodes in a few ms) | pool, 10 threads |
 
 Before timing, every arm must decode Wikidata ×4 (pool) and ×1 (`seq`) and every guard (pool)
 byte-identical to libbzip2, and reply exactly as `S` does (exit, error and partial fold) on 24
@@ -119,8 +119,12 @@ primary temperature differs from `S`'s by more than 5 °C, or an incomplete IMC 
 
 For each candidate X (and the reference), on `wiki_t10`: the paired X/S wall ratio's geometric
 mean and 95% t-interval. **PAID-WIN** if the interval is wholly below 1 **and** every cost holds:
-median paired CPU ratio (both `ticks` and `cpu`) ≤ 1.00, peak RSS ratio ≤ 1.02, IMC bytes ratio
-≤ 1.02, `wiki_t4` and `wiki_t20` wall ratio ≤ 1.00, every guard's wall ratio ≤ 1.02. A wall win
+median paired CPU ratio on the primary cell (both `ticks` and `cpu`) ≤ 1.00, its peak RSS ratio
+≤ 1.02, IMC bytes ratio ≤ 1.02, and no scaling or guard cell charged. A cell is charged only on
+evidence: its paired wall ratio's geometric mean is past the tolerance (1.00 for `wiki_t4` and
+`wiki_t20`, 1.02 for a guard) **and** its interval is wholly above 1. CPU and RSS ratios are
+computed on the Wikidata cells only (a guard's decode is too short for 10 ms CPU ticks); a
+primary cell whose counters read zero voids the run. A wall win
 failing a cost is **WIN-WITH-COST(costs)**; an interval wholly above 1 **PAID-LOSS**; otherwise
 **UNRESOLVED**.
 
@@ -131,6 +135,18 @@ ties advance to an adoption port. One attempt; no unchanged rerun of a VALID res
 
 **Budget.** Builds about 4 min, verification about 3 min, timing about 9 min, IMC about 2 min on
 the i9: `expect=25m`, hard cap 40 min (`timeout` in `physical.sh`).
+
+## Pre-registration review (13 December)
+
+An independent exact-head review of `e56921c4` reproduced the build, parity and tests and found
+one blocking defect: a guard's CPU ticks can read 0 (the `runs` decode is a few ms), and the
+scorer divided by them after the whole run. Fixed before any physical data: CPU and RSS ratios on
+the Wikidata cells only, a zero primary counter voids, `runs` ×32, and a scaling or guard cost
+needs its interval wholly above 1 as well as its point estimate past tolerance (otherwise noise on
+four short guards would push every arm to WIN-WITH-COST). Also noted: `G32`'s campaign built with
+`-Ctarget-cpu=native`; here every arm is baseline x86-64, so its physical result can understate
+that campaign's own numbers. The screen's saved records include `QT` and so no longer rescore
+under the current arm list; `results/screen1_outcome.txt` is the outcome as recorded.
 
 ## Running it
 
