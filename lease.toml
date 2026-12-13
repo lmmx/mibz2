@@ -9,4 +9,4 @@ mechanisms = ["entrant-threads"]
 programmes = ["decoder-composition"]
 question = "Do real threads publishing strip bodies through atomics into the supplied final output realise concurrent first discovery's slot efficiency on pinned Wikidata, once synchronisation, publication and copy costs are paid? (supplied strips and path offsets; local VM, no i9)"
 base = "e6e8552c700780c3a0354843383782328544eafa"
-released = false
+released = true
