@@ -154,7 +154,8 @@ fn main() {
         let c0 = proc_cpu_ms();
         for _ in 0..2 {
             for blk in &open_blocks {
-                let res = w.build_open_only(&blk.records, &blk.counts, blk.n, blk.syms.orig_ptr, &[]);
+                let res =
+                    w.build_open_only(&blk.records, &blk.counts, blk.n, blk.syms.orig_ptr, &[]);
                 std::hint::black_box(res);
             }
         }
@@ -256,7 +257,9 @@ fn main() {
                 .unwrap();
 
             // Warmup once per block
-            let _ = w.eval_open_csrf(bits, wide, blk.n as usize, blk.expected_crc, k).unwrap();
+            let _ = w
+                .eval_open_csrf(bits, wide, blk.n as usize, blk.expected_crc, k)
+                .unwrap();
 
             // M0: Matched Dense (4-lane raw walk + 16-seg assembly -> unrle -> crc32 -> fold)
             let t0 = proc_cpu_ms();
@@ -274,7 +277,10 @@ fn main() {
             }
             let t3 = proc_cpu_ms();
             for _ in 0..P_REPS {
-                assert_eq!(fold_contiguous(0, std::hint::black_box(&out_m0)), blk.expected_fold);
+                assert_eq!(
+                    fold_contiguous(0, std::hint::black_box(&out_m0)),
+                    blk.expected_fold
+                );
             }
             let t4 = proc_cpu_ms();
             m0_walk += t1 - t0;
@@ -292,7 +298,10 @@ fn main() {
             }
             let t1 = proc_cpu_ms();
             for _ in 0..P_REPS {
-                assert_eq!(std::hint::black_box(w.deliver_slice_fold(0)), blk.expected_fold);
+                assert_eq!(
+                    std::hint::black_box(w.deliver_slice_fold(0)),
+                    blk.expected_fold
+                );
             }
             let t2 = proc_cpu_ms();
             m1_csrf += t1 - t0;

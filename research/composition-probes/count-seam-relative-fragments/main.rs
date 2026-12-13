@@ -134,14 +134,7 @@ fn run_adversarial_block_tests(k: Kernels) {
         if truncated {
             for force_open in [false, true] {
                 let res = worker.decode_from_runs(
-                    &records,
-                    &counts,
-                    n as u32,
-                    orig_ptr,
-                    0,
-                    &cands,
-                    k,
-                    force_open,
+                    &records, &counts, n as u32, orig_ptr, 0, &cands, k, force_open,
                 );
                 assert_eq!(res.unwrap_err(), csrf::CsrfError::TruncatedRle1);
             }
@@ -153,14 +146,7 @@ fn run_adversarial_block_tests(k: Kernels) {
             for force_open in [false, true] {
                 let (exp, tm) = worker
                     .decode_from_runs(
-                        &records,
-                        &counts,
-                        n as u32,
-                        orig_ptr,
-                        ref_crc,
-                        &cands,
-                        k,
-                        force_open,
+                        &records, &counts, n as u32, orig_ptr, ref_crc, &cands, k, force_open,
                     )
                     .unwrap();
                 assert_eq!(exp, ref_out.len());
@@ -332,7 +318,11 @@ fn main() {
                 assert_eq!(exp_len, exp_len_ref, "block {bi} expanded len");
                 csrf_slice_fold = worker.deliver_slice_fold(csrf_slice_fold);
                 worker.scatter_contiguous(exp_len);
-                assert_eq!(&worker.contig_out[..], expected_bytes, "block {bi} CSRF byte mismatch");
+                assert_eq!(
+                    &worker.contig_out[..],
+                    expected_bytes,
+                    "block {bi} CSRF byte mismatch"
+                );
                 csrf_contig_fold = worker.deliver_contig_fold(csrf_contig_fold);
 
                 max_segs = max_segs.max(tm.num_segments);
@@ -357,7 +347,11 @@ fn main() {
                     .unwrap()
                 {
                     eval_island_cursor(&slab_pool, &slab_ops, &slab_stops, n, &mut slab_eval_out);
-                    assert_eq!(&slab_eval_out[..], expected_bytes, "block {bi} DIRECT-SLAB-TAPE mismatch");
+                    assert_eq!(
+                        &slab_eval_out[..],
+                        expected_bytes,
+                        "block {bi} DIRECT-SLAB-TAPE mismatch"
+                    );
                     assert_eq!(crc::crc32(&slab_eval_out, k), blk.syms.crc);
                     slab_tape_fold = fold_contiguous(slab_tape_fold, &slab_eval_out);
                     total_slab_pool_bytes += slab_pool.len();
@@ -382,14 +376,7 @@ fn main() {
                     zero_cand_blocks += 1;
                 }
                 let (exp_len, tm) = worker
-                    .decode_from_column(
-                        &ll,
-                        &counts,
-                        blk.syms.orig_ptr,
-                        blk.syms.crc,
-                        &cands,
-                        k,
-                    )
+                    .decode_from_column(&ll, &counts, blk.syms.orig_ptr, blk.syms.crc, &cands, k)
                     .unwrap_or_else(|e| panic!("CSRF column failed on block {bi}: {e:?}"));
                 assert_eq!(exp_len, exp_len_ref);
                 csrf_slice_fold = worker.deliver_slice_fold(csrf_slice_fold);
@@ -428,7 +415,11 @@ fn main() {
 
             // Verify REF-ISLAND-C byte parity!
             eval_island_cursor(&pool, &ops, &stops, ll.len(), &mut slab_eval_out);
-            assert_eq!(&slab_eval_out[..], expected_bytes, "block {bi} REF-ISLAND-C mismatch");
+            assert_eq!(
+                &slab_eval_out[..],
+                expected_bytes,
+                "block {bi} REF-ISLAND-C mismatch"
+            );
             assert_eq!(crc::crc32(&slab_eval_out, k), blk.syms.crc);
 
             anatomies.push(an);
@@ -503,18 +494,10 @@ fn main() {
 
         let sum_all = |f: fn(&BlockAnatomy) -> usize| -> usize { anatomies.iter().map(f).sum() };
         let sum_open = |f: fn(&BlockAnatomy) -> usize| -> usize {
-            anatomies
-                .iter()
-                .filter(|a| a.open_admitted)
-                .map(f)
-                .sum()
+            anatomies.iter().filter(|a| a.open_admitted).map(f).sum()
         };
         let sum_non = |f: fn(&BlockAnatomy) -> usize| -> usize {
-            anatomies
-                .iter()
-                .filter(|a| !a.open_admitted)
-                .map(f)
-                .sum()
+            anatomies.iter().filter(|a| !a.open_admitted).map(f).sum()
         };
 
         let raw_all = sum_all(|a| a.raw_len);
@@ -532,20 +515,43 @@ fn main() {
         println!("Total raw pre-RLE1 bytes:    {:>12} (Open: {:>12} [{:.2}%], Non-Open: {:>10} [{:.2}%])",
             raw_all, sum_open(|a| a.raw_len), 100.0 * sum_open(|a| a.raw_len) as f64 / raw_all as f64,
             sum_non(|a| a.raw_len), 100.0 * sum_non(|a| a.raw_len) as f64 / raw_all as f64);
-        println!("Literal island bytes (1x):   {:>12} ({:.2}% of raw text; {:.2}% of pool!)",
-            lit_all, 100.0 * lit_all as f64 / raw_all as f64, 100.0 * lit_all as f64 / pool_all as f64);
-        println!("Excursion expanded bytes:    {:>12} ({:.2}% of raw text)",
-            exc_exp, 100.0 * exc_exp as f64 / raw_all as f64);
-        println!("Excursion unique pool bytes: {:>12} ({:.2}% of pool; reuse ratio = {:.2}x!)",
-            exc_uniq, 100.0 * exc_uniq as f64 / pool_all as f64, exc_exp as f64 / exc_uniq.max(1) as f64);
-        println!("Pool total (incl 32B guard): {:>12} B ({:.2} MiB x1, {:.2} MiB x4)",
-            pool_all, pool_all as f64 / 1048576.0, 4.0 * pool_all as f64 / 1048576.0);
+        println!(
+            "Literal island bytes (1x):   {:>12} ({:.2}% of raw text; {:.2}% of pool!)",
+            lit_all,
+            100.0 * lit_all as f64 / raw_all as f64,
+            100.0 * lit_all as f64 / pool_all as f64
+        );
+        println!(
+            "Excursion expanded bytes:    {:>12} ({:.2}% of raw text)",
+            exc_exp,
+            100.0 * exc_exp as f64 / raw_all as f64
+        );
+        println!(
+            "Excursion unique pool bytes: {:>12} ({:.2}% of pool; reuse ratio = {:.2}x!)",
+            exc_uniq,
+            100.0 * exc_uniq as f64 / pool_all as f64,
+            exc_exp as f64 / exc_uniq.max(1) as f64
+        );
+        println!(
+            "Pool total (incl 32B guard): {:>12} B ({:.2} MiB x1, {:.2} MiB x4)",
+            pool_all,
+            pool_all as f64 / 1048576.0,
+            4.0 * pool_all as f64 / 1048576.0
+        );
         println!("Ops total (4B each):         {:>12} ops = {} B (literal_ops={} [{:.1}%], exc_ops={} [{:.1}%])",
             ops_all, 4 * ops_all, lit_ops, 100.0 * lit_ops as f64 / ops_all as f64,
             exc_ops, 100.0 * exc_ops as f64 / ops_all as f64);
-        println!("Accepted count stops (8B):   {:>12} stops = {} B", acc_all, 8 * acc_all);
-        println!("Total programme logical:     {:>12} B ({:.2} MiB x1, {:.2} MiB x4)",
-            prog_x1, prog_x1 as f64 / 1048576.0, 4.0 * prog_x1 as f64 / 1048576.0);
+        println!(
+            "Accepted count stops (8B):   {:>12} stops = {} B",
+            acc_all,
+            8 * acc_all
+        );
+        println!(
+            "Total programme logical:     {:>12} B ({:.2} MiB x1, {:.2} MiB x4)",
+            prog_x1,
+            prog_x1 as f64 / 1048576.0,
+            4.0 * prog_x1 as f64 / 1048576.0
+        );
         println!("REF-ISLAND-C x1 prep time:   mtf={:.2} ms  dense_lap={:.2} ms  hash_tape={:.2} ms  classify+attach={:.2} ms  TOTAL_PREP={:.2} ms",
             ref_d_mtf.as_secs_f64() * 1e3,
             ref_d_lap.as_secs_f64() * 1e3,
@@ -717,7 +723,8 @@ fn main() {
 
         // 3. REF-ISLAND-C (supplied evaluation only)
         {
-            let (mut d_cur, mut d_crc, mut d_fold) = (Duration::ZERO, Duration::ZERO, Duration::ZERO);
+            let (mut d_cur, mut d_crc, mut d_fold) =
+                (Duration::ZERO, Duration::ZERO, Duration::ZERO);
             let mut fold = 0u64;
             let c0 = proc_cpu_ms();
             let t_all = Instant::now();

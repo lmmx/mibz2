@@ -34,7 +34,15 @@ pub fn analyze_block_anatomy(
     orig_ptr: usize,
     open_admitted: bool,
     cand_count: usize,
-) -> (BlockAnatomy, Vec<u8>, Vec<u32>, Vec<(u32, u32)>, Duration, Duration, Duration) {
+) -> (
+    BlockAnatomy,
+    Vec<u8>,
+    Vec<u32>,
+    Vec<(u32, u32)>,
+    Duration,
+    Duration,
+    Duration,
+) {
     let t_lap = Instant::now();
     let mut c = counts;
     let mut sum = 0u32;
@@ -311,11 +319,19 @@ pub fn verify_direct_count_seam_exhaustive(k: Kernels) {
                         let r1 = worker.decode_from_runs(
                             &records, &counts, n as u32, orig_ptr, 0, &cands, k, false,
                         );
-                        assert_eq!(r1.unwrap_err(), CsrfError::TruncatedRle1, "non-open missed malformed tail on {text:?}");
+                        assert_eq!(
+                            r1.unwrap_err(),
+                            CsrfError::TruncatedRle1,
+                            "non-open missed malformed tail on {text:?}"
+                        );
                         let r2 = worker.decode_from_runs(
                             &records, &counts, n as u32, orig_ptr, 0, &cands, k, true,
                         );
-                        assert_eq!(r2.unwrap_err(), CsrfError::TruncatedRle1, "open missed malformed tail on {text:?}");
+                        assert_eq!(
+                            r2.unwrap_err(),
+                            CsrfError::TruncatedRle1,
+                            "open missed malformed tail on {text:?}"
+                        );
                     }
                     Ok(()) => {
                         let ref_crc = crc::crc32(&ref_out, k);

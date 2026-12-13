@@ -679,7 +679,8 @@ impl CsrfWorker {
         self.tags_sorted.sort_unstable_by_key(|t| t.node);
         if m >= 256 {
             for k_a in 1..STRIDE_ANCHORS {
-                let mut cand = ((mark_node as u64 + (k_a as u64 * m as u64) / STRIDE_ANCHORS as u64)
+                let mut cand = ((mark_node as u64
+                    + (k_a as u64 * m as u64) / STRIDE_ANCHORS as u64)
                     % m as u64) as u32;
                 // Nudge slightly if `cand` collides with an existing tag (so anchors rarely sit on counts).
                 let mut found_clean = false;
@@ -960,7 +961,12 @@ impl CsrfWorker {
                                 det_accepted: lane.piece_det_acc,
                                 det_suppressed: lane.piece_det_sup,
                             });
-                            let fb = first_byte_of_code(code, &self.inline16, &self.lens, &self.spelling);
+                            let fb = first_byte_of_code(
+                                code,
+                                &self.inline16,
+                                &self.lens,
+                                &self.spelling,
+                            );
                             lane.piece_buf_off = lane.pos;
                             lane.piece_raw_start = cur_raw_pos;
                             lane.piece_is_ambig = true;
@@ -982,13 +988,19 @@ impl CsrfWorker {
                             lane.delta_exp -= 1;
                         } else if cur_raw_pos >= lane.next_det_elig {
                             // 99.98% FAST PATH: DETERMINISTICALLY ACCEPTED COUNT -> EXPAND IN PLACE!
-                            let cnt =
-                                first_byte_of_code(code, &self.inline16, &self.lens, &self.spelling)
-                                    as usize;
+                            let cnt = first_byte_of_code(
+                                code,
+                                &self.inline16,
+                                &self.lens,
+                                &self.spelling,
+                            ) as usize;
                             if cnt > 0 {
                                 let p = lane.pos;
                                 if p + cnt + INLINE > lane.buf.len() {
-                                    lane.buf.resize((lane.buf.len() * 2).max(p + cnt + INLINE + 4096), 0);
+                                    lane.buf.resize(
+                                        (lane.buf.len() * 2).max(p + cnt + INLINE + 4096),
+                                        0,
+                                    );
                                 }
                                 lane.buf[p..p + cnt].fill(tag.rep_byte);
                                 lane.pos = p + cnt;
@@ -1027,7 +1039,13 @@ impl CsrfWorker {
             }
 
             // 2. TRUE 4-LANE HARDWARE MLP HOT LOOP (zero TAG hits, zero extra loads, zero raw_pos math!).
-            if !wide && lanes.len() == 4 && lanes[0].active && lanes[1].active && lanes[2].active && lanes[3].active {
+            if !wide
+                && lanes.len() == 4
+                && lanes[0].active
+                && lanes[1].active
+                && lanes[2].active
+                && lanes[3].active
+            {
                 let edges = &self.edges;
                 let inline16 = &self.inline16;
                 let lens = &self.lens;
@@ -1501,7 +1519,14 @@ impl CsrfWorker {
                 ((e0 >> bits) as usize, e0 & mask)
             };
             let mut pos = 0usize;
-            append_word_fast(&mut buf, &mut pos, code, &self.inline16, &self.lens, &self.spelling);
+            append_word_fast(
+                &mut buf,
+                &mut pos,
+                code,
+                &self.inline16,
+                &self.lens,
+                &self.spelling,
+            );
             lanes.push(Lane {
                 active: true,
                 sid,
@@ -1903,12 +1928,7 @@ fn append_word_skip1(
 }
 
 #[inline(always)]
-fn first_byte_of_code(
-    code: usize,
-    inline16: &[[u8; INLINE]],
-    lens: &[u8],
-    spelling: &[u8],
-) -> u8 {
+fn first_byte_of_code(code: usize, inline16: &[[u8; INLINE]], lens: &[u8], spelling: &[u8]) -> u8 {
     if lens[code] != LONG {
         inline16[code][0]
     } else {
