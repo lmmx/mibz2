@@ -73,3 +73,13 @@ adversarial records the claim requires.
 - Cooperative attempts that yield between batches are counted busy from start to recorded end.
 - One workstation; machine availability is not recorded, so it is `assumed` available. That is
   reported, never silently treated as observed.
+
+## Amendment, 13 December 2026 (before any held-out replay was run)
+
+Freezing the held-out snapshot showed 56 queue rows already present at the window start
+(2026-12-03), many dating from November. Whether they had run is unobservable from receipts that
+begin on 3 December, and crediting them would make every forecast zero gap. The adapter therefore
+records rows present at the window start with `blocked = "present before the window; consumption
+unobservable"`: listed, never credited. A row added (or re-added) inside the window is credited as
+before. This was decided from record counts only; no held-out forecast, actual gap or score had been
+computed. The decision rules above are unchanged.
