@@ -9,5 +9,5 @@ mechanisms = ["closed-partition-interval-bound-independent-check"]
 programmes = ["grothendieckian-synthesis"]
 question = "Does the CR a closed-partition lower bound (research/inverse-floor/uncross.md at 0c669346: Wikidata x1 needs >= 133,554,313 intervals on 209,706,557 raw positions) hold under an independently written checker and an independent reading of the proof, and which steps are verified, conditional or wrong? Frozen rule: reproduce committed tables; independently recompute the bound from first principles on the pinned input; any mismatch or proof gap is recorded and resolved before the number is cited."
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
-released = false
+released = true
 checkpoint = "research/uncross-bound-review"
