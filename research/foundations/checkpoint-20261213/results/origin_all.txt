@@ -1,0 +1,5 @@
+tape 109004 bytes 199449 symbols before EOB 900000 rows 899981 expanded, gap 149636
+atom 270323 prefix 65536 rank 8152
+offsets 6817 11882 614744
+ranks by low bit 618409 608299 599201 585796 590054 573119 560335 0 total 4135213
+libbz2 checks 17409 including reference

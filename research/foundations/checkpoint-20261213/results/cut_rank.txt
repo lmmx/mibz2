@@ -1,0 +1,12 @@
+labelled-by-first-entry diagrams 1069 assignments 32054 colourings up to complement 16027 entries 497786
+arbitrary local permutations 483 entries 2447619
+stable 1 1 1 1 1 1
+stable 2 2 2 2 2 2
+stable 3 5 4 4 3 2
+stable 4 12 8 8 6 4
+stable 5 27 14 14 10 8
+stable 6 58 30 30 20 16
+stable 7 121 62 62 35 26
+stable 8 248 128 128 70 60
+stable 9 503 256 256 126 104
+stable 10 1014 512 512 252 240
