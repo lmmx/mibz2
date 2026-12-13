@@ -5,11 +5,11 @@
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill). Lifecycles 15:51Z: bench-pshl-memory-relief executed (evidence 8b21db6e), readback unheld. bench-pshl-flat-tour-i9 QUEUED (#3211 merged de748a0f; ready tag confirmed at 5650ef3a; awaiting i9 start). bench-compact-flat-pshl-i9: #3207 merged 96fcdf69, two FIT TO QUEUE reviews at 35f2ffb7; idea card compact-flat-pshl-i9-queue (#3210) now admissible since the owner raised max_open_claims 15->25 (56f1d7fa, temporary relief); unheld, next action in #3210. Owner admission direction (dd583e8) recorded earlier, awaiting independent implementation. Archived peers 1, 2, 3 after verified completion. native archives=3; verified terminal retirements=3; outstanding custody=1",
+  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill). Lifecycles 16:03Z: bench-pshl-memory-relief executed 15:20-15:31Z (evidence 8b21db6e), readback unheld. bench-pshl-flat-tour-i9 executed 15:52:37-15:58:49Z exit 0 (evidence 3a51d045, VALID), readback held by peer 4. bench-compact-flat-pshl-i9 admissible under the raised ceiling, unheld (next action #3210). Owner admission direction registered as admission-completion-deadlock (#3212), now held by an independent session. native archives=3; verified terminal retirements=3; outstanding custody=1",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T14:25:33Z",
   "state": "active",
   "unarchived": 1,
-  "updated_at": "2026-12-13T15:51:42Z"
+  "updated_at": "2026-12-13T16:03:59Z"
 }
