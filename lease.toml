@@ -1,14 +1,14 @@
-id = "decoder-composition--simd-cert-adaptive-two-lane-entropy"
+id = "decoder-composition--quantum-tag-shared-pool-tour"
 holder = "antigravity"
-instance = "67435c7f69d6f37a"
-session = "9777c8e31e64"
-claimed_at = "2026-12-13T12:35:42+00:00"
-expires = "2026-12-13T14:35:42+00:00"
-owned_paths = ["research/composition-probes/simd-cert-adaptive-two-lane-entropy/"]
-mechanisms = ["avx2-vpshufb-exact-shiftmask-discovery", "early-header-cert-adaptive-two-lane-pool"]
+instance = "ff29e088ff548365"
+session = "ffbe90b37b83"
+claimed_at = "2026-12-13T12:35:50+00:00"
+expires = "2026-12-13T15:35:50+00:00"
+owned_paths = ["research/composition-probes/quantum-tag-shared-pool-tour/"]
+mechanisms = ["quantum-tag-literal-coalesced-paged-tour", "disjoint-shared-pool-compacted-flat-long-dedup"]
 programmes = ["decoder-composition"]
-question = "Continue preserved simd-cert-adaptive-two-lane-entropy (reconsidered against #3173/#3183 PSHL baseline): does AVX2 exact 8-shift block discovery + early header certification + L1d-budgeted adaptive 2-lane Huffman + incremental bounded-window caller-assisting pool beat shipped pooled.rs (P0/PSHL) and BzReader on total paid CPU, latency-to-first-certificate, and RSS across wikidata_x4 and 6-table guards?"
-draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tile-mask-pool-arm/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/simd-cert-adaptive-two-lane-entropy"
+question = "Can a bit-planed QuantumTag literal-coalesced paged tour sharing one disjoint-lifetime <=512 KiB pool with ephemeral Flat elimination and LONG-only dictionary compaction (plus split-induce and self-describing Short15 variants) preserve or exceed FT's CPU gains inside actual public BzReader and decode_pooled while eliminating the 2.22 MiB/worker tour tape and 512 KiB Flat spelling bloat?"
+draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/quantum-tag-shared-pool-tour"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
