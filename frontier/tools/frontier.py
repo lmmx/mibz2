@@ -333,6 +333,23 @@ def workstation_receipt_rows():
         return [], f"receipts unreadable: {type(e).__name__}", None
 
 
+def research_flow_lines(queue_state):
+    """The read-only shadow forecast of uncovered workstation minutes (frontier/tools/
+    research_flow.py, frontier/flow/RULES.md). Observational: never fails, never decides."""
+    import importlib.util
+
+    path = ROOT / "tools" / "research_flow.py"
+    if not path.exists():
+        return ["- unknown: research_flow.py not installed"]
+    try:
+        spec = importlib.util.spec_from_file_location("frontier_research_flow", path)
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod.shadow_lines(str(ROOT.parent), queue_state=queue_state)
+    except Exception as e:  # noqa: BLE001 (observational: never break the brief)
+        return [f"- unknown: research flow unreadable ({type(e).__name__})"]
+
+
 def recovery_lines(claims, all_holds, prs, pressure, rel_state, queue_state, can):
     """The brief's sensed first-priority subset (frontier/README.md). Never fails."""
     mod = recovery_module()
@@ -5953,6 +5970,8 @@ def brief(can, rules=False, full=False):
     ws_lines = ws_mod.brief_lines(ws_rows, ws_error) if ws_mod else [f"- unknown: {ws_error}"]
     if ws_lines:
         print("\n## Workstation (receipts; `frontier.py workstation` for all)\n" + "\n".join(ws_lines))
+    print("\n## Research flow (shadow forecast; read-only, decides nothing)\n"
+          + "\n".join(research_flow_lines(queue_state)))
     print(
         "\n## Open flags\n"
         + ("\n".join(f"- {p.name}: {h.get('flags')}" for p, h in flags) or "- none")

@@ -155,3 +155,50 @@ decode left 104–114 MiB resident from process to process. With the timed decod
 `VmHWM` reset before it, the resident size before it is a constant 47.5 MiB (the input) and timed
 peaks repeat within 0.6 MiB. Indicatively, the 2W arms peak about 5 MiB lower than PSHL at three
 workers while running slower on this VM; the i9 rule decides.
+
+## i9 result (readback, 13 December 2026)
+
+**VALID. Primary (Wikidata ×4, 10 threads): TRADE. Scaling (6 threads): SLOWER. Guards: PASS. Origin: DIFFERS.**
+One attempt at the ready pin `fdf19612`, 15:20:26–15:31:07Z, exit 0 (receipts
+`receipts/bench-pshl-memory-relief/20261213T152026Z-fdf19612af85/`). The bundle
+`pshl-memory-relief/run-20261213T152030Z.tar.gz` (evidence commit `8b21db6e`) matches its receipt's
+SHA-256 `6f77141b…a9569d`. The frozen `physical.py score` at the pin reproduces `outcome.txt` and
+`score.json` byte for byte ([results/i9/](results/i9/)). No rerun.
+
+Medians, Wikidata ×4 at 10 threads (paired ratios and differences with 95% intervals from
+`score.json`; DRAM is memory-controller bytes per decode):
+
+| Arm | Wall ms | Peak RSS MiB | DRAM GB | Against `PSHL`: wall / RSS / ΔDRAM |
+|---|---:|---:|---:|---|
+| `SHL` (stream) | 160.79 | 103.3 | 1.69 | 1.020 / 1.073 / −1.25 GB |
+| `PSHL` (stock pool) | 158.20 | 97.0 | 2.90 | — |
+| `PL4` (module, levers off) | 156.00 | 96.7 | 2.74 | 0.980 [0.960, 1.000] / 0.995 / −0.23 [−0.52, +0.06] |
+| `PW2` (2W window) | 165.72 | 81.6 | 2.65 | 1.058 [1.038, 1.078] / 0.842 / −0.16 [−0.32, −0.01] |
+| `PI4` (incremental discovery) | 155.89 | 96.1 | 2.80 | 0.986 [0.964, 1.008] / 0.990 / −0.18 [−0.47, +0.12] |
+| `PI2` (both, candidate) | 161.38 | 81.5 | 2.54 | 1.025 [0.987, 1.064] / 0.842 / −0.39 [−0.67, −0.11] |
+
+At 6 threads `PI2/PSHL` is 1.0255 [1.0196, 1.0314] (SLOWER), RSS 0.897, DRAM −0.14 [−0.25, −0.04] GB.
+Guards at 10 threads (`PI2/PSHL` median wall): text 0.910, records 0.944, random 1.022, all within 1.03.
+
+**What the factorial attributes, read on the levers module (`PL4`), never summed.**
+- **The 2W window buys the peak-RSS relief and pays the wall.** `PW2/PL4` is 1.080 [1.054, 1.106] at
+  10 threads and 1.040 at 6, with peak RSS 0.846. Halving the look-ahead removes about 15 MiB of
+  resident decoded blocks and costs workers stalls.
+- **Incremental discovery alone is wall-neutral and memory-neutral.** `PI4/PL4` is 1.006
+  [0.995, 1.017] in wall, 0.995 in RSS and +0.05 [−0.04, +0.14] GB in DRAM. The up-front whole-input
+  scan is not where PSHL's peak memory or its extra DRAM lives.
+- **The two interact.** The wall interaction is 0.963: with incremental discovery the window costs
+  4.6% (`PI2/PL4` 1.046) instead of 8.0%. DRAM falls only when both are on (`PI2−PL4` −0.16
+  [−0.25, −0.08] GB, where each lever alone is +0.05 and +0.06). Even so, `PI2` removes about 0.39 of
+  the 1.25 GB a decode that `PSHL` moves beyond the stream decoder.
+- **Origin DIFFERS** (`PL4/PSHL` 0.980, interval touching 1.000), so these ratios describe the
+  levers module, and the verdicts compare `PI2` with `PSHL` directly, as frozen.
+
+**What follows (frozen rule): TRADE and SLOWER make this a scoped result.** The levers do not advance
+toward `pooled.rs`, and no composition is licensed by this rule. The responsible lever is the 2W window
+(wall), and incremental discovery is neutral. Do not repeat this grid unchanged. Answer to the preference's
+joint question, as far as this run goes: reduced look-ahead plus incremental discovery do jointly
+reduce PSHL's peak RSS (−16%) and DRAM (−0.39 GB), but not for free in wall time. The 10-thread cost
+is unresolved and the 6-thread cost is resolved at about 2.5%. Reduced *worker scratch*, which this run did not
+vary, is the separate `pshl-flat-tour-i9` question. There `OSF` cut DRAM 9.7% at 0.856× wall. These
+are different runs against different PSHL baselines, and they are not to be added.

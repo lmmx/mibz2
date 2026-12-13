@@ -51,6 +51,11 @@ pooled-division = []
 # the src port of decoder-composition--compact-flat-production-port. Never a default. Remove with
 # that investigation's verdict, or promote under its own adoption claim
 compact-flat = []
+# Research: out-scratch flat spelling and the out-tail paged tour (src/open/endpoint/out_scratch_flat.rs,
+# src/open/out_tail_tour.rs), the src port of decoder-composition--osf-production-port (#3200's OSF,
+# the only paid win in bench-pshl-flat-tour-i9). Never a default. Remove with that investigation's
+# verdict, or promote under its own adoption claim
+out-scratch-flat = []
 # The Python bindings (pyproject.toml's maturin build): shipped, not research
 python = ["dep:pyo3"]
 # The parallel decoder's timeline (src/trace.rs), for examples/occupancy.rs (#39): the

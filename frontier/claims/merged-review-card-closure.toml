@@ -1,0 +1,44 @@
+id = "merged-review-card-closure"
+title = "Give a review card whose PR already merged a route to done"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["frontier/tools/frontier.py", "tests/test_frontier.py"]
+mechanisms = ["merged-review-closure"]
+regulates = ["integration", "recovery"]
+needs_louis = ""
+question = """
+Incident 2026-12-08T202617Z-db371c, re-verified 13 December 2026 on master 9ddd61d8. A card left at
+`status = "review"` after its stored PR merged has no acquisition route that can set it to done.
+`claim ID` refuses ("is review, not open (a consolidation decision takes --consolidate)"),
+`claim ID --consolidate` refuses ("is review, not open or idea or blocked"; `claim`, the `allowed`
+tuple), and `take-review` refuses because the PR is closed. `review_projection` then shows the card as
+"(stale pointer)" for good. Live instances at 9ddd61d8: `pulse-local-custody-barrier` (pr 1808, merged),
+`take-review-post-merge-owner-step` (pr 2734, merged), `workstation-duration-pressure` (pr 2253, merged).
+
+Find the smallest legitimate route: for example, let `claim --consolidate` take a review card only when
+its stored PR is verified merged with its merge commit on origin/master, so the holder records one
+bounded disposition (done with the merged evidence, or retain/narrow if the merge did not discharge
+done_when). Keep every other refusal: an open or unverifiable PR, a live hold, needs_louis, an open
+flag, quiet/drain.
+"""
+why = """
+Stale review pointers are permanent noise in brief and in the regulatory projection, and they keep
+their owned paths looking active. Nothing can retire them today without bypassing ownership.
+"""
+stop_test = """
+Frozen hermetic fixtures in tests/test_frontier.py before editing: (1) a review card whose stored PR is
+merged with the merge commit on origin/master is acquired by `claim --consolidate`, and its card-only
+done disposition passes verify and check; (2) the same card with an open PR, a closed-unmerged PR, or a
+merge commit not on origin/master still refuses with the existing messages; (3) needs_louis, an open
+flag, a live hold, and quiet/drain still refuse; (4) every existing frontier test passes unchanged.
+Independent exact-head review before merge.
+"""
+done_when = """
+The change merged with those fixtures. The three live cards above are dispositioned through the new
+route, or a precise, evidenced reason why one still refuses.
+"""
+premises = ["frontier/tools/frontier.py"]
+links = ["frontier/claims/pulse-local-custody-barrier.toml", "frontier/claims/take-review-post-merge-owner-step.toml", "frontier/claims/workstation-duration-pressure.toml"]
