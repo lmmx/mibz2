@@ -1,0 +1,13 @@
+id = "decoder-composition--process-clock-staleness"
+holder = "claude-code"
+instance = "72022fb0eedd7f95"
+session = "ec17a4177328"
+claimed_at = "2026-12-13T02:01:38+00:00"
+expires = "2026-12-13T05:01:38+00:00"
+owned_paths = ["research/composition-probes/process-clock-staleness/"]
+mechanisms = ["process-cpu-clock-boundary-staleness"]
+programmes = ["decoder-composition"]
+question = "Is the #3151 clock-control overrun (process CPU > 4x wall in 48/48 windows) caused by Linux leaving other running threads' runtime unaccounted until a tick, with a fresh closing and stale opening boundary? One frozen three-arm local control."
+checkpoint = "work"
+base = "b43fd284502fadd4cf926a2d990bfa3b3196bb70"
+released = false
