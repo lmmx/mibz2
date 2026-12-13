@@ -42,7 +42,11 @@ impl Fold<'_> {
             let mut rest = x;
             while !rest.is_empty() {
                 let n = rest.len().min(raw.len() - at);
-                assert!(rest[..n] == raw[at..at + n], "byte mismatch at {}", self.bytes);
+                assert!(
+                    rest[..n] == raw[at..at + n],
+                    "byte mismatch at {}",
+                    self.bytes
+                );
                 rest = &rest[n..];
                 at = 0;
             }
@@ -120,7 +124,10 @@ fn decode(data: &[u8], route: &str, f: &mut Fold) -> bool {
 
 fn main() {
     let a: Vec<String> = std::env::args().collect();
-    assert!(a.len() == 5 || a.len() == 6, "usage: driver CORPUS COPIES ROUTE PASSES [RAW]");
+    assert!(
+        a.len() == 5 || a.len() == 6,
+        "usage: driver CORPUS COPIES ROUTE PASSES [RAW]"
+    );
     let one = fs::read(&a[1]).expect("corpus");
     let copies: usize = a[2].parse().unwrap();
     let route = a[3].as_str();
@@ -133,19 +140,42 @@ fn main() {
     mibz2::pshl_arm_configure();
     let raw = a.get(5).map(|p| fs::read(p).expect("raw"));
     if let Some(raw) = raw.as_deref() {
-        let mut f = Fold { bytes: 0, blocks: 0, sum: 0, raw: Some(raw) };
+        let mut f = Fold {
+            bytes: 0,
+            blocks: 0,
+            sum: 0,
+            raw: Some(raw),
+        };
         let fb = decode(&data, route, &mut f);
         assert_eq!(f.bytes, raw.len() * copies, "length");
-        println!("pass 0 0 0 {} {} {} {}", f.bytes, f.blocks, f.sum, u8::from(fb));
+        println!(
+            "pass 0 0 0 {} {} {} {}",
+            f.bytes,
+            f.blocks,
+            f.sum,
+            u8::from(fb)
+        );
     } else {
         for i in 0..passes {
-            let mut f = Fold { bytes: 0, blocks: 0, sum: 0, raw: None };
+            let mut f = Fold {
+                bytes: 0,
+                blocks: 0,
+                sum: 0,
+                raw: None,
+            };
             let c0 = cpu_ticks();
             let t0 = Instant::now();
             let fb = decode(&data, route, &mut f);
             let ns = t0.elapsed().as_nanos();
             let c1 = cpu_ticks();
-            println!("pass {i} {ns} {} {} {} {} {}", c1 - c0, f.bytes, f.blocks, f.sum, u8::from(fb));
+            println!(
+                "pass {i} {ns} {} {} {} {} {}",
+                c1 - c0,
+                f.bytes,
+                f.blocks,
+                f.sum,
+                u8::from(fb)
+            );
         }
     }
     println!("hwm_kb {}", hwm_kb());

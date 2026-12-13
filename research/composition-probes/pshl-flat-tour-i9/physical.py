@@ -28,7 +28,7 @@ ROOT = HERE.parents[2]
 BIN = ROOT / "target" / "pshl-flat-tour" / "bin"
 BASE = "S"
 REFERENCE = "FT"
-CANDIDATES = ["OSF", "IFPT", "SLF", "QT", "CFPT", "CF", "G32"]
+CANDIDATES = ["OSF", "IFPT", "SLF", "CFPT", "CF", "G32"]
 ARMS = [BASE, REFERENCE, *CANDIDATES]
 WIKI = "corpora/wikidata.bz2"
 CORPORA = {
@@ -59,15 +59,18 @@ CHILD_TIMEOUT = 300
 
 
 def require(ok, what):
+    """Raise ValueError(what) unless ok."""
     if not ok:
         raise ValueError(what)
 
 
 def sha(b):
+    """Lowercase hex SHA-256 of bytes."""
     return hashlib.sha256(b).hexdigest()
 
 
 def temperature():
+    """The hottest package temperature in degrees C, or None if unreadable."""
     vals = []
     for d in Path("/sys/class/hwmon").glob("hwmon*"):
         try:
@@ -82,9 +85,12 @@ def temperature():
 
 
 def host(vm):
+    """The host, toolchain and checkout record this run is bound to."""
     out = lambda *c: sp.run(c, capture_output=True, text=True, cwd=ROOT).stdout.strip()  # noqa: E731
     cpu = Path("/proc/cpuinfo").read_text()
-    pick = lambda k: next((l.split(":", 1)[1].strip() for l in cpu.splitlines() if l.startswith(k)), "")  # noqa: E731,E741
+    pick = lambda k: next(
+        (l.split(":", 1)[1].strip() for l in cpu.splitlines() if l.startswith(k)), ""
+    )  # noqa: E731,E741
     return {
         "vm": vm,
         "model": pick("model name"),
@@ -98,6 +104,7 @@ def host(vm):
 
 
 def check_host(h):
+    """Refuse any host but the clean registered i9 (skipped for the cloud screen)."""
     if h["vm"]:
         return
     require("i9-10900K" in h["model"] and h["vendor"] == "GenuineIntel", "processor")
@@ -129,19 +136,28 @@ def child(arm, corpus, copies, route, passes, raw=None):
 
 
 def parse_passes(lines):
+    """The driver's pass rows and its VmHWM from its stdout lines."""
     rows = []
     for ln in lines:
         f = ln.split()
         if f and f[0] == "pass":
-            rows.append(dict(zip(("i", "ns", "ticks", "bytes", "blocks", "fold", "fallback"), map(int, f[1:]))))
+            rows.append(
+                dict(
+                    zip(
+                        ("i", "ns", "ticks", "bytes", "blocks", "fold", "fallback"), map(int, f[1:])
+                    )
+                )
+            )
     hwm = [int(ln.split()[1]) for ln in lines if ln.startswith("hwm_kb ")]
     require(len(hwm) == 1, "missing hwm")
     return rows, hwm[0]
 
 
 def damaged_inputs(out):
-    """Deterministic truncations and payload bit flips of text x1 and the first Wikidata
-    stream, so damaged BWT columns reach every arm's inversion; S's reply is the reference."""
+    """Deterministic truncations and payload bit flips of text x1 and Wikidata's first stream.
+
+    Damaged BWT columns so reach every arm's inversion; S's reply is the reference.
+    """
     rng = random.Random(SEED)
     srcs = [
         (ROOT / CELLS[3][1]).read_bytes(),
@@ -165,8 +181,11 @@ def damaged_inputs(out):
 
 
 def verify(out, vm, log):
-    """Byte exactness against libbzip2 and damaged-input parity with S. An arm that fails is
-    disqualified (logged, never timed); S failing, or a missing corpus, voids the run."""
+    """Byte exactness against libbzip2 and damaged-input parity with S.
+
+    An arm that fails is disqualified (logged, never timed); S failing, or a missing corpus,
+    voids the run.
+    """
     raws = {}
     for c, want in CORPORA.items():
         data = (ROOT / c).read_bytes()
@@ -182,8 +201,19 @@ def verify(out, vm, log):
             lines, rc, _, err = child(arm, corpus, copies, rt, 1, raws[corpus])
             rows = parse_passes(lines)[0] if rc == 0 else []
             ok = rc == 0 and len(rows) == 1 and rows[0]["fallback"] == 0
-            log({"kind": "exact", "arm": arm, "corpus": corpus, "copies": copies, "route": rt, "ok": ok,
-                 "rc": rc, "err": err[-400:], **(rows[0] if rows else {})})
+            log(
+                {
+                    "kind": "exact",
+                    "arm": arm,
+                    "corpus": corpus,
+                    "copies": copies,
+                    "route": rt,
+                    "ok": ok,
+                    "rc": rc,
+                    "err": err[-400:],
+                    **(rows[0] if rows else {}),
+                }
+            )
             if not ok:
                 bad.setdefault(arm, []).append(f"exact {Path(corpus).stem} {rt}")
     for p in damaged_inputs(out):
@@ -199,9 +229,17 @@ def verify(out, vm, log):
             for arm, rep in replies.items():
                 if rep != ref:
                     bad.setdefault(arm, []).append(f"damaged {p.name} {rt}")
-            log({"kind": "damaged", "input": p.name, "route": rt, "rc": ref[0], "reply": ref[1],
-                 "differ": sorted(a for a, rep in replies.items() if rep != ref),
-                 "replies": {a: list(rep) for a, rep in replies.items() if rep != ref}})
+            log(
+                {
+                    "kind": "damaged",
+                    "input": p.name,
+                    "route": rt,
+                    "rc": ref[0],
+                    "reply": ref[1],
+                    "differ": sorted(a for a, rep in replies.items() if rep != ref),
+                    "replies": {a: list(rep) for a, rep in replies.items() if rep != ref},
+                }
+            )
     require(BASE not in bad, f"stock failed verification {bad.get(BASE)}")
     for arm, what in bad.items():
         log({"kind": "disqualified", "arm": arm, "what": what})
@@ -209,6 +247,7 @@ def verify(out, vm, log):
 
 
 def timed(cells, rounds, log, arms_ok):
+    """Paired rounds: each cell and arm order shuffled per round, one fresh child each."""
     for r in range(1, rounds + 1):
         rng = random.Random(SEED + r)
         order = cells[:]
@@ -225,12 +264,28 @@ def timed(cells, rounds, log, arms_ok):
                 rows, hwm = parse_passes(lines)
                 require(len(rows) == 2, "passes")
                 x = rows[1]
-                log({"kind": "timed", "round": r, "cell": name, "arm": arm, "ns": x["ns"], "ticks": x["ticks"],
-                     "child_cpu_s": cpu, "hwm_kb": hwm, "bytes": x["bytes"], "blocks": x["blocks"],
-                     "fold": x["fold"], "fallback": x["fallback"], "warm_fold": rows[0]["fold"], "temp": t0})
+                log(
+                    {
+                        "kind": "timed",
+                        "round": r,
+                        "cell": name,
+                        "arm": arm,
+                        "ns": x["ns"],
+                        "ticks": x["ticks"],
+                        "child_cpu_s": cpu,
+                        "hwm_kb": hwm,
+                        "bytes": x["bytes"],
+                        "blocks": x["blocks"],
+                        "fold": x["fold"],
+                        "fallback": x["fallback"],
+                        "warm_fold": rows[0]["fold"],
+                        "temp": t0,
+                    }
+                )
 
 
 def parse_imc(text):
+    """Total memory-controller bytes from perf's CSV output."""
     counts = {}
     for line in text.splitlines():
         f = [s.strip() for s in line.split(",")]
@@ -243,15 +298,24 @@ def parse_imc(text):
 
 
 def perf_wrap(cmd):
+    """Run a command under system-wide IMC counting; return (seconds, result)."""
     t0 = time.monotonic()
-    p = sp.run(["perf", "stat", "-a", "-x,", "-e", ",".join(EVENTS), "--", *cmd],
-               capture_output=True, text=True, cwd=ROOT, timeout=CHILD_TIMEOUT)
+    p = sp.run(
+        ["perf", "stat", "-a", "-x,", "-e", ",".join(EVENTS), "--", *cmd],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+        timeout=CHILD_TIMEOUT,
+    )
     return time.monotonic() - t0, p
 
 
 def imc(log, arms_ok):
-    """Whole-machine memory-controller bytes per decode, idle-corrected: one child of one warm
-    and IMC_PASSES timed passes on the primary cell, beside an idle reading of its own."""
+    """Whole-machine memory-controller bytes per decode, idle-corrected.
+
+    Each reading is one child of one warm and IMC_PASSES timed passes on the primary cell,
+    beside an idle reading of its own.
+    """
     name, corpus, copies, route = CELLS[0]
     for r in range(1, IMC_ROUNDS + 1):
         arms = ARMS[:]
@@ -261,17 +325,33 @@ def imc(log, arms_ok):
                 continue
             idle_s, idle = perf_wrap(["sleep", "0.5"])
             require(idle.returncode == 0, "perf idle")
-            busy_s, busy = perf_wrap([str(BIN / arm), str(ROOT / corpus), str(copies), route, str(IMC_PASSES + 1)])
+            busy_s, busy = perf_wrap(
+                [str(BIN / arm), str(ROOT / corpus), str(copies), route, str(IMC_PASSES + 1)]
+            )
             require(busy.returncode == 0, f"perf busy {arm}")
             rows, _ = parse_passes(busy.stdout.splitlines())
-            require(len(rows) == IMC_PASSES + 1 and all((x["bytes"], x["blocks"], x["fold"]) == X4 for x in rows), "IMC parity")
+            require(
+                len(rows) == IMC_PASSES + 1
+                and all((x["bytes"], x["blocks"], x["fold"]) == X4 for x in rows),
+                "IMC parity",
+            )
             rate = parse_imc(idle.stderr) / idle_s
             total = parse_imc(busy.stderr) - rate * busy_s
-            log({"kind": "imc", "round": r, "arm": arm, "busy_s": busy_s, "idle_s": idle_s,
-                 "bytes_per_decode": total / (IMC_PASSES + 1), "decode_ns": [x["ns"] for x in rows]})
+            log(
+                {
+                    "kind": "imc",
+                    "round": r,
+                    "arm": arm,
+                    "busy_s": busy_s,
+                    "idle_s": idle_s,
+                    "bytes_per_decode": total / (IMC_PASSES + 1),
+                    "decode_ns": [x["ns"] for x in rows],
+                }
+            )
 
 
 def run(out, vm):
+    """Build, verify, time and count, then score."""
     out.mkdir(parents=True, exist_ok=True)
     h = host(vm)
     check_host(h)
@@ -282,7 +362,12 @@ def run(out, vm):
         fh.write(json.dumps(x) + "\n")
         fh.flush()
 
-    built = sp.run([sys.executable, "-B", str(HERE / "build.py"), *ARMS], capture_output=True, text=True, cwd=ROOT)
+    built = sp.run(
+        [sys.executable, "-B", str(HERE / "build.py"), *ARMS],
+        capture_output=True,
+        text=True,
+        cwd=ROOT,
+    )
     (out / "build.log").write_text(built.stdout + built.stderr)
     require(built.returncode == 0, "build")
     h["binaries"] = {a: sha((BIN / a).read_bytes()) for a in ARMS}
@@ -301,6 +386,7 @@ def run(out, vm):
 
 
 def paired(rows, cell, arm, ref, key):
+    """Per-round ratios of key, arm against ref, within one cell."""
     by = {}
     for x in rows:
         if x["cell"] == cell:
@@ -310,6 +396,7 @@ def paired(rows, cell, arm, ref, key):
 
 
 def geo_ci(ratios):
+    """Geometric mean of ratios and its 95% t-interval."""
     t975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179]
     logs = [math.log(r) for r in ratios]
     m = statistics.fmean(logs)
@@ -351,7 +438,10 @@ def score(out):
             void.append(f"x4 parity {x['arm']} {x['cell']}")
     primary = cells[0][0]
     if not vm:
-        temps = {a: [x["temp"] for x in timed_rows if x["arm"] == a and x["cell"] == primary] for a in ok_arms}
+        temps = {
+            a: [x["temp"] for x in timed_rows if x["arm"] == a and x["cell"] == primary]
+            for a in ok_arms
+        }
         if any(t is None for v in temps.values() for t in v):
             void.append("unreadable package temperature")
         else:
@@ -368,7 +458,9 @@ def score(out):
             v = [x["bytes_per_decode"] for x in imc_rows if x["arm"] == a]
             imc_med[a] = statistics.median(v) if v else float("nan")
     summary = {"vm": vm, "pin": h["pin"], "void": sorted(set(void)), "disqualified": dq, "arms": {}}
-    med = lambda c, a, k: statistics.median([x[k] for x in timed_rows if x["cell"] == c and x["arm"] == a])  # noqa: E731
+    med = lambda c, a, k: statistics.median(
+        [x[k] for x in timed_rows if x["cell"] == c and x["arm"] == a]
+    )  # noqa: E731
     for a in ok_arms:
         s = {}
         for c in cells:
@@ -377,11 +469,19 @@ def score(out):
             s[n] = {
                 "wall_ms": med(n, a, "ns") / 1e6,
                 "wall_ratio": w,
-                "ticks_ratio": statistics.median(paired(timed_rows, n, a, BASE, "ticks")) if a != BASE else 1,
-                "cpu_ratio": statistics.median(paired(timed_rows, n, a, BASE, "child_cpu_s")) if a != BASE else 1,
-                "hwm_ratio": statistics.median(paired(timed_rows, n, a, BASE, "hwm_kb")) if a != BASE else 1,
+                "ticks_ratio": statistics.median(paired(timed_rows, n, a, BASE, "ticks"))
+                if a != BASE
+                else 1,
+                "cpu_ratio": statistics.median(paired(timed_rows, n, a, BASE, "child_cpu_s"))
+                if a != BASE
+                else 1,
+                "hwm_ratio": statistics.median(paired(timed_rows, n, a, BASE, "hwm_kb"))
+                if a != BASE
+                else 1,
                 "hwm_mib": med(n, a, "hwm_kb") / 1024,
-                "wins": sum(r < 1 for r in paired(timed_rows, n, a, BASE, "ns")) if a != BASE else None,
+                "wins": sum(r < 1 for r in paired(timed_rows, n, a, BASE, "ns"))
+                if a != BASE
+                else None,
             }
         if not vm:
             s["imc_gb"] = imc_med[a] / 1e9
@@ -418,15 +518,28 @@ def score(out):
     for a in winners:
         if a != leader:
             g, lo, hi = geo_ci(paired(timed_rows, primary, a, leader, "ns"))
-            overlap[a] = ("BEHIND-LEADER" if lo > 1 else "TIED-WITH-LEADER", round(g, 4), round(lo, 4), round(hi, 4))
+            overlap[a] = (
+                "BEHIND-LEADER" if lo > 1 else "TIED-WITH-LEADER",
+                round(g, 4),
+                round(lo, 4),
+                round(hi, 4),
+            )
     summary.update(verdicts=verdicts, leader=leader, overlap=overlap)
-    status = "VOID: " + "; ".join(sorted(set(void))) if void else ("VM SCREEN (no physical verdict)" if vm else "VALID")
+    status = (
+        "VOID: " + "; ".join(sorted(set(void)))
+        if void
+        else ("VM SCREEN (no physical verdict)" if vm else "VALID")
+    )
     lines.append(status)
     lines.append(f"pin {h['pin']} host {h['model']}")
-    lines.append(f"primary {primary}: base {BASE} {summary['arms'][BASE][primary]['wall_ms']:.2f} ms")
+    lines.append(
+        f"primary {primary}: base {BASE} {summary['arms'][BASE][primary]['wall_ms']:.2f} ms"
+    )
     for a in [REFERENCE, *CANDIDATES]:
         if a in dq:
-            lines.append(f"{a:5s} DISQUALIFIED {'; '.join(dq[a][:4])}{' ...' if len(dq[a]) > 4 else ''}")
+            lines.append(
+                f"{a:5s} DISQUALIFIED {'; '.join(dq[a][:4])}{' ...' if len(dq[a]) > 4 else ''}"
+            )
             continue
         s = summary["arms"][a]
         g, lo, hi = s[primary]["wall_ratio"]
@@ -444,6 +557,7 @@ def score(out):
 
 
 def main():
+    """Command-line entry point."""
     cmd, out = sys.argv[1], Path(sys.argv[2])
     if cmd == "run":
         run(out, "--vm" in sys.argv)

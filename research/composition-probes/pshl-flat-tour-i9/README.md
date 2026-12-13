@@ -32,10 +32,50 @@ own mode switch, as they were measured.
 | `OSF` | #3200 | `OutScratchFlat` + `OutTailU16_V2` (`OT2_U16_OSF`) |
 | `IFPT` | #3199 | `Inline3-CompactFlat` + `fallback.tt` `PagedTour` (`IF_PT`) |
 | `SLF` | #3201 | `Reclaim-Flat` + disjoint-lifetime `TM-Pool` (`SLF_Pool`) |
-| `QT` | #3204 (open PR, `79c9a6bf`) | `QuantumTag` literal-coalesced paged tour + shared-pool compact flat (`QT_FlatComp`) |
 | `CFPT` | #3202 | `CompactFlat` + shared-arena paged `u16` tour (`CF_PT16S`) |
 | `CF` | #3203 | `CompactFlat` alone, stock walk (`cf`) |
 | `G32` | #3194 | guarded 32-byte pool + Tour (`Flat-G32-Tour`) |
+
+`QT` (#3204's `QT_FlatComp`, open PR at `79c9a6bf`) ran in the cloud screen below and is not a
+physical arm: its source is not on master, and the screen already places it behind the leaders
+(`QT`/`OSF` 1.129 [1.065, 1.197]) with no pool gain over stock.
+
+## Cloud screen (13 December, before registration; no physical verdict)
+
+`physical.py run DIR --vm` at master `61de4015` on a 4-vCPU Xeon VM: the same build, verification
+and paired timing, primary cell at 4 threads (3 workers), 5 rounds, no IMC panel. Records:
+[`results/screen1_records.jsonl`](results/screen1_records.jsonl),
+[`results/screen1_outcome.txt`](results/screen1_outcome.txt).
+
+- **Every arm is exact.** 54/54 byte-exact decodes against libbzip2 (Wikidata ×4 pool, ×1 `seq`,
+  four guards) and 48/48 damaged-input replies identical to `S` (exit, error, partial bytes and
+  fold) through `seq` and the pool. Half the damaged inputs reach inversion and fail on block CRC;
+  every overlay reproduces stock's computed CRC exactly and none panics, so the internal-test
+  failures reported for `QT` and `SLF` (adversarial-column `no cap`, the short-dedup statistic)
+  are not reachable as a decode difference here. That is evidence about decode, not a repair of
+  those unit-test contracts, which an adoption port still owes.
+- **Wikidata ×4, pool (paired wall vs `S`, 5/5 rounds unless stated; peak RSS vs `S`):**
+
+  | arm | wall ratio [95%] | CPU (ticks) | peak RSS |
+  |---|---|---|---|
+  | `G32` | 0.8893 [0.8643, 0.9150] | 0.899 | 1.073 |
+  | `OSF` | 0.8990 [0.8861, 0.9120] | 0.901 | **0.975** |
+  | `SLF` | 0.9016 [0.8804, 0.9234] | 0.913 | 1.022 |
+  | `CFPT` | 0.9176 [0.8746, 0.9627] | 0.913 | 1.023 |
+  | `IFPT` | 0.9223 [0.9032, 0.9419] | 0.920 | 1.067 |
+  | `FT` (ref.) | 0.9322 [0.8265, 1.0514] (4/5) | 0.901 | 1.097 |
+  | `CF` | 0.9731 [0.9523, 0.9943] | 0.980 | 1.027 |
+  | `QT` | 1.0150 [0.9584, 1.0750] (3/5) | 1.007 | 1.019 |
+
+- **Overlap, directly:** `G32`/`OSF` 0.989 [0.957, 1.022], `SLF`/`OSF` 1.003 [0.981, 1.026],
+  `CFPT`/`OSF` 1.021 [0.986, 1.056], `IFPT`/`OSF` 1.026 [0.998, 1.054]: the top four are not
+  separated by wall on the VM, while `CF` (1.082 [1.061, 1.104]) and `QT` are behind. `OSF` is the
+  only composition that lowers peak RSS (`G32` 5.8% above it, `SLF` 2.7%), so the physical
+  question is decided by memory traffic and scaling as much as by wall: exactly what the i9's IMC
+  panel and 4/20-thread cells measure.
+- The text guard (about 20 ms a decode) is noise-dominated here: round 5 inflates every arm
+  including the reference by 10–50%. The screen's text "costs" are not evidence; the i9 has 12
+  rounds and four guards.
 
 ## Frozen contract (physical)
 

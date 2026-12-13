@@ -2419,6 +2419,10 @@ bench-t116-i9-stage3:
 bench-t116-k4-l2-miss-price:
     bash research/composition-probes/t116-k4-l2-miss-price-recipe/physical.sh
 
+# Flat/Tour compositions head to head inside the fully paid pool (PSHL). Atomic diagnostic.
+bench-pshl-flat-tour-i9:
+    bash research/composition-probes/pshl-flat-tour-i9/physical.sh
+
 # Atomic diagnostic of ordered lending from supplied run-colour excursions.
 bench-island-loans-i9:
     bash research/composition-probes/island-loans-i9/physical.sh

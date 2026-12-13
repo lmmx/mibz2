@@ -66,13 +66,6 @@ ARMS = {
         ["overlay"],
         "acrt_configure(2);",
     ),
-    "QT": (
-        "quantum-tag-shared-pool-tour",
-        "patch_overlay",
-        False,
-        ["overlay", "arm_qt_flatcomp"],
-        "",
-    ),
     "CFPT": (
         "bounded-epoch-tour-compact-flat",
         "patch_overlay",
@@ -99,6 +92,7 @@ BUILDERS = {"side1-covering-guarded-pool": "build_track2.py"}
 
 
 def call(args):
+    """Run a command, echoing it, and raise on failure."""
     print("+", " ".join(map(str, args)), flush=True)
     subprocess.run(args, check=True)
 
@@ -113,10 +107,12 @@ def campaign(probe):
 
 
 def sha256(p):
+    """Lowercase hex SHA-256 of a file."""
     return hashlib.sha256(Path(p).read_bytes()).hexdigest()
 
 
 def build(arm):
+    """Build one arm's scratch crate and its driver; return the driver's path."""
     probe, patcher, arg, cfgs, shim = ARMS[arm]
     work = OUT / arm
     if work.exists():
@@ -137,15 +133,39 @@ def build(arm):
         f.write(f"\n#[doc(hidden)]\npub fn pshl_arm_configure() {{\n    {shim}\n}}\n")
     cfg = [x for c in cfgs for x in ("--cfg", c)]
     lib = work / "libmibz2.rlib"
-    call(["rustc", *FLAGS, *cfg, "--crate-type=rlib", "--crate-name=mibz2", src / "lib.rs", "-o", lib])
+    call(
+        [
+            "rustc",
+            *FLAGS,
+            *cfg,
+            "--crate-type=rlib",
+            "--crate-name=mibz2",
+            src / "lib.rs",
+            "-o",
+            lib,
+        ]
+    )
     exe = OUT / "bin" / arm
     exe.parent.mkdir(parents=True, exist_ok=True)
-    call(["rustc", *FLAGS, "-Clto=fat", *cfg, "--extern", f"mibz2={lib}", HERE / "driver.rs", "-o", exe])
+    call(
+        [
+            "rustc",
+            *FLAGS,
+            "-Clto=fat",
+            *cfg,
+            "--extern",
+            f"mibz2={lib}",
+            HERE / "driver.rs",
+            "-o",
+            exe,
+        ]
+    )
     print(f"BUILT {arm} {sha256(exe)}", flush=True)
     return exe
 
 
 def main():
+    """Command-line entry point."""
     for k in ("RUSTFLAGS", "CARGO_ENCODED_RUSTFLAGS"):
         if os.environ.get(k):
             raise SystemExit(f"{k} must be unset (baseline codegen)")
