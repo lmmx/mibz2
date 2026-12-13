@@ -1,0 +1,26 @@
+usage_usec 39828904233
+user_usec 36409593935
+system_usec 3419310297
+nice_usec 0
+nr_periods 410152
+nr_throttled 3827
+throttled_usec 130466631
+nr_bursts 0
+burst_usec 0
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+S phases 2373 model 47613984 first 208915 peak 900000
+F phases 594 model 47250819 first 1041691 peak 6299955
+B phases 360 model 47224417 first 1440850 peak 6300000
+P phases 365 model 47233694 first 208915 peak 6300000
+U phases 369 model 47199580 first 208915 peak 6300000
+W phases 62 model 50522108 first 822448 peak 3600138
+cpu 0 cpu 1 cpu 2 cpu 3
+usage_usec 39876341843
+user_usec 36454041394
+system_usec 3422300449
+nice_usec 0
+nr_periods 410404
+nr_throttled 3860
+throttled_usec 130771671
+nr_bursts 0
+burst_usec 0

@@ -31,7 +31,7 @@ Bytes discover(const V<Stripe>&p,u start,u length,Work&run){
             if(z.n>8){
                 z.index=owed.size();
                 owed.push_back(run.close(z.s,f.before));
-            }
+            }else if constexpr (requires {run.small(f.before);})run.small(f.before);
             z.s=left;
             x+=f.off;continue;
         }
