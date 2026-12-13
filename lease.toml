@@ -1,0 +1,13 @@
+id = "decoder-composition--pshl-discovery-scratch-joint"
+holder = "claude-code"
+instance = "054e46e8924874fa"
+session = "6ddf02fe8948"
+claimed_at = "2026-12-13T14:30:58+00:00"
+expires = "2026-12-13T22:30:58+00:00"
+owned_paths = ["research/composition-probes/pshl-discovery-scratch-joint/"]
+mechanisms = ["pshl-incremental-discovery-joint"]
+programmes = ["decoder-composition"]
+question = "Inside the shipped whole-block pool (PSHL, decode_pooled), does CP1_r1's incremental block discovery (#3198: zero-unsafe F4 stripes, header pre-certification, runt coalescing, 2*W window) transfer as a fully paid physical i9 gain, and do it and reduced worker scratch (OT2_U16_OSF, #3200) jointly relieve PSHL's memory costs? A 2x2 factorial {stock, OT2_U16_OSF} x {stock discovery, CP1_r1} measured as real combined execution (never summed percentages): elapsed, aggregate CPU, IMC traffic, peak RSS, worker scaling, byte-exact and malformed-input parity, text/records guards."
+checkpoint = "work"
+base = "61de4015bd98a962bd8a279854531d68ed410b44"
+released = false
