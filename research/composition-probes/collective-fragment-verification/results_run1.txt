@@ -1,0 +1,127 @@
+Kernels: clmul=true avx2=true | collect::has_clmul=true
+
+Building Priority-N (#3103) fragmented blocks across all 431 Wikidata blocks...
+=== CENSUS: Priority-N (#3103) Storage::Row ===
+blocks=431 total_bytes=209700196 total_pieces=3992660 mean_len=52.52B max_blk_bytes=900000 max_blk_pieces=22218
+early_pieces=2162394 early_bytes=125151265 physical_adjacent_joins=1041/3992229 (0.03%)
+stock_per_piece_table_lookups=191735268 vs whole_block_table_lookups=28004 (ratio=6846.7x) vs collective=0
+  len     0..16:    476119 pieces (11.92%),     3221692 bytes ( 1.54%)
+  len    17..32:    380847 pieces ( 9.54%),     8834763 bytes ( 4.21%)
+  len    33..64:   2205681 pieces (55.24%),   101544363 bytes (48.42%)
+  len   65..127:    748283 pieces (18.74%),    62428133 bytes (29.77%)
+  len  128..255:    170057 pieces ( 4.26%),    28298067 bytes (13.49%)
+  len 256..1023:     11084 pieces ( 0.28%),     4035218 bytes ( 1.92%)
+  len    >=1024:       589 pieces ( 0.01%),     1337960 bytes ( 0.64%)
+=== CENSUS: Priority-N (#3103) Storage::Stable ===
+blocks=431 total_bytes=209700196 total_pieces=3992660 mean_len=52.52B max_blk_bytes=900000 max_blk_pieces=22218
+early_pieces=2162394 early_bytes=125151265 physical_adjacent_joins=332331/3992229 (8.32%)
+stock_per_piece_table_lookups=191735268 vs whole_block_table_lookups=28004 (ratio=6846.7x) vs collective=0
+  len     0..16:    476119 pieces (11.92%),     3221692 bytes ( 1.54%)
+  len    17..32:    380847 pieces ( 9.54%),     8834763 bytes ( 4.21%)
+  len    33..64:   2205681 pieces (55.24%),   101544363 bytes (48.42%)
+  len   65..127:    748283 pieces (18.74%),    62428133 bytes (29.77%)
+  len  128..255:    170057 pieces ( 4.26%),    28298067 bytes (13.49%)
+  len 256..1023:     11084 pieces ( 0.28%),     4035218 bytes ( 1.92%)
+  len    >=1024:       589 pieces ( 0.01%),     1337960 bytes ( 0.64%)
+=== CENSUS: Priority-N (#3103) Storage::Natural ===
+blocks=431 total_bytes=209700196 total_pieces=3992660 mean_len=52.52B max_blk_bytes=900000 max_blk_pieces=22218
+early_pieces=2162394 early_bytes=125151265 physical_adjacent_joins=3992229/3992229 (100.00%)
+stock_per_piece_table_lookups=191735268 vs whole_block_table_lookups=28004 (ratio=6846.7x) vs collective=0
+  len     0..16:    476119 pieces (11.92%),     3221692 bytes ( 1.54%)
+  len    17..32:    380847 pieces ( 9.54%),     8834763 bytes ( 4.21%)
+  len    33..64:   2205681 pieces (55.24%),   101544363 bytes (48.42%)
+  len   65..127:    748283 pieces (18.74%),    62428133 bytes (29.77%)
+  len  128..255:    170057 pieces ( 4.26%),    28298067 bytes (13.49%)
+  len 256..1023:     11084 pieces ( 0.28%),     4035218 bytes ( 1.92%)
+  len    >=1024:       589 pieces ( 0.01%),     1337960 bytes ( 0.64%)
+
+Verifying 100% exact CRC-32 and Fold on all 431 blocks x 3 layouts x all mechanisms...
+  Priority-N Row: 431/431 blocks exact across all 10 arms, fold*4=2207528678264994632
+  Priority-N Stable: 431/431 blocks exact across all 10 arms, fold*4=2207528678264994632
+  Priority-N Natural: 431/431 blocks exact across all 10 arms, fold*4=2207528678264994632
+
+=== BENCH: Exp 1A: Priority-N (#3103, 3.99M pcs) Storage::Row — CRC-only (209.7 MB LLC-cold) (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+C0_whole_contiguous                   26.03ms [ 25.88,  27.02]    27.97ms      8.06
+C1_piece_stock_update_with           271.75ms [259.31, 278.54]   260.49ms      0.77
+M1_live_lane_64b_logical             171.28ms [170.65, 181.04]   171.89ms      1.22
+M2_l1_stitch_4k_logical              155.77ms [152.63, 156.89]   153.13ms      1.35
+M3_phys_bdr_full_paid                 82.53ms [ 79.98,  84.95]    79.97ms      2.54
+M4_phys_bdr_batch4_full_paid          83.90ms [ 83.72,  87.51]    83.93ms      2.50
+M5_digest_plus_horner_total           80.93ms [ 80.57,  82.64]    79.98ms      2.59
+M5_phase2_horner_only_0buf_read       18.34ms [ 18.12,  18.44]    19.86ms     11.44
+M6_early_late_hybrid_total            94.77ms [ 93.19,  95.52]    95.48ms      2.21
+M6_phase2_late_only_no_early_rd       62.04ms [ 61.52,  62.55]    59.99ms      3.38
+
+=== BENCH: Exp 1B: Priority-N (#3103, 3.99M pcs) Storage::Stable — CRC-only (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+C1_piece_stock_update_with           176.82ms [176.43, 178.01]   175.91ms      1.19
+M1_live_lane_64b_logical             107.16ms [107.06, 107.52]   107.88ms      1.96
+M2_l1_stitch_4k_logical               76.94ms [ 76.78,  77.70]    75.99ms      2.73
+M3_phys_bdr_full_paid                 82.82ms [ 82.69,  83.82]    83.78ms      2.53
+M4_phys_bdr_batch4_full_paid          88.94ms [ 88.73,  89.10]    87.95ms      2.36
+
+=== BENCH: Exp 1B: Priority-N (#3103, 3.99M pcs) Storage::Natural — CRC-only (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+C1_piece_stock_update_with           176.58ms [175.97, 177.94]   175.67ms      1.19
+M1_live_lane_64b_logical             107.67ms [106.06, 111.37]   107.85ms      1.95
+M2_l1_stitch_4k_logical               77.60ms [ 77.05,  78.99]    75.99ms      2.70
+M3_phys_bdr_full_paid                 80.50ms [ 80.00,  82.27]    79.95ms      2.60
+M4_phys_bdr_batch4_full_paid          89.67ms [ 88.55,  90.60]    90.29ms      2.34
+
+=== BENCH: Exp 1C: Priority-N (#3103, 3.99M pcs) Storage::Row — Joint CRC + Fold (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+F0_whole_unfused_crc_plus_fold        34.36ms [ 33.91,  34.71]    35.61ms      6.10
+F1_piece_unfused_stock_crc_fold      379.49ms [378.11, 383.01]   379.38ms      0.55
+F1b_piece_same_loop_stock            355.44ms [354.90, 357.03]   355.60ms      0.59
+F2_fused_live_lane_64b_fold          182.55ms [180.25, 184.08]   183.32ms      1.15
+F3_fused_l1_stitch_4k_fold           153.67ms [152.42, 155.43]   154.25ms      1.36
+F4_fused_phys_bdr_fold_0scatter      224.91ms [223.65, 225.53]   222.73ms      0.93
+
+=== BENCH: Exp 2: Priority-N (#3103) Storage::Row — L2/L3-Warm (4x per-block reps; divide ms by 4) (n=5 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+C0_whole_warm                         75.65ms [ 75.53,  75.82]    75.94ms      2.77
+C1_piece_stock_warm                  821.54ms [820.90, 827.49]   819.25ms      0.26
+M1_live_lane_64b_warm                480.89ms [480.11, 483.35]   479.58ms      0.44
+M3_phys_bdr_warm                     289.68ms [287.13, 289.77]   288.34ms      0.72
+M4_phys_bdr_batch4_warm              299.70ms [296.87, 300.65]   296.25ms      0.70
+F2_fused_live_lane_fold_warm         512.70ms [511.71, 513.27]   509.56ms      0.41
+F4_fused_phys_bdr_fold_warm          863.27ms [863.00, 864.93]   861.94ms      0.24
+
+Building #3102 deferred-placement witness blocks & real Spelling::render programs...
+=== CENSUS: Deferred-Placement Two-Order (#3102) Storage::Row ===
+blocks=431 total_bytes=209700196 total_pieces=12266 mean_len=17096.05B max_blk_bytes=900000 max_blk_pieces=79
+early_pieces=12266 early_bytes=209700196 physical_adjacent_joins=812/11835 (6.86%)
+stock_per_piece_table_lookups=1117156 vs whole_block_table_lookups=28004 (ratio=39.9x) vs collective=0
+  len     0..16:       371 pieces ( 3.02%),        3223 bytes ( 0.00%)
+  len    17..32:       225 pieces ( 1.83%),        5247 bytes ( 0.00%)
+  len    33..64:       136 pieces ( 1.11%),        6436 bytes ( 0.00%)
+  len   65..127:        75 pieces ( 0.61%),        7005 bytes ( 0.00%)
+  len  128..255:       138 pieces ( 1.13%),       26117 bytes ( 0.01%)
+  len 256..1023:       656 pieces ( 5.35%),      420561 bytes ( 0.20%)
+  len    >=1024:     10665 pieces (86.95%),   209231607 bytes (99.78%)
+  #3102 Witness: 431/431 blocks exact on BOTH order[0] & order[1] + Render-Fused! folds=[9775254206421024466, 5170300617206174751]
+
+=== BENCH: Exp 3A: Deferred-Placement (#3102, 12k pcs) — Verify & Fold (1 & 2 orders) (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+W_C0_whole_contiguous                 25.30ms [ 25.20,  25.38]    24.00ms      8.29
+W_C1_stock_1order                     28.69ms [ 28.24,  28.74]    28.00ms      7.31
+W_C1_stock_2orders                    48.12ms [ 48.04,  49.35]    47.95ms      4.36
+W_M1_live_lane_1order                 30.01ms [ 29.87,  30.71]    27.97ms      6.99
+W_M3_phys_bdr_1order                  30.04ms [ 29.85,  30.34]    31.74ms      6.98
+W_M5_digest_plus_horner_1order        33.81ms [ 33.68,  34.25]    35.45ms      6.20
+W_M5_digest_plus_horner_2orders       38.64ms [ 38.52,  39.11]    39.82ms      5.43
+W_M5_phase2_horner_only_1order         4.73ms [  4.70,   4.74]     3.99ms     44.36
+W_F1_stock_crc_plus_fold_1ord         33.91ms [ 33.55,  34.24]    36.00ms      6.18
+W_F2_fused_live_lane_fold_1ord        30.71ms [ 30.32,  30.91]    28.00ms      6.83
+W_F4_fused_phys_bdr_fold_1ord         41.59ms [ 41.39,  41.62]    43.80ms      5.04
+
+=== BENCH: Exp 3B: Real Spelling::render (Cursor::direct) + Verify — Fused vs Unfused (#3102) (n=9 interleaved rounds) ===
+Arm                                  Wall med      Wall [Q1, Q3]    CPU med GB/s (wall)
+R0_render_only_no_crc                 28.08ms [ 27.88,  28.20]    27.98ms      7.47
+R1_render_plus_stock_crc_1ord         44.40ms [ 44.19,  44.97]    43.99ms      4.72
+R1b_render_plus_stock_crc_2ord        62.57ms [ 62.02,  62.87]    63.53ms      3.35
+R2_render_plus_live_lane_1ord         48.12ms [ 47.26,  49.04]    47.97ms      4.36
+R3_render_plus_phys_bdr_1ord          49.43ms [ 48.82,  49.60]    47.94ms      4.24
+R4_render_fused_dig_horner_1ord       72.42ms [ 71.70,  74.37]    71.86ms      2.90
+R4b_render_fused_dig_horner_2ord      77.04ms [ 76.18,  77.96]    75.88ms      2.72
