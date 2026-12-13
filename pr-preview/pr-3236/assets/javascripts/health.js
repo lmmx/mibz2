@@ -345,8 +345,14 @@
   function load(root) {
     const repo = root.dataset.repo, branch = root.dataset.branch;
     const enc = encodeURIComponent(branch);
-    return getJSON(`${API}/repos/${repo}/commits?sha=${enc}&per_page=1`)
-      .then((c) => c[0].sha, () => null)
+    /* The API pins the observation's commit. A 404 means the branch holds no observation
+       yet: say so, rather than read an absent file. Any other failure (a rate limit, say)
+       falls back to the branch tip on raw.githubusercontent.com. */
+    return fetch(`${API}/repos/${repo}/commits?sha=${enc}&per_page=1`, { cache: "no-store" })
+      .then((r) => {
+        if (r.status === 404) throw new Error(`no observation has been published on ${branch} yet`);
+        return r.ok ? r.json().then((c) => c[0].sha, () => null) : null;
+      }, () => null)
       .then((sha) => {
         const ref = sha || branch;
         const ctx = { sha, rawBase: `${RAW}/${repo}/${ref}/`, blobBase: `https://github.com/${repo}/blob/${ref}/` };
