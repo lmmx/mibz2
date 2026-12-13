@@ -2426,3 +2426,7 @@ bench-island-loans-i9:
 # Does recorded symbol availability expose earlier ordered completion?
 bench-tour-release:
     bash research/composition-probes/tour-release/physical.sh
+
+# Supplied spelling under two cut policies, including the real borrower.
+bench-deferred-placement:
+    bash research/composition-probes/deferred-placement/physical.sh
