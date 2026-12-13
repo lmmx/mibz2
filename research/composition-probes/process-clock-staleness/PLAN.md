@@ -29,3 +29,18 @@ Otherwise NOT SUPPORTED, and the cause of the #3151 overrun remains unexplained.
 ## What a pass would mean
 
 The overrun would be a boundary artefact of the process clock and would say nothing about decoder service. The bias depends on which threads are running at each boundary, so a process-clock difference is trustworthy only when every thread is blocked, exited or has just refreshed itself at both ends. It would not rescue the #3151 process-CPU samples: their boundaries were not recorded with that information.
+
+## First run and frozen rescue
+
+The [first run](first/outcome.txt) on 13 December was **NOT SUPPORTED** under the rule above. Every arm violated an every-window bound: A had six negative windows down to −2.409 ms, B one at −3.974 ms, C one at −12.801 ms. The bound was written against 4 × wall. Descriptively, 15 of the 16 A/B violations coincide with summed thread time below 99.2% of the summed spans. Inside those windows a thread did not run (the VM quota and steal risk accepted above). That verdict stands.
+
+**Rescue, frozen before its run.** This uses a statistic that the loss of CPU cannot move, not the same rule again. For arms A and B only, residual = process difference − sum of the four thread-clock differences. Each worker's thread clock is read just after the opening barrier and just before the closing one, so both terms omit any CPU time a thread did not receive. The same `stale.cpp` and `run.sh` run once more into a new directory. C has no thread clocks and is not scored.
+
+SUPPORTED only if both hold:
+
+1. In A every residual lies in [−0.5 ms, 3·tick + 0.5 ms] and the median exceeds 0.5 ms.
+2. In B every |residual| ≤ 0.5 ms.
+
+Otherwise NOT SUPPORTED. One run, no exclusions or further rescues.
+
+Disclosure: after writing this rescue rule, and before committing it, `score2.py` was also run on the first run's data. There A passed (residual 0.325 to 11.812 ms, median 6.286). B failed criterion 2 on one window (max 0.972 ms, median 0.014). The rule was not changed after that view. Only the fresh run decides the rescue.
