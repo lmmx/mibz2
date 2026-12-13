@@ -1,0 +1,7 @@
+verified 431 blocks, 209700196 decoded bytes, 94839464 file bits
+blocks bytes calls copied groups dates model8 431 209700196 1962331 186630309 1603845 2373 24406788
+collapsed dates rejected
+S meetings, sum of max bytes, peak logically active bytes 2373 47613984 900000 lanes 491315/46742966 490530/46667038 490360/46626783 490126/46593522
+Q meetings, sum of max bytes, peak logically active bytes 2373 47613984 6299941 lanes 491315/46742966 490530/46667038 490360/46626783 490126/46593522
+F meetings, sum of max bytes, peak logically active bytes 594 47250819 6299941 lanes 491315/46742966 490530/46667038 490360/46626783 490126/46593522
+CPUs 0 1 2 3
