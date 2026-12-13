@@ -11,4 +11,4 @@ question = "Can an already visited strip exclude most costly negative address pr
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-12-2339-independent-share.md@dc85e46adceb91205e8940fd421ebd6f40e062b2"]
 checkpoint = "research/strip-absence"
 base = "dc85e46adceb91205e8940fd421ebd6f40e062b2"
-released = false
+released = true
