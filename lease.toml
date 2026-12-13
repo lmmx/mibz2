@@ -1,0 +1,12 @@
+id = "decoder-composition--tile-mask-through-worker"
+holder = "claude-code"
+instance = "aeb26bebe0ee34e0"
+session = "18208da77d95"
+claimed_at = "2026-12-13T01:50:52+00:00"
+expires = "2026-12-13T05:50:52+00:00"
+owned_paths = ["research/composition-probes/tile-mask-through-worker/"]
+mechanisms = ["tile-mask-symbol-recovery"]
+programmes = ["decoder-composition"]
+question = "Carried through a consumer that recovers every entropy symbol from raw bits, the boundary masks and code lengths (written independently from the definitions in research/foundations/tile, not from test_clock_tiles.cpp) and feeds the MTF/RLE2 inverse to full byte-exact output with CRCs, does Persistent II's fixed-window mask scanner M (eac80ebf) keep any of its 0.517x scanner lead over the stock scanner+worker on the pinned Wikidata, with tables, mask storage, retention and recovery all charged? Frozen rule before timing: VM paired rounds, single CPU, primary = median paired (M+recover)/(stock scan+symbol delivery) ratio; lead retained iff upper order-statistic bound < 1.00; otherwise preserve the negative. Local only, no queue spend unless a later registered recipe."
+base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
+released = false
