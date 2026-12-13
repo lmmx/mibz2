@@ -1,0 +1,1 @@
+16448 experiments, 626712 varying ranges, all offsets, unique destination tags
