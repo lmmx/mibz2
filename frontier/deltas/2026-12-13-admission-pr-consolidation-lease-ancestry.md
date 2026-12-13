@@ -1,6 +1,6 @@
 claim: admission-pr-consolidation-lease-ancestry
 by: claude-code
-outcome: review
+outcome: review (PR #3231)
 evidence: tests/test_frontier.py `test_take_review_recovers_admission_pr_with_finished_consolidation_lease` (frozen before the edit; on master 7171cff1 it fails with "PR head does not descend from the reserved work base")
 
 `take_review` already dropped a finished (released or expired) consolidation lease for an implementation PR of an open claim (#1653), because that lease reserved a decision on the card and its base is master at that decision, which an older PR need not descend from. The admission path (an `idea`/`blocked` claim whose exact-head PR is consolidation-shaped) kept the lease, so an admission PR whose consolidator released before integrating refused on producer-base ancestry permanently (incident 2026-12-03T002100Z-a6a2405, #2405).
