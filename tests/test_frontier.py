@@ -1586,6 +1586,67 @@ class TestFrontierStress(unittest.TestCase):
         self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
         self.assertNotIn("terminal", lease)
 
+    def _follow_up_pr43(self, author, pr):
+        """Push follow-up PR #43 re-declaring c1 under its own number; return (head43, pr43)."""
+        _git(author, "switch", "-c", "follow-up")
+        card = author / "frontier/claims/c1.toml"
+        card.write_text(card.read_text().replace("pr = 42", "pr = 43"))
+        (author / "follow-up.txt").write_text("follow-up repair\n")
+        _git(author, "add", str(card), "follow-up.txt")
+        _git(author, "commit", "-m", "follow-up under the same claim")
+        _git(author, "push", "origin", "HEAD:refs/pull/43/head")
+        head43 = _git(author, "rev-parse", "HEAD")
+        return head43, {**pr, "number": 43, "head": {"sha": head43}}
+
+    def test_follow_up_pr_after_closed_unmerged_terminal_is_recovered(self):
+        """Stop-test case (2), end to end: a lease terminal as closed-unmerged for #42 lets
+        take-review recover #43 only while #42 still reads closed and unmerged."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        closed = {**pr, "state": "closed", "merged": False}
+        with mock.patch.object(reviewer, "read_pr", return_value=closed):
+            reviewer.finish_review("c1", 42, head, cancelled=True)
+        finished = reviewer.holds()["c1"][1]
+        self.assertEqual((finished["released"], finished["pr"], finished["terminal"]),
+                         (True, 42, "closed-unmerged"))
+        head43, pr43 = self._follow_up_pr43(author, pr)
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        # #42 reopened, or reading merged, contradicts the recorded terminal: still refused.
+        for prev in ({**pr, "state": "open"}, {**closed, "merged": True}):
+            with mock.patch.object(fresh, "read_pr", side_effect=lambda n, p=prev: {42: p, 43: pr43}[n]):
+                with self.assertRaises(SystemExit) as cm:
+                    fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+            self.assertIn("different PR", str(cm.exception))
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: closed, 43: pr43}[n]):
+            fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        lease = fresh.holds()["c1"][1]
+        self.assertEqual((lease["phase"], lease["pr"], lease["pr_head"], lease["released"]),
+                         ("integration", 43, head43, False))
+        self.assertEqual((lease["producer"], lease["provenance"]), ("unattested", "unattested"))
+
+    def test_follow_up_pr_refused_when_recorded_merge_is_off_master(self):
+        """Stop-test case (4), end to end: #42 reads merged, but the lease's recorded merge SHA
+        is not on origin/master, so take-review keeps refusing #43."""
+        author, _, head, pr = self._submitted_review()
+        reviewer = _load_frontier_module(self.sb.clone("reviewer"))
+        with mock.patch.object(reviewer, "read_pr", return_value=pr):
+            reviewer.take_review("c1", 42, head, "reviewer", 1)
+        head43, pr43 = self._follow_up_pr43(author, pr)
+        # Record a terminal naming a commit that never reached master (#43's own head).
+        sha, lease = reviewer.holds()["c1"]
+        forged = {**lease, "released": True, "terminal": head43}
+        ok, out = reviewer.write_lease("c1", forged, sha, sha)
+        self.assertTrue(ok, out)
+        merged = {**pr, "state": "closed", "merged": True, "merge_commit_sha": head43}
+        fresh = _load_frontier_module(self.sb.clone("follow-up-reviewer"))
+        with mock.patch.object(fresh, "read_pr", side_effect=lambda n: {42: merged, 43: pr43}[n]):
+            with self.assertRaises(SystemExit) as cm:
+                fresh.take_review("c1", 43, head43, "fresh-reviewer", 1)
+        self.assertIn("different PR", str(cm.exception))
+        self.assertNotEqual(fresh.holds()["c1"][1].get("pr"), 43)
+
     def test_head_only_needs_louis_refuses_without_acknowledgement(self):
         """A needs_louis only the PR head sets names the post-merge route and acquires nothing."""
         _, _, head, pr = self._submitted_review(head_needs_louis="deploy after merge")
