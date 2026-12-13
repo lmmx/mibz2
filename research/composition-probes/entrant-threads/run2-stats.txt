@@ -1,0 +1,8 @@
+E1 median 1642.6 ms range 1568.1-1732.0
+I1 median 1548.3 ms range 1465.4-1655.7
+I16 median 691.0 ms range 633.7-720.8
+I8 median 686.0 ms range 659.0-756.6
+I1/E1: median 0.9571 3rd 0.9183 10th 0.9718 min 0.8816 max 0.9970
+I16/E1: median 0.4159 3rd 0.3961 10th 0.4333 min 0.3845 max 0.4597
+I8/E1: median 0.4205 3rd 0.4093 10th 0.4303 min 0.3964 max 0.4561
+primary I8/E1: GAIN (10th 0.4303 < 0.60)
