@@ -9,3 +9,6 @@ key = "ledger-ci-check--implement"
 next = "ordinary claim ledger-ci-check; rebase branch frontier/ledger-ci-require-pr (b517892a12) onto master, set card review/pr, open implementation PR; it needs independent exact-head review before integration (merge-gate change)"
 priority = 2
 state = "waiting"
+waiter_holder = "claude-code"
+waiter_session = "e7c500644f00"
+waiter_until = 1797178868
