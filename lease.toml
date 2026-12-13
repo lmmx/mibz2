@@ -11,4 +11,4 @@ question = "Can fallback.tt-backed PagedTour + Inline3-CompactFlat (LONG dedup p
 draws_on = ["research/composition-probes/flat-spelling-tour-factorial@878be5afb77376ff827b1bfedcd1369b18f02cad", "research/composition-probes/pool-vs-reader-regime@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@878be5afb77376ff827b1bfedcd1369b18f02cad", "docs/journal/2026-12-13-validation-and-implementation-review.md@878be5afb77376ff827b1bfedcd1369b18f02cad"]
 checkpoint = "research/fused-l1-tour-rle1-crc-inline3-flat"
 base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
-released = false
+released = true
