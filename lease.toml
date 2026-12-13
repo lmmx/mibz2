@@ -1,14 +1,14 @@
-id = "decoder-composition--out-tail-packed-tour-inline-flat"
+id = "decoder-composition--bounded-epoch-tour-compact-flat"
 holder = "antigravity"
-instance = "24ba366b6d894710"
-session = "28d0648756b1"
-claimed_at = "2026-12-13T12:34:37+00:00"
-expires = "2026-12-13T20:34:52+00:00"
-owned_paths = ["research/composition-probes/out-tail-packed-tour-inline-flat/"]
-mechanisms = ["out-tail-paged-packed-tour-rank-inline-flat"]
+instance = "d0f2f1b89adda5eb"
+session = "af768e514abc"
+claimed_at = "2026-12-13T12:35:07+00:00"
+expires = "2026-12-13T14:35:07+00:00"
+owned_paths = ["research/composition-probes/bounded-epoch-tour-compact-flat/"]
+mechanisms = ["epoch-direct-out-tour-selective-long-flat"]
 programmes = ["decoder-composition"]
-question = "Can an out-tail zero-allocation paged tour (reusing out[n-T..n] with tail evacuation; testing branchless u16, branchless 12-bit 4-codes-per-6B packing, and frontier-priority LIFO page recycling) composed with u128 inline-short / LONG-dedup Flat elimination and band-width frequency-ranked inline16[0..256] hot-packing preserve Flat x Tour's CPU gain inside public BzReader, seq, and decode_pooled (including PSHL/pool regime) while keeping walk+spelling RSS <= 1.00x stock?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+question = "Can L1-resident bounded-epoch direct-to-out touring (ET) and single-arena paged/variable-width packed touring (PT16/PT) composed with selective-LONG compact flat spelling (CF/CFS) preserve Flat x Tour super-additive CPU savings across seq, BzReader, and parallel-scan decode_pooled while eliminating Tour's 2.22 MiB/worker tape and Flat's 512 KiB spelling bloat?"
+draws_on = ["4a327771ec1e6b077b34280c8f324b43fb503606:research/composition-probes/bounded-epoch-tour-compact-flat/PROTOCOL.md", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/bounded-epoch-tour-compact-flat"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
-checkpoint = "research/out-tail-packed-tour-inline-flat"
