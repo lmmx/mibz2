@@ -7,4 +7,4 @@ expires = "2026-12-14T03:05:04+00:00"
 owned_paths = ["src/whole.rs", "research/decode-parallel-prefault-output", "bench/cooperative/bench-whole-output-prefault-i9.json"]
 mechanisms = ["decode-parallel-output-assembly"]
 base = "840f6722e3f0ce67050dd869c0595604ec3f8ded"
-released = false
+released = true
