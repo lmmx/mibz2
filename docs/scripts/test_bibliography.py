@@ -23,14 +23,12 @@ title = "Slashing the Time for BWT Inversion"
 authors = ["Juha Karkkainen", "Dominik Kempa", "Simon J. Puglisi"]
 year = 2012
 venue = "2012 Data Compression Conference"
-source = "Crossref"
 
 [[work]]
 ids = ["arxiv:1908.09125"]
 title = "When a Dollar Makes a BWT"
 authors = ["Sara Giuliani", "Zsuzsanna Lipták", "Francesco Masillo", "Romeo Rizzi"]
 year = 2019
-source = "DataCite"
 
 [[work]]
 ids = ["doi:10.1016/j.tcs.2020.10.999"]
@@ -38,17 +36,15 @@ title = "When a dollar makes a BWT"
 authors = ["Sara Giuliani", "Zsuzsanna Lipták", "Francesco Masillo", "Romeo Rizzi"]
 year = 2021
 venue = "Theoretical Computer Science"
-source = "Crossref"
 
 [[about]]
 work = "doi:10.1109/dcc.2012.18"
-aliases = ["KKP 2012"]
-relations = [
-  { kind = "shipped", evidence = "docs/scripts/bibliography.py", note = "interleaved traversals" },
-  { kind = "obstruction", evidence = "no/such/path.md", note = "Precopy" },
-  { kind = "measured", evidence = "research/x.hpp@45939f64a08db583b0d6ca61c4124495ac0c28cc", note = "kept on a research revision" },
-]
-note = "The super-alphabet is untested."
+aka = ["KKP 2012"]
+led_to = ["shipped", "obstruction"]
+context = '''
+Interleaved traversals of one inversion on one thread.
+Precopy was closed (#30).
+'''
 """
 
 
@@ -198,20 +194,17 @@ class Build(unittest.TestCase):
         slashing = next(l for l in self.section("Cited").split("\n- ") if "**Slashing" in l)
         self.assertIn("[2026-01-03-walk]", slashing)
 
-    def test_what_the_reading_led_to(self):
-        led = self.section("What the reading led to")
-        self.assertIn("**Slashing the Time for BWT Inversion** (2012)", led)
-        self.assertLess(
-            led.index("Shipped: interleaved"), led.index("Obstruction established: Precopy")
-        )
-        self.assertIn("(no/such/path.md (not found))", led)
-        self.assertIn("blob/master/docs/scripts/bibliography.py", led)
+    def test_what_the_research_used(self):
+        used = self.section("What the research used")
         self.assertIn(
-            "[research/x.hpp at 45939f64](https://github.com/lmmx/mibz2/blob/45939f64a08db583b0d6ca61c4124495ac0c28cc/research/x.hpp)",
-            led,
+            "- **Slashing the Time for BWT Inversion** (shipped, obstruction established): "
+            "Interleaved traversals of one inversion on one thread.",
+            used,
         )
-        self.assertNotIn("When a dollar", led)  # cited, but no record of what it led to
-        self.assertIn("Note: The super-alphabet is untested.", self.section("Cited"))
+        self.assertNotIn("When a dollar", used)  # cited, but nothing recorded as built on it
+        cited = self.section("Cited")
+        self.assertIn("Led to: Shipped, Obstruction established.", cited)
+        self.assertIn("Precopy was closed ([#30](https://github.com/lmmx/mibz2/pull/30)).", cited)
 
     def test_deterministic(self):
         self.assertEqual(self.page, bib.build(self.journal, self.curated))

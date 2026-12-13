@@ -258,11 +258,10 @@ class Work:
     authors: str = ""
     year: int | None = None
     venue: str = ""
-    source: str = ""
     mentions: set[str] = field(default_factory=set)
     names: set[tuple[str, int, bool]] = field(default_factory=set)  # (surname, year, first author?)
-    relations: list[dict] = field(default_factory=list)  # curated: what the reading led to
-    note: str = ""
+    led_to: list[str] = field(default_factory=list)  # curated: adopted, implemented, measured, ...
+    context: str = ""  # curated: what it gives us, where that went, what is open
 
 
 def entry_of(rel: str) -> str:
@@ -427,7 +426,7 @@ KINDS = {
 
 def alias_hits(journal: Path, about: list[dict]) -> dict[str, set[str]]:
     """Journal Markdown files naming a work by a curated alias ("AMAC", "Nishimoto–Tabei")."""
-    wanted = [(a["work"], name) for a in about for name in a.get("aliases", [])]
+    wanted = [(a["work"], name) for a in about for name in a.get("aka", [])]
     hits: dict[str, set[str]] = defaultdict(set)
     if not wanted:
         return hits
@@ -500,12 +499,11 @@ def merge(group: list[Work]) -> Work:
         ),
     )[0]
     out = Work(keys=[k for w in group for k in w.keys])
-    out.title, out.authors, out.year, out.venue, out.source = (
+    out.title, out.authors, out.year, out.venue = (
         lead.title,
         lead.authors,
         lead.year,
         lead.venue,
-        lead.source,
     )
     for w in group:
         out.seen.extend(w.seen)
@@ -528,7 +526,6 @@ def assemble(
         w.authors = ", ".join(authors) if isinstance(authors, list) else authors
         w.year = c.get("year")
         w.venue = c.get("venue", "")
-        w.source = c.get("source", "")
         w.mentions = set(c.get("mentions", []))
         works.append(w)
         for k in w.keys:
@@ -612,8 +609,8 @@ def assemble(
     for a in curated["about"]:
         target = next((w for w in works if a["work"] in w.keys), None)
         if target is not None:
-            target.relations.extend(a.get("relations", []))
-            target.note = a.get("note", target.note)
+            target.led_to = list(a.get("led_to", []))
+            target.context = a.get("context", "").strip()
     return [w for w in works if w.seen], unmatched
 
 
@@ -628,37 +625,12 @@ def entry_link(entry: str, journal: Path) -> str:
     return f"[{entry}]({REPO}/blob/master/docs/journal/{entry})"
 
 
-def evidence_link(evidence: str) -> str:
-    """A relation's evidence: a repository path, or a pull request as #N."""
-    if re.fullmatch(r"#\d+", evidence):
-        return f"[{evidence}]({REPO}/pull/{evidence[1:]})"
-    pinned = re.fullmatch(r"(.+)@([0-9a-f]{7,40})", evidence)
-    if pinned:
-        # a file kept on a preserved research revision rather than master
-        path, sha = pinned.groups()
-        return f"[{md_escape(path)} at {sha[:8]}]({REPO}/blob/{sha}/{path})"
-    path = ROOT / evidence
-    if path.is_dir():
-        return f"[{md_escape(evidence)}]({REPO}/tree/master/{evidence})"
-    if path.is_file():
-        return f"[{md_escape(evidence)}]({REPO}/blob/master/{evidence})"
-    return f"{md_escape(evidence)} (not found)"
-
-
-def relation_lines(w: Work) -> list[str]:
-    order = list(KINDS)
-    rels = sorted(
-        w.relations, key=lambda r: order.index(r["kind"]) if r["kind"] in order else len(order)
+def context_md(text: str) -> str:
+    """A curated context paragraph as Markdown, with #N made a link to that pull request."""
+    text = " ".join(text.split())
+    return re.sub(
+        r"(?<![\w\[/])#(\d+)\b", lambda m: f"[#{m.group(1)}]({REPO}/pull/{m.group(1)})", text
     )
-    return [
-        f"{KINDS.get(r['kind'], r['kind'])}: {md_escape(r.get('note', ''))}"
-        + (
-            f" ({', '.join(evidence_link(e) for e in ([r['evidence']] if isinstance(r['evidence'], str) else r['evidence']))})"
-            if r.get("evidence")
-            else ""
-        )
-        for r in rels
-    ]
 
 
 def md_escape(text: str) -> str:
@@ -686,10 +658,10 @@ def render_work(w: Work, journal: Path) -> str:
         line += f" {ids}"
     entries = sorted({entry_of(s.path) for s in w.seen})
     line += "  \n  Cited in " + ", ".join(entry_link(e, journal) for e in entries) + "."
-    for r in relation_lines(w):
-        line += "  \n  " + r
-    if w.note:
-        line += "  \n  Note: " + md_escape(w.note)
+    if w.led_to:
+        line += "  \n  Led to: " + ", ".join(KINDS.get(k, k) for k in w.led_to) + "."
+    if w.context:
+        line += "  \n  " + context_md(w.context)
     return "- " + line
 
 
@@ -717,24 +689,26 @@ def render(works: list[Work], unmatched: dict[str, set[str]], curated: dict, jou
         f"{len(cited)} works cited and {len(screened)} screened, from {len(entries)} journal entries.",
         "",
     ]
-    led = [w for w in works if w.relations]
+    led = [w for w in works if w.led_to]
     if led:
         order = list(KINDS)
         out += [
-            "## What the reading led to",
+            "## What the research used",
             "",
-            "For the works below, a curated record names what each led to: a measured or shipped",
-            "change, an implementation, an established obstruction, or a change in understanding,",
-            "each with its evidence in the repository. Being cited is not counted: a work in the",
-            "same entry as an experiment did not thereby cause it.",
+            "Works the research has built on or ruled out, with what each led to. Being cited",
+            "is not enough to appear here; each work's full context is in its entry below.",
             "",
         ]
-        best = lambda w: min(
-            order.index(r["kind"]) if r["kind"] in order else len(order) for r in w.relations
-        )  # noqa: E731
-        for w in sorted(led, key=lambda w: (best(w), sort_key(w))):
-            head = f"- **{md_escape(w.title)}**" + (f" ({w.year})" if w.year else "")
-            out.append(head + "".join("  \n  " + r for r in relation_lines(w)))
+
+        def strongest(w: Work) -> int:
+            return min(order.index(k) if k in order else len(order) for k in w.led_to)
+
+        for w in sorted(led, key=lambda w: (strongest(w), sort_key(w))):
+            first = re.split(r"(?<=\.)\s", " ".join(w.context.split()), maxsplit=1)[0]
+            out.append(
+                f"- **{md_escape(w.title)}** ({', '.join(KINDS.get(k, k).lower() for k in w.led_to)}): "
+                + context_md(first)
+            )
         out.append("")
     out += [
         "## Cited",
