@@ -1,13 +1,14 @@
-id = "grothendieckian-synthesis--uncross-bound-review"
+id = "explore--two-swap-theorem-validation"
 holder = "claude-code"
-instance = "8e70d4e10b923181"
-session = "ef1f399d642e"
-claimed_at = "2026-12-13T01:49:44+00:00"
-expires = "2026-12-13T10:03:01+00:00"
-owned_paths = ["research/synthesis/uncross-bound-review/"]
-mechanisms = ["closed-partition-interval-bound-independent-check"]
-programmes = ["grothendieckian-synthesis"]
-question = "Does the CR a closed-partition lower bound (research/inverse-floor/uncross.md at 0c669346: Wikidata x1 needs >= 133,554,313 intervals on 209,706,557 raw positions) hold under an independently written checker and an independent reading of the proof, and which steps are verified, conditional or wrong? Frozen rule: reproduce committed tables; independently recompute the bound from first principles on the pinned input; any mismatch or proof gap is recorded and resolved before the number is cited."
+instance = "5c939c1e8f670dfc"
+session = "f7ac164bcf86"
+claimed_at = "2026-12-13T01:51:50+00:00"
+expires = "2026-12-13T10:11:03+00:00"
+owned_paths = ["research/explorations/two-swap-theorem-validation/"]
+mechanisms = ["two-swap-column-connectivity-independent-check"]
+programmes = ["explore"]
+question = "Does Persistent III's two-swap theorem (research/inverse-floor/gaporder.md at efeced97/9988f73a: all primitive messages sharing a k-window inventory are connected by two-adjacent-swap moves through a two-cycle column; four is sharp; shortest determining window = D+2 from crossing/overlap chords) survive an independent proof reading (especially the repeated-type opposite peak) and a from-definitions exhaustive checker on small alphabets/lengths, and do the committed Wikidata x1 thresholds (median 3,665, range 254..10,527) reproduce from the pin?"
+draws_on = ["9988f73aa6b4ff7220b451d379e6c2dc492a9440:research/inverse-floor/gaporder.md"]
 base = "f5e4f7af176f0cb714bf66c7628310451b8783c5"
 released = false
-checkpoint = "research/uncross-bound-review"
+checkpoint = "research/two-swap-theorem-validation"
