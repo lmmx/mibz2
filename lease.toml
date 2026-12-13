@@ -7,4 +7,4 @@ expires = "2026-12-14T06:47:41+00:00"
 owned_paths = ["frontier/tools/research_intent.py", "tests/test_research_intent.py", "frontier/tools/editorial_pressure.py", "tests/test_editorial_pressure.py"]
 mechanisms = ["research-intent-pressure"]
 base = "4606da7786f8b5653fdbbf1309187bdd44cb6b10"
-released = false
+released = true
