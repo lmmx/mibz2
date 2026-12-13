@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pshl-flat-tour-i9/20261213T155237Z-5650ef3a273f",
+ "bundle": "pshl-flat-tour-i9/run-20261213T155242Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "3a51d045aa920e0239453e4046c13f2e4b23361f",
+ "head": "",
+ "outcome": "VALID",
+ "repo": "lmmx/mibz2",
+ "run": "pshl-flat-tour-i9/run-20261213T155242Z",
+ "schema": 1,
+ "sha256": "eefe9ee030a9eb953d012eedc3492b18ee2e01ee421772ec185522cd704709dd",
+ "size": 25067
+}
