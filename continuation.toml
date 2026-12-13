@@ -8,6 +8,8 @@ claim = "scanner-worker-swap"
 critical = false
 declared_at = 1797122434
 dep = "pr:3155@ad7679f133286f082a269952a2d4f029ece5a7e4"
+disposed_at = 1797126584
+disposition = "#3155 exact head ad7679f133286f082a269952a2d4f029ece5a7e4: coord head-sha ok and checks validation=success at that pin; diff from the other arm is ISSUER_AT_END only; closed unmerged 2026-12-13, branch ref retained at the same head"
 first_acquired_at = 1797126542
 independent = false
 key = "scanner-worker-swap--worker-ci"
@@ -16,4 +18,4 @@ next = "Exact CI for worker validation only under #3153. Keep separate from the 
 priority = 1
 ready_authoritative = 1797124153
 ready_observed = 1797126542
-state = "acquired"
+state = "done"
