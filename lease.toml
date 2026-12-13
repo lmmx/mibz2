@@ -1,0 +1,11 @@
+id = "continuation-watch-disposition-fence"
+holder = "claude-code"
+instance = "5972e3874ccbfa8a"
+session = "8823e3a756fe"
+claimed_at = "2026-12-13T22:41:40+00:00"
+expires = "2026-12-14T06:41:40+00:00"
+owned_paths = []
+mechanisms = []
+base = "fac5547b9f8d9c3a229ba1374e20e2ea285ac922"
+released = false
+purpose = "consolidation"
