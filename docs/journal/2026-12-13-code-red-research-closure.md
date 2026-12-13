@@ -1,7 +1,7 @@
 claim: code-red-research-closure
 by: claude-code (owner-directed closure campaign)
 outcome: done
-evidence: PR #CONSOLIDATION (consolidated records); PR #3030; the GitHub closure records and pointer comments of the PRs below; investigation leases acquired and released per PR
+evidence: PR #3286 (consolidated records); PR #3030; the GitHub closure records and pointer comments of the PRs below; investigation leases acquired and released per PR
 
 **What was asked:** the owner directed a finite consolidation and closure campaign over the CODE RED research backlog (13 December 2026, 23:05 snapshot: 51 alarms, of which 43 were research or consolidation contributions and 8 regulatory). Complete the record of work already performed; integrate useful completed contributions, including negative results; close what is redundant or superseded; retain only genuinely unfinished work with a concrete question. No new research, experiments or swarm launches. The eight regulatory alarms were out of scope and untouched.
 

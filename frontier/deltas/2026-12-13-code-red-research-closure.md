@@ -1,7 +1,7 @@
 claim: code-red-research-closure
 by: claude-code
 outcome: done
-evidence: docs/journal/2026-12-13-code-red-research-closure.md (per-PR heads, branches, records and dispositions); 41 investigation leases acquired before integration and released after closure; PR #3030 via take-review
+evidence: PR #3286; docs/journal/2026-12-13-code-red-research-closure.md (per-PR heads, branches, records and dispositions); 41 investigation leases acquired before integration and released after closure; PR #3030 via take-review
 
 **What was asked:** an owner-directed, finite closure of the CODE RED research backlog. Integrate completed work, including negative results, close what is spent, and retain only genuinely unfinished work. No new research, experiments or swarm launches.
 **What I found:** all 42 research PRs in the 23:05 snapshot were finished records. CI mechanics stranded them (exchange-archive whitespace, Actions backlogs past custody deadlines, dead-ends append conflicts), and none of those obstructions remains on master.
