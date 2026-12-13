@@ -11,4 +11,4 @@ question = "Complete and re-evaluate symbolic-vertical-collective-crc (recovered
 draws_on = ["a61c06378b1e54b65388932f3730dd97b022debb:research/composition-probes/deferred-placement/GEOMETRY.md", "a61c06378b1e54b65388932f3730dd97b022debb:research/composition-probes/deferred-placement/README.md", "a61c06378b1e54b65388932f3730dd97b022debb:research/composition-probes/deferred-placement/RESULT.md", "a61c06378b1e54b65388932f3730dd97b022debb:docs/journal/2026-12-08-exchange/interventions/2026-12-12-1652-inverse-relocation.md", "a61c06378b1e54b65388932f3730dd97b022debb:docs/journal/2026-12-13-implementation-swarm-handoff.md", "a61c06378b1e54b65388932f3730dd97b022debb:src/crc.rs"]
 checkpoint = "research/symbolic-vertical-collective-crc"
 base = "878be5afb77376ff827b1bfedcd1369b18f02cad"
-released = false
+released = true
