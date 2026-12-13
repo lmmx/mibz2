@@ -1,5 +1,7 @@
 #![forbid(unsafe_code)]
 
+pub mod lf_tag;
+
 use mibz2::{bwt::{self, InverseBwt}, crc, rle, ErrorKind, Kernels};
 use std::sync::OnceLock;
 
