@@ -5,11 +5,11 @@
   "custodian": "c4c9d23537b65316",
   "custody_deadline": "2026-12-13T16:25:33Z",
   "mode": "swarm",
-  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill; owner clarification verbatim in an earlier note). Lifecycles 15:26Z: bench-pshl-memory-relief RUNNING on the i9 (started receipt 20261213T152026Z-fdf19612af85, expect 40m; readback continuation recorded in frontier/deltas/2026-12-13-pshl-memory-relief-queued.md). bench-pshl-flat-tour-i9 registered (#3206), queue card waiting on a queue slot, holder rechecks 15:42Z. #3207 CompactFlat production port independently reviewed FIT TO QUEUE, open. Archived peers 1 (#3205, #3209; hold released) and 3. native archives=2; verified terminal retirements=2; outstanding custody=2",
+  "reason": "Preference swarm 4 active (owner bound 4; started 4, refused 0; no refill; owner clarification verbatim in an earlier note). Lifecycles 15:33Z: bench-pshl-memory-relief EXECUTED on the i9 15:20:26-15:31:07Z exit 0, evidence archived (8b21db6e, sha256 6f77141b); recipe's own outcome line VALID x4@10 TRADE / x4@6 SLOWER / guards pass, frozen readback not yet recorded (continuation unheld, frontier/deltas/2026-12-13-pshl-memory-relief-queued.md). bench-pshl-flat-tour-i9 (#3206) awaiting a queue slot, holder rechecks 15:42Z. #3207 CompactFlat port FIT TO QUEUE, open. native archives=2; verified terminal retirements=2; outstanding custody=2",
   "requested": 4,
   "started": 4,
   "started_at": "2026-12-13T14:25:33Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-13T15:26:44Z"
+  "updated_at": "2026-12-13T15:33:54Z"
 }
