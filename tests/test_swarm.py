@@ -3154,5 +3154,138 @@ class BootstrapRecoveryTests(unittest.TestCase):
         self.assertEqual(self.charged(v)["episodes"][0]["charges"][0]["scope"], v["scope"])
 
 
+class InstructionContextTests(unittest.TestCase):
+    """`swarm.py context`: mandatory instruction read sets per scenario and their pressure
+    (claim standing-instruction-context-budget; frontier/SWARM.md, "Read by operation")."""
+
+    PARA = " ".join(f"rule{i}" for i in range(30))  # one 30-word paragraph
+
+    @classmethod
+    def setUpClass(cls):
+        cls.m = module(REPO_ROOT)
+
+    def files(self, **over):
+        files = {
+            "COMMON.md": "# Common\n\nShared contract words here.\n\n## Depart\n\nLeave cleanly.\n",
+            "flux.md": "# Flux\n\nFlux only words.\n",
+            "ref.md": "# History\n\nOld story.\n",
+        }
+        files.update(over)
+        return files
+
+    def decl(self, common_imports=(), budget=100, extra_nodes=None, roots=("common",)):
+        nodes = {
+            "common": {"path": "COMMON.md", "imports": list(common_imports)},
+            "depart": {"path": "COMMON.md", "section": "depart"},
+            "flux": {"path": "flux.md", "when": ["flux"]},
+        }
+        nodes.update(extra_nodes or {})
+        return {"version": 1, "nodes": nodes, "scenarios": [
+            {"id": "swarm", "conditions": ["launcher"], "roots": list(roots), "budget_words": budget},
+            {"id": "flux", "conditions": ["launcher", "flux"], "roots": ["common", "flux"],
+             "budget_words": budget},
+        ]}
+
+    def run_(self, decl, files):
+        return {s["id"]: s for s in self.m.instruction_context(decl, files.get)["scenarios"]}
+
+    def test_clean_routing_is_in_budget_and_deduplicates_overlapping_nodes(self):
+        r = self.run_(self.decl(roots=("common", "depart")), self.files())
+        self.assertEqual(r["swarm"]["state"], "ok")
+        self.assertEqual(r["swarm"]["words"], 10)  # the depart section counts once
+        self.assertEqual(r["flux"]["state"], "ok")
+
+    def test_flux_text_made_mandatory_for_ordinary_swarm_is_pressure(self):
+        r = self.run_(self.decl(common_imports=["flux"]), self.files())
+        self.assertEqual(r["swarm"]["state"], "pressure")
+        self.assertIn("irrelevant mandatory: flux", r["swarm"]["pressures"][0])
+        self.assertEqual(r["flux"]["state"], "ok")  # applicable where invoked
+
+    def test_unnecessary_transitive_import_is_pressure(self):
+        extra = {"middle": {"path": "ref.md", "imports": ["flux"]}}
+        r = self.run_(self.decl(common_imports=["middle"], extra_nodes=extra), self.files())
+        self.assertTrue(any(p.startswith("irrelevant mandatory: flux") for p in r["swarm"]["pressures"]))
+
+    def test_duplicated_rule_is_pressure_but_short_repeats_are_not(self):
+        files = self.files(**{"COMMON.md": f"# Common\n\n{self.PARA}\n", "flux.md": f"# Flux\n\n{self.PARA}\n"})
+        r = self.run_(self.decl(), files)
+        self.assertEqual(r["swarm"]["state"], "ok")  # flux.md is not in the ordinary closure
+        self.assertTrue(any(p.startswith("duplicated rule in common, flux") for p in r["flux"]["pressures"]))
+        short = self.files(**{"flux.md": "# Flux\n\nShared contract words here.\n"})
+        self.assertEqual(self.run_(self.decl(), short)["flux"]["state"], "ok")
+
+    def test_normal_path_growth_over_budget_is_pressure_but_optional_growth_is_not(self):
+        grown = self.files(**{"COMMON.md": self.files()["COMMON.md"] + "\n" + self.PARA * 4 + "\n"})
+        self.assertIn("over budget", self.run_(self.decl(), grown)["swarm"]["pressures"][-1])
+        optional = self.files(**{"ref.md": "# History\n\n" + self.PARA * 40 + "\n"})
+        r = self.run_(self.decl(), optional)
+        self.assertEqual({s["state"] for s in r.values()}, {"ok"})
+
+    def test_repair_clears_and_unchanged_evidence_is_stable(self):
+        bad = self.decl(common_imports=["flux"])
+        first, again = self.run_(bad, self.files()), self.run_(bad, self.files())
+        self.assertEqual(first, again)
+        self.assertEqual(self.run_(self.decl(), self.files())["swarm"]["state"], "ok")
+
+    def test_unknown_and_malformed_fail_closed(self):
+        cases = {
+            "missing source": (self.decl(), {k: v for k, v in self.files().items() if k != "flux.md"}, "flux"),
+            "missing section": (self.decl(extra_nodes={"depart": {"path": "COMMON.md", "section": "nope"}},
+                                          roots=("common", "depart")), self.files(), "swarm"),
+            "cycle": (self.decl(common_imports=["loop"],
+                                extra_nodes={"loop": {"path": "ref.md", "imports": ["common"]}}),
+                      self.files(), "swarm"),
+            "unknown node": (self.decl(common_imports=["ghost"]), self.files(), "swarm"),
+            "malformed when": (self.decl(extra_nodes={"flux": {"path": "flux.md", "when": "flux"}}),
+                               self.files(), "flux"),
+        }
+        for name, (decl, files, sid) in cases.items():
+            with self.subTest(name):
+                rec = self.run_(decl, files)[sid]
+                self.assertEqual(rec["state"], "unknown")
+                self.assertNotIn("words", rec)
+        bad = self.m.instruction_context({"version": 2}, self.files().get)
+        self.assertEqual(bad["scenarios"], [])
+        self.assertTrue(bad["unknown"])
+        lines = self.m.instruction_context_lines(bad, quiet_when_ok=True)
+        self.assertTrue(lines and lines[-1].startswith("- remedy:"))
+        noroot = self.m.instruction_context(dict(self.decl(), scenarios=[{"id": "x", "roots": [],
+                                                                          "budget_words": 1}]),
+                                            self.files().get)
+        self.assertTrue(noroot["unknown"])
+
+    def test_brief_display_is_silent_only_when_everything_is_in_budget(self):
+        ok = self.m.instruction_context(self.decl(), self.files().get)
+        self.assertEqual(self.m.instruction_context_lines(ok, quiet_when_ok=True), [])
+        bad = self.m.instruction_context(self.decl(common_imports=["flux"]), self.files().get)
+        lines = self.m.instruction_context_lines(bad, quiet_when_ok=True)
+        self.assertTrue(any("irrelevant mandatory" in x for x in lines))
+        self.assertFalse(any(x.startswith("- flux:") for x in lines))
+
+    def test_section_slugs_levels_and_duplicates(self):
+        text = "# T\n\n## A (b; c)\n\nx\n\n### Sub\n\ny\n\n## A (b; c)\n\nz\n\n## Next\n"
+        self.assertEqual(self.m._section(text, "a-b-c"), "## A (b; c)\n\nx\n\n### Sub\n\ny\n")
+        self.assertEqual(self.m._section(text, "a-b-c-1"), "## A (b; c)\n\nz\n")
+        self.assertIsNone(self.m._section(text, "missing"))
+
+    def test_live_declaration_is_in_budget_and_covers_every_procedure(self):
+        report = self.m.instruction_context_at()
+        self.assertEqual(report["unknown"], [])
+        self.assertEqual({s["state"] for s in report["scenarios"]}, {"ok"}, report)
+        decl = tomllib.loads((REPO_ROOT / "frontier" / self.m.APPLICABILITY).read_text())
+        declared = {n["path"] for n in decl["nodes"].values()}
+        for proc in (REPO_ROOT / "frontier" / "swarm-procedures").glob("*.md"):
+            if proc.name != "history.md":  # reference only, never mandatory
+                self.assertIn(f"frontier/swarm-procedures/{proc.name}", declared)
+        ordinary = {s["id"]: s for s in report["scenarios"]}
+        for sid in ("take-one", "swarm"):
+            self.assertNotIn("flux-and-pulse", ordinary[sid]["closure"])
+
+    def test_premise_on_a_moved_procedure_is_still_inferred_regulatory(self):
+        cls = self.m.regulatory_class({"id": "x", "premises": ["frontier/swarm-procedures/custody.md"]})
+        self.assertEqual(cls["source"], "inferred")
+        self.assertIsNone(self.m.regulatory_class({"id": "x", "premises": ["frontier/OTHER.md"]})["source"])
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -991,7 +991,32 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Editorial coverage pressure",
                       f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
+    lines.extend(instruction_context_section(f))
     return lines
+
+
+def instruction_context_section(f):
+    """Return the standing-instruction context pressure section on pinned master.
+
+    See frontier/SWARM.md, "Read by operation". Silent while every scenario is within
+    budget, visible on pressure or unknown. Read-only; it names the ordinary remedy and
+    never waives an instruction.
+    """
+    try:
+        import importlib.util
+        from pathlib import Path
+        rc, pin = f.git("rev-parse", "origin/master")
+        if rc != 0 or not pin:
+            raise ValueError("origin/master unreadable")
+        spec = importlib.util.spec_from_file_location(
+            "frontier_swarm_context", Path(__file__).with_name("swarm.py"))
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        body = mod.instruction_context_lines(mod.instruction_context_at(pin.strip()),
+                                             quiet_when_ok=True)
+    except (Exception, SystemExit) as exc:
+        body = [f"- UNKNOWN: instruction context reader unavailable ({type(exc).__name__})"]
+    return ["", "## Standing-instruction context pressure", *body] if body else []
 
 
 if __name__ == "__main__":
