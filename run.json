@@ -5,11 +5,11 @@
   "custodian": "a9e41f9fe65e4b42",
   "custody_deadline": "2026-12-13T14:21:09Z",
   "mode": "swarm",
-  "reason": "Peers 1, 2, 3, 5 verified and physically retired (PRs #3199, #3201, #3203, #3200 all merged, holds released=true, 0 peer processes, depart --repo exit 0, clones preserved on disk). Custody deadline 2026-12-13T14:21:09Z reached; final sweep in progress for Peer 4 (PR #3202 merged, running depart) and Peer 6 (PR #3204 open at 79c9a6bf16). No refill. native archives=0; physical retirements=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "pref swarm continuation (owner-authorised recovery of 20261212T163951Z-e16abd), sized to 6 peers, closed at custody deadline 2026-12-13T14:21:09Z (final sweep 14:22Z). All 16 prior prototypes preserved to origin/preserve/20261212T163951Z-e16abd/*. 5 of 6 peers independently verified (idle, 0 peer processes, holds released=true, depart --repo exit 0, clones preserved intact on disk) and individually physically retired: Peer 1 PR #3199 merged b5140cd82294 (fused-l1-tour-rle1-crc-inline3-flat); Peer 2 PR #3201 merged 9c8ab17052ca (action-collective-regen-tour); Peer 3 PR #3203 merged c9118ea00c22 (affix-flat-direct-chunk-nostitch); Peer 4 PR #3202 merged 61de4015bd98 (bounded-epoch-tour-compact-flat); Peer 5 PR #3200 merged 574dcbd4fbea (out-tail-packed-tour-inline-flat). 1 peer remains in outstanding custody (not retired, left running): Peer 6 (decoder-composition--quantum-tag-shared-pool-tour) with PR #3204 open at exact head 79c9a6bf1666 awaiting CI checks, hold live until 2026-12-13T15:35:50Z; branch and PR durable on origin. No refill, successor, or wakeup. Incidents: none. native archives=0; physical retirements=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:21:09Z",
-  "state": "draining",
+  "state": "stopped",
   "unarchived": 6,
-  "updated_at": "2026-12-13T14:21:17Z"
+  "updated_at": "2026-12-13T14:23:06Z"
 }
