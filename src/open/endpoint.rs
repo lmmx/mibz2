@@ -1973,10 +1973,16 @@ mod tests {
                 );
                 assert_eq!(sr.steps, sw.steps);
                 assert_eq!(sr.open_nodes, sw.open_nodes);
-                assert_eq!(sr.words, sw.words);
-                assert_eq!(sr.traced, sw.traced);
-                assert_eq!(sr.longest, sw.longest);
-                assert!(sr.rules <= sw.rules);
+                // With out-scratch-flat the wide (shipped) construction is OSF's: it shares long
+                // words only and keeps none of the stock construction's dictionary statistics,
+                // so only those are compared under the feature; the outputs above still are
+                #[cfg(not(feature = "out-scratch-flat"))]
+                {
+                    assert_eq!(sr.words, sw.words);
+                    assert_eq!(sr.traced, sw.traced);
+                    assert_eq!(sr.longest, sw.longest);
+                    assert!(sr.rules <= sw.rules);
+                }
             }
         }
     }

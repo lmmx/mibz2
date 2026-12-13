@@ -93,6 +93,12 @@ jobs:
         run: cargo clippy --all-targets --all-features -- -D warnings
       - name: Tests
         run: cargo test
+      # the stock Open construction and walk, which out-scratch-flat (a default feature) falls
+      # back to and which the default build no longer runs whole: its white-box tests included
+      - name: Stock construction tests
+        run: |
+          cargo test --release --no-default-features --lib
+          cargo clippy --no-default-features --all-targets -- -D warnings
       # the benchmark harness's own tests (examples/ab.rs: CPU lists, cores, --spread)
       - name: Harness tests
         run: cargo test --example ab
@@ -120,6 +126,8 @@ jobs:
       - name: The endpoint elimination redesign (research feature)
         run: |
           cargo test --features a6b-endpoint-redesign --lib open::
+          # and against the stock construction, whose dictionary statistics it is compared with
+          cargo test --no-default-features --features a6b-endpoint-redesign --lib open::
           cargo test --release --features "a6b-endpoint-redesign mtf-fold" --test mtf_fold
           cargo test --release --features a6b-endpoint-redesign --test service_default
       # the four-lane walk from sampled anchors (research feature `forward-anchor-lanes`, claim
