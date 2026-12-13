@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-pshl-memory-relief/20261213T152026Z-fdf19612af85",
+ "branch": "master",
+ "eta": "2026-12-13T16:00:26Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pshl-memory-relief-20261213T152017Z.log",
+ "overdue_at": "2026-12-13T16:40:26Z",
+ "overrun_factor": 2,
+ "pin": "fdf19612af85eff1c8f907eb50bf3e61224d2567",
+ "recipe": "bench-pshl-memory-relief",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-13T15:20:26Z"
+}
