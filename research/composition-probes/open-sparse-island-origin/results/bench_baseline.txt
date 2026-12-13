@@ -1,0 +1,34 @@
+STAGE_SCAN_MTF_1T_X1 median=562.46 ms (min=460.65, max=696.98)
+DIAG_1T_X1 arm=D-Island build=46505.48 ms eval+crc=230.82 ms total=46736.30 ms
+DIAG_1T_X1 arm=O-Island-8 build=2773.31 ms eval+crc=190.64 ms total=2963.95 ms
+DIAG_1T_X1 arm=O-Island-16 build=2371.41 ms eval+crc=172.30 ms total=2543.70 ms
+SUBSTAGE_OPEN_233_1T: construct_plain=714.17ms construct_a2=846.91ms route=147.80ms dict_tag=27.88ms | spell_dense=334.77ms unrle_in_place+crc=115.44ms | spell_direct_tiled+crc=1492.94ms | spell_direct_bulk=1165.77ms bulk_crc=69.21ms | worker_scratch=1345296 B
+WARMUP_1T_ALL_7_ARMS_BYTE_VERIFIED=OK
+RAW_1T round=1 arm=Open-Tour-Direct-Tiled ms=3967.167
+RAW_1T round=1 arm=O-Island-8 ms=4171.386
+RAW_1T round=1 arm=Open-Tour-Direct-Bulk ms=3644.193
+RAW_1T round=1 arm=Open-Shipped ms=2221.085
+RAW_1T round=1 arm=O-Island-16 ms=3902.746
+RAW_1T round=1 arm=D-Island ms=89609.731
+RAW_1T round=1 arm=Open-Tour-Dense ms=2439.864
+RAW_1T round=2 arm=Open-Tour-Dense ms=2438.238
+RAW_1T round=2 arm=Open-Tour-Direct-Tiled ms=3868.858
+RAW_1T round=2 arm=Open-Shipped ms=2142.220
+RAW_1T round=2 arm=O-Island-8 ms=3921.432
+RAW_1T round=2 arm=O-Island-16 ms=3981.761
+RAW_1T round=2 arm=D-Island ms=97860.251
+RAW_1T round=2 arm=Open-Tour-Direct-Bulk ms=4141.371
+RAW_1T round=3 arm=D-Island ms=91763.435
+RAW_1T round=3 arm=O-Island-16 ms=3449.092
+RAW_1T round=3 arm=Open-Tour-Direct-Bulk ms=2968.843
+RAW_1T round=3 arm=Open-Tour-Dense ms=1756.508
+RAW_1T round=3 arm=Open-Tour-Direct-Tiled ms=3230.243
+RAW_1T round=3 arm=O-Island-8 ms=3240.431
+RAW_1T round=3 arm=Open-Shipped ms=1826.305
+RAW_1T round=4 arm=Open-Tour-Direct-Bulk ms=3025.212
+RAW_1T round=4 arm=Open-Tour-Direct-Tiled ms=3296.111
+RAW_1T round=4 arm=Open-Tour-Dense ms=1762.109
+RAW_1T round=4 arm=D-Island ms=77043.613
+RAW_1T round=4 arm=O-Island-8 ms=3541.199
+RAW_1T round=4 arm=Open-Shipped ms=1813.307
+RAW_1T round=4 arm=O-Island-16 ms=3749.382
