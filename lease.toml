@@ -1,0 +1,14 @@
+id = "decoder-composition--line-rendezvous-charged"
+holder = "claude-code"
+instance = "0a404a2fa7068555"
+session = "64d7e1ba8564"
+claimed_at = "2026-12-13T09:07:02+00:00"
+expires = "2026-12-13T11:25:02+00:00"
+owned_paths = ["research/composition-probes/line-rendezvous-charged/"]
+mechanisms = ["line-rendezvous-charged"]
+programmes = ["decoder-composition"]
+question = "Does the line-rendezvous F/Q saving (0.860 paired wall, supplied O program) survive when each arm is charged for constructing its own program on the same CPUs: run emission, segments, weights, arrangement, O dates, worker fold and plan sort? Frozen paired rule on charged wall; report the constructor's share and whether the saving is material against it."
+draws_on = ["decoder-composition--line-rendezvous@c0521716300bb2b41b87951b43c6d760ff7fef14"]
+checkpoint = "research/line-rendezvous-charged"
+base = "e6e8552c700780c3a0354843383782328544eafa"
+released = false
