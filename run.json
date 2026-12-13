@@ -1,15 +1,15 @@
 {
-  "archived": 12,
+  "archived": 13,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "17:37Z: archived peer 2 (idle, completed, ledger-ci-check hold released, implementation preserved at frontier/ledger-ci-require-pr b517892a, #3215 merged 6151aef0, unpushed_work false; #3217 at ffab2eb1 awaits non-producer take-review). Peer 12 completed, performance-tradeoff-pressure hold live pending take-review of #3221; peer 4 running (release watch to 17:40Z, unpushed_work true). admission-completion-deadlock: #3227 at 17227509 NOT YET FIT, no repair holder; #3225 open. native archives=12; verified terminal retirements=0; outstanding custody=2",
+  "reason": "17:43Z: archived peer 4 (idle, completed, sensed-remedy-single-acquisition hold released, #3216 merged 7b8d3b18, draft #3239 at c536fa51 parked behind performance-tradeoff-pressure, unpushed_work false). Peer 12 completed, performance-tradeoff-pressure hold live pending take-review of #3221 at afe50de7. admission-completion-deadlock: #3227 at 17227509 NOT YET FIT, no repair holder; #3225 open. native archives=13; verified terminal retirements=0; outstanding custody=1",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-13T17:37:44Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-13T17:43:43Z"
 }
