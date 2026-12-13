@@ -1,14 +1,14 @@
-id = "decoder-composition--budgeted-multilane-entropy"
+id = "decoder-composition--compound-mtf-collective-front"
 holder = "antigravity"
-instance = "67040a940ce3d6e0"
-session = "76ee11837417"
-claimed_at = "2026-12-13T12:37:01+00:00"
-expires = "2026-12-13T14:37:01+00:00"
-owned_paths = ["research/composition-probes/budgeted-multilane-entropy/"]
-mechanisms = ["l1d-budgeted-multilane-huff-scan", "avx2-nibble-magic-discovery"]
+instance = "f9ba1587bd3de983"
+session = "88a2698c2227"
+claimed_at = "2026-12-13T12:37:36+00:00"
+expires = "2026-12-13T14:37:36+00:00"
+owned_paths = ["research/composition-probes/compound-mtf-collective-front/"]
+mechanisms = ["compound-pair16-triple8-mtf-permutation", "single-pass-regbitmap-mtf-front", "two-chain-equivariant-avx2-mtf"]
 programmes = ["decoder-composition"]
-question = "Does per-table L1d-budgeted heterogeneous Huffman LUT sizing (B_g in {10,9,8} from read_selectors sym_count) paired with AVX2 stride-2 nibble BLOCK_MAGIC discovery make fully paid multi-lane entropy acquisition beat shipped single-lane scanning on both held-out Wikidata and 6-table text without L1d spill, and how does it price across 2-core parallel and ordered BzReader-style pipelines?"
-draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tour-release@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/budgeted-multilane-entropy"
+question = "Continue and experimentally complete preserved compound-mtf-collective-front (origin/preserve/20261212T163952Z-fef7c5/compound-mtf-collective-front @ 6c2064a210a0): can single-pass register-bitmap streaming, STEP16 f1-bypass, compound PAIR16/TRIPLE8 single-vpshufb MTF permutations, and two-chain equivariant AVX2 MTF cut MTF+RLE2 front CPU <= 0.85x on Wikidata and compose into u8+pos256, FoldSink, Column, and full end-to-end decode?"
+draws_on = ["6c2064a210a017ae80c37ee6e5b7d3d16f440d92:research/composition-probes/compound-mtf-collective-front/PROTOCOL.md", "docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tile-mask-pool-arm/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1634-independent-carry.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/compound-mtf-collective-front"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
