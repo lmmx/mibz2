@@ -177,3 +177,81 @@ I've checked the exposition texts, not independently audited all 24 original pap
 - The anti-exchange witness concerns the extension of the static marking rule to arbitrary additional seed sets, not the physical legality of every such seed as a free Rauzy move. The rule used is [`horn_zero_payment_check.py`](2026-12-08-routing-and-spelling/horn_zero_payment_check.py), with [`geometry`](2026-12-08-routing-and-spelling/rauzy_lane_packet_check.py) and [`structure`](2026-12-08-routing-and-spelling/connection_spectrum_check.py) as its source definitions. The two nontrivial gap chains have right-hand coordinates \((5,3,1)\) and \((4,2)\). The former has interior gap 3 in atom \([2,4)\); the latter has no interior gaps. Their right neighbours give exactly the implications above after the common facts 0 and 6 have been supplied. The witness was found by checking anti-exchange on small single-cycle columns using these definitions. No claim about a different quotient closure follows without further proof.
 - The de Bruijn slot bound is for the ordinary vertical insertion encoding of LF written in one-line notation: the lower half of its values corresponds precisely to zero positions in the last column. There are \(n/2\) uninserted ones, each maximal consecutive group having at most two, and each such group is one open slot. This is a family obstruction to a uniformly bounded slot count, not a lower bound on bit storage or on a different insertion order, encoding, or a decoder's running time.
 - The diagrams in the original reply have been replaced by the closure table and schematic binary row. The final sentence of the original reply about the deductions not yet being filed is superseded by this entry. The public exposition URLs have been retained; the source Markdown is accessible from the collection index linked above.
+
+
+---
+
+## Follow-up — response to the owner's question about how to proceed
+
+*Recorded verbatim at the owner's request; the visual diagram is transcribed as text.*
+
+Yes. I think we should move from **literature discovery to mathematically informed research selection**. We've accumulated enough material that further undirected exploration risks diminishing returns.
+
+I would make three changes.
+
+## 1. Reprioritise the literature without discarding it
+
+I wouldn't mark entire papers as unproductive. I'd mark their **specific proposed applications** as productive, untested, exhausted or obstructed.
+
+For example:
+
+| Paper or mathematical technique | Revised disposition |
+|---|---|
+| MUS staircase | Promote — direct acquisition of orbit information from compressed representations |
+| Irreducible subcube partitions | Promote — economical consolidation of observations |
+| Transformation monoids | Promote — equivalence and composition of computational actions |
+| Resolutions of convex geometries | Promote conditionally — discovering larger mathematical units |
+| Acyclic convex-geometry translation | Unrestricted application obstructed by our counterexample |
+| Shattering-extremal systems | Retain as a structural diagnostic |
+| Insertion encodings | Unrestricted LF application obstructed; restricted actions remain interesting |
+| Perfectly clustering words | Retain as a source of tractable models rather than a primary research direction |
+| Dendricity | Direct transfer already investigated; reopen only with a substantially different premise |
+| BSP | Retain as a physical cost model, rather than an algorithmic discovery programme |
+
+I'd record these revised dispositions in a short addendum to our existing [exposition exchange](https://github.com/lmmx/mibz2/blob/master/docs/journal/2026-12-13-exposition-relevance-exchange.md), rather than create another literature-management system.
+
+## 2. Change the central research emphasis
+
+Before the overnight validation, we were largely asking:
+
+*What mathematical representations permit cheaper execution?*
+
+We now have several answers to that question. Unfortunately, many of those representations are too expensive to acquire.
+
+The next emphasis should be:
+
+**What mathematical operations simultaneously acquire information and perform useful decoding work?**
+
+Previously dominant approach
+
+```text
+Compressed input → Construct representation → Execute
+```
+
+Proposed emphasis
+
+```text
+Compressed input → Acquisition and useful action → Usable output
+```
+
+This is why the seemingly less directly relevant mathematics becomes important. It offers ways to change the representation, identify equivalent actions, eliminate unnecessary distinctions and avoid constructing intermediate objects.
+
+Persistent I's combined count-and-spelling operand is already an example of this direction.
+
+## 3. Resume the researchers selectively
+
+Given the quota pressure, I would initially resume **Persistent I and Persistent II**, rather than all four.
+
+I would give both the updated journal material and the exposition collection, allowing them to independently reconsider their research direction. I would not assign particular papers to particular researchers.
+
+Persistent III has accumulated valuable, independently validated inverse-design mathematics. The Physical Glider has established important physical constraints. Both should remain preserved for resumption, particularly when a genuinely different construction warrants their attention.
+
+## What about the bibliography?
+
+I'd let Claude continue that separately. A comprehensive bibliography will be valuable intellectual infrastructure, particularly for detecting where we've rediscovered established mathematics or overlooked connections between earlier investigations.
+
+But it needn't delay mathematical research.
+
+**My recommendation is to finish the reprioritisation, communicate the new emphasis and resume two persistent researchers.** No third general validation swarm, no further broad literature trawl, and no new coordination machinery.
+
+The next breakthrough is more likely to come from thinking differently about the mathematics we already have than from accumulating more of it.
