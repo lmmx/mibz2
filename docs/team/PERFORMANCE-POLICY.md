@@ -245,8 +245,10 @@ whose users wait on elapsed time and throughput.
 **Weigh, do not ignore.** A production assessment of such a candidate states, from complete
 valid paired evidence on the named machine:
 
-- the elapsed-time and throughput gain on each primary corpus and thread count, with its
-  95% interval, which must exclude parity in the candidate's favour (§2 rule 1);
+- the elapsed-time and throughput ratio on each primary corpus and thread count, with its
+  95% interval. §2 rules 1–2 apply unchanged: at least one primary cell is faster beyond
+  noise, and no primary cell is slower beyond noise. Neutral cells, whose interval includes
+  parity, are acceptable; not every cell needs a gain;
 - the additional aggregate CPU time, with its interval, at the same cells;
 - the peak-RSS change at every cell (§2 rule 4 applies unchanged);
 - the effect on every other corpus and thread count, including any cell where CPU rises
@@ -255,8 +257,9 @@ valid paired evidence on the named machine:
 The gain must be disproportionate to the cost, judged on the paired intervals: at the cells
 where both occur, the conservative end of the relative elapsed-time reduction (one minus the
 upper bound of the wall ratio) clearly exceeds the conservative end of the relative CPU
-increase (the upper bound of the CPU ratio, minus one), and the CPU cost is not widespread
-across cells that show no wall-time benefit. The integrating author records the weighing in the PR
+increase (the upper bound of the CPU ratio, minus one). CPU increases in neutral cells, and
+elsewhere, are weighed in the overall assessment, not an automatic veto; a CPU cost that is
+widespread across cells without wall-time benefit weighs against the change. The integrating author records the weighing in the PR
 and delta and owns it, as for the memory trade in §2 rule 4. There is no fixed exchange rate
 and no new numerical CPU limit. A large CPU increase for a marginal wall gain, or a CPU
 increase concentrated where the decoder gains nothing, is a reason to defer or narrow the
