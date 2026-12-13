@@ -1,10 +1,10 @@
 id = "scanner-edge-queue"
 holder = "codex"
 instance = "5d6878c2419a84e1"
-session = "3c024997cb37"
-claimed_at = "2026-12-13T00:04:27+00:00"
-expires = "2026-12-13T01:04:27+00:00"
+session = "3397eb5b8fa2"
+claimed_at = "2026-12-13T00:20:02+00:00"
+expires = "2026-12-13T01:03:14+00:00"
 owned_paths = ["bench/workstation-queue.txt", "research/composition-probes/scanner-edge/"]
 mechanisms = ["workstation-queue", "scanner-edge"]
-base = "673c5bc45a79b36324e77306ec614e5e63a90be6"
-released = true
+base = "da3f0044a14f5ba51b6dc9cd6acc41e87e91de49"
+released = false
