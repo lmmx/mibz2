@@ -5,11 +5,11 @@
   "custodian": "b0a966ca4d65d99b",
   "custody_deadline": "2026-12-13T14:18:58Z",
   "mode": "swarm",
-  "reason": "Recovery Peers 1, 5, and 6 retired cleanly after independent audits (idle, 0 processes, depart --repo exit 0, holds released=true; clones retained intact on disk). Peer 1: PR #3187 relative-segment-island-loans merged 3ebfe29071ee->1e019d75c219 (PARTIAL paid capability). Peer 5: PR #3192 inline-bytecode-and-priority-origin merged 15c50f45cfb8->cae025191eb2 (Rule 1 PASS, Rules 2-4 STOP). Peer 6: PR #3190 psi-tagged-stateless-rle1 merged e8df648c1cbd->a788fc94c544 (STOP scoped negative). Peers 2, 3, 4 active (bounded join, custody deadline 2026-12-13T14:18:58Z, no refill). native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Recovery Peers 1, 2, 3, 5, and 6 retired cleanly after independent audits (idle, 0 processes, depart --repo exit 0, holds released=true; clones retained intact on disk). Peer 1: PR #3187 relative-segment-island-loans merged 3ebfe29071ee->1e019d75c219 (PARTIAL paid capability). Peer 2: PR #3191 open-sparse-island-origin merged 26fee01db221->05ced81bf1e8 (R3b PASS, full SCOPED STOP). Peer 3: PR #3193 count-seam-relative-fragments merged 3f7b90c5727d->1ed6b407ea43 (SCOPED STOP). Peer 5: PR #3192 inline-bytecode-and-priority-origin merged 15c50f45cfb8->cae025191eb2 (Rule 1 PASS, Rules 2-4 STOP). Peer 6: PR #3190 psi-tagged-stateless-rle1 merged e8df648c1cbd->a788fc94c544 (SCOPED STOP). Peer 4 active (bounded join, custody deadline 2026-12-13T14:18:58Z, no refill). native archives=0; physical retirements=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:18:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T13:10:23Z"
+  "updated_at": "2026-12-13T13:14:19Z"
 }
