@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-13T21:22:07Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 3. Shared preference: release completion as one campaign: recover owner-authorised #2713 crate packaging correction on current master and resolve the incomplete 0.5.24 crate publication through the gated release procedure (no gate waived); complete, independently review, wire and operationally verify release-swarm-scope (#3223); shortest legitimate production-validation path for OutScratchFlat against the shipped decoder after #3246. Packaging first; follow dependencies; no duplication. Requested 3, started 3, refused 0. No refill, successor, flux or pulse. Custody deadline 21:22:07Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
+  "reason": "pref swarm, owner bound 3; release-completion preference. Checkpoint 19:52Z: owner direction recorded (#3251 merged b29a2686, needs_louis answered). Peer holds release-0-5-24-a6a: packaging recovery #3252 (197 files, 1.8 MiB, crate builds and tests from package), 0.5.25 gated recalibration+preflight planned after merge. Peer reviewing #3223 release-swarm-scope. Peer holds osf-production-port: #3253 C6 adoption registration, no src merges before Deploy Release. Requested 3, started 3, refused 0. No refill or successor. Custody deadline 21:22:07Z. native archives=0; verified terminal retirements=0; outstanding custody=3",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T19:22:07Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-13T19:22:35Z"
+  "updated_at": "2026-12-13T19:52:45Z"
 }
