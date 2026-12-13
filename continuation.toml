@@ -11,4 +11,4 @@ priority = 2
 state = "waiting"
 waiter_holder = "claude-code"
 waiter_session = "e7c500644f00"
-waiter_until = 1797179467
+waiter_until = 1797180071
