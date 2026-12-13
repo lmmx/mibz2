@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "16:05Z checkpoint: all 14 peers running, none complete. admission-completion-deadlock acquired by a peer (hold cd48c556); 12 regulatory holds live. Custody deadline 17:56Z. native archives=0; verified terminal retirements=0; outstanding custody=14",
+  "reason": "16:11Z checkpoint: peer 11 completed (PR #3223 at review, hold released, unpushed_work false) and natively archived. Peer 5 reports READY TO ARCHIVE (PR #3224) but its turn is still running; peers 2, 8 and 9 idle awaiting CI/merge, holds unconfirmed; 9 still running. admission-completion-deadlock still held, no PR yet. native archives=1; verified terminal retirements=0; outstanding custody=13",
   "requested": 14,
   "started": 14,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "active",
-  "unarchived": 14,
-  "updated_at": "2026-12-13T16:04:42Z"
+  "unarchived": 13,
+  "updated_at": "2026-12-13T16:10:37Z"
 }
