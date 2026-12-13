@@ -496,6 +496,24 @@ const PAGE: usize = 64;
 const TERMINAL: u16 = 256;
 
 impl Kernel {
+    /// The induced construction (not the redesigned one): with `compact-flat`, the compact
+    /// flat spelling, falling back exactly to the shipped construction when its tape overflows
+    /// (before anything is written); otherwise the shipped construction
+    #[inline]
+    fn induced_shipped(
+        &mut self,
+        ns: usize,
+        n: u32,
+        thin: &[u32; 256],
+        stats: &mut Counts,
+    ) -> [usize; 256] {
+        #[cfg(feature = "compact-flat")]
+        if let Some(cursors) = self.induced_flat(ns, n, thin, stats) {
+            return cursors;
+        }
+        self.induced(ns, n, thin, stats)
+    }
+
     // Trace the leftmost uncovered row of an interval in f(S). Its least
     // right slack is the entire bundle certified by this itinerary.
     fn trace(&mut self, mut x0: u32, end: u32, c: u8, k: &mut u32, stats: &mut Counts) {
@@ -861,16 +879,10 @@ impl Kernel {
             if use_redesign {
                 self.induced_redesigned(ns, n, &first, &mut write, &thin, &mut stats)
             } else {
-                self.induced(ns, n, &thin, &mut stats)
+                self.induced_shipped(ns, n, &thin, &mut stats)
             }
-            #[cfg(all(not(feature = "a6b-endpoint-redesign"), feature = "compact-flat"))]
-            match self.induced_flat(ns, n, &thin, &mut stats) {
-                Some(cursors) => cursors,
-                // the tape overflowed before anything was written: the shipped construction
-                None => self.induced(ns, n, &thin, &mut stats),
-            }
-            #[cfg(all(not(feature = "a6b-endpoint-redesign"), not(feature = "compact-flat")))]
-            self.induced(ns, n, &thin, &mut stats)
+            #[cfg(not(feature = "a6b-endpoint-redesign"))]
+            self.induced_shipped(ns, n, &thin, &mut stats)
         } else {
             let mut cursors = [0usize; 256];
             let (mut k, mut si) = (0, 0);
