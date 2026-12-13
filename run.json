@@ -5,11 +5,11 @@
   "custodian": "591e16396cf5c744",
   "custody_deadline": "2026-12-13T14:16:33Z",
   "mode": "swarm",
-  "reason": "Owner-authorised recovery preference swarm active (requested 3, started 3, refused 0; no refill or successor; custody deadline 2026-12-13T14:16:33Z). Two peers physically retired after independent verification (clones intact on disk, 0 processes, depart --repo exit 0, holds released=true): Peer 3 PR #3186 (decoder-composition--unreduced-weight-algebraic-crc, d68bc429->2f3c7452 on origin/master); Peer 2 PR #3188 (decoder-composition--direct-chunk-collective-crc, 8c133ffc->c5cce4da on origin/master). Peer 1 remains active. Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (all 6 clones preserved on origin/preserve/20261212T171702Z-b6e122/*). native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=1",
+  "reason": "Owner-authorised recovery preference swarm complete (requested 3, started 3, refused 0; sized for 2-vCPU/7.8GiB devbox headroom and quota discipline; no refill, no successor, no wakeup armed). All 6 interrupted 20261212T171702Z-b6e122 clones were first durably preserved to origin/preserve/20261212T171702Z-b6e122/* (2d1d930d5d, 6eba187e, 335999fd, f21725f2, c6846157, 418716e2; all 6 depart --repo exit 0). All 3 fresh independent own-clone peers completed substantive investigations, merged exact heads to origin/master, released holds (released=true), passed independent custodian swarm.py depart --repo audits (exit 0, 0 untracked/changed, 0 stashes, 1 worktree, 0 clone processes; clones retained intact on disk), and were individually physically retired (0 peers of this run remain in native inventory): Peer 1 PR #3189 (decoder-composition--symbolic-vertical-collective-crc, b137e045->118bc72c); Peer 2 PR #3188 (decoder-composition--direct-chunk-collective-crc, 8c133ffc->c5cce4da); Peer 3 PR #3186 (decoder-composition--unreduced-weight-algebraic-crc, d68bc429->2f3c7452). Three other preserved branches (collective-fragment-verification, abel-estrin-anon-collective-crc, striped-monoid-vpshufb-spliced-crc) remain intact on origin/preserve/20261212T171702Z-b6e122/*. Earlier batch 20261212T171702Z-b6e122 remains stopped with 6 unspecified native peers unretired (clones preserved on origin). Custodian checkout clean. No i9 runs queued or src/ edits made. Incidents: none for this run. native archives=0; physical retirements=3; verified terminal retirements=3; outstanding custody=0; stop_reason=all_peers_accounted_for",
   "requested": 3,
   "started": 3,
   "started_at": "2026-12-13T12:16:33Z",
-  "state": "active",
+  "state": "stopped",
   "unarchived": 3,
-  "updated_at": "2026-12-13T12:54:53Z"
+  "updated_at": "2026-12-13T12:57:45Z"
 }
