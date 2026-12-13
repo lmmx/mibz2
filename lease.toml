@@ -11,4 +11,4 @@ question = "Continue preserved simd-cert-adaptive-two-lane-entropy (reconsidered
 draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tile-mask-pool-arm/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
 checkpoint = "research/simd-cert-adaptive-two-lane-entropy"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
-released = false
+released = true
