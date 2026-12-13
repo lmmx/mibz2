@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Read back the i9 evidence of bench-pshl-memory-relief at fdf19612 (frozen physical.py score; verdict, factorial ratios never summed)"
 checkpoint = "claude/quirky-lamport-n8cgcu"
 base = "47977cbfb561d587c828a5f953f07dfe77fe7a3c"
-released = false
+released = true
