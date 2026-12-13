@@ -5,11 +5,11 @@
   "custodian": "12ded2d7ece511ae",
   "custody_deadline": "2026-12-13T20:24:50Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 1 (admission/work-completion correction). Peer reports departure: merged #3225 (7f7ec040), #3221 after independent review (bd236314), #3239 (8172fb52), #3244 (d85f227d); #3227 review findings repaired on frontier/admission-completion-deadlock-repair at d8bd5fc2, not integrated. Verified on origin: holds performance-tradeoff-pressure and admission-completion-deadlock released; hold/sensed-remedy-single-acquisition (session 9b4ba48b619e) stranded live because #3239 was rebased after take-review and finish-review refuses on ancestry (incident 2026-12-13T185206Z-5e7a91); owner release requested in that card's needs_louis; it blocks take-review of #3227. Native unpushed_work=true, so not archivable. native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner release)",
+  "reason": "pref swarm, owner bound 1 (admission/work-completion correction). Final 19:02Z: peer idle and completed, unpushed_work=false, departure check passed. Merged #3225, #3221 (independent review), #3239, #3244; #3227 repair at d8bd5fc2 on frontier/admission-completion-deadlock-repair awaiting take-review. Left unarchived: hold/sensed-remedy-single-acquisition (session 9b4ba48b619e) still live, finish-review refuses on ancestry after rebase (incident 2026-12-13T185206Z-5e7a91); owner release requested in needs_louis; lease expires 2026-12-14T02:40Z. No refill, successor, flux or pulse; no further wakeup armed. native archives=0; verified terminal retirements=0; outstanding custody=1 (blocked on owner release)",
   "requested": 1,
   "started": 1,
   "started_at": "2026-12-13T18:24:50Z",
-  "state": "active",
-  "unarchived": null,
-  "updated_at": "2026-12-13T18:57:49Z"
+  "state": "draining",
+  "unarchived": 1,
+  "updated_at": "2026-12-13T19:02:29Z"
 }
