@@ -8675,3 +8675,22 @@ tool afterwards. The running trial continued from the same
 binary and command and only its completed receipt names were
 moved. See probegrid.txt and raw indices. Verification in
 progress separately.
+
+CP f · Preserve sizes at the *switch*, not just at the
+full checksum solution. The predicted full CP d histogram
+is strongly asymmetric, mode −6, only 1,065 equal. Suppose
+each affected gap of literal commands sees just one port.
+Switching that pair exchanges the ends of two gaps. No
+other active switch can affect their inside. Test first
+that neither gap contains a count (relax later), then
+require the same sum of ceilings at 32 bytes after the
+exchange. Stronger: preserve the multiset of gap lengths
+itself, hence all physical chunk widths simultaneously.
+Classify by equal suffix length, prefix length, residual
+phase, zero-net command and non-neutral. Also allow two
+unrelated switches balanced by *opposite* signed effects.
+Measure before full solver. Greedy code-disjoint switches,
+gap exclusions within each attempted spatial horizon.
+First census on the full pin and each CP d witness. How
+many perturbations can leave every array length fixed,
+possibly with unchanged physical word inventory?
