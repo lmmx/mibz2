@@ -3,12 +3,14 @@
     python3 -B physical.py run OUT [--vm]   # build, verify, time, count; then score
     python3 -B physical.py score OUT        # the frozen rule, offline
 
-A 2x2 factorial on today's src/, every arm the same driver (`driver.rs` here) at PSHL's shape:
+A factorial on today's src/, every arm the same driver (`driver.rs` here) at PSHL's shape:
 
-    S     stock Open, stock pool                         (PSHL on today's decoder; baseline)
-    SI    stock Open, incremental discovery, 4W window   (pshl-memory-relief's PI4; reference)
-    OSF   `out-scratch-flat`, stock pool                 (#3213's winner, now from src/)
-    OSFI  `out-scratch-flat`, incremental discovery      (the joint candidate)
+    S      stock Open, stock pool                         (PSHL on today's decoder; baseline)
+    SI     stock Open, incremental discovery, 4W window   (pshl-memory-relief's PI4; reference)
+    SI2    stock Open, incremental discovery, 2W window   (its PI2; reference)
+    OSF    `out-scratch-flat`, stock pool                 (#3213's winner, now from src/)
+    OSFI   `out-scratch-flat`, incremental, 4W            (joint candidate)
+    OSFI2  `out-scratch-flat`, incremental, 2W            (joint candidate)
 
 Verification, timing, the IMC panel, VOID conditions and the per-arm verdicts are
 `pshl-flat-tour-i9/physical.py`'s, imported unchanged, with these arms. The joint readout
@@ -43,13 +45,20 @@ FLAGS = [
     "--cfg",
     'feature="pooled-division"',
 ]
-# arm: (out-scratch-flat compiled in, incremental discovery)
-ARMS = {"S": (False, False), "SI": (False, True), "OSF": (True, False), "OSFI": (True, True)}
+# arm: (out-scratch-flat compiled in, incremental discovery's window factor; 0 = stock pool)
+ARMS = {
+    "S": (False, 0),
+    "SI": (False, 4),
+    "SI2": (False, 2),
+    "OSF": (True, 0),
+    "OSFI": (True, 4),
+    "OSFI2": (True, 2),
+}
 
 P.BIN = OUT / "bin"
 P.BASE = "S"
-P.REFERENCE = "SI"
-P.CANDIDATES = ["OSF", "OSFI"]
+P.REFERENCE = "SI"  # SI2 is scored as a reference too, in joint()
+P.CANDIDATES = ["OSF", "OSFI", "OSFI2"]
 P.ARMS = list(ARMS)
 
 
@@ -63,7 +72,7 @@ def build(arm):
     with (work / "src/lib.rs").open("a") as f:
         f.write(
             "\n#[doc(hidden)]\npub fn pshl_arm_configure() {}\n"
-            f"#[doc(hidden)]\npub fn pshl_arm_incremental() -> bool {{\n    {str(inc).lower()}\n}}\n"
+            f"#[doc(hidden)]\npub fn pshl_arm_window() -> usize {{\n    {inc}\n}}\n"
         )
     cfg = ["--cfg", 'feature="out-scratch-flat"'] if flat else []
     lib = work / "libmibz2.rlib"
@@ -136,7 +145,7 @@ def joint(out):
     vm = json.loads((out / "host.json").read_text())["vm"]
     cell = (P.VM_CELLS if vm else P.CELLS)[0][0]
     res = {}
-    for a, ref in (("OSFI", "OSF"), ("SI", "S")):
+    for a, ref in (("OSFI", "OSF"), ("OSFI2", "OSF"), ("SI", "S"), ("SI2", "S")):
         if not any(x["arm"] == a for x in timed) or not any(x["arm"] == ref for x in timed):
             res[f"{a}/{ref}"] = "not timed"
             continue
@@ -171,15 +180,24 @@ def score(out):
     j = joint(out)
     s = json.loads((out / "summary.json").read_text())
     v = s["verdicts"]
-    jo = j.get("OSFI/OSF", {})
+    prim = (P.VM_CELLS if s["vm"] else P.CELLS)[0][0]
+    wall = lambda a: s["arms"].get(a, {}).get(prim, {}).get("wall_ms", float("inf"))  # noqa: E731
+    relief = [
+        a
+        for a in ("OSFI", "OSFI2")
+        if v.get(a) == "PAID-WIN"
+        and isinstance(j.get(f"{a}/OSF"), dict)
+        and j[f"{a}/OSF"]["verdict"] == "RELIEVES"
+    ]
+    paid = [a for a in ("OSFI", "OSFI2") if v.get(a) == "PAID-WIN"]
     if s["void"]:
         adv = "none (VOID)"
-    elif v.get("OSFI") == "PAID-WIN" and isinstance(jo, dict) and jo["verdict"] == "RELIEVES":
-        adv = "OSFI"
+    elif relief:
+        adv = min(relief, key=wall)
     elif v.get("OSF") == "PAID-WIN":
         adv = "OSF"
-    elif v.get("OSFI") == "PAID-WIN":
-        adv = "OSFI"
+    elif paid:
+        adv = min(paid, key=wall)
     else:
         adv = "none"
     s.update(joint=j, advance=adv)

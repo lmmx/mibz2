@@ -15,11 +15,11 @@ Two physical runs on 13 December each relieved a different part of PSHL's cost o
 
 The owner's brief asks whether **reduced worker scratch plus incremental block discovery jointly
 relieve PSHL's memory costs**. This run answers it on today's `src/`, with `OSF` as compiled code
-(the `out-scratch-flat` port) and discovery as `pooled_inc::decode_pooled_levers` (PI4).
+(the `out-scratch-flat` port) and discovery as `pooled_inc::decode_pooled_levers` at both of its windows (PI4 and PI2).
 
 ## Arms
 
-A 2×2 factorial, every arm the same [`driver.rs`](driver.rs) (`pshl-flat-tour-i9`'s driver plus one
+A factorial, every arm the same [`driver.rs`](driver.rs) (`pshl-flat-tour-i9`'s driver plus one
 switch) built from the pin's `src/` with identical flags (baseline x86-64, `opt-level=3`, one
 codegen unit, fat LTO, `pooled-division`):
 
@@ -27,8 +27,10 @@ codegen unit, fat LTO, `pooled-division`):
 |---|---|---|
 | `S` | stock | stock pool (PSHL on today's decoder): **baseline** |
 | `SI` | stock | incremental, 4W window (PI4): reference |
+| `SI2` | stock | incremental, 2W window (PI2): reference |
 | `OSF` | `out-scratch-flat` | stock pool |
-| `OSFI` | `out-scratch-flat` | incremental, 4W window: **the joint candidate** |
+| `OSFI` | `out-scratch-flat` | incremental, 4W window: **joint candidate** |
+| `OSFI2` | `out-scratch-flat` | incremental, 2W window: **joint candidate** |
 
 ## Contract and per-arm rule
 
@@ -42,7 +44,10 @@ codegen unit, fat LTO, `pooled-division`):
 
 ## Frozen joint readout (`physical.py joint`)
 
-On the primary cell, `OSFI` against `OSF` and `SI` against `S`, as paired ratios.
+On the primary cell, each joint candidate against `OSF` (`OSFI`/`OSF`, `OSFI2`/`OSF`) and each
+discovery lever alone against `S` (`SI`/`S`, `SI2`/`S`), as paired ratios. Both windows are needed:
+`pshl-memory-relief`'s RSS relief came from the 2W window, its near-neutral wall from the 4W one,
+and a cloud screen of the first draft (4W only) showed no RSS relief at 4W.
 
 - **RELIEVES** if the median peak RSS ratio is ≤ 0.95, or the IMC bytes ratio is ≤ 0.95, **and**
   the wall interval's upper bound is < 1.02.
@@ -50,16 +55,22 @@ On the primary cell, `OSFI` against `OSF` and `SI` against `S`, as paired ratios
 - Otherwise **NEUTRAL**.
 
 **Advance:**
-- `OSFI` if it is PAID-WIN and `OSFI`/`OSF` RELIEVES.
+- Among `OSFI` and `OSFI2`, the faster on the primary cell of those that are PAID-WIN and
+  RELIEVE against `OSF`.
 - Otherwise `OSF` if it is PAID-WIN (a physical replication of #3213 on the `src/` port).
-- Otherwise `OSFI` if only it is PAID-WIN.
+- Otherwise the faster PAID-WIN joint candidate.
 - Otherwise none.
 
 The advanced arm is the candidate for off-Wikidata confirmation before any C6 step. One attempt; no
 unchanged rerun of a VALID result.
 
-**Budget:** four arms against `pshl-flat-tour-i9`'s eight, so about half its 6 minutes on the i9:
-`expect=15m`, cap 30 minutes.
+**Budget:** six arms against `pshl-flat-tour-i9`'s eight, so about three quarters of its 6 minutes
+on the i9: `expect=15m`, cap 30 minutes.
+
+**Cloud screen of the first draft** (4 arms, 4-vCPU VM, 3 workers, 5 rounds; harness check, not
+evidence): every arm exact (24/24 decodes) with identical damaged replies (48/48); the grid,
+scorer, joint readout and advance ran end to end. `SI`'s peak RSS ratio was 1.000, so the 2W
+arms were added before registration.
 
 ## Running it
 

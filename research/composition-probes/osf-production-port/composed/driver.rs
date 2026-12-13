@@ -1,7 +1,7 @@
 //! The composed run's driver (`osf-production-port/composed`), `pshl-flat-tour-i9`'s driver plus one
-//! switch: an arm whose shim answers `pshl_arm_incremental() == true` runs the pool through
-//! `pooled_inc::decode_pooled_levers` with incremental discovery at the stock window
-//! (`4 * workers`: `pshl-memory-relief`'s PI4), else the stock pool, as before.
+//! switch: an arm whose shim answers `pshl_arm_window() == w > 0` runs the pool through
+//! `pooled_inc::decode_pooled_levers` with incremental discovery and a window of `w * workers`
+//! (`pshl-memory-relief`'s PI4 at 4, PI2 at 2); 0 is the stock pool, as before.
 //!
 //! Originally: one driver for every arm of `pshl-flat-tour-i9`. Each arm is the same driver linked
 //! against a scratch `mibz2` whose `src/` carries that campaign's overlay; the arm's mode is
@@ -116,9 +116,10 @@ fn decode(data: &[u8], route: &str, f: &mut Fold) -> bool {
         let threads: usize = t.parse().expect("thread count");
         assert!(threads >= 2, "the pool needs a worker beside the caller");
         let workers = threads - 1;
-        let result = if mibz2::pshl_arm_incremental() {
+        let w = mibz2::pshl_arm_window();
+        let result = if w > 0 {
             let levers = Levers {
-                window: 4 * workers,
+                window: w * workers,
                 incremental: true,
             };
             decode_pooled_levers(data, threads, workers, levers, |b| f.feed(b)).map(|s| s.fallback)
