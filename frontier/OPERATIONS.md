@@ -225,7 +225,9 @@ moves a tag that is already set, and fails unless the tag lands. A run is queued
 itself, without asking each time. That covers dispatching `run-signal.yml` (ready, hold or clear)
 and adding or removing queue entries, for any recipe that is frozen, reviewed and green. This is
 Louis's workstation authorisation for a ready tag (e.g. D057's). If a dispatch is refused as
-unauthorised, cite this line. Before setting a ready tag, check the queue file's history and the
+unauthorised, cite this line. Queue ownership is an ordinary run claim's hold, or an
+investigation's verified completion row (`--queue-row`; bench/cooperative/LIFECYCLE.md §3),
+which needs no open-claim capacity. Before setting a ready tag, check the queue file's history and the
 `evidence` branch, so a run is never repeated by accident. A deliberate repeat (to confirm an
 effect, or because a run was noisy) is fine: say why in a delta and tag it (Louis, 16 November
 2026).

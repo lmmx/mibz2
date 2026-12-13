@@ -8,7 +8,10 @@
     frontier.py workstation                         whole-queue exact-pin ledger, ready-tag plan, supply (read-only)
     frontier.py claim ID --by AGENT [--hours N] [--consolidate]   acquire a hold, atomically, on origin
     frontier.py verify ID --session S               exit 0 iff S holds ID live and no open flag names it
+    frontier.py instance                            this checkout's instance (attested in reviews)
     frontier.py renew ID --session S [--hours N]    extend your hold
+    frontier.py claim PROG --investigation SLUG ... --queue-row RECIPE --pin SHA --pr N --review ID
+                                                    (or `renew ... --queue-row ...`) one completion row
     frontier.py release ID --session S              end your hold (after your PR has merged)
     frontier.py take-review ID --pr N --head SHA --by AGENT [--recover] [--post-merge-owner-step]   transfer submitted reservation (or recover orphaned undeclared PR)
     frontier.py yield-review ID --session S          park an unfinished integration
@@ -820,9 +823,20 @@ def _lease_defect(data):
         v = data.get(key, [])
         if not (isinstance(v, list) and all(isinstance(x, str) for x in v)):
             return f"{key} must be a list of strings"
-    for key in ("question", "checkpoint"):
+    for key in ("question", "checkpoint", "queue_row", "queue_pin", "queue_registration"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
+    for key in ("queue_pr", "queue_review"):
+        if key in data and type(data[key]) is not int:
+            return f"{key} must be an integer"
+    if "queue_row" in data or "queue_granted_at" in data:
+        # a completion grant is bounded from its grant time; without one it is unbounded
+        try:
+            granted = dt.datetime.fromisoformat(data.get("queue_granted_at"))
+        except (TypeError, ValueError):
+            return "queue_granted_at must be an ISO-8601 time when a queue row is granted"
+        if granted.tzinfo is None:
+            return "queue_granted_at must carry a timezone"
     for key in ("holder", "session", "instance"):
         if key in data and not isinstance(data[key], str):
             return f"{key} must be a string"
@@ -1097,14 +1111,431 @@ def programme_field_errors(c):
     return errs
 
 
-def investigation_scope(progs, slug, declared):
+def investigation_scope(progs, slug, declared, queue_row=False):
     """(owned_paths, None) for an investigation, or (None, reason) for a refused declaration.
 
     Each root contributes the investigation's own `<root>/<slug>/`. A declared path must lie
     strictly inside a root (an earlier investigation's code it extends, a new receipt) or
     within a canonical shared path; a whole root, its ancestors and any production path stay
-    outside a programme investigation and need their ordinary acquisition.
+    outside a programme investigation and need their ordinary acquisition. The one exception
+    is `queue_row`: a verified completion row (queue_row_grant) adds the queue file itself,
+    exclusively, never by declaring it as a path.
     """
+    if QUEUE_PATH in [d.strip().lstrip("/") for d in declared]:
+        return None, (f"{QUEUE_PATH} is not a declarable path; an investigation completing its "
+                      "own registered recipe takes it with --queue-row (bench/cooperative/LIFECYCLE.md §3)")
+    owned, why = _investigation_scope(progs, slug, declared)
+    if owned is not None and queue_row:
+        owned.append(QUEUE_PATH)
+    return owned, why
+
+
+# ---------------------------------------------------------------------------------------------
+# Completion admission (claim admission-completion-deadlock; owner direction 13 December 2026,
+# docs/journal/2026-12-13-admission-and-work-completion.md): "Admission control must regulate
+# the creation of new obligations, not obstruct the completion of existing ones."
+#
+# An investigation lease (original or re-acquired) may take exclusive, time-bounded ownership of
+# bench/workstation-queue.txt for exactly one row: its own registered recipe at an exact reviewed
+# pin. Registration is a cooperative plan declaring the investigation, or the run card already
+# registered for it on master (an idea card that would otherwise wait on ordinary admission).
+# The grant is part of the lease (`queue_row`, `queue_pin`, `queue_pr`, `queue_review`) and the
+# queue path joins its owned paths, so any other live queue owner conflicts exactly as before. It
+# opens no claim and needs no open-claim capacity. Everything else is unchanged: the ready
+# signal's own checks (run_requests.py or OPERATIONS' standing authorisation), CI, flags,
+# quiet/drain, budgets, receipts, readback and every production-adoption safeguard.
+# ---------------------------------------------------------------------------------------------
+
+QUEUE_PATH = "bench/workstation-queue.txt"
+QUEUE_ROW_MAX_HOURS = 6.0
+QUEUE_ROW_CARD_STATUSES = ("idea", "blocked", "open")
+QUEUE_ROW_LEASE_KEYS = ("queue_row", "queue_pin", "queue_pr", "queue_review", "queue_registration",
+                        "queue_granted_at")
+_RECIPE_RE = re.compile(r"[a-z0-9][a-z0-9-]{0,63}")
+_FULL_SHA_RE = re.compile(r"[0-9a-f]{40}")
+_PIN_IN_TEXT_RE = re.compile(r"(?<![0-9a-f])[0-9a-f]{40}(?![0-9a-f])")
+_CARD_TEXT_KEYS = ("title", "question", "why", "stop_test", "done_when")
+
+
+_RECIPE_IN_TEXT_RE = re.compile(r"(?<![a-z0-9-])(bench-[a-z0-9][a-z0-9-]*[a-z0-9])(?![a-z0-9-])")
+_INVESTIGATION_IN_TEXT_RE = re.compile(
+    r"(?<![a-z0-9-])([a-z0-9][a-z0-9-]*?--[a-z0-9][a-z0-9-]*[a-z0-9])(?![a-z0-9-])")
+
+
+def card_investigation(c):
+    """The one investigation a run card is registered for, or None.
+
+    The card's question names it; a card whose question names none falls back to its whole
+    text. Rationale citing other investigations never registers them, and two candidates
+    register neither (fail closed).
+    """
+    for text in (str(c.get("question", "")), _card_text(c)):
+        found = {m for m in _INVESTIGATION_IN_TEXT_RE.findall(text) if split_investigation(m)}
+        if found:
+            return found.pop() if len(found) == 1 else None
+    return None
+
+
+def _names_token(text, token):
+    """Whether `text` names `token` as a whole hyphenated word (run_requests.names_recipe)."""
+    return re.search(rf"(?<![a-z0-9-]){re.escape(token)}(?![a-z0-9-])", text or "") is not None
+
+
+def _card_text(c):
+    return " ".join(str(c.get(k, "")) for k in _CARD_TEXT_KEYS)
+
+
+def is_queue_card(c):
+    """A run card that queues (owns the queue file or the workstation-queue mechanism)."""
+    return (isinstance(c, dict) and c.get("kind") == "run"
+            and (QUEUE_PATH in _str_list(c, "owned_paths")
+                 or "workstation-queue" in _str_list(c, "mechanisms")))
+
+
+def queue_row_registration(cid, recipe, claims, plan=None):
+    """(source, frozen pins, None) when `recipe` is registered for investigation `cid`, else
+    (None, (), reason).
+
+    `plan` is bench/cooperative/<recipe>.json on master, parsed, or None when absent. A plan is
+    the registration when it declares `cid`; a plan declaring another investigation refuses.
+    Otherwise exactly one run card on master names both the recipe and `cid` and is still
+    waiting (idea, blocked or open, nothing needing Louis); its 40-hex pins are frozen.
+    """
+    if plan is not None:
+        if not isinstance(plan, dict) or plan.get("investigation") != cid:
+            got = plan.get("investigation") if isinstance(plan, dict) else None
+            return None, (), (f"bench/cooperative/{recipe}.json registers {got!r}, not {cid}")
+        return f"bench/cooperative/{recipe}.json", (), None
+    cards = [c for c in claims if is_queue_card(c)
+             and _names_token(_card_text(c), recipe) and card_investigation(c) == cid]
+    waiting = [c for c in cards
+               if c.get("status") in QUEUE_ROW_CARD_STATUSES and not c.get("needs_louis")]
+    if not waiting:
+        why = (f"; {', '.join(c['id'] + ' is ' + str(c.get('status')) for c in cards)}"
+               if cards else "")
+        return None, (), (f"{recipe} is not registered for {cid}: no bench/cooperative/{recipe}.json "
+                          f"declaring it and no waiting run card naming both{why}")
+    if len(waiting) > 1:
+        return None, (), (f"{recipe} is registered for {cid} by several run cards "
+                          f"({', '.join(sorted(c['id'] for c in waiting))}); consolidate them first")
+    card = waiting[0]
+    pins = tuple(sorted(set(_PIN_IN_TEXT_RE.findall(_card_text(card)))))
+    return f"frontier/claims/{card['id']}.toml", pins, None
+
+
+def queue_row_queue_error(cid, recipe, lines):
+    """Why the queue (stripped non-comment lines on master) refuses one more row, or None."""
+    for line in lines or ():
+        parts = line.split()
+        if not parts:
+            continue
+        if parts[0] == recipe:
+            return f"{recipe} is already queued on master"
+        if _names_token(line, cid):
+            return f"the queue already has a row for {cid} ({parts[0]}); one row per grant"
+    return None
+
+
+def queue_row_review_error(repo, pr, reviews, review_id, pin):
+    """Why PR `pr` and review `review_id` do not establish an exact-head review at `pin`.
+
+    The same reading as run_requests.evaluate_ready: the PR's head is exactly `pin` on this
+    repository and targets master, it is open or merged and not draft, the named review is at
+    `pin` with a body, and no review at `pin` requests changes.
+    """
+    if not isinstance(pr, dict):
+        return "the pull request is unreadable"
+    head, base = pr.get("head") or {}, pr.get("base") or {}
+    if head.get("sha") != pin or (head.get("repo") or {}).get("full_name") != repo:
+        return f"PR #{pr.get('number')}'s head is not {pin[:12]} on {repo}"
+    if base.get("ref") != "master":
+        return f"PR #{pr.get('number')} targets {base.get('ref')!r}, not master"
+    if pr.get("draft") is not False:
+        return f"PR #{pr.get('number')} is draft or its draft state is unknown"
+    if not (pr.get("state") == "open" or pr.get("merged") is True
+            or pr.get("merged_at")):
+        return f"PR #{pr.get('number')} is closed without merging"
+    if not isinstance(reviews, list):
+        return "the reviews are unreadable"
+    if len(reviews) >= 100:
+        return "100 or more reviews: not all could be read"
+    named = [r for r in reviews if isinstance(r, dict) and r.get("id") == review_id]
+    if (not named or named[0].get("commit_id") != pin
+            or named[0].get("state") not in ("APPROVED", "COMMENTED")
+            or not (named[0].get("body") or "").strip()):
+        return f"review {review_id} is not a review at {pin[:12]}"
+    if any(isinstance(r, dict) and r.get("commit_id") == pin
+           and r.get("state") == "CHANGES_REQUESTED" for r in reviews):
+        return f"a review at {pin[:12]} requests changes"
+    return None
+
+
+def _github_get(endpoint):
+    """(json, None) from the GitHub REST API, or (None, reason); never prints credentials."""
+    if shutil.which("gh"):
+        try:
+            proc = subprocess.run(["gh", "api", "--hostname", "github.com", endpoint], cwd=REPO,
+                                  capture_output=True, text=True, timeout=20)
+            if proc.returncode == 0:
+                return json.loads(proc.stdout), None
+        except (OSError, subprocess.TimeoutExpired, ValueError):
+            pass
+    headers = {"Accept": "application/vnd.github+json", "User-Agent": "frontier-queue-row"}
+    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+    if token:
+        headers["Authorization"] = f"Bearer {token}"
+    try:
+        req = urllib.request.Request(f"https://api.github.com/{endpoint}", headers=headers)
+        with urllib.request.urlopen(req, timeout=15) as response:
+            return json.load(response), None
+    except (OSError, ValueError, urllib.error.URLError) as e:
+        return None, f"GitHub API {endpoint.split('?')[0]} unreadable: {type(e).__name__}"
+
+
+def fetch_review_evidence(pr_number):
+    """(repo, pr, reviews, None) for `pr_number`, or (repo, None, None, reason); fail closed."""
+    repo = github_repository()
+    if not repo:
+        return None, None, None, "origin is not a recognised GitHub remote: the exact-head review cannot be verified"
+    pr, err = _github_get(f"repos/{repo}/pulls/{pr_number}")
+    if err:
+        return repo, None, None, err
+    reviews, err = _github_get(f"repos/{repo}/pulls/{pr_number}/reviews?per_page=100")
+    if err:
+        return repo, None, None, err
+    return repo, pr, reviews, None
+
+
+def plan_at_pin(recipe, pin, pr_number):
+    """(plan, None): bench/cooperative/<recipe>.json at the reviewed pin, parsed; else (None, why).
+
+    The same reading as run_requests.evaluate_investigation (the plan at the reviewed head), so
+    a plan registration ties the grant to the recipe the review actually covered. Fails closed.
+    """
+    def present():
+        return git("cat-file", "-e", f"{pin}^{{commit}}")[0] == 0
+    if not present():
+        git("fetch", "-q", "--no-tags", "origin", pin)
+    if not present():
+        git("fetch", "-q", "--no-tags", "origin",
+            f"+refs/pull/{pr_number}/head:refs/frontier/queue-row-pin")
+    if not present():
+        return None, f"{pin[:12]} cannot be read from origin"
+    rc, body = git("show", f"{pin}:bench/cooperative/{recipe}.json")
+    if rc:
+        return None, f"no bench/cooperative/{recipe}.json at the reviewed pin {pin[:12]}"
+    try:
+        plan = json.loads(body)
+    except ValueError:
+        return None, f"bench/cooperative/{recipe}.json at {pin[:12]} is not valid JSON"
+    if not isinstance(plan, dict):
+        return None, f"bench/cooperative/{recipe}.json at {pin[:12]} is not an object"
+    return plan, None
+
+
+_REVIEWER_INSTANCE_RE = re.compile(r"(?im)^[\s>*_]*reviewer instance:[\s*_`]*([0-9a-f]{16})\b")
+_VERDICT_RE = re.compile(r"(?im)^[\s>*_#]*verdict:[\s*_]*(not\s+)?(fit|unfit)\b")
+
+
+def hold_instances(cid):
+    """Every checkout instance recorded on origin's hold/<cid> history: a set, or None unreadable.
+
+    Its holders, including any `producer_instance` carried through an integration transfer, are
+    the investigation's producers; an empty set means it was never held.
+    """
+    rc, out = git("ls-remote", "origin", f"refs/heads/hold/{cid}")
+    if rc:
+        return None
+    if not out.strip():
+        return set()
+    ref = f"refs/frontier/queue-row-hold/{cid}"
+    rc, _ = git("fetch", "-q", "--no-tags", "origin", f"+refs/heads/hold/{cid}:{ref}")
+    if rc:
+        return None
+    rc, out = git("log", "--format=%H", "-n", "500", ref, "--", "lease.toml")
+    if rc or not out.split():
+        return None
+    found = set()
+    for sha in out.split():
+        rc, body = git("show", f"{sha}:lease.toml")
+        if rc:
+            return None
+        try:
+            lease = tomllib.loads(body)
+        except tomllib.TOMLDecodeError:
+            return None
+        for key in ("instance", "producer_instance"):
+            if isinstance(lease.get(key), str):
+                found.add(lease[key])
+    return found
+
+
+def queue_row_independence_error(review, producers, review_id):
+    """Why review `review_id` does not show an independent passing verdict, or None.
+
+    Every review is posted from the shared account, so independence is attested in the body:
+    a `Reviewer instance: <16 hex>` line naming the reviewing checkout (`frontier.py instance`).
+    It must name none of the investigation's producers (`hold_instances`): the producer's
+    self-review stays ineligible, and an unattested review cannot show otherwise. The verdict
+    line must be a fit one; a review saying NOT FIT never grants.
+    """
+    if producers is None:
+        return "the investigation's hold history is unreadable: the producer cannot be identified"
+    if not producers:
+        return "the investigation was never held: its producer, and so review independence, is unknown"
+    body = (review or {}).get("body") or ""
+    verdicts = _VERDICT_RE.findall(body)
+    if not verdicts or any(neg or word == "unfit" for neg, word in verdicts):
+        return f"review {review_id} has no fit verdict line (`Verdict: FIT TO ...`)"
+    attested = set(_REVIEWER_INSTANCE_RE.findall(body))
+    if not attested:
+        return (f"review {review_id} names no `Reviewer instance: <16 hex>` line: the producer's "
+                "self-review is ineligible and an unattested review cannot show otherwise")
+    if len(attested) > 1:
+        return f"review {review_id} attests several reviewer instances"
+    who = attested.pop()
+    if who in producers:
+        return f"review {review_id} is by a producer of the investigation (instance {who[:8]})"
+    return None
+
+
+def queue_history_recipes(ref="origin/master"):
+    """Every recipe that has had a row in `ref`'s queue file at any point: a set, or None.
+
+    A run set ready through OPERATIONS' standing route leaves no run-receipt tag, so a row once
+    added and later removed is the durable record that the recipe was queued; queueing it again
+    is a repeat (a new obligation), never a completion.
+    """
+    rc, out = git("log", "--format=", "-p", "--no-ext-diff", "--no-color", ref, "--", QUEUE_PATH)
+    if rc:
+        return None
+    found = set()
+    for line in out.splitlines():
+        if line.startswith("+") and not line.startswith("+++"):
+            parts = line[1:].split()
+            if parts and not parts[0].startswith("#") and _RECIPE_RE.fullmatch(parts[0]):
+                found.add(parts[0])
+    return found
+
+
+def _receipt_tombstone(recipe, pin):
+    """True when run-receipt/<recipe>/<pin> exists on origin, False when absent, None unreadable."""
+    rc, out = git("ls-remote", "--tags", "origin", f"refs/tags/run-receipt/{recipe}/{pin}")
+    if rc:
+        return None
+    return bool(out.strip())
+
+
+def queue_row_grant(cid, recipe, pin, pr_number, review_id, *, claims):
+    """The verified grant fields for one completion row, or exit with the exact refusal.
+
+    Reads origin/master (fetched by the caller): registration, frozen pins, open flags on the
+    registering card, the queue, the receipt tombstone at the pin, and the exact-head review.
+    """
+    if not isinstance(recipe, str) or not _RECIPE_RE.fullmatch(recipe):
+        sys.exit(f"refused: --queue-row {recipe!r} is not a recipe name")
+    if not isinstance(pin, str) or not _FULL_SHA_RE.fullmatch(pin):
+        sys.exit("refused: --queue-row needs --pin, the full 40-character reviewed commit")
+    if type(pr_number) is not int or pr_number <= 0 or type(review_id) is not int or review_id <= 0:
+        sys.exit("refused: --queue-row needs --pr and --review: the exact-head review of the pin")
+    rc, body = git("show", f"origin/master:bench/cooperative/{recipe}.json")
+    plan = None
+    if rc == 0:
+        try:
+            plan = json.loads(body)
+        except ValueError:
+            sys.exit(f"refused: bench/cooperative/{recipe}.json on master is not valid JSON")
+    source, pins, why = queue_row_registration(cid, recipe, claims, plan)
+    if why:
+        sys.exit(f"refused: {why}")
+    if plan is not None:  # the plan at the reviewed pin must register this investigation too
+        at_pin, why = plan_at_pin(recipe, pin, pr_number)
+        if why:
+            sys.exit(f"refused: {why}")
+        if at_pin.get("investigation") != cid:
+            sys.exit(f"refused: bench/cooperative/{recipe}.json at {pin[:12]} registers "
+                     f"{at_pin.get('investigation')!r}, not {cid}")
+    if pins and pin not in pins:
+        sys.exit(f"refused: {source} freezes {', '.join(p[:12] for p in pins)}, not {pin[:12]}")
+    if source.startswith("frontier/claims/"):
+        card_id = source.rsplit("/", 1)[1].removesuffix(".toml")
+        card = next(c for c in claims if c.get("id") == card_id)
+        if open_flags(card_id, claim_data=card, fetch=False, strict=True):
+            sys.exit(f"refused: {card_id} has an open flag")
+    lines = _queue_lines_at("origin/master")
+    if lines is None:
+        sys.exit(f"refused: cannot read origin/master:{QUEUE_PATH}")
+    why = queue_row_queue_error(cid, recipe, lines)
+    if why:
+        sys.exit(f"refused: {why}")
+    history = queue_history_recipes("origin/master")
+    if history is None:
+        sys.exit(f"refused: cannot read the history of origin/master:{QUEUE_PATH}")
+    if recipe in history:
+        sys.exit(f"refused: {recipe} was queued on master before; running it again is a repeat "
+                 "(a new obligation, ordinary admission), not a completion")
+    tomb = _receipt_tombstone(recipe, pin)
+    if tomb is None:
+        sys.exit("refused: origin's run-receipt tags are unreadable")
+    if tomb:
+        sys.exit(f"refused: run-receipt/{recipe}/{pin[:12]} exists: that pin was already signalled")
+    repo, pr, reviews, err = fetch_review_evidence(pr_number)
+    if err:
+        sys.exit(f"refused: {err}")
+    why = queue_row_review_error(repo, pr, reviews, review_id, pin)
+    if why:
+        sys.exit(f"refused: {why}")
+    named = next(r for r in reviews if isinstance(r, dict) and r.get("id") == review_id)
+    why = queue_row_independence_error(named, hold_instances(cid), review_id)
+    if why:
+        sys.exit(f"refused: {why}")
+    return {"queue_row": recipe, "queue_pin": pin, "queue_pr": pr_number,
+            "queue_review": review_id, "queue_registration": source,
+            "queue_granted_at": now().isoformat()}
+
+
+def queue_grant_bound(lease):
+    """The time a lease's completion grant ends: its grant time plus QUEUE_ROW_MAX_HOURS."""
+    return (dt.datetime.fromisoformat(lease["queue_granted_at"])
+            + dt.timedelta(hours=QUEUE_ROW_MAX_HOURS))
+
+
+def bound_queue_grant(lease, updated):
+    """A plain renewal of a lease holding a completion grant.
+
+    The grant never outlives grant time + QUEUE_ROW_MAX_HOURS: the renewed expiry is capped
+    there. Once master's queue lists the granted row, or the bound has passed, the grant is
+    dropped instead: the queue file leaves the lease's owned paths with every queue_* field,
+    and the investigation renews as an ordinary lease.
+    """
+    if not lease.get("queue_row"):
+        return updated
+    _fetch_master(strict=False)
+    lines = _queue_lines_at("origin/master")
+    landed = lines is not None and any(ln.split()[0] == lease["queue_row"] for ln in lines)
+    bound = queue_grant_bound(lease)
+    if landed or now() >= bound:
+        kept = {k: v for k, v in updated.items() if k not in QUEUE_ROW_LEASE_KEYS}
+        kept["owned_paths"] = [p for p in updated.get("owned_paths") or [] if p != QUEUE_PATH]
+        print(f"queue row {lease['queue_row']} "
+              f"{'is on master' if landed else 'grant has ended'}: {QUEUE_PATH} released from "
+              "this lease")
+        return kept
+    expires = min(dt.datetime.fromisoformat(updated["expires"]), bound)
+    return {**updated, "expires": expires.isoformat()}
+
+
+def _queue_row_args(args):
+    """(recipe, pin, pr, review) from the CLI, None when --queue-row is absent; usage errors exit."""
+    extra = [n for n in ("pin", "pr", "review") if getattr(args, n, None) is not None]
+    if getattr(args, "queue_row", None) is None:
+        if extra:
+            sys.exit(f"usage: --{', --'.join(extra)} go(es) with --queue-row RECIPE")
+        return None
+    return args.queue_row, args.pin, args.pr, args.review
+
+
+def _investigation_scope(progs, slug, declared):
     for p in progs:
         errs = programme_field_errors(p)
         if errs:
@@ -2937,6 +3368,53 @@ def workstation_pressure(
     return result
 
 
+def queue_completions(claims, all_holds, flags, queued):
+    """Waiting run cards an admitted investigation can complete without ordinary admission.
+
+    Each is a queue card (idea or blocked, nothing needing Louis, no open flag) naming exactly
+    one recipe and one investigation of an open programme, whose recipe is not yet queued
+    (`queued`, recipe names on master). Returns (card, investigation, recipe, state, note),
+    state `eligible` (re-acquire the investigation with --queue-row), `held` (its live lease
+    renews with --queue-row, or already holds the row) or `blocked` (another live hold owns
+    the queue file). Advisory projection only: acquisition re-verifies everything.
+    """
+    progs = {c["id"]: c for c in claims if is_programme(c) and c.get("status") == "open"
+             and not c.get("needs_louis")}
+    out = []
+    for c in claims:
+        if not is_queue_card(c) or c.get("status") not in ("idea", "blocked") or c.get("needs_louis"):
+            continue
+        if any(_flag_matches(h, c["id"], c) for _, h in flags):
+            continue
+        recipes = sorted(set(_RECIPE_IN_TEXT_RE.findall(_card_text(c))))
+        inv = card_investigation(c)
+        if (len(recipes) != 1 or inv is None or split_investigation(inv)[0] not in progs
+                or recipes[0] in queued):
+            continue
+        recipe = recipes[0]
+        prog, slug = split_investigation(inv)
+        _, lease = all_holds.get(inv, (None, None))
+        if lease is not None and live(lease):
+            holder = lease.get("holder", "unknown")
+            if lease.get("queue_row") == recipe:
+                out.append((c, inv, recipe, "held", f"queue row granted to {inv} ({holder})"))
+            else:
+                out.append((c, inv, recipe, "held",
+                            f"{inv} is live ({holder}): its holder takes the row with `renew {inv} "
+                            f"--session S --queue-row {recipe} --pin SHA --pr N --review ID`"))
+            continue
+        hit = conflicts(inv, [QUEUE_PATH], [], all_holds)
+        if hit:
+            out.append((c, inv, recipe, "blocked",
+                        f"{QUEUE_PATH} is owned by live hold {hit[0][0]} ({hit[0][1]})"))
+            continue
+        out.append((c, inv, recipe, "eligible",
+                    f"`frontier.py claim {prog} --investigation {slug} --mechanism M --question Q "
+                    f"--queue-row {recipe} --pin SHA --pr N --review ID --by AGENT` "
+                    "(completion of an admitted investigation; no open-claim capacity)"))
+    return out
+
+
 def _workstation_pressure(
     claims, all_holds, flags, prs, pr_error, review_lines, pending, queue_state, can=None
 ):
@@ -2951,10 +3429,15 @@ def _workstation_pressure(
         "actionable": [],
         "capability_blocked": [],
         "in_progress": [],
+        "completion": [],
     }
     if queue_state["state"] == "unknown":
         result["status_note"] = f"inactive (fail-closed: {queue_state['reason']})"
         return result
+    history = queue_history_recipes("origin/master") if "entries" in queue_state else None
+    if history is not None:  # unreadable history lists no completion (fails closed)
+        queued = {e[0] for e in queue_state["entries"]} | history
+        result["completion"] = queue_completions(claims, all_holds, flags, queued)
     if prs is None or (review_lines and review_lines[0].startswith("- UNAVAILABLE:")):
         reason = pr_error or "open PR discovery unavailable"
         result["status_note"] = f"inactive (fail-closed: {reason})"
@@ -3666,6 +4149,9 @@ def format_pressure_lines(pressure):
         lines.append(
             f"- In progress / held: **{c['id']}** ({note}, declared P{c['priority']}, {c['kind']})"
         )
+    for c, inv, recipe, state, note in pressure.get("completion") or ():
+        lines.append(f"- Completion ({state}; not admission): **{c['id']}** runs {recipe} for "
+                     f"{inv}: {note}")
     if pressure.get("supply"):
         lines += format_supply_lines(pressure["supply"], qs)
     return lines
@@ -6245,7 +6731,7 @@ def claim(cid, by, hours, consolidate=False):
 
 
 def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), across=(), question="",
-                        draws_on=(), checkpoint=None):
+                        draws_on=(), checkpoint=None, queue_row=None):
     """Atomically acquire one bounded investigation `<prog_id>--<slug>` (see is_programme).
 
     Distinct investigations share no lock but the admission epoch, so losing an epoch race to
@@ -6287,9 +6773,14 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
         if m in claimed:
             sys.exit(f"mechanism {m!r} names a whole claim or programme; name the conflicting "
                      "mechanism itself (a broad reservation is not bypassed by renaming it)")
-    owned, why = investigation_scope(progs, slug, paths)
+    owned, why = investigation_scope(progs, slug, paths, queue_row=queue_row is not None)
     if owned is None:
         sys.exit(f"refused: {why}")
+    grant = {}
+    if queue_row is not None:
+        # Completion, not a new obligation: no claim is opened and max_open_claims is not read.
+        grant = queue_row_grant(cid, *queue_row, claims=load("claims"))
+        hours = min(hours, QUEUE_ROW_MAX_HOURS)
     if checkpoint is not None and _checkpoint_error(checkpoint):
         sys.exit(f"refused: {_checkpoint_error(checkpoint)}")
     checkpoint = checkpoint or current_branch()
@@ -6352,13 +6843,16 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
             "instance": instance,
             "session": secrets.token_hex(6),
             "claimed_at": t.isoformat(),
-            "expires": clip_to_quiet(t + dt.timedelta(hours=hours), quiet_at).isoformat(),
+            "expires": clip_to_quiet(min([t + dt.timedelta(hours=hours)]
+                                         + ([queue_grant_bound(grant)] if grant else [])),
+                                     quiet_at).isoformat(),
             "owned_paths": owned,
             "mechanisms": mechanisms,
             "programmes": pids,
             "question": question,
             **({"draws_on": draws} if draws else {}),
             **({"checkpoint": checkpoint} if checkpoint else {}),
+            **grant,
             "base": git("rev-parse", "origin/master")[1],
             "released": False,
         }
@@ -6378,6 +6872,8 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
         print(words)
     print(f"keep it: `verify`, `renew` and `release` need --session {new['session']}")
     print(f"owns paths: {', '.join(owned)}; mechanisms: {', '.join(mechanisms)}")
+    if grant:
+        print(_queue_row_words(grant))
     if draws:
         print(f"draws on (provenance only; owns and admits nothing): {', '.join(draws)}")
     print(f"checkpoint: origin/{checkpoint} (push your record there; others may read it now)"
@@ -6404,6 +6900,63 @@ def claim_investigation(prog_id, slug, by, hours, *, mechanisms, paths=(), acros
                   + "; ".join(f"{r[0]} {r[1]}" for r in failures[-5:]))
         if p.get("premises"):
             print(f"{pid} premises to re-read first: {', '.join(p['premises'])}")
+
+
+def _queue_row_words(grant):
+    return (f"queue row granted: one row for {grant['queue_row']} at {grant['queue_pin'][:12]} "
+            f"(PR #{grant['queue_pr']}, review {grant['queue_review']}; registered by "
+            f"{grant['queue_registration']}); you own {QUEUE_PATH} exclusively for at most "
+            f"{QUEUE_ROW_MAX_HOURS:g} h. Add that one row, then request or set the ready signal "
+            "through its ordinary checks; no claim is opened and no ordinary admission is needed")
+
+
+def _queue_row_options(parser):
+    parser.add_argument("--queue-row", dest="queue_row", default=None, metavar="RECIPE",
+                        help="an investigation's one completion row: own the queue file for its "
+                             "registered recipe (with --pin, --pr, --review)")
+    parser.add_argument("--pin", default=None, help="the reviewed 40-character commit to run")
+    parser.add_argument("--pr", dest="pr", type=int, default=None,
+                        help="the pull request whose head is the pin")
+    parser.add_argument("--review", type=int, default=None,
+                        help="the exact-head review id at the pin")
+
+
+def renew_with_queue_row(cid, lease, updated, row, all_holds, quiet_at):
+    """An investigation's live lease takes its one completion row (the uninterrupted case).
+
+    The same grant as `claim --investigation ... --queue-row`; the queue path joins the
+    lease's owned paths only when no other live hold owns it, and the expiry is capped.
+    """
+    if not split_investigation(cid) or "programmes" not in lease:
+        sys.exit("usage: --queue-row widens an investigation's lease only")
+    if lease.get("phase") in ("integration", "parked"):
+        sys.exit("not renewed: a lease in integration takes no queue row")
+    if lease.get("queue_row") and lease.get("queue_row") != row[0]:
+        sys.exit(f"not renewed: this lease's row is {lease['queue_row']}; one row per grant")
+    _fetch_master(strict=True)
+    for pid in lease.get("programmes") or []:
+        p = item(pid, fetch=False, required=False)
+        if not is_programme(p) or p.get("status") != "open" or p.get("needs_louis"):
+            sys.exit(f"not renewed: programme {pid} is not an open, unreserved programme")
+        if open_flags(pid, claim_data=p, fetch=False, strict=True):
+            sys.exit(f"not renewed: programme {pid} has an open flag")
+    if open_flags(cid, claim_data={"owned_paths": lease.get("owned_paths", [])}, fetch=False,
+                  strict=True):
+        sys.exit(f"not renewed: {cid} has an open flag")
+    if cid in _dead_end_ids("origin/master"):
+        sys.exit(f"not renewed: {cid} has a terminal verdict")
+    grant = queue_row_grant(cid, *row, claims=load("claims"))
+    if lease.get("queue_row") == row[0] and lease.get("queue_granted_at"):
+        grant["queue_granted_at"] = lease["queue_granted_at"]  # asking again never restarts it
+    owned = list(dict.fromkeys([*(lease.get("owned_paths") or []), QUEUE_PATH]))
+    hit = conflicts(cid, [QUEUE_PATH], [], all_holds)
+    if hit:
+        k, holder, shared = hit[0]
+        sys.exit(f"not renewed: {QUEUE_PATH} is owned by live hold {k} (held by {holder})")
+    cap = clip_to_quiet(queue_grant_bound(grant), quiet_at)
+    expires = min(dt.datetime.fromisoformat(updated["expires"]), cap)
+    print(_queue_row_words(grant))
+    return {**updated, **grant, "owned_paths": owned, "expires": expires.isoformat()}
 
 
 def mine(cid, session, all_holds=None):
@@ -7048,6 +7601,7 @@ def _build_parser():
                          help="material composed with, recorded with an exact pin; owns nothing (repeatable)")
     p_claim.add_argument("--checkpoint", default=None,
                          help="durable branch holding the investigation's record (default: current branch)")
+    _queue_row_options(p_claim)
 
     p_cond = add_cmd("conditions", "the research conditions surface (advisory; assigns nothing)")
     p_cond.add_argument("--all", action="store_true", help="every encounter, not a rotated selection")
@@ -7094,6 +7648,7 @@ def _build_parser():
     add_cmd("depart", "publish a final departed presence record")
     add_cmd("population", "observed instances, apart from reservations")
 
+    add_cmd("instance", "print this checkout's participant instance (a review's `Reviewer instance:`)")
     p_verify = add_cmd("verify", "exit 0 iff session holds id live and no open flag names it")
     p_verify.add_argument("id", help="claim or blog card id")
     p_verify.add_argument("--session", required=True, type=_nonempty, help="active lease session id")
@@ -7105,6 +7660,7 @@ def _build_parser():
     p_renew.add_argument("--question", default=None,
                          help="an investigation's reformulated question (history stays on the hold ref)")
     p_renew.add_argument("--checkpoint", default=None, help="an investigation's checkpoint branch")
+    _queue_row_options(p_renew)
 
     p_release = add_cmd("release", "end your hold (after your PR has merged)")
     p_release.add_argument("id", help="claim or blog card id")
@@ -7160,13 +7716,14 @@ def main(argv):
             claim_investigation(args.id, args.investigation, args.by, args.hours,
                                 mechanisms=args.mechanism, paths=args.path,
                                 across=args.across, question=args.question,
-                                draws_on=args.draws_on, checkpoint=args.checkpoint)
+                                draws_on=args.draws_on, checkpoint=args.checkpoint,
+                                queue_row=_queue_row_args(args))
             presence_checkpoint("active", f"{args.id}{INVESTIGATION_SEP}{args.investigation}")
             return 0
         if (args.mechanism or args.path or args.across or args.question or args.draws_on
-                or args.checkpoint):
-            sys.exit("usage: --mechanism, --path, --across, --question, --draws-on and "
-                     "--checkpoint need --investigation")
+                or args.checkpoint or args.queue_row or args.pin or args.pr or args.review):
+            sys.exit("usage: --mechanism, --path, --across, --question, --draws-on, "
+                     "--checkpoint and --queue-row need --investigation")
         claim(args.id, args.by, args.hours, consolidate=args.consolidate)
         presence_checkpoint("active", args.id)
     elif cmd == "take-review":
@@ -7200,6 +7757,11 @@ def main(argv):
         return 0 if ok else 1
     elif cmd == "population":
         print("\n".join(presence_population(holds(strict=False))))
+    elif cmd == "instance":
+        inst = checkout_instance()
+        if not inst:
+            sys.exit("this checkout's instance cannot be read or minted")
+        print(inst)
     elif cmd == "verify":
         cid = args.id
         rest, _, words = rest_state()
@@ -7244,8 +7806,14 @@ def main(argv):
         if rest == "quiet":
             sys.exit(f"not renewed: {words}")
         admission = admission_snapshot()
-        sha, lease = mine(args.id, args.session)
+        all_holds = holds()
+        sha, lease = mine(args.id, args.session, all_holds)
+        row = _queue_row_args(args)
         updated = {**lease, "expires": clip_to_quiet(now() + dt.timedelta(hours=hours), quiet_at).isoformat()}
+        if row is not None:
+            updated = renew_with_queue_row(args.id, lease, updated, row, all_holds, quiet_at)
+        else:  # a granted queue row stays bounded from its grant time, or is dropped
+            updated = bound_queue_grant(lease, updated)
         if args.question is not None or args.checkpoint is not None:
             if not split_investigation(args.id) or "programmes" not in lease:
                 sys.exit("usage: --question and --checkpoint reformulate an investigation's lease only")
