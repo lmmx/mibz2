@@ -536,13 +536,40 @@ def from_repository(cwd, since, cutoff, evidence="refs/remotes/origin/evidence",
             + (f"; {undated} receipt attempt(s) undated or inconsistent" if undated else "")}
 
 
-def shadow_lines(cwd, now=None, lookback_days=21, horizons=HORIZONS):
-    """The brief's read-only shadow section. Never raises; unreadable means unknown."""
+def with_live_supply(snapshot, queue_state):
+    """Replace reconstructed queue supply at the cutoff by the frontier's own runnable projection
+    (frontier.py read_workstation_queue_state): exactly its runnable (recipe, ready pin) pairs are
+    pending; every other open row is recorded as not runnable now. Parity, not a second queue
+    model. An unknown or unreadable queue state raises SnapshotError (unknown, never supply)."""
+    if not isinstance(queue_state, dict) or queue_state.get("state") in (None, "unknown"):
+        reason = (queue_state or {}).get("reason") if isinstance(queue_state, dict) else None
+        raise SnapshotError(f"queue state unknown: {reason or 'unreadable'}")
+    runnable = {}
+    for item in queue_state.get("runnable") or ():
+        recipe, pin = item[0], item[-1]
+        runnable[recipe] = pin
+    out = dict(snapshot, admissions=[])
+    for a in snapshot["admissions"]:
+        a = dict(a)
+        if a.get("until") is None and not a.get("blocked") and a["recipe"] not in runnable:
+            a["blocked"] = "not runnable now (no unconsumed ready tag)"
+        out["admissions"].append(a)
+    for recipe in sorted(runnable):
+        out["admissions"].append({"recipe": recipe, "pin": runnable[recipe], "at": snapshot["cutoff"],
+                                  "until": None, "ref": f"ready/{recipe}"})
+    out["source"] = dict(snapshot.get("source") or {}, queue_state=queue_state.get("state"))
+    return out
+
+
+def shadow_lines(cwd, now=None, lookback_days=10, horizons=HORIZONS, queue_state=None):
+    """The brief's read-only shadow section. Never raises; unreadable means unknown. Pass the
+    brief's queue_state: without it the reconstructed rows are not trusted as supply."""
     try:
         now_s = int((now or dt.datetime.now(dt.timezone.utc)).timestamp())
         cutoff = iso(now_s)
         since = iso(now_s - lookback_days * 86400)
-        snap = normalise(from_repository(cwd, since, cutoff))
+        raw = from_repository(cwd, since, cutoff)
+        snap = normalise(with_live_supply(raw, queue_state))
     except Exception as e:  # noqa: BLE001 (observational: never break the brief)
         return [f"- unknown: research-flow snapshot unreadable ({type(e).__name__}: {str(e)[:80]})"]
     lines = []
@@ -597,7 +624,10 @@ def main(argv=None):
         elif a.cmd == "snapshot":
             out = from_repository(repo, a.since, a.cutoff)
         else:
-            print("\n".join(shadow_lines(repo)))
+            sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
+            import frontier  # noqa: PLC0415 (only the CLI needs the live queue projection)
+
+            print("\n".join(shadow_lines(repo, queue_state=frontier.read_workstation_queue_state(fetch=False))))
             return 0
     except SnapshotError as e:
         print(f"refused: {e}", file=sys.stderr)
