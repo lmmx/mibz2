@@ -46,12 +46,20 @@ The margin is narrow, and the rule chose the favourable prices on purpose:
 - The receipts' 14.2 MB per copy of traffic and the serial M pass are charged at zero.
 - `CS/C` says the scanner is worth 44 ms once construction is cheap. The arm gains value as construction improves; this bound is for today's construction.
 
-## Handoff · the paid arm, as now justified
+## After the verdict: a paid near-analogue already exists (observation, not part of the frozen rule)
 
-This investigation stops at the decision. The build is not a cheap step: it needs a lab Rust receiver with per-thread state, a B5 review of any new unsafe code, a cooperative recipe and a queue slot, and the deferred-placement run held the queue at 09:05Z. It does not fit in this session's deadline. The comparison, for whoever takes it:
+Once the frozen verdict was recorded, a closer comparison turned up in [fully-paid-pool-x4](../fully-paid-pool-x4/findings.tsv) (i9, ×4, 10 threads requested, 12 rounds, the same corpus). The v0.5.24 whole-block pool `PSHL` has **no serial scanner at all**. A cheap finder lists block magics in stripes, and nine workers decode each block's Huffman stream themselves with the stock kernels. Its paid result against the stream plan `SHL` is **0.9645 [0.9616, 0.9675], −5.58 ms**, with DRAM +1.15 GB. On a smaller scale, the bridge `PRL/RL` gives −2.77 ms.
 
-1. **Arms:** v0.5.24 stream lent (SHL), against a lab stream decoder whose scanner thread runs M and sends receipts, code lengths and the block's compressed bytes. Its workers recover symbols before the unchanged MTF, inverse, RLE1 and CRC stages. Prefer the **restart variant** (workers run the stock table decoder over the block's exact bit range, using M only for the block end). It has the better bound, reuses production kernels, needs no per-word receiver and no receipt store, and so likely needs no new unsafe code beyond M's port.
-2. **Primary:** Wikidata ×4, 10 threads requested, paired, byte-identical output and every CRC, i9. A frozen decision band centred on the bounds above. The rule must state in advance that a gain below 3.5 ms is the expected failure mode and that it must be preserved.
-3. **Report:** scanner-thread and worker CPU, and receipt bytes and lifetimes, alongside wall time. Read every pool result against `S` (148.13 ms), which the arm cannot beat.
+The restart variant is that same pool with a serial M pass added and one worker fewer. The receiver variant adds per-word recovery that costs more than the stock decode (r = 232 against n = 182 ms) and also keeps the serial M pass. Both do at least as much work, on fewer worker threads, as an arm already paid at −5.58 ms, below this plan's 8.03 ms threshold. The stream arm could still differ in one respect: it might avoid the pool's extra DRAM traffic. Nothing here prices that.
+
+So the frozen rule's ROOM says only that the scanner relief is not excluded against the stream plan. **Against the decoder's own best measured plan, `PSHL` at 151.92 ms, I do not expect either M variant to win.** M's lead is a lead on the serial thread, and the pool has already taken scanning off that thread.
+
+## Handoff
+
+Building the paid M arm is **not recommended** on the current decoder. Whoever reopens it should start from these:
+
+1. **The baseline is `PSHL`, not `SHL`.** Freeze a rule that the arm must beat the pool, and state why a stream arm would avoid the pool's +1.15 GB DRAM before paying.
+2. **The bound grows when construction becomes cheap.** `CS/C` makes the serial scanner worth 44 ms once construction is free. M's lead matters in a decoder whose workers are much cheaper than today's, where a serial issuer is again the binding thread (#3153). That is the case to revisit.
+3. Any build still needs a per-thread Rust receiver or a port of M, a B5 review of new unsafe code, a cooperative recipe and a free queue slot. It should read results against `S` at 148.13 ms, which no scanner change can beat.
 
 No queue entry, adoption or production claim.
