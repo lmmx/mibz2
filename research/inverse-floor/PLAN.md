@@ -8895,3 +8895,32 @@ all tiny classes and all 431 independent thresholds.
 Large preceding witnesses use exactly two swaps, 2..4
 changed cells. 67 preserve all run boundaries, 12 also
 match every MTF width, finite parse and CRC unpaid.
+
+CR a · Allow variable-length or completely nonlexical-in-the-text
+choices of order information. Retain only a partition into
+contiguous ranks, the multiset of L in each interval and
+the primary. Also grant that this is a single primitive lap.
+Assume for each interval and preceding letter, every occurrence
+in it maps by LF to a single interval. Are small such objects
+capable of specifying a unique message? The two-swap theorem
+suggests nearly all rank gaps must be kept as boundaries.
+
+Each gap with equal neighboring L letters maps injectively
+to another gap by LF. No circle for primitive input. These
+chains partition all gaps and each ends at a run boundary.
+Every free gap forces its entire suffix free by the assumption.
+Two free terminal chords cannot cross. Weight each by its
+whole chain length. Upper-bound the total free weight by
+partitioning cyclic phase with a complete repeated bisection.
+Assign each terminal chord to the first split separating its
+two lap positions. At one split a noncrossing subset has
+opposite monotone endpoints. Price an exact maximum-weight
+subsequence allowing equal endpoints. Drop interactions between
+splits. Use the minimum of four such bounds for marks at
+quarter-lap spacings per block. Validate at every partition
+on all primitive binary necklaces through 11 and ternary
+through 8 including non-prefix partitions. Price a raw upper
+bound on possible free gaps on each of 431 blocks. No
+unconditional cost follows. Classification cost of discovering
+the partition is free. Do not infer one physical action per
+interval. No clocks.
