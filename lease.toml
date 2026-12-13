@@ -11,4 +11,4 @@ question = "When all 257-step views agree, how much of the changed exact output 
 draws_on = ["docs/journal/2026-12-08-exchange/interventions/2026-12-13-0018-inverse-probes.md@ad3fc0d6eada7768949ac81369ae5e14228f2349", "docs/journal/2026-12-08-exchange/interventions/2026-12-13-0022-foundations-origin.md@ad3fc0d6eada7768949ac81369ae5e14228f2349"]
 checkpoint = "research/origin-tiles"
 base = "ad3fc0d6eada7768949ac81369ae5e14228f2349"
-released = false
+released = true
