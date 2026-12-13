@@ -1,0 +1,23 @@
+id = "deferred-placement-queue"
+title = "One supplied deferred-placement diagnostic on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does gathering into the ordered loan gain at least 5 ms more against direct split traversal with fine cuts than with coarse cuts? One atomic bench-deferred-placement on research/deferred-placement-i9 at 4adb481e39bd2c1de8fbb383dee5d295a778abca for decoder-composition--deferred-placement. Supplied evaluation only.
+"""
+why = """
+#3104 registered ten matched arms on one supply build. The primary interaction (R-G)-(W-J) separates the cost of copying from the cost of splitting the worker CRC and reader fold, across 3,992,660 and 180,668 pieces per copy. The independent exact-head review (6316868485) reproduced openings.tsv, the unit tests, full ten-arm parity and the supply ledger. It was integrated as aef1730ba86842dd01985bdf3c8c7f5b43e31dd9.
+"""
+stop_test = """
+Apply research/composition-probes/deferred-placement/PHYSICAL.md at 4adb481e39bd2c1de8fbb383dee5d295a778abca unchanged. One attempt, expect=4m, cap 10m (590 s plus 10 s kill grace for build and experiment). SUPPORTED if the paired median of (R-G)-(W-J) is at least 5 ms and the third ordered value is positive; BELOW if the tenth is under 5 ms; otherwise UNRESOLVED. Report the strict-reversal flag separately. Missing temperatures, a spread above 5 C across arm medians, a dirty tree, the wrong host, pin, digest, supply or grid make the attempt void. Admission needs a free open slot. Before any signal, require ordinary queue ownership and verify, green exact-head checks at the pin, and checks of prior attempts, tags, evidence and flags. Defer to release demand and any in-flight queue entry. No retry, adoption or production claim.
+"""
+done_when = """
+Verify the receipts, exact pin, archive and digest. Reproduce `physical.py score "$R" | cmp - "$R/outcome.txt"` offline, then publish the verdict and its supplied-input limits. Retire the completed row and signal through the guarded procedure. On blockage preserve a precise handoff. No same-pin retry.
+"""
+premises = ["research/composition-probes/deferred-placement/PHYSICAL.md", "docs/journal/2026-12-12-physical-admission.md", "frontier/deltas/2026-12-13-deferred-placement-review.md"]
