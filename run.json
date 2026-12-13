@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ffebafa665126799",
   "custody_deadline": "2026-12-13T17:56:54Z",
   "mode": "swarm",
-  "reason": "started",
+  "reason": "Regulatory swarm (owner request 13 Dec, after journal dd583e8), separate custody from physical-transfer run 20261213T142533Z-574978. Demand card admission-completion-deadlock registered and merged (#3212, 9ddd61d8). regulate at 9ddd61d8: 19 demands, 16 eligible actions, open claims 14/25; 13 admit actions share 11 free slots, counted once: bound 14 (3 claim + 11 admit). Each peer told only: take one within regulation. No refill, successor or allocation. Custody deadline 17:56Z. native archives=0; verified terminal retirements=0; outstanding custody=0",
   "requested": 14,
-  "started": null,
+  "started": 0,
   "started_at": "2026-12-13T15:56:54Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-13T15:56:54Z"
+  "unarchived": 0,
+  "updated_at": "2026-12-13T15:57:00Z"
 }
