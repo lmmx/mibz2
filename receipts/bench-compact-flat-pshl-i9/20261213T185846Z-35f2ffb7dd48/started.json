@@ -1,0 +1,18 @@
+{
+ "args": "",
+ "attempt": "bench-compact-flat-pshl-i9/20261213T185846Z-35f2ffb7dd48",
+ "branch": "research/compact-flat-production-port-pin",
+ "eta": "2026-12-13T19:23:46Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1500,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-compact-flat-pshl-i9-20261213T185838Z.log",
+ "overdue_at": "2026-12-13T19:48:46Z",
+ "overrun_factor": 2,
+ "pin": "35f2ffb7dd480780a374c388650bb9ccdced96db",
+ "recipe": "bench-compact-flat-pshl-i9",
+ "repo": "lmmx/mibz2",
+ "schema": 1,
+ "started_at": "2026-12-13T18:58:46Z"
+}
