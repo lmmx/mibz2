@@ -1,14 +1,14 @@
-id = "decoder-composition--bounded-epoch-tour-compact-flat"
+id = "decoder-composition--affix-flat-direct-chunk-nostitch"
 holder = "antigravity"
-instance = "d0f2f1b89adda5eb"
-session = "af768e514abc"
-claimed_at = "2026-12-13T12:35:07+00:00"
-expires = "2026-12-13T14:35:07+00:00"
-owned_paths = ["research/composition-probes/bounded-epoch-tour-compact-flat/"]
-mechanisms = ["epoch-direct-out-tour-selective-long-flat"]
+instance = "ce0bb0775471568e"
+session = "c47ff6ae7fcc"
+claimed_at = "2026-12-13T12:35:29+00:00"
+expires = "2026-12-13T15:05:29+00:00"
+owned_paths = ["research/composition-probes/affix-flat-direct-chunk-nostitch/"]
+mechanisms = ["affix-suffix9-shared-action-flat", "direct-slice-in-out-zero-stitch-rle1-tour"]
 programmes = ["decoder-composition"]
-question = "Can L1-resident bounded-epoch direct-to-out touring (ET) and single-arena paged/variable-width packed touring (PT16/PT) composed with selective-LONG compact flat spelling (CF/CFS) preserve Flat x Tour super-additive CPU savings across seq, BzReader, and parallel-scan decode_pooled while eliminating Tour's 2.22 MiB/worker tape and Flat's 512 KiB spelling bloat?"
-draws_on = ["4a327771ec1e6b077b34280c8f324b43fb503606:research/composition-probes/bounded-epoch-tour-compact-flat/PROTOCOL.md", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/bounded-epoch-tour-compact-flat"
+question = "Can shared-action AffixFlat (16-byte LONG base+suffix descriptors with L2-resident LONG base compaction and zero short-word hashing) composed with DirectSlice (0 B tour tape, 8-lane decoupled stack-batch chase spelling into recycled variable-fill slices inside s.ll with single-pass zero-stitch AVX2 unrle_spans + L2-tiled PCLMULQDQ CRC32) preserve Flat x Tour CPU gains across seq, BzReader, and decode_pooled at <= 1.02x peak RSS?"
+draws_on = ["590584e9a05c0d686687671d5d54673d48660f44:research/composition-probes/affix-flat-direct-chunk-nostitch", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/affix-flat-direct-chunk-nostitch"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
