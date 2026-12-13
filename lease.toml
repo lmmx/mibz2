@@ -1,14 +1,14 @@
-id = "decoder-composition--quantum-tag-shared-pool-tour"
+id = "decoder-composition--budgeted-multilane-entropy"
 holder = "antigravity"
-instance = "ff29e088ff548365"
-session = "ffbe90b37b83"
-claimed_at = "2026-12-13T12:35:50+00:00"
-expires = "2026-12-13T15:35:50+00:00"
-owned_paths = ["research/composition-probes/quantum-tag-shared-pool-tour/"]
-mechanisms = ["quantum-tag-literal-coalesced-paged-tour", "disjoint-shared-pool-compacted-flat-long-dedup"]
+instance = "67040a940ce3d6e0"
+session = "76ee11837417"
+claimed_at = "2026-12-13T12:37:01+00:00"
+expires = "2026-12-13T14:37:01+00:00"
+owned_paths = ["research/composition-probes/budgeted-multilane-entropy/"]
+mechanisms = ["l1d-budgeted-multilane-huff-scan", "avx2-nibble-magic-discovery"]
 programmes = ["decoder-composition"]
-question = "Can a bit-planed QuantumTag literal-coalesced paged tour sharing one disjoint-lifetime <=512 KiB pool with ephemeral Flat elimination and LONG-only dictionary compaction (plus split-induce and self-describing Short15 variants) preserve or exceed FT's CPU gains inside actual public BzReader and decode_pooled while eliminating the 2.22 MiB/worker tour tape and 512 KiB Flat spelling bloat?"
-draws_on = ["research/composition-probes/flat-spelling-tour-factorial/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime/README.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-08-exchange/interventions/2026-12-12-1607-physical-issue.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-validation-and-implementation-review.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
-checkpoint = "research/quantum-tag-shared-pool-tour"
+question = "Does per-table L1d-budgeted heterogeneous Huffman LUT sizing (B_g in {10,9,8} from read_selectors sym_count) paired with AVX2 stride-2 nibble BLOCK_MAGIC discovery make fully paid multi-lane entropy acquisition beat shipped single-lane scanning on both held-out Wikidata and 6-table text without L1d spill, and how does it price across 2-core parallel and ordered BzReader-style pipelines?"
+draws_on = ["docs/journal/2026-12-13-validation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "docs/journal/2026-12-13-implementation-swarm-handoff.md@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/tour-release@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/pool-vs-reader-regime@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347", "research/composition-probes/flat-spelling-tour-factorial@4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"]
+checkpoint = "research/budgeted-multilane-entropy"
 base = "4a099ad671c4f08ca6ab8c06fd35eaf7c1795347"
 released = false
