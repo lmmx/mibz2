@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Recovery of orphaned PR #3204 (released hold, open PR): resolve QT_FlatComp's internal Kernel contract failures (11 lib tests: 'no cap' on adversarial columns, short-dedup statistic) with an exact in-Kernel fallback, re-verify exactness and malformed-input parity, and integrate the record so the Flat/Tour physical transfer compares a contract-clean arm."
 checkpoint = "work"
 base = "61de4015bd98a962bd8a279854531d68ed410b44"
-released = false
+released = true
