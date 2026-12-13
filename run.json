@@ -5,11 +5,11 @@
   "custodian": "b0a966ca4d65d99b",
   "custody_deadline": "2026-12-13T14:18:58Z",
   "mode": "swarm",
-  "reason": "Recovery Peer 1 retired cleanly after independent audit (idle, 0 processes, depart --repo exit 0, PR #3187 relative-segment-island-loans merged 3ebfe29071ee->1e019d75c219, hold released=true; clone retained intact on disk). Peers 2..6 active (bounded join, custody deadline 2026-12-13T14:18:58Z, no refill). native archives=0; physical retirements=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "Recovery Peers 1 and 6 retired cleanly after independent audits (idle, 0 processes, depart --repo exit 0, holds released=true; clones retained intact on disk). Peer 1: PR #3187 relative-segment-island-loans merged 3ebfe29071ee->1e019d75c219 (PARTIAL paid capability). Peer 6: PR #3190 psi-tagged-stateless-rle1 merged e8df648c1cbd->a788fc94c544 (STOP scoped negative). Peers 2..5 active (bounded join, custody deadline 2026-12-13T14:18:58Z, no refill). native archives=0; physical retirements=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-13T12:18:58Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-13T12:59:06Z"
+  "updated_at": "2026-12-13T13:05:08Z"
 }
