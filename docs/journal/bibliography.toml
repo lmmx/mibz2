@@ -1486,3 +1486,95 @@ source = "2026-10-27-literature-triage names the title beside the citation"
 title = "Col-bwt: Pangenomic seed chaining with maximal matches improves read classification"
 mentions = ["Brown et al. (2026)"]
 source = "2026-10-27-literature-triage names the title beside the citation"
+
+# ---------------------------------------------------------------- what the reading led to
+#
+# [[about]] records attach to the work holding `work` (any of its identifiers):
+#   aliases    names the journal uses for it in prose ("AMAC"); each Markdown entry using one
+#              counts as citing it
+#   relations  what it led to, each with repository evidence (a path, or a PR as "#N"):
+#              adopted (changed our understanding), implemented (an executable construction),
+#              measured (experimental evidence), shipped (in the production decoder), or
+#              obstruction (a plausible direction it closed). Citation alone is not a relation,
+#              and appearing in the same entry as an experiment does not make the work its cause.
+#   note       anything else a reader should know, said plainly
+# Seeded 13 December 2026 from the records named; extend as investigations close.
+
+[[about]]
+work = "doi:10.1109/dcc.2012.18"
+aliases = ["Kärkkäinen, Kempa & Puglisi", "Kärkkäinen, Kempa and Puglisi", "KKP 2012", "KKP §3", "Slashing the Time"]
+relations = [
+  { kind = "shipped", evidence = ["docs/journal/2026-10-27-bz2-decoder.md", "docs/journal/2026-10-27-literature-reading.md"], note = "interleaved traversals of one inversion on one thread; mibz2's contribution is finding the traversals in a bzip2 file that carries no metadata for them" },
+  { kind = "obstruction", evidence = "docs/journal/2026-11-05-binding-census/nogo.md", note = "Precopy (backward neighbour search #30, forward chains #36): +118% and +6% at 4 threads, closed" },
+]
+note = "The super-alphabet (an LF² table) was recorded as untested as published in the 27 October reading."
+
+[[about]]
+work = "doi:10.1109/pact.2001.953307"
+aliases = ["Multi-Chain Prefetching", "multi-chain prefetching"]
+relations = [
+  { kind = "adopted", evidence = "docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md", note = "§1: lane count and prefetch distance as the walk's questions (#39)" },
+  { kind = "obstruction", evidence = "docs/journal/2026-11-05-binding-census/nogo.md", note = "lane counts 16–64 and prefetch hints L2, NTA, off and late: no gain in the sweeps, closed" },
+]
+
+[[about]]
+work = "doi:10.1109/cgo.2017.7863749"
+aliases = ["Ainsworth & Jones", "Ainsworth and Jones", "Ainsworth–Jones"]
+relations = [
+  { kind = "adopted", evidence = "docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md", note = "§2: software prefetch for indirect accesses, read through the TOCS version" },
+  { kind = "obstruction", evidence = "docs/journal/2026-11-05-binding-census/nogo.md", note = "prefetch hints swept on the walk: no gain, closed" },
+]
+
+[[about]]
+work = "doi:10.14778/2856318.2856321"
+aliases = ["AMAC"]
+relations = [
+  { kind = "adopted", evidence = "docs/journal/2026-10-29-expert-review.md", note = "E10: dynamic lane refill, bounded by the walk's ~4% coordination share" },
+  { kind = "obstruction", evidence = "docs/journal/2026-11-05-binding-census/nogo.md", note = "AMAC and dynamic lane scheduling, and the vpgatherdd walk: no gain, closed" },
+]
+
+[[about]]
+work = "doi:10.1016/j.tcs.2013.10.009"
+aliases = ["Edwards–Vishkin", "Edwards and Vishkin", "Edwards & Vishkin"]
+relations = [
+  { kind = "adopted", evidence = "docs/journal/2026-10-29-expert-review.md", note = "list-ranking inversion; the cooperative pilot's segments are its practical form, their coordination about 4% of a block's walk" },
+]
+note = "The paper's parallel Huffman decoding has not been examined against entropy acquisition."
+
+[[about]]
+work = "doi:10.4230/lipics.icalp.2021.101"
+aliases = ["Nishimoto–Tabei", "Nishimoto and Tabei", "Nishimoto & Tabei"]
+relations = [
+  { kind = "adopted", evidence = "docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md", note = "§3: the move structure as a run-length ψ (#42)" },
+  { kind = "measured", evidence = "docs/journal/2026-12-05-algebra-of-computational-structures/research-collective-situation-report-2026-12-06.md", note = "a branchless balanced move representation at about 0.701× packed-edge routing bytes beats the incumbent run-coded consumer but not packed edges warm" },
+]
+
+[[about]]
+work = "arxiv:2602.11029"
+aliases = ["Brown–Langmead", "Brown and Langmead", "Brown & Langmead"]
+relations = [
+  { kind = "adopted", evidence = ["docs/journal/2026-10-29-literature-study/01-brown-langmead-2026-length-capping-research.md", "docs/journal/2026-10-27-mlp-scheduling-and-run-structures.md"], note = "length capping for a run-length ψ (#42)" },
+]
+
+[[about]]
+work = "arxiv:2612.07135"
+aliases = ["I–Köppl", "I and Köppl", "I & Köppl", "I-Koppl", "I–Koppl"]
+relations = [
+  { kind = "implemented", evidence = ["research/synthesis/cells-phase-jump-boundaries", "#2950"], note = "the ordered-boundary phase jump (Lemmas 13, 19–21) transfers exactly to Cells, proved and verified" },
+  { kind = "obstruction", evidence = ["research/synthesis/cells-chunked-btree-phase-jump", "research/synthesis/cells-splay-rlslp-phase-jump", "#2957"], note = "on all 233 Wikidata blocks every dynamic ordered-boundary structure loses decisively to elementary Cells (the splay version 6.7–11.7× slower), from mandatory tie conservation; it wins only on high-κ, budget-refused blocks" },
+]
+note = "The acquisition use of Lemmas 15 and 21 (run-boundary suffix-array samples from the bare run-length BWT in one marked-orbit computation) has no implementation found by searching research/ for the paper."
+
+[[about]]
+work = "doi:10.1145/3673038.3673067"
+aliases = ["Weißenberger"]
+note = "Its source implementation was inspected in the 27 October research synthesis (§5); the paper itself has not been read."
+
+[[about]]
+work = "doi:10.37236/11862"
+aliases = ["subcube partition", "Subcube partition"]
+note = "Exploratory hypothesis only (13 December exposition-relevance exchange): group raw-bit continuations of the count-and-spelling table compiler by equivalent partial action. The complete action of an ordinary continuation determines its input bits, so any gain would come from factored observations. The implementation the exchange names (research/synthesis/operands/state.hpp) is not in this repository."
+
+[[about]]
+work = "ejc:v17i1r164"
+note = "The paper itself appears only in screening. Transformation-monoid ideas are implemented without citing it, in research/synthesis/fibre-prefix-composition-law and research/synthesis/crc-excursion-monoid."

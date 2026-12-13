@@ -81,7 +81,7 @@ ARXIV = re.compile(
     re.I,
 )
 DOI = re.compile(r"\b(10\.\d{4,9}/(?:[^\s\"'<>()\[\]{},;|`*\\]|\([^\s()]*\))+)")
-EJC = re.compile(r"combinatorics\.org/ojs/index\.php/eljc/article/view/(v\d+i\d+p\d+)", re.I)
+EJC = re.compile(r"combinatorics\.org/ojs/index\.php/eljc/article/view/(v\d+i\d+[pr]\d+)", re.I)
 # a Dagstuhl paper's storage URL names its DOI suffix: .../LIPIcs.CPM.2020.21/LIPIcs.CPM.2020.21.pdf
 DAGSTUHL = re.compile(
     r"drops\.dagstuhl\.de/[^\s\"'<>()\[\]`*|]*?/((?:LIPIcs|OASIcs)\.[A-Za-z]+\.(?:\d{4}\.)?\d+)(?=[/.])"
@@ -141,6 +141,12 @@ def identifiers(text: str) -> list[tuple[str, int, int]]:
     return sorted(found, key=lambda f: f[1])
 
 
+def ejc_number(value: str) -> str:
+    """An EJC article id as the journal numbers it: v29i3p41 is 29(3) P3.41, v15i1r83 is 15(1) R83."""
+    v, i, kind, n = re.match(r"v(\d+)i(\d+)([pr])(\d+)", value).groups()
+    return f"{v}({i}) " + (f"P{i}.{n}" if kind == "p" else f"R{n}")
+
+
 def link_for(key: str) -> str:
     kind, value = key.split(":", 1)
     if kind == "title":
@@ -161,8 +167,7 @@ def label_for(key: str) -> str:
     if kind == "doi":
         return f"doi:{value}"
     if kind == "ejc":
-        v, i, p = re.match(r"v(\d+)i(\d+)p(\d+)", value).groups()
-        return f"EJC {v}({i}) P{i}.{p}"
+        return f"EJC {ejc_number(value)}"
     return value.split("/", 1)[0]
 
 
@@ -181,8 +186,7 @@ def year_from(key: str) -> int | None:
 def venue_from(key: str) -> str:
     kind, value = key.split(":", 1)
     if kind == "ejc":
-        v, i, p = re.match(r"v(\d+)i(\d+)p(\d+)", value).groups()
-        return f"Electronic Journal of Combinatorics {v}({i}), P{i}.{p}"
+        return "Electronic Journal of Combinatorics " + ejc_number(value).replace(" ", ", ")
     if kind == "arxiv":
         return "arXiv preprint"
     return ""
@@ -217,7 +221,9 @@ GENERIC = {
 
 def clean_title(label: str, key: str) -> str | None:
     t = re.sub(r"\s+", " ", label.replace("`", "").replace("**", "")).strip(" .*_")
-    t = re.sub(r"^(?:\d+\(\d+\)\s+)?P\d+\.\d+\s+[—–-]\s+", "", t)  # EJC "33(4) P4.22 — "
+    t = re.sub(
+        r"^(?:\d+(?:\(\d+\))?\s+)?(?:P\d+\.\d+|R\d+)\s+[—–-]\s+", "", t
+    )  # EJC "33(4) P4.22 — ", "17 R164 — "
     low = t.lower()
     value = key.split(":", 1)[1]
     if (
@@ -255,6 +261,8 @@ class Work:
     source: str = ""
     mentions: set[str] = field(default_factory=set)
     names: set[tuple[str, int, bool]] = field(default_factory=set)  # (surname, year, first author?)
+    relations: list[dict] = field(default_factory=list)  # curated: what the reading led to
+    note: str = ""
 
 
 def entry_of(rel: str) -> str:
@@ -403,7 +411,36 @@ def load_curated(path: Path) -> dict:
     data.setdefault("work", [])
     data.setdefault("screens", [])
     data.setdefault("ignore_mentions", [])
+    data.setdefault("about", [])
     return data
+
+
+# what a work led to, strongest first; "mentioned" is every citation and needs no record
+KINDS = {
+    "shipped": "Shipped",
+    "measured": "Measured",
+    "implemented": "Implemented",
+    "obstruction": "Obstruction established",
+    "adopted": "Adopted conceptually",
+}
+
+
+def alias_hits(journal: Path, about: list[dict]) -> dict[str, set[str]]:
+    """Journal Markdown files naming a work by a curated alias ("AMAC", "Nishimoto–Tabei")."""
+    wanted = [(a["work"], name) for a in about for name in a.get("aliases", [])]
+    hits: dict[str, set[str]] = defaultdict(set)
+    if not wanted:
+        return hits
+    patterns = [
+        (work, re.compile(r"(?<!\w)" + re.escape(name) + r"(?!\w)")) for work, name in wanted
+    ]
+    for path in sorted(journal.rglob("*.md")):
+        text = path.read_text(encoding="utf-8", errors="replace")
+        rel = path.relative_to(journal).as_posix()
+        for work, pattern in patterns:
+            if pattern.search(text):
+                hits[work].add(rel)
+    return hits
 
 
 def fold(name: str) -> str:
@@ -572,6 +609,11 @@ def assemble(
             target.seen.extend(Seen(p) for p in sorted(paths))
         else:
             unmatched[m] = paths
+    for a in curated["about"]:
+        target = next((w for w in works if a["work"] in w.keys), None)
+        if target is not None:
+            target.relations.extend(a.get("relations", []))
+            target.note = a.get("note", target.note)
     return [w for w in works if w.seen], unmatched
 
 
@@ -584,6 +626,34 @@ def entry_link(entry: str, journal: Path) -> str:
     if (journal / entry).is_dir():
         return f"[{entry}]({REPO}/tree/master/docs/journal/{entry})"
     return f"[{entry}]({REPO}/blob/master/docs/journal/{entry})"
+
+
+def evidence_link(evidence: str) -> str:
+    """A relation's evidence: a repository path, or a pull request as #N."""
+    if re.fullmatch(r"#\d+", evidence):
+        return f"[{evidence}]({REPO}/pull/{evidence[1:]})"
+    path = ROOT / evidence
+    if path.is_dir():
+        return f"[{md_escape(evidence)}]({REPO}/tree/master/{evidence})"
+    if path.is_file():
+        return f"[{md_escape(evidence)}]({REPO}/blob/master/{evidence})"
+    return f"{md_escape(evidence)} (not found)"
+
+
+def relation_lines(w: Work) -> list[str]:
+    order = list(KINDS)
+    rels = sorted(
+        w.relations, key=lambda r: order.index(r["kind"]) if r["kind"] in order else len(order)
+    )
+    return [
+        f"{KINDS.get(r['kind'], r['kind'])}: {md_escape(r.get('note', ''))}"
+        + (
+            f" ({', '.join(evidence_link(e) for e in ([r['evidence']] if isinstance(r['evidence'], str) else r['evidence']))})"
+            if r.get("evidence")
+            else ""
+        )
+        for r in rels
+    ]
 
 
 def md_escape(text: str) -> str:
@@ -611,6 +681,10 @@ def render_work(w: Work, journal: Path) -> str:
         line += f" {ids}"
     entries = sorted({entry_of(s.path) for s in w.seen})
     line += "  \n  Cited in " + ", ".join(entry_link(e, journal) for e in entries) + "."
+    for r in relation_lines(w):
+        line += "  \n  " + r
+    if w.note:
+        line += "  \n  Note: " + md_escape(w.note)
     return "- " + line
 
 
@@ -637,6 +711,27 @@ def render(works: list[Work], unmatched: dict[str, set[str]], curated: dict, jou
         "",
         f"{len(cited)} works cited and {len(screened)} screened, from {len(entries)} journal entries.",
         "",
+    ]
+    led = [w for w in works if w.relations]
+    if led:
+        order = list(KINDS)
+        out += [
+            "## What the reading led to",
+            "",
+            "For the works below, a curated record names what each led to: a measured or shipped",
+            "change, an implementation, an established obstruction, or a change in understanding,",
+            "each with its evidence in the repository. Being cited is not counted: a work in the",
+            "same entry as an experiment did not thereby cause it.",
+            "",
+        ]
+        best = lambda w: min(
+            order.index(r["kind"]) if r["kind"] in order else len(order) for r in w.relations
+        )  # noqa: E731
+        for w in sorted(led, key=lambda w: (best(w), sort_key(w))):
+            head = f"- **{md_escape(w.title)}**" + (f" ({w.year})" if w.year else "")
+            out.append(head + "".join("  \n  " + r for r in relation_lines(w)))
+        out.append("")
+    out += [
         "## Cited",
         "",
         "Works the journal reads, discusses or relies on, newest first.",
@@ -671,6 +766,8 @@ def render(works: list[Work], unmatched: dict[str, set[str]], curated: dict, jou
 def build(journal: Path = JOURNAL, curated_path: Path = CURATED) -> str:
     seen, mentions = scan(journal)
     curated = load_curated(curated_path)
+    for key, paths in alias_hits(journal, curated["about"]).items():
+        seen[key].extend(Seen(p) for p in sorted(paths))
     works, unmatched = assemble(seen, mentions, curated)
     return render(works, unmatched, curated, journal)
 

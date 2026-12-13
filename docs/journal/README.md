@@ -34,7 +34,10 @@ entry cites something: it appears at the next build. Citations by author and yea
 ("Huffman (1952)") are matched to a listed work by first author and year, and otherwise listed
 for curation. [bibliography.toml](bibliography.toml) holds what an identifier cannot say
 (title, authors, year, venue, with where each was read) and resolves author-year citations;
-add a record there to name a work properly.
+add a record there to name a work properly. Its `[[about]]` records give the names the
+journal uses for a work in prose ("AMAC") and say what the work led to (adopted, implemented,
+measured, shipped, or an obstruction established), each with evidence in the repository: when
+an investigation closes on a work, add the relation there.
 
 ## Continuing research programmes
 

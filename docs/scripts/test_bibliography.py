@@ -39,6 +39,15 @@ authors = ["Sara Giuliani", "Zsuzsanna Lipták", "Francesco Masillo", "Romeo Riz
 year = 2021
 venue = "Theoretical Computer Science"
 source = "Crossref"
+
+[[about]]
+work = "doi:10.1109/dcc.2012.18"
+aliases = ["KKP 2012"]
+relations = [
+  { kind = "shipped", evidence = "docs/scripts/bibliography.py", note = "interleaved traversals" },
+  { kind = "obstruction", evidence = "no/such/path.md", note = "Precopy" },
+]
+note = "The super-alphabet is untested."
 """
 
 
@@ -93,6 +102,12 @@ class Identifiers(unittest.TestCase):
             bib.venue_from("ejc:v29i3p41"), "Electronic Journal of Combinatorics 29(3), P3.41"
         )
         self.assertEqual(bib.label_for("ejc:v29i3p41"), "EJC 29(3) P3.41")
+        self.assertEqual(bib.label_for("ejc:v15i1r83"), "EJC 15(1) R83")
+        self.assertEqual(bib.year_from("ejc:v17i1r164"), 2010)
+        self.assertEqual(
+            bib.clean_title("17 R164 — A Theory of Transformation Monoids", "ejc:v17i1r164"),
+            "A Theory of Transformation Monoids",
+        )
 
 
 class Build(unittest.TestCase):
@@ -117,6 +132,9 @@ class Build(unittest.TestCase):
         (self.journal / "2026-01-01-reading" / "reader.json").write_text(
             '{"title": "Hall sets, Lazard sets and comma-free codes", "url": "https://arxiv.org/abs/1609.05438"}',
             encoding="utf-8",
+        )
+        (self.journal / "2026-01-03-walk.md").write_text(
+            "The walk follows KKP 2012 (not KKP 20120).\n", encoding="utf-8"
         )
         (self.journal / "2026-01-02-screen.md").write_text(
             "| [33(4) P4.22 — Translating Between Representations](https://www.combinatorics.org/ojs/index.php/eljc/article/view/v33i4p22) | 5 |\n"
@@ -174,6 +192,21 @@ class Build(unittest.TestCase):
         screen_entry = "[2026-01-02-screen]"
         navarro = next(l for l in self.page.split("\n- ") if "Indexing Highly Repetitive" in l)
         self.assertIn(screen_entry, navarro)  # the mention's entry counts as citing it
+
+    def test_aliases_count_as_citations(self):
+        slashing = next(l for l in self.section("Cited").split("\n- ") if "**Slashing" in l)
+        self.assertIn("[2026-01-03-walk]", slashing)
+
+    def test_what_the_reading_led_to(self):
+        led = self.section("What the reading led to")
+        self.assertIn("**Slashing the Time for BWT Inversion** (2012)", led)
+        self.assertLess(
+            led.index("Shipped: interleaved"), led.index("Obstruction established: Precopy")
+        )
+        self.assertIn("(no/such/path.md (not found))", led)
+        self.assertIn("blob/master/docs/scripts/bibliography.py", led)
+        self.assertNotIn("When a dollar", led)  # cited, but no record of what it led to
+        self.assertIn("Note: The super-alphabet is untested.", self.section("Cited"))
 
     def test_deterministic(self):
         self.assertEqual(self.page, bib.build(self.journal, self.curated))
