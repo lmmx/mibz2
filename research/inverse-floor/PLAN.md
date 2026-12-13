@@ -8744,3 +8744,16 @@ certificates validated independently. Price actual input
 observation counts and retain failures. Need not assume that
 all witnessed alternatives can coexist where the full lap
 or CRC is concerned. No target timing.
+
+CP d replay and e complete · [Proof and limits](separation.md),
+[extents](extents.md). All 15,597 full alternatives survive
+separate bit, position, lap, libbz2, expansion and block checks.
+Equal sizes in 1,065 on 233 blocks. All length predictions
+verified. Check scope correction for a moving initial boundary.
+Per 32 B independent tile ≥63.14866 probes for output and
+65.19509 for canonical P, rounded means. For propagation
+limited to b=16 committed bytes per probe, even if locations
+change, P requires ≥258,893,151 probes x1 on shared positions.
+One per four ticks per worker on ten 4.905 GHz clocks makes
+84.45037 ms ×4 if no reuse across invocations. Throughput
+cap of two per tick makes only 10.5563 ms. Conditional.

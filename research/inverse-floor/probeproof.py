@@ -33,12 +33,18 @@ def main():
     controlled={(x['block'],x['group']):x for x in probegrid.pilot() if x['twists']}
     observed=defaultdict(Counter)
     num=Counter();prior={};dynamic=Counter();wires=Counter();last=Counter()
-    flips=Counter();lengths=Counter();rows={}
+    flips=Counter();lengths=Counter();rows={};separation=10**9;across=10**9;prev=None
     for x in each('probeproof'):
         i=x['block'];t=i,x['group']
         d=actual.pop(t);rows[t]=x
         assert d['first']<=x['lo']<=x['hi']<=d['last']
         if i in last:assert x['lo']>=last[i]+32
+        if prev:
+            gap=x['lo']-prev['hi']
+            assert gap>=32
+            separation=min(gap,separation)
+            if i!=prev['block']:across=min(across,gap)
+        prev=x
         last[i]=x['hi']
         assert 0<x['out_1']and x['out_1']==x['out_common']
         assert x['equal']==(x['ops']==x['otherops'])
@@ -76,6 +82,7 @@ def main():
                     assert cost[v]==observed[a,i][t+'_'+str(k)],(v,cost[v])
                     assert seen[v]==(prior.get((i,t),0)+k-1)//k
     print('checked',n,'matched',sum(num[1,i]for i in q),'blocks with matched',sum(num[1,i]>0 for i in q))
+    print('minimum gap',separation,'between blocks',across)
     print('flips min p10 p50 p90 max total',*quantiles(flips),sum(k*v for k,v in flips.items()))
     print('op_count_delta min p10 p50 p90 max',*quantiles(lengths))
     print('obs subset kind size pinned_tiles probes mean min p10 p50 p90 max issue_ms serial_ms')
@@ -90,6 +97,15 @@ def main():
             for k in sizes:
                 value=dynamic[a,t,k]
                 print('spread',a,t,k,value,*clocks(value))
+    print('first b not excluded at each conditional budget')
+    for t,keys in [('out',objects[:1]),('wire',objects[1:])]:
+        dd=[sum(x[j+'_common']for j in keys)for x in rows.values()]
+        for metric in range(2):
+            for limit in (83.88,62.19,44.1778,40.0,30.0):
+                b=1
+                def price(b):return clocks(sum((d+b-1)//b for d in dd))[metric]
+                while price(b)>limit:b+=1
+                print('threshold',t,['issue','serial'][metric],limit,b,price(b-1)if b>1 else None,price(b))
     print('means by large block, 32B output')
     for a in range(2):
         v=[cost[i,'out',a,32]/seen[i,'out',a,32]for i in q]
