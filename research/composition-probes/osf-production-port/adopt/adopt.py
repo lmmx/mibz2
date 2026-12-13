@@ -39,7 +39,14 @@ CANDIDATE = json.loads((ROOT / "bench" / "cooperative" / f"{PANELS[0]}.json").re
     "candidate"
 ]
 # What builds the measured decoder: any difference here is a different candidate.
-DECODER_PATHS = ("src", "Cargo.lock", "build.rs", "rust-toolchain.toml")
+DECODER_PATHS = (
+    "src",
+    "Cargo.lock",
+    "build.rs",
+    "rust-toolchain.toml",
+    ".cargo/config.toml",
+    ".cargo/config",
+)
 
 
 def git(*args):

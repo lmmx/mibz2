@@ -126,6 +126,8 @@ jobs:
       - name: The endpoint elimination redesign (research feature)
         run: |
           cargo test --features a6b-endpoint-redesign --lib open::
+          # and against the stock construction, whose dictionary statistics it is compared with
+          cargo test --no-default-features --features a6b-endpoint-redesign --lib open::
           cargo test --release --features "a6b-endpoint-redesign mtf-fold" --test mtf_fold
           cargo test --release --features a6b-endpoint-redesign --test service_default
       # the four-lane walk from sampled anchors (research feature `forward-anchor-lanes`, claim

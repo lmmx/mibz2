@@ -85,7 +85,8 @@ Coverage limits, stated before data:
   CI's paired bench at 1, 2 and 4 threads on the integration head (and later by the release's
   §3.5 gate).
 - **Carry test (mechanical):** `python3 research/composition-probes/osf-production-port/adopt/adopt.py --carry <head>`
-  exits 0 iff `<head>`'s `src/`, `Cargo.lock`, `build.rs` and `rust-toolchain.toml` are
+  exits 0 iff `<head>`'s `src/`, `Cargo.lock`, `build.rs`, `rust-toolchain.toml` and
+  `.cargo/config{,.toml}` are
   byte-identical to the candidate's, and its `Cargo.toml` is identical apart from the `exclude`
   list. The same test gates the scored bundles' pin and the integration head. If it fails at
   integration, this qualification does not carry: master's change is merged into the candidate and
@@ -170,3 +171,10 @@ addressed before any data, and the candidate was re-pinned:
   what the research features build on: `compact-flat` is inert unless `--no-default-features` is
   given (OSF takes precedence), and `pooled-division` and `a6b-endpoint-redesign` builds now include
   OSF. Those features are research, and none ships.
+
+Follow-up review 6322024260 (FIT TO QUEUE at `750c274b`) raised two non-blocking points, applied as
+the one targeted correction:
+- **N1** CI's redesign step also runs with `--no-default-features`, so its dictionary statistics
+  are still compared against the stock construction.
+- **N2** The carry paths include `.cargo/config.toml` and `.cargo/config` (build flags). Neither
+  file exists, so no result changes.
