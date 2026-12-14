@@ -4,10 +4,10 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "open"
-pr = 3221
+status = "review"
+pr = 3313
 depends_on = ["bootstrap-recovery-admission"]
-owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "bench/release_preflight.py", "bench/test_release_preflight.py"]
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "bench/release_preflight.py", "bench/test_release_preflight.py", "bench/two_arm.py", "bench/test_two_arm.py"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -264,10 +264,10 @@ bounds classify as targets stricter than §2 (auxiliary); (b) the §3.5 release
 preflight (bench/release_preflight.py) applies the amended rule, so a substantial
 primary gain on any cell carries bounded growth up to 64 MiB elsewhere, reported;
 outside that envelope it fails closed, named as needing the author's weighing.
-Remaining slices, each its own reviewed change: (c) bench/two_arm.py, whose
-frozen recalibration verdicts (HELD ON MEMORY) must keep replaying unchanged, so
-it needs a dated rule switch rather than an in-place edit; (d) reliable ingestion
-of fresh benchmark evidence into this sensor beyond the pinned manifest. The
+(c) bench/two_arm.py gains an opt-in `--memory-rule 2026-12-14`, so its
+frozen recalibration verdicts keep replaying under the default. Remaining slice:
+(d) reliable ingestion of fresh benchmark evidence into this sensor beyond the
+pinned manifest. The
 frozen stop_test and done_when are unchanged.
 """
 why = """

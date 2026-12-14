@@ -779,46 +779,61 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(bad_large["secondary_failures"], bad_large)
 
     def test_04b_memory_rss_policy_bounds(self) -> None:
-        # RSS > 10% without qualifying speed gain -> REJECT
+        # PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026: peak RSS is weighed, not a veto.
+        # RSS > 10% with no primary gain of >= 5% beyond noise anywhere -> needs weighing (fails closed)
         bad_no_gain = rp.judge_runs(make_paired_rows(rss_ratios={("wikidata", 8): 1.15}))
         self.assertFalse(bad_no_gain["pass"])
-        self.assertTrue(bad_no_gain["memory_failures"], bad_no_gain)
+        self.assertIn("needs the integrating author's weighing", bad_no_gain["memory_failures"][0])
 
-        # Valid WideLazyCells-style trade: -16% wall, +14% RSS (<= 2*16%), +25 MB (<= 64 MB), single corpus
+        # WideLazyCells-style trade in the same cell: -16% wall, +14% RSS, +24.6 MiB -> accepted, reported
         ok_trade = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.84},
                 rss_ratios={("wikidata", 8): 1.14},
-                rss_base_kb_override={("wikidata", 8): 180_000},  # +14% = +24.6 MB <= 64 MB
+                rss_base_kb_override={("wikidata", 8): 180_000},
             )
         )
         self.assertTrue(ok_trade["pass"], ok_trade)
+        self.assertEqual(len(ok_trade["memory_reports"]), 1, ok_trade)
+        self.assertIn("accepted by §2 rule 4", ok_trade["memory_reports"][0])
 
-        # RSS > 10% with >=5% gain and <=2x ratio, BUT absolute delta > 64 MB -> REJECT
+        # Absolute growth above 64 MiB per process -> outside the envelope, needs weighing
         bad_abs_mb = rp.judge_runs(
             make_paired_rows(
                 wall_ratios={("wikidata", 8): 0.80},
                 rss_ratios={("wikidata", 8): 1.20},
-                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MB > 64 MB
+                rss_base_kb_override={("wikidata", 8): 400_000},  # +20% = +78.1 MiB > 64 MiB
             )
         )
         self.assertFalse(bad_abs_mb["pass"])
-        self.assertTrue(bad_abs_mb["memory_failures"], bad_abs_mb)
+        self.assertIn("above 64 MiB", bad_abs_mb["memory_failures"][0])
 
-        # RSS > 10% on two corpora simultaneously violates "no other corpus grows > 10%" -> REJECT
-        bad_two_corpora = rp.judge_runs(
+        # Growth on several corpora, including secondary ones and cells without a gain, with a
+        # substantial primary gain elsewhere (#3294's shape: text 4T and random grow, Wikidata
+        # 10T faster) -> accepted by rule and reported per cell
+        ok_elsewhere = rp.judge_runs(
             make_paired_rows(
-                wall_ratios={("wikidata", 8): 0.84, ("text", 8): 0.84},
-                rss_ratios={("wikidata", 8): 1.14, ("text", 8): 1.14},
+                wall_ratios={("wikidata", 10): 0.818},
+                rss_ratios={("text", 4): 1.14, ("random", 4): 1.12, ("wikidata", 8): 1.11},
             )
         )
-        self.assertFalse(bad_two_corpora["pass"])
-        self.assertTrue(bad_two_corpora["memory_failures"], bad_two_corpora)
+        self.assertTrue(ok_elsewhere["pass"], ok_elsewhere)
+        self.assertEqual(len(ok_elsewhere["memory_reports"]), 3, ok_elsewhere)
+        self.assertTrue(
+            all("wikidata @ 10T wall 0.81" in r for r in ok_elsewhere["memory_reports"]), ok_elsewhere
+        )
 
-        # RSS > 10% on a secondary corpus -> REJECT
-        bad_secondary_rss = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.12}))
-        self.assertFalse(bad_secondary_rss["pass"])
-        self.assertTrue(bad_secondary_rss["memory_failures"], bad_secondary_rss)
+        # A gain below 5% does not carry growth by rule
+        bad_small_gain = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.97}, rss_ratios={("random", 8): 1.12})
+        )
+        self.assertFalse(bad_small_gain["pass"])
+        self.assertTrue(bad_small_gain["memory_failures"], bad_small_gain)
+
+        # Growth up to 10% is free and not reported
+        free = rp.judge_runs(make_paired_rows(rss_ratios={("random", 8): 1.09}))
+        self.assertTrue(free["pass"], free)
+        self.assertEqual(free["memory_reports"], [])
 
     # ------------------------------------------------------------------
     # 5. Missing / unread / invalid / digest-mismatched / wrong-machine / self-declared PASS
