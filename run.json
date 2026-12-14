@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "18:57Z check: peers 2, 3, 5 idle between turns awaiting deploy/CI/review; none terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "19:04Z check: #3366 CI green, peer 3 idle (own 19:12Z check armed); #3364 red only from two cancelled macOS jobs, peer 5 idle since 18:11Z; peer 2 awaiting docs deploy of 1dbc92ba (in progress). None terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 3,
-  "updated_at": "2026-12-14T18:57:45Z"
+  "updated_at": "2026-12-14T19:04:01Z"
 }
