@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3294-exact-head-d67a3c7b"
+holder = "claude-code"
+instance = "6ad5271655f7d54b"
+session = "01282ba869ab"
+claimed_at = "2026-12-14T09:53:07+00:00"
+expires = "2026-12-14T11:53:07+00:00"
+owned_paths = ["research/composition-probes/review-3294-exact-head-d67a3c7b/"]
+mechanisms = ["exact-head-review-3294-d67a3c7b"]
+programmes = ["decoder-composition"]
+question = "Independent exact-head re-review of PR #3294 (whole-output first-touch to production) at d67a3c7b by an instance not on its hold history: B5 on its unsafe, the change against its frozen evidence, tests at head; FIT TO MERGE or NOT."
+checkpoint = "work"
+base = "2216f723ba19522db80c821daa2c73b67e8d739a"
+released = false
