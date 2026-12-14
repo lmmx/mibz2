@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint 01:04Z: archived peer 9 (recovery done, unpushed_work=false, no holds). #3302 merged: queue card for bench-pool-osf-vs-shipped at reviewed pin aafed4f1. Live: peer 2 (queueing #3296), peer 3 (#3294 at 1bbc9159, FIT x2, CI), peer 7 (#3303 incident follow-up, CI), peer 8 (blocked on the frontier.py hold until 02:46Z; handoff branch d55f17b469). native archives=6; verified terminal retirements=6; outstanding custody=4",
+  "reason": "checkpoint",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-14T01:03:58Z"
+  "updated_at": "2026-12-14T01:12:47Z"
 }
