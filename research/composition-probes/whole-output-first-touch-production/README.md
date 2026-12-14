@@ -123,6 +123,20 @@ and no unchanged rerun chases one).
    disproportionate, and weighs CPU increases in neutral cells and on `random`.
 7. **SCREEN-PASS** otherwise.
 
+**WEIGH-MEMORY under the owner's 14 December direction.** Louis, 14 December 2026 (~00:40Z,
+relayed by the swarm launcher; being recorded in `docs/journal/decisions.md` with a prospective
+§2 rule 4 amendment): "throughput takes precedence over modest increases in peak RSS ... I
+explicitly consider this measured memory trade-off acceptable, subject to verification of the
+absolute memory cost, bounded allocation behaviour and the remaining production safeguards. Do
+not require a large-output restriction or another optimisation round solely to eliminate this
+modest RSS increase." So a WEIGH-MEMORY verdict with an established primary gain is
+dispositioned by recording, not by deferral: the PR states every cell's VmHWM ratio and
+absolute delta in MiB (the scorer prints both), and checks the growth against the design's
+bound, at most `(ahead + 2) x piece` = 4 MiB touched beyond the output written so far plus the
+over-reservation returned by `shrink_to_fit`, and that it does not scale with thread count. An
+absolute growth far beyond that bound, or growing with threads, is not covered by the direction
+and is weighed afresh. The verdict computation itself is unchanged.
+
 **SCREEN-PASS never merges by itself.** Merge also needs: green CI at the exact integration
 head (Miri, fuzz-smoke and the full suite included); CI's paired bench at that head passing
 §2 rules 2–4 (the bench's `mibz2` arm is `BzReader`, which this change does not touch, so it
