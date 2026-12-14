@@ -3701,10 +3701,11 @@ def cited_runs(run_ids, ref="origin/master"):
     rc, paths = git(*args, ref, "--", "frontier/deltas/*.md")
     if rc not in (0, 1):
         return None
-    if rc == 1:
-        return set()
+    commits = _evidence_commits(run_ids, deltas_ref=ref)
+    if commits is None:
+        return None
     found = set()
-    for path in paths.splitlines():
+    for path in sorted(set(paths.splitlines() if rc == 0 else ()) | commits["paths"]):
         rc, body = git("show", path)
         if rc:
             return None
@@ -3720,7 +3721,47 @@ def cited_runs(run_ids, ref="origin/master"):
             token = stamp if re.search(r"\d{8}T\d{6}Z", stamp) else run
             if re.search(r"(?<![\w.-])" + re.escape(token) + r"(?![\w-])", ev):
                 found.add(run)
+            # ... or the exact origin/evidence commit that published this run's bundle
+            # (at least 8 hex digits), as adoption deltas usually cite it.
+            sha = commits["by_run"].get(run)
+            if sha and any(sha.startswith(h.lower()) for h in
+                           re.findall(r"(?<![0-9A-Za-z])([0-9a-f]{8,40})(?![0-9A-Za-z])", ev)):
+                found.add(run)
     return found
+
+
+def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"):
+    """{"by_run": {run: full sha}, "paths": delta paths citing one of them}, or None.
+
+    A run's evidence commit is the one origin/evidence commit whose subject is exactly
+    `evidence: <run>`; a run with none or several has no commit identity here. Unreadable
+    history fails closed (None), never as "uncited".
+    """
+    wanted = set(run_ids)
+    by_run, seen = {}, {}
+    if not wanted:
+        return {"by_run": {}, "paths": set()}
+    rc, log = git("log", "--format=%H %s", ref)
+    if rc:
+        return {"by_run": {}, "paths": set()} if rc == 128 else None
+    for line in log.splitlines():
+        sha, _, subject = line.partition(" ")
+        if subject.startswith("evidence: "):
+            run = subject[len("evidence: "):].strip()
+            if run in wanted:
+                seen[run] = seen.get(run, 0) + 1
+                by_run[run] = sha.lower()
+    by_run = {r: s for r, s in by_run.items() if seen[r] == 1}
+    paths = set()
+    if by_run:
+        args = ["grep", "-l", "-F"]
+        for sha in sorted(set(by_run.values())):
+            args += ["-e", sha[:8]]
+        rc, out = git(*args, deltas_ref, "--", "frontier/deltas/*.md")
+        if rc not in (0, 1):
+            return None
+        paths = set(out.splitlines()) if rc == 0 else set()
+    return {"by_run": by_run, "paths": paths}
 
 
 def workstation_ledger(queue_state):
@@ -4187,11 +4228,17 @@ def _claim_recipe(c, entries):
     explicit = str(c.get("recipe", "")).strip()
     if explicit:
         return explicit, None
+    if is_programme(c):
+        # A programme is an entry point: its investigations own their recipes, joined by
+        # the recipe's registered `investigation` (_investigation_recipes), never by name.
+        return None, None
     cid = c["id"]
     pr = c.get("pr") if isinstance(c.get("pr"), int) and c.get("pr") > 0 else None
     matches = []
     for recipe, _branch, raw in entries:
-        if recipe == f"bench-{cid}" or re.search(rf"\b{re.escape(cid)}\b", raw):
+        # A whole hyphenated token: `decoder-composition` does not name
+        # `decoder-composition--osf-production-port`.
+        if recipe == f"bench-{cid}" or _names_token(raw, cid):
             matches.append(recipe)
         elif pr is not None and re.search(rf"#{pr}\b", raw):
             matches.append(recipe)
@@ -4201,6 +4248,51 @@ def _claim_recipe(c, entries):
     if len(unique) > 1:
         return None, f"ambiguous recipe join ({', '.join(unique)})"
     return None, None
+
+
+def _investigation_recipes(entries):
+    """{investigation: [recipe, ...]} for queued recipes registered to a programme investigation.
+
+    The join is the recipe's frozen `bench/cooperative/<recipe>.json` `investigation` field
+    (LIFECYCLE.md), never text. An unreadable registration joins nothing here; its run keeps
+    the lifecycle's own readback.
+    """
+    out = {}
+    for recipe, _branch, _raw in entries:
+        path = REPO / "bench" / "cooperative" / f"{recipe}.json"
+        try:
+            inv = json.loads(path.read_text(encoding="utf-8")).get("investigation")
+        except (OSError, ValueError, AttributeError):
+            continue
+        if isinstance(inv, str) and split_investigation(inv):
+            out.setdefault(inv, [])
+            if recipe not in out[inv]:
+                out[inv].append(recipe)
+    return out
+
+
+def _adopted_by_merged_pr(evidence):
+    """Whether adoption-pass evidence says `adopted by #N` (or `adopted in #N`) for a PR
+    squash-merged on origin/master. Only that explicit phrase counts: a merely cited merged PR
+    (a registration, a harness) never discharges an adoption. Unreadable history fails toward
+    keeping the line."""
+    cited = {int(n) for n in re.findall(r"\badopted (?:by|in) #(\d+)\b", evidence or "", re.I)}
+    if not cited:
+        return False
+    merged, err = _merged_prs_on_master()
+    return err is None and bool(cited & merged)
+
+
+def _declared_successors(c):
+    """Successor ids a card declares explicitly (`successor` / `successors`), in order."""
+    found = []
+    for key in ("successor", "successors"):
+        val = c.get(key)
+        if isinstance(val, str) and val.strip():
+            found.append(val.strip())
+        elif isinstance(val, list):
+            found.extend(str(x).strip() for x in val if str(x).strip())
+    return list(dict.fromkeys(found))
 
 
 def _is_ordinary_ci_claim(c, recipe):
@@ -4323,6 +4415,8 @@ def _delta_disposes_bundle(claim_deltas, bundle):
         bundle["ev_commit"][:8].lower(),
         bundle["ev_commit"].lower(),
         bundle["stamp"].lower(),
+        # a cooperative batch bundle's attempt (its receipts directory) cites the whole run
+        re.sub(r"-batch-\d+$", "", bundle["stamp"]).lower(),
         bundle["sha256"][:12].lower(),
     }
     for p, h in claim_deltas:
@@ -5385,6 +5479,202 @@ def result_to_release(
                 blockers.append(f"capability-blocked (needs {', '.join(missing)})")
         return blockers
 
+    def terminal_successor_item(c, sid, evidence):
+        """The production-route line for done claim `c`'s declared successor `sid`, or None
+        once that route is terminal (a done/dropped claim, or a dead-ends verdict)."""
+        base = {"id": c["id"], "derived_p1": False, "evidence": evidence}
+        succ = claims_by_id.get(sid)
+        if succ is not None:
+            s_status = succ.get("status")
+            if s_status in ("done", "dropped") or sid in dead:
+                return None
+            blockers = common_blockers(succ) if s_status == "open" else (
+                [f"{sid} is {s_status}: admit it first"] if s_status in ("idea", "blocked") else [])
+            return {**base, "stage": "production",
+                    "action": f"production route {sid} ({s_status}) carries this result",
+                    "blockers": blockers}
+        split = split_investigation(sid)
+        if split:
+            if sid in dead:
+                return None
+            prog, slug = split
+            if sid in live_holds:
+                return {**base, "stage": "production",
+                        "action": f"production route {sid} in progress",
+                        "blockers": [f"held by {live_holds[sid].get('holder', 'unknown')}"]}
+            return {**base, "stage": "production",
+                    "action": (f"production route {sid} is not held: re-acquire with `frontier.py "
+                               f"claim {prog} --investigation {slug} --mechanism M --question Q "
+                               "--by AGENT`, or record its terminal disposition"),
+                    "blockers": [] if prog in claims_by_id else [f"programme {prog} not found"]}
+        return {**base, "stage": "unknown",
+                "action": f"declared successor {sid} is neither a claim nor an investigation id",
+                "blockers": ["unknown successor"]}
+
+    def recipe_stage(c, recipe, cdeltas):
+        """Append the recipe-backed stage of claim (or investigation) `c` to out."""
+        cid = c["id"]
+        status = c.get("status")
+        in_queue = recipe in queued_recipes
+        pin_sha = ready_tags.get(recipe)
+        on_hold_tag = recipe in hold_tags
+        blockers = common_blockers(c, allow_parked=True)
+        if not in_queue or not pin_sha:
+            missing_parts = []
+            if not in_queue:
+                missing_parts.append("missing queue row")
+            if not pin_sha:
+                missing_parts.append(f"missing ready/{recipe} pin")
+            all_b = blockers + missing_parts
+            eligible = not blockers
+            if eligible and status == "open":
+                out["effective_priority"][cid] = 1
+            out["items"].append(
+                {
+                    "id": cid,
+                    "stage": "prepared",
+                    "derived_p1": eligible,
+                    "action": f"queue {recipe} and confirm ready/{recipe} pin under standing authorisation",
+                    "blockers": all_b,
+                    "evidence": recipe,
+                }
+            )
+            return
+
+        ev = _inspect_recipe_evidence(recipe, pin_sha, queue_state)
+        if ev["error"]:
+            out["items"].append(
+                {
+                    "id": cid,
+                    "stage": "unknown",
+                    "derived_p1": False,
+                    "action": ev["error"],
+                    "blockers": ["unverified evidence"],
+                    "evidence": recipe,
+                }
+            )
+            return
+
+        if ev["matched"]:
+            bundle = ev["matched"][0]
+            disp = _delta_disposes_bundle(cdeltas, bundle)
+            ev_ref = f"origin/evidence {bundle['ev_commit'][:8]} ({bundle['stamp']})"
+            if disp is None and cid not in dead:
+                eligible = not blockers
+                if eligible and status == "open":
+                    out["effective_priority"][cid] = 1
+                purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
+                out["items"].append(
+                    {
+                        "id": cid,
+                        "stage": "returned-unread",
+                        "derived_p1": eligible,
+                        "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
+                        "blockers": blockers,
+                        "evidence": ev_ref,
+                    }
+                )
+                return
+            if disp is not None:
+                _dp, dh = disp
+                v = dh.get("verdict", "")
+                if v == "diagnostic-pass":
+                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
+                    action = (
+                        "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
+                        if purpose in (None, "transfer-confirmation", "adoption-qualification")
+                        else f"{purpose} result returns to investigation {inv}: "
+                        f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
+                    )
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": "diagnostic-pass",
+                            "derived_p1": False,
+                            "action": action,
+                            "blockers": blockers,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+                if v == "adoption-pass":
+                    c_prs = prs_by_claim.get(cid, [])
+                    if not c_prs and _adopted_by_merged_pr(dh.get("evidence", "")):
+                        return  # adopted and integrated: no production line remains
+                    pr_nums = [p["number"] for p in c_prs] or (
+                        [c["pr"]] if isinstance(c.get("pr"), int) and c["pr"] > 0 else []
+                    )
+                    failed = any(
+                        p.get("checks_failed") is True
+                        or p.get("checks_state") in ("failure", "error")
+                        for p in c_prs
+                    )
+                    b_list = list(blockers)
+                    if failed:
+                        b_list.append("failed checks")
+                    eligible = not b_list and bool(pr_nums)
+                    if eligible and status == "open":
+                        out["effective_priority"][cid] = 1
+                    refs = ", ".join(f"#{n}" for n in pr_nums) if pr_nums else "PR"
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": "adoption-passed",
+                            "derived_p1": eligible,
+                            "action": f"integrate {refs} under exact-head / O2 gates",
+                            "blockers": b_list,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+                if v in ("stop", "kill", "not-adopted"):
+                    if cid not in dead:
+                        out["items"].append(
+                            {
+                                "id": cid,
+                                "stage": f"disposed ({v})",
+                                "derived_p1": False,
+                                "action": "record scoped dead-ends.tsv row or open explicit distinct rescue (never auto-promote or repeat)",
+                                "blockers": blockers,
+                                "evidence": ev_ref,
+                            }
+                        )
+                    return
+                if v in ("void", "incomplete"):
+                    out["items"].append(
+                        {
+                            "id": cid,
+                            "stage": f"disposed ({v})",
+                            "derived_p1": False,
+                            "action": "fix harness defect and re-pin (never promote)",
+                            "blockers": blockers,
+                            "evidence": ev_ref,
+                        }
+                    )
+                    return
+            return
+
+        # Queued current pin without matching archived evidence
+        sup_note = (
+            f"; prior evidence superseded by pin {pin_sha[:8]}"
+            if ev["superseded"]
+            else ""
+        )
+        hold_note = f"; hold/{recipe} set" if on_hold_tag else ""
+        out["items"].append(
+            {
+                "id": cid,
+                "stage": "queued",
+                "derived_p1": False,
+                "action": f"{recipe} pinned at {pin_sha[:8]} awaiting i9 bundle{sup_note}{hold_note}",
+                "blockers": [],
+                "evidence": f"ready/{recipe}@{pin_sha[:8]}",
+            }
+        )
+        return
+
+    claim_recipes = set()
     for c in sorted(claims, key=lambda x: (x["priority"], x["id"])):
         cid = c["id"]
         status = c.get("status")
@@ -5449,10 +5739,22 @@ def result_to_release(
                     )
             continue
 
-        if status in ("done", "dropped", "idea"):
+        # 1b. A terminal research claim does not extinguish its production obligation
+        # (owner direction, 14 December 2026): a `done` card that declares a successor keeps
+        # one line until that route reaches a durable disposition.
+        if status == "done":
+            for sid in _declared_successors(c):
+                item = terminal_successor_item(c, sid, latest_verdict_ev)
+                if item is not None:
+                    out["items"].append(item)
+            continue
+        if status in ("dropped", "idea"):
             continue
         if cid.startswith("release-"):
             continue
+
+        if is_programme(c):
+            continue  # an entry point, never an implementation: its investigations project (3b)
 
         # 2. Recipe-backed workstation validation claims (including parked/blocked claims!)
         recipe, recipe_err = _claim_recipe(c, entries)
@@ -5470,161 +5772,8 @@ def result_to_release(
             continue
 
         if recipe is not None:
-            in_queue = recipe in queued_recipes
-            pin_sha = ready_tags.get(recipe)
-            on_hold_tag = recipe in hold_tags
-            blockers = common_blockers(c, allow_parked=True)
-            if not in_queue or not pin_sha:
-                missing_parts = []
-                if not in_queue:
-                    missing_parts.append("missing queue row")
-                if not pin_sha:
-                    missing_parts.append(f"missing ready/{recipe} pin")
-                all_b = blockers + missing_parts
-                eligible = not blockers
-                if eligible and status == "open":
-                    out["effective_priority"][cid] = 1
-                out["items"].append(
-                    {
-                        "id": cid,
-                        "stage": "prepared",
-                        "derived_p1": eligible,
-                        "action": f"queue {recipe} and confirm ready/{recipe} pin under standing authorisation",
-                        "blockers": all_b,
-                        "evidence": recipe,
-                    }
-                )
-                continue
-
-            ev = _inspect_recipe_evidence(recipe, pin_sha, queue_state)
-            if ev["error"]:
-                out["items"].append(
-                    {
-                        "id": cid,
-                        "stage": "unknown",
-                        "derived_p1": False,
-                        "action": ev["error"],
-                        "blockers": ["unverified evidence"],
-                        "evidence": recipe,
-                    }
-                )
-                continue
-
-            if ev["matched"]:
-                bundle = ev["matched"][0]
-                disp = _delta_disposes_bundle(cdeltas, bundle)
-                ev_ref = f"origin/evidence {bundle['ev_commit'][:8]} ({bundle['stamp']})"
-                if disp is None and cid not in dead:
-                    eligible = not blockers
-                    if eligible and status == "open":
-                        out["effective_priority"][cid] = 1
-                    purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
-                    origin = f"; registered {purpose} for investigation {inv}" if purpose else ""
-                    out["items"].append(
-                        {
-                            "id": cid,
-                            "stage": "returned-unread",
-                            "derived_p1": eligible,
-                            "action": f"read, verify SHA-256, and record verdict for {recipe} ({ev_ref}{origin})",
-                            "blockers": blockers,
-                            "evidence": ev_ref,
-                        }
-                    )
-                    continue
-                if disp is not None:
-                    _dp, dh = disp
-                    v = dh.get("verdict", "")
-                    if v == "diagnostic-pass":
-                        purpose, inv = _registered_purpose(queue_state, recipe, pin_sha)
-                        action = (
-                            "diagnostic PASS (not adoption); open/review C6 adoption registration and default-promotion build"
-                            if purpose in (None, "transfer-confirmation", "adoption-qualification")
-                            else f"{purpose} result returns to investigation {inv}: "
-                            f"{_lifecycle_module().disposition(purpose)} (no C6 adoption implied)"
-                        )
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": "diagnostic-pass",
-                                "derived_p1": False,
-                                "action": action,
-                                "blockers": blockers,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                    if v == "adoption-pass":
-                        c_prs = prs_by_claim.get(cid, [])
-                        pr_nums = [p["number"] for p in c_prs] or (
-                            [c["pr"]] if isinstance(c.get("pr"), int) and c["pr"] > 0 else []
-                        )
-                        failed = any(
-                            p.get("checks_failed") is True
-                            or p.get("checks_state") in ("failure", "error")
-                            for p in c_prs
-                        )
-                        b_list = list(blockers)
-                        if failed:
-                            b_list.append("failed checks")
-                        eligible = not b_list and bool(pr_nums)
-                        if eligible and status == "open":
-                            out["effective_priority"][cid] = 1
-                        refs = ", ".join(f"#{n}" for n in pr_nums) if pr_nums else "PR"
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": "adoption-passed",
-                                "derived_p1": eligible,
-                                "action": f"integrate {refs} under exact-head / O2 gates",
-                                "blockers": b_list,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                    if v in ("stop", "kill", "not-adopted"):
-                        if cid not in dead:
-                            out["items"].append(
-                                {
-                                    "id": cid,
-                                    "stage": f"disposed ({v})",
-                                    "derived_p1": False,
-                                    "action": "record scoped dead-ends.tsv row or open explicit distinct rescue (never auto-promote or repeat)",
-                                    "blockers": blockers,
-                                    "evidence": ev_ref,
-                                }
-                            )
-                        continue
-                    if v in ("void", "incomplete"):
-                        out["items"].append(
-                            {
-                                "id": cid,
-                                "stage": f"disposed ({v})",
-                                "derived_p1": False,
-                                "action": "fix harness defect and re-pin (never promote)",
-                                "blockers": blockers,
-                                "evidence": ev_ref,
-                            }
-                        )
-                        continue
-                continue
-
-            # Queued current pin without matching archived evidence
-            sup_note = (
-                f"; prior evidence superseded by pin {pin_sha[:8]}"
-                if ev["superseded"]
-                else ""
-            )
-            hold_note = f"; hold/{recipe} set" if on_hold_tag else ""
-            out["items"].append(
-                {
-                    "id": cid,
-                    "stage": "queued",
-                    "derived_p1": False,
-                    "action": f"{recipe} pinned at {pin_sha[:8]} awaiting i9 bundle{sup_note}{hold_note}",
-                    "blockers": [],
-                    "evidence": f"ready/{recipe}@{pin_sha[:8]}",
-                }
-            )
+            claim_recipes.add(recipe)
+            recipe_stage(c, recipe, cdeltas)
             continue
 
         # 3. Ordinary CI-accepted default builds (requiring no separate i9 adoption run)
@@ -5646,6 +5795,26 @@ def result_to_release(
                     "evidence": f"PR #{c_prs[0]['number']}" if c_prs else "",
                 }
             )
+
+    # 3b. Programme investigations: each queued recipe joins the investigation its frozen
+    # registration names, so a programme never collapses into one ambiguous join. Advisory:
+    # an investigation's lease and the lifecycle, not this line, carry its completion.
+    for inv, recipes in sorted(_investigation_recipes(entries).items()):
+        prog = claims_by_id.get(split_investigation(inv)[0])
+        if prog is None or not is_programme(prog):
+            continue
+        pseudo = {"id": inv, "kind": "run", "status": "investigation",
+                  "priority": prog.get("priority", 2), "needs": prog.get("needs", []),
+                  "owned_paths": [], "mechanisms": []}
+        for recipe in recipes:
+            if recipe in claim_recipes:
+                continue
+            n = len(out["items"])
+            # any delta citing the exact bundle disposes it: investigation readbacks are
+            # often recorded under the claim that ran the lifecycle, not the slug
+            recipe_stage(pseudo, recipe, deltas)
+            for item in out["items"][n:]:
+                item["derived_p1"] = False
 
     # 4. Release pipeline entries (persistent P1 completion state)
     out["items"].extend(rel_state["items"])
