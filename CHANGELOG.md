@@ -7,6 +7,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.25](https://github.com/lmmx/mibz2/compare/py-0.5.24...v0.5.25) - 2026-12-14
+
+### Performance
+
+- **Faster multi-threaded decompression of Wikidata-like data.** The default decoder now
+  spells each block's construction in the unused tail of its own output and walks that output
+  as a paged tour (OutScratchFlat, [#3253](https://github.com/lmmx/mibz2/pull/3253)). Against
+  0.5.24 on an Intel i9-10900K, wall time on Wikidata falls by 12.2% at 8 threads
+  (0.878 [0.868, 0.887]), 9.0% at 10 (0.910 [0.891, 0.930]) and 5.7% at 12
+  (0.943 [0.918, 0.969]). Peak memory on Wikidata is 3–5% lower at 10–20 threads. Text and the
+  other workloads are unchanged within noise, and output is byte-identical. The previous construction
+  remains available with `--no-default-features`.
+  The post-release scaling run confirms it: 0.5.25 takes 12.0% less wall time than 0.5.24 at
+  8 threads, 8.2% at 10 and 4.6% at 12, with 11–14% less CPU from 8 threads up and no change
+  at 1–4 threads (i9-10900K, 10 rounds, 210 MB of Wikidata).
+
+### Compatibility and distribution
+
+- **The crate is published again.** 0.5.24 reached PyPI but not crates.io: its package had
+  grown past the upload limit by including the repository's research and development records.
+  The crate now packages only the library, its tests, examples and benchmarks, about 1.9 MB
+  ([#3252](https://github.com/lmmx/mibz2/pull/3252)).
+- **Upgrading from 0.5.23 on crates.io** also brings 0.5.24's improvements, notably the
+  guarded output stage that made 0.5.24 up to 7% faster at 8–16 threads (see
+  [0.5.24](https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0524---2026-12-07)).
+
 ## [0.5.24](https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24) - 2026-12-07
 
 ### Summary

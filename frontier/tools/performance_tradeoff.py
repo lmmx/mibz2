@@ -201,8 +201,8 @@ def _screen(ev, cls, ctx):
              if g.kind in ("memory", "correctness")]
     if hard:
         return _d(ev, cls, "none", ["hard failure decides: " + "; ".join(hard)])
-    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric in TIMING
-            and not c.control and c.harm]
+    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall"
+            and not c.control and c.harm]  # §2 rule 2 is wall time; CPU is weighed (§2d)
     harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
     if harm and cls == "auxiliary" and ev.instrument == "local":
         return _d(ev, cls, "unknown", [
@@ -231,6 +231,33 @@ def _value(ev, *, beyond_noise):
     if ev.independent_gain:
         out.append(f"independently evidenced gain: {ev.independent_gain}")
     return out
+
+
+def _cpu_weighing(ev):
+    """§2d: (risks, verdict) for primary CPU cost; verdict None when no primary CPU harm.
+
+    Where a primary cell shows both a wall gain beyond noise and a CPU increase beyond noise,
+    the conservative relative wall reduction (1 - wall hi) must exceed the conservative
+    relative CPU increase (CPU hi - 1) at every such cell: one strong cell does not cover a
+    marginal-gain, large-CPU cell. Advisory weighing only; no exchange rate or limit.
+    """
+    cells = [c for c in ev.cells if not c.control]
+    cpu = [c for c in cells if c.metric == "cpu" and c.harm]
+    if not any(c.corpus in PRIMARY for c in cpu):
+        return [f"§2d CPU cost to weigh (no matching wall gain): {c.label}" for c in cpu], None
+    wall = {(c.corpus, c.threads, c.scope): c for c in cells if c.metric == "wall"}
+    risks, paired = [], []
+    for c in cpu:
+        w = wall.get((c.corpus, c.threads, c.scope))
+        if c.corpus in PRIMARY and w is not None and w.hi < 1.0:
+            gain, cost = 1.0 - w.hi, c.hi - 1.0
+            paired.append(gain > cost)
+            risks.append(f"§2d weighing {c.corpus}/{c.threads}: conservative wall reduction "
+                         f"{gain:.1%} vs CPU increase {cost:.1%}"
+                         + ("" if gain > cost else " (not disproportionate)"))
+        else:
+            risks.append(f"§2d CPU cost to weigh (no matching wall gain): {c.label}")
+    return risks, (all(paired) if paired else None)
 
 
 def _secondary_timing(ev):
@@ -275,7 +302,10 @@ def _auxiliary(ev, ctx):
     reasons += [f"primary memory gain beyond 10%: {c.label}" for c in memory]
     if ev.independent_gain:
         reasons.append(f"independently evidenced gain: {ev.independent_gain}")
-    risks = []
+    risks, weighed = _cpu_weighing(ev)
+    if weighed is False:
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
+                                     "disproportionate to its CPU increase"], risks, None
     if cpu and not wall:
         reasons += [f"primary CPU gain beyond noise (diagnostic): {c.label}" for c in cpu]
         risks.append("wall-time gain unknown: a CPU/component gain justifies ordinary paired "
@@ -317,14 +347,18 @@ def _tradeoff(ev, ctx):
     if worst is None:
         return "unknown", ["failed secondary gate has no matching measured cell"], [], None
     reasons = value + ["isolated secondary veto: " + "; ".join(c.label for c in vetoed)]
+    cpu_risks, weighed = _cpu_weighing(ev)
+    if weighed is False:
+        return "unknown", reasons + ["§2d: a primary cell's elapsed-time gain is not "
+                                     "disproportionate to its CPU increase"], cpu_risks, None
     if worst <= OWNER_RESERVED:
-        return "signal", reasons, [], "tradeoff-assessment"
+        return "signal", reasons, cpu_risks, "tradeoff-assessment"
     for a in ctx.authorisations:  # scope-limited: never transfers to another candidate
         if a.get("candidate") == ev.candidate and worst <= a.get("max_ratio", 0) and \
                 {f"{c.corpus}/{c.threads}" for c in vetoed} <= set(a.get("cells", ())):
             return "signal", reasons + [f"owner authorisation covers {a.get('ref', 'this exact candidate')}"], \
-                [], "production-admission"
-    return "signal", reasons + ["loss above 10% is owner-reserved (§2 rule 3)"], [], "needs_louis"
+                cpu_risks, "production-admission"
+    return "signal", reasons + ["loss above 10% is owner-reserved (§2 rule 3)"], cpu_risks, "needs_louis"
 
 
 def _escalation(ev, ctx):
@@ -614,6 +648,8 @@ def _finding_gate(text):
     value, bound = float(m["value"]), float(m["bound"])
     if metric == "rss":
         kind = "auxiliary" if bound < RSS_GUARD and value <= RSS_GUARD else "memory"
+    elif metric == "cpu" and corpus in PRIMARY | SECONDARY:
+        kind = "auxiliary"  # §2d: §1–2 carry no CPU limit; a registered CPU bound is a target
     elif corpus in SECONDARY:
         kind = "auxiliary" if bound < SECONDARY_GUARD and value <= SECONDARY_GUARD else "secondary-timing"
     elif corpus in PRIMARY:
@@ -718,11 +754,13 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
         if c.control:
             continue
         if c.corpus in dec["corpora"] and c.metric == dec["metric"] and c.hi > dec["hi_max"]:
-            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.hi < 1.0 else "primary-timing"))
+            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.hi < 1.0 or c.metric == "cpu"
+                               else "primary-timing"))
         if c.corpus in dec["corpora"] and c.metric == "rss" and c.point > dec["rss_max"]:
             failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.point <= RSS_GUARD else "memory"))
         if c.corpus in grd["corpora"] and c.metric in TIMING and c.lo > grd["lo_max"]:
-            kind = ("primary-timing" if c.corpus in PRIMARY else
+            kind = ("auxiliary" if c.metric == "cpu" else  # §2d: a CPU guard is a target
+                    "primary-timing" if c.corpus in PRIMARY else
                     "auxiliary" if c.point <= SECONDARY_GUARD else "secondary-timing")
             failed.append(Gate(c.corpus, c.threads, kind))
     rows = [r for rs in runs for r in rs]
