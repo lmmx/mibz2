@@ -1,0 +1,23 @@
+{
+ "kind": "screen",
+ "release": "0.5.27",
+ "date": "2026-12-14",
+ "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "cores": 10,
+ "cpus": 20,
+ "rounds": 12,
+ "pin": "c1e36815d5429760389a7a2f28b4679474e6da32",
+ "method": "The frozen research screen bench-pool-lent-bzreader at the pin, one production build: each arm times building its reader over input already in memory, decoding and delivering every byte, to the last byte after the reader is dropped; every byte is checked against its SHA-256 outside the clock. Unpinned, a fresh process per run, rounds interleaved.",
+ "source": {
+  "bundle": "pool-lent-bzreader/run-20261214T210141Z.tar.gz",
+  "sha256": "50b85395f674fc15d1a55613c284666e42ce33fbd5524c65a33bf74bd8d3ec86",
+  "evidence_commit": "9cbd16112fd0ae3fde6eac6d23dc71ffb79897d9",
+  "verdict": "VALID: IM/SH ADVANCE; IML/SHL ADVANCE"
+ },
+ "milestone": {
+  "corpus": "wikidata-x4",
+  "threads": 10,
+  "arm": "inmem_lent",
+  "text": "6.30 GB/s through a public API (0.5.27)"
+ }
+}

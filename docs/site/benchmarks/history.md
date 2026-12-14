@@ -67,6 +67,9 @@ figures are measured on GitHub's runners ([methodology](index.md)).
   its 95% interval. Its **All releases** choice chains consecutive records, in absolute MB/s or
   relative to the oldest release. Its figures and the Release scaling view's are never combined
   ([below](#whole-output-decode_parallel)).
+- **The in-memory reader.** The chart's fourth view times `BzReader::parallel_in_memory`, read and
+  lent, against `BzReader::parallel` over the same bytes in memory, on one or four copies of
+  Wikidata, with the 6.30 GB/s milestone ringed ([below](#the-in-memory-reader)).
 - **`text`** is generated from mibz2's own sources, so its content changes from merge to
   merge, and its chain multiplies ratios measured on different files.
 
@@ -229,6 +232,33 @@ The records, with their raw samples and evidence checksum, are in
 [`bench/release-decode-parallel/`](https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel).
 
 --8<-- "docs/generated/release-decode-parallel.md"
+
+## The in-memory reader
+
+[`BzReader::parallel_in_memory`](https://github.com/lmmx/mibz2/pull/3364), new in 0.5.27,
+reads a `.bz2` held whole in memory. The chart's **In-memory reader** view draws it against its
+matched reference, `BzReader::parallel` over the same bytes in memory, in one build:
+
+- **Two deliveries.** Each reader is shown read through `Read` (dashed) and with each block lent
+  through `fill_buf` (solid), as MB/s of output by thread count, with the in-memory reader's
+  paired wall change against the reference below.
+- **Two corpus sizes.** **Wikidata ×1** is the 210 MB corpus. **Wikidata ×4** is four copies,
+  838.8 MB, where the 6.30 GB/s milestone was measured; it is ringed on the chart.
+- **What a time covers.** Building the reader over input already in memory, decoding, and
+  delivering every byte: in a release run, ab's `last_byte_s − read_s`, every byte hashed as it
+  is delivered; in the frozen research screen, to the last byte after the reader is dropped,
+  with hashing outside the clock.
+- **Where the gain is.** The in-memory reader runs the whole-block pool where `BzReader::parallel`
+  would run its measured plan from ten threads (unpinned), and is `BzReader::parallel` elsewhere,
+  so below ten threads its curves meet the reference's.
+
+The first record is the frozen research screen that qualified the reader, at the pin 0.5.27
+shipped; each release from 0.5.27 on adds a release run (`just bench-release-in-memory`,
+RELEASING §5). These figures are never combined with the streaming reader's or
+`decode_parallel`'s. The records are in
+[`bench/release-in-memory/`](https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory).
+
+--8<-- "docs/generated/release-in-memory.md"
 
 To make a release-scaling run, from a checkout of mibz2 with lbzip2 installed:
 

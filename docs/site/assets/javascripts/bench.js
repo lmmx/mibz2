@@ -15,7 +15,7 @@
     ["rss_mb", "Peak RSS", "MB", (v) => v.toFixed(1)],
   ];
   const SLOTS = 4; // categorical slots (bench.css: --bh-s1..s4), then muted
-  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null, dpRun: null, dpCorpus: "wikidata", dpScale: "abs" };
+  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null, dpRun: null, dpCorpus: "wikidata", dpScale: "abs", imRun: null, imCorpus: "wikidata-x4" };
   try {
     state = { ...state, ...JSON.parse(localStorage.getItem("mibz2-bench") || "{}") };
   } catch (e) { /* (no storage: the defaults) */ }
@@ -280,8 +280,10 @@
     const ws = (data.scaling && data.scaling.runs) || [];
     // whole-output decode_parallel's records (bench/release-decode-parallel/): a path of its own
     const dp = (data.scaling && data.scaling.decode_parallel) || { runs: [] };
-    if ((state.tView === "ws" && !ws.length) || (state.tView === "dp" && !dp.runs.length) || !["ci", "ws", "dp"].includes(state.tView)) state.tView = "ci";
-    const titles = { ci: "Merge by merge, chained", ws: "Release scaling: the streaming reader", dp: "Whole-output decode_parallel, release by release" };
+    // the public in-memory reader's records (bench/release-in-memory/): a path of its own too
+    const im = (data.scaling && data.scaling.in_memory) || { runs: [] };
+    if ((state.tView === "ws" && !ws.length) || (state.tView === "dp" && !dp.runs.length) || (state.tView === "im" && !im.runs.length) || !["ci", "ws", "dp", "im"].includes(state.tView)) state.tView = "ci";
+    const titles = { ci: "Merge by merge, chained", ws: "Release scaling: the streaming reader", dp: "Whole-output decode_parallel, release by release", im: "In-memory reader: BzReader::parallel_in_memory" };
     el("h2", { class: "bh-hero-title", id: "trajectory", text: titles[state.tView] }, head);
     const seg = (label, options, value, set) => {
       const g = el("div", { class: "bh-seg", role: "radiogroup", "aria-label": label }, head);
@@ -302,9 +304,11 @@
     const views = [["ci", "CI, merge by merge"]];
     if (ws.length) views.push(["ws", "Release scaling"]);
     if (dp.runs.length) views.push(["dp", "Whole-output decode_parallel"]);
+    if (im.runs.length) views.push(["im", "In-memory reader"]);
     if (views.length > 1) seg("View", views, state.tView, (v) => (state.tView = v));
     if (state.tView === "ws") { releaseScaling(ws, box, seg, (data.scaling && data.scaling.lineage) || []); return; }
     if (state.tView === "dp") { decodeParallel(dp, box, seg); return; }
+    if (state.tView === "im") { inMemory(im, box, seg); return; }
     if (start === null || start === undefined || !data.links || !data.links.length) {
       el("p", { class: "bh-hero-note", text: "No merged pull request's benchmark is linked yet (bench/links.py)." }, box);
       return;
@@ -1237,6 +1241,128 @@
       (apiT ? `Each time is decode_parallel's call alone, from the harness's spans: the file read and the check of the output are outside it (the check took ${ts.map((t) => `${cr.api.verify_ms[run.new][t]} ms`).join(", ")} at ${ts.join(", ")} threads for ${run.new}), in both arms alike. `
         : "Each time is the harness's whole call: decode_parallel returning its buffer, and the harness hashing that buffer to check it, in both arms alike. ") +
       "These are not the streaming reader's figures (the Release scaling view) and are never chained with them." + src;
+  }
+
+  // The hero's In-memory reader view (bench/release-in-memory/, bench/in_memory.py,
+  // docs/scripts/bench_release_scaling.py im_data). BzReader::parallel_in_memory (0.5.27 on)
+  // against its matched reference, BzReader::parallel over the same bytes in memory, each read
+  // through Read (dashed) and lent through fill_buf (solid), by thread count, on one copy of
+  // Wikidata or four. Its own path: never drawn into the streaming or whole-output curves. A
+  // record is a release run or the frozen research screen that qualified the reader; the
+  // screen's 6.30 GB/s milestone is ringed where it was measured.
+  function inMemory(im, box, seg) {
+    const runs = im.runs;
+    if (state.imNewest !== runs[0].id) {
+      state.imNewest = runs[0].id;
+      state.imRun = runs[0].id;
+    }
+    if (!runs.some((r) => r.id === state.imRun)) state.imRun = runs[0].id;
+    const label = (r) => `${r.release} · ${r.kind === "screen" ? "research screen" : "release run"} · ${r.date} · ${shortCpu(r.cpu)}`;
+    if (runs.length > 1) seg("Run", runs.map((r) => [r.id, label(r)]), state.imRun, (v) => (state.imRun = v));
+    const run = runs.find((r) => r.id === state.imRun);
+    rnShow(run.release);
+    const corpora = Object.keys(run.corpora);
+    if (!corpora.includes(state.imCorpus)) state.imCorpus = corpora.includes("wikidata-x4") ? "wikidata-x4" : corpora[0];
+    const cname = (c) => (c === "wikidata-x4" ? "Wikidata ×4" : c === "wikidata" ? "Wikidata ×1" : c);
+    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, cname(c)]), state.imCorpus, (v) => (state.imCorpus = v));
+    const c = run.corpora[state.imCorpus];
+    const ts = c.threads.map(String);
+    const mb = (a, t) => (c.mbps[a] || {})[t];
+    const cpu = shortCpu(run.cpu);
+    const tw = (t) => `${t} thread${t === "1" ? "" : "s"}`;
+    const ms = run.milestone && run.milestone.corpus === state.imCorpus ? run.milestone : null;
+    const peak = ms ? String(ms.threads) : ts.reduce((a, t) => ((mb("inmem_lent", t) || 0) > (mb("inmem_lent", a) || 0) ? t : a), ts[0]);
+    const lead = el("p", { class: "bh-hero-focus" }, box);
+    el("strong", { text: `${cname(state.imCorpus)}, the in-memory reader on the ${cpu}: ${fmtMB(mb("inmem_lent", peak) || 0)} MB/s at ${tw(peak)} lent through fill_buf (${fmtMB(mb("inmem", peak) || 0)} through Read), against ${fmtMB(mb("mem_lent", peak) || 0)} MB/s for BzReader::parallel` }, lead);
+    const chPeak = (c.change.lent || {})[peak];
+    if (chPeak) lead.append(`. Lent wall time ${fmtPct(chPeak[0])} (95%: ${fmtPct(chPeak[1])} to ${fmtPct(chPeak[2])}); below 0 is faster.`);
+    if (ms) lead.append(` Ringed: ${ms.text}.`);
+    const body = el("div", { class: "bh-hero-chart" }, box);
+    const legend = el("p", { class: "bh-hero-commit" }, box);
+    const readout = el("p", { class: "bh-hero-commit", "aria-live": "polite" }, box);
+    const note = el("p", { class: "bh-hero-note" }, box);
+    const W = Math.max(300, Math.round(body.clientWidth) || 700);
+    const narrow = W < 560;
+    const H1 = narrow ? 220 : 260, H2 = narrow ? 120 : 140, gap = 34;
+    const H = H1 + gap + H2, M = { l: 56, r: 14, t: 18, b: 36 };
+    const arms = ["inmem_lent", "inmem", "mem_lent", "mem"];
+    const vals = arms.flatMap((a) => ts.map((t) => mb(a, t)).filter((v) => v));
+    const yt = ticks(0, Math.max(...vals), narrow ? 4 : 5);
+    while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
+    const y1 = (v) => M.t + (H1 - M.t) * (1 - v / yt[yt.length - 1]);
+    const chs = ["read", "lent"].flatMap((p) => ts.map((t) => (c.change[p] || {})[t]).filter(Boolean));
+    const cv = chs.flatMap((v) => [v[1], v[2]]);
+    const y2t = ticks(Math.min(0, ...cv), Math.max(0, ...cv), 3);
+    while (y2t[y2t.length - 1] < Math.max(0, ...cv)) y2t.push(+(y2t[y2t.length - 1] + (y2t[1] - y2t[0])).toFixed(10));
+    while (y2t[0] > Math.min(0, ...cv)) y2t.unshift(+(y2t[0] - (y2t[1] - y2t[0])).toFixed(10));
+    const top2 = H1 + gap;
+    const y2 = (v) => top2 + (H2 - 4) * (1 - (v - y2t[0]) / (y2t[y2t.length - 1] - y2t[0] || 1));
+    const x = (i) => M.l + 12 + (ts.length === 1 ? (W - M.l - M.r - 24) / 2 : (i * (W - M.l - M.r - 24)) / (ts.length - 1));
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H + M.b}`, width: W, height: H + M.b, role: "img", "aria-label": `The in-memory reader, ${cname(state.imCorpus)} on the ${cpu}: MB/s of BzReader::parallel_in_memory and BzReader::parallel, read and lent, against threads, and the in-memory reader's wall change against the reference` }, body);
+    for (const v of yt) {
+      svg("line", { x1: M.l, x2: W - M.r, y1: y1(v), y2: y1(v), class: "bh-grid" }, s);
+      svg("text", { x: M.l - 6, y: y1(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = v.toLocaleString();
+    }
+    svg("text", { x: M.l, y: M.t - 6, class: "bh-unit" }, s).textContent = "MB/s of output (median of the rounds)";
+    for (const v of y2t) {
+      svg("line", { x1: M.l, x2: W - M.r, y1: y2(v), y2: y2(v), class: v === 0 ? "bh-zero" : "bh-grid" }, s);
+      svg("text", { x: M.l - 6, y: y2(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = fmtPct(v);
+    }
+    svg("text", { x: M.l, y: top2 - 8, class: "bh-unit" }, s).textContent = narrow ? "Wall against the reference (95%), below 0 faster" : "In-memory reader's wall time against BzReader::parallel's (95%), below 0 faster";
+    ts.forEach((t, i) => {
+      svg("text", { x: x(i), y: H + 16, class: "bh-tick", "text-anchor": "middle" }, s).textContent = t;
+    });
+    svg("text", { x: (M.l + W - M.r) / 2, y: H + M.b - 4, class: "bh-tick", "text-anchor": "middle" }, s).textContent = "threads";
+    // colour is the reader, the dash its delivery: lent solid, Read dashed
+    const style = { inmem_lent: ["var(--bh-s1)", null], inmem: ["var(--bh-s1)", "6 4"], mem_lent: ["var(--bh-s2)", null], mem: ["var(--bh-s2)", "6 4"] };
+    for (const a of ["mem", "mem_lent", "inmem", "inmem_lent"]) {
+      const pts = ts.map((t, i) => [x(i), mb(a, t)]).filter(([, m]) => m);
+      const [col, dash] = style[a];
+      svg("polyline", { points: pts.map(([px, m]) => `${px},${y1(m)}`).join(" "), class: "bh-line", stroke: col, fill: "none", "stroke-dasharray": dash }, s);
+      for (const [px, m] of pts) svg("circle", { cx: px, cy: y1(m), r: dash ? 3 : 4, class: "bh-dot", fill: dash ? "var(--md-default-bg-color)" : col, style: dash ? `stroke: ${col}` : null }, s);
+    }
+    if (ms) {
+      const i = ts.indexOf(String(ms.threads)), v = mb(ms.arm, String(ms.threads));
+      if (i >= 0 && v) {
+        svg("circle", { cx: x(i), cy: y1(v), r: 9, fill: "none", stroke: "var(--bh-s1)", "stroke-width": 2, class: "bh-milestone" }, s);
+        const anchor = i === ts.length - 1 ? "end" : "start";
+        svg("text", { x: x(i) + (anchor === "end" ? -12 : 12), y: y1(v) - 10, class: "bh-unit", "text-anchor": anchor }, s).textContent = `${(v / 1000).toFixed(2)} GB/s`;
+      }
+    }
+    for (const a of arms) {
+      const item = el("span", { class: "bh-ws-key" }, legend);
+      const [col, dash] = style[a];
+      // Read: hollow and dashed, as its dots and line are; lent: filled
+      el("span", { class: "bh-swatch", style: dash ? `background:transparent;box-shadow:inset 0 0 0 2px ${col}` : `background:${col}` }, item);
+      item.append(` ${run.arms[a]}  `);
+    }
+    const show = (t) => {
+      const rows = [`${tw(t)}: in-memory ${fmtMB(mb("inmem_lent", t) || 0)} MB/s lent, ${fmtMB(mb("inmem", t) || 0)} Read; BzReader::parallel ${fmtMB(mb("mem_lent", t) || 0)} lent, ${fmtMB(mb("mem", t) || 0)} Read`];
+      for (const [p, name] of [["lent", "lent"], ["read", "Read"]]) {
+        const ch = (c.change[p] || {})[t];
+        if (ch) rows.push(`${name} wall ${fmtPct(ch[0])} (95%: ${fmtPct(ch[1])} to ${fmtPct(ch[2])})`);
+      }
+      readout.textContent = rows.join(" · ");
+    };
+    ts.forEach((t, i) => {
+      const g = svg("g", { class: "bh-dp-col", tabindex: 0, role: "button", "aria-label": `${tw(t)}` }, s);
+      // the two deliveries' changes side by side: lent solid, Read hollow
+      [["lent", -5, true], ["read", 5, false]].forEach(([p, dx, solid]) => {
+        const ch = (c.change[p] || {})[t];
+        if (!ch) return;
+        svg("line", { x1: x(i) + dx, x2: x(i) + dx, y1: y2(ch[1]), y2: y2(ch[2]), class: "bh-whisker", stroke: "var(--bh-ink-2)" }, g);
+        svg("circle", { cx: x(i) + dx, cy: y2(ch[0]), r: 4, class: "bh-dot", fill: solid ? "var(--bh-s1)" : "var(--md-default-bg-color)", style: solid ? null : "stroke: var(--bh-s1)" }, g);
+      });
+      const hw = ts.length === 1 ? 30 : Math.max(10, (x(1) - x(0)) / 2);
+      svg("rect", { x: x(i) - hw, y: M.t, width: 2 * hw, height: H - M.t, fill: "transparent" }, g);
+      svg("title", {}, g).textContent = `${tw(t)}: in-memory ${fmtMB(mb("inmem_lent", t) || 0)} MB/s lent, BzReader::parallel ${fmtMB(mb("mem_lent", t) || 0)} MB/s lent`;
+      for (const ev of ["mouseenter", "focus", "click"]) g.addEventListener(ev, () => show(t));
+    });
+    show(peak);
+    const cores = run.cores ? `${run.cores} cores, ${run.cpus} CPUs` : `${run.cpus} CPUs`;
+    const src = run.source ? ` Evidence: ${run.source.bundle} (sha256 ${run.source.sha256.slice(0, 12)}…); its frozen verdict: ${run.source.verdict}.` : "";
+    note.textContent = `${run.date} · ${cores} · ${run.rounds} paired rounds · ${(c.bytes / 1e6).toFixed(c.bytes < 1e7 ? 1 : 0)} MB of output · ${run.kind === "screen" ? `the frozen research screen at ${(run.pin || "").slice(0, 8)}, released in ${run.release}` : `release ${run.release}`}. ${run.method} ` +
+      "The in-memory reader runs the whole-block pool where BzReader::parallel would run its measured ten-thread plan (ten or more threads, unpinned), and is BzReader::parallel elsewhere. These figures are not the streaming reader's (Release scaling) or decode_parallel's (Whole-output) and are never chained with them." + src;
   }
 
   // Whole-output decode_parallel, every release on one machine: consecutive records chained
