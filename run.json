@@ -5,11 +5,11 @@
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "09:40Z sweep: 4 running (pool dispatch port in test, #3305 fix push, #3313 rule-4 boundary, #3314 CI); 2 idle mid-work with own checkpoints (#3312 retune 09:59Z, #3294). native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "09:56Z: owner release-cadence direction relayed verbatim to all peers, journal PR #3319. #3305 merged (peer 5 READY TO ARCHIVE pending its turn end); #3294 FIT TO QUEUE 6328172967; #3312 FIT TO MERGE; #3313/#3317 await independent review. No 0.5.26 release claim yet (observation relayed). native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-14T09:40:39Z"
+  "updated_at": "2026-12-14T09:55:03Z"
 }
