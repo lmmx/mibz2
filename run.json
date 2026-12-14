@@ -1,15 +1,15 @@
 {
-  "archived": 4,
+  "archived": 5,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "Custody deadline 11:21:25Z reached. Native archives 4 (peers 2, 3, 5, 6; each completed, unpushed_work false, holds released). Merged in this run: #3311 #3319 (owner directions), #3305 (result-to-release), #3312 (pinned-4 lazy 3/12), #3313 (throughput-first memory rule), #3294 (whole-output first-touch, i9 WEIGH-MEMORY accepted), #3296 (pool readback), #3322/#3324 (release-0-5-26 card + combined decode_parallel screen). Outstanding custody 2, not terminal, left unarchived: peer 1 integrating #3317 pool dispatch (branch research/pool-osf-production-dispatch @14e62716 on origin; i9 screen bench-pool-dispatch-i9 evidenced 2/2, readback + lib.rs/ab.rs conflict with #3294 pending); peer 4 holds release-0-5-26 (lease to 17:11Z; branch frontier/release-0-5-26 on origin): pin after #3317, combined decode_parallel screen ~36m, \u00a73.5 preflight vs py-0.5.25 ~28m, deploy. Both independently takeable from origin if the holder stops. #3318 handed off at 9ef3b907 (needs take-review, off critical path). Incident 2026-12-14T103600Z-e0a99c (transient, receipt published). No refill, successor or further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Post-deadline accounting. Native archives 5 (peers 1, 2, 3, 5, 6; each completed, unpushed_work false, holds released). Peer 1: #3317 pool dispatch i9 screen VERDICT BLOCK (text 10T 1.158 [1.138, 1.179]); #3317 draft at its pin, excluded from 0.5.26; readback record #3330 merged; independent pre-data review of #3332 FIT TO QUEUE. Outstanding custody 1: peer 4 holds release-0-5-26 (final pin 87364978 = #3294 + #3312, #3317 excluded); remaining: \u00a73.5 preflight vs py-0.5.25 (#3331), decode_parallel release screen (#3332, ~25m), Deploy Release; stale-path window requested on src/Cargo/python/workflow merges until deployed. Work and hold on origin, independently takeable if the holder stops. No refill, successor or further wakeup. native archives=5; verified terminal retirements=5; outstanding custody=1",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "draining",
-  "unarchived": 2,
-  "updated_at": "2026-12-14T11:22:21Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-14T11:47:15Z"
 }
