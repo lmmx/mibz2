@@ -1,15 +1,15 @@
 {
-  "archived": 2,
+  "archived": 3,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "18:21Z check: peer 1 completed (#3357 merged 69176fab, hold released) but unpushed_work true; one custody recovery request sent. Peers 2 (#3360) and 5 (#3364) idle awaiting CI; peer 3 rebasing placement work onto #3357. Deadline 19:39:25Z. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "18:27Z check: archived peer 1 after recovery request cleared its flag (#3357 merged 69176fab; hold released). History interactive #3360 merged 1dbc92ba; peer 2 awaiting site deploy to verify live. Peer 3 PR #3366 (production parallel placement) awaiting CI; peer 5 PR #3364 awaiting CI/review. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
-  "unarchived": 4,
-  "updated_at": "2026-12-14T18:20:45Z"
+  "unarchived": 3,
+  "updated_at": "2026-12-14T18:26:43Z"
 }
