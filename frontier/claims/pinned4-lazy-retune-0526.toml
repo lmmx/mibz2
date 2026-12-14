@@ -34,6 +34,10 @@ release-preflight/20261214T114115Z, sha256 a9a59212...f570, evidence 94c61ed4), 
 0.6702. The change is reverted byte-identically to e1599add^ (release-0-5-26), recorded in
 frontier/deltas/2026-12-14-release-0-5-26-preflight-fail.md. Route-aware successor (text keeps the
 eager plan): a distinct registration, not on 0.5.26's path.
+
+Owner admission, 14 December 2026 (#3336): the measured text 4T loss is admitted against
+Wikidata -33% wall and -51% RSS at pinned 4; the retune is restored byte-identically to
+87364978 by release-0-5-26. The VALID FAIL verdict stands as recorded.
 """
 why = """
 A frozen, physically measured C6 adoption (−33% Wikidata wall and −46% peak memory at pinned 4 threads) is accepted production work owed to a release (frontier/README.md, "Close the loop from useful results to releases"; RELEASING §5c). The owner deferred it from 0.5.25 to 0.5.26 rather than dropping it.
