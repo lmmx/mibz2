@@ -1122,6 +1122,29 @@ def _snapshot_moved(exc):
     return any(marker in str(exc) for marker in _SNAPSHOT_MOVED)
 
 
+def _load_tool(alias, filename):
+    """Execute a sibling reader module afresh under `alias`, registered in sys.modules.
+
+    Registration is required, not cosmetic: a module defining dataclasses under
+    `from __future__ import annotations` (performance_tradeoff.py) looks itself up in
+    sys.modules while its classes are created, and an unregistered exec raises
+    AttributeError, which the brief's guard then reports as an unknown section. A failed
+    exec leaves no half-initialised module behind.
+    """
+    import importlib.util
+    import sys
+    from pathlib import Path
+    spec = importlib.util.spec_from_file_location(alias, Path(__file__).with_name(filename))
+    mod = importlib.util.module_from_spec(spec)
+    sys.modules[alias] = mod
+    try:
+        spec.loader.exec_module(mod)
+    except BaseException:
+        sys.modules.pop(alias, None)
+        raise
+    return mod
+
+
 def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
                 release_ids=(), queue_state=None, can=None):
     """The `brief` adapter: observe, classify by existing acquisition paths, project.
@@ -1159,45 +1182,25 @@ def brief_lines(f, *, claims=None, all_holds=None, prs=None, pressure=None,
     # Research attraction is distinct from recovery admission. It uses the same
     # fresh shared state and never adds to recovery supply.
     try:
-        import importlib.util
-        from pathlib import Path
-        spec = importlib.util.spec_from_file_location(
-            "frontier_model_pressure", Path(__file__).with_name("model_pressure.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        mod = _load_tool("frontier_model_pressure", "model_pressure.py")
         lines.extend(mod.format_model(f, claims, all_holds, current_prs, can))
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Decoder hybrid model (research direction)",
                       f"- UNKNOWN: model reader unavailable ({type(exc).__name__})"])
     try:
-        import importlib.util
-        from pathlib import Path
-        spec = importlib.util.spec_from_file_location(
-            "frontier_permutation_atlas", Path(__file__).with_name("permutation_atlas.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        mod = _load_tool("frontier_permutation_atlas", "permutation_atlas.py")
         lines.extend(mod.format_atlas(f))
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Permutation atlas",
                       f"- UNKNOWN: atlas reader unavailable ({type(exc).__name__})"])
     try:
-        import importlib.util
-        from pathlib import Path
-        spec = importlib.util.spec_from_file_location(
-            "frontier_editorial_pressure", Path(__file__).with_name("editorial_pressure.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        mod = _load_tool("frontier_editorial_pressure", "editorial_pressure.py")
         lines.extend(mod.format_editorial(f, all_holds, current_prs))
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Editorial coverage pressure",
                       f"- UNKNOWN: coverage reader unavailable ({type(exc).__name__})"])
     try:  # advisory trade-off pressure (PERFORMANCE-POLICY §2a/§2b); never acceptance or dispatch
-        import importlib.util
-        from pathlib import Path
-        spec = importlib.util.spec_from_file_location(
-            "frontier_performance_tradeoff", Path(__file__).with_name("performance_tradeoff.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        mod = _load_tool("frontier_performance_tradeoff", "performance_tradeoff.py")
         lines.extend(mod.format_tradeoff(f, claims, all_holds))
     except (Exception, SystemExit) as exc:
         lines.extend(["", "## Performance trade-off pressure (advisory; never acceptance or dispatch)",
@@ -1214,15 +1217,10 @@ def instruction_context_section(f):
     never waives an instruction.
     """
     try:
-        import importlib.util
-        from pathlib import Path
         rc, pin = f.git("rev-parse", "origin/master")
         if rc != 0 or not pin:
             raise ValueError("origin/master unreadable")
-        spec = importlib.util.spec_from_file_location(
-            "frontier_swarm_context", Path(__file__).with_name("swarm.py"))
-        mod = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(mod)
+        mod = _load_tool("frontier_swarm_context", "swarm.py")
         body = mod.instruction_context_lines(mod.instruction_context_at(pin.strip()),
                                              quiet_when_ok=True)
     except (Exception, SystemExit) as exc:

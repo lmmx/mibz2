@@ -1121,9 +1121,32 @@ class RecoveryAdapterParityTests(unittest.TestCase):
     def test_tradeoff_section_is_appended_and_fails_closed(self):
         lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
         i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
-        # This stub has no repository root: the reader says unknown, never "nothing sensed".
-        self.assertIn("UNKNOWN: trade-off reader unavailable", lines[i + 1])
+        # This stub has no repository root: the reader itself (loaded, not crashed at
+        # import) says unknown, never "nothing sensed".
+        self.assertEqual(lines[i + 1], "- UNKNOWN: trade-off reader unavailable "
+                         "(AttributeError); not an empty frontier")
         self.assertTrue(any("**consolidate:" + self.cid in line for line in lines))
+
+    def test_tradeoff_section_loads_through_the_brief_hook(self):
+        # Regression: the hook once exec'd performance_tradeoff.py unregistered, so its
+        # dataclasses failed at import and every brief printed only UNKNOWN.
+        from pathlib import Path
+        self.f.REPO = Path(__file__).resolve().parents[1]
+        self.f._flag_matches = lambda *a: False
+        lines = p.brief_lines(self.f, claims=[], prs=self.prs, can={"long-context"})
+        i = lines.index("## Performance trade-off pressure (advisory; never acceptance or dispatch)")
+        section = lines[i + 1:]
+        self.assertFalse(any("trade-off reader unavailable" in line for line in section))
+        self.assertTrue(any(line.startswith("- ") and "#1819" in line for line in section))
+
+    def test_load_tool_registers_and_cleans_up(self):
+        import sys
+        mod = p._load_tool("frontier_performance_tradeoff", "performance_tradeoff.py")
+        self.assertIs(sys.modules["frontier_performance_tradeoff"], mod)
+        self.assertTrue(callable(mod.format_tradeoff))
+        with self.assertRaises(FileNotFoundError):
+            p._load_tool("frontier_missing_reader", "no_such_reader.py")
+        self.assertNotIn("frontier_missing_reader", sys.modules)
 
     def test_held_missing_capability_and_unknown_never_supply(self):
         self.assertEqual(self.swarm.recovery_admissions(0, 4, "shell")[0], 0)
