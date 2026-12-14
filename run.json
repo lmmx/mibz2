@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "19:10Z check: no change in peers 2, 3, 5 (idle between turns, none terminal). Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "19:17Z check: peer 2 live-verified History view and opened completion PR #3367 (checks pending); peer 3 #3366 green awaiting independent review, own next check 23:13Z; peer 5 #3364 awaiting macOS rerun and review. None terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 3,
-  "updated_at": "2026-12-14T19:10:37Z"
+  "updated_at": "2026-12-14T19:16:45Z"
 }
