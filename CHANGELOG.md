@@ -6,6 +6,16 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.5.27](https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27) - 2026-12-14
+
+### Performance
+
+- decode_parallel (Python mibz2.decompress at more than one thread) writes its output from parallel copier threads; Wikidata whole-output API return is 8.5-14% faster at 10-20 threads on the i9 (up to 4.05 GB/s), +1.9 ms at 4 threads
+
+### Features and API
+
+- BzReader::parallel_in_memory(data, threads), a parallel reader for input held whole in memory (Vec<u8>, Arc<[u8]>, a memory map), with the same bytes and errors as BzReader::parallel
+- BzReader::parallel_in_memory decodes Wikidata at 6.30 GB/s on the i9 at 10 threads (lent through fill_buf; 6.23 GB/s through Read), against 5.45 GB/s for BzReader::parallel: 13% less wall time
 
 ## [0.5.26](https://github.com/lmmx/mibz2/compare/py-0.5.25...v0.5.26) - 2026-12-14
 
