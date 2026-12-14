@@ -1,15 +1,15 @@
 {
-  "archived": null,
+  "archived": 0,
   "attempts": 0,
-  "blocked": null,
+  "blocked": 0,
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; shared preference: 6 GB/s Wikidata production campaign (docs/journal/decisions.md 2026-12-14, PR #3350): production 6 GB/s architecture, benchmark fidelity, interactive whole-output History, 0.5.27 release housekeeping. Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=0",
+  "reason": "pref swarm, owner bound 6, all 6 started, no refusal; shared preference: 6 GB/s Wikidata production campaign (decisions.md 2026-12-14, #3350). Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
-  "started": null,
+  "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
-  "unarchived": null,
-  "updated_at": "2026-12-14T17:39:31Z"
+  "unarchived": 6,
+  "updated_at": "2026-12-14T17:42:09Z"
 }
