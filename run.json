@@ -1,15 +1,15 @@
 {
-  "archived": 9,
+  "archived": 10,
   "attempts": 0,
   "blocked": 1,
   "custodian": "fce39e7b52dec837",
   "custody_deadline": "2026-12-14T00:37:24Z",
   "mode": "swarm",
-  "reason": "regulatory swarm, bound 11. Archived 9, all unpushed_work=false with holds released or parked. Merged this run: #3273 #3274 #3275 #3276 #3278 #3282 #3228 #3218 and owner-directed #3280. Green awaiting integration: #3279 (merge refused; incident 2026-12-13T225609Z-a49968), #3281 (independent review). Remaining: one peer blocked awaiting owner approval of its #3277 merge with hold live; one idle waiting on that frontier.py hold. native archives=9; verified terminal retirements=9; outstanding custody=2. Deadline 00:37:38Z; no refill.",
+  "reason": "00:23Z: peer 4 archived (handoff #3287 b7cb6f99). native archives=10; verified terminal retirements=10; outstanding custody=1 (peer 7, REQUIRES_ACTION awaiting owner approval of #3277 merge at 563a877b, hold live, unpushed_work=false). Batch incident 2026-12-14T002246Z-254141. Deadline 00:37:38Z; no refill.",
   "requested": 11,
   "started": 11,
   "started_at": "2026-12-13T22:37:24Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-14T00:07:33Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-14T00:23:39Z"
 }
