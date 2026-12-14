@@ -51,9 +51,13 @@ REQUIRED_CPUS = 20
 
 SECONDARY_FREE_MAX = 1.05
 SECONDARY_TRADEOFF_MAX = 1.10
+# PERFORMANCE-POLICY §2 rule 4 (amended 14 December 2026): peak RSS is a cost to weigh, not a veto.
+# Growth beyond RSS_FREE_MAX is reported; it is accepted by rule given a primary corpus at least
+# RSS_TRADEOFF_MIN_WALL_GAIN faster beyond noise at ANY cell (not necessarily where memory grows)
+# and at most RSS_TRADEOFF_MAX_MB per process. Outside that envelope the policy asks for the
+# integrating author's weighing, which a mechanical gate cannot do: it fails closed, so named.
 RSS_FREE_MAX = 1.10
 RSS_TRADEOFF_MIN_WALL_GAIN = 0.05
-RSS_TRADEOFF_MAX_RATIO_PER_GAIN = 2.0
 RSS_TRADEOFF_MAX_MB = 64.0
 
 SHA40_RE = re.compile(r"^[0-9a-f]{40}$")
@@ -500,7 +504,7 @@ def judge_runs(
 
     # Compute paired cell metrics for candidate vs base
     primary_cells_by_t: dict[int, list[dict]] = {}
-    corpora_with_rss_over_10: set[str] = set()
+    memory_reports: list[str] = []
 
     for corpus in sorted(corpora_seen):
         for t in sorted(threads_by_corpus.get(corpus, set())):
@@ -552,8 +556,6 @@ def judge_runs(
                         f"primary wall regression on {corpus} @ {t}T: "
                         f"{wall_ratio:.4f} [{wall_lo95:.4f}, {wall_hi95:.4f}] (lo95 > 1.0)"
                     )
-            if rss_ratio > RSS_FREE_MAX:
-                corpora_with_rss_over_10.add(corpus)
 
     # Secondary wall-time trade-off checks (PERFORMANCE-POLICY.md §2 rule 3)
     for cell in cells.values():
@@ -578,37 +580,37 @@ def judge_runs(
                     f"primary wall gain beyond noise at {t}T"
                 )
 
-    # Peak RSS memory policy checks (PERFORMANCE-POLICY.md §2 rule 4)
-    if len(corpora_with_rss_over_10) > 1:
-        memory_failures.append(
-            f"peak RSS grew > 10% on multiple corpora ({', '.join(sorted(corpora_with_rss_over_10))}); "
-            "PERFORMANCE-POLICY §2 rule 4 requires no other corpus > 10%"
-        )
+    # Peak RSS memory policy (PERFORMANCE-POLICY.md §2 rule 4, amended 14 December 2026)
+    substantial = sorted(
+        (c for c in cells.values()
+         if c["primary"] and c["wall_hi95"] < 1.0 and 1.0 - c["wall_ratio"] >= RSS_TRADEOFF_MIN_WALL_GAIN),
+        key=lambda c: c["wall_ratio"],
+    )
     for cell in cells.values():
         if cell["rss_ratio"] <= RSS_FREE_MAX:
             continue
         corpus = cell["corpus"]
         t = cell["threads"]
-        rss_growth = cell["rss_ratio"] - 1.0
-        delta_mb = cell["rss_delta_mb"]
-        if corpus not in PRIMARY_CORPORA:
-            memory_failures.append(
-                f"peak RSS grew {rss_growth * 100:.1f}% on secondary corpus {corpus} @ {t}T (> 10%)"
+        growth = (
+            f"peak RSS grew {(cell['rss_ratio'] - 1.0) * 100:.1f}% "
+            f"({cell['rss_delta_mb']:+.1f} MiB) on {corpus} @ {t}T"
+        )
+        if substantial and cell["rss_delta_mb"] <= RSS_TRADEOFF_MAX_MB:
+            best = substantial[0]
+            memory_reports.append(
+                f"{growth}: accepted by §2 rule 4 (primary gain {best['corpus']} @ {best['threads']}T "
+                f"wall {best['wall_ratio']:.4f} [{best['wall_lo95']:.4f}, {best['wall_hi95']:.4f}]; "
+                f"<= {RSS_TRADEOFF_MAX_MB:.0f} MiB; bounded allocation rests on the adopted changes' PRs)"
             )
             continue
-        wall_gain = 1.0 - cell["wall_ratio"]
-        wall_beyond_noise = cell["wall_hi95"] < 1.0
-        if not (
-            wall_beyond_noise
-            and wall_gain >= RSS_TRADEOFF_MIN_WALL_GAIN
-            and rss_growth <= RSS_TRADEOFF_MAX_RATIO_PER_GAIN * wall_gain
-            and delta_mb <= RSS_TRADEOFF_MAX_MB
-        ):
-            memory_failures.append(
-                f"peak RSS grew {rss_growth * 100:.1f}% (+{delta_mb:.1f} MB) on {corpus} @ {t}T "
-                f"outside PERFORMANCE-POLICY §2 rule 4 (wall ratio {cell['wall_ratio']:.4f} "
-                f"[{cell['wall_lo95']:.4f}, {cell['wall_hi95']:.4f}])"
-            )
+        why = (
+            f"above {RSS_TRADEOFF_MAX_MB:.0f} MiB per process" if substantial
+            else f"no primary corpus >= {RSS_TRADEOFF_MIN_WALL_GAIN:.0%} faster beyond noise at any cell"
+        )
+        memory_failures.append(
+            f"{growth}, {why}: outside §2 rule 4's accepted-by-rule envelope; needs the integrating "
+            "author's weighing (PERFORMANCE-POLICY §2 rule 4), which this gate cannot make"
+        )
 
     # Corrective recovery check against last known good tag (RELEASING §3.5)
     norm_recovery_cells = [(c, int(t)) for c, t in recovery_cells]
@@ -669,6 +671,7 @@ def judge_runs(
         "recovery_failures": recovery_failures,
         "secondary_failures": secondary_failures,
         "memory_failures": memory_failures,
+        "memory_reports": memory_reports,
         "cells": cells,
         "recovery": recovery_report,
     }
@@ -863,6 +866,7 @@ def judge_bundle(
         "recovery_failures": run_verdict["recovery_failures"],
         "secondary_failures": run_verdict["secondary_failures"],
         "memory_failures": run_verdict["memory_failures"],
+        "memory_reports": run_verdict.get("memory_reports", []),
         "parity_ok": run_verdict["parity_ok"],
         "cells": run_verdict["cells"],
         "recovery": run_verdict["recovery"],
@@ -1792,6 +1796,9 @@ def _format_markdown(verdict: dict, commits: dict[str, str], text_source: str | 
         + verdict.get("secondary_failures", [])
         + verdict.get("memory_failures", [])
     )
+    if verdict.get("memory_reports"):
+        lines.extend(["", "## Peak RSS growth reported (PERFORMANCE-POLICY §2 rule 4)", ""])
+        lines.extend(f"- {item}" for item in verdict["memory_reports"])
     if issues:
         lines.extend(["", "## Failures / problems", ""])
         lines.extend(f"- {item}" for item in issues)
