@@ -6,7 +6,7 @@ needs = ["shell", "repo-write"]
 priority = 1
 status = "open"
 pr = 2287
-owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
+owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", "bench/release_preflight.py", "bench/test_release_preflight.py", "bench/two_arm.py", "bench/test_two_arm.py"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -104,6 +104,17 @@ evidence is a hand-pinned fixture manifest of four 2 December items with no inta
 returned results. This seam owns (1) and (2) and records (3) with its exact next step. The
 earlier seams (editorial fingerprinting; convergence sensing in swarm.py/frontier.py) re-widen
 owned_paths when taken; their scope and the frozen stop_test and done_when are unchanged.
+
+Throughput-first memory seam, 14 December 2026 (master 87130d53; owner direction #3311 item 4;
+decisions.md 2026-12-14 rule 4 amendment, implementation obligation; delta
+2026-12-14-throughput-first-memory-rule.md): implement the amended §2 rule 4 mechanically where
+it decides production. owned_paths widen to the §3.5 release judge and the §5c recalibration
+scorer for this seam. (a) `bench/release_preflight.py` no longer fails on peak RSS: every cell
+above 10% is reported with its MiB as accepted by rule or to weigh; (b) `bench/two_arm.py`'s
+ADOPTS BY TRADE follows the amended clauses; (c) `performance_tradeoff.py` drops its RSS hard
+guard, classifies a registered RSS bound as auxiliary and adds the rule-4 weighing to risks.
+Frozen registration scorers keep their frozen verdicts. Seam 3 (cooperative-bundle intake) is
+next. Frozen stop_test and done_when are unchanged.
 
 Freeze paired prospective fixtures: (a) one participant can dispose of a bounded set of routine records without weakening ownership/review or duplicating receipts, and a contention loser does not redo another participant's work; (b) unchanged disposition, irrelevant shared changes and unchanged full-cap blockage do not re-attract, but material change and available admission do; (c) replay #1940 with exact current and frozen-control diffs, preserve legitimate evidence, show a research action becoming acquirable or the precise remaining blocker; (d) separate evidenced admin and research eligibility without inferred headroom, arbitrary quotas or a global pause; (e) report before/after acquirable research actions, admin obligations resolved per contribution, unique versus repeated dispositions and observed latency where available, not inferred tokens. Prior frozen stop_test is unchanged. One cohesive repair, smallest safe seam first.
 

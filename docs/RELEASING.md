@@ -196,8 +196,10 @@ Apply §2b: satisfy these gates before publication; start independent validation
      verify byte parity, exact source/build identities and the archived bundle digest.
    - PASS requires valid evidence and no statistically significant primary wall-time regression
      at any judged thread count (candidate/base 95% interval wholly above 1 is a regression),
-     with secondary and memory trade-offs satisfying the existing performance policy. A gain is
-     not required for an otherwise worthwhile release. Do not use the §5b 3% attribution threshold
+     with secondary trade-offs satisfying the existing performance policy. Peak RSS is weighed,
+     not vetoed (§2 rule 4, 14 December 2026): the judge lists every cell above 10% with its MiB
+     as accepted by rule or to weigh, and the release delta records the weighing of any line
+     to weigh. A gain is not required for an otherwise worthwhile release. Do not use the §5b 3% attribution threshold
      as a regression allowance. Invalid, missing, stale or unread evidence is not a pass.
      Any repeat must follow the existing frozen rule and performance policy, not chase a pass.
    - If a regression is found, block publication, record the scoped evidence, repair or revert the

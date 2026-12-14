@@ -1793,39 +1793,37 @@ def main():
     # the Researcher's REVIEW 6978182129: two primary corpora above the gate, each qualifying alone
     results.append(
         expect_low(
-            "recalibration: no trade where two corpora are above the gate",
+            "recalibration (rule 4 amended 14 December): two corpora above the gate trade",
             rcl({(*eight, "wikidata-x4"): 0.92, (*eight, "text"): 0.92}, grow),
             0,
             [
-                "rule 4's trade does not hold: peak memory is above 1.10 on 2 corpora, and no other corpus may be",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4)",
                 "text (primary) gain 8.0% FASTER, growth 12.0%",
                 "trades",
-                "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
-                "THE CHOICE at 10 threads: none",
+                "THE CHOICE at 10 threads: mibz2-occ-8-32",
             ],
             args=rcl_args(),
-            absent=["ADOPTS BY TRADE"],
+            absent=["HELD ON MEMORY", "does not trade"],
         )
     )
     results.append(
         expect_low(
-            "recalibration: no trade where the growing corpus has no gain",
+            "recalibration (rule 4 amended): the gain need not be where memory grows",
             rcl({(*eight, "wikidata-x4"): 0.93}, grow),
             0,
             [
-                "rule 4's trade does not hold",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4)",
+                "a primary gain of at least 5% beyond noise on ['wikidata-x4']",
                 "text (primary) gain",
-                "does not trade",
-                "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
-                "THE CHOICE at 10 threads: none",
+                "trades",
             ],
             args=rcl_args(),
-            absent=["ADOPTS BY TRADE"],
+            absent=["HELD ON MEMORY", "does not trade"],
         )
     )
     results.append(
         expect_low(
-            "recalibration: no trade where the growth is above twice the gain",
+            "recalibration (rule 4 amended): growth above twice the gain trades",
             rcl(
                 {(*eight, "wikidata-x4"): 0.94, (*eight, "text"): 0.94},
                 {(*eight, "wikidata-x4"): 1.13},
@@ -1833,11 +1831,11 @@ def main():
             0,
             [
                 "wikidata-x4 (primary) gain 6.0% FASTER, growth 13.0%",
-                "does not trade",
-                "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
+                "trades",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4)",
             ],
             args=rcl_args(),
-            absent=["ADOPTS BY TRADE"],
+            absent=["HELD ON MEMORY", "does not trade"],
         )
     )
     results.append(
@@ -1846,6 +1844,7 @@ def main():
             rcl({(*eight, "wikidata-x4"): 0.97}, {(*eight, "wikidata-x4"): 1.11}),
             0,
             [
+                "rule 4's trade does not hold: no primary corpus is at least 5% faster beyond noise",
                 "wikidata-x4 (primary) gain 3.0% FASTER, growth 11.0%",
                 "does not trade",
                 "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
@@ -1860,6 +1859,7 @@ def main():
             rcl({(*eight, "wikidata-x4"): 0.93, (*eight, "text"): 0.93}, grow, base_kib=100000),
             0,
             [
+                "rule 4's trade does not hold: a cell grows by more than 64 MiB",
                 "growth 12.0% and 117.2 MiB: does not trade",
                 "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
             ],
@@ -1869,11 +1869,27 @@ def main():
     )
     results.append(
         expect_low(
-            "recalibration: random, a secondary corpus, never trades",
+            "recalibration (rule 4 amended): a secondary corpus may grow against a primary gain",
             rcl({(*eight, c): 0.93 for c in rcl_out}, {(*eight, c): 1.12 for c in rcl_out}),
             0,
             [
                 "random (not primary) gain 7.0% FASTER",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4)",
+            ],
+            args=rcl_args(),
+            absent=["HELD ON MEMORY"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration (rule 4 amended): a secondary gain alone does not trade",
+            rcl(
+                {(*eight, "random"): 0.90, ("mibz2-occ-8-32", 10, "wikidata-x4"): 0.97},
+                {(*eight, "random"): 1.12},
+            ),
+            0,
+            [
+                "rule 4's trade does not hold: no primary corpus is at least 5% faster beyond noise",
                 "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
             ],
             args=rcl_args(),

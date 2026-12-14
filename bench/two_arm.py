@@ -23,16 +23,16 @@ bench-recalibrate`): Holm's family α. A run whose cells are judged in two calls
 families together keep 0.05 (Bonferroni over the two Holm families).
 
 **Memory traded for speed** (`--primary CORPUS,..`, with `--judge-at` only; none by default, and
-then nothing here changes; PERFORMANCE-POLICY rule 4 as amended by #558, `just
-bench-recalibrate`): a candidate with a gain (Holm) and no judged cell SLOWER, whose peak memory
-is above the gate on one corpus, ADOPTS BY TRADE where, at that count, that one corpus is a
-primary corpus (`--primary`), with a wall gain there of at least 5% beyond noise (its step FASTER
-and its geometric mean at most 0.95), memory growth in percent at most twice that gain, and growth
-of at most 64 MB (62,500 KiB) of peak RSS (medians). Every other corpus stays within the gate:
-#558 lets no other corpus grow past 10%, so two corpora above the gate never trade, however each
-qualifies alone (the Researcher's REVIEW 6978182129). Otherwise it is HELD ON MEMORY, the
-Coordinator's to weigh, as before. An arm that ADOPTS BY TRADE counts as one that ADOPTS: of those
-at a count, the choice is the lowest main-corpus step, as before.
+then nothing here changes; PERFORMANCE-POLICY §2 rule 4 as amended on 14 December 2026,
+prospectively, `just bench-recalibrate`): a candidate with a gain (Holm) and no judged cell
+SLOWER, whose peak memory is above the gate on one or more corpora, ADOPTS BY TRADE where, at
+that count, some primary corpus (`--primary`) has a wall gain of at least 5% beyond noise (its
+step FASTER and its geometric mean at most 0.95; it need not be the corpus whose memory grows)
+and every corpus above the gate grows by at most 64 MiB (65,536 KiB) of peak RSS (medians).
+Bounded allocation is shown from the code in the PR; no ratio shows it. Otherwise it is HELD ON
+MEMORY, the integrating author's to weigh, never a veto. An arm that ADOPTS BY TRADE counts as one
+that ADOPTS: of those at a count, the choice is the lowest main-corpus step, as before. (Until
+14 December, #558's form: one primary corpus only, its own gain, growth at most twice it.)
 
 **Rounds by count** (`--rounds-at T=N`, repeated, with `--sparse` only; none by default, and
 then nothing here changes; `just bench-recalibrate`'s pinned 8 threads, the cell the 0.5.5
@@ -133,8 +133,8 @@ registration on #145).
 - *Controls:* at a control count the two arms build the same decoder. A control cell, main or
   guard, FASTER or SLOWER means the harness, not the change, moved: the run is VOID.
 - **ADOPTS:** gain established, loss screen clean, memory gate passed.
-- **HELD ON MEMORY:** gain established and loss screen clean, memory gate failed: the
-  Coordinator weighs it under PERFORMANCE-POLICY rule 4.
+- **HELD ON MEMORY:** gain established and loss screen clean, memory gate failed and no trade
+  (above): the integrating author weighs it under PERFORMANCE-POLICY rule 4; not a veto.
 - **A FINDING, NOT ADOPTED:** gain established and a judged cell SLOWER.
 - **NOT ADOPTED:** otherwise.
 - **VOID** (exit 1, no verdict): the file missing or unreadable; any record not a successful
@@ -163,8 +163,10 @@ import statistics
 import sys
 
 ALPHA, RSS_GATE = 0.05, 1.10
-# rule 4's trade (#558): the gain at least 5%, the growth at most twice it and 64 MB (in KiB)
-TRADE_GAIN, TRADE_RATIO, TRADE_KIB = 0.95, 2.0, 62_500
+# rule 4's trade (amended 14 December 2026, prospective): some primary corpus at least 5% faster
+# beyond noise at that count (it need not be where memory grows), and every cell above the gate,
+# on any corpus, at most 64 MiB (in KiB) more. Bounded allocation is the PR's to show from the code.
+TRADE_GAIN, TRADE_KIB = 0.95, 65_536
 # Student's t, two-sided 95%, by degrees of freedom (1..30); 1.96 beyond
 T95 = [
     12.706,
@@ -617,19 +619,20 @@ def by_count(
     here = {t: [c for c in cands if t in judge_at[c]] for t in judged}
     primary = [c for c in (a.primary or "").split(",") if c]
 
+    def substantial(cand, t):
+        # rule 4 (amended): a primary corpus at least 5% faster beyond noise at this count
+        return [
+            c
+            for c in corpora
+            if c in primary and steps[(cand, t, c)] == "FASTER" and gall[(cand, t, c)] <= TRADE_GAIN
+        ]
+
     def trade_ok(cand, t, c):
-        g = gall[(cand, t, c)]
-        return (
-            c in primary
-            and steps[(cand, t, c)] == "FASTER"
-            and g <= TRADE_GAIN
-            and mem[(cand, t, c)] - 1 <= TRADE_RATIO * (1 - g)
-            and grow[(cand, t, c)] <= TRADE_KIB
-        )
+        return bool(substantial(cand, t)) and grow[(cand, t, c)] <= TRADE_KIB
 
     def traded(cand, t, over):
-        # rule 4 (#558): one corpus may trade; no other corpus may be above the gate
-        return bool(primary) and len(over) == 1 and trade_ok(cand, t, over[0])
+        # rule 4 (amended 14 December 2026): any number of corpora may grow, each by at most 64 MiB
+        return bool(primary) and bool(over) and all(trade_ok(cand, t, c) for c in over)
 
     def trade_line(cand, t, c):
         return (
@@ -710,22 +713,20 @@ def by_count(
             elif (cand, t) in rejected and not slower and traded(cand, t, over):
                 adopts.append(cand)
                 print(
-                    f"{head}: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4). A gain (Holm), no cell SLOWER, and "
-                    f"peak memory above {RSS_GATE:.2f} only on {over}, each a primary corpus with a gain of at "
-                    f"least 5% beyond noise, growth at most twice it and at most 64 MB: "
+                    f"{head}: ADOPTS BY TRADE (PERFORMANCE-POLICY rule 4). A gain (Holm), no cell SLOWER, "
+                    f"a primary gain of at least 5% beyond noise on {substantial(cand, t)}, and peak memory "
+                    f"above {RSS_GATE:.2f} on {over}, each at most 64 MiB more: "
                     + "; ".join(trade_line(cand, t, c) for c in over)
                 )
             elif (cand, t) in rejected and not slower:
-                if a.primary and len(over) > 1:
-                    print(
-                        f"  (rule 4's trade does not hold: peak memory is above {RSS_GATE:.2f} on {len(over)} "
-                        f"corpora, and no other corpus may be: "
-                        + "; ".join(trade_line(cand, t, c) for c in over)
-                        + ")"
+                if a.primary:
+                    why = (
+                        "no primary corpus is at least 5% faster beyond noise"
+                        if not substantial(cand, t)
+                        else "a cell grows by more than 64 MiB"
                     )
-                elif a.primary:
                     print(
-                        f"  (rule 4's trade does not hold: "
+                        f"  (rule 4's trade does not hold: {why}: "
                         + "; ".join(trade_line(cand, t, c) for c in over)
                         + ")"
                     )

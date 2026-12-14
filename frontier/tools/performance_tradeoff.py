@@ -16,7 +16,9 @@ identified evidence classes are sensed from structured run/scorer output:
 * ``auxiliary`` (PERFORMANCE-POLICY §2b, 2 December): a valid exact candidate whose
   primary performance interval excludes parity but which STOPped or FAILed only on
   a locally registered target stricter than the standing policy: a minimum-effect
-  bound, or a secondary/memory guard tighter than §2 where the standing guard holds.
+  bound, or a secondary guard tighter than §2 where the standing guard holds, or any
+  registered peak-RSS bound: since the 14 December 2026 amendment of §2 rule 4 the standing
+  policy weighs memory economy and vetoes only unbounded growth, which no paired ratio shows.
   It exposes the ordinary §1–2 production-validation/admission route. CPU or other
   component gains stay distinct from wall-time gains; a local primary flag is not a
   standing verdict but is never ignored.
@@ -41,7 +43,9 @@ SECONDARY = frozenset({"records", "random", "pattern", "onebyte", "runs"})
 TIMING = ("wall", "cpu")
 SECONDARY_GUARD = 1.05  # §2 rule 3: secondary wall point accepted up to 5%
 OWNER_RESERVED = 1.10  # §2 rule 3: above 10% needs Louis
-RSS_GUARD = 1.10  # §2 rule 4: peak RSS growth limit
+RSS_GUARD = 1.10  # §2 rule 4 (amended 14 Dec 2026): growth above this is reported and weighed, never a veto
+RSS_SUBSTANTIAL = 0.95  # §2 rule 4: a primary wall cell at least 5% faster beyond noise
+RSS_ABSOLUTE_MIB = 64  # §2 rule 4: accepted by rule at most this much per process (not in a ratio)
 PRIMARY_MEMORY = 0.90  # §2 memory-gain rule: at least 10% lower peak RSS
 
 TERMINAL = frozenset({"done", "dropped"})  # a successor's durable disposition of the route
@@ -83,7 +87,7 @@ class Cell:
 class Gate:
     corpus: str
     threads: int
-    kind: str  # primary-timing | secondary-timing | memory | correctness | auxiliary | other
+    kind: str  # primary-timing | secondary-timing | memory (unbounded) | correctness | auxiliary | other
 
 
 @dataclass(frozen=True)
@@ -196,7 +200,8 @@ def _screen(ev, cls, ctx):
         hard.append("malformed-input/error behaviour differs")
     if ev.safety_ok is False:
         hard.append("safety failure")
-    hard += [f"memory guard: {c.label}" for c in ev.cells if c.metric == "rss" and c.point > RSS_GUARD]
+    # §2 rule 4 (amended): measured RSS growth is weighed (_memory_weighing), never a hard guard;
+    # a ``memory`` gate is established unbounded growth, which no adapter infers from a ratio.
     hard += [f"{g.kind} gate {g.corpus}/{g.threads}" for g in ev.failed
              if g.kind in ("memory", "correctness")]
     if hard:
@@ -260,6 +265,28 @@ def _cpu_weighing(ev):
     return risks, (all(paired) if paired else None)
 
 
+def _memory_weighing(ev):
+    """§2 rule 4 (amended 14 December 2026): one risk line per cell whose peak RSS grew over 10%.
+
+    Accepted by rule given a substantial primary gain anywhere (a primary wall interval below
+    parity with point at most 0.95, and no primary wall harm), bounded allocation and at most
+    64 MiB per process; the last two are not in a ratio, so they are named for the PR to show.
+    Without a substantial gain the growth is for the integrating author's weighing. Never a veto.
+    """
+    grown = [c for c in ev.cells if c.metric == "rss" and not c.control and c.point > RSS_GUARD]
+    if not grown:
+        return []
+    live = [c for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall" and not c.control]
+    gain = [c for c in live if c.hi < 1.0 and c.point <= RSS_SUBSTANTIAL]
+    if gain and not any(c.harm for c in live):
+        best = min(gain, key=lambda c: c.point)
+        return [f"§2 rule 4 memory to report: {c.label}; accepted by rule against {best.label} "
+                f"if the PR shows bounded allocation and at most {RSS_ABSOLUTE_MIB} MiB per process"
+                for c in grown]
+    return [f"§2 rule 4 memory to report: {c.label}; no substantial primary wall gain here, so "
+            "the integrating author weighs it (bounded growth is never a veto)" for c in grown]
+
+
 def _secondary_timing(ev):
     return [c for c in ev.cells if c.corpus in SECONDARY and c.metric in TIMING
             and not c.control and c.point > SECONDARY_GUARD]
@@ -268,6 +295,14 @@ def _secondary_timing(ev):
 def classify(ev, ctx=None):
     """One advisory Disposition for one Evidence; pure and deterministic."""
     ctx = ctx or Context()
+    out = _classify(ev, ctx)
+    memory = _memory_weighing(ev)
+    if memory and out.status != "none":
+        out = dataclasses.replace(out, risks=out.risks + tuple(memory))
+    return out
+
+
+def _classify(ev, ctx):
     cls = evidence_class(ev)
     stop = _screen(ev, cls, ctx)
     if stop:
@@ -552,10 +587,12 @@ def _auxiliary_bound(kind, name, cells):
     Only a parsed numeric bound and a matching measured cell decide; otherwise the kind stands.
     """
     m = _BOUND.search(name)
-    standing = {"secondary-timing": SECONDARY_GUARD, "memory": RSS_GUARD}.get(kind)
+    if kind == "memory":  # §2 rule 4 (amended): any registered RSS bound is stricter than policy
+        return "auxiliary"
+    standing = {"secondary-timing": SECONDARY_GUARD}.get(kind)
     if not m or standing is None or float(m[1]) >= standing:
         return kind
-    metric = "rss" if kind == "memory" else name.split()[1]
+    metric = name.split()[1]
     points = [c.point for c in cells if c.metric == metric]
     return "auxiliary" if points and max(points) <= standing else kind
 
@@ -620,7 +657,7 @@ def from_paired_summary(summary, parity_rows, *, source, arm, candidate, base, c
                and all(x.get("err_kind") is None for x in rs))
     failed = [Gate(r["corpus"], int(r["threads"]), "primary-timing")
               for r in summary.get("primary_losses", []) if r.get("arm") == arm]
-    failed += [Gate(r["corpus"], int(r["threads"]), "memory")
+    failed += [Gate(r["corpus"], int(r["threads"]), "auxiliary")  # §2 rule 4: weighed, not a veto
                for r in summary.get("memory_losses", []) if r.get("arm") == arm]
     failed += [Gate(r["corpus"], int(r["threads"]),
                     "secondary-timing" if r["corpus"] in SECONDARY else "other")
@@ -647,7 +684,7 @@ def _finding_gate(text):
     corpus, threads, metric = m["corpus"], int(m["threads"]), m["metric"]
     value, bound = float(m["value"]), float(m["bound"])
     if metric == "rss":
-        kind = "auxiliary" if bound < RSS_GUARD and value <= RSS_GUARD else "memory"
+        kind = "auxiliary"  # §2 rule 4 (amended): a registered RSS bound is a target, weighed
     elif metric == "cpu" and corpus in PRIMARY | SECONDARY:
         kind = "auxiliary"  # §2d: §1–2 carry no CPU limit; a registered CPU bound is a target
     elif corpus in SECONDARY:
@@ -757,7 +794,7 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
             failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.hi < 1.0 or c.metric == "cpu"
                                else "primary-timing"))
         if c.corpus in dec["corpora"] and c.metric == "rss" and c.point > dec["rss_max"]:
-            failed.append(Gate(c.corpus, c.threads, "auxiliary" if c.point <= RSS_GUARD else "memory"))
+            failed.append(Gate(c.corpus, c.threads, "auxiliary"))  # §2 rule 4: weighed, not a veto
         if c.corpus in grd["corpora"] and c.metric in TIMING and c.lo > grd["lo_max"]:
             kind = ("auxiliary" if c.metric == "cpu" else  # §2d: a CPU guard is a target
                     "primary-timing" if c.corpus in PRIMARY else

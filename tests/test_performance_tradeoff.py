@@ -233,9 +233,9 @@ class EscalationNegatives(unittest.TestCase):
         self.assertEqual(d.status, "none")
         self.assertIn("primary loss", d.reasons[0])
 
-    def test_parity_safety_memory_failures_decide(self):
+    def test_parity_safety_unbounded_memory_failures_decide(self):
+        # A ``memory`` gate is established unbounded growth (§2 rule 4, still refused).
         for kw in ({"parity": (62, 63)}, {"errors_ok": False}, {"safety_ok": False},
-                   {"cells": local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)},
                    {"failed": (pt.Gate("text", 1, "memory"),)}):
             d = cl(local(**kw))
             self.assertEqual(d.status, "none", kw)
@@ -592,7 +592,7 @@ class AuxiliaryClass(unittest.TestCase):
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.01").kind, "other")
         self.assertEqual(pt._finding_gate("rule 2: mibz2/text/1 wall 1.0102 > 1.0").kind, "primary-timing")
         self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.03 > 1.02").kind, "auxiliary")
-        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "memory")
+        self.assertEqual(pt._finding_gate("rule 4: mibz2/text/1 rss 1.12 > 1.02").kind, "auxiliary")
         self.assertEqual(pt._finding_gate("guard exceeded somewhere").kind, "other")
         no_findings = pt.from_findings_summary({"verdict": "STOP", "cells": {}}, [], {}, **{
             k: v for k, v in kw.items() if k != "parity"})
@@ -832,6 +832,54 @@ class CpuIsWeighed(unittest.TestCase):
         self.assertEqual(d.status, "none")
         self.assertIn("genuine primary loss", d.reasons[0])
         self.assertIn("text/10 wall", d.reasons[0])
+
+
+class MemoryIsWeighed(unittest.TestCase):
+    """PERFORMANCE-POLICY §2 rule 4 as amended 14 December 2026: memory economy is weighed."""
+
+    GROWN = (cell("text", 4, "rss", 1.14, 1.12, 1.16), cell("random", 4, "rss", 1.11, 1.10, 1.12))
+
+    def test_measured_growth_is_not_a_hard_failure(self):
+        d = cl(local(cells=local().cells + (cell("records", 2, "rss", 1.15, 1.12, 1.18),)))
+        self.assertNotEqual(d.status, "none")
+        self.assertFalse(any("hard failure" in r for r in d.reasons))
+        self.assertTrue(any("§2 rule 4 memory to report: records/2 rss 1.1500" in r for r in d.risks))
+
+    def test_registered_rss_bounds_are_auxiliary(self):
+        self.assertEqual(pt._auxiliary_bound("memory", "rss <= 1.100", ()), "auxiliary")
+        summary = {"verdict": "STOP", "gates": {"text/4 rss <= 1.100": False},
+                   "cells": {"text/4": {"wall_ratio_ci": [0.99, 0.97, 1.01],
+                                        "rss_ratio_ci": [1.14, 1.12, 1.16]}}}
+        ev = pt.from_gate_summary(summary, source="s", candidate=C0A27, base="b" * 40,
+                                  parity=(1, 1), verified=True)
+        self.assertEqual(ev.failed, (pt.Gate("text", 4, "auxiliary"),))
+
+    def test_first_touch_shape_is_accepted_by_rule(self):
+        # Wikidata 10T faster beyond noise by >5%; memory grows on text 4T and random 4T.
+        ev = first_touch(cells=first_touch().cells + self.GROWN,
+                         failed=first_touch().failed + (pt._finding_gate("rule 4: mibz2/text/4 rss 1.14 > 1.10"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        d = cl(ev)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        memory = [r for r in d.risks if r.startswith("§2 rule 4")]
+        self.assertEqual(len(memory), 2, d.risks)
+        for r in memory:
+            self.assertIn("accepted by rule against wikidata/10 wall 0.8180", r)
+            self.assertIn("64 MiB", r)
+
+    def test_without_a_substantial_gain_the_author_weighs(self):
+        cells = tuple(cell("wikidata", 10, "wall", 0.97, 0.96, 0.98) if (c.corpus, c.threads, c.metric)
+                      == ("wikidata", 10, "wall") else c for c in first_touch().cells)
+        cells = tuple(c for c in cells if c.metric != "cpu") + self.GROWN
+        d = cl(first_touch(cells=cells))
+        memory = [r for r in d.risks if r.startswith("§2 rule 4")]
+        self.assertEqual(len(memory), 2, d.risks)
+        self.assertTrue(all("integrating author weighs" in r for r in memory))
+
+    def test_controls_and_small_growth_report_nothing(self):
+        cells = first_touch().cells + (cell("text", 4, "rss", 1.09, 1.08, 1.10),
+                                       cell("text", 1, "rss", 1.30, 1.2, 1.4, True))
+        self.assertFalse(any(r.startswith("§2 rule 4") for r in cl(first_touch(cells=cells)).risks))
 
 
 if __name__ == "__main__":
