@@ -82,3 +82,29 @@ measured; this run is never repeated to chase a pass.
 
 Repeated in-process calls and Python's `PyBytes` copy are outside this contract (as in #3294).
 Pinned regimes stay with `bench-release-preflight`.
+
+## Amendment, before data (14 December 2026, about 11:40Z)
+
+#3317's own §2c screen read back BLOCK (text 10T 1.158 [1.138, 1.179], 20T 1.138 [1.115, 1.163];
+readback #3330), so 0.5.26 ships without the pool dispatch. The final pin is master
+`87364978e979f9cd0d0d3293f3d8747b65dab44e` (#3312 + #3294). At that pin `mibz2-dp-pool-from-10`
+would refuse every run from 10 threads and `mibz2-dp-stream` does not exist, and without a
+dispatch the CONTROL and DISPATCH readings have no question to answer. The recipe therefore
+moves to `bench/cooperative/bench-release-0526-decode-parallel-i9.json` with:
+
+- `roles.candidate` = `87364978`;
+- arms `mibz2-whole-append` (reference, 0.5.25's shipped `decode_parallel` body, unchanged) and
+  `mibz2-whole`, which calls the public `mibz2::decode_parallel` at the pin, the production path
+  (first-touch);
+- `batch_seconds` 1200, `budget_seconds` 2400 and the investigation budget 3000 (two arms, as
+  #3294's screen; about 576 runs, about 25 minutes).
+
+Files, hashes, threads, `--unpinned`, settle and regime are unchanged. `score.py` computes only
+the RELEASE reading with `CAND = "mibz2-whole"`; its rule is unchanged.
+
+Why run it rather than reuse #3294's screen: the owner's decision of 14 December
+(decisions.md, "incremental, architecture-aware §5c recalibration") requires the final combined
+§3.5 preflight to cover `decode_parallel`. #3294's screen ran at `d67a3c7b`, `--spread`, before
+#3312 merged. This run is at the final pin, unpinned (Python's default), alongside
+`bench-release-preflight`'s `mibz2` cells at the same pin against `py-0.5.25`. Together they
+cover the stream decoder against the published release and the assembly against 0.5.25's.
