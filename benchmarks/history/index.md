@@ -845,6 +845,17 @@ With no releases named, it compares the newest release tag with the one before i
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
 
+### 0.5.27
+
+14 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0527---2026-12-14>) · [its diff](<https://github.com/lmmx/mibz2/compare/v0.5.26...v0.5.27>)
+
+- 6.30 GB/s through a public API. The new `BzReader::parallel_in_memory` decodes Wikidata at 6.30 GB/s on an Intel i9-10900K with 10 threads, against 5.45 GB/s for `BzReader::parallel` under the same contract.
+- `BzReader::parallel_in_memory(data, threads)`, a parallel reader for a `.bz2` held whole in memory: a `Vec`, an `Arc`, a `&'static [u8]` or a memory map (\#3364).
+- The 6.30 GB/s milestone. `BzReader::parallel_in_memory(data, 10)` was measured on four copies of the Wikidata corpus: 1,724 blocks decoding to 838,800,784 bytes.
+- Streaming reader. The release check of `BzReader::parallel` against 0.5.26 found it unchanged within noise at every thread count but one: Wikidata at 16 threads is 1.3% slower (1.0131 \[1.0011, 1.0252\]).
+
+**Changes:** Faster whole-output decompression ([\#3366](<https://github.com/lmmx/mibz2/pull/3366>)).
+
 ### 0.5.26
 
 14 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0526---2026-12-14>) · [its diff](<https://github.com/lmmx/mibz2/compare/py-0.5.25...v0.5.26>)
