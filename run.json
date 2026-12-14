@@ -5,11 +5,11 @@
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "pref swarm, owner bound 6; shared preference: 0.5.26 production and release campaign (owner direction PR #3311: pool+OSF #3296, first-touch #3294, pinned-4 lazy 3/12 #3308, result-to-release #3305 + throughput-first memory rule). 6 of 6 started, no refusal. Custody deadline 11:21:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "09:28Z sweep: 5 peers running; 1 idle mid-work (carries #3294, own checkpoint armed), not terminal. Owner direction merged #3311 (87130d53). native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-14T09:22:10Z"
+  "updated_at": "2026-12-14T09:28:43Z"
 }
