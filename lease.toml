@@ -7,4 +7,4 @@ expires = "2026-12-14T14:19:55+00:00"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "src/parallel.rs", "tests/service_default.rs"]
 mechanisms = ["release"]
 base = "b9ba4587c9980267aeacaa77878115f63d4ea7d8"
-released = false
+released = true
