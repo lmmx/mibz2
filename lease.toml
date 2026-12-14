@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3294-whole-output-first-touch"
+holder = "claude-code"
+instance = "d73c413dda7f0dff"
+session = "3031b1465da9"
+claimed_at = "2026-12-14T00:30:19+00:00"
+expires = "2026-12-14T03:30:19+00:00"
+owned_paths = ["research/composition-probes/review-3294-whole-output-first-touch/"]
+mechanisms = ["exact-head-review-3294"]
+programmes = ["decoder-composition"]
+question = "Independently review PR #3294 (whole-output first-touch production candidate, exact pin derived from 0a276e1a) at its exact head: the bench-whole-output-production-i9 recipe, the frozen §2/§2c/§2d decision rule and scorer, the matched comparison against shipped decode_parallel, and the one unsafe set_len line (B5), ending FIT TO QUEUE or NOT FIT TO QUEUE with reviewer instance."
+checkpoint = "fix/tradeoff-reader-loads"
+base = "c7c6f952b632f228b30b47eced86b910deda31f7"
+released = false
