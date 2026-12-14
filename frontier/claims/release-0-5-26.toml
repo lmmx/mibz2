@@ -1,0 +1,41 @@
+id = "release-0-5-26"
+title = "Release 0.5.26: whole-output first-touch, the pinned-4 lazy retune and the pool with OSF, measured together"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
+status = "open"
+owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
+mechanisms = ["release-0526"]
+needs_louis = ""
+question = """
+Release mibz2 0.5.26 by docs/RELEASING.md, with its preparation overlapped with the three candidates' own validation (owner direction, 14 December 2026, #3311 and the ~09:50Z relay: "all three performance improvements validated and shipped together in 0.5.26"; "once all three candidates are accepted, perform one combined recalibration and final release preflight, then publish promptly"; RELEASING §2b).
+
+Candidates (each through its own gates and holder; this claim integrates none of them):
+- whole-output first-touch, PR #3294 (holder decoder-composition--whole-output-first-touch-production);
+- the pinned-4 lazy 3/12 retune, PR #3312 (pinned4-lazy-retune-0526; C6 FIT TO MERGE, review 6328068709);
+- the PSHL whole-block pool with OSF, production dispatch PR #3317 (decoder-composition--pool-osf-production-dispatch).
+
+Path classification: all three change worker cost or dispatch on the default path (src/whole.rs assembly, src/parallel.rs trims, pool dispatch), so both the §5c recalibration and the §3.5 i9 gate are required, on the combined candidate.
+
+Steps:
+1. Now, before the candidates merge: freeze the §5c registration for the combined candidate (the 0.5.25 design unchanged, decoder pin pending) on branch bench/recalibrate-0526, with one independent review, so it is signalled the moment the last candidate merges. §3.5 reuses bench-release-preflight unchanged against py-0.5.25 (f09176f1), the last published release.
+2. When the candidates have merged: pin master's head; carry-forward or run §3.1/§3.2 CI under §2b; signal the recalibration (about 53 min on 0.5.25).
+3. Read it back (with any retune it adopts going through C6), pin the final candidate, signal §3.5 (about 28 min). PASS publishes; a primary regression is isolated to its candidate and that candidate is reverted or held, not the others.
+4. Deploy Release (patch bump), verify crates.io, PyPI and docs.rs, queue §5 scaling and §5a crossover.
+
+A candidate that has not passed its own gates when the others are ready does not hold the release indefinitely (owner: "Do not indefinitely delay a validated improvement for another unfinished candidate"); the holder records which candidates the pin contains.
+
+Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
+"""
+why = """
+Three owner-directed production candidates with physical evidence of primary wall gains (first-touch Wikidata 10T 0.8177; pinned-4 lazy 0.7749 at pinned 4; pool with OSF 6.01-6.36 GB/s at 10T) are converging; without a release claim, the combined recalibration and preflight could only start after the last merge, adding their ~80 min serially to the critical path.
+"""
+stop_test = """
+The combined candidate passes §3.5 against py-0.5.25 under the frozen release_preflight.py rule, after the §5c verdict; or a candidate is excluded with its scoped evidence and the rest ship. No gate waived; no measurement of a knowingly provisional pin.
+"""
+done_when = """
+0.5.26 is published and verified on crates.io, PyPI and docs.rs, with the recalibration and preflight verdicts, the candidate set and evidence digests recorded in a delta, and the post-tag §5/§5a runs queued; or a precise handoff with the exact pin and next action.
+"""
+premises = ["docs/RELEASING.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/claims/release-0-5-24-a6a.toml"]
+links = ["docs/journal/decisions.md", "frontier/claims/release-0-5-24-a6a.toml"]
