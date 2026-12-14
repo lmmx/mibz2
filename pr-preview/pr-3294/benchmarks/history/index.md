@@ -30,7 +30,7 @@ Loading the benchmark history…
 
 CI's runners have 4 vCPUs on 2 physical cores, so CI's figures stop at 4 threads. A release-scaling run (`just bench-release-scaling`) fills in the rest. It runs two releases and lbzip2 on one machine of a developer's, with the same harness and paired rounds, from 1 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as the **Release scaling** view.
 
-**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate publication remains incomplete after the upload exceeded crates.io's size limit. The 7 December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not imported ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md>)). The 9 December run verified both release commits explicitly before timing and is recorded below.
+**0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired rounds, byte-identical output at every thread count). 0.5.25 is the first release with OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads, against 4.28 GB/s for 0.5.24. Its wall time is lower by 12.0% at 8 threads, 8.2% at 10 and 4.6% at 12, with 11–14% less CPU time from 8 threads up. From 1 to 4 threads, and at 16 and 20, the two releases are within noise. The pre-release gate, a separate harness, found the same direction at 8, 10 and 12 threads ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-25-scaling-readback.md>)).
 
 These post-release runs describe what shipped; they do not replace the physical pre-release regression gate or any required target-machine validation of a change. Each run is kept as it was recorded, with its machine, its date and its raw records, in [`bench/release-scaling/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling>). Runs on different machines are never compared or combined.
 
@@ -44,6 +44,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 - **The drift diagnostic** compares a release with itself: its ratio to lbzip2 in its two runs, made days apart. A difference beyond noise means the machine, or lbzip2's figure on it, moved between the runs.
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
+
+### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.25** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.25>)
+
+**`wikidata`**
+
+| threads | 0.5.25 wall (median) | lbzip2 2.5 wall (median) | 0.5.24 wall (median) | lbzip2 2.5 against 0.5.25 | 0.5.24 against 0.5.25 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.355 s | 2.517 s | 0.352 s | \+598.0% (+577.5, +619.0) **slower** | −1.0% (−4.3, +2.4) |
+| 2 | 0.216 s | 1.332 s | 0.212 s | \+521.6% (+508.0, +535.5) **slower** | −1.0% (−3.1, +1.0) |
+| 4 | 0.133 s | 0.724 s | 0.133 s | \+440.4% (+429.5, +451.6) **slower** | −0.0% (−2.6, +2.7) |
+| 8 | 0.048 s | 0.523 s | 0.054 s | \+994.3% (+983.6, +1005.1) **slower** | \+13.7% (+11.6, +15.9) **slower** |
+| 10 | 0.045 s | 0.515 s | 0.049 s | \+1050.6% (+1038.3, +1063.0) **slower** | \+8.9% (+8.0, +9.7) **slower** |
+| 12 | 0.052 s | 0.518 s | 0.055 s | \+870.4% (+825.8, +917.1) **slower** | \+4.8% (+1.9, +7.7) **slower** |
+| 16 | 0.052 s | 0.501 s | 0.053 s | \+848.7% (+808.2, +891.0) **slower** | \+0.8% (−4.9, +6.9) |
+| 20 | 0.050 s | 0.494 s | 0.052 s | \+863.2% (+826.8, +901.1) **slower** | \+2.8% (−0.8, +6.5) |
+
+Every arm's output was the same bytes as the reference's.
 
 ### 2026-12-09: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
@@ -741,6 +760,15 @@ With no releases named, it compares the newest release tag with the one before i
 ## What changed, release by release
 
 Each release's notes, newest first, from [`CHANGELOG.md`](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md>) ([`docs/scripts/release_notes.py`](<https://github.com/lmmx/mibz2/blob/master/docs/scripts/release_notes.py>)): its opening sentence, the first sentence of each summary written for it, its changes with their pull requests, and the blog posts that explain it. A post names the releases it explains in its front matter (`releases: ["0.5.8"]`), and its header links back here. The figures behind each summary are in the CHANGELOG.
+
+### 0.5.25
+
+14 December 2026 · [the CHANGELOG](<https://github.com/lmmx/mibz2/blob/master/CHANGELOG.md#0525---2026-12-14>) · [its diff](<https://github.com/lmmx/mibz2/compare/py-0.5.24...v0.5.25>)
+
+- The crate is published again. 0.5.24 reached PyPI but not crates.io: its package had grown past the upload limit by including the repository's research and development records.
+- Upgrading from 0.5.23 on crates.io also brings 0.5.24's improvements, notably the guarded output stage that made 0.5.24 up to 7% faster at 8–16 threads (see 0.5.24).
+
+**Changes:** Faster multi-threaded decompression of Wikidata-like data ([\#3253](<https://github.com/lmmx/mibz2/pull/3253>)).
 
 ### 0.5.24
 
