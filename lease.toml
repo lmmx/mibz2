@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Follow-up exact-head re-review of PR #3317 at e7810b5b by the dc9af889 reviewer."
 checkpoint = "work"
 base = "e3ad9b521aebc29ea934e345b46d80811fd543ce"
-released = false
+released = true
