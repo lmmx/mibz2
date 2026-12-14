@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=bfb96a76bc67">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=6288006cc0e1">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=bfb96a76bc67">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -1204,6 +1204,34 @@
     <span class="md-ellipsis">
       <span class="md-typeset">
         0.5.26 against 0.5.25: whole-output <code>decode_parallel</code>, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#the-in-memory-reader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The in-memory reader
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The in-memory reader">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0527-the-public-in-memory-reader-2026-12-14-intelr-coretm-i9-10900k-cpu-370ghz-frozen-research-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.5.27: the public in-memory reader, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (frozen research screen)
       </span>
     </span>
   </a>
@@ -5910,6 +5938,34 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#the-in-memory-reader" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        The in-memory reader
+      </span>
+    </span>
+  </a>
+  
+    <nav class="md-nav" aria-label="The in-memory reader">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#0527-the-public-in-memory-reader-2026-12-14-intelr-coretm-i9-10900k-cpu-370ghz-frozen-research-screen" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        0.5.27: the public in-memory reader, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (frozen research screen)
+      </span>
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#what-changed-release-by-release" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6578,6 +6634,9 @@ figures are measured on GitHub's runners (<a href="../">methodology</a>).</p>
   its 95% interval. Its <strong>All releases</strong> choice chains consecutive records, in absolute MB/s or
   relative to the oldest release. Its figures and the Release scaling view's are never combined
   (<a href="#whole-output-decode_parallel">below</a>).</li>
+<li><strong>The in-memory reader.</strong> The chart's fourth view times <code>BzReader::parallel_in_memory</code>, read and
+  lent, against <code>BzReader::parallel</code> over the same bytes in memory, on one or four copies of
+  Wikidata, with the 6.30 GB/s milestone ringed (<a href="#the-in-memory-reader">below</a>).</li>
 <li><strong><code>text</code></strong> is generated from mibz2's own sources, so its content changes from merge to
   merge, and its chain multiplies ratios measured on different files.</li>
 </ul>
@@ -10006,6 +10065,142 @@ The records, with their raw samples and evidence checksum, are in
 </tr>
 </tbody>
 </table>
+<h2 id="the-in-memory-reader">The in-memory reader<a class="headerlink" href="#the-in-memory-reader" title="Permanent link">&para;</a></h2>
+<p><a href="https://github.com/lmmx/mibz2/pull/3364"><code>BzReader::parallel_in_memory</code></a>, new in 0.5.27,
+reads a <code>.bz2</code> held whole in memory. The chart's <strong>In-memory reader</strong> view draws it against its
+matched reference, <code>BzReader::parallel</code> over the same bytes in memory, in one build:</p>
+<ul>
+<li><strong>Two deliveries.</strong> Each reader is shown read through <code>Read</code> (dashed) and with each block lent
+  through <code>fill_buf</code> (solid), as MB/s of output by thread count, with the in-memory reader's
+  paired wall change against the reference below.</li>
+<li><strong>Two corpus sizes.</strong> <strong>Wikidata ×1</strong> is the 210 MB corpus. <strong>Wikidata ×4</strong> is four copies,
+  838.8 MB, where the 6.30 GB/s milestone was measured; it is ringed on the chart.</li>
+<li><strong>What a time covers.</strong> Building the reader over input already in memory, decoding, and
+  delivering every byte: in a release run, ab's <code>last_byte_s − read_s</code>, every byte hashed as it
+  is delivered; in the frozen research screen, to the last byte after the reader is dropped,
+  with hashing outside the clock.</li>
+<li><strong>Where the gain is.</strong> The in-memory reader runs the whole-block pool where <code>BzReader::parallel</code>
+  would run its measured plan from ten threads (unpinned), and is <code>BzReader::parallel</code> elsewhere,
+  so below ten threads its curves meet the reference's.</li>
+</ul>
+<p>The first record is the frozen research screen that qualified the reader, at the pin 0.5.27
+shipped; each release from 0.5.27 on adds a release run (<code>just bench-release-in-memory</code>,
+RELEASING §5). These figures are never combined with the streaming reader's or
+<code>decode_parallel</code>'s. The records are in
+<a href="https://github.com/lmmx/mibz2/tree/master/bench/release-in-memory"><code>bench/release-in-memory/</code></a>.</p>
+<h3 id="0527-the-public-in-memory-reader-2026-12-14-intelr-coretm-i9-10900k-cpu-370ghz-frozen-research-screen">0.5.27: the public in-memory reader, 2026-12-14, Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz (frozen research screen)<a class="headerlink" href="#0527-the-public-in-memory-reader-2026-12-14-intelr-coretm-i9-10900k-cpu-370ghz-frozen-research-screen" title="Permanent link">&para;</a></h3>
+<p>The frozen research screen bench-pool-lent-bzreader at the pin, one production build: each arm times building its reader over input already in memory, decoding and delivering every byte, to the last byte after the reader is dropped; every byte is checked against its SHA-256 outside the clock. Unpinned, a fresh process per run, rounds interleaved. Evidence: <code>pool-lent-bzreader/run-20261214T210141Z.tar.gz</code> (sha256 <code>50b85395f674…</code>); its frozen verdict: VALID: IM/SH ADVANCE; IML/SHL ADVANCE.</p>
+<p><strong>wikidata</strong> (209,700,196 bytes of output)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">parallel_in_memory, lent MB/s</th>
+<th style="text-align: right;">parallel_in_memory, Read MB/s</th>
+<th style="text-align: right;">BzReader::parallel, lent MB/s</th>
+<th style="text-align: right;">BzReader::parallel, Read MB/s</th>
+<th style="text-align: right;">in-memory over reference, Read (95%)</th>
+<th style="text-align: right;">in-memory over reference, lent (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">5,676</td>
+<td style="text-align: right;">5,603</td>
+<td style="text-align: right;">4,880</td>
+<td style="text-align: right;">4,829</td>
+<td style="text-align: right;">−15.2% (−18.3, −11.9) <strong>faster</strong></td>
+<td style="text-align: right;">−15.1% (−16.5, −13.7) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">5,658</td>
+<td style="text-align: right;">5,621</td>
+<td style="text-align: right;">4,881</td>
+<td style="text-align: right;">4,857</td>
+<td style="text-align: right;">−14.3% (−15.7, −12.9) <strong>faster</strong></td>
+<td style="text-align: right;">−13.7% (−14.9, −12.6) <strong>faster</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>wikidata-x4</strong> (838,800,784 bytes of output)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">parallel_in_memory, lent MB/s</th>
+<th style="text-align: right;">parallel_in_memory, Read MB/s</th>
+<th style="text-align: right;">BzReader::parallel, lent MB/s</th>
+<th style="text-align: right;">BzReader::parallel, Read MB/s</th>
+<th style="text-align: right;">in-memory over reference, Read (95%)</th>
+<th style="text-align: right;">in-memory over reference, lent (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">4</td>
+<td style="text-align: right;">3,502</td>
+<td style="text-align: right;">3,510</td>
+<td style="text-align: right;">3,504</td>
+<td style="text-align: right;">3,520</td>
+<td style="text-align: right;">+0.1% (−0.7, +1.0)</td>
+<td style="text-align: right;">+0.0% (−0.9, +0.9)</td>
+</tr>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">6,299</td>
+<td style="text-align: right;">6,234</td>
+<td style="text-align: right;">5,454</td>
+<td style="text-align: right;">5,430</td>
+<td style="text-align: right;">−12.9% (−13.4, −12.3) <strong>faster</strong></td>
+<td style="text-align: right;">−13.5% (−13.8, −13.2) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">6,265</td>
+<td style="text-align: right;">6,236</td>
+<td style="text-align: right;">5,468</td>
+<td style="text-align: right;">5,437</td>
+<td style="text-align: right;">−12.9% (−13.3, −12.5) <strong>faster</strong></td>
+<td style="text-align: right;">−13.1% (−14.6, −11.5) <strong>faster</strong></td>
+</tr>
+</tbody>
+</table>
+<p><strong>text</strong> (7,937,675 bytes of output)</p>
+<table>
+<thead>
+<tr>
+<th style="text-align: right;">threads</th>
+<th style="text-align: right;">parallel_in_memory, lent MB/s</th>
+<th style="text-align: right;">parallel_in_memory, Read MB/s</th>
+<th style="text-align: right;">BzReader::parallel, lent MB/s</th>
+<th style="text-align: right;">BzReader::parallel, Read MB/s</th>
+<th style="text-align: right;">in-memory over reference, Read (95%)</th>
+<th style="text-align: right;">in-memory over reference, lent (95%)</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align: right;">10</td>
+<td style="text-align: right;">541</td>
+<td style="text-align: right;">522</td>
+<td style="text-align: right;">486</td>
+<td style="text-align: right;">515</td>
+<td style="text-align: right;">−4.2% (−8.6, +0.4)</td>
+<td style="text-align: right;">−7.4% (−12.2, −2.4) <strong>faster</strong></td>
+</tr>
+<tr>
+<td style="text-align: right;">20</td>
+<td style="text-align: right;">507</td>
+<td style="text-align: right;">521</td>
+<td style="text-align: right;">528</td>
+<td style="text-align: right;">522</td>
+<td style="text-align: right;">−1.4% (−6.7, +4.2)</td>
+<td style="text-align: right;">+0.9% (−5.0, +7.3)</td>
+</tr>
+</tbody>
+</table>
 <p>To make a release-scaling run, from a checkout of mibz2 with lbzip2 installed:</p>
 <div class="language-sh highlight"><pre><span></span><code>just<span class="w"> </span>bench-release-scaling<span class="w">                                    </span><span class="c1"># the current release against the last, every CPU</span>
 just<span class="w"> </span>bench-release-scaling<span class="w"> </span>v0.2.4<span class="w"> </span>v0.2.1<span class="w"> </span><span class="m">10</span><span class="w"> </span><span class="s2">"1,4,10,20"</span><span class="w"> </span>big.bz2<span class="w">   </span><span class="c1"># releases, rounds, threads, more files</span>
@@ -10589,23 +10784,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/bench.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/couriers.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/blog.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/announce.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/frontier.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/observatory.js?v=bfb96a76bc67"></script>
       
-        <script src="../../assets/javascripts/health.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/health.js?v=bfb96a76bc67"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=6288006cc0e1"></script>
+        <script src="../../assets/javascripts/katex.js?v=bfb96a76bc67"></script>
       
     
   </body>
