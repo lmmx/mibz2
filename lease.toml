@@ -7,4 +7,4 @@ expires = "2026-12-15T01:52:11+00:00"
 owned_paths = ["CHANGELOG.md", "bench/composition-transfer/driver/Cargo.lock", ".just/ship.just"]
 mechanisms = ["release-0526-housekeeping"]
 base = "7a4ffa9aad0500acc478934d9127ba2e50536fae"
-released = false
+released = true
