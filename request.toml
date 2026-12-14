@@ -1,0 +1,11 @@
+version = 1
+action = "ready"
+recipe = "bench-pool-osf-vs-shipped"
+sha = "aafed4f1630275b3bb95f74940b649a65993d7e7"
+branch = "research/pool-osf-vs-shipped"
+claim = "decoder-composition--pool-osf-vs-shipped"
+session = "db755be5be14"
+pr = 3296
+review = 6323378283
+created = "2026-12-14T01:19:25+00:00"
+note = "completion row #3304 (card #3302); FIT TO QUEUE 6323378283 at exact head"
