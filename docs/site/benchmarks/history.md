@@ -73,6 +73,44 @@ figures are measured on GitHub's runners ([methodology](index.md)).
 These are decoder-level results. End-to-end results, the decoder in wikidata-pq's
 pipeline, are in [wikidata-pq's tracker](https://lmmx.github.io/wikidata-pq/guide/bench-history/).
 
+## Milestone: 6.30 GB/s through a public API (0.5.27)
+
+mibz2 0.5.27 decodes Wikidata at **6.30 GB/s** through a public, production API. That is
+the 6 GB/s target set for the decoder's public interface, now reached:
+
+- **The API.** [`BzReader::parallel_in_memory(data, 10)`](https://github.com/lmmx/mibz2/pull/3364),
+  new in 0.5.27, reads a `.bz2` held whole in memory on 10 threads. Its blocks are lent through
+  `BufRead::fill_buf`, and the consumer reads every byte where the decoder holds it. Read
+  through `Read::read` into a 256 KiB buffer instead, copying every byte out, it reaches
+  6.23 GB/s.
+- **The corpus.** Wikidata ×4: four copies of the [Wikidata corpus](index.md), 1,724 bzip2
+  blocks decoding to 838,800,784 bytes (4 × 209,700,196). The output is verified against its
+  SHA-256 in every run.
+- **The contract.** The input is in memory before the clock starts. The clock covers
+  constructing the reader (finding every block, and starting and planning its threads),
+  decoding, delivering and folding every output byte, and dropping the reader and joining its
+  threads. Hashing the output is checked in untimed passes and never inside the clock.
+- **The machine and the run.** An Intel i9-10900K (10 cores, 20 logical CPUs), unpinned, with
+  10 threads asked. There were 12 interleaved rounds with a fresh process per run; the median
+  wall time was 133.2 ms.
+- **Against the shipped reader.** `BzReader::parallel` in the same build, under the same
+  contract, reaches 5.45 GB/s lent (153.8 ms) and 5.43 GB/s through `Read`. The new reader
+  takes 0.865 [0.862, 0.868] of its wall time lent and 0.871 [0.866, 0.877] through `Read`.
+  At 20 threads it reaches 6.27 GB/s; on one copy of Wikidata (×1) it reaches 5.68 GB/s at
+  10 threads.
+- **Where it runs.** Where `BzReader::parallel` would build its measured eight-worker cell
+  (ten or more threads asked, unpinned), the new reader runs the whole-block pool. Nine
+  workers find and decode whole blocks anywhere in the input while the reading thread follows
+  their chain. Everywhere else it *is* `BzReader::parallel`. Its bytes and errors are always
+  `BzReader::parallel`'s.
+
+The run is `bench-pool-lent-bzreader` at `c1e36815`: bundle
+`pool-lent-bzreader/run-20261214T210141Z.tar.gz` on the `evidence` branch, SHA-256
+`50b85395…3ec86`. Its registration and decision rule were frozen before the data
+(`research/composition-probes/pool-lent-bzreader/`). The streaming reader `BzReader::parallel`
+peaks at 4.69 GB/s on one copy of Wikidata in the release-scaling runs; those runs use a
+different contract, so the two figures are not directly comparable.
+
 ## Absolute figures, one runner at a time
 
 Master's own records: each commit measured once, on whichever runner its push drew, the
