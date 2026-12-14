@@ -68,16 +68,24 @@ secondary costs come with it?
   the same `threads` value passed to both, `--spread`, the same `StreamDecoder::new` plan
   (`SLOTS_PER_THREAD x threads`). Same output contract: one owned `Vec<u8>` of the whole
   output, with the registered hash.
-- **Threads:** 4, 8, 10, 12 (`--spread`): r1's 4 and 10, plus 8 and 12 for the scaling knee
-  (§2c's starting grid for an output-assembly change).
+- **Threads:** 2, 4, 8, 10, 12, 20 (`--spread`): r1's 4 and 10; 8 and 12 for the scaling knee
+  (§2c's starting grid for an output-assembly change); 20, which is `available_parallelism()` on
+  the i9 and so the thread count of a default Python `mibz2.decompress` call, the change's main
+  production operating point and the one where the helper is an extra runnable thread over 20
+  workers, the feeder and the reader on 20 logical CPUs; and 2, the lowest count that takes
+  `decode_parallel`. Neither CI's paired bench nor the release's §3.5 preflight measures
+  `decode_parallel` (both run the `mibz2` arm, `BzReader`), so this screen is the only physical
+  evidence of this path.
 - **Files:** `corpora/wikidata.bz2` (primary), `research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2`
   (primary), `research/pooled-division/corpora/random.bz2` (secondary guard): r1's files and
   hashes. Expected output hashes, from r1: Wikidata `a8830caee5c511a6`, text
   `fc777964fd9417b8`, random `bb2c86aa2b3fdab2`.
 - **Protocol:** r1's, unchanged: 2 batches x 8 paired rounds, 1 warmup, `--settle 2
   --spread --prespin-ms 100 --sysfs-state`, 60 s machine settle, the same regime keys.
-  `batch_seconds` 900, `budget_seconds` 1800 (r1 spent 479 s on half this grid; this grid is
-  expected near 960 s). Investigation budget 2400 s.
+  `batch_seconds` 1200, `budget_seconds` 2400. r1 spent 479 s on 192 runs (about 2.5 s a run,
+  mostly the 2 s settle), so this grid's 576 measured runs plus warmups are expected near
+  1600 s of effort, about 13 to 14 minutes a batch, some 28 minutes in all with the machine
+  settles. Investigation budget 3000 s.
 - **Dispatch** only at a pin where `git diff --quiet <candidate> <pin> -- src Cargo.toml
   Cargo.lock build.rs rust-toolchain.toml examples/ab.rs` holds.
 
@@ -126,6 +134,30 @@ release's own §3.5 preflight against 0.5.25 is not waived.
 **If not SCREEN-PASS:** BLOCK or NOT-ESTABLISHED keeps the candidate at its pin with a
 recorded scope; the next step is the distinct mechanism or size threshold the r1 readback
 names, under its own registration, never a rerun of this grid.
+
+### Scope of what the screen can show (stated before data)
+
+- **Fresh-process contract.** Each run is a fresh process, so the output's pages are faulted for
+  the first time: the cold first-touch case this mechanism targets. In a long-lived process
+  calling `decode_parallel` repeatedly, glibc's dynamic mmap threshold (raised by freeing
+  earlier mmapped chunks, up to 32 MiB) can serve outputs under about 32 MiB from the arena,
+  whose pages may already be faulted, so the helper's touches buy less, and the module
+  comment's "growth copies nothing" premise (mremap) may not hold there. Any gain is claimed
+  for the fresh-process contract only, not for repeated in-process calls.
+- **Python delivery.** `mibz2.decompress` copies the `Vec` into a fresh `PyBytes`, which
+  first-touches a second whole-output buffer serially on the calling thread. The `ab` arms stop
+  at the `Vec`, so the Python-level gain is diluted and unmeasured here, not equal to the `Vec`
+  gain.
+
+## Review amendment before data
+
+Independent review 6323274508 (reviewer instance `dc71fb9eef85f96b`, at `8ed9c1d1`) found port
+fidelity, `whole.rs` and the scorer sound, and required one change, R1: add 20 threads. Applied,
+with the reviewer's advisory A1 (add 2 threads); the grid, budgets and expected duration above
+are amended accordingly, and A2 and A3 are the scope statements just above. A4 (the
+`whole_append` doc comment names the original master `be7f618736`) is left as is so the
+candidate commit is unchanged: the arm's body is master's `decode_parallel` at `bee9c2e0`, as the
+review verified. No data existed at any point of this amendment.
 
 ## Before data (cloud container, 14 December 2026; not evidence)
 
