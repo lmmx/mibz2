@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "01:12Z checkpoint: peers 2,3,7 awaiting CI (#3302 pin, #3294, #3303); peer 8 idle awaiting 02:46Z lease expiry, work on origin; native archives=6; verified terminal retirements=6; outstanding custody=4",
+  "reason": "01:21Z checkpoint: peer 2 queued #3296 (#3304 merged; ready tag awaits reconciler; self check-in 01:45Z); peers 3,7 awaiting CI (#3294, #3303); peer 8 idle awaiting 02:46Z lease expiry, work on origin; 393fc0 peer 1 asked the owner a pinned-4 retune question already answered by the 14 Dec decision \u2014 interrupted and pointed at decisions.md; native archives=6; verified terminal retirements=6; outstanding custody=4",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 4,
-  "updated_at": "2026-12-14T01:13:10Z"
+  "updated_at": "2026-12-14T01:21:34Z"
 }
