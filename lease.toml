@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3296-3297-pool-vs-shipped"
+holder = "claude-code"
+instance = "d73c413dda7f0dff"
+session = "ee1e064d998e"
+claimed_at = "2026-12-14T00:35:50+00:00"
+expires = "2026-12-14T03:35:50+00:00"
+owned_paths = ["research/composition-probes/review-3296-3297-pool-vs-shipped/"]
+mechanisms = ["exact-head-review-3296-3297"]
+programmes = ["decoder-composition"]
+question = "Independently review PRs #3296 (pool with OSF vs shipped decoder) and #3297 (pool vs shipped decode_parallel) at their exact heads: recipe validity, matched corpus sizes/timing boundaries/core budgets/output contracts, frozen decision rules and scorers, and overlap between the two registrations; FIT TO QUEUE or NOT FIT TO QUEUE with reviewer instance."
+checkpoint = "review-3294"
+base = "c7c6f952b632f228b30b47eced86b910deda31f7"
+released = false
