@@ -1,15 +1,15 @@
 {
-  "archived": 5,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "0.5.26 published and verified (py-0.5.26 = 1aa84807); closeout #3343 merged (22fa4dad), release card done; post-tag ready/bench-release-scaling and ready/bench-crossover set, readbacks open to any peer. Peer 4 archived (completed, unpushed_work false, holds released). #3339 workload-weighted \u00a72 rule 2 merged. Outstanding custody 1: peer 1 holds decoder-composition--pool-adaptive-dispatch (lease to 22:07Z), #3340 at ed9d7efa FIT TO QUEUE, bench-pool-adaptive-dispatch-i9 queued, readback pending evidence; work on origin, independently takeable. #3318 awaits non-producer take-review. Custody bound 16:10Z. native archives=5; verified terminal retirements=5; outstanding custody=1",
+  "reason": "Owner direction ~15:30Z: import 0.5.26 release scaling into History, deploy and verify live (0.5.25 precedent, release-0-5-25-history), and distinguish the streaming reader (BzReader::parallel) from whole-output decode_parallel on History; not to be left outstanding at custody end, so custody extends past 16:10Z until verified live. Peer 4 unarchived for it (existing peer). bench-release-scaling started 15:23Z (expect 90m), then crossover (~30m). Peer 1 holds pool adaptive dispatch (#3340; its i9 screen ended 15:2xZ, readback pending). native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "draining",
-  "unarchived": 1,
-  "updated_at": "2026-12-14T15:21:37Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-14T15:28:19Z"
 }
