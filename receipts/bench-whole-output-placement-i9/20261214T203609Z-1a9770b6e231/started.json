@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-whole-output-placement-i9/20261214T203609Z-1a9770b6e231",
+ "batch_seconds": 1200,
+ "batches": 2,
+ "branch": "perf/whole-output-parallel-placement",
+ "budget_seconds": 2400,
+ "cooperative": true,
+ "eta": "2026-12-14T21:16:09Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 2400,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--whole-output-parallel-placement",
+ "investigation_budget_seconds": 3000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-output-placement-i9-20261214T203601Z.log",
+ "overdue_at": "2026-12-14T21:56:09Z",
+ "overrun_factor": 2,
+ "pin": "1a9770b6e231c0d847b8c159b0616e92f2dc6011",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-whole-output-placement-i9",
+ "registration": "ac10838a6c7cdd4e235e9b9d5ec3a85884b3c817e953b8611a5d35c0de01b1cb",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "50de27e106d686d05d052223df36d1e2a41694cd"
+ },
+ "schema": 1,
+ "started_at": "2026-12-14T20:36:09Z"
+}
