@@ -5,6 +5,7 @@ zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
 status = "dropped"
+merged_into = "history-whole-output-interactive"
 owned_paths = ["docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/site/benchmarks/history.md", "bench/release-decode-parallel/", "bench/release_scaling.py", "bench/test_release_scaling.py", ".just/bench.just", "docs/RELEASING.md"]
 mechanisms = ["release-history-whole-output"]
 needs_louis = ""
