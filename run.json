@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": null,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "10:03Z sweep: owner \u00a75c incremental-recalibration direction relayed verbatim to all peers, added to journal PR #3319. 4 running (release card, 0526 recal registration, #3296 CI, 0.5.26 recipe registration); 2 idle awaiting CI with own merge checks (#3312, #3318). None terminal. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "10:12Z sweep: peer 5 archived (completed; #3305 merged, #3294 review, release card + recal registration handed to release holder; unpushed_work false; no hold). 0.5.26 release holder established (#3321/#3322); #3294 i9 screen queue row merged (#3323), ready signal in progress. 5 remain: running or awaiting CI with own checks. Journal #3319 rebased onto master (0a74e906), CI pending. native archives=1; verified terminal retirements=1; outstanding custody=5",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
-  "unarchived": 6,
-  "updated_at": "2026-12-14T10:02:42Z"
+  "unarchived": 5,
+  "updated_at": "2026-12-14T10:12:12Z"
 }
