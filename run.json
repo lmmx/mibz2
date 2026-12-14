@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "00:52Z: archived peers 4 and 5 (completed, unpushed_work=false, holds released). Peer 4 merged the #3301 stranded-results audit and reviewed #3295 (any->all in _cpu_weighing). Peer 5: #3297 is the single i9 pool-vs-shipped registration, ready for review at 58d23a6c, with #3296 as the conditional follow-up. Peer 2 completed but reports unpushed_work=true; one recovery request sent. Peer 10 finishing (closed #3292 for #3295; same review finding). #3300 merged (rule 4). native archives=3; verified terminal retirements=3; outstanding custody=7",
+  "reason": "incident 00:55Z: #3295 (a14b7ffd) was merged at d5cf4378 with two independent reviews (6323365400, 6323370151) requesting all(paired) in _cpu_weighing unaddressed; its author did not read the reviews before merging. The advisory sensor mis-signalled \u00a72d (a 1% wall gain against +35% CPU passed). The author acknowledged it, reacquired the hold and opened follow-up #3303 (all(paired) + mixed-cell fixture), recorded in delta 2026-12-14-tradeoff-cpu-weighing-every-cell.md. #3294 FIT TO QUEUE x2 at 1bbc9159; #3296 FIT TO QUEUE (6323378283); #3297 NOT FIT (6323378343), author archived. native archives=3; verified terminal retirements=3; outstanding custody=7",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 7,
-  "updated_at": "2026-12-14T00:51:35Z"
+  "updated_at": "2026-12-14T00:55:57Z"
 }
