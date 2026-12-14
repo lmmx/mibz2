@@ -339,9 +339,17 @@ def _run_ab(ab, out, m, rounds, start, timeout):
         return [json.loads(line) for line in f if line.strip()], argv
 
 
+# ab's timing spans inside `wall`, recorded where the arm has them (whole-output arms: the file
+# read, the public API call's return and the output's verification; streaming arms: the last
+# byte), on wall's clock (#3357). Carried through so a scorer can judge at a matched boundary;
+# absent spans stay absent, never zero.
+SPANS = ("read_s", "api_s", "verify_s", "last_byte_s")
+
+
 def sample_of(rec, cell):
     r, f, t, arm, pos = cell
     return {
+        **{k: rec[k] for k in SPANS if k in rec},
         "round": r,
         "position": pos,
         "arm": arm,
