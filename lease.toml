@@ -11,4 +11,4 @@ question = "Production port of the whole-block pool with OSF into decode_paralle
 draws_on = ["aafed4f1630275b3bb95f74940b649a65993d7e7:research/composition-probes/pool-osf-vs-shipped/README.md"]
 checkpoint = "research/pool-osf-production-dispatch"
 base = "87130d53cf070ffe3ef04bc3efc2787d47e3ab0a"
-released = false
+released = true
