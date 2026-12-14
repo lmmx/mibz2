@@ -7,4 +7,4 @@ expires = "2026-12-14T03:32:03+00:00"
 owned_paths = ["frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff"]
 mechanisms = ["convergence-pressure", "release-completion-pressure", "pressure-relief-enablement"]
 base = "c7c6f952b632f228b30b47eced86b910deda31f7"
-released = false
+released = true
