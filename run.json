@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "Owner decision ~14:05Z (recorded by #3336): Wikidata precedence; 0.5.26 admits #3294 and #3312 measured text trade-offs on 87364978 evidence; pool returns only via adaptive-dispatch registration; \u00a72 rule 2 to become workload-weighted. Existing peers 1 (pool) and 3 (policy) unarchived on owner direction; peer 4 holds release-0-5-26. No new sessions, no refill. Custody bound 16:10Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "0.5.26 PUBLISHED and verified (py-0.5.26 = 1aa84807; crates.io, PyPI 5 wheels + sdist, docs.rs): #3294 first-touch + #3312 pinned-4 under owner exception/waiver #3336 (#3337 restore, verify PASS owner-exception on code == 87364978); #3317 excluded; frozen verdicts unchanged. #3339 workload-weighted \u00a72 rule 2 merged (5e56bd14) after publication with O2 review 6332386322. Peer 3 archived (completed, unpushed_work false, holds released). Outstanding custody 2: peer 4 closing out release-0-5-26 (#3343; \u00a75 scaling and \u00a75a crossover queued), peer 1 holds decoder-composition--pool-adaptive-dispatch (#3340 at ed9d7efa, FIT TO QUEUE 6332514682, for 0.5.27). #3318 handed off at 9ef3b907 awaiting non-producer take-review. Custody bound 16:10Z. native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "draining",
-  "unarchived": 3,
-  "updated_at": "2026-12-14T14:05:28Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-14T15:14:34Z"
 }
