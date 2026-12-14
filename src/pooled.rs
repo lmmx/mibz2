@@ -685,6 +685,11 @@ impl<D: AsRef<[u8]> + Send + Sync + 'static> Lent<D> {
             // for none)
             let _ = h.join();
         }
+        // (its buffers freed: after a hand-over production's reader runs beside it, and the
+        // pool's window must not stay resident meanwhile)
+        let mut st = self.pool.state.lock().unwrap_or_else(|e| e.into_inner());
+        st.free = Vec::new();
+        st.results.iter_mut().for_each(|r| *r = None);
     }
 }
 
