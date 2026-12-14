@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:57Z: archived peers 1 and 10 (completed, unpushed_work=false, no holds). Peer 9 completed with unpushed_work=true; one recovery request sent. Live: peer 2 (queue card for #3296, FIT at aafed4f1), peer 3 (#3294 waiting on CI at 1bbc9159, FIT x2), peer 7 (#3303 follow-up to the #3295 incident), peer 8 (result-to-release join fix, waiting on a frontier.py hold until 02:46Z). native archives=5; verified terminal retirements=5; outstanding custody=5",
+  "reason": "00:59Z: peer 8 blocked, not finished. The result-to-release repair (programme recipe joins; done cards keep their successor production line, making 0a276e1a visible; exact evidence-commit citations) is ready on origin frontier/r2r-programme-join-terminal-successor @ d55f17b469 but has no PR. Claim result-to-release is refused because frontier.py is path-held by anticipatory-research-flow (#3277) until 02:46Z; that hold's session (regulatory run d11b48 peer 7) is stalled on a permission prompt. Peer 8 holds nothing and has a 02:48Z self-checkpoint to claim, open the PR, get review and integrate; the branch and the #3299 card/delta are the handoff. native archives=5; verified terminal retirements=5; outstanding custody=5",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 5,
-  "updated_at": "2026-12-14T00:56:55Z"
+  "updated_at": "2026-12-14T00:58:15Z"
 }
