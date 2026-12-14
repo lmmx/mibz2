@@ -49,6 +49,20 @@ jobs:
       - name: Validation interpretation regressions
         run: python3 tests/test_ci_checks.py
 
+  changelog-policy:
+    # The product changelog is opt-in (release-plz.toml): only commits with a
+    # Changelog-<Category> trailer appear. Runs the pinned release-plz on a sandbox history.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+      - name: Install release-plz
+        uses: taiki-e/install-action@64adfd9e935fa438859b9e080fd026720b2ba070 # tag=just
+        with:
+          tool: release-plz@0.3.172
+      - uses: dtolnay/rust-toolchain@1.99.1
+      - name: Internal commits stay out of the changelog
+        run: python3 tests/test_changelog_policy.py -v
+
   scope:
     runs-on: ubuntu-latest
     outputs:
