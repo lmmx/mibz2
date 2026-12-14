@@ -1,0 +1,13 @@
+{
+ "attempt": "bench-pool-osf-vs-shipped/20261214T015452Z-aafed4f16302",
+ "bundle": "pool-osf-vs-shipped/run-20261214T015457Z.tar.gz",
+ "event": "evidence",
+ "evidence_commit": "3e89d23dfb1a85843c81db4dfaa375b5dbf8d6ab",
+ "head": "aafed4f1630275b3bb95f74940b649a65993d7e7",
+ "outcome": "VALID: PORT-WITH-DISPATCH(threads,size); x4/10T POOL-FASTER PL/SHL 0.8445 [0.8316, 0.8577] (131.79 against 154.97 ms), PL/SH 0.8367 [0.8118, 0.8623], RSS 1.038, CPU 1.021; x4/4T POOL-SLOWER PL/SHL 1.4761 [1.4654, 1.4868] (354.43 against 240.44 ms), PL/SH 1.4764 [1.4651, 1.4879], RSS 0.907, CPU 0.997; x4/20T POOL-SLOWER PL/SHL 1.2481 [1.2320, 1.2644] (192.89 against 153.64 ms), PL/SH 1.2238 [1.1869, 1.2618], RSS 1.709, CPU 1.273; x1/10T POOL-FASTER PL/SHL 0.8051 [0.7923, 0.8180] (34.91 against 43.17 ms), PL/SH 0.7987 [0.7821, 0.8157], RSS 1.008, CPU 1.013; x1/4T POOL-SLOWER PL/SHL 1.3916 [1.3760, 1.4073] (91.86 against 66.03 ms), PL/SH 1.3929 [1.3773, 1.4086], RSS 1.000, CPU 0.990",
+ "repo": "lmmx/mibz2",
+ "run": "pool-osf-vs-shipped/run-20261214T015457Z",
+ "schema": 1,
+ "sha256": "7650467eb6eda517f1acdd45a4375699183b9ac317ff133a2e64df234758ff38",
+ "size": 36867
+}
