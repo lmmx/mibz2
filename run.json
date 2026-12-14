@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "18:32Z check: peers 2 (awaiting #3360 site deploy for live verification), 3 (#3366 CI), 5 (#3364 CI/review) idle between turns, none terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "18:38Z check: no change; peers 2 (History deploy verification), 3 (#3366 CI), 5 (#3364 awaiting CI and an independent take-review) idle between turns, none terminal. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 3,
-  "updated_at": "2026-12-14T18:32:28Z"
+  "updated_at": "2026-12-14T18:38:31Z"
 }
