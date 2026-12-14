@@ -1880,6 +1880,55 @@ def main():
             absent=["ADOPTS BY TRADE"],
         )
     )
+    # PERFORMANCE-POLICY §2 rule 4 as amended 14 December 2026 (opt-in; the default replays #558)
+    amended = [*rcl_args(), "--memory-rule", "2026-12-14"]
+    results.append(
+        expect_low(
+            "recalibration, amended rule 4: two corpora above the gate trade on one primary gain",
+            rcl({(*eight, "wikidata-x4"): 0.92, (*eight, "text"): 0.92}, grow),
+            0,
+            [
+                "VERDICT for mibz2-occ-8-32 at 10 threads: ADOPTS BY TRADE (PERFORMANCE-POLICY §2 rule 4, "
+                "amended 14 December 2026)",
+                "THE CHOICE at 10 threads: mibz2-occ-8-32",
+            ],
+            args=amended,
+            absent=["VOID", "HELD ON MEMORY"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration, amended rule 4: a secondary corpus's growth trades on a primary gain",
+            rcl({(*eight, "wikidata-x4"): 0.93}, {(*eight, "random"): 1.12}),
+            0,
+            ["ADOPTS BY TRADE (PERFORMANCE-POLICY §2 rule 4, amended 14 December 2026)", "['random']"],
+            args=amended,
+            absent=["HELD ON MEMORY"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration, amended rule 4: no trade where no primary gain reaches 5%",
+            rcl({(*eight, "wikidata-x4"): 0.97}, {(*eight, "wikidata-x4"): 1.11}),
+            0,
+            [
+                "amended rule 4 does not carry it: no primary corpus at least 5% faster beyond noise",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY",
+            ],
+            args=amended,
+            absent=["ADOPTS BY TRADE"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration, amended rule 4: no trade above 64 MB",
+            rcl({(*eight, "wikidata-x4"): 0.93, (*eight, "text"): 0.93}, grow, base_kib=100000),
+            0,
+            ["117.2 MiB", "VERDICT for mibz2-occ-8-32 at 10 threads: HELD ON MEMORY"],
+            args=amended,
+            absent=["ADOPTS BY TRADE"],
+        )
+    )
     results.append(
         expect_low(
             "recalibration: without --primary, memory above the gate is held",
