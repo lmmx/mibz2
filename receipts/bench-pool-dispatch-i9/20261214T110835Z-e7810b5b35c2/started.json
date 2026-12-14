@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-pool-dispatch-i9/20261214T110835Z-e7810b5b35c2",
+ "batch_seconds": 900,
+ "batches": 2,
+ "branch": "research/pool-osf-production-dispatch",
+ "budget_seconds": 1800,
+ "cooperative": true,
+ "eta": "2026-12-14T11:23:35Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 900,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--pool-osf-production-dispatch",
+ "investigation_budget_seconds": 3000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-dispatch-i9-20261214T110827Z.log",
+ "overdue_at": "2026-12-14T11:38:35Z",
+ "overrun_factor": 2,
+ "pin": "e7810b5b35c2a9ebe5188250405b1816613fb11c",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-pool-dispatch-i9",
+ "registration": "9eda28197eed964b290b7943e4e202e433ba200c19aba795cd8825eb869093eb",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "63fb790537a1c3de7a14a083b6d3eeb7c1c3848d"
+ },
+ "schema": 1,
+ "started_at": "2026-12-14T11:08:35Z"
+}
