@@ -1,0 +1,12 @@
+{
+ "attempt": "bench-whole-output-placement-i9/20261214T203609Z-1a9770b6e231",
+ "ended_at": "2026-12-14T21:01:15Z",
+ "event": "ended",
+ "exit": 0,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-whole-output-placement-i9-20261214T204854Z.log",
+ "outcome": "passed",
+ "pin": "1a9770b6e231c0d847b8c159b0616e92f2dc6011",
+ "recipe": "bench-whole-output-placement-i9",
+ "schema": 1,
+ "started_at": "2026-12-14T20:36:09Z"
+}
