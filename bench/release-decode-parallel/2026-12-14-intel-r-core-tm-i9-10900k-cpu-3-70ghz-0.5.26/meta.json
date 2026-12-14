@@ -1,0 +1,49 @@
+{
+  "date": "2026-12-14",
+  "cpu": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+  "cpus": 20,
+  "cores": 10,
+  "view": "Whole-output decode_parallel (Python mibz2.decompress), unpinned",
+  "releases": {
+    "mibz2-whole-append": "0.5.25 (its decode_parallel body, verbatim)",
+    "mibz2-whole": "0.5.26 (the shipped decode_parallel, whole-output first-touch)"
+  },
+  "method": "An in-binary A/B: both arms run in one ab built at 0.5.26's pin 87364978, whose src the release matches byte for byte, so the decoder under both is 0.5.26's and only the output assembly differs. These are not two release builds.",
+  "source": {
+    "recipe": "bench/cooperative/bench-release-0526-decode-parallel-i9.json",
+    "pin": "37affa439f2218b745ad8721416bbf30622bda04",
+    "candidate": "87364978e979f9cd0d0d3293f3d8747b65dab44e",
+    "evidence_commit": "d397ab09de8cb427999e5631ffb2abd22b2e6a3a",
+    "bundle": "bench-release-0526-decode-parallel-i9/20261214T120933Z-37affa439f22-batch-0001.tar.gz",
+    "sha256": "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91",
+    "scorer": "research/composition-probes/release-0526-decode-parallel/score.py",
+    "verdict": "FAIL (text 2/12/20T), admitted by owner exception #3336"
+  },
+  "output_bytes": {
+    "wikidata": 209700196,
+    "text": 7937675,
+    "random": 2000000
+  },
+  "files": {
+    "corpora/wikidata.bz2": "82f65ace0731962d04443bbda4cebfdccd336106049751060f477941c2c29915",
+    "research/composition-probes/a6b-aos6fp-ship-i9/corpora/text.bz2": "ef63d4698aefd577c00dd38396ddfcf7673e4f96835c69aafb953d785ae6d3ed",
+    "research/pooled-division/corpora/random.bz2": "69a37c69ea1a77c38127de16424fd6e779b42e264dd964a011141d1505695198"
+  },
+  "rounds": 16,
+  "threads": [
+    2,
+    4,
+    8,
+    10,
+    12,
+    20
+  ],
+  "args": [
+    "--settle",
+    "2",
+    "--unpinned",
+    "--prespin-ms",
+    "100",
+    "--sysfs-state"
+  ]
+}

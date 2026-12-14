@@ -116,5 +116,33 @@ class Lineage(unittest.TestCase):
             self.assertAlmostEqual(math.exp(p["chain"][j] - p["chain"][i]), chain[t], places=3)
 
 
+
+class DecodeParallel(unittest.TestCase):
+    """The whole-output decode_parallel record, kept apart from the streaming reader's runs."""
+
+    def test_recorded_0526_matches_its_bundle(self):
+        d = brs.DP_RUNS / "2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26"
+        if not d.exists():
+            self.skipTest("the 0.5.26 decode_parallel record is not here")
+        import json
+        meta = json.loads((d / "meta.json").read_text())
+        self.assertEqual(meta["source"]["sha256"],
+                         "2027a69e50df858b8fc6b59fc5d0c7587e6f70f983513ae13efa35be1d925e91")
+        cells = {(c["corpus"], c["threads"]): c for c in json.loads((d / "cells.json").read_text())}
+        self.assertEqual(len(cells), 18)
+        # the scorer's figures (frontier/deltas/2026-12-14-release-0-5-26-decode-parallel-fail.md)
+        self.assertEqual(cells[("wikidata", 10)]["wall_ratio"], [0.7846, 0.7624, 0.8075])
+        self.assertEqual(cells[("text", 2)]["wall_ratio"], [1.0322, 1.0086, 1.0564])
+        samples = (d / "samples.jsonl").read_text().splitlines()
+        self.assertEqual(len(samples), 576)
+        section = brs.dp_section(d)
+        self.assertIn("in-binary A/B", section)
+        self.assertIn("| 10 | 1,861 | 2,409 |", section)
+
+    def test_dp_record_is_not_a_release_scaling_run(self):
+        """No decode_parallel record sits in bench/release-scaling/, whose runs feed the curves."""
+        self.assertFalse([p for p in brs.RUNS.glob("*/") if (p / "cells.json").exists()])
+
+
 if __name__ == "__main__":
     unittest.main()
