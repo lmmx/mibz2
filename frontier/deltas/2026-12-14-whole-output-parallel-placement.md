@@ -20,3 +20,11 @@ evidence: PR #3366 (branch perf/whole-output-parallel-placement), candidate 50de
 4. Read back with score.py. A SCREEN-PASS plus review merges with a `Changelog-Performance:` trailer; any other verdict is recorded and stops, and a frozen pin is never rerun.
 
 **Utility:** 3 | The first production-path attack on the measured delivery bound, through the public API, at matched boundaries.
+
+**Review (20:27Z):** review 6338978239 at `1a9770b6` from reviewer instance `21b52cd2312dbf32`, an independent instance, says FIT TO QUEUE. It found the B5 argument sound and ran about 192k extra stress cases. It also confirmed that the reference arm matches master's verbatim, and that the scorer follows current §2 with no new threshold. It recorded four non-blocking follow-ups, to be carried after the readback without touching the pinned src:
+1. A comment says the reader copies the head of a block crossing an epoch's end; with copiers present, a copier does.
+2. Small inputs now spawn 2–4 copiers per epoch where #3294 spawned 1 helper, and nothing measures that cost. A size floor for inline copying is the natural follow-up.
+3. A copier panic would hang rather than propagate. This is unreachable, because `place` cannot panic.
+4. The scorer lists secondary losses at the API boundary only.
+
+The run card is `whole-output-placement-i9-queue` (#3369). Then comes the completion row at pin `1a9770b6` with review 6338978239.
