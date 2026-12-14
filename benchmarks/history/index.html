@@ -66,21 +66,21 @@
       
     
     
-      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/extra.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/bench.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/couriers.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/blog.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/frontier.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/observatory.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/health.css?v=97bcf9f6d335">
     
-      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=052a8b5aa436">
+      <link rel="stylesheet" href="../../assets/stylesheets/illuminated.css?v=97bcf9f6d335">
     
       <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
     
@@ -729,6 +729,17 @@
       On this page
     </label>
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
+      
+        <li class="md-nav__item">
+  <a href="#milestone-630-gbs-through-a-public-api-0527" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Milestone: 6.30 GB/s through a public API (0.5.27)
+      </span>
+    </span>
+  </a>
+  
+</li>
       
         <li class="md-nav__item">
   <a href="#absolute-figures-one-runner-at-a-time" class="md-nav__link">
@@ -5403,6 +5414,17 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix>
       
         <li class="md-nav__item">
+  <a href="#milestone-630-gbs-through-a-public-api-0527" class="md-nav__link">
+    <span class="md-ellipsis">
+      <span class="md-typeset">
+        Milestone: 6.30 GB/s through a public API (0.5.27)
+      </span>
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#absolute-figures-one-runner-at-a-time" class="md-nav__link">
     <span class="md-ellipsis">
       <span class="md-typeset">
@@ -6539,6 +6561,42 @@ figures are measured on GitHub's runners (<a href="../">methodology</a>).</p>
 </ul>
 <p>These are decoder-level results. End-to-end results, the decoder in wikidata-pq's
 pipeline, are in <a href="https://lmmx.github.io/wikidata-pq/guide/bench-history/">wikidata-pq's tracker</a>.</p>
+<h2 id="milestone-630-gbs-through-a-public-api-0527">Milestone: 6.30 GB/s through a public API (0.5.27)<a class="headerlink" href="#milestone-630-gbs-through-a-public-api-0527" title="Permanent link">&para;</a></h2>
+<p>mibz2 0.5.27 decodes Wikidata at <strong>6.30 GB/s</strong> through a public, production API. That is
+the 6 GB/s target set for the decoder's public interface, now reached:</p>
+<ul>
+<li><strong>The API.</strong> <a href="https://github.com/lmmx/mibz2/pull/3364"><code>BzReader::parallel_in_memory(data, 10)</code></a>,
+  new in 0.5.27, reads a <code>.bz2</code> held whole in memory on 10 threads. Its blocks are lent through
+  <code>BufRead::fill_buf</code>, and the consumer reads every byte where the decoder holds it. Read
+  through <code>Read::read</code> into a 256 KiB buffer instead, copying every byte out, it reaches
+  6.23 GB/s.</li>
+<li><strong>The corpus.</strong> Wikidata ×4: four copies of the <a href="../">Wikidata corpus</a>, 1,724 bzip2
+  blocks decoding to 838,800,784 bytes (4 × 209,700,196). The output is verified against its
+  SHA-256 in every run.</li>
+<li><strong>The contract.</strong> The input is in memory before the clock starts. The clock covers
+  constructing the reader (finding every block, and starting and planning its threads),
+  decoding, delivering and folding every output byte, and dropping the reader and joining its
+  threads. Hashing the output is checked in untimed passes and never inside the clock.</li>
+<li><strong>The machine and the run.</strong> An Intel i9-10900K (10 cores, 20 logical CPUs), unpinned, with
+  10 threads asked. There were 12 interleaved rounds with a fresh process per run; the median
+  wall time was 133.2 ms.</li>
+<li><strong>Against the shipped reader.</strong> <code>BzReader::parallel</code> in the same build, under the same
+  contract, reaches 5.45 GB/s lent (153.8 ms) and 5.43 GB/s through <code>Read</code>. The new reader
+  takes 0.865 [0.862, 0.868] of its wall time lent and 0.871 [0.866, 0.877] through <code>Read</code>.
+  At 20 threads it reaches 6.27 GB/s; on one copy of Wikidata (×1) it reaches 5.68 GB/s at
+  10 threads.</li>
+<li><strong>Where it runs.</strong> Where <code>BzReader::parallel</code> would build its measured eight-worker cell
+  (ten or more threads asked, unpinned), the new reader runs the whole-block pool. Nine
+  workers find and decode whole blocks anywhere in the input while the reading thread follows
+  their chain. Everywhere else it <em>is</em> <code>BzReader::parallel</code>. Its bytes and errors are always
+  <code>BzReader::parallel</code>'s.</li>
+</ul>
+<p>The run is <code>bench-pool-lent-bzreader</code> at <code>c1e36815</code>: bundle
+<code>pool-lent-bzreader/run-20261214T210141Z.tar.gz</code> on the <code>evidence</code> branch, SHA-256
+<code>50b85395…3ec86</code>. Its registration and decision rule were frozen before the data
+(<code>research/composition-probes/pool-lent-bzreader/</code>). The streaming reader <code>BzReader::parallel</code>
+peaks at 4.69 GB/s on one copy of Wikidata in the release-scaling runs; those runs use a
+different contract, so the two figures are not directly comparable.</p>
 <h2 id="absolute-figures-one-runner-at-a-time">Absolute figures, one runner at a time<a class="headerlink" href="#absolute-figures-one-runner-at-a-time" title="Permanent link">&para;</a></h2>
 <p>Master's own records: each commit measured once, on whichever runner its push drew, the
 mean of its 10 rounds with its 95% interval as a whisker.</p>
@@ -10500,23 +10558,23 @@ figures behind each summary are in the CHANGELOG.</p>
     
       <script src="../../assets/javascripts/bundle.a2388154.min.js"></script>
       
-        <script src="../../assets/javascripts/bench.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/bench.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/couriers.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/couriers.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/blog.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/blog.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/announce.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/announce.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/frontier.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/frontier.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/observatory.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/observatory.js?v=97bcf9f6d335"></script>
       
-        <script src="../../assets/javascripts/health.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/health.js?v=97bcf9f6d335"></script>
       
         <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
       
-        <script src="../../assets/javascripts/katex.js?v=052a8b5aa436"></script>
+        <script src="../../assets/javascripts/katex.js?v=97bcf9f6d335"></script>
       
     
   </body>
