@@ -25,6 +25,9 @@ release bump_level="patch":
     # 🦀 And the benchmark's alternatives build (bench/alternatives), which has its own lock
     # and takes this crate by path: left behind, bench.yml's --locked build fails on master
     cargo update -p mibz2 --manifest-path bench/alternatives/Cargo.toml --quiet
+    # And bench/moonshot (its own lock, the crate by path; CI.yml builds it --locked): left
+    # behind at 0.5.24 by the 0.5.25 bump, it broke the moonshot job on master
+    cargo update -p mibz2 --manifest-path bench/moonshot/Cargo.toml --quiet
 
     # 📝 Writing the crate's changelog with release-plz: CI publishes the crate to crates.io
     # at this version (the crates job in CI.yml)
