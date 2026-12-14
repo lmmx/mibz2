@@ -4,10 +4,10 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "blocked"
+status = "open"
 pr = 3221
 depends_on = ["bootstrap-recovery-admission"]
-owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
+owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py", "bench/release_preflight.py", "bench/test_release_preflight.py"]
 mechanisms = ["performance-tradeoff-pressure"]
 regulates = ["pressure-sensing"]
 needs_louis = ""
@@ -251,6 +251,24 @@ paths. Do not duplicate. When #3295 merges and the brief renders this section, m
 card done (done_when met). Manifest intake of later results stays with that claim's
 seam 3.
 
+
+Consolidation, 14 December 2026 (master 87130d53; 0.5.26 campaign, decisions.md
+"throughput takes precedence" and "0.5.26 production and release campaign"):
+retain and admit. The `blocked` state was stale: its dependency
+bootstrap-recovery-admission is done (#2291) and #3221 merged. Narrowed to the
+owner's implementation obligation for the amended PERFORMANCE-POLICY §2 rule 4:
+(a) this sensor stops treating rss > 1.10 as a hard memory guard; only evidenced
+unbounded growth blocks, and growth beyond 10% is reported per cell and classed
+as accepted by rule or the integrating author's weighing; registered peak-RSS
+bounds classify as targets stricter than §2 (auxiliary); (b) the §3.5 release
+preflight (bench/release_preflight.py) applies the amended rule, so a substantial
+primary gain on any cell carries bounded growth up to 64 MiB elsewhere, reported;
+outside that envelope it fails closed, named as needing the author's weighing.
+Remaining slices, each its own reviewed change: (c) bench/two_arm.py, whose
+frozen recalibration verdicts (HELD ON MEMORY) must keep replaying unchanged, so
+it needs a dated rule switch rather than an in-place edit; (d) reliable ingestion
+of fresh benchmark evidence into this sensor beyond the pinned manifest. The
+frozen stop_test and done_when are unchanged.
 """
 why = """
 A 36/37-gate result with large primary RSS gains and multithread speedups was rejected by an
