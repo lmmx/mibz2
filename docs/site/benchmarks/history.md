@@ -93,12 +93,14 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
-**0.5.24 scaling is recorded from the published Python release against 0.5.23.** Crate
-publication remains incomplete after the upload exceeded crates.io's size limit. The 7
-December run measured 0.5.23 against 0.5.22 because no crate tag existed, so it was not
-imported ([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-08-release-0524-history-readback.md)).
-The 9 December run verified both release commits explicitly before timing and is recorded
-below.
+**0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired
+rounds, byte-identical output at every thread count). 0.5.25 is the first release with
+OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads,
+against 4.28 GB/s for 0.5.24. Its wall time is lower by 12.0% at 8 threads, 8.2% at 10 and
+4.6% at 12, with 11–14% less CPU time from 8 threads up. From 1 to 4 threads, and at 16
+and 20, the two releases are within noise. The pre-release gate, a separate harness, found
+the same direction at 8, 10 and 12 threads
+([readback](https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-25-scaling-readback.md)).
 
 These post-release runs describe what shipped; they do not replace the physical
 pre-release regression gate or any required target-machine validation of a change. Each run
