@@ -1,0 +1,10 @@
+id = "release-0-5-27"
+holder = "claude-code"
+instance = "21b52cd2312dbf32"
+session = "17eabd0c3a15"
+claimed_at = "2026-12-14T21:46:03+00:00"
+expires = "2026-12-15T03:46:03+00:00"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["release-0527"]
+base = "4b12d6fdcdbe5b6f56bc32a21c9f838d16b968d2"
+released = false
