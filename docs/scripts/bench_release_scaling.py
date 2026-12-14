@@ -34,6 +34,10 @@ ROOT = Path(__file__).resolve().parents[2]
 RUNS = ROOT / "bench" / "release-scaling"
 OUT = ROOT / "docs" / "generated" / "release-scaling.md"
 ASSET = ROOT / "docs" / "site" / "assets" / "release-scaling.json"
+# Whole-output decode_parallel (Python mibz2.decompress), recorded apart from the streaming reader:
+# release scaling times BzReader::parallel only, so decode_parallel's changes need their own record
+DP_RUNS = ROOT / "bench" / "release-decode-parallel"
+DP_OUT = ROOT / "docs" / "generated" / "release-decode-parallel.md"
 
 # Student's t, two-sided 95%, by degrees of freedom (then the normal's 1.96)
 T975 = [12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201,
@@ -272,6 +276,39 @@ def lineage(dirs: list[Path]) -> list[dict]:
     return out
 
 
+def dp_section(d: Path) -> str:
+    """One recorded decode_parallel comparison (cells.json, meta.json) as a Markdown section."""
+    meta = json.loads((d / "meta.json").read_text())
+    cells = json.loads((d / "cells.json").read_text())
+    (ref, ref_name), (cand, cand_name) = list(meta["releases"].items())
+    new, old = cand_name.split()[0], ref_name.split()[0]
+    src = meta["source"]
+    lines = [
+        f"### {new} against {old}: whole-output `decode_parallel`, {meta['date']}, {meta['cpu']}",
+        "",
+        f"{meta['view']}. {meta['method']} Evidence: `{src['bundle']}` (sha256 `{src['sha256'][:12]}…`), "
+        f"scored by `{src['scorer']}`; its frozen verdict: {src['verdict']}.",
+    ]
+    for corpus in sorted({c["corpus"] for c in cells}, key=lambda c: (c != "wikidata", c != "text", c)):
+        lines += ["", f"**{corpus}** ({meta['output_bytes'][corpus]:,} bytes of output)", "",
+                  f"| threads | {old} MB/s | {new} MB/s | {new} wall over {old} (95% interval) | peak memory |",
+                  "|--:|--:|--:|--:|--:|"]
+        for c in sorted((c for c in cells if c["corpus"] == corpus), key=lambda c: c["threads"]):
+            g, lo, hi = c["wall_ratio"]
+            lines.append(f"| {c['threads']} | {c['mb_s'][old]:,.0f} | {c['mb_s'][new]:,.0f} | "
+                         f"{fmt_change((g, lo, hi))} | {c['vmhwm_delta_mib']:+.1f} MiB |".replace("| -", "| \u2212"))
+    return "\n".join(lines)
+
+
+def dp_main() -> int:
+    dirs = sorted((p for p in DP_RUNS.glob("*/") if (p / "cells.json").exists()), reverse=True) \
+        if DP_RUNS.exists() else []
+    DP_OUT.parent.mkdir(parents=True, exist_ok=True)
+    DP_OUT.write_text("\n\n".join(dp_section(d) for d in dirs) + "\n" if dirs
+                      else "No whole-output decode_parallel comparison is recorded yet.\n")
+    return len(dirs)
+
+
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
@@ -281,6 +318,7 @@ def main() -> None:
     else:
         OUT.write_text("\n\n".join(run_section(d) for d in dirs) + "\n")
     print(f"{OUT.relative_to(ROOT)}, {ASSET.relative_to(ROOT)}: {len(dirs)} release-scaling runs")
+    print(f"{DP_OUT.relative_to(ROOT)}: {dp_main()} decode_parallel comparisons")
 
 
 if __name__ == "__main__":

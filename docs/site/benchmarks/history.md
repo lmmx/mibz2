@@ -93,6 +93,12 @@ and lbzip2 on one machine of a developer's, with the same harness and paired rou
 thread to every CPU the machine has. When one is recorded, the chart at the top offers it as
 the **Release scaling** view.
 
+**These runs time the streaming reader**, `BzReader::parallel` (the `mibz2` arm), which
+decodes into a stream the caller reads. Whole-output `decode_parallel`, which Python's
+`mibz2.decompress` calls to return one buffer, is a different path. A change to it does not
+show in these curves, so it is recorded on its own, under
+[Whole-output decode_parallel](#whole-output-decode_parallel).
+
 **0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired
 rounds, byte-identical output at every thread count). 0.5.25 is the first release with
 OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads,
@@ -136,7 +142,30 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 
 --8<-- "docs/generated/release-scaling.md"
 
-To make a run, from a checkout of mibz2 with lbzip2 installed:
+## Whole-output decode_parallel
+
+`decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what
+Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it
+are recorded here, from the same machine's release validation, and never mixed into the
+streaming reader's curves.
+
+**0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so
+the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20
+threads, `decode_parallel` returns its 210 MB about 22% sooner than 0.5.25's assembly:
+2.4 GB/s against 1.9 GB/s. On the much smaller text and random outputs (8 MB and 2 MB) it
+is up to about 3% slower at some thread counts, about half a millisecond per call. That
+loss failed the release gate and was admitted by the owner for the Wikidata gain
+([decision](https://github.com/lmmx/mibz2/blob/master/docs/journal/decisions.md)).
+
+This is an in-binary comparison, not two release builds. Both arms ran in one build of
+0.5.26's source: the reference arm is 0.5.25's `decode_parallel` body, verbatim, and the
+other is 0.5.26's. The decoder under both is 0.5.26's, so only the output assembly differs.
+The records, with their raw samples and evidence checksum, are in
+[`bench/release-decode-parallel/`](https://github.com/lmmx/mibz2/tree/master/bench/release-decode-parallel).
+
+--8<-- "docs/generated/release-decode-parallel.md"
+
+To make a release-scaling run, from a checkout of mibz2 with lbzip2 installed:
 
 ```sh
 just bench-release-scaling                                    # the current release against the last, every CPU
