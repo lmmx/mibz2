@@ -1,0 +1,23 @@
+id = "whole-output-placement-i9-queue"
+title = "Queue the whole-output parallel placement §2c screen on the i9"
+kind = "run"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 2
+status = "idea"
+owned_paths = ["bench/workstation-queue.txt"]
+mechanisms = ["workstation-queue"]
+needs_louis = ""
+question = """
+Does decode_parallel with whole-output parallel placement (each block carved at its final offset and written by ceil(cpus/5) copiers, 2-4; candidate 50de27e106d686d05d052223df36d1e2a41694cd, claim whole-output-parallel-placement-production) pass its frozen PERFORMANCE-POLICY §2c transfer screen against #3294's shipped first-touch assembly on the i9? One atomic run, bench-whole-output-placement-i9, from research/composition-probes/whole-output-parallel-placement, for decoder-composition--whole-output-parallel-placement, at #3366's exact-head-reviewed pin 1a9770b6e231c0d847b8c159b0616e92f2dc6011 (review 6338978239 FIT TO QUEUE; all checks green there, Miri included).
+"""
+why = """
+#3340's readback found decode_parallel (Python decompress) bound on the i9 by producing fresh output, about 2.3 GB/s on Wikidata; this candidate parallelises that serial delivery without changing StreamDecoder. The owner prioritised completing it (14 December 2026, with #3364). The frozen 40-minute screen is the smallest substantive physical validation it needs before production adoption and 0.5.27.
+"""
+stop_test = """
+Only after green checks at the exact pin, ordinary queue ownership (completion row under the investigation lease), verify, history, flags, tag and evidence checks, and behind any release run. One attempt, expect=40m, budget_seconds 2400 within the investigation's 3000. Apply research/composition-probes/whole-output-parallel-placement/README.md and score.py unchanged: NOT-ESTABLISHED / OWNER / DEFER / WEIGH-MEMORY / SCREEN-PASS. A run the self-checking arm refuses is INVALID, never rerun unchanged. A SCREEN-PASS never merges by itself.
+"""
+done_when = """
+The exact-pin receipt and bundle are read, the SHA-256 verified and the offline score published as a bounded verdict on #3366, or a precise resumption is preserved for an external blockage. A completed queue line is retired normally.
+"""
+links = ["https://github.com/lmmx/mibz2/pull/3366"]
