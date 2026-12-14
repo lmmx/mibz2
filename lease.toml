@@ -1,15 +1,12 @@
-id = "whole-output-parallel-placement-production"
+id = "decoder-composition--pool-lent-bzreader"
 holder = "claude-code"
 instance = "21b52cd2312dbf32"
-session = "939ab5573b9a"
-claimed_at = "2026-12-14T18:18:09+00:00"
-expires = "2026-12-15T05:41:07+00:00"
-owned_paths = ["src/whole.rs", "examples/ab.rs", "bench/cooperative/bench-whole-output-placement-i9.json", "bench/workstation-queue.txt", "bench/coop_measure.py", "bench/test_coop_measure.py", "research/composition-probes/whole-output-parallel-placement/"]
-mechanisms = ["parallel-block-placement-production"]
-base = "d17f8429bfa234cefae5ebf3fc2a9786fab87ea7"
+session = "36edc79a0ac2"
+claimed_at = "2026-12-14T21:42:15+00:00"
+expires = "2026-12-15T03:42:15+00:00"
+owned_paths = ["research/composition-probes/pool-lent-bzreader/"]
+mechanisms = ["pool-lent-bzreader-public"]
+programmes = ["decoder-composition"]
+question = "Can the whole-block pool with OSF reach Wikidata >= 6 GB/s through a public production reader (a BzReader over in-memory input, lending blocks through fill_buf and copying through read), dispatched only at #3296s winning cell (nine workers where StreamDecoder::new builds the unpinned eight-worker cell), with production byte-exact output, error positions and bounded memory, against the shipped BzReader::parallel under the same Read and BufRead contracts?"
+base = "96b710232ccf0d5121d84e9694987939491cefdb"
 released = false
-producer = "claude-code"
-phase = "integration"
-pr = 3366
-pr_head = "1a9770b6e231c0d847b8c159b0616e92f2dc6011"
-producer_instance = "5a46b915a29415df"
