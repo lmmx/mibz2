@@ -5189,6 +5189,85 @@ class TestResultToRelease(unittest.TestCase):
         self.assertIn("release-due-unclaimed", sec)
         self.assertIn("1 default-path software commit(s)", sec)
 
+    # Fixture (11): a programme never joins recipes by name; its investigations join by
+    # their frozen registration (owner direction 14 December: ambiguous recipe joins)
+    def test_r2r_11_programme_recipes_join_their_investigation(self) -> None:
+        """A programme is no ambiguous unknown; a registered investigation recipe is projected."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+        coop = self.sb.seed / "bench" / "cooperative"
+        coop.mkdir(parents=True, exist_ok=True)
+        (coop / "bench-comp-a.json").write_text(
+            json.dumps({"investigation": "composition--alpha", "purpose": "transfer-confirmation"}),
+            encoding="utf-8")
+        _git(self.sb.seed, "add", "bench/cooperative/bench-comp-a.json")
+        sha = self._reset_state(
+            {"composition": prog},
+            queue_text=("# repo: lmmx/mibz2\n"
+                        "bench-comp-a master expect=5m alpha (composition--alpha)\n"
+                        "bench-comp-b master expect=5m beta (composition--beta)\n"),
+        )
+        self._tag_ready("bench-comp-a", sha)
+        r = self.sb.clone("r2r-11")
+        brief_out, _ = self._run_brief_and_status(r, can={"shell", "repo-write"})
+        sec = self._section(brief_out, "## Result-to-release")
+        self.assertNotIn("ambiguous recipe join", sec)
+        self.assertNotIn("**composition**", sec)
+        self.assertIn("**composition--alpha** [`queued`]", sec)
+        self.assertIn("bench-comp-a pinned at", sec)
+        # an unregistered row joins nothing by name
+        self.assertNotIn("composition--beta", sec)
+        self.assertNotIn("(P1 effective)", sec.split("composition--alpha", 1)[1].split("\n", 1)[0])
+
+    # Fixture (12): a terminal research claim keeps its declared production obligation
+    def test_r2r_12_done_claim_successor_keeps_production_obligation(self) -> None:
+        """`done` does not extinguish a declared successor until that route is terminal."""
+        self._publish_evidence({})
+        prog = _claim_toml("composition", kind="build", status="open", priority=2) + (
+            "programme = true\ninvestigation_roots = [\"research/composition-probes/\"]\n")
+
+        def research(successor):
+            return (_claim_toml("first-touch", kind="build", status="done", priority=2, pr=7)
+                    + f'successor = "{successor}"\n')
+
+        cases = {
+            # an unheld investigation route: re-acquire it
+            "composition--first-touch-production": "is not held: re-acquire with `frontier.py "
+                                                   "claim composition --investigation "
+                                                   "first-touch-production",
+            # an idea claim route: admit it
+            "first-touch-adopt": "production route first-touch-adopt (idea) carries this result",
+            # an unknown id fails toward visibility, never silence
+            "no-such-route": "declared successor no-such-route is neither",
+        }
+        for i, (succ, expect) in enumerate(cases.items()):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="idea", priority=2)}
+            self._reset_state(claims)
+            r = self.sb.clone(f"r2r-12-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertIn("**first-touch**", sec)
+            self.assertIn(expect, sec)
+            self.assertNotIn("(P1 effective)", sec.split("**first-touch**", 1)[1].split("\n", 1)[0])
+
+        # discharged: a done successor claim, or a dead-ends verdict on the investigation
+        for i, (succ, kw) in enumerate([
+            ("first-touch-adopt", {}),
+            ("composition--first-touch-production",
+             {"dead_ends": ["composition--first-touch-production\tSTOP\tscoped\t#9"]}),
+        ]):
+            claims = {"composition": prog, "first-touch": research(succ),
+                      "first-touch-adopt": _claim_toml("first-touch-adopt", kind="build",
+                                                       status="done", priority=2)}
+            self._reset_state(claims, **kw)
+            r = self.sb.clone(f"r2r-12-done-{i}")
+            sec = self._section(self._run_brief_and_status(r, can={"shell", "repo-write"})[0],
+                                "## Result-to-release")
+            self.assertNotIn("**first-touch**", sec)
+
     # Fixture (10): missing/stale/ambiguous evidence, failed checks, owner-only, live hold, capability, cap, conflicting successors
     def test_r2r_10_fail_closed_unknown_blockers_caps_holds_capabilities_conflicts(self) -> None:
         """Fail closed on corrupt/missing data, failed checks, caps, holds, and conflicts."""

@@ -6,6 +6,7 @@ needs = ["shell", "rust", "workstation"]
 priority = 2
 status = "done"
 pr = 3255
+successor = "decoder-composition--whole-output-first-touch-production"
 expected_utility = 3
 owned_paths = ["src/whole.rs", "research/decode-parallel-prefault-output", "bench/cooperative/bench-whole-output-prefault-i9.json"]
 mechanisms = ["decode-parallel-output-assembly"]
