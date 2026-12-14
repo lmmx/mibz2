@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "01:29Z checkpoint: peer 7 archived after #3303 merged b9ba4587 (prescribed fix of #3295 review; merged without a fresh review \u2014 recorded), hold released, unpushed_work=false; peer 2 awaiting ready tag (check-in 01:45Z); peer 3 #3294 awaiting CI; peer 8 idle until 02:46Z lease expiry; 393fc0 peer 1 declined to act on peer-relayed decision and awaits owner answer on 0.5.25 pinned-4 route; native archives=7; verified terminal retirements=7; outstanding custody=3",
+  "reason": "01:36Z checkpoint: peer 3 #3294 at 47871ea8, CI in progress; peer 2 awaiting ready tag (check-in 01:45Z); peer 8 idle until 02:46Z; 393fc0 peer 1 awaiting owner; native archives=7; verified terminal retirements=7; outstanding custody=3",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 3,
-  "updated_at": "2026-12-14T01:28:55Z"
+  "updated_at": "2026-12-14T01:35:58Z"
 }
