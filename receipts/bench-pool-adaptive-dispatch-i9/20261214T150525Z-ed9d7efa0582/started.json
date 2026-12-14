@@ -1,0 +1,29 @@
+{
+ "args": "",
+ "attempt": "bench-pool-adaptive-dispatch-i9/20261214T150525Z-ed9d7efa0582",
+ "batch_seconds": 900,
+ "batches": 2,
+ "branch": "research/pool-adaptive-dispatch",
+ "budget_seconds": 1800,
+ "cooperative": true,
+ "eta": "2026-12-14T15:23:25Z",
+ "event": "started",
+ "expect_declared": "yes",
+ "expect_seconds": 1080,
+ "host": "Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz",
+ "investigation": "decoder-composition--pool-adaptive-dispatch",
+ "investigation_budget_seconds": 3000,
+ "log": "/home/louis/.local/state/mibz2/workstation/logs/await-submit-bench-pool-adaptive-dispatch-i9-20261214T150516Z.log",
+ "overdue_at": "2026-12-14T15:41:25Z",
+ "overrun_factor": 2,
+ "pin": "ed9d7efa05829e8a2dff83ed169b76e9de0e6d01",
+ "purpose": "transfer-confirmation",
+ "recipe": "bench-pool-adaptive-dispatch-i9",
+ "registration": "a97afadc06328852068a3f784492581f954f321c6e4ccdc7d7c665c8c3e3e6b0",
+ "repo": "lmmx/mibz2",
+ "roles": {
+  "candidate": "f6d79dc1c783464682b1553ad283135b006ace24"
+ },
+ "schema": 1,
+ "started_at": "2026-12-14T15:05:25Z"
+}
