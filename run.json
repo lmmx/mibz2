@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "17:54Z check: 5 running; peer 1 idle between turns awaiting its own CI watcher on PR #3357 (not terminal, unpushed_work true), not archivable. Observed PRs: #3353, #3355, #3357, #3318 in integration. Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "18:00Z check: 3 running (5 BzReader pull-mode pool, 6 PR #3297 after dropping duplicate History strand, 3 scanner/decode ratio); 3 idle awaiting own CI (1 #3357, 2 #3360 History interactive, 4 #3358 0.5.26 housekeeping), none terminal. Custody deadline 19:39:25Z. native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 6,
-  "updated_at": "2026-12-14T17:54:37Z"
+  "updated_at": "2026-12-14T18:00:36Z"
 }
