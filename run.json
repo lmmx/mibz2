@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "19:28Z check: archived peer 2 after its recovery request cleared the flag (History view #3351/#3360/#3367 merged and live-verified; hold released). Remaining: peer 3 (#3366 green, awaiting independent review, hold whole-output-parallel-placement), peer 5 (#3364 awaiting macOS rerun and review, hold pool-lent-bzreader). Deadline 19:39:25Z. native archives=4; verified terminal retirements=4; outstanding custody=2",
+  "reason": "Custody deadline 19:39:25Z reached (final sweep 19:40Z). pref swarm, owner bound 6, all started, no refusal. Native archives 4 (peers 1, 2, 4, 6: #3357, #3360/#3367, #3358/#3318, #3361; holds released, unpushed_work false; peers 1 and 2 after one recovery request each). Outstanding custody 2, both not terminal, idle awaiting independent review, unpushed_work false, work on origin: peer 3 PR #3366 at 1a9770b6 (CI green) hold whole-output-parallel-placement-production live to 02:18Z, own check 23:13Z; peer 5 PR #3364 at c1e36815 (two macOS jobs cancelled, rerun needed) hold decoder-composition--pool-lent-bzreader live to 01:55Z. Left unarchived; independently takeable as reviews. No refill, successor or further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
-  "state": "launching",
+  "state": "draining",
   "unarchived": 2,
-  "updated_at": "2026-12-14T19:28:22Z"
+  "updated_at": "2026-12-14T19:40:52Z"
 }
