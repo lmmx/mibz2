@@ -103,7 +103,7 @@ class FixtureIntegrity(unittest.TestCase):
 
     def test_pins_and_digests_verify(self):
         items = loaded()
-        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313"})
+        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313", "#3255 r1"})
         for ev, _ in items.values():
             if ev.source == "#2313":  # digests verify; no structured commit identity exists
                 self.assertIsNone(ev.verified)
@@ -836,3 +836,138 @@ class CpuIsWeighed(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+INV = "decoder-composition--whole-output-first-touch-production"
+LEASE = {"holder": "claude-code", "mechanisms": ["decode-parallel-output-assembly"],
+         "question": "Production validation of 0a276e1a"}
+
+
+class CooperativeIntake(unittest.TestCase):
+    """Seam 3: a returned cooperative bundle enters the sensor from its raw samples."""
+
+    def setUp(self):
+        self.ev, self.ctx = loaded()["#3255 r1"]
+        self.item = next(i for i in json.loads((FIX / "manifest.json").read_text())["items"]
+                         if i["source"] == "#3255 r1")
+
+    def cell(self, corpus, threads, metric):
+        return next(c for c in self.ev.cells if (c.corpus, c.threads, c.metric) == (corpus, threads, metric))
+
+    def test_r1_reproduces_the_frozen_scorer(self):
+        # research/decode-parallel-prefault-output/score.py on the same bundle: RESCUE SPENT,
+        # failing only "CPU geo<=1.02 W10"; the table's geo means and intervals to 4 places.
+        ev = self.ev
+        self.assertEqual((ev.verdict, ev.verified, ev.parity, ev.errors_ok), ("FAIL", True, (3, 3), True))
+        self.assertEqual(ev.failed, (pt.Gate("wikidata", 10, "auxiliary"),))
+        for (corpus, t, metric), want in {("wikidata", 10, "wall"): (0.8177, 0.8074, 0.8281),
+                                          ("wikidata", 10, "cpu"): (1.0285, 1.0209, 1.0361),
+                                          ("wikidata", 4, "wall"): (1.0084, 0.9906, 1.0266),
+                                          ("random", 4, "rss"): (1.1375, 1.1301, 1.1449)}.items():
+            c = self.cell(corpus, t, metric)
+            self.assertEqual(tuple(round(x, 4) for x in (c.point, c.lo, c.hi)), want, (corpus, t, metric))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+
+    def _score(self, rule=None, mutate=None):
+        root = FIX
+        got = pt._bundle_members(root / self.item["files"]["bundle"][0],
+                                 {"plan.json", "identity.json", "roles.json", "completeness.json"})
+        plan = json.loads(got["plan.json"])
+        recs = [json.loads(got[k]) for k in sorted(got) if k.startswith("batch-")]
+        if mutate:
+            mutate(plan, recs)
+        it = self.item
+        return pt.from_cooperative(plan, recs, source="t", candidate=it["candidate"], base=it["base"],
+                                   ref_arm=it["ref_arm"], cand_arm=it["cand_arm"], corpora=it["corpora"],
+                                   rule=rule or it["rule"], verified=True)
+
+    def test_minimum_effect_stop_is_auxiliary_and_stops(self):
+        rule = copy.deepcopy(self.item["rule"])
+        rule["bounds"][0]["max"] = 0.80  # W10 median 0.8177 now above the minimum effect
+        ev = self._score(rule)
+        self.assertEqual(ev.verdict, "STOP")
+        self.assertTrue(all(g.kind == "auxiliary" for g in ev.failed))
+
+    def test_loss_and_primary_guard_keep_their_kinds(self):
+        rule = {"bounds": [
+            {"rule": 1, "corpus": "random", "threads": 10, "metric": "wall", "stat": "point", "max": 1.0,
+             "kind": "loss", "on_fail": "FAIL"},
+            {"rule": 2, "corpus": "text", "threads": 4, "metric": "wall", "stat": "point", "max": 1.0,
+             "kind": "guard", "on_fail": "FAIL"},
+            {"rule": 3, "corpus": "random", "threads": 10, "metric": "wall", "stat": "point", "max": 1.01,
+             "kind": "guard", "on_fail": "FAIL"}]}
+        kinds = [g.kind for g in self._score(rule).failed]
+        self.assertEqual(kinds, ["secondary-timing", "other", "auxiliary"])
+
+    def test_unverifiable_inputs_are_incomplete_never_partly_read(self):
+        def drop(plan, recs):
+            recs[1]["samples"].pop()
+        def foreign_hash(plan, recs):
+            recs[0]["samples"][0]["hash"] = "0" * 16
+        for mutate in (drop, foreign_hash):
+            ev = self._score(mutate=mutate)
+            self.assertEqual(ev.verdict, "INCOMPLETE", mutate.__name__)
+            self.assertEqual(ev.cells, ())
+        bad = {"bounds": [{"rule": 9, "corpus": "pattern", "threads": 10, "metric": "wall", "stat": "point",
+                           "max": 1.0, "kind": "loss", "on_fail": "FAIL"}]}
+        self.assertEqual(self._score(bad).verdict, "INCOMPLETE")
+        mib = {"bounds": [{"rule": 9, "corpus": "text", "threads": 4, "metric": "wall", "stat": "mib_spread",
+                           "max": 1.0, "kind": "memory", "on_fail": "FAIL"}]}
+        self.assertEqual(self._score(mib).verdict, "INCOMPLETE")
+
+    def test_tampered_bundle_is_unverified(self):
+        tmp = pathlib.Path(tempfile.mkdtemp())
+        try:
+            shutil.copytree(FIX, tmp / "fix")
+            m = json.loads((tmp / "fix" / "manifest.json").read_text())
+            m["items"] = [i for i in m["items"] if i["source"] == "#3255 r1"]
+            m["items"][0]["pin"] = "f" * 40
+            (tmp / "fix" / "manifest.json").write_text(json.dumps(m))
+            (ev, _), = pt.load_manifest(tmp / "fix")
+            self.assertIs(ev.verified, False)
+            bundle = tmp / "fix" / self.item["files"]["bundle"][0]
+            bundle.write_bytes(bundle.read_bytes() + b"\0")
+            (ev, _), = pt.load_manifest(tmp / "fix")
+            self.assertEqual((ev.verdict, ev.verified), ("INCOMPLETE", False))
+        finally:
+            shutil.rmtree(tmp)
+
+
+class InvestigationSuccessor(unittest.TestCase):
+    """A production route carried by a programme investigation, read from its lease."""
+
+    CLAIMS = {"decoder-composition": {"status": "open", "programme": True}}
+
+    def route(self, holds, **snap):
+        ev = aux()
+        ctx = ctx_for(ev, successors=[{"claim": INV, "pr": 3294, **snap}])
+        ctx = pt.live_context(ctx, claims=self.CLAIMS, all_holds=holds, live=_live)
+        return ctx, pt.classify(ev, ctx)
+
+    def test_live_hold_suppresses(self):
+        ctx, d = self.route({INV: ("s", {**LEASE, "live": True})})
+        self.assertEqual(ctx.successors[0]["status"], "open")
+        self.assertEqual((d.status, d.action), ("suppressed", f"{INV} held by claude-code; do not duplicate"))
+
+    def test_released_lease_names_its_exact_reentry(self):
+        _ctx, d = self.route({INV: ("s", {**LEASE, "live": False})})
+        self.assertEqual(d.status, "signal")
+        self.assertIn("`frontier.py claim decoder-composition --investigation whole-output-first-touch-production"
+                      " --mechanism decode-parallel-output-assembly", d.action)
+
+    def test_never_acquired_is_unobserved(self):
+        _ctx, d = self.route({})
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("unknown: successor state unobserved", d.action)
+
+    def test_recorded_disposition_is_terminal(self):
+        _ctx, d = self.route({INV: ("s", {**LEASE, "live": True})}, disposition="#3294 merged at abc")
+        self.assertEqual(d.status, "suppressed")
+        self.assertIn("(recorded) #3294 merged at abc", " ".join(d.reasons))
+
+    def test_a_double_dash_card_id_without_programme_is_a_card(self):
+        claims = {"decoder-composition": {"status": "open"}}  # not a programme
+        ev = aux()
+        ctx = pt.live_context(ctx_for(ev, successors=[{"claim": INV}]), claims=claims, all_holds={},
+                              live=_live)
+        self.assertNotIn("investigation", ctx.successors[0])

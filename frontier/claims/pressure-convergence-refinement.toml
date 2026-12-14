@@ -105,6 +105,15 @@ returned results. This seam owns (1) and (2) and records (3) with its exact next
 earlier seams (editorial fingerprinting; convergence sensing in swarm.py/frontier.py) re-widen
 owned_paths when taken; their scope and the frozen stop_test and done_when are unchanged.
 
+Seam 3, cooperative intake, 14 December 2026 (master 5a951d2d; owner direction #3311 item 4,
+"reliable ingestion of fresh benchmark evidence"; delta 2026-12-14-tradeoff-cooperative-intake.md):
+a `cooperative` manifest adapter reads a returned bench/cooperative bundle from its raw samples
+(verify_grid first; paired geo-mean cells; the registration's frozen bounds transcribed with
+declared kinds), and successors may be programme investigations read from their leases. First
+item: whole-output first-touch r1 (0a276e1a), successor the live production investigation for
+#3294. The amended rule-4 implementation itself is #3313 (performance-tradeoff-pressure), reviewed
+here under O2 rather than duplicated. Frozen stop_test and done_when unchanged.
+
 Freeze paired prospective fixtures: (a) one participant can dispose of a bounded set of routine records without weakening ownership/review or duplicating receipts, and a contention loser does not redo another participant's work; (b) unchanged disposition, irrelevant shared changes and unchanged full-cap blockage do not re-attract, but material change and available admission do; (c) replay #1940 with exact current and frozen-control diffs, preserve legitimate evidence, show a research action becoming acquirable or the precise remaining blocker; (d) separate evidenced admin and research eligibility without inferred headroom, arbitrary quotas or a global pause; (e) report before/after acquirable research actions, admin obligations resolved per contribution, unique versus repeated dispositions and observed latency where available, not inferred tokens. Prior frozen stop_test is unchanged. One cohesive repair, smallest safe seam first.
 
 """
