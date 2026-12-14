@@ -201,7 +201,10 @@ def _screen(ev, cls, ctx):
              if g.kind in ("memory", "correctness")]
     if hard:
         return _d(ev, cls, "none", ["hard failure decides: " + "; ".join(hard)])
-    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric in TIMING
+    # §2d (13 December 2026, prospective): CPU time is a cost to weigh, not a primary loss;
+    # only evidence scored under a policy revision naming §2d is read that way.
+    timing = ("wall",) if "§2d" in (ev.policy or "") else TIMING
+    harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric in timing
             and not c.control and c.harm]
     harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
     if harm and cls == "auxiliary" and ev.instrument == "local":
@@ -285,6 +288,8 @@ def _auxiliary(ev, ctx):
     if secondary:  # a standing rule 3 weighing, not an auxiliary veto
         return "unknown", reasons + ["standing §2 rule 3 secondary weighing applies: "
                                      + "; ".join(c.label for c in secondary)], risks, None
+    risks += [f"§2d CPU cost to weigh against the wall gain (conservative ends, not a veto): {c.label}"
+              for c in ev.cells if c.metric == "cpu" and not c.control and c.lo > 1.0]
     if ev.instrument == "local":
         risks.append("local diagnostic: standing acceptance is the paired CI/native bench under "
                      "§1–2; never merge on this run alone")
@@ -459,7 +464,18 @@ def project(items):
         if ev.identity in seen:
             continue
         seen.add(ev.identity)
-        out.append(classify(ev, ctx))
+        d = classify(ev, ctx)
+        if d.status == "none" and any(a.get("candidate") == ev.candidate for a in ctx.authorisations):
+            # Owner direction 14 December (#3288): an owner-authorised candidate keeps a live path
+            # or an explicit evidence-based reason not to ship; it never silently leaves the brief.
+            # Display only: the classification and its reasons are unchanged.
+            memory = any("memory guard" in r for r in d.reasons)
+            d = dataclasses.replace(d, status="blocked", action=(
+                "owner-authorised candidate held by the reason below; resolve it through the "
+                "authorised route, never by this signal"
+                + ("; PERFORMANCE-POLICY §2 rule 4: peak RSS beyond 10% is a trigger for the "
+                   "integrating author's weighing (or narrowing the route), not a ban" if memory else "")))
+        out.append(d)
     return out
 
 
@@ -743,7 +759,101 @@ def from_pooled_runs(runs, parity_rows, *, rule, source, candidate, base, verifi
                     failed=tuple(dict.fromkeys(failed)), controls_declared=bool(ctl), policy=policy)
 
 
-_TARGET_ADAPTERS = ("gate-summary", "findings-summary")
+# Two-sided 97.5% t quantiles, df 1..30 (bench/coop_decoder.py T975; the cooperative scorers' interval).
+_T975 = (12.706, 4.303, 3.182, 2.776, 2.571, 2.447, 2.365, 2.306, 2.262, 2.228, 2.201, 2.179,
+         2.160, 2.145, 2.131, 2.120, 2.110, 2.101, 2.093, 2.086, 2.080, 2.074, 2.069, 2.064,
+         2.060, 2.056, 2.052, 2.048, 2.045, 2.042)
+
+
+def _geo_t(xs):
+    """Geometric mean and 95% t-interval, as bench/coop_decoder.geo_ci (the frozen scorers' rule)."""
+    import math
+    import statistics
+    logs = [math.log(x) for x in xs]
+    m = statistics.fmean(logs)
+    h = _T975[min(len(logs) - 1, len(_T975)) - 1] * statistics.stdev(logs) / math.sqrt(len(logs))
+    return math.exp(m), math.exp(m - h), math.exp(m + h)
+
+
+def _corpus(path):
+    return path.rsplit("/", 1)[-1].split(".", 1)[0]
+
+
+def from_coop_grid(plan, batches, identity, *, rule, source, candidate, base, verified,
+                   digests=(), policy=None):
+    """A registered cooperative i9 grid (``bench/cooperative``): raw per-run samples by batch.
+
+    Pairs are (batch, round, file, threads) with both ``rule.ref``/``rule.cand`` arms; each
+    ratio is the t-interval geometric mean the frozen scorers use. ``rule`` carries the
+    registered terms: ``decision`` {corpus, threads, median_max}, ``bounds`` [{corpus, threads,
+    metric, max}] (bounds on the geometric-mean point), ``guards`` {corpora, point_max} on wall
+    and ``rss_delta_mib_max``. Under PERFORMANCE-POLICY §2d (13 December 2026, prospective) a
+    missed CPU bound is an auxiliary target, never a standing gate; it applies only when the
+    item's policy revision names §2d. Wall and RSS bounds keep their §2 kinds.
+    """
+    import statistics
+    ref, cand = rule["ref"], rule["cand"]
+    ok = (identity.get("pin") == candidate and len(batches) == plan.get("batches")
+          and (plan.get("roles") or {}).get("candidate") == rule.get("registered_candidate"))
+    pairs, rows = {}, []
+    for b, rec in enumerate(batches):
+        for smp in rec.get("samples", []):
+            rows.append(smp)
+            key = (_corpus(smp["file"]), int(smp["threads"]), b, smp["round"])
+            pairs.setdefault(key, {})[smp["arm"]] = smp
+    series = {}
+    for (corpus, threads, _b, _r), v in pairs.items():
+        if ref in v and cand in v:
+            series.setdefault((corpus, threads), []).append(v)
+    cells, medians, rss_delta = [], {}, {}
+    for (corpus, threads), ps in sorted(series.items()):
+        walls = [p[cand]["wall"] / p[ref]["wall"] for p in ps]
+        medians[(corpus, threads)] = statistics.median(walls)
+        rss_delta[(corpus, threads)] = (max(p[cand]["rss_kb"] for p in ps)
+                                        - min(p[ref]["rss_kb"] for p in ps)) / 1024
+        for metric, key in (("wall", "wall"), ("cpu", "cpu"), ("rss", "rss_kb")):
+            g, lo, hi = _geo_t([p[cand][key] / p[ref][key] for p in ps])
+            cells.append(Cell(corpus, threads, metric, g, lo, hi, scope=f"n={len(ps)}"))
+    by = {(c.corpus, c.threads, c.metric): c for c in cells}
+    section_2d = "§2d" in (policy or "")
+    failed = []
+    dec = rule["decision"]
+    dcell = (dec["corpus"], int(dec["threads"]))
+    if medians.get(dcell, 9.0) > dec["median_max"]:
+        hi = by[(*dcell, "wall")].hi if (*dcell, "wall") in by else 9.0
+        failed.append(Gate(*dcell, "auxiliary" if hi < 1.0 else "primary-timing"))
+    for bnd in rule.get("bounds", ()):
+        c = by.get((bnd["corpus"], int(bnd["threads"]), bnd["metric"]))
+        if c is None:
+            failed.append(Gate(bnd["corpus"], int(bnd["threads"]), "other"))  # missing: fails closed
+        elif c.point > bnd["max"]:
+            kind = ("auxiliary" if bnd["metric"] == "cpu" and section_2d else
+                    "primary-timing" if c.corpus in PRIMARY and c.harm else "other")
+            failed.append(Gate(c.corpus, c.threads, kind))
+    grd = rule.get("guards") or {}
+    for c in cells:
+        if c.corpus in grd.get("corpora", ()) and c.metric == "wall" and c.point > grd["point_max"]:
+            kind = ("primary-timing" if c.corpus in PRIMARY and c.harm else
+                    "auxiliary" if c.corpus in SECONDARY and c.point <= SECONDARY_GUARD else
+                    "secondary-timing" if c.corpus in SECONDARY else "other")
+            failed.append(Gate(c.corpus, c.threads, kind))
+    if any(d > rule["rss_delta_mib_max"] for d in rss_delta.values()):
+        failed += [Gate(k[0], k[1], "memory") for k, d in rss_delta.items()
+                   if d > rule["rss_delta_mib_max"]]
+    hashes = {}
+    for r in rows:
+        hashes.setdefault(r["file"], set()).add(r.get("hash"))
+    good = sum(1 for r in rows if r.get("hash") and len(hashes[r["file"]]) == 1
+               and r.get("termination") == "success")
+    errors_ok = all(not r.get("err") and r.get("termination") == "success" for r in rows)
+    verdict = "FAIL" if failed else "PASS"
+    return Evidence(source=source, instrument="target", verdict=verdict, candidate=candidate,
+                    base=base, verified=bool(verified and ok), digests=tuple(digests),
+                    parity=(good, len(rows)), errors_ok=errors_ok, cells=tuple(cells),
+                    failed=tuple(dict.fromkeys(failed)), policy=policy)
+
+
+_TARGET_ADAPTERS = ("gate-summary", "findings-summary", "coop-grid")
 
 
 def _text(path):
@@ -768,7 +878,7 @@ def load_manifest(root):
     out = []
     for it in manifest["items"]:
         try:
-            ev = _manifest_evidence(root, it, manifest.get("policy"))
+            ev = _manifest_evidence(root, it, it.get("policy", manifest.get("policy")))
         except (KeyError, TypeError, ValueError, OSError) as exc:  # malformed: fail closed
             ev = Evidence(source=str(it.get("source", "?")), instrument="target" if it.get("adapter")
                           in _TARGET_ADAPTERS else "local", verdict="INCOMPLETE",
@@ -835,6 +945,11 @@ def _manifest_evidence(root, it, policy):
         return from_pooled_runs(runs, parity, rule=it["rule"], source=it["source"],
                                 candidate=it["candidate"], base=it["base"],
                                 verified=None if ok else False, digests=digests, policy=policy)
+    if it["adapter"] == "coop-grid":
+        batches = [load_json(files[name]) for name in it["batches"]]
+        return from_coop_grid(load_json(files["plan"]), batches, load_json(files["identity"]),
+                              rule=it["rule"], source=it["source"], candidate=it["candidate"],
+                              base=it["base"], verified=ok, digests=digests, policy=policy)
     if it["adapter"] != "paired-summary":
         raise ValueError(f"unknown adapter {it['adapter']!r}")
     inputs = load_json(files["inputs"])

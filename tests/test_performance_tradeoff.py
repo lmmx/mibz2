@@ -103,7 +103,7 @@ class FixtureIntegrity(unittest.TestCase):
 
     def test_pins_and_digests_verify(self):
         items = loaded()
-        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313"})
+        self.assertEqual(set(items), {"#1819", "#2274", "#1795", "#2313", "#3255"})
         for ev, _ in items.values():
             if ev.source == "#2313":  # digests verify; no structured commit identity exists
                 self.assertIsNone(ev.verified)
@@ -765,6 +765,79 @@ class LiveContext(unittest.TestCase):
         broken = pt.format_tradeoff(object(), claims, {})
         self.assertEqual(len(broken), 3)
         self.assertIn("UNKNOWN: trade-off reader unavailable", broken[-1])
+
+
+C3255 = "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1"
+
+
+class CoopGrid3255(unittest.TestCase):
+    """#3255: whole-output first-touch r1, owner-authorised (#3257, §2b/§2d).
+
+    Never on the brief before tradeoff-pressure-live-evidence: the reader failed at import,
+    and the manifest predated the result.
+    """
+
+    def ev(self):
+        return loaded()["#3255"]
+
+    def test_reproduces_the_frozen_r1_table(self):
+        ev, _ = self.ev()
+        by = {(c.corpus, c.threads, c.metric): c for c in ev.cells}
+        w, c = by[("wikidata", 10, "wall")], by[("wikidata", 10, "cpu")]
+        self.assertEqual((round(w.point, 3), round(w.lo, 3), round(w.hi, 3)), (0.818, 0.807, 0.828))
+        self.assertEqual((round(c.point, 4), round(c.lo, 3), round(c.hi, 3)), (1.0285, 1.021, 1.036))
+        self.assertEqual(ev.parity, (192, 192))
+        self.assertTrue(ev.verified and ev.errors_ok)
+        self.assertEqual(ev.instrument, "target")
+
+    def test_missed_cpu_bound_is_auxiliary_only_under_2d(self):
+        ev, _ = self.ev()
+        self.assertEqual(ev.verdict, "FAIL")
+        self.assertEqual(ev.failed, (pt.Gate("wikidata", 10, "auxiliary"),))
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            m = json.loads((root / "manifest.json").read_text())
+            item = next(i for i in m["items"] if i["source"] == "#3255")
+            item["policy"] = "docs/team/PERFORMANCE-POLICY.md §2b (2 December 2026)"
+            (root / "manifest.json").write_text(json.dumps(m))
+            old = {e.source: e for e, _ in pt.load_manifest(root)}["#3255"]
+        # Before §2d a CPU interval wholly above parity on a primary corpus fails closed.
+        self.assertEqual(old.failed, (pt.Gate("wikidata", 10, "primary-timing"),))
+        self.assertNotEqual(pt.evidence_class(old), "auxiliary")
+
+    def test_tampered_sample_fails_verification(self):
+        with tempfile.TemporaryDirectory() as d:
+            root = pathlib.Path(d) / "fx"
+            shutil.copytree(FIX, root)
+            path = root / "3255" / "batch-0001.json"
+            path.write_text(path.read_text().replace('"wall": 0.1', '"wall": 0.2', 1))
+            ev = {e.source: e for e, _ in pt.load_manifest(root)}["#3255"]
+        self.assertIs(ev.verified, False)
+        self.assertEqual(ev.verdict, "INCOMPLETE")
+
+    def test_owner_authorised_hard_stop_is_visible_with_its_reason(self):
+        ev, ctx = self.ev()
+        d = pt.project([(ev, ctx)])[0]
+        self.assertEqual(d.status, "blocked")
+        self.assertIn("memory guard", d.reasons[0])
+        self.assertIn("§2 rule 4", d.action)
+        lines = pt.format_lines([d])
+        self.assertTrue(lines[2].startswith("- BLOCKED auxiliary #3255 @ 0a276e1a2ae1"), lines)
+        # Without an owner authorisation for this exact candidate the same facts stay hidden.
+        ctx.authorisations = [{"candidate": OTHER}]
+        self.assertEqual(pt.project([(ev, ctx)])[0].status, "none")
+        self.assertEqual(pt.format_lines([pt.project([(ev, ctx)])[0]])[-1], "- nothing sensed")
+
+    def test_cpu_cost_is_named_for_weighing_when_the_screen_passes(self):
+        ev, ctx = self.ev()
+        light = tuple(dataclasses.replace(c, point=1.0, lo=0.99, hi=1.01) if c.metric == "rss" else c
+                      for c in ev.cells)
+        d = pt.classify(dataclasses.replace(ev, cells=light), ctx)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertTrue(any(r.startswith("§2d CPU cost to weigh") and "wikidata/10" in r
+                            for r in d.risks), d.risks)
 
 
 if __name__ == "__main__":

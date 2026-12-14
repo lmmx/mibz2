@@ -1,0 +1,1 @@
+{"affinity": [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19], "host": "louis-3xs", "kernel": "6.8.0-57-generic", "machine": "x86_64", "pin": "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1", "python": "3.12.2 | packaged by conda-forge | (main, Feb 16 2024, 20:50:58) [GCC 12.3.0]", "registration": "f07854edb48733bd7384c05f2b1441d9a1dd0e07c343ca1cf86db6775032780a"}

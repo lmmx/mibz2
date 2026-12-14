@@ -58,13 +58,13 @@
             "cells": [
               "pattern/1"
             ],
-            "ref": "PERFORMANCE-POLICY \u00a72a initial application"
+            "ref": "PERFORMANCE-POLICY §2a initial application"
           }
         ],
         "current": {
           "candidate": "0e422376d2abf3317c20c05d1ec106402bc8cdf5",
           "base": "a176654b8c45a3b6c811d9f7d4dea962987cd507",
-          "observed": "authorised exact candidate (PERFORMANCE-POLICY \u00a72a); PR #1819 closed, branch kept"
+          "observed": "authorised exact candidate (PERFORMANCE-POLICY §2a); PR #1819 closed, branch kept"
         }
       }
     },
@@ -260,6 +260,94 @@
           "base": "59065a5b73c5406e8c035a0e6b5136df929b39c8",
           "observed": "owner-authorised guarded V2 (PERFORMANCE-POLICY s2b); V1 ff332dbb is what runs 1-2 measured"
         }
+      }
+    },
+    {
+      "source": "#3255",
+      "adapter": "coop-grid",
+      "policy": "docs/team/PERFORMANCE-POLICY.md §2b and §2d (13 December 2026, master bee9c2e0)",
+      "candidate": "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1",
+      "base": "840f6722e3f0ce67050dd869c0595604ec3f8ded",
+      "archive": {
+        "ref": "origin/evidence bdc0f4c237f372301ba5cd0031b85b167a87235e",
+        "path": "bench-whole-output-prefault-r1-i9/20261213T193843Z-0a276e1a2ae1-batch-0001.tar.gz",
+        "sha256": "9b3448b1fc438ac4521c1dc568e702c91cb5a4212f67fb82e98c4d2b990e6b39",
+        "members": "20261213T193843Z-0a276e1a2ae1-batch-0001/{plan.json,identity.json,batch-0000.json,batch-0001.json,outcome.txt}"
+      },
+      "files": {
+        "plan": [
+          "3255/plan.json",
+          "a25c0edf7718ecdd46c86698475f3d0e7e9da115c0849b7191383130d542aadd"
+        ],
+        "identity": [
+          "3255/identity.json",
+          "0569435c73baac31cdd8442d9f3942aa08e328aafa61eef922a17ea028cc4419"
+        ],
+        "batch0": [
+          "3255/batch-0000.json",
+          "13c2eea9514e7e2049e1a75d0e7047472240c07baaee41a7967f668a174e2e40"
+        ],
+        "batch1": [
+          "3255/batch-0001.json",
+          "2ac8ea21d951fac3e3f9c3ad362acc23fda92571868887dc0d2eca488a8e1d51"
+        ],
+        "outcome": [
+          "3255/outcome.txt",
+          "aedc828457ffa60505324b36410a5d2ab27a42bb6f9605929d11a4df3a2b1fa3"
+        ]
+      },
+      "batches": [
+        "batch0",
+        "batch1"
+      ],
+      "rule": {
+        "note": "research/decode-parallel-prefault-output/README.md rescue r1 rule, frozen 8 December; reproduced by score.py",
+        "ref": "mibz2-whole-append",
+        "cand": "mibz2-whole",
+        "registered_candidate": "874aca16ee51b605f5e83d7f9e3bfc063f6eca1b",
+        "decision": {
+          "corpus": "wikidata",
+          "threads": 10,
+          "median_max": 0.98
+        },
+        "bounds": [
+          {
+            "corpus": "wikidata",
+            "threads": 10,
+            "metric": "cpu",
+            "max": 1.02
+          },
+          {
+            "corpus": "wikidata",
+            "threads": 4,
+            "metric": "cpu",
+            "max": 1.02
+          }
+        ],
+        "guards": {
+          "corpora": [
+            "text",
+            "random"
+          ],
+          "point_max": 1.05
+        },
+        "rss_delta_mib_max": 48
+      },
+      "context": {
+        "current": {
+          "candidate": "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1",
+          "base": "840f6722e3f0ce67050dd869c0595604ec3f8ded"
+        },
+        "origin": "decode-parallel-prefault-output",
+        "successors": [],
+        "target_verdicts": {},
+        "authorisations": [
+          {
+            "owner": "#3257 (docs/journal/decisions.md 2026-12-13; #3288)",
+            "candidate": "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1",
+            "route": "§1–2 production validation and C6 adoption"
+          }
+        ]
       }
     }
   ],
