@@ -4,8 +4,8 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1
-status = "done"
-pr = 3221
+status = "open"
+pr = 0
 depends_on = ["bootstrap-recovery-admission"]
 owned_paths = ["frontier/tools/performance_tradeoff.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", ".github/workflows/frontier.yml", "frontier/tools/pressure_relief.py", "tests/test_pressure_relief.py"]
 mechanisms = ["performance-tradeoff-pressure"]
@@ -229,6 +229,23 @@ guarded hook in `pressure_relief.brief_lines` classifies the pinned manifest aga
 Live replay: #1819 is discharged by `segmented-scratch-rss-trim-rescue` (done, #2341).
 Independent review of the auxiliary class's gate semantics was done by this session
 (not its author); the activation itself awaits an independent exact-head review.
+
+Reopened, 14 December 2026 (master bee9c2e0; owner direction #3288, decisions.md
+2026-12-14; delta 2026-12-14-performance-tradeoff-pressure-reopen.md). The activation
+never reached a reader: `brief` prints "UNKNOWN: trade-off reader unavailable
+(AttributeError)" on every run. `pressure_relief.brief_lines` loads
+`performance_tradeoff.py` through `spec_from_file_location` without registering the
+module in `sys.modules`; under `from __future__ import annotations` the module's frozen
+dataclasses look their module up there and raise. The library tests import it normally,
+so CI stayed green, and the #3221 live replay called the projection directly. Repair
+within this scope: register the module before executing it, add a regression test that
+loads it exactly as the brief does and asserts the section is not UNKNOWN, and confirm
+the live section. Then, as #3288 directs, record why the pinned manifest cannot carry
+new positive results (0a276e1a #3255; OSF whole-block pool #3246): it holds only
+hand-pinned fixtures, so a result enters only if someone adds it. Extending ingestion
+to the authenticated evidence adapters already present is the next step here; the
+production obligations themselves stay on their own claims. Frozen stop_test,
+done_when, priority and depends_on unchanged.
 
 """
 why = """
