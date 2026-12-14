@@ -5,11 +5,11 @@
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "18:09Z check: archived peer 4 (0.5.26 changelog/Release notes, driver lock, #3318 merged; hold released) and peer 6 (#3297 closed as superseded, #3361; duplicate History card dropped, draft preserved; holds released), both unpushed_work false. Remaining 4 active with live holds: pool-lent-bzreader, whole-output-timing-fidelity, history-whole-output-interactive, whole-output-parallel-placement. Deadline 19:39:25Z. native archives=2; verified terminal retirements=2; outstanding custody=4",
+  "reason": "18:14Z check: peers 1 (#3357), 2 (#3360), 5 (#3364) idle awaiting CI on their own PRs (pending), holds live; peer 3 building production placement assembler (#3362 admitted). None terminal. Deadline 19:39:25Z. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
   "unarchived": 4,
-  "updated_at": "2026-12-14T18:08:34Z"
+  "updated_at": "2026-12-14T18:14:36Z"
 }
