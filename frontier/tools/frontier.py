@@ -3701,10 +3701,11 @@ def cited_runs(run_ids, ref="origin/master"):
     rc, paths = git(*args, ref, "--", "frontier/deltas/*.md")
     if rc not in (0, 1):
         return None
-    if rc == 1:
-        return set()
+    commits = _evidence_commits(run_ids, deltas_ref=ref)
+    if commits is None:
+        return None
     found = set()
-    for path in paths.splitlines():
+    for path in sorted(set(paths.splitlines() if rc == 0 else ()) | commits["paths"]):
         rc, body = git("show", path)
         if rc:
             return None
@@ -3720,7 +3721,47 @@ def cited_runs(run_ids, ref="origin/master"):
             token = stamp if re.search(r"\d{8}T\d{6}Z", stamp) else run
             if re.search(r"(?<![\w.-])" + re.escape(token) + r"(?![\w-])", ev):
                 found.add(run)
+            # ... or the exact origin/evidence commit that published this run's bundle
+            # (at least 8 hex digits), as adoption deltas usually cite it.
+            sha = commits["by_run"].get(run)
+            if sha and any(sha.startswith(h.lower()) for h in
+                           re.findall(r"(?<![0-9A-Za-z])([0-9a-f]{8,40})(?![0-9A-Za-z])", ev)):
+                found.add(run)
     return found
+
+
+def _evidence_commits(run_ids, ref="origin/evidence", deltas_ref="origin/master"):
+    """{"by_run": {run: full sha}, "paths": delta paths citing one of them}, or None.
+
+    A run's evidence commit is the one origin/evidence commit whose subject is exactly
+    `evidence: <run>`; a run with none or several has no commit identity here. Unreadable
+    history fails closed (None), never as "uncited".
+    """
+    wanted = set(run_ids)
+    by_run, seen = {}, {}
+    if not wanted:
+        return {"by_run": {}, "paths": set()}
+    rc, log = git("log", "--format=%H %s", ref)
+    if rc:
+        return {"by_run": {}, "paths": set()} if rc == 128 else None
+    for line in log.splitlines():
+        sha, _, subject = line.partition(" ")
+        if subject.startswith("evidence: "):
+            run = subject[len("evidence: "):].strip()
+            if run in wanted:
+                seen[run] = seen.get(run, 0) + 1
+                by_run[run] = sha.lower()
+    by_run = {r: s for r, s in by_run.items() if seen[r] == 1}
+    paths = set()
+    if by_run:
+        args = ["grep", "-l", "-F"]
+        for sha in sorted(set(by_run.values())):
+            args += ["-e", sha[:8]]
+        rc, out = git(*args, deltas_ref, "--", "frontier/deltas/*.md")
+        if rc not in (0, 1):
+            return None
+        paths = set(out.splitlines()) if rc == 0 else set()
+    return {"by_run": by_run, "paths": paths}
 
 
 def workstation_ledger(queue_state):

@@ -7133,12 +7133,50 @@ class TestPrototypeSupply(unittest.TestCase):
             if verdict:
                 body += f"verdict: {verdict}\n"
             body += f"\nPending mention: {run}\n"
-            with mock.patch.object(self.mod, "git", side_effect=[
-                (0, "origin/master:frontier/deltas/result.md"), (0, body)
-            ]):
+            with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body)):
                 self.assertEqual(self.mod.cited_runs([run]), expected)
         with mock.patch.object(self.mod, "git", return_value=(128, "unreadable")):
             self.assertIsNone(self.mod.cited_runs([run]))
+
+    @staticmethod
+    def _fake_git(body, evidence_log="", stamp_hit=True):
+        """git for cited_runs: stamp grep, evidence-commit log, commit grep, show."""
+        path = "origin/master:frontier/deltas/result.md"
+
+        def git(*args):
+            if args[0] == "log":
+                return 0, evidence_log
+            if args[0] == "grep":
+                needles = [args[i + 1] for i, a in enumerate(args) if a == "-e"]
+                return (0, path) if (stamp_hit if not evidence_log else
+                                     any(n in body for n in needles)) else (1, "")
+            if args[0] == "show":
+                return 0, body
+            raise AssertionError(args)
+        return git
+
+    def test_readback_may_cite_the_runs_exact_evidence_commit(self):
+        # Adoption deltas cite origin/evidence commits, not bundle names (a6a-v2, #2663).
+        run = "bench-x/20261207T040124Z-e1987dc1ef68-batch-0002"
+        sha = "fd7a87a0" + "1" * 32
+        log = f"{sha} evidence: {run}\n{'2' * 40} evidence: bench-x/other\n"
+        for outcome, evidence, expected in (
+            ("done", f"origin/evidence fd7a87a0 (Wikidata), bench-x at e1987dc1", {run}),
+            ("done", f"origin/evidence {sha}", {run}),
+            ("partial", "origin/evidence fd7a87a0", set()),   # no verdict: not a readback
+            ("done", "origin/evidence fd7a87a", set()),        # 7 digits: too short
+            ("done", "origin/evidence fd7a87a0ff", set()),     # not this commit's prefix
+            ("done", "origin/evidence 22222222", set()),       # another run's commit
+        ):
+            body = f"claim: c\nby: peer\noutcome: {outcome}\nevidence: {evidence}\n"
+            with mock.patch.object(self.mod, "git",
+                                   side_effect=self._fake_git(body, evidence_log=log)):
+                self.assertEqual(self.mod.cited_runs([run]), expected, evidence)
+        # a run published by two evidence commits has no single identity: never cited by sha
+        body = f"claim: c\nby: peer\noutcome: done\nevidence: origin/evidence fd7a87a0\n"
+        dup = log + f"{sha} evidence: {run}\n"
+        with mock.patch.object(self.mod, "git", side_effect=self._fake_git(body, evidence_log=dup)):
+            self.assertEqual(self.mod.cited_runs([run]), set())
 
     def test_readback_bundle_must_be_final_candidate_and_checksum_valid(self):
         qs = _qs(ready={"bench-old": FAKE_PIN}, evidence={"old": [FAKE_PIN]})
