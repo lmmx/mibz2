@@ -767,5 +767,63 @@ class LiveContext(unittest.TestCase):
         self.assertIn("UNKNOWN: trade-off reader unavailable", broken[-1])
 
 
+C0A27 = "0a276e1a2ae1f0aa5fe681b0208c5b857f87f5e1"
+
+
+def first_touch(**kw):
+    """A target STOP shaped like the whole-output first-touch r1 readback (#3255; §2d example)."""
+    base = dict(
+        source="synthetic", instrument="target", verdict="STOP", candidate=C0A27, base="b" * 40,
+        verified=True, parity=(48, 48), errors_ok=True,
+        cells=(cell("wikidata", 10, "wall", 0.818, 0.807, 0.828),
+               cell("wikidata", 10, "cpu", 1.0285, 1.021, 1.036),
+               cell("wikidata", 10, "rss", 1.004, 1.001, 1.007),
+               cell("wikidata", 4, "wall", 1.008, 0.995, 1.021),
+               cell("wikidata", 4, "cpu", 1.008, 0.996, 1.020),
+               cell("text", 4, "wall", 1.016, 0.995, 1.037),
+               cell("text", 4, "cpu", 1.053, 1.031, 1.076),
+               cell("random", 4, "wall", 1.016, 1.007, 1.026),
+               cell("random", 10, "wall", 1.024, 1.011, 1.037)),
+        failed=(pt._finding_gate("rule 5: mibz2/wikidata/10 cpu 1.0285 > 1.02"),))
+    base.update(kw)
+    return pt.Evidence(**base)
+
+
+class CpuIsWeighed(unittest.TestCase):
+    """PERFORMANCE-POLICY §2d: a registered CPU bound is auxiliary; primary CPU cost is weighed."""
+
+    def test_cpu_bounds_are_auxiliary_wall_bounds_keep_their_kind(self):
+        self.assertEqual(pt._finding_gate("rule 5: mibz2/wikidata/10 cpu 1.0285 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 5: mibz2/random/4 cpu 1.031 > 1.02").kind, "auxiliary")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/wikidata/10 wall 1.03 > 1.02").kind, "other")
+        self.assertEqual(pt._finding_gate("rule 2: mibz2/wikidata/10 wall 1.03 > 1.0").kind, "primary-timing")
+
+    def test_first_touch_r1_is_a_signal_with_the_weighing(self):
+        ev = first_touch()
+        self.assertEqual(pt.evidence_class(ev), "auxiliary")
+        d = cl(ev)
+        self.assertEqual((d.status, d.route), ("signal", "production-admission"))
+        self.assertTrue(any("primary wall gain beyond noise: wikidata/10" in r for r in d.reasons))
+        self.assertIn("§2d weighing wikidata/10: conservative wall reduction 17.2% vs CPU increase 3.6%",
+                      d.risks)
+        self.assertTrue(any("no matching wall gain" in r and "text/4 cpu" in r for r in d.risks))
+
+    def test_cpu_not_outweighed_is_unknown_not_signal(self):
+        cells = tuple(cell("wikidata", 10, "cpu", 1.06, 1.04, 1.08) if (c.corpus, c.threads, c.metric)
+                      == ("wikidata", 10, "cpu") else c for c in first_touch().cells)
+        cells = tuple(cell("wikidata", 10, "wall", 0.96, 0.94, 0.98) if (c.corpus, c.threads, c.metric)
+                      == ("wikidata", 10, "wall") else c for c in cells)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "unknown")
+        self.assertTrue(any("disproportionate" in r for r in d.reasons))
+
+    def test_primary_wall_loss_still_decides(self):
+        cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)
+        d = cl(first_touch(cells=cells))
+        self.assertEqual(d.status, "none")
+        self.assertIn("genuine primary loss", d.reasons[0])
+        self.assertIn("text/10 wall", d.reasons[0])
+
+
 if __name__ == "__main__":
     unittest.main()
