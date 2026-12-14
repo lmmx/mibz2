@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "checkpoint 00:43Z: peer 6 archived (idle, no leases, unpushed_work=false; its reader-repair branch claude/tradeoff-reader-repair @ d7f21fc7 preserved on origin and recorded with the sensor seam in the #3300 delta). Owner RSS direction relayed verbatim to all peers; \u00a72 rule 4 amendment #3300 open for independent review. 0.5.25 holder: \u00a73.5 preflight against py-0.5.24 VALID PASS at a69b94ad (re-judged by holder); recalibration readback 01:15Z. native archives=1; verified terminal retirements=1; outstanding custody=9",
+  "reason": "checkpoint 00:49Z: 9 in custody, none terminal (all waiting on CI or reviews). Merged: #3299 (reopen result-to-release), #3301 (stranded-results audit). Open: #3294 (0a276e1a production), #3295/#3292 (trade-off reader), #3300 (rule 4, review corrections applied, re-review pending). Duplicate i9 registrations #3296/#3297 (pool vs shipped) flagged to both authors to reconcile before queueing. native archives=1; verified terminal retirements=1; outstanding custody=9",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 9,
-  "updated_at": "2026-12-14T00:41:38Z"
+  "updated_at": "2026-12-14T00:49:03Z"
 }
