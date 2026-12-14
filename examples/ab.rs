@@ -1582,6 +1582,52 @@ fn decode(
             last();
             Ok(())
         }
+        // `decode_parallel`, the whole input in and one owned `Vec` of the whole output out, as
+        // Python's `mibz2.decompress` calls it: `mibz2-dp` the public entry point (the
+        // whole-block pool where `StreamDecoder::new` would build the measured i9's unpinned
+        // cell from ten threads, `parallel::pool_workers`, #3296), `mibz2-dp-stream` its stream
+        // decoder alone (`decode_parallel_stream`: the path everywhere else, and its fallback)
+        // `mibz2-dp-pool-from-N` is `mibz2-dp` refusing any run where the dispatch is not the
+        // registered one, the pool at N threads asked or more and the stream decoder below N,
+        // or where the pool fell back: so a screen of it cannot silently compare the stream
+        // decoder with itself. Every arm here observes the decoders it builds
+        // (`observe_builds`, a thread-local record), so the arms' timed work matches
+        a if a == "mibz2-dp" || a == "mibz2-dp-stream" || a.starts_with("mibz2-dp-pool-from-") => {
+            let from = match a.strip_prefix("mibz2-dp-pool-from-") {
+                Some(n) => Some(n.parse::<usize>().map_err(|_| format!("unknown arm {a}"))?),
+                None => None,
+            };
+            let data = std::fs::read(path).map_err(|e| e.to_string())?;
+            let (out, built) = mibz2::parallel::observe_builds(|| {
+                if a == "mibz2-dp-stream" {
+                    mibz2::decode_parallel_stream(&data, threads)
+                } else {
+                    mibz2::decode_parallel(&data, threads)
+                }
+            });
+            let out = out.map_err(|e| e.to_string())?;
+            if let Some(n) = from {
+                let pool = mibz2::parallel::pool_workers(
+                    threads,
+                    mibz2::Kernels::detect(),
+                    &mibz2::parallel::Machine::here(),
+                );
+                match (threads >= n, pool.is_some(), built.is_empty()) {
+                    (true, true, true) | (false, false, false) => {}
+                    (true, true, false) => return Err("the pool fell back".into()),
+                    _ => {
+                        return Err(format!(
+                            "the dispatch at {threads} threads is not the registered one \
+                             (pool from {n}): pool_workers {pool:?}, {} decoders built",
+                            built.len()
+                        ))
+                    }
+                }
+            }
+            h.update(&out);
+            last();
+            Ok(())
+        }
         "mibz2-oneshot" => {
             let data = std::fs::read(path).map_err(|e| e.to_string())?;
             let out = mibz2::decode(&data).map_err(|e| e.to_string())?;
