@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3340-pool-adaptive-dispatch"
+holder = "claude-code"
+instance = "ce3c411b9b3b84a8"
+session = "f65b2ad1dd39"
+claimed_at = "2026-12-14T14:22:38+00:00"
+expires = "2026-12-14T22:22:38+00:00"
+owned_paths = ["research/composition-probes/review-3340-pool-adaptive-dispatch/"]
+mechanisms = ["review-3340"]
+programmes = ["decoder-composition"]
+question = "Independent pre-queue review of #3340 at 368341b7466acf4b0fe01c2b3da2acfca495a5a8 (size-gated first-touch pool, candidate f6d79dc1, frozen §2c screen bench-pool-adaptive-dispatch-i9): FIT TO QUEUE or not."
+checkpoint = "work"
+base = "2738e48d95d15ecdc0c252f2f1bb295e688c96c8"
+released = false
