@@ -1929,6 +1929,55 @@ def main():
             absent=["ADOPTS BY TRADE"],
         )
     )
+    four = ("mibz2-oce-3-12", 4)
+    weighted = [*rcl_args(), "--primary-rule", "2026-12-14"]
+    results.append(
+        expect_low(
+            "recalibration (§2 rule 2 workload-weighted): pinned-4-shaped text loss adopts",
+            rcl({(*four, "wikidata-x4"): 0.67, (*four, "text"): 1.03}),
+            0,
+            [
+                "PERFORMANCE-POLICY §2 rule 2, workload-weighted: text wall loss beyond noise",
+                "inside the delegated envelope",
+                "VERDICT for mibz2-oce-3-12 at 4 threads: ADOPTS",
+                "THE CHOICE at 4 threads: mibz2-oce-3-12",
+            ],
+            args=weighted,
+            absent=["A FINDING, NOT ADOPTED"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration (default, absolute): the same text loss is a finding, not adopted",
+            rcl({(*four, "wikidata-x4"): 0.67, (*four, "text"): 1.03}),
+            0,
+            ["VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['text']"],
+            args=rcl_args(),
+            absent=["workload-weighted"],
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration (§2 rule 2 workload-weighted): pool-shaped text loss stays a finding",
+            rcl({(*eight, "wikidata-x4"): 0.94, (*eight, "text"): 1.16}),
+            0,
+            [
+                "outside the delegated envelope",
+                "VERDICT for mibz2-occ-8-32 at 10 threads: A FINDING, NOT ADOPTED",
+            ],
+            args=weighted,
+        )
+    )
+    results.append(
+        expect_low(
+            "recalibration (§2 rule 2 workload-weighted): a random loss is not weighed here",
+            rcl({(*four, "wikidata-x4"): 0.67, (*four, "random"): 1.03}),
+            0,
+            ["VERDICT for mibz2-oce-3-12 at 4 threads: A FINDING, NOT ADOPTED. A gain (Holm), but SLOWER on ['random']"],
+            args=weighted,
+            absent=["workload-weighted:"],
+        )
+    )
     results.append(
         expect_low(
             "recalibration: without --primary, memory above the gate is held",

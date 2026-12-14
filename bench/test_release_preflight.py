@@ -835,6 +835,33 @@ class ReleasePreflightFrozenFixtures(unittest.TestCase):
         self.assertTrue(free["pass"], free)
         self.assertEqual(free["memory_reports"], [])
 
+    def test_04c_primary_loss_is_workload_weighted(self) -> None:
+        """PERFORMANCE-POLICY §2 rule 2 (owner #3336): Wikidata precedence, a delegated envelope."""
+        # pinned-4-shaped: Wikidata 4T -33%, text 4T +3% -> delegated, reported, PASS
+        ok = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 4): 0.67, ("text", 4): 1.03})
+        )
+        self.assertTrue(ok["pass"], ok)
+        self.assertEqual(ok["regressions"], [])
+        self.assertIn("inside the delegated envelope", "\n".join(ok["primary_reports"]))
+        md = rp._format_markdown(ok, {"candidate": "c" * 40, "base": "b" * 40})
+        self.assertIn("accepted by §2 rule 2's delegated envelope", md)
+        # pool-shaped: Wikidata 10T -6%, text 10T +16% -> owner-reserved regression, FAIL
+        pool = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 10): 0.94, ("text", 10): 1.16})
+        )
+        self.assertFalse(pool["pass"])
+        self.assertIn("outside the delegated envelope", "\n".join(pool["regressions"]))
+        # any Wikidata loss is never delegated
+        wiki = rp.judge_runs(
+            make_paired_rows(wall_ratios={("wikidata", 2): 1.04, ("wikidata", 8): 0.70})
+        )
+        self.assertFalse(wiki["pass"])
+        self.assertIn("never delegated", "\n".join(wiki["regressions"]))
+        # a text loss with no substantial Wikidata gain stays a regression
+        bare = rp.judge_runs(make_paired_rows(wall_ratios={("text", 8): 1.03}))
+        self.assertFalse(bare["pass"])
+
     # ------------------------------------------------------------------
     # 5. Missing / unread / invalid / digest-mismatched / wrong-machine / self-declared PASS
     # ------------------------------------------------------------------

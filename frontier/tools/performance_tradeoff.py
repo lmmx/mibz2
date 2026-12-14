@@ -213,6 +213,8 @@ def _screen(ev, cls, ctx):
     harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall"
             and not c.control and c.harm]  # §2 rule 2 is wall time; CPU is weighed (§2d)
     harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
+    if _primary_weighing(ev)[0]:  # §2 rule 2 (workload-weighted): a text loss inside the envelope
+        harm = []
     if harm and cls == "auxiliary" and ev.instrument == "local":
         return _d(ev, cls, "unknown", [
             "local primary flag (not a standing verdict; §2: a flagged primary regression gets "
@@ -240,6 +242,42 @@ def _value(ev, *, beyond_noise):
     if ev.independent_gain:
         out.append(f"independently evidenced gain: {ev.independent_gain}")
     return out
+
+
+def _primary_tradeoff():
+    """bench/primary_tradeoff.py, the one definition of §2 rule 2's delegated envelope."""
+    import importlib.util
+    import pathlib
+    import sys
+    name = "_tradeoff_primary_rule"
+    if name not in sys.modules:
+        path = pathlib.Path(__file__).resolve().parents[2] / "bench" / "primary_tradeoff.py"
+        spec = importlib.util.spec_from_file_location(name, path)
+        mod = importlib.util.module_from_spec(spec)
+        sys.modules[name] = mod
+        spec.loader.exec_module(mod)
+    return sys.modules[name]
+
+
+def _primary_weighing(ev):
+    """§2 rule 2, workload-weighted (owner decision 14 December 2026): (delegated, lines).
+
+    Each measured arm scope's primary wall cells are assessed separately; the loss is delegated
+    only when every scope with a primary loss is inside the envelope (a text loss, no Wikidata
+    loss, a substantial and proportionate Wikidata gain). Otherwise nothing is delegated and the
+    loss stays decisive (``genuine primary loss``) or owner-reserved.
+    """
+    scopes = {}
+    for c in ev.cells:
+        if c.corpus in PRIMARY and c.metric == "wall" and not c.control:
+            scopes.setdefault(c.scope, []).append(
+                {"corpus": c.corpus, "threads": c.threads, "point": c.point, "lo": c.lo, "hi": c.hi})
+    results = [(scope, *_primary_tradeoff().assess(cells)) for scope, cells in sorted(scopes.items())]
+    if any(status == "owner" for _, status, _ in results):
+        return False, []
+    lines = [f"§2 rule 2 delegated{' (' + scope + ')' if scope else ''}: " + "; ".join(text)
+             for scope, status, text in results if status == "delegated"]
+    return bool(lines), lines
 
 
 def _memory(ev):
@@ -328,8 +366,8 @@ def classify(ev, ctx=None):
         d = _route(ev, cls, ctx, *_auxiliary(ev, ctx))
     else:
         d = _route(ev, cls, ctx, *_escalation(ev, ctx))
-    memory = _memory(ev)[1]
-    return dataclasses.replace(d, risks=d.risks + tuple(memory)) if memory else d
+    weighed = _primary_weighing(ev)[1] + _memory(ev)[1]
+    return dataclasses.replace(d, risks=d.risks + tuple(weighed)) if weighed else d
 
 
 def _auxiliary(ev, ctx):

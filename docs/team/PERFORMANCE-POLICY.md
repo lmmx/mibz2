@@ -30,7 +30,32 @@ The decoder exists mainly for Wikidata dumps and text-like data.
 A performance change is **accepted** on its CI paired bench when all of these hold:
 
 1. **A primary gain:** at least one primary corpus is faster in wall time beyond noise (its 95% interval excludes zero) at one or more thread counts.
-2. **No primary loss:** no primary corpus is slower beyond noise at any thread count.
+2. **Primary losses are weighed by workload, Wikidata first** (owner decision, 14 December 2026,
+   #3336; prospective). Wikidata is the principal workload and has precedence over the generic
+   `text` corpus. A statistically significant loss is not by itself a product-level reason to
+   reject a change; small costs on the less important primary workload must not routinely block a
+   substantially larger gain on the principal one.
+   - **No primary loss beyond noise:** accepted, as before.
+   - **Delegated envelope.** A `text` wall loss beyond noise is accepted by rule, and reported with
+     its thread counts, percentage and absolute milliseconds, when all of these hold:
+     - there is no Wikidata wall loss beyond noise at any thread count;
+     - every `text` cell is at most 5% slower (point estimate) at every thread count;
+     - some Wikidata cell is at least 5% faster beyond noise (any thread count; it need not be
+       where `text` loses);
+     - that cell's conservative gain (1 − its interval's upper end) is at least three times the
+       largest `text` loss (its point estimate − 1).
+   - **Owner-reserved:** any Wikidata loss beyond noise, and any `text` loss outside the envelope,
+     needs Louis's sign-off (the claim's `needs_louis`). The integrating author may defer or abandon
+     such a change without asking.
+   - Effect sizes, confidence, CPU (§2d) and memory (rule 4) are reported and weighed as this
+     section says; correctness, memory safety and bounded resources (§1) and independent review are
+     unchanged. One definition, `bench/primary_tradeoff.py`, is used by the §3.5 release judge, the
+     §5c recalibration scorer (`two_arm.py --primary-rule 2026-12-14`), new adoption scorers and the
+     trade-off sensor (§2a); a scorer frozen for an earlier registration keeps its frozen verdict,
+     and production admission is assessed under this rule.
+   - Calibration (the owner's cases): whole-output first-touch (Wikidata 0.77–0.78 at 8–20T against
+     `text` +1.4–3.3%) and the pinned-4 lazy 3/12 retune (Wikidata 0.67 against `text` 4T +3.2%) are
+     inside; the pool dispatch at 10T (Wikidata 0.94 against `text` +15.8%) is outside.
 3. **Bounded secondary losses:**
    - **Up to 5% slower** (point estimate, wall time) at any thread count: accepted, and listed in the PR.
    - **More than 5%, up to 10%:** accepted only if the PR shows the primary gain at that thread count is at least twice the loss. It must also say why the workload matters less.
@@ -90,7 +115,7 @@ A performance change is **accepted** on its CI paired bench when all of these ho
 **A memory gain is a gain** (Louis, 21 November 2026: "a major memory gain and no perf regression is also well worth shipping! Don't hold it"). A change that cuts memory without speeding the decoder up is **accepted** when all of these hold:
 
 1. **A primary memory gain:** peak RSS on a primary corpus falls by at least 10%, beyond noise (its 95% interval lies wholly below 0.90 of the base), at one or more thread counts where the new code runs. The measurement is a paired run that executes that code: CI's bench, a paired native end-to-end run reported in the PR (head against base, interleaved rounds, with an A/A control), or a workstation run (C5).
-2. **No primary loss:** no primary corpus is slower in wall time beyond noise at any thread count, in that run or on CI's paired bench.
+2. **No primary loss outside rule 2's delegated envelope:** a primary wall loss beyond noise, in that run or on CI's paired bench, is accepted only inside §2 rule 2's envelope. The envelope still needs its Wikidata wall gain; a memory gain does not stand in for it.
 3. **Bounded secondary losses**, as in rule 3 above.
 
 Such a change merges and releases like a speed gain (RELEASING §1). It is never held for want of a speed gain, and it needs no workstation run unless its memory gain appears only on the target machine. Where its code runs only at thread counts CI can't reach, as with the Open kernel at 6–20 threads, the paired native run in the PR is the evidence, and CI's bench shows there is no loss elsewhere. A change with no memory gain and no speed gain is not a gain under either rule.
@@ -114,7 +139,7 @@ from the adoption frontier.
 
 The value order is Wikidata first, text next, and other corpora according to their demonstrated
 relevance to real use. The synthetic guards still reveal real costs and mechanisms. Do not silently
-demote the existing primary no-loss gates, invent workload-frequency weights, or treat the count
+demote the primary-loss rule (§2 rule 2, with its delegated envelope), invent workload-frequency weights, or treat the count
 of passing cells as a vote. Until a reviewed prospective change specifies more, the numerical
 limits and corpus classes in §2 remain binding. The owner has not set a new ordering among the
 other corpora or a blanket numerical waiver.

@@ -38,6 +38,9 @@ import tarfile
 import tempfile
 import tomllib
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import primary_tradeoff  # noqa: E402  (PERFORMANCE-POLICY §2 rule 2, shared with the other scorers)
+
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
 PRIMARY_CORPORA = ("wikidata", "text")
@@ -505,6 +508,7 @@ def judge_runs(
     # Compute paired cell metrics for candidate vs base
     primary_cells_by_t: dict[int, list[dict]] = {}
     memory_reports: list[str] = []
+    primary_reports: list[str] = []
 
     for corpus in sorted(corpora_seen):
         for t in sorted(threads_by_corpus.get(corpus, set())):
@@ -551,11 +555,27 @@ def judge_runs(
             cells[f"{corpus}:{t}"] = cell
             if corpus in PRIMARY_CORPORA:
                 primary_cells_by_t.setdefault(t, []).append(cell)
-                if wall_lo95 > 1.0:
-                    regressions.append(
-                        f"primary wall regression on {corpus} @ {t}T: "
-                        f"{wall_ratio:.4f} [{wall_lo95:.4f}, {wall_hi95:.4f}] (lo95 > 1.0)"
-                    )
+
+    # Primary wall losses (PERFORMANCE-POLICY.md §2 rule 2, workload-weighted, 14 December 2026):
+    # a Wikidata loss, or a text loss outside the delegated envelope, is a regression (owner-
+    # reserved); a text loss inside the envelope is accepted by rule and reported.
+    primary_status, primary_lines = primary_tradeoff.assess(
+        [
+            {
+                "corpus": c["corpus"],
+                "threads": c["threads"],
+                "point": c["wall_ratio"],
+                "lo": c["wall_lo95"],
+                "hi": c["wall_hi95"],
+            }
+            for c in cells.values()
+            if c["primary"]
+        ]
+    )
+    if primary_status == "owner":
+        regressions.extend(f"primary wall regression: {line}" for line in primary_lines)
+    elif primary_status == "delegated":
+        primary_reports.extend(primary_lines)
 
     # Secondary wall-time trade-off checks (PERFORMANCE-POLICY.md §2 rule 3)
     for cell in cells.values():
@@ -672,6 +692,7 @@ def judge_runs(
         "secondary_failures": secondary_failures,
         "memory_failures": memory_failures,
         "memory_reports": memory_reports,
+        "primary_reports": primary_reports,
         "cells": cells,
         "recovery": recovery_report,
     }
@@ -867,6 +888,7 @@ def judge_bundle(
         "secondary_failures": run_verdict["secondary_failures"],
         "memory_failures": run_verdict["memory_failures"],
         "memory_reports": run_verdict.get("memory_reports", []),
+        "primary_reports": run_verdict.get("primary_reports", []),
         "parity_ok": run_verdict["parity_ok"],
         "cells": run_verdict["cells"],
         "recovery": run_verdict["recovery"],
@@ -1796,6 +1818,9 @@ def _format_markdown(verdict: dict, commits: dict[str, str], text_source: str | 
         + verdict.get("secondary_failures", [])
         + verdict.get("memory_failures", [])
     )
+    if verdict.get("primary_reports"):
+        lines.extend(["", "## Primary wall loss accepted by §2 rule 2's delegated envelope", ""])
+        lines.extend(f"- {item}" for item in verdict["primary_reports"])
     if verdict.get("memory_reports"):
         lines.extend(["", "## Peak RSS growth reported (PERFORMANCE-POLICY §2 rule 4)", ""])
         lines.extend(f"- {item}" for item in verdict["memory_reports"])

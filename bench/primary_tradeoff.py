@@ -37,11 +37,15 @@ def assess(cells):
     text_loss = [c for c in text if lost(c)]
     if not wiki_loss and not text_loss:
         return "none", []
-    label = lambda c: (f"{c['corpus']} {c['threads']}T {c['point']:.4f} "  # noqa: E731
-                       f"[{c['lo']:.4f}, {c['hi']:.4f}]")
+    label = lambda c: (
+        f"{c['corpus']} {c['threads']}T {c['point']:.4f} "  # noqa: E731
+        f"[{c['lo']:.4f}, {c['hi']:.4f}]"
+    )
     if wiki_loss:
-        return "owner", ["Wikidata wall loss beyond noise (never delegated; Wikidata has "
-                         "precedence): " + "; ".join(map(label, wiki_loss))]
+        return "owner", [
+            "Wikidata wall loss beyond noise (never delegated; Wikidata has "
+            "precedence): " + "; ".join(map(label, wiki_loss))
+        ]
     worst = max(c["point"] for c in text) - 1.0
     gains = [c for c in wiki if c["hi"] < 1.0 and c["point"] <= WIKIDATA_SUBSTANTIAL]
     best = max(gains, key=lambda c: 1.0 - c["hi"], default=None)
@@ -52,11 +56,16 @@ def assess(cells):
     if best is None:
         why.append("no Wikidata cell at least 5% faster beyond noise")
     elif 1.0 - best["hi"] < RATIO * worst:
-        why.append(f"Wikidata's conservative gain {1.0 - best['hi']:.1%} ({label(best)}) is under "
-                   f"{RATIO:g}x the worst text loss {worst:.1%}")
+        why.append(
+            f"Wikidata's conservative gain {1.0 - best['hi']:.1%} ({label(best)}) is under "
+            f"{RATIO:g}x the worst text loss {worst:.1%}"
+        )
     if why:
         return "owner", [head, "outside the delegated envelope (§2 rule 2): " + "; ".join(why)]
-    return "delegated", [head, f"inside the delegated envelope (§2 rule 2): Wikidata "
-                               f"{label(best)}, conservative gain {1.0 - best['hi']:.1%} >= "
-                               f"{RATIO:g}x the worst text loss {worst:.1%}; text loss at most "
-                               f"{TEXT_MAX - 1:.0%}"]
+    return "delegated", [
+        head,
+        f"inside the delegated envelope (§2 rule 2): Wikidata "
+        f"{label(best)}, conservative gain {1.0 - best['hi']:.1%} >= "
+        f"{RATIO:g}x the worst text loss {worst:.1%}; text loss at most "
+        f"{TEXT_MAX - 1:.0%}",
+    ]
