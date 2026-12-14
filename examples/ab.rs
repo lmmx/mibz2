@@ -1298,8 +1298,8 @@ fn program(arm: &str, threads: usize, path: &str) -> Option<(Command, bool)> {
     }
 }
 
-/// `decode_parallel`'s assembly before `decode-parallel-prefault-output` (master at
-/// be7f618736), through the public API: each block appended on the reader thread, whole,
+/// `decode_parallel`'s shipped assembly before `decode-parallel-prefault-output` (master
+/// bee9c2e0's body, verbatim), through the public API: each block appended on the reader thread, whole,
 /// its buffer given back for the next (the `mibz2-whole-append` arm)
 fn whole_append(data: &[u8], threads: usize) -> Result<Vec<u8>, mibz2::Error> {
     let dec = mibz2::StreamDecoder::new(

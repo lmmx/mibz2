@@ -4,7 +4,7 @@
 //! `Vec`, so each output page's first-touch fault and kernel zero fill ran serially on that
 //! thread, behind the copies (22% of `decode_parallel`'s wall at four threads on the session
 //! VM, research/composition-probes/whole-output-prefault). Here the output is reserved in
-//! epochs of spare capacity (the first `max(8 x input, 1 MiB)`, then doubling the total;
+//! epochs of spare capacity (the first `max(4 x input, 1 MiB)`, then doubling the total;
 //! glibc grows a large allocation by mremap, so growth copies nothing), and within each epoch
 //! a scoped helper thread writes one byte per page of the spare capacity, `piece` bytes at a
 //! time, and hands each piece over a bounded channel at most `ahead` pieces in front of the
@@ -43,10 +43,13 @@ impl Shape {
     /// touched ahead of the reader and the zeroed pages are still in the last-level cache when
     /// the reader overwrites them (the probe's 8 MiB pieces put up to 32 MiB ahead, beyond the
     /// i9's 20 MiB L3, and cost CPU there: research/decode-parallel-prefault-output, r1); the
-    /// first epoch's floor is 1 MiB, so a small input does not touch more than it uses
+    /// first epoch's floor is 1 MiB, so a small input does not touch more than it uses; the
+    /// first epoch is `4 x input`, the shipped append's `with_capacity`, so the reservation
+    /// never exceeds the previous assembly's (an `8 x input` first epoch aborted under an
+    /// address-space limit where the append succeeded: #3294 review 6323285680)
     pub(crate) fn for_input(input_len: usize) -> Self {
         Shape {
-            first: input_len.saturating_mul(8).max(1 << 20),
+            first: input_len.saturating_mul(4).max(1 << 20),
             piece: 1 << 20,
             ahead: 2,
             page: 4096,
@@ -276,6 +279,22 @@ mod b5 {
     #[test]
     fn assembles_every_boundary() {
         sweep(4000, 0x9e3779b97f4a7c15, 100);
+    }
+
+    /// the first reservation is the shipped append's (`4 x input`, at least 1 MiB), no more
+    #[test]
+    fn production_first_epoch_is_the_shipped_reservation() {
+        let cases = [
+            (0usize, 1usize << 20),
+            (1, 1 << 20),
+            (1 << 18, 1 << 20),
+            ((1 << 18) + 1, (1 << 20) + 4),
+            (60 << 20, 240 << 20),
+            (usize::MAX / 2, usize::MAX),
+        ];
+        for (n, want) in cases {
+            assert_eq!(Shape::for_input(n).first, want, "{n}");
+        }
     }
 
     #[test]
