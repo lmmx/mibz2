@@ -300,9 +300,111 @@ def dp_section(d: Path) -> str:
     return "\n".join(lines)
 
 
-def dp_main() -> int:
-    dirs = sorted((p for p in DP_RUNS.glob("*/") if (p / "cells.json").exists()), reverse=True) \
+# What the recorded whole-output wall time contains, when a record does not say (meta
+# "boundary"): examples/ab.rs times each call from reading the .bz2 to the returned buffer's
+# check and drop, in one region
+DP_BOUNDARY = ("Timed per call, in one region: reading the .bz2 into memory, decode_parallel "
+               "to its returned buffer, the harness's one-thread hash of that buffer (its "
+               "byte-identity check), and freeing it.")
+
+
+def _dp_dirs() -> list[Path]:
+    return sorted((p for p in DP_RUNS.glob("*/") if (p / "cells.json").exists()), reverse=True) \
         if DP_RUNS.exists() else []
+
+
+def dp_data(d: Path) -> dict:
+    """One decode_parallel record for the hero: its releases, and per corpus each release's
+    MB/s at each thread count and the newer release's paired change against the older (keyed
+    by the thread count as text, as JSON has it).
+
+    The figures are the record's own (cells.json, the scorer's); its samples only say whether
+    every call of both arms returned the same bytes (their hashes).
+    """
+    meta = json.loads((d / "meta.json").read_text())
+    cells = json.loads((d / "cells.json").read_text())
+    (ref, ref_name), (cand, cand_name) = list(meta["releases"].items())
+    old, new = ref_name.split()[0], cand_name.split()[0]
+    hashes = defaultdict(set)  # corpus -> hashes
+    files = {Path(f).name.removesuffix(".bz2"): f for f in meta.get("files", {})}
+    samples = d / "samples.jsonl"
+    if samples.exists():
+        for line in samples.read_text().splitlines():
+            if line.strip():
+                r = json.loads(line)
+                c = next((c for c, f in files.items() if f == r["file"]), Path(r["file"]).name.removesuffix(".bz2"))
+                hashes[c].add(r["hash"])
+    pct = lambda r: [round((x - 1) * 100, 2) for x in r]  # noqa: E731
+    corpora = {}
+    for corpus in sorted({c["corpus"] for c in cells}, key=lambda c: (c != "wikidata", c != "text", c)):
+        cs = sorted((c for c in cells if c["corpus"] == corpus), key=lambda c: c["threads"])
+        corpora[corpus] = {
+            "bytes": meta["output_bytes"][corpus],
+            "threads": [c["threads"] for c in cs],
+            "mbps": {v: {str(c["threads"]): c["mb_s"][v] for c in cs} for v in (old, new)},
+            "wall_ms": {v: {str(c["threads"]): c["wall_ms"][v] for c in cs} for v in (old, new)},
+            "change": {str(c["threads"]): pct(c["wall_ratio"]) for c in cs},
+            "cpu_change": {str(c["threads"]): pct(c["cpu_ratio"]) for c in cs if c.get("cpu_ratio")},
+            "rss_mib": {str(c["threads"]): c["vmhwm_delta_mib"] for c in cs if c.get("vmhwm_delta_mib") is not None},
+            "same_bytes": len(hashes.get(corpus, ())) == 1 if samples.exists() else None,
+        }
+    src = meta["source"]
+    return {
+        "id": d.name, "date": meta["date"], "cpu": meta["cpu"], "cores": meta.get("cores"),
+        "cpus": meta.get("cpus"), "rounds": meta["rounds"], "old": old, "new": new,
+        "labels": {old: ref_name, new: cand_name}, "view": meta["view"], "method": meta["method"],
+        "boundary": meta.get("boundary", DP_BOUNDARY),
+        "source": {k: src[k] for k in ("bundle", "sha256", "evidence_commit", "verdict") if k in src},
+        "corpora": corpora,
+    }
+
+
+def dp_lineage(records: list[dict]) -> list[dict]:
+    """The releases' decode_parallel history, per machine and corpus: the chain of each
+    record's direct comparison, from the oldest release.
+
+    Each record compares one release with the one before it, so a release's change since the
+    oldest is the product of the links between, and its interval adds the links' log
+    variances (each recovered from its 95% interval). A chain breaks where no record joins two
+    consecutive releases, and records on different machines are never combined. Offered once
+    two links join.
+    """
+    groups = defaultdict(list)
+    for r in records:
+        for corpus in r["corpora"]:
+            groups[(r["cpu"], corpus)].append(r)
+    out = []
+    for (cpu, corpus), rs in groups.items():
+        rs = sorted(rs, key=lambda r: (_version(r["new"]) or (), r["date"]))
+        links = {}
+        for r in rs:
+            links[(r["old"], r["new"])] = r  # the newest record of a pair
+        releases = sorted({v for pair in links for v in pair}, key=lambda v: _version(v) or ())
+        if len(links) < 2:
+            continue
+        threads = sorted(set.intersection(*(set(r["corpora"][corpus]["threads"]) for r in links.values())))
+        per = {}
+        for t in threads:
+            acc, accv, chain, cv = 0.0, 0.0, [0.0], [0.0]
+            for a, b in zip(releases, releases[1:]):
+                r = links.get((a, b))
+                if r is None or acc is None:
+                    acc = accv = None
+                else:
+                    e, lo, hi = (math.log(1 + x / 100) for x in r["corpora"][corpus]["change"][str(t)])
+                    se = (hi - lo) / (2 * t975(r["rounds"] - 1))
+                    # faster is a lower wall: the chain is of throughput, old over new
+                    acc, accv = acc - e, accv + se * se
+                chain.append(None if acc is None else round(acc, 6))
+                cv.append(None if accv is None else round(accv, 9))
+            per[str(t)] = {"chain": chain, "chain_v": cv}
+        out.append({"cpu": cpu, "corpus": corpus, "releases": releases, "threads": threads,
+                    "records": [r["id"] for r in links.values()], "t975": 1.96, "per_thread": per})
+    return out
+
+
+def dp_main() -> int:
+    dirs = _dp_dirs()
     DP_OUT.parent.mkdir(parents=True, exist_ok=True)
     DP_OUT.write_text("\n\n".join(dp_section(d) for d in dirs) + "\n" if dirs
                       else "No whole-output decode_parallel comparison is recorded yet.\n")
@@ -312,7 +414,9 @@ def dp_main() -> int:
 def main() -> None:
     dirs = newest_first([p for p in RUNS.glob("*/") if (p / "meta.json").exists()]) if RUNS.exists() else []
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs)}, separators=(",", ":"), allow_nan=False))
+    dp = [dp_data(d) for d in _dp_dirs()]
+    ASSET.write_text(json.dumps({"runs": [run_data(d) for d in dirs], "lineage": lineage(dirs),
+                                 "dp": dp, "dp_lineage": dp_lineage(dp)}, separators=(",", ":"), allow_nan=False))
     if not dirs:
         OUT.write_text("No release-scaling run is recorded yet.\n")
     else:

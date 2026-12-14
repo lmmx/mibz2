@@ -15,7 +15,7 @@
     ["rss_mb", "Peak RSS", "MB", (v) => v.toFixed(1)],
   ];
   const SLOTS = 4; // categorical slots (bench.css: --bh-s1..s4), then muted
-  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null };
+  let state = { metric: "mb_s", threads: "all", cpu: null, tCorpus: "wikidata", tThreads: "4", tFig: "wall", tView: "ci", tScale: "rel", wsRun: null, wsCorpus: "wikidata", wsLinT: null, dpRun: null, dpNewest: null, dpCorpus: "wikidata", dpT: null };
   try {
     state = { ...state, ...JSON.parse(localStorage.getItem("mibz2-bench") || "{}") };
   } catch (e) { /* (no storage: the defaults) */ }
@@ -278,8 +278,11 @@
     const start = ch.start;
     const head = el("div", { class: "bh-hero-head" }, box);
     const ws = (data.scaling && data.scaling.runs) || [];
-    if (!ws.length) state.tView = "ci";
-    el("h2", { class: "bh-hero-title", id: "trajectory", text: state.tView === "ws" ? "Release scaling" : "Merge by merge, chained" }, head);
+    // whole-output decode_parallel's records (bench/release-decode-parallel/), a history of
+    // their own: never mixed into the streaming reader's curves or its inference
+    const dp = (data.scaling && data.scaling.dp) || [];
+    if ((state.tView === "ws" && !ws.length) || (state.tView === "dp" && !dp.length) || !["ci", "ws", "dp"].includes(state.tView)) state.tView = "ci";
+    el("h2", { class: "bh-hero-title", id: "trajectory", text: { ws: "Release scaling, the streaming reader", dp: "Whole-output decode_parallel" }[state.tView] || "Merge by merge, chained" }, head);
     const seg = (label, options, value, set) => {
       const g = el("div", { class: "bh-seg", role: "radiogroup", "aria-label": label }, head);
       for (const [v, t] of options) {
@@ -294,8 +297,12 @@
     };
     // A release-scaling run (bench/release-scaling/, docs/scripts/bench_release_scaling.py): offered only
     // when one is recorded, so the page needs none
-    if (ws.length) seg("View", [["ci", "CI, merge by merge"], ["ws", "Release scaling"]], state.tView, (v) => (state.tView = v));
+    const views = [["ci", "CI, merge by merge"]];
+    if (ws.length) views.push(["ws", "Release scaling (streaming)"]);
+    if (dp.length) views.push(["dp", "Whole-output decode_parallel"]);
+    if (views.length > 1) seg("View", views, state.tView, (v) => (state.tView = v));
     if (state.tView === "ws") { releaseScaling(ws, box, seg, (data.scaling && data.scaling.lineage) || []); return; }
+    if (state.tView === "dp") { wholeOutput(dp, box, seg, (data.scaling && data.scaling.dp_lineage) || []); return; }
     if (start === null || start === undefined || !data.links || !data.links.length) {
       el("p", { class: "bh-hero-note", text: "No merged pull request's benchmark is linked yet (bench/links.py)." }, box);
       return;
@@ -1104,6 +1111,166 @@
     });
     const cores = run.cores ? `${run.cores} cores, ${run.cpus} CPUs` : `${run.cpus} CPUs`;
     note.textContent = `${run.date} · ${cores} · ${run.rounds} paired rounds · ${c.same_bytes ? "every arm gave the same bytes" : "the arms' outputs differ"}. A local run informs; it doesn't decide (the tables below).` + (run.note ? ` ${run.note}` : "");
+  }
+
+  // The hero's Whole-output decode_parallel view (bench/release-decode-parallel/,
+  // docs/scripts/bench_release_scaling.py dp_data): decode_parallel decodes a whole .bz2 held
+  // in memory into one buffer, as Python's mibz2.decompress does. Each record compares a
+  // release's decode_parallel with the one before it on one machine: above, each one's MB/s
+  // of output against threads; below, the newer one's paired wall change, with its 95%
+  // interval. Its own history, apart from the streaming reader's release scaling: another
+  // path, another harness arm and timing boundary, so never drawn on those curves. Once two
+  // records join, All releases chains them (dp_lineage).
+  const cpuName = (c) => c.replace(/^Intel\(R\) Core\(TM\) /, "").replace(/ CPU @.*$/, "");
+  // ticks over [lo, hi] whose ends reach past both, so no whisker leaves its panel
+  const ticksOver = (lo, hi, n) => {
+    const t = ticks(lo, hi, n);
+    const st = t.length > 1 ? t[1] - t[0] : 1;
+    while (t[t.length - 1] < hi) t.push(+(t[t.length - 1] + st).toFixed(10));
+    while (t[0] > lo) t.unshift(+(t[0] - st).toFixed(10));
+    return t;
+  };
+  function wholeOutput(dp, box, seg, lin) {
+    // a newly recorded release is shown first, whatever record a reader last picked
+    if (state.dpNewest !== dp[0].id) {
+      state.dpNewest = dp[0].id;
+      state.dpRun = dp[0].id;
+    }
+    if (!(state.dpRun === "all" && lin.length) && !dp.some((r) => r.id === state.dpRun)) state.dpRun = dp[0].id;
+    const opts = dp.map((r) => [r.id, `${r.new} against ${r.old} · ${r.date} · ${cpuName(r.cpu)}`]);
+    if (lin.length) {
+      const rs = lin[0].releases;
+      opts.unshift(["all", `All releases (${rs[0]} to ${rs[rs.length - 1]}, chained)`]);
+    }
+    if (opts.length > 1) seg("Record", opts, state.dpRun, (v) => (state.dpRun = v));
+    if (state.dpRun === "all") { wholeOutputChain(lin, box, seg); return; }
+    const run = dp.find((r) => r.id === state.dpRun);
+    rnShow(run.new);
+    const corpora = Object.keys(run.corpora);
+    if (!corpora.includes(state.dpCorpus)) state.dpCorpus = corpora[0];
+    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state.dpCorpus, (v) => (state.dpCorpus = v));
+    const c = run.corpora[state.dpCorpus];
+    const ts = c.threads.map(String);
+    const mb = (v, t) => c.mbps[v][t];
+    const ms = (v, t) => c.wall_ms[v][t];
+    const top = ts.reduce((a, t) => (mb(run.new, t) > mb(run.new, a) ? t : a), ts[0]);
+    const tw = (t) => `${t} thread${t === "1" ? "" : "s"}`;
+    const lead = el("p", { class: "bh-hero-focus" }, box);
+    const body = el("div", { class: "bh-hero-chart" }, box);
+    const readout = el("p", { class: "bh-hero-commit", "aria-live": "polite" }, box);
+    const legend = el("p", { class: "bh-hero-commit" }, box);
+    const note = el("p", { class: "bh-hero-note" }, box);
+    const [e0, lo0, hi0] = c.change[top];
+    el("strong", { text: `${state.dpCorpus} on the ${cpuName(run.cpu)}, whole-output decode_parallel at ${tw(top)}: ${run.new} ${fmtMB(mb(run.new, top))} MB/s against ${run.old} ${fmtMB(mb(run.old, top))} MB/s` }, lead);
+    lead.append(`. Wall time ${fmtPct(e0)} (95%: ${fmtPct(lo0)} to ${fmtPct(hi0)}); below 0 is faster. ${tw(top)} is ${run.new}'s fastest here.`);
+    const W = Math.max(300, Math.round(body.clientWidth) || 700);
+    const narrow = W < 560;
+    const H1 = narrow ? 220 : 270, H2 = narrow ? 110 : 130, gap = 46;
+    const M = { l: 56, r: 14, t: 18, b: 34 };
+    const H = M.t + H1 + gap + H2 + M.b;
+    const vals = ts.flatMap((t) => [mb(run.old, t), mb(run.new, t)]);
+    const yt = ticks(0, Math.max(...vals), narrow ? 4 : 5);
+    while (yt[yt.length - 1] < Math.max(...vals)) yt.push(+(yt[yt.length - 1] + (yt[1] - yt[0])).toFixed(10));
+    const y1 = (v) => M.t + H1 * (1 - v / yt[yt.length - 1]);
+    const cs = ts.flatMap((t) => c.change[t].slice(1)).concat([0]);
+    const yt2 = ticksOver(Math.min(...cs), Math.max(...cs), 3);
+    const top2 = M.t + H1 + gap;
+    const y2 = (v) => top2 + H2 * (1 - (v - yt2[0]) / (yt2[yt2.length - 1] - yt2[0]));
+    const step = (W - M.l - M.r) / ts.length;
+    const x = (i) => M.l + step * (i + 0.5);
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Whole-output decode_parallel, ${state.dpCorpus} on the ${run.cpu}: MB/s of output against threads for ${run.new} and ${run.old}, and ${run.new}'s wall change against ${run.old}` }, body);
+    for (const v of yt) {
+      svg("line", { x1: M.l, x2: W - M.r, y1: y1(v), y2: y1(v), class: "bh-grid" }, s);
+      svg("text", { x: M.l - 6, y: y1(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = v.toLocaleString();
+    }
+    svg("text", { x: M.l, y: M.t - 5, class: "bh-unit" }, s).textContent = narrow ? "MB/s of output (median)" : "MB/s of output, the median of the rounds";
+    for (const v of yt2) {
+      svg("line", { x1: M.l, x2: W - M.r, y1: y2(v), y2: y2(v), class: v === 0 ? "bh-zero" : "bh-grid" }, s);
+      svg("text", { x: M.l - 6, y: y2(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = fmtPct(v);
+    }
+    svg("text", { x: M.l, y: top2 - 14, class: "bh-unit" }, s).textContent = narrow ? `${run.new}'s wall against ${run.old} (95%)` : `${run.new}'s wall time against ${run.old}, paired, with its 95% interval: below 0 is faster`;
+    ts.forEach((t, i) => {
+      svg("text", { x: x(i), y: H - M.b + 16, class: "bh-tick", "text-anchor": "middle" }, s).textContent = t;
+    });
+    svg("text", { x: (M.l + W - M.r) / 2, y: H - 4, class: "bh-tick", "text-anchor": "middle" }, s).textContent = "threads";
+    const col = { [run.new]: "var(--bh-s1)", [run.old]: "var(--bh-s2)" };
+    for (const v of [run.old, run.new]) {
+      svg("polyline", { points: ts.map((t, i) => `${x(i)},${y1(mb(v, t))}`).join(" "), class: "bh-line", stroke: col[v], fill: "none" }, s);
+      const item = el("span", { class: "bh-ws-key" }, legend);
+      el("span", { class: "bh-swatch", style: `background:${col[v]}` }, item);
+      item.append(` ${run.labels[v]}  `);
+    }
+    const show = (t) => {
+      const [e, lo, hi] = c.change[t];
+      readout.textContent = "";
+      el("strong", { text: `${tw(t)}: ${run.new} ${fmtMB(mb(run.new, t))} MB/s (${ms(run.new, t)} ms), ${run.old} ${fmtMB(mb(run.old, t))} MB/s (${ms(run.old, t)} ms)` }, readout);
+      readout.append(` · wall ${fmtPct(e)} (95%: ${fmtPct(lo)} to ${fmtPct(hi)})`);
+      if (c.cpu_change[t]) readout.append(` · CPU time ${fmtPct(c.cpu_change[t][0])} (95%: ${fmtPct(c.cpu_change[t][1])} to ${fmtPct(c.cpu_change[t][2])})`);
+      if (c.rss_mib[t] !== undefined) readout.append(` · peak memory ${c.rss_mib[t] > 0 ? "+" : c.rss_mib[t] < 0 ? "−" : ""}${Math.abs(c.rss_mib[t]).toFixed(1)} MiB`);
+    };
+    ts.forEach((t, i) => {
+      const [e, lo, hi] = c.change[t];
+      const sig = hi < 0 || lo > 0;
+      const g = svg("g", { class: "bh-pt", tabindex: 0, role: "button", "data-dp-t": t, "aria-label": `${tw(t)}: ${run.new} ${fmtMB(mb(run.new, t))} MB/s, ${run.old} ${fmtMB(mb(run.old, t))} MB/s, wall ${fmtPct(e)}` }, s);
+      svg("rect", { x: x(i) - step / 2, y: M.t, width: step, height: H1 + gap + H2, class: "bh-hit" }, g);
+      for (const v of [run.old, run.new]) svg("circle", { cx: x(i), cy: y1(mb(v, t)), r: 4, class: "bh-dot", fill: col[v] }, g);
+      svg("line", { x1: x(i), x2: x(i), y1: y2(lo), y2: y2(hi), class: "bh-whisker", stroke: "var(--bh-s1)" }, g);
+      svg("circle", { cx: x(i), cy: y2(e), r: 4, class: sig ? "bh-dot-own bh-dot-excl" : "bh-dot-aa" }, g);
+      svg("title", {}, g).textContent = `${tw(t)}: wall ${fmtPct(e)} (95%: ${fmtPct(lo)} to ${fmtPct(hi)})`;
+      for (const ev of ["mouseenter", "focus", "click"]) g.addEventListener(ev, () => { state.dpT = t; show(t); });
+    });
+    show(ts.includes(state.dpT) ? state.dpT : top);
+    const cores = run.cores ? `${run.cores} cores, ${run.cpus} CPUs` : `${run.cpus} CPUs`;
+    const same = c.same_bytes === true ? "every call of both arms returned the same bytes" : c.same_bytes === false ? "the arms' outputs differ" : "output identity not recorded";
+    note.append(`${run.date} · ${run.cpu} · ${cores} · ${run.rounds} paired rounds · ${(c.bytes / 1e6).toFixed(1)} MB of output · ${same}. ${run.view}. ${run.method} ${run.boundary} `);
+    note.append("Point at, tap or Tab to a thread count for its figures. Evidence: ");
+    el("code", { text: run.source.bundle }, note);
+    note.append(` (sha256 ${run.source.sha256.slice(0, 12)}…); its frozen verdict: ${run.source.verdict}. A separate path from the streaming reader's Release scaling, timed differently: compare the two views' shapes, not their levels.`);
+  }
+
+  // Whole-output decode_parallel's All releases: each release's change since the oldest, the
+  // product of the records' direct comparisons between them (dp_lineage), at one thread count
+  function wholeOutputChain(lin, box, seg) {
+    const corpora = [...new Set(lin.map((g) => g.corpus))];
+    if (!corpora.includes(state.dpCorpus)) state.dpCorpus = corpora[0];
+    if (corpora.length > 1) seg("Corpus", corpora.map((c) => [c, c]), state.dpCorpus, (v) => (state.dpCorpus = v));
+    const g = lin.find((q) => q.corpus === state.dpCorpus);
+    const ts = g.threads.map(String);
+    if (!ts.includes(state.dpT)) state.dpT = ts[ts.length - 1];
+    seg("Threads", ts.map((t) => [t, t]), state.dpT, (v) => (state.dpT = v));
+    const P = g.per_thread[state.dpT], R = g.releases, k = g.t975;
+    rnShow(R[R.length - 1]);
+    const pts = R.map((r, i) => [i, P.chain[i], P.chain_v[i]]).filter(([, m]) => m !== null);
+    const c = (m, v, z = 0) => 100 * (Math.exp(m + z * k * Math.sqrt(v)) - 1);
+    const lead = el("p", { class: "bh-hero-focus" }, box);
+    const body = el("div", { class: "bh-hero-chart" }, box);
+    const readout = el("p", { class: "bh-hero-commit", "aria-live": "polite" }, box);
+    const last = pts[pts.length - 1];
+    el("strong", { text: `${g.corpus}, whole-output decode_parallel at ${state.dpT} threads on the ${cpuName(g.cpu)}: ${R[last[0]]} against ${R[0]} ${fmtPct(c(last[1], last[2]))} throughput` }, lead);
+    lead.append(` (95%: ${fmtPct(c(last[1], last[2], -1))} to ${fmtPct(c(last[1], last[2], 1))}), chained through ${g.records.length} records of one release against the one before. Up is faster.`);
+    const W = Math.max(300, Math.round(body.clientWidth) || 700);
+    const H = 260, M = { l: 56, r: 14, t: 18, b: 34 };
+    const vs = pts.flatMap(([, m, v]) => [c(m, v, -1), c(m, v, 1)]).concat([0]);
+    const yt = ticksOver(Math.min(...vs), Math.max(...vs), 4);
+    const y = (v) => M.t + (H - M.t - M.b) * (1 - (v - yt[0]) / (yt[yt.length - 1] - yt[0]));
+    const x = (i) => M.l + ((W - M.l - M.r) * (i + 0.5)) / R.length;
+    const s = svg("svg", { viewBox: `0 0 ${W} ${H}`, width: W, height: H, role: "img", "aria-label": `Whole-output decode_parallel throughput change since ${R[0]}, ${g.corpus} at ${state.dpT} threads` }, body);
+    for (const v of yt) {
+      svg("line", { x1: M.l, x2: W - M.r, y1: y(v), y2: y(v), class: v === 0 ? "bh-zero" : "bh-grid" }, s);
+      svg("text", { x: M.l - 6, y: y(v) + 4, class: "bh-tick", "text-anchor": "end" }, s).textContent = fmtPct(v);
+    }
+    svg("text", { x: M.l, y: M.t - 5, class: "bh-unit" }, s).textContent = `throughput since ${R[0]}, chained, with its 95% interval`;
+    R.forEach((r, i) => { svg("text", { x: x(i), y: H - M.b + 16, class: "bh-tick", "text-anchor": "middle" }, s).textContent = r; });
+    svg("polyline", { points: pts.map(([i, m, v]) => `${x(i)},${y(c(m, v))}`).join(" "), class: "bh-line", stroke: "var(--bh-s1)", fill: "none" }, s);
+    for (const [i, m, v] of pts) {
+      const gr = svg("g", { class: "bh-pt", tabindex: 0, role: "button", "aria-label": `${R[i]}: ${fmtPct(c(m, v))} since ${R[0]}` }, s);
+      svg("line", { x1: x(i), x2: x(i), y1: y(c(m, v, -1)), y2: y(c(m, v, 1)), class: "bh-whisker", stroke: "var(--bh-s1)" }, gr);
+      svg("circle", { cx: x(i), cy: y(c(m, v)), r: 4, class: "bh-dot", fill: "var(--bh-s1)" }, gr);
+      const say = () => { readout.textContent = `${R[i]}: ${fmtPct(c(m, v))} since ${R[0]} (95%: ${fmtPct(c(m, v, -1))} to ${fmtPct(c(m, v, 1))})`; rnShow(R[i]); };
+      for (const ev of ["mouseenter", "focus", "click"]) gr.addEventListener(ev, say);
+    }
+    readout.textContent = "Point at, tap or Tab to a release for its figures.";
+    el("p", { class: "bh-hero-note", text: `Each record measures one release's decode_parallel against the one before it, on the ${g.cpu}; a release's change since ${R[0]} multiplies the records between, and its interval adds theirs. No record joins releases across a gap. Its own history: the streaming reader's Release scaling is another path, timed differently.` }, box);
   }
 
   // The hero's All releases view: every release against every other, inferred from the
