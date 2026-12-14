@@ -1,0 +1,14 @@
+id = "decoder-composition--pool-adaptive-dispatch"
+holder = "claude-code"
+instance = "bf1b5f72d51ea51e"
+session = "aaac6e357e2a"
+claimed_at = "2026-12-14T14:07:15+00:00"
+expires = "2026-12-14T22:07:15+00:00"
+owned_paths = ["research/composition-probes/pool-adaptive-dispatch/"]
+mechanisms = ["decode-parallel-pool-adaptive-dispatch"]
+programmes = ["decoder-composition"]
+question = "Successor to #3317 BLOCK (owner decision 14 Dec, #3336): a proportionate adaptive dispatch of the whole-block pool in decode_parallel for 0.5.27 — the pool only for large inputs (size-gated, so small text inputs never take it), its output assembled through first-touch (whole::assemble), judged against the post-0.5.26 shipped decode_parallel (first-touch) by a new frozen §2c screen; never a rerun of #3317."
+draws_on = ["6923cda106c565712bc8269023b18095bf8f570c:research/composition-probes/pool-osf-production-dispatch/README.md"]
+checkpoint = "research/pool-adaptive-dispatch"
+base = "63953a0b48b5a3c0ac9496e8f3c7ca5497250f05"
+released = false
