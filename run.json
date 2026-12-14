@@ -1,15 +1,15 @@
 {
-  "archived": 0,
+  "archived": 1,
   "attempts": 0,
   "blocked": 0,
   "custodian": "475fe93ca75de9e4",
   "custody_deadline": "2026-12-14T22:07:33Z",
   "mode": "swarm",
-  "reason": "20:57Z sweep: both i9 screens queued. Peer 1 owns #3366 (screen running, own readback 21:02Z); peer 2 reviewed #3364, ready tag set, own readback 22:45Z. Both idle between own wakeups with live holds, not terminal. native archives=0; verified terminal retirements=0; outstanding custody=2",
+  "reason": "21:15Z: peer 1 archived natively (#3366 B5/reviews FIT, queued #3370, i9 readback OWNER #3373 merged, hold parked at 1a9770b6 pr 3366 with needs_louis on master; review hold released; #3372 queue row for #3364 merged; READY TO ARCHIVE; unpushed_work not exposed). Peer 2 owns #3364 review/readback, own check 22:45Z. native archives=1; verified terminal retirements=1; outstanding custody=1",
   "requested": 2,
   "started": 2,
   "started_at": "2026-12-14T20:07:33Z",
   "state": "active",
-  "unarchived": 2,
-  "updated_at": "2026-12-14T20:57:30Z"
+  "unarchived": 1,
+  "updated_at": "2026-12-14T21:15:49Z"
 }
