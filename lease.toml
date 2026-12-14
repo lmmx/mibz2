@@ -1,0 +1,13 @@
+id = "decoder-composition--review-3317-e7810b5b"
+holder = "claude-code"
+instance = "6ad5271655f7d54b"
+session = "22d3e1a3b217"
+claimed_at = "2026-12-14T10:14:45+00:00"
+expires = "2026-12-14T11:14:45+00:00"
+owned_paths = ["research/composition-probes/review-3317-e7810b5b/"]
+mechanisms = ["exact-head-review-3317-e7810b5b"]
+programmes = ["decoder-composition"]
+question = "Follow-up exact-head re-review of PR #3317 at e7810b5b by the dc9af889 reviewer."
+checkpoint = "work"
+base = "e3ad9b521aebc29ea934e345b46d80811fd543ce"
+released = false
