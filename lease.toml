@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head review of PR #3317 (whole-block pool at the i9 unpinned cell from ten threads, production dispatch, frozen §2c screen) at dc9af889 by an instance not on its hold history: B5 on any unsafe, port fidelity, the frozen screen and scorer; FIT TO QUEUE or NOT."
 checkpoint = "work"
 base = "95641ac1070d15a879475feb6574a1aa1c6b8e0c"
-released = false
+released = true
