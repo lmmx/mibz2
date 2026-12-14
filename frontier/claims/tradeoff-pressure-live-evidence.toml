@@ -1,0 +1,55 @@
+id = "tradeoff-pressure-live-evidence"
+title = "Trade-off pressure: load the activated reader, and let it see results newer than its 2 December fixtures"
+kind = "ops"
+zone = "striated"
+needs = ["shell", "repo-write"]
+priority = 1
+status = "open"
+owned_paths = ["frontier/tools/performance_tradeoff.py", "frontier/tools/pressure_relief.py", "tests/test_performance_tradeoff.py", "tests/fixtures/performance_tradeoff", "tests/test_pressure_relief.py"]
+mechanisms = ["performance-tradeoff-pressure"]
+regulates = ["pressure-sensing"]
+needs_louis = ""
+question = """
+Owner direction 2026-12-14 (#3288, docs/journal/decisions.md) asks why the existing
+performance-tradeoff-pressure mechanism did not carry the whole-output first-touch candidate
+0a276e1a (#3255, owner-authorised #3257) forward, and to repair the existing mechanism rather
+than build a parallel one. Two layered defects, both reproduced on master bee9c2e0:
+
+1. The activated brief section has never run. `pressure_relief.brief_lines` loads
+   `performance_tradeoff.py` with `spec_from_file_location` without registering the module in
+   `sys.modules`; under `from __future__ import annotations` `@dataclass` resolves annotations
+   through `sys.modules[cls.__module__]` and raises AttributeError at import. Every brief since
+   #3221 (13 December) printed `UNKNOWN: trade-off reader unavailable (AttributeError)`. The
+   unit tests import the module normally and never exercise the loader.
+2. Even when loaded, the reader classifies only `tests/fixtures/performance_tradeoff/manifest.json`,
+   four items pinned on 2 December (#1819, #2274, #1795, #2313). No path admits a newer exact-pin
+   result, so #3255's auxiliary-only CPU veto (§2b's third evidence class) was structurally
+   invisible.
+
+Repair inside the existing claim scope: register the module before exec (one line in
+pressure_relief, which no live hold reserves at bee9c2e0) with a regression test through the real
+loader; then add #3255's r1 scored evidence as a manifest item through an existing adapter so the
+auxiliary class projects 0a276e1a's live production route (or its real blocker), and record how a
+future readback joins the manifest. No new scheduler, gate, claim registry or participant step.
+"""
+why = """
+The trade-off signal is the owner-designated mechanism for exactly the #3255 case, and it has been
+silently dark since activation; its fixture-only evidence source means it cannot sense any result
+produced after 2 December.
+"""
+stop_test = """
+Frozen before implementation: (a) `frontier.py brief` on the branch prints the trade-off section
+without UNKNOWN, and a test that loads the module through pressure_relief's loader fails on
+master bee9c2e0 and passes on the branch; (b) the existing 107 tests in test_performance_tradeoff
+and test_pressure_relief pass unchanged; (c) a #3255 manifest item, built from the receipted r1
+bundle with verified digests, classifies as the auxiliary class with a live production route for
+0a276e1a (or names its true blocker), never acceptance, and leaves the frozen r1 verdict and
+dead-ends row untouched. If (c) needs a new adapter whose semantics require independent gate
+review, land (a)+(b) alone and leave (c) as an exact handoff on this card.
+"""
+done_when = """
+Merged repair with its regression test, a delta answering the owner's 'why not carried forward'
+question with the two defects, and either the #3255 manifest item merged or an exact handoff for it.
+"""
+premises = ["frontier/claims/performance-tradeoff-pressure.toml", "docs/team/PERFORMANCE-POLICY.md", "frontier/deltas/2026-12-13-prefault-output-owner-production-direction.md", "docs/journal/decisions.md"]
+links = ["frontier/deltas/2026-12-14-tradeoff-pressure-live-evidence.md", "https://github.com/lmmx/mibz2/pull/3221", "https://github.com/lmmx/mibz2/pull/3255", "https://github.com/lmmx/mibz2/pull/3257", "https://github.com/lmmx/mibz2/pull/3288"]
