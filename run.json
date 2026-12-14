@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": null,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "11:08Z sweep: #3296 readback merged (VALID PORT-WITH-DISPATCH); #3317 pool i9 screen queued at e7810b5b (#3329); #3294 WEIGH-MEMORY readback, CI at d2c94cd8; owner note 59e0233c defers pool+first-touch composition discussion to after 0.5.26 (no plan change). 3 remain (holders of #3294, #3317, release-0-5-26), none terminal. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "Custody deadline 11:21:25Z reached. Native archives 4 (peers 2, 3, 5, 6; each completed, unpushed_work false, holds released). Merged in this run: #3311 #3319 (owner directions), #3305 (result-to-release), #3312 (pinned-4 lazy 3/12), #3313 (throughput-first memory rule), #3294 (whole-output first-touch, i9 WEIGH-MEMORY accepted), #3296 (pool readback), #3322/#3324 (release-0-5-26 card + combined decode_parallel screen). Outstanding custody 2, not terminal, left unarchived: peer 1 integrating #3317 pool dispatch (branch research/pool-osf-production-dispatch @14e62716 on origin; i9 screen bench-pool-dispatch-i9 evidenced 2/2, readback + lib.rs/ab.rs conflict with #3294 pending); peer 4 holds release-0-5-26 (lease to 17:11Z; branch frontier/release-0-5-26 on origin): pin after #3317, combined decode_parallel screen ~36m, \u00a73.5 preflight vs py-0.5.25 ~28m, deploy. Both independently takeable from origin if the holder stops. #3318 handed off at 9ef3b907 (needs take-review, off critical path). Incident 2026-12-14T103600Z-e0a99c (transient, receipt published). No refill, successor or further wakeup. native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
-  "state": "active",
-  "unarchived": 3,
-  "updated_at": "2026-12-14T11:07:50Z"
+  "state": "draining",
+  "unarchived": 2,
+  "updated_at": "2026-12-14T11:22:21Z"
 }
