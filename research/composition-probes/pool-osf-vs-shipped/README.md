@@ -157,3 +157,56 @@ Workstation: `just bench-pool-osf-vs-shipped` (physical.sh) at the ready pin. Lo
 (harness check only; no physical verdict):
 `python3 research/composition-probes/pool-osf-vs-shipped/physical.py run DIR --smoke`.
 Tests: `python3 -m pytest research/composition-probes/pool-osf-vs-shipped/test_physical.py`.
+
+## Result (read back 14 December 2026; frozen rule applied unchanged)
+
+**Run:** `bench-pool-osf-vs-shipped` at `aafed4f1630275b3bb95f74940b649a65993d7e7`, attempt
+`20261214T015452Z-aafed4f16302` (exit 0, receipts on `origin/evidence`), i9-10900K (10 cores,
+20 CPUs). Bundle `origin/evidence:pool-osf-vs-shipped/run-20261214T015457Z.tar.gz`, SHA-256
+`7650467eb6eda517f1acdd45a4375699183b9ac317ff133a2e64df234758ff38` (verified against its
+`.sha256`). 240 of 240 children succeeded in 627 s (cap 3000 s); each corpus has one output hash
+across every arm, round and cell; every `PL` child's candidates equal its blocks (the pool never
+fell back). The frozen scorer at the pin, re-run offline on the bundle, reproduces `outcome.txt`
+and `score.json` byte for byte; its 12 tests pass.
+
+**Verdict: VALID, PORT-WITH-DISPATCH(threads,size).**
+
+| cell | `SHL` ms | `PL` ms | `PL/SHL` [95% CI] | `PL` GB/s | RSS | CPU | verdict |
+|---|---|---|---|---|---|---|---|
+| ×4 / 10T (primary) | 154.97 | 131.79 | 0.8445 [0.8316, 0.8577] | 6.36 | 1.038 | 1.021 | POOL-FASTER |
+| ×4 / 4T | 240.44 | 354.43 | 1.4761 [1.4654, 1.4868] | 2.37 | 0.907 | 0.997 | POOL-SLOWER |
+| ×4 / 20T | 153.64 | 192.89 | 1.2481 [1.2320, 1.2644] | 4.35 | 1.709 | 1.273 | POOL-SLOWER |
+| ×1 / 10T | 43.17 | 34.91 | 0.8051 [0.7923, 0.8180] | 6.01 | 1.008 | 1.013 | POOL-FASTER |
+| ×1 / 4T | 66.03 | 91.86 | 1.3916 [1.3760, 1.4073] | 2.28 | 1.000 | 0.990 | POOL-SLOWER |
+
+Against what users read today (`SH`, the shipped `Read` path), the primary cell is 0.8367
+[0.8118, 0.8623]; against v0.5.24 (`R24`) 0.8072. `SH/SHL` is 1.009 [0.975, 1.045]: lending blocks
+does not explain the gain.
+
+**What the frozen rule could not see: the core budgets matched only by request.** Each child
+records the decoder it built:
+
+| requested | stream (`SH`, `SHL`, `R24`) | pool (`PL`) |
+|---|---|---|
+| 4 | 4 workers + one scanner thread + the consumer | 3 workers + the delivering thread |
+| 10 | 8 workers + one scanner thread + the consumer | 9 workers + the delivering thread |
+| 20 | 8 workers + one scanner thread + the consumer | 19 workers + the delivering thread |
+
+Only at 10 threads do the two decoders hold the same compute budget: the pool spends the
+stream's scanner thread on a ninth worker. At 4 threads the stream runs five busy threads to
+the pool's three decoding (4/3 alone is 1.33 of the 1.48 loss). At 20 the stream stays at its
+measured eight (`UNPINNED_FROM_TEN`) while the pool puts 19 workers on 10 cores' SMT siblings,
+with 1.27 the CPU, 1.71 the peak RSS and 4.8 GB more DRAM traffic. Neither loss is a size
+effect: ×1 at 10 threads is the pool's largest win (0.805). The verdict stands as frozen; this
+reading decides only how the dispatch is drawn.
+
+**The dispatch the evidence supports.** Run the pool where `StreamDecoder::new` would build the
+measured unpinned eight-worker cell (the i9, from 10 threads asked), with nine workers: the
+configuration measured faster at both sizes, at 1.01–1.04 peak RSS. At 20 threads asked this is
+the same decoder as at 10, not the 19-worker pool measured slower. Everywhere else the shipped
+decoder stays: below 10 threads the only pool measured lost, and a five-worker pool at 4 threads
+is unmeasured. The production entry is `decode_parallel` (and Python `mibz2.decompress`, which
+asks for every CPU, 20 on the i9): it holds the whole input, as the pool needs; `BzReader` reads
+a stream and keeps the shipped decoder. Its whole-`Vec` output contract was not this run's (`PL`
+and `SHL` lent blocks), so the port needs the §2c physical transfer screen at that contract,
+composed with whatever `decode_parallel` assembly is then on master (#3294).
