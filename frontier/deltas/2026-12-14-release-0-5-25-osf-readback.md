@@ -2,7 +2,7 @@ claim: release-0-5-24-a6a
 by: claude-code
 outcome: partial
 evidence: origin/evidence bde03884 release-preflight/20261213T232912Z.tar.gz sha256 093054cf267c7d79f70808286937ae74d6fcef4d4ef02db659d1d5569c2ecf70 (judge, candidate a69b94ad, base a62c6de6: valid, pass, parity ok); origin/evidence 6f855e8c recalibrate-0525-osf/run-20261213T235705Z.tar.gz sha256 1da21c8c4b5d440e62f9ce2cef08170d2edff225e70f09359952bd6a80c32283 (verified; pin.txt a69b94ad)
-verdict: preflight valid-pass; recalibration pinned-4 ADOPT (recorded, not shipped pending C6 and §3.5 or owner disposition)
+verdict: valid-pass
 
 **§3.5 preflight, combined candidate `a69b94ad` against 0.5.24 (`py-0.5.24`, i9, 12 rounds): VALID PASS.**
 - **Wikidata:** faster beyond noise at 8T 0.8776 [0.8684, 0.8870], 10T 0.9103 [0.8911, 0.9298] and 12T 0.9428 [0.9175, 0.9687]. Neutral at 1, 2, 4, 16 and 20T.
@@ -18,4 +18,16 @@ verdict: preflight valid-pass; recalibration pinned-4 ADOPT (recorded, not shipp
   - All other pinned cells: no adoption.
 - **Prediction scored:** the registration predicted a text-blocked FINDING at pinned 4. It is an ADOPT instead, so the prediction failed. Text moved from SLOWER at `628eb52d` (1.0251) to inconclusive with OSF.
 
-**Disposition under the frozen registration** (`2026-12-13-recalibration-0525-osf-registration.md`): the ADOPT is recorded (C2). Shipping it needs its C6 review and a §3.5 PASS on a retuned candidate. Until then the candidate keeps the shipped trims. The same retune failed §3.5 on 7 December (text 4T 1.0373 against v0.5.23). RELEASING §5c's "ships in the same release" conflicts with releasing without it, so the owner is asked which route 0.5.25 takes.
+**Disposition (owner, 14 December, in the release holder's session):** “Ship 0.5.25 at a69b94ad now. Do not hold publication for the 4-thread retune. Carry the successful recalibration forward as a 0.5.26 production candidate, preserving its evidence and completing the required validation.” This applies the owner's standing direction (docs/journal/decisions.md, “2026-12-14: close the gap…”, #3288) and the frozen registration's route, and it settles RELEASING §5c's "ships in the same release" for this case.
+- 0.5.25 ships the shipped trims.
+- The pinned-4 lazy 3/12 ADOPT stands (C2). It is a 0.5.26 production candidate that needs its C6 review and a §3.5 PASS on a retuned candidate.
+
+**§3.5 receipt:**
+- `preflight_candidate`: `a69b94ad602b01e528df4391b753a805e272710f`
+- `preflight_base`: `a62c6de6e99e3748105c1bbcc36e8893ea5d5ee0`
+- `preflight_evidence_commit`: `bde03884b2c884d23ff8fe83c216ed5f24936ee5`
+- `preflight_bundle`: `release-preflight/20261213T232912Z.tar.gz`
+- `preflight_sha256`: `093054cf267c7d79f70808286937ae74d6fcef4d4ef02db659d1d5569c2ecf70`
+- `preflight_recalibration`: `completed`
+- `preflight_recalibration_commit`: `a69b94ad602b01e528df4391b753a805e272710f`
+- `preflight_recalibration_evidence`: `6f855e8c recalibrate-0525-osf/run-20261213T235705Z.tar.gz (sha256 1da21c8c4b5d440e62f9ce2cef08170d2edff225e70f09359952bd6a80c32283); pinned-4 lazy 3/12 ADOPT recorded, deferred to 0.5.26 by owner decision; trims unchanged`
