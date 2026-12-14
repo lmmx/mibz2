@@ -4,10 +4,10 @@ kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
-status = "open"
+status = "blocked"
 owned_paths = ["bench/workstation-queue.txt"]
 mechanisms = ["release-0527"]
-needs_louis = ""
+needs_louis = "RELEASING §3.5 owner exception (RULES D). The 0.5.27 preflight at candidate 0e5fb4d9 against v0.5.26 1aa84807 is VALID FAIL on one cell: Wikidata 16T wall 1.0131 [1.0011, 1.0252] (+1.3%). The other 31 cells are within noise or within the 5% secondary allowance; Wikidata 10T is 1.004, 12T 1.024 [0.963, 1.088] and 20T 0.991. Neither change has a specific mechanism on the streaming path: #3366 cannot reach it, and #3364 adds one boxed Inner arm. Recommend waiving: add `release-preflight-waiver: 0e5fb4d948780a96394e804b0ffba792c6ca1cad 1aa8480793b086a26ffe10a29a7dc7b3378e2728` to docs/journal/decisions.md, as for 0.5.26 (#3336); 0.5.27 then publishes at once. Alternatives: revert #3364 and measure again (losing the 6.30 GB/s reader from 0.5.27), or a disclosed repeat at the same pin. See frontier/deltas/2026-12-14-release-0-5-27-preflight-fail.md."
 question = """
 Release mibz2 0.5.27 by docs/RELEASING.md tonight (owner direction, 14 December 2026, decisions.md via #3374: "Prioritise production adoption of both candidates and publication of 0.5.27 tonight. Preserve the frozen verdicts, reuse applicable evidence, complete the necessary integration and release gates, and avoid further speculative optimisation before publication. Ensure the 6.30 GB/s milestone is prominently documented in the release notes and benchmark History, with the precise API, corpus size and measurement contract.").
 
