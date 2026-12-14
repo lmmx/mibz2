@@ -132,6 +132,55 @@ carry test) are unchanged. The gate's value and logic are unaffected.
   registered.
 - `cooperative.validate` and `coop_measure.validate_measure` accept the recipe.
 
-## Results
+## Results (read back 14 December 2026; frozen rule applied unchanged)
 
-None yet.
+**Run:** `bench-pool-adaptive-dispatch-i9` at `ed9d7efa05829e8a2dff83ed169b76e9de0e6d01` (candidate
+`f6d79dc1`), attempt `20261214T150525Z-ed9d7efa0582`, 15:05–15:23Z, exit 0, i9-10900K. Bundles
+`origin/evidence:bench-pool-adaptive-dispatch-i9/20261214T150525Z-ed9d7efa0582-batch-000{0,1}.tar.gz`,
+SHA-256 `39b97b8e…e172` and `e3e09cf5…ee9d` (final), each verified against its `.sha256`; evidence
+commit `972cc193`. The frozen `score.py`, run from a clean worktree at the pin: `verify_grid` ok,
+384 runs, 957 s of effort, every hash as registered, so the self-checking arm refused no run.
+
+**VERDICT: BLOCK** (rule 1: a primary cell's wall interval lies wholly above 1).
+
+| file | threads | candidate / shipped wall [95%] | wins | ms (shipped, candidate) | CPU | VmHWM; delta MiB |
+|---|---|---|---|---|---|---|
+| wikidata (11.9 MB, pool) | 4 | 1.0009 [0.9919, 1.0099] | 5/16 | 95.7, 96.2 | 0.997 | 1.000; +0.1 |
+| wikidata (11.9 MB, pool) | 10 | 1.0104 [0.9997, 1.0213] | 5/16 | 91.2, 92.2 | 1.047 | 1.030; +7.4 |
+| wikidata (11.9 MB, pool) | 20 | **1.0145 [1.0038, 1.0253]** | 3/16 | 91.0, 92.0 | 1.046 | 1.031; +7.7 |
+| text-x8 (9.5 MB, pool) | 4 | 1.0124 [1.0034, 1.0214] | 3/16 | 77.8, 78.5 | 1.012 | 0.999; −0.1 |
+| **text-x8 (9.5 MB, pool)** | **10** | **1.1271 [1.1083, 1.1462]** | 0/16 | 89.5, 101.5 | 1.239 | 1.022; +3.4 |
+| **text-x8 (9.5 MB, pool)** | **20** | **1.1411 [1.1298, 1.1525]** | 0/16 | 89.7, 102.1 | 1.244 | 1.028; +4.3 |
+| text (1.19 MB, A/A) | 4 / 10 / 20 | 0.992 / 0.994 / 1.004 (all span 1) | | 17.2–18.2 | 0.99–1.01 | ~1.00 |
+| random (1.77 MB, A/A) | 4 / 10 / 20 | 1.001 / 0.991 / 1.014 [1.002, 1.027] | | 19.4–19.8 | 0.98–1.01 | ~1.00 |
+
+**Reading.**
+- **The A/A guards now sit near parity.** Below the gate, text is 0.99–1.00 and random 0.99–1.01,
+  against #3317's +1 ms drift. Removing the sysfs read from the self-check worked. Two small
+  residual drifts remain: text-x8 at 4 threads (1.012) and random at 20 (1.014), about 1% of
+  run-to-run instrument noise in cells where both arms run identical code.
+- **Text loses above the gate too: the loss is not about size.** The text stream that lost at
+  1.19 MB (#3317: 1.158) loses by the same margin eight times over (1.127, 1.141), at about
+  1.24× CPU. The pool spends materially more CPU per text block than the stream decoder. The
+  gate cannot fix that, and per the frozen rule it is not raised.
+- **On Wikidata, first-touch has taken the pool's place.** The shipped path decodes Wikidata ×1
+  in 91 ms at 10 and 20 threads. The pool with first-touch takes 92 ms: no gain at 10 threads,
+  and 1.45% slower beyond noise at 20. Under `decode_parallel`'s whole-`Vec` contract the time is
+  bounded by producing 210 MB of fresh output (about 2.3 GB/s), not by decoding. The pool's faster
+  decode (34.9 ms with lent blocks, #3296) does not show once both paths assemble the same way.
+  The pool's extra CPU (1.05×) and +7–10 MiB peak are cost without return.
+- **Review caveat on text-x8** (repeated content may be easier on the caches): it does not soften
+  this. Text-x8 *lost*, so repetition, if anything, understates the loss.
+
+**Disposition (frozen):** BLOCK on text-x8 means the pool does not take large text either; the
+gate is not raised. BLOCK and no gain on Wikidata mean the first-touch pool does not beat
+first-touch; the dispatch is dropped. #3340 does not merge. The shipped `decode_parallel` stays
+first-touch alone. Both pool verdicts (#3317, this one) stand.
+
+**What this establishes for later work.**
+1. Under `decode_parallel`'s contract, output production, not decode, now bounds wall time on
+   Wikidata, so a faster decoder alone cannot move it. Only a different delivery can: workers
+   writing their blocks straight into the output (the placed pool, `placed.rs`, research), or a
+   caller that consumes blocks lent (`BzReader`'s `fill_buf`), where #3296's pool did win.
+2. The pool's text CPU cost (about 1.24–1.4× on the same blocks) is a mechanism question, not a
+   dispatch question: a distinct investigation, never a rerun of either screen.
