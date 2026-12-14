@@ -32,6 +32,7 @@ Anything outside the envelope, including any Wikidata loss, is reserved for the 
 
 **Tests:** `bench/test_primary_tradeoff.py` 7 passed (the three calibration cases and each envelope condition); `bench/test_release_preflight.py` 32 passed (new `test_04c`); `bench/test_two_arm.py` 167 of 167 (4 new); `tests/test_performance_tradeoff.py` and `tests/test_pressure_relief.py` 145 passed. One expectation encoded the old absolute rule; it is updated and a delegated case added.
 
+**O2 correction (review 6332386322):** delegation used to clear all primary harm, so a failed Wikidata no-loss gate could be dropped when its interval spans parity. Now only `text` cells and `text` gates are cleared. The new fixture fails before the fix. Per advisory 2, the policy says the author may refuse an excessive absolute cost. Advisory 1 (record the rule version in the judge's outputs, so re-judged historical bundles keep their verdicts) is a follow-up that also covers #3313's rule 4.
 **Authority:** implements the owner's decision (#3336) prospectively; RULES D. This changes gate enforcement, so one independent exact-head review by a different agent (O2) is required.
 **Incidents:** none
 **Utility:** 4 | The owner's product priority (Wikidata first) becomes mechanical in every scorer that decides production, with the consequential cases still reserved to him.

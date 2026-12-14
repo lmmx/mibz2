@@ -844,6 +844,17 @@ class CpuIsWeighed(unittest.TestCase):
         cells = first_touch().cells + (cell("wikidata", 2, "wall", 1.03, 1.01, 1.05),)
         self.assertEqual(cl(first_touch(cells=cells)).status, "none")
 
+    def test_delegation_never_clears_a_wikidata_gate(self):
+        # #3339 review 6332386322: a Wikidata no-loss gate at bound 1.0 fails while its interval
+        # spans parity; the text loss is delegated, but the Wikidata gate stays decisive.
+        cells = (cell("wikidata", 8, "wall", 0.80, 0.78, 0.82), cell("wikidata", 1, "wall", 1.008, 0.99, 1.026),
+                 cell("text", 4, "wall", 1.03, 1.01, 1.05))
+        failed = (pt.Gate("wikidata", 1, "primary-timing"), pt.Gate("text", 4, "primary-timing"))
+        d = cl(first_touch(cells=cells, failed=failed))
+        self.assertEqual(d.status, "none")
+        self.assertIn("primary timing gate wikidata/1", d.reasons[0])
+        self.assertNotIn("text/4", d.reasons[0])
+
     def test_text_loss_inside_the_envelope_is_weighed_not_decisive(self):
         # first-touch's release-screen shape: Wikidata 10T 0.818 [0.807, 0.828] vs text 10T +3%
         cells = first_touch().cells + (cell("text", 10, "wall", 1.03, 1.01, 1.05),)

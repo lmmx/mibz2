@@ -210,11 +210,14 @@ def _screen(ev, cls, ctx):
              if g.kind in ("memory", "correctness")]
     if hard:
         return _d(ev, cls, "none", ["hard failure decides: " + "; ".join(hard)])
+    # §2 rule 2 (workload-weighted): inside the delegated envelope only `text` harm is cleared;
+    # a Wikidata (or any non-text primary) cell or structured gate always stays decisive.
+    delegated = _primary_weighing(ev)[0]
     harm = [c.label for c in ev.cells if c.corpus in PRIMARY and c.metric == "wall"
-            and not c.control and c.harm]  # §2 rule 2 is wall time; CPU is weighed (§2d)
-    harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"]
-    if _primary_weighing(ev)[0]:  # §2 rule 2 (workload-weighted): a text loss inside the envelope
-        harm = []
+            and not c.control and c.harm  # §2 rule 2 is wall time; CPU is weighed (§2d)
+            and not (delegated and c.corpus == "text")]
+    harm += [f"primary timing gate {g.corpus}/{g.threads}" for g in ev.failed if g.kind == "primary-timing"
+             and not (delegated and g.corpus == "text")]
     if harm and cls == "auxiliary" and ev.instrument == "local":
         return _d(ev, cls, "unknown", [
             "local primary flag (not a standing verdict; §2: a flagged primary regression gets "

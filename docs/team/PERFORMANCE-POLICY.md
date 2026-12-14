@@ -46,7 +46,9 @@ A performance change is **accepted** on its CI paired bench when all of these ho
        largest `text` loss (its point estimate − 1).
    - **Owner-reserved:** any Wikidata loss beyond noise, and any `text` loss outside the envelope,
      needs Louis's sign-off (the claim's `needs_louis`). The integrating author may defer or abandon
-     such a change without asking.
+     such a change without asking, and may still refuse a loss inside the envelope whose absolute
+     cost is excessive for realistic workloads (the envelope is relative; milliseconds are reported
+     and weighed, not bounded), recording the reasoning, as for rule 4.
    - Effect sizes, confidence, CPU (§2d) and memory (rule 4) are reported and weighed as this
      section says; correctness, memory safety and bounded resources (§1) and independent review are
      unchanged. One definition, `bench/primary_tradeoff.py`, is used by the §3.5 release judge, the
