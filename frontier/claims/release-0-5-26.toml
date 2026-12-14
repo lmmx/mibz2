@@ -1,79 +1,41 @@
 id = "release-0-5-26"
-title = "Release 0.5.26: first-touch, the pool dispatch and the pinned-4 retune, validated and published together"
+title = "Release 0.5.26: whole-output first-touch, the pinned-4 lazy retune and the pool with OSF, measured together"
 kind = "ops"
 zone = "striated"
 needs = ["shell", "repo-write"]
 priority = 1      # a release is P1, always, once recognised (Louis, 27 November 2026)
 status = "open"
-owned_paths = []  # Deploy Release bumps the versions; each candidate's source stays with its own claim
-mechanisms = ["release-0-5-26"]
+owned_paths = ["docs/journal/2026-12-14-recalibration-0526-registration.md"]
+mechanisms = ["release-0526"]
 needs_louis = ""
 question = """
-Release mibz2 0.5.26 by `docs/RELEASING.md` as the owner's 0.5.26 campaign directs
-(decisions.md, 14 December 2026; launcher relay of 09:50Z: "validated and shipped together",
-"one combined recalibration and final release preflight, then publish promptly", "measure their
-actual combined performance"). Base: 0.5.25 (`py-0.5.25`), published 14 December.
+Release mibz2 0.5.26 by docs/RELEASING.md, with its preparation overlapped with the three candidates' own validation (owner direction, 14 December 2026, #3311 and the ~09:50Z relay: "all three performance improvements validated and shipped together in 0.5.26"; "once all three candidates are accepted, perform one combined recalibration and final release preflight, then publish promptly"; RELEASING §2b).
 
-Candidates and what each changes (this decides which gate can see it):
-- #3312 `pinned4-lazy-retune-0526`: the stream decoder's plan at pinned 4 threads (lazy 3/12).
-  On the path §5c and §3.5 measure (`BzReader::parallel`, the `mibz2` arm). Its own risk cell is
-  text 4T (0.5.24's §3.5 FAIL, 1.0373); a FAIL reverts it byte-identically (its frozen stop test).
-- #3294 `decoder-composition--whole-output-first-touch-production`: `decode_parallel`'s output
-  assembly only (Python `mibz2.decompress`). Not on the `mibz2` arm.
-- #3317 `decoder-composition--pool-osf-production-dispatch`: `decode_parallel` runs the
-  whole-block pool from ten unpinned threads on the i9. Not on the `mibz2` arm.
+Candidates (each through its own gates and holder; this claim integrates none of them):
+- whole-output first-touch, PR #3294 (holder decoder-composition--whole-output-first-touch-production);
+- the pinned-4 lazy 3/12 retune, PR #3312 (pinned4-lazy-retune-0526; C6 FIT TO MERGE, review 6328068709);
+- the PSHL whole-block pool with OSF, production dispatch PR #3317 (decoder-composition--pool-osf-production-dispatch).
 
-Composition: #3294 and #3317 change the same function, and from 10 unpinned threads on the i9
-#3317's pool replaces the path whose Wikidata 10T gain #3294 measured. Their individual §2c
-screens do not compose by assumption. The §3.5 harness (`bench/release_preflight.py`) runs only
-`mibz2` against `mibz2@base`, so it cannot see either. RELEASING §3.5 applies to "Python
-delivery" and to dispatch changes.
+Path classification: all three change worker cost or dispatch on the default path (src/whole.rs assembly, src/parallel.rs trims, pool dispatch), so both the §5c recalibration and the §3.5 i9 gate are required, on the combined candidate.
 
-Gates, in actual dependency order (RELEASING §2b: prepare in parallel, keep real dependencies):
-1. Each candidate merges under its own gates (C6 review, §2c screen readback, CI paired bench).
-   A candidate that is not accepted in time does not hold the others (decisions.md).
-2. Final pin = master after the accepted candidates merge. Stale-path window from then on.
-3. §5c: one combined recalibration at the final pin (owner direction). The 0.5.25 OSF design
-   (`bench/recalibrate-0525-osf`, registration `docs/journal/2026-12-13-recalibration-0525-osf-registration.md`)
-   re-pinned, with the pinned-4 reference swapped to the shipped lazy `mibz2-occ-3-12` if #3312
-   merged (eager `mibz2-oce-3-12` becomes the candidate), and `two_arm.py --memory-rule
-   2026-12-14` if #3313 has merged. Registration frozen and independently reviewed before data. About 53 min.
-4. Combined `decode_parallel` screen at the final pin against 0.5.25's `decode_parallel`
-   (Wikidata, text, random; threads 2–20 including 4, 10 and 20), byte parity, frozen §2 rule,
-   one run. This is the measured composition of #3294 and #3317 that §3.5's harness lacks. About 30 min.
-   Design (0.5.25's `ab` has no `decode_parallel` arm, so both sides come from one `ab` at the
-   final pin, matched by construction): a `bench/cooperative/` recipe with arms
-   `mibz2-whole-append` (#3294's reference, 0.5.25's shipped `decode_parallel` body verbatim
-   through the public API) and `mibz2-dp` (#3317's arm, the shipped `decode_parallel` with first-touch
-   and the pool dispatch), #3294's files, hashes, protocol and grid (2, 4, 8, 10, 12, 20), scored
-   by #3294's `score.py`. Needs both PRs merged; register and review it while their screens run.
-5. §3.5 `bench-release-preflight` at the final pin against `py-0.5.25`. About 28 min.
-6. Deploy Release (patch), verify crates.io, PyPI and docs.rs; queue post-tag §5 scaling and §5a crossover.
+Steps:
+1. Now, before the candidates merge: freeze the §5c registration for the combined candidate (the 0.5.25 design unchanged, decoder pin pending) on branch bench/recalibrate-0526, with one independent review, so it is signalled the moment the last candidate merges. §3.5 reuses bench-release-preflight unchanged against py-0.5.25 (f09176f1), the last published release.
+2. When the candidates have merged: pin master's head; carry-forward or run §3.1/§3.2 CI under §2b; signal the recalibration (about 53 min on 0.5.25).
+3. Read it back (with any retune it adopts going through C6), pin the final candidate, signal §3.5 (about 28 min). PASS publishes; a primary regression is isolated to its candidate and that candidate is reverted or held, not the others.
+4. Deploy Release (patch bump), verify crates.io, PyPI and docs.rs, queue §5 scaling and §5a crossover.
 
-Critical path (one i9 runner; workstation jobs never overlap): the two §2c screens (≤28 and
-≤30 min), integration and CI, then 3 → 4 → 5 serially (about 53 + 30 + 28 min), then publication.
-Roughly three hours of physical time after the screens are queued, before any CI wait.
+A candidate that has not passed its own gates when the others are ready does not hold the release indefinitely (owner: "Do not indefinitely delay a validated improvement for another unfinished candidate"); the holder records which candidates the pin contains.
+
+Ownership widens only when the 0.5.25 closeout (release-0-5-24-a6a, owning CHANGELOG.md, Cargo.toml, pyproject.toml, src/parallel.rs) releases them; this claim takes them by an ordinary edit then, never by overlap.
 """
 why = """
-P1 by rule (RELEASING §1, §2a) and by the owner's 0.5.26 campaign direction of 14 December 2026.
-Three accepted or near-accepted primary wall-time gains are owed to a release. No release card
-existed when this was registered (launcher observation, 09:54Z).
+Three owner-directed production candidates with physical evidence of primary wall gains (first-touch Wikidata 10T 0.8177; pinned-4 lazy 0.7749 at pinned 4; pool with OSF 6.01-6.36 GB/s at 10T) are converging; without a release claim, the combined recalibration and preflight could only start after the last merge, adding their ~80 min serially to the critical path.
 """
 stop_test = """
-Frozen before data. Done when 0.5.26 is published from a pin whose:
-1. accepted candidates each merged under their own gates (a candidate that was not accepted is
-   left out, recorded, and is not a reason to hold the others);
-2. §5c recalibration has a recorded verdict at that pin (an ADOPT needs its C6 review and a §3.5
-   PASS on the retuned pin before it ships);
-3. combined `decode_parallel` screen at that pin shows no primary wall regression beyond noise
-   at any judged thread count against 0.5.25, with byte parity (PERFORMANCE-POLICY §2 rules 2–4);
-4. `python3 bench/release_preflight.py verify` passes against `py-0.5.25` on exact-pin evidence;
-and the publication is verified on crates.io, PyPI and docs.rs. A FAIL at 3 or 4 blocks
-publication; the offending candidate is reverted or repaired, never re-run to chase a pass.
+The combined candidate passes §3.5 against py-0.5.25 under the frozen release_preflight.py rule, after the §5c verdict; or a candidate is excluded with its scoped evidence and the rest ship. No gate waived; no measurement of a knowingly provisional pin.
 """
 done_when = """
-v0.5.26 published and verified, with the pin, the §5c verdict, the combined decode_parallel
-verdict and the §3.5 receipt in the release delta; post-tag §5/§5a runs queued.
+0.5.26 is published and verified on crates.io, PyPI and docs.rs, with the recalibration and preflight verdicts, the candidate set and evidence digests recorded in a delta, and the post-tag §5/§5a runs queued; or a precise handoff with the exact pin and next action.
 """
-premises = ["docs/RELEASING.md", "docs/team/PERFORMANCE-POLICY.md", "bench/release_preflight.py", "docs/journal/decisions.md"]
-links = ["https://github.com/lmmx/mibz2/pull/3294", "https://github.com/lmmx/mibz2/pull/3312", "https://github.com/lmmx/mibz2/pull/3317", "https://github.com/lmmx/mibz2/pull/3311"]
+premises = ["docs/RELEASING.md", "docs/team/PERFORMANCE-POLICY.md", "frontier/claims/release-0-5-24-a6a.toml"]
+links = ["docs/journal/decisions.md", "frontier/claims/release-0-5-24-a6a.toml"]
