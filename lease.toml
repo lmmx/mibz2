@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent exact-head review (incl. B5 for new/changed unsafe) of #3364 at c1e36815d5429760389a7a2f28b4679474e6da32 (BzReader::parallel_in_memory, pool lent through a public reader): fit to queue its physical i9 screen or not; resolve substantive findings; macOS runner exception for its cancelled macOS jobs."
 checkpoint = "frontier/whole-output-placement-i9-queue"
 base = "64bf8dddda8c12be3d2637d10e883df9c34fa0d3"
-released = false
+released = true
