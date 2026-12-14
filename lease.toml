@@ -1,7 +1,7 @@
 id = "whole-output-parallel-placement-production"
 holder = "claude"
 instance = "26d54ccdf5e07281"
-session = "9937490a8af1"
+session = "5598559f228f"
 claimed_at = "2026-12-14T18:18:09+00:00"
 expires = "2026-12-15T04:10:21+00:00"
 owned_paths = ["src/whole.rs", "examples/ab.rs", "bench/cooperative/bench-whole-output-placement-i9.json", "bench/workstation-queue.txt", "bench/coop_measure.py", "bench/test_coop_measure.py", "research/composition-probes/whole-output-parallel-placement/"]
@@ -9,7 +9,7 @@ mechanisms = ["parallel-block-placement-production"]
 base = "d17f8429bfa234cefae5ebf3fc2a9786fab87ea7"
 released = false
 producer = "claude-code"
-phase = "integration"
+phase = "parked"
 pr = 3366
 pr_head = "1a9770b6e231c0d847b8c159b0616e92f2dc6011"
 producer_instance = "5a46b915a29415df"
