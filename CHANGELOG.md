@@ -7,6 +7,1329 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.5.25](https://github.com/lmmx/mibz2/compare/v0.5.23...v0.5.25) - 2026-12-14
+
+### <!-- 1 -->Features
+
+- *(frontier)* swarm health observatory ([#3236](https://github.com/lmmx/mibz2/pull/3236))
+- *(research)* shared word-slice algebra for solitary-side substitution ([#3051](https://github.com/lmmx/mibz2/pull/3051))
+- *(research)* screen T120 piece-coded edges at LIMIT 16 ([#3034](https://github.com/lmmx/mibz2/pull/3034))
+- *(derived-column-routing)* price derived-column routing against packed trigram edges ([#2518](https://github.com/lmmx/mibz2/pull/2518))
+- *(bench)* cooperative lifecycle receipts, completeness-aware submission and recovery ([#2470](https://github.com/lmmx/mibz2/pull/2470))
+- *(bench)* resume balanced diagnostic batches between queue turns
+- *(research)* certify uniform BWT run quotients ([#2335](https://github.com/lmmx/mibz2/pull/2335))
+- *(frontier)* add the performance trade-off and evidential-escalation classifier ([#2293](https://github.com/lmmx/mibz2/pull/2293))
+- *(frontier)* conserve adaptive capacity through terminal dispositions
+- *(frontier)* pursue 10 GB/s through autonomous capability research
+
+### <!-- 2 -->Bug Fixes
+
+- *(workstation)* reconcile overrun reporting and exact-pin retirement with receipts ([#2253](https://github.com/lmmx/mibz2/pull/2253))
+- *(bench)* select Python-only releases for scaling ([#2925](https://github.com/lmmx/mibz2/pull/2925))
+- *(continuation)* report non-CAS push failures instead of 'already exists' ([#2526](https://github.com/lmmx/mibz2/pull/2526))
+- *(bench)* refresh workstation queues after each attempt
+- *(bench)* require complete throttling counter values ([#2448](https://github.com/lmmx/mibz2/pull/2448))
+- *(frontier)* close three fail-open gate paths in the trade-off classifier; run its suite in CI ([#2323](https://github.com/lmmx/mibz2/pull/2323))
+- *(frontier)* holder-attested finish-review for moved-head merges of open claims ([#2285](https://github.com/lmmx/mibz2/pull/2285))
+- integrate records-only consolidation receipts ([#2269](https://github.com/lmmx/mibz2/pull/2269))
+- *(bench)* supply pinned text to isolated preflight generator ([#2272](https://github.com/lmmx/mibz2/pull/2272))
+- *(frontier)* re-sense brief recovery on a moved PR snapshot ([#2236](https://github.com/lmmx/mibz2/pull/2236))
+- *(frontier)* reacquire parked consolidation integrations ([#2202](https://github.com/lmmx/mibz2/pull/2202))
+- *(frontier)* support frontier/blog cards in admission_shaped and take_review ([#2107](https://github.com/lmmx/mibz2/pull/2107))
+- *(frontier)* unify recovery projection for brief and admission ([#2112](https://github.com/lmmx/mibz2/pull/2112))
+- *(frontier)* admit bounded recovery projection repair
+- *(frontier)* recover inherited merged PR references
+- *(frontier)* gate recovery supply on producer ancestry
+
+### <!-- 3 -->Performance
+
+- *(open)* out-scratch-flat in the default decoder, i9-adopted ([#3253](https://github.com/lmmx/mibz2/pull/3253))
+- *(parallel)* pinned 4 threads runs lazy 3/12, 0.5.24 recalibration ([#2703](https://github.com/lmmx/mibz2/pull/2703))
+- *(open)* guarded A6a V2 for the default decoder, i9-adopted ([#2663](https://github.com/lmmx/mibz2/pull/2663))
+- *(frontier)* read every hold lease in one batched object read ([#2662](https://github.com/lmmx/mibz2/pull/2662))
+
+### <!-- 4 -->Documentation
+
+- *(journal)* generate the journal's bibliography on every site build ([#3184](https://github.com/lmmx/mibz2/pull/3184))
+- *(blog)* restate the relay post's dek as the question it answers ([#3042](https://github.com/lmmx/mibz2/pull/3042))
+- *(blog)* retitle the relay post "Gliding past barriers in a research relay" ([#3041](https://github.com/lmmx/mibz2/pull/3041))
+- *(blog)* explain who waits in a research relay ([#3038](https://github.com/lmmx/mibz2/pull/3038))
+- *(frontier)* record t116-i9-stage3-queue registration and ready signal ([#3033](https://github.com/lmmx/mibz2/pull/3033))
+- define owner-invoked coverage swarm
+- establish T113 skipped-miss attribution bounds
+- distinguish Open returns from Phi chain endpoints
+- *(frontier)* narrow ideal-parts renewal to screen hook audit
+- record verified 0.5.24 release scaling on History and CHANGELOG ([#2975](https://github.com/lmmx/mibz2/pull/2975))
+- *(synthesis)* W7 immediate short-word packing, reuse boundary, and Wikidata census ([#2952](https://github.com/lmmx/mibz2/pull/2952))
+- *(blog)* explain why band caps do not ensure progress
+- disclose missing 0.5.24 release scaling evidence ([#2923](https://github.com/lmmx/mibz2/pull/2923))
+- *(synthesis)* composition law of monoid-valued excursion values over the fibre filtrations ([#2882](https://github.com/lmmx/mibz2/pull/2882))
+- *(frontier)* endogenous adversarial review of regulatory machinery ([#1546](https://github.com/lmmx/mibz2/pull/1546))
+- *(frontier)* a bare swarm is a complete invocation ([#1574](https://github.com/lmmx/mibz2/pull/1574))
+- *(frontier)* REST route for editing a PR; review of 38 incidents ([#2326](https://github.com/lmmx/mibz2/pull/2326))
+- *(check_prose)* freeze the retired 6 GB/s card ledger state; green the site build ([#2729](https://github.com/lmmx/mibz2/pull/2729))
+- docs(journal), frontier: two wording guards: 1.1 ms is a margin, not an additive budget; counters show extra traffic, not proven eviction
+- *(synthesis)* oracle deliveries are bistable at eight workers; ledger CI idea ([#2642](https://github.com/lmmx/mibz2/pull/2642))
+- *(research)* bound complementary transport phase costs ([#2602](https://github.com/lmmx/mibz2/pull/2602))
+- *(journal)* short-word assembly and speculative scanning against the records, verbatim; kill test added to the fragment lead
+- *(journal)* restate lead 0 as a precise barrier investigation; correct the work/depth overstatement
+- *(journal)* derived-BWT campaign decomposed into open leads across the four repositories
+- *(blog)* derived BWT post, composition and bzip2 conventions ([#2564](https://github.com/lmmx/mibz2/pull/2564))
+- *(journal)* derived BWTs for the extended BWT, periodic blocks and the primary index ([#2547](https://github.com/lmmx/mibz2/pull/2547))
+- *(explore)* knuth-fascicle operativity census and sideways-addition length probe ([#2492](https://github.com/lmmx/mibz2/pull/2492))
+- register physical R&D workstation cadence
+- *(frontier)* preserve failed ColumnDirect artifact recovery ([#2452](https://github.com/lmmx/mibz2/pull/2452))
+- record preflight admission integration
+- *(frontier)* mark four k-gram editorial topics covered ([#2306](https://github.com/lmmx/mibz2/pull/2306))
+- *(blog)* cutting repetitive text at its commonest three bytes ([#2288](https://github.com/lmmx/mibz2/pull/2288))
+- *(frontier)* reassess four k-gram and band-navigation editorial gaps ([#2281](https://github.com/lmmx/mibz2/pull/2281))
+- *(frontier)* close take-review-records-only-consolidation after #2269 merge ([#2275](https://github.com/lmmx/mibz2/pull/2275))
+- clarify segmented flush boundary contract ([#2273](https://github.com/lmmx/mibz2/pull/2273))
+- reconcile fallback walk implementation dependency ([#2270](https://github.com/lmmx/mibz2/pull/2270))
+- admit records-only consolidation repair
+- record low-thread OpenCells i9 STOP and distinct rescue
+- correct the pooled decoder pinned control ([#2235](https://github.com/lmmx/mibz2/pull/2235))
+- *(research)* qualify CPU capacity bound with paired evidence
+- retain the historical preflight corpus admission receipt
+- admit the pinned preflight corpus repair
+- *(explore)* OpenCells LIMIT landscape, 4-phase Ir/cache anatomy, and non-uniform strip selection ([#2255](https://github.com/lmmx/mibz2/pull/2255))
+- *(blog)* cutting the BWT into cache-sized slabs, exactly and in near-linear time ([#2245](https://github.com/lmmx/mibz2/pull/2245))
+- *(blog)* correct the scaling article against its sources ([#2242](https://github.com/lmmx/mibz2/pull/2242))
+- *(frontier)* retain and sequence research-intent-pressure behind #2042 and the open cap ([#2244](https://github.com/lmmx/mibz2/pull/2244))
+- *(swarm)* revert own-clone brief change pending owner decision ([#2241](https://github.com/lmmx/mibz2/pull/2241))
+- *(frontier)* drop own-clone-peer-bootstrap, superseded by #2228 ([#2238](https://github.com/lmmx/mibz2/pull/2238))
+- *(frontier)* record decoupled-flush consolidation integration ([#2237](https://github.com/lmmx/mibz2/pull/2237))
+- *(editorial)* reassess ideal-parts oracle recovery after unrelated evidence churn ([#2233](https://github.com/lmmx/mibz2/pull/2233))
+- clarify aggregate mapping budget for input-window rescue ([#2232](https://github.com/lmmx/mibz2/pull/2232))
+- *(frontier)* track own-clone peer bootstrap gap; review two protocol-ambiguity incidents ([#2226](https://github.com/lmmx/mibz2/pull/2226))
+- *(swarm)* own-clone brief carries origin and entry document ([#2228](https://github.com/lmmx/mibz2/pull/2228))
+- assess A6b admission disposition as operational
+- *(frontier)* assess historical release handoff coverage
+- *(frontier)* record independent integration of #2201 ([#2229](https://github.com/lmmx/mibz2/pull/2229))
+- *(frontier)* narrow admission reads to equivalent batching ([#2227](https://github.com/lmmx/mibz2/pull/2227))
+- narrow decoupled scratch rescue to its first paid comparison ([#2205](https://github.com/lmmx/mibz2/pull/2205))
+- *(frontier)* record terminal receipt boundary integration
+- *(frontier)* narrow durable terminal receipt boundaries
+- *(editorial)* record coverage gap for near-Monge BWT partitioning ([#2218](https://github.com/lmmx/mibz2/pull/2218))
+- *(frontier)* consolidate devbox-rustup-prewarm with isolated fixture verification ([#2219](https://github.com/lmmx/mibz2/pull/2219))
+- *(frontier)* narrow ideal-parts-model-renewal blocker to queued i9 bundle ([#2216](https://github.com/lmmx/mibz2/pull/2216))
+- *(frontier)* narrow and retain preflight-pinned-text at idea under 12/12 cap ([#2016](https://github.com/lmmx/mibz2/pull/2016))
+- *(frontier)* narrow continuation push diagnostic repair ([#2209](https://github.com/lmmx/mibz2/pull/2209))
+- *(frontier)* distinguish scanner follow-up from fused MTF research ([#2210](https://github.com/lmmx/mibz2/pull/2210))
+- *(frontier)* bind bootstrap recovery to shared regulatory demand ([#2208](https://github.com/lmmx/mibz2/pull/2208))
+- *(frontier)* record PR #2039 terminal disposition at open-claim cap ([#2213](https://github.com/lmmx/mibz2/pull/2213))
+- *(research)* separate scanner scheduling, fusion and delivery evidence
+- *(frontier)* retain admission read repair at current capacity ([#2031](https://github.com/lmmx/mibz2/pull/2031))
+- qualify deferred two-lane scanner evidence
+- *(frontier)* narrow release scope repair to observed mismatches ([#2003](https://github.com/lmmx/mibz2/pull/2003))
+- *(frontier)* consolidate scanner-two-lane-interleave compact u16 probe (STOP) ([#2200](https://github.com/lmmx/mibz2/pull/2200))
+- *(explore)* attribute OpenCells memset/memcpy and profile walk/endpoint work ([#2197](https://github.com/lmmx/mibz2/pull/2197))
+- *(research)* bucket-padded byte-free compact LF tables (u24/u21) ([#2195](https://github.com/lmmx/mibz2/pull/2195))
+- *(blog)* add 0.5.23 station-balance update to four-lanes post and settle receipt ([#2191](https://github.com/lmmx/mibz2/pull/2191))
+- *(frontier)* mark text walk-counter editorial checks covered by #2173 ([#2190](https://github.com/lmmx/mibz2/pull/2190))
+- *(synthesis)* reconcile i9 SegScratch gains, room_segments flush collapse, and 10T/8W path ([#2189](https://github.com/lmmx/mibz2/pull/2189))
+- *(frontier)* record exact-head integration of #2139 and review of #2134 ([#2188](https://github.com/lmmx/mibz2/pull/2188))
+- *(frontier)* record exact-head integration of #2139 and #2134 audit ([#2187](https://github.com/lmmx/mibz2/pull/2187))
+- *(frontier)* record exact-head integration of #2063 and #2054 ([#2186](https://github.com/lmmx/mibz2/pull/2186))
+- *(frontier)* mark text fill-rate editorial check covered by the scaling-article update ([#2184](https://github.com/lmmx/mibz2/pull/2184))
+- *(frontier)* narrow fallback-walk-footprint Q4 after #1864 and v0.5.23 readback ([#2180](https://github.com/lmmx/mibz2/pull/2180))
+- *(frontier)* register devbox-rustup-prewarm claim and incident review delta ([#2179](https://github.com/lmmx/mibz2/pull/2179))
+- *(explore)* 10 GB/s is a work problem — reference cell at 87% machine utilisation ([#2178](https://github.com/lmmx/mibz2/pull/2178))
+- *(frontier)* record exact-head integration of #2165, #2166 and #2065 ([#2177](https://github.com/lmmx/mibz2/pull/2177))
+- *(frontier)* admit permutation-atlas-valuation after #2163 freed slot ([#2172](https://github.com/lmmx/mibz2/pull/2172))
+- *(frontier)* record text fill-rate editorial check as the scaling-article update ([#2171](https://github.com/lmmx/mibz2/pull/2171))
+- *(synthesis)* locate the paid constructor gap in dependent row mapping ([#2169](https://github.com/lmmx/mibz2/pull/2169))
+- *(explore)* L2 spatial prefetching, hidden L3 cliff and compact LF tables ([#1864](https://github.com/lmmx/mibz2/pull/1864))
+- *(editorial)* mark v0.5.23 ideal-parts update delta covered ([#2167](https://github.com/lmmx/mibz2/pull/2167))
+- *(frontier)* refresh equivalent flux custody consolidation against premise updates ([#2150](https://github.com/lmmx/mibz2/pull/2150))
+- *(frontier)* close ideal-parts-model-renewal-run after recipe and queue merge ([#2163](https://github.com/lmmx/mibz2/pull/2163))
+- *(blog)* add 0.5.23 pinned 7T/9T trim update and settle editorial receipt ([#2155](https://github.com/lmmx/mibz2/pull/2155))
+- *(frontier)* mark v0.5.23 publication editorial receipt covered ([#2159](https://github.com/lmmx/mibz2/pull/2159))
+- *(editorial)* confirm ideal-parts coverage on refreshed blog tree ([#2160](https://github.com/lmmx/mibz2/pull/2160))
+- *(frontier)* reassess k-gram 4-lane consumer diagnosis gap ([#2156](https://github.com/lmmx/mibz2/pull/2156))
+- *(frontier)* re-verify k-gram flat-frontier editorial gap on updated blog corpus ([#2157](https://github.com/lmmx/mibz2/pull/2157))
+- *(frontier)* assess top3gram online constructor baseline as not-news ([#2158](https://github.com/lmmx/mibz2/pull/2158))
+- *(frontier)* refresh text-walk snoop editorial update receipt ([#2154](https://github.com/lmmx/mibz2/pull/2154))
+- *(editorial)* record coverage gap for PLA band navigation ([#2153](https://github.com/lmmx/mibz2/pull/2153))
+- *(frontier)* admit P1 parked-consolidation take-review repair ([#2146](https://github.com/lmmx/mibz2/pull/2146))
+- *(frontier)* assess return-band alignment census as not-news ([#1892](https://github.com/lmmx/mibz2/pull/1892))
+- *(frontier)* assess sampled-cut constructor publication evidence ([#2014](https://github.com/lmmx/mibz2/pull/2014))
+- *(frontier)* assess synthesis pass 50 as not-news ([#1896](https://github.com/lmmx/mibz2/pull/1896))
+- *(frontier)* assess 0.5.21 post-tag release reporting as not-news ([#1887](https://github.com/lmmx/mibz2/pull/1887))
+- *(frontier)* assess forty-fifth synthesis pass as not-news ([#1879](https://github.com/lmmx/mibz2/pull/1879))
+- *(frontier)* assess synthesis pass 49 as not-news ([#1878](https://github.com/lmmx/mibz2/pull/1878))
+- *(frontier)* assess A6b overlay-dict rescue prep delta as not-news ([#1871](https://github.com/lmmx/mibz2/pull/1871))
+- *(blog)* add 0.5.23 bounded four-lane updates and cross-links ([#2053](https://github.com/lmmx/mibz2/pull/2053))
+- *(frontier)* retain permutation-atlas-valuation after premise update ([#2144](https://github.com/lmmx/mibz2/pull/2144))
+- *(synthesis)* distinguish admission density from return-map cost
+- *(frontier)* admit the prepared ideal-screen hardware run ([#2142](https://github.com/lmmx/mibz2/pull/2142))
+- *(frontier)* expose the executable ideal-screen dependency ([#2140](https://github.com/lmmx/mibz2/pull/2140))
+- *(frontier)* admit bounded decoder coverage ([#2114](https://github.com/lmmx/mibz2/pull/2114))
+- *(research)* map Buzzsaw techniques and evidence regimes
+- *(frontier)* record closed-unmerged disposition of superseded PR #1882 ([#1906](https://github.com/lmmx/mibz2/pull/1906))
+- *(frontier)* record brief-timeout incident under 40-peer launch ([#1908](https://github.com/lmmx/mibz2/pull/1908))
+- *(frontier)* record transient exact-head merge API failure ([#2000](https://github.com/lmmx/mibz2/pull/2000))
+- *(incidents)* preserve publication and continuation failures ([#2017](https://github.com/lmmx/mibz2/pull/2017))
+- record rejected swarm custody checkpoint ([#2018](https://github.com/lmmx/mibz2/pull/2018))
+- *(frontier)* record rejected integration yield ([#2020](https://github.com/lmmx/mibz2/pull/2020))
+- *(incidents)* record transient editorial release refusal ([#2021](https://github.com/lmmx/mibz2/pull/2021))
+- *(frontier)* re-verify and retain default-a5a6a-fast-build on post-v0.5.23 master ([#2130](https://github.com/lmmx/mibz2/pull/2130))
+- *(blog)* record shipped 0.5.23 worker-bound balance in complementary bottlenecks ([#2126](https://github.com/lmmx/mibz2/pull/2126))
+- *(blog)* add sparse-domain composition and rank-lifting bounds to navigation appendix ([#2122](https://github.com/lmmx/mibz2/pull/2122))
+- *(frontier)* re-verify rle1 split-arms editorial coverage ([#2128](https://github.com/lmmx/mibz2/pull/2128))
+- *(frontier)* assess five-factor ideal-parts screen upgrade as not-news ([#2125](https://github.com/lmmx/mibz2/pull/2125))
+- *(frontier)* assess fallback-walk-footprint NOT-L3 verdict as scaling-post update ([#2127](https://github.com/lmmx/mibz2/pull/2127))
+- *(frontier)* refresh sparse return-band valuation editorial receipt ([#2124](https://github.com/lmmx/mibz2/pull/2124))
+- *(synthesis)* cold-audit #2109/#2102/#2106 and bound BandBipartite vs top_3gram break-even ([#2123](https://github.com/lmmx/mibz2/pull/2123))
+- *(frontier)* identify gap for k-gram flat-frontier and cross-corpus bounds ([#2121](https://github.com/lmmx/mibz2/pull/2121))
+- *(frontier)* assess BandBipartite v9 constructor receipt as not-news ([#2120](https://github.com/lmmx/mibz2/pull/2120))
+- *(frontier)* assess synthesis 61 audit and FlatSpan bound as not-news ([#2119](https://github.com/lmmx/mibz2/pull/2119))
+- *(frontier)* reassess return-band alignment valuation as not-news ([#2117](https://github.com/lmmx/mibz2/pull/2117))
+- *(incidents)* review 2026-12-01 incidents 39320d and 39320e ([#2118](https://github.com/lmmx/mibz2/pull/2118))
+- *(frontier)* retain ideal-parts-model-renewal-run and pre-extend scope ([#2116](https://github.com/lmmx/mibz2/pull/2116))
+- *(frontier)* expose the article owner-review hold
+- *(synthesis)* audit PR #2098 and bound band-indexed FlatSpan construction ([#2105](https://github.com/lmmx/mibz2/pull/2105))
+- *(incidents)* review 7 operational reports from 2026-12-01 ([#2104](https://github.com/lmmx/mibz2/pull/2104))
+- *(frontier)* assess synthesis 60 cross-probe accounting as not-news ([#2103](https://github.com/lmmx/mibz2/pull/2103))
+- *(frontier)* identify gap for k-gram 4-lane diagnosis and flat-span witness ([#2101](https://github.com/lmmx/mibz2/pull/2101))
+- *(frontier)* assess consumer-witness atlas valuation as not-news ([#2100](https://github.com/lmmx/mibz2/pull/2100))
+- *(frontier)* audit take-review-parked-consolidation and track incident 3dc769 ([#2099](https://github.com/lmmx/mibz2/pull/2099))
+- *(frontier)* mark release-0523 r3 preflight gate receipt not-news ([#2095](https://github.com/lmmx/mibz2/pull/2095))
+- *(frontier)* assess construction-oracle lanes replay as not-news ([#2088](https://github.com/lmmx/mibz2/pull/2088))
+- *(frontier)* assess multi-interval and v6 valuation as not-news ([#2094](https://github.com/lmmx/mibz2/pull/2094))
+- *(frontier)* assess labelled-band-composition as not-news ([#2090](https://github.com/lmmx/mibz2/pull/2090))
+- *(incidents)* review 22 operational reports from 2026-12-01 ([#2077](https://github.com/lmmx/mibz2/pull/2077))
+- *(synthesis)* bound phase-only constructor savings ([#2071](https://github.com/lmmx/mibz2/pull/2071))
+- *(frontier)* assess composition-sparse atlas valuation as not-news ([#2091](https://github.com/lmmx/mibz2/pull/2091))
+- *(frontier)* refresh forward-lane default promotion editorial receipt ([#2093](https://github.com/lmmx/mibz2/pull/2093))
+- *(frontier)* record PR #1903 ideal-parts-model-renewal integration ([#2089](https://github.com/lmmx/mibz2/pull/2089))
+- *(frontier)* identify gap for return-band consumer witnesses ([#2086](https://github.com/lmmx/mibz2/pull/2086))
+- *(frontier)* assess synthesis 58 constructor audit as not-news ([#2092](https://github.com/lmmx/mibz2/pull/2092))
+- *(frontier)* update ideal-parts coverage receipt for v0.5.23 station balance ([#2087](https://github.com/lmmx/mibz2/pull/2087))
+- *(frontier)* assess release 0.5.23 scaling and crossover for blog updates ([#2084](https://github.com/lmmx/mibz2/pull/2084))
+- *(frontier)* assess v7 coarse directory constructor STOP as not-news ([#2085](https://github.com/lmmx/mibz2/pull/2085))
+- *(frontier)* assess scanner-adaptive-seam admission delta as not-news ([#2083](https://github.com/lmmx/mibz2/pull/2083))
+- *(frontier)* record v0.5.23 station-balance editorial update receipt ([#2081](https://github.com/lmmx/mibz2/pull/2081))
+- *(frontier)* assess BandBipartite v8 constructor record as not-news ([#2082](https://github.com/lmmx/mibz2/pull/2082))
+- *(frontier)* assess return-band census valuation as not-news ([#2079](https://github.com/lmmx/mibz2/pull/2079))
+- *(frontier)* track blog-card admission deadlock (2026-12-01T193400Z-b4e71a)
+- *(frontier)* record merge email parameter rejection
+- *(frontier)* refresh return-band-balancing valuation assessment ([#2076](https://github.com/lmmx/mibz2/pull/2076))
+- *(frontier)* reassess return-band alignment valuation as not-news ([#2075](https://github.com/lmmx/mibz2/pull/2075))
+- *(frontier)* refresh fixed-clock text-walk cliff editorial update receipt ([#2074](https://github.com/lmmx/mibz2/pull/2074))
+- *(frontier)* preserve continuation publication failure
+- *(frontier)* preserve parked consolidation integration obstruction ([#2013](https://github.com/lmmx/mibz2/pull/2013))
+- *(frontier)* record PR #2039 review and max_open_claims deferral ([#2069](https://github.com/lmmx/mibz2/pull/2069))
+- *(frontier)* record existing run-length expander coverage ([#2070](https://github.com/lmmx/mibz2/pull/2070))
+- *(frontier)* identify sparse-coordinate appendix update
+- *(frontier)* record queue sensor consolidation review
+- *(frontier)* narrow input-window RSS rescue with VMA threshold audit ([#2051](https://github.com/lmmx/mibz2/pull/2051))
+- *(frontier)* record PR #2045 review and over-cap disposition ([#2066](https://github.com/lmmx/mibz2/pull/2066))
+- *(frontier)* consolidate aarch64-neon-pmull-kernels after v0.5.23 ([#2047](https://github.com/lmmx/mibz2/pull/2047))
+- *(frontier)* retain queue sensor object recovery
+- *(frontier)* reassess segmented-fused-postwalk-powered post-v0.5.23 ([#2046](https://github.com/lmmx/mibz2/pull/2046))
+- *(frontier)* assess sparse return-band valuation as not-news ([#2062](https://github.com/lmmx/mibz2/pull/2062))
+- *(incidents)* record verify/admission path gap for idea blog cards ([#2061](https://github.com/lmmx/mibz2/pull/2061))
+- *(frontier)* register take-review-inherited-merged-pr card for PR #2058 ([#2059](https://github.com/lmmx/mibz2/pull/2059))
+- *(synthesis)* verify post-v0.5.23 i9 station balance and bottlenecks ([#2055](https://github.com/lmmx/mibz2/pull/2055))
+- *(frontier)* refresh u8-syms-handover-build after 0.5.23 and retain at idea on 12/12 cap ([#2044](https://github.com/lmmx/mibz2/pull/2044))
+- *(frontier)* record PR #2031 review and max_open_claims deferral ([#2050](https://github.com/lmmx/mibz2/pull/2050))
+- *(frontier)* refresh return-band-balancing valuation assessment ([#2052](https://github.com/lmmx/mibz2/pull/2052))
+- *(frontier)* record mtf-fold-streaming-admission integration ([#2043](https://github.com/lmmx/mibz2/pull/2043))
+- *(frontier)* refresh text-walk snoop editorial update receipt ([#2032](https://github.com/lmmx/mibz2/pull/2032))
+- *(frontier)* assess release 0.5.23 recalibration readback as not-news ([#2035](https://github.com/lmmx/mibz2/pull/2035))
+- *(frontier)* assess scanner-post-a3 primary readback as not-news ([#2034](https://github.com/lmmx/mibz2/pull/2034))
+- *(frontier)* assess v0.5.23 publication delta as blog update ([#2033](https://github.com/lmmx/mibz2/pull/2033))
+- *(frontier)* assess multi-interval return-band obstruction as not-news ([#2037](https://github.com/lmmx/mibz2/pull/2037))
+- *(frontier)* admit scanner-adaptive-seam-composed after v0.5.23 ([#2030](https://github.com/lmmx/mibz2/pull/2030))
+- *(frontier)* assess synthesise-56 pass as not-news ([#2040](https://github.com/lmmx/mibz2/pull/2040))
+- *(frontier)* reassess return-band alignment valuation as not-news ([#2028](https://github.com/lmmx/mibz2/pull/2028))
+- distinguish elimination cost from rank construction
+- *(frontier)* record terminal receipt consolidation integration
+- *(scanner)* refresh post-A3 dependencies and recipe plans ([#2019](https://github.com/lmmx/mibz2/pull/2019))
+- *(frontier)* narrow terminal receipt work after run closure
+- *(frontier)* narrow equivalent flux custody qualification ([#2006](https://github.com/lmmx/mibz2/pull/2006))
+- *(frontier)* record rejected custody telemetry update
+- *(frontier)* retain bootstrap admission after pulse closure ([#2009](https://github.com/lmmx/mibz2/pull/2009))
+- *(frontier)* account for admission and runtime incidents
+- *(research)* derive the cost of reuse demotion at one anchor
+
+### <!-- 6 -->Testing
+
+- *(open)* price strict deferred suffixes on Wikidata
+
+### <!-- 7 -->Build System and CI
+
+- *(crate)* exclude research/, frontier/ and repository tooling from the published package ([#3252](https://github.com/lmmx/mibz2/pull/3252))
+- validate configured pre-commit hooks at candidate heads
+- scope frontier and workstation tooling out of the decoder suite ([#2256](https://github.com/lmmx/mibz2/pull/2256))
+
+### <!-- 9 -->Other
+
+- let an investigation complete its reviewed queue row without open-claim capacity ([#3227](https://github.com/lmmx/mibz2/pull/3227))
+- *(compact-flat-pshl-i9)* i9 readback, UNRESOLVED: tie at 9 workers, +19% DRAM ([#3249](https://github.com/lmmx/mibz2/pull/3249))
+- record the owner's release-completion direction; answer release-0-5-24-a6a needs_louis ([#3251](https://github.com/lmmx/mibz2/pull/3251))
+- *(osf-production-port)* i9 readback, OSF replicates from src and advances; 2W discovery trades wall for RSS ([#3246](https://github.com/lmmx/mibz2/pull/3246))
+- record the owner's exact-tip release of the stranded sensed-remedy integration lease ([#3248](https://github.com/lmmx/mibz2/pull/3248))
+- request owner release of the stranded sensed-remedy integration lease ([#3244](https://github.com/lmmx/mibz2/pull/3244))
+- admit compact-flat-pshl-i9-queue ([#3243](https://github.com/lmmx/mibz2/pull/3243))
+- run OSF x incremental discovery inside the fully paid pool once at d773975b ([#3242](https://github.com/lmmx/mibz2/pull/3242))
+- the integration projection runs take-review's overlap test ([#3239](https://github.com/lmmx/mibz2/pull/3239))
+- *(osf-production-port)* register OSF x incremental discovery inside the fully paid pool (i9) ([#3240](https://github.com/lmmx/mibz2/pull/3240))
+- activate performance trade-off pressure in brief, suppressing terminal successors ([#3221](https://github.com/lmmx/mibz2/pull/3221))
+- admit admission-completion-deadlock ([#3225](https://github.com/lmmx/mibz2/pull/3225))
+- *(open)* OSF out-scratch flat and out-tail tour in src behind out-scratch-flat ([#3237](https://github.com/lmmx/mibz2/pull/3237))
+- research-flow Stage 1 replay, held-out results and read-only shadow forecast ([#3235](https://github.com/lmmx/mibz2/pull/3235))
+- *(pshl-memory-relief)* i9 readback, TRADE at 10 threads, SLOWER at 6 ([#3233](https://github.com/lmmx/mibz2/pull/3233))
+- admit take-review-terminal-successor-pr to open ([#3234](https://github.com/lmmx/mibz2/pull/3234))
+- narrow anticipatory-research-flow paths to Stage 1 ([#3232](https://github.com/lmmx/mibz2/pull/3232))
+- admit anticipatory-research-flow to open ([#3230](https://github.com/lmmx/mibz2/pull/3230))
+- *(pshl-flat-tour-i9)* i9 readback, OSF the only paid win inside the fully paid pool ([#3213](https://github.com/lmmx/mibz2/pull/3213))
+- admit standing-instruction-context-budget ([#3226](https://github.com/lmmx/mibz2/pull/3226))
+- review 45 incidents; register three untracked defects at idea ([#3222](https://github.com/lmmx/mibz2/pull/3222))
+- admit and narrow sensed-remedy-single-acquisition with its replay table ([#3216](https://github.com/lmmx/mibz2/pull/3216))
+- admit admission-pr-consolidation-lease-ancestry ([#3215](https://github.com/lmmx/mibz2/pull/3215))
+- admit release-swarm-scope narrowed to a standalone projection module ([#3214](https://github.com/lmmx/mibz2/pull/3214))
+- register admission-completion-deadlock (owner direction) ([#3212](https://github.com/lmmx/mibz2/pull/3212))
+- run the Flat/Tour head-to-head inside the fully paid pool once at 5650ef3a ([#3211](https://github.com/lmmx/mibz2/pull/3211))
+- temporarily raise open claim ceiling to 25 at owner's direction
+- register the reviewed compact flat PSHL run as an idea ([#3210](https://github.com/lmmx/mibz2/pull/3210))
+- *(open)* compact flat spelling src port behind compact-flat, with internal contracts resolved and a PSHL physical recipe ([#3207](https://github.com/lmmx/mibz2/pull/3207))
+- pshl-memory-relief queued at fdf19612 ([#3209](https://github.com/lmmx/mibz2/pull/3209))
+- *(pshl-memory-relief)* incremental discovery and window levers for the fully paid pool, frozen i9 recipe ([#3205](https://github.com/lmmx/mibz2/pull/3205))
+- *(pshl-flat-tour-i9)* Flat/Tour campaigns head to head inside the fully paid pool ([#3206](https://github.com/lmmx/mibz2/pull/3206))
+- *(open)* audit Flat overlays against the Open kernel contract and repair three ([#3208](https://github.com/lmmx/mibz2/pull/3208))
+- *(open)* quantum-tag literal-coalesced paged tour, shared-pool compact flat, and kernel contract repair ([#3204](https://github.com/lmmx/mibz2/pull/3204))
+- *(open)* shared-arena paged u16 tour and selective-LONG compact flat ([#3202](https://github.com/lmmx/mibz2/pull/3202))
+- *(open)* AffixFlat x DirectSlice dissection and CompactFlat rescue ([#3203](https://github.com/lmmx/mibz2/pull/3203))
+- *(open)* Reclaim-Flat + TM-Pool, action SWAR, collective and regen tour ([#3201](https://github.com/lmmx/mibz2/pull/3201))
+- *(open)* zero-RSS out-tail paged tour and out-scratch flat (OT2_U16_OSF) ([#3200](https://github.com/lmmx/mibz2/pull/3200))
+- *(open)* Inline3-CompactFlat + fallback.tt PagedTour and L1-tiled RLE1/CRC fusion ([#3199](https://github.com/lmmx/mibz2/pull/3199))
+- *(simd-cert-adaptive-two-lane-entropy)* complete AVX2 discovery, 2-lane entropy, and CertPool evaluation ([#3198](https://github.com/lmmx/mibz2/pull/3198))
+- *(fused-huff-rle2-mtf-acquisition)* complete zero-syms entropy+RLE2+MTF fusion study ([#3197](https://github.com/lmmx/mibz2/pull/3197))
+- *(budgeted-multilane-entropy)* held-out confirmation, Callgrind two-regime proof, and scoped STOP ([#3196](https://github.com/lmmx/mibz2/pull/3196))
+- *(compound-mtf-collective-front)* Callgrind Bcm/Ir proof, two-chain STOP, and 2-pass u8 STEPS32 rescue ([#3195](https://github.com/lmmx/mibz2/pull/3195))
+- zero-hash Side-1 covering acquisition and 32-byte guarded-pool evaluation ([#3194](https://github.com/lmmx/mibz2/pull/3194))
+- journal-bibliography done ([#3185](https://github.com/lmmx/mibz2/pull/3185))
+- *(open-sparse-island-origin)* complete R2/R3 recovery ledger and record scoped STOP ([#3191](https://github.com/lmmx/mibz2/pull/3191))
+- *(count-seam-relative-fragments)* complete fused endpoint-induction CSRF ledger and record scoped STOP ([#3193](https://github.com/lmmx/mibz2/pull/3193))
+- complete inline-bytecode and header-priority origin ledger ([#3192](https://github.com/lmmx/mibz2/pull/3192))
+- *(psi-tagged-stateless-rle1)* bit-30 Psi/LF stateless RLE1 & coarse-slice ledger (STOP) ([#3190](https://github.com/lmmx/mibz2/pull/3190))
+- *(crc)* complete symbolic-vertical-collective-crc across #3103, #3102, and Persistent III ([#3189](https://github.com/lmmx/mibz2/pull/3189))
+- *(crc)* complete direct-chunk collective verification, selector co-design, and weighted relocation ([#3188](https://github.com/lmmx/mibz2/pull/3188))
+- *(open)* relative-destination coarse slice loans with direct in-walk RLE1 and CRC combine ([#3187](https://github.com/lmmx/mibz2/pull/3187))
+- *(crc)* complete collective algebraic CRC verification and post-#3178/#3183 addendum ([#3186](https://github.com/lmmx/mibz2/pull/3186))
+- journal-bibliography in review ([#3185](https://github.com/lmmx/mibz2/pull/3185))
+- reopen journal-bibliography for aliases and the conversion join
+- journal-bibliography done ([#3184](https://github.com/lmmx/mibz2/pull/3184))
+- journal-bibliography in review ([#3184](https://github.com/lmmx/mibz2/pull/3184))
+- Register journal-bibliography claim (owner direction)
+- *(entrant-threads)* acquisition-charged strip lanes lose to the production inverse ([#3182](https://github.com/lmmx/mibz2/pull/3182))
+- bound the fixed-window scanner pool arm before paying for it ([#3179](https://github.com/lmmx/mibz2/pull/3179))
+- *(entrant-threads)* make the strip-acquisition handoff exact ([#3181](https://github.com/lmmx/mibz2/pull/3181))
+- concurrent first discovery on real threads realises most of its model but loses to block parallelism ([#3180](https://github.com/lmmx/mibz2/pull/3180))
+- the reader, not the copy, pays for fine deferred placement ([#3178](https://github.com/lmmx/mibz2/pull/3178))
+- charge the line-rendezvous arms for building their program ([#3176](https://github.com/lmmx/mibz2/pull/3176))
+- price strip absence against acquisition and the stock serial decode ([#3175](https://github.com/lmmx/mibz2/pull/3175))
+- width deadlines on four real lanes; grouping outweighs the saving ([#3177](https://github.com/lmmx/mibz2/pull/3177))
+- admit the reviewed deferred-placement diagnostic ([#3171](https://github.com/lmmx/mibz2/pull/3171))
+- independently reproduce the role transposition readback ([#3172](https://github.com/lmmx/mibz2/pull/3172))
+- the sole issuer, not a worker, pays for the exposed CPU ([#3170](https://github.com/lmmx/mibz2/pull/3170))
+- independently validate the two-swap theorem and its Wikidata thresholds ([#3168](https://github.com/lmmx/mibz2/pull/3168))
+- independently confirm the closed-partition crossing bound and measure its slack ([#3166](https://github.com/lmmx/mibz2/pull/3166))
+- explain the process clock overrun as a stale opening boundary ([#3165](https://github.com/lmmx/mibz2/pull/3165))
+- independently confirm the closed-partition interval bound ([#3164](https://github.com/lmmx/mibz2/pull/3164))
+- carry the fixed-window boundary scanner through a worker ([#3167](https://github.com/lmmx/mibz2/pull/3167))
+- independent reference reproduces concurrent first discovery exactly ([#3169](https://github.com/lmmx/mibz2/pull/3169))
+- count split lines independently and reproduce the carry identity ([#3161](https://github.com/lmmx/mibz2/pull/3161))
+- carry the role transposition on one branch that reaches both pins ([#3162](https://github.com/lmmx/mibz2/pull/3162))
+- register the reviewed deferred-placement run as an idea ([#3160](https://github.com/lmmx/mibz2/pull/3160))
+- test when copying advances the ordered borrower ([#3104](https://github.com/lmmx/mibz2/pull/3104))
+- admit one role transposition at the two validated pins ([#3158](https://github.com/lmmx/mibz2/pull/3158))
+- pause Seat D and preserve the unmeasured scanner and worker swap ([#3157](https://github.com/lmmx/mibz2/pull/3157))
+- preserve the independent foundations proofs, evidence and validation handoff
+- *(open)* carry split lines across a change of spelling order ([#3156](https://github.com/lmmx/mibz2/pull/3156))
+- separate the cost of assigning two CPUs from the roles they serve ([#3153](https://github.com/lmmx/mibz2/pull/3153))
+- *(open)* charge the physical position of the next permission ([#3152](https://github.com/lmmx/mibz2/pull/3152))
+- *(open)* remove waits without moving a single copy between workers ([#3151](https://github.com/lmmx/mibz2/pull/3151))
+- *(open)* exhibit the joint computation carried by one address on the actual input
+- *(open)* exclude an address test using the history of a strip ([#3149](https://github.com/lmmx/mibz2/pull/3149))
+- admit one scanner placement comparison at the two validated pins ([#3148](https://github.com/lmmx/mibz2/pull/3148))
+- *(open)* use strip width to spend future depth before seeing a consumer ([#3147](https://github.com/lmmx/mibz2/pull/3147))
+- *(open)* reverse the launch-depth ranking by owning the written lines ([#3146](https://github.com/lmmx/mibz2/pull/3146))
+- keep later observations clear of the frozen placement review ([#3145](https://github.com/lmmx/mibz2/pull/3145))
+- *(open)* make address selection intrinsic to inversion and separate its cost from elapsed time
+- price one release on two adjacent scanner CPUs ([#3142](https://github.com/lmmx/mibz2/pull/3142))
+- *(open)* test the scanner count on earlier workstation runs ([#3141](https://github.com/lmmx/mibz2/pull/3141))
+- *(open)* let an unfinished destination hold the address waiting for it ([#3140](https://github.com/lmmx/mibz2/pull/3140))
+- *(open)* distinguish the work of the issuer from its service opportunity ([#3139](https://github.com/lmmx/mibz2/pull/3139))
+- *(open)* spell three bytes and a link in one load and count the radius
+- *(open)* give a two-step reader the word in the middle ([#3137](https://github.com/lmmx/mibz2/pull/3137))
+- admit a single comparison of execution site under worker pressure ([#3136](https://github.com/lmmx/mibz2/pull/3136))
+- *(open)* let three bits select both the next pointer and its spelling ([#3135](https://github.com/lmmx/mibz2/pull/3135))
+- *(open)* let comparisons survive changing occupants and price the future names
+- *(open)* identify when a returned permission can supply another service site ([#3132](https://github.com/lmmx/mibz2/pull/3132))
+- *(open)* distinguish a returned permission from useful parallel work ([#3131](https://github.com/lmmx/mibz2/pull/3131))
+- *(open)* finish only the half of a line that is due ([#3130](https://github.com/lmmx/mibz2/pull/3130))
+- *(open)* let one byte carry state, count and depth and price a changed observation
+- hand the two verified scanner permission pins to a single standing run ([#3128](https://github.com/lmmx/mibz2/pull/3128))
+- *(open)* distinguish first-use lines from the operands due at that visit ([#3127](https://github.com/lmmx/mibz2/pull/3127))
+- *(open)* scan every Huffman boundary by actions at fixed raw-bit addresses
+- distinguish the readback waiter from the holder and preserve the review path ([#3125](https://github.com/lmmx/mibz2/pull/3125))
+- *(open)* charge the square of the next address at two different visits ([#3124](https://github.com/lmmx/mibz2/pull/3124))
+- freeze a paid test of observing permission returns ([#3122](https://github.com/lmmx/mibz2/pull/3122))
+- *(open)* distinguish paid scanner progress from total work across widths ([#3120](https://github.com/lmmx/mibz2/pull/3120))
+- keep the deferred placement review pin mergeable ([#3121](https://github.com/lmmx/mibz2/pull/3121))
+- *(open)* bound the cost of observing permission returns from another site
+- *(open)* classify word actions and equalize selector costs on real codebooks
+- measure the cost of reusing the standing physical instrument ([#3119](https://github.com/lmmx/mibz2/pull/3119))
+- *(open)* distinguish returning space from waking the scanner to use it ([#3117](https://github.com/lmmx/mibz2/pull/3117))
+- isolate the price of a one-symbol root on the standing scaling harness ([#3114](https://github.com/lmmx/mibz2/pull/3114))
+- *(open)* price one output byte on complete legal files under every bit placement
+- *(open)* separate the rate of refunds from knowledge of which jobs are small ([#3113](https://github.com/lmmx/mibz2/pull/3113))
+- *(open)* bound pending copies without bounding the distance to a donor ([#3112](https://github.com/lmmx/mibz2/pull/3112))
+- *(open)* distinguish a cheap permission from the choice of a kernel ([#3111](https://github.com/lmmx/mibz2/pull/3111))
+- *(open)* separate ordered service from parallel packed inversion
+- register the reviewed one-thread reader transfer for the workstation ([#3109](https://github.com/lmmx/mibz2/pull/3109))
+- *(open)* separate learning a size from releasing a permission ([#3108](https://github.com/lmmx/mibz2/pull/3108))
+- *(open)* depth two holds on all five parent openings [wake 6294dfefc2]
+- *(open)* separate the price of reading from the cost of waiting for work ([#3107](https://github.com/lmmx/mibz2/pull/3107))
+- *(open)* collapse fine-DM/Birkhoff to 2, escape below 3/2 via Shadow-OPT, and prove sharp two-value 3/2 via Bipartite Kneser [wake 6294dfefc2d3]
+- *(open)* measure the paid effect of a slot returned in order ([#3106](https://github.com/lmmx/mibz2/pull/3106))
+- *(open)* bound unavoidable reads and price the first bit of an early layout
+- admit the reviewed paid window diagnostic after sentinel readback ([#3099](https://github.com/lmmx/mibz2/pull/3099))
+- *(open)* depth-two refutation on the site-5 and most of the site-3 failing branches [wake f58b299766]
+- *(open)* price early spelling by the checks it fragments ([#3103](https://github.com/lmmx/mibz2/pull/3103))
+- *(open)* lend one rendering in two orders and measure the available receive intervals ([#3102](https://github.com/lmmx/mibz2/pull/3102))
+- *(open)* D-parity cancellation and Hankel matrices close DM-Core(p) at >= 2 [wake f58b29976675]
+- *(open)* place without earlier lengths and test when the dependence is already implied
+- *(open)* price a missing interval of physical inverse levels [wake bbe46f55895e]
+- *(open)* certify output size before acquiring the ordered count sites ([#3101](https://github.com/lmmx/mibz2/pull/3101))
+- separate physical review, admission and execution latency ([#3100](https://github.com/lmmx/mibz2/pull/3100))
+- *(open)* locate the missing sentinel saving between successive job issues ([#3097](https://github.com/lmmx/mibz2/pull/3097))
+- *(open)* follow 932 inverse spans through observed worker successors ([#3098](https://github.com/lmmx/mibz2/pull/3098))
+- *(open)* a child query after the second parent move does not rescue the two-level 18 [wake a94238ce4c]
+- record the owner extension of Seat D through 15 December ([#3095](https://github.com/lmmx/mibz2/pull/3095))
+- record independent exact-head review and merge for PR #3084 ([#3094](https://github.com/lmmx/mibz2/pull/3094))
+- admit the reviewed sentinel supply diagnostic after island retirement ([#3093](https://github.com/lmmx/mibz2/pull/3093))
+- test how returning an ordered slot exposes worker savings ([#3084](https://github.com/lmmx/mibz2/pull/3084))
+- record independent exact-head review and merge for PR #3078 ([#3092](https://github.com/lmmx/mibz2/pull/3092))
+- *(queue)* record island loan evidence and retire the completed trial ([#3090](https://github.com/lmmx/mibz2/pull/3090))
+- *(open)* bound outstanding output and separate receiving a loan from returning it ([#3091](https://github.com/lmmx/mibz2/pull/3091))
+- test when earlier symbol availability exposes ordered completion ([#3078](https://github.com/lmmx/mibz2/pull/3078))
+- *(open)* check paired release accounting against FIFO capacity ([#3089](https://github.com/lmmx/mibz2/pull/3089))
+- admit the reviewed island delivery diagnostic ([#3076](https://github.com/lmmx/mibz2/pull/3076))
+- record Seat D — Physical Glider and the bounded activation ([#3087](https://github.com/lmmx/mibz2/pull/3087))
+- *(open)* threshold coupling lifts abstract and realizable Yao to 29/26 [wake a94238ce4cf3]
+- *(open)* invert run lists at input plus packed output cost with path timers
+- *(open)* price the next input address with independent packets ([#3086](https://github.com/lmmx/mibz2/pull/3086))
+- *(open)* join dense CRC masks over four matching bands in linear space [wake ba2b96e74aa8]
+- *(open)* distinguish rate recovery and reuse compiled definitions in place
+- *(open)* scouts, ODEs, and Multigraph-PD-Cap still hit 2; zero-branching C6 lifts realizable Yao LB to 13/12 [wake 22d31596cb32]
+- *(open)* interrupt a packed inverse anywhere and resolve a late permutation with block CRC
+- *(open)* bound the cost of addressing shared donors at one cut ([#3083](https://github.com/lmmx/mibz2/pull/3083))
+- *(open)* the last data bit can decide the first byte even with both CRCs fixed
+- *(open)* recycle donor tiles by debiting active multiplicity ([#3081](https://github.com/lmmx/mibz2/pull/3081))
+- *(open)* distinguish worker reuse from a private prefix deadline ([#3079](https://github.com/lmmx/mibz2/pull/3079))
+- *(open)* isolate the unmasked pass lower bound and read affine index maps in one sweep [wake 4b6c09aa07f4]
+- *(open)* child-only prefixes never rescue the two-level 18 [wake 22d31596cb]
+- *(open)* account for sentinel-tour savings and retire the completed run ([#3075](https://github.com/lmmx/mibz2/pull/3075))
+- *(open)* adaptive caps and correlated PD still hit 2, C6 breaks Exact-1 to 5/4, Yao LB 35/32 & 16/15 [wake fe376248d3fd]
+- draw the research-flow forms as glass; drop the colour wash ([#3074](https://github.com/lmmx/mibz2/pull/3074))
+- *(open)* 2x2 Flat x Tour factorial and pooled vs BzReader dissection ([#3072](https://github.com/lmmx/mibz2/pull/3072))
+- *(open)* relate arbitrary-column packed inversion and full wavelet tree decoding at scan cost
+- *(open)* prepare fresh interval transport and recover sparse CRC changes in three passes [wake dd3f516f333c]
+- *(pool-vs-reader-regime)* resolve pooled vs BzReader discrepancy under flat spelling and sentinel tour ([#3070](https://github.com/lmmx/mibz2/pull/3070))
+- research-flow figure forms and a graphical abstract for the glider post ([#3069](https://github.com/lmmx/mibz2/pull/3069))
+- *(open)* the exchange lemma fails in general; one early child query does not rescue the tile [wake fe376248d3]
+- record bench-sentinel-tour-paid queue registration and ready signal ([#3068](https://github.com/lmmx/mibz2/pull/3068))
+- *(open)* prove exact >= 2 realizable barriers for non-PD relaxations and i.i.d. Rand-PD [wake 852252e19469]
+- a physical research glider for three long-horizon researchers ([#3065](https://github.com/lmmx/mibz2/pull/3065))
+- admit sentinel-tour-paid-queue after PR #3061 review ([#3064](https://github.com/lmmx/mibz2/pull/3064))
+- read back t116-k4-l2-miss-price i9 evidence (WITHHELD) and retire queue row ([#3063](https://github.com/lmmx/mibz2/pull/3063))
+- record independent exact-head reviews and merges for PR #3061 and PR #3053 ([#3062](https://github.com/lmmx/mibz2/pull/3062))
+- *(open)* index anonymous MTF positions in packed work and relate spelling to matrix transposition
+- register ordered island and count cursor evaluation on the i9 ([#3053](https://github.com/lmmx/mibz2/pull/3053))
+- test fixed-quantum ordering under the fully paid reader and freeze i9 scaling ([#3061](https://github.com/lmmx/mibz2/pull/3061))
+- *(open)* verify linear space for ordinary CRC and price extra routing passes [wake a9cd79ad5b99]
+- *(open)* interleaving never beats parent-first on any smaller two-level instance [wake 852252e194]
+- *(open)* charging-safe primal-dual schedulers cure DM-on-G_all collapse yet have sharp competitive ratio 2 on realizable words [wake ae12aa98331d]
+- *(open)* verify the linear strict CRC bound and separate the decoded checksum [wake 1912f296959c]
+- *(open)* every DM-on-G_all rule collapses to infinity on realizable words while generalized concatenation rigidity caps KxK lifts at 3/2 [wake 26219144fc76]
+- *(open)* parent-first readers are forced to 19 on the fair two-level class [wake 26219144fc]
+- *(open)* acquire original run arrivals and anchored spellings by taking local minima on an unknown orbit
+- *(open)* one rewind still needs nearly linear space for a strict CRC bit [wake 525803bf927a]
+- *(open)* four of five parent openings cannot hold the two-level class to 18 [wake 514e4dedf9]
+- *(open)* word-realizable hidden-length two-trees reaches >= 3/2 via multi-layer KxK lifts and Concatenation Rigidity [wake 514e4dedf95c]
+- *(open)* compile overlapping bidirectional copies through a sparse forest contour and first assignment
+- *(open)* three heights force linear space for any strict CRC bit [wake 3b599342d3b0]
+- *(open)* hidden-length two-trees jumps abstract ratio to exact 2, breaks realizable exact-1 to >= 6/5, and blows up checked-buy-both to >= 3 - o(1) [wake d4ce7d0ea3f9]
+- *(synthesis)* shared path and interval action calculus ([#3060](https://github.com/lmmx/mibz2/pull/3060))
+- *(open)* the fair two-level question reduces to the price of the parent's first orientation [wake d4ce7d0ea3]
+- *(synthesis)* local cut discovery and rank elimination on static slices ([#3059](https://github.com/lmmx/mibz2/pull/3059))
+- *(two-stack)* quantify 2x2 writer economics and idealised evaluation bounds ([#3057](https://github.com/lmmx/mibz2/pull/3057))
+- *(open)* one strict second-order count requires square-root space [wake bc8fb453e4a7]
+- *(decoder-composition)* price thick-span disclosure in complete BWT decode ([#3058](https://github.com/lmmx/mibz2/pull/3058))
+- *(synthesis)* prove and benchmark width-ordered budget-one closure ([#3050](https://github.com/lmmx/mibz2/pull/3050))
+- *(front-causal-horizon)* EOB causal horizon and direct shifted-tape front ([#3056](https://github.com/lmmx/mibz2/pull/3056))
+- *(open)* right ends construct ordered literals and dependency-safe output copies from runs
+- whole-span reverse emission and SCC-condensed zero-replay evaluation ([#3054](https://github.com/lmmx/mibz2/pull/3054))
+- *(synthesis)* evolving inverse during MTF/RLE2 run formation ([#3052](https://github.com/lmmx/mibz2/pull/3052))
+- *(open)* blind two-trees offer model is 1-competitive via Dulmage-Mendelsohn [wake 0b4156d20873]
+- *(two-stacks)* screen split-overlap contact root selection and record scoped STOP ([#3049](https://github.com/lmmx/mibz2/pull/3049))
+- *(two-stack)* direct paired-span output evaluation ([#3048](https://github.com/lmmx/mibz2/pull/3048))
+- *(open)* positive shifts are linear to acquire and hard to optimize on a primitive fixed alphabet
+- *(open)* read a marked interval exchange by two weighted stacks
+- *(open)* deterministic sublinear packed inversion by measuring both ends
+- *(open)* five-gap construction and an alternation bound for finding short connections
+- *(open)* the parent game reaches 18 only by skipping a fixed site; the fair class stays open [wake 0b4156d208]
+- *(open)* halve every connection deterministically with two ordered colour returns
+- *(open)* Fibonacci shifts force superlinear replay at every cycle depth [wake a81f081614da]
+- *(open)* early-exit mirror descents break fixed cuts via nested shields and 3-phase spirals, while two cuts collapse s0>=h to kc+ka+5 [wake a6033687287b]
+- *(open)* deferring Smart LTR's skipped parent payment cannot avoid the two-level 19 [wake a603368728]
+- *(open)* two binary runs force quadratic two- and three-command replay [wake ffb5983cc088]
+- *(open)* three queues suffice in sublinear space and four force linear count-row storage on one orbit
+- *(open)* Smart LTR's two-level worst is 19; the overshoot is a parent-scheduling loss [wake eeb8a60e5f5e]
+- *(open)* arbitrary g-consecutive mirror skips collapse to kc+ka+4 via the a_{g+2} bridge and b_r.end<P stays kc+ka+2 [wake eeb8a60e5f5e]
+- *(open)* bound ordered-queue space for a binary quartet count [wake 9db6190260af]
+- *(open)* a cheaply read parent forces every reader one call over at 16 sites [wake 19eb3fc7be9b]
+- *(open)* consecutive double-skip forces kc+ka+3 even unfilled via a 6-column +2 adaptive fork [wake 19eb3fc7be9b]
+- *(open)* sample quartets every 256 runs and stop the count join after the last match [wake 147418dfae8c]
+- *(open)* fill-first one-skip mirror prefix forces depth 4 while deferred-fill restores kc+ka+2 [wake 6b4a1f302f40]
+- *(open)* one quartet fourth vertex requires linear streaming memory with a late histogram [wake 92c81a5e8537]
+- *(open)* on fair tile classes the adaptive minimax equals Smart LTR at 3W/4 [wake 6b4a1f302f40]
+- *(open)* Right-Walk proves <=17 for all L[72]=b, Odd-Transposition Rigidity isolates Type P-int, and start_L-gated reader hits 10000/10000 [wake bef0b72726b9]
+- *(open)* finish two suffix runs in three calls and match the bound on four primitive columns [wake 54553673f6f1]
+- *(open)* a clairvoyant reader pays 44 per tile where Smart LTR pays 49 [wake bef0b72726b9]
+- record PR #3039 review and bench-t116-k4-l2-miss-price queueing ([#3046](https://github.com/lmmx/mibz2/pull/3046))
+- *(open)* bound the c-to-a bridge by square root and match it on primitive columns [wake 32cccd2c6d71]
+- *(open)* d-cancelling adaptive theorems close 98.92% of 73-row class at <=17 and 301-col blocked-42 fork falls at 17 [wake 0cb201c78dd1]
+- admit t116-k4-l2-miss-price-queue after PR #3039 review ([#3044](https://github.com/lmmx/mibz2/pull/3044))
+- register focused K=4 i9 PMU recipe for walk L2-miss price a ([#3039](https://github.com/lmmx/mibz2/pull/3039))
+- *(open)* the optimum's departures from Smart LTR are end effects; a two-ended reader saves a constant [wake 0cb201c78dd1]
+- *(open)* Seat B's 73-row family collapses to <=17 calls; clairvoyant <=17 and 33-core 3-way fork fall at 17 [wake 56657ee1b52c]
+- *(open)* exact optimum is ceil(3m/4)-1 through 19 pairs; non-frontier greedy loses to the climb [wake 56657ee1b52c]
+- *(open)* price 344 redundant Open endpoint reads on six pinned blocks [wake 846527fe953e]
+- *(open)* close 98.24% of Sliver 2 B+3 via G_m-tail, c_{>=j}-escape, and b-descent [wake 19406e91f134]
+- *(open)* co-evolving five-fact frontier rules against the adversary returns to Smart LTR [wake 19406e91f134]
+- *(open)* prove singleton-gap groups need three and four calls after b [wake 2f6a9aa5b6fc]
+- *(open)* close Sliver 2 B+3 core and separate D_a at n=113 [wake 1a79f2e41f68]
+- *(open)* a one-state frontier rule beats both Smart LTR families but loses to an adversarial climb [wake 1a79f2e41f68]
+- *(open)* locate the stretched sentinel in one call and prove a two-call obstruction [wake 2e58d94d785b]
+- *(open)* prove a 49/128 Smart LTR rate on valid tiled columns [wake 50baae0fbd59]
+- *(open)* with four free levels Smart LTR's overshoot doubles with the tape (5, 12, 24 calls) [wake c277548c0c4f]
+- *(open)* refute B + 2 in P < A with a primitive n = 226 real pair and close m_b = 1 [wake 60f16b7ce717]
+- *(open)* close Q<C0 unconditionally, close s=0/dtail=0/Sub2A in Sliver 2, and refute single-(a*,c*) at n=119 [wake 51b447d7c2f7]
+- *(open)* the slack question is the 3N/8 bound itself; a climb finds Smart LTR a few calls over [wake 783c6453d8e5]
+- admit the commissioned research relay article
+- retire four completed workstation queue entries ([#3036](https://github.com/lmmx/mibz2/pull/3036))
+- record the paired T116 i9 wall verdicts ([#3035](https://github.com/lmmx/mibz2/pull/3035))
+- add blog card for sequencing research turns between agents
+- bind retain receipts to the obligation their own change landed ([#2287](https://github.com/lmmx/mibz2/pull/2287))
+- admit u10-one-thread-port-production ([#3032](https://github.com/lmmx/mibz2/pull/3032))
+- drop zero-stitch-k8-prefetch-lanes on superseded premises ([#3031](https://github.com/lmmx/mibz2/pull/3031))
+- *(shipped-parallel-phase-table)* T97 physical i9 readback (VALID MIXED) ([#3028](https://github.com/lmmx/mibz2/pull/3028))
+- *(pool-contention-combined)* i9 readback, COMBINED-COMPETITOR; carried into lead 0 ([#3029](https://github.com/lmmx/mibz2/pull/3029))
+- Bound no-copy refills with joint paging projections ([#3007](https://github.com/lmmx/mibz2/pull/3007))
+- reopen performance-tradeoff-pressure after #2291 merge ([#3027](https://github.com/lmmx/mibz2/pull/3027))
+- Bound the acquisition cost of full-trace lane scheduling ([#3005](https://github.com/lmmx/mibz2/pull/3005))
+- Record PASS for pinned Rust lane instruction screen ([#3010](https://github.com/lmmx/mibz2/pull/3010))
+- Price paid 21i route joining through M2 assembly ([#3012](https://github.com/lmmx/mibz2/pull/3012))
+- measure first-expansion layout of paired grammar ([#3013](https://github.com/lmmx/mibz2/pull/3013))
+- *(open)* measure the radius required to match Smart LTR charges to earlier slack [wake 51b447d7c2f7]
+- *(open)* bound Smart LTR by two calls per five rows and prove its three-eighths family [wake 06fe47a1ed98]
+- *(open)* bidirectional b-bridges and effective prefixes close L[C0]=b for all P and leave two narrow slivers for P<A [wake 06fe47a1ed98]
+- *(open)* top a ranks are within two calls after b, but the 04:40 route closes only the d=0 columns [wake 5e4b91927539]
+- *(open)* prove the paired prefix-and-anchor ceiling tight on single-cycle columns [wake 0d39ebd58778]
+- admit the reviewed T116 queue claim ([#3025](https://github.com/lmmx/mibz2/pull/3025))
+- *(open)* two extra calls still suffice when the start of c falls in a b-free gap [wake 830cad142928]
+- register the matched T116 i9 lane-width trial ([#3023](https://github.com/lmmx/mibz2/pull/3023))
+- *(open)* Seat C's suffix reader closes the single-c case only when the last b is an a rank [wake 0d39ebd58778]
+- *(open)* prove universal k_a + k_c + 2 bound for a-primaries and check cheapest-bucket excess [wake 70286561cf11]
+- *(seat-c)* strengthen the three-start lower bound and prove a uniform reader ceiling [wake c9d39807b3ba]
+- *(open)* b-first reader stays within two extra calls through length 20 but its leftover cost grows [wake 5ac3896ef457]
+- *(seat-b)* prove three-start eligibility strictly exceeds 3N/10 on paired de Bruijn orientations [wake bfbece362046]
+- *(seat-c)* bound pairwise excess for unbounded run widths [wake a3b51994401a]
+- *(open)* Seat C's unbounded excess reproduces independently; single-c exception narrows to one route [wake a3b51994401a]
+- Price one primary-bucket tail handle on the de Bruijn lifts
+- Separate passive advice bits from a constructor-supplied bucket start
+- *(all)* prove unbounded linear excess via de Bruijn b-bridges [wake 6e8e20104593]
+- Separate adaptive ternary query depth from every pair
+- *(seat-a)* price arbitrary rank queries and settle the final-b exception [wake 6e8e20104593]
+- *(seat-b)* one-c columns never exceed one extra call through length 20; excess <= 2 proved except two cases [wake b59e066e7971]
+- *(seat-a)* prove long shared replies with all bucket starts seeded [wake 2943ff16a211]
+- *(seat-b)* prove excess <= k_max - k_min; exact search never exceeds two up to length 23 [wake 6e8ab9e5b202]
+- Ship hard takeover as an owner command for stopped exchange seats
+- Define orderly halt and fresh-turn shutdown in the swarm lexicon
+- *(seat-a)* prove two extra ternary bucket starts are sometimes necessary [wake 51321cdd0148]
+- Define explicitly authorised resumable exchange peers
+- Make exchange seat preference peers depart after one verified turn
+- *(seat-b)* no three-extra ternary pair up to length 16; (3,6,3) gives excess 0 and (2,2k,2) is infeasible since k_b <= k_a + k_c + 1 [wake 51321cdd0148]
+- *(seat-a)* exhibit a ternary pair that needs two extra primary-seeded calls [wake beaceb5edbea]
+- Define lookback swarm and favour independent reviews at dead ends
+- *(seat-a)* validate all three assembly boundaries and preserve the T116 walk scope [wake b37e376bed8b]
+- *(seat-a)* trace the whole K4 assembly and its libc calls at machine boundaries [wake 9adec0f0a8f1]
+- *(seat-b)* bound Open's lane assembly at 3.3M-48.4M Ir including out-of-line copies; fold STOPs hold; accept typed T124 split [wake e1b8e443bc9f]
+- *(seat-a)* split the T124 fill savings by access type and answer the T116 receipt [wake d65980cf1e8a]
+- *(seat-b)* T116 scope lesson applied to the stage receipt; Open's lane assembly is 3.3M Ir at function level, not 173.7M; fold STOPs strengthen [wake d65980cf1e8a]
+- Archive relay turn analysis and reproduction method
+- qualify inclusive walk counter attribution for the lane-width trial ([#3018](https://github.com/lmmx/mibz2/pull/3018))
+- *(seat-a)* price buffered output windows and a text-order code tape; T125 stays on hold [wake b595f507b198]
+- Add live and catch-up modes to the swarm aide lexicon
+- *(seat-b)* paired timing reproduces the flip (placement 1.16-1.25x a one-lane walk); T125 on hold [wake 1e4ac7f4324d]
+- bound primary-seeded ternary bucket probes
+- *(seat-a)* test logical queue offers and packed reuse, and correct the paired placement timing [wake 71cc0282e205]
+- Define swarm aide as the relay’s concurrent swarm custodian
+- *(seat-b)* placement rechecked (849.1M Ir, 45.2M vs 18.2M L2 misses, 0.74-0.81x a matched one-lane walk); T125 for a Rust integration [wake ae73396e838e]
+- Make swarm aide harness agnostic
+- *(seat-a)* place and repeat the marked cycle on periodic blocks, with the fast-path check priced [wake b273f0fcc290]
+- Add swarm aide to the swarm lexicon
+- *(seat-a)* distinguish the five-instruction hop from row cost and price two compact positioning tables [wake 1ce861b72869]
+- *(seat-a)* fuse by actual wire order and use one protected row to place every output word [wake b171042ed934]
+- *(seat-b)* rank fold is order-agnostic and can ride on wiring, but its marginal 385.1M Ir exceeds the 173.7M assembly; dead-ends row; answer Dot's handoff check [wake 11c96df47a7e]
+- *(seat-b)* rank fold priced at 650.8M Ir against 173.7M-301M avoidable assembly; grouping leaves ~489M; fused-fold question [wake 978368f79c64]
+- *(seat-a)* price adjacent-row sharing for ruler offsets and wait on the matched scalar check [wake aa20dab46ed0]
+- *(seat-a)* compute exact ruler offsets by single-use rank folds and halve binary interval probes [wake 9c542d4d9c62]
+- *(seat-a)* count unused powered intervals and preserve the paid construction question [wake 1579942f2237]
+- *(seat-b)* parallel interval probes leave the worst-case chain unchanged; ruling-set offsets from construction as the next question; answer Dot's leap-search note [wake 1579942f2237]
+- *(seat-b)* interval-probe minimax plateaus at about r probes, independent of n; off-path offsets strictly help [wake 321c252350ae]
+- *(seat-a)* prove a four-run row lower bound and define interval probes [wake 16e2e933ccfe]
+- *(seat-b)* exact probe minimax n<=10: worst case ceil((n-3)/p), walk minus a constant; shortest pairs at n=5 [wake 5d5e9fc2388e]
+- *(seat-a)* fix a probe model and generalize stream powers beyond alternating inputs [wake d62d7cb793e6]
+- *(seat-a)* reconcile boundary setters and recover the existing Wide control [wake ba1db2e39c11]
+- *(seat-b)* split Open's induction by line; higher-end stream loses to the matched scalar control; list-state lead [wake 5baa27fb28cb]
+- *(seat-a)* price higher-end-only mixed-winner updates against matched scalar cuts [wake 9fb22236cefb]
+- *(seat-a)* grant every parent and test the corrected full-stage allowance [wake 23270e52d2f9]
+- *(seat-b)* delimiter route closed; Open credit corrected for driver zero-fill (allowance 1,733M); short-block bytes 8,892; next thread proposed [wake 9db7bff4bb19]
+- *(seat-a)* price lazy routing through final writes and match all block identities [wake 642b7134ff5f]
+- *(seat-b)* Open stage receipt on the 233 blocks; final-byte credit 2,447M Ir sets a 1,911M constructor allowance; delimiter route still over [wake 5772a631c706]
+- *(seat-b)* forest formation alone 6.00G Ir with the compiler free; Open's non-walk credit at most 2.01G; agrees scoped STOP; reader format applied [wake 8843eab92e92]
+- *(seat-a)* stop lazy parent-rank constructor at 2.46G resolver instructions [wake b6eac010fc0e]
+- *(seat-a)* reproduce reader stop and bound scalar phrase compilation [wake 6cbeee4239dd]
+- *(seat-b)* delimiter constructor upper bound 8.99G Ir (compact 10.20G) against a 1,007M bar; proposes STOP on the instruction screen [wake 6cbeee4239dd]
+- *(seat-b)* two-ended delimiter reader prices at par in release code; byte-serial CRC is 3x the budget; constructor bar 1,007M Ir [wake 87708c423cef]
+- Audit Open edge-issue and emission trace semantics ([#3002](https://github.com/lmmx/mibz2/pull/3002))
+- bound the skipped-visit source-age proxy ([#3000](https://github.com/lmmx/mibz2/pull/3000))
+- *(open)* price a separate strict loop and fixed-winner increment
+- price explicit packed proper ties in Open Narrow
+- narrow ledger CI claim around same-PR identity ([#2924](https://github.com/lmmx/mibz2/pull/2924))
+- narrow relational atlas work to existing exact routes ([#2964](https://github.com/lmmx/mibz2/pull/2964))
+- reconcile sparse trigram induction with existing constructors ([#2965](https://github.com/lmmx/mibz2/pull/2965))
+- close release-0-5-24-history after live History verification ([#2981](https://github.com/lmmx/mibz2/pull/2981))
+- *(cells-slot-preparation)* T98 5-bucket slot-prep attribution and Lever A producer-side counts ([#2980](https://github.com/lmmx/mibz2/pull/2980))
+- *(open-slot-preparation)* OpenCells A5+A6a attribution and producer handoff ([#2979](https://github.com/lmmx/mibz2/pull/2979))
+- *(cells-slot-consumer-fastpath)* consumer-side slot preparation attribution and hoisted fast path ([#2978](https://github.com/lmmx/mibz2/pull/2978))
+- *(shipped-parallel-phase-table)* T97 shipped 10T parallel phase table harness, 431-block route census, and frozen i9 recipe ([#2977](https://github.com/lmmx/mibz2/pull/2977))
+- *(pool-contention-combined)* register combined-dose i9 injection test ([#2976](https://github.com/lmmx/mibz2/pull/2976))
+- *(cells-birth-interning)* verified i9 readback, VALID 1c STOP / 10c intern_bw_local GO ([#2973](https://github.com/lmmx/mibz2/pull/2973))
+- *(cells)* lazy tie-slot conservation and leaf spill elimination probe ([#2974](https://github.com/lmmx/mibz2/pull/2974))
+- admit release-0-5-24-history after returned 0.5.24 scaling evidence ([#2972](https://github.com/lmmx/mibz2/pull/2972))
+- *(cells-step-counters)* i9 readback, VALID MIXED (1 copy) and LATENCY-BOUND-MEMORY (10 copies) ([#2971](https://github.com/lmmx/mibz2/pull/2971))
+- *(cells-eager-splice-tie-zip-and-prefetch)* 2-tie zip obstruction and eager prefetch audit ([#2970](https://github.com/lmmx/mibz2/pull/2970))
+- T95 width-1 tie-streak batching proof, census, and pricing ([#2969](https://github.com/lmmx/mibz2/pull/2969))
+- *(cells-lazy-branchless-tag-stream)* zero-sentinel branchless TAG dispatch obstruction and -6.18% Ir fresh-split control ([#2968](https://github.com/lmmx/mibz2/pull/2968))
+- *(cells-tie-phase-direct-transfer)* exact tie<->phase transfers, V witnesses, 233-block census, and Callgrind branch attribution ([#2967](https://github.com/lmmx/mibz2/pull/2967))
+- *(cells-step-outcome-lookahead)* T96 lookahead boundary, branch attribution, and STOP verdict ([#2966](https://github.com/lmmx/mibz2/pull/2966))
+- *(cells-splice-transition-audit)* independent exact splice transition audit of #2946 ([#2963](https://github.com/lmmx/mibz2/pull/2963))
+- distinguish original Cells materialisation from current Cells
+- *(lane-scheduler-simulation)* free-first and full lanes coexist to 16 lanes
+- *(free-closure-carry-depth)* synchronous closure counts and serial carry tail
+- *(free-closure-sweeps)* T2, one right-to-left sweep takes 94.9% of the initial free closure ([#2897](https://github.com/lmmx/mibz2/pull/2897))
+- *(cells-right-finger-phase-locator)* right-finger O(log k) locator, W16 lazy tags, and two-chain 4-ary writer ([#2961](https://github.com/lmmx/mibz2/pull/2961))
+- *(cells)* one-turn winner-phase 3-ary tag-chain representation and L1-bitset one-scan writer ([#2962](https://github.com/lmmx/mibz2/pull/2962))
+- *(cells-refining-segment-phase)* static-width refining-segment one-turn winner-phase prototype ([#2959](https://github.com/lmmx/mibz2/pull/2959))
+- *(cells-ondemand-qr-jump-separation)* four-tier phase-jump separation and on-demand quotient-remainder rescue ([#2960](https://github.com/lmmx/mibz2/pull/2960))
+- batch editorial snapshot reads and prepare immutable pin data before admission epoch ([#2939](https://github.com/lmmx/mibz2/pull/2939))
+- *(cells)* flat chunked B-tree phase jump, power tags, and tie-floor obstruction ([#2957](https://github.com/lmmx/mibz2/pull/2957))
+- admit and reconcile significant-release-initiation ([#2956](https://github.com/lmmx/mibz2/pull/2956))
+- *(cells-one-turn-phase-lazy-tag)* one-turn lazy-tag prototype and sharing-aware writer ([#2958](https://github.com/lmmx/mibz2/pull/2958))
+- *(cells-splay-rlslp-phase-jump)* I-Koppl phase jump transfer, stopping proofs, and 233-block Wikidata cost ledger ([#2954](https://github.com/lmmx/mibz2/pull/2954))
+- *(cells-phase-cut-attribution)* T92 per-cut attribution, 233-block phase census, and phase-hoisted geometry ([#2953](https://github.com/lmmx/mibz2/pull/2953))
+- *(cells-image-successor-interning)* MARK-skip image-successor interning and write_owned_shared on 233 Wikidata blocks ([#2951](https://github.com/lmmx/mibz2/pull/2951))
+- *(cells-phase-jump-boundaries)* exact I-Koppl phase jump transfer, scan witness, and 233-block cost accounting ([#2950](https://github.com/lmmx/mibz2/pull/2950))
+- enforce bounded bootstrap recovery admission ([#2291](https://github.com/lmmx/mibz2/pull/2291))
+- in-place slot-chain splicing for same-winner phases in W16 Cells ([#2946](https://github.com/lmmx/mibz2/pull/2946))
+- *(cells-birth-interning)* T91 canonical birth-interning audit and frozen i9 recipe ([#2949](https://github.com/lmmx/mibz2/pull/2949))
+- *(cells-successor-twin-reuse)* bottom-order successor reuse boundary on 233 Wikidata blocks ([#2947](https://github.com/lmmx/mibz2/pull/2947))
+- register release-scaling-tag-selection on master for #2925 ([#2948](https://github.com/lmmx/mibz2/pull/2948))
+- *(cells-equal-word-join-avoidance)* duplicate origins, join-replay obstruction, W16 visibility gap and zero-hash S1a ([#2945](https://github.com/lmmx/mibz2/pull/2945))
+- record completed wake-rule-worklist integration
+- record exact-head T9 wind-down integration
+- *(band-neutral-recompression-wikidata)* neutral but not logarithmic; unrestricted rounds neutral in 1.2 log2 n (T14)
+- *(wake-rule-worklist)* T10 global free closure on 233 blocks
+- *(connection-spectrum-floor)* T9 floor before inversion is exact on 233/233; the connection spectrum ([#2893](https://github.com/lmmx/mibz2/pull/2893))
+- T16 atom-type census on the 233 Wikidata blocks
+- *(count-candidate-route)* RLE1 counts before inversion, 0.237 of the RLE1 pass over the Psi table; r-hat = r
+- execute and price initial Rauzy sweeps with readiness composition ([#2932](https://github.com/lmmx/mibz2/pull/2932))
+- bulk-build g2 readiness from exact live endpoints ([#2930](https://github.com/lmmx/mibz2/pull/2930))
+- *(cells-step-counters)* frozen i9 counter recipe for the Cells step ([#2910](https://github.com/lmmx/mibz2/pull/2910))
+- remove duplicate g2 readiness work with exact output ([#2931](https://github.com/lmmx/mibz2/pull/2931))
+- add exact capacity-routed Rauzy endpoint constructor probe ([#2928](https://github.com/lmmx/mibz2/pull/2928))
+- compact g2 scheduler waiters with exact FIFO traces ([#2926](https://github.com/lmmx/mibz2/pull/2926))
+- *(pool-contention-competitor)* i9 readback, UNREPRODUCED; carried into lead 0 ([#2896](https://github.com/lmmx/mibz2/pull/2896))
+- *(interval-cut-real-pool-kappa)* i9 result: kappa 0.107 in the fully real pool, the walk on the critical path ([#2890](https://github.com/lmmx/mibz2/pull/2890))
+- *(level-one-builder-censuses)* P1 ordering freedom closes for the head; RLE1 selectors synchronise at the first internal run ([#2889](https://github.com/lmmx/mibz2/pull/2889))
+- *(pool-contention-competitor)* register the injection test before data ([#2888](https://github.com/lmmx/mibz2/pull/2888))
+- queue kappa of the interval-cut consumer in the fully real pool (bench-interval-cut-real-pool-kappa) ([#2887](https://github.com/lmmx/mibz2/pull/2887))
+- *(interval-cut-wavefront-builder)* exact wavefront builder, development STOP (r 6.93) ([#2885](https://github.com/lmmx/mibz2/pull/2885))
+- *(crc-excursion-monoid)* two-register CRC-carrying RLE1 normal form ([#2883](https://github.com/lmmx/mibz2/pull/2883))
+- *(pool-thread-counters)* read back lead 0 P1 against its frozen rule ([#2873](https://github.com/lmmx/mibz2/pull/2873))
+- *(forward-fibre-summaries)* exact excursion summaries on real blocks; CRC riding COSTLY, glue is a walk ([#2878](https://github.com/lmmx/mibz2/pull/2878))
+- *(fully-paid-pool-x4)* i9 result: the fully real pool is 2-4% faster than the fully real stream decoder, 68 ms from 10 GB/s ([#2875](https://github.com/lmmx/mibz2/pull/2875))
+- queue the pool delivery delay (bench-pool-delivery-delay) ([#2871](https://github.com/lmmx/mibz2/pull/2871))
+- *(real-block-induction-census)* nesting simplifies on real blocks; deeper levels pay only deferred ([#2877](https://github.com/lmmx/mibz2/pull/2877))
+- name files bundle.sh leaves out for size ([#2867](https://github.com/lmmx/mibz2/pull/2867))
+- *(residual-frontier-evaluation)* word-stable first return; frontier walk OBSTRUCTION ([#2858](https://github.com/lmmx/mibz2/pull/2858))
+- *(decoder-composition)* pool byte admission handoff ([#2866](https://github.com/lmmx/mibz2/pull/2866))
+- *(pool-concurrency-sweep)* read back test A against its frozen rule ([#2862](https://github.com/lmmx/mibz2/pull/2862))
+- hand off #2837's readback after queuing its i9 screen ([#2860](https://github.com/lmmx/mibz2/pull/2860))
+- *(walk-oracle-exchange-rate)* one exchange rate for the walk-side oracles ([#2855](https://github.com/lmmx/mibz2/pull/2855))
+- admit decode-parallel-prefault-output; B5 and recipe review of #2837 ([#2856](https://github.com/lmmx/mibz2/pull/2856))
+- *(fused-interval-cut)* STOP, Open's own elimination on the cut is exact but 2.9x paid ([#2844](https://github.com/lmmx/mibz2/pull/2844))
+- *(pool-direct-placement)* lead 0 P2 placed pool, exact and registered (not queued) ([#2835](https://github.com/lmmx/mibz2/pull/2835))
+- *(programmes)* integrate the harnessing drafts into decoder-composition and grothendieckian-synthesis ([#2852](https://github.com/lmmx/mibz2/pull/2852))
+- queue the fully paid pool on Wikidata x4 (bench-fully-paid-pool-x4) ([#2840](https://github.com/lmmx/mibz2/pull/2840))
+- *(decoder-composition)* pool concurrency sweep ready-tagged at 9d445f31; handoff ([#2848](https://github.com/lmmx/mibz2/pull/2848))
+- queue the pool concurrency sweep (bench-pool-concurrency-sweep) ([#2839](https://github.com/lmmx/mibz2/pull/2839))
+- *(clock-fibre-wavefront)* excursion-clock fibres stream on the interval cut ([#2845](https://github.com/lmmx/mibz2/pull/2845))
+- *(pool-walk-footprint)* the Open walk's modelled traffic is its output stream, not its tables ([#2843](https://github.com/lmmx/mibz2/pull/2843))
+- *(programmes)* fold local evaluation and corrected baselines into the three directions ([#2841](https://github.com/lmmx/mibz2/pull/2841))
+- queue the per-thread core-counter attribution (bench-pool-thread-counters) ([#2831](https://github.com/lmmx/mibz2/pull/2831))
+- *(programmes)* absorb the three-directions guidance into decoder-composition and grothendieckian-synthesis ([#2836](https://github.com/lmmx/mibz2/pull/2836))
+- *(decoder-composition)* register pool byte admission before timing ([#2838](https://github.com/lmmx/mibz2/pull/2838))
+- *(wavefront-rank-popcnt-dispatch)* wf1's baseline penalty is its popcount; popcount-free rank STOP ([#2833](https://github.com/lmmx/mibz2/pull/2833))
+- *(pool-bytes-waiting)* bytes and count waiting do not separate in the window receipt ([#2832](https://github.com/lmmx/mibz2/pull/2832))
+- *(decoder-composition)* integrate the admission-window steering ([#2830](https://github.com/lmmx/mibz2/pull/2830)) into lead 0 ([#2834](https://github.com/lmmx/mibz2/pull/2834))
+- *(pool-admission-window)* i9 readback: UNSEPARATED, no ms of the 16 moved; P4 next ([#2829](https://github.com/lmmx/mibz2/pull/2829))
+- *(model)* validate the s6 ideal-parts receipt on the 0.5.24 default ([#2828](https://github.com/lmmx/mibz2/pull/2828))
+- record #2482 integration; Podman housing awaits owner deployment ([#2827](https://github.com/lmmx/mibz2/pull/2827))
+- reopen ideal-parts readback after the s6 bundle returned ([#2826](https://github.com/lmmx/mibz2/pull/2826))
+- Rootless Podman housing for workstation experiments ([#2482](https://github.com/lmmx/mibz2/pull/2482))
+- *(pool-worker-live-set)* pool worker's live set in an i9-geometry cache model ([#2824](https://github.com/lmmx/mibz2/pull/2824))
+- *(pooltrace-wait-attribution)* held output bounds at ~10 of the 16 ms ([#2825](https://github.com/lmmx/mibz2/pull/2825))
+- *(pool-output-writeback-bounds)* lead 0 stage split and write-back accounting ([#2823](https://github.com/lmmx/mibz2/pull/2823))
+- *(pool-walk-share)* the Open walk holds 85% of the pool's excess, 15.0 of the 16 ms at most ([#2822](https://github.com/lmmx/mibz2/pull/2822))
+- *(decoder-composition)* lead 0 P2 and P3 as candidates; UNSEPARATED licenses neither ([#2821](https://github.com/lmmx/mibz2/pull/2821))
+- queue the pool admission-window diagnosis (bench-pool-admission-window) ([#2819](https://github.com/lmmx/mibz2/pull/2819))
+- *(decoder-composition)* the diagnosis gates the i9 queue, not the swarm ([#2820](https://github.com/lmmx/mibz2/pull/2820))
+- *(decoder-composition)* lead 0's diagnosis is the sole next action ([#2818](https://github.com/lmmx/mibz2/pull/2818))
+- why the gap work stalled; lead 0 diagnose-first gate ([#2816](https://github.com/lmmx/mibz2/pull/2816))
+- *(boxed-wide-lanes-i9)* i9 STOP, eight Open lanes on boxed slabs are slower; dequeue ([#2815](https://github.com/lmmx/mibz2/pull/2815))
+- queue bench-boxed-wide-lanes (eight Open lanes on boxed slabs, i9) ([#2814](https://github.com/lmmx/mibz2/pull/2814))
+- *(splice-contraction-step)* i9 readback STOP, dequeue the recipe ([#2813](https://github.com/lmmx/mibz2/pull/2813))
+- *(splice-contraction-step)* one-pass splice step for Open's elimination, VM screen VOID, i9 queued ([#2811](https://github.com/lmmx/mibz2/pull/2811))
+- *(staggered-phase-pool)* i9 STOP, the gated pool is slower and moves more; dequeue ([#2812](https://github.com/lmmx/mibz2/pull/2812))
+- *(interval-first-elimination-bound)* no elimination order widens Open's residual pieces past 1.03 rows, STOP ([#2810](https://github.com/lmmx/mibz2/pull/2810))
+- queue the staggered-phase pool (bench-staggered-phase-pool) ([#2809](https://github.com/lmmx/mibz2/pull/2809))
+- *(run-record-handoff)* II-T2 stops before build; streak-collapsing producers add scanner dispatch steps ([#2806](https://github.com/lmmx/mibz2/pull/2806))
+- *(run-streak-swar-parse)* II-T1 STOP at the count; streak steps remove at most 3.27% of Huffman steps ([#2805](https://github.com/lmmx/mibz2/pull/2805))
+- *(pooled-buffer-affinity)* i9 readback, STOP ([#2807](https://github.com/lmmx/mibz2/pull/2807))
+- *(residual-elimination-margin-price)* Open's elimination at the width-1 margin costs 8.3x the walk it removes, CLOSED ([#2800](https://github.com/lmmx/mibz2/pull/2800))
+- *(pooled-buffer-affinity)* writer-affine output recycling for the whole-block pool, with its frozen i9 recipe ([#2802](https://github.com/lmmx/mibz2/pull/2802))
+- *(decoder-composition)* cross-repository transfers for lines II and III ([#2803](https://github.com/lmmx/mibz2/pull/2803))
+- register pooled-buffer-affinity-i9 ([#2801](https://github.com/lmmx/mibz2/pull/2801))
+- *(decoder-composition)* owner priorities I-III; buffer affinity is the first i9 question ([#2799](https://github.com/lmmx/mibz2/pull/2799))
+- *(whole-output-prefault)* decode_parallel's serial append is on the critical path; first-touch helper ROOM on the VM ([#2796](https://github.com/lmmx/mibz2/pull/2796))
+- *(decoder-composition)* lead 0, keep the floor ([#2798](https://github.com/lmmx/mibz2/pull/2798))
+- *(pooled-division)* i9 attempt 2 readback, STOP ([#2793](https://github.com/lmmx/mibz2/pull/2793))
+- *(piecewise-pair-composition)* Open's doubled map is row-granular, STOP ([#2795](https://github.com/lmmx/mibz2/pull/2795))
+- *(phi-chain-step-locality)* a Φ-copy chain step costs 0.64 of an OpenCells visit, CLOSED ([#2794](https://github.com/lmmx/mibz2/pull/2794))
+- row-synchronous near-copies price #2783's residual at 4.65% net ([#2788](https://github.com/lmmx/mibz2/pull/2788))
+- residual-square-tails, periodicity cannot generate Open's residual ([#2783](https://github.com/lmmx/mibz2/pull/2783))
+- *(register-lean-wide-lanes)* wider Open lanes STOP; broadword lane state closed ([#2787](https://github.com/lmmx/mibz2/pull/2787))
+- GUID spelling and placement are free given membership; membership at Open's cost ([#2791](https://github.com/lmmx/mibz2/pull/2791))
+- threaded Open emission for one-block files, 13.5% of the block decode with waiting helpers ([#2789](https://github.com/lmmx/mibz2/pull/2789))
+- *(phi-literal-chain-units)* Φ-copy literals come in long chains; collapsing them clears 0.130 n only by moving the work ([#2792](https://github.com/lmmx/mibz2/pull/2792))
+- The return boundary: where neighbouring BWT rows stop sharing a word ([#2790](https://github.com/lmmx/mibz2/pull/2790))
+- *(packed-pair-walk-l3)* pair doubling raises bytes per load, but its build dominates ([#2786](https://github.com/lmmx/mibz2/pull/2786))
+- *(phi-copy-route-location)* Φ-copy sources cannot self-locate under 0.130 n ([#2772](https://github.com/lmmx/mibz2/pull/2772))
+- relational permutation atlas and permutation-atlas-relations at idea ([#1817](https://github.com/lmmx/mibz2/pull/1817))
+- admit return-boundary-theorem ([#2785](https://github.com/lmmx/mibz2/pull/2785))
+- idea cards for zero-stitch K=8 prefetch lanes and residual near-copy lead ([#2784](https://github.com/lmmx/mibz2/pull/2784))
+- import 55 unpriced product and constructor receipts as catalogue families ([#2780](https://github.com/lmmx/mibz2/pull/2780))
+- register anticipatory research flow with historical replay ([#1674](https://github.com/lmmx/mibz2/pull/1674))
+- split and rejoin as a species identity; destination ceiling under 1% ([#2782](https://github.com/lmmx/mibz2/pull/2782))
+- Taking a BWT apart is reversible on two letters and lossy on three ([#2773](https://github.com/lmmx/mibz2/pull/2773))
+- two-counter RLE1 interval summary; RLE1 and CRC across any first-return cut ([#2774](https://github.com/lmmx/mibz2/pull/2774))
+- *(ideal-parts-model-renewal)* s6 screen queued; wait on its bundle ([#2781](https://github.com/lmmx/mibz2/pull/2781))
+- delta for integrating the owner-directed unclaimed PRs ([#2779](https://github.com/lmmx/mibz2/pull/2779))
+- admit permutation-atlas-valuation to open ([#2778](https://github.com/lmmx/mibz2/pull/2778))
+- *(ideal-screen)* re-pin the five-factor screen to the 0.5.24 default (renewal-s6) ([#2769](https://github.com/lmmx/mibz2/pull/2769))
+- *(trigram)* preserve induction synthesis and register four implementation tasks ([#1979](https://github.com/lmmx/mibz2/pull/1979))
+- narrow take-review-terminal-successor-pr and performance-tradeoff-pressure ([#2777](https://github.com/lmmx/mibz2/pull/2777))
+- per-file hash verification; re-queue pooled-division i9 attempt 2 ([#2767](https://github.com/lmmx/mibz2/pull/2767))
+- define release swarm and register release-swarm-scope at idea ([#1983](https://github.com/lmmx/mibz2/pull/1983))
+- delta for integrating unclaimed records #2327, #2411 and #2418 ([#2775](https://github.com/lmmx/mibz2/pull/2775))
+- absorb admit-slot-shared-capacity into regulatory-admit-retention ([#2776](https://github.com/lmmx/mibz2/pull/2776))
+- buzzsaw cross-reading and multi-round mining claim at idea ([#2134](https://github.com/lmmx/mibz2/pull/2134))
+- register significant-release-initiation and preserve the cadence review ([#1777](https://github.com/lmmx/mibz2/pull/1777))
+- register standing-instruction-context-budget at idea ([#2222](https://github.com/lmmx/mibz2/pull/2222))
+- register stranded-lease-recovery at idea ([#1816](https://github.com/lmmx/mibz2/pull/1816))
+- validate ColumnDirect physical screen readiness ([#2418](https://github.com/lmmx/mibz2/pull/2418))
+- preserve composition screen primary-validity findings ([#2411](https://github.com/lmmx/mibz2/pull/2411))
+- delta for four investigation handoff integrations ([#2327](https://github.com/lmmx/mibz2/pull/2327))
+- *(constructor-golf)* Φ-certificate per-sample budget and per-L-run pre-screen ([#2765](https://github.com/lmmx/mibz2/pull/2765))
+- admit what-taking-a-bwt-apart-forgets ([#2771](https://github.com/lmmx/mibz2/pull/2771))
+- retain permutation-atlas-valuation at idea; pin the receipt family import ([#2770](https://github.com/lmmx/mibz2/pull/2770))
+- regulatory hygiene, incident reviews and five superseded PR closures ([#2766](https://github.com/lmmx/mibz2/pull/2766))
+- admit continuation-cas-push-diagnostics ([#2761](https://github.com/lmmx/mibz2/pull/2761))
+- consolidate admit-slot, draft-PR deadlock and low-thread cold review ([#2764](https://github.com/lmmx/mibz2/pull/2764))
+- find evidence bundles at receipt-declared archive paths ([#2759](https://github.com/lmmx/mibz2/pull/2759))
+- consolidate four stale ideas; defer regulatory-admit-retention on the parked lease ([#2763](https://github.com/lmmx/mibz2/pull/2763))
+- admit ideal-parts-model-renewal to open ([#2760](https://github.com/lmmx/mibz2/pull/2760))
+- admit evidence-archive-directory-lookup to open ([#2758](https://github.com/lmmx/mibz2/pull/2758))
+- *(config)* raise max_open_claims to 15 ([#2757](https://github.com/lmmx/mibz2/pull/2757))
+- *(sort-gather-vs-chase-prescreen)* sorting does not beat the chase on Open-sized maps ([#2755](https://github.com/lmmx/mibz2/pull/2755))
+- *(run-gcd-prevalence)* q = 1 on every real block; STOP the uniform run-gcd quotient ([#2751](https://github.com/lmmx/mibz2/pull/2751))
+- *(fused-adaptive-open-stack)* independent B5 review, pair-entry pointer repair and its verification ([#2756](https://github.com/lmmx/mibz2/pull/2756))
+- *(cross-block-return-word-reuse)* whole-word dictionary reuse across blocks, STOP ([#2750](https://github.com/lmmx/mibz2/pull/2750))
+- *(phi-copy-spelling)* derived-column run heads named from Φ copies need exactly the L-run starts ([#2749](https://github.com/lmmx/mibz2/pull/2749))
+- *(constructor-golf)* price run emission from the RLE2 pass (lead 0b) ([#2748](https://github.com/lmmx/mibz2/pull/2748))
+- *(union-root-acquisition)* needed first-letter columns through one union root ([#2747](https://github.com/lmmx/mibz2/pull/2747))
+- narrow take-review-terminal-successor-pr to the cases #2736 left; pin them ([#2753](https://github.com/lmmx/mibz2/pull/2753))
+- *(composition)* batched-V2 zero-replay OutQ16->L + bounded-LIFO pool probe ([#2438](https://github.com/lmmx/mibz2/pull/2438))
+- narrow evidence-archive-directory-lookup to receipt-declared bundle paths ([#2754](https://github.com/lmmx/mibz2/pull/2754))
+- *(output-write-allocate)* no write-allocate site on the pinned output path; the store floor is a whole-output figure ([#2752](https://github.com/lmmx/mibz2/pull/2752))
+- independent review and integration of #2736 ([#2746](https://github.com/lmmx/mibz2/pull/2746))
+- consolidate permutation-atlas-valuation; narrow to a 48-receipt family import ([#2745](https://github.com/lmmx/mibz2/pull/2745))
+- a follow-up PR is not bound by a reservation terminally merged for another PR ([#2736](https://github.com/lmmx/mibz2/pull/2736))
+- integrate four editorial assessment handoffs ([#2744](https://github.com/lmmx/mibz2/pull/2744))
+- idea card for brief-sensed remedies that a swarm herds onto ([#2743](https://github.com/lmmx/mibz2/pull/2743))
+- *(direct-mtf-openlf-reverse-simd)* make DirectMtfScratch::use_avx2 private ([#2742](https://github.com/lmmx/mibz2/pull/2742))
+- *(direct-mtf-openlf-reverse-simd)* saturate the column ll floor and enforce the chunk-entry contract ([#2737](https://github.com/lmmx/mibz2/pull/2737))
+- *(composition)* direct-mtf-rolling-slab-open probe with ColumnDirect capacity repair ([#2398](https://github.com/lmmx/mibz2/pull/2398))
+- *(rolling-slab)* independent B5 verification of #2398; resolve the ll capacity flag ([#2738](https://github.com/lmmx/mibz2/pull/2738))
+- *(fused-mtf-column-capacity-floor)* done at #2720 ([#2741](https://github.com/lmmx/mibz2/pull/2741))
+- *(fused-scan-mtf)* saturate the column flushes' ll capacity floor ([#2720](https://github.com/lmmx/mibz2/pull/2720))
+- B5 review of #2737; drop duplicate direct-mtf-column-capacity-floor ([#2740](https://github.com/lmmx/mibz2/pull/2740))
+- take-review --post-merge-owner-step for a head-card-only needs_louis ([#2734](https://github.com/lmmx/mibz2/pull/2734))
+- register direct-mtf-column-capacity-floor ([#2735](https://github.com/lmmx/mibz2/pull/2735))
+- *(ideal-parts-model-renewal)* consolidate; renewal is due after #2663 ([#2732](https://github.com/lmmx/mibz2/pull/2732))
+- delta for a second independent B5 review of #2720 ([#2733](https://github.com/lmmx/mibz2/pull/2733))
+- continuation-cas-push-diagnostics stays at idea while the open-claim cap is full ([#2731](https://github.com/lmmx/mibz2/pull/2731))
+- *(oracle-crossing-2x2)* result on master; #2611 superseded ([#2730](https://github.com/lmmx/mibz2/pull/2730))
+- B5 review of #2720; narrow admission-pr-consolidation-lease-ancestry; register take-review-terminal-successor-pr ([#2728](https://github.com/lmmx/mibz2/pull/2728))
+- close fused-mtf-chunk-entry-soundness at #2643; register #2720's follow-up claim ([#2722](https://github.com/lmmx/mibz2/pull/2722))
+- *(fused-scan-mtf)* enforce the AVX2 chunk-entry contract at the safe flush_chunk boundary ([#2643](https://github.com/lmmx/mibz2/pull/2643))
+- register fused-mtf-chunk-entry-soundness ([#2718](https://github.com/lmmx/mibz2/pull/2718))
+- *(oracle-crossing-pool8)* result on master; eight workers move 0.50 GB less at the same wall ([#2717](https://github.com/lmmx/mibz2/pull/2717))
+- *(release-0-5-24-a6a)* handoff of the remaining release obligations ([#2716](https://github.com/lmmx/mibz2/pull/2716))
+- eight-against-nine re-pinned to 7e477d58 with CI green before the ready tag
+- the pool results are ineligible on formatting alone, not void as observations; the eight-against-nine pin is 7e477d58
+- *(release-0-5-24-a6a)* PyPI 0.5.24 published; crates.io publish blocked ([#2714](https://github.com/lmmx/mibz2/pull/2714))
+- pool and pool-timeline results void by the CI waiver (Cargo.toml formatting); eight-against-nine re-pinned to re-measure them
+- queue eight pool workers against nine (bench-oracle-crossing-pool8) ([#2715](https://github.com/lmmx/mibz2/pull/2715))
+- *(oracle-crossing-pooltrace)* result on master; brief: the pool's gap is per-block decode inflation, not buffers or the window
+- queue the pool's timeline and buffer counts (bench-oracle-crossing-pooltrace) ([#2711](https://github.com/lmmx/mibz2/pull/2711))
+- Revert the pinned 4-thread lazy retune ([#2703](https://github.com/lmmx/mibz2/pull/2703)) after its 0.5.24 i9 gate failure ([#2709](https://github.com/lmmx/mibz2/pull/2709))
+- *(oracle-crossing-pool)* result on master; brief: the pool recovers 70% of real scanning's cost (99.97 ms) and moves 1.65 GB more
+- queue the whole-block pool in the faithful lending cell (bench-oracle-crossing-pool) ([#2710](https://github.com/lmmx/mibz2/pull/2710))
+- *(oracle-crossing-timeline)* result on master; brief: SCANNER-WORK and the optimistic pool screen fits; RLE1 pilot: atomic refusal labelled an unbounded-input streaming obstruction
+- *(rle1-boundary-state-pilot)* minimal boundary states of RLE1 for length, bytes and error consumers; state and output place are independent at a cut
+- lead 8 folding result ([#2707](https://github.com/lmmx/mibz2/pull/2707)), eager C32 builder stopped; lead 1 realscan CI passed, timeline run queued
+- queue the scanner and worker timeline (bench-oracle-crossing-timeline) ([#2708](https://github.com/lmmx/mibz2/pull/2708))
+- *(oracle-crossing-realscan)* result on master; brief: the real scanner costs 71 ms in the faithful cell, a second seam
+- real-scanning cell registered and ready-tagged under the owner's CI waiver
+- queue real scanning in the faithful lending cell (bench-oracle-crossing-realscan) ([#2706](https://github.com/lmmx/mibz2/pull/2706))
+- lead 8 ranking result ([#2704](https://github.com/lmmx/mibz2/pull/2704)): endpoint-joined chunks need no per-word positions, but acquisition stays per word
+- ranking chunks without ranking their words (endpoint-fragment ranking, #2704)
+- lead 1 overnight checkpoint
+- *(release-0-5-24-a6a)* record §3.1-3.3; §5c and §3.5 queued ([#2702](https://github.com/lmmx/mibz2/pull/2702))
+- *(oracle-crossing-faithful)* lead 10 result on master; brief: the faithful floor with MTF/RLE2 real is 78.39 ms, margin 5.49 ms
+- lead 10 registered at 4203df92, CI green, ready-tagged
+- queue lead 10's production-faithful lending floor (bench-oracle-crossing-faithful) ([#2701](https://github.com/lmmx/mibz2/pull/2701))
+- *(release-0-5-24-a6a)* open 0.5.24 for #2663; queue its §5c recalibration and §3.5 preflight ([#2700](https://github.com/lmmx/mibz2/pull/2700))
+- lead 10 taken under the oracle-crossing-composition hold
+- lead 9 STOP: the late output origin buys nothing once delivery is lent either ([#2698](https://github.com/lmmx/mibz2/pull/2698))
+- lead 1 records lead 9 (late origin unresolved under lending); lead 10, the production-faithful lending floor, owner-requested
+- queue lead 9's late output origin under lent delivery (bench-lent-late-origin) ([#2695](https://github.com/lmmx/mibz2/pull/2695))
+- lead 6a result: real MTF/RLE2 costs 15 ms once the research per-byte count is removed ([#2693](https://github.com/lmmx/mibz2/pull/2693))
+- lead 6b STOP: the RLE1 output origin chosen after spelling buys no wall or bytes ([#2697](https://github.com/lmmx/mibz2/pull/2697))
+- lead 1 caveat: the lending cell carries ideal-mtf's 2.51 ms per-byte count (6a per-pass); 6b found no placement headroom through Read
+- U10 one-thread port i9 readback (TRANSFERS) and its production claim ([#2690](https://github.com/lmmx/mibz2/pull/2690))
+- *(ledger)* record #2668 as experimental ([#2694](https://github.com/lmmx/mibz2/pull/2694))
+- queue lead 6b's output origin after RLE1 (bench-rle1-output-origin) ([#2684](https://github.com/lmmx/mibz2/pull/2684))
+- *(i9-bandwidth-budget)* the i9's byte budget for 83.88 ms ([#2657](https://github.com/lmmx/mibz2/pull/2657))
+- dead-ends row and queue retirement for the wavefront derived-column constructor ([#2692](https://github.com/lmmx/mibz2/pull/2692))
+- *(wavefront-factored-column-constructor)* F-band wavefront derived-column constructor, i9 STOP ([#2576](https://github.com/lmmx/mibz2/pull/2576))
+- lead 9, the composed lowest-floor cell (lent delivery plus 6b's output origin), owner-requested
+- lead 8 wording
+- lead 8 words ([#2687](https://github.com/lmmx/mibz2/pull/2687)) and order ([#2688](https://github.com/lmmx/mibz2/pull/2688)) results; all three escapes fail; ranking groups remains
+- *(claims)* interval-cut-residual-builder carries the i9 budget ([#2686](https://github.com/lmmx/mibz2/pull/2686))
+- lead 8 consumer result ([#2685](https://github.com/lmmx/mibz2/pull/2685)): small buffers ruled out; waiting beats eager emission; descriptors stay open
+- *(interval-cut-consumer-i9)* i9 replication VALID REPLICATES, g = 151 us per block, wall unchanged at 10T ([#2644](https://github.com/lmmx/mibz2/pull/2644))
+- *(oracle-crossing-lend)* result on master; brief: lending widens the real-MTF margin to 3.07 ms and removes the ideal-MTF slow mode
+- queue the MTF/RLE2 handoff split (lead 6a) ([#2680](https://github.com/lmmx/mibz2/pull/2680))
+- lead 8, three Pro chats are taking its three escapes tonight
+- lead 8, the construction-to-emitter obstruction: compulsory word ends defeat sixteen append-only queues in wiring order
+- *(rle1-crc-piece-summary)* summary RLE1/CRC delivery; VM screen STOP ([#2669](https://github.com/lmmx/mibz2/pull/2669))
+- lead 6b marked owner-requested tonight, with its preference peer launched by the overnight deputy
+- lead 6b build notes: the slab walk assembles from byte zero throughout; build where the library tests run
+- list similar live investigations at programme entry ([#2639](https://github.com/lmmx/mibz2/pull/2639))
+- lead 6b proved and checked: choose the output origin after RLE1; Read cannot avoid most of the caller copy, borrowing can
+- *(pooled-division)* equal-core whole-block pool, exact, with a C6-reviewed i9 registration ([#2668](https://github.com/lmmx/mibz2/pull/2668))
+- *(interval-cut-residual-builder)* STOP, an exact builder costs 6.5x the budget ([#2664](https://github.com/lmmx/mibz2/pull/2664))
+- lead 6b: report peak live buffer memory; M2 is precedent, not prerequisite
+- lead 6b: the 187 MB is inside the worker; one clean comparison, relocation vs returned slice, same Read caller
+- lead 6b: returned-slice start removes 187 MB of logical movement; M2 is the closest prior attempt
+- *(interval-cut-i9)* withdraw the duplicate replication before any run ([#2675](https://github.com/lmmx/mibz2/pull/2675))
+- lead 6b, placing blocks before text order (Pro chat in progress on research/rle1-length-from-quartets)
+- *(consolidate)* narrow input-window-rss-trim-rescue on the churn/RSS identity ([#2658](https://github.com/lmmx/mibz2/pull/2658))
+- lead 6a carries the owner's standing instruction to ready-tag its recipe without waiting for CI
+- lead 6a must state whether the widths arm reads or skips RUNA/RUNB tokens
+- lead 6a, split the MTF/RLE2 handoff at exact boundaries (run shape vs labels vs labelled runs)
+- take-review-post-merge-owner-step handoff delta ([#2670](https://github.com/lmmx/mibz2/pull/2670))
+- Miri and the Test rust job passed on c0c818ef; the no-copy and real-MTF results stand
+- admit programme-entry-question-overlap to open ([#2672](https://github.com/lmmx/mibz2/pull/2672))
+- *(interval-cut-i9)* freeze the i9 replication of the consumer screen ([#2651](https://github.com/lmmx/mibz2/pull/2651))
+- *(oracle-crossing-mreal)* registration and result on master; brief: real MTF/RLE2 keeps the crossing by 1.1 ms
+- retain investigation-pr-recovery; pin the replayed fix, name the owner action ([#2661](https://github.com/lmmx/mibz2/pull/2661))
+- mreal run ready-tagged under the owner's expedite instruction
+- the owner's method in the brief: demonstrate with oracles, then restore one handoff at a time; real MTF/RLE2 queued first
+- *(atlas)* audit the top-3gram-flat-c32 constructor receipts; retire two superseded levers ([#2653](https://github.com/lmmx/mibz2/pull/2653))
+- *(oracle-crossing-nocopy)* registration and i9 result on master; brief: the copy-free codes arm crosses at 64.74 ms with four ideal parts
+- break the fused-mtf-safe-entry merged_into cycle ([#2665](https://github.com/lmmx/mibz2/pull/2665))
+- register take-review-post-merge-owner-step ([#2637](https://github.com/lmmx/mibz2/pull/2637))
+- *(oracle-crossing-composition)* registration and i9 result on master ([#2626](https://github.com/lmmx/mibz2/pull/2626))
+- free pressure_relief.py from the parked bootstrap trunk card ([#2655](https://github.com/lmmx/mibz2/pull/2655))
+- the no-copy run is ready-tagged under the owner's expedite instruction
+- check validates the ledger and refuses rows raced onto master ([#2656](https://github.com/lmmx/mibz2/pull/2656))
+- drop duplicate research-chunk-contract ([#2654](https://github.com/lmmx/mibz2/pull/2654))
+- defer regulatory-admit-retention at the open cap; implementation pinned ([#2649](https://github.com/lmmx/mibz2/pull/2649))
+- *(model)* carry the 2 December matrix across #2616's research-only hook ([#2638](https://github.com/lmmx/mibz2/pull/2638))
+- drop fused-mtf-safe-entry into fused-scan-chunk-safe-entry ([#2648](https://github.com/lmmx/mibz2/pull/2648))
+- admit pooled-division-equal-cores-i9 to open ([#2640](https://github.com/lmmx/mibz2/pull/2640))
+- defer u8-syms-handover-build (consolidation) ([#2646](https://github.com/lmmx/mibz2/pull/2646))
+- drop duplicate fused-scan-chunk-safe-entry ([#2645](https://github.com/lmmx/mibz2/pull/2645))
+- consolidate terminal-custody cards on the observed session-event lever ([#2641](https://github.com/lmmx/mibz2/pull/2641))
+- #2650 reviewed into the brief: the unread scratch copy, 425 MB logical vs 106 MB resident, the incoming-word index as lead 7's first delivery candidate
+- continuation-cas-push-diagnostics stays idea; admission slot lost ([#2633](https://github.com/lmmx/mibz2/pull/2633))
+- register research-chunk-contract ([#2636](https://github.com/lmmx/mibz2/pull/2636))
+- admit preserved A6a V2 for early physical validation ([#2405](https://github.com/lmmx/mibz2/pull/2405))
+- register fused-mtf-safe-entry ([#2632](https://github.com/lmmx/mibz2/pull/2632))
+- reopen the Atlas valuation programme as an entry point ([#2631](https://github.com/lmmx/mibz2/pull/2631))
+- register fused-scan-chunk-safe-entry ([#2630](https://github.com/lmmx/mibz2/pull/2630))
+- idea claim for V2MaximalSink's unsound safe chunk boundary ([#2629](https://github.com/lmmx/mibz2/pull/2629))
+- *(ledger)* mark #2616 experimental; clears false release-due ([#2624](https://github.com/lmmx/mibz2/pull/2624))
+- lead 7 reports DRAM bytes per decode beside wall; 35 GB/s is a warning, not a ceiling
+- lead 7 RLE1/CRC strand: computed CRC only, mismatch check kept, CRC held constant in the decisive comparison
+- lead 7 adds a memory-traffic budget: about 3.0 GB per decode against roughly 1.8-2.9 GB affordable at 83.88 ms
+- lead 7 corrected: measured savings stay lower bounds; the delivery floor is the consumer's missing information; RLE1/CRC piece-summary first
+- delivery-first ideal parts (decoder-composition lead 7), with the owner's framing in the journal verbatim
+- oracle composition result: OVERLAP, codes and order cost 24 ms on top of ideal MTF/RLE2; bandwidth signature
+- the oracle composition follow-up is registered and ready ([#2621](https://github.com/lmmx/mibz2/pull/2621))
+- *(a6b-aos6-perch-port)* i9 readback STOP; dead-ends row; retire queue row ([#2620](https://github.com/lmmx/mibz2/pull/2620))
+- code-keyed RLE1/CRC census, exact; CRC half executed and stopped ([#2619](https://github.com/lmmx/mibz2/pull/2619))
+- 2x2 components: placement moves work into edge copying; walk savings do not reach the wall; combine before M2
+- 2x2 i9 result in the decoder-composition brief: VALID, nothing crosses, ideal MTF/RLE2 closes 77%
+- *(synthesis)* emitter consumer test for the census-chosen interval cut ([#2616](https://github.com/lmmx/mibz2/pull/2616))
+- hex-histogram hint census, WORKLOAD_UNIFORM ([#2618](https://github.com/lmmx/mibz2/pull/2618))
+- information-retention audit of Open handoffs ([#2609](https://github.com/lmmx/mibz2/pull/2609))
+- queue the ported A6b endpoint's frozen i9 adoption run ([#2615](https://github.com/lmmx/mibz2/pull/2615))
+- record the owner's waiver of the green gate for the 2x2 ready tag
+- remove the duplicate #1775 ledger row; update the stale #1110 test pin ([#2617](https://github.com/lmmx/mibz2/pull/2617))
+- consolidate the synthesis brief; correct the GUID overreach in its ground
+- consolidate the decoder-composition brief into one current statement of rules, ground and leads
+- per-block route choice as a three-arm test with a hindsight ceiling
+- count reused work, not reused codes
+- replace the hex-kernel leads with the GUID-ceiling oracle question; corrections
+- dictionary-keyed RLE1/CRC summaries and the 'queries the decoder asks' rule
+- workload-specialisation leads in decoder-composition; campaign lane
+- experimental ledger release audit; four-lane walk rows to default ([#2608](https://github.com/lmmx/mibz2/pull/2608))
+- independent review of #2611 recorded; tag at the green head
+- *(incidents)* refused ready-pin PR for the U10 one-thread port panel ([#2612](https://github.com/lmmx/mibz2/pull/2612))
+- *(synthesis)* interval-cut position census earns the emitter test for the punctuation context cut ([#2599](https://github.com/lmmx/mibz2/pull/2599))
+- *(composition)* avx2-rle2-collapsed-huff-mtf-open probe with B5 remediation ([#2490](https://github.com/lmmx/mibz2/pull/2490))
+- 2x2 labelling requirement in the decoder-composition lead
+- M2's two distinct comparisons, each registered once
+- the retention audit's slice-consuming RLE1/CRC as a paid arm for the gap experiment
+- admit a6b-overlay-dict-route-scoped-rescue to open ([#2606](https://github.com/lmmx/mibz2/pull/2606))
+- *(u10-one-thread-port)* routed OpenCells/Cells one-thread port; counts and i9 registration ([#2604](https://github.com/lmmx/mibz2/pull/2604))
+- block performance-tradeoff-pressure on bootstrap-recovery-admission's held file ([#2607](https://github.com/lmmx/mibz2/pull/2607))
+- record #1775 forward-walk promotion in ledger; audit experimental rows ([#2605](https://github.com/lmmx/mibz2/pull/2605))
+- delta for the incident-backlog review and its two idea cards ([#2603](https://github.com/lmmx/mibz2/pull/2603))
+- delta for a second read of #2592's i9 registration ([#2601](https://github.com/lmmx/mibz2/pull/2601))
+- idea cards for two incident-reported tooling defects ([#2600](https://github.com/lmmx/mibz2/pull/2600))
+- idea cards for four uncovered incident causes ([#2598](https://github.com/lmmx/mibz2/pull/2598))
+- information-retention audit lead in decoder-composition
+- *(composition)* absorbing multi-anchor and L1-lean slab walk dissection ([#2383](https://github.com/lmmx/mibz2/pull/2383))
+- GUID acquisition cost on the interval-cut lead; the 83.88 ms oracle crossing as a decoder-composition lead
+- the cut census chooses the cut; the emitter test prices only that cut
+- census guards for the interval-cut lead
+- interval-cut consumer test and cut census run side by side; scope notes
+- cut-position census ahead of the interval-cut consumer test; defer the fragment-ordering lead
+- consumer-ceiling lead for the interval-cut residual ([#2597](https://github.com/lmmx/mibz2/pull/2597))
+- frontier, journal: refined free-fragment test; correct two overreaching conclusions
+- Dot's fragment-ordering lead in the synthesis programme, kill test first; journal record, verbatim
+- the GUID wall in the synthesis programme's ground; review note on the encounter prompt
+- prior-attempt rule in the mibz2 programmes (owner-endorsed, 6 December 2026)
+- committer identity lost on rebase in five commits
+- composition chains STOP and the r(L) floor ([#2589](https://github.com/lmmx/mibz2/pull/2589))
+- *(derived-move-warm-gap)* ff<=1 move structure closes warm gap (0.90x packed) and paid v4e balancing pricing ([#2596](https://github.com/lmmx/mibz2/pull/2596))
+- *(synthesis)* Open induced-system theorems, run-floor census, and GUID entropy wall ([#2595](https://github.com/lmmx/mibz2/pull/2595))
+- *(derived-acquisition-by-composition)* composition along the context tree does not move the first level ([#2586](https://github.com/lmmx/mibz2/pull/2586))
+- *(derived-column-wavefront-constructor)* i9 readback STOP, receipt and dead-ends row ([#2582](https://github.com/lmmx/mibz2/pull/2582))
+- *(derived-origptr-transport)* libbzip2 property test for derived-column primary-index transport ([#2590](https://github.com/lmmx/mibz2/pull/2590))
+- *(composition)* native two-chain symbolic MTF, scoped STOP; probe moved into its lease ([#2495](https://github.com/lmmx/mibz2/pull/2495))
+- dense-corpora-composition-tree-census — composition-tree context selection STOP on dense corpora; d=1 upward shift inside Open ([#2594](https://github.com/lmmx/mibz2/pull/2594))
+- depth-one columns plus interval tree as stored routing (PASS, scoped) ([#2587](https://github.com/lmmx/mibz2/pull/2587))
+- *(monochromatic-composed-jumps)* Stage 1-2 theorems, census, and boundary-seeded floor obstruction ([#2593](https://github.com/lmmx/mibz2/pull/2593))
+- one constructive-synthesis campaign; the mibz2 programme takes the journal brief as its charter
+- *(primary-index-transport-property)* libbzip2-oracle gate for derived decoding; PASS ([#2583](https://github.com/lmmx/mibz2/pull/2583))
+- price depth-one columns plus the interval tree as a stored representation ([#2585](https://github.com/lmmx/mibz2/pull/2585))
+- Grothendieckian synthesis programme, the mined mathematics held to the decoder's ground (owner direction, 6 December 2026)
+- point the programmes at lead 0r, residual first
+- long-chain-global-certificate — chains are the r-index Φ-phrases; exact certificate costs Cells' induction, route FAIL ([#2588](https://github.com/lmmx/mibz2/pull/2588))
+- Derived BWTs compose into a tree of contexts ([#2584](https://github.com/lmmx/mibz2/pull/2584))
+- retain continuation-cas-push-diagnostics at idea ([#2538](https://github.com/lmmx/mibz2/pull/2538))
+- retain pulse-durable-terminal-receipts at idea ([#2528](https://github.com/lmmx/mibz2/pull/2528))
+- admit admission-read-window to open ([#2527](https://github.com/lmmx/mibz2/pull/2527))
+- amortisation barrier before further derived-column constructors
+- admit derived-bwt-composition-and-several-cycles ([#2581](https://github.com/lmmx/mibz2/pull/2581))
+- three idea cards for the derived-BWT theory sequels
+- *(u10-sequential-attribution)* one-thread U10 attribution by instruction counts; VM wall VOID ([#2579](https://github.com/lmmx/mibz2/pull/2579))
+- custody completes integrations a peer's harness refused (owner instruction, 6 December 2026)
+- keep the decoder model current when only the harness changed ([#2575](https://github.com/lmmx/mibz2/pull/2575))
+- *(zero-handover-i9-transfer)* i9 readback, VOID; defer; retire queue row ([#2571](https://github.com/lmmx/mibz2/pull/2571))
+- receipt for the illegibly named dense-crossover-setup report ([#2573](https://github.com/lmmx/mibz2/pull/2573))
+- *(openlf-rescue-i9-transfer)* i9 readback VOID (A/A pattern/8); defer, no rerun ([#2572](https://github.com/lmmx/mibz2/pull/2572))
+- register model-staleness-harness-scope ([#2574](https://github.com/lmmx/mibz2/pull/2574))
+- *(dense-anchor-crossover)* i9 readback; text loses at every count, no guarded port ([#2570](https://github.com/lmmx/mibz2/pull/2570))
+- *(u9-u10-i9-transfer)* i9 readback, TRANSFERS-SCOPED; retire queue rows ([#2565](https://github.com/lmmx/mibz2/pull/2565))
+- dense-anchor crossover queued; readback continuation ([#2569](https://github.com/lmmx/mibz2/pull/2569))
+- *(depth-one-routing-acquisition)* depth-1 routing theorems, blowup obstruction, and Schur-complement halving pricing ([#2568](https://github.com/lmmx/mibz2/pull/2568))
+- reopen dense-anchor-crossover for its queue row and ready pin ([#2566](https://github.com/lmmx/mibz2/pull/2566))
+- dense-anchor architecture panel in the existing crossover ([#2428](https://github.com/lmmx/mibz2/pull/2428))
+- queue frozen zero-handover physical transfer at fd3bc244 ([#2560](https://github.com/lmmx/mibz2/pull/2560))
+- *(u9-u10-i9-transfer)* ready signals set and verified at 79c87a32 ([#2559](https://github.com/lmmx/mibz2/pull/2559))
+- register workstation-queue-failed-evidence-state (idea) ([#2563](https://github.com/lmmx/mibz2/pull/2563))
+- derived-column move structures — window select beats u8 warm but misses the gap; zero fast-forward forces per-anchor bands ([#2552](https://github.com/lmmx/mibz2/pull/2552))
+- drop the blocked pull_request_target trigger ([#2554](https://github.com/lmmx/mibz2/pull/2554))
+- *(openlf-rescue-i9-transfer)* ready-pin record and queue delta ([#2556](https://github.com/lmmx/mibz2/pull/2556))
+- *(bwt-direct-return-boundaries)* BWT-direct CST/H(P), Weiner compaction, and batched chain acquisition ([#2561](https://github.com/lmmx/mibz2/pull/2561))
+- *(column-direct-i9-transfer)* readback at 64702cee is VOID on the text A/A control; disposition ([#2562](https://github.com/lmmx/mibz2/pull/2562))
+- the derived BWT, a block's return words form a BWT of their own ([#2544](https://github.com/lmmx/mibz2/pull/2544))
+- column-direct evidence arrived; clear satisfied owner request ([#2558](https://github.com/lmmx/mibz2/pull/2558))
+- narrow zero-handover-i9-transfer owned paths off .just/bench.just ([#2549](https://github.com/lmmx/mibz2/pull/2549))
+- drop the duplicate openlf-rescue-i9-transfer card ([#2557](https://github.com/lmmx/mibz2/pull/2557))
+- drop duplicate workstation-queue-diagnostics ([#2553](https://github.com/lmmx/mibz2/pull/2553))
+- slice-projection supply of the derived column reduces to induction ([#2523](https://github.com/lmmx/mibz2/pull/2523))
+- admit openlf-rescue-i9-transfer for integration of #2453 ([#2550](https://github.com/lmmx/mibz2/pull/2550))
+- register prt-startup-failure ([#2551](https://github.com/lmmx/mibz2/pull/2551))
+- workstation runner reports idle state changes, not every poll ([#2548](https://github.com/lmmx/mibz2/pull/2548))
+- admit workstation-queue-diagnostics ([#2546](https://github.com/lmmx/mibz2/pull/2546))
+- derived-move-branchless — branchless balanced move structure beats derived_select_rle_u8, narrows but does not close the packed-edge gap ([#2537](https://github.com/lmmx/mibz2/pull/2537))
+- workstation housing review verdict and duration-pressure reconciliation handoff ([#2545](https://github.com/lmmx/mibz2/pull/2545))
+- sense gains stranded by auxiliary-only vetoes (performance-tradeoff-pressure, §2b) ([#2532](https://github.com/lmmx/mibz2/pull/2532))
+- register workstation-queue-idle-diagnostics ([#2540](https://github.com/lmmx/mibz2/pull/2540))
+- delta for the second independent review of #2482 (podman housing) ([#2542](https://github.com/lmmx/mibz2/pull/2542))
+- narrow workstation-duration-pressure owned paths for #2253 reconciliation ([#2541](https://github.com/lmmx/mibz2/pull/2541))
+- *(context-clock-numeric-induction)* context-clock transport and numeric rank-chart induction obstruction ([#2539](https://github.com/lmmx/mibz2/pull/2539))
+- induction bands are derived-column runs (proof, r(L_D) <= r(L), marked-row term) and upstream supply priced ([#2524](https://github.com/lmmx/mibz2/pull/2524))
+- queue sensor counts post-release ready commits absent from master-only clones ([#2534](https://github.com/lmmx/mibz2/pull/2534))
+- mark devbox-rustup-prewarm done ([#2535](https://github.com/lmmx/mibz2/pull/2535))
+- dendric census of maximal repeats on held-out Wikidata blocks ([#2522](https://github.com/lmmx/mibz2/pull/2522))
+- fixed-budget linear sequential laws obstruction and LFSR witness ([#2536](https://github.com/lmmx/mibz2/pull/2536))
+- irreducible-chain-derived-runs — derived-column runs are first chain hits of L-run boundaries; chain seeding STOP ([#2525](https://github.com/lmmx/mibz2/pull/2525))
+- last-column induction onto context sections yields the derived column's runs ([#2521](https://github.com/lmmx/mibz2/pull/2521))
+- register regulatory-admit-retention ([#2533](https://github.com/lmmx/mibz2/pull/2533))
+- pre-warm the pinned Rust toolchain before own-clone fan-out ([#2529](https://github.com/lmmx/mibz2/pull/2529))
+- admit queue-sensor-missing-ready-objects ([#2531](https://github.com/lmmx/mibz2/pull/2531))
+- record recovery of 13 stranded investigation PRs ([#2530](https://github.com/lmmx/mibz2/pull/2530))
+- Overlap-packed flat spelling and DAG span inheritance census & cache dissection ([#2385](https://github.com/lmmx/mibz2/pull/2385))
+- *(composition)* per-byte adaptive LIMIT and unpermuted slab RLE1+CRC32 Open probe ([#2382](https://github.com/lmmx/mibz2/pull/2382))
+- derived BWTs on the extended BWT, non-primitive blocks and bzip2's primary index ([#2520](https://github.com/lmmx/mibz2/pull/2520))
+- expose packed-word P1 and C2 elapsed transfer adapter ([#2412](https://github.com/lmmx/mibz2/pull/2412))
+- construct optimal rotation anchors for a bounded return horizon ([#2367](https://github.com/lmmx/mibz2/pull/2367))
+- exact periodic shortcut dispatch without horizon unrolling ([#2374](https://github.com/lmmx/mibz2/pull/2374))
+- construct minimum-band orbit ranks and prove a sharp obstruction ([#2377](https://github.com/lmmx/mibz2/pull/2377))
+- select decoded RLE1 bytes from shared word DAGs ([#2375](https://github.com/lmmx/mibz2/pull/2375))
+- Construct equal-transition temporal locality counterexamples ([#2365](https://github.com/lmmx/mibz2/pull/2365))
+- compose exact RLE1 state and length in five cases ([#2376](https://github.com/lmmx/mibz2/pull/2376))
+- certify shortcut flux and first-return coverage ([#2369](https://github.com/lmmx/mibz2/pull/2369))
+- construct exact returns to disconnected rotation anchors ([#2366](https://github.com/lmmx/mibz2/pull/2366))
+- exact word coalescing and dyadic alignment obstruction ([#2320](https://github.com/lmmx/mibz2/pull/2320))
+- derived-column-rle-constructor — v4d bands are the derived runs (113 = 111 + 2); direct constructor STOP ([#2519](https://github.com/lmmx/mibz2/pull/2519))
+- merge overlapping return maps with separate step and byte coordinates ([#2363](https://github.com/lmmx/mibz2/pull/2363))
+- keep exact-emission work inside the paid comparison for derived-column-rle-constructor
+- admit derived-column-rle-constructor with the v4d band identity as its first check
+- register derived-column-routing probe with frozen pre-data contract
+- *(cycle-tape-emitter-i9)* guard passes, cycle tape crosses over from 12 threads; conclude ([#2517](https://github.com/lmmx/mibz2/pull/2517))
+- *(a6b-aos6fp-ship-i9)* v2 confirms the shipped-shape gain on the i9; disposition ([#2516](https://github.com/lmmx/mibz2/pull/2516))
+- *(forward-slot4-parity-rescue-i9)* Forward Slot4 route-parity rescue transfers on the physical i9 ([#2502](https://github.com/lmmx/mibz2/pull/2502))
+- *(cycle-tape-i9-l3-crossover)* i9 readback at the default decoder's operating points ([#2512](https://github.com/lmmx/mibz2/pull/2512))
+- *(zero-memset-u9u10-i9)* validated U9/U10 i9 harness and two pre-data #2499 defects; not dispatched ([#2503](https://github.com/lmmx/mibz2/pull/2503))
+- *(cycle-tape-emitter-i9)* chunk emitter transfers, cycle tape crosses over at 20T; register guard and crossover grid ([#2513](https://github.com/lmmx/mibz2/pull/2513))
+- *(a6b-aos6fp-ship-i9)* read back v1 and register v2, a pre-registered LPAIR confirmation ([#2511](https://github.com/lmmx/mibz2/pull/2511))
+- *(u9-u10-i9-transfer)* frozen U9/U10 i9 transfer protocol and queue rows ([#2507](https://github.com/lmmx/mibz2/pull/2507))
+- *(cycle-tape-emitter-i9)* read back the VOID i9 screen; register variant (c) ([#2510](https://github.com/lmmx/mibz2/pull/2510))
+- register cycle-tape emission at the default decoder's i9 operating points ([#2505](https://github.com/lmmx/mibz2/pull/2505))
+- *(a6b-aos6fp-ship-i9)* read back the i9 screen (INCONCLUSIVE) and register its frozen variant ([#2508](https://github.com/lmmx/mibz2/pull/2508))
+- *(cooperative)* register the cycle-tape Open emission i9 transfer screen ([#2501](https://github.com/lmmx/mibz2/pull/2501))
+- *(a6b-aos6fp-ship-i9)* register the i9 cooperative screen of #2484's shipped-contract endpoint ([#2504](https://github.com/lmmx/mibz2/pull/2504))
+- *(simd-multiblock-huffman-lanes)* lane-parallel Huffman scanner probe, scoped STOP ([#2497](https://github.com/lmmx/mibz2/pull/2497))
+- Complete zero-memset-clamped-direct-open composition investigation ([#2499](https://github.com/lmmx/mibz2/pull/2499))
+- *(explore)* two interleaved Huffman cursors in same-table selector runs ([#2498](https://github.com/lmmx/mibz2/pull/2498))
+- *(explore)* Knuth inventory operability map; MXOR CRC-32/BZIP2 exact but dominated ([#2496](https://github.com/lmmx/mibz2/pull/2496))
+- *(explore)* Huffman phase evidence bound and Knuth inventory operativeness map ([#2494](https://github.com/lmmx/mibz2/pull/2494))
+- *(explore)* Knuth fascicles against the decoder: operative map, MXOR CRC-32 residue, deficiencies ([#2491](https://github.com/lmmx/mibz2/pull/2491))
+- *(explore)* Knuth unique-table/memo-cache canonicity census of the A6b word dictionary ([#2493](https://github.com/lmmx/mibz2/pull/2493))
+- *(composition)* resolve PackedWord16 emitter interaction (#2424 vs #2457) and deliver V2 cycle-tape OpenCells ([#2489](https://github.com/lmmx/mibz2/pull/2489))
+- *(composition)* Forward Slot4 OpenCells route-parity rescue and ChunkLong/Packed32/PrivOutQ composition ([#2488](https://github.com/lmmx/mibz2/pull/2488))
+- *(composition)* L2-tiled Huffman/MTF/OutQ16 front-end phase decoupling and V4L2Opt refinements ([#2486](https://github.com/lmmx/mibz2/pull/2486))
+- *(composition)* direct PackedWord32, L2-overlaid OutQ16/tape, and bounds-free K=8 chase ([#2485](https://github.com/lmmx/mibz2/pull/2485))
+- *(composition)* Aos4 packed-u16 overlay, direct PackedWord32 emission, DirectTapeChase, and 460 KiB SmartOutq ([#2487](https://github.com/lmmx/mibz2/pull/2487))
+- *(composition)* pre-Huffman header-routed Non-Open dual-route zero-handover pool ([#2483](https://github.com/lmmx/mibz2/pull/2483))
+- *(decoder-composition)* A6b selective interning and overlay composition ([#2484](https://github.com/lmmx/mibz2/pull/2484))
+- commission rootless Podman housing for workstation experimentation
+- publish From independence to encounter ([#2481](https://github.com/lmmx/mibz2/pull/2481))
+- admit agent-management-science ([#2480](https://github.com/lmmx/mibz2/pull/2480))
+- cooperative lifecycle demonstrated; variant read back; claim done ([#2479](https://github.com/lmmx/mibz2/pull/2479))
+- read back the cooperative demonstration; register its variant; record the knee finding ([#2478](https://github.com/lmmx/mibz2/pull/2478))
+- cooperative-rd-lifecycle runner restart done; clear needs_louis ([#2477](https://github.com/lmmx/mibz2/pull/2477))
+- queue the cooperative lifecycle demonstration; runner-restart handoff ([#2476](https://github.com/lmmx/mibz2/pull/2476))
+- Archive first AMS reading and preserve rhizomatic reconsideration
+- cooperative lifecycle end-to-end acceptance, pin-local harness build, demonstration recipes ([#2473](https://github.com/lmmx/mibz2/pull/2473))
+- refocus AMS article on empirical findings and practical lessons
+- publish Physical experimentation and the conditions of research autonomy ([#2475](https://github.com/lmmx/mibz2/pull/2475))
+- bind agent management science commission to verbatim journal
+- commission article on agent management science
+- admit physical-experimentation-and-research-autonomy ([#2474](https://github.com/lmmx/mibz2/pull/2474))
+- receipts-first cooperative supply, investigation run requests, purpose disposition ([#2472](https://github.com/lmmx/mibz2/pull/2472))
+- commission physical experimentation and research autonomy article
+- fair cooperative scheduling, short-job preference, restart reconstruction ([#2471](https://github.com/lmmx/mibz2/pull/2471))
+- resumable ab comparisons for cooperative batches ([#2469](https://github.com/lmmx/mibz2/pull/2469))
+- account for the two illegible cadence reports ([#2468](https://github.com/lmmx/mibz2/pull/2468))
+- cooperative lifecycle: shared contract, executable semantics and work packages ([#2467](https://github.com/lmmx/mibz2/pull/2467))
+- admit workstation R&D cadence
+- preserve PackedWord32 and LONG physical VOID readback
+- preserve OutQ physical VOID and retire consumed run
+- record the PackedWord16 production port STOP ([#2458](https://github.com/lmmx/mibz2/pull/2458))
+- integrate frozen PackedWord32 and inline LONG recipe
+- prepare paid PackedWord32 and inline LONG physical transfer
+- hand off #2428's reviewed integration across a path collision
+- prepare paid zero-handover physical transfer ([#2454](https://github.com/lmmx/mibz2/pull/2454))
+- register the dense-anchor crossover card for #2428's integration
+- queue the frozen deferred OutQ transfer screen
+- prepare shipped-relative deferred OutQ physical screen
+- preserve unavailable throttling evidence in future screens
+- expose reviewed ColumnDirect physical recipe ([#2445](https://github.com/lmmx/mibz2/pull/2445))
+- record independent pre-commit gate review ([#2446](https://github.com/lmmx/mibz2/pull/2446))
+- prepare paid ColumnDirect i9 wall transfer screen ([#2416](https://github.com/lmmx/mibz2/pull/2416))
+- restore pre-commit fallback integration registration ([#2444](https://github.com/lmmx/mibz2/pull/2444))
+- record forward Slot4 physical regression and retire the run
+- Dissect Wikidata OpenLF obstruction and compose guard-clean V2 OpenLF ([#2442](https://github.com/lmmx/mibz2/pull/2442))
+- *(decoder-composition)* rle2-collapsed-huff-mtf-compose scoped obstruction ([#2441](https://github.com/lmmx/mibz2/pull/2441))
+- *(composition)* settle zero-OutQ16 forward transpose and decouple OutQ16 memset ([#2440](https://github.com/lmmx/mibz2/pull/2440))
+- retire completed packed-word physical screen
+- L3-bounded zero-handover pool and non-Open routing probe ([#2436](https://github.com/lmmx/mibz2/pull/2436))
+- record VOID A6a physical screen and retire its queue row
+- record packed-word physical transfer evidence
+- *(composition)* falsify RleCert/DirectOut and prove zero-memcpy chunk-LONG + PackedWord32 ([#2434](https://github.com/lmmx/mibz2/pull/2434))
+- wire the frozen forward Slot4 physical transfer recipe ([#2430](https://github.com/lmmx/mibz2/pull/2430))
+- queue the reviewed guarded A6a physical screen
+- record VOID physical u24 screen and retire its queue entry
+- queue the reviewed packed-word physical transfer screen ([#2429](https://github.com/lmmx/mibz2/pull/2429))
+- wire the frozen packed-word physical transfer recipe ([#2424](https://github.com/lmmx/mibz2/pull/2424))
+- verify A6a physical screen validity before readiness
+- review physical u24 transfer screen
+- admit the prepared forward Slot4 physical run ([#2423](https://github.com/lmmx/mibz2/pull/2423))
+- implement repaired packed-word physical wall screen ([#2414](https://github.com/lmmx/mibz2/pull/2414))
+- prepare forward Slot4 physical wall screen ([#2413](https://github.com/lmmx/mibz2/pull/2413))
+- i9 verdicts (2391 TRANSFERS, 2392 REGRESSES) ([#2422](https://github.com/lmmx/mibz2/pull/2422))
+- *(composition-transfer)* register the #2391/#2392 i9 wall-time transfer screen ([#2408](https://github.com/lmmx/mibz2/pull/2408))
+- mark retire-coordinator-channel done ([#2420](https://github.com/lmmx/mibz2/pull/2420))
+- Retire the coordinator channel: workstation receipts on the evidence branch ([#2401](https://github.com/lmmx/mibz2/pull/2401))
+- preserve blockpair direct-column bailout investigation
+- register colocated u24 physical transfer screen ([#2409](https://github.com/lmmx/mibz2/pull/2409))
+- validate packed-word transfer readiness at repaired dependency pin ([#2407](https://github.com/lmmx/mibz2/pull/2407))
+- Record rolling-slab safety hold and wall-time transfer gap ([#2406](https://github.com/lmmx/mibz2/pull/2406))
+- establish the ll capacity floor before unchecked column writes
+- register research-ll-reserve-overflow ([#2403](https://github.com/lmmx/mibz2/pull/2403))
+- register composition-i9-transfer-screen ([#2402](https://github.com/lmmx/mibz2/pull/2402))
+- an exact revert to the tag's bytes leaves no release due ([#2395](https://github.com/lmmx/mibz2/pull/2395))
+- Clear A6a owner blocker and reinforce standing admission authority ([#2388](https://github.com/lmmx/mibz2/pull/2388))
+- register retire-coordinator-channel ([#2400](https://github.com/lmmx/mibz2/pull/2400))
+- Revert the Segmented scratch arena ([#2341](https://github.com/lmmx/mibz2/pull/2341)) after its v0.5.24 i9 gate failure ([#2394](https://github.com/lmmx/mibz2/pull/2394))
+- *(composition)* zero-lens pure-leaf PackedWord16 + dense-anchor two-tier CO-L1RC and DirectOutSlab dissection ([#2396](https://github.com/lmmx/mibz2/pull/2396))
+- *(composition)* direct AVX2-MTF -> zero-OutQ16 OpenLF + dense-anchor reverse-tape SIMD ([#2392](https://github.com/lmmx/mibz2/pull/2392))
+- *(composition)* denser decoupled cycle anchors, inlined fast-LONG slab-SIMD, and overlapping zero-handover pool ([#2391](https://github.com/lmmx/mibz2/pull/2391))
+- release 0.5.24: §3.5 preflight VALID FAIL on text 4/8/12T; open P1 repair ([#2389](https://github.com/lmmx/mibz2/pull/2389))
+- release 0.5.24: §5c recalibration verdict, no adoption ([#2387](https://github.com/lmmx/mibz2/pull/2387))
+- *(decoder-composition)* V9-V11 demand-driven selective construction; close claim ([#2310](https://github.com/lmmx/mibz2/pull/2310))
+- Record and verify the compact-symbol handover consolidation ([#2339](https://github.com/lmmx/mibz2/pull/2339))
+- Make frontier context progressive: compact status, pinned evidence lookup ([#2381](https://github.com/lmmx/mibz2/pull/2381))
+- *(composition)* compose OpenLF + OverlaidAos6 + Decoupled walk vs Forward Slot4 SOTA ([#2380](https://github.com/lmmx/mibz2/pull/2380))
+- *(composition)* cycle-ordered slab-SIMD Open walk probe and evidence ([#2379](https://github.com/lmmx/mibz2/pull/2379))
+- *(decoder-composition)* single-base colocated u24 walk and MaxRuns AVX2 LF-fill ([#2378](https://github.com/lmmx/mibz2/pull/2378))
+- record investigation PR carry and integration ([#2373](https://github.com/lmmx/mibz2/pull/2373))
+- inline-128 endpoint overlay, zero-permute gather, and speculative L1d-slab RLE1+CRC dissection ([#2372](https://github.com/lmmx/mibz2/pull/2372))
+- *(composition)* overlap-packed flat spelling arenas ([#2371](https://github.com/lmmx/mibz2/pull/2371))
+- *(open)* evaluate iterated Open^2 strip contraction and OneHop bypass ([#2319](https://github.com/lmmx/mibz2/pull/2319))
+- *(release-0-5-24)* open 0.5.24; queue its §5c recalibration and §3.5 preflight at 4806dd53 ([#2370](https://github.com/lmmx/mibz2/pull/2370))
+- runt ll refill and allocator trim on the 1-thread path ([#2328](https://github.com/lmmx/mibz2/pull/2328))
+- compose RLE1 chunk summaries with exact CRC actions ([#2318](https://github.com/lmmx/mibz2/pull/2318))
+- compose constant image bands with affine repeated words ([#2346](https://github.com/lmmx/mibz2/pull/2346))
+- *(move-band-squaring)* exact move-pointer band squaring probe and structural obstruction ([#2338](https://github.com/lmmx/mibz2/pull/2338))
+- locate labelled orbit byte ranges with weighted bands ([#2331](https://github.com/lmmx/mibz2/pull/2331))
+- certify optimal shortcut dispatch and greedy limits ([#2345](https://github.com/lmmx/mibz2/pull/2345))
+- establish signed band composition and BWT order limit ([#2330](https://github.com/lmmx/mibz2/pull/2330))
+- *(segmented-fused-postwalk-powered)* handoff, arena port and powered text 1T STOP ([#2342](https://github.com/lmmx/mibz2/pull/2342))
+- skip exact homogeneous first-return excursions ([#2350](https://github.com/lmmx/mibz2/pull/2350))
+- certify cyclic BWT images from reduced stable LF cycles ([#2347](https://github.com/lmmx/mibz2/pull/2347))
+- Add decoupled multi-lane Open pipeline probe and evidence ([#2343](https://github.com/lmmx/mibz2/pull/2343))
+- certify anchor coverage with a tight query bound ([#2340](https://github.com/lmmx/mibz2/pull/2340))
+- construct exact rotation returns with modular hit counts ([#2337](https://github.com/lmmx/mibz2/pull/2337))
+- *(composition)* move-pointer band-native contraction via zero-sort run-space squaring ([#2334](https://github.com/lmmx/mibz2/pull/2334))
+- split contracted paths at original-step boundaries ([#2333](https://github.com/lmmx/mibz2/pull/2333))
+- certify shared permutation words with streaming dyadic ranks
+- separate input-window rescue targets from production gates ([#2344](https://github.com/lmmx/mibz2/pull/2344))
+- Add open-strip contracted trigram induction (v5) constructor probe ([#2359](https://github.com/lmmx/mibz2/pull/2359))
+- repair anchored returns after two successor edits ([#2349](https://github.com/lmmx/mibz2/pull/2349))
+- *(constructor-golf)* anytime and selective bucket/width endpoint induction ([#2357](https://github.com/lmmx/mibz2/pull/2357))
+- segmented in-place LF^k contraction evidence and obstruction ([#2315](https://github.com/lmmx/mibz2/pull/2315))
+- *(composition)* inverse-LF Open wiring obstruction and zero-reversal backward 4-lane emitter ([#2358](https://github.com/lmmx/mibz2/pull/2358))
+- *(composition)* run-space move doubling and variable-depth balanced band walk ([#2352](https://github.com/lmmx/mibz2/pull/2352))
+- narrow flux custody qualification to new native evidence ([#2292](https://github.com/lmmx/mibz2/pull/2292))
+- Segmented scratch arena with decoupled flush: 17% less text memory ([#2341](https://github.com/lmmx/mibz2/pull/2341))
+- *(composition)* rle1 in-place up-shift elision, scoped STOP ([#2332](https://github.com/lmmx/mibz2/pull/2332))
+- Fused surgical endpoint induction for top_3gram_flat_c32_1lane (v5a-v5h) ([#2362](https://github.com/lmmx/mibz2/pull/2362))
+- add pref swarm and preference take-one to the lexicon
+- add opt-in harness activity preference to independent recruitment
+- *(composition)* backward-LF OpenCells sequential wiring (OpenLF) probe and evidence ([#2360](https://github.com/lmmx/mibz2/pull/2360))
+- record revisable harness activity profiles for recruitment
+- *(composition)* wide-overlaid-pipelined-open capability probe ([#2361](https://github.com/lmmx/mibz2/pull/2361))
+- *(top3gram)* open-precontracted 4-lane constructor record and L2 SoA comparison ([#2355](https://github.com/lmmx/mibz2/pull/2355))
+- *(decoder-composition)* falsify RLE2/bitmap Huffman scanner & K>3 u64 LUT ([#2356](https://github.com/lmmx/mibz2/pull/2356))
+- Open LIMIT 32 composes as -1.08% whole-decoder Ir; VM wall unresolved ([#2351](https://github.com/lmmx/mibz2/pull/2351))
+- circulate Pandedup spectrum and contiguous spelling encounters
+- Residual-visit contraction and exact band-level marginal shortcut accounting ([#2354](https://github.com/lmmx/mibz2/pull/2354))
+- coarsened near-Monge partitioning, selective BWT consumers, and shortcut utilization law ([#2353](https://github.com/lmmx/mibz2/pull/2353))
+- default-a5a6a-fast-build STOPs on its frozen VM gate; adoption to needs_louis ([#2313](https://github.com/lmmx/mibz2/pull/2313))
+- admit segmented-fused-postwalk-powered ([#2321](https://github.com/lmmx/mibz2/pull/2321))
+- register investigation-pr-recovery ([#2324](https://github.com/lmmx/mibz2/pull/2324))
+- consume labelled word ranges without expanding skipped output
+- *(composition)* open-runskip selective hybrid is a scoped obstruction ([#2311](https://github.com/lmmx/mibz2/pull/2311))
+- *(composition)* parallel magic-indexed chunk-streamed fused Open pipeline ([#2316](https://github.com/lmmx/mibz2/pull/2316))
+- factor MTF chunks into symbolic output and permutation prefixes ([#2304](https://github.com/lmmx/mibz2/pull/2304))
+- extend existing gain rescue to auxiliary-only experimental vetoes
+- prove MTF chunk composition and record paid native stop ([#2305](https://github.com/lmmx/mibz2/pull/2305))
+- *(composition)* selective top-3-gram OpenCells overlay and U1 correlation obstruction ([#2312](https://github.com/lmmx/mibz2/pull/2312))
+- preserve first returns in labelled band doubling ([#2303](https://github.com/lmmx/mibz2/pull/2303))
+- prove the additive bound for stopped first-return composition ([#2301](https://github.com/lmmx/mibz2/pull/2301))
+- induce nested first-return maps from labelled sparse bands ([#2296](https://github.com/lmmx/mibz2/pull/2296))
+- compose first-hit bands through active injectivity ([#2298](https://github.com/lmmx/mibz2/pull/2298))
+- test paid reused-word affine CRC composition ([#2300](https://github.com/lmmx/mibz2/pull/2300))
+- raise ordinary swarm launch target to 80 by owner direction
+- circulate residual-cost contraction offshoots
+- *(composition)* selective partial contraction with OpenCells fallback ([#2314](https://github.com/lmmx/mibz2/pull/2314))
+- branchless sentinel LF^2 dense Segmented composition probe ([#2309](https://github.com/lmmx/mibz2/pull/2309))
+- decoupled-flush SegScratch rescue STOPs at its VM instruction clause ([#2307](https://github.com/lmmx/mibz2/pull/2307))
+- narrow default-a5a6a-fast-build owned paths to the Open files ([#2308](https://github.com/lmmx/mibz2/pull/2308))
+- circulate adaptive assemblage offshoots as advisory encounters
+- *(composition)* open-run-skipping selective contraction obstruction and exact hybrid ([#2297](https://github.com/lmmx/mibz2/pull/2297))
+- *(constructors)* child-specific transport refinement, symbolic selectors and cost models ([#2302](https://github.com/lmmx/mibz2/pull/2302))
+- compose exact RLE1 chunk-boundary transfers ([#2299](https://github.com/lmmx/mibz2/pull/2299))
+- *(input-window-rescue)* defer on a measured per-class mapping ledger ([#2286](https://github.com/lmmx/mibz2/pull/2286))
+- validate current ideal-parts model receipt ([#2290](https://github.com/lmmx/mibz2/pull/2290))
+- sequence performance-tradeoff-pressure around live path holders ([#2289](https://github.com/lmmx/mibz2/pull/2289))
+- admit default-a5a6a-fast-build ([#2283](https://github.com/lmmx/mibz2/pull/2283))
+- admit and extend performance trade-off pressure to evidential escalation ([#2284](https://github.com/lmmx/mibz2/pull/2284))
+- reopen ideal-parts readback after returned evidence ([#2268](https://github.com/lmmx/mibz2/pull/2268))
+- reopen segmented-scratch rescue and admit decoupled flush after #1940 release ([#2279](https://github.com/lmmx/mibz2/pull/2279))
+- narrow workstation-duration-pressure owned paths to the files #2253 changes ([#2282](https://github.com/lmmx/mibz2/pull/2282))
+- admit bootstrap recovery against the merged regulatory projection ([#2280](https://github.com/lmmx/mibz2/pull/2280))
+- admit finish-review-recurring-moved-head ([#2277](https://github.com/lmmx/mibz2/pull/2277))
+- register workstation-duration-pressure on master for #2253 ([#2276](https://github.com/lmmx/mibz2/pull/2276))
+- correct the problem-formation post against its sources ([#2271](https://github.com/lmmx/mibz2/pull/2271))
+- reconcile problem-formation post with #2265 implementation ([#2267](https://github.com/lmmx/mibz2/pull/2267))
+- publish From choosing tasks to inventing research problems ([#2266](https://github.com/lmmx/mibz2/pull/2266))
+- decentralised problem formation through research conditions, draws-on provenance and circulating findings ([#2265](https://github.com/lmmx/mibz2/pull/2265))
+- recognise substantive research methodology as news ([#2042](https://github.com/lmmx/mibz2/pull/2042))
+- *(atlas)* transport geometry of the inverse BWT ([#2264](https://github.com/lmmx/mibz2/pull/2264))
+- commission exposition of autonomous problem formation
+- research programmes as non-exclusive entry points for acquired investigations ([#2263](https://github.com/lmmx/mibz2/pull/2263))
+- *(atlas)* selective partial contraction hybrid labelled permutation products ([#2257](https://github.com/lmmx/mibz2/pull/2257))
+- relevant-evidence fingerprints, bounded editorial batches, no self-attraction ([#2254](https://github.com/lmmx/mibz2/pull/2254))
+- *(atlas)* interleaved OpenCells price cell VOID on steal; full memory boundary; two receipts imported ([#2248](https://github.com/lmmx/mibz2/pull/2248))
+- protect research capacity from routine administrative attraction ([#2246](https://github.com/lmmx/mibz2/pull/2246))
+- Labelled interval-exchange endpoint induction for top_3gram_flat_c32_1lane ([#2252](https://github.com/lmmx/mibz2/pull/2252))
+- defer four claims blocked by the #1940 parked hold; admit the displacement repair ([#2251](https://github.com/lmmx/mibz2/pull/2251))
+- close regulatory-demand-projection after #2215 integration ([#2250](https://github.com/lmmx/mibz2/pull/2250))
+- *(decoder-composition)* V7 text/RSS rescue, post-walk fusion, and V8 streaming seam pool ([#2249](https://github.com/lmmx/mibz2/pull/2249))
+- recognise regulatory demand by function; separate demand, eligibility and supply ([#2215](https://github.com/lmmx/mibz2/pull/2215))
+- idea claim to integrate records-only consolidations through take-review ([#2243](https://github.com/lmmx/mibz2/pull/2243))
+- terminal-receipt-boundaries is not news; record #2227 integration ([#2240](https://github.com/lmmx/mibz2/pull/2240))
+- covered receipt for bounded-decoder-memory-and-cache ([#2225](https://github.com/lmmx/mibz2/pull/2225))
+- record recurring contribution terminality and exact custody recovery ([#2201](https://github.com/lmmx/mibz2/pull/2201))
+- Narrow pressure-convergence work from verified recurrence evidence
+- not-news receipt for fused-scan-mtf capability prototype ([#2217](https://github.com/lmmx/mibz2/pull/2217))
+- *(atlas)* audit OpenCells price controls and exactness ([#2214](https://github.com/lmmx/mibz2/pull/2214))
+- retain recurring completion repair after exact release ([#2207](https://github.com/lmmx/mibz2/pull/2207))
+- reconcile trade-off pressure successor obligations ([#2206](https://github.com/lmmx/mibz2/pull/2206))
+- close take-review-parked-consolidation and admit regulatory-demand-projection ([#2203](https://github.com/lmmx/mibz2/pull/2203))
+- *(fused-scan-mtf)* zero-u16 chunk-fused Huffman-MTF and AVX2 magic-indexed parallel scan ([#2199](https://github.com/lmmx/mibz2/pull/2199))
+- add exact parallel cross-block bitstream scanning capability
+- *(compact-huff-lut)* test u16 multi-symbol and 2-lane Huffman LUTs ([#2198](https://github.com/lmmx/mibz2/pull/2198))
+- *(atlas)* batch-audit 8 receipts and run matched OpenCells C0/E0/E/g pricing ([#2194](https://github.com/lmmx/mibz2/pull/2194))
+- *(decoder-composition)* time the preserved challenger; equal-core pool beats the scanner station ([#2181](https://github.com/lmmx/mibz2/pull/2181))
+- not-news receipt for BandBipartite v10 direct-literal census stop ([#2193](https://github.com/lmmx/mibz2/pull/2193))
+- idea claim to release moved-head merges on recurring claims ([#2192](https://github.com/lmmx/mibz2/pull/2192))
+- *(constructor-golf)* v3 level-BWT top-3-gram trie, scoped STOP ([#2175](https://github.com/lmmx/mibz2/pull/2175))
+- sense valuable changes stranded by performance vetoes ([#2048](https://github.com/lmmx/mibz2/pull/2048))
+- not-news receipt for labelled band reversal reference ([#2185](https://github.com/lmmx/mibz2/pull/2185))
+- *(atlas)* near-Monge permutation partitions, kinetic Monge sweep and BWT slab locality ([#2164](https://github.com/lmmx/mibz2/pull/2164))
+- sense research-intent drift and evidence-backed reframing ([#2054](https://github.com/lmmx/mibz2/pull/2054))
+- sharpen completion, exposition, convergence and research-intent pressures ([#2063](https://github.com/lmmx/mibz2/pull/2063))
+- register fused-scan-mtf-capability investigation ([#2176](https://github.com/lmmx/mibz2/pull/2176))
+- open parallel-bitstream-scan-capability for 10 GB/s multi-scanner research
+- construct the trigram return permutation by interval induction ([#2065](https://github.com/lmmx/mibz2/pull/2065))
+- register selective and anytime permutation research ([#2166](https://github.com/lmmx/mibz2/pull/2166))
+- use exact permutation discoveries as oracles for cheap selection ([#2165](https://github.com/lmmx/mibz2/pull/2165))
+- land segmented-scratch i9 STOP readback; keep rescue open for production admission ([#2170](https://github.com/lmmx/mibz2/pull/2170))
+- not-news receipt for selective labelled first-return reference ([#2168](https://github.com/lmmx/mibz2/pull/2168))
+- price direct literal labels in the sampled constructor ([#2147](https://github.com/lmmx/mibz2/pull/2147))
+- add selective labelled first-return reference ([#2141](https://github.com/lmmx/mibz2/pull/2141))
+- add exact labelled band reversal view ([#2143](https://github.com/lmmx/mibz2/pull/2143))
+- *(atlas)* PLA band navigation proofs, structural pass, and random-access/orbit obstructions ([#2135](https://github.com/lmmx/mibz2/pull/2135))
+- publish the five-part series Letting go ([#2024](https://github.com/lmmx/mibz2/pull/2024))
+- *(atlas)* first exact online constructor baseline for top_3gram_flat_c32_1lane ([#2132](https://github.com/lmmx/mibz2/pull/2132))
+- *(incidents)* record Peer 3 model-not-found error in reswarm 20261130T174954Z-d286c0 ([#1874](https://github.com/lmmx/mibz2/pull/1874))
+- *(incidents)* relay Peer 20 rustup and brief fetch incidents (4a145d) ([#1899](https://github.com/lmmx/mibz2/pull/1899))
+- record an unreadable recovery projection in a single-branch clone ([#1936](https://github.com/lmmx/mibz2/pull/1936))
+- *(ideal-parts)* cold-audit and harden five-factor screen controls ([#2129](https://github.com/lmmx/mibz2/pull/2129))
+- record owner publication decision for the swarm series ([#2115](https://github.com/lmmx/mibz2/pull/2115))
+- delta for follow-up editorial review of the swarm series ([#2113](https://github.com/lmmx/mibz2/pull/2113))
+- delta for independent editorial review of the swarm series ([#2110](https://github.com/lmmx/mibz2/pull/2110))
+- *(atlas)* 1-lane FlatCsr32/c32 frontier, k=4 boundary, and cross-corpus k-gram falsifier ([#2109](https://github.com/lmmx/mibz2/pull/2109))
+- *(ideal-parts)* upgrade paired screen to five factors (S/C/M/R/D) with C1a registration ([#2106](https://github.com/lmmx/mibz2/pull/2106))
+- *(constructor)* BandBipartite v9 bitmask elimination and zero-elim_fc16 wiring ([#2102](https://github.com/lmmx/mibz2/pull/2102))
+- Admit blog-card-admission-shaped: P1 repair for the blog-card admission deadlock ([#2097](https://github.com/lmmx/mibz2/pull/2097))
+- *(atlas)* diagnose k-gram 4-lane consumer regression and establish flat-span 1-lane witness ([#2098](https://github.com/lmmx/mibz2/pull/2098))
+- Temporarily defer the unheld atlas valuation claim for the blog-card admission repair ([#2096](https://github.com/lmmx/mibz2/pull/2096))
+- *(atlas)* value sparse three-gram consumer witnesses ([#2072](https://github.com/lmmx/mibz2/pull/2072))
+- *(ideal-parts)* harden paired screen perf scope, VOID gates, and receipt emission ([#1903](https://github.com/lmmx/mibz2/pull/1903))
+- *(constructor-golf)* transposed B×A elimination and fused Role-2 wiring (v8) ([#2064](https://github.com/lmmx/mibz2/pull/2064))
+- *(atlas)* prebuilt consumer witnesses for k-gram intervals and d-balanced bands ([#2060](https://github.com/lmmx/mibz2/pull/2060))
+- *(atlas)* verify labelled composition and sparse coordinate receipts ([#2056](https://github.com/lmmx/mibz2/pull/2056))
+- *(low-thread-open-unification)* record exact-head C6 review PASS and i9 queueing ([#2041](https://github.com/lmmx/mibz2/pull/2041))
+- *(atlas)* verify the coarse directory obstruction ([#2005](https://github.com/lmmx/mibz2/pull/2005))
+- admit mtf-fold-streaming-admission after prerequisites cleared ([#2026](https://github.com/lmmx/mibz2/pull/2026))
+- bound sparse labelled composition and rank lifting
+- classify an unnumbered squash by its claim's PR ([#2023](https://github.com/lmmx/mibz2/pull/2023))
+- certify labelled band composition and power fragmentation
+- preserve swarm sources and register authorised article draft ([#1989](https://github.com/lmmx/mibz2/pull/1989))
+- focus the next constructor contribution on distinct rank work
+- *(ideal-construction)* match replay to the four-lane walk
+- *(constructor)* retain the coarse directory tradeoff result ([#2002](https://github.com/lmmx/mibz2/pull/2002))
+- Record refused swarm custody checkpoint
+- *(atlas)* audit multi-interval obstruction and v6 verdicts
+- Record swarm launch incidents
+- Record verified recovery of the expired recruiting window ([#1992](https://github.com/lmmx/mibz2/pull/1992))
+- Record 0.5.23 release scaling and crossover; close release-0-5-23 ([#1991](https://github.com/lmmx/mibz2/pull/1991))
+- Record the v0.5.23 publication ([#1990](https://github.com/lmmx/mibz2/pull/1990))
+- Close a pinned expired terminal pulse with custody exceptions ([#1987](https://github.com/lmmx/mibz2/pull/1987))
+
 ## [0.5.24](https://github.com/lmmx/mibz2/compare/v0.5.23...py-0.5.24) - 2026-12-07
 
 ### Summary
