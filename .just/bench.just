@@ -2446,3 +2446,12 @@ bench-deferred-placement:
 # Registration and frozen rule: research/composition-probes/compact-flat-production-port/README.md
 bench-compact-flat-pshl-i9:
     bash research/composition-probes/compact-flat-production-port/physical.sh
+
+# Frozen matched-contract comparison of the whole-block pool against the shipped decode_parallel
+# (decoder-composition--pool-vs-shipped-decode-parallel): decode_pooled and decode_parallel on one
+# contract (&[u8] in, one Vec<u8> out) on the pin, Wikidata x4 at 4/10/20 threads, Wikidata x1 at
+# 4/10, text/runs/records guards, v0.5.24's decode_parallel and the Read path reported beside them;
+# wall, process CPU, timed peak RSS and memory-controller bytes.
+# Registration and frozen rule: research/composition-probes/pool-vs-shipped-decode-parallel/README.md
+bench-pool-vs-shipped-i9:
+    bash research/composition-probes/pool-vs-shipped-decode-parallel/physical.sh
