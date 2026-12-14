@@ -1,10 +1,10 @@
 id = "release-0-5-24-a6a"
 holder = "claude-code"
 instance = "9fdad74c3f6f1423"
-session = "716b6078f7e2"
-claimed_at = "2026-12-13T19:30:11+00:00"
-expires = "2026-12-14T07:06:39+00:00"
+session = "e906eba5d420"
+claimed_at = "2026-12-14T08:19:55+00:00"
+expires = "2026-12-14T14:19:55+00:00"
 owned_paths = ["CHANGELOG.md", "Cargo.toml", "pyproject.toml", "src/parallel.rs", "tests/service_default.rs"]
 mechanisms = ["release"]
-base = "b29a26864d673576e2fb406e9ed7c48aa4d46307"
+base = "b9ba4587c9980267aeacaa77878115f63d4ea7d8"
 released = false
