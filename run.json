@@ -1,15 +1,15 @@
 {
-  "archived": 1,
+  "archived": 2,
   "attempts": 0,
   "blocked": null,
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "10:33Z sweep: #3322 release card and #3327 pinned-4 handoff merged. #3294 i9 screen started 10:18Z, 1/2 batches archived, receipt shows yielded/resumable (holder active). 2 running, 3 idle mid-work; none terminal. native archives=1; verified terminal retirements=1; outstanding custody=5",
+  "reason": "10:45Z sweep: peer 2 archived after its unpushed flag cleared on recheck (incident 2026-12-14T103600Z-e0a99c, review receipt transient). #3294 i9 screen evidenced 2/2 batches (readback by holder); #3317 queue card merged (#3326); release card #3322 merged; 0.5.25 closeout done (#3325). 4 peers idle mid-work. native archives=2; verified terminal retirements=2; outstanding custody=4",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
-  "unarchived": 5,
-  "updated_at": "2026-12-14T10:33:03Z"
+  "unarchived": 4,
+  "updated_at": "2026-12-14T10:45:05Z"
 }
