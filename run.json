@@ -5,11 +5,11 @@
   "custodian": "c5effaa088d58448",
   "custody_deadline": "2026-12-14T11:21:25Z",
   "mode": "swarm",
-  "reason": "09:34Z sweep: 4 running (pool+OSF readback, #3305 review, rule-4 sensor, PR #3314); 2 idle mid-work awaiting CI/review with own checkpoints (#3312 retune, #3294 first-touch). native archives=0; verified terminal retirements=0; outstanding custody=6",
+  "reason": "09:40Z sweep: 4 running (pool dispatch port in test, #3305 fix push, #3313 rule-4 boundary, #3314 CI); 2 idle mid-work with own checkpoints (#3312 retune 09:59Z, #3294). native archives=0; verified terminal retirements=0; outstanding custody=6",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T09:21:25Z",
   "state": "active",
   "unarchived": 6,
-  "updated_at": "2026-12-14T09:34:45Z"
+  "updated_at": "2026-12-14T09:40:39Z"
 }
