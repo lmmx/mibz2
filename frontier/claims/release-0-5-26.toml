@@ -41,6 +41,12 @@ Gates, in actual dependency order (RELEASING §2b: prepare in parallel, keep rea
 4. Combined `decode_parallel` screen at the final pin against 0.5.25's `decode_parallel`
    (Wikidata, text, random; threads 2–20 including 4, 10 and 20), byte parity, frozen §2 rule,
    one run. This is the measured composition of #3294 and #3317 that §3.5's harness lacks. About 30 min.
+   Design (0.5.25's `ab` has no `decode_parallel` arm, so both sides come from one `ab` at the
+   final pin, matched by construction): a `bench/cooperative/` recipe with arms
+   `mibz2-whole-append` (#3294's reference, 0.5.25's shipped `decode_parallel` body verbatim
+   through the public API) and `mibz2-dp` (#3317's arm, the shipped `decode_parallel` with first-touch
+   and the pool dispatch), #3294's files, hashes, protocol and grid (2, 4, 8, 10, 12, 20), scored
+   by #3294's `score.py`. Needs both PRs merged; register and review it while their screens run.
 5. §3.5 `bench-release-preflight` at the final pin against `py-0.5.25`. About 28 min.
 6. Deploy Release (patch), verify crates.io, PyPI and docs.rs; queue post-tag §5 scaling and §5a crossover.
 
