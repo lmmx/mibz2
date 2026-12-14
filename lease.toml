@@ -1,10 +1,10 @@
-id = "release-0-5-27"
+id = "release-0-5-27-history"
 holder = "claude-code"
 instance = "21b52cd2312dbf32"
-session = "17eabd0c3a15"
-claimed_at = "2026-12-14T21:46:03+00:00"
-expires = "2026-12-15T03:46:03+00:00"
-owned_paths = ["bench/workstation-queue.txt"]
-mechanisms = ["release-0527"]
-base = "4b12d6fdcdbe5b6f56bc32a21c9f838d16b968d2"
+session = "6c5e624b2d23"
+claimed_at = "2026-12-14T23:07:22+00:00"
+expires = "2026-12-15T07:07:22+00:00"
+owned_paths = ["bench/release-scaling/", "bench/release-decode-parallel/", "bench/release-in-memory/", "docs/site/benchmarks/history.md", "docs/site/assets/javascripts/bench.js", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py"]
+mechanisms = ["release-0527-history"]
+base = "6288006cc0e12034692cc75a386e7d8d70136a91"
 released = false
