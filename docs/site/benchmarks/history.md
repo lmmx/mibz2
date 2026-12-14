@@ -60,6 +60,13 @@ figures are measured on GitHub's runners ([methodology](index.md)).
   at, tapped or chosen. It quotes the release's CHANGELOG section (the first sentence of each
   summary, and its changes with their pull requests) and links the blog posts that explain it.
   Every release's notes are [at the foot of the page](#what-changed-release-by-release).
+- **Whole-output decode_parallel.** The chart's third view times `decode_parallel`, which
+  returns a whole decompressed file in one buffer (Python's `mibz2.decompress`), apart from
+  the streaming reader. It shows each release against the one before it on the i9-10900K:
+  both releases' MB/s of output by thread count and the new release's paired wall change with
+  its 95% interval. Its **All releases** choice chains consecutive records, in absolute MB/s or
+  relative to the oldest release. Its figures and the Release scaling view's are never combined
+  ([below](#whole-output-decode_parallel)).
 - **`text`** is generated from mibz2's own sources, so its content changes from merge to
   merge, and its chain multiplies ratios measured on different files.
 
@@ -159,7 +166,15 @@ faster. Up to the machine's physical core count, each thread runs on a core of i
 `decode_parallel` decodes a whole `.bz2` held in memory into one output buffer. It is what
 Python's `mibz2.decompress` runs. Release scaling, above, does not time it, so changes to it
 are recorded here, from the same machine's release validation, and never mixed into the
-streaming reader's curves.
+streaming reader's curves. The chart at the top offers them as its **Whole-output
+decode_parallel** view: each record's MB/s by thread count and its paired change, and, once two
+consecutive releases are recorded, every release chained.
+
+From 0.5.27, each release's record comes from `just bench-release-decode-parallel`. That recipe
+runs the new release's and the last release's own `decode_parallel` from their own harness
+builds, beside the release-scaling run and with the same thread counts and rounds (release
+runbook §5). Each time is the harness's whole call: `decode_parallel` returning its buffer and
+the harness hashing that buffer to check it, in both arms alike.
 
 **0.5.26's whole-output first-touch** writes ahead of the decoder into the output buffer, so
 the page faults of a fresh buffer are taken off the reader's path. On Wikidata at 8 to 20

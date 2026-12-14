@@ -267,6 +267,15 @@ three-team policy came from it). Every release gets one.
      0.2.8"). Look in a fresh browser profile and in one that has seen the page before, since
      the view remembers a reader's last choice. A run that is recorded but not shown first is
      not done (10 November 2026: the hero stayed on 0.2.4 against 0.2.1 after 0.2.9's run).
+   - **Whole-output `decode_parallel` too** (owner direction, 14 December 2026, #3350). Release
+     scaling times the streaming reader only, so queue `bench-release-decode-parallel` beside it,
+     the same way (its queue line and ready tag at the tag commit). It runs each release's own
+     `decode_parallel` (`mibz2-whole`, in each release's own `ab`; 0.5.26 and later) at the same
+     thread counts and rounds. When its evidence lands, verify it the same way and copy its
+     `recorded/` directory to `bench/release-decode-parallel/<date>-<machine>-<release>/`. The
+     History hero's **Whole-output decode_parallel** view must then open on the new release
+     against the last, in a fresh and a returning browser profile, and switching between it and
+     Release scaling must keep each view's own run. The two records are never combined.
 3. **If the run can't be had** (the i9 is away, or Louis declines), say so in the report. The already-published release's reporting can remain incomplete; this is not a waiver of §3.5.
 4. **Read a step within mode as well as pooled.** The i9 runs in two modes, and a release can
    change only how often it lands in each (`i9-clock-modes`,
