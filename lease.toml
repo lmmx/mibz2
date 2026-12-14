@@ -1,0 +1,10 @@
+id = "history-whole-output-interactive"
+holder = "claude-code"
+instance = "c9ecb488b5f82f1d"
+session = "702502b8473b"
+claimed_at = "2026-12-14T17:46:48+00:00"
+expires = "2026-12-14T21:46:48+00:00"
+owned_paths = ["docs/site/assets/javascripts/bench.js", "docs/site/assets/release-scaling.json", "docs/scripts/bench_release_scaling.py", "docs/scripts/test_bench_release_scaling.py", "docs/site/benchmarks/history.md", "docs/RELEASING.md"]
+mechanisms = ["release-history"]
+base = "e7429e6423e036bf713848ce056f0ec4dc25e3d2"
+released = false
