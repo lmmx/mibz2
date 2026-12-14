@@ -32,6 +32,8 @@ CI's runners have 4 vCPUs on 2 physical cores, so CI's figures stop at 4 threads
 
 **These runs time the streaming reader**, `BzReader::parallel` (the `mibz2` arm), which decodes into a stream the caller reads. Whole-output `decode_parallel`, which Python's `mibz2.decompress` calls to return one buffer, is a different path. A change to it does not show in these curves, so it is recorded on its own, under [Whole-output decode\_parallel](<#whole-output-decode_parallel>).
 
+**0.5.26 scaling is recorded against 0.5.25** (14 December 2026, i9-10900K, 10 paired rounds, byte-identical output at every thread count). On the streaming reader, 0.5.26's one change is the worker plan pinned on exactly four cores: three lazy workers in place of three eager ones. At 4 threads Wikidata decodes 2.42 GB/s of output against 1.62 GB/s for 0.5.25, a third less wall time and half the peak memory (33 MB against 66 MB). At every other thread count the two releases are within noise; 0.5.26 peaks at 4.69 GB/s at 10 threads. The release gate, a separate harness, measured the same step at 4 threads, and a 3% text slowdown there, which the owner admitted for 0.5.26 ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-26-scaling-readback.md>)). 0.5.26's other change, whole-output first-touch, is in `decode_parallel` and so not in these curves; see [Whole-output decode\_parallel](<#whole-output-decode_parallel>).
+
 **0.5.25 scaling is recorded against 0.5.24** (14 December 2026, i9-10900K, 10 paired rounds, byte-identical output at every thread count). 0.5.25 is the first release with OutScratchFlat on by default. On Wikidata it decodes 4.67 GB/s of output at 10 threads, against 4.28 GB/s for 0.5.24. Its wall time is lower by 12.0% at 8 threads, 8.2% at 10 and 4.6% at 12, with 11–14% less CPU time from 8 threads up. From 1 to 4 threads, and at 16 and 20, the two releases are within noise. The pre-release gate, a separate harness, found the same direction at 8, 10 and 12 threads ([readback](<https://github.com/lmmx/mibz2/blob/master/frontier/deltas/2026-12-14-release-0-5-25-scaling-readback.md>)).
 
 These post-release runs describe what shipped; they do not replace the physical pre-release regression gate or any required target-machine validation of a change. Each run is kept as it was recorded, with its machine, its date and its raw records, in [`bench/release-scaling/`](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling>). Runs on different machines are never compared or combined.
@@ -46,6 +48,25 @@ These post-release runs describe what shipped; they do not replace the physical 
 - **The drift diagnostic** compares a release with itself: its ratio to lbzip2 in its two runs, made days apart. A difference beyond noise means the machine, or lbzip2's figure on it, moved between the runs.
 
 Each table gives an arm's median wall time. It also gives the geometric mean of the rounds' paired wall ratios against the reference arm, with its 95% interval: a minus sign is faster. Up to the machine's physical core count, each thread runs on a core of its own (`--spread`); above it, threads share cores.
+
+### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
+
+10 cores, 20 threads · 10 paired rounds · the reference arm is **0.5.26** · [the records](<https://github.com/lmmx/mibz2/tree/master/bench/release-scaling/2026-12-14-intel-r-core-tm-i9-10900k-cpu-3-70ghz-0.5.26>)
+
+**`wikidata`**
+
+| threads | 0.5.26 wall (median) | lbzip2 2.5 wall (median) | 0.5.25 wall (median) | lbzip2 2.5 against 0.5.26 | 0.5.25 against 0.5.26 |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 0.343 s | 2.512 s | 0.349 s | \+620.6% (+600.8, +641.0) **slower** | \+1.4% (−3.0, +5.9) |
+| 2 | 0.214 s | 1.335 s | 0.214 s | \+525.3% (+520.4, +530.2) **slower** | −0.2% (−2.9, +2.7) |
+| 4 | 0.087 s | 0.718 s | 0.130 s | \+721.5% (+708.2, +735.0) **slower** | \+49.4% (+45.5, +53.3) **slower** |
+| 8 | 0.047 s | 0.513 s | 0.047 s | \+990.3% (+979.6, +1001.1) **slower** | \+0.0% (−0.8, +0.9) |
+| 10 | 0.045 s | 0.515 s | 0.045 s | \+1037.4% (+1021.6, +1053.3) **slower** | −0.1% (−1.7, +1.6) |
+| 12 | 0.049 s | 0.509 s | 0.050 s | \+933.9% (+890.7, +979.1) **slower** | \+5.3% (−2.5, +13.8) |
+| 16 | 0.049 s | 0.501 s | 0.049 s | \+877.3% (+838.1, +918.2) **slower** | −0.7% (−7.7, +6.8) |
+| 20 | 0.049 s | 0.492 s | 0.050 s | \+884.8% (+862.6, +907.4) **slower** | \+0.6% (−3.2, +4.6) |
+
+Every arm's output was the same bytes as the reference's.
 
 ### 2026-12-14: Intel(R) Core(TM) i9-10900K CPU @ 3.70GHz
 
