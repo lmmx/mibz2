@@ -83,9 +83,10 @@ def release_verdict(out):
     for (f, t), v in sorted(out.items()):
         if v["rss_ratio"] > RSS_REPORT:
             if v["rss_dmed"] > RSS_MIB or not substantial:
-                return "FAIL", notes + [
+                return "WEIGH", notes + [
                     f"{f} {t}T peak RSS {v['rss_ratio']:.4f} ({v['rss_dmed']:+.1f} MiB) outside rule 4's "
-                    "accepted-by-rule envelope: the release holder's weighing, recorded before publication"]
+                    "accepted-by-rule envelope: the release holder's recorded weighing before publication, "
+                    "not a revert (review 6328519146)"]
             notes.append(f"{f} {t}T peak RSS {v['rss_ratio']:.4f} ({v['rss_dmed']:+.1f} MiB), accepted by rule 4")
     for (f, t), v in sorted(prim.items()):
         if gain(v) and v["chi"] > 1:

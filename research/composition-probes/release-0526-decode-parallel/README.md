@@ -47,6 +47,12 @@ The signal is valid only at a pin where `roles.candidate` equals the pin and
 holds, after both #3294 and #3317 have merged and their `ab` arms coexist (the two PRs conflict
 in `src/lib.rs` and `examples/ab.rs`; the arms named here must all exist at the pin).
 
+Before signalling, the release holder also checks at the pin, from the code, that
+`decode_parallel_stream` (the `mibz2-dp-stream` arm) assembles through #3294's first-touch path
+(`whole::assemble`), and that `decode_parallel` delegates to it below 10 threads. Otherwise
+CONTROL is not A/A and DISPATCH is not against the stream path with first-touch, so the screen
+is not signalled until the code is fixed (review 6328519146).
+
 ## Frozen rule (`score.py`)
 
 Statistics are #3294's: per cell, the geometric mean of the paired wall ratios with its 95%
@@ -59,8 +65,9 @@ interval; CPU likewise; the median VmHWM ratio and its median difference in MiB.
      unless a primary cell at that thread count is faster beyond noise by at least twice the
      loss, or the `random` ≤6% exception applies; up to 5% listed.
    - Rule 4 as amended: growth above 10% is reported; accepted when some primary cell is at
-     least 5% faster beyond noise and growth is at most 64 MiB; otherwise FAIL, pending the
-     release holder's recorded weighing.
+     least 5% faster beyond noise and growth is at most 64 MiB; otherwise WEIGH: the release
+     holder weighs it under rule 4 and records the reasoning before publication. WEIGH is not a
+     FAIL and forces no revert (review 6328519146).
    - §2d CPU notes are reported and never veto.
 2. **CONTROL**, candidate over `mibz2-dp-stream` below 10 threads: reported. A cell excluding
    parity is recorded as instrument evidence, not a verdict.
