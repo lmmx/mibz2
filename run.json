@@ -1,15 +1,15 @@
 {
-  "archived": 3,
+  "archived": 4,
   "attempts": 0,
   "blocked": 0,
   "custodian": "ec2aa997c0abe4da",
   "custody_deadline": "2026-12-14T19:39:25Z",
   "mode": "swarm",
-  "reason": "19:23Z check: peer 2 completed (#3351/#3360/#3367 merged, History view live-verified, hold released) but unpushed_work true; one recovery request sent. Peer 3 #3366 green awaiting independent review (own check 23:13Z). Peer 5 idle and disconnected, unpushed false, holds pool-lent-bzreader with #3364 open awaiting macOS rerun and review. Deadline 19:39:25Z. native archives=3; verified terminal retirements=3; outstanding custody=3",
+  "reason": "19:28Z check: archived peer 2 after its recovery request cleared the flag (History view #3351/#3360/#3367 merged and live-verified; hold released). Remaining: peer 3 (#3366 green, awaiting independent review, hold whole-output-parallel-placement), peer 5 (#3364 awaiting macOS rerun and review, hold pool-lent-bzreader). Deadline 19:39:25Z. native archives=4; verified terminal retirements=4; outstanding custody=2",
   "requested": 6,
   "started": 6,
   "started_at": "2026-12-14T17:39:25Z",
   "state": "launching",
-  "unarchived": 3,
-  "updated_at": "2026-12-14T19:22:32Z"
+  "unarchived": 2,
+  "updated_at": "2026-12-14T19:28:22Z"
 }
