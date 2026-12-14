@@ -5,11 +5,11 @@
   "custodian": "93cb55c764e1ad98",
   "custody_deadline": "2026-12-14T02:19:20Z",
   "mode": "swarm",
-  "reason": "01:59Z checkpoint: peer 3 #3294 at 47871ea8 CI green, awaiting independent re-review; peer 8 idle until 02:46Z, branch frontier/r2r-programme-join-terminal-successor d55f17b4 on origin; 393fc0 peer 1 awaiting owner; native archives=8; verified terminal retirements=8; outstanding custody=2",
+  "reason": "02:08Z checkpoint: peer 3 idle holding decoder-composition--whole-output-first-touch-production (to 07:25Z), #3294 CI green at 47871ea8 awaiting re-review; asked for its handoff plan before the deadline; peer 8 idle, no hold, branch d55f17b4 referenced by master delta 2026-12-14-result-to-release-reopen.md; 393fc0 peer 1 awaiting owner; native archives=8; verified terminal retirements=8; outstanding custody=2",
   "requested": 10,
   "started": 10,
   "started_at": "2026-12-14T00:19:20Z",
   "state": "active",
   "unarchived": 2,
-  "updated_at": "2026-12-14T01:58:59Z"
+  "updated_at": "2026-12-14T02:07:34Z"
 }
