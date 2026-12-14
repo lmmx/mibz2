@@ -10,4 +10,4 @@ programmes = ["decoder-composition"]
 question = "Independent review of PR #3324 (0.5.26 combined decode_parallel screen registration, before data) at its exact head by an instance that did not write it."
 checkpoint = "work"
 base = "e3ad9b521aebc29ea934e345b46d80811fd543ce"
-released = false
+released = true
