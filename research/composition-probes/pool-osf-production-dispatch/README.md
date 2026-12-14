@@ -128,6 +128,38 @@ re-checked composed: by this screen re-pinned, or by the release's composed meas
   `-pool-from-2` is refused as registered.
 - `cooperative.validate` and `coop_measure.validate_measure` accept the recipe.
 
+## Composed screen (registered before data, 14 December 2026, after #3294 merged)
+
+**Why.** #3294 (whole-output first-touch) merged as `87364978`. It changes `decode_parallel`'s
+non-pool path, and with it the pool's fallback: `decode_parallel_stream` is now its first-touch
+assembly. Its own §2c screen read Wikidata wall at 0.884, 0.795, 0.765 and 0.785 of the shipped
+append path at 8, 10, 12 and 20 threads, but `--spread`, so at 10 threads pinned. #3296 measured
+the pool at 0.8445 of the stream decoder at 10 threads, lent. Chaining those ratios cannot say
+whether, from ten unpinned threads on the i9, the pool still beats first-touch, which is what the
+dispatch would now replace. The first screen (`bench-pool-dispatch-i9` at `e7810b5b`, running
+when this was registered) compares the pool with the old append path, so it does not answer this
+either.
+
+**Recipe** `bench/cooperative/bench-pool-dispatch-composed-i9.json`. It is
+`bench-pool-dispatch-i9`'s plan byte for byte (arms, threads, files, protocol, budgets) except
+`roles.candidate`, which is the merged candidate `14e62716` with both changes, and the note. At
+that pin, `mibz2-dp-stream` is first-touch and `mibz2-dp-pool-from-10` is the dispatching
+`decode_parallel`, in one `ab` build. The arm still refuses any run where the pool did not run
+from 10 threads or fell back.
+
+**Scorer** `score_composed.py` is the frozen `score.py`, rule unchanged, with `RECIPE` pointed
+at this recipe.
+
+**Decision for 0.5.26.**
+- **SCREEN-PASS or WEIGH-MEMORY (weighed under rule 4):** the dispatch stays.
+- **BLOCK, or NOT-ESTABLISHED at 10 and 20 threads:** the pool does not beat first-touch where
+  it would run, so the dispatch is removed from 0.5.26. Either `pool_workers` returns `None`, or
+  #3317 is not merged. The release ships first-touch alone on `decode_parallel`. Any later
+  composition (for example, the pool's sink feeding `whole::assemble`) is a distinct registration,
+  never a rerun.
+
+**Cost:** about 15 minutes on the i9, the same as the first screen.
+
 ## Results
 
 None yet.
