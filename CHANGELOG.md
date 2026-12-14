@@ -19,6 +19,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   (0.943 [0.918, 0.969]). Peak memory on Wikidata is 3–5% lower at 10–20 threads. Text and the
   other workloads are unchanged within noise, and output is byte-identical. The previous construction
   remains available with `--no-default-features`.
+  The post-release scaling run confirms it: 0.5.25 takes 12.0% less wall time than 0.5.24 at
+  8 threads, 8.2% at 10 and 4.6% at 12, with 11–14% less CPU from 8 threads up and no change
+  at 1–4 threads (i9-10900K, 10 rounds, 210 MB of Wikidata).
 
 ### Compatibility and distribution
 
