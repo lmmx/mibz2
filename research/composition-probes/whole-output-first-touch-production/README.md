@@ -246,4 +246,61 @@ re-pin before the ready signal.
 
 ## Results
 
-None yet.
+**Run.** `bench-whole-output-production-i9` attempt `20261214T101838Z-d67a3c7b8685` at the reviewed pin `d67a3c7b` (candidate `3bb09293`), two batches, complete, exit 0, 10:18Z to 10:43Z. The final bundle is `origin/evidence` commit `bc6d50b2`, `bench-whole-output-production-i9/20261214T101838Z-d67a3c7b8685-batch-0001.tar.gz`, sha256 `8daa26606ee2e341ebef46b7f726a0684f27e65f20aa3d0eac161d512f260d14`; the digest was re-verified. It was scored by this directory's `score.py`, unchanged from the pin: 576 runs, effort 1420.8 s.
+
+```
+verify_grid: ok; 576 runs; effort 1420.8 s
+| file | threads | wall ratio (median) | geo mean [95%] | wins | wall ms (shipped, candidate) | CPU ratio geo [95%] | VmHWM ratio (medians); delta MiB (median, max) |
+|---|---|---|---|---|---|---|---|
+| random | 2 | 1.0059 | 0.9808 [0.9361, 1.0277] | 6/16 | 17.2, 17.6 | 1.0401 [1.0222, 1.0583] | 1.1058; +2.5, +4.7 |
+| random | 4 | 1.0137 | 1.0213 [1.0050, 1.0379] | 4/16 | 18.3, 18.5 | 1.0430 [1.0174, 1.0694] | 1.1335; +3.1, +4.2 |
+| random | 8 | 1.0053 | 1.0076 [0.9945, 1.0210] | 4/16 | 18.8, 19.0 | 1.0151 [0.9995, 1.0309] | 1.1196; +2.8, +4.2 |
+| random | 10 | 1.0186 | 1.0182 [1.0037, 1.0329] | 4/16 | 19.0, 19.2 | 1.0312 [1.0123, 1.0506] | 1.1277; +3.0, +3.9 |
+| random | 12 | 1.0259 | 1.0216 [1.0111, 1.0322] | 3/16 | 19.2, 19.6 | 1.0336 [1.0160, 1.0515] | 1.1259; +2.9, +4.4 |
+| random | 20 | 1.0155 | 1.0106 [1.0005, 1.0208] | 4/16 | 19.4, 19.7 | 1.0306 [1.0154, 1.0460] | 1.1276; +3.0, +4.7 |
+| text | 2 | 1.0414 | 1.0088 [0.9315, 1.0925] | 6/16 | 20.0, 20.8 | 1.0141 [0.9924, 1.0362] | 1.0491; +1.6, +8.3 |
+| text | 4 | 1.0000 | 1.0041 [0.9908, 1.0175] | 6/16 | 16.8, 16.8 | 1.0430 [1.0251, 1.0613] | 1.0194; +0.7, +5.7 |
+| text | 8 | 1.0000 | 1.0042 [0.9826, 1.0263] | 8/16 | 16.1, 16.1 | 1.0343 [1.0127, 1.0565] | 1.0372; +1.9, +5.1 |
+| text | 10 | 1.0088 | 1.0188 [0.9994, 1.0385] | 4/16 | 17.1, 17.6 | 1.0423 [1.0164, 1.0690] | 1.0403; +2.1, +6.4 |
+| text | 12 | 1.0169 | 1.0070 [0.9839, 1.0307] | 5/16 | 17.8, 18.1 | 1.0381 [1.0103, 1.0666] | 1.0649; +3.4, +7.7 |
+| text | 20 | 1.0085 | 1.0079 [0.9857, 1.0305] | 6/16 | 17.6, 18.0 | 1.0178 [0.9970, 1.0389] | 1.0350; +1.9, +6.8 |
+| wikidata | 2 | 0.9969 | 0.9995 [0.9835, 1.0158] | 9/16 | 259.1, 258.5 | 1.0082 [0.9953, 1.0212] | 1.0153; +4.0, +12.2 |
+| wikidata | 4 | 1.0012 | 1.0061 [0.9854, 1.0272] | 7/16 | 164.9, 166.0 | 1.0065 [0.9931, 1.0202] | 0.9948; -1.4, +14.4 |
+| wikidata | 8 | 0.8867 | 0.8839 [0.8673, 0.9008] | 16/16 | 100.5, 88.7 | 0.9965 [0.9866, 1.0066] | 1.0114; +2.8, +5.6 |
+| wikidata | 10 | 0.7989 | 0.7952 [0.7796, 0.8111] | 16/16 | 102.0, 80.4 | 1.0342 [1.0220, 1.0467] | 0.9950; -1.2, +1.1 |
+| wikidata | 12 | 0.7560 | 0.7651 [0.7519, 0.7785] | 16/16 | 111.2, 83.9 | 1.0721 [1.0604, 1.0840] | 0.9989; -0.3, +4.5 |
+| wikidata | 20 | 0.7674 | 0.7851 [0.7598, 0.8113] | 16/16 | 109.4, 85.0 | 1.0763 [1.0545, 1.0985] | 0.9996; -0.1, +5.1 |
+- random 4T secondary loss 1.0213 (<=5%, listed)
+- random 8T secondary loss 1.0076 (<=5%, listed)
+- random 10T secondary loss 1.0182 (<=5%, listed)
+- random 12T secondary loss 1.0216 (<=5%, listed)
+- random 20T secondary loss 1.0106 (<=5%, listed)
+- §2d wikidata 8T: conservative wall reduction 0.0992 vs conservative CPU increase +0.0066
+- §2d wikidata 10T: conservative wall reduction 0.1889 vs conservative CPU increase +0.0467
+- §2d wikidata 12T: conservative wall reduction 0.2215 vs conservative CPU increase +0.0840
+- §2d wikidata 20T: conservative wall reduction 0.1887 vs conservative CPU increase +0.0985
+- §2d random 2T: CPU up beyond noise (1.0401 [1.0222, 1.0583]) without a wall gain
+- §2d random 4T: CPU up beyond noise (1.0430 [1.0174, 1.0694]) without a wall gain
+- §2d random 10T: CPU up beyond noise (1.0312 [1.0123, 1.0506]) without a wall gain
+- §2d random 12T: CPU up beyond noise (1.0336 [1.0160, 1.0515]) without a wall gain
+- §2d random 20T: CPU up beyond noise (1.0306 [1.0154, 1.0460]) without a wall gain
+- §2d text 4T: CPU up beyond noise (1.0430 [1.0251, 1.0613]) without a wall gain
+- §2d text 8T: CPU up beyond noise (1.0343 [1.0127, 1.0565]) without a wall gain
+- §2d text 10T: CPU up beyond noise (1.0423 [1.0164, 1.0690]) without a wall gain
+- §2d text 12T: CPU up beyond noise (1.0381 [1.0103, 1.0666]) without a wall gain
+- VmHWM ratio > 1.10 at [('random', 2), ('random', 4), ('random', 8), ('random', 10), ('random', 12), ('random', 20)]
+VERDICT: WEIGH-MEMORY
+```
+
+**Frozen verdict: WEIGH-MEMORY.** Not BLOCK, NOT-ESTABLISHED, OWNER or DEFER.
+
+**Weighing (integrating author; §2 rules 1–4 as amended, §2d):**
+
+- **Rules 1–2.** Wikidata is faster beyond noise at 8, 10, 12 and 20 threads: 0.884, 0.795, 0.765 and 0.785, so 11.6% to 23.5% less wall time and 13% to 31% more throughput. No primary cell is slower beyond noise; the closest is text at 10 threads, 1.0188 [0.9994, 1.0385]. Wikidata at 2 and 4 threads, and text at every count, are neutral.
+- **Rule 3.** The secondary losses are random at 4, 10, 12 and 20 threads, between 1.0106 and 1.0216, all bounded and below 5%.
+- **Rule 4.** VmHWM rises more than 10% on random alone, at every thread count. The median absolute growth is between +2.5 and +3.1 MiB, against a design bound of `(ahead + 2) x piece` = 4 MiB. It does not grow with threads: +2.5 MiB at 2 threads and +3.0 at 20. Across all cells the median growth is at most +4.0 MiB, on Wikidata at 2 threads. Single-run maxima reach +14 MiB on Wikidata, but those cells have median growth near zero (Wikidata 4T −1.4, 10T −1.2), so I read them as run-to-run VmHWM variance, not something this change bounds. That is inside the owner's 14 December direction: an absolute cost within the 4 MiB lead, not scaling with threads. It is also *accepted by rule* under amended rule 4: a primary gain of at least 5% beyond noise (Wikidata 8–20T), bounded allocation (the section above, from the code) and growth far below 64 MiB.
+- **§2d, where gain and CPU co-occur** (Wikidata 8–20T). The conservative wall reduction is between 0.099 and 0.222. The conservative CPU increase is between +0.007 and +0.099. The reduction clearly exceeds the increase at every such cell, by about 1.9 times at 20 threads and more elsewhere.
+- **§2d elsewhere.** On the small outputs (text, about 16 MB, and random, about 8 MB, decoding in 16–20 ms), CPU rises 1.5–4.3% beyond noise at 9 of 12 cells with no wall gain. That is roughly 0.5–0.8 ms of CPU per call from the helper's first touches, which buys nothing when the reader's own faults are already cheap. I weigh this as a real but small cost. Against it, Wikidata decodes 12–27 ms (11.6–23.5%) faster per call at 8 threads and up, on the primary large-output workload where `decode_parallel` is used, so the change is accepted. Because the cost is concentrated where the decoder gains nothing, it is recorded as a narrowing follow-up: dispatch the helper on observed output scale, as §2d suggests. That follow-up needs its own frozen validation, so it is not on 0.5.26's critical path.
+- **CI paired bench at the integration head** (`d2c94cd8`, master merged): assessment "Better (speed), and no measure worse". Every corpus and thread count produced the same bytes. The one cell slower beyond noise is random at 1 thread, +1.6% [+1.1%, +2.2%], a bounded secondary loss.
+
+**Composition note.** #3317 (pool dispatch) replaces `decode_parallel` at the i9's unpinned cell from 10 threads. Where both ship, this screen's 10, 12 and 20 thread Wikidata gains will not compound with the pool there. The combined 0.5.26 release measurement at the final pin decides the composed effect.
